@@ -127,11 +127,62 @@ class MakingHolderTest {
     }
 
     @Test
-    fun `nothing is given while a pick's details are open over the page`() {
+    fun `another answer pressed while a pick's details are open is not given`() {
         // Given
         val answers = WatchedAnswers()
         val holder = aHeroMadeFrom(makingAHero("creation-ways-in", mapOf(BUILD to "creation-species")), answers)
         holder.showDetails(theReadyHeroes.choices.first())
+        val expected = emptyList<Option.Id>()
+
+        // When
+        holder.pick(BUILD)
+        table.advanceUntilIdle()
+        val actual = answers.asked.map { it.first }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the pick whose details are open, given from inside them, is answered`() {
+        // Given
+        val answers = WatchedAnswers()
+        val cleric = theReadyHeroes.choices.first()
+        val holder = aHeroMadeFrom(makingAHero("creation-ways-in", mapOf(cleric.option to "creation-review")), answers)
+        holder.showDetails(cleric)
+        val expected = listOf(cleric.option)
+
+        // When
+        holder.pick(cleric.option)
+        table.advanceUntilIdle()
+        val actual = answers.asked.map { it.first }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the pick given from inside its details puts them away at once`() {
+        // Given
+        val cleric = theReadyHeroes.choices.first()
+        val holder = aHeroMadeFrom(makingAHero("creation-ways-in", mapOf(cleric.option to "creation-review")))
+        holder.showDetails(cleric)
+        val expected: PlayScreen.Open? = null
+
+        // When
+        holder.pick(cleric.option)
+        val actual = holder.screen.value.open
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an answer pressed while the journal is open is not given`() {
+        // Given
+        val answers = WatchedAnswers()
+        val holder = aHeroMadeFrom(makingAHero("creation-ways-in", mapOf(BUILD to "creation-species")), answers)
+        holder.toggleJournal()
         val expected = emptyList<Option.Id>()
 
         // When

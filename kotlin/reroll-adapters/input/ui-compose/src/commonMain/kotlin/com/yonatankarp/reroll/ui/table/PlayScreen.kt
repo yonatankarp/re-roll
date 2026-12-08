@@ -81,7 +81,11 @@ data class PlayScreen(
         /** The question whether to take [choice], which ends the adventure while another choice carries it on. */
         data class EndingEarly(val choice: ChoiceGroup.Choice) : Open
 
-        /** The details of [choice], a pick of making a character, in their drawer. */
+        /**
+         * The details of [choice], a pick of making a character, in their drawer. They open only while nothing else is
+         * open over the page, so never over the journal or a question; that pick given from inside them answers it and
+         * puts them away, and the next session shown puts them away too.
+         */
         data class Details(val choice: Creation.Choice) : Open
     }
 

@@ -35,6 +35,7 @@ classDiagram
         +endsEarly: Set#lt;Option.Id#gt;
         +leads: List#lt;Lead#gt;
         +lines: List#lt;Line#gt;
+        +making: Creation?
         +numbered: List#lt;ChoiceGroup.Choice#gt;
         +of(session: Session)$ Page
         +party: List#lt;Sheet#gt;

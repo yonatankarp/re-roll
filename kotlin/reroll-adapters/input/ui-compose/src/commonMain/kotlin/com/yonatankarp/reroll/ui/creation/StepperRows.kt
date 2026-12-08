@@ -39,7 +39,7 @@ internal fun StepperRows(steppers: Creation.Steppers, onPick: (Option.Id) -> Uni
                     row.note?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                 }
                 Sign(MINUS, "$LOWER ${row.label}", row.minus, onPick)
-                Text(row.value, Modifier.widthIn(min = Sizes.fingertip * 2), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+                Text(row.value, Modifier.widthIn(min = Sizes.stepperValue), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
                 Sign(PLUS, "$RAISE ${row.label}", row.plus, onPick)
             }
         }

@@ -73,16 +73,27 @@ class BuildStepTest {
     }
 
     @Test
-    fun `a pick the hero has is checked, and the one suggested carries its badge whether had or not`() = inADesktopWindow {
+    fun `a pick the hero has is checked and one it has not is not`() = inADesktopWindow {
         // Given
         setContent { aCreationStep(theSkills) }
-        val expected = listOf(ToggleableState.On to false, ToggleableState.Off to true)
+        val expected = listOf(ToggleableState.On, ToggleableState.Off)
 
         // When
-        val insight = onNode(hasText("Insight") and isOn()).fetchSemanticsNode()
-        val perception = onNode(hasText("Perception")).fetchSemanticsNode()
-        val actual = listOf(insight, perception).map { node ->
-            node.config[SemanticsProperties.ToggleableState] to node.config[SemanticsProperties.Text].any { it.text == SUGGESTED }
+        val actual = listOf("Investigation", "Medicine").map { onNode(hasText(it)).fetchSemanticsNode().config[SemanticsProperties.ToggleableState] }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a pick suggested carries its badge whether the hero has it or not, and one not suggested has none`() = inADesktopWindow {
+        // Given
+        setContent { aCreationStep(theSkills) }
+        val expected = listOf(true, true, false)
+
+        // When
+        val actual = listOf("Investigation", "Perception", "Medicine").map { label ->
+            onNode(hasText(label)).fetchSemanticsNode().config[SemanticsProperties.Text].any { it.text == SUGGESTED }
         }
 
         // Then

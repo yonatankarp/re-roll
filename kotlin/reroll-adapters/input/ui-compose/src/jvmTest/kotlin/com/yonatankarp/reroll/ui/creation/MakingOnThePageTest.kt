@@ -1,9 +1,13 @@
 package com.yonatankarp.reroll.ui.creation
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -24,6 +28,7 @@ import com.yonatankarp.reroll.ui.fixtures.WatchedAnswers
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.inATabletWindow
 import com.yonatankarp.reroll.ui.fixtures.makingAHero
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.tagged
@@ -44,6 +49,8 @@ class MakingOnThePageTest {
 
     private val strength = "Carries Battleaxe, Heavy Crossbow, Chain Mail, Shield, Gaming Set"
 
+    private val dwarfFighter = "Level 1 Dwarf Fighter · Soldier"
+
     @Test
     fun `on a desktop the hero being made takes the left page in place of the painting`() = inADesktopWindow {
         // Given
@@ -58,13 +65,76 @@ class MakingOnThePageTest {
     }
 
     @Test
+    fun `on a desktop the hero being made is drawn once, with nothing to fold`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theStep("creation-species")) }
+        val expected = 1 to 0
+
+        // When
+        val actual = onAllNodesWithText(dwarfFighter).fetchSemanticsNodes().size to
+            onAllNodesWithContentDescription(YOUR_HERO).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a desktop the hero's scores are read on its card`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theStep("creation-species")) }
+        val expected = listOf("17 (+3)", "15 (+2)", "13 (+1)", "8 (-1)", "12 (+1)", "10 (+0)")
+
+        // When
+        val actual = expected.filter { onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a tablet the hero being made is folded above the step, its title in view`() = inATabletWindow {
+        // Given
+        setContent { aPlay(theStep("creation-species"), WidthClass.Tablet) }
+        val expected = true to false
+
+        // When
+        val actual = onAllNodesWithText(dwarfFighter).fetchSemanticsNodes().isNotEmpty() to
+            onAllNodesWithText("• $strength").fetchSemanticsNodes().isNotEmpty()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a pick pressed on the next step while it still comes in is not given`() = inADesktopWindow {
+        // Given
+        val given = mutableListOf<Option.Id>()
+        var screen by mutableStateOf(theStep("creation-species"))
+        setContent { aPlay(screen, onPick = { given += it }) }
+        waitForIdle()
+        mainClock.autoAdvance = false
+        val expected = emptyList<Option.Id>()
+
+        // When
+        screen = theStep("creation-class")
+        mainClock.advanceTimeByFrame()
+        mainClock.advanceTimeByFrame()
+        onNodeWithText("Barbarian").performClick()
+        mainClock.advanceTimeByFrame()
+        val actual = given.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `on a phone the hero being made is folded above the step, its title in view`() = onAPhone {
         // Given
         setContent { aPlay(theStep("creation-species"), WidthClass.Phone) }
         val expected = true to false
 
         // When
-        val actual = onAllNodesWithText("Level 1 Dwarf Fighter · Soldier").fetchSemanticsNodes().isNotEmpty() to
+        val actual = onAllNodesWithText(dwarfFighter).fetchSemanticsNodes().isNotEmpty() to
             onAllNodesWithText("• $strength").fetchSemanticsNodes().isNotEmpty()
 
         // Then

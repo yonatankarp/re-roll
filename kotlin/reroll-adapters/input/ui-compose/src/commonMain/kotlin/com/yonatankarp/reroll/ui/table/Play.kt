@@ -67,7 +67,7 @@ import com.yonatankarp.reroll.ui.look.Sizes
  * view and pressable. While the story goes on the run is saved by Save or Ctrl+S (⌘S on a Mac), what came of it, or of
  * an autosave that failed, said under the title, and started again by Restart, asked first, the question saying
  * whether the run stays in the saves; the questions of leaving and of starting again are asked over the page when the
- * screen has them open. A step of making a character is drawn in place of the choices, the hero being made on the
+ * screen has them open. A step of making a hero is drawn in place of the choices, the hero being made on the
  * left page of a desktop, and a pick's details in a drawer. What the player does is sent up to [intents], which decides
  * what is taken.
  * The page takes the keyboard's focus as each page is shown, so the number keys work without a click, and takes no
@@ -82,9 +82,9 @@ fun Play(
     onMenu: () -> Unit,
 ) {
     val page = screen.page
-    // A step of making a character changes with each pick, so the page turns, and takes the keyboard back, only as the
-    // step does, and a player pressing + again finds the focus where they left it.
-    val leaf = page?.creation?.heading ?: page
+    // A step of making a hero changes with each pick, so the page turns, and takes the keyboard back, only as the step
+    // does, and a player pressing + again finds the focus where they left it. Any other page turns as it changes.
+    val leaf = page?.making?.heading ?: page
     val turn = turnOf(leaf)
     val pick: (ChoiceGroup.Choice) -> Unit = { if (turn.value == 1f) intents.choose(it) }
     val give: (Option.Id) -> Unit = { if (turn.value == 1f) intents.pick(it) }
@@ -123,7 +123,7 @@ fun Play(
             WidthClass.Desktop -> Row(Modifier.widthIn(max = Sizes.page).fillMaxHeight().padding(Sizes.margin)) {
                 // An ending's title heads the right page, so the painting's caption is the scene's only while it goes on. A
                 // hero being made takes the left page while it is.
-                when (val hero = page?.creation?.hero) {
+                when (val hero = page?.making?.hero) {
                     null -> LeftPage(screen, page?.takeIf { it.closing == null }?.title, Modifier.weight(1f).fillMaxHeight())
                     else -> Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState())) { HeroCard(hero) }
                 }
@@ -173,7 +173,7 @@ fun Play(
  * The page the story is read on: the adventure's title with the page's buttons beside it, in a row [heading] is laid on,
  * or under it on a phone, wrapping there when they do not fit on one line, what came of the last save, the lines told,
  * then, kept in view below them, the refusal of the last answer and the choices, or how the story ended, these coming
- * in as [turning] has them; in place of the choices, a step of making a character, its presses given to [onPick].
+ * in as [turning] has them; in place of the choices, a step of making a hero, its presses given to [onPick].
  */
 @Composable
 private fun ColumnScope.Leaf(
@@ -235,7 +235,7 @@ private fun ColumnScope.Leaf(
                 choices = {
                     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
                         when (val closing = page.closing) {
-                            null -> when (val creation = page.creation) {
+                            null -> when (val creation = page.making) {
                                 null -> ChoiceList(page.choices, page.endsEarly, onChoose)
                                 else -> CreationStep(creation, screen.making, width, onPick, intents::lookAt, intents::showDetails)
                             }

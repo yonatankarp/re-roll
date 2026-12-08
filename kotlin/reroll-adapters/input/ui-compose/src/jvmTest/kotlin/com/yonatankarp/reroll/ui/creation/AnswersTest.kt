@@ -7,8 +7,8 @@ import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The answers a step of making a hero shows, wherever on it they are drawn, as recorded from the goblin ambush or
-// built by hand where no recording holds them.
+// The answers a step of making a hero draws, and no others, as recorded from the goblin ambush or built by hand where
+// no recording holds them.
 class AnswersTest {
     private fun ids(vararg ids: String) = ids.map(Option::Id).toSet()
 
@@ -112,6 +112,66 @@ class AnswersTest {
 
         // When
         val actual = aStep(doors = listOf(readyHeroes, aQuestion)).answers
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a door that answers at once shows its answer, though no pick of the step repeats it`() {
+        // Given
+        val build = Option.Id("build")
+        val expected = setOf(build)
+
+        // When
+        val actual = aStep(doors = listOf(Creation.Door("Build it myself", "Every choice is yours.", build, emptyList(), null))).answers
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a door that answers at once is never opened, so the picks behind it are not shown`() {
+        // Given
+        val build = Option.Id("build")
+        val dara = Creation.Choice(Option.Id("srd52:pregen/cleric"), "Human Cleric", null, null, selected = false, recommended = false)
+        val expected = setOf(build)
+
+        // When
+        val actual = aStep(doors = listOf(Creation.Door("Build it myself", "Every choice is yours.", build, listOf(dara), null))).answers
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `while there are ways in, a pick of the step's own behind no door is not shown`() {
+        // Given
+        val build = Option.Id("build")
+        val arcana = Creation.Choice(Option.Id("arcana"), "Arcana", "Intelligence", null, selected = false, recommended = false)
+        val expected = setOf(build)
+
+        // When
+        val actual = aStep(
+            doors = listOf(Creation.Door("Build it myself", "Every choice is yours.", build, emptyList(), null)),
+            choices = listOf(arcana),
+        ).answers
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a door that asks a question shows the picks its answers lead to, not picks of its own`() {
+        // Given
+        val dara = Creation.Choice(Option.Id("srd52:pregen/cleric"), "Human Cleric", null, null, selected = false, recommended = false)
+        val bruni = Creation.Choice(Option.Id("ready:srd52:class/fighter"), "Bruni Ironhold", null, null, selected = false, recommended = true)
+        val upClose = Creation.Question.Answer("Up close", "In the thick of the fight.", listOf(bruni))
+        val aQuestion = Creation.Door("Answer a question", "Say how you like to play.", null, listOf(dara), Creation.Question("How do you like to play?", listOf(upClose)))
+        val expected = setOf(bruni.option)
+
+        // When
+        val actual = aStep(doors = listOf(aQuestion)).answers
 
         // Then
         assertEquals(expected, actual)

@@ -30,8 +30,8 @@ val ACCEPT = Option.Id("accept")
 /**
  * A session of making a hero on the old road, standing at the moment of the goblin ambush recorded as [at]: it shows
  * that moment's step of making, or [creation] in its place, the scene saying to choose a character while there are ways
- * in and to make one after; its choices are the recorded decision's options, as a session lists them, though the step
- * is drawn in their place. Answering an option [ways] names walks on to the moment it names, the walk along the road
+ * in and to make one after; its choices are the recorded decision's options, as a session lists them, each under the
+ * label of the step's own pick for it where there is one, though a step of making a hero is drawn in their place. Answering an option [ways] names walks on to the moment it names, the walk along the road
  * one way further; any other is refused. The rest is the [walk]'s.
  */
 data class HeroInTheMaking(
@@ -45,7 +45,11 @@ data class HeroInTheMaking(
     override val lines: List<Line> get() = listOf(Line(Line.Kind.Scene, scene))
 
     override val choices: List<ChoiceGroup>
-        get() = listOf(ChoiceGroup(null, RecordedView.of(at).decision.options.map { ChoiceGroup.Choice(it, it.value, null) }))
+        get() = listOf(
+            ChoiceGroup(null, RecordedView.of(at).decision.options.map { option -> ChoiceGroup.Choice(option, labelOf(option), null) }),
+        )
+
+    private fun labelOf(option: Option.Id): String = creation.choices.find { it.option == option }?.label ?: option.value
 
     override fun answer(option: Option.Id): Answered =
         ways[option]?.let { Answered.Next(HeroInTheMaking(it, ways, walk = walk.walkedTo("road"))) }

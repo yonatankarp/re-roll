@@ -1,11 +1,15 @@
 package com.yonatankarp.reroll.ui
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
@@ -375,6 +379,7 @@ class CreationPicturesTest {
         waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText(BEGIN).performClick()
         waitUntil { onAllNodesWithText(creation.heading).fetchSemanticsNodes().isNotEmpty() }
+        pointerAway()
     }
 
     private fun ComposeUiTest.askedTheQuestion() {
@@ -396,11 +401,18 @@ class CreationPicturesTest {
         atTheReadyHeroes()
         onNodeWithContentDescription("Details of Human Fighter").performScrollTo().performClick()
         waitUntil { onAllNodesWithText("Gear: Longsword", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        pointerAway()
     }
 
     private fun ComposeUiTest.press(label: String, then: String) {
         onNodeWithText(label).performClick()
         waitUntil { onAllNodesWithText(then).fetchSemanticsNodes().isNotEmpty() }
+        pointerAway()
+    }
+
+    /** Takes the pointer off whatever it last pressed, so no control is drawn as hovered in the picture. */
+    private fun ComposeUiTest.pointerAway() {
+        onAllNodes(isRoot()).onFirst().performMouseInput { moveTo(Offset.Zero) }
         waitForIdle()
     }
 

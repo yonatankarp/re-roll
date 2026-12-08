@@ -44,7 +44,7 @@ import kotlin.time.Clock
  * by another tab or by closing the journal, so the clues found since are marked as new. Each session shown is followed
  * by [accompanist], if the game is heard, told whether the run was just begun, and told when the run is left, as the
  * holder is cleared. A press while a character is made is answered as a choice is, and where the player looks among
- * the ways in is kept until the next session is shown. It is a ViewModel, kept by its navigation entry, and its
+ * the ways in, and a pick's details, are kept until the next session is shown. It is a ViewModel, kept by its navigation entry, and its
  * fields beside the screen are only read and changed on the thread [scope] works on, as the screen is.
  */
 class PlayHolder(
@@ -152,12 +152,22 @@ class PlayHolder(
         afterAnswer { session?.let { restartFrom(it) } }
     }
 
-    // A press of the step shown is given as a choice is, and only an answer that step shows, so one meant for the step
-    // before is never given.
+    // A press of the step shown is given as a choice is, and only an answer that step draws, so one meant for the step
+    // before is never given. Nothing is given while anything is open over the page but a pick's details, and from
+    // inside them only that pick, which puts them away.
     override fun pick(option: Option.Id) {
         val screen = shown.value
         val creation = screen.page?.creation ?: return
-        if (screen.open == null && option in creation.answers) answer(option)
+        val open = screen.open
+        val taken = when (open) {
+            null -> true
+            is PlayScreen.Open.Details -> open.choice.option == option
+            PlayScreen.Open.Party, PlayScreen.Open.Journal, PlayScreen.Open.Leaving, PlayScreen.Open.Restarting,
+            is PlayScreen.Open.EndingEarly -> false
+        }
+        if (!taken || option !in creation.answers) return
+        if (open != null) shown.update { it.copy(open = null) }
+        answer(option)
     }
 
     override fun lookAt(making: Making) {

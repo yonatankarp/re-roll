@@ -80,6 +80,9 @@ object Sizes {
     /** The width of the number before a choice. */
     val number = 28.dp
 
+    /** The least width of a stepper's value, so its buttons line up from row to row. */
+    val stepperValue = 96.dp
+
     /** How far a card stands off the page. */
     val cardLift = 2.dp
 
