@@ -1,4 +1,4 @@
-# The Kotlin desktop game's installers (kotlin/app/desktop), each built on its own OS by Compose's packaging: a DMG for
+# The Kotlin desktop game's installers (kotlin/reroll-app/desktop), each built on its own OS by Compose's packaging: a DMG for
 # Apple silicon and one for Intel Macs, an MSI for Windows, a DEB and an RPM for Linux. None is signed by Apple or
 # Microsoft; the release notes say how to open them. latest.json lists each installer's SHA-256 and size, and is signed
 # with the game's own update key, an Ed25519 key kept as the RE_ROLL_UPDATE_KEY secret of the release environment, into
@@ -49,17 +49,17 @@ jobs:
         include:
           - os: macos-latest
             platform: darwin-aarch64
-            tasks: :app:desktop:packageDmg
+            tasks: :reroll-app:desktop:packageDmg
           - os: macos-15-intel
             platform: darwin-x86_64
-            tasks: :app:desktop:packageDmg
+            tasks: :reroll-app:desktop:packageDmg
           - os: windows-latest
             platform: windows-x86_64
-            tasks: :app:desktop:packageMsi
+            tasks: :reroll-app:desktop:packageMsi
           # The oldest supported Ubuntu, so the DEB runs on older systems too.
           - os: ubuntu-22.04
             platform: linux-x86_64
-            tasks: :app:desktop:packageDeb :app:desktop:packageRpm
+            tasks: :reroll-app:desktop:packageDeb :reroll-app:desktop:packageRpm
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     defaults:
@@ -82,7 +82,7 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           mkdir dist
-          for file in kotlin/app/desktop/build/compose/binaries/main/{dmg,msi,deb,rpm}/*; do
+          for file in kotlin/reroll-app/desktop/build/compose/binaries/main/{dmg,msi,deb,rpm}/*; do
             [ -f "$file" ] && cp "$file" "dist/Re-roll-$VERSION-${{ matrix.platform }}.${file##*.}"
           done
           ls -l dist
@@ -154,7 +154,7 @@ jobs:
           key="$RUNNER_TEMP/update-key.pem"
           printf '%s\n' "$RE_ROLL_UPDATE_KEY" > "$key"
           # The key's public half must be the one built into the game, or every installed copy would refuse this release.
-          built_in=$(sed -n 's/^internal const val RELEASE_KEY = "\(.*\)"$/\1/p' kotlin/app/desktop/src/jvmMain/kotlin/com/yonatankarp/reroll/desktop/Updates.kt)
+          built_in=$(sed -n 's/^internal const val RELEASE_KEY = "\(.*\)"$/\1/p' kotlin/reroll-app/desktop/src/jvmMain/kotlin/com/yonatankarp/reroll/desktop/Updates.kt)
           signing=$(openssl pkey -in "$key" -pubout -outform DER | base64 -w0)
           if [ -z "$built_in" ] || [ "$built_in" != "$signing" ]; then
             rm "$key"

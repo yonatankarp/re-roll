@@ -1,0 +1,32 @@
+# `headless`
+
+The classes of `com.yonatankarp.reroll.headless`, in `reroll-app/headless`. Generated from the compiled classes by `./gradlew :reroll-tools:architecture:generate`, and checked by
+`./gradlew check`; do not edit. How to read it:
+[architecture.md, section 5](../../../architecture.md#5-level-4-classes).
+
+```mermaid
+classDiagram
+    class `Bound`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
+        <<sealed interface>>
+    }
+    class `Bound.Ready`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
+        +records: SystemRecords#lt;S, F, R, E, V#gt;
+        +system: GameSystem#lt;S, C, N, F, E, P, V, R#gt;
+        +view: SystemView#lt;S, F, R, V#gt;
+    }
+    class `Bound.Refused`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
+        +issues: List#lt;Issue#gt;
+    }
+    class `LibraryWords` {
+        +hero(pregen: Pregen.Id) String?
+        +name(entry: ContentId) String?
+        +text(entry: ContentId) String?
+    }
+    class `NumberedSeeds` {
+        +next() Seed
+    }
+    `Bound` <|.. `Bound.Ready` : Bound#lt;S, C, N, F, E, P, V, R#gt;
+    `Bound` <|.. `Bound.Refused` : Bound#lt;S, C, N, F, E, P, V, R#gt;
+    `ContentWords` <|.. `LibraryWords`
+    `SeedSource` <|.. `NumberedSeeds`
+```

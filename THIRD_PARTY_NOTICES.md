@@ -17,7 +17,7 @@ Re-roll is licensed under the GNU General Public License, version 3 or later (se
 
 ## Music, sounds and art
 
-Each file's credit, from the `credits.json` beside it (`engine/shell/sounds/credits.json`, `plugins/adventures/goblin-ambush/assets/credits.json`, `plugins/adventures/haunted-house/assets/credits.json`, `plugins/systems/dnd5.5e/ui/sounds/credits.json`, `kotlin/adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/credits.json`). CC0 1.0 is at https://creativecommons.org/publicdomain/zero/1.0/, CC BY 3.0 at https://creativecommons.org/licenses/by/3.0/ and CC BY 4.0 at https://creativecommons.org/licenses/by/4.0/, and PD is the public domain.
+Each file's credit, from the `credits.json` beside it (`engine/shell/sounds/credits.json`, `plugins/adventures/goblin-ambush/assets/credits.json`, `plugins/adventures/haunted-house/assets/credits.json`, `plugins/systems/dnd5.5e/ui/sounds/credits.json`, `kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/credits.json`). CC0 1.0 is at https://creativecommons.org/publicdomain/zero/1.0/, CC BY 3.0 at https://creativecommons.org/licenses/by/3.0/ and CC BY 4.0 at https://creativecommons.org/licenses/by/4.0/, and PD is the public domain.
 
 | File | Title | Author | Licence | Source | Changes |
 | --- | --- | --- | --- | --- | --- |
@@ -64,11 +64,11 @@ Each file's credit, from the `credits.json` beside it (`engine/shell/sounds/cred
 | plugins/systems/dnd5.5e/ui/sounds/legendary.ogg | impactBell_heavy_000 from Impact Sounds | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/impact-sounds | peak-normalised, re-encoded to mono Opus, with an AAC copy |
 | plugins/systems/dnd5.5e/ui/sounds/lair.ogg | impactMining_000 from Impact Sounds | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/impact-sounds | peak-normalised, re-encoded to mono Opus, with an AAC copy |
 | plugins/systems/dnd5.5e/ui/sounds/coins.ogg | handleCoins from RPG Audio | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/rpg-audio | peak-normalised, re-encoded to mono Opus, with an AAC copy |
-| kotlin/adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/music-explore.ogg | Suonatore di Liuto | Kevin MacLeod (incompetech.com) | CC-BY-4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400023 | the first 100 seconds, loudness-normalised and faded in and out, re-encoded to Opus |
-| kotlin/adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/music-tension.ogg | Gathering Darkness | Kevin MacLeod (incompetech.com) | CC-BY-4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100849 | the first 100 seconds, loudness-normalised and faded in and out, re-encoded to Opus |
-| kotlin/adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/victory.ogg | jingles_PIZZI12 from Music Jingles | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/music-jingles | peak-normalised, re-encoded to mono Opus |
-| kotlin/adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/defeat.ogg | jingles_PIZZI01 from Music Jingles | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/music-jingles | peak-normalised, re-encoded to mono Opus |
-| kotlin/adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/page.ogg | bookFlip2 from RPG Audio | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/rpg-audio | peak-normalised, re-encoded to mono Opus |
+| kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/music-explore.ogg | Suonatore di Liuto | Kevin MacLeod (incompetech.com) | CC-BY-4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400023 | the first 100 seconds, loudness-normalised and faded in and out, re-encoded to Opus |
+| kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/music-tension.ogg | Gathering Darkness | Kevin MacLeod (incompetech.com) | CC-BY-4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100849 | the first 100 seconds, loudness-normalised and faded in and out, re-encoded to Opus |
+| kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/victory.ogg | jingles_PIZZI12 from Music Jingles | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/music-jingles | peak-normalised, re-encoded to mono Opus |
+| kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/defeat.ogg | jingles_PIZZI01 from Music Jingles | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/music-jingles | peak-normalised, re-encoded to mono Opus |
+| kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/page.ogg | bookFlip2 from RPG Audio | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/rpg-audio | peak-normalised, re-encoded to mono Opus |
 
 ## npm packages
 

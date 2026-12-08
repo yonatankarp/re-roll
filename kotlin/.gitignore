@@ -3,4 +3,4 @@ build/
 .kotlin/
 local.properties
 # The UI's saves package, which the root's saves/ (the old game's save folder) would hide.
-!adapters/input/ui-compose/src/*/kotlin/com/yonatankarp/reroll/ui/saves/
+!reroll-adapters/input/ui-compose/src/*/kotlin/com/yonatankarp/reroll/ui/saves/
