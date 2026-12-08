@@ -1,0 +1,30 @@
+package com.yonatankarp.reroll.ui.fixtures
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import com.yonatankarp.reroll.application.port.input.shown.Creation
+import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.ui.creation.CreationStep
+import com.yonatankarp.reroll.ui.creation.Making
+import com.yonatankarp.reroll.ui.frame.WidthClass
+import com.yonatankarp.reroll.ui.look.BookTheme
+
+/**
+ * The step [creation] of making a hero drawn at [width] in the book's look, scrolled as the page scrolls it, the ways
+ * in looked at as [making] says, each answer pressed sent to [onPick], each look among the ways in to [onLook] and each
+ * pick's details asked for to [onDetails].
+ */
+@Composable
+fun aCreationStep(
+    creation: Creation,
+    making: Making = Making.AllWaysIn,
+    width: WidthClass = WidthClass.Desktop,
+    onPick: (Option.Id) -> Unit = {},
+    onLook: (Making) -> Unit = {},
+    onDetails: (Creation.Choice) -> Unit = {},
+) = BookTheme {
+    Column(Modifier.verticalScroll(rememberScrollState())) { CreationStep(creation, making, width, onPick, onLook, onDetails) }
+}

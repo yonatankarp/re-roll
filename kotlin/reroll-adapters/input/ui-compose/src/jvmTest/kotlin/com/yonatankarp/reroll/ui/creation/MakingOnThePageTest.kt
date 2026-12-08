@@ -1,0 +1,188 @@
+package com.yonatankarp.reroll.ui.creation
+
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
+import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.ui.fixtures.BEGIN
+import com.yonatankarp.reroll.ui.fixtures.HeroInTheMaking
+import com.yonatankarp.reroll.ui.fixtures.RecordedView
+import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
+import com.yonatankarp.reroll.ui.fixtures.TheGame
+import com.yonatankarp.reroll.ui.fixtures.WatchedAnswers
+import com.yonatankarp.reroll.ui.fixtures.aPlay
+import com.yonatankarp.reroll.ui.fixtures.aShelfOf
+import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.makingAHero
+import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.tagged
+import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
+import com.yonatankarp.reroll.ui.fixtures.titleOf
+import com.yonatankarp.reroll.ui.frame.WidthClass
+import com.yonatankarp.reroll.ui.table.PAINTING
+import com.yonatankarp.reroll.ui.table.Page
+import com.yonatankarp.reroll.ui.table.PlayScreen
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// Making a hero on the game screen: the step in place of the choices, the hero beside it, a pick's details in a
+// drawer, and the keys.
+@OptIn(ExperimentalTestApi::class)
+class MakingOnThePageTest {
+    private fun theStep(at: String, open: PlayScreen.Open? = null) = theOldRoadOn(Page.of(HeroInTheMaking(at)), open = open)
+
+    private val strength = "Carries Battleaxe, Heavy Crossbow, Chain Mail, Shield, Gaming Set"
+
+    @Test
+    fun `on a desktop the hero being made takes the left page in place of the painting`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theStep("creation-species")) }
+        val expected = true to 0
+
+        // When
+        val actual = onAllNodesWithText("• $strength").fetchSemanticsNodes().isNotEmpty() to tagged(PAINTING)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone the hero being made is folded above the step, its title in view`() = onAPhone {
+        // Given
+        setContent { aPlay(theStep("creation-species"), WidthClass.Phone) }
+        val expected = true to false
+
+        // When
+        val actual = onAllNodesWithText("Level 1 Dwarf Fighter · Soldier").fetchSemanticsNodes().isNotEmpty() to
+            onAllNodesWithText("• $strength").fetchSemanticsNodes().isNotEmpty()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone the hero being made unfolds by its button`() = onAPhone {
+        // Given
+        setContent { aPlay(theStep("creation-species"), WidthClass.Phone) }
+        val expected = true
+
+        // When
+        onNodeWithContentDescription(YOUR_HERO).performScrollTo().performClick()
+        val actual = onAllNodesWithText("• $strength").fetchSemanticsNodes().isNotEmpty()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the step is drawn under the scene's words`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theStep("creation-ways-in")) }
+        val expected = listOf("hoose your character.", "Who will you play?")
+
+        // When
+        val actual = expected.sortedBy { onAllNodesWithText(it, substring = true)[0].fetchSemanticsNode().positionInRoot.y }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `no number key gives an answer while a hero is made`() = inADesktopWindow {
+        // Given
+        val chosen = mutableListOf<ChoiceGroup.Choice>()
+        val given = mutableListOf<Option.Id>()
+        setContent { aPlay(theStep("creation-species"), onChoose = { chosen += it }, onPick = { given += it }) }
+        waitForIdle()
+        val expected = 0
+
+        // When
+        onAllNodes(isRoot()).onFirst().performKeyInput { pressKey(Key.One) }
+        onAllNodes(isRoot()).onFirst().performKeyInput { pressKey(Key.Two) }
+        val actual = chosen.size + given.size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a pick pressed once the page has come in is sent up`() = inADesktopWindow {
+        // Given
+        val given = mutableListOf<Option.Id>()
+        setContent { aPlay(theStep("creation-species"), onPick = { given += it }) }
+        waitForIdle()
+        val expected = listOf(Option.Id("species:srd52:species/elf"))
+
+        // When
+        onNodeWithText("Elf").performScrollTo().performClick()
+        val actual = given.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a pick's details are read in their drawer, headed by its label`() = inADesktopWindow {
+        // Given
+        val fighter = RecordedView.of("creation-ways-in").creation.doors[0].choices[1]
+        setContent { aPlay(theStep("creation-ways-in", PlayScreen.Open.Details(fighter))) }
+        val expected = listOf("Human Fighter", "Hollis Brand · Level 1 · Soldier", "STR 15", "Gear: Longsword, Shortbow, Chain Mail, Shield")
+
+        // When
+        val actual = expected.filter { onAllNodesWithText(it, substring = true).fetchSemanticsNodes().isNotEmpty() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a pick's details are put away by their Close`() = inADesktopWindow {
+        // Given
+        var closed = 0
+        val fighter = RecordedView.of("creation-ways-in").creation.doors[0].choices[1]
+        setContent { aPlay(theStep("creation-ways-in", PlayScreen.Open.Details(fighter)), onClose = { closed++ }) }
+        val expected = 1
+
+        // When
+        onNodeWithText("Close").performClick()
+        val actual = closed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a score raised by the keyboard keeps the focus on its plus, so it can be raised again`() = inADesktopWindow {
+        // Given
+        val raise = Option.Id("scores:str=8,dex=14,con=13,int=15,wis=12,cha=10")
+        val answers = WatchedAnswers()
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), starts = makingAHero("creation-abilities", mapOf(raise to "creation-abilities")), answers = answers) }
+        onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
+        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithText(BEGIN).performClick()
+        waitUntil { onAllNodesWithText("Raising one score swaps it with the next.").fetchSemanticsNodes().isNotEmpty() }
+        val dexterity = onNodeWithContentDescription("$RAISE Dexterity").performScrollTo()
+        dexterity.requestFocus()
+        val expected = listOf(raise) to true
+
+        // When
+        dexterity.performKeyInput { pressKey(Key.Enter) }
+        waitUntil { answers.asked.isNotEmpty() }
+        waitForIdle()
+        val actual = answers.asked.map { it.first } to dexterity.fetchSemanticsNode().config[SemanticsProperties.Focused]
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

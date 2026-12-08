@@ -1,9 +1,10 @@
 package com.yonatankarp.reroll.ui.table
 
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.ui.creation.CreationIntents
 
 /** What the player does on the game screen, sent up from what it draws to whatever holds its state. */
-interface PlayIntents {
+interface PlayIntents : CreationIntents {
     /** Takes [choice], by a press, a tap or its number key. */
     fun choose(choice: ChoiceGroup.Choice)
 

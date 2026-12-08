@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.ui.table
 
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
@@ -11,7 +12,8 @@ import com.yonatankarp.reroll.kernel.decision.Option
  * One page of a run as the session gives it: the [lines] told since the last answer, the [choices] in the groups they
  * are drawn under, those that end the adventure early ([endsEarly]), the words for how it ended once it has
  * ([closing]), the party's sheets ([party]), the title of the scene the story stands in ([title]), and for the journal
- * the [story] told since the run began, its newest [STORY_KEPT] lines, and the [leads] found.
+ * the [story] told since the run began, its newest [STORY_KEPT] lines, and the [leads] found. A step of making a
+ * character ([creation]) is drawn in place of the choices, which it leaves empty, so no number key picks one unseen.
  */
 data class Page(
     val lines: List<Line>,
@@ -22,6 +24,7 @@ data class Page(
     val title: String?,
     val story: List<Line> = emptyList(),
     val leads: List<Lead> = emptyList(),
+    val creation: Creation? = null,
 ) {
     /** Every choice in the order drawn, so the first is numbered 1 whatever group it is in. */
     val numbered: List<ChoiceGroup.Choice> get() = choices.flatMap { it.choices }
@@ -38,13 +41,14 @@ data class Page(
             val scene = session.scene?.takeIf { session.lines.none { it.kind == Line.Kind.Scene } }
             return Page(
                 listOfNotNull(scene?.let { Line(Line.Kind.Scene, it) }) + session.lines,
-                session.choices,
+                if (session.creation == null) session.choices else emptyList(),
                 session.endsEarly,
                 session.ended?.let { Closing.of(it, session.ending, session.playerDied) },
                 session.party,
                 session.sceneTitle,
                 session.story.takeLast(STORY_KEPT),
                 session.leads,
+                session.creation,
             )
         }
     }
