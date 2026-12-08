@@ -5578,6 +5578,49 @@ Oracle (D30): `<scratchpad>/d30/oracle-dnd-d30.ts`, the old bot's loop traced on
 each decision, its options marked as rests, scene actions or hidden, the option taken, the rolls, and the ending.
 `random.out`, `smart.out` and `smart40.out` are its runs.
 
+D30f, the D&D black-box cases (as built, 2026-12-08). `app/headless`'s jvmTest reads the cases of either pack
+(`Case.of(pack, adventure, name)`) and plays the 17 D&D cases through the black box over `dndAdventures`, with each
+use case wrapped so the test sees the session behind each screen (`SessionWatch`, `WatchedStart`, `WatchedAnswers`,
+`WatchedLoads`, `WatchedCases`). Passing and kept: the D&D cases kept are those the corpus lists, under the runner's
+contract (`DndBlackBoxCorpusTest`); every pick by place names the choice the recorded screen numbered there, in the
+black box's numbering, in the view's drawing and as the box answered it (all such picks fall on the character choice,
+where the three orders agree); and U7's check, on every screen of all 36 cases of both packs, that the view draws each
+option of the decision once and no other (`ShownChoicesTest`, with a guard that the session checked is the one the
+screen shows); and every command of every D&D case shows a screen, none stopping its case. No case is compared screen for
+screen yet, since none matches past its first screen:
+The counts below were measured at 2345dcc8, before D30d; the party line after it.
+- Black box, engine (coordinator's decision owed): `Screen.choices` is `pending.options`, its labels and its order. D&D's
+  raw labels are not the words shown (`Ready hero: srd52:class/barbarian` against `Ready hero: Barbarian`), so the
+  first screen of all 17 cases differs on labels alone, and the recorded numbering is the view's: the shop lists
+  Leave last in the recordings (`random-normal-bot-2`, steps 35 to 37) and first in both `pending` and `DndView`, and a
+  fight turn's options are grouped by heading in the view and not in `pending` (63 screens). The fix belongs in
+  `adapters/input/blackbox`: choices, `Pick.Place` and `Pick.Text` read from `session.choices`.
+- Card and combat: every D&D screen records `shown.card` and `shown.combat`, which `Screen` lacks (U8, U9). Not read.
+- Rests and sheet actions in scenes (S10, not built): the recorded scene offers `rest:short`, `rest:long`, `stow:…`,
+  `drink:…`, `attune:…` and rituals (`cast:<actor>:spell:…`); none is offered here, so their small print ("Spend Hit
+  Dice to heal", "Restore HP, Hit Dice and spell slots", an item's text) has nothing to word. Owed with S10. The old
+  screen also listed a gear decision's sheet actions a second time after its options.
+- Small print owed, which the view could word from what exists (not built here, coordinator's decision): a
+  shop's price (recorded label `Buy Dagger`, small print `2 gp`; here the price is in the label), a skill's ability at
+  a level-up pick (`Arcana`, small print `Intelligence`).
+- Prompts not worded: `Round 1: player's turn` against `Corin Vale's turn`, `Where does player aim
+  spell:srd52:spell/sleep?` against `Where does Corin Vale aim Sleep?`.
+- Party: since D30d the companions are made as recorded (`Goliath Ranger 1 · Soldier`), but titled by id
+  (`companion-1` against `Sera`).
+- A ready hero's confirmation offers `at:species`, `at:class`, `at:background` and `at:abilities`, which the old one did
+  not.
+- Fights: Alert's Initiative swap is not asked (D30c's gap 2), so the cases answering `decline` are refused and run out
+  of step; the wizard's first turn lacks Light and the Ready action (`tactic:ready|…`).
+- `answer-forms`, `not-a-choice`, `map-move`, `save-load-in-combat` and `rest-and-sheet` share the gaps above;
+  `restart` plays the restart itself as recorded but for labels.
+Mutation (D30f): `<scratchpad>/mutate-dnd-d30e.py` (`mutate-dnd-d30e.out`), 26 and a control against
+`DndBlackBoxCorpusTest` and `ShownChoicesTest`, kills read from their test results: 23 killed, among them a view
+dropping, doubling or reordering an option, the box counting places from 2, a refused answer or a load stopping the
+case, and each watched use case left unwatched. 3 survive, explained: the view reading a fight turn's first group only
+and the view never grouping (no case picks by place where the view draws more than one group; the view's own tests
+check grouping), and an act answering only its first id (`map-move`'s act is not compared screen for screen, as no
+case is yet).
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
