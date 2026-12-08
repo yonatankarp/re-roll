@@ -7,11 +7,13 @@ import java.util.concurrent.CountDownLatch
 
 /**
  * Updates installed as [installed] says, each once [answering] lets it; every update asked to install is kept, and
- * [interrupted] counts down when one is stopped while it waits.
+ * [interrupted] counts down when one is stopped while it waits, which then throws, or answers [whenStopped] if given:
+ * an installer already started by then.
  */
 class WatchedInstalls(
     private val installed: Installed = Installed.HandedOver,
     private val answering: CountDownLatch = CountDownLatch(0),
+    private val whenStopped: Installed? = null,
 ) : InstallUpdate {
     val asked = mutableListOf<Update>()
     val interrupted = CountDownLatch(1)
@@ -22,7 +24,7 @@ class WatchedInstalls(
             answering.await()
         } catch (stopped: InterruptedException) {
             interrupted.countDown()
-            throw stopped
+            return whenStopped ?: throw stopped
         }
         return installed
     }

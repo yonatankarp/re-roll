@@ -47,11 +47,14 @@ private fun installerOf(platform: Platform, listed: JsonElement): Installer? {
     val entry = listed.asObject() ?: return null
     val url = entry.text("url")?.takeIf(String::isNotBlank) ?: return null
     val sha256 = entry.text("sha256")?.takeIf(SHA256::matches) ?: return null
-    val size = entry.count("size") ?: return null
+    val size = entry.count("size")?.takeIf { it <= LARGEST_INSTALLER } ?: return null
     return Installer(platform, url, sha256, size)
 }
 
 private val SHA256 = Regex("[0-9a-f]{64}")
+
+// An installer is a hundred megabytes or so; one listed past this is no installer the game would hold in memory.
+private const val LARGEST_INSTALLER = 1L shl 30
 
 private fun JsonElement?.asObject(): JsonObject? = when (this) {
     is JsonObject -> this

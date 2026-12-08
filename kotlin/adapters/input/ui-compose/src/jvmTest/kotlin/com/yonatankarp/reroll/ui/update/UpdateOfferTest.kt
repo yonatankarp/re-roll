@@ -133,6 +133,28 @@ class UpdateOfferTest {
     }
 
     @Test
+    fun `a cancel that comes once the installer has started closes the game as the installer runs`() = inADesktopWindow {
+        // Given
+        val installs = WatchedInstalls(answering = CountDownLatch(1), whenStopped = Installed.HandedOver)
+        val closed = mutableStateListOf<Unit>()
+        setContent {
+            TheGame(aShelfOf(THE_OLD_ROAD), updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2)), installs), onHandedOver = { closed += Unit })
+        }
+        waitUntil { shows(UPDATE_OFFERED) }
+        onAllNodesWithText(INSTALL).onFirst().performClick()
+        waitUntil { shows(UPDATE_INSTALLING) }
+        val expected = true
+
+        // When
+        onAllNodesWithText(CANCEL).onFirst().performClick()
+        waitUntil(timeoutMillis = TimeUnit.SECONDS.toMillis(WITHIN_SECONDS)) { closed.isNotEmpty() }
+        val actual = closed.isNotEmpty()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an update that was not installed never closes the game`() = inADesktopWindow {
         // Given
         val closed = mutableStateListOf<Unit>()

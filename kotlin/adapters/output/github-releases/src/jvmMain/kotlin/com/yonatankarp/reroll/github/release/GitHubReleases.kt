@@ -69,7 +69,11 @@ class GitHubReleases(
         var url = first
         repeat(HOPS) {
             if (!trusted(url)) throw IOException("$url isn't where the game's releases are")
-            val response = client.send(HttpRequest.newBuilder(url).timeout(idle).build(), HttpResponse.BodyHandlers.ofPublisher())
+            // Each hop's headers waited for within what is left of the deadline, so redirects never stretch it.
+            val left = ends - System.nanoTime()
+            if (left <= 0) throw IOException("took too long")
+            val waiting = Duration.ofNanos(minOf(idle.toNanos(), left))
+            val response = client.send(HttpRequest.newBuilder(url).timeout(waiting).build(), HttpResponse.BodyHandlers.ofPublisher())
             Body().also(response.body()::subscribe).use { body ->
                 when (val status = response.statusCode()) {
                     OK -> return body.read(limit, ends, idle)

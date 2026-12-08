@@ -76,6 +76,23 @@ class LatestJsonTest {
     }
 
     @Test
+    fun `an installer listed at the largest size the game holds is read`() {
+        // Given
+        val text = """{"version": "1.2.0", "platforms": {"darwin-aarch64": {"url": "$URL-darwin-aarch64.dmg", "sha256": "$SHA_A",
+            |"size": 1073741824}}}""".trimMargin()
+        val expected = Latest.Found(
+            Version.of("1.2.0"),
+            mapOf(Platform.MAC_ARM64 to Installer(Platform.MAC_ARM64, "$URL-darwin-aarch64.dmg", SHA_A, 1_073_741_824)),
+        )
+
+        // When
+        val actual = latestOf(text)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a release built for some platforms lists only theirs`() {
         // Given
         val built = listOf(Platform.MAC_X64, Platform.LINUX_X64_RPM)
@@ -132,6 +149,10 @@ class LatestJsonTest {
             """{"version": "1.2.0", "platforms": {"darwin-aarch64": {"url": "https://example.org/a.dmg", "sha256": "$SHA_A", "size": 0}}}""" to
                 "latest.json's darwin-aarch64 has no url, SHA-256 or size",
             """{"version": "1.2.0", "platforms": {"darwin-aarch64": {"url": "https://example.org/a.dmg", "sha256": "$SHA_A", "size": 1.5}}}""" to
+                "latest.json's darwin-aarch64 has no url, SHA-256 or size",
+            """{"version": "1.2.0", "platforms": {"darwin-aarch64": {"url": "https://example.org/a.dmg", "sha256": "$SHA_A", "size": 1073741825}}}""" to
+                "latest.json's darwin-aarch64 has no url, SHA-256 or size",
+            """{"version": "1.2.0", "platforms": {"darwin-aarch64": {"url": "https://example.org/a.dmg", "sha256": "$SHA_A", "size": 9223372036854775807}}}""" to
                 "latest.json's darwin-aarch64 has no url, SHA-256 or size",
         )
 

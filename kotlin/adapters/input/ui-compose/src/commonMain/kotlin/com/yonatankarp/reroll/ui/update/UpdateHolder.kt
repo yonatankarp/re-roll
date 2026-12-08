@@ -51,7 +51,15 @@ class UpdateHolder(
         shown.value = UpdateScreen.Installing(update)
         // Interruptible, so a cancel stops the download where it waits.
         installing = viewModelScope.launch {
-            shown.value = when (val installed = told(Installed::Failed) { runInterruptible(worker) { cases.install(update) } }) {
+            var answered: Installed? = null
+            try {
+                answered = told(Installed::Failed) { runInterruptible(worker) { cases.install(update).also { answered = it } } }
+            } catch (cancelled: CancellationException) {
+                // A cancel that came once the installer was started cannot stop it: the game closes as it would have.
+                if (answered == Installed.HandedOver) shown.value = UpdateScreen.HandedOver
+                throw cancelled
+            }
+            shown.value = when (val installed = answered) {
                 Installed.HandedOver -> UpdateScreen.HandedOver
                 Installed.Tampered -> UpdateScreen.Refused(Notice(CANT_UPDATE, listOf(TAMPERED)))
                 is Installed.Failed -> UpdateScreen.Refused(Notice(CANT_UPDATE, listOf(installed.said)))

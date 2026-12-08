@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.desktop
 
 import com.yonatankarp.reroll.github.release.ReleaseKey
+import java.nio.file.Files
 import java.security.KeyPairGenerator
 import java.util.Base64
 import kotlin.test.Test
@@ -35,12 +36,38 @@ class UpdatesTest {
     }
 
     @Test
+    fun `the release key built into the game is the owner's whose private half signs each release`() {
+        // Given
+        val expected = "MCowBQYDK2VwAyEA0BbgTTeaHI90vwqclUuwA+BOapaVgdRB887kRyV8H/g="
+
+        // When
+        val actual = RELEASE_KEY
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the newest release is looked for on github over https`() {
         // Given
         val expected = "https" to "github.com"
 
         // When
         val actual = LATEST.scheme to LATEST.host
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an installed game deletes at launch the installers earlier launches handed over`() {
+        // Given
+        val left = Files.createTempDirectory("re-roll-update")
+        val expected = false
+
+        // When
+        updatesOf("1.1.0", releaseKey)
+        val actual = Files.exists(left)
 
         // Then
         assertEquals(expected, actual)

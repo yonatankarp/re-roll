@@ -16,6 +16,10 @@ import kotlin.test.assertEquals
 // The computer the game 1.1.0 is installed on, by what the JVM names its system and processor.
 class ThisComputerTest {
     private val installed = Version.of("1.1.0")
+    private val temp = Files.createTempDirectory("this-computer")
+
+    // What is left in the temporary folder, by name.
+    private fun leftInTemp(): List<String> = Files.list(temp).use { entries -> entries.map { it.fileName.toString() }.sorted().toList() }
 
     @Test
     fun `each system and processor installs the package built for it and no other`() {
@@ -56,7 +60,7 @@ class ThisComputerTest {
         // When
         val actual = Platform.entries.associateWith { platform ->
             var opened = emptyList<String>()
-            ThisComputer(installed, start = { opened = it }).handOver(anUpdateFor(platform), INSTALLER)
+            ThisComputer(installed, temp = temp, start = { opened = it; null }).handOver(anUpdateFor(platform), INSTALLER)
             opened.dropLast(1) + Path.of(opened.last()).fileName.toString()
         }
 
@@ -71,7 +75,7 @@ class ThisComputerTest {
         val expected = INSTALLER.toList()
 
         // When
-        ThisComputer(installed, start = { opened = it }).handOver(anUpdateFor(Platform.WINDOWS_X64), INSTALLER)
+        ThisComputer(installed, temp = temp, start = { opened = it; null }).handOver(anUpdateFor(Platform.WINDOWS_X64), INSTALLER)
         val actual = Files.readAllBytes(Path.of(opened.last())).toList()
 
         // Then
@@ -82,7 +86,7 @@ class ThisComputerTest {
     fun `each installer handed over is written to a new folder only its owner can read`() {
         // Given
         val opened = mutableListOf<Path>()
-        val computer = ThisComputer(installed, start = { opened.add(Path.of(it.last()).parent) })
+        val computer = ThisComputer(installed, temp = temp, start = { opened.add(Path.of(it.last()).parent); null })
         val expected = listOf(true, true, true)
 
         // When
@@ -96,13 +100,68 @@ class ThisComputerTest {
     @Test
     fun `an installer the system cannot open is deleted with its folder`() {
         // Given
-        var held: Path? = null
-        val computer = ThisComputer(installed, folder = { Files.createTempDirectory("re-roll-update").also { held = it } }, start = { throw IOException("no msiexec") })
-        val expected = false
+        val computer = ThisComputer(installed, temp = temp, start = { throw IOException("no msiexec") })
+        val expected = emptyList<String>()
 
         // When
         computer.handOver(anUpdateFor(Platform.WINDOWS_X64), INSTALLER)
-        val actual = Files.exists(requireNotNull(held))
+        val actual = leftInTemp()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an installer whose opener answers that it failed is told so and deleted with its folder`() {
+        // Given
+        val computer = ThisComputer(installed, temp = temp, start = { 1 })
+        val expected = "xdg-open answered 1" to emptyList<String>()
+
+        // When
+        val told = computer.handOver(anUpdateFor(Platform.LINUX_X64_DEB), INSTALLER).exceptionOrNull()?.message
+        val actual = told to leftInTemp()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an installer whose opener answers that it opened it or is still running is handed over`() {
+        // Given
+        val answers = listOf(0, null)
+        val expected = answers.map { true }
+
+        // When
+        val actual = answers.map { answer -> ThisComputer(installed, temp = temp, start = { answer }).handOver(anUpdateFor(Platform.MAC_ARM64), INSTALLER).isSuccess }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the installers earlier launches handed over are deleted at the next and nothing else`() {
+        // Given
+        val computer = ThisComputer(installed, temp = temp, start = { null })
+        repeat(2) { computer.handOver(anUpdateFor(Platform.MAC_ARM64), INSTALLER) }
+        Files.createDirectory(temp.resolve("another-programs-folder"))
+        val expected = listOf("another-programs-folder")
+
+        // When
+        ThisComputer(installed, temp = temp).sweep()
+        val actual = leftInTemp()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an opener that ends at once is heard answering whether it worked`() {
+        // Given
+        val java = Path.of(System.getProperty("java.home"), "bin", "java").toString()
+        val expected = listOf(0, 1)
+
+        // When
+        val actual = listOf(opened(listOf(java, "-version")), opened(listOf(java, "--no-such-option")))
 
         // Then
         assertEquals(expected, actual)
@@ -126,7 +185,7 @@ class ThisComputerTest {
         val expected = "Cannot run program \"msiexec\""
 
         // When
-        val actual = ThisComputer(installed, start = { throw IOException(expected) })
+        val actual = ThisComputer(installed, temp = temp, start = { throw IOException(expected) })
             .handOver(anUpdateFor(Platform.WINDOWS_X64), INSTALLER).exceptionOrNull()?.message
 
         // Then

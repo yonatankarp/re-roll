@@ -287,6 +287,74 @@ class GitHubReleasesTest {
     }
 
     @Test
+    fun `a line that redirects without end is given up after a few hops`() {
+        // Given
+        val url = page.at("/looping/$MSI").toString()
+        val expected = Downloaded.Failed("$url couldn't be downloaded: was redirected more than 5 times")
+
+        // When
+        val actual = within { releases.download(installer.copy(url = url)) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a redirect to a line that never answers is given up within what is left of the deadline`() {
+        // Given
+        val url = page.at("/delayed/$MSI").toString()
+        val impatient = releasesAt("/latest/latest.json", idle = Duration.ofSeconds(4), longest = Duration.ofSeconds(2))
+        val expected = true
+
+        // When
+        val actual = within(seconds = 3) { impatient.download(installer.copy(url = url)) }
+            .let { it is Downloaded.Failed && it.said.startsWith("$url couldn't be downloaded: ") }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a latest json that trickles is given up within the wait for latest json and not an installer's`() {
+        // Given
+        val trickling = releasesAt("/trickling/latest.json", longest = Duration.ofMinutes(10))
+        val expected = Latest.Failed("latest.json couldn't be read: took too long")
+
+        // When
+        val actual = within { trickling.latest() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an installer that never ends is refused once it is longer than listed and not read on`() {
+        // Given
+        val url = page.at("/endless/$MSI").toString()
+        val expected = Downloaded.Tampered
+
+        // When
+        val actual = within { releases.download(installer.copy(url = url)) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a download given up is let go of so the line stops sending`() {
+        // Given
+        val url = page.at("/trickling/$MSI").toString()
+        val expected = true
+
+        // When
+        releases.download(installer.copy(url = url))
+        val actual = page.abandoned.await(WITHIN_SECONDS, TimeUnit.SECONDS)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a download whose thread is interrupted stops waiting at once`() {
         // Given
         val url = page.at("/stalling/$MSI").toString()
@@ -328,7 +396,7 @@ class GitHubReleasesTest {
 }
 
 // What a line that goes wrong comes to, waited for no longer than a test may take, so one that hangs fails.
-private fun <T> within(work: () -> T): T = CompletableFuture.supplyAsync(work).get(WITHIN_SECONDS, TimeUnit.SECONDS)
+private fun <T> within(seconds: Long = WITHIN_SECONDS, work: () -> T): T = CompletableFuture.supplyAsync(work).get(seconds, TimeUnit.SECONDS)
 
 // The bytes of a download that was the installer listed; any other is the test's failure.
 private fun Downloaded.listedBytes(): List<Byte> = when (this) {

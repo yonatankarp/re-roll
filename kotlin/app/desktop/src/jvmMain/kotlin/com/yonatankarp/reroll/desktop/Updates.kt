@@ -17,7 +17,7 @@ fun updatesOf(installed: String?, key: String = RELEASE_KEY): UpdateCases? {
     val version = installed?.let(Version::parse) ?: return null
     // A key that isn't one turns updates off rather than stopping the game.
     val releases = GitHubReleases(LATEST, ReleaseKey.parse(key) ?: return null)
-    val computer = ThisComputer(version)
+    val computer = ThisComputer(version).apply { sweep() }
     return UpdateCases(CheckForUpdateService(releases, computer), InstallUpdateService(releases, computer))
 }
 
