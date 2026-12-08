@@ -50,8 +50,14 @@ classDiagram
         +start(seed: Seed, settings: Map#lt;SystemSetting.Id, Option.Id#gt;) Session
         ~view: SystemView#lt;S, F, R, V#gt;
     }
+    class `CheckForUpdateService` {
+        +invoke() Checked
+    }
     class `DeleteSaveService` {
         +invoke(name: SaveName) Deleted
+    }
+    class `InstallUpdateService` {
+        +invoke(update: Update) Installed
     }
     class `ListAdventuresService` {
         +invoke() List#lt;AdventureCard#gt;
@@ -83,7 +89,9 @@ classDiagram
     }
     `AnswerDecision` <|.. `AnswerDecisionService`
     `Autosave` <|.. `AutosaveService`
+    `CheckForUpdate` <|.. `CheckForUpdateService`
     `DeleteSave` <|.. `DeleteSaveService`
+    `InstallUpdate` <|.. `InstallUpdateService`
     `ListAdventures` <|.. `ListAdventuresService`
     `ListSaves` <|.. `ListSavesService`
     `LoadRun` <|.. `LoadRunService`

@@ -11191,3 +11191,55 @@ the three mutants was planted alone and made only these fail.
 
 Reserved for the D&D track: this section is written on `claude/kotlin-dnd-rules` (the `tactical` kernel hook and
 `SuggestAnswer`) and arrives here with the D&D merge, replacing this note. Engine sections continue at 49.
+
+## 50. U6, updates, in detail
+
+What U6's updater needs of the engine and the application. Number 49 is left to U5, which was built beside it. The
+UI's half, the installers and the release workflow are in `ui-slices.md`'s "U6 in detail".
+
+### The kernel
+
+`Version` is `Comparable`: one version comes after another by its major number, then its minor, then its patch, each
+as a number (1.10.0 after 1.9.0). The update check reads it to offer only a release after the version installed.
+`VersionOrderTest` (2) covers each part deciding, a tie, numbers past nine and a sort. No content reads the order yet;
+the caret ranges keep their own rule.
+
+### The ports and use cases
+
+```kotlin
+// application.port.input.update
+interface CheckForUpdate { operator fun invoke(): Checked }       // UpToDate, Ready(Update), Failed(said)
+interface InstallUpdate { operator fun invoke(update: Update): Installed }   // HandedOver, Tampered, Failed(said)
+data class Update(val version: Version, val installer: Installer)
+data class Installer(val platform: Platform, val url: String, val signature: String)
+enum class Platform { MAC_ARM64, MAC_X64, WINDOWS_X64, LINUX_X64_DEB, LINUX_X64_RPM }
+
+// application.port.output
+interface ReleaseSource { fun latest(): Latest; fun download(installer: Installer): Downloaded }
+interface ThisMachine { val version: Version; val platform: Platform?; fun handOver(installer: Installer, bytes: ByteArray): Result<Unit> }
+```
+
+`CheckForUpdateService` offers the newest release only when it is after the version installed (never the same, never
+older) and lists an installer for the machine's platform; a machine with no platform, or a release without its
+installer, is up to date; releases that cannot be read are `Failed`, which the UI shows as nothing, so a check never
+stops the game. `InstallUpdateService` downloads the update's installer and hands it to the machine only when the
+release source gives it `Signed`; `Tampered` and a failed download or start are refusals, and nothing is handed over.
+
+### Decisions
+
+- **The signature is checked in the adapter.** The use cases are common code and the JDK's Ed25519 is JVM code, so
+  `ReleaseSource.download` gives an installer's bytes only once its signature is the release key's, and `Tampered`
+  otherwise; the use case never hands over anything else.
+- **The version in `latest.json` is not signed**, only each installer is. A release offered is still one GitHub serves
+  over HTTPS, and an installer that is not the one signed is refused; the no-downgrade rule rests on HTTPS for the
+  version number. Signing `latest.json` itself is left until a reason appears.
+- **No serialization in the application**: `latest.json` is read in `adapters/output/github-releases`, the fifth
+  module the architecture check lets name a serialization library.
+
+### Tests
+
+`CheckForUpdateTest` (8) and `InstallUpdateTest` (6) in `application/usecase`, over hand-written fakes of both ports
+(`ReleaseShelf`, `Computer`): a newer release offered, the same and an older one not, each platform its own installer,
+no installer or no platform up to date, a failed reading told, nothing downloaded by a check; a signed installer handed
+over with its bytes, a tampered one and a failed download refused and never handed over, a start that fails told, the
+installer chosen the one downloaded.

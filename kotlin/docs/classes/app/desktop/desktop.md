@@ -10,5 +10,11 @@ classDiagram
         <<object>>
         +next() Seed
     }
+    class `ThisComputer` {
+        +handOver(installer: Installer, bytes: ByteArray) Result#lt;Unit#gt;
+        +platform: Platform?
+        +version: Version
+    }
     `SeedSource` <|.. `RandomSeeds`
+    `ThisMachine` <|.. `ThisComputer`
 ```
