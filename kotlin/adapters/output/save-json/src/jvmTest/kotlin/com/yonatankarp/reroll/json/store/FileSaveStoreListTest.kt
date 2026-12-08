@@ -121,7 +121,8 @@ class FileSaveStoreListTest {
         // Given
         saves.write(slot("slot"), SavedText("saved"), A_PLAYERS_CARD)
         root.resolve("the-ring/.slot123.tmp").writeText("half written")
-        root.resolve("the-ring/Slot.json").writeText("named by hand")
+        root.resolve("the-ring/Upper.json").writeText("named by hand")
+        root.resolve("the-ring/a%2Fb.json").writeText("hex in upper case")
         root.resolve("the-ring/%zz.json").writeText("not hex")
         root.resolve("the-ring/%ff.json").writeText("not UTF-8")
         root.resolve("the-ring/notes.txt").writeText("a note")
@@ -221,6 +222,23 @@ class FileSaveStoreListTest {
 
         // When
         val actual = saves.delete(slot("slot")) is Deleted.NotDeleted
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // A folder full of things stands where the save was, so the save cannot be moved into its place.
+    @Test
+    fun `a save that cannot take its place leaves no card of the save before it`() {
+        // Given
+        saves.write(slot("slot"), SavedText("earlier"), A_PLAYERS_CARD)
+        root.resolve("the-ring/slot.json").deleteExisting()
+        root.resolve("the-ring/slot.json/kept").createDirectories()
+        val expected = listOf("slot.json")
+
+        // When
+        saves.write(slot("slot"), SavedText("later"), autosaved)
+        val actual = root.resolve("the-ring").listDirectoryEntries().map { it.name }
 
         // Then
         assertEquals(expected, actual)

@@ -1,8 +1,11 @@
 package com.yonatankarp.reroll.application.usecase
 
 import com.yonatankarp.reroll.application.fixtures.FixedSeeds
+import com.yonatankarp.reroll.application.fixtures.GOBLIN_AMBUSH
 import com.yonatankarp.reroll.application.fixtures.PACE
 import com.yonatankarp.reroll.application.fixtures.PARLOUR
+import com.yonatankarp.reroll.application.fixtures.aRunOf
+import com.yonatankarp.reroll.application.fixtures.answering
 import com.yonatankarp.reroll.application.fixtures.pace
 import com.yonatankarp.reroll.application.fixtures.session
 import com.yonatankarp.reroll.application.fixtures.theShelf
@@ -12,7 +15,8 @@ import com.yonatankarp.reroll.run.turn.Input
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Starting a run of the parlour again, played at a swift pace from the seed tea, the next seed coffee.
+// Starting a run again: the parlour, played at a swift pace from the seed tea, the next seed coffee; the goblin ambush
+// from the seed 1, past its road.
 class RestartRunTest {
     private val startRun = StartRunService(theShelf(), FixedSeeds("tea", "coffee"))
     private val swift = mapOf(PACE to pace("swift"))
@@ -49,6 +53,19 @@ class RestartRunTest {
 
         // When
         val actual = RestartRunService(startRun)(atTea).session.seed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run started again after its answers starts with the options it began with`() {
+        // Given
+        val restartRun = RestartRunService(StartRunService(theShelf(), FixedSeeds("bot-1")))
+        val expected = listOf(Input.Start(emptyMap()))
+
+        // When
+        val actual = restartRun(aRunOf(GOBLIN_AMBUSH, "1").answering("0")).session.inputs
 
         // Then
         assertEquals(expected, actual)

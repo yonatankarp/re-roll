@@ -167,10 +167,10 @@ class SaveCardTest {
     }
 
     @Test
-    fun `a hero whose sheet has a blank title is named by its figure alone`() {
+    fun `a hero whose sheet has a blank title is named by the line under it and its figure`() {
         // Given
-        val nobody = Sheet(ActorId.PLAYER, " ", null, listOf(Sheet.Row("Luck", "2")), emptyList())
-        val expected = "2 Luck"
+        val nobody = Sheet(ActorId.PLAYER, " ", "Human fighter", listOf(Sheet.Row("Luck", "2")), emptyList())
+        val expected = "Human fighter · 2 Luck"
 
         // When
         val actual = savedCardOf(theRoadShowing(nobody))?.hero

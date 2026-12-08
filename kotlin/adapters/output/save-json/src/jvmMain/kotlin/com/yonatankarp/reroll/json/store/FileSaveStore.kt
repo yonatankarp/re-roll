@@ -38,7 +38,8 @@ import kotlin.io.path.readText
  *
  * Each save's card is kept beside it in a file of the same name ending `.card`, written after the save, the card
  * before it thrown away first so a save is never shown by a card of the one it replaced. A save whose card is
- * missing is listed with none, and one whose card cannot be read is listed as unreadable.
+ * missing, or could not be written once the save was, is listed with none, and one whose card cannot be read is
+ * listed as unreadable.
  */
 class FileSaveStore(private val root: Path) : SaveStore {
     override fun write(name: SaveName, text: SavedText, card: SaveCard): Saved {
@@ -49,7 +50,12 @@ class FileSaveStore(private val root: Path) : SaveStore {
             inside(folder)
             folder.resolve(cardOf(file)).deleteIfExists()
             replace(folder.resolve(file), text.text)
-            replace(folder.resolve(cardOf(file)), SaveCards.write(card))
+            // The save is kept by now: a card that cannot be written leaves it listed with none, never unkept.
+            try {
+                replace(folder.resolve(cardOf(file)), SaveCards.write(card))
+            } catch (cardless: IOException) {
+                folder.resolve(cardOf(file)).deleteIfExists()
+            }
             Saved.Kept
         } catch (failed: IOException) {
             Saved.NotKept(said(failed))
