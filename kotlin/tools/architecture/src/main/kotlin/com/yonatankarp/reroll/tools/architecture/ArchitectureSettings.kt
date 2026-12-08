@@ -133,6 +133,7 @@ val architectureSettings = Settings(
         "adapters/output/content-yaml" to "Plugins read from YAML files",
         "adapters/output/save" to "What a save stores, in no encoding",
         "adapters/output/save-json" to "Saves written as JSON files",
+        "adapters/output/github-releases" to "The game's releases on GitHub, for updates",
         "adapters/input/bot" to "The random bot",
         "adapters/input/blackbox" to "The black box: a case's commands played",
         "adapters/input/ui-compose" to "The Compose UI: the look, the frame and the screens",
