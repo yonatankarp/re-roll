@@ -1,0 +1,50 @@
+{
+  "decision": {
+    "id": "dnd5.5e:build:player:2:scholar-0",
+    "actor": "player",
+    "options": [
+      "arcana",
+      "history",
+      "investigation"
+    ],
+    "typedAnswers": false
+  },
+  "creation": {
+    "steps": [],
+    "heading": "Level 2",
+    "intro": null,
+    "choices": [
+      {
+        "option": "arcana",
+        "label": "Arcana",
+        "summary": "Intelligence",
+        "detail": null,
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "history",
+        "label": "History",
+        "summary": "Intelligence",
+        "detail": null,
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "investigation",
+        "label": "Investigation",
+        "summary": "Intelligence",
+        "detail": null,
+        "selected": false,
+        "recommended": false
+      }
+    ],
+    "summary": [],
+    "doors": [],
+    "groups": [],
+    "steppers": null,
+    "hero": null,
+    "review": [],
+    "next": null
+  }
+}

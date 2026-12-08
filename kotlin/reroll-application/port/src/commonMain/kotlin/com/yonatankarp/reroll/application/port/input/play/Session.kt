@@ -1,10 +1,14 @@
 package com.yonatankarp.reroll.application.port.input.play
 
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
+import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.application.port.input.shown.Line
+import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
+import com.yonatankarp.reroll.application.port.input.shown.Shop
 import com.yonatankarp.reroll.application.port.input.sound.Ambience
 import com.yonatankarp.reroll.application.port.input.sound.SoundPath
 import com.yonatankarp.reroll.kernel.decision.Decision
@@ -73,8 +77,31 @@ interface Session {
     /** The options of the decision waited on, gathered under the rule system's headings; none once the story has ended. */
     val choices: List<ChoiceGroup>
 
-    /** The player's sheet first, then the rest of the party's, as the rule system shows them. */
+    /**
+     * The player's sheet first, then the rest of the party's, as the rule system shows them. A row keeps its answer
+     * where the decision waited on offers it to the sheet's actor, marked offered, or where its hint says when it will
+     * be, not offered; any other answer is left off.
+     */
     val party: List<Sheet>
+
+    /** A moment the rule system shows above the choices, such as treasure just found; none while nothing is waited on. */
+    val card: Card?
+
+    /** The merchant's stall the decision waited on is drawn as, in place of [choices]; none for any other, or once ended. */
+    val shop: Shop?
+
+    /**
+     * The step of making or levelling up a character the decision waited on is drawn as, in place of [choices]; none
+     * for any other, or once ended.
+     */
+    val creation: Creation?
+
+    /**
+     * The rolls of the dice since the run began, a list for each of [inputs] in turn, each in the order rolled: the
+     * start's first, then each answer's, one that rolled nothing an empty list. A run taken up again from its save, or
+     * played again, lists them all again.
+     */
+    val rolls: List<List<Roll>>
 
     /** Whether the player's hero is dead, for the title of a defeat. */
     val playerDied: Boolean

@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.ui.fixtures.pageStarts
 import com.yonatankarp.reroll.ui.fixtures.withAudioRepaged
 import com.yonatankarp.reroll.ui.fixtures.withAnOversizedPacket
 import com.yonatankarp.reroll.ui.fixtures.withFalsePages
+import com.yonatankarp.reroll.ui.fixtures.withFalsePagesBeforeTheAudio
 import com.yonatankarp.reroll.ui.fixtures.withLastGranule
 import com.yonatankarp.reroll.ui.fixtures.withNoise
 import org.junit.jupiter.api.Timeout
@@ -197,6 +198,21 @@ class OggDamageTest {
         // When
         val read = assertIs<OggOpus.Read>(readOggOpus(bytes))
         val actual = read.skipped.size < falseStarts
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a sound read past a run of false page starts claiming more than its own length is read whole after them`() {
+        // Given
+        // Each false start claims a page of 65,307 bytes, so 25 claim over twenty times the whole sound they sit in.
+        val falseStarts = 25
+        val expected = Triple(6, SHORT_TONE_FRAMES, List(falseStarts) { OggFlaw.Damaged })
+
+        // When
+        val read = assertIs<OggOpus.Read>(readOggOpus(withFalsePagesBeforeTheAudio(falseStarts)))
+        val actual = Triple(read.packets.size, read.frames, read.skipped)
 
         // Then
         assertEquals(expected, actual)

@@ -94,6 +94,26 @@ class SettingsTest {
     }
 
     @Test
+    fun `sound open on a tablet stays open as the window is widened to a desktop whose bar has the same buttons`() = inADesktopWindow {
+        // Given
+        val window = StretchedWindow(TABLET_WIDE, HIGH)
+        setContent { CompositionLocalProvider(LocalWindowInfo provides window) { TheGame(aShelfOf(THE_OLD_ROAD)) } }
+        settled()
+        onNodeWithText(SOUND).performClick()
+        settled()
+        // The bar's Sound, and the open drawer's title.
+        val expected = 2
+
+        // When
+        window.width = DESKTOP_WIDE
+        settled()
+        val actual = onAllNodesWithText(SOUND).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `on a phone settings shows the volume with no further press`() = onAPhone {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
@@ -129,5 +149,6 @@ class SettingsTest {
 
 /** A phone's width and a desktop window's, in pixels at the tests' one pixel to a dp, and a height either fits. */
 private const val PHONE_WIDE = 400
+private const val TABLET_WIDE = 700
 private const val DESKTOP_WIDE = 1280
 private const val HIGH = 800

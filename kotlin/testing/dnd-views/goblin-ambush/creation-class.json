@@ -1,0 +1,260 @@
+{
+  "decision": {
+    "id": "dnd5.5e:build:player:sheet",
+    "actor": "player",
+    "options": [
+      "next",
+      "accept"
+    ],
+    "typedAnswers": true
+  },
+  "creation": {
+    "steps": [
+      {
+        "title": "Species",
+        "status": "Done",
+        "answer": "at:species"
+      },
+      {
+        "title": "Class",
+        "status": "Current",
+        "answer": "at:class"
+      },
+      {
+        "title": "Background",
+        "status": "Todo",
+        "answer": "at:background"
+      },
+      {
+        "title": "Abilities",
+        "status": "Todo",
+        "answer": "at:abilities"
+      },
+      {
+        "title": "Skills & spells",
+        "status": "Todo",
+        "answer": "at:skills"
+      },
+      {
+        "title": "Name",
+        "status": "Todo",
+        "answer": "at:name"
+      },
+      {
+        "title": "Review",
+        "status": "Todo",
+        "answer": "at:review"
+      }
+    ],
+    "heading": "Class",
+    "intro": null,
+    "choices": [],
+    "summary": [],
+    "doors": [],
+    "groups": [
+      {
+        "title": "Choose your class",
+        "note": "Your class is how you fight and what you're best at.",
+        "layout": "Cards",
+        "choices": [
+          {
+            "option": "class:srd52:class/barbarian",
+            "label": "Barbarian",
+            "summary": "Shrugs off blows and hits back twice as hard.",
+            "detail": "Saving throws: STR, CON\n\nArmor: Light, Medium, Shield\n\nWeapons: Simple, Martial\n\nRage (in play). You can imbue yourself with a primal power called Rage, a force that grants you extraordinary might and resilience. You can enter it as a Bonus Action if you aren’t wearing Heavy armor. You can enter your Rage the number of times shown for your Barbarian level in the Rages column of the Barbarian Features table. You regain one expended use when you finish a Short Rest, and you regain all expended uses when you finish a Long Rest.\n\nWhile active, your Rage follows the rules below. Damage Resistance. You have Resistance to Bludgeoning, Piercing, and Slashing damage. Rage Damage. When you make an attack using Strength—with either a weapon or an Unarmed Strike—and deal damage to the target, you gain a bonus to the damage that increases as you gain levels as a Barbarian, as shown in the Rage Damage column of the Barbarian Features table. Strength Advantage. You have Advantage on Strength checks and Strength saving throws. No Concentration or Spells. You can’t maintain Concentration, and you can’t cast spells. Duration. The Rage lasts until the end of your next turn, and it ends early if you don Heavy armor or have the Incapacitated condition. If your Rage is still active on your next turn, you can extend the Rage for another round by doing one of the following: • Make an attack roll against an enemy. • Force an enemy to make a saving throw. • Take a Bonus Action to extend your Rage.\n\nEach time the Rage is extended, it lasts until the end of your next turn. You can maintain a Rage for up to 10 minutes.\n\nUnarmored Defense (in play). While you aren’t wearing any armor, your base Armor Class equals 10 plus your Dexterity and Constitution modifiers. You can use a Shield and still gain this benefit.\n\nWeapon Mastery (in play). You can use the mastery properties of chosen weapons.",
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "class:srd52:class/bard",
+            "label": "Bard",
+            "summary": "Cheers friends on, talks foes down, and knows a spell for it.",
+            "detail": "Saving throws: DEX, CHA\n\nArmor: Light\n\nWeapons: Simple\n\nBardic Inspiration (in play). You can supernaturally inspire others through words, music, or dance. This inspiration is represented by your Bardic Inspiration die, which is a d6. Using Bardic Inspiration. As a Bonus Action, you can inspire another creature within 60 feet of yourself who can see or hear you. That creature gains one of your Bardic Inspiration dice. A creature can have only one Bardic Inspiration die at a time. Once within the next hour when the creature fails a D20 Test, the creature can roll the Bardic Inspiration die and add the number rolled to the d20, potentially turning the failure into a success. A Bardic Inspiration die is expended when it’s rolled. Number of Uses. You can confer a Bardic Inspiration die a number of times equal to your Charisma modifier (minimum of once), and you regain all expended uses when you finish a Long Rest. At Higher Levels. Your Bardic Inspiration die changes when you reach certain Bard levels, as shown in the Bardic Die column of the Bard Features table. The die becomes a d8 at level 5, a d10 at level 10, and a d12 at level 15.\n\nSpellcasting (in play). You can cast the spells you have prepared using your spell slots.",
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "class:srd52:class/cleric",
+            "label": "Cleric",
+            "summary": "Heals the party and smites whatever threatens it.",
+            "detail": "Saving throws: WIS, CHA\n\nArmor: Light, Medium, Shield\n\nWeapons: Simple\n\nSpellcasting (in play). You can cast the spells you have prepared using your spell slots.\n\nDivine Order (in play). You dedicate yourself to a sacred role of your choice.",
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "class:srd52:class/druid",
+            "label": "Druid",
+            "summary": "Calls on nature's magic, and heals in a pinch.",
+            "detail": "Saving throws: INT, WIS\n\nArmor: Light, Shield\n\nWeapons: Simple\n\nSpellcasting (in play). You can cast the spells you have prepared using your spell slots.\n\nDruidic (in play). You know Druidic, the secret language of Druids. While learning this ancient tongue, you also unlocked the magic of communicating with animals; you always have the Speak with Animals spell prepared. You can use Druidic to leave hidden messages. You and others who know Druidic automatically spot such a message. Others spot the message’s presence with a successful DC 15 Intelligence (Investigation) check but can’t decipher it without magic.\n\nPrimal Order (in play). You have dedicated yourself to one of the following sacred roles of your choice. Magician. You know one extra cantrip from the Druid spell list. In addition, your mystical connection to nature gives you a bonus to your Intelligence (Arcana or Nature) checks. The bonus equals your Wisdom modifier (minimum bonus of +1). Warden. Trained for battle, you gain proficiency with Martial weapons and training with Medium armor.",
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "class:srd52:class/fighter",
+            "label": "Fighter",
+            "summary": "Tough, armored, and good with every weapon.",
+            "detail": "Saving throws: STR, CON\n\nArmor: Light, Medium, Heavy, Shield\n\nWeapons: Simple, Martial\n\nFighting Style (in play). You gain a Fighting Style feat of your choice.\n\nSecond Wind (in play). As a Bonus Action, regain Hit Points equal to 1d10 plus your Fighter level. You regain one use on a Short Rest, and all on a Long Rest.\n\nWeapon Mastery (in play). You can use the mastery properties of chosen weapons.",
+            "selected": true,
+            "recommended": true
+          },
+          {
+            "option": "class:srd52:class/monk",
+            "label": "Monk",
+            "summary": "Quick fists and quicker feet.",
+            "detail": "Saving throws: STR, DEX\n\nArmor: None\n\nWeapons: Simple, Martial\n\nMartial Arts (in play). Your practice of martial arts gives you mastery of combat styles that use your Unarmed Strike and Monk weapons, which are the following: • Simple Melee weapons • Martial Melee weapons that have the Light property\n\nYou gain the following benefits while you are unarmed or wielding only Monk weapons and you aren’t wearing armor or wielding a Shield. Bonus Unarmed Strike. You can make an Unarmed Strike as a Bonus Action. Martial Arts Die. You can roll 1d6 in place of the normal damage of your Unarmed Strike or Monk weapons. This die changes as you gain Monk levels, as shown in the Martial Arts column of the Monk Features table. Dexterous Attacks. You can use your Dexterity modifier instead of your Strength modifier for the attack and damage rolls of your Unarmed Strikes and Monk weapons. In addition, when you use the Grapple or Shove option of your Unarmed Strike, you can use your Dexterity modifier instead of your Strength modifier to determine the save DC.\n\n+10 ft.\n\n+10 ft.\n\n+10 ft.\n\n+10 ft.\n\n+15 ft.\n\n+15 ft.\n\n+15 ft.\n\n+15 ft.\n\n+20 ft.\n\n+20 ft.\n\n+20 ft.\n\n+20 ft.\n\n+25 ft.\n\n+25 ft.\n\n+25 ft.\n\n+25 ft.\n\n+30 ft.\n\n+30 ft.\n\n+30 ft.\n\nUnarmored Defense (in play). While you aren’t wearing armor or wielding a Shield, your base Armor Class equals 10 plus your Dexterity and Wisdom modifiers.",
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "class:srd52:class/paladin",
+            "label": "Paladin",
+            "summary": "A holy knight who guards friends and smites foes.",
+            "detail": "Saving throws: WIS, CHA\n\nArmor: Light, Medium, Heavy, Shield\n\nWeapons: Simple, Martial\n\nLay On Hands (in play). Your blessed touch can heal wounds. You have a pool of healing power that replenishes when you finish a Long Rest. With that pool, you can restore a total number of Hit Points equal to five times your Paladin level.\n\nAs a Bonus Action, you can touch a creature (which could be yourself) and draw power from the pool of healing to restore a number of Hit Points to that creature, up to the maximum amount remaining in the pool. You can also expend 5 Hit Points from the pool of healing power to remove the Poisoned condition from the creature; those points don’t also restore Hit Points to the creature.\n\nSpellcasting (in play). You can cast the spells you have prepared using your spell slots.\n\nWeapon Mastery (in play). You can use the mastery properties of chosen weapons.",
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "class:srd52:class/ranger",
+            "label": "Ranger",
+            "summary": "Strikes from afar and never loses a trail.",
+            "detail": "Saving throws: STR, DEX\n\nArmor: Light, Medium, Shield\n\nWeapons: Simple, Martial\n\nSpellcasting (in play). You can cast the spells you have prepared using your spell slots.\n\nFavored Enemy (in play). You always have the Hunter’s Mark spell prepared. You can cast it twice without expending a spell slot, and you regain all expended uses of this ability when you finish a Long Rest. The number of times you can cast the spell without a spell slot increases when you reach certain Ranger levels, as shown in the Favored Enemy column of the Ranger Features table.\n\nWeapon Mastery (in play). You can use the mastery properties of chosen weapons.",
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "class:srd52:class/rogue",
+            "label": "Rogue",
+            "summary": "Sneaks, picks locks, and strikes where it hurts.",
+            "detail": "Saving throws: DEX, INT\n\nArmor: Light\n\nWeapons: Simple, Martial\n\nExpertise (in play). You gain Expertise in two skills you are proficient in.\n\nSneak Attack (in play). Once per turn, deal extra damage to a creature you hit with Advantage, or when an ally is near it. It starts at 1d6 and grows with your Rogue level.\n\nThieves' Cant (in play). You know Thieves' Cant and one other language.\n\nWeapon Mastery (in play). You can use the mastery properties of chosen weapons.",
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "class:srd52:class/sorcerer",
+            "label": "Sorcerer",
+            "summary": "Born with magic, and blasts foes with it.",
+            "detail": "Saving throws: CON, CHA\n\nArmor: None\n\nWeapons: Simple\n\nSpellcasting (in play). You can cast the spells you have prepared using your spell slots.\n\nInnate Sorcery (in play). An event in your past left an indelible mark on you, infusing you with simmering magic. As a Bonus Action, you can unleash that magic for 1 minute, during which you gain the following benefits:\n\n• The spell save DC of your Sorcerer spells increases by 1. • You have Advantage on the attack rolls of Sorcerer spells you cast.\n\nYou can use this feature twice, and you regain all expended uses of it when you finish a Long Rest.",
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "class:srd52:class/warlock",
+            "label": "Warlock",
+            "summary": "Bargained for power, and hurls it from afar.",
+            "detail": "Saving throws: WIS, CHA\n\nArmor: Light\n\nWeapons: Simple\n\nEldritch Invocations (in play). You have unearthed Eldritch Invocations, pieces of forbidden knowledge that imbue you with an abiding magical ability or other lessons. You gain one invocation of your choice, such as Pact of the Tome. Invocations are described in the “Eldritch Invocation Options” section later in this class’s description. Prerequisites. If an invocation has a prerequisite, you must meet it to learn that invocation. For example, if an invocation requires you to be a level 5+ Warlock, you can select the invocation once you reach Warlock level 5. Replacing and Gaining Invocations. Whenever you gain a Warlock level, you can replace one of your invocations with another one for which you\n\nWarlock Features Proficiency Level Bonus Class Features\n\nEldritch Invocations, Pact Magic\n\nMystic Arcanum (level 6 spell)\n\nMystic Arcanum (level 7 spell)\n\nMystic Arcanum (level 8 spell)\n\nMystic Arcanum (level 9 spell)\n\nEldritch Master qualify. You can’t replace an invocation if it’s a prerequisite for another invocation that you have. When you gain certain Warlock levels, you gain more invocations of your choice, as shown in the Invocations column of the Warlock Features table. You can’t pick the same invocation more than once unless its description says otherwise.\n\nPact Magic (in play). Through occult ceremony, you have formed a pact with a mysterious entity to gain magical powers. The entity is a voice in the shadows—its identity unclear—but its boon to you is concrete: the ability to cast spells. See “Spells” for the rules on spellcasting. The information below details how you use those rules with Warlock spells, which appear in the Warlock spell list later in the class’s description. Cantrips. You know two Warlock cantrips of your choice. Eldritch Blast and Prestidigitation are recommended. Whenever you gain a Warlock level, you can replace one of your cantrips from this feature with another Warlock cantrip of your choice. When you reach Warlock levels 4 and 10, you learn another Warlock cantrip of your choice, as shown in the Cantrips column of the Warlock Features table.\n\nSpell Slots. The Warlock Features table shows how many spell slots you have to cast your Warlock spells of levels 1–5. The table also shows the level of those slots, all of which are the same level. You regain all expended Pact Magic spell slots when you finish a Short or Long Rest. For example, when you’re a level 5 Warlock, you have two level 3 spell slots. To cast the level 1 spell Charm Person, you must spend one of those slots, and you cast it as a level 3 spell. Prepared Spells of Level 1+. You prepare the list of level 1+ spells that are available for you to cast with this feature. To start, choose two level 1 Warlock spells. Charm Person and Hex are recommended. The number of spells on your list increases as you gain Warlock levels, as shown in the Prepared Spells column of the Warlock Features table. Whenever that number increases, choose additional Warlock spells until the number of spells on your list matches the number in the table. The chosen spells must be of a level no higher than what’s shown in the table’s Slot Level column for your level. When you reach level 6, for example, you learn a new Warlock spell, which can be of levels 1–3. If another Warlock feature gives you spells that you always have prepared, those spells don’t count against the number of spells you can prepare with this feature, but those spells otherwise count as Warlock spells for you. Changing Your Prepared Spells. Whenever you gain a Warlock level, you can replace one spell on your list with another Warlock spell of an eligible level. Spellcasting Ability. Charisma is the spellcasting ability for your Warlock spells. Spellcasting Focus. You can use an Arcane Focus as a Spellcasting Focus for your Warlock spells.",
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "class:srd52:class/wizard",
+            "label": "Wizard",
+            "summary": "Studied a spell for every problem.",
+            "detail": "Saving throws: INT, WIS\n\nArmor: None\n\nWeapons: Simple\n\nSpellcasting (in play). You can cast the spells you have prepared using your spell slots.\n\nRitual Adept (in play). You can cast spells in your spellbook as Rituals.\n\nArcane Recovery (in play). You can recover some spell slots when you finish a Short Rest.",
+            "selected": false,
+            "recommended": false
+          }
+        ],
+        "folded": false
+      }
+    ],
+    "steppers": null,
+    "hero": {
+      "title": "Bruni Ironhold",
+      "subtitle": "Level 1 Elf Fighter · Soldier",
+      "numbers": [
+        {
+          "label": "HP",
+          "value": "11",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        },
+        {
+          "label": "AC",
+          "value": "19",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        },
+        {
+          "label": "Speed",
+          "value": "30 ft",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        },
+        {
+          "label": "Initiative",
+          "value": "+2",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        }
+      ],
+      "abilities": [
+        {
+          "label": "STR",
+          "value": "17 (+3)",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        },
+        {
+          "label": "DEX",
+          "value": "15 (+2)",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        },
+        {
+          "label": "CON",
+          "value": "13 (+1)",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        },
+        {
+          "label": "INT",
+          "value": "8 (-1)",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        },
+        {
+          "label": "WIS",
+          "value": "12 (+1)",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        },
+        {
+          "label": "CHA",
+          "value": "10 (+0)",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        }
+      ],
+      "strengths": [
+        "Tough, armored, and good with every weapon.",
+        "Good at Athletics, Intimidation, Acrobatics, Perception, Insight",
+        "Carries Battleaxe, Heavy Crossbow, Chain Mail, Shield, Gaming Set"
+      ]
+    },
+    "review": [],
+    "next": {
+      "label": "Next: Background",
+      "answer": "next"
+    }
+  }
+}

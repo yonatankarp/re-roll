@@ -1,0 +1,2808 @@
+{
+  "decision": {
+    "id": "dnd5.5e:gear:5:0",
+    "actor": "player",
+    "options": [
+      "stow:srd52:item/shortbow",
+      "attune:srd52:item/ring-of-protection",
+      "done"
+    ],
+    "typedAnswers": false
+  },
+  "party": [
+    {
+      "actor": "player",
+      "title": "Corin Vale",
+      "subtitle": "Human Wizard 2 · Sage · Level 2, 300 XP",
+      "summary": [
+        {
+          "label": "HP",
+          "value": "14/14",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        },
+        {
+          "label": "AC",
+          "value": "12",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        }
+      ],
+      "tags": [],
+      "sections": [
+        {
+          "title": "Combat",
+          "layout": "Boxes",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Armor Class",
+              "value": "12",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Hit Points",
+              "value": "14",
+              "detail": null,
+              "note": "of 14",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Speed",
+              "value": "30",
+              "detail": null,
+              "note": "feet",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Initiative",
+              "value": "+4",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Proficiency",
+              "value": "+2",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Hit Dice",
+              "value": "2d6",
+              "detail": null,
+              "note": "of 2",
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Equipment",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Gold",
+              "value": "42 gp",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Carrying",
+              "value": "47.5 of 120 lb",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Attunement",
+              "value": "0 of 3",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Shortbow",
+              "value": "Equipped",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": {
+                "option": "stow:srd52:item/shortbow",
+                "label": "Stow",
+                "hint": "Change gear between choices, outside a fight",
+                "offered": true
+              }
+            },
+            {
+              "label": "Spell Scroll (Magic Missile)",
+              "value": "",
+              "detail": "Reading it casts Magic Missile without a spell slot, and the scroll crumbles to dust.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Potion of Healing",
+              "value": "",
+              "detail": "A vial of red liquid. Drinking it takes a Bonus Action and heals 2d4 + 2 Hit Points.",
+              "note": null,
+              "marked": false,
+              "answer": {
+                "option": "drink:srd52:item/potion-of-healing",
+                "label": "Drink",
+                "hint": "Already at full health",
+                "offered": false
+              }
+            },
+            {
+              "label": "Ring of Protection",
+              "value": "Not attuned",
+              "detail": "While attuned and wearing it, you have +1 to Armor Class and saving throws.",
+              "note": null,
+              "marked": false,
+              "answer": {
+                "option": "attune:srd52:item/ring-of-protection",
+                "label": "Attune",
+                "hint": "Attune where the party can rest",
+                "offered": true
+              }
+            },
+            {
+              "label": "Scale Mail (can't use)",
+              "value": "In pack",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Rituals",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Higher slots",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Companions' help",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Bram: Guidance",
+              "value": "",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Abilities",
+          "layout": "Boxes",
+          "mark": null,
+          "rows": [
+            {
+              "label": "STR",
+              "value": "-1",
+              "detail": null,
+              "note": "8",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "DEX",
+              "value": "+2",
+              "detail": null,
+              "note": "14",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "CON",
+              "value": "+2",
+              "detail": null,
+              "note": "14",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "INT",
+              "value": "+3",
+              "detail": null,
+              "note": "17",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "WIS",
+              "value": "+1",
+              "detail": null,
+              "note": "12",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "CHA",
+              "value": "+0",
+              "detail": null,
+              "note": "10",
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Saving throws",
+          "layout": "Marks",
+          "mark": "proficient",
+          "rows": [
+            {
+              "label": "Strength",
+              "value": "-1",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Dexterity",
+              "value": "+2",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Constitution",
+              "value": "+2",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Intelligence",
+              "value": "+5",
+              "detail": null,
+              "note": null,
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Wisdom",
+              "value": "+3",
+              "detail": null,
+              "note": null,
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Charisma",
+              "value": "+0",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Skills",
+          "layout": "Marks",
+          "mark": "proficient",
+          "rows": [
+            {
+              "label": "Acrobatics",
+              "value": "+2",
+              "detail": null,
+              "note": "DEX",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Animal Handling",
+              "value": "+1",
+              "detail": null,
+              "note": "WIS",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Arcana",
+              "value": "+7",
+              "detail": null,
+              "note": "INT",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Athletics",
+              "value": "-1",
+              "detail": null,
+              "note": "STR",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Deception",
+              "value": "+0",
+              "detail": null,
+              "note": "CHA",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "History",
+              "value": "+5",
+              "detail": null,
+              "note": "INT",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Insight",
+              "value": "+3",
+              "detail": null,
+              "note": "WIS",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Intimidation",
+              "value": "+0",
+              "detail": null,
+              "note": "CHA",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Investigation",
+              "value": "+5",
+              "detail": null,
+              "note": "INT",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Medicine",
+              "value": "+1",
+              "detail": null,
+              "note": "WIS",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Nature",
+              "value": "+3",
+              "detail": null,
+              "note": "INT",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Perception",
+              "value": "+3",
+              "detail": null,
+              "note": "WIS",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Performance",
+              "value": "+0",
+              "detail": null,
+              "note": "CHA",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Persuasion",
+              "value": "+0",
+              "detail": null,
+              "note": "CHA",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Religion",
+              "value": "+3",
+              "detail": null,
+              "note": "INT",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Sleight of Hand",
+              "value": "+2",
+              "detail": null,
+              "note": "DEX",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Stealth",
+              "value": "+2",
+              "detail": null,
+              "note": "DEX",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Survival",
+              "value": "+1",
+              "detail": null,
+              "note": "WIS",
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Senses",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Passive Perception",
+              "value": "13",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Attacks and actions",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Shortbow",
+              "value": "+4, 1d6+2 piercing",
+              "detail": "+4 to hit, 1d6+2 piercing damage on a hit.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Drink Potion of Healing",
+              "value": "",
+              "detail": "No roll needed.\n\nA vial of red liquid. Drinking it takes a Bonus Action and heals 2d4 + 2 Hit Points.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Alert",
+              "value": "",
+              "detail": "No roll needed.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Unarmed Strike",
+              "value": "+1, 0 bludgeoning",
+              "detail": "+1 to hit, 0 bludgeoning damage on a hit.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Spellcasting",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Ability",
+              "value": "Intelligence",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Save DC",
+              "value": "13",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Attack",
+              "value": "+5",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Level 1 slots",
+              "value": "●●●",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Cantrips",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Fire Bolt",
+              "value": "+5, 1d10 fire",
+              "detail": "+5 to hit, 1d10 fire damage on a hit.\n\nYou hurl a mote of fire at a creature or an object within range. Make a ranged spell attack against the target. On a hit, the target takes 1d10 Fire damage. A flammable object hit by this spell starts burning if it isn’t being worn or carried. Cantrip Upgrade. The damage increases by 1d10 when you reach levels 5 (2d10), 11 (3d10), and 17 (4d10).",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Ray of Frost",
+              "value": "+5, 1d8 cold",
+              "detail": "+5 to hit, 1d8 cold damage on a hit.\n\nA frigid beam of blue-white light streaks toward a creature within range. Make a ranged spell attack against the target. On a hit, it takes 1d8 Cold damage, and its Speed is reduced by 10 feet until the start of your next turn. Cantrip Upgrade. The damage increases by 1d8 when you reach levels 5 (2d8), 11 (3d8), and 17 (4d8).",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Light",
+              "value": "",
+              "detail": "No roll needed.\n\nYou touch one Large or smaller object that isn’t being worn or carried by someone else. Until the spell ends, the object sheds Bright Light in a 20-foot radius and Dim Light for an additional 20 feet. The light can be colored as you like. Covering the object with something opaque blocks the light. The spell ends if you cast it again.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Spells",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Read Spell Scroll (Magic Missile) (1)",
+              "value": "1d4+1 force",
+              "detail": "1d4+1 force damage, no roll.\n\nReading it casts Magic Missile without a spell slot, and the scroll crumbles to dust.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Magic Missile (1)",
+              "value": "1d4+1 force",
+              "detail": "1d4+1 force damage, no roll.\n\nEach slot level above 1 adds 1 target.\n\nYou create three glowing darts of magical force. Each dart strikes a creature of your choice that you can see within range. A dart deals 1d4 + 1 Force damage to its target. The darts all strike simultaneously, and you can direct them to hit one creature or several. Using a Higher-Level Spell Slot. The spell creates one more dart for each spell slot level above 1.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Shield (1)",
+              "value": "",
+              "detail": "No roll needed.\n\nAn imperceptible barrier of magical force protects you. Until the start of your next turn, you have a +5 bonus to AC, including against the triggering attack, and you take no damage from Magic Missile.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Sleep (1)",
+              "value": "DC 13 WIS",
+              "detail": "DC 13 WIS save.\n\nEach creature of your choice in a 5-foot-radius Sphere centered on a point within range must succeed on a Wisdom saving throw or have the Incapacitated condition until the end of its next turn, at which point it must repeat the save. If the target fails the second save, the target has the Unconscious condition for the duration. The spell ends on a target if it takes damage or someone within 5 feet of it takes an action to shake it out of the spell’s effect. Creatures that don’t sleep, such as elves, or that have Immunity to the Exhaustion condition automatically succeed on saves against this spell.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Mage Armor (1)",
+              "value": "",
+              "detail": "No roll needed.\n\nYou touch a willing creature who isn’t wearing armor. Until the spell ends, the target’s base AC becomes 13 plus its Dexterity modifier. The spell ends early if the target dons armor.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Burning Hands (1)",
+              "value": "DC 13 DEX",
+              "detail": "DC 13 DEX save, 3d6 fire damage on a failure, half on a success.\n\nEach slot level above 1 adds 1d6 damage.\n\nA thin sheet of flames shoots forth from you. Each creature in a 15-foot Cone makes a Dexterity saving throw, taking 3d6 Fire damage on a failed save or half as much damage on a successful one. Flammable objects in the Cone that aren’t being worn or carried start burning. Using a Higher-Level Spell Slot. The damage increases by 1d6 for each spell slot level above 1.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Features",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Human Traits",
+              "value": "In play",
+              "detail": "Resourceful, Skillful and Versatile.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Magic Initiate",
+              "value": "In play",
+              "detail": "You learn two cantrips and one level 1 spell from a chosen list.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Spellcasting",
+              "value": "In play",
+              "detail": "You can cast the spells you have prepared using your spell slots.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Ritual Adept",
+              "value": "In play",
+              "detail": "You can cast spells in your spellbook as Rituals.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Arcane Recovery",
+              "value": "In play",
+              "detail": "You can recover some spell slots when you finish a Short Rest.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Alert",
+              "value": "In play",
+              "detail": "Add your Proficiency Bonus to Initiative, and you may swap Initiative with an ally.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Scholar",
+              "value": "In play",
+              "detail": "You gain Expertise in one of your scholarly skills, such as Arcana or History.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Picks",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Granted",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        }
+      ]
+    },
+    {
+      "actor": "companion-1",
+      "title": "Tobin",
+      "subtitle": "Gnome Paladin 2 · Soldier · Level 2, 0 XP",
+      "summary": [
+        {
+          "label": "HP",
+          "value": "20/20",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        },
+        {
+          "label": "AC",
+          "value": "18",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        }
+      ],
+      "tags": [],
+      "sections": [
+        {
+          "title": "Combat",
+          "layout": "Boxes",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Armor Class",
+              "value": "18",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Hit Points",
+              "value": "20",
+              "detail": null,
+              "note": "of 20",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Speed",
+              "value": "30",
+              "detail": null,
+              "note": "feet",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Initiative",
+              "value": "+1",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Proficiency",
+              "value": "+2",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Hit Dice",
+              "value": "2d10",
+              "detail": null,
+              "note": "of 2",
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Equipment",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Carrying",
+              "value": "84 of 255 lb",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Battleaxe",
+              "value": "Equipped",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Heavy Crossbow",
+              "value": "Equipped",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Chain Mail",
+              "value": "Equipped",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Shield",
+              "value": "Equipped",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Gaming Set",
+              "value": "",
+              "detail": "Ability: Wisdom Weight: — Utilize: Discern whether someone is cheating (DC 10), or win the game (DC 20) Variants: Dice (1 SP), dragonchess (1 GP), playing cards (5 SP), three-dragon ante (1 GP)",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Dagger",
+              "value": "Equipped",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Rituals",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Higher slots",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Companions' help",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Abilities",
+          "layout": "Boxes",
+          "mark": null,
+          "rows": [
+            {
+              "label": "STR",
+              "value": "+3",
+              "detail": null,
+              "note": "17",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "DEX",
+              "value": "+1",
+              "detail": null,
+              "note": "12",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "CON",
+              "value": "+2",
+              "detail": null,
+              "note": "14",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "INT",
+              "value": "-1",
+              "detail": null,
+              "note": "8",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "WIS",
+              "value": "+0",
+              "detail": null,
+              "note": "10",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "CHA",
+              "value": "+2",
+              "detail": null,
+              "note": "14",
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Saving throws",
+          "layout": "Marks",
+          "mark": "proficient",
+          "rows": [
+            {
+              "label": "Strength",
+              "value": "+3",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Dexterity",
+              "value": "+1",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Constitution",
+              "value": "+2",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Intelligence",
+              "value": "-1",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Wisdom",
+              "value": "+2",
+              "detail": null,
+              "note": null,
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Charisma",
+              "value": "+4",
+              "detail": null,
+              "note": null,
+              "marked": true,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Skills",
+          "layout": "Marks",
+          "mark": "proficient",
+          "rows": [
+            {
+              "label": "Acrobatics",
+              "value": "+1",
+              "detail": null,
+              "note": "DEX",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Animal Handling",
+              "value": "+0",
+              "detail": null,
+              "note": "WIS",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Arcana",
+              "value": "-1",
+              "detail": null,
+              "note": "INT",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Athletics",
+              "value": "+5",
+              "detail": null,
+              "note": "STR",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Deception",
+              "value": "+2",
+              "detail": null,
+              "note": "CHA",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "History",
+              "value": "-1",
+              "detail": null,
+              "note": "INT",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Insight",
+              "value": "+2",
+              "detail": null,
+              "note": "WIS",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Intimidation",
+              "value": "+4",
+              "detail": null,
+              "note": "CHA",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Investigation",
+              "value": "-1",
+              "detail": null,
+              "note": "INT",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Medicine",
+              "value": "+2",
+              "detail": null,
+              "note": "WIS",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Nature",
+              "value": "-1",
+              "detail": null,
+              "note": "INT",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Perception",
+              "value": "+0",
+              "detail": null,
+              "note": "WIS",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Performance",
+              "value": "+2",
+              "detail": null,
+              "note": "CHA",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Persuasion",
+              "value": "+2",
+              "detail": null,
+              "note": "CHA",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Religion",
+              "value": "-1",
+              "detail": null,
+              "note": "INT",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Sleight of Hand",
+              "value": "+1",
+              "detail": null,
+              "note": "DEX",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Stealth",
+              "value": "+1",
+              "detail": null,
+              "note": "DEX",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Survival",
+              "value": "+0",
+              "detail": null,
+              "note": "WIS",
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Senses",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Passive Perception",
+              "value": "10",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Attacks and actions",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Battleaxe",
+              "value": "+5, 1d8+3 slashing",
+              "detail": "+5 to hit, 1d8+3 slashing damage on a hit.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Heavy Crossbow",
+              "value": "+3, 1d10+1 piercing",
+              "detail": "+3 to hit, 1d10+1 piercing damage on a hit.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Dagger",
+              "value": "+5, 1d4+3 piercing",
+              "detail": "+5 to hit, 1d4+3 piercing damage on a hit.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Throw Dagger",
+              "value": "+5, 1d4+3 piercing",
+              "detail": "+5 to hit, 1d4+3 piercing damage on a hit.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Lay On Hands",
+              "value": "",
+              "detail": "No roll needed.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Lay On Hands",
+              "value": "",
+              "detail": "No roll needed.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Unarmed Strike",
+              "value": "+5, 4 bludgeoning",
+              "detail": "+5 to hit, 4 bludgeoning damage on a hit.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Spellcasting",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Ability",
+              "value": "Charisma",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Save DC",
+              "value": "12",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Attack",
+              "value": "+4",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Level 1 slots",
+              "value": "●○",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Cantrips",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Spells",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Divine Smite (free) (1)",
+              "value": "2d8 radiant",
+              "detail": "2d8 radiant damage, no roll.\n\nThe target takes an extra 2d8 Radiant damage from the attack. The damage increases by 1d8 if the target is a Fiend or an Undead. Using a Higher-Level Spell Slot. The damage increases by 1d8 for each spell slot level above 1.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Bless (1)",
+              "value": "",
+              "detail": "No roll needed.\n\nEach slot level above 1 adds 1 target.\n\nYou bless up to three creatures within range. Whenever a target makes an attack roll or a saving throw before the spell ends, the target adds 1d4 to the attack roll or save. Using a Higher-Level Spell Slot. You can target one additional creature for each spell slot level above 1.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Divine Smite (1)",
+              "value": "2d8 radiant",
+              "detail": "2d8 radiant damage, no roll.\n\nEach slot level above 1 adds 1d8 damage.\n\nThe target takes an extra 2d8 Radiant damage from the attack. The damage increases by 1d8 if the target is a Fiend or an Undead. Using a Higher-Level Spell Slot. The damage increases by 1d8 for each spell slot level above 1.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Shield of Faith (1)",
+              "value": "",
+              "detail": "No roll needed.\n\nA shimmering field surrounds a creature of your choice within range, granting it a +2 bonus to AC for the duration.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Features",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Darkvision",
+              "value": "In play",
+              "detail": "You have Darkvision with a range of 60 feet.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Gnomish Cunning",
+              "value": "In play",
+              "detail": "You have Advantage on Intelligence, Wisdom, and Charisma saving throws.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Gnomish Lineage",
+              "value": "In play",
+              "detail": "You are part of a lineage that grants you supernatural abilities. Choose one of the following options; whichever one you choose, Intelligence, Wisdom, or Charisma is your spellcasting ability for the spells you cast with this trait (choose the ability when you select the lineage):",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Savage Attacker",
+              "value": "In play",
+              "detail": "Once per turn, roll a weapon's damage dice twice and use either roll.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Lay On Hands",
+              "value": "In play",
+              "detail": "Your blessed touch can heal wounds. You have a pool of healing power that replenishes when you finish a Long Rest. With that pool, you can restore a total number of Hit Points equal to five times your Paladin level.\n\nAs a Bonus Action, you can touch a creature (which could be yourself) and draw power from the pool of healing to restore a number of Hit Points to that creature, up to the maximum amount remaining in the pool. You can also expend 5 Hit Points from the pool of healing power to remove the Poisoned condition from the creature; those points don’t also restore Hit Points to the creature.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Spellcasting",
+              "value": "In play",
+              "detail": "You can cast the spells you have prepared using your spell slots.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Weapon Mastery",
+              "value": "In play",
+              "detail": "You can use the mastery properties of chosen weapons.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Rock Gnome",
+              "value": "In play",
+              "detail": "You know the Mending and Prestidigitation cantrips. In addition, you can spend 10 minutes casting Prestidigitation to create a Tiny clockwork device (AC 5, 1 HP), such as a toy, fire starter, or music box. When you create the device, you determine its function by choosing one effect from Prestidigitation; the device produces that effect whenever you or another creature takes a Bonus Action to activate it with a touch. If the chosen effect has options within it, you choose one of those options for the device when you create it. For example, if you choose the spell’s ignite-extinguish effect, you determine whether the device ignites or extinguishes fire; the device doesn’t do both. You can have three such devices in existence at a time, and each falls apart 8 hours after its creation or when you dismantle it with a touch as a Utilize action.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Fighting Style",
+              "value": "In play",
+              "detail": "You gain a Fighting Style feat of your choice (see “Feats” for feats). Instead of choosing one of those feats, you can choose the option below. Blessed Warrior. You learn two Cleric cantrips of your choice (see the Cleric class’s section for a list of Cleric spells). Guidance and Sacred Flame are recommended. The chosen cantrips count as Paladin spells for you, and Charisma is your spellcasting ability for them. Whenever you gain a Paladin level, you can replace one of these cantrips with another Cleric cantrip.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Paladin’s Smite",
+              "value": "In play",
+              "detail": "You always have the Divine Smite spell prepared. In addition, you can cast it without expending a spell slot, but you must finish a Long Rest before you can cast it in this way again.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Great Weapon Fighting",
+              "value": "Partly in play",
+              "detail": "When you roll damage for a Melee weapon you hold in two hands, treat any 1 or 2 on a damage die as a 3.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Picks",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Granted",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        }
+      ]
+    },
+    {
+      "actor": "companion-2",
+      "title": "Bram",
+      "subtitle": "Tiefling Cleric 2 · Criminal · Level 2, 0 XP",
+      "summary": [
+        {
+          "label": "HP",
+          "value": "19/19",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        },
+        {
+          "label": "AC",
+          "value": "18",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        }
+      ],
+      "tags": [],
+      "sections": [
+        {
+          "title": "Combat",
+          "layout": "Boxes",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Armor Class",
+              "value": "18",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Hit Points",
+              "value": "19",
+              "detail": null,
+              "note": "of 19",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Speed",
+              "value": "30",
+              "detail": null,
+              "note": "feet",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Initiative",
+              "value": "+4",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Proficiency",
+              "value": "+2",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Hit Dice",
+              "value": "2d8",
+              "detail": null,
+              "note": "of 2",
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Equipment",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Carrying",
+              "value": "58 of 120 lb",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Dagger",
+              "value": "Equipped",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Light Crossbow",
+              "value": "Equipped",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Scale Mail",
+              "value": "Equipped",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Shield",
+              "value": "Equipped",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Thieves' Tools",
+              "value": "",
+              "detail": "Used to pick a lock or disarm a trap.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Rituals",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Higher slots",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Companions' help",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Abilities",
+          "layout": "Boxes",
+          "mark": null,
+          "rows": [
+            {
+              "label": "STR",
+              "value": "-1",
+              "detail": null,
+              "note": "8",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "DEX",
+              "value": "+2",
+              "detail": null,
+              "note": "14",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "CON",
+              "value": "+3",
+              "detail": null,
+              "note": "16",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "INT",
+              "value": "+0",
+              "detail": null,
+              "note": "10",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "WIS",
+              "value": "+2",
+              "detail": null,
+              "note": "15",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "CHA",
+              "value": "+1",
+              "detail": null,
+              "note": "12",
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Saving throws",
+          "layout": "Marks",
+          "mark": "proficient",
+          "rows": [
+            {
+              "label": "Strength",
+              "value": "-1",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Dexterity",
+              "value": "+2",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Constitution",
+              "value": "+3",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Intelligence",
+              "value": "+0",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Wisdom",
+              "value": "+4",
+              "detail": null,
+              "note": null,
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Charisma",
+              "value": "+3",
+              "detail": null,
+              "note": null,
+              "marked": true,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Skills",
+          "layout": "Marks",
+          "mark": "proficient",
+          "rows": [
+            {
+              "label": "Acrobatics",
+              "value": "+2",
+              "detail": null,
+              "note": "DEX",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Animal Handling",
+              "value": "+2",
+              "detail": null,
+              "note": "WIS",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Arcana",
+              "value": "+0",
+              "detail": null,
+              "note": "INT",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Athletics",
+              "value": "-1",
+              "detail": null,
+              "note": "STR",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Deception",
+              "value": "+1",
+              "detail": null,
+              "note": "CHA",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "History",
+              "value": "+0",
+              "detail": null,
+              "note": "INT",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Insight",
+              "value": "+4",
+              "detail": null,
+              "note": "WIS",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Intimidation",
+              "value": "+1",
+              "detail": null,
+              "note": "CHA",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Investigation",
+              "value": "+0",
+              "detail": null,
+              "note": "INT",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Medicine",
+              "value": "+2",
+              "detail": null,
+              "note": "WIS",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Nature",
+              "value": "+0",
+              "detail": null,
+              "note": "INT",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Perception",
+              "value": "+2",
+              "detail": null,
+              "note": "WIS",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Performance",
+              "value": "+1",
+              "detail": null,
+              "note": "CHA",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Persuasion",
+              "value": "+3",
+              "detail": null,
+              "note": "CHA",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Religion",
+              "value": "+0",
+              "detail": null,
+              "note": "INT",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Sleight of Hand",
+              "value": "+4",
+              "detail": null,
+              "note": "DEX",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Stealth",
+              "value": "+4",
+              "detail": null,
+              "note": "DEX",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Survival",
+              "value": "+2",
+              "detail": null,
+              "note": "WIS",
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Senses",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Passive Perception",
+              "value": "12",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Attacks and actions",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Dagger",
+              "value": "+4, 1d4+2 piercing",
+              "detail": "+4 to hit, 1d4+2 piercing damage on a hit.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Throw Dagger",
+              "value": "+4, 1d4+2 piercing",
+              "detail": "+4 to hit, 1d4+2 piercing damage on a hit.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Light Crossbow",
+              "value": "+4, 1d8+2 piercing",
+              "detail": "+4 to hit, 1d8+2 piercing damage on a hit.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Alert",
+              "value": "",
+              "detail": "No roll needed.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Channel Divinity (Divine Spark)",
+              "value": "",
+              "detail": "No roll needed.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Channel Divinity (Divine Spark, Radiant)",
+              "value": "DC 12 CON",
+              "detail": "DC 12 CON save, 1d8+2 radiant damage on a failure, half on a success.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Channel Divinity (Divine Spark, Necrotic)",
+              "value": "DC 12 CON",
+              "detail": "DC 12 CON save, 1d8+2 necrotic damage on a failure, half on a success.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Channel Divinity (Turn Undead)",
+              "value": "DC 12 WIS",
+              "detail": "DC 12 WIS save.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Unarmed Strike",
+              "value": "+1, 0 bludgeoning",
+              "detail": "+1 to hit, 0 bludgeoning damage on a hit.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Spellcasting",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Ability",
+              "value": "Wisdom",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Save DC",
+              "value": "12",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Attack",
+              "value": "+4",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Level 1 slots",
+              "value": "●○○",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Cantrips",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Light",
+              "value": "",
+              "detail": "No roll needed.\n\nYou touch one Large or smaller object that isn’t being worn or carried by someone else. Until the spell ends, the object sheds Bright Light in a 20-foot radius and Dim Light for an additional 20 feet. The light can be colored as you like. Covering the object with something opaque blocks the light. The spell ends if you cast it again.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Guidance",
+              "value": "",
+              "detail": "No roll needed.\n\nYou touch a willing creature and choose a skill. Until the spell ends, the creature adds 1d4 to any ability check using the chosen skill.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Resistance",
+              "value": "",
+              "detail": "No roll needed.\n\nYou touch a willing creature and choose a damage type: Acid, Bludgeoning, Cold, Fire, Lightning, Necrotic, Piercing, Poison, Radiant, Slashing, or Thunder. When the creature takes damage of the chosen type before the spell ends, the creature reduces the total damage taken by 1d4. A creature can benefit from this spell only once per turn.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Fire Bolt",
+              "value": "+4, 1d10 fire",
+              "detail": "+4 to hit, 1d10 fire damage on a hit.\n\nYou hurl a mote of fire at a creature or an object within range. Make a ranged spell attack against the target. On a hit, the target takes 1d10 Fire damage. A flammable object hit by this spell starts burning if it isn’t being worn or carried. Cantrip Upgrade. The damage increases by 1d10 when you reach levels 5 (2d10), 11 (3d10), and 17 (4d10).",
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Spells",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Detect Poison and Disease (1)",
+              "value": "",
+              "detail": "No roll needed.\n\nFor the duration, you sense the location of poisons, poisonous or venomous creatures, and magical contagions within 30 feet of yourself. You sense the kind of poison, creature, or contagion in each case. The spell is blocked by 1 foot of stone, dirt, or wood; 1 inch of metal; or a thin sheet of lead.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Bane (1)",
+              "value": "DC 12 CHA",
+              "detail": "DC 12 CHA save.\n\nEach slot level above 1 adds 1 target.\n\nUp to three creatures of your choice that you can see within range must each make a Charisma saving throw. Whenever a target that fails this save makes an attack roll or a saving throw before the spell ends, the target must subtract 1d4 from the attack roll or save. Using a Higher-Level Spell Slot. You can target one additional creature for each spell slot level above 1.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Detect Evil and Good (1)",
+              "value": "",
+              "detail": "No roll needed.\n\nFor the duration, you sense the location of any Aberration, Celestial, Elemental, Fey, Fiend, or Undead within 30 feet of yourself. You also sense whether the Hallow spell is active there and, if so, where. The spell is blocked by 1 foot of stone, dirt, or wood; 1 inch of metal; or a thin sheet of lead.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Guiding Bolt (1)",
+              "value": "+4, 4d6 radiant",
+              "detail": "+4 to hit, 4d6 radiant damage on a hit.\n\nEach slot level above 1 adds 1d6 damage.\n\nYou hurl a bolt of light toward a creature within range. Make a ranged spell attack against the target. On a hit, it takes 4d6 Radiant damage, and the next attack roll made against it before the end of your next turn has Advantage. Using a Higher-Level Spell Slot. The damage increases by 1d6 for each spell slot level above 1.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Sanctuary (1)",
+              "value": "",
+              "detail": "No roll needed.\n\nYou ward a creature within range. Until the spell ends, any creature who targets the warded creature with an attack roll or a damaging spell must succeed on a Wisdom saving throw or either choose a new target or lose the attack or spell. This spell doesn’t protect the warded creature from areas of effect. The spell ends if the warded creature makes an attack roll, casts a spell, or deals damage.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Features",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Darkvision",
+              "value": "In play",
+              "detail": "You have Darkvision with a range of 60 feet.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Fiendish Legacy",
+              "value": "In play",
+              "detail": "You are the recipient of a legacy that grants you supernatural abilities. Choose a legacy from the Fiendish Legacies table. You gain the level 1 benefit of the chosen legacy. When you reach character levels 3 and 5, you learn a higher-level spell, as shown on the table. You always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast the spell using any spell slots you have of the appropriate level. Intelligence, Wisdom, or Charisma is your spellcasting ability for the spells you cast with this trait (choose the ability when you select the legacy).",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Otherworldly Presence",
+              "value": "In play",
+              "detail": "You know the Thaumaturgy cantrip. When you cast it with this trait, the spell uses the same spellcasting ability you use for your Fiendish Legacy trait.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Alert",
+              "value": "In play",
+              "detail": "Add your Proficiency Bonus to Initiative, and you may swap Initiative with an ally.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Spellcasting",
+              "value": "In play",
+              "detail": "You can cast the spells you have prepared using your spell slots.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Divine Order",
+              "value": "In play",
+              "detail": "You dedicate yourself to a sacred role of your choice.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Infernal",
+              "value": "In play",
+              "detail": "You have Resistance to Fire damage. You also know the Fire Bolt cantrip. At character level 3 you learn Hellish Rebuke, and at level 5 Darkness.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Channel Divinity",
+              "value": "In play",
+              "detail": "You can channel divine energy for effects such as Divine Spark and Turn Undead.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Picks",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Granted",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        }
+      ]
+    },
+    {
+      "actor": "companion-3",
+      "title": "Oren",
+      "subtitle": "Goliath Ranger 2 · Criminal · Level 2, 0 XP",
+      "summary": [
+        {
+          "label": "HP",
+          "value": "20/20",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        },
+        {
+          "label": "AC",
+          "value": "18",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        }
+      ],
+      "tags": [],
+      "sections": [
+        {
+          "title": "Combat",
+          "layout": "Boxes",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Armor Class",
+              "value": "18",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Hit Points",
+              "value": "20",
+              "detail": null,
+              "note": "of 20",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Speed",
+              "value": "35",
+              "detail": null,
+              "note": "feet",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Initiative",
+              "value": "+5",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Proficiency",
+              "value": "+2",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Hit Dice",
+              "value": "2d10",
+              "detail": null,
+              "note": "of 2",
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Equipment",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Carrying",
+              "value": "72 of 240 lb",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Rapier",
+              "value": "Equipped",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Heavy Crossbow",
+              "value": "Equipped",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Scale Mail",
+              "value": "Equipped",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Shield",
+              "value": "Equipped",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Thieves' Tools",
+              "value": "",
+              "detail": "Used to pick a lock or disarm a trap.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Rituals",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Higher slots",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Companions' help",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Abilities",
+          "layout": "Boxes",
+          "mark": null,
+          "rows": [
+            {
+              "label": "STR",
+              "value": "-1",
+              "detail": null,
+              "note": "8",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "DEX",
+              "value": "+3",
+              "detail": null,
+              "note": "17",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "CON",
+              "value": "+2",
+              "detail": null,
+              "note": "14",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "INT",
+              "value": "+0",
+              "detail": null,
+              "note": "10",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "WIS",
+              "value": "+2",
+              "detail": null,
+              "note": "14",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "CHA",
+              "value": "+1",
+              "detail": null,
+              "note": "12",
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Saving throws",
+          "layout": "Marks",
+          "mark": "proficient",
+          "rows": [
+            {
+              "label": "Strength",
+              "value": "+1",
+              "detail": null,
+              "note": null,
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Dexterity",
+              "value": "+5",
+              "detail": null,
+              "note": null,
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Constitution",
+              "value": "+2",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Intelligence",
+              "value": "+0",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Wisdom",
+              "value": "+2",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Charisma",
+              "value": "+1",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Skills",
+          "layout": "Marks",
+          "mark": "proficient",
+          "rows": [
+            {
+              "label": "Acrobatics",
+              "value": "+3",
+              "detail": null,
+              "note": "DEX",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Animal Handling",
+              "value": "+2",
+              "detail": null,
+              "note": "WIS",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Arcana",
+              "value": "+0",
+              "detail": null,
+              "note": "INT",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Athletics",
+              "value": "-1",
+              "detail": null,
+              "note": "STR",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Deception",
+              "value": "+1",
+              "detail": null,
+              "note": "CHA",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "History",
+              "value": "+0",
+              "detail": null,
+              "note": "INT",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Insight",
+              "value": "+4",
+              "detail": null,
+              "note": "WIS",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Intimidation",
+              "value": "+1",
+              "detail": null,
+              "note": "CHA",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Investigation",
+              "value": "+0",
+              "detail": null,
+              "note": "INT",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Medicine",
+              "value": "+2",
+              "detail": null,
+              "note": "WIS",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Nature",
+              "value": "+4",
+              "detail": null,
+              "note": "INT",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Perception",
+              "value": "+2",
+              "detail": null,
+              "note": "WIS",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Performance",
+              "value": "+1",
+              "detail": null,
+              "note": "CHA",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Persuasion",
+              "value": "+1",
+              "detail": null,
+              "note": "CHA",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Religion",
+              "value": "+0",
+              "detail": null,
+              "note": "INT",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Sleight of Hand",
+              "value": "+5",
+              "detail": null,
+              "note": "DEX",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Stealth",
+              "value": "+5",
+              "detail": null,
+              "note": "DEX",
+              "marked": true,
+              "answer": null
+            },
+            {
+              "label": "Survival",
+              "value": "+4",
+              "detail": null,
+              "note": "WIS",
+              "marked": true,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Senses",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Passive Perception",
+              "value": "12",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Attacks and actions",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Rapier",
+              "value": "+5, 1d8+3 piercing",
+              "detail": "+5 to hit, 1d8+3 piercing damage on a hit.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Heavy Crossbow",
+              "value": "+5, 1d10+3 piercing",
+              "detail": "+5 to hit, 1d10+3 piercing damage on a hit.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Alert",
+              "value": "",
+              "detail": "No roll needed.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Fire’s Burn",
+              "value": "1d10 fire",
+              "detail": "1d10 fire damage, no roll.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Unarmed Strike",
+              "value": "+1, 0 bludgeoning",
+              "detail": "+1 to hit, 0 bludgeoning damage on a hit.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Spellcasting",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Ability",
+              "value": "Wisdom",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Save DC",
+              "value": "12",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Attack",
+              "value": "+4",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Level 1 slots",
+              "value": "●●",
+              "detail": null,
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Cantrips",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Spells",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Hunter’s Mark (free) (1)",
+              "value": "",
+              "detail": "No roll needed.\n\nYou magically mark one creature you can see within range as your quarry. Until the spell ends, you deal an extra 1d6 Force damage to the target whenever you hit it with an attack roll. You also have Advantage on any Wisdom (Perception or Survival) check you make to find it. If the target drops to 0 Hit Points before this spell ends, you can take a Bonus Action to move the mark to a new creature you can see within range. Using a Higher-Level Spell Slot. Your Concentration can last longer with a spell slot of level 3–4 (up to 8 hours) or 5+ (up to 24 hours).",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Jump (1)",
+              "value": "",
+              "detail": "No roll needed.\n\nEach slot level above 1 adds 1 target.\n\nYou touch a willing creature. Once on each of its turns until the spell ends, that creature can jump up to 30 feet by spending 10 feet of movement. Using a Higher-Level Spell Slot. You can target one additional creature for each spell slot level above 1.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Longstrider (1)",
+              "value": "",
+              "detail": "No roll needed.\n\nEach slot level above 1 adds 1 target.\n\nYou touch a creature. The target’s Speed increases by 10 feet until the spell ends. Using a Higher-Level Spell Slot. You can target one additional creature for each spell slot level above 1.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Fog Cloud (1)",
+              "value": "",
+              "detail": "No roll needed.\n\nYou create a 20-foot-radius Sphere of fog centered on a point within range. The Sphere is Heavily Obscured. It lasts for the duration or until a strong wind (such as one created by Gust of Wind) disperses it. Using a Higher-Level Spell Slot. The fog’s radius increases by 20 feet for each spell slot level above 1.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Hunter’s Mark (1)",
+              "value": "",
+              "detail": "No roll needed.\n\nA higher slot makes it last longer: 8 hours with Concentration from level 3, 24 hours with Concentration from level 5.\n\nYou magically mark one creature you can see within range as your quarry. Until the spell ends, you deal an extra 1d6 Force damage to the target whenever you hit it with an attack roll. You also have Advantage on any Wisdom (Perception or Survival) check you make to find it. If the target drops to 0 Hit Points before this spell ends, you can take a Bonus Action to move the mark to a new creature you can see within range. Using a Higher-Level Spell Slot. Your Concentration can last longer with a spell slot of level 3–4 (up to 8 hours) or 5+ (up to 24 hours).",
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Features",
+          "layout": "List",
+          "mark": null,
+          "rows": [
+            {
+              "label": "Giant Ancestry",
+              "value": "In play",
+              "detail": "You are descended from Giants. Choose one of the following benefits—a supernatural boon from your ancestry; you can use the chosen benefit a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest:",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Large Form",
+              "value": "In play",
+              "detail": "Starting at character level 5, you can change your size to Large as a Bonus Action if you’re in a big enough space. This transformation lasts for 10 minutes or until you end it (no action required). For that duration, you have Advantage on Strength checks, and your Speed increases by 10 feet. Once you use this trait, you can’t use it again until you finish a Long Rest.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Powerful Build",
+              "value": "In play",
+              "detail": "You have Advantage on any ability check you make to end the Grappled condition. You also count as one size larger when determining your carrying capacity.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Alert",
+              "value": "In play",
+              "detail": "Add your Proficiency Bonus to Initiative, and you may swap Initiative with an ally.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Spellcasting",
+              "value": "In play",
+              "detail": "You can cast the spells you have prepared using your spell slots.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Favored Enemy",
+              "value": "In play",
+              "detail": "You always have the Hunter’s Mark spell prepared. You can cast it twice without expending a spell slot, and you regain all expended uses of this ability when you finish a Long Rest. The number of times you can cast the spell without a spell slot increases when you reach certain Ranger levels, as shown in the Favored Enemy column of the Ranger Features table.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Weapon Mastery",
+              "value": "In play",
+              "detail": "You can use the mastery properties of chosen weapons.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Fire’s Burn",
+              "value": "In play",
+              "detail": "Fire’s Burn (Fire Giant). When you hit a target with an attack roll and deal damage to it, you can also deal 1d10 Fire damage to that target.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Deft Explorer",
+              "value": "In play",
+              "detail": "Thanks to your travels, you gain the following benefits. Expertise. Choose one of your skill proficiencies with which you lack Expertise. You gain Expertise in that skill. Languages. You know two languages of your choice from the language tables in “Character Creation.”",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Fighting Style",
+              "value": "In play",
+              "detail": "You gain a Fighting Style feat of your choice (see “Feats”). Instead of choosing one of those feats, you can choose the option below. Druidic Warrior. You learn two Druid cantrips of your choice (see the Druid class’s section for a list of Druid spells). Guidance and Starry Wisp are recommended. The chosen cantrips count as Ranger spells for you, and Wisdom is your spellcasting ability for them. Whenever you gain a Ranger level, you can replace one of these cantrips with another Druid cantrip.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Great Weapon Fighting",
+              "value": "Partly in play",
+              "detail": "When you roll damage for a Melee weapon you hold in two hands, treat any 1 or 2 on a damage die as a 3.",
+              "note": null,
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Picks",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        },
+        {
+          "title": "Granted",
+          "layout": "List",
+          "mark": null,
+          "rows": []
+        }
+      ]
+    }
+  ]
+}

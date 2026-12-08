@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.application.fixtures
 
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.application.port.output.SystemView
 import com.yonatankarp.reroll.fixtures.d6.ChooseCost
@@ -19,7 +20,8 @@ import com.yonatankarp.reroll.run.turn.Pending
  * ending and a foe falling; nothing for a chance for the director, nor for what d6 never tells (a creature downed, a
  * level gained). It lists a story's options plainly and gathers the cost of winning through under a heading, with the
  * luck there is to spend; it shows the hero's luck on a sheet, marked unlucky below none, and the hero dead then, and
- * after the hero's sheet the hound's, which never changes.
+ * after the hero's sheet the hound's, which never changes. Each change of luck is a roll in the journal, read from the
+ * luck had before: a success when luck is gained, a failure when it is spent.
  */
 internal object Chronicle : SystemView<D6State, D6Frame, ChooseCost, LuckChanged> {
     override fun line(occurrence: Occurrence<LuckChanged>, before: D6State): String? = when (occurrence) {
@@ -55,6 +57,12 @@ internal object Chronicle : SystemView<D6State, D6Frame, ChooseCost, LuckChanged
     }
 
     override fun playerDied(state: D6State): Boolean = state.luckOf(ActorId.PLAYER) < 0
+
+    override fun roll(event: LuckChanged, before: D6State): Roll {
+        val had = before.luckOf(event.actor)
+        val outcome = if (event.by > 0) Roll.Outcome.Success else Roll.Outcome.Failure
+        return Roll(event.actor.value, "Luck", "$had to ${had + event.by}", outcome)
+    }
 
     private fun D6State.luckOf(actor: ActorId): Long = luck[actor] ?: 0L
 

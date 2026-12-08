@@ -1,0 +1,98 @@
+{
+  "decision": {
+    "id": "dnd5.5e:shop:1",
+    "actor": "player",
+    "options": [
+      "leave",
+      "buy:srd52:item/dagger",
+      "buy:srd52:item/shortsword",
+      "buy:srd52:item/shortbow",
+      "buy:srd52:item/leather-armor",
+      "buy:srd52:item/shield",
+      "sell:srd52:item/shortbow",
+      "sell:srd52:item/potion-of-healing",
+      "sell:srd52:item/scale-mail",
+      "sell:srd52:item/dagger"
+    ],
+    "typedAnswers": false
+  },
+  "shop": {
+    "merchant": "Tam the Peddler",
+    "purse": "40 gp",
+    "buy": [
+      {
+        "name": "Potion of Healing",
+        "summary": "Heals 2d4 + 2",
+        "price": "50 gp",
+        "note": "Not enough gold",
+        "option": null
+      },
+      {
+        "name": "Dagger",
+        "summary": "1d4 piercing, Finesse, Light, Thrown",
+        "price": "2 gp",
+        "note": null,
+        "option": "buy:srd52:item/dagger"
+      },
+      {
+        "name": "Shortsword",
+        "summary": "1d6 piercing, Finesse, Light",
+        "price": "10 gp",
+        "note": null,
+        "option": "buy:srd52:item/shortsword"
+      },
+      {
+        "name": "Shortbow",
+        "summary": "1d6 piercing, Ammunition, Two Handed",
+        "price": "25 gp",
+        "note": null,
+        "option": "buy:srd52:item/shortbow"
+      },
+      {
+        "name": "Leather Armor",
+        "summary": "AC 11 + Dex, light",
+        "price": "10 gp",
+        "note": null,
+        "option": "buy:srd52:item/leather-armor"
+      },
+      {
+        "name": "Shield",
+        "summary": "+2 AC",
+        "price": "10 gp",
+        "note": null,
+        "option": "buy:srd52:item/shield"
+      }
+    ],
+    "sell": [
+      {
+        "name": "Shortbow",
+        "summary": "1d6 piercing, Ammunition, Two Handed",
+        "price": "12 gp, 5 sp",
+        "note": null,
+        "option": "sell:srd52:item/shortbow"
+      },
+      {
+        "name": "Potion of Healing",
+        "summary": "Heals 2d4 + 2",
+        "price": "25 gp",
+        "note": null,
+        "option": "sell:srd52:item/potion-of-healing"
+      },
+      {
+        "name": "Scale Mail",
+        "summary": "AC 14 + Dex (max 2), medium",
+        "price": "25 gp",
+        "note": null,
+        "option": "sell:srd52:item/scale-mail"
+      },
+      {
+        "name": "Dagger",
+        "summary": "1d4 piercing, Finesse, Light, Thrown",
+        "price": "1 gp",
+        "note": null,
+        "option": "sell:srd52:item/dagger"
+      }
+    ],
+    "leave": "leave"
+  }
+}

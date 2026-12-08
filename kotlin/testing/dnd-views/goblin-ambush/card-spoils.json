@@ -1,0 +1,21 @@
+{
+  "decision": {
+    "id": "dnd5.5e:found:5:0",
+    "actor": "player",
+    "options": [
+      "done"
+    ],
+    "typedAnswers": false
+  },
+  "card": {
+    "title": "Found",
+    "icon": "Coin",
+    "lines": [
+      "30 gp",
+      "Potion of Healing",
+      "Ring of Protection",
+      "Scale Mail"
+    ],
+    "footer": "Purse: 42 gp"
+  }
+}

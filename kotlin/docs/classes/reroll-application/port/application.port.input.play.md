@@ -105,7 +105,9 @@ classDiagram
         +adventure: PluginId
         +ambience: Ambience
         +answer(option: Option.Id)* Answered
+        +card: Card?
         +choices: List#lt;ChoiceGroup#gt;
+        +creation: Creation?
         +ended: EndReason?
         +ending: String?
         +endsEarly: Set#lt;Option.Id#gt;
@@ -118,11 +120,13 @@ classDiagram
         +playerDied: Boolean
         +reading: SoundPath?
         +replayed()* Replayed
+        +rolls: List#lt;List#lt;Roll#gt;#gt;
         +saved()* SavedText
         +scene: String?
         +sceneTitle: String?
         +scenes: List#lt;Scene.Id#gt;
         +seed: Seed
+        +shop: Shop?
         +standsIn: Scene.Id?
         +story: List#lt;Line#gt;
         +suggested(dice: Dice)* Option.Id?

@@ -1,0 +1,135 @@
+package com.yonatankarp.reroll.ui.fixtures
+
+import com.yonatankarp.reroll.application.port.input.shown.Card
+import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Creation
+import com.yonatankarp.reroll.application.port.input.shown.Roll
+import com.yonatankarp.reroll.application.port.input.shown.Sheet
+import com.yonatankarp.reroll.application.port.input.shown.Shop
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Option
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import java.nio.file.Path
+import kotlin.io.path.listDirectoryEntries
+import kotlin.io.path.nameWithoutExtension
+import kotlin.io.path.readText
+
+/**
+ * What a D&D run of the goblin ambush showed at each screen D&D draws, recorded once as JSON: a moment's [decision],
+ * and the card, shop, step of making a hero, party, rests, choices or rolls of it. Each is read into what a session
+ * shows, a field missing or of the wrong kind failing the read.
+ */
+class RecordedView private constructor(private val json: JsonObject) {
+    /** The decision waited on: its options, and whether it also takes answers typed in, which are not among them. */
+    val decision: Decision get() = json.getValue("decision").jsonObject.let { Decision(it.strings("options").map(Option::Id), it.flag("typedAnswers")) }
+
+    val card: Card get() = json.getValue("card").jsonObject.let { Card(it.string("title"), it.text("icon")?.let(Card.Icon::valueOf), it.strings("lines"), it.text("footer")) }
+
+    val shop: Shop get() = json.getValue("shop").jsonObject.let { Shop(it.string("merchant"), it.string("purse"), it.list("buy", ::ware), it.list("sell", ::ware), it.option("leave")) }
+
+    val creation: Creation get() = creationOf(json.getValue("creation").jsonObject)
+
+    val party: List<Sheet> get() = json.list("party", ::sheet)
+
+    /** The rests offered apart from the choices, each as the option it is. */
+    val rests: List<ChoiceGroup.Choice> get() = json.list("rests", ::choice)
+
+    val choices: List<ChoiceGroup> get() = json.list("choices") { ChoiceGroup(it.text("title"), it.list("choices", ::choice)) }
+
+    /** The rolls since the run began, a list for each input. */
+    val rolls: List<List<Roll>> get() = json.getValue("rolls").jsonArray.map { step -> step.jsonArray.map { roll(it.jsonObject) } }
+
+    /** How many inputs the run had taken when its rolls were recorded. */
+    val inputs: Int get() = json.getValue("inputs").jsonPrimitive.int
+
+    /** Which views this moment holds, by their names. */
+    val holds: Set<String> get() = json.keys - "decision"
+
+    /** A decision as recorded: its [options], and whether it [takesTyped] answers besides them. */
+    data class Decision(val options: List<Option.Id>, val takesTyped: Boolean)
+
+    companion object {
+        private val FOLDER: Path = Path.of(requireNotNull(System.getProperty("reroll.repository"))).resolve("kotlin/testing/dnd-views/goblin-ambush")
+
+        /** The moment recorded under [name]. */
+        fun of(name: String): RecordedView = RecordedView(Json.parseToJsonElement(FOLDER.resolve("$name.json").readText()).jsonObject)
+
+        /** The names of every moment recorded. */
+        val names: List<String> get() = FOLDER.listDirectoryEntries("*.json").map { it.nameWithoutExtension }.sorted()
+    }
+}
+
+private fun creationOf(json: JsonObject) = Creation(
+    steps = json.list("steps") { Creation.Step(it.string("title"), Creation.Step.Status.valueOf(it.string("status")), it.optionOrNull("answer")) },
+    heading = json.string("heading"),
+    intro = json.text("intro"),
+    choices = json.list("choices", ::pick),
+    summary = json.list("summary", ::row),
+    doors = json.list("doors") { door ->
+        val question = door.getValue("question").takeUnless { it is JsonNull }?.jsonObject?.let { asked ->
+            Creation.Question(asked.string("prompt"), asked.list("answers") { Creation.Question.Answer(it.string("label"), it.string("summary"), it.list("choices", ::pick)) })
+        }
+        Creation.Door(door.string("label"), door.string("summary"), door.optionOrNull("answer"), door.list("choices", ::pick), question)
+    },
+    groups = json.list("groups") {
+        Creation.Group(it.string("title"), it.text("note"), Creation.Group.Layout.valueOf(it.string("layout")), it.list("choices", ::pick), it.flag("folded"))
+    },
+    steppers = json.objectOrNull("steppers")?.let { steppers ->
+        Creation.Steppers(
+            steppers.string("title"), steppers.string("note"),
+            steppers.list("rows") { Creation.Steppers.Stepper(it.string("label"), it.string("value"), it.text("note"), it.optionOrNull("minus"), it.optionOrNull("plus")) },
+        )
+    },
+    hero = json.objectOrNull("hero")?.let {
+        Creation.Hero(it.string("title"), it.string("subtitle"), it.list("numbers", ::row), it.list("abilities", ::row), it.strings("strengths"))
+    },
+    review = json.list("review") { Creation.Review(it.string("label"), it.string("value"), it.optionOrNull("change")) },
+    next = json.objectOrNull("next")?.let { Creation.Next(it.string("label"), it.option("answer")) },
+)
+
+private fun pick(json: JsonObject) = Creation.Choice(
+    json.option("option"), json.string("label"), json.text("summary"), json.text("detail"), json.flag("selected"), json.flag("recommended"),
+)
+
+private fun sheet(json: JsonObject) = Sheet(
+    ActorId(json.string("actor")), json.string("title"), json.text("subtitle"), json.list("summary", ::row), json.strings("tags"),
+    json.list("sections") { Sheet.Section(it.string("title"), Sheet.Section.Layout.valueOf(it.string("layout")), it.text("mark"), it.list("rows", ::row)) },
+)
+
+private fun row(json: JsonObject) = Sheet.Row(
+    json.string("label"), json.string("value"), json.text("detail"), json.text("note"), json.flag("marked"),
+    json.objectOrNull("answer")?.let { Sheet.Answer(it.option("option"), it.string("label"), it.text("hint"), it.flag("offered")) },
+)
+
+private fun ware(json: JsonObject) = Shop.Ware(json.string("name"), json.string("summary"), json.string("price"), json.text("note"), json.optionOrNull("option"))
+
+private fun choice(json: JsonObject) = ChoiceGroup.Choice(json.option("option"), json.string("label"), json.text("detail"))
+
+private fun roll(json: JsonObject) = Roll(json.string("actor"), json.string("label"), json.string("math"), Roll.Outcome.valueOf(json.string("outcome")))
+
+// A field the recording always writes, null where it had none, so a field left out fails the read.
+private fun JsonObject.field(name: String): JsonElement = requireNotNull(this[name]) { "No $name in $this" }
+
+private fun JsonObject.text(name: String): String? = field(name).takeUnless { it is JsonNull }?.jsonPrimitive?.content
+
+private fun JsonObject.string(name: String): String = requireNotNull(text(name)) { "No $name in $this" }
+
+private fun JsonObject.flag(name: String): Boolean = field(name).jsonPrimitive.boolean
+
+private fun JsonObject.option(name: String): Option.Id = Option.Id(string(name))
+
+private fun JsonObject.optionOrNull(name: String): Option.Id? = text(name)?.let(Option::Id)
+
+private fun JsonObject.objectOrNull(name: String): JsonObject? = field(name).takeUnless { it is JsonNull }?.jsonObject
+
+private fun JsonObject.strings(name: String): List<String> = field(name).jsonArray.map { it.jsonPrimitive.content }
+
+private fun <T> JsonObject.list(name: String, read: (JsonObject) -> T): List<T> = field(name).jsonArray.map { read(it.jsonObject) }

@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.play.Table
 import com.yonatankarp.reroll.application.port.input.shown.Line
+import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.application.port.output.Presentation
 import com.yonatankarp.reroll.application.port.output.SaveFormat
 import com.yonatankarp.reroll.application.port.output.SystemView
@@ -12,6 +13,7 @@ import com.yonatankarp.reroll.kernel.check.Check
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.decision.Resume
 import com.yonatankarp.reroll.kernel.encounter.Encounter
+import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.kernel.event.SystemEvent
 import com.yonatankarp.reroll.kernel.frame.SystemFrame
 import com.yonatankarp.reroll.kernel.plugin.PluginId
@@ -110,6 +112,17 @@ class BoundTable<
         when (telling) {
             is Telling.Scene -> Line(Line.Kind.Scene, telling.text)
             is Telling.Said -> view.line(telling.occurrence, telling.before)?.let { Line(Line.Kind.Event, it) }
+        }
+    }
+
+    /** What the system said of its own in [tellings] that rolled dice, a roll each in its view's words; scenes and shared events roll nothing. */
+    internal fun rolls(tellings: List<Telling<S, V>>): List<Roll> = tellings.mapNotNull { telling ->
+        when (telling) {
+            is Telling.Scene -> null
+            is Telling.Said -> when (val occurrence = telling.occurrence) {
+                is Occurrence.Told -> null
+                is Occurrence.Own -> view.roll(occurrence.event, telling.before)
+            }
         }
     }
 }

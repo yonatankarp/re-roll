@@ -11278,8 +11278,8 @@ the hash of each shipped text, which names its clip in the shipped narration fol
 
 ### Tests
 
-- `application/port`: `SoundPathTest` (3), `PresentationSoundTest` (6).
-- `application/usecase`: `ReadSoundTest` (4), `SessionSoundTest` (5: the road heard as its scene sounds, a village
+- `reroll-application/port`: `SoundPathTest` (3), `PresentationSoundTest` (6).
+- `reroll-application/usecase`: `ReadSoundTest` (4), `SessionSoundTest` (5: the road heard as its scene sounds, a village
   given no sound quiet, an adventure that gives none quiet, the road read from its recording, the fight with no
   recording having none).
 - `content-yaml`: `TextHashTest` (2), `AmbienceGuessTest` (10), `ScenePlacesTest` (8), `ShippedSoundsTest` (5: each
@@ -11338,16 +11338,120 @@ The machine is handed the whole update, so the installer it writes is named for 
   reads is then the release key's too, so a newer version written over an old release is refused, and an old release's
   file replayed whole offers nothing, since `CheckForUpdate` offers only a newer one. A signature per installer would
   have been one more thing to check for no more safety, so it was dropped before any release used it.
-- **No serialization in the application**: `latest.json` is read in `adapters/output/github-releases`, the fifth
+- **No serialization in the application**: `latest.json` is read in `reroll-adapters/output/github-releases`, the fifth
   module the architecture check lets name a serialization library.
 
 ### Tests
 
-`CheckForUpdateTest` (8) and `InstallUpdateTest` (6) in `application/usecase`, over hand-written fakes of both ports
-(`ReleaseShelf`, `Computer`): a newer release offered, the same and an older one not, each platform its own installer,
-no installer or no platform up to date, a failed reading told, nothing downloaded by a check; a signed installer handed
-over with its bytes, a tampered one and a failed download refused and never handed over, a start that fails told, the
-installer chosen the one downloaded, the update handed over whole.
+`CheckForUpdateTest` (8) and `InstallUpdateTest` (6) in `reroll-application/usecase`, over hand-written fakes of both
+ports (`ReleaseShelf`, `Computer`): a newer release offered, the same and an older one not, each platform its own
+installer, no installer or no platform up to date, a failed reading told, nothing downloaded by a check; a signed
+installer handed over with its bytes, a tampered one and a failed download refused and never handed over, a start that
+fails told, the installer chosen the one downloaded, the update handed over whole.
 The mutation round planted 6 defects here (the version order without its patch, minor before major; the same version
 offered, an older one offered, any platform's installer offered; a tampered installer handed over); each was killed by
 the tests above and only by them.
+
+## 51. U8a, the seam for D&D's screens, in detail
+
+What D&D's screens (U8) read of a session, built first and alone so the screens can be built in parallel without
+editing the port. The UI's half, the recorded fixtures and the omissions are in `ui-slices.md`'s "U8a in detail".
+Built on `claude/kotlin-u8-seam` (`9f33415`, `12169f4`, `cfb7712`).
+
+### The API
+
+```kotlin
+// application.port.input.shown (every list copied in; every closed set an enum)
+class Sheet(actor, title, subtitle, summary, tags, sections: List<Section> = emptyList())
+class Sheet.Section(title, layout: Layout /* List, Boxes, Marks */, mark: String?, rows: List<Row>)
+data class Sheet.Row(label, value, detail?, note?, marked = false, answer: Answer? = null)
+data class Sheet.Answer(option: Option.Id, label, hint: String?, offered = false)
+class Card(title, icon: Icon? /* Coin */, lines: List<String>, footer?)
+class Shop(merchant, purse, buy: List<Ware>, sell: List<Ware>, leave: Option.Id)
+data class Shop.Ware(name, summary, price, note?, option: Option.Id?)   // no option: shown, not offered
+class Creation(steps, heading, intro, choices, summary: List<Sheet.Row>, doors, groups, steppers?, hero?,
+               review, next?)   // Step, Choice, Door, Question, Group, Steppers, Hero, Review, Next nested
+data class Roll(actor, label, math, outcome: Outcome /* Success, Failure, None */)
+
+// application.port.output
+interface SystemView<S, F, R, V> {
+    fun card(pending: Pending<F, R>, state: S): Card? = null
+    fun shop(pending: Pending<F, R>, state: S): Shop? = null
+    fun creation(pending: Pending<F, R>, state: S): Creation? = null
+    fun roll(event: V, before: S): Roll? = null   // the system's own events only
+}
+
+// application.port.input.play
+interface Session {
+    val card: Card?; val shop: Shop?; val creation: Creation?
+    val rolls: List<List<Roll>>   // one list per input, the start first
+}
+```
+
+`BoundSession` asks the view for the card, shop and creation of the decision it waits on (none once the run has ended),
+and for the roll of each event of the system's own, entry by entry over the log, each against the state before it, so a
+loaded or replayed run lists the same rolls as the one played.
+
+### Decisions
+
+- **The members answer none by default.** Only D&D draws cards, shops, steps of making a hero and rolls, so d6's
+  `D6View`, the test views and `DndView` compile unchanged and answer empty; the D&D track fills `DndView`'s (U10).
+- **`party` is no longer a pure pass-through.** A row's answer is a stow, equip, drink or attune the player may give
+  from the sheet. The session draws it offered only where the decision it waits on is the sheet's actor's and accepts
+  that option; an answer not offered keeps its row only if it has a hint saying why (shown, not pressable), and is
+  dropped otherwise. The system says what each row could answer; the session, which holds the decision, says whether
+  it can now (`Answering.kt`).
+- **Answers are options.** The old build sheet took typed text; the Kotlin `MakeHero` already offers each change as an
+  option with the same ids, so every answer the screens send is an `Option.Id` and goes through `AnswerDecision`.
+- **Rolls are per input.** The journal's Rolls tab groups them by what the player did; a flat list would lose that.
+- **Only the system's own events roll**, as the old game asked only of them: the dice are the system's, and an event
+  every system shares (a foe beaten, a fight begun) is the story's. `roll` takes the system's event type, so the
+  compiler keeps the shared ones out.
+- **A creation has no layout.** The old game drew a step's choices as a list only when none had a summary or picture,
+  and every recorded step is cards; the screen slice adds the layout back with its first reader (rule 5).
+- **Not modelled** (rule 5, no reader): pictures and looks (shipped content has none), rests (S10 is not built),
+  typed names and undo (S8 and D26, Later), a ware's item, a sheet's pinned rows and meter, glossary terms.
+
+### Oracle
+
+None needed for the usecase tests: they check the plumbing over a test system's view (`Chronicle`, `Showcase`,
+`Outfitter`), whose values come from the test, not from rules. What D&D shows was recorded once from the old game over
+the shipped goblin ambush into `testing/dnd-views` (`ui-slices.md`, "U8a in detail"), for U8's screens and for U10's
+check of `DndView`.
+
+### Tests
+
+- `reroll-application/port`: `SheetTest` (+2: sections and a section's rows copied), `CardTest` (1), `ShopTest` (2),
+  `CreationTest` (1, every nested list copied).
+- `reroll-application/usecase`: `SessionRollsTest` (5: none at the start, spending luck rolled at its own answer after
+  the inputs before it and the foes it beats rolling none, the last answer's added, a loaded run's the same, a
+  replay's the same, each written out), `SessionDrawnTest` (3: the
+  card, the shop and the creation of the decision waited on), `SessionSheetAnswersTest` (4: an answer offered to its
+  actor, another actor's not, a hinted one kept and an unhinted one dropped when not offered, none offered once ended).
+- `ui-compose`: `RecordedViewTest` (8) and `RecordedCreationTest` (6) read every recorded fixture into the `shown`
+  types, and one of each kind whole, written out in the test: the treasure card, Tam's stall, the fight's combat boxes
+  and saving throws, every roll, the ways in, the steppers, the hero, the elf's picks, the folded groups, the review.
+- The mutation round planted 29 defects (each member answering none, the rolls of the last entry only, the state never
+  advanced or folded from the entry alone, the rolls reversed; the party not answered, offered to anyone or whatever
+  is offered, an offered answer not marked, a hinted answer dropped, an unhinted kept, a section's mark or the tags
+  lost; each list copy; six of the fixture reader's fields). All were killed; the rolls reversed lived until the test
+  system rolled more than once for one answer.
+- **Fix round.** The validator found 10 of the reader's field mutants alive (a choice's selected and recommended
+  swapped, a stepper's minus and plus swapped, a row's detail and note swapped, a ware's option, a door's question, a
+  review's change and the hero dropped, a roll's outcome always `None`, a section's mark lost, folded never true): the
+  answers test only checked that each answer was among the decision's options. The whole values above were written,
+  and all 10, planted again, are caught. With the rolls narrowed to the system's own events, d6 rolls at most once an
+  answer, so the rolls reversed within an answer is no longer caught here; U10's check of `DndView` against
+  `rolls.json`, whose answers roll up to six times, catches it.
+
+### For the D&D track
+
+- `DndView` fills `card`, `shop`, `creation`, `roll` and the sheet's sections and answers (U10), checked against the
+  fixtures in `testing/dnd-views`: each holds the decision waited on and the view, shaped like the `shown` types.
+- Every fake `Session` implements `card`, `shop`, `creation` and `rolls`.
+- `Session.party`'s answers are worked out by the session: a view gives each answer it could offer, with a hint where
+  the row should stay shown when it cannot.
+- **Open**: the old game kept a potion's Drink at full health among the decision's options, hidden from the list, and
+  drew it not offered; `camp.json` and `camp-after-the-rest.json` record it so. The session draws offered whatever the
+  decision accepts for the sheet's actor, so `DndView`'s decision leaves a Drink that cannot heal out of its options,
+  or the seam gains a disabled answer; U10 settles which.
