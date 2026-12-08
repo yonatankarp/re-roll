@@ -24,9 +24,10 @@ import kotlin.coroutines.CoroutineContext
 
 /**
  * Holds the [screen] of a run of [adventure] with the options [settings] chose: started through [startRun], each
- * answer given through [answerDecision], and the scene's painting, or else the adventure's cover (the cover
- * alone for an adventure that cannot be played), read through [readPicture]; each in [scope], on [worker], off the thread that draws. Nothing of the run is kept here but the
- * session the game gave last. While the game works on one thing a second is not asked, so a double press answers once.
+ * answer given through [answerDecision], and the scene's painting, or else the adventure's cover (the cover alone for
+ * an adventure that cannot be played), read through [readPicture]; each in [scope], on [worker], off the thread that
+ * draws. Nothing of the run is kept here but the session the game gave last. While the game works on one thing a
+ * second is not asked, so a double press answers once.
  */
 class PlayHolder(
     private val adventure: AdventureCard,

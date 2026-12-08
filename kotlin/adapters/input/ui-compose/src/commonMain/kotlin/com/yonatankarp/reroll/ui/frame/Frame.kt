@@ -5,24 +5,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
-import androidx.compose.foundation.focusable
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.compose.ui.input.key.onPreviewKeyEvent
 import com.yonatankarp.reroll.ui.look.paper
 
 /**
@@ -42,14 +37,12 @@ fun Frame(start: Route, screens: NavGraphBuilder.(NavController) -> Unit) {
     val scaled = Density(density.density, density.fontScale * textSize.percent / 100f)
     // The frame holds the keyboard whenever a screen comes and takes it for none of its own, so the text size's keys
     // work on a screen just opened, before anything in it was clicked.
-    val keyboard = remember { FocusRequester() }
     val showing by navigation.currentBackStackEntryAsState()
-    LaunchedEffect(showing) { keyboard.requestFocus() }
     CompositionLocalProvider(LocalWidthClass provides width, LocalDensity provides scaled) {
         Column(
             Modifier.fillMaxSize().paper()
                 .onPreviewKeyEvent { event -> textSize.keyed(event)?.also { textSize = it } != null }
-                .focusRequester(keyboard).focusable(),
+                .holdsTheKeyboard(showing),
         ) {
             TopBar(textSize, onTextSize = { textSize = it }, onAbout = { about = true })
             Box(Modifier.fillMaxSize()) {

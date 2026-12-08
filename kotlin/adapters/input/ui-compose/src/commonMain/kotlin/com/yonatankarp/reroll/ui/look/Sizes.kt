@@ -1,10 +1,11 @@
 package com.yonatankarp.reroll.ui.look
 
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /**
- * The book's sizes: the space between things, the widths of its columns and drawer, the heights of its cards, the
- * lines it draws and how far a sheet stands off the page.
+ * The book's sizes: the space between things, the widths of its columns and drawer, the heights of its cards and
+ * paintings, the room a page keeps to be read in, the lines it draws and how far a sheet stands off the page.
  */
 object Sizes {
     /** Between a bar's buttons, and between the lines of a short text. */
@@ -57,6 +58,15 @@ object Sizes {
 
     /** The height of the scene's painting across the top of a tablet's one page. */
     val tabletBanner = 260.dp
+
+    /**
+     * The room one page keeps below its painting in a short window, to read a few lines and see the first choice whole,
+     * growing with the text.
+     */
+    val readingRoom = 320.sp
+
+    /** The least of the painting across the top of one page worth showing; with less room it is left out. */
+    val leastBanner = 96.dp
 
     /** Between a scene's drop cap and the lines beside it. */
     val capGap = 4.dp

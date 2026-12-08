@@ -33,5 +33,5 @@ private const val GAME = "Re-roll"
 /** As narrow as a phone held upright, as the game's phone layout is drawn for. */
 private const val NARROWEST = 360
 
-/** Room for the bar and a few lines of a page. */
+/** Room for the bar, three lines of a scene and its first choice, the painting's band giving way to them at this height. */
 private const val SHORTEST = 480

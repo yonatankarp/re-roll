@@ -1278,11 +1278,12 @@ its new test. The validator's probe of the race passes. No screenshot changes (C
   at the page's width, so it holds at every text size; the scene is read out as one text.
 - **The window.** It is titled by the adventure and the scene the story stands in (`Ambush on the Old Road — Ambush`),
   as the old game titled its page, and by the game's name elsewhere (`ReRoll`'s `onTitle`, set by `main`). It opens at
-  1280 by 800 and may be made as narrow as 360, the old app's least width, so the phone layout can be tried in it.
-  Keeping its size across launches is U5's preferences.
+  1280 by 800 and may be made as narrow as 360, the old app's least width, so the phone layout can be tried in it,
+  and as short as 480, where one page's painting gives way to the page (the fix round, below). Keeping its size
+  across launches is U5's preferences.
 - **The text-size keys before anything has the keyboard's focus.** The frame takes the keyboard whenever a screen is
   shown, so Ctrl or ⌘ with `=` works on the shelf just opened; a screen that takes it for itself (the game screen)
-  still does, after.
+  still does, after. Neither is a stop of Tab's own once the focus has left it (`holdsTheKeyboard`, the fix round).
 - **The choices on a phone.** They take all the room the scene's lines leave them, so a fight's five choices, "Run
   for it" last, are all in view with nothing scrolled (`play-fight-phone`); under a long scene they keep 60% of the
   page and scroll there, as before. The same measuring holds on every width.
@@ -1310,6 +1311,69 @@ read the fade's own length, and now waits a quarter of a second of its own), the
 phone's fight now asks that its last choice be wholly in view, not only above the window's edge, and a new test asks
 the lines keep room at the largest text), the rest of the scene dropped and the cap beside one line (two drop-cap
 tests measure a scene against a shorter one).
+
+**The validator's fix round (U2b).** The validator failed U2b on nine findings, each fixed with a test that kills its
+mutant:
+
+- **An ending's title twice.** With the painting whole, the left page captioned it with the scene's title, which at
+  an ending is the ending's own, already the right page's heading. The caption is the scene's only while the story
+  goes on (`LeftPageTest`: the safe road's ending at two pixels to a dp, with its real 1200 by 672 painting).
+- **The smallest window.** At 700 by 480 the tablet's 260dp band left the scene's lines 7dp, at 360 by 480 about
+  one line. One page's band now gives way to the page: it is as tall as the window leaves after the page's reading
+  room (`Sizes.readingRoom`, 320sp, so it grows with the text), and is left out when less than `Sizes.leastBanner`
+  (96dp) is left. A phone of 400 by 860 and a tablet of 700 by 1000 keep their 180 and 260dp at the book's own text
+  size, and the phone its 180 at the largest. At 480 tall the band goes and the fight's lines and first choice are
+  wholly in view, at 700 and at 360 wide (`PageRoomTest`). At the largest text a window of 360 by 480 has no room for
+  three lines and a whole first choice together (the choices keep their 60% and scroll); the minimum height stays
+  480, which the book's own text size fits.
+- **The choices' 60% under a long scene** was untested (mutant V12): a long scene over a fight's five choices now
+  keeps the first wholly in view and scrolls to the last (`PageRoomTest`).
+- **A tall painting shown whole** ran past the page and lost its caption, and a small one was enlarged past the 1.5
+  times decision 7 promises. Whole, the painting is fitted both ways to what the page leaves once the caption has its
+  room, never enlarged past `MOST_ENLARGED` (the same 1.5, unchanged), and centred (`LeftPageTest`: a 300 by 600
+  painting, the road's at two pixels to a dp no wider than 1.5 times its 597 pixels, and a 1400 by 400 one, shown
+  whole only when its sides are read the right way round). Decision 7's text says so.
+- **The drop cap** took the first UTF-16 unit: an opening quote stood alone in the cap and an emoji was split. It now
+  takes the punctuation before the first letter (opening and closing quotes and brackets, an ellipsis, as a printed
+  page and CSS's `::first-letter` do), the whole character (both halves of a surrogate pair) and the marks after it
+  (a combining accent, an emoji's variation selector); an emoji joined of several (ZWJ) is still cut at its first.
+  `StoryLinesTest`: a table of 13 openings, and a quoted scene's cap redder than an unquoted one's.
+- **The frame's focus stop.** The frame's column, and the game screen's page, took the keyboard as a focusable with no
+  label or ring, and Shift with Tab came back to them. Both now hold it through `holdsTheKeyboard` (`ui.frame`): it
+  takes the focus each time its screen or page changes and can be focused only until the focus leaves it, so Tab and
+  Shift with Tab never land on it, while the text-size and number keys still work with nothing clicked
+  (`FocusTest`: back from the bar's first button to the shelf's card, back from Party to About).
+- **A key during the fade.** A key on the first frame of a new page picked a choice the player could not see yet.
+  The page takes no pick, by key or by press, until its fade has finished, so the guard follows the fade's length and
+  the platform's removal of motion; the key is still read as held, so its repeats do not pick after (`PageTurnTest`:
+  a key at the first frame and another once in answer once; a press at the first frame is not taken).
+- **The fade's mutants.** V8 (150ms) is killed by the fade test now catching the page still coming in at 200ms; V9 (the
+  cropped painting not faded) by a new painting compared at its first frame and settled; V10 (the page's fade keyed on
+  the whole screen) by a refusal that leaves the page's pixels as they were; V14 (`CAP_LINES` 3) by ink at the left
+  edge of the third line. V4 (the painting's sides swapped) by the 1400 by 400 painting.
+- **Style.** The fade test's behaviour moved from Given to When; tests no longer follow the companion object; imports
+  sorted; `PlayHolder`'s long KDoc line wrapped. `PlayTest`'s drop-cap and left-page tests moved to `StoryLinesTest`
+  and `LeftPageTest`, and its fixtures to `fixtures/Plays.kt`, so no file passes a few hundred lines.
+
+The validator's V13 (the room left one gap short) is killed too: under a long scene the last choice, scrolled to, must
+end inside the page's margin. V17 (no gap after the cap) is killed by the third line's test, whose ink then reaches
+past the cap's column. V15 (the rest under the cap not trimmed) stays: it is equivalent, since a line breaks after its
+space, so the rest never starts with one.
+
+**The fix round's mutation pass.** 21 mutants planted one at a time over the fix, each against the whole module's
+tests: the caption at an ending, the band never giving way, a sliver of it kept, V12, the whole painting not fitted
+to the page's height, not capped, V4, V8, V9, V10, V13, V14, V15, V17, picks not held during the fade, the drop cap's
+punctuation, surrogate and marks each dropped, `capOf` not used, the holder staying a stop, and the holder never
+taking the keyboard. 20 were killed, each by the test written for it (the last also by the number-key and text-size
+tests). V15 is equivalent. Two needed a second look: `capOf` unused first lived, and the quoted scene's test was added;
+V12 first hung the run (scrolling to a choice in a list of no height never ends), and the test now scrolls only once
+the first choice is in view. Tests added: `LeftPageTest` +4 (with 2 moved from `PlayTest`), `StoryLinesTest` +3 (with 3
+moved), `PageTurnTest` 4, `PageRoomTest` +4 (with the largest-text test moved from `PlayRouteTest` and made to ask
+for three lines, or all of a shorter scene), `FocusTest` +2, and `PlayRouteTest`'s fade test made to catch the page
+still coming in.
+
+Before and after pictures of the ending, the two smallest windows and the tall and small paintings are in the
+session's scratch folder (`u2b-fix-shots/`).
 
 **Deferred from U2b, and why**:
 

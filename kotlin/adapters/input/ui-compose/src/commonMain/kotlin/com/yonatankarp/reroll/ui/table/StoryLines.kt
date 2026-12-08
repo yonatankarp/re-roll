@@ -1,15 +1,15 @@
 package com.yonatankarp.reroll.ui.table
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.width
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.text
@@ -39,7 +39,7 @@ fun StoryLines(lines: List<Line>, modifier: Modifier = Modifier) {
 }
 
 /**
- * A scene's text opened by a drop cap: its first letter in the title face, two lines tall, and the first two lines set
+ * A scene's text opened by a drop cap: its first letter ([capOf]) in the title face, two lines tall, and the first two lines set
  * beside it, the rest under them the page's full width. It is read out as the one text it is.
  */
 @Composable
@@ -49,8 +49,8 @@ private fun Opening(text: String) {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     BoxWithConstraints(Modifier.fillMaxWidth().clearAndSetSemantics { this.text = AnnotatedString(text) }) {
-        val letter = text.take(1)
-        val after = text.drop(1)
+        val letter = capOf(text)
+        val after = text.drop(letter.length)
         val capWidth = with(density) { measurer.measure(letter, cap).size.width.toDp() } + Sizes.capGap
         val beside = measurer.measure(after, body, constraints = Constraints(maxWidth = constraints.maxWidth - with(density) { capWidth.roundToPx() }))
         val split = if (beside.lineCount > CAP_LINES) beside.getLineEnd(CAP_LINES - 1) else after.length
@@ -63,6 +63,31 @@ private fun Opening(text: String) {
         }
     }
 }
+
+/**
+ * What of [text] its drop cap takes: the first letter, with the punctuation before it (an opening quote or bracket, an
+ * ellipsis) and the marks after it that belong to it (a combining accent, an emoji's variation), as a printed page
+ * sets a first letter; never half a character.
+ */
+internal fun capOf(text: String): String {
+    var end = 0
+    while (end < text.length && text[end].category in OPENING_PUNCTUATION) end++
+    if (end < text.length) end += if (text[end].isHighSurrogate() && end + 1 < text.length) 2 else 1
+    while (end < text.length && text[end].category in MARKS) end++
+    return text.take(end)
+}
+
+/** The punctuation a first letter takes with it from before it. */
+private val OPENING_PUNCTUATION = setOf(
+    CharCategory.START_PUNCTUATION,
+    CharCategory.END_PUNCTUATION,
+    CharCategory.INITIAL_QUOTE_PUNCTUATION,
+    CharCategory.FINAL_QUOTE_PUNCTUATION,
+    CharCategory.OTHER_PUNCTUATION,
+)
+
+/** The marks that sit on the letter before them. */
+private val MARKS = setOf(CharCategory.NON_SPACING_MARK, CharCategory.COMBINING_SPACING_MARK, CharCategory.ENCLOSING_MARK)
 
 /** How many lines the drop cap stands beside. */
 private const val CAP_LINES = 2

@@ -57,11 +57,13 @@ classDiagram
         +drawer: Dp
         +drawerLift: Dp
         +fingertip: Dp
+        +leastBanner: Dp
         +line: Dp
         +margin: Dp
         +near: Dp
         +number: Dp
         +page: Dp
+        +readingRoom: TextUnit
         +ring: Dp
         +rule: Dp
         +sheetFoot: Dp
