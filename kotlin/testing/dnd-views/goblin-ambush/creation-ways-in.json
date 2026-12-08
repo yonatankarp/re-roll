@@ -1,0 +1,491 @@
+{
+  "decision": {
+    "id": "dnd5.5e:chooseCharacter",
+    "actor": "player",
+    "options": [
+      "srd52:pregen/cleric",
+      "srd52:pregen/fighter",
+      "srd52:pregen/rogue",
+      "srd52:pregen/wizard",
+      "create",
+      "ready:srd52:class/barbarian",
+      "ready:srd52:class/bard",
+      "ready:srd52:class/cleric",
+      "ready:srd52:class/druid",
+      "ready:srd52:class/fighter",
+      "ready:srd52:class/monk",
+      "ready:srd52:class/paladin",
+      "ready:srd52:class/ranger",
+      "ready:srd52:class/rogue",
+      "ready:srd52:class/sorcerer",
+      "ready:srd52:class/warlock",
+      "ready:srd52:class/wizard",
+      "build"
+    ],
+    "typedAnswers": false
+  },
+  "creation": {
+    "steps": [],
+    "heading": "Who will you play?",
+    "intro": null,
+    "layout": "Cards",
+    "choices": [
+      {
+        "option": "srd52:pregen/cleric",
+        "label": "Human Cleric",
+        "summary": null,
+        "detail": null,
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "srd52:pregen/fighter",
+        "label": "Human Fighter",
+        "summary": null,
+        "detail": null,
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "srd52:pregen/rogue",
+        "label": "Human Rogue",
+        "summary": null,
+        "detail": null,
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "srd52:pregen/wizard",
+        "label": "Human Wizard",
+        "summary": null,
+        "detail": null,
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "ready:srd52:class/barbarian",
+        "label": "Ready hero: Barbarian",
+        "summary": null,
+        "detail": null,
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "ready:srd52:class/bard",
+        "label": "Ready hero: Bard",
+        "summary": null,
+        "detail": null,
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "ready:srd52:class/cleric",
+        "label": "Ready hero: Cleric",
+        "summary": null,
+        "detail": null,
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "ready:srd52:class/druid",
+        "label": "Ready hero: Druid",
+        "summary": null,
+        "detail": null,
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "ready:srd52:class/fighter",
+        "label": "Ready hero: Fighter",
+        "summary": null,
+        "detail": null,
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "ready:srd52:class/monk",
+        "label": "Ready hero: Monk",
+        "summary": null,
+        "detail": null,
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "ready:srd52:class/paladin",
+        "label": "Ready hero: Paladin",
+        "summary": null,
+        "detail": null,
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "ready:srd52:class/ranger",
+        "label": "Ready hero: Ranger",
+        "summary": null,
+        "detail": null,
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "ready:srd52:class/rogue",
+        "label": "Ready hero: Rogue",
+        "summary": null,
+        "detail": null,
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "ready:srd52:class/sorcerer",
+        "label": "Ready hero: Sorcerer",
+        "summary": null,
+        "detail": null,
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "ready:srd52:class/warlock",
+        "label": "Ready hero: Warlock",
+        "summary": null,
+        "detail": null,
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "ready:srd52:class/wizard",
+        "label": "Ready hero: Wizard",
+        "summary": null,
+        "detail": null,
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "build",
+        "label": "Build a hero yourself",
+        "summary": null,
+        "detail": null,
+        "selected": false,
+        "recommended": false
+      }
+    ],
+    "summary": [],
+    "doors": [
+      {
+        "label": "Pick a ready hero",
+        "summary": "One click, and you're playing.",
+        "answer": null,
+        "choices": [
+          {
+            "option": "srd52:pregen/cleric",
+            "label": "Human Cleric",
+            "summary": "Dara Wynn · Level 1 · Acolyte",
+            "detail": "STR 13 · DEX 10 · CON 14 · INT 8 · WIS 15 · CHA 12\n\nGear: Mace, Shortbow, Scale Mail, Shield",
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "srd52:pregen/fighter",
+            "label": "Human Fighter",
+            "summary": "Hollis Brand · Level 1 · Soldier",
+            "detail": "STR 15 · DEX 13 · CON 14 · INT 8 · WIS 12 · CHA 10\n\nGear: Longsword, Shortbow, Chain Mail, Shield",
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "srd52:pregen/rogue",
+            "label": "Human Rogue",
+            "summary": "Nell Tanner · Level 1 · Criminal",
+            "detail": "STR 8 · DEX 15 · CON 13 · INT 12 · WIS 14 · CHA 10\n\nGear: Shortsword, Shortbow, Leather Armor, Thieves' Tools",
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "srd52:pregen/wizard",
+            "label": "Human Wizard",
+            "summary": "Corin Vale · Level 1 · Sage",
+            "detail": "STR 8 · DEX 14 · CON 13 · INT 15 · WIS 12 · CHA 10\n\nGear: Dagger, Shortbow",
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "ready:srd52:class/barbarian",
+            "label": "Grenna Stormhide",
+            "summary": "Goliath Barbarian. Shrugs off blows and hits back twice as hard.",
+            "detail": null,
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "ready:srd52:class/bard",
+            "label": "Velis Ashsong",
+            "summary": "Tiefling Bard. Cheers friends on, talks foes down, and knows a spell for it.",
+            "detail": null,
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "ready:srd52:class/cleric",
+            "label": "Aelar Dawnward",
+            "summary": "Elf Cleric. Heals the party and smites whatever threatens it.",
+            "detail": null,
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "ready:srd52:class/druid",
+            "label": "Mogra Thornroot",
+            "summary": "Orc Druid. Calls on nature's magic, and heals in a pinch.",
+            "detail": null,
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "ready:srd52:class/fighter",
+            "label": "Bruni Ironhold",
+            "summary": "Dwarf Fighter. Tough, armored, and good with every weapon.",
+            "detail": null,
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "ready:srd52:class/monk",
+            "label": "Kesh Emberpalm",
+            "summary": "Dragonborn Monk. Quick fists and quicker feet.",
+            "detail": null,
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "ready:srd52:class/paladin",
+            "label": "Tamsin Hale",
+            "summary": "Human Paladin. A holy knight who guards friends and smites foes.",
+            "detail": null,
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "ready:srd52:class/ranger",
+            "label": "Wren Ashby",
+            "summary": "Human Ranger. Strikes from afar and never loses a trail.",
+            "detail": null,
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "ready:srd52:class/rogue",
+            "label": "Sylas Quickstep",
+            "summary": "Elf Rogue. Sneaks, picks locks, and strikes where it hurts.",
+            "detail": null,
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "ready:srd52:class/sorcerer",
+            "label": "Nym Starfire",
+            "summary": "Elf Sorcerer. Born with magic, and blasts foes with it.",
+            "detail": null,
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "ready:srd52:class/warlock",
+            "label": "Kallista Vex",
+            "summary": "Tiefling Warlock. Bargained for power, and hurls it from afar.",
+            "detail": null,
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "ready:srd52:class/wizard",
+            "label": "Edric Quill",
+            "summary": "Human Wizard. Studied a spell for every problem.",
+            "detail": null,
+            "selected": false,
+            "recommended": false
+          }
+        ],
+        "question": null
+      },
+      {
+        "label": "Answer a question",
+        "summary": "Say how you like to play; we suggest a hero.",
+        "answer": null,
+        "choices": [],
+        "question": {
+          "prompt": "How do you like to play?",
+          "answers": [
+            {
+              "label": "Up close",
+              "summary": "In the thick of the fight.",
+              "choices": [
+                {
+                  "option": "ready:srd52:class/fighter",
+                  "label": "Bruni Ironhold",
+                  "summary": "Dwarf Fighter. Tough, armored, and good with every weapon.",
+                  "detail": null,
+                  "selected": false,
+                  "recommended": true
+                },
+                {
+                  "option": "ready:srd52:class/barbarian",
+                  "label": "Grenna Stormhide",
+                  "summary": "Goliath Barbarian. Shrugs off blows and hits back twice as hard.",
+                  "detail": null,
+                  "selected": false,
+                  "recommended": false
+                },
+                {
+                  "option": "ready:srd52:class/paladin",
+                  "label": "Tamsin Hale",
+                  "summary": "Human Paladin. A holy knight who guards friends and smites foes.",
+                  "detail": null,
+                  "selected": false,
+                  "recommended": false
+                }
+              ]
+            },
+            {
+              "label": "From afar",
+              "summary": "Out of reach, with bow or blast.",
+              "choices": [
+                {
+                  "option": "ready:srd52:class/ranger",
+                  "label": "Wren Ashby",
+                  "summary": "Human Ranger. Strikes from afar and never loses a trail.",
+                  "detail": null,
+                  "selected": false,
+                  "recommended": true
+                },
+                {
+                  "option": "ready:srd52:class/warlock",
+                  "label": "Kallista Vex",
+                  "summary": "Tiefling Warlock. Bargained for power, and hurls it from afar.",
+                  "detail": null,
+                  "selected": false,
+                  "recommended": false
+                },
+                {
+                  "option": "ready:srd52:class/fighter",
+                  "label": "Bruni Ironhold",
+                  "summary": "Dwarf Fighter. Tough, armored, and good with every weapon.",
+                  "detail": null,
+                  "selected": false,
+                  "recommended": false
+                }
+              ]
+            },
+            {
+              "label": "With magic",
+              "summary": "Spells that change the battle.",
+              "choices": [
+                {
+                  "option": "ready:srd52:class/wizard",
+                  "label": "Edric Quill",
+                  "summary": "Human Wizard. Studied a spell for every problem.",
+                  "detail": null,
+                  "selected": false,
+                  "recommended": true
+                },
+                {
+                  "option": "ready:srd52:class/sorcerer",
+                  "label": "Nym Starfire",
+                  "summary": "Elf Sorcerer. Born with magic, and blasts foes with it.",
+                  "detail": null,
+                  "selected": false,
+                  "recommended": false
+                },
+                {
+                  "option": "ready:srd52:class/warlock",
+                  "label": "Kallista Vex",
+                  "summary": "Tiefling Warlock. Bargained for power, and hurls it from afar.",
+                  "detail": null,
+                  "selected": false,
+                  "recommended": false
+                }
+              ]
+            },
+            {
+              "label": "Sneaky",
+              "summary": "Unseen, unheard, and right behind them.",
+              "choices": [
+                {
+                  "option": "ready:srd52:class/rogue",
+                  "label": "Sylas Quickstep",
+                  "summary": "Elf Rogue. Sneaks, picks locks, and strikes where it hurts.",
+                  "detail": null,
+                  "selected": false,
+                  "recommended": true
+                },
+                {
+                  "option": "ready:srd52:class/monk",
+                  "label": "Kesh Emberpalm",
+                  "summary": "Dragonborn Monk. Quick fists and quicker feet.",
+                  "detail": null,
+                  "selected": false,
+                  "recommended": false
+                },
+                {
+                  "option": "ready:srd52:class/ranger",
+                  "label": "Wren Ashby",
+                  "summary": "Human Ranger. Strikes from afar and never loses a trail.",
+                  "detail": null,
+                  "selected": false,
+                  "recommended": false
+                }
+              ]
+            },
+            {
+              "label": "Helping friends",
+              "summary": "Healing, guarding and cheering the party on.",
+              "choices": [
+                {
+                  "option": "ready:srd52:class/cleric",
+                  "label": "Aelar Dawnward",
+                  "summary": "Elf Cleric. Heals the party and smites whatever threatens it.",
+                  "detail": null,
+                  "selected": false,
+                  "recommended": true
+                },
+                {
+                  "option": "ready:srd52:class/bard",
+                  "label": "Velis Ashsong",
+                  "summary": "Tiefling Bard. Cheers friends on, talks foes down, and knows a spell for it.",
+                  "detail": null,
+                  "selected": false,
+                  "recommended": false
+                },
+                {
+                  "option": "ready:srd52:class/druid",
+                  "label": "Mogra Thornroot",
+                  "summary": "Orc Druid. Calls on nature's magic, and heals in a pinch.",
+                  "detail": null,
+                  "selected": false,
+                  "recommended": false
+                },
+                {
+                  "option": "ready:srd52:class/paladin",
+                  "label": "Tamsin Hale",
+                  "summary": "Human Paladin. A holy knight who guards friends and smites foes.",
+                  "detail": null,
+                  "selected": false,
+                  "recommended": false
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "label": "Build it myself",
+        "summary": "Every choice is yours, and each starts on a good one.",
+        "answer": "build",
+        "choices": [],
+        "question": null
+      }
+    ],
+    "groups": [],
+    "steppers": null,
+    "hero": null,
+    "review": [],
+    "next": null
+  }
+}

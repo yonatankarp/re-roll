@@ -1,0 +1,28 @@
+{
+  "decision": {
+    "id": "dnd5.5e:shortRest:2",
+    "actor": "player",
+    "options": [
+      "finish",
+      "gear"
+    ],
+    "typedAnswers": false
+  },
+  "choices": [
+    {
+      "title": null,
+      "choices": [
+        {
+          "option": "finish",
+          "label": "Finish resting",
+          "detail": null
+        },
+        {
+          "option": "gear",
+          "label": "Change gear",
+          "detail": null
+        }
+      ]
+    }
+  ]
+}

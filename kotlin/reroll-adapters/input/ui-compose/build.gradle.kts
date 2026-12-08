@@ -53,6 +53,8 @@ kotlin {
             implementation(libs.compose.ui.test)
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.roborazzi.compose.desktop)
+            // The views recorded for D&D's screens are JSON, read into what a session shows.
+            implementation(libs.kotlinx.serialization.json)
         }
     }
 }
@@ -71,6 +73,7 @@ tasks.withType<Test> {
     useJUnitPlatform()
     systemProperty("reroll.repository", repository.path)
     inputs.files(covers.map(repository::resolve))
+    inputs.dir(repository.resolve("kotlin/testing/dnd-views"))
 }
 
 // The Android compile check runs with every check, though Android has no tests of its own.

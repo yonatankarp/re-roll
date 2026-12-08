@@ -1,0 +1,144 @@
+{
+  "decision": {
+    "id": "scene:camp",
+    "actor": "player",
+    "options": [
+      "0",
+      "1",
+      "2",
+      "4",
+      "stow:srd52:item/shortbow",
+      "unattune:srd52:item/ring-of-protection",
+      "equip:srd52:item/dagger",
+      "drink:srd52:item/potion-of-healing",
+      "cast:companion-2:spell:srd52:spell/guidance"
+    ],
+    "typedAnswers": false
+  },
+  "inputs": 21,
+  "rolls": [
+    [],
+    [],
+    [
+      {
+        "actor": "Corin Vale",
+        "label": "Perception check",
+        "math": "11 + 3 = 14 vs DC 12",
+        "outcome": "Success"
+      }
+    ],
+    [],
+    [],
+    [
+      {
+        "actor": "Bram",
+        "label": "Guiding Bolt → Goblin Warrior",
+        "math": "19 + 4 = 23 vs AC 17",
+        "outcome": "Success"
+      },
+      {
+        "actor": "Goblin Warrior",
+        "label": "Damage taken",
+        "math": "13 radiant",
+        "outcome": "None"
+      },
+      {
+        "actor": "Oren",
+        "label": "Heavy Crossbow → Goblin Chief",
+        "math": "5 + 5 = 10 vs AC 15",
+        "outcome": "Failure"
+      },
+      {
+        "actor": "Goblin Chief",
+        "label": "Scimitar → Tobin",
+        "math": "12 + 4 = 16 vs AC 18",
+        "outcome": "Failure"
+      }
+    ],
+    [
+      {
+        "actor": "Corin Vale",
+        "label": "Throw Dagger → Goblin Chief",
+        "math": "8 + 8 = 16 vs AC 17",
+        "outcome": "Failure"
+      }
+    ],
+    [
+      {
+        "actor": "Corin Vale",
+        "label": "Throw Dagger → Goblin Chief",
+        "math": "13 + 6 = 19 vs AC 17",
+        "outcome": "Success"
+      },
+      {
+        "actor": "Goblin Chief",
+        "label": "Damage taken",
+        "math": "4 piercing",
+        "outcome": "None"
+      }
+    ],
+    [
+      {
+        "actor": "Bram",
+        "label": "Guiding Bolt → Goblin Chief",
+        "math": "1 + 5 = 6 vs AC 15, natural 1",
+        "outcome": "Failure"
+      },
+      {
+        "actor": "Tobin",
+        "label": "Battleaxe → Goblin Chief",
+        "math": "14 + 6 = 20 vs AC 15",
+        "outcome": "Success"
+      },
+      {
+        "actor": "Goblin Chief",
+        "label": "Damage taken",
+        "math": "9 slashing",
+        "outcome": "None"
+      },
+      {
+        "actor": "Goblin Chief",
+        "label": "Constitution save",
+        "math": "10 vs DC 13",
+        "outcome": "Failure"
+      },
+      {
+        "actor": "Oren",
+        "label": "Heavy Crossbow → Goblin Chief",
+        "math": "4 + 5 = 9 vs AC 15",
+        "outcome": "Failure"
+      },
+      {
+        "actor": "Goblin Chief",
+        "label": "Scimitar → Tobin",
+        "math": "4 + 4 = 8 vs AC 18",
+        "outcome": "Failure"
+      }
+    ],
+    [
+      {
+        "actor": "Corin Vale",
+        "label": "Shortbow → Goblin Chief",
+        "math": "12 + 6 = 18 vs AC 17",
+        "outcome": "Success"
+      },
+      {
+        "actor": "Goblin Chief",
+        "label": "Damage taken",
+        "math": "3 piercing",
+        "outcome": "None"
+      }
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ]
+}

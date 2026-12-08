@@ -1,0 +1,258 @@
+{
+  "decision": {
+    "id": "dnd5.5e:build:player:2:spells-0",
+    "actor": "player",
+    "options": [
+      "srd52:spell/burning-hands",
+      "srd52:spell/charm-person",
+      "srd52:spell/chromatic-orb",
+      "srd52:spell/color-spray",
+      "srd52:spell/comprehend-languages",
+      "srd52:spell/detect-magic",
+      "srd52:spell/disguise-self",
+      "srd52:spell/expeditious-retreat",
+      "srd52:spell/false-life",
+      "srd52:spell/floating-disk",
+      "srd52:spell/fog-cloud",
+      "srd52:spell/grease",
+      "srd52:spell/hideous-laughter",
+      "srd52:spell/ice-knife",
+      "srd52:spell/identify",
+      "srd52:spell/jump",
+      "srd52:spell/longstrider",
+      "srd52:spell/protection-from-evil-and-good",
+      "srd52:spell/ray-of-sickness",
+      "srd52:spell/silent-image",
+      "srd52:spell/thunderwave",
+      "srd52:spell/unseen-servant",
+      "srd52:spell/alarm",
+      "srd52:spell/feather-fall",
+      "srd52:spell/find-familiar",
+      "srd52:spell/illusory-script"
+    ],
+    "typedAnswers": false
+  },
+  "creation": {
+    "steps": [],
+    "heading": "Level 2",
+    "intro": null,
+    "layout": "Cards",
+    "choices": [
+      {
+        "option": "srd52:spell/burning-hands",
+        "label": "Burning Hands",
+        "summary": "Level 1 evocation · Action · Self",
+        "detail": "A thin sheet of flames shoots forth from you. Each creature in a 15-foot Cone makes a Dexterity saving throw, taking 3d6 Fire damage on a failed save or half as much damage on a successful one. Flammable objects in the Cone that aren’t being worn or carried start burning. Using a Higher-Level Spell Slot. The damage increases by 1d6 for each spell slot level above 1.",
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "srd52:spell/charm-person",
+        "label": "Charm Person",
+        "summary": "Level 1 enchantment · Action · 30 feet",
+        "detail": "One Humanoid you can see within range makes a Wisdom saving throw. It does so with Advantage if you or your allies are fighting it. On a failed save, the target has the Charmed condition until the spell ends or until you or your allies damage it. The Charmed creature is Friendly to you. When the spell ends, the target knows it was Charmed by you. Using a Higher-Level Spell Slot. You can target one additional creature for each spell slot level above 1.",
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "srd52:spell/chromatic-orb",
+        "label": "Chromatic Orb",
+        "summary": "Level 1 evocation · Action · 90 feet",
+        "detail": "You hurl an orb of energy at a target within range. Choose Acid, Cold, Fire, Lightning, Poison, or Thunder for the type of orb you create, and then make a ranged spell attack against the target. On a hit, the target takes 3d8 damage of the chosen type. If you roll the same number on two or more of the d8s, the orb leaps to a different target of your choice within 30 feet of the target. Make an attack roll against the new target, and make a new damage roll. The orb can’t leap again unless you cast the spell with a level 2+ spell slot. Using a Higher-Level Spell Slot. The damage increases by 1d8 for each spell slot level above 1. The orb can leap a maximum number of times equal to the level of the slot expended, and a creature can be targeted only once by each casting of this spell.",
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "srd52:spell/color-spray",
+        "label": "Color Spray",
+        "summary": "Level 1 illusion · Action · Self",
+        "detail": "You launch a dazzling array of flashing, colorful light. Each creature in a 15-foot Cone originating from you must succeed on a Constitution saving throw or have the Blinded condition until the end of your next turn.",
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "srd52:spell/comprehend-languages",
+        "label": "Comprehend Languages",
+        "summary": "Level 1 divination · Action or Ritual · Self",
+        "detail": "For the duration, you understand the literal meaning of any language that you hear or see signed. You also understand any written language that you see, but you must be touching the surface on which the words are written. It takes about 1 minute to read one page of text. This spell doesn’t decode symbols or secret messages.",
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "srd52:spell/detect-magic",
+        "label": "Detect Magic",
+        "summary": "Level 1 divination · Action or Ritual · Self",
+        "detail": "For the duration, you sense the presence of magical effects within 30 feet of yourself. If you sense such effects, you can take the Magic action to see a faint aura around any visible creature or object in the area that bears the magic, and if an effect was created by a spell, you learn the spell’s school of magic. The spell is blocked by 1 foot of stone, dirt, or wood; 1 inch of metal; or a thin sheet of lead.",
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "srd52:spell/disguise-self",
+        "label": "Disguise Self",
+        "summary": "Level 1 illusion · Action · Self",
+        "detail": "You make yourself—including your clothing, armor, weapons, and other belongings on your person— look different until the spell ends. You can seem 1 foot shorter or taller and can appear heavier or lighter. You must adopt a form that has the same basic arrangement of limbs as you have. Otherwise, the extent of the illusion is up to you. The changes wrought by this spell fail to hold up to physical inspection. For example, if you use this spell to add a hat to your outfit, objects pass through the hat, and anyone who touches it would feel nothing. To discern that you are disguised, a creature must take the Study action to inspect your appearance and succeed on an Intelligence (Investigation) check against your spell save DC.",
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "srd52:spell/expeditious-retreat",
+        "label": "Expeditious Retreat",
+        "summary": "Level 1 transmutation · Bonus Action · Self",
+        "detail": "You take the Dash action, and until the spell ends, you can take that action again as a Bonus Action.",
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "srd52:spell/false-life",
+        "label": "False Life",
+        "summary": "Level 1 necromancy · Action · Self",
+        "detail": "You gain 2d4 + 4 Temporary Hit Points. Using a Higher-Level Spell Slot. You gain 5 additional Temporary Hit Points for each spell slot level above 1.",
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "srd52:spell/floating-disk",
+        "label": "Floating Disk",
+        "summary": "Level 1 conjuration · Action or Ritual · 30 feet",
+        "detail": "This spell creates a circular, horizontal plane of force, 3 feet in diameter and 1 inch thick, that floats 3 feet above the ground in an unoccupied space of your choice that you can see within range. The disk remains for the duration and can hold up to 500 pounds. If more weight is placed on it, the spell ends, and everything on the disk falls to the ground. The disk is immobile while you are within 20 feet of it. If you move more than 20 feet away from it, the disk follows you so that it remains within 20 feet of you. It can move across uneven terrain, up or down stairs, slopes and the like, but it can’t cross an elevation change of 10 feet or more. For example, the disk can’t move across a 10-foot-deep pit, nor could it leave such a pit if it was created at the bottom. If you move more than 100 feet from the disk (typically because it can’t move around an obstacle to follow you), the spell ends.",
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "srd52:spell/fog-cloud",
+        "label": "Fog Cloud",
+        "summary": "Level 1 conjuration · Action · 120 feet",
+        "detail": "You create a 20-foot-radius Sphere of fog centered on a point within range. The Sphere is Heavily Obscured. It lasts for the duration or until a strong wind (such as one created by Gust of Wind) disperses it. Using a Higher-Level Spell Slot. The fog’s radius increases by 20 feet for each spell slot level above 1.",
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "srd52:spell/grease",
+        "label": "Grease",
+        "summary": "Level 1 conjuration · Action · 60 feet",
+        "detail": "Nonflammable grease covers the ground in a 10foot square centered on a point within range and turns it into Difficult Terrain for the duration. When the grease appears, each creature standing in its area must succeed on a Dexterity saving throw or have the Prone condition. A creature that enters the area or ends its turn there must also succeed on that save or fall Prone.",
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "srd52:spell/hideous-laughter",
+        "label": "Hideous Laughter",
+        "summary": "Level 1 enchantment · Action · 30 feet",
+        "detail": "One creature of your choice that you can see within range makes a Wisdom saving throw. On a failed save, it has the Prone and Incapacitated conditions for the duration. During that time, it laughs uncontrollably if it’s capable of laughter, and it can’t end the Prone condition on itself. At the end of each of its turns and each time it takes damage, it makes another Wisdom saving throw. The target has Advantage on the save if the save is triggered by damage. On a successful save, the spell ends. Using a Higher-Level Spell Slot. You can target one additional creature for each spell slot level above 1.",
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "srd52:spell/ice-knife",
+        "label": "Ice Knife",
+        "summary": "Level 1 conjuration · Action · 60 feet",
+        "detail": "You create a shard of ice and fling it at one creature within range. Make a ranged spell attack against the target. On a hit, the target takes 1d10 Piercing damage. Hit or miss, the shard then explodes. The target and each creature within 5 feet of it must succeed on a Dexterity saving throw or take 2d6 Cold damage. Using a Higher-Level Spell Slot. The Cold damage increases by 1d6 for each spell slot level above 1.",
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "srd52:spell/identify",
+        "label": "Identify",
+        "summary": "Level 1 divination · 1 minute or Ritual · Touch",
+        "detail": "You touch an object throughout the spell’s casting. If the object is a magic item or some other magical object, you learn its properties and how to use them, whether it requires Attunement, and how many charges it has, if any. You learn whether any ongoing spells are affecting the item and what they are. If the item was created by a spell, you learn that spell’s name. If you instead touch a creature throughout the casting, you learn which ongoing spells, if any, are currently affecting it.",
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "srd52:spell/jump",
+        "label": "Jump",
+        "summary": "Level 1 transmutation · Bonus Action · Touch",
+        "detail": "You touch a willing creature. Once on each of its turns until the spell ends, that creature can jump up to 30 feet by spending 10 feet of movement. Using a Higher-Level Spell Slot. You can target one additional creature for each spell slot level above 1.",
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "srd52:spell/longstrider",
+        "label": "Longstrider",
+        "summary": "Level 1 transmutation · Action · Touch",
+        "detail": "You touch a creature. The target’s Speed increases by 10 feet until the spell ends. Using a Higher-Level Spell Slot. You can target one additional creature for each spell slot level above 1.",
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "srd52:spell/protection-from-evil-and-good",
+        "label": "Protection from Evil and Good",
+        "summary": "Level 1 abjuration · Action · Touch",
+        "detail": "Until the spell ends, one willing creature you touch is protected against creatures that are Aberrations, Celestials, Elementals, Fey, Fiends, or Undead. The protection grants several benefits. Creatures of those types have Disadvantage on attack rolls against the target. The target also can’t be possessed by or gain the Charmed or Frightened conditions from them. If the target is already possessed, Charmed, or Frightened by such a creature, the target has Advantage on any new saving throw against the relevant effect.",
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "srd52:spell/ray-of-sickness",
+        "label": "Ray of Sickness",
+        "summary": "Level 1 necromancy · Action · 60 feet",
+        "detail": "You shoot a greenish ray at a creature within range. Make a ranged spell attack against the target. On a hit, the target takes 2d8 Poison damage and has the Poisoned condition until the end of your next turn. Using a Higher-Level Spell Slot. The damage increases by 1d8 for each spell slot level above 1.",
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "srd52:spell/silent-image",
+        "label": "Silent Image",
+        "summary": "Level 1 illusion · Action · 60 feet",
+        "detail": "You create the image of an object, a creature, or some other visible phenomenon that is no larger than a 15-foot Cube. The image appears at a spot within range and lasts for the duration. The image is purely visual; it isn’t accompanied by sound, smell, or other sensory effects. As a Magic action, you can cause the image to move to any spot within range. As the image changes location, you can alter its appearance so that its movements appear natural for the image. For example, if you create an image of a creature and move it, you can alter the image so that it appears to be walking. Physical interaction with the image reveals it to be an illusion, since things can pass through it. A creature that takes a Study action to examine the image can determine that it is an illusion with a successful Intelligence (Investigation) check against your spell save DC. If a creature discerns the illusion for what it is, the creature can see through the image.",
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "srd52:spell/thunderwave",
+        "label": "Thunderwave",
+        "summary": "Level 1 evocation · Action · Self",
+        "detail": "You unleash a wave of thunderous energy. Each creature in a 15-foot Cube originating from you makes a Constitution saving throw. On a failed save, a creature takes 2d8 Thunder damage and is pushed 10 feet away from you. On a successful save, a creature takes half as much damage only. In addition, unsecured objects that are entirely within the Cube are pushed 10 feet away from you, and a thunderous boom is audible within 300 feet. Using a Higher-Level Spell Slot. The damage increases by 1d8 for each spell slot level above 1.",
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "srd52:spell/unseen-servant",
+        "label": "Unseen Servant",
+        "summary": "Level 1 conjuration · Action or Ritual · 60 feet",
+        "detail": "This spell creates an Invisible, mindless, shapeless, Medium force that performs simple tasks at your command until the spell ends. The servant springs into existence in an unoccupied space on the ground within range. It has AC 10, 1 Hit Point, and a Strength of 2, and it can’t attack. If it drops to 0 Hit Points, the spell ends. Once on each of your turns as a Bonus Action, you can mentally command the servant to move up to 15 feet and interact with an object. The servant can perform simple tasks that a human could do, such as fetching things, cleaning, mending, folding clothes, lighting fires, serving food, and pouring drinks. Once you give the command, the servant performs the task to the best of its ability until it completes the task, then waits for your next command. If you command the servant to perform a task that would move it more than 60 feet away from you, the spell ends.",
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "srd52:spell/alarm",
+        "label": "Alarm (story only)",
+        "summary": "Level 1 abjuration · 1 minute or Ritual · 30 feet",
+        "detail": "You set an alarm against intrusion. Choose a door, a window, or an area within range that is no larger than a 20-foot Cube. Until the spell ends, an alarm alerts you whenever a creature touches or enters the warded area. When you cast the spell, you can designate creatures that won’t set off the alarm. You also choose whether the alarm is audible or mental: Audible Alarm. The alarm produces the sound of a handbell for 10 seconds within 60 feet of the warded area. Mental Alarm. You are alerted by a mental ping if you are within 1 mile of the warded area. This ping awakens you if you’re asleep.",
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "srd52:spell/feather-fall",
+        "label": "Feather Fall (story only)",
+        "summary": "Level 1 transmutation · Reaction · 60 feet",
+        "detail": "Choose up to five falling creatures within range. A falling creature’s rate of descent slows to 60 feet per round until the spell ends. If a creature lands before the spell ends, the creature takes no damage from the fall, and the spell ends for that creature.",
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "srd52:spell/find-familiar",
+        "label": "Find Familiar (story only)",
+        "summary": "Level 1 conjuration · 1 hour or Ritual · 10 feet",
+        "detail": "You gain the service of a familiar, a spirit that takes an animal form you choose: Bat, Cat, Frog, Hawk, Lizard, Octopus, Owl, Rat, Raven, Spider, Weasel, or another Beast that has a Challenge Rating of 0. Appearing in an unoccupied space within range, the familiar has the statistics of the chosen form (see “Monsters”), though it is a Celestial, Fey, or Fiend (your choice) instead of a Beast. Your familiar acts independently of you, but it obeys your commands. Telepathic Connection. While your familiar is within 100 feet of you, you can communicate with it telepathically. Additionally, as a Bonus Action, you can see through the familiar’s eyes and hear what it hears until the start of your next turn, gaining the benefits of any special senses it has. Finally, when you cast a spell with a range of touch, your familiar can deliver the touch. Your familiar must be within 100 feet of you, and it must take a Reaction to deliver the touch when you cast the spell. Combat. The familiar is an ally to you and your allies. It rolls its own Initiative and acts on its own turn. A familiar can’t attack, but it can take other actions as normal. Disappearance of the Familiar. When the familiar drops to 0 Hit Points, it disappears. It reappears after you cast this spell again. As a Magic action, you can temporarily dismiss the familiar to a pocket dimension. Alternatively, you can dismiss it forever. As a Magic action while it is temporarily dismissed, you can cause it to reappear in an unoccupied space within 30 feet of you. Whenever the familiar drops to 0 Hit Points or disappears into the pocket dimension, it leaves behind in its space anything it was wearing or carrying. One Familiar Only. You can’t have more than one familiar at a time. If you cast this spell while you have a familiar, you instead cause it to adopt a new eligible form.",
+        "selected": false,
+        "recommended": false
+      },
+      {
+        "option": "srd52:spell/illusory-script",
+        "label": "Illusory Script (story only)",
+        "summary": "Level 1 illusion · 1 minute or Ritual · Touch",
+        "detail": "You write on parchment, paper, or another suitable material and imbue it with an illusion that lasts for the duration. To you and any creatures you designate when you cast the spell, the writing appears normal, seems to be written in your hand, and conveys whatever meaning you intended when you wrote the text. To all others, the writing appears as if it were written in an unknown or magical script that is unintelligible. Alternatively, the illusion can alter the meaning, handwriting, and language of the text, though the language must be one you know. If the spell is dispelled, the original script and the illusion both disappear. A creature that has Truesight can read the hidden message.",
+        "selected": false,
+        "recommended": false
+      }
+    ],
+    "summary": [],
+    "doors": [],
+    "groups": [],
+    "steppers": null,
+    "hero": null,
+    "review": [],
+    "next": null
+  }
+}

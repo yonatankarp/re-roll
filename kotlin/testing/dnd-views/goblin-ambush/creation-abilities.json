@@ -1,0 +1,293 @@
+{
+  "decision": {
+    "id": "dnd5.5e:build:player:sheet",
+    "actor": "player",
+    "options": [
+      "next",
+      "accept"
+    ],
+    "typedAnswers": true
+  },
+  "creation": {
+    "steps": [
+      {
+        "title": "Species",
+        "status": "Done",
+        "answer": "at:species"
+      },
+      {
+        "title": "Class",
+        "status": "Done",
+        "answer": "at:class"
+      },
+      {
+        "title": "Background",
+        "status": "Done",
+        "answer": "at:background"
+      },
+      {
+        "title": "Abilities",
+        "status": "Current",
+        "answer": "at:abilities"
+      },
+      {
+        "title": "Skills & spells",
+        "status": "Todo",
+        "answer": "at:skills"
+      },
+      {
+        "title": "Name",
+        "status": "Todo",
+        "answer": "at:name"
+      },
+      {
+        "title": "Review",
+        "status": "Todo",
+        "answer": "at:review"
+      }
+    ],
+    "heading": "Abilities",
+    "intro": null,
+    "layout": "Cards",
+    "choices": [],
+    "summary": [],
+    "doors": [],
+    "groups": [
+      {
+        "title": "How to set your scores",
+        "note": null,
+        "layout": "Chips",
+        "choices": [
+          {
+            "option": "method:standard",
+            "label": "Standard array",
+            "summary": "15, 14, 13, 12, 10, 8",
+            "detail": null,
+            "selected": true,
+            "recommended": true
+          },
+          {
+            "option": "method:pointBuy",
+            "label": "Point buy",
+            "summary": "27 points",
+            "detail": null,
+            "selected": false,
+            "recommended": false
+          }
+        ],
+        "folded": false
+      },
+      {
+        "title": "Sage raises",
+        "note": null,
+        "layout": "Chips",
+        "choices": [
+          {
+            "option": "increase:con:2,int:1",
+            "label": "+2 CON, +1 INT",
+            "summary": null,
+            "detail": null,
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "increase:con:2,wis:1",
+            "label": "+2 CON, +1 WIS",
+            "summary": null,
+            "detail": null,
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "increase:int:2,con:1",
+            "label": "+2 INT, +1 CON",
+            "summary": null,
+            "detail": null,
+            "selected": true,
+            "recommended": true
+          },
+          {
+            "option": "increase:int:2,wis:1",
+            "label": "+2 INT, +1 WIS",
+            "summary": null,
+            "detail": null,
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "increase:wis:2,con:1",
+            "label": "+2 WIS, +1 CON",
+            "summary": null,
+            "detail": null,
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "increase:wis:2,int:1",
+            "label": "+2 WIS, +1 INT",
+            "summary": null,
+            "detail": null,
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "increase:con:1,int:1,wis:1",
+            "label": "+1 CON, +1 INT, +1 WIS",
+            "summary": null,
+            "detail": null,
+            "selected": false,
+            "recommended": false
+          }
+        ],
+        "folded": false
+      }
+    ],
+    "steppers": {
+      "title": "Standard array",
+      "note": "Raising one score swaps it with the next.",
+      "rows": [
+        {
+          "label": "Strength",
+          "value": "8 (-1)",
+          "note": "",
+          "minus": null,
+          "plus": "scores:str=10,dex=13,con=14,int=15,wis=12,cha=8"
+        },
+        {
+          "label": "Dexterity",
+          "value": "13 (+1)",
+          "note": "",
+          "minus": "scores:str=8,dex=12,con=14,int=15,wis=13,cha=10",
+          "plus": "scores:str=8,dex=14,con=13,int=15,wis=12,cha=10"
+        },
+        {
+          "label": "Constitution",
+          "value": "15 (+2)",
+          "note": "14 +1 background",
+          "minus": "scores:str=8,dex=14,con=13,int=15,wis=12,cha=10",
+          "plus": "scores:str=8,dex=13,con=15,int=14,wis=12,cha=10"
+        },
+        {
+          "label": "Intelligence",
+          "value": "17 (+3)",
+          "note": "15 +2 background · Key for a Wizard",
+          "minus": "scores:str=8,dex=13,con=15,int=14,wis=12,cha=10",
+          "plus": null
+        },
+        {
+          "label": "Wisdom",
+          "value": "12 (+1)",
+          "note": "",
+          "minus": "scores:str=8,dex=13,con=14,int=15,wis=10,cha=12",
+          "plus": "scores:str=8,dex=12,con=14,int=15,wis=13,cha=10"
+        },
+        {
+          "label": "Charisma",
+          "value": "10 (+0)",
+          "note": "",
+          "minus": "scores:str=10,dex=13,con=14,int=15,wis=12,cha=8",
+          "plus": "scores:str=8,dex=13,con=14,int=15,wis=10,cha=12"
+        }
+      ]
+    },
+    "hero": {
+      "title": "Edric Quill",
+      "subtitle": "Level 1 Elf Wizard · Sage",
+      "numbers": [
+        {
+          "label": "HP",
+          "value": "8",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        },
+        {
+          "label": "AC",
+          "value": "11",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        },
+        {
+          "label": "Speed",
+          "value": "30 ft",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        },
+        {
+          "label": "Initiative",
+          "value": "+1",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        }
+      ],
+      "abilities": [
+        {
+          "label": "STR",
+          "value": "8 (-1)",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        },
+        {
+          "label": "DEX",
+          "value": "13 (+1)",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        },
+        {
+          "label": "CON",
+          "value": "15 (+2)",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        },
+        {
+          "label": "INT",
+          "value": "17 (+3)",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        },
+        {
+          "label": "WIS",
+          "value": "12 (+1)",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        },
+        {
+          "label": "CHA",
+          "value": "10 (+0)",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        }
+      ],
+      "strengths": [
+        "Studied a spell for every problem.",
+        "Good at Arcana, History, Investigation, Religion, Insight",
+        "Spells: Fire Bolt, Ray of Frost, Shocking Grasp, Magic Missile, Shield, Sleep, Thunderwave",
+        "Carries Dagger, Light Crossbow, Calligrapher’s Supplies"
+      ]
+    },
+    "review": [],
+    "next": {
+      "label": "Next: Skills & spells",
+      "answer": "next"
+    }
+  }
+}

@@ -1,0 +1,237 @@
+{
+  "decision": {
+    "id": "dnd5.5e:build:player:sheet",
+    "actor": "player",
+    "options": [
+      "next",
+      "accept"
+    ],
+    "typedAnswers": true
+  },
+  "creation": {
+    "steps": [
+      {
+        "title": "Species",
+        "status": "Current",
+        "answer": "at:species"
+      },
+      {
+        "title": "Class",
+        "status": "Todo",
+        "answer": "at:class"
+      },
+      {
+        "title": "Background",
+        "status": "Todo",
+        "answer": "at:background"
+      },
+      {
+        "title": "Abilities",
+        "status": "Todo",
+        "answer": "at:abilities"
+      },
+      {
+        "title": "Skills & spells",
+        "status": "Todo",
+        "answer": "at:skills"
+      },
+      {
+        "title": "Name",
+        "status": "Todo",
+        "answer": "at:name"
+      },
+      {
+        "title": "Review",
+        "status": "Todo",
+        "answer": "at:review"
+      }
+    ],
+    "heading": "Species",
+    "intro": null,
+    "layout": "Cards",
+    "choices": [],
+    "summary": [],
+    "doors": [],
+    "groups": [
+      {
+        "title": "Choose your species",
+        "note": "Every species is as strong; pick the one you like.",
+        "layout": "Cards",
+        "choices": [
+          {
+            "option": "species:srd52:species/dragonborn",
+            "label": "Dragonborn",
+            "summary": "Medium · 30 ft speed",
+            "detail": "Creature Type: Humanoid. Size: Medium (about 5–7 feet tall).\n\nDraconic Ancestry (in play). Your lineage stems from a dragon progenitor. Choose the kind of dragon from the Draconic Ancestors table. Your choice affects your Breath Weapon and Damage Resistance traits as well as your appearance.\n\nBreath Weapon (in play). When you take the Attack action on your turn, you can replace one of your attacks with an exhalation of magical energy in either a 15-foot Cone or a 30-foot Line that is 5 feet wide (choose the shape each time). Each creature in that area must make a Dexterity saving throw (DC 8 plus your Constitution modifier and Proficiency Bonus). On a failed save, a creature takes 1d10 damage of the type determined by your Draconic Ancestry trait. On a successful save, a creature takes half as much damage. This damage increases by 1d10 when you reach character levels 5 (2d10), 11 (3d10), and 17 (4d10). You can use this Breath Weapon a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.\n\nDamage Resistance (in play). You have Resistance to the damage type determined by your Draconic Ancestry trait.\n\nDarkvision (in play). You have Darkvision with a range of 60 feet.\n\nDraconic Flight (in play). When you reach character level 5, you can channel draconic magic to give yourself temporary flight. As a Bonus Action, you sprout spectral wings on your back that last for 10 minutes or until you retract the wings (no action required) or have the Incapacitated condition. During that time, you have a Fly Speed equal to your Speed. Your wings appear to be made of the same energy as your Breath Weapon. Once you use this trait, you can’t use it again until you finish a Long Rest.",
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "species:srd52:species/dwarf",
+            "label": "Dwarf",
+            "summary": "Medium · 30 ft speed",
+            "detail": "Raised from the earth in ages past, Dwarves are as tough as the stone they shape.\n\nDwarf Traits (in play). Darkvision, Dwarven Resilience, Dwarven Toughness and Stonecunning.",
+            "selected": true,
+            "recommended": true
+          },
+          {
+            "option": "species:srd52:species/elf",
+            "label": "Elf",
+            "summary": "Medium · 30 ft speed",
+            "detail": "Long-lived and touched by the Feywild, Elves rest in a trance instead of sleep.\n\nElf Traits (in play). Darkvision, Elven Lineage, Fey Ancestry, Keen Senses and Trance.",
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "species:srd52:species/gnome",
+            "label": "Gnome",
+            "summary": "Small · 30 ft speed",
+            "detail": "Creature Type: Humanoid. Size: Small (about 3–4 feet tall).\n\nDarkvision (in play). You have Darkvision with a range of 60 feet.\n\nGnomish Cunning (in play). You have Advantage on Intelligence, Wisdom, and Charisma saving throws.\n\nGnomish Lineage (in play). You are part of a lineage that grants you supernatural abilities. Choose one of the following options; whichever one you choose, Intelligence, Wisdom, or Charisma is your spellcasting ability for the spells you cast with this trait (choose the ability when you select the lineage):",
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "species:srd52:species/goliath",
+            "label": "Goliath",
+            "summary": "Medium · 35 ft speed",
+            "detail": "Creature Type: Humanoid. Size: Medium (about 7–8 feet tall).\n\nGiant Ancestry (in play). You are descended from Giants. Choose one of the following benefits—a supernatural boon from your ancestry; you can use the chosen benefit a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest:\n\nLarge Form (in play). Starting at character level 5, you can change your size to Large as a Bonus Action if you’re in a big enough space. This transformation lasts for 10 minutes or until you end it (no action required). For that duration, you have Advantage on Strength checks, and your Speed increases by 10 feet. Once you use this trait, you can’t use it again until you finish a Long Rest.\n\nPowerful Build (in play). You have Advantage on any ability check you make to end the Grappled condition. You also count as one size larger when determining your carrying capacity.",
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "species:srd52:species/halfling",
+            "label": "Halfling",
+            "summary": "Small · 30 ft speed",
+            "detail": "Creature Type: Humanoid. Size: Small (about 2–3 feet tall).\n\nBrave (in play). You have Advantage on saving throws you make to avoid or end the Frightened condition.\n\nHalfling Nimbleness (in play). You can move through the space of any creature that is a size larger than you, but you can’t stop in the same space.\n\nLuck (in play). When you roll a 1 on the d20 of a D20 Test, you can reroll the die, and you must use the new roll.\n\nNaturally Stealthy (in play). You can take the Hide action even when you are obscured only by a creature that is at least one size larger than you.",
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "species:srd52:species/human",
+            "label": "Human",
+            "summary": "Medium · 30 ft speed",
+            "detail": "Found throughout the multiverse, Humans are as varied as they are adaptable.\n\nHuman Traits (in play). Resourceful, Skillful and Versatile.",
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "species:srd52:species/orc",
+            "label": "Orc",
+            "summary": "Medium · 30 ft speed",
+            "detail": "Creature Type: Humanoid. Size: Medium (about 6–7 feet tall).\n\nAdrenaline Rush (in play). You can take the Dash action as a Bonus Action. When you do so, you gain a number of Temporary Hit Points equal to your Proficiency Bonus. You can use this trait a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Short or Long Rest.\n\nDarkvision (in play). You have Darkvision with a range of 120 feet.\n\nRelentless Endurance (in play). When you are reduced to 0 Hit Points but not killed outright, you can drop to 1 Hit Point instead. Once you use this trait, you can’t do so again until you finish a Long Rest.",
+            "selected": false,
+            "recommended": false
+          },
+          {
+            "option": "species:srd52:species/tiefling",
+            "label": "Tiefling",
+            "summary": "Medium · 30 ft speed",
+            "detail": "Creature Type: Humanoid. Size: Medium (about 4–7 feet tall) or Small (about 3–4 feet tall), chosen when you select this species.\n\nDarkvision (in play). You have Darkvision with a range of 60 feet.\n\nFiendish Legacy (in play). You are the recipient of a legacy that grants you supernatural abilities. Choose a legacy from the Fiendish Legacies table. You gain the level 1 benefit of the chosen legacy. When you reach character levels 3 and 5, you learn a higher-level spell, as shown on the table. You always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast the spell using any spell slots you have of the appropriate level. Intelligence, Wisdom, or Charisma is your spellcasting ability for the spells you cast with this trait (choose the ability when you select the legacy).\n\nOtherworldly Presence (in play). You know the Thaumaturgy cantrip. When you cast it with this trait, the spell uses the same spellcasting ability you use for your Fiendish Legacy trait.",
+            "selected": false,
+            "recommended": false
+          }
+        ],
+        "folded": false
+      }
+    ],
+    "steppers": null,
+    "hero": {
+      "title": "Bruni Ironhold",
+      "subtitle": "Level 1 Dwarf Fighter · Soldier",
+      "numbers": [
+        {
+          "label": "HP",
+          "value": "12",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        },
+        {
+          "label": "AC",
+          "value": "19",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        },
+        {
+          "label": "Speed",
+          "value": "30 ft",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        },
+        {
+          "label": "Initiative",
+          "value": "+2",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        }
+      ],
+      "abilities": [
+        {
+          "label": "STR",
+          "value": "17 (+3)",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        },
+        {
+          "label": "DEX",
+          "value": "15 (+2)",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        },
+        {
+          "label": "CON",
+          "value": "13 (+1)",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        },
+        {
+          "label": "INT",
+          "value": "8 (-1)",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        },
+        {
+          "label": "WIS",
+          "value": "12 (+1)",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        },
+        {
+          "label": "CHA",
+          "value": "10 (+0)",
+          "detail": null,
+          "note": null,
+          "marked": false,
+          "answer": null
+        }
+      ],
+      "strengths": [
+        "Tough, armored, and good with every weapon.",
+        "Good at Athletics, Intimidation, Acrobatics, Perception",
+        "Carries Battleaxe, Heavy Crossbow, Chain Mail, Shield, Gaming Set"
+      ]
+    },
+    "review": [],
+    "next": {
+      "label": "Next: Class",
+      "answer": "next"
+    }
+  }
+}
