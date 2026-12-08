@@ -15,7 +15,7 @@ private val LEVEL: Reads<Spell.Level> = { value, at, found ->
 }
 
 /**
- * A spell read from its file: its name, its level, the classes that learn it, and the spell the rules cast in a fight,
+ * A spell read from its file: its name, its level, the classes that learn it, its rules text, and the spell the rules cast in a fight,
  * made of its activation, its upcast, its cantrip growth and its Concentration. Its school, its components, a ritual
  * and every other thing a spell may do (an action while it lasts, its use between fights, a companion it gives, and
  * more) are told. A spell that does nothing the rules play in a fight is read with no spell, and what it does told.
@@ -32,7 +32,7 @@ internal fun readSpell(item: Yaml): Decoded<SpellEntry> = Keys.entry(item) {
     required("components", Values.words)
     notPlayed("components")
     val lasts = required("duration", LASTS)
-    required("text", Values.words)
+    val text = required("text", Values.words)
     required("automation", Values.oneOf(AUTOMATION))
     val cast = optional("activation", CAST)
     val upcast = optional("upcast", UPCAST)
@@ -50,8 +50,8 @@ internal fun readSpell(item: Yaml): Decoded<SpellEntry> = Keys.entry(item) {
         null
     }
     steps.tellUntaken(this)
-    if (id != null && name != null && level != null && classes != null) {
-        SpellEntry(id, replaces, name, level, classes, spell)
+    if (id != null && name != null && level != null && classes != null && text != null) {
+        SpellEntry(id, replaces, name, level, classes, spell, text)
     } else {
         null
     }

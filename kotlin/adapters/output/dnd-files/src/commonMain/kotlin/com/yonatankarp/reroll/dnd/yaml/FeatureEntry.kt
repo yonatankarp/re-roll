@@ -8,7 +8,8 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 /**
  * A feature as its file holds it: its [name], what it does all the time, the [uses] it counts, if any, the ways it can
  * be used on a turn and the variants a character picks one of, by their ids, each in the order written, the spells it
- * always gives from each level, by id, and whether it [follows] another feature's pick, so asks for none of its own.
+ * always gives from each level, by id, whether it [follows] another feature's pick, so asks for none of its own, and its
+ * rules [text].
  */
 class FeatureEntry(
     override val id: ContentId,
@@ -20,6 +21,7 @@ class FeatureEntry(
     variants: Map<String, Feature.Variant>,
     spells: Map<Level, List<ContentId>>,
     val follows: Boolean,
+    val text: String,
 ) : DndEntry {
     val passives: List<Passive> = passives.toList()
 

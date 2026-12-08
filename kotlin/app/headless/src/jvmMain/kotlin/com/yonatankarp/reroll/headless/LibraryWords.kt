@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.view.words.ContentWords
 import com.yonatankarp.reroll.dnd.yaml.DndEntry
 import com.yonatankarp.reroll.dnd.yaml.hero
 import com.yonatankarp.reroll.dnd.yaml.name
+import com.yonatankarp.reroll.dnd.yaml.text
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.library.Library
 
@@ -14,6 +15,5 @@ internal class LibraryWords(private val library: Library<DndEntry>) : ContentWor
 
     override fun hero(pregen: Pregen.Id): String? = library.entry(pregen.content)?.hero
 
-    /** None yet: the files' rules text is not read into their entries, so the small print shows only the numbers. */
-    override fun text(entry: ContentId): String? = null
+    override fun text(entry: ContentId): String? = library.entry(entry)?.text
 }

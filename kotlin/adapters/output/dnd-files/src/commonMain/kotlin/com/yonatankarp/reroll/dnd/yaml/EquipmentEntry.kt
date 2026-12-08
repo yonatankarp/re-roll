@@ -8,7 +8,8 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 
 /**
  * An item of the equipment folder: the [item] as a merchant and a pack see it, and the [gear] it is when a character
- * wears or wields it, null for anything else, and whether it is a [tool], which a background names by its name.
+ * wears or wields it, null for anything else, whether it is a [tool], which a background names by its name, and its rules
+ * [text], null where it has none, as armour, a shield or a weapon.
  */
 class EquipmentEntry(
     override val id: ContentId,
@@ -16,6 +17,7 @@ class EquipmentEntry(
     val item: Item,
     val gear: Gear?,
     val tool: Boolean,
+    val text: String?,
 ) : DndEntry {
     override val references: List<ContentId> get() = emptyList()
 

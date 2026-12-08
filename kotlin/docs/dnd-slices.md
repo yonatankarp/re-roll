@@ -5367,10 +5367,45 @@ rewritten, then killed, and two lived and are killed by new tests (an actor's eq
 creatures chosen as different pregens are not the same`; three caught joined by "and" alone: `a square catching three
 goblins names the last after and`).
 
+Deviations (D29d4 as built, each entry's rules text for the small print):
+- `dnd-files` keeps the rules `text` its files print on the entries whose text the small print reads: `SpellEntry.text`
+  and `FeatureEntry.text` (each file requires it), and `EquipmentEntry.text` for gear (optional there), a tool and a
+  magic item; armour, a shield and a weapon read no text, so theirs is null. `DndEntry.text` (`EntryTexts.kt`) answers it
+  for any entry, null for every other kind, and headless's `LibraryWords.text` answers from it.
+- An empty gear text is read as none: the old details dropped an empty paragraph, where the view's paragraphs would
+  leave a blank one. A text of spaces is kept, as the old details kept it.
+- Feats, species, conditions and monsters print a text too, but no small print reads it (the old game showed a feat's,
+  a species' and a feature's text while building a hero, which the view does not port yet, and never a monster action's:
+  its stripped id named no entry with a text, as the 26 monster options of `d29d/oracle-dnd-d29d.out` show). So their
+  entries keep none, and `DndEntry.text` is null for them; the slice that ports a hero's building small print adds them.
+  The old sheet's sections (an item's, a feature's and a story gift's text under its row) need the engine's `Sheet` to
+  hold sections, which it does not yet; that slice reads `DndEntry.text` too.
+- The text is kept on the files' entries, not on the rules' `Item`, `Spell` or `Feature`: the rules never read prose.
+
+Oracle: `<scratchpad>/d29d4/oracle-dnd-d29d4.ts` (`oracle-dnd-d29d4.out`): the text the old details read, an entry with
+a name and a non-empty text, for a spread of shipped entries, and over every spell, feature and item a played run shows
+(`prose.out`). A throwaway headless test played goblin-ambush through `dndAdventures` with the real `LibraryWords`, each
+pregen under three seeds, answering as the D29d oracles do, and dumped every option's small print
+(`kotlin-headless.out`); `compare.py` (`compare.out`) checked the 756 details whose action the old game also showed for
+that pregen (`d29d/oracle-dnd-d29d.out`, `d29d1c/oracle-dnd-d29d1c.out`, with D29d1c's two deliberate differences
+applied) and the prose of all 287 spell, feature and weapon options: no difference. No played run reached a potion; its
+text is tested in `dnd-files` and its option in the view. A throwaway `dnd-files` test dumped the text of all 838 shipped
+spells, features and items (`kotlin-texts.out`), compared with the oracle over the same ids (`oracle-all.out`): no
+difference, block scalars, curly apostrophes and Markdown marks included.
+
+Tests (`dnd-files`, `EntryTextsTest`, 11): a spell's, a feature's, a potion's, gear's and a tool's text as the oracle
+gives it, a spell's curly apostrophes, a feature's text written as a block over several lines, gear with none, gear
+with an empty text, gear with a space, and armour, a shield and a weapon with none. In `app/headless`,
+`LibraryWordsTest` (2): goblin-ambush played through `dndAdventures`, the cleric's Sacred Flame and the fighter's
+Second Wind on the first turn show the oracle's small print with the content's text.
+
+Mutation: `<scratchpad>/d29d4/mutate-dnd-d29d4.py` (`mutants.out`), 29 mutants and a control, each run alone against
+`EntryTextsTest` or, for the two in `LibraryWords` (no text, the name for the text), `LibraryWordsTest`: all 29
+killed.
+
 Owed by later slices (from D29d1):
 - D29d1b: done, see its Deviations above.
-- D29d1c: done, see its Deviations above. Owed from it: `dnd-files` reads the rules `text` of spell, feature and
-  equipment entries, and headless's `LibraryWords.text` answers from it, so the played game shows the small print's text.
+- D29d1c: done, see its Deviations above. Its owed rules text is done by D29d4, see its Deviations above.
 - D29d3: done, see its Deviations above. Owed from it: a study's lore beyond Armor Class (the foe's vulnerabilities,
   resistances and immunities), which needs the rules' damage defences read by the view; `DeathSaveRolled`'s natural roll,
   once a feature first turns a death save's d20 into another.

@@ -93,6 +93,7 @@ classDiagram
         +item: Item
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
+        +text: String?
         +tool: Boolean
     }
     class `EquipmentEntry.Gear` {
@@ -133,6 +134,7 @@ classDiagram
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
         +spells: Map#lt;Level, List#lt;ContentId#gt;#gt;
+        +text: String
         +uses: Feature.Uses?
         +variants: Map#lt;String, Feature.Variant#gt;
     }
@@ -394,6 +396,7 @@ classDiagram
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
         +spell: Spell?
+        +text: String
     }
     class `SpellResolved` {
         <<sealed interface>>

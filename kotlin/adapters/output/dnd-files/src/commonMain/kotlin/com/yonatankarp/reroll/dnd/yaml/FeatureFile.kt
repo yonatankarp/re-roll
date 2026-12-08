@@ -12,7 +12,7 @@ import com.yonatankarp.reroll.yaml.plugin.Yaml
 private val AUTOMATION = mapOf("full" to Unit, "partial" to Unit, "text" to Unit)
 
 /**
- * A feature read from its file: its name, its passives, the uses its one resource counts, its activations, the variants
+ * A feature read from its file: its name, its rules text, its passives, the uses its one resource counts, its activations, the variants
  * printed in it by their ids, whether it follows another feature's pick, and the spells it always gives by level.
  * Several resources, the choices it asks as a class option, and every other thing a feature may do (its spells cast
  * without a slot, its table, its familiar, and more) are not played yet.
@@ -20,7 +20,7 @@ private val AUTOMATION = mapOf("full" to Unit, "partial" to Unit, "text" to Unit
 internal fun readFeature(item: Yaml): Decoded<FeatureEntry> = Keys.entry(item) {
     val (id, replaces) = base()
     val name = required("name", Values.words)
-    required("text", Values.words)
+    val text = required("text", Values.words)
     required("automation", Values.oneOf(AUTOMATION))
     val passives = optional("passives", PASSIVES).orEmpty()
     val activations = optional("activations", Values.list(ACTIVATION)).orEmpty()
@@ -36,8 +36,8 @@ internal fun readFeature(item: Yaml): Decoded<FeatureEntry> = Keys.entry(item) {
         "spellsBySlot", "preparedWith", "retype", "redice", "addsTo", "freeCast", "castsOnly", "swapCantrip", "hitType",
         "upcast", "prerequisite", "choices", "overrides", "variantPicks", "variantSwap", "familiar", "companion",
     )
-    if (id != null && name != null) {
-        FeatureEntry(id, replaces, name, passives, uses, activations, variants, spells, follows)
+    if (id != null && name != null && text != null) {
+        FeatureEntry(id, replaces, name, passives, uses, activations, variants, spells, follows, text)
     } else {
         null
     }

@@ -23,8 +23,8 @@ private val WEAPON_RIDERS = arrayOf("hitSave", "hitEffects", "natural20", "break
  * An item read from its file, by its `type`: a weapon, armour, a shield, gear, a tool or a magic item. Every item has
  * a name and may have a cost in copper; a weapon's category, damage, properties, mastery and range, armour's type,
  * Armor Class, Dexterity, Strength and Stealth, and a shield's bonus make the gear it is, and a potion's healing is
- * what drinking it gives. Its weight, and what a magic item's bonuses, curses, attunement, charges and activations
- * do, are not played yet.
+ * what drinking it gives, and the rules text of gear, a tool or a magic item is kept to be read. Its weight, and what a
+ * magic item's bonuses, curses, attunement, charges and activations do, are not played yet.
  */
 internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(item) {
     val (id, replaces) = base()
@@ -33,24 +33,27 @@ internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(ite
     notPlayed("weightLb")
     val type = required("type", Values.oneOf(TYPES))
     val healing = if (type == Type.Gear || type == Type.MagicItem) optional("healing", AMOUNT) else null
-    val gear = when (type) {
-        Type.Weapon -> weapon()?.let(EquipmentEntry.Gear::Wielded)
-        Type.Armor -> armor()?.let(EquipmentEntry.Gear::Worn)
-        Type.Shield -> shield()?.let(EquipmentEntry.Gear::Held)
-        Type.Gear -> null.also { gear() }
-        Type.Tool -> null.also { tool() }
-        Type.MagicItem -> null.also { magicItem() }
-        null -> null
+    val (gear, text) = when (type) {
+        Type.Weapon -> GearAndText(weapon()?.let(EquipmentEntry.Gear::Wielded), null)
+        Type.Armor -> GearAndText(armor()?.let(EquipmentEntry.Gear::Worn), null)
+        Type.Shield -> GearAndText(shield()?.let(EquipmentEntry.Gear::Held), null)
+        Type.Gear -> GearAndText(null, gear())
+        Type.Tool -> GearAndText(null, tool())
+        Type.MagicItem -> GearAndText(null, magicItem())
+        null -> GearAndText(null, null)
     }
     val playsAsGear = type == Type.Weapon || type == Type.Armor || type == Type.Shield
     if (id != null && name != null && type != null && (gear != null || !playsAsGear)) {
-        EquipmentEntry(id, replaces, Item(name, cost, healing), gear, tool = type == Type.Tool)
+        EquipmentEntry(id, replaces, Item(name, cost, healing), gear, tool = type == Type.Tool, text)
     } else {
         null
     }
 }
 
 private enum class Type { Weapon, Armor, Shield, Gear, Tool, MagicItem }
+
+// What an item is when worn or wielded, and its rules text: armour, a shield and a weapon have no text, the rest no gear.
+private data class GearAndText(val gear: EquipmentEntry.Gear?, val text: String?)
 
 private val TYPES = Type.entries.associateBy { it.name.replaceFirstChar(Char::lowercaseChar) }
 
@@ -120,18 +123,21 @@ private fun Keys.shield(): Shield? {
     return bonus?.let(::Shield)
 }
 
-private fun Keys.gear() {
-    optional("text", Values.text)
+// Gear's text, if it has any: an empty one says nothing.
+private fun Keys.gear(): String? {
+    val text = optional("text", Values.text)?.takeIf(String::isNotEmpty)
     notPlayed("category", "activation", "uses")
+    return text
 }
 
-private fun Keys.tool() {
-    required("text", Values.words)
+private fun Keys.tool(): String? {
+    val text = required("text", Values.words)
     notPlayed("ability", "handles", "artisan")
+    return text
 }
 
-private fun Keys.magicItem() {
-    required("text", Values.words)
+private fun Keys.magicItem(): String? {
+    val text = required("text", Values.words)
     optional("automation", Values.text)
     notPlayed(
         "category", "rarity", "attunement", "attunementBy", "attuneBy", "table", "properties", "curse", "attuneSave",
@@ -140,4 +146,5 @@ private fun Keys.magicItem() {
         "untilLongRest", "unknownSpell", "spell", "coats", "storesSpells", "boundSpell", "evolving", "variants",
         *WEAPON_RIDERS, *CHARGED,
     )
+    return text
 }
