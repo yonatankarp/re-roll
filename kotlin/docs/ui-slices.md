@@ -1669,8 +1669,8 @@ mutation round (`cf62f61`).
   - Every sound is read and decoded off the thread that draws, and each read is wrapped so a failure is silence.
     The game's own sounds (`files/sounds/*.ogg`, Compose resources) are read once each.
 - **The Sound drawer** (`ui.frame.SoundPanel`), opened by a **Sound** button on the bar between A+ and About: the
-  volume as a slider from 0 to 100 percent (said as "N percent"), and a switch each for Ambience, Music, Effects and
-  Narration, each a 48dp row with a ring, sent up as it changes. A phone gets it as a sheet, a desktop as the drawer.
+  volume as a slider from 0 to 100 percent (said as "N percent"), and a box each for Ambience, Music, Effects and
+  Narration, as the old panel had them, each a 48dp row that the whole row ticks, with a ring, sent up as it changes. A phone gets it as a sheet, a desktop as the drawer.
 - **The preferences** (`ui.preferences.Preferences`): the text size, the sound settings and the window's size, kept
   as `key=value` lines (`text-size`, `volume`, `ambience`, `music`, `effects`, `narration`, `window=WxH`). Each is
   read on its own: one missing or damaged is the game's own and the rest are kept; a volume past its ends is taken
@@ -1690,7 +1690,15 @@ Deliberate differences, with their reasons:
   button, which stands out from the page itself. `ContrastTest` checks the button or its ring against the page.
 - **No voice picker**: the shipped clips are one voice (`af_heart`), and narration is clips only (decision 11).
 - **No narration Pause or Skip**: the reading stops at an answer or when Narration is turned off.
-- **Close, not Done**, at the foot of the Sound drawer, as every drawer of the frame has it.
+- **A drawer, not a dialog** (`docs/ui-reference/13-sound-panel.webp`): the old panel was a dialog over the page; the
+  Kotlin frame shows its panels in drawers (decision 10), so the page stays in view beside it on a desktop.
+- **Close, not Done**, at the head of the Sound drawer, as every drawer of the frame has it.
+- **No narrator note about a downloaded voice**: a line says narration is quiet where a scene has no recording.
+- **The bar's name gives way at the largest text on a phone** (`shelf-phone-largest-text`): with Sound a fourth
+  button, A−, A+, Sound and About fill a 400dp bar at the largest size, and the name, which the bar lets shrink and
+  cut short so every button keeps its place, is cut to nothing; it is still the bar's heading for a screen reader.
+  For the owner: keep it, keep the bar's labels at the book's own size whatever the text size, or put Sound and
+  About under one button on a phone.
 - **The soundscape has no oracle run.** The old one ran only in a browser's Web Audio, which Node 26 lacks. The Kotlin
   keeps its recipes' numbers; the filters, ramps and echo are tested against their published definitions (the
   cookbook biquad's level at and away from its frequency, an exponential ramp's ends, the delay's time); and its
