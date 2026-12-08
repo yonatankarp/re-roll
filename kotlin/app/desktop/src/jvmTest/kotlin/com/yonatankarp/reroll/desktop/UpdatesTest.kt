@@ -1,21 +1,46 @@
 package com.yonatankarp.reroll.desktop
 
+import com.yonatankarp.reroll.github.release.ReleaseKey
 import java.security.KeyPairGenerator
 import java.util.Base64
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Whether a copy of the game looks for updates, with a release key made for the test.
+// Whether a copy of the game looks for updates, with a release key made for the test unless a case says otherwise.
 class UpdatesTest {
     private val releaseKey = Base64.getEncoder().encodeToString(KeyPairGenerator.getInstance("Ed25519").generateKeyPair().public.encoded)
 
     @Test
-    fun `an installed game with a release key looks for updates`() {
+    fun `an installed game looks for updates`() {
         // Given
         val expected = true
 
         // When
         val actual = updatesOf("1.1.0", releaseKey) != null
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the release key built into the game is an Ed25519 public key`() {
+        // Given
+        val expected = true
+
+        // When
+        val actual = ReleaseKey.parse(RELEASE_KEY) != null && updatesOf("1.1.0") != null
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the newest release is looked for on github over https`() {
+        // Given
+        val expected = "https" to "github.com"
+
+        // When
+        val actual = LATEST.scheme to LATEST.host
 
         // Then
         assertEquals(expected, actual)
@@ -46,12 +71,13 @@ class UpdatesTest {
     }
 
     @Test
-    fun `a game built without a release key never looks for updates`() {
+    fun `a release key that is not one turns updates off and never stops the game`() {
         // Given
-        val expected = null
+        val keys = listOf("", "not base64!", Base64.getEncoder().encodeToString(KeyPairGenerator.getInstance("EC").generateKeyPair().public.encoded))
+        val expected = keys.map { null }
 
         // When
-        val actual = updatesOf("1.1.0", key = null)
+        val actual = keys.map { updatesOf("1.1.0", it) }
 
         // Then
         assertEquals(expected, actual)

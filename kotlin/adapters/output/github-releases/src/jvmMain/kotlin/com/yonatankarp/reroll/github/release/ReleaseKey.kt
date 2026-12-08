@@ -8,20 +8,18 @@ import java.security.spec.X509EncodedKeySpec
 import java.util.Base64
 
 /**
- * The public half of the game's release key, an Ed25519 key: only [parse] and [of] build one, from its X.509 form in
+ * The public half of the game's release key, an Ed25519 key: only [parse] builds one, from its X.509 form in
  * base64, as `openssl pkey -pubout -outform DER | base64` writes it.
  */
 class ReleaseKey private constructor(private val key: PublicKey) {
-    /** Whether [signature], in base64, is this key's signature of [bytes]; never, for a signature that is not one. */
-    fun signs(bytes: ByteArray, signature: String): Boolean = try {
+    /** Whether [signature], raw as `openssl pkeyutl -sign` writes it, is this key's of [bytes]; never, for one that isn't. */
+    fun signs(bytes: ByteArray, signature: ByteArray): Boolean = try {
         Signature.getInstance(ED25519).run {
             initVerify(key)
             update(bytes)
-            verify(Base64.getDecoder().decode(signature))
+            verify(signature)
         }
     } catch (_: GeneralSecurityException) {
-        false
-    } catch (_: IllegalArgumentException) {
         false
     }
 
@@ -33,9 +31,6 @@ class ReleaseKey private constructor(private val key: PublicKey) {
         } catch (_: IllegalArgumentException) {
             null
         }
-
-        /** For a key written in code, where a bad one is a programming error. */
-        fun of(text: String): ReleaseKey = requireNotNull(parse(text)) { "Not an Ed25519 public key: $text" }
     }
 }
 

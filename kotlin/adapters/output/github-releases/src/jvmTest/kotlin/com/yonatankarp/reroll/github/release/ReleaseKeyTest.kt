@@ -5,46 +5,47 @@ import java.util.Base64
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Checking an installer against the release key, with a key made for each test.
+// Checking a release's latest.json against the release key, with a key made for each test.
 class ReleaseKeyTest {
     private val releaseKey = ThrowawayKey()
-    private val installer = "the Re-roll 1.2.0 installer".encodeToByteArray()
+    private val key = requireNotNull(ReleaseKey.parse(releaseKey.public))
+    private val listing = """{"version": "1.2.0", "platforms": {}}""".encodeToByteArray()
 
     @Test
-    fun `an installer signed with the release key is accepted`() {
+    fun `a latest json signed with the release key is accepted`() {
         // Given
-        val signature = releaseKey.sign(installer)
+        val signature = releaseKey.sign(listing)
         val expected = true
 
         // When
-        val actual = ReleaseKey.of(releaseKey.public).signs(installer, signature)
+        val actual = key.signs(listing, signature)
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `an installer with one byte changed after signing is refused`() {
+    fun `a latest json with one byte changed after signing is refused`() {
         // Given
-        val signature = releaseKey.sign(installer)
-        val tampered = installer.copyOf().also { it[it.lastIndex] = (it.last() + 1).toByte() }
+        val signature = releaseKey.sign(listing)
+        val tampered = listing.copyOf().also { it[it.lastIndex] = (it.last() + 1).toByte() }
         val expected = false
 
         // When
-        val actual = ReleaseKey.of(releaseKey.public).signs(tampered, signature)
+        val actual = key.signs(tampered, signature)
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `an installer signed with another key is refused`() {
+    fun `a latest json signed with another key is refused`() {
         // Given
-        val signature = ThrowawayKey().sign(installer)
+        val signature = ThrowawayKey().sign(listing)
         val expected = false
 
         // When
-        val actual = ReleaseKey.of(releaseKey.public).signs(installer, signature)
+        val actual = key.signs(listing, signature)
 
         // Then
         assertEquals(expected, actual)
@@ -53,11 +54,11 @@ class ReleaseKeyTest {
     @Test
     fun `a signature that is no signature is refused and never thrown`() {
         // Given
-        val signatures = listOf("not base64!", "", Base64.getEncoder().encodeToString(ByteArray(12)))
+        val signatures = listOf(ByteArray(0), ByteArray(12), ByteArray(64), "not a signature".encodeToByteArray())
         val expected = signatures.map { false }
 
         // When
-        val actual = signatures.map { ReleaseKey.of(releaseKey.public).signs(installer, it) }
+        val actual = signatures.map { key.signs(listing, it) }
 
         // Then
         assertEquals(expected, actual)

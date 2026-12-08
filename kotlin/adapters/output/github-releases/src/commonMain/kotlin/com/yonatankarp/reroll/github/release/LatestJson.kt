@@ -12,8 +12,9 @@ import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * The newest release as its latest.json lists it: `{"version": "1.2.0", "platforms": {"<platform>": {"url": …,
- * "signature": …}, …}}`, each installer downloaded over HTTPS. A platform the game does not know is passed over, so a
- * release may add one; anything else that is not so is [Latest.Failed], saying what is wrong, never an exception.
+ * "sha256": "<hex>", "size": <bytes>}, …}}`, read only once its signature is checked. A platform the game does not
+ * know is passed over, so a release may add one; anything else that is not so is [Latest.Failed], saying what is
+ * wrong, never an exception. Where an installer may be downloaded from is the adapter's to say ([GitHubReleases]).
  */
 fun latestOf(text: String): Latest {
     val json = try {
@@ -27,7 +28,7 @@ fun latestOf(text: String): Latest {
     val platforms = release["platforms"].asObject() ?: return Latest.Failed("latest.json has no platforms")
     val installers = Platform.entries.mapNotNull { platform ->
         val listed = platforms[platform.key] ?: return@mapNotNull null
-        installerOf(platform, listed) ?: return Latest.Failed("latest.json's ${platform.key} has no HTTPS url or signature")
+        installerOf(platform, listed) ?: return Latest.Failed("latest.json's ${platform.key} has no url, SHA-256 or size")
     }
     return Latest.Found(version, installers.associateBy(Installer::platform))
 }
@@ -44,14 +45,23 @@ internal val Platform.key: String
 
 private fun installerOf(platform: Platform, listed: JsonElement): Installer? {
     val entry = listed.asObject() ?: return null
-    val url = entry.text("url")?.takeIf { it.startsWith("https://") } ?: return null
-    val signature = entry.text("signature")?.takeIf(String::isNotBlank) ?: return null
-    return Installer(platform, url, signature)
+    val url = entry.text("url")?.takeIf(String::isNotBlank) ?: return null
+    val sha256 = entry.text("sha256")?.takeIf(SHA256::matches) ?: return null
+    val size = entry.count("size") ?: return null
+    return Installer(platform, url, sha256, size)
 }
+
+private val SHA256 = Regex("[0-9a-f]{64}")
 
 private fun JsonElement?.asObject(): JsonObject? = when (this) {
     is JsonObject -> this
     is JsonArray, is JsonPrimitive, null -> null
+}
+
+// A whole number above nought, never one written as text.
+private fun JsonObject.count(name: String): Long? = when (val value = this[name]) {
+    is JsonPrimitive -> value.takeUnless { it.isString }?.content?.toLongOrNull()?.takeIf { it > 0 }
+    is JsonArray, is JsonObject, null -> null
 }
 
 // A string, never a number, truth or null written where text belongs.

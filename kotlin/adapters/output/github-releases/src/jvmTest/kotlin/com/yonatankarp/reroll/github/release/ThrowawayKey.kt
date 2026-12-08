@@ -12,12 +12,10 @@ internal class ThrowawayKey {
     /** The public half as the game holds it: X.509, in base64. */
     val public: String = Base64.getEncoder().encodeToString(pair.public.encoded)
 
-    /** This key's signature of [bytes], in base64, as the release workflow writes it into latest.json. */
-    fun sign(bytes: ByteArray): String = Base64.getEncoder().encodeToString(
-        Signature.getInstance("Ed25519").run {
-            initSign(pair.private)
-            update(bytes)
-            sign()
-        },
-    )
+    /** This key's signature of [bytes], raw, as the release workflow writes latest.json.sig. */
+    fun sign(bytes: ByteArray): ByteArray = Signature.getInstance("Ed25519").run {
+        initSign(pair.private)
+        update(bytes)
+        sign()
+    }
 }

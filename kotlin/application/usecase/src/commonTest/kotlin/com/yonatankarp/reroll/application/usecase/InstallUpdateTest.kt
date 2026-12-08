@@ -6,7 +6,6 @@ import com.yonatankarp.reroll.application.fixtures.SIGNED_INSTALLER
 import com.yonatankarp.reroll.application.fixtures.aRelease
 import com.yonatankarp.reroll.application.fixtures.anInstaller
 import com.yonatankarp.reroll.application.port.input.update.Installed
-import com.yonatankarp.reroll.application.port.input.update.Installer
 import com.yonatankarp.reroll.application.port.input.update.Platform
 import com.yonatankarp.reroll.application.port.input.update.Update
 import com.yonatankarp.reroll.application.port.output.Downloaded
@@ -23,7 +22,7 @@ class InstallUpdateTest {
     fun `a signed installer is handed over to the system with the bytes downloaded`() {
         // Given
         val computer = Computer()
-        val expected = listOf(installer to SIGNED_INSTALLER.decodeToString())
+        val expected = listOf(update to SIGNED_INSTALLER.decodeToString())
 
         // When
         InstallUpdateService(ReleaseShelf(aRelease("1.2.0")), computer)(update)
@@ -50,7 +49,7 @@ class InstallUpdateTest {
         // Given
         val computer = Computer()
         val releases = ReleaseShelf(aRelease("1.2.0"), downloaded = Downloaded.Tampered)
-        val expected: Pair<Installed, List<Pair<Installer, String>>> = Installed.Tampered to emptyList()
+        val expected: Pair<Installed, List<Pair<Update, String>>> = Installed.Tampered to emptyList()
 
         // When
         val actual = InstallUpdateService(releases, computer)(update) to computer.handedOver
@@ -64,7 +63,7 @@ class InstallUpdateTest {
         // Given
         val computer = Computer()
         val releases = ReleaseShelf(aRelease("1.2.0"), downloaded = Downloaded.Failed("the connection was reset"))
-        val expected: Pair<Installed, List<Pair<Installer, String>>> = Installed.Failed("the connection was reset") to emptyList()
+        val expected: Pair<Installed, List<Pair<Update, String>>> = Installed.Failed("the connection was reset") to emptyList()
 
         // When
         val actual = InstallUpdateService(releases, computer)(update) to computer.handedOver

@@ -1,43 +1,85 @@
 package com.yonatankarp.reroll.github.release
 
+import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.URI
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
 
 /**
  * A releases page on this machine, as GitHub's answers it: each of [files] under /download/<name>, and the newest
- * release's files reached through /latest/<name>, which redirects there as GitHub's latest download link does. Any
- * other path answers 404. Closed by [close].
+ * release's files reached through /latest/<name>, which redirects there as GitHub's latest download link does. Lines
+ * that go wrong are there too, each for any of the files: /away/<name> redirects to the file on another host,
+ * /silent/<name> never answers, /stalling/<name> answers with the first ten bytes and no more, and /trickling/<name>
+ * sends a byte at a time, slowly. Any other path answers 404. [stalled] counts down once a line has gone quiet;
+ * [close] lets every quiet line go.
  */
 internal class ReleasePage(private val files: Map<String, ByteArray>) : AutoCloseable {
+    val stalled = CountDownLatch(1)
+    private val closing = CountDownLatch(1)
+    private val handlers = Executors.newCachedThreadPool()
     private val server = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0).apply {
-        createContext("/") { exchange ->
-            val path = exchange.requestURI.path
-            val name = path.substringAfterLast('/')
-            val file = files[name]
-            when {
-                path.startsWith("/latest/") && file != null -> {
-                    exchange.responseHeaders.add("Location", "/download/$name")
-                    exchange.sendResponseHeaders(FOUND, -1)
-                }
-                path.startsWith("/download/") && file != null -> {
-                    exchange.sendResponseHeaders(OK, file.size.toLong())
-                    exchange.responseBody.use { it.write(file) }
-                }
-                else -> exchange.sendResponseHeaders(NOT_FOUND, -1)
-            }
-            exchange.close()
-        }
+        executor = handlers
+        createContext("/") { exchange -> exchange.use { answer(it) } }
         start()
     }
 
     /** Where [path] is on this page. */
     fun at(path: String): URI = URI.create("http://127.0.0.1:${server.address.port}$path")
 
-    override fun close() = server.stop(0)
+    private fun answer(exchange: HttpExchange) {
+        val path = exchange.requestURI.path
+        val file = files[path.substringAfterLast('/')]
+        val line = path.substringBeforeLast('/')
+        when {
+            file == null -> exchange.sendResponseHeaders(NOT_FOUND, -1)
+            line == "/latest" -> exchange.redirect("/download/${path.substringAfterLast('/')}")
+            line == "/away" -> exchange.redirect("http://localhost:${server.address.port}/download/${path.substringAfterLast('/')}")
+            line == "/download" -> {
+                exchange.sendResponseHeaders(OK, file.size.toLong())
+                exchange.responseBody.write(file)
+            }
+            line == "/silent" -> goQuiet()
+            line == "/stalling" -> {
+                exchange.sendResponseHeaders(OK, file.size.toLong())
+                exchange.responseBody.write(file, 0, STALLING_AFTER)
+                exchange.responseBody.flush()
+                goQuiet()
+            }
+            line == "/trickling" -> {
+                exchange.sendResponseHeaders(OK, file.size.toLong())
+                file.forEach { byte ->
+                    if (closing.count == 0L) return
+                    exchange.responseBody.write(byte.toInt())
+                    exchange.responseBody.flush()
+                    Thread.sleep(TRICKLING_EVERY_MS)
+                }
+            }
+            else -> exchange.sendResponseHeaders(NOT_FOUND, -1)
+        }
+    }
+
+    private fun HttpExchange.redirect(to: String) {
+        responseHeaders.add("Location", to)
+        sendResponseHeaders(FOUND, -1)
+    }
+
+    private fun goQuiet() {
+        stalled.countDown()
+        closing.await()
+    }
+
+    override fun close() {
+        closing.countDown()
+        server.stop(0)
+        handlers.shutdownNow()
+    }
 }
 
 private const val OK = 200
 private const val FOUND = 302
 private const val NOT_FOUND = 404
+private const val STALLING_AFTER = 10
+private const val TRICKLING_EVERY_MS = 50L
