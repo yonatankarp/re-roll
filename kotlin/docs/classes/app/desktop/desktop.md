@@ -13,6 +13,7 @@ classDiagram
     class `ThisComputer` {
         +handOver(update: Update, bytes: ByteArray) Result#lt;Unit#gt;
         +platform: Platform?
+        +sweep() Unit
         +version: Version
     }
     `SeedSource` <|.. `RandomSeeds`

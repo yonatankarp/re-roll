@@ -1690,7 +1690,15 @@ input (`gh workflow run ci.yml --ref <branch> -f installers=true`, since GitHub 
 it is on `main`), only the `preview` job runs: it never sees the key (no environment, and the secret is passed only
 when `github.ref_type` is `tag`), signs with a throwaway key, and keeps `latest.json`, `latest.json.sig` and the
 throwaway key's public half (`throwaway-key.txt`) as the run's `latest-json` artifact, publishing nothing. The key is
-the `RE_ROLL_UPDATE_KEY` secret; a tag run without it fails.
+the `RE_ROLL_UPDATE_KEY` secret; a tag run without it fails, and so does one whose key's public half is not
+`RELEASE_KEY` in `Updates.kt`, so no release goes out that every installed copy would refuse. `publish` checks the
+repository out without keeping its credentials (`persist-credentials: false`).
+
+- **`gh workflow run kotlin-release.yml --ref kotlin-v<version>`** also runs `publish`, since the ref is a tag; that is
+  as safe as pushing the tag, because it builds and signs the tagged code.
+- **A tag pushed before the owner's step 2 below**: GitHub makes the `release` environment the first time a job names
+  it, with no rules, so that first `publish` runs unguarded and signs with the repository-level secret. Step 2 sets the
+  rules and moves the secret; do it before the first tag.
 
 **The updater** (`engine-slices.md` section 50 has the ports and use cases):
 
@@ -1706,9 +1714,11 @@ the `RE_ROLL_UPDATE_KEY` secret; a tag run without it fails.
   elsewhere). Anything that goes wrong (no network, a 404 while the newest release is an old-app one, a `latest.json`
   that is not signed or not one, each a `Latest.Failed`, never thrown, and anything a use case throws past that) shows
   nothing, so a check never stops the game.
-- **Every fetch is bounded**: `latest.json` to 64 KiB and its signature to 1 KiB, each within 30 seconds; an installer
-  to its listed size, within 30 minutes; and no wait for headers or the next bytes outlasts 30 seconds, so a line that
-  stalls before or after its headers is given up. Redirects are followed by hand, and every address, the first and
+- **Every fetch is bounded**: `latest.json` to 64 KiB and its signature to 1 KiB, each within 30 seconds, redirects
+  included (each hop's wait for headers is cut to what is left of the deadline); an installer to its listed size, which
+  `latest.json` may not list past 1 GiB, within 30 minutes; and no wait for headers or the next bytes outlasts 30
+  seconds, so a line that stalls before or after its headers is given up, and a body given up is let go of, which
+  closes its connection. At most five redirects are followed. Redirects are followed by hand, and every address, the first and
   each one it leads to, must be HTTPS on `github.com`, `release-assets.githubusercontent.com` (where GitHub's release
   downloads redirect today, checked 2026-12-08) or `objects.githubusercontent.com` (where they went before).
 - **The player is asked** (`ui.update`), over the shelf only, never during a run: "Re-roll 1.2.0 is out. Install it
@@ -1722,7 +1732,11 @@ the `RE_ROLL_UPDATE_KEY` secret; a tag run without it fails.
   a new folder only the player can read, named for the new version (`Re-roll-1.2.0-update.dmg`), and opened the
   system's own way (`open` mounts the DMG, `msiexec /i` runs the MSI, `xdg-open` opens the DEB or RPM in the software
   installer), its output let go, each of which asks the player again before it changes anything, and the game closes.
-  An installer the system cannot open is deleted with its folder. Downloaded by the game rather than a browser, the DMG carries no quarantine flag, so the updated app
+  The game waits up to five seconds for the opener's answer (`open` and `xdg-open` end at once; `msiexec` runs on while
+  its installer does): an installer the system cannot open, or whose opener answers that it failed, is deleted with its
+  folder. One handed over stays while its installer may be reading it, and the next launch deletes what earlier ones
+  left (`ThisComputer.sweep`). A Cancel that lands once the installer has started cannot stop it, so the game closes as
+  it would have. Downloaded by the game rather than a browser, the DMG carries no quarantine flag, so the updated app
   opens without the first-launch warning.
 
 Deliberate differences and limits, with their reasons:
@@ -1755,14 +1769,18 @@ Owed, with why:
 
 1. Done (2026-12-08): the owner made the Ed25519 key pair, keeps the private half outside the repository, and set it as
    the repository secret `RE_ROLL_UPDATE_KEY`. Losing it means installed copies can no longer be updated.
-2. **To do: move the secret into the `release` environment**, so only a tag's `publish` job can read it:
+2. **To do, before the first tag: guard the `release` environment and move the secret into it**, so only a reviewed
+   tag's `publish` job can read it:
    - create the environment: Settings, Environments, New environment, `release`;
    - under Deployment branches and tags, choose Selected branches and tags and add the tag rule `kotlin-v*`;
+   - under Deployment protection rules, tick Required reviewers and add yourself, so each release waits for you;
+   - add a tag ruleset (Settings, Rules, Rulesets, New tag ruleset) targeting `kotlin-v*` that restricts creating,
+     updating and deleting those tags to you (the repository admin role as its bypass list);
    - `gh secret set RE_ROLL_UPDATE_KEY --env release --repo yonatankarp/re-roll < re-roll-update-key.pem`;
    - then delete the repository-level one: `gh secret delete RE_ROLL_UPDATE_KEY --repo yonatankarp/re-roll`.
 3. Done: the public half (`openssl pkey -pubout -outform DER | base64`) is `RELEASE_KEY` in
-   `kotlin/app/desktop/src/jvmMain/kotlin/com/yonatankarp/reroll/desktop/Updates.kt`, and a test checks it parses as an
-   Ed25519 key.
+   `kotlin/app/desktop/src/jvmMain/kotlin/com/yonatankarp/reroll/desktop/Updates.kt`; tests pin its value and check it
+   parses as an Ed25519 key, and `publish` refuses a key whose public half differs.
 4. Each release: set `reroll.version` in `kotlin/gradle.properties`, merge to `main`, push the tag
    `kotlin-v<that version>`, check the draft release, and publish it, marked latest.
 
@@ -1813,9 +1831,21 @@ refused update closing the game; one shared temp folder, the installer named for
 could not be opened, its output kept; the latest link over HTTP, a bad key crashing `main`; the Mac platform names
 swapped.
 
-Tests now: `CheckForUpdateTest` (8), `InstallUpdateTest` (6), `VersionOrderTest` (2), `LatestJsonTest` (7),
-`ReleaseKeyTest` (5), `GitHubReleasesTest` (20), `UpdateHolderTest` (17), `UpdateOfferTest` (7), `ThisComputerTest`
-(7) and `UpdatesTest` (6).
+**The last round** (the re-validation's should-fixes on `fc4e025`): `publish` checks the key against `RELEASE_KEY`, and
+a test pins it; a listed size past 1 GiB is no installer; the deadline holds across redirect hops; tests for the four
+mutants that had survived (a redirect loop stopped at five hops, a trickling `latest.json` given up at its own 30
+seconds rather than an installer's 30 minutes, an endless body refused once past its size rather than read to the end,
+a body given up let go of so the line stops sending), and one that a redirect's wait keeps within the deadline; the next launch sweeps what was handed over; an opener's failing
+answer deletes the installer; a Cancel after the installer started closes the game; `publish`'s checkout keeps no
+credentials. Its mutation pass planted 14 defects, each alone, and each was killed by the test written for it: the
+size cap dropped or off by one; the hop deadline ignored; redirects followed without end; `latest.json` given an
+installer's deadline; the size checked only once the body ended; a body never let go of; the sweep deleting every
+folder, or never run at launch; a failing opener ignored, a zero answer taken as failing, the opener not waited for; a
+Cancel after the start keeping the game open; the built-in key changed.
+
+Tests now: `CheckForUpdateTest` (8), `InstallUpdateTest` (6), `VersionOrderTest` (2), `LatestJsonTest` (8),
+`ReleaseKeyTest` (5), `GitHubReleasesTest` (25), `UpdateHolderTest` (17), `UpdateOfferTest` (8), `ThisComputerTest`
+(11) and `UpdatesTest` (8).
 
 Pictures (CI's baselines): `update-offered-desktop`, `update-offered-phone`, `update-installing-desktop`,
 `update-installing-phone`, `update-refused-desktop` and `update-refused-phone`. There is no reference screen: the old
