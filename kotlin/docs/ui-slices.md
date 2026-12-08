@@ -1714,8 +1714,9 @@ the `RE_ROLL_UPDATE_KEY` secret; a tag run without it fails.
 - **The player is asked** (`ui.update`), over the shelf only, never during a run: "Re-roll 1.2.0 is out. Install it
   now? The game closes while the installer runs.", with **Not now** the prominent answer (putting the question away
   answers Not now too) and **Install** the plain one, as `Confirmation` asks. Not now puts it off until the next launch.
-- On Install, "Getting Re-roll 1.2.0…" shows with a **Cancel** button (Escape too, never a tap beside it), which stops
-  the download where it waits and goes back to the shelf. `InstallUpdate` downloads the installer and gives it on only
+- On Install, "Getting Re-roll 1.2.0…" shows with a **Cancel** button (or the dialog's own dismiss, Escape on a
+  desktop, which the tests cannot press; never a tap beside it), which stops the download where it waits and goes back
+  to the shelf. `InstallUpdate` downloads the installer and gives it on only
   when its SHA-256 and size are the ones the signed `latest.json` lists; one that is not, or runs past its size, is
   refused and never run: "The update couldn't be installed.", with why under Details. One that is listed is written to
   a new folder only the player can read, named for the new version (`Re-roll-1.2.0-update.dmg`), and opened the
