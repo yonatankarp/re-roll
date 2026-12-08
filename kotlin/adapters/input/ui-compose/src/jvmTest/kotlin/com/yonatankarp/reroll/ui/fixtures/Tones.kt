@@ -8,6 +8,7 @@ package com.yonatankarp.reroll.ui.fixtures
  *   a stereo chord 440 and 660 Hz merged, 0.25 s, -b:a 64k; 3 pages; last granule 12312; 12,000 frames heard
  *   a long tone    330 Hz, 3 s, -page_duration 200000; 18 pages, 10 packets on each audio page but the last, which holds one; last granule 144312;
  *                  144,000 frames heard
+ *   a hush         ffmpeg -f lavfi -i "anullsrc=r=48000:cl=mono" -t 5 -c:a libopus -b:a 16k; five seconds of silence
  * and a.s16 beside each of the first two: ffmpeg's decode, 16-bit little-endian, the channels side by side.
  */
 
@@ -23,6 +24,9 @@ fun aStereoChord(): ByteArray = aSound("a-stereo-chord.ogg")
 
 /** Three seconds of a 330 Hz tone, in one channel, over sixteen pages of audio, ten packets on all but the last. */
 fun aLongTone(): ByteArray = aSound("a-long-tone.ogg")
+
+/** Five seconds of silence, in one channel: a recording heard as nothing. */
+fun aHush(): ByteArray = aSound("a-hush.ogg")
 
 /** How many frames ffmpeg hears in the short tone, the stereo chord and the long tone. */
 const val SHORT_TONE_FRAMES = 4_800L

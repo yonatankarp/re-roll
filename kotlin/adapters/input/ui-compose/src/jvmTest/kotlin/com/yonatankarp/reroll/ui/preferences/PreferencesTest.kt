@@ -25,6 +25,18 @@ class PreferencesTest {
     }
 
     @Test
+    fun `each kind of sound kept is read back as its own`() {
+        // Given
+        val expected = Preferences(sound = SoundSettings(ambience = false, music = true, effects = false, narration = true))
+
+        // When
+        val actual = Preferences.read(expected.written())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `nothing kept is the games own`() {
         // Given
         val expected = Preferences()
@@ -80,6 +92,18 @@ class PreferencesTest {
 
         // When
         val actual = listOf("volume=1.5", "volume=-3").map { Preferences.read(it).sound.volume }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a preference written by hand with spaces around its equals sign is read`() {
+        // Given
+        val expected = 0.4f
+
+        // When
+        val actual = Preferences.read(" volume = 0.4 ").sound.volume
 
         // Then
         assertEquals(expected, actual)

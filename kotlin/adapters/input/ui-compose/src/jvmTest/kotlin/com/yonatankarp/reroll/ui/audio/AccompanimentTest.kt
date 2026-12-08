@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.ui.audio
 
 import com.yonatankarp.reroll.ui.fixtures.Recordings
+import com.yonatankarp.reroll.ui.fixtures.aHush
 import com.yonatankarp.reroll.ui.fixtures.aRecordedWalk
 import com.yonatankarp.reroll.ui.fixtures.aShortTone
 import com.yonatankarp.reroll.ui.fixtures.aStereoChord
@@ -8,6 +9,7 @@ import com.yonatankarp.reroll.ui.fixtures.recordingOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlin.math.abs
+import kotlin.math.sqrt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -25,6 +27,12 @@ class AccompanimentTest {
         gameSound: suspend (String) -> ByteArray? = { aShortTone() },
     ) = Accompaniment(mixer, recordings, gameSound, scope, dispatcher, settings)
 
+    /** The root-mean-square level of the next half second. */
+    private fun loudness(): Double {
+        val samples = mixer.render(TENTH * 5)
+        return sqrt(samples.sumOf { it.toDouble() * it } / samples.size)
+    }
+
     /** Whether anything is heard in the next tenth of a second, once what was asked is read. */
     private fun heard(): Boolean {
         scope.testScheduler.advanceUntilIdle()
@@ -39,6 +47,95 @@ class AccompanimentTest {
 
         // When
         accompaniment.follow(aRecordedWalk(), begun = true)
+        val actual = heard()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the wind is heard behind the old road`() {
+        // Given
+        val accompaniment = anAccompaniment(nothing.copy(ambience = true))
+        val expected = true
+
+        // When
+        accompaniment.follow(aRecordedWalk(), begun = true)
+        val actual = heard()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `ambience turned off fades the place away`() {
+        // Given
+        val accompaniment = anAccompaniment(nothing.copy(ambience = true))
+        accompaniment.follow(aRecordedWalk(), begun = true)
+        heard()
+        val expected = false
+
+        // When
+        accompaniment.settle(nothing)
+        mixer.render(PAST_THE_PLACE_FADE)
+        val actual = heard()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the place is brought down under a reading and back up after it`() {
+        // Given
+        val accompaniment = anAccompaniment(
+            nothing.copy(ambience = true, narration = true),
+            recordings = Recordings(mapOf(recordingOf("road") to aHush())),
+        )
+        accompaniment.follow(aRecordedWalk(), begun = true)
+        scope.testScheduler.advanceUntilIdle()
+        mixer.render(PAST_THE_PLACE_FADE)
+        val underTheReading = loudness()
+        val expected = true
+
+        // When
+        accompaniment.settle(nothing.copy(ambience = true))
+        mixer.render(TENTH * 3)
+        val actual = loudness() > underTheReading * 2
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the volume turned right down brings everything down within half a second`() {
+        // Given
+        val accompaniment = anAccompaniment(nothing.copy(music = true))
+        accompaniment.follow(aRecordedWalk(), begun = true)
+        scope.testScheduler.advanceUntilIdle()
+        mixer.render(PAST_THE_MUSIC_FADE)
+        val atFullVolume = loudness()
+        val expected = true
+
+        // When
+        accompaniment.settle(nothing.copy(music = true, volume = 0f))
+        mixer.render(TENTH * 5)
+        val actual = loudness() < atFullVolume / 100
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a moment's sound read after the run is left is not heard`() {
+        // Given
+        val accompaniment = anAccompaniment(nothing.copy(effects = true))
+        val road = aRecordedWalk()
+        accompaniment.follow(road, begun = true)
+        val expected = false
+
+        // When
+        accompaniment.follow(road.walkedTo("fight"), begun = false)
+        accompaniment.leave()
         val actual = heard()
 
         // Then
@@ -173,7 +270,7 @@ class AccompanimentTest {
     @Test
     fun `a run left falls silent at once`() {
         // Given
-        val accompaniment = anAccompaniment(nothing.copy(music = true, narration = true))
+        val accompaniment = anAccompaniment(nothing.copy(ambience = true, music = true, narration = true))
         accompaniment.follow(aRecordedWalk(), begun = true)
         heard()
         val expected = false
@@ -188,6 +285,12 @@ class AccompanimentTest {
 
     private companion object {
         const val TENTH = 4_800
+
+        /** A second and a half for the place's sound to fade, and a tenth more. */
+        const val PAST_THE_PLACE_FADE = 76_800
+
+        /** Two seconds for the music to fade in, and a tenth more. */
+        const val PAST_THE_MUSIC_FADE = 100_800
         const val SILENCE = 1e-6f
 
         /** Bytes enough for the stream's heads but not its sound. */

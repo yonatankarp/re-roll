@@ -48,6 +48,19 @@ class StingTest {
     }
 
     @Test
+    fun `an ending already reached sounds no more`() {
+        // Given
+        val home = aWalkOnTheOldRoad().walkedTo("home")
+        val expected: Sting? = null
+
+        // When
+        val actual = Sting.between(home, home, begun = false)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a defeat sounds in place of the page`() {
         // Given
         val fight = aWalkIntoTheFight()

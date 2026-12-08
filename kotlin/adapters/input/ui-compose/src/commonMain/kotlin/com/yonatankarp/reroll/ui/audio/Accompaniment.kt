@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.ui.audio
 
 import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.application.port.input.sound.Ambience
 import com.yonatankarp.reroll.application.port.input.sound.ReadSound
 import com.yonatankarp.reroll.application.port.input.sound.Sound
 import com.yonatankarp.reroll.application.port.input.sound.SoundPath
@@ -11,7 +12,8 @@ import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
 
 /**
- * The sound of a run, played into [mixer] as the player's [settings] allow: the music the scene's mood asks for,
+ * The sound of a run, played into [mixer] as the player's [settings] allow: the sound of the place the scene stands in,
+ * crossfading from one place to the next; the music the scene's mood asks for,
  * crossfading from one piece to the next and looped; a short sound for each moment; and, with narration on, each new
  * scene read aloud from its recording, read through [readSound], the ambience and the music ducked under it, stopped
  * by the next answer and started again only by a new scene. The game's own sounds are read by [gameSound], by name,
@@ -30,6 +32,8 @@ class Accompaniment(
 ) : Accompanist {
     private var settings = settings
     private var session: Session? = null
+    private var place = Ambience.None
+    private var soundscape: Mixer.Voice? = null
     private var mood = Mood.None
     private var music: Mixer.Voice? = null
     private var musicAsked = 0
@@ -55,12 +59,14 @@ class Accompaniment(
 
     override fun leave() {
         session = null
+        playPlace(Ambience.None, AT_ONCE)
         playMood(Mood.None, AT_ONCE)
         read(null)
     }
 
     private fun apply() {
         val now = session ?: return
+        playPlace(if (settings.ambience) now.ambience else Ambience.None, PLACE_FADE)
         playMood(if (settings.music) Mood.of(now.ambience, now.ended != null) else Mood.None, MUSIC_FADE)
         // Any answer stops the narrator; only a new scene starts it again.
         if (now.inputs.size != answered) {
@@ -68,6 +74,13 @@ class Accompaniment(
             stopNarrator()
         }
         read(now.reading.takeIf { settings.narration && now.scene != null })
+    }
+
+    private fun playPlace(next: Ambience, fade: Float) {
+        if (next == place) return
+        place = next
+        soundscape?.let { mixer.fadeOut(it, fade) }
+        soundscape = Soundscape.of(next)?.let { mixer.play(it, Bus.Ambience, fadeIn = fade) }
     }
 
     private fun playMood(next: Mood, fade: Float) {
@@ -157,6 +170,7 @@ class Accompaniment(
         }
 
     private companion object {
+        const val PLACE_FADE = 1.5f
         const val MUSIC_FADE = 2f
         const val AT_ONCE = 0f
         const val STING_GAIN = 0.5f
