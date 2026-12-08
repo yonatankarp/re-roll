@@ -1798,8 +1798,9 @@ The validator failed U5 at `ad80bcd` with six findings and nine further notes. W
   the sheet puts it away" became "a swipe down puts the sheet away on a phone", since no room is left above the sheet.
   Tests: `SettingsTest` (4) covers the phone bar's one button, the desktop bar unchanged, the volume shown with no
   further press, and About below the sound. `TouchTargetTest`'s "every control of the frame and the open settings is a
-  fingertip wide and tall on a phone" checks the sizes. The phone tests in `DrawerTest` and `PicturesTest` press
-  Settings. The pictures `drawer-phone` (now About scrolled to in the settings sheet), `sound-phone`, `sound-dark-phone`
+  fingertip wide and tall on a phone" checks the sizes. At the largest text on a phone, the game's name now shows
+  whole beside A−, A+ and Settings (`shelf-phone-largest-text`, `play-road-phone-largest-text`). The phone tests in `DrawerTest` and `PicturesTest` press
+  Settings. The pictures `drawer-phone` (now the end of About, scrolled to in the settings sheet), `sound-phone`, `sound-dark-phone`
   and every phone picture with the bar change.
 - **The Sound panel's slider** uses the `SliderState` overload in place of the deprecated one. That overload leaves
   moving the thumb to its caller, so the panel sets it from the settings. Test: `SoundPanelTest`'s "the volume slider

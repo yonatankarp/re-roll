@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.requestFocus
 import com.yonatankarp.reroll.ui.fixtures.ABOUT
+import com.yonatankarp.reroll.ui.fixtures.BSD_DISCLAIMER
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.OMENS
 import com.yonatankarp.reroll.ui.fixtures.PACE
@@ -25,7 +26,6 @@ import com.yonatankarp.reroll.ui.fixtures.LARGER
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
 import com.yonatankarp.reroll.ui.fixtures.PREFERRED
 import com.yonatankarp.reroll.ui.fixtures.SOUND
-import com.yonatankarp.reroll.ui.fixtures.SOLBERA
 import com.yonatankarp.reroll.ui.fixtures.SETTINGS
 import com.yonatankarp.reroll.ui.fixtures.THE_LIGHTHOUSE
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
@@ -177,7 +177,7 @@ class PicturesTest {
     }
 
     @Test
-    fun `about scrolled to in the settings sheet on a phone`() = onAPhone {
+    fun `the end of about scrolled to in the settings sheet on a phone`() = onAPhone {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE)) }
         coversDrawn(2)
@@ -185,7 +185,7 @@ class PicturesTest {
 
         // When
         onNodeWithText(SETTINGS).performClick()
-        onNodeWithText(SOLBERA, substring = true).performScrollTo()
+        onNodeWithText(BSD_DISCLAIMER, substring = true).performScrollTo()
         val actual = window()
 
         // Then
