@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Lead
+import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.ui.creation.Making
 import com.yonatankarp.reroll.ui.frame.Notice
 
@@ -14,8 +15,9 @@ import com.yonatankarp.reroll.ui.frame.Notice
  * is [open] over the page, if anything, whether the run as it stands is [kept] in a save, and what came of the
  * player's last save, until the next answer, or of the last autosave that failed, until a save is kept ([note]). The
  * journal shows its [tab], the one last shown, and marks as new each clue found at or after the step [leadsSeen], the
- * run's inputs counted when its leads were last looked at, or when the run was begun or taken up. While a character is
- * made, the player looks at the ways in as [making] says.
+ * run's inputs counted when its leads were last looked at, or when the run was begun or taken up. The party's drawer
+ * shows the sheet of [sheet], the one last turned to, or the player's when none was or it is no longer in the party.
+ * While a character is made, the player looks at the ways in as [making] says.
  */
 data class PlayScreen(
     val adventure: AdventureCard,
@@ -28,6 +30,7 @@ data class PlayScreen(
     val tab: JournalTab = JournalTab.Story,
     val leadsSeen: Int = 0,
     val making: Making = Making.AllWaysIn,
+    val sheet: ActorId? = null,
 ) {
     /** The page shown, once the run is under way or has ended. */
     val page: Page?
@@ -89,10 +92,13 @@ data class PlayScreen(
         data class Details(val choice: Creation.Choice) : Open
     }
 
-    /** A tab of the journal: the story told since the run began, or the leads found. */
+    /** A tab of the journal: the story told since the run began, the rolls made, or the leads found. */
     enum class JournalTab(val label: String) {
         /** Every line told since the run began. */
         Story("Story"),
+
+        /** The rolls of the dice, the newest answer's first. */
+        Rolls("Rolls"),
 
         /** The clues found, those of one secret together. */
         Leads("Leads"),
