@@ -16,9 +16,13 @@ classDiagram
     }
     class `Preferences.Window` {
         <<data>>
-        +MOST: Int$
+        +NARROWEST: Int$
+        +SHORTEST: Int$
+        +TALLEST: Int$
+        +WIDEST: Int$
         +height: Int
         +width: Int
+        +within(width: Int, height: Int)$ Preferences.Window
     }
     `Preferences` *-- `Preferences.Window` : window
 ```

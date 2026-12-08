@@ -14,8 +14,10 @@ import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -42,20 +44,22 @@ fun SoundPanel(sound: SoundSettings, onSound: (SoundSettings) -> Unit) {
         val percent = (sound.volume * PERCENT).roundToInt()
         Text("Volume", style = MaterialTheme.typography.labelLarge)
         val sliding = remember { MutableInteractionSource() }
+        val volume = remember { SliderState(percent.toFloat(), CONTINUOUS, 0f..PERCENT) }
+        // The slider stands where the settings say, however they came to change.
+        SideEffect { volume.value = percent.toFloat() }
         Slider(
-            value = percent.toFloat(),
+            state = volume,
             onValueChange = { onSound(sound.copy(volume = it.roundToInt() / PERCENT)) },
             modifier = Modifier.fillMaxWidth().ringed(sliding).semantics {
                 contentDescription = "Volume"
                 stateDescription = "$percent percent"
             },
-            valueRange = 0f..PERCENT,
-            interactionSource = sliding,
             colors = SliderDefaults.colors(
                 thumbColor = Palette.accent,
                 activeTrackColor = Palette.accent,
                 inactiveTrackColor = Palette.gold,
             ),
+            interactionSource = sliding,
         )
         Toggle("Ambience", sound.ambience) { onSound(sound.copy(ambience = it)) }
         Toggle("Music", sound.music) { onSound(sound.copy(music = it)) }
@@ -97,3 +101,6 @@ private fun Modifier.ringed(presses: MutableInteractionSource): Modifier {
 
 /** The volume's whole, as the slider counts it. */
 private const val PERCENT = 100f
+
+/** No marked steps along the slider: it slides freely, its value rounded to a whole percent. */
+private const val CONTINUOUS = 0

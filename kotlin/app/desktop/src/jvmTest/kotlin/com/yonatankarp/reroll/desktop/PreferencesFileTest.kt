@@ -3,12 +3,16 @@ package com.yonatankarp.reroll.desktop
 import com.yonatankarp.reroll.ui.audio.SoundSettings
 import com.yonatankarp.reroll.ui.frame.TextSize
 import com.yonatankarp.reroll.ui.preferences.Preferences
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.nio.file.Files
+import java.nio.file.attribute.BasicFileAttributes
 import kotlin.io.path.createDirectories
 import kotlin.io.path.listDirectoryEntries
+import kotlin.io.path.readAttributes
 import kotlin.io.path.writeBytes
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 
 class PreferencesFileTest {
     private val folder = Files.createTempDirectory("preferences")
@@ -80,5 +84,37 @@ class PreferencesFileTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `preferences written where a folder full of other things stands leave nothing beside it`() {
+        // Given
+        folder.resolve("taken/kept").createDirectories()
+        val file = PreferencesFile(folder.resolve("taken"))
+        val expected = listOf(folder.resolve("taken"))
+
+        // When
+        file.write(chosen)
+        val actual = folder.listDirectoryEntries()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `preferences are written whole beside the file and moved into its place, never written into it`() {
+        // Given
+        val path = folder.resolve("preferences.txt")
+        val file = PreferencesFile(path)
+        file.write(chosen)
+        val expected = path.readAttributes<BasicFileAttributes>().fileKey()
+        assumeTrue(expected != null, "this file system tells no file's identity")
+
+        // When
+        file.write(chosen.copy(textSize = TextSize.Huge))
+        val actual = path.readAttributes<BasicFileAttributes>().fileKey()
+
+        // Then
+        assertNotEquals(expected, actual)
     }
 }

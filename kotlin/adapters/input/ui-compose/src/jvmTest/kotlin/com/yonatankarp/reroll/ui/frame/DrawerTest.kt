@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.ABOUT
+import com.yonatankarp.reroll.ui.fixtures.BSD_DISCLAIMER
 import com.yonatankarp.reroll.ui.fixtures.CHOOSE_AN_ADVENTURE
 import com.yonatankarp.reroll.ui.fixtures.CLOSE
 import com.yonatankarp.reroll.ui.fixtures.ELSEWHERE
@@ -44,6 +45,21 @@ class DrawerTest {
         onNodeWithText(ABOUT).performClick()
         settled()
         val actual = onAllNodesWithText(SOLBERA, substring = true).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `about carries the licence of the code the game's sounds are decoded with`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        val expected = 1
+
+        // When
+        onNodeWithText(ABOUT).performClick()
+        settled()
+        val actual = onAllNodesWithText(BSD_DISCLAIMER, substring = true).fetchSemanticsNodes().size
 
         // Then
         assertEquals(expected, actual)

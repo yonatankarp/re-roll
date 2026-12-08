@@ -70,8 +70,7 @@ class PreferencesTest {
             "volume=NaN" to chosen.copy(sound = chosen.sound.copy(volume = SoundSettings().volume)),
             "music=yes" to chosen.copy(sound = chosen.sound.copy(music = SoundSettings().music)),
             "narration=" to chosen.copy(sound = chosen.sound.copy(narration = SoundSettings().narration)),
-            "window=0x900" to chosen.copy(window = null),
-            "window=1440x100001" to chosen.copy(window = null),
+            "window=1440x1000001" to chosen.copy(window = null),
             "window=wide" to chosen.copy(window = null),
         )
 
@@ -80,6 +79,22 @@ class PreferencesTest {
             val key = damaged.substringBefore('=')
             Preferences.read(chosen.written().lines().map { if (it.startsWith("$key=")) damaged else it }.joinToString("\n"))
         }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a window's size beyond its ends is taken at the nearer one`() {
+        // Given
+        val expected = listOf(
+            Preferences.Window(Preferences.Window.WIDEST, Preferences.Window.TALLEST),
+            Preferences.Window(Preferences.Window.NARROWEST, Preferences.Window.SHORTEST),
+            Preferences.Window(Preferences.Window.NARROWEST, 900),
+        )
+
+        // When
+        val actual = listOf("window=100000x100000", "window=1x1", "window=0x900").map { Preferences.read(it).window }
 
         // Then
         assertEquals(expected, actual)

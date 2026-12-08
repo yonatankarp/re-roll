@@ -26,6 +26,9 @@ const val ABOUT = "About"
 /** A word of the fonts' credit in About. */
 const val SOLBERA = "Solbera"
 
+/** The words that open the disclaimer of the BSD licence the Opus decoder's code is under, which About carries. */
+const val BSD_DISCLAIMER = "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS"
+
 /** The game's name, on the bar. */
 const val RE_ROLL = "Re-roll"
 

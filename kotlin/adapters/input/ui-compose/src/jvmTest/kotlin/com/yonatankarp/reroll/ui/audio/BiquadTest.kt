@@ -14,12 +14,13 @@ class BiquadTest {
         // Given
         val filter = Biquad(Biquad.Kind.LowPass, 2_000f, q = 0f)
         val expected = 1f
+        val tolerance = NEAR
 
         // When
         val actual = filter.levelOf(tone = 100f)
 
         // Then
-        assertEquals(expected, actual, NEAR)
+        assertEquals(expected, actual, tolerance)
     }
 
     @Test
@@ -27,12 +28,13 @@ class BiquadTest {
         // Given
         val filter = Biquad(Biquad.Kind.LowPass, 200f, q = 0f)
         val expected = 0f
+        val tolerance = NEAR
 
         // When
         val actual = filter.levelOf(tone = 4_000f)
 
         // Then
-        assertEquals(expected, actual, NEAR)
+        assertEquals(expected, actual, tolerance)
     }
 
     @Test
@@ -40,12 +42,13 @@ class BiquadTest {
         // Given
         val filter = Biquad(Biquad.Kind.LowPass, 1_000f, q = 6f)
         val expected = 1.9953f
+        val tolerance = NEAR
 
         // When
         val actual = filter.levelOf(tone = 1_000f)
 
         // Then
-        assertEquals(expected, actual, NEAR)
+        assertEquals(expected, actual, tolerance)
     }
 
     @Test
@@ -53,12 +56,13 @@ class BiquadTest {
         // Given
         val filter = Biquad(Biquad.Kind.HighPass, 200f, q = 0f)
         val expected = 1f
+        val tolerance = NEAR
 
         // When
         val actual = filter.levelOf(tone = 4_000f)
 
         // Then
-        assertEquals(expected, actual, NEAR)
+        assertEquals(expected, actual, tolerance)
     }
 
     @Test
@@ -66,12 +70,13 @@ class BiquadTest {
         // Given
         val filter = Biquad(Biquad.Kind.HighPass, 4_000f, q = 0f)
         val expected = 0f
+        val tolerance = NEAR
 
         // When
         val actual = filter.levelOf(tone = 200f)
 
         // Then
-        assertEquals(expected, actual, NEAR)
+        assertEquals(expected, actual, tolerance)
     }
 
     @Test
@@ -79,12 +84,13 @@ class BiquadTest {
         // Given
         val filter = Biquad(Biquad.Kind.BandPass, 1_000f, q = 3f)
         val expected = 1f
+        val tolerance = NEAR
 
         // When
         val actual = filter.levelOf(tone = 1_000f)
 
         // Then
-        assertEquals(expected, actual, NEAR)
+        assertEquals(expected, actual, tolerance)
     }
 
     @Test
@@ -92,12 +98,13 @@ class BiquadTest {
         // Given
         val filter = Biquad(Biquad.Kind.BandPass, 1_000f, q = 8f)
         val expected = 0f
+        val tolerance = ROUGHLY
 
         // When
         val actual = filter.levelOf(tone = 2_000f)
 
         // Then
-        assertEquals(expected, actual, ROUGHLY)
+        assertEquals(expected, actual, tolerance)
     }
 
     @Test
@@ -105,13 +112,14 @@ class BiquadTest {
         // Given
         val filter = Biquad(Biquad.Kind.LowPass, 200f, q = 0f)
         val expected = 1f
+        val tolerance = NEAR
 
         // When
         filter.frequency = 20_000f
         val actual = filter.levelOf(tone = 1_000f)
 
         // Then
-        assertEquals(expected, actual, NEAR)
+        assertEquals(expected, actual, tolerance)
     }
 
     /** The highest level of a steady [tone] through the filter in its last tenth of a second, once it has settled. */

@@ -9,7 +9,8 @@ import kotlin.concurrent.thread
 /**
  * The desktop's speakers, through Java's own sound: a line of 16-bit stereo at 48,000 frames a second, fed by a thread
  * of its own that asks for the next block each time the line has room for it. None when the system has no line to
- * give, as on a machine with no sound device; and a line that fails while it plays falls silent.
+ * give, as on a machine with no sound device; a line that fails while it plays falls silent, and a mix that fails is
+ * a moment of silence.
  */
 actual fun openSpeaker(fill: (frames: Int) -> FloatArray): Speaker? {
     val format = AudioFormat(RATE.toFloat(), BITS, CHANNELS, true, false)
@@ -37,14 +38,23 @@ private class LineSpeaker(private val line: SourceDataLine) : Speaker {
     fun feed(fill: (frames: Int) -> FloatArray) {
         try {
             while (open) {
-                val bytes = toPcm16(fill(BLOCK))
+                val bytes = toPcm16(mixed(fill))
                 line.write(bytes, 0, bytes.size)
             }
         } catch (_: RuntimeException) {
-            // The line failed, or the mix did: the game goes on without sound.
+            // The line itself failed: the game goes on without sound.
+            Unit
         } finally {
             line.close()
         }
+    }
+
+    // A mix that fails is a block of silence and the next block is asked for; a failing machine is not hidden.
+    private fun mixed(fill: (frames: Int) -> FloatArray): FloatArray = try {
+        fill(BLOCK)
+    } catch (failure: Throwable) {
+        if (failure is VirtualMachineError) throw failure
+        FloatArray(BLOCK * CHANNELS)
     }
 
     override fun close() {

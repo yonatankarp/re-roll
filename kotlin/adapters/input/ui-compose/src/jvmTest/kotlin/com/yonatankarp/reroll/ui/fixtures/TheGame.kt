@@ -84,3 +84,10 @@ fun TheGame(
         onTitle, onUnkept, preferences = preferences, onPreferences = onPreferences, dark = dark,
     )
 }
+
+/** The game in its screens, over [listing], drawn in the scheme the system is in, the rest as [TheGame] has it. */
+@Composable
+fun TheGameAsTheSystemShowsIt(listing: ListAdventures) {
+    val chest = remember { Chest() }
+    ReRoll(listing, theSettings(), chest, chest.deleteSave, theRuns(chest = chest), StoppedClock(), TimeZone.UTC)
+}

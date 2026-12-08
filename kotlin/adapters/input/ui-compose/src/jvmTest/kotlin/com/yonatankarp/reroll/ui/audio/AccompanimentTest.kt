@@ -107,6 +107,59 @@ class AccompanimentTest {
     }
 
     @Test
+    fun `the place comes back up once a reading has ended by itself`() {
+        // Given
+        val accompaniment = anAccompaniment(
+            nothing.copy(ambience = true, narration = true),
+            recordings = Recordings(mapOf(recordingOf("road") to aHush())),
+        )
+        accompaniment.follow(aRecordedWalk(), begun = true)
+        scope.testScheduler.advanceUntilIdle()
+        mixer.render(TO_THE_HUSH_S_LAST_HALF_SECOND)
+        val underTheReading = loudness()
+        val expected = true
+
+        // When
+        mixer.render(TENTH)
+        scope.testScheduler.advanceUntilIdle()
+        mixer.render(TENTH * 3)
+        val actual = loudness() > underTheReading * 2
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `music turned off while its piece is still being read is not heard`() {
+        // Given
+        val accompaniment = anAccompaniment(nothing.copy(music = true))
+        val expected = false
+
+        // When
+        accompaniment.follow(aRecordedWalk(), begun = true)
+        accompaniment.settle(nothing)
+        val actual = heard()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `ambience turned off while its place is still being made is not heard`() {
+        // Given
+        val accompaniment = anAccompaniment(nothing.copy(ambience = true))
+        val expected = false
+
+        // When
+        accompaniment.follow(aRecordedWalk(), begun = true)
+        accompaniment.settle(nothing)
+        val actual = heard()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the volume turned right down brings everything down within half a second`() {
         // Given
         val accompaniment = anAccompaniment(nothing.copy(music = true))
@@ -291,6 +344,9 @@ class AccompanimentTest {
 
         /** Two seconds for the music to fade in, and a tenth more. */
         const val PAST_THE_MUSIC_FADE = 100_800
+
+        /** Four and a half seconds into the hush, a recording five seconds long. */
+        const val TO_THE_HUSH_S_LAST_HALF_SECOND = 216_000
         const val SILENCE = 1e-6f
 
         /** Bytes enough for the stream's heads but not its sound. */

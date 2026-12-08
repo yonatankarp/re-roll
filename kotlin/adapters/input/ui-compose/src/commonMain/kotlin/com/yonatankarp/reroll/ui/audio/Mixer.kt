@@ -56,7 +56,10 @@ class Mixer(volume: Float) {
     /** Sets the volume of everything, from 0 to 1. */
     fun volume(level: Float) = ask { master.target = level.coerceIn(0f, 1f) }
 
-    /** The next [frames] frames of everything playing, the left and right samples of each side by side, unclipped. */
+    /**
+     * The next [frames] frames of everything playing, the left and right samples of each side by side, unclipped. A
+     * sound that throws anything but an exception or a failed check of its own is ended, and what it threw is passed on.
+     */
     fun render(frames: Int): FloatArray {
         while (true) asked.tryReceive().getOrNull()?.invoke() ?: break
         if (scratch.size < frames * 2) {
@@ -66,10 +69,13 @@ class Mixer(volume: Float) {
         mixed.values.forEach { it.fill(0f, 0, frames * 2) }
         for (voice in voices.toList()) {
             if (voice.paused) continue
-            // A sound that cannot be played on ends there, and the rest play on.
+            // A sound that cannot be played on ends there, and the rest play on, whether it threw an exception or failed
+            // one of its own checks; anything else thrown is passed on once the sound is gone, for the speakers to judge.
+            var failure: Throwable? = null
             val read = try {
                 voice.source.read(scratch, frames)
-            } catch (_: Exception) {
+            } catch (thrown: Throwable) {
+                if (thrown !is Exception && thrown !is AssertionError) failure = thrown
                 0
             }
             val into = mixed.getValue(voice.bus)
@@ -82,6 +88,7 @@ class Mixer(volume: Float) {
                 voices -= voice
                 voice.onEnd()
             }
+            failure?.let { throw it }
         }
         val out = FloatArray(frames * 2)
         for (frame in 0 until frames) {

@@ -5,12 +5,12 @@ import com.yonatankarp.reroll.ui.fixtures.STEREO_CHORD_FRAMES
 import com.yonatankarp.reroll.ui.fixtures.aShortTone
 import com.yonatankarp.reroll.ui.fixtures.aSound
 import com.yonatankarp.reroll.ui.fixtures.aStereoChord
+import com.yonatankarp.reroll.ui.fixtures.aTrippingPacket
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
-import kotlin.test.assertTrue
 
 // The desktop's decoder over sounds ffmpeg made, against what ffmpeg's own decoder made of them.
 class DesktopDecodingTest {
@@ -45,13 +45,15 @@ class DesktopDecodingTest {
     fun `the short tone's samples are ffmpeg's within a hundredth`() {
         // Given
         val ffmpeg = ffmpegs("a-short-tone.s16")
+        val expected = 0f
+        val tolerance = A_HUNDREDTH
 
         // When
         val lefts = played(aShortTone()).filterIndexed { at, _ -> at % 2 == 0 }
         val actual = lefts.indices.maxOf { abs(lefts[it] - ffmpeg[it]) }
 
         // Then
-        assertTrue(actual < 0.01f, "the largest difference is $actual")
+        assertEquals(expected, actual, tolerance)
     }
 
     @Test
@@ -68,18 +70,70 @@ class DesktopDecodingTest {
     }
 
     @Test
-    fun `the stereo chord's two channels are ffmpeg's within a hundredth`() {
+    fun `the stereo chord plays for as many frames as ffmpeg decodes in both its channels`() {
         // Given
-        val ffmpeg = ffmpegs("a-stereo-chord.s16")
         val expected = STEREO_CHORD_FRAMES.toInt() * 2
 
         // When
-        val samples = played(aStereoChord())
-        val difference = samples.indices.maxOf { abs(samples[it] - ffmpeg[it]) }
-        val actual = samples.size
+        val actual = played(aStereoChord()).size
 
         // Then
         assertEquals(expected, actual)
-        assertTrue(difference < 0.01f, "the largest difference is $difference")
+    }
+
+    @Test
+    fun `the stereo chord's two channels are ffmpeg's within a hundredth`() {
+        // Given
+        val ffmpeg = ffmpegs("a-stereo-chord.s16")
+        val expected = 0f
+        val tolerance = A_HUNDREDTH
+
+        // When
+        val samples = played(aStereoChord())
+        val actual = samples.indices.maxOf { abs(samples[it] - ffmpeg[it]) }
+
+        // Then
+        assertEquals(expected, actual, tolerance)
+    }
+
+    @Test
+    fun `a packet that trips the decoder's own checks is decoded as damaged rather than thrown`() {
+        // Given
+        val stream = assertIs<OggOpus.Read>(readOggOpus(aTrippingPacket()))
+        val decoder = assertNotNull(opusDecoder(stream.head.channels))
+        val into = ShortArray(MOST_FRAMES_IN_A_PACKET * stream.head.channels)
+        val expected = true
+
+        // When
+        val actual = stream.packets.map { decoder.decode(it, into) }.any { it < 0 }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a packet that trips the decoder's own checks is passed over and the other sounds play on`() {
+        // Given
+        val mixer = Mixer(volume = 1f)
+        val stream = assertIs<OggOpus.Read>(readOggOpus(aTrippingPacket()))
+        mixer.play(OpusSource(stream, assertNotNull(opusDecoder(stream.head.channels))), Bus.Narration)
+        val effect = SteadySource(0.5f)
+        mixer.play(effect, Bus.Effects)
+        val expected = BLOCK * 2
+
+        // When
+        repeat(2) { mixer.render(BLOCK) }
+        val actual = effect.asked
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    private companion object {
+        /** A hundredth of full scale: the most a sample may differ from ffmpeg's, two decoders' rounding apart. */
+        const val A_HUNDREDTH = 0.01f
+
+        /** The frames the desktop's speakers ask for at a time. */
+        const val BLOCK = 1024
     }
 }

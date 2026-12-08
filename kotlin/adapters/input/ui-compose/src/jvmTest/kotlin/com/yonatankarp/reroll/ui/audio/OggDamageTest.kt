@@ -7,6 +7,9 @@ import com.yonatankarp.reroll.ui.fixtures.aShortTone
 import com.yonatankarp.reroll.ui.fixtures.flipped
 import com.yonatankarp.reroll.ui.fixtures.pageStarts
 import com.yonatankarp.reroll.ui.fixtures.withAudioRepaged
+import com.yonatankarp.reroll.ui.fixtures.withAnOversizedPacket
+import com.yonatankarp.reroll.ui.fixtures.withFalsePages
+import com.yonatankarp.reroll.ui.fixtures.withLastGranule
 import com.yonatankarp.reroll.ui.fixtures.withNoise
 import org.junit.jupiter.api.Timeout
 import kotlin.test.Test
@@ -165,6 +168,48 @@ class OggDamageTest {
 
         // When
         val actual = readOggOpus(flipped(tone, second + 30))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a packet longer than any opus packet is passed over as damage and the packets after it are read`() {
+        // Given
+        val tone = withAnOversizedPacket(aShortTone())
+        val expected = 6 to listOf(OggFlaw.Damaged)
+
+        // When
+        val read = assertIs<OggOpus.Read>(readOggOpus(tone))
+        val actual = read.packets.size to read.skipped
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a long run of false page starts is given up on before each is checked`() {
+        // Given
+        val falseStarts = 1_000
+        val bytes = withFalsePages(falseStarts)
+        val expected = true
+
+        // When
+        val read = assertIs<OggOpus.Read>(readOggOpus(bytes))
+        val actual = read.skipped.size < falseStarts
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a granule position as far before the start as can be is heard as nothing`() {
+        // Given
+        val tone = withLastGranule(aShortTone(), Long.MIN_VALUE)
+        val expected = 0L
+
+        // When
+        val actual = assertIs<OggOpus.Read>(readOggOpus(tone)).frames
 
         // Then
         assertEquals(expected, actual)

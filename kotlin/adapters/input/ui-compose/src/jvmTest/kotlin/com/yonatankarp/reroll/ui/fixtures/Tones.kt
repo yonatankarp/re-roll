@@ -25,6 +25,12 @@ fun aStereoChord(): ByteArray = aSound("a-stereo-chord.ogg")
 /** Three seconds of a 330 Hz tone, in one channel, over sixteen pages of audio, ten packets on all but the last. */
 fun aLongTone(): ByteArray = aSound("a-long-tone.ogg")
 
+/**
+ * A short Ogg Opus stream of one channel whose one audio packet, damaged, trips the desktop decoder's own checks, which
+ * throw an assertion error whether or not assertions are on.
+ */
+fun aTrippingPacket(): ByteArray = aSound("a-tripping-packet.ogg")
+
 /** Five seconds of silence, in one channel: a recording heard as nothing. */
 fun aHush(): ByteArray = aSound("a-hush.ogg")
 
@@ -111,4 +117,48 @@ fun withAudioRepaged(bytes: ByteArray, segments: Int): ByteArray {
         result += withChecksum(page, 0)
     }
     return result
+}
+
+/** A byte more than the 64 KiB a packet may be, more than any Opus packet holds. */
+const val OVERSIZED_PACKET = 65_537
+
+/**
+ * [bytes], a sound whose audio is all on its third page, with a packet of [OVERSIZED_PACKET] bytes put before that page,
+ * on two pages of its own that place no granule, and the pages after them numbered on.
+ */
+fun withAnOversizedPacket(bytes: ByteArray): ByteArray {
+    val audio = pageStarts(bytes)[2]
+    val full = OVERSIZED_PACKET / 255
+    val lacings = listOf(List(255) { 255 }, List(full - 255) { 255 } + (OVERSIZED_PACKET % 255))
+    val pages = lacings.mapIndexed { index, lacing ->
+        val header = bytes.copyOfRange(audio, audio + 27)
+        header[5] = (if (index > 0) 1 else 0).toByte()
+        for (at in 6..13) header[at] = 0xFF.toByte()
+        for (at in 0 until 4) header[18 + at] = ((2 + index) shr (8 * at)).toByte()
+        header[26] = lacing.size.toByte()
+        val page = header + ByteArray(lacing.size) { lacing[it].toByte() } + ByteArray(lacing.sum()) { (it * 31).toByte() }
+        withChecksum(page, 0)
+    }
+    val moved = bytes.copyOfRange(audio, bytes.size).also { it[18] = (2 + pages.size).toByte() }
+    return bytes.copyOfRange(0, audio) + pages.reduce(ByteArray::plus) + withChecksum(moved, 0)
+}
+
+/**
+ * The short tone's head and tags followed by [count] false starts of a page, each with a header that claims as long a
+ * page as there can be and a checksum that never matches, close together, with room after them for every page claimed.
+ */
+fun withFalsePages(count: Int): ByteArray {
+    val tone = aShortTone()
+    val heads = tone.copyOfRange(0, pageStarts(tone)[2])
+    val falseStart = tone.copyOfRange(0, 27).also { it[5] = 0; it[26] = 0xFF.toByte() } + ByteArray(255) { 0xFF.toByte() }
+    val pages = ByteArray(falseStart.size * count).also { for (index in 0 until count) falseStart.copyInto(it, index * falseStart.size) }
+    return heads + pages + ByteArray(255 * 255)
+}
+
+/** [bytes] with its last page placing [granule], given a fresh checksum. */
+fun withLastGranule(bytes: ByteArray, granule: Long): ByteArray {
+    val last = pageStarts(bytes).last()
+    val copy = bytes.copyOf()
+    for (at in 0 until 8) copy[last + 6 + at] = (granule shr (8 * at)).toByte()
+    return withChecksum(copy, last)
 }

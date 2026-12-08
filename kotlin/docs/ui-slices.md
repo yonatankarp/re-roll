@@ -1740,6 +1740,77 @@ About sheet with the sounds' credits fills the window), `PicturesTest` (+4) and 
 `play-road-dark-phone`; changed, every picture with the bar (the Sound button and its gold rule), `drawer-desktop` and
 `drawer-phone` (the sounds' credits) and `type-sheet`.
 
+#### U5 fix round
+
+The validator failed U5 at `ad80bcd` with six findings and nine further notes. What changed:
+
+- **A damaged packet no longer silences everything.** Concentus checks itself with Java assertions that throw an
+  `AssertionError` whether or not assertions are on, and one such packet ended the speakers' feed. The desktop
+  decoder now takes an `AssertionError` as a damaged packet. When a sound's read throws, the mixer ends that sound
+  and the rest play on. An exception or a failed check stops there. Anything else is passed on once the sound is
+  gone, for the platform to judge, since shared code cannot name a failing machine. The desktop's speakers play a
+  block of silence for a mix that fails and ask for the next. Only a `VirtualMachineError` or the line's own failure
+  ends their feed.
+  Tests: `DesktopDecodingTest`'s "a packet that trips the decoder's own checks is decoded as damaged rather than
+  thrown" and "… is passed over and the other sounds play on" (the validator's 389-byte file, `a-tripping-packet.ogg`).
+  `MixerTest`'s "a sound that fails one of its own checks ends and the others play on" uses `TrippingSource`.
+  "A sound that throws what no sound should is passed on" and "… is ended first and the others play on" use
+  `UnfinishedSource`.
+- **The window's size is clamped.** `Preferences.Window` holds 360 by 480 up to 7680 by 4320. A kept size outside
+  that is read at the nearer end (`Window.within`), and the window opens no larger than the screen's room for it.
+  Test: `PreferencesTest`'s "a window's size beyond its ends is taken at the nearer one", both ends and one side alone.
+- **Concentus's BSD notice is in About**, under Code, with its copyright, conditions and disclaimer. Test:
+  `DrawerTest`'s "about carries the licence of the code the game's sounds are decoded with". **For U6**: the
+  installers must also carry the licences of what they bundle, Concentus's `third-party/concentus/LICENSE` among them,
+  as a notices file beside the app; this round leaves packaging alone.
+- **The duck is released when a reading ends by itself**: `AccompanimentTest`'s "the place comes back up once a
+  reading has ended by itself" fails with the narrator's `onEnd` emptied.
+- **Preferences are written whole beside the file and moved into its place.** A failed write leaves no temporary file.
+  Writes happen off the thread that draws, half a second after the preferences stop changing, and once more as the
+  game quits. Writes go one at a time, so the write made as the game quits lands last. Tests: `PreferencesFileTest`'s "preferences are written whole beside the file and moved into its place,
+  never written into it" compares the file's key before and after, and is skipped where the file system has none.
+  "Preferences written where a folder full of other things stands leave nothing beside it" covers a failed write.
+- **The dark scheme follows the system**: `SystemSchemeTest` shows the game with the system's scheme set dark, then
+  light, and passes no `dark`. It reads the scheme through `LocalSystemTheme`, which Compose marks internal and means
+  to hide; the test must change when Compose does.
+- **Ogg packets are joined in linear time** into room that doubles as it fills. A packet over 64 KiB, more than any
+  Opus packet holds, is passed over as damage. The pages checked against their checksums are bounded at 16 times the
+  bytes plus 1 MiB, so a run of false page starts is given up on. A granule position before the pre-skip, however far,
+  gives no frames rather than overflowing. Tests: `OggDamageTest`'s "a packet longer than any opus packet is passed
+  over as damage and the packets after it are read", "a long run of false page starts is given up on before each is
+  checked" and "a granule position as far before the start as can be is heard as nothing".
+- **A place's noise is made off the thread that draws**, and a place made after another was asked for is not heard.
+  Test: `AccompanimentTest`'s "ambience turned off while its place is still being made is not heard". **The speakers
+  are still opened on it**: the play screen's holder takes its accompanist once, as it is made, so speakers opened
+  later would go unheard by a run already under way. Opening them off that thread needs the holder to be told when the
+  accompanist arrives, which is more than this round's scope.
+- **The music guard and the speakers' release are tested**: "music turned off while its piece is still being read is
+  not heard" (`AccompanimentTest`) and "the speakers are let go once the game is no longer shown"
+  (`AccompaniedTest`, with `ClosingSpeaker`).
+- **Rule 9**: the tolerances in `DesktopDecodingTest`, `MixerTest`, `OpusHeadTest` and `BiquadTest` are named under
+  Given, and the tests asserting two things are split in two.
+- **The Sound panel's slider** uses the `SliderState` overload in place of the deprecated one. That overload leaves
+  moving the thumb to its caller, so the panel sets it from the settings. Test: `SoundPanelTest`'s "the volume slider
+  stands where the volume set leaves it".
+
+Each new test was seen to fail with its defect planted: the decoder's and the mixer's catches, both ends of the
+clamp, the licence, the narrator's end, the music and place guards, the speakers' release, the system's scheme, the
+packet cap, the checking bound, the granule guard, the temporary file's removal, a write straight into the file, and
+in the mixer a failing sound kept, a failure swallowed, and a failed check passed on, and in the slider its change
+dropped and its thumb left where it was (21 defects, all caught). The
+speakers' feed going on past a failed mix has no test, since it needs a sound device.
+
+The test counts in "Tests" above are as of `ad80bcd`. This round adds, by class:
+- `DesktopDecodingTest` +3: the tripping packet twice, and a test split.
+- `MixerTest` +5: one tripping source, two unfinished, and two tests split.
+- `OggDamageTest` +3.
+- `AccompanimentTest` +3.
+- `PreferencesTest` +1.
+- `PreferencesFileTest` +2.
+- `DrawerTest` +1.
+- `SoundPanelTest` +1.
+- `AccompaniedTest` (1) and `SystemSchemeTest` (2), both new.
+
 ### U6. Installers and updates for the three desktop systems
 
 - **Scope**: Compose's packaging (decision 14) on a CI matrix of macOS, Windows and Linux runners (hosted only), on

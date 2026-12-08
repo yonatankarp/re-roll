@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.ui.frame
 
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -74,6 +75,24 @@ class SoundPanelTest {
         onNodeWithContentDescription(VOLUME).performSemanticsAction(SemanticsActions.SetProgress) { it(QUIET) }
         settled()
         val actual = sent
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the volume slider stands where the volume set leaves it`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), preferences = reading) }
+        settled()
+        onNodeWithText(SOUND).performClick()
+        settled()
+        val expected = QUIET
+
+        // When
+        onNodeWithContentDescription(VOLUME).performSemanticsAction(SemanticsActions.SetProgress) { it(QUIET) }
+        settled()
+        val actual = onNodeWithContentDescription(VOLUME).fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo].current
 
         // Then
         assertEquals(expected, actual)

@@ -17,7 +17,10 @@ import com.yonatankarp.reroll.ui.preferences.Preferences
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.awt.Dimension
+import java.awt.GraphicsEnvironment
 import java.nio.file.Path
 import kotlin.math.roundToInt
 import java.awt.Desktop as Platform
@@ -32,29 +35,43 @@ import java.awt.Desktop as Platform
 fun main(args: Array<String>) {
     val storage = Path.of(args.firstOrNull() ?: "").toAbsolutePath()
     val file = PreferencesFile(savesFolder().resolveSibling(PREFERENCES))
-    var kept = file.read()
+    var kept by mutableStateOf(file.read())
     application {
         var playing by remember { mutableStateOf<String?>(null) }
         var unkept by remember { mutableStateOf(false) }
         var asking by remember { mutableStateOf(false) }
-        val size = rememberWindowState(width = (kept.window?.width ?: WIDTH).dp, height = (kept.window?.height ?: HEIGHT).dp)
-        Window({ if (unkept) asking = true else exitApplication() }, size, title = playing ?: GAME) {
-            // Kept once the window has stayed one size for a moment, not at every step of a drag.
+        // What is kept last is written as the game is left, though the moment to keep it has not come yet.
+        val quit = {
+            file.write(kept)
+            exitApplication()
+        }
+        // The game starts from the preferences kept; what changes after is the game's to hold and send up.
+        val starting = remember { kept }
+        val opening = onScreen(kept.window)
+        val size = rememberWindowState(width = opening.width.dp, height = opening.height.dp)
+        Window({ if (unkept) asking = true else quit() }, size, title = playing ?: GAME) {
             LaunchedEffect(size) {
-                snapshotFlow { size.size }.drop(1).collectLatest {
+                snapshotFlow { size.size }.drop(1).collect {
+                    kept = kept.copy(window = Preferences.Window.within(it.width.value.roundToInt(), it.height.value.roundToInt()))
+                }
+            }
+            // Kept off the thread that draws once the preferences have stayed the same for a moment, not at every step
+            // of a slider or a drag.
+            LaunchedEffect(Unit) {
+                snapshotFlow { kept }.drop(1).collectLatest {
                     delay(SETTLED)
-                    kept = kept.copy(window = Preferences.Window(it.width.value.roundToInt(), it.height.value.roundToInt()))
-                    file.write(kept)
+                    withContext(Dispatchers.IO) { file.write(it) }
                 }
             }
             LaunchedEffect(Unit) {
-                window.minimumSize = Dimension(NARROWEST, SHORTEST)
+                window.minimumSize = Dimension(Preferences.Window.NARROWEST, Preferences.Window.SHORTEST)
                 if (Platform.isDesktopSupported() && Platform.getDesktop().isSupported(Platform.Action.APP_QUIT_HANDLER)) {
                     Platform.getDesktop().setQuitHandler { _, quitting ->
                         if (unkept) {
                             quitting.cancelQuit()
                             asking = true
                         } else {
+                            file.write(kept)
                             quitting.performQuit()
                         }
                     }
@@ -62,13 +79,13 @@ fun main(args: Array<String>) {
             }
             Desktop(
                 storage, RandomSeeds, savesFolder(), onTitle = { playing = it }, onUnkept = { unkept = it },
-                preferences = kept, onPreferences = { kept = it.copy(window = kept.window); file.write(kept) },
+                preferences = starting, onPreferences = { kept = it.copy(window = kept.window) },
             )
             if (asking) {
                 BookTheme(isSystemInDarkTheme()) {
                     Confirmation(
                         "Quit the game? Where this run stands isn't saved, so it can't be taken up again from here.",
-                        keep = "Keep playing", leave = "Quit", onKeep = { asking = false }, onLeave = ::exitApplication,
+                        keep = "Keep playing", leave = "Quit", onKeep = { asking = false }, onLeave = quit,
                     )
                 }
             }
@@ -84,11 +101,17 @@ private const val PREFERENCES = "preferences.txt"
 private const val WIDTH = 1280
 private const val HEIGHT = 800
 
-/** How long, in milliseconds, the window keeps one size before that size is kept. */
+/** How long, in milliseconds, the preferences stay the same before they are kept. */
 private const val SETTLED = 500L
 
-/** As narrow as a phone held upright, as the game's phone layout is drawn for. */
-private const val NARROWEST = 360
-
-/** Room for the bar, three lines of a scene and its first choice, the painting's band giving way to them at this height. */
-private const val SHORTEST = 480
+/**
+ * The window's size to open at: the one [kept], else the first time's, no larger than the screen it opens on leaves
+ * room for, so a size kept on a larger screen still opens whole.
+ */
+private fun onScreen(kept: Preferences.Window?): Preferences.Window {
+    val room = GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds
+    return Preferences.Window.within(
+        minOf(kept?.width ?: WIDTH, room.width),
+        minOf(kept?.height ?: HEIGHT, room.height),
+    )
+}

@@ -34,6 +34,7 @@ class Accompaniment(
     private var session: Session? = null
     private var place = Ambience.None
     private var soundscape: Mixer.Voice? = null
+    private var placeAsked = 0
     private var mood = Mood.None
     private var music: Mixer.Voice? = null
     private var musicAsked = 0
@@ -80,7 +81,13 @@ class Accompaniment(
         if (next == place) return
         place = next
         soundscape?.let { mixer.fadeOut(it, fade) }
-        soundscape = Soundscape.of(next)?.let { mixer.play(it, Bus.Ambience, fadeIn = fade) }
+        soundscape = null
+        val asked = ++placeAsked
+        // A place's noise is made off the thread that draws; one made after another place was asked for is not heard.
+        quietly {
+            val made = withContext(worker) { Soundscape.of(next) } ?: return@quietly
+            if (asked == placeAsked) soundscape = mixer.play(made, Bus.Ambience, fadeIn = fade)
+        }
     }
 
     private fun playMood(next: Mood, fade: Float) {

@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.ui.audio
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 // The mixer's arithmetic: each sound's gain, its bus's level, the one volume, the fades and the ducking.
 class MixerTest {
@@ -27,12 +28,13 @@ class MixerTest {
         val mixer = Mixer(volume = 0.7f)
         mixer.play(SteadySource(0.5f), Bus.Effects)
         val expected = 0.35f
+        val tolerance = 1e-6f
 
         // When
         val actual = mixer.render(10)[1]
 
         // Then
-        assertEquals(expected, actual, 1e-6f)
+        assertEquals(expected, actual, tolerance)
     }
 
     @Test
@@ -41,12 +43,13 @@ class MixerTest {
         val mixer = Mixer(volume = 1f)
         mixer.play(SteadySource(1f), Bus.Ambience, gain = 0.5f)
         val expected = 0.175f
+        val tolerance = 1e-6f
 
         // When
         val actual = mixer.render(10)[0]
 
         // Then
-        assertEquals(expected, actual, 1e-6f)
+        assertEquals(expected, actual, tolerance)
     }
 
     @Test
@@ -56,12 +59,13 @@ class MixerTest {
         mixer.play(SteadySource(0.8f), Bus.Effects)
         mixer.play(SteadySource(0.8f), Bus.Narration)
         val expected = 1.6f
+        val tolerance = 1e-6f
 
         // When
         val actual = mixer.render(10)[0]
 
         // Then
-        assertEquals(expected, actual, 1e-6f)
+        assertEquals(expected, actual, tolerance)
     }
 
     @Test
@@ -99,22 +103,35 @@ class MixerTest {
     }
 
     @Test
-    fun `a ducked bus glides about two thirds of the way down in its time and settles at its share`() {
+    fun `a ducked bus glides about two thirds of the way down in its time`() {
         // Given
         val mixer = Mixer(volume = 1f)
         mixer.play(SteadySource(1f), Bus.Ambience)
         mixer.duck(Bus.Ambience, ducked = true)
-        val oneTimeConstant = 0.35f + (0.105f - 0.35f) * (1f - kotlin.math.exp(-1f))
-        val expected = listOf(oneTimeConstant, 0.105f)
+        val expected = 0.35f + (0.105f - 0.35f) * (1f - kotlin.math.exp(-1f))
+        val tolerance = 1e-3f
 
         // When
-        val gliding = mixer.render(second * 3 / 10)
-        val settled = mixer.render(second * 3)
-        val actual = listOf(gliding[(second * 3 / 10 - 1) * 2], settled[(second * 3 - 1) * 2])
+        val actual = mixer.render(second * 3 / 10)[(second * 3 / 10 - 1) * 2]
 
         // Then
-        assertEquals(expected[0], actual[0], 1e-3f)
-        assertEquals(expected[1], actual[1], 1e-4f)
+        assertEquals(expected, actual, tolerance)
+    }
+
+    @Test
+    fun `a ducked bus settles at its share`() {
+        // Given
+        val mixer = Mixer(volume = 1f)
+        mixer.play(SteadySource(1f), Bus.Ambience)
+        mixer.duck(Bus.Ambience, ducked = true)
+        val expected = 0.105f
+        val tolerance = 1e-4f
+
+        // When
+        val actual = mixer.render(second * 3)[(second * 3 - 1) * 2]
+
+        // Then
+        assertEquals(expected, actual, tolerance)
     }
 
     @Test
@@ -124,12 +141,13 @@ class MixerTest {
         mixer.play(SteadySource(1f), Bus.Music)
         mixer.duck(Bus.Music, ducked = true)
         val expected = 0.3f * 0.35f
+        val tolerance = 1e-4f
 
         // When
         val actual = mixer.render(second * 4)[(second * 4 - 1) * 2]
 
         // Then
-        assertEquals(expected, actual, 1e-4f)
+        assertEquals(expected, actual, tolerance)
     }
 
     @Test
@@ -138,15 +156,30 @@ class MixerTest {
         val mixer = Mixer(volume = 1f)
         mixer.play(SteadySource(1f), Bus.Effects)
         mixer.volume(0f)
-        val expected = listOf(1f - 1f / (0.05f * second), 0f)
+        val expected = 1f - 1f / (0.05f * second)
+        val tolerance = 1e-5f
 
         // When
-        val block = mixer.render(second)
-        val actual = listOf(block[0], block[(second - 1) * 2])
+        val actual = mixer.render(second)[0]
 
         // Then
-        assertEquals(expected[0], actual[0], 1e-5f)
-        assertEquals(expected[1], actual[1], 1e-5f)
+        assertEquals(expected, actual, tolerance)
+    }
+
+    @Test
+    fun `a change of volume has come to the new volume within a second`() {
+        // Given
+        val mixer = Mixer(volume = 1f)
+        mixer.play(SteadySource(1f), Bus.Effects)
+        mixer.volume(0f)
+        val expected = 0f
+        val tolerance = 1e-5f
+
+        // When
+        val actual = mixer.render(second)[(second - 1) * 2]
+
+        // Then
+        assertEquals(expected, actual, tolerance)
     }
 
     @Test
@@ -198,6 +231,52 @@ class MixerTest {
 
         // When
         val actual = mixer.render(10)[0] to ended
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a sound that fails one of its own checks ends and the others play on`() {
+        // Given
+        val mixer = Mixer(volume = 1f)
+        var ended = false
+        mixer.play(TrippingSource(), Bus.Narration, onEnd = { ended = true })
+        mixer.play(SteadySource(0.25f), Bus.Effects)
+        val expected = 0.25f to true
+
+        // When
+        val actual = mixer.render(10)[0] to ended
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a sound that throws what no sound should is passed on`() {
+        // Given
+        val mixer = Mixer(volume = 1f)
+        mixer.play(UnfinishedSource(), Bus.Narration)
+        val expected = UnfinishedSource.UNFINISHED
+
+        // When
+        val actual = assertFailsWith<NotImplementedError> { mixer.render(10) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a sound that throws what no sound should is ended first and the others play on`() {
+        // Given
+        val mixer = Mixer(volume = 1f)
+        mixer.play(UnfinishedSource(), Bus.Narration)
+        mixer.play(SteadySource(0.25f), Bus.Effects)
+        runCatching { mixer.render(10) }
+        val expected = 0.25f
+
+        // When
+        val actual = mixer.render(10)[0]
 
         // Then
         assertEquals(expected, actual)

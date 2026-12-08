@@ -26,12 +26,13 @@ class OpusHeadTest {
         // Given
         val minusSixDecibels = -1541
         val expected = 0.5f
+        val tolerance = 0.001f
 
         // When
         val actual = assertNotNull(OpusHead.parse(anOpusHead(gain = minusSixDecibels))).loudness
 
         // Then
-        assertEquals(expected, actual, 0.001f)
+        assertEquals(expected, actual, tolerance)
     }
 
     @Test

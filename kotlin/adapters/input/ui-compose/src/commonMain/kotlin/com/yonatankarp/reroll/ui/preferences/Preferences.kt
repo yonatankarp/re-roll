@@ -12,15 +12,29 @@ data class Preferences(
     val sound: SoundSettings = SoundSettings(),
     val window: Window? = null,
 ) {
-    /** A window [width] by [height], in the screen's density-independent pixels, each between 1 and [MOST]. */
+    /**
+     * A window [width] by [height], in the screen's density-independent pixels: at least as narrow as a phone held
+     * upright, [NARROWEST], and as short as [SHORTEST], and at most the size of an 8K screen, [WIDEST] by [TALLEST].
+     */
     data class Window(val width: Int, val height: Int) {
         init {
-            require(width in 1..MOST && height in 1..MOST) { "No window is $width by $height" }
+            require(width in NARROWEST..WIDEST && height in SHORTEST..TALLEST) { "No window is $width by $height" }
         }
 
         companion object {
-            /** Far wider and taller than any screen. */
-            const val MOST = 100_000
+            /** As narrow as a phone held upright, as the game's phone layout is drawn for. */
+            const val NARROWEST = 360
+
+            /** Room for the bar, three lines of a scene and its first choice. */
+            const val SHORTEST = 480
+
+            /** The width and height of an 8K screen, beyond any a window is opened on. */
+            const val WIDEST = 7680
+            const val TALLEST = 4320
+
+            /** A window [width] by [height], each brought within the least and the most a window may be. */
+            fun within(width: Int, height: Int): Window =
+                Window(width.coerceIn(NARROWEST, WIDEST), height.coerceIn(SHORTEST, TALLEST))
         }
     }
 
@@ -50,7 +64,8 @@ data class Preferences(
         /**
          * The preferences [text] keeps, each read on its own: one missing, or written as no preference is, is the
          * game's own, and the rest are read as they are. A volume beyond its ends is taken at the nearer one; a line
-         * that is not a key, `=` and a value, and a key the game does not know, are passed over.
+         * that is not a key, `=` and a value, and a key the game does not know, are passed over. A window's size is brought
+         * within the least and the most a window may be.
          */
         fun read(text: String): Preferences {
             val kept = text.lineSequence().mapNotNull { line ->
@@ -66,9 +81,9 @@ data class Preferences(
                     kept[EFFECTS]?.truth ?: game.sound.effects,
                     kept[NARRATION]?.truth ?: game.sound.narration,
                 ),
-                kept[WINDOW]?.let(SIZE::matchEntire)?.destructured?.let { (width, height) -> width.toInt() to height.toInt() }
-                    ?.takeIf { (width, height) -> width in 1..Window.MOST && height in 1..Window.MOST }
-                    ?.let { (width, height) -> Window(width, height) },
+                kept[WINDOW]?.let(SIZE::matchEntire)?.destructured?.let { (width, height) ->
+                    Window.within(width.toInt(), height.toInt())
+                },
             )
         }
 
