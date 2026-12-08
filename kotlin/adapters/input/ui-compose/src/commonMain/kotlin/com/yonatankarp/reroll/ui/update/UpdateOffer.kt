@@ -17,8 +17,8 @@ import com.yonatankarp.reroll.ui.look.ButtonLook
 /**
  * What [screen] tells of an update, over the shelf: the update offered, Not now the prominent answer, so putting the
  * question away puts the update off ([onLater]) and only Install installs it ([onInstall]); its installer being
- * fetched, until Cancel or Escape stops it ([onCancel]), never a tap beside it; or why it was not installed, put away by
- * OK ([onLater]).
+ * fetched, until Cancel, or the dialog's own dismiss, stops it ([onCancel]), never a tap beside it; or why it was not
+ * installed, put away by OK ([onLater]).
  */
 @Composable
 fun UpdateOffer(screen: UpdateScreen, onInstall: () -> Unit, onLater: () -> Unit, onCancel: () -> Unit) {
