@@ -10,13 +10,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.compose.ui.input.key.onPreviewKeyEvent
 import com.yonatankarp.reroll.ui.look.paper
 
 /**
@@ -24,7 +25,7 @@ import com.yonatankarp.reroll.ui.look.paper
  * [start], from the screens [screens] declares, each by its [Route]. The platform's back (a gesture, the Back button,
  * Esc on desktop) goes back a screen. The frame reads the window's [WidthClass] once and hands it to the screens
  * ([LocalWidthClass]), and scales all text by the player's [TextSize], which Ctrl or ⌘ with `=` or `+` raises, with
- * `-` lowers and with `0` sets back to the book's own, while the keyboard's focus is on the frame's screens.
+ * `-` lowers and with `0` sets back to the book's own, from the moment a screen is shown.
  */
 @Composable
 fun Frame(start: Route, screens: NavGraphBuilder.(NavController) -> Unit) {
@@ -34,8 +35,15 @@ fun Frame(start: Route, screens: NavGraphBuilder.(NavController) -> Unit) {
     val navigation = rememberNavController()
     val density = LocalDensity.current
     val scaled = Density(density.density, density.fontScale * textSize.percent / 100f)
+    // The frame holds the keyboard whenever a screen comes and takes it for none of its own, so the text size's keys
+    // work on a screen just opened, before anything in it was clicked.
+    val showing by navigation.currentBackStackEntryAsState()
     CompositionLocalProvider(LocalWidthClass provides width, LocalDensity provides scaled) {
-        Column(Modifier.fillMaxSize().paper().onPreviewKeyEvent { event -> textSize.keyed(event)?.also { textSize = it } != null }) {
+        Column(
+            Modifier.fillMaxSize().paper()
+                .onPreviewKeyEvent { event -> textSize.keyed(event)?.also { textSize = it } != null }
+                .holdsTheKeyboard(showing),
+        ) {
             TopBar(textSize, onTextSize = { textSize = it }, onAbout = { about = true })
             Box(Modifier.fillMaxSize()) {
                 NavHost(navigation, start) { screens(navigation) }

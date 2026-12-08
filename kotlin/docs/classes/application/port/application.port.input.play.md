@@ -117,6 +117,7 @@ classDiagram
         +replayed()* Replayed
         +saved()* SavedText
         +scene: String?
+        +sceneTitle: String?
         +scenes: List#lt;Scene.Id#gt;
         +seed: Seed
         +standsIn: Scene.Id?

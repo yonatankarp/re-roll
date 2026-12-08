@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.ui.table
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,7 +24,8 @@ import com.yonatankarp.reroll.ui.frame.LocalWidthClass
  * A run of [adventure] with the options [settings] chose, as the frame shows it: its holder over [startRun],
  * [answerDecision] and [readPicture], drawn at the frame's width class, sending up the way back to the menu
  * ([onMenu]). The platform's back (a gesture, the Back button, Esc on desktop) asks first while the story goes on,
- * since a run is not kept yet: Keep playing is the answer to prefer.
+ * since a run is not kept yet: Keep playing is the answer to prefer. The window's title names the adventure and the
+ * scene the story stands in ([onTitle]), and names none again once the run is left.
  */
 @Composable
 fun PlayRoute(
@@ -32,6 +34,7 @@ fun PlayRoute(
     startRun: StartRun,
     answerDecision: AnswerDecision,
     readPicture: ReadPicture,
+    onTitle: (String?) -> Unit,
     onMenu: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -40,9 +43,15 @@ fun PlayRoute(
     }
     val screen by holder.screen.collectAsState()
     var leaving by remember { mutableStateOf(false) }
-    val underWay = when (val run = screen.run) {
-        PlayScreen.Run.Opening, PlayScreen.Run.Refused -> false
-        is PlayScreen.Run.Playing -> run.page.closing == null
+    val page = when (val run = screen.run) {
+        PlayScreen.Run.Opening, PlayScreen.Run.Refused -> null
+        is PlayScreen.Run.Playing -> run.page
+    }
+    val underWay = page != null && page.closing == null
+    val title = listOfNotNull(adventure.title, page?.title).joinToString(" — ")
+    DisposableEffect(title) {
+        onTitle(title)
+        onDispose { onTitle(null) }
     }
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),

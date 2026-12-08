@@ -16,10 +16,10 @@ import java.nio.file.Path
 
 /**
  * The game's screens over the adventures in the d6 packs of [storage], their pictures read from it, each run started
- * from the next of [seeds].
+ * from the next of [seeds]; the title the window wears is sent to [onTitle].
  */
 @Composable
-fun Desktop(storage: Path, seeds: SeedSource) {
+fun Desktop(storage: Path, seeds: SeedSource, onTitle: (String?) -> Unit = {}) {
     val content = remember(storage) { d6Adventures(storage, listOf(D6_PACKS)) }
     val pictures = remember(storage) { ReadPictureService(FilePictureSource(storage)) }
     val starts = remember(content, seeds) { StartRunService(content, seeds) }
@@ -29,5 +29,6 @@ fun Desktop(storage: Path, seeds: SeedSource) {
         pictures,
         starts,
         AnswerDecisionService,
+        onTitle,
     )
 }

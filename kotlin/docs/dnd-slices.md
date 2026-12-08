@@ -5486,7 +5486,7 @@ Deviations (D30b, the command line's part, coordinator's decisions 4 and 5; the 
   choice only when it ends with no die rolled. A choice whose check ends the adventure on this roll would be kept by
   one and dropped by the other, so the draws would differ. It needs a session member that tries a choice with the run's
   dice and reports any ending (the engine's).
-- `--smart` is played through the engine's seam (engine plan, section 45): `RandomBot` asks `SuggestAnswer` with its
+- `--smart` is played through the engine's seam (engine plan, section 46): `RandomBot` asks `SuggestAnswer` with its
   own dice before each draw and takes the answer suggested, drawing nothing then, as the old bot took `decidePolicy`
   on a tactical decision instead of a draw; the rest are drawn as ever. `DndSystem.tactical` answers with the policy
   where `isTactical` holds and null elsewhere. `--check` stays refused: no defeat bands are set.

@@ -15,6 +15,7 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.height
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
+import com.yonatankarp.reroll.ui.fixtures.CHOOSE_AN_ADVENTURE
 import com.yonatankarp.reroll.ui.fixtures.LARGER
 import com.yonatankarp.reroll.ui.fixtures.SMALLER
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
@@ -101,6 +102,26 @@ class TextSizeKeysTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `ctrl with plus on the shelf just opened makes the text larger with nothing clicked first`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        settled()
+        val ownSize = shelfHeight()
+        val expected = true
+
+        // When
+        keys { withKeyDown(Key.CtrlLeft) { pressKey(Key.Equals) } }
+        val actual = shelfHeight() > ownSize
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    /** How tall the shelf's heading stands, in dp, which grows with its text. */
+    private fun ComposeUiTest.shelfHeight(): Float =
+        onNodeWithText(CHOOSE_AN_ADVENTURE, useUnmergedTree = true).getUnclippedBoundsInRoot().height.value
 
     /** Begins a run on the old road from the shelf, and gives how tall its first choice stands at the book's own size. */
     private fun ComposeUiTest.onTheRoad(): Float {
