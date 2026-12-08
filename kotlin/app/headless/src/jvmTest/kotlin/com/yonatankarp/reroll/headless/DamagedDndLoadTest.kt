@@ -169,4 +169,16 @@ class DamagedDndLoadTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `an initiative swap by someone not in the order is damaged`() {
+        // Given
+        val expected = THE_DAMAGED_FINDING
+
+        // When
+        val actual = theFindingsLoading { it.with(THE_SWAP, THE_SWAP.replace("\"actor\":\"player\"", "\"actor\":\"nobody\"")) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

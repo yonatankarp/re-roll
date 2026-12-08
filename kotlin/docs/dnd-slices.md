@@ -6532,3 +6532,19 @@ The validator's round on 9d54e54 found fixes 1 and 2 left the same throw one ste
   the largest count and spending past it, each refused as damaged. Mutants, each check back to `check`/`checkNotNull`/`IllegalStateException` (planted together, every failure naming its line): the unknown actor (`DndStateTest`, healing someone not there), healing (`HealingTest`, healing past the largest count), spending (`ResourcesTest`, spending past it), the level refused (`LevelAdvancedTest`), coins (`CoinsTest`); nothing else fails.
 - **The variant's id pinned where it is read.** `FeatureSeen` compared a variant's name and passives only, so reading
   the name as the id passed every module. It now compares the id too. Mutant: the variant's id read as its name (`FeaturesTest`'s Divine Order and `ShippedClassesTest` fail, and only they).
+- **Three tests the validator's mutants passed.** Scores the method does not allow are now pushed onto scores the
+  player chose, not the recommended ones, so resetting them to the recommendation fails it; an increase as the rules
+  shape one (Strength +2, Dexterity +1) of abilities the sage does not raise must give way to the recommendation, so a
+  check of the increase's shape in place of the background's offer fails it; and a swap by an actor not in the order
+  must be damaged, so checking only the ally fails it. `SheetChangeNotOfferedTest` (2 more), `DamagedDndLoadTest` (1
+  more). Mutants: scores reset to the recommendation and the increase checked by its shape (planted together, the two
+  new sheet tests fail, and only they); the swap's actor unchecked (the new swap test, and only it).
+- **Owed, accepted: a stored question's own ids.** A save's waiting question (a resume) reads as saved and is
+  checked only when it is answered, and some answers reach the rules' own checks outside the region where a damaged
+  answer is refused, so the next answer throws out of `Session.answer`. The validator's repros: a `moveTo` question for
+  an actor "nobody" (a lookup that throws NoSuchElementException as the turn's mover is found); a `moveTo` walk to a
+  square no path reaches (an `IllegalStateException` as the walk is worked out); an `initiativeSwap` question for an
+  actor "nobody", whose answer folds a swap the fold's `require` refuses while the step settles, past the catch that
+  turns a refused answer into a refusal. The fix: each resume checks its own ids, and a walk its square, where it is
+  answered, inside the caught region, as the swap's ally already is. Accepted as owed: the app is pre-release, the
+  owner waived save compatibility, and only a hand-edited save holds one.

@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.ability.Ability.Dexterity
 import com.yonatankarp.reroll.dnd.ability.Ability.Strength
 import com.yonatankarp.reroll.dnd.character.WIZARD
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -14,10 +15,17 @@ import kotlin.test.assertEquals
 
 private val NINE_STRENGTH = SheetChange.ChooseIncrease(mapOf(Strength to 9))
 
+/** Strength +2 and Dexterity +1: an increase as the rules shape one, of abilities the sage does not raise. */
+private val STRENGTH_AND_DEXTERITY = SheetChange.ChooseIncrease(mapOf(Strength to 2, Dexterity to 1))
+
 private val SIXTEENS_ACROSS = SheetChange.ChooseScores(scoresOf("16/16/16/16/16/16"))
 
 /** The ready wizard's sheet with the sage's other increase, Wisdom +2 and Intelligence +1, chosen. */
 private fun aWizardWithWisdomRaised(): Sheet = theSheetAfter(readyHero(WIZARD), "increase:wis:2,int:1")
+
+/** The ready wizard's sheet with the first other standard scores it offers chosen in place of the recommended. */
+private fun aWizardWithOtherScores(): Sheet =
+    theSheetAfter(readyHero(WIZARD), theSheetOptionsAfter(readyHero(WIZARD)).first { it.startsWith("scores:") })
 
 /** The sheet asked once [frame] has run. */
 private fun theSheetAfterRunning(frame: DndFrame): Sheet {
@@ -83,6 +91,31 @@ class SheetChangeNotOfferedTest {
     fun `scores the method does not allow, pushed as a stored step, leave the sheet as it was`() {
         // Given
         val expected = aWizardWithWisdomRaised()
+
+        // When
+        val actual = theSheetAfterRunning(DndFrame.ChangeSheet(expected, SIXTEENS_ACROSS))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an increase of abilities the background does not raise, pushed as a stored step, gives way to the recommended one`() {
+        // Given
+        val expected = theHeroMadeBy(readyHero(WIZARD))
+
+        // When
+        val actual =
+            theHeroAccepting(theSheetAfterRunning(DndFrame.ChangeSheet(aWizardWithWisdomRaised(), STRENGTH_AND_DEXTERITY)))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `scores the method does not allow, pushed onto scores the player chose, keep the scores chosen`() {
+        // Given
+        val expected = aWizardWithOtherScores()
 
         // When
         val actual = theSheetAfterRunning(DndFrame.ChangeSheet(expected, SIXTEENS_ACROSS))
