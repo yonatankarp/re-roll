@@ -237,6 +237,7 @@ classDiagram
     class `Invocation` {
         +asks: List#lt;CharacterClass.Choice#gt;
         +feature: Feature
+        +plays: Boolean
         +prerequisite: Invocation.Prerequisite
         +tells: Boolean
     }

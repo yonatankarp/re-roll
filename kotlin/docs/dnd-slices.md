@@ -5749,7 +5749,9 @@ and `oracle-dnd-d30i-companion-{14,61}.out` with `companion-14`'s and `companion
   Book of Shadows' cantrips is told apart by another id; the Magician's key is the old game's.
 - Owed: what the level-1 invocations do is told, not played (Armor of Shadows' AC formula, Eldritch Mind's advantage on
   Concentration, Pact of the Blade's weapon, Pact of the Chain's familiar and its attack), so taking one changes nothing
-  in a fight and offers no turn option. Picks changed after a rest (the Tome's `shortRest`, the class's `options:
+  in a fight and offers no turn option. An invocation whose taking plays nothing (its feature does nothing played and
+  it asks no picks) is offered marked " (story only)", by the rules and the view, as D30d marks spells; of the five,
+  only Pact of the Tome is unmarked. It is a label only: offers and draws are unchanged. Picks changed after a rest (the Tome's `shortRest`, the class's `options:
   levelUp`), Lessons of the First Ones' origin feat, the Sorcerer's Metamagic and other option keys the old game read
   (`maneuvers`, `metamagic`), and variants granted by a subclass level are not asked yet.
 - Mutation: `d30i/mutate-dnd-d30i.py` (`mutants-d30i-{1,2,3,4}.out`), 48 and a control against the slice's own test

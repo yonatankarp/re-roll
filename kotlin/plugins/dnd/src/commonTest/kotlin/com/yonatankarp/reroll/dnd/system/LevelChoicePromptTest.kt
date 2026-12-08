@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.character.MAGICIAN_CANTRIP
 import com.yonatankarp.reroll.dnd.character.Pick
 import com.yonatankarp.reroll.dnd.character.TAKING_ELDRITCH_MIND
+import com.yonatankarp.reroll.dnd.character.TAKING_PACT_OF_THE_TOME
 import com.yonatankarp.reroll.dnd.character.TOME_CANTRIPS
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
@@ -142,7 +143,19 @@ class LevelChoicePromptTest {
     @Test
     fun `an invocation is offered under its feature's id, named for it`() {
         // Given
-        val expected = listOf(Option(Option.Id("srd52:feature/warlock-eldritch-mind"), "Eldritch Mind"))
+        val expected = listOf(Option(Option.Id("srd52:feature/warlock-pact-of-the-tome"), "Pact of the Tome"))
+
+        // When
+        val actual = askedAt(CharacterClass.Choice.Invocations(1, emptyList()), listOf(Pick.Invocation(TAKING_PACT_OF_THE_TOME))).options
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an invocation whose taking plays nothing is offered marked for the story only`() {
+        // Given
+        val expected = listOf(Option(Option.Id("srd52:feature/warlock-eldritch-mind"), "Eldritch Mind (story only)"))
 
         // When
         val actual = askedAt(CharacterClass.Choice.Invocations(1, emptyList()), listOf(Pick.Invocation(TAKING_ELDRITCH_MIND))).options

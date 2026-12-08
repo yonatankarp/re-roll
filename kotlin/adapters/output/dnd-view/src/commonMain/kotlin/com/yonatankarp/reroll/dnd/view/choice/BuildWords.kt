@@ -16,7 +16,7 @@ import com.yonatankarp.reroll.dnd.view.words.words
 internal class BuildWords(private val names: Names) {
     /**
      * A subclass, a spell with its level unless a cantrip, marked when the rules don't cast it, a skill, a weapon, a feat,
-     * a feature's variant, or an invocation.
+     * a feature's variant, or an invocation, marked when it plays nothing.
      */
     fun of(pick: Pick): String = when (pick) {
         is Pick.Subclass -> pick.subclass.name
@@ -31,7 +31,7 @@ internal class BuildWords(private val names: Names) {
         is Pick.Mastery -> names.nameOf(pick.weapon)
         is Pick.FightingStyle -> names.nameOf(pick.feat.id.content)
         is Pick.Variant -> pick.variant.name
-        is Pick.Invocation -> pick.invocation.feature.name
+        is Pick.Invocation -> pick.invocation.feature.name + (if (pick.invocation.plays) "" else " (story only)")
     }
 
     /** A skill, a lineage, an origin feat, or the ability a character casts its spells with. */

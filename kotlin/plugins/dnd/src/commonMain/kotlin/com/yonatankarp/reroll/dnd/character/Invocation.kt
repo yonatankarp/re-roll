@@ -14,6 +14,12 @@ import com.yonatankarp.reroll.dnd.spellcasting.StorySpell
 class Invocation(val feature: Feature, val prerequisite: Prerequisite, val tells: Boolean, asks: List<CharacterClass.Choice>) {
     val asks: List<CharacterClass.Choice> = asks.toList()
 
+    /**
+     * Whether taking it does anything the rules play: its feature does something all the time or can be used, or it
+     * asks picks of its own; one that does nothing is taken for the story only.
+     */
+    val plays: Boolean get() = feature.passives.isNotEmpty() || feature.activations.isNotEmpty() || asks.isNotEmpty()
+
     override fun equals(other: Any?): Boolean = other is Invocation && other.feature.id == feature.id
 
     override fun hashCode(): Int = feature.id.hashCode()

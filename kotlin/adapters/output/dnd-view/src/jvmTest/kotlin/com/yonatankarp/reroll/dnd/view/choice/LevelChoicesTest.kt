@@ -154,10 +154,10 @@ class LevelChoicesTest {
     }
 
     @Test
-    fun `an invocation is offered by its feature's name`() {
+    fun `an invocation is offered by its feature's name, marked when taking it plays nothing`() {
         // Given
         val expected = listOf(
-            "srd52:feature/warlock-eldritch-mind" to "Eldritch Mind",
+            "srd52:feature/warlock-eldritch-mind" to "Eldritch Mind (story only)",
             "srd52:feature/warlock-pact-of-the-tome" to "Pact of the Tome",
         )
 

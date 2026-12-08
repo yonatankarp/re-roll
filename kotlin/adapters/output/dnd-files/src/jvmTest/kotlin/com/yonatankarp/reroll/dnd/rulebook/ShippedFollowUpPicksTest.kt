@@ -172,4 +172,21 @@ class ShippedFollowUpPicksTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `of the five invocations a warlock may first take, only pact of the tome plays anything yet`() {
+        // Given
+        val expected = listOf(
+            "armor-of-shadows" to false, "eldritch-mind" to false, "pact-of-the-blade" to false, "pact-of-the-chain" to false,
+            "pact-of-the-tome" to true,
+        )
+
+        // When
+        val actual = invocationsOf(companionOf("companion-33").levels.first().characterClass).from
+            .filter { it.prerequisite.level == null }
+            .map { it.feature.id.content.name.removePrefix("warlock-") to it.plays }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
