@@ -11,9 +11,10 @@ import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.ui.frame.LocalWidthClass
 import com.yonatankarp.reroll.ui.frame.holderScope
+import kotlin.coroutines.CoroutineContext
 
 /**
- * The setup of a new run of [adventure] as the frame shows it: its holder over [settingsFor] and [readPicture], drawn
+ * The setup of a new run of [adventure] as the frame shows it: its holder over [settingsFor] and [readPicture], its work done on [worker], drawn
  * at the frame's width class, sending up the options chosen as the run begins ([onBegin]) and the way back ([onBack]).
  */
 @Composable
@@ -21,11 +22,12 @@ fun SetupRoute(
     adventure: AdventureCard,
     settingsFor: SettingsFor,
     readPicture: ReadPicture,
+    worker: CoroutineContext,
     onBegin: (Map<SystemSetting.Id, Option.Id>) -> Unit,
     onBack: () -> Unit,
 ) {
     val scope = holderScope()
-    val holder = viewModel { SetupHolder(adventure, settingsFor, readPicture, scope()) }
+    val holder = viewModel { SetupHolder(adventure, settingsFor, readPicture, scope(), worker) }
     val screen by holder.screen.collectAsState()
     Setup(screen, LocalWidthClass.current, holder::choose, onBegin, onBack)
 }

@@ -13,12 +13,13 @@ import com.yonatankarp.reroll.application.port.input.save.ListedSave
 import com.yonatankarp.reroll.ui.frame.LocalWidthClass
 import com.yonatankarp.reroll.ui.frame.holderScope
 import kotlinx.datetime.TimeZone
+import kotlin.coroutines.CoroutineContext
 import kotlin.time.Clock
 
 /**
  * The shelf as the frame shows it: its holder over [listAdventures], [readPicture] and [listSaves], the saves listed
  * afresh each time the shelf is shown, the one to continue told by when it was kept as [clock] and [zone] have it,
- * drawn at the frame's width class, sending up the adventure picked ([onPick]), the save to continue ([onContinue]) and
+ * its work done on [worker], drawn at the frame's width class, sending up the adventure picked ([onPick]), the save to continue ([onContinue]) and
  * the way to the saved games ([onSaves]).
  */
 @Composable
@@ -28,12 +29,13 @@ fun ShelfRoute(
     listSaves: ListSaves,
     clock: Clock,
     zone: TimeZone,
+    worker: CoroutineContext,
     onPick: (AdventureCard) -> Unit,
     onContinue: (ListedSave.Kept) -> Unit,
     onSaves: () -> Unit,
 ) {
     val scope = holderScope()
-    val holder = viewModel { ShelfHolder(listAdventures, readPicture, listSaves, scope(), clock = clock, zone = zone) }
+    val holder = viewModel { ShelfHolder(listAdventures, readPicture, listSaves, scope(), worker, clock, zone) }
     val screen by holder.screen.collectAsState()
     LaunchedEffect(holder) { holder.showSaves() }
     Shelf(screen, LocalWidthClass.current, holder::filter, onPick, onContinue, onSaves)

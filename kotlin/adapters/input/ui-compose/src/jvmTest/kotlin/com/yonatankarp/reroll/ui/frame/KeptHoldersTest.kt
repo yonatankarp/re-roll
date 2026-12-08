@@ -43,7 +43,8 @@ class KeptHoldersTest {
 
         // When
         with(back) { pressBack() }
-        waitUntil { shows(titleOf(THE_OLD_ROAD)) }
+        // The setup names the adventure too, so the shelf is only back once the setup has gone.
+        waitUntil { !shows(BEGIN) && shows(titleOf(THE_OLD_ROAD)) }
         val actual = listing.askedOn.size
 
         // Then
