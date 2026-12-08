@@ -125,10 +125,14 @@ classDiagram
     }
     class `SystemView`~S : SystemState, F : SystemFrame, R : Resume#lt;F#gt;, V : SystemEvent~ {
         <<interface>>
+        +card(pending: Pending#lt;F, R#gt;, state: S) Card?
         +choices(pending: Pending#lt;F, R#gt;, state: S)* List#lt;ChoiceGroup#gt;
+        +creation(pending: Pending#lt;F, R#gt;, state: S) Creation?
         +line(occurrence: Occurrence#lt;V#gt;, before: S)* String?
         +party(state: S)* List#lt;Sheet#gt;
         +playerDied(state: S)* Boolean
+        +roll(occurrence: Occurrence#lt;V#gt;, before: S) Roll?
+        +shop(pending: Pending#lt;F, R#gt;, state: S) Shop?
     }
     class `ThisMachine` {
         <<interface>>

@@ -6,6 +6,18 @@ The classes of `com.yonatankarp.reroll.application.port.input.shown`, in `reroll
 
 ```mermaid
 classDiagram
+    class `Card` {
+        <<data>>
+        +footer: String?
+        +icon: Card.Icon?
+        +invoke(title: String, icon: Card.Icon?, lines: List#lt;String#gt;, footer: String?)$ Card
+        +lines: List#lt;String#gt;
+        +title: String
+    }
+    class `Card.Icon` {
+        <<enum>>
+        Coin
+    }
     class `ChoiceGroup` {
         <<data>>
         +choices: List#lt;ChoiceGroup.Choice#gt;
@@ -17,6 +29,119 @@ classDiagram
         +detail: String?
         +label: String
         +option: Option.Id
+    }
+    class `Creation` {
+        <<data>>
+        +choices: List#lt;Creation.Choice#gt;
+        +doors: List#lt;Creation.Door#gt;
+        +groups: List#lt;Creation.Group#gt;
+        +heading: String
+        +hero: Creation.Hero?
+        +intro: String?
+        +invoke(steps: List#lt;Creation.Step#gt;, heading: String, intro: String?, layout: Creation.Layout, choices: List#lt;Creation.Choice#gt;, summary: List#lt;Sheet.Row#gt;, doors: List#lt;Creation.Door#gt;, groups: List#lt;Creation.Group#gt;, steppers: Creation.Steppers?, hero: Creation.Hero?, review: List#lt;Creation.Review#gt;, next: Creation.Next?)$ Creation
+        +layout: Creation.Layout
+        +next: Creation.Next?
+        +review: List#lt;Creation.Review#gt;
+        +steppers: Creation.Steppers?
+        +steps: List#lt;Creation.Step#gt;
+        +summary: List#lt;Sheet.Row#gt;
+    }
+    class `Creation.Choice` {
+        <<data>>
+        +detail: String?
+        +label: String
+        +option: Option.Id
+        +recommended: Boolean
+        +selected: Boolean
+        +summary: String?
+    }
+    class `Creation.Door` {
+        <<data>>
+        +answer: Option.Id?
+        +choices: List#lt;Creation.Choice#gt;
+        +invoke(label: String, summary: String, answer: Option.Id?, choices: List#lt;Creation.Choice#gt;, question: Creation.Question?)$ Creation.Door
+        +label: String
+        +question: Creation.Question?
+        +summary: String
+    }
+    class `Creation.Group` {
+        <<data>>
+        +choices: List#lt;Creation.Choice#gt;
+        +folded: Boolean
+        +invoke(title: String, note: String?, layout: Creation.Group.Layout, choices: List#lt;Creation.Choice#gt;, folded: Boolean)$ Creation.Group
+        +layout: Creation.Group.Layout
+        +note: String?
+        +title: String
+    }
+    class `Creation.Group.Layout` {
+        <<enum>>
+        Cards
+        Chips
+    }
+    class `Creation.Hero` {
+        <<data>>
+        +abilities: List#lt;Sheet.Row#gt;
+        +invoke(title: String, subtitle: String, numbers: List#lt;Sheet.Row#gt;, abilities: List#lt;Sheet.Row#gt;, strengths: List#lt;String#gt;)$ Creation.Hero
+        +numbers: List#lt;Sheet.Row#gt;
+        +strengths: List#lt;String#gt;
+        +subtitle: String
+        +title: String
+    }
+    class `Creation.Layout` {
+        <<enum>>
+        Cards
+        List
+    }
+    class `Creation.Next` {
+        <<data>>
+        +answer: Option.Id
+        +label: String
+    }
+    class `Creation.Question` {
+        <<data>>
+        +answers: List#lt;Creation.Question.Answer#gt;
+        +invoke(prompt: String, answers: List#lt;Creation.Question.Answer#gt;)$ Creation.Question
+        +prompt: String
+    }
+    class `Creation.Question.Answer` {
+        <<data>>
+        +choices: List#lt;Creation.Choice#gt;
+        +invoke(label: String, summary: String, choices: List#lt;Creation.Choice#gt;)$ Creation.Question.Answer
+        +label: String
+        +summary: String
+    }
+    class `Creation.Review` {
+        <<data>>
+        +change: Option.Id?
+        +label: String
+        +value: String
+    }
+    class `Creation.Step` {
+        <<data>>
+        +answer: Option.Id?
+        +status: Creation.Step.Status
+        +title: String
+    }
+    class `Creation.Step.Status` {
+        <<enum>>
+        Done
+        Current
+        Todo
+    }
+    class `Creation.Steppers` {
+        <<data>>
+        +invoke(title: String, note: String, rows: List#lt;Creation.Steppers.Stepper#gt;)$ Creation.Steppers
+        +note: String
+        +rows: List#lt;Creation.Steppers.Stepper#gt;
+        +title: String
+    }
+    class `Creation.Steppers.Stepper` {
+        <<data>>
+        +label: String
+        +minus: Option.Id?
+        +note: String?
+        +plus: Option.Id?
+        +value: String
     }
     class `Lead` {
         <<data>>
@@ -38,22 +163,104 @@ classDiagram
         Scene
         Event
     }
+    class `Roll` {
+        <<data>>
+        +actor: String
+        +label: String
+        +math: String
+        +outcome: Roll.Outcome
+    }
+    class `Roll.Outcome` {
+        <<enum>>
+        Success
+        Failure
+        None
+    }
     class `Sheet` {
         <<data>>
         +actor: ActorId
-        +invoke(actor: ActorId, title: String, subtitle: String?, summary: List#lt;Sheet.Row#gt;, tags: List#lt;String#gt;)$ Sheet
+        +invoke(actor: ActorId, title: String, subtitle: String?, summary: List#lt;Sheet.Row#gt;, tags: List#lt;String#gt;, sections: List#lt;Sheet.Section#gt;)$ Sheet
+        +sections: List#lt;Sheet.Section#gt;
         +subtitle: String?
         +summary: List#lt;Sheet.Row#gt;
         +tags: List#lt;String#gt;
         +title: String
     }
+    class `Sheet.Answer` {
+        <<data>>
+        +hint: String?
+        +label: String
+        +offered: Boolean
+        +option: Option.Id
+    }
     class `Sheet.Row` {
         <<data>>
+        +answer: Sheet.Answer?
+        +detail: String?
         +label: String
+        +marked: Boolean
+        +note: String?
         +value: String
     }
+    class `Sheet.Section` {
+        <<data>>
+        +invoke(title: String, layout: Sheet.Section.Layout, mark: String?, rows: List#lt;Sheet.Row#gt;)$ Sheet.Section
+        +layout: Sheet.Section.Layout
+        +mark: String?
+        +rows: List#lt;Sheet.Row#gt;
+        +title: String
+    }
+    class `Sheet.Section.Layout` {
+        <<enum>>
+        List
+        Boxes
+        Marks
+    }
+    class `Shop` {
+        <<data>>
+        +buy: List#lt;Shop.Ware#gt;
+        +invoke(merchant: String, purse: String, buy: List#lt;Shop.Ware#gt;, sell: List#lt;Shop.Ware#gt;, leave: Option.Id)$ Shop
+        +leave: Option.Id
+        +merchant: String
+        +purse: String
+        +sell: List#lt;Shop.Ware#gt;
+    }
+    class `Shop.Ware` {
+        <<data>>
+        +name: String
+        +note: String?
+        +option: Option.Id?
+        +price: String
+        +summary: String
+    }
+    `Card` *-- `Card.Icon` : icon
     `ChoiceGroup` *-- `ChoiceGroup.Choice` : choices
+    `Creation.Door` --> `Creation.Choice` : choices
+    `Creation.Door` --> `Creation.Question` : question
+    `Creation.Group` *-- `Creation.Group.Layout` : layout
+    `Creation.Group` --> `Creation.Choice` : choices
+    `Creation.Hero` --> `Sheet.Row` : abilities, numbers
+    `Creation.Question.Answer` --> `Creation.Choice` : choices
+    `Creation.Question` *-- `Creation.Question.Answer` : answers
+    `Creation.Step` *-- `Creation.Step.Status` : status
+    `Creation.Steppers` *-- `Creation.Steppers.Stepper` : rows
+    `Creation` *-- `Creation.Choice` : choices
+    `Creation` *-- `Creation.Door` : doors
+    `Creation` *-- `Creation.Group` : groups
+    `Creation` *-- `Creation.Hero` : hero
+    `Creation` *-- `Creation.Layout` : layout
+    `Creation` *-- `Creation.Next` : next
+    `Creation` *-- `Creation.Review` : review
+    `Creation` *-- `Creation.Step` : steps
+    `Creation` *-- `Creation.Steppers` : steppers
+    `Creation` --> `Sheet.Row` : summary
     `Lead` *-- `Lead.Clue` : clues
     `Line` *-- `Line.Kind` : kind
+    `Roll` *-- `Roll.Outcome` : outcome
+    `Sheet.Row` --> `Sheet.Answer` : answer
+    `Sheet.Section` *-- `Sheet.Section.Layout` : layout
+    `Sheet.Section` --> `Sheet.Row` : rows
     `Sheet` *-- `Sheet.Row` : summary
+    `Sheet` *-- `Sheet.Section` : sections
+    `Shop` *-- `Shop.Ware` : buy, sell
 ```

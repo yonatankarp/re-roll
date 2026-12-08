@@ -256,7 +256,7 @@ the driving ports and the kernel types they name.
 | `reroll-domain/kernel`, `reroll-domain/story`, `reroll-fixtures/system-d6` | built at `e226e90` | slices 1 to 15, [sections 15 to 21](engine-slices.md#15-slice-9-in-detail) |
 | `reroll-plugins/dnd` | built on `claude/kotlin-dnd-rules`, D1 to D26b, D27, D28a and D28b; not on `main`; `DndSystem` implements `GameSystem` (D13) | [D&D slices][dslices]; [phase 3][dphase3] |
 | `reroll-domain/run` | built: `run.state` (slice 16), `run.start` (slice 17), `run.turn`: settling (slice 18), answering and the start (slice 19), the system's own turns (slice 20), and `run.log` (slice 21); `api` on `reroll-domain/story` | [16][p16] to [21][p21] |
-| `reroll-application/port`, `reroll-application/usecase` | built in part: playing (slice 22) and saves (slice 23). `reroll-application/port` holds `application.port.input` (`play`, `content`, `save`, and `shown`, the views a session carries: U7) and `application.port.output`, `api` on `reroll-domain/run`; `reroll-application/usecase` holds `application.usecase`, `api` on `reroll-application/port`, and the tests of both. Two modules since slice 30's validator round, so that no adapter can depend on the use cases: the adapters depend on `reroll-application/port`, and only `reroll-app/` modules on `reroll-application/usecase`. `Session`'s `standsIn`, `visited` and `scenes` (slice 30) are built, for the bot's report, and its `lines`, `choices`, `party` and `playerDied` (U7), filled through the driven port `SystemView`, and its `endsEarly`, `ending` and `picture` (U2) and `sceneTitle` (U2b), the last three through the driven port's `Presentation`; `application.port.input.picture` (U2) holds `ReadPicture`, `PicturePath` and `Picture`, named by both `play` and `content`; `Session`'s `ambience` and `reading` (U5, engine section 49) through `Presentation` too, and `application.port.input.sound` (U5) holds `ReadSound`, `SoundPath`, `Sound` and `Ambience`, read through the driven port `SoundSource`; `application.port.input.update` (U6) holds `CheckForUpdate` and `InstallUpdate` with what they give, and the driven ports `ReleaseSource` and `ThisMachine` sit in `application.port.output`; the session layer (Later) is not | [22][p22], [23][p23], [31][p31], [U7][u7] |
+| `reroll-application/port`, `reroll-application/usecase` | built in part: playing (slice 22) and saves (slice 23). `reroll-application/port` holds `application.port.input` (`play`, `content`, `save`, and `shown`, the views a session carries: U7) and `application.port.output`, `api` on `reroll-domain/run`; `reroll-application/usecase` holds `application.usecase`, `api` on `reroll-application/port`, and the tests of both. Two modules since slice 30's validator round, so that no adapter can depend on the use cases: the adapters depend on `reroll-application/port`, and only `reroll-app/` modules on `reroll-application/usecase`. `Session`'s `standsIn`, `visited` and `scenes` (slice 30) are built, for the bot's report, and its `lines`, `choices`, `party` and `playerDied` (U7), and `card`, `shop`, `creation` and `rolls` with the party's sheet sections (U8a, engine section 51), filled through the driven port `SystemView`, and its `endsEarly`, `ending` and `picture` (U2) and `sceneTitle` (U2b), the last three through the driven port's `Presentation`; `application.port.input.picture` (U2) holds `ReadPicture`, `PicturePath` and `Picture`, named by both `play` and `content`; `Session`'s `ambience` and `reading` (U5, engine section 49) through `Presentation` too, and `application.port.input.sound` (U5) holds `ReadSound`, `SoundPath`, `Sound` and `Ambience`, read through the driven port `SoundSource`; `application.port.input.update` (U6) holds `CheckForUpdate` and `InstallUpdate` with what they give, and the driven ports `ReleaseSource` and `ThisMachine` sit in `application.port.output`; the session layer (Later) is not | [22][p22], [23][p23], [31][p31], [U7][u7] |
 | `reroll-adapters/output/content-yaml` | built: `yaml.plugin` (slice 24), the scan of plugin roots and the manifests read from YAML, with snakeyaml-engine-kmp; `yaml.content` (slice 25), a run's content entries read through the rule system's `SystemFiles` into the kernel's `Library`; `yaml.adventure` (slice 26a), an adventure's story files read into its parts, the system's own read through its `StoryFiles`, and put together by the story's `Adventure.of`; `yaml.run` (slice 26b), `YamlContentSource`, the application's `ContentSource`: a run's plugins chosen, a refused choice told, and each adventure that opens set out once at the table its wiring makes, handed all the content of its run and free to refuse it; JVM file access. Slice 33: `Decoded.Read`'s `NotPlayedYet` pieces of entries and of story parts whose rest plays as written, told in `Content.Read.notPlayed`, refusing nothing (a story part the system cannot play at all is refused, and the system's rulebook builder leaves unplayed entries out or refuses the run), and `Content.Read.entries`, by the run's precedence (a manifest's `precedence:` kept, `SystemFiles.rank`). U1: `yaml.adventure`'s cards, read laxly from each `adventure.yaml`, and `yaml.art`, the covers the plugins' `assets/index.json` tag and `FilePictureSource`, the application's `PictureSource`, which reads no file outside the content folder. U2: each scene's title and art kept beside its story as a `Presentation` (`Content.Read.presentations`), handed to the table. U5: the sound each scene's text is heard with (the one it names, else the one its words suggest, else its place's) and where each text's recorded reading is kept, named by its hash, in the `Presentation` too, and `yaml.sound`, `FileSoundSource`, the application's `SoundSource`, which reads no file outside the content folder. It depends on `reroll-domain/kernel`, `reroll-domain/story` and `reroll-application/port` | [24][p24], [25][p25], [26][p26], [33][p33] |
 | `reroll-adapters/output/save-json` | built (slice 28; JSON only since slice 32): `json.save`, `JsonSaveFormat`, the application's `SaveFormat` for one rule system, the JSON encoding of the save's records (`StoredSaves`) with kotlinx-serialization-json's tree (no compiler plugin), its format version, and the refusals only a text meets; `json.store`, `FileSaveStore`, the application's `SaveStore` as files, on the JVM. `api` on `reroll-application/port` and `reroll-adapters/output/save`; the JSON library is `implementation`, part of no seam | [28][p28], [32][p32] |
 | `reroll-adapters/output/github-releases` | built (U6): `github.release`, `GitHubReleases`, the application's `ReleaseSource` over HTTPS with the JDK's client, `latestOf`, the newest release read from its `latest.json` with kotlinx-serialization-json's tree (anything that is not one a `Latest.Failed`, never an exception), and `ReleaseKey`, the public half of the release key, checking `latest.json`'s Ed25519 signature with the JDK's own Ed25519; each fetch bounded in size and time and made only to GitHub's hosts over HTTPS, redirects followed by hand. `api` on `reroll-application/port`; the JSON library is `implementation` | [U6 in detail][u6] |
@@ -1056,7 +1056,7 @@ flowchart BT
     app_in_content["application.port.input.content<br/>package · built<br/>what there is to play: AdventureCard, Offered, Started; the use cases ListAdventures, SettingsFor, StartRun"]
     app_in_save["application.port.input.save<br/>package · built<br/>keeping runs: SaveName, Saved, Restored, SaveCard, ListedSave, Deleted; the use cases SaveRun, LoadRun, Autosave, ListSaves, DeleteSave"]
     app_in_sound["application.port.input.sound<br/>package · built (U5)<br/>a content sound and a scene's: SoundPath, Sound, Ambience; the use case ReadSound"]
-    app_in_shown["application.port.input.shown<br/>package · built (U7)<br/>what a session shows: Line, ChoiceGroup, Sheet"]
+    app_in_shown["application.port.input.shown<br/>package · built (U7, U8a)<br/>what a session shows: Line, ChoiceGroup, Sheet, Card, Shop, Creation, Roll"]
     app_out["application.port.output<br/>package · built<br/>what the application needs: ContentSource, PictureSource, SoundSource, Opened, SeedSource, SaveStore, SaveFormat, SystemView, Presentation"]
     app_uc["application.usecase<br/>package · built<br/>the use cases' implementations, …Service; BoundTable, BoundSession"]
 
@@ -2374,6 +2374,7 @@ classDiagram
         ~lines(tellings: List#lt;Telling#lt;S, V#gt;#gt;) List#lt;Line#gt;
         +load(text: SavedText) Loaded
         ~presentation: Presentation
+        ~rolls(tellings: List#lt;Telling#lt;S, V#gt;#gt;) List#lt;Roll#gt;
         ~saves: SaveFormat#lt;S, F, R, E, V#gt;
         +settings: List#lt;SystemSetting#gt;
         +start(seed: Seed, settings: Map#lt;SystemSetting.Id, Option.Id#gt;) Session
@@ -2598,7 +2599,9 @@ classDiagram
         +adventure: PluginId
         +ambience: Ambience
         +answer(option: Option.Id)* Answered
+        +card: Card?
         +choices: List#lt;ChoiceGroup#gt;
+        +creation: Creation?
         +ended: EndReason?
         +ending: String?
         +endsEarly: Set#lt;Option.Id#gt;
@@ -2611,11 +2614,13 @@ classDiagram
         +playerDied: Boolean
         +reading: SoundPath?
         +replayed()* Replayed
+        +rolls: List#lt;List#lt;Roll#gt;#gt;
         +saved()* SavedText
         +scene: String?
         +sceneTitle: String?
         +scenes: List#lt;Scene.Id#gt;
         +seed: Seed
+        +shop: Shop?
         +standsIn: Scene.Id?
         +story: List#lt;Line#gt;
         +suggested(dice: Dice)* Option.Id?
@@ -2625,16 +2630,42 @@ classDiagram
     class `Sheet` {
         <<data>>
         +actor: ActorId
-        +invoke(actor: ActorId, title: String, subtitle: String?, summary: List#lt;Sheet.Row#gt;, tags: List#lt;String#gt;)$ Sheet
+        +invoke(actor: ActorId, title: String, subtitle: String?, summary: List#lt;Sheet.Row#gt;, tags: List#lt;String#gt;, sections: List#lt;Sheet.Section#gt;)$ Sheet
+        +sections: List#lt;Sheet.Section#gt;
         +subtitle: String?
         +summary: List#lt;Sheet.Row#gt;
         +tags: List#lt;String#gt;
         +title: String
     }
+    class `Sheet.Answer` {
+        <<data>>
+        +hint: String?
+        +label: String
+        +offered: Boolean
+        +option: Option.Id
+    }
     class `Sheet.Row` {
         <<data>>
+        +answer: Sheet.Answer?
+        +detail: String?
         +label: String
+        +marked: Boolean
+        +note: String?
         +value: String
+    }
+    class `Sheet.Section` {
+        <<data>>
+        +invoke(title: String, layout: Sheet.Section.Layout, mark: String?, rows: List#lt;Sheet.Row#gt;)$ Sheet.Section
+        +layout: Sheet.Section.Layout
+        +mark: String?
+        +rows: List#lt;Sheet.Row#gt;
+        +title: String
+    }
+    class `Sheet.Section.Layout` {
+        <<enum>>
+        List
+        Boxes
+        Marks
     }
     class `StartRun` {
         <<interface>>
@@ -2654,10 +2685,14 @@ classDiagram
     }
     class `SystemView`~S : SystemState, F : SystemFrame, R : Resume#lt;F#gt;, V : SystemEvent~ {
         <<interface>>
+        +card(pending: Pending#lt;F, R#gt;, state: S) Card?
         +choices(pending: Pending#lt;F, R#gt;, state: S)* List#lt;ChoiceGroup#gt;
+        +creation(pending: Pending#lt;F, R#gt;, state: S) Creation?
         +line(occurrence: Occurrence#lt;V#gt;, before: S)* String?
         +party(state: S)* List#lt;Sheet#gt;
         +playerDied(state: S)* Boolean
+        +roll(occurrence: Occurrence#lt;V#gt;, before: S) Roll?
+        +shop(pending: Pending#lt;F, R#gt;, state: S) Shop?
     }
     class `Table` {
         <<interface>>
@@ -2726,7 +2761,11 @@ classDiagram
     `Session` --> `ChoiceGroup` : choices
     `Session` --> `Line` : lines, story
     `Session` --> `Sheet` : party
+    `Sheet.Row` --> `Sheet.Answer` : answer
+    `Sheet.Section` *-- `Sheet.Section.Layout` : layout
+    `Sheet.Section` --> `Sheet.Row` : rows
     `Sheet` *-- `Sheet.Row` : summary
+    `Sheet` *-- `Sheet.Section` : sections
     `StartRunService` --> `ContentSource` : content
     `StartRunService` --> `SeedSource` : seeds
     `Started.Playing` --> `Session` : session
@@ -3111,7 +3150,9 @@ classDiagram
         +adventure: PluginId
         +ambience: Ambience
         +answer(option: Option.Id)* Answered
+        +card: Card?
         +choices: List#lt;ChoiceGroup#gt;
+        +creation: Creation?
         +ended: EndReason?
         +ending: String?
         +endsEarly: Set#lt;Option.Id#gt;
@@ -3124,11 +3165,13 @@ classDiagram
         +playerDied: Boolean
         +reading: SoundPath?
         +replayed()* Replayed
+        +rolls: List#lt;List#lt;Roll#gt;#gt;
         +saved()* SavedText
         +scene: String?
         +sceneTitle: String?
         +scenes: List#lt;Scene.Id#gt;
         +seed: Seed
+        +shop: Shop?
         +standsIn: Scene.Id?
         +story: List#lt;Line#gt;
         +suggested(dice: Dice)* Option.Id?
@@ -3292,7 +3335,9 @@ classDiagram
         +adventure: PluginId
         +ambience: Ambience
         +answer(option: Option.Id)* Answered
+        +card: Card?
         +choices: List#lt;ChoiceGroup#gt;
+        +creation: Creation?
         +ended: EndReason?
         +ending: String?
         +endsEarly: Set#lt;Option.Id#gt;
@@ -3305,11 +3350,13 @@ classDiagram
         +playerDied: Boolean
         +reading: SoundPath?
         +replayed()* Replayed
+        +rolls: List#lt;List#lt;Roll#gt;#gt;
         +saved()* SavedText
         +scene: String?
         +sceneTitle: String?
         +scenes: List#lt;Scene.Id#gt;
         +seed: Seed
+        +shop: Shop?
         +standsIn: Scene.Id?
         +story: List#lt;Line#gt;
         +suggested(dice: Dice)* Option.Id?
