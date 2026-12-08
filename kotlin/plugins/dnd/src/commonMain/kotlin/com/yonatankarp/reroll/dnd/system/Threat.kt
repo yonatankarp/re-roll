@@ -72,7 +72,7 @@ private fun castDamage(caster: Actor, spell: Spell, foes: List<Actor>, rulebook:
             is Spell.Resolution.Save.OnFail.Damages -> {
                 val damage = caster.saveDamageOf(spell)
                 val onSuccess = caster.savedDamageOf(spell)
-                foes.sumOf { likelySaveDamage(caster, it, resolves.ability, damage, onSuccess, rulebook, reckoning) } / foes.size
+                foes.sumOf { likelySaveDamage(caster, it, resolves.ability, damage, onSuccess, rulebook, reckoning, spell.id) } / foes.size
             }
             is Spell.Resolution.Save.OnFail.Afflicts -> 0.0
         }
@@ -102,11 +102,12 @@ internal fun likelySaveDamage(
     onSuccess: SavedDamage,
     rulebook: Rulebook,
     reckoning: Reckoning = Reckoning.Likely,
+    spell: Spell.Id? = null,
 ): Double {
     val numbers = caster.numbers(rulebook)
     val saved = when (reckoning) {
         Reckoning.Sure -> 0.0
-        Reckoning.Likely, Reckoning.Free -> target.saveChance(ability, numbers.spellSaveDc, rulebook)
+        Reckoning.Likely, Reckoning.Free -> target.saveChance(ability, caster.spellSaveDc(spell, rulebook), rulebook)
     }
     val dealt = target.damageResponse(rulebook).takenOnAverage(damage.amount.doubledAverage(numbers) / 2.0, damage.type)
     return (1 - saved) * dealt + saved * onSuccess.keptOnAverage(dealt)
@@ -163,7 +164,7 @@ internal fun DndState.likelyDamage(
     reckoning: Reckoning = Reckoning.Likely,
 ): Double {
     val attack = action.attack
-    val edge = likelyEdge(attacker, target, attack, rulebook)
+    val edge = likelyEdge(attacker, target, action, rulebook)
     val hit = when (reckoning) {
         Reckoning.Sure -> 1.0
         Reckoning.Likely, Reckoning.Free -> hitChance(attacker, target, action, rulebook)
@@ -189,7 +190,7 @@ internal fun DndState.hitChance(attacker: Actor, target: Actor, action: KnownAct
     val bonus = action.attack.bonus - EXHAUSTION_PENALTY * attacker.exhaustion.levels
     val need = target.armorClass(rulebook) - bonus
     val once = ((D20_PLUS_ONE - need) / D20_FACES).coerceIn(LEAST_CHANCE, MOST_CHANCE)
-    return when (likelyEdge(attacker, target, action.attack, rulebook)) {
+    return when (likelyEdge(attacker, target, action, rulebook)) {
         Edge.None -> once
         Edge.Advantage -> 1 - (1 - once) * (1 - once)
         Edge.Disadvantage -> once * once

@@ -72,7 +72,9 @@ private fun seen(effect: Feature.Activation.Effect): Any = when (effect) {
 
 private fun seen(change: Feature.Activation.Effect.Lasting.Change): Any = when (change) {
     is Feature.Activation.Effect.Lasting.Change.DamageBonus -> "damage bonus" to (change.ability to change.bonus.evaluate(ACreature))
+    is Feature.Activation.Effect.Lasting.Change.SpellSaveDcBonus -> "spell save dc bonus" to change.bonus.evaluate(ACreature)
     is Feature.Activation.Effect.Lasting.Change.Resistance, is Feature.Activation.Effect.Lasting.Change.AdvantageOnChecks,
     is Feature.Activation.Effect.Lasting.Change.AdvantageOnSaves, Feature.Activation.Effect.Lasting.Change.NoSpells,
+    Feature.Activation.Effect.Lasting.Change.AdvantageOnSpellAttacks,
     -> change
 }

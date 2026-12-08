@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.save
 
 import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
@@ -10,6 +11,7 @@ import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.save.record.Fields
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.save.record.Stored
 
 // An effect on a creature as a save holds it: what gave it, who did, what it does, how long it lasts and what ends it;
@@ -79,6 +81,9 @@ private val Modifier.stored: Stored.Record
         is Modifier.AdvantageOnChecksWith -> tagged("advantageOnChecksWith", "ability" to ability.name.stored)
         is Modifier.AdvantageOnSavesWith -> tagged("advantageOnSavesWith", "ability" to ability.name.stored)
         Modifier.NoSpells -> tagged("noSpells")
+        is Modifier.AdvantageOnSpellAttacksOf -> tagged("advantageOnSpellAttacksOf", "class" to characterClass.toString().stored)
+        is Modifier.SpellSaveDcBonusFor ->
+            tagged("spellSaveDcBonusFor", "class" to characterClass.toString().stored, "bonus" to bonus.stored)
     }
 
 private val MODIFIERS: Map<String, (Fields) -> Modifier> = mapOf(
@@ -104,6 +109,8 @@ private val MODIFIERS: Map<String, (Fields) -> Modifier> = mapOf(
     "advantageOnChecksWith" to { fields -> Modifier.AdvantageOnChecksWith(fields.value("ability", ::ability)) },
     "advantageOnSavesWith" to { fields -> Modifier.AdvantageOnSavesWith(fields.value("ability", ::ability)) },
     "noSpells" to { _ -> Modifier.NoSpells },
+    "advantageOnSpellAttacksOf" to { fields -> Modifier.AdvantageOnSpellAttacksOf(fields.value("class", ::classId)) },
+    "spellSaveDcBonusFor" to { fields -> Modifier.SpellSaveDcBonusFor(fields.value("class", ::classId), fields.whole("bonus")) },
 )
 
 /** Dice are written as the rules write them, as 2d6. */
@@ -113,3 +120,6 @@ internal fun condition(name: String): Condition? = named(Condition.entries, name
 
 /** The DC under [key]. */
 internal fun Fields.dc(key: String): Dc = Dc.of(whole(key))
+
+// A class named by its content id, which need not be in the run's content to be read.
+private fun classId(text: String): CharacterClass.Id? = ContentId.parse(text)?.let(CharacterClass::Id)

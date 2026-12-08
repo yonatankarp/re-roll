@@ -104,7 +104,8 @@ internal fun featureUsed(
  * What [effect], from [user]'s [use], leaves on [target]: each change in its order, until the effect is ended or, in a
  * fight, until [user]'s turn comes round ten rounds on for each of its minutes; one the user extends turn by turn lasts
  * until the end of the user's next turn. Then the end of the user's Concentration when the effect ends it and the user
- * holds one. A bonus to damage is worked out from the user now.
+ * holds one. A bonus to damage or to a save DC is worked out from the user now; a change to the spells of the class that
+ * grants the feature is left out for a feature no class grants.
  */
 private fun DndState.lastingFrom(
     user: Actor,
@@ -117,13 +118,18 @@ private fun DndState.lastingFrom(
     val runsOut = combat?.let { ActiveEffect.RunsOut(user.id, it.round + ROUNDS_A_MINUTE * effect.minutes) }
     val numbers = user.numbers(rulebook)
     val lasts = if (effect.extended) ActiveEffect.Lasts.UntilCastersNextTurnEnds else ActiveEffect.Lasts.UntilEnded
-    val added = effect.changes.map { change ->
+    val granting = user.build?.classGranting(use.feature)
+    val added = effect.changes.mapNotNull { change ->
         val modifier = when (change) {
             is Feature.Activation.Effect.Lasting.Change.Resistance -> Modifier.Resists(change.type)
             is Feature.Activation.Effect.Lasting.Change.DamageBonus -> Modifier.DamageBonus(change.ability, change.bonus.evaluate(numbers))
             is Feature.Activation.Effect.Lasting.Change.AdvantageOnChecks -> Modifier.AdvantageOnChecksWith(change.ability)
             is Feature.Activation.Effect.Lasting.Change.AdvantageOnSaves -> Modifier.AdvantageOnSavesWith(change.ability)
             Feature.Activation.Effect.Lasting.Change.NoSpells -> Modifier.NoSpells
+            Feature.Activation.Effect.Lasting.Change.AdvantageOnSpellAttacks ->
+                granting?.let(Modifier::AdvantageOnSpellAttacksOf) ?: return@mapNotNull null
+            is Feature.Activation.Effect.Lasting.Change.SpellSaveDcBonus ->
+                granting?.let { Modifier.SpellSaveDcBonusFor(it, change.bonus.evaluate(numbers)) } ?: return@mapNotNull null
         }
         DndEvent.EffectAdded(
             target.id,

@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.state
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.RollBonus
@@ -63,4 +64,10 @@ sealed interface Modifier {
 
     /** It can't cast spells while the effect lasts. */
     data object NoSpells : Modifier
+
+    /** The attack rolls of its spells of [characterClass] have Advantage while the effect lasts, as Innate Sorcery's. */
+    data class AdvantageOnSpellAttacksOf(val characterClass: CharacterClass.Id) : Modifier
+
+    /** The save DC of its spells of [characterClass] is [bonus] higher while the effect lasts, as Innate Sorcery's. */
+    data class SpellSaveDcBonusFor(val characterClass: CharacterClass.Id, val bonus: Int) : Modifier
 }

@@ -180,7 +180,7 @@ internal fun DndState.cast(
                 val rolled = mapOf(damage.type to damage.amount.roll(casting.numbers(rulebook), dice, times = 1))
                 val onSuccess = casting.savedDamageOf(known)
                 SpellCast(
-                    paid + chosenTargets().flatMap { savedAgainst(casting, resolves.ability, rolled, onSuccess, it, rulebook, dice) },
+                    paid + chosenTargets().flatMap { savedAgainst(casting, resolves.ability, rolled, onSuccess, it, rulebook, dice, known.id) },
                     emptyList(),
                 )
             }
@@ -325,7 +325,7 @@ internal fun DndState.castInArea(frame: DndFrame.CastInArea, rulebook: Rulebook,
     val slot = caster.slotFor(KnownAction.Id.Cast(frame.spell), frame.slot)
     val source = ActiveEffect.Source.of(KnownAction.Id.Cast(frame.spell).key)
     val begun = paidFor(caster, area.spell, slot) + concentrationBegun(caster, source).map { Occurrence.Own(it) }
-    val dc = Dc.of(caster.numbers(rulebook).spellSaveDc)
+    val dc = Dc.of(caster.spellSaveDc(frame.spell, rulebook))
     val runsOut = runsOutAfter(caster, area.spell)
     return begun + caughtBy(caster, area.sphere, frame.square).flatMap { foe ->
         val thrown = foe.rollSave(area.ability, dc, rulebook, dice, coverAgainst(caster, foe))

@@ -143,7 +143,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
             is Spell.Resolution.Save -> when (val aim = cast.aim) {
                 is TurnChoice.Cast.Aim.At -> {
                     val target = state.actors.getValue(aim.target)
-                    hurtWorth(target, likelySaveDamage(actor, target, resolves.ability, actor.saveDamageOf(spell), actor.savedDamageOf(spell), rulebook))
+                    hurtWorth(target, likelySaveDamage(actor, target, resolves.ability, actor.saveDamageOf(spell), actor.savedDamageOf(spell), rulebook, spell = spell.id))
                 }
                 TurnChoice.Cast.Aim.Area -> areaWorth(actor, cast.spell)
                 is TurnChoice.Cast.Aim.Choose, TurnChoice.Cast.Aim.LowestHitPoints -> error("${cast.spell} strikes one foe")
@@ -174,7 +174,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
     private fun areaWorth(actor: Actor, spell: Spell.Id): Double {
         val area = actor.areaSpell(spell)
         val caught = state.aimsFor(actor, area.spell, area.sphere, rulebook).firstOrNull()?.caught.orEmpty()
-        val dc = actor.numbers(rulebook).spellSaveDc
+        val dc = actor.spellSaveDc(spell, rulebook)
         return caught.sumOf { foe ->
             (1 - foe.saveChance(area.ability, dc, rulebook)) * afflictedWorth(foe, area.afflicts)
         }
@@ -325,7 +325,8 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
      * What [effect], from [actor]'s [use], is worth on [target] while the fight is likely to last, nothing where the same
      * use already holds the target or on a foe; on one of the actor's side, the sum of its changes: each Resistance
      * [RESISTING] of an average foe's round, a bonus to damage [HARDER_HITTING] of the target's own round, Advantage on
-     * checks or saves [FAVOURED] of it, and being barred from spells costs [BARRED] of it.
+     * checks or saves [FAVOURED] of it, Advantage on its spell attacks [SURER] of it, a higher spell save DC nothing, and
+     * being barred from spells costs [BARRED] of it.
      */
     private fun lastingWorth(actor: Actor, target: Actor, use: TurnChoice.UseFeature, effect: Feature.Activation.Effect.Lasting): Double {
         val held = target.effects.any { it.source == use.source && it.caster == actor.id }
@@ -359,6 +360,8 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
                 is Feature.Activation.Effect.Lasting.Change.AdvantageOnSaves,
                 -> FAVOURED * own
                 Feature.Activation.Effect.Lasting.Change.NoSpells -> -BARRED * own
+                Feature.Activation.Effect.Lasting.Change.AdvantageOnSpellAttacks -> SURER * own
+                is Feature.Activation.Effect.Lasting.Change.SpellSaveDcBonus -> 0.0
             }
         }
     }
@@ -475,6 +478,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         const val RESISTING = 0.08
         const val HARDER_HITTING = 0.2
         const val FAVOURED = 0.05
+        const val SURER = 0.25
         const val BARRED = 0.3
     }
 }

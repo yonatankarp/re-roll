@@ -212,6 +212,75 @@ class FeatureActivationsTest {
     }
 
     @Test
+    fun `advantage on spell attacks and a bonus to the spell save dc last as written`() {
+        // Given
+        val expected = listOf(
+            listOf(1, false, false, listOf(Feature.Activation.Effect.Lasting.Change.AdvantageOnSpellAttacks, "spell save dc bonus" to 2)),
+        )
+
+        // When
+        val actual = seen(
+            activations(
+                lastingSelf(
+                    lasting(1, "{ kind: advantage, on: attacks, spellAttacks: true }"),
+                    lasting(1, "{ kind: bonus, to: spellDc, amount: { bonus: { base: 2 } } }"),
+                ),
+            ),
+        ).activations.map { it.effect }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `advantage on every attack is told`() {
+        // Given
+        val expected = listOf("advantage")
+
+        // When
+        val actual = activations(lastingSelf(lasting(1, "{ kind: advantage, on: attacks }"))).notPlayed.map { it.piece }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `advantage on spell attacks with one ability is told`() {
+        // Given
+        val expected = listOf("advantage")
+
+        // When
+        val actual = activations(lastingSelf(lasting(1, "{ kind: advantage, on: attacks, spellAttacks: true, ability: int }"))).notPlayed.map { it.piece }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `advantage on the checks of one ability for spell attacks is told`() {
+        // Given
+        val expected = listOf("advantage")
+
+        // When
+        val actual = activations(lastingSelf(lasting(1, "{ kind: advantage, on: checks, ability: str, spellAttacks: true }"))).notPlayed.map { it.piece }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a bonus to anything but the spell save dc is told`() {
+        // Given
+        val expected = listOf("ac")
+
+        // When
+        val actual = activations(lastingSelf(lasting(1, "{ kind: bonus, to: ac, amount: { bonus: { base: 2 } } }"))).notPlayed.map { it.piece }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `changes that spend a rage are extended turn by turn`() {
         // Given
         val expected = listOf(listOf(10, false, true, listOf(Feature.Activation.Effect.Lasting.Change.Resistance(DamageType.Fire))))
