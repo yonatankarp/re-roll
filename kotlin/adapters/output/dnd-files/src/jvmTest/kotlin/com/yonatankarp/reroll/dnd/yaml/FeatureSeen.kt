@@ -6,7 +6,7 @@ import com.yonatankarp.reroll.dnd.formula.Amount
 
 /**
  * What a feature does, as far as a creature can tell: its name, what each passive gives, its uses, each activation's
- * cost, pool, label, reach and effect, and its variants, every number worked out for ACreature and every amount as its
+ * cost, pool, label, reach and effect, and its variants by id and name, every number worked out for ACreature and every amount as its
  * doubled average, so a feature read from a file is compared with one the rules are tested with.
  */
 data class FeatureSeen(
@@ -14,7 +14,7 @@ data class FeatureSeen(
     val passives: List<Any>,
     val uses: Any?,
     val activations: List<ActivationSeen>,
-    val variants: List<Pair<String, List<Any>>>,
+    val variants: List<Triple<String, String, List<Any>>>,
 )
 
 /** What [feature] does, as [FeatureSeen] sees it. */
@@ -23,7 +23,7 @@ fun seen(feature: Feature): FeatureSeen = FeatureSeen(
     feature.passives.map(::seen),
     feature.uses?.let(::seen),
     feature.activations.map(::seen),
-    feature.variants.map { it.name to it.passives.map(::seen) },
+    feature.variants.map { Triple(it.id, it.name, it.passives.map(::seen)) },
 )
 
 /** What [entry] does, as [FeatureSeen] sees it. */
@@ -32,7 +32,7 @@ fun seen(entry: FeatureEntry): FeatureSeen = FeatureSeen(
     entry.passives.map(::seen),
     entry.uses?.let(::seen),
     entry.activations.map(::seen),
-    entry.variants.values.map { it.name to it.passives.map(::seen) },
+    entry.variants.values.map { Triple(it.id, it.name, it.passives.map(::seen)) },
 )
 
 /** What [passive] gives, its numbers worked out for ACreature. */

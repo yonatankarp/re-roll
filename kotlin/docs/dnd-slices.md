@@ -5320,6 +5320,8 @@ Deviations (D29d3 as built, the event fields and ids the view needs):
   `RollReported.Against.Attack.action` (the `KnownAction.Id`). `Actor.pregen` is folded from `CharacterChosen` and stored
   with the actor; a pregen id the content does not hold leaves the save unreadable there. `AimArea.Aim` holds the
   creatures caught (`caught`, ids) in place of the rules' phrase, and the rules' own option label is built from them.
+  Storing `caught` in place of `catches` breaks the stored record's shape; the owner waived that for the Kotlin app
+  (2026-12-08: nobody uses it yet, so breaking its saves is fine).
 - The old game labelled rolls with strings; the rules keep ids and closed sets and the view words them: "<Skill> check",
   "Escape (<Skill>) check", a study that succeeds "<Skill> (<foe>: AC <n>) check", and an attack "<attacker> uses <the
   weapon, the spell, the stat block's action, Throw <weapon>, Unarmed Strike> on <target>". `Names.actionOf`, moved
@@ -6500,3 +6502,33 @@ Mac was offline, so the owner approved the engine Mac taking them on `claude/kot
 - **Owed, not taken: file sizes.** Rule 4's few hundred lines are overrun by `DndSystem.kt` (680 lines),
   `CharacterBuild.kt` (563) and `Judge.kt` (504) in `plugins/dnd`. Splitting them is a refactor with no behaviour
   change; left for its own commit so this round's diffs stay readable.
+
+The validator's round on 9d54e54 found fixes 1 and 2 left the same throw one step over, and three more should-fixes.
+
+- **1b. A stored sheet change the sheet never offered.** Fix 1 checked a stored sheet, but a stored change to it was
+  run unchecked: a `makeHero` question's changes and a pushed `changeSheet` step read as saved, and choosing an
+  increase the background does not offer, then accepting, threw at the build. The sheet now takes a change as the old
+  game does: an increase the background does not offer gives way to the recommended one (the old game's
+  `changeSheet` drops it and completes the sheet; oracle, the ready wizard with the sage's Wisdom +2 and Intelligence
+  +1 chosen, then `increase:str=9`, is back on Intelligence +2 and Constitution +1, the recommendation, not the
+  increase it held), and scores the method does not allow leave the sheet as it was (the old game returns the sheet
+  unchanged). `SheetChangeNotOfferedTest` (4: each through a stored question and a pushed step). Mutants: the increase taken unchecked (the two increase tests fail, and only they); the scores taken unchecked (the two scores tests).
+- **2b. A fight's order checked as it is folded.** Fix 2 checked a stored state's fight, but every real save's fight
+  is begun by its `CombatStarted` event, folded unchecked: an order naming someone not there loaded and then threw
+  where the turn was looked up, past the refusal a damaged save gets, and one naming the player twice or leaving a
+  goblin out loaded and played wrongly. The fold now requires the order to be everyone in the fight once (the rule of
+  fix 2, the dead-before-the-fight exception kept), and an Initiative swap to name two in the order. The rule lives on
+  the state (`DndState.ordersEveryoneInItsFight`), read by the fold and by the stored state's reader, which kept a copy
+  of it before. `DamagedDndLoadTest` in `app/headless` loads the goblin ambush saved in its first fight, its text
+  changed, through `LoadRunService`: as saved it is taken up; an unknown actor, a duplicate, a missing goblin and a
+  swap with someone not in the order are each refused as damaged. Mutants: no check of the order in the fold (the three order tests fail, and only they); no check of the swap (the swap test). The stored state's check removed fails `DamagedFightSaveTest`'s five, as before.
+- **Folds refuse what a save holds, never fail.** A D&D fold's `checkNotNull` threw an `IllegalStateException`, which
+  taking up a save does not turn into a damaged save, so `Healed("nobody", 1)` loaded and then threw. Every check in
+  the fold on what a save holds is now `require`/`requireNotNull`, so a damaged log is refused as damaged: an event
+  about an actor not in the state, healing or spending past the largest count, coins past the largest amount, a level
+  advanced onto no character or refused by the build. Taking up a save still catches only `IllegalArgumentException`.
+  The tests that pinned the old exception (`DndStateTest`, `HealingTest`, `ResourcesTest`, `LevelAdvancedTest`,
+  `CoinsTest`) now expect `IllegalArgumentException`; `DamagedDndLoadTest` loads healing someone not there, healing past
+  the largest count and spending past it, each refused as damaged. Mutants, each check back to `check`/`checkNotNull`/`IllegalStateException` (planted together, every failure naming its line): the unknown actor (`DndStateTest`, healing someone not there), healing (`HealingTest`, healing past the largest count), spending (`ResourcesTest`, spending past it), the level refused (`LevelAdvancedTest`), coins (`CoinsTest`); nothing else fails.
+- **The variant's id pinned where it is read.** `FeatureSeen` compared a variant's name and passives only, so reading
+  the name as the id passed every module. It now compares the id too. Mutant: the variant's id read as its name (`FeaturesTest`'s Divine Order and `ShippedClassesTest` fail, and only they).
