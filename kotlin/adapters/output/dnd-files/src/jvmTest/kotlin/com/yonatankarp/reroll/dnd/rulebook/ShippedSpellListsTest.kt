@@ -43,7 +43,7 @@ class ShippedSpellListsTest {
     @Test
     fun `the spells of a list the rules cast are those they play`() {
         // Given
-        val expected = listOf("srd52:spell/poison-spray")
+        val expected = listOf("srd52:spell/chill-touch", "srd52:spell/poison-spray")
 
         // When
         val actual = warlock.spellList.mapNotNull { listed ->

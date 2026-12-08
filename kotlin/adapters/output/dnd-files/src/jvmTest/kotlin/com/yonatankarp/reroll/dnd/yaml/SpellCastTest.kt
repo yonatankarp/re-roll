@@ -164,15 +164,15 @@ class SpellCastTest {
     }
 
     @Test
-    fun `a spell attack at a touch is told as a melee spell attack`() {
+    fun `a spell attack at a touch plays, a melee spell attack reaching five feet`() {
         // Given
-        val expected = listOf(NotPlayedYet("activation.targeting.range", "touch")) to null
+        val expected = emptyList<NotPlayedYet>() to 5
 
         // When
         val actual = aSpellCast(
             "cost: [action, slot], targeting: { creatures: 1, range: touch, side: enemy }, " +
                 "resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] }",
-        ).let { it.notPlayed.drop(2) to it.spell }
+        ).let { it.notPlayed.drop(2) to it.spell?.range }
 
         // Then
         assertEquals(expected, actual)

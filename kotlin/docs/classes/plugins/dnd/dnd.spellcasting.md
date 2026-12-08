@@ -63,6 +63,12 @@ classDiagram
         +dice: DiceExpression
         +type: DamageType
     }
+    class `Spell.Resolution.Attack.OnHit.NoHealing` {
+        <<data object>>
+    }
+    class `Spell.Resolution.Attack.OnHit.NoOpportunityAttacks` {
+        <<data object>>
+    }
     class `Spell.Resolution.Attack.OnHit.OpenToTheNextAttack` {
         <<data object>>
     }
@@ -163,6 +169,8 @@ classDiagram
     `ListedSpell` <|.. `Spell`
     `ListedSpell` <|.. `StorySpell`
     `Spell.Resolution.Attack.OnHit` <|.. `Spell.Resolution.Attack.OnHit.DamageAtItsTurnEnd`
+    `Spell.Resolution.Attack.OnHit` <|.. `Spell.Resolution.Attack.OnHit.NoHealing`
+    `Spell.Resolution.Attack.OnHit` <|.. `Spell.Resolution.Attack.OnHit.NoOpportunityAttacks`
     `Spell.Resolution.Attack.OnHit` <|.. `Spell.Resolution.Attack.OnHit.OpenToTheNextAttack`
     `Spell.Resolution.Automatic.Ward` <|.. `Spell.Resolution.Automatic.Ward.BaseArmorClass`
     `Spell.Resolution.Automatic.Ward` <|.. `Spell.Resolution.Automatic.Ward.HeldArmorClass`

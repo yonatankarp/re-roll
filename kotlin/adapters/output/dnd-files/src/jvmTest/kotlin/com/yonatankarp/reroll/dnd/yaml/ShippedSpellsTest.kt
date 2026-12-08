@@ -33,32 +33,52 @@ class ShippedSpellsTest {
     }
 
     @Test
-    fun `chill touch, a melee spell attack, is told and does not play`() {
+    fun `chill touch is a cantrip's melee spell attack of a d10 of necrotic that holds the target from healing`() {
         // Given
-        val expected = listOf(
-            NotPlayedYet("activation.resolution.onHit.0.modifier", "noHealing"),
-            NotPlayedYet("activation.targeting.range", "touch"),
-            NotPlayedYet("cantrip.perTier", "addDice"),
-        ) to null
+        val expected = seen(
+            Spell(
+                spellId("chill-touch"), Spell.Level.of(0), 5,
+                Spell.Resolution.Attack(
+                    DiceExpression.of("1d10"), DamageType.Necrotic, DiceExpression.of("1d10"),
+                    onHit = Spell.Resolution.Attack.OnHit.NoHealing,
+                ),
+            ),
+        )
 
         // When
-        val actual = shipped<SpellEntry>("srd52:spell/chill-touch").let { it.notPlayed.drop(2) to it.spell }
+        val actual = seen(shipped<SpellEntry>("srd52:spell/chill-touch"))
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `shocking grasp, a melee spell attack, is told and does not play`() {
+    fun `shocking grasp is a cantrip's melee spell attack of a d8 of lightning that bars the target's opportunity attacks`() {
         // Given
-        val expected = listOf(
-            NotPlayedYet("activation.resolution.onHit.0.modifier", "actionLimit"),
-            NotPlayedYet("activation.targeting.range", "touch"),
-            NotPlayedYet("cantrip.perTier", "addDice"),
-        ) to null
+        val expected = seen(
+            Spell(
+                spellId("shocking-grasp"), Spell.Level.of(0), 5,
+                Spell.Resolution.Attack(
+                    DiceExpression.of("1d8"), DamageType.Lightning, DiceExpression.of("1d8"),
+                    onHit = Spell.Resolution.Attack.OnHit.NoOpportunityAttacks,
+                ),
+            ),
+        )
 
         // When
-        val actual = shipped<SpellEntry>("srd52:spell/shocking-grasp").let { it.notPlayed.drop(2) to it.spell }
+        val actual = seen(shipped<SpellEntry>("srd52:spell/shocking-grasp"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `chill touch and shocking grasp tell nothing but their school and components`() {
+        // Given
+        val expected = listOf(emptyList<NotPlayedYet>(), emptyList())
+
+        // When
+        val actual = listOf("chill-touch", "shocking-grasp").map { shipped<SpellEntry>("srd52:spell/$it").notPlayed.drop(2) }
 
         // Then
         assertEquals(expected, actual)

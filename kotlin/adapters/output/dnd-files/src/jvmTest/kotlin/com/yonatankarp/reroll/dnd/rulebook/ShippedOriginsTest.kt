@@ -60,7 +60,7 @@ class ShippedOriginsTest {
     @Test
     fun `each fiendish legacy always has prepared the cantrip of its first level that plays`() {
         // Given
-        val expected = listOf(listOf("srd52:spell/poison-spray"), emptyList(), listOf("srd52:spell/fire-bolt"))
+        val expected = listOf(listOf("srd52:spell/poison-spray"), listOf("srd52:spell/chill-touch"), listOf("srd52:spell/fire-bolt"))
 
         // When
         val tiefling = goblinAmbushRulebook.species.single { it.id == id("srd52:species/tiefling") }

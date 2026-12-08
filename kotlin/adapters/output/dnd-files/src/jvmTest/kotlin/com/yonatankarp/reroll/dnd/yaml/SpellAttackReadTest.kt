@@ -67,18 +67,6 @@ class SpellAttackReadTest {
     }
 
     @Test
-    fun `a rider on a hit is told and the spell plays without it`() {
-        // Given
-        val expected = Triple(listOf(NotPlayedYet("activation.resolution.onHit.0.modifier", "noHealing")), true, null)
-
-        // When
-        val actual = aSpellCast("cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }], onHit: [{ kind: modifier, modifier: { kind: noHealing }, duration: { until: yourNextTurnEnd } }] }").let { Triple(it.notPlayed.drop(2), it.spell != null, it.spell?.let { spell -> seen(spell).resolves[4] }) }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `advantage against the target that lasts to another moment is told and the spell plays without it`() {
         // Given
         val expected = Triple(listOf(NotPlayedYet("activation.resolution.onHit.0.duration", "duration")), true, null)

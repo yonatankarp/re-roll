@@ -97,7 +97,10 @@ val EVERY_EFFECT: List<ActiveEffect> = listOf(
     ActiveEffect(ActiveEffect.Source.of("source-$modifier"), ActorId.PLAYER, ActiveEffect.What.Changes(modifier), lasts)
 }
 
-/** An effect of each [Modifier] added since the first golden save, as Rage leaves them. */
+/**
+ * An effect of each [Modifier] added since the first golden save, as Rage leaves them, then Shocking Grasp's bar on
+ * Opportunity Attacks until the player's turn.
+ */
 val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
     Modifier.Resists(DamageType.Slashing), Modifier.DamageBonus(Ability.Strength, 2),
     Modifier.AdvantageOnChecksWith(Ability.Strength), Modifier.AdvantageOnSavesWith(Ability.Constitution), Modifier.NoSpells,
@@ -106,7 +109,10 @@ val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
         ActiveEffect.Source.of("feature:srd52:feature/rage:0"), ActorId.PLAYER, ActiveEffect.What.Changes(modifier),
         ActiveEffect.Lasts.UntilEnded, ActiveEffect.RunsOut(ActorId.PLAYER, 102),
     )
-}
+} + ActiveEffect(
+    ActiveEffect.Source.of("spell:srd52:spell/shocking-grasp"), THE_GOBLIN, ActiveEffect.What.Changes(Modifier.NoOpportunityAttacks),
+    ActiveEffect.Lasts.UntilEnded, ActiveEffect.RunsOut(ActorId.PLAYER, 2),
+)
 
 /**
  * The player's cleric, dying, under [effects], having done once-a-turn things and spent of each resource, playing
@@ -182,5 +188,5 @@ private fun aStateOfEveryKind(actors: List<Actor>) = DndState(
 /** A state holding something of every kind it keeps. */
 val EVERY_STATE = aStateOfEveryKind(listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_WARRIOR))
 
-/** That state as the first golden save held it, when a creature kept no pregen. */
+/** That state as the first golden save held it, when a creature kept no pregen and was under none of the effects added since. */
 val EVERY_STATE_AS_FIRST_SAVED = aStateOfEveryKind(listOf(theDyingCleric(pregen = null), THE_THIEF, THE_GOBLIN_WARRIOR))

@@ -29,7 +29,7 @@ internal val ActiveEffect.mark: String?
         is ActiveEffect.What.Changes -> when (what.modifier) {
             Modifier.Slowed -> "slowed"
             Modifier.NoHealing, Modifier.OpenToTheNextAttack, Modifier.AdvantageOnChecks,
-            Modifier.AdvantageOnItsNextAttack, Modifier.DisadvantageOnItsNextAttack, Modifier.CannotMove,
+            Modifier.NoOpportunityAttacks, Modifier.AdvantageOnItsNextAttack, Modifier.DisadvantageOnItsNextAttack, Modifier.CannotMove,
             is Modifier.Adds, is Modifier.ArmorClassBase, is Modifier.ArmorClassBonus, is Modifier.MaxHpBonus,
             is Modifier.DamageAtTurnEnd, is Modifier.Resists, is Modifier.DamageBonus, is Modifier.AdvantageOnChecksWith,
             is Modifier.AdvantageOnSavesWith, Modifier.NoSpells,

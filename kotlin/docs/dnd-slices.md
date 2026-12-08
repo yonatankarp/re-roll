@@ -5810,6 +5810,43 @@ fighter pregen beside a goblin, offered, raging, hitting and hit, saving, escapi
   survivor (the judge's estimate without the bonus) by a test added for it. The bar on spells, a source's one damage
   bonus and the judge's "already raging" are each tested with the deciding effect among others, first and last.
 
+D30k, spell attacks companions cast in the old game's fights (as built, 2026-12-08). Oracles in `<scratchpad>/d30k/`:
+`census.ts` (`census-{story,normal,hard}.out`: every spell the old smart bot's party cast from a turn, 200 runs from
+`bot-0` each), `oracle-dnd-d30k.ts` (`.out`; the scenes the tests play), `oracle-dnd-d30k-snippets.ts` over
+`snippets-d30k.json` (each rider snippet the tests read, parsed by the old `SpellSchema`); mutants
+`mutate-dnd-d30k-1.py` (`mutants-d30k-1{a,b,c,d}.out`).
+- The census, companions' casts over the three difficulties: Hunter's Mark 139 (133 of them the ranger's free cast),
+  Poison Spray 113, Command 52, Cure Wounds 35, Vicious Mockery 30, Fire Bolt 27, Chill Touch 26, Hideous Laughter 24,
+  Bless 21, Ray of Sickness 21, Ray of Frost 20, Shield of Faith 20, Eldritch Blast 17, Sleep 16, Guiding Bolt 15,
+  Sanctuary 14, Healing Word 13, Thunderwave 12, Hex 12, Entangle 12, Dissonant Whispers 12, Chromatic Orb 11, Divine
+  Favor 10, Magic Missile 9, Goodberry 9, Acid Splash 6, Sacred Flame 3, Burning Hands 2, False Life 1. Of these the
+  rules here did not cast Chill Touch, Eldritch Blast, Hunter's Mark, Command, Hideous Laughter, Sanctuary, Thunderwave,
+  Hex, Entangle, Dissonant Whispers, Chromatic Orb, Divine Favor, Goodberry, Acid Splash, Burning Hands and False Life.
+- Part 1, melee spell attacks. A spell attack at a touch reads as one reaching 5 feet, so the rules play it as a melee
+  attack, as they already played any attack reaching 10 feet or less: offered only at a foe beside the caster, no
+  Disadvantage from a foe beside it, Advantage against a Prone one, and the policy walks up to touch when it has nothing
+  better at range. The touch told at `activation.targeting.range` (D29b1c) is gone. Two riders on a hit play, each a
+  new `OnHit`: Chill Touch's `noHealing` until the caster's next turn ends (the existing `Modifier.NoHealing`), and
+  Shocking Grasp's `actionLimit` with `noOpportunityAttacks` until `itsNextTurnStart`, a new
+  `Modifier.NoOpportunityAttacks` that runs out (`RunsOut`) as the target's next turn starts: this round when its turn
+  is still to come, else the next, as the old `nextTurnRound` reckons it. A foe under it makes no Opportunity Attack.
+  Any other limit on actions, a limit with no bar, or another duration is told and the spell plays without the rider.
+  The party policy prices both riders at nothing, as the old `effectWorth` did. The save stores the new modifier as
+  `noOpportunityAttacks`; the golden JSON gains it only (`EFFECTS_ADDED_SINCE`), the first golden save reads as before.
+- Marks gone: Chill Touch and Shocking Grasp are no longer "(story only)" in a level's offers (Sorcerer, Warlock and
+  Wizard lists; Chill Touch is also the Chthonic legacy's first cantrip, now prepared). From level 2 a warlock knowing
+  Chill Touch now meets the damage and attack cantrip prerequisites of Agonizing Blast, Eldritch Spear and Repelling
+  Blast (D30i's deliberate difference shrinks to warlocks knowing neither Chill Touch nor Poison Spray).
+- Measured on D30j1's merge: smart parity (D30c's driver, 200 runs) Story 108, Normal 108, Hard 109 (108, 108, 108
+  without this part); companions drawn as the old game 180 of 200, as before. Defeats, 200 smart runs: Story 0, Normal
+  2, Hard 7 (0, 2, 8 without it), no failures, inside the old bands.
+  The census seeds with Chill Touch (Normal `bot-55`, `bot-155`, `bot-180`, `bot-193`) part from the old game before
+  their first fight, for the gaps D30c named, so their fights are checked by the oracle's scenes instead.
+- Tests: `MeleeSpellAttackTest` (5), `ShockingGraspTest` (5), `MeleeSpellPolicyTest` (7), `HitRiderReadTest` (9);
+  `ShippedSpellsTest`, `SpellCastTest`, `SpellAttackReadTest`, `ShippedSpellListsTest` and `ShippedOriginsTest` now read
+  the two cantrips as played. Mutation: a control and 28 mutants against these classes; the control survived, all 28
+  were killed, two after new tests (a hit landing on the target's own turn, a limit on actions that limits nothing).
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

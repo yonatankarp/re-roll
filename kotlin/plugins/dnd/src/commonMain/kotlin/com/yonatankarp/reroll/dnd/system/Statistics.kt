@@ -141,7 +141,7 @@ private val Modifier.armorClassBase: Int?
         is Modifier.ArmorClassBase -> base
         is Modifier.Adds, is Modifier.ArmorClassBonus, is Modifier.MaxHpBonus, is Modifier.DamageAtTurnEnd,
         Modifier.NoHealing, Modifier.OpenToTheNextAttack, Modifier.AdvantageOnChecks, Modifier.AdvantageOnItsNextAttack,
-        Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove, is Modifier.Resists,
+        Modifier.NoOpportunityAttacks, Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove, is Modifier.Resists,
         is Modifier.DamageBonus, is Modifier.AdvantageOnChecksWith, is Modifier.AdvantageOnSavesWith, Modifier.NoSpells,
         -> null
     }
@@ -152,7 +152,7 @@ private val Modifier.armorClassBonus: Int
         is Modifier.ArmorClassBonus -> bonus
         is Modifier.Adds, is Modifier.ArmorClassBase, is Modifier.MaxHpBonus, is Modifier.DamageAtTurnEnd,
         Modifier.NoHealing, Modifier.OpenToTheNextAttack, Modifier.AdvantageOnChecks, Modifier.AdvantageOnItsNextAttack,
-        Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove, is Modifier.Resists,
+        Modifier.NoOpportunityAttacks, Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove, is Modifier.Resists,
         is Modifier.DamageBonus, is Modifier.AdvantageOnChecksWith, is Modifier.AdvantageOnSavesWith, Modifier.NoSpells,
         -> 0
     }
@@ -163,7 +163,7 @@ private val Modifier.maxHpBonus: Int?
         is Modifier.MaxHpBonus -> bonus
         is Modifier.Adds, is Modifier.ArmorClassBase, is Modifier.ArmorClassBonus, is Modifier.DamageAtTurnEnd,
         Modifier.NoHealing, Modifier.OpenToTheNextAttack, Modifier.AdvantageOnChecks, Modifier.AdvantageOnItsNextAttack,
-        Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove, is Modifier.Resists,
+        Modifier.NoOpportunityAttacks, Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove, is Modifier.Resists,
         is Modifier.DamageBonus, is Modifier.AdvantageOnChecksWith, is Modifier.AdvantageOnSavesWith, Modifier.NoSpells,
         -> null
     }
@@ -176,7 +176,7 @@ private val Modifier.resisted: DamageType?
         is Modifier.DamageAtTurnEnd, is Modifier.DamageBonus, is Modifier.AdvantageOnChecksWith,
         is Modifier.AdvantageOnSavesWith, Modifier.NoSpells, Modifier.NoHealing, Modifier.OpenToTheNextAttack,
         Modifier.AdvantageOnChecks, Modifier.AdvantageOnItsNextAttack, Modifier.DisadvantageOnItsNextAttack,
-        Modifier.Slowed, Modifier.CannotMove,
+        Modifier.Slowed, Modifier.CannotMove, Modifier.NoOpportunityAttacks,
         -> null
     }
 

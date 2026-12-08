@@ -1,13 +1,17 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Attack.OnHit
+import com.yonatankarp.reroll.yaml.plugin.Problem
 
 private val NEXT_TURN_END = Lasts.Until("yourNextTurnEnd")
 
+private val ITS_NEXT_TURN_START = Lasts.Until("itsNextTurnStart")
+
 /**
- * What a hit of a spell attack leaves on its target, as the rules play it: the next attack roll against it before its
- * caster's next turn ends has Advantage, or damage of dice alone once, at the end of its next turn. Any other effect is
- * told and left off, and the spell plays without it.
+ * What a hit of a spell attack leaves on its target, as the rules play it: until its caster's next turn ends, the next
+ * attack roll against it has Advantage, or it regains no Hit Points; damage of dice alone once, at the end of its next
+ * turn; or no Opportunity Attacks until its own next turn starts. Any other effect is told and left off, and the spell
+ * plays without it.
  */
 internal val ON_HIT: Reads<OnHit> = kinded(mapOf("modifier" to { modifierEffect(HIT_MODIFIER) }), KnownKinds.effects)
 
@@ -15,6 +19,8 @@ private val HIT_MODIFIER: Reads<(Lasts) -> OnHit?> = kinded(
     mapOf(
         "advantage" to { openToTheNextAttack() },
         "lingeringDamage" to { damageAtItsTurnEnd() },
+        "noHealing" to { untilItsNextTurnEnds(OnHit.NoHealing) },
+        "actionLimit" to { noOpportunityAttacks() },
     ),
     KnownKinds.modifiers,
 )
@@ -43,6 +49,21 @@ private fun Keys.damageAtItsTurnEnd(): ((Lasts) -> OnHit?)? {
     } else {
         null
     }
+}
+
+// A limit on its actions read as no Opportunity Attacks, with every other limit told; one with none is told whole.
+private fun Keys.noOpportunityAttacks(): ((Lasts) -> OnHit?)? {
+    val barred = optional("noOpportunityAttacks", Values.trueOrFalse)
+    if (barred == false) refuse("noOpportunityAttacks", Problem.NotOneOf(listOf("true")))
+    if (barred == null) tellWhole("actionLimit")
+    val other = tells {
+        notPlayed("speed", "spellFailure", "speedMax")
+        notPlayedWhenTrue(
+            "oneAction", "noActions", "noReactions", "noDisengage", "noDash", "oneAttack", "noSpells", "noAttacks", "dodgeOnly",
+            "cantripsOnly", "oneThing",
+        )
+    }
+    return if (barred == true && !other) { lasts -> OnHit.NoOpportunityAttacks.takeIf { lasts == ITS_NEXT_TURN_START } } else null
 }
 
 // What a hit leaves, which lasts until its caster's next turn ends, and nothing for any other duration.

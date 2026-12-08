@@ -10,6 +10,9 @@ sealed interface Modifier {
     /** It regains no Hit Points while the effect lasts. */
     data object NoHealing : Modifier
 
+    /** It makes no Opportunity Attacks while the effect lasts. */
+    data object NoOpportunityAttacks : Modifier
+
     /** The next attack roll against it has Advantage, whoever makes it, and ends the effect. */
     data object OpenToTheNextAttack : Modifier
 

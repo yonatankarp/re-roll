@@ -173,9 +173,12 @@ val wizardIncrease = mapOf(Intelligence to 2, Constitution to 1)
 /** The levelled spells the wizard pregen knows at level 1, in the order it answers them. */
 val WIZARD_LEVELLED = listOf(MAGIC_MISSILE, SHIELD, SLEEP, MAGE_ARMOR)
 
-/** The wizard pregen's first level, knowing the [levelled] spells (Magic Missile, Shield, Sleep and Mage Armor). */
-fun wizardFirstLevelKnowing(levelled: List<Spell> = WIZARD_LEVELLED) = level(
-    WIZARD, skills(Investigation, Insight), spells(FIRE_BOLT, RAY_OF_FROST), spells(*levelled.toTypedArray()), skills(Perception),
+/**
+ * The wizard pregen's first level, knowing the [levelled] spells (Magic Missile, Shield, Sleep and Mage Armor) and the
+ * [cantrips] (Fire Bolt and Ray of Frost).
+ */
+fun wizardFirstLevelKnowing(levelled: List<Spell> = WIZARD_LEVELLED, cantrips: List<Spell> = listOf(FIRE_BOLT, RAY_OF_FROST)) = level(
+    WIZARD, skills(Investigation, Insight), spells(*cantrips.toTypedArray()), spells(*levelled.toTypedArray()), skills(Perception),
     feats(ALERT),
 )
 

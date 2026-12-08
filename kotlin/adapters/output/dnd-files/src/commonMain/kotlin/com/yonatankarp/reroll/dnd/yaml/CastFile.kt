@@ -28,7 +28,7 @@ private val TIMES = mapOf(
 /**
  * A spell's activation: its cost of one part of the turn and the slot, whom it reaches, how it resolves, and its darts.
  * A Reaction plays as one taken when an attack roll hits the caster; turning another spell aside is told and left off.
- * A spell attack at a touch, a melee spell attack, any other cost or trigger, and every other key, are told, and the
+ * A spell attack at a touch is a melee spell attack. Any other cost or trigger, and every other key, are told, and the
  * spell does not play.
  */
 internal val CAST: Reads<Cast> = Keys.map {
@@ -55,10 +55,7 @@ internal val CAST: Reads<Cast> = Keys.map {
     }
     // A Reaction is taken when an attack roll hits its caster, and nothing else has a trigger.
     val triggered = if (reacts) trigger != null else !has("trigger")
-    // A spell attack at a touch is a melee spell attack, which the rules do not play apart from a ranged one.
-    val melee = resolved is SpellResolved.Attack && touches(written("targeting"))
-    if (melee) tellAt("targeting.range", "touch")
-    if (time != null && aim != null && resolved != null && triggered && !melee && !other) Cast(time, aim, resolved, darts, CastingCost.Slot in cost.orEmpty()) else null
+    if (time != null && aim != null && resolved != null && triggered && !other) Cast(time, aim, resolved, darts, CastingCost.Slot in cost.orEmpty()) else null
 }
 
 private val CASTING_COST: Reads<CastingCost> = { value, at, found ->
@@ -93,10 +90,4 @@ private val HIT_BY_AN_ATTACK: Reads<Unit> = Keys.map {
     }
     if (!hit && !other) tellWhole("trigger")
     Unit.takeIf { hit && !other }
-}
-
-// Whether a targeting reaches by touch.
-private fun touches(targeting: Yaml?): Boolean = when (targeting) {
-    is Yaml.Mapping -> targeting["range"] == Yaml.Text("touch")
-    null, is Yaml.Sequence, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> false
 }

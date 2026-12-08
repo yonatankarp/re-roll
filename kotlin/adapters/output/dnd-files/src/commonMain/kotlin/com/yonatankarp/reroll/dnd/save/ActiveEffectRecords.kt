@@ -59,6 +59,7 @@ private val WHAT: Map<String, (Fields) -> ActiveEffect.What> = mapOf(
 private val Modifier.stored: Stored.Record
     get() = when (this) {
         Modifier.NoHealing -> tagged("noHealing")
+        Modifier.NoOpportunityAttacks -> tagged("noOpportunityAttacks")
         Modifier.OpenToTheNextAttack -> tagged("openToTheNextAttack")
         Modifier.AdvantageOnChecks -> tagged("advantageOnChecks")
         Modifier.AdvantageOnItsNextAttack -> tagged("advantageOnItsNextAttack")
@@ -79,6 +80,7 @@ private val Modifier.stored: Stored.Record
 
 private val MODIFIERS: Map<String, (Fields) -> Modifier> = mapOf(
     "noHealing" to { _ -> Modifier.NoHealing },
+    "noOpportunityAttacks" to { _ -> Modifier.NoOpportunityAttacks },
     "openToTheNextAttack" to { _ -> Modifier.OpenToTheNextAttack },
     "advantageOnChecks" to { _ -> Modifier.AdvantageOnChecks },
     "advantageOnItsNextAttack" to { _ -> Modifier.AdvantageOnItsNextAttack },

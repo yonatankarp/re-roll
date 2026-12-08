@@ -153,6 +153,12 @@ class Spell(
 
                 /** At the end of the target's next turn it takes [dice] of [type], once. */
                 data class DamageAtItsTurnEnd(val dice: DiceExpression, val type: DamageType) : OnHit
+
+                /** The target regains no Hit Points until the end of the caster's next turn. */
+                data object NoHealing : OnHit
+
+                /** The target makes no Opportunity Attacks until its own next turn starts. */
+                data object NoOpportunityAttacks : OnHit
             }
 
             /**
@@ -161,7 +167,7 @@ class Spell(
              */
             internal fun laterDamage(levelsAbove: Int): OnHit.DamageAtItsTurnEnd? = when (val later = onHit) {
                 is OnHit.DamageAtItsTurnEnd -> later.copy(dice = added(later.dice, upcast, levelsAbove))
-                OnHit.OpenToTheNextAttack, null -> null
+                OnHit.OpenToTheNextAttack, OnHit.NoHealing, OnHit.NoOpportunityAttacks, null -> null
             }
         }
 

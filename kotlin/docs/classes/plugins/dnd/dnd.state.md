@@ -529,6 +529,9 @@ classDiagram
     class `Modifier.NoHealing` {
         <<data object>>
     }
+    class `Modifier.NoOpportunityAttacks` {
+        <<data object>>
+    }
     class `Modifier.NoSpells` {
         <<data object>>
     }
@@ -616,6 +619,7 @@ classDiagram
     `Modifier` <|.. `Modifier.DisadvantageOnItsNextAttack`
     `Modifier` <|.. `Modifier.MaxHpBonus`
     `Modifier` <|.. `Modifier.NoHealing`
+    `Modifier` <|.. `Modifier.NoOpportunityAttacks`
     `Modifier` <|.. `Modifier.NoSpells`
     `Modifier` <|.. `Modifier.OpenToTheNextAttack`
     `Modifier` <|.. `Modifier.Resists`

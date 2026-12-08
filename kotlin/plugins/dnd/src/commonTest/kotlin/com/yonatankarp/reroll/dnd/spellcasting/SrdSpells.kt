@@ -12,7 +12,7 @@ import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Automatic
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 // The spells of plugins/rules/srd52/spells/core.yaml that the cleric and wizard pregens know through level 3 and that
-// play: the spell attacks (level, damage on a hit, a cantrip's dice added at each tier, range, a levelled spell's dice
+// play, and the touch cantrips Chill Touch and Shocking Grasp: the spell attacks (level, damage on a hit, a cantrip's dice added at each tier, range, a levelled spell's dice
 // added for each level of a higher slot, what a hit leaves and what a miss deals), Sacred Flame, Magic Missile, Bless,
 // Cure Wounds and Healing Word, Sleep, Shield and Mage Armor; the Life Domain's Aid and Lesser Restoration, and Shield
 // of Faith, which a cleric may learn.
@@ -51,6 +51,16 @@ val FIRE_BOLT = spellAttack(
 val RAY_OF_FROST = spellAttack(
     spellId("ray-of-frost"), Spell.Level.of(0), DiceExpression.of("1d8"), DamageType.Cold, DiceExpression.of("1d8"),
     range = 60,
+)
+/** A cantrip, a touch: 1d10 Necrotic, 1d10 more at each tier, and the target regains no Hit Points until the caster's next turn ends. */
+val CHILL_TOUCH = spellAttack(
+    spellId("chill-touch"), Spell.Level.of(0), DiceExpression.of("1d10"), DamageType.Necrotic, DiceExpression.of("1d10"),
+    range = 5, onHit = Spell.Resolution.Attack.OnHit.NoHealing,
+)
+/** A cantrip, a touch: 1d8 Lightning, 1d8 more at each tier, and the target makes no Opportunity Attacks until its turn. */
+val SHOCKING_GRASP = spellAttack(
+    spellId("shocking-grasp"), Spell.Level.of(0), DiceExpression.of("1d8"), DamageType.Lightning, DiceExpression.of("1d8"),
+    range = 5, onHit = Spell.Resolution.Attack.OnHit.NoOpportunityAttacks,
 )
 /** Level 1, 120 feet: 4d6 Radiant, 1d6 more for each higher slot level, and the next attack at the target has Advantage. */
 val GUIDING_BOLT = spellAttack(

@@ -104,8 +104,9 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
      * What [actor]'s spell attack [action]'s rider, cast with a slot of [level] if levelled, is worth on [target], times
      * the chance it hits, for one round of the fight's likely length: the next attack at it having Advantage, three
      * twentieths of the greater of its round and an average foe's; or the damage it takes as its turn ends, three
-     * quarters of its average as the target takes it, as a share of its Hit Points. Nothing where the actor's same
-     * spell already holds it, and nothing for an attack without one.
+     * quarters of its average as the target takes it, as a share of its Hit Points. Barring its healing or its
+     * Opportunity Attacks is worth nothing. Nothing where the actor's same spell already holds it, and nothing for an
+     * attack without one.
      */
     private fun riderWorth(actor: Actor, action: KnownAction, target: Actor, level: Spell.Level?): Double {
         val spell = actor.spellOf(action.id) ?: return 0.0
@@ -122,6 +123,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
                 val average = later.dice.count * (later.dice.die.sides + 1) / 2.0
                 hurtWorth(target, LINGERING * target.damageResponse(rulebook).takenOnAverage(average, later.type))
             }
+            Spell.Resolution.Attack.OnHit.NoHealing, Spell.Resolution.Attack.OnHit.NoOpportunityAttacks -> 0.0
         }
         return state.hitChance(actor, target, action, rulebook) * worth
     }
