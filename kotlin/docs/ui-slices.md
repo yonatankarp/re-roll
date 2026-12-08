@@ -1691,6 +1691,10 @@ Deliberate differences, with their reasons:
 - **No voice picker**: the shipped clips are one voice (`af_heart`), and narration is clips only (decision 11).
 - **No narration Pause or Skip**: the reading stops at an answer or when Narration is turned off.
 - **Close, not Done**, at the foot of the Sound drawer, as every drawer of the frame has it.
+- **The soundscape has no oracle run.** The old one ran only in a browser's Web Audio, which Node 26 lacks. The Kotlin
+  keeps its recipes' numbers; the filters, ramps and echo are tested against their published definitions (the
+  cookbook biquad's level at and away from its frequency, an exponential ramp's ends, the delay's time); and its
+  moments are random by nature, so the tests check properties (every place heard, both ears alike, never ending).
 - **The music starts from its beginning** when its mood comes back.
 - **The old migration of ambience and music from the old single "effects" setting** is not ported: no Kotlin
   preferences existed before.
@@ -1708,6 +1712,8 @@ Owed:
   and any sound it ships); this repository never reads it.
 - **Chained Ogg streams**: a stream chained after the first is not read (`OtherStream`); no shipped sound is chained.
 - **A fight's music and ducking, and the level-up, rest and shop sounds**: with the screens that show them (U9, U10).
+  The old D&D fight sounds (`plugins/systems/dnd5.5e/ui/sounds`: six M4A, three already Ogg Opus) are converted then,
+  as the game's own sounds; the Kotlin game plays none of them yet.
 - **The motion preference** (decision 9's reduced motion on the desktop, U2's note): not in this slice's scope;
   the desktop still fades.
 - **A Kotlin narration tool** (#240), writing Ogg Opus from the start.
