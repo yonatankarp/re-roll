@@ -21,6 +21,7 @@ import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.boundsOf
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.settled
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadAt
 import com.yonatankarp.reroll.ui.look.BookTheme
 import kotlin.test.Test
@@ -103,6 +104,7 @@ class StoryLinesTest {
                 BookTheme { Column(Modifier.width(PAGE_WIDTH)) { StoryLines(listOf(Line(Line.Kind.Scene, THE_ROAD_READS))) } }
             }
         }
+        settled()
         val expected = true
 
         // When
@@ -121,6 +123,7 @@ class StoryLinesTest {
         setContent {
             CompositionLocalProvider(LocalDensity provides Density(1f)) { twoScenes(A_QUOTED_SCENE, AN_UNQUOTED_SCENE) }
         }
+        settled()
         val expected = true
 
         // When
