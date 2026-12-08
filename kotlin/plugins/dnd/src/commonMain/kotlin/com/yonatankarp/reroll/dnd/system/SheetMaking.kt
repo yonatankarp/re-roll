@@ -60,9 +60,18 @@ internal fun Rulebook.sheetChanged(sheet: Sheet, change: SheetChange): Made = wh
     is SheetChange.ChooseBackground ->
         asking(completed(sheet.draft().copy(background = change.background, increase = null), sheet.method, sheet.at))
     is SheetChange.ChooseMethod -> asking(completed(sheet.draft().copy(base = null), change.method, sheet.at))
-    is SheetChange.ChooseScores -> asking(completed(sheet.draft().copy(base = change.scores), sheet.method, sheet.at))
-    is SheetChange.ChooseIncrease ->
-        asking(completed(sheet.draft().copy(increase = change.increase), sheet.method, sheet.at))
+    // A change a save holds may ask what the sheet never offered: scores the method does not allow leave the sheet as
+    // it was, and an increase the background does not offer gives way to the recommended one.
+    is SheetChange.ChooseScores ->
+        if (sheet.method.allows(change.scores)) {
+            asking(completed(sheet.draft().copy(base = change.scores), sheet.method, sheet.at))
+        } else {
+            asking(sheet)
+        }
+    is SheetChange.ChooseIncrease -> {
+        val increase = change.increase.takeIf { it in sheet.background.increases() }
+        asking(completed(sheet.draft().copy(increase = increase), sheet.method, sheet.at))
+    }
     is SheetChange.ChoosePicks ->
         asking(completed(sheet.draft().copy(picks = sheet.picks + (change.slot to change.picks)), sheet.method, sheet.at))
     is SheetChange.ChooseOriginPicks -> {
