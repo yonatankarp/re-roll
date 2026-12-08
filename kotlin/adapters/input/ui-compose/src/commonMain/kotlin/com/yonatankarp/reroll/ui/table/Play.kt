@@ -287,7 +287,7 @@ private val WidthClass.banner: Dp
 private const val CHOICES_SHARE = 0.6f
 
 /** Whether this is Ctrl+S, or ⌘S on a Mac, pressed: the keys that save the run. */
-private fun KeyEvent.savesTheRun(): Boolean = type == KeyEventType.KeyDown && key == Key.S && (isCtrlPressed || isMetaPressed)
+internal fun KeyEvent.savesTheRun(): Boolean = type == KeyEventType.KeyDown && key == Key.S && (isCtrlPressed || isMetaPressed)
 
 /** Whether this is Ctrl+J, or ⌘J on a Mac, pressed: the keys that open the journal or put it away. */
 internal fun KeyEvent.togglesTheJournal(): Boolean = type == KeyEventType.KeyDown && key == Key.J && (isCtrlPressed || isMetaPressed)

@@ -24,6 +24,7 @@ import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.JOURNAL
 import com.yonatankarp.reroll.ui.fixtures.LEADS
 import com.yonatankarp.reroll.ui.fixtures.PlatformBack
+import com.yonatankarp.reroll.ui.fixtures.SAVE
 import com.yonatankarp.reroll.ui.fixtures.STORY
 import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_READS
 import com.yonatankarp.reroll.ui.fixtures.THE_BRAND
@@ -140,6 +141,23 @@ class JournalTest {
 
         // When
         onAllNodes(isFocused()).onLast().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.J) } }
+        waitForIdle()
+        val actual = pressed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `ctrl with s in the open journal sends up a save`() = inADesktopWindow {
+        // Given
+        val pressed = mutableListOf<String>()
+        setContent { aPlay(fightInTheJournal, onSave = { pressed += SAVE }) }
+        waitForIdle()
+        val expected = listOf(SAVE)
+
+        // When
+        onAllNodes(isFocused()).onLast().performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.S) } }
         waitForIdle()
         val actual = pressed
 

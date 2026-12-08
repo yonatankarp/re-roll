@@ -1515,7 +1515,7 @@ Built on `claude/kotlin-rewrite` in two parts: U4a, the engine's `story` and `le
     by closing or by turning to Story; those of a run just begun or taken up again are no news. With none: "No leads
     yet. The clues you find are kept here."
   - **Keyboard and screen reader**: the tabs are `Role.Tab` with `selected`, the drawer a pane titled "Journal"; the
-    open tab takes the focus when the drawer opens, and Ctrl+J inside it puts it away.
+    open tab takes the focus when the drawer opens, Ctrl+J inside it puts it away and Ctrl+S saves as on the page.
 - **The notice line** (`ui.frame`: `Notice`, `NoticeLine`). An error the player can act on is told in plain words,
   at once (an assertive live region), with what went wrong folded under a **Details** button, read out as hidden or
   shown, one line a detail. Used for: an adventure that cannot be opened, on its setup and on the game screen ("This
@@ -1568,7 +1568,7 @@ Owed, with why:
 - **A line's actor** (the old journal's "Ash: …") and **moment** (U2's owed items): `SystemView.line` gives a string,
   so an actor needs the seam to give one; D&D's view is the first that has speakers (U8).
 
-Tests: `JournalHolderTest` (16), `JournalTest` (20), `PageTest`'s story and leads, `NoticeLineTest` (7), and the
+Tests: `JournalHolderTest` (16, 19 after the fix round), `JournalTest` (20, 22 after it), `PageTest`'s story and leads, `NoticeLineTest` (7), and the
 holders' refusals with their details (`PlayHolderTest`, `PlayKeptTest`, `SetupHolderTest`, `SavesHolderTest`). The
 mutation round planted 35 defects across U4 (7 in the engine, 28 in the UI); three lived (a lead news only when all
 its clues are, the journal opening with no page, the Leads tab marked while shown) and each has a test now.
@@ -1600,9 +1600,12 @@ journal away, Party opening in its place, Save saving with it open), `JournalHol
 the journal opened during an answer, the leads seen when the party's drawer takes the journal's place), `WhatIsOpenTest` (Party toggling, opening in the journal's place, Restart in a
 drawer's place), `PlayKeptTest` (saving with the journal open, split from nothing saved over a question or at an
 ending), `PlaySavingTest` (the failed saves' plain lines with the store's words under Details, the autosave's notice
-assertive), `JournalTest` (the Journal button at an ending). Every new test was proved by planting the defect it is
-for and seeing it, and only tests about it, fail (17 plants in the UI, 3 in the engine). New pictures: `journal-long-desktop` and `journal-long-phone`, a
-sixty-line story; the game screen's pictures with a drawer open, now below the heading row.
+assertive), `JournalTest` (2: the Journal button at an ending, Ctrl+S in the open journal saving, since the journal
+holds the keyboard and Save now works over it). Every new test was proved by planting the defect it is
+for and seeing it, and only tests about it, fail (19 plants in the UI, 3 in the engine). Pictures from CI: new,
+`journal-long-desktop` and `journal-long-phone`, a sixty-line story; changed, `journal-story-desktop`,
+`journal-leads-desktop` and `play-party-desktop` (the drawer below the heading row), `journal-leads-phone` (the
+sheet's fixed head) and `play-autosave-failed-desktop` ("Autosave failed." with Details).
 
 ### U5. Sound and preferences
 

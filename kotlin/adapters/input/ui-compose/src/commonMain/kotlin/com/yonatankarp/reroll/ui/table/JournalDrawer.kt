@@ -41,7 +41,7 @@ import com.yonatankarp.reroll.ui.look.Sizes
  * headings' red and the rule system's words plain, scrolled to the newest line; or the leads found, each secret's clues
  * on a card of their own, the newest first, a clue found since the leads were last looked at marked New, and the Leads
  * tab marked while it has one. It takes the keyboard to the tab shown as it opens, so a screen reader starts there, and
- * Ctrl+J (⌘J on a Mac) in it puts it away. Its title, Close and tabs stay in place while the story or the leads scroll
+ * Ctrl+J (⌘J on a Mac) in it puts it away, and Ctrl+S (⌘S) saves the run as on the page. Its title, Close and tabs stay in place while the story or the leads scroll
  * below them; on a tablet or desktop it opens [top] below the top of the game screen. What the player does is sent up
  * to [intents].
  */
@@ -49,8 +49,14 @@ import com.yonatankarp.reroll.ui.look.Sizes
 fun JournalDrawer(screen: PlayScreen, page: Page, width: WidthClass, top: Dp, intents: PlayIntents) {
     val scroll = rememberScrollState()
     val shown = remember { FocusRequester() }
+    // The journal holds the keyboard while it is open, so the page's Ctrl+S is read here too.
     val keys = Modifier.onPreviewKeyEvent { event ->
-        event.togglesTheJournal().also { if (it) intents.toggleJournal() }
+        when {
+            event.togglesTheJournal() -> intents.toggleJournal()
+            event.savesTheRun() -> intents.save()
+            else -> return@onPreviewKeyEvent false
+        }
+        true
     }
     val tabs: @Composable ColumnScope.() -> Unit = {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
