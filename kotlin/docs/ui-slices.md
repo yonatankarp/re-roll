@@ -1452,8 +1452,8 @@ Deliberate differences, with their reasons:
   gives yet. It is owed with U4's notices.
 - **Continue is on the menu only**, not on each adventure's card: one row serves every adventure until the owner asks
   for more.
-- **Ties** in the list (two saves kept in the same instant) are ordered by adventure and name, not by the old game's
-  path comparison, which depended on the system's locale.
+- **Ties** in the list (two saves kept in the same instant) are ordered by adventure id and name, the last first by code
+  point, not by the old game's path comparison, which depended on the system's locale.
 
 Pictures (CI's baselines): `shelf-saves-desktop`, `shelf-saves-phone`, `saves-desktop`, `saves-phone`,
 `saves-delete-desktop`, `saves-empty-desktop`, `play-saved-desktop`, `play-saved-phone`, `play-restart-desktop`,
