@@ -11103,7 +11103,76 @@ The validator failed U3; what it found and what changed, the screens' half in `u
   first figure.
 - A D&D test's fake `SaveStore` implements `list` and `delete`.
 
-## 47. The tactics a bot may ask for (D&D track, D30, owner-approved 2026-12-07)
+## 47. U4, the journal's story and leads, in detail
+
+What U4's journal needs of the engine: everything told since the run began, so the journal survives a load, and the
+clues found. The UI's half is in `ui-slices.md`'s "U4 in detail". Built as U4a on `claude/kotlin-rewrite`.
+
+### The API
+
+```kotlin
+// application.port.input.play
+interface Session {
+    val story: List<Line>   // every line told since the run began, told whole again after a load or a replay
+    val leads: List<Lead>   // the clues found, those of one secret together, the newest secret first
+}
+
+// application.port.input.shown
+data class Lead private constructor(val clues: List<Clue>) {   // at least one clue, the list copied
+    data class Clue(val text: String, val step: Int)              // step: the log entry, so the input, it was found at
+}
+
+// run.log
+val LogEntry<*, *, *, *, *>.clues: List<StoryEvent.ClueRevealed>
+```
+
+`BoundSession.story` tells the whole log's events through the system's `told` and the table's `lines`, as `lines`
+tells one answer's. `BoundSession.leads` takes each entry's `ClueRevealed` events with the entry's index as the step,
+newest first, and groups them by secret, keeping that order: the newest secret first, and in each its newest clue
+first. A clue found twice is there twice. A session's inputs are its log's (`inputs = log.map { it.input }`), so a
+clue's step and the UI's count of inputs seen are one unit.
+
+### Decisions
+
+- **`story` is `List<Line>`**, not the plan's `List<String>` (`ui-slices.md` 4.1): the old journal showed the system's
+  words beside the scenes, each kind styled apart.
+- **The whole story after a load.** The old game kept the journal in the page and, after a load, retold only from the
+  last scene; `story` folds the whole log, as the plan's row ("survives a load") asks.
+- **Leads as the old game grouped them** (its journal's groups: reversed, grouped by secret). A clue's step is its log
+  entry's index, the old game's step.
+- **Not in the black box.** `blackbox.md` 1.4 lists the journal and clues as not on the recorded screen; recording them
+  would mean recording every case again, and the whole-story difference above would disagree with the old recorder.
+  The use-case tests compare them with the old game instead (Oracle).
+- **Shortcut**: the whole log is told again at each read (a comment says so in `BoundSession`), read off the thread
+  that draws; a long campaign may want it kept on the session as it grows. The journal shows the newest 500 lines.
+
+### Oracle
+
+A Node 26 script over the old engine printed the journal's story (`view.log`) and leads after each command, with a
+save and load between: the haunted house's caretaker clue at step 1, the story after a load (the old tail, the
+recorded difference), the goblin ambush's whole story with the chronicle's words, and a small test pack of stables
+with two secrets, whose leads regroup as a third clue is found. The stables pack is the use-case tests' `Stables`
+fixture, written for these tests.
+
+### Tests
+
+- `application/usecase`: `SessionStoryTest` (6: the start, a whole story with the system's words, a turn that tells
+  nothing, a load telling the whole story, a load then an answer, a replay equal to the story played),
+  `SessionLeadsTest` (6: none at the start, the caretaker's clue at its step, an answer that finds nothing, leads kept
+  across a load, the stables' two groups and their regrouping), `LeadTest` (2).
+- The mutation round planted 7 defects here (the order, the grouping, the step, the whole log, the clue read, the
+  lead's checks); all were killed.
+
+### For the D&D track
+
+- `Session` has two more members: every fake `Session` in a D&D test implements `story` and `leads` (the black box's
+  and the bot's fakes give none).
+- A line's actor (the old journal's "Ash: …") needs `SystemView.line` to give one; D&D's view is the first with
+  speakers, so it is D&D's to add, with the screen that shows it (U8).
+- A save older than its content (U3) still needs a content hash, which no port carries (14.5, and `ui-slices.md`'s
+  "U4 in detail", Owed).
+
+## 48. The tactics a bot may ask for (D&D track, D30, owner-approved 2026-12-07)
 
 The smart bot plays the player's own decisions with the rule system's tactics, as the old bot's `--smart` did with
 `system.tactical` and `decidePolicy`. The owner approved the seam on these terms, and it is built so:

@@ -12,7 +12,7 @@ import com.yonatankarp.reroll.ui.fixtures.StoppedClock
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.UP_THE_HILL
 import com.yonatankarp.reroll.ui.fixtures.WatchedRestarts
-import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
+import com.yonatankarp.reroll.ui.fixtures.aWalkIntoTheFight
 import com.yonatankarp.reroll.ui.fixtures.cardOf
 import com.yonatankarp.reroll.ui.fixtures.theRuns
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -47,7 +47,7 @@ class PlayPressedWhileAnsweringTest {
         // Given
         val chest = Chest()
         val holder = aRunOnTheOldRoad(chest)
-        val expected: Session = aWalkOnTheOldRoad(at = "fight")
+        val expected: Session = aWalkIntoTheFight()
 
         // When
         holder.pressing(UP_THE_HILL)
@@ -84,7 +84,7 @@ class PlayPressedWhileAnsweringTest {
         // Given
         val restarts = WatchedRestarts()
         val holder = aRunOnTheOldRoad(restarts = restarts)
-        val expected = listOf<Session>(aWalkOnTheOldRoad(at = "fight"))
+        val expected = listOf<Session>(aWalkIntoTheFight())
 
         // When
         holder.pressing(UP_THE_HILL)

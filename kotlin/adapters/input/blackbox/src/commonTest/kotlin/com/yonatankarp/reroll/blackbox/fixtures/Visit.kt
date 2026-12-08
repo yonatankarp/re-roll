@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.application.port.input.play.Replayed
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -60,6 +61,10 @@ internal data class Visit(val lands: Lands, override val seed: Seed, val at: Str
     override val scenes: List<Scene.Id> get() = emptyList()
 
     override val told: List<String> get() = lines.filter { it.kind == Line.Kind.Scene }.map { it.text }
+
+    override val story: List<Line> get() = emptyList()
+
+    override val leads: List<Lead> get() = emptyList()
 
     override val choices: List<ChoiceGroup>
         get() = when (val ground = lands.at(at)) {

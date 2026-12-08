@@ -6,6 +6,12 @@ The classes of `com.yonatankarp.reroll.ui.frame`, in `adapters/input/ui-compose`
 
 ```mermaid
 classDiagram
+    class `Notice` {
+        <<data>>
+        +details: List#lt;String#gt;
+        +invoke(words: String, details: List#lt;String#gt;)$ Notice
+        +words: String
+    }
     class `Route` {
         <<sealed interface>>
     }

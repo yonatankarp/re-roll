@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.ui.saves
 
 import androidx.compose.ui.graphics.ImageBitmap
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
+import com.yonatankarp.reroll.ui.frame.Notice
 
 /** What the saves screen shows. */
 sealed interface SavesScreen {
@@ -16,6 +17,6 @@ sealed interface SavesScreen {
         val saves: List<SaveEntry>,
         val pictures: Map<PicturePath, ImageBitmap> = emptyMap(),
         val deleting: SaveEntry? = null,
-        val refusal: String? = null,
+        val refusal: Notice? = null,
     ) : SavesScreen
 }

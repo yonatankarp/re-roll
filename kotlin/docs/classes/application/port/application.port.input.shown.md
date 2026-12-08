@@ -18,6 +18,16 @@ classDiagram
         +label: String
         +option: Option.Id
     }
+    class `Lead` {
+        <<data>>
+        +clues: List#lt;Lead.Clue#gt;
+        +invoke(clues: List#lt;Lead.Clue#gt;)$ Lead
+    }
+    class `Lead.Clue` {
+        <<data>>
+        +step: Int
+        +text: String
+    }
     class `Line` {
         <<data>>
         +kind: Line.Kind
@@ -43,6 +53,7 @@ classDiagram
         +value: String
     }
     `ChoiceGroup` *-- `ChoiceGroup.Choice` : choices
+    `Lead` *-- `Lead.Clue` : clues
     `Line` *-- `Line.Kind` : kind
     `Sheet` *-- `Sheet.Row` : summary
 ```
