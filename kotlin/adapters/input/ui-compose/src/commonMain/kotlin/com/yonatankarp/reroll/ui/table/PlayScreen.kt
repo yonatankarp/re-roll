@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Lead
+import com.yonatankarp.reroll.ui.frame.Notice
 
 /**
  * What the game screen shows of a run of [adventure]: where the [run] stands, the scene's painting or else the
@@ -27,7 +28,7 @@ data class PlayScreen(
     /** The page shown, once the run is under way or has ended. */
     val page: Page?
         get() = when (run) {
-            Run.Opening, Run.Refused, is Run.Unloaded -> null
+            Run.Opening, is Run.Refused -> null
             is Run.Playing -> run.page
         }
 
@@ -45,11 +46,8 @@ data class PlayScreen(
         /** The run is being started. */
         data object Opening : Run
 
-        /** The adventure cannot be played. */
-        data object Refused : Run
-
-        /** The save cannot be taken up again, for what [why] tells the player. */
-        data class Unloaded(val why: String) : Run
+        /** The run cannot be begun, or the save taken up again, for what [notice] tells the player. */
+        data class Refused(val notice: Notice) : Run
 
         /** The run is under way, or has ended, at [page]. */
         data class Playing(val page: Page) : Run

@@ -6,11 +6,16 @@ import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.input.content.Started
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.play.Answered
+import com.yonatankarp.reroll.application.port.input.play.Loaded
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.save.Restored
 import com.yonatankarp.reroll.application.port.input.save.Saved
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.ui.frame.CANT_LOAD
+import com.yonatankarp.reroll.ui.frame.CANT_OPEN
+import com.yonatankarp.reroll.ui.frame.Notice
 import com.yonatankarp.reroll.ui.frame.bitmap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -145,10 +150,10 @@ class PlayHolder(
             is Opening.New -> started(withContext(worker) { cases.startRun(adventure.id, opening.settings) })
             is Opening.Load -> when (val restored = withContext(worker) { cases.loadRun(opening.name) }) {
                 is Restored.Playing -> show(restored.session, kept = true, begun = true)
-                Restored.NoSuchSave -> unloaded("This save is no longer there.")
-                is Restored.NotRead -> unloaded("This save can't be read: ${restored.said}")
-                is Restored.Unplayable -> unloaded("This save's adventure can't be played: something in its files is wrong.")
-                is Restored.Refused -> unloaded("This save can't be taken up again: it doesn't fit its adventure as it is now.")
+                Restored.NoSuchSave -> refused(Notice("This save is no longer there."))
+                is Restored.NotRead -> refused(Notice(CANT_LOAD, listOf(restored.said)))
+                is Restored.Unplayable -> refused(Notice(CANT_OPEN, restored.issues.map(Issue::toString)))
+                is Restored.Refused -> refused(Notice(CANT_LOAD, restored.findings.map(Loaded.Finding::said)))
             }
         }
     }
@@ -160,16 +165,13 @@ class PlayHolder(
     private suspend fun started(started: Started) {
         when (started) {
             is Started.Playing -> show(started.session, kept = false, begun = true)
-            is Started.Refused -> {
-                val cover = cover()
-                shown.update { it.copy(run = PlayScreen.Run.Refused, picture = cover) }
-            }
+            is Started.Refused -> refused(Notice(CANT_OPEN, started.issues.map(Issue::toString)))
         }
     }
 
-    private suspend fun unloaded(why: String) {
+    private suspend fun refused(notice: Notice) {
         val cover = cover()
-        shown.update { it.copy(run = PlayScreen.Run.Unloaded(why), picture = cover) }
+        shown.update { it.copy(run = PlayScreen.Run.Refused(notice), picture = cover) }
     }
 
     private suspend fun cover() = adventure.cover?.let { withContext(worker) { cases.readPicture.bitmap(it) } }

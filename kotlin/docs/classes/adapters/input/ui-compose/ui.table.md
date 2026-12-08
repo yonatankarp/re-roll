@@ -133,11 +133,8 @@ classDiagram
         +page: Page
     }
     class `PlayScreen.Run.Refused` {
-        <<data object>>
-    }
-    class `PlayScreen.Run.Unloaded` {
         <<data>>
-        +why: String
+        +notice: Notice
     }
     class `RunCases` {
         +answerDecision: AnswerDecision
@@ -162,7 +159,6 @@ classDiagram
     `PlayScreen.Run` <|.. `PlayScreen.Run.Opening`
     `PlayScreen.Run` <|.. `PlayScreen.Run.Playing`
     `PlayScreen.Run` <|.. `PlayScreen.Run.Refused`
-    `PlayScreen.Run` <|.. `PlayScreen.Run.Unloaded`
     `Page` --> `Closing` : closing
     `PlayHolder` --> `Opening` : opening
     `PlayHolder` --> `PlayScreen` : screen, shown

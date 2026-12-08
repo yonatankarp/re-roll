@@ -24,6 +24,7 @@ import com.yonatankarp.reroll.ui.fixtures.END_HERE
 import com.yonatankarp.reroll.ui.fixtures.HELD_FAST
 import com.yonatankarp.reroll.ui.fixtures.KEEP_PLAYING
 import com.yonatankarp.reroll.ui.fixtures.LEAVE
+import com.yonatankarp.reroll.ui.fixtures.NO_ATTIC
 import com.yonatankarp.reroll.ui.fixtures.PARTY
 import com.yonatankarp.reroll.ui.fixtures.PLAY_AGAIN
 import com.yonatankarp.reroll.ui.fixtures.SHORTBOW_DETAIL
@@ -44,6 +45,7 @@ import com.yonatankarp.reroll.ui.fixtures.inATabletWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.tagged
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadAt
+import com.yonatankarp.reroll.ui.frame.Notice
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.Sizes
 import kotlin.test.Test
@@ -370,7 +372,7 @@ class PlayTest {
     fun `an adventure that cannot be played says so and leads back to the menu`() = inADesktopWindow {
         // Given
         val pressed = mutableListOf<String>()
-        setContent { aPlay(PlayScreen(cardOf(THE_OLD_ROAD), PlayScreen.Run.Refused), onMenu = { pressed += BACK_TO_THE_MENU }) }
+        setContent { aPlay(PlayScreen(cardOf(THE_OLD_ROAD), PlayScreen.Run.Refused(Notice(CANNOT_BE_PLAYED, listOf(NO_ATTIC)))), onMenu = { pressed += BACK_TO_THE_MENU }) }
         val expected = 1 to listOf(BACK_TO_THE_MENU)
 
         // When

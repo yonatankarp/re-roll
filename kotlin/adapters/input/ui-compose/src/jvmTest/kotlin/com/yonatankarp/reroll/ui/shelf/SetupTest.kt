@@ -15,6 +15,7 @@ import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.ui.fixtures.BACK
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.CANNOT_BE_PLAYED
+import com.yonatankarp.reroll.ui.fixtures.NO_ATTIC
 import com.yonatankarp.reroll.ui.fixtures.OLD_ROAD_PAINTING
 import com.yonatankarp.reroll.ui.fixtures.OMENS
 import com.yonatankarp.reroll.ui.fixtures.PACE
@@ -24,6 +25,7 @@ import com.yonatankarp.reroll.ui.fixtures.cardOf
 import com.yonatankarp.reroll.ui.fixtures.covers
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.frame.Notice
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.BookTheme
 import kotlin.test.Test
@@ -140,7 +142,7 @@ class SetupTest {
     @Test
     fun `an adventure that cannot be played says so and offers nothing to begin`() = inADesktopWindow {
         // Given
-        setContent { aSetup(SetupScreen(cardOf(THE_OLD_ROAD), offer = SetupScreen.Offer.Refused)) }
+        setContent { aSetup(SetupScreen(cardOf(THE_OLD_ROAD), offer = SetupScreen.Offer.Refused(Notice(CANNOT_BE_PLAYED, listOf(NO_ATTIC))))) }
         val expected = listOf(1, 0)
 
         // When

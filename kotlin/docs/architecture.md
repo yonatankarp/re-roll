@@ -1091,11 +1091,11 @@ ui.frame -> application.port.input.content, application.port.input.picture, appl
             kernel.plugin, kernel.system, ui.look
 ui.saves -> application.port.input.content, application.port.input.picture, application.port.input.save, ui.frame,
             ui.look
-ui.shelf -> application.port.input.content, application.port.input.picture, application.port.input.save, kernel.decision,
-            kernel.plugin, kernel.system, ui.frame, ui.look, ui.saves
+ui.shelf -> application.port.input.content, application.port.input.picture, application.port.input.save, kernel.content,
+            kernel.decision, kernel.plugin, kernel.system, ui.frame, ui.look, ui.saves
 ui.table -> application.port.input.content, application.port.input.picture, application.port.input.play,
-            application.port.input.save, application.port.input.shown, kernel.decision, kernel.system, story.state,
-            ui.frame, ui.look
+            application.port.input.save, application.port.input.shown, kernel.content, kernel.decision, kernel.system,
+            story.state, ui.frame, ui.look
 yaml.adventure -> application.port.input.content, application.port.input.picture, application.port.output, kernel.check,
                   kernel.content, kernel.encounter, kernel.plugin, kernel.system, story.adventure, story.finding,
                   story.party, story.scene, yaml.plugin

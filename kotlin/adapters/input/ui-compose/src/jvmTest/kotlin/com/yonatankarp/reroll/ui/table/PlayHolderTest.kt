@@ -5,10 +5,12 @@ import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemSetting
+import com.yonatankarp.reroll.ui.fixtures.CANNOT_BE_PLAYED
 import com.yonatankarp.reroll.ui.fixtures.DUCK_INTO_THE_DITCH
 import com.yonatankarp.reroll.ui.fixtures.Gallery
 import com.yonatankarp.reroll.ui.fixtures.HELD_FAST
 import com.yonatankarp.reroll.ui.fixtures.LOOSE_AN_ARROW
+import com.yonatankarp.reroll.ui.fixtures.NO_ATTIC
 import com.yonatankarp.reroll.ui.fixtures.OLD_ROAD_COVER
 import com.yonatankarp.reroll.ui.fixtures.PACE
 import com.yonatankarp.reroll.ui.fixtures.ROAD_PAINTED
@@ -24,6 +26,7 @@ import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.cardOf
 import com.yonatankarp.reroll.ui.fixtures.theGallery
 import com.yonatankarp.reroll.ui.fixtures.theRuns
+import com.yonatankarp.reroll.ui.frame.Notice
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -49,7 +52,7 @@ class PlayHolderTest {
     ) = PlayHolder(cardOf(THE_OLD_ROAD), Opening.New(settings), theRuns(starts, answers, restarts = restarts, pictures = theGallery(gallery)), table, worker)
 
     private fun PlayHolder.page(): Page = when (val run = screen.value.run) {
-        PlayScreen.Run.Opening, PlayScreen.Run.Refused, is PlayScreen.Run.Unloaded -> error("No page is shown")
+        PlayScreen.Run.Opening, is PlayScreen.Run.Refused -> error("No page is shown")
         is PlayScreen.Run.Playing -> run.page
     }
 
@@ -116,10 +119,10 @@ class PlayHolderTest {
     }
 
     @Test
-    fun `an adventure that cannot be played is refused`() {
+    fun `an adventure that cannot be played is refused with what is wrong in its files in its details`() {
         // Given
         val holder = aRunOnTheOldRoad(WatchedStarts(opens = false))
-        val expected = PlayScreen.Run.Refused
+        val expected = PlayScreen.Run.Refused(Notice(CANNOT_BE_PLAYED, listOf(NO_ATTIC)))
 
         // When
         table.advanceUntilIdle()

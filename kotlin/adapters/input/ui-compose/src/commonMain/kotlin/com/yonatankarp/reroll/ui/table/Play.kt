@@ -38,6 +38,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.ui.frame.Confirmation
+import com.yonatankarp.reroll.ui.frame.Notice
+import com.yonatankarp.reroll.ui.frame.NoticeLine
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.frame.holdsTheKeyboard
 import com.yonatankarp.reroll.ui.look.BookButton
@@ -174,23 +176,17 @@ private fun ColumnScope.Leaf(
             buttons()
         }
     }
-    screen.note?.let { note ->
-        // A failed autosave is told at once, as an error: the run is no longer being kept.
-        val (said, telling) = when (note) {
-            PlayScreen.Note.Saved -> "✓ Saved" to LiveRegionMode.Polite
-            is PlayScreen.Note.NotSaved -> "Not saved: ${note.why}" to LiveRegionMode.Polite
-            is PlayScreen.Note.AutosaveFailed -> "Autosave failed: ${note.why}" to LiveRegionMode.Assertive
-        }
-        Text(said, Modifier.semantics { liveRegion = telling }, color = Palette.accent, style = MaterialTheme.typography.bodyLarge)
+    // A failed autosave is told at once, as an error: the run is no longer being kept.
+    when (val note = screen.note) {
+        null -> Unit
+        PlayScreen.Note.Saved -> SaveNote("✓ Saved")
+        is PlayScreen.Note.NotSaved -> SaveNote("Not saved: ${note.why}")
+        is PlayScreen.Note.AutosaveFailed -> NoticeLine(Notice("Autosave failed: ${note.why}"))
     }
     when (val run = screen.run) {
         PlayScreen.Run.Opening -> Unit
-        PlayScreen.Run.Refused -> {
-            Text("This adventure can't be played: something in its files is wrong.", style = MaterialTheme.typography.bodyLarge)
-            BookButton("Back to the menu", onMenu)
-        }
-        is PlayScreen.Run.Unloaded -> {
-            Text(run.why, style = MaterialTheme.typography.bodyLarge)
+        is PlayScreen.Run.Refused -> {
+            NoticeLine(run.notice)
             BookButton("Back to the menu", onMenu)
         }
         is PlayScreen.Run.Playing -> if (page != null) {
@@ -277,3 +273,9 @@ private fun KeyEvent.savesTheRun(): Boolean = type == KeyEventType.KeyDown && ke
 
 /** Whether this is Ctrl+J, or ⌘J on a Mac, pressed: the keys that open the journal or put it away. */
 internal fun KeyEvent.togglesTheJournal(): Boolean = type == KeyEventType.KeyDown && key == Key.J && (isCtrlPressed || isMetaPressed)
+
+/** What came of the player's save, told when the reader is next free. */
+@Composable
+private fun SaveNote(said: String) {
+    Text(said, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Palette.accent, style = MaterialTheme.typography.bodyLarge)
+}

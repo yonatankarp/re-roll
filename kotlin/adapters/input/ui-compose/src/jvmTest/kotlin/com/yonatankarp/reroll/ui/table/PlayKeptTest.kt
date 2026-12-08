@@ -8,10 +8,13 @@ import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.ui.fixtures.CANNOT_BE_LOADED
+import com.yonatankarp.reroll.ui.fixtures.CANNOT_BE_PLAYED
 import com.yonatankarp.reroll.ui.fixtures.Chest
 import com.yonatankarp.reroll.ui.fixtures.LOOSE_AN_ARROW
 import com.yonatankarp.reroll.ui.fixtures.NOON
 import com.yonatankarp.reroll.ui.fixtures.StoppedClock
+import com.yonatankarp.reroll.ui.fixtures.THE_LIGHTHOUSE
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.TornSaves
 import com.yonatankarp.reroll.ui.fixtures.UP_THE_HILL
@@ -20,6 +23,7 @@ import com.yonatankarp.reroll.ui.fixtures.aWalkIntoTheFight
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.cardOf
 import com.yonatankarp.reroll.ui.fixtures.theRuns
+import com.yonatankarp.reroll.ui.frame.Notice
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -268,7 +272,7 @@ class PlayKeptTest {
     @Test
     fun `a save that is no longer there says so`() {
         // Given
-        val expected = PlayScreen.Run.Unloaded("This save is no longer there.")
+        val expected = PlayScreen.Run.Refused(Notice("This save is no longer there."))
 
         // When
         val actual = aRunOnTheOldRoad(opening = Opening.Load(beforeTheHill)).screen.value.run
@@ -278,9 +282,9 @@ class PlayKeptTest {
     }
 
     @Test
-    fun `a save that cannot be read says what the saves said`() {
+    fun `a save that cannot be read says so with what the saves said in its details`() {
         // Given
-        val expected = PlayScreen.Run.Unloaded("This save can't be read: Permission denied")
+        val expected = PlayScreen.Run.Refused(Notice(CANNOT_BE_LOADED, listOf("Permission denied")))
 
         // When
         val actual = aRunLoadedAs(Restored.NotRead("Permission denied")).screen.value.run
@@ -290,9 +294,9 @@ class PlayKeptTest {
     }
 
     @Test
-    fun `a save whose adventure cannot be played says so`() {
+    fun `a save whose adventure cannot be opened says so with what is wrong in its files in its details`() {
         // Given
-        val expected = PlayScreen.Run.Unloaded("This save's adventure can't be played: something in its files is wrong.")
+        val expected = PlayScreen.Run.Refused(Notice(CANNOT_BE_PLAYED, listOf("[$THE_OLD_ROAD] scenes.yaml: unknown scene")))
 
         // When
         val actual = aRunLoadedAs(Restored.Unplayable(listOf(Issue(THE_OLD_ROAD, "scenes.yaml", "unknown scene")))).screen.value.run
@@ -302,12 +306,12 @@ class PlayKeptTest {
     }
 
     @Test
-    fun `a save its adventure refuses says it no longer fits`() {
+    fun `a save its adventure refuses says so with each thing found wrong in its details`() {
         // Given
-        val expected = PlayScreen.Run.Unloaded("This save can't be taken up again: it doesn't fit its adventure as it is now.")
+        val expected = PlayScreen.Run.Refused(Notice(CANNOT_BE_LOADED, listOf("The save file isn't a save", "This save is of the adventure \"$THE_LIGHTHOUSE\", not \"$THE_OLD_ROAD\"")))
 
         // When
-        val actual = aRunLoadedAs(Restored.Refused(listOf(Loaded.Finding.Unreadable(SaveFlaw.Garbled)))).screen.value.run
+        val actual = aRunLoadedAs(Restored.Refused(listOf(Loaded.Finding.Unreadable(SaveFlaw.Garbled), Loaded.Finding.AnotherAdventure(PluginId.of(THE_LIGHTHOUSE), PluginId.of(THE_OLD_ROAD))))).screen.value.run
 
         // Then
         assertEquals(expected, actual)

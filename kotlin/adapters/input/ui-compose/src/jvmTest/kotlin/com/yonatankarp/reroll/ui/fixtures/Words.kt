@@ -31,8 +31,17 @@ const val BACK = "Back"
 /** The setup's button that begins the run. */
 const val BEGIN = "Begin the adventure"
 
-/** What the setup of an adventure that cannot be played says. */
-const val CANNOT_BE_PLAYED = "This adventure can't be played: something in its files is wrong."
+/** What the setup or the game screen of an adventure that cannot be opened says. */
+const val CANNOT_BE_PLAYED = "This adventure couldn't be opened."
+
+/** What the game screen of a save that cannot be taken up again says. */
+const val CANNOT_BE_LOADED = "This save couldn't be opened. It may be damaged, or from an older version of the adventure."
+
+/** The button an error's details are folded under. */
+const val DETAILS = "Details"
+
+/** What the old road's files are found to lack when the tests' shelf cannot open it. */
+const val NO_ATTIC = "[$THE_OLD_ROAD] scenes.yaml: unknown scene \"attic\""
 
 /** The game screen's button that opens the party's sheets, and the drawer's own title. */
 const val PARTY = "Party"

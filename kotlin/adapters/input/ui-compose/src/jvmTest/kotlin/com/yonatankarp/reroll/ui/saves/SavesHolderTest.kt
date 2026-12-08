@@ -15,6 +15,7 @@ import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.cardOf
 import com.yonatankarp.reroll.ui.fixtures.theGallery
 import com.yonatankarp.reroll.ui.fixtures.titleOf
+import com.yonatankarp.reroll.ui.frame.Notice
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -238,7 +239,7 @@ class SavesHolderTest {
         val chest = Chest(undeletable = "the disk is read only").apply { keep(onTheRoad, "first") }
         val holder = theSaves(chest)
         holder.askToDelete(holder.listed().saves.single())
-        val expected = "${titleOf(THE_OLD_ROAD)}, Saved · 1 hr. ago couldn't be deleted: the disk is read only" to 1
+        val expected = Notice("${titleOf(THE_OLD_ROAD)}, Saved · 1 hr. ago couldn't be deleted.", listOf("the disk is read only")) to 1
 
         // When
         holder.delete()

@@ -22,6 +22,7 @@ import com.yonatankarp.reroll.ui.fixtures.cardOf
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadAt
+import com.yonatankarp.reroll.ui.frame.Notice
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -163,7 +164,7 @@ class PlaySavingTest {
     fun `a save that cannot be taken up again says why with the way back to the menu`() = inADesktopWindow {
         // Given
         var menu = 0
-        setContent { aPlay(PlayScreen(cardOf(THE_OLD_ROAD), PlayScreen.Run.Unloaded("This save is no longer there.")), onMenu = { menu++ }) }
+        setContent { aPlay(PlayScreen(cardOf(THE_OLD_ROAD), PlayScreen.Run.Refused(Notice("This save is no longer there."))), onMenu = { menu++ }) }
         val expected = true to 1
 
         // When

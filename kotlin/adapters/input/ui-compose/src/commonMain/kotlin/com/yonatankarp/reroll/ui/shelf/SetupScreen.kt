@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.system.SystemSetting
+import com.yonatankarp.reroll.ui.frame.Notice
 
 /**
  * What the setup of a new run shows: the [adventure] as the shelf showed it, its [cover] once read, and what the
@@ -18,7 +19,7 @@ data class SetupScreen(val adventure: AdventureCard, val cover: ImageBitmap? = n
         /** The rule system's [settings], possibly none, and the option [chosen] for each, its default at first. */
         data class Settings(val settings: List<SystemSetting>, val chosen: Map<SystemSetting.Id, Option.Id>) : Offer
 
-        /** The adventure cannot be played. */
-        data object Refused : Offer
+        /** The adventure cannot be played, for what [notice] tells the player. */
+        data class Refused(val notice: Notice) : Offer
     }
 }
