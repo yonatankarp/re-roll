@@ -3,14 +3,14 @@ package com.yonatankarp.reroll.ui.shelf
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
-import com.yonatankarp.reroll.application.port.input.picture.ReadPicture
 import com.yonatankarp.reroll.application.port.input.content.SettingsFor
+import com.yonatankarp.reroll.application.port.input.picture.ReadPicture
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.ui.frame.LocalWidthClass
+import com.yonatankarp.reroll.ui.frame.holderScope
 
 /**
  * The setup of a new run of [adventure] as the frame shows it: its holder over [settingsFor] and [readPicture], drawn
@@ -24,8 +24,8 @@ fun SetupRoute(
     onBegin: (Map<SystemSetting.Id, Option.Id>) -> Unit,
     onBack: () -> Unit,
 ) {
-    val scope = rememberCoroutineScope()
-    val holder = remember(adventure, settingsFor, readPicture) { SetupHolder(adventure, settingsFor, readPicture, scope) }
+    val scope = holderScope()
+    val holder = viewModel { SetupHolder(adventure, settingsFor, readPicture, scope()) }
     val screen by holder.screen.collectAsState()
     Setup(screen, LocalWidthClass.current, holder::choose, onBegin, onBack)
 }

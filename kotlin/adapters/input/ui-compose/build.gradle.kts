@@ -36,6 +36,8 @@ kotlin {
             implementation(libs.compose.components.resources)
             implementation(libs.compose.material3.adaptive)
             implementation(libs.navigation.compose)
+            // Each screen's holder is a ViewModel kept by its navigation entry, so it outlives a recreation and the back stack.
+            implementation(libs.lifecycle.viewmodel.compose)
             // The platform's back (a gesture, the Back button, Esc on desktop), which a drawer answers before the screens.
             implementation(libs.navigationevent.compose)
         }

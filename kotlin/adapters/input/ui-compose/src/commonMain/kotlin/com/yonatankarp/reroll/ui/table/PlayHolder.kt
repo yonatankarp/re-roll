@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.ui.table
 
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.input.content.StartRun
 import com.yonatankarp.reroll.application.port.input.content.Started
@@ -27,7 +29,8 @@ import kotlin.coroutines.CoroutineContext
  * answer given through [answerDecision], and the scene's painting, or else the adventure's cover (the cover alone for
  * an adventure that cannot be played), read through [readPicture]; each in [scope], on [worker], off the thread that
  * draws. Nothing of the run is kept here but the session the game gave last. While the game works on one thing a
- * second is not asked, so a double press answers once.
+ * second is not asked, so a double press answers once. It is a ViewModel, kept by its navigation entry, and its fields
+ * beside the screen are only read and changed on the thread [scope] works on, as the screen is.
  */
 class PlayHolder(
     private val adventure: AdventureCard,
@@ -35,9 +38,9 @@ class PlayHolder(
     private val startRun: StartRun,
     private val answerDecision: AnswerDecision,
     private val readPicture: ReadPicture,
-    private val scope: CoroutineScope,
+    scope: CoroutineScope,
     private val worker: CoroutineContext = Dispatchers.Default,
-) {
+) : ViewModel(scope), PlayIntents {
     private val shown = MutableStateFlow(PlayScreen(adventure))
     private var session: Session? = null
     private var working = false
@@ -51,37 +54,42 @@ class PlayHolder(
 
     /**
      * Takes [choice]: answered at once, or, when it ends the adventure while another choice carries it on, put to the
-     * player first. Nothing is taken while a choice is being asked about or the game works on an answer, and a choice
-     * the page shown does not offer, as one pressed on the page before, is never taken.
+     * player first. Nothing is taken while anything is open over the page (a question, the party's drawer) or the game
+     * works on an answer, whether the choice was pressed or picked by its key, and a choice the page shown does not
+     * offer, as one pressed on the page before, is never taken.
      */
-    fun choose(choice: ChoiceGroup.Choice) {
+    override fun choose(choice: ChoiceGroup.Choice) {
         val screen = shown.value
-        val page = when (val run = screen.run) {
-            PlayScreen.Run.Opening, PlayScreen.Run.Refused -> return
-            is PlayScreen.Run.Playing -> run.page
-        }
+        val page = screen.page ?: return
         when {
-            working || choice !in page.numbered || screen.asking != null -> Unit
-            choice.option in page.endsEarly -> shown.update { it.copy(asking = choice) }
+            working || choice !in page.numbered || screen.open != null -> Unit
+            choice.option in page.endsEarly -> shown.update { it.copy(open = PlayScreen.Open.EndingEarly(choice)) }
             else -> answer(choice.option)
         }
     }
 
-    /** Takes the choice asked about, ending the adventure there. */
-    fun endHere() {
-        val choice = shown.value.asking ?: return
-        shown.update { it.copy(asking = null) }
-        answer(choice.option)
+    override fun endHere() {
+        val open = shown.value.open
+        if (open !is PlayScreen.Open.EndingEarly) return
+        shown.update { it.copy(open = null) }
+        answer(open.choice.option)
     }
 
-    /** Puts the choice asked about away, taking nothing. */
-    fun keepPlaying() {
-        shown.update { it.copy(asking = null) }
-    }
-
-    /** Starts the adventure again with the same settings, a new run from a new seed. */
-    fun playAgain() {
+    override fun playAgain() {
         begin()
+    }
+
+    override fun openParty() {
+        if (shown.value.page?.party?.isNotEmpty() == true) shown.update { it.copy(open = PlayScreen.Open.Party) }
+    }
+
+    override fun close() {
+        shown.update { it.copy(open = null) }
+    }
+
+    /** Asks whether to leave the adventure for the menu. */
+    fun leave() {
+        shown.update { it.copy(open = PlayScreen.Open.Leaving) }
     }
 
     private fun begin() = work {
@@ -110,13 +118,19 @@ class PlayHolder(
         val path = next.picture ?: adventure.cover
         val picture = if (path == painted) shown.value.picture else path?.let { withContext(worker) { readPicture.bitmap(it) } }
         painted = path
-        shown.update { it.copy(run = PlayScreen.Run.Playing(page), picture = picture, refusal = null, asking = null) }
+        // A question about the page before is put away with it; the party's drawer and the question of leaving stay.
+        shown.update { screen ->
+            screen.copy(
+                run = PlayScreen.Run.Playing(page), picture = picture, refusal = null,
+                open = screen.open.takeUnless { it is PlayScreen.Open.EndingEarly },
+            )
+        }
     }
 
     private fun work(job: suspend () -> Unit) {
         if (working) return
         working = true
-        scope.launch {
+        viewModelScope.launch {
             try {
                 job()
             } finally {

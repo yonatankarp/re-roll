@@ -232,12 +232,12 @@ class PlayHolderTest {
         val holder = aRunOnTheOldRoad(answers = answers)
         table.advanceUntilIdle()
         val turnHome = holder.page().numbered.first { it.option == TURN_HOME }
-        val expected = turnHome to emptyList<Option.Id>()
+        val expected = PlayScreen.Open.EndingEarly(turnHome) to emptyList<Option.Id>()
 
         // When
         holder.choose(turnHome)
         table.advanceUntilIdle()
-        val actual = holder.screen.value.asking to answers.asked.map { it.first }
+        val actual = holder.screen.value.open to answers.asked.map { it.first }
 
         // Then
         assertEquals(expected, actual)
@@ -254,7 +254,7 @@ class PlayHolderTest {
         // When
         holder.endHere()
         table.advanceUntilIdle()
-        val actual = holder.screen.value.asking to holder.page()
+        val actual = holder.screen.value.open to holder.page()
 
         // Then
         assertEquals(expected, actual)
@@ -270,9 +270,9 @@ class PlayHolderTest {
         val expected = null to emptyList<Option.Id>()
 
         // When
-        holder.keepPlaying()
+        holder.close()
         table.advanceUntilIdle()
-        val actual = holder.screen.value.asking to answers.asked.map { it.first }
+        val actual = holder.screen.value.open to answers.asked.map { it.first }
 
         // Then
         assertEquals(expected, actual)
@@ -306,7 +306,7 @@ class PlayHolderTest {
         // When
         holder.choose(hillPath)
         holder.choose(turnHome)
-        val actual = holder.screen.value.asking
+        val actual = holder.screen.value.open
 
         // Then
         assertNull(actual)
@@ -325,7 +325,7 @@ class PlayHolderTest {
         // When
         holder.choose(turnHome)
         table.advanceUntilIdle()
-        val actual = answers.asked.map { it.first } to holder.screen.value.asking
+        val actual = answers.asked.map { it.first } to holder.screen.value.open
 
         // Then
         assertEquals(expected, actual)
@@ -341,7 +341,7 @@ class PlayHolderTest {
         // When
         holder.playAgain()
         table.advanceUntilIdle()
-        val actual = holder.screen.value.asking
+        val actual = holder.screen.value.open
 
         // Then
         assertNull(actual)

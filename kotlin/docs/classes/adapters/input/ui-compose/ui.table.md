@@ -28,18 +28,43 @@ classDiagram
     }
     class `PlayHolder` {
         +choose(choice: ChoiceGroup.Choice) Unit
+        +close() Unit
         +endHere() Unit
-        +keepPlaying() Unit
+        +leave() Unit
+        +openParty() Unit
         +playAgain() Unit
         +screen: StateFlow#lt;PlayScreen#gt;
+    }
+    class `PlayIntents` {
+        <<interface>>
+        +choose(choice: ChoiceGroup.Choice)* Unit
+        +close()* Unit
+        +endHere()* Unit
+        +openParty()* Unit
+        +playAgain()* Unit
     }
     class `PlayScreen` {
         <<data>>
         +adventure: AdventureCard
-        +asking: ChoiceGroup.Choice?
+        +open: PlayScreen.Open?
+        +page: Page?
         +picture: ImageBitmap?
         +refusal: String?
         +run: PlayScreen.Run
+        +underWay: Boolean
+    }
+    class `PlayScreen.Open` {
+        <<sealed interface>>
+    }
+    class `PlayScreen.Open.EndingEarly` {
+        <<data>>
+        +choice: ChoiceGroup.Choice
+    }
+    class `PlayScreen.Open.Leaving` {
+        <<data object>>
+    }
+    class `PlayScreen.Open.Party` {
+        <<data object>>
     }
     class `PlayScreen.Run` {
         <<sealed interface>>
@@ -54,11 +79,17 @@ classDiagram
     class `PlayScreen.Run.Refused` {
         <<data object>>
     }
+    `PlayIntents` <|.. `PlayHolder`
+    `PlayScreen.Open` <|.. `PlayScreen.Open.EndingEarly`
+    `PlayScreen.Open` <|.. `PlayScreen.Open.Leaving`
+    `PlayScreen.Open` <|.. `PlayScreen.Open.Party`
     `PlayScreen.Run` <|.. `PlayScreen.Run.Opening`
     `PlayScreen.Run` <|.. `PlayScreen.Run.Playing`
     `PlayScreen.Run` <|.. `PlayScreen.Run.Refused`
     `Page` --> `Closing` : closing
     `PlayHolder` --> `PlayScreen` : screen, shown
     `PlayScreen.Run.Playing` --> `Page` : page
+    `PlayScreen` *-- `PlayScreen.Open` : open
     `PlayScreen` *-- `PlayScreen.Run` : run
+    `PlayScreen` --> `Page` : page
 ```

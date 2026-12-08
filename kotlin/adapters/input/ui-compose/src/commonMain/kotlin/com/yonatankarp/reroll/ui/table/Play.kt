@@ -18,10 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -44,9 +41,10 @@ import com.yonatankarp.reroll.ui.look.Sizes
 /**
  * The game screen, an open book: on a desktop the painting on the left page and the story on the right; on a tablet
  * or a phone one page, the painting across its top. The story's lines read down the page and the choices stay below
- * them in view, each pressed or picked by its number key ([onChoose]); a choice that ends the adventure early is put
- * to the player first ([onEndHere], [onKeepPlaying]). Once the story has ended, its words, then Play again
- * ([onPlayAgain]) and the way back to the menu ([onMenu]). The party's sheets open in a drawer, when there are any.
+ * them in view, each pressed or picked by its number key; a choice that ends the adventure early is put to the player
+ * first. Once the story has ended, its words, then Play again and the way back to the menu ([onMenu]). The party's
+ * sheets open in a drawer, when there are any, and the question of leaving is asked over the page when the screen has
+ * it open. What the player does is sent up to [intents], which decides what is taken.
  * The page takes the keyboard's focus as each page is shown, so the number keys work without a click, and takes no
  * pick, by key or by press, until it has come in, so a second press meant for the page before never lands on a choice
  * the player has not seen.
@@ -55,30 +53,22 @@ import com.yonatankarp.reroll.ui.look.Sizes
 fun Play(
     screen: PlayScreen,
     width: WidthClass,
-    onChoose: (ChoiceGroup.Choice) -> Unit,
-    onEndHere: () -> Unit,
-    onKeepPlaying: () -> Unit,
-    onPlayAgain: () -> Unit,
+    intents: PlayIntents,
     onMenu: () -> Unit,
 ) {
-    val page = when (val run = screen.run) {
-        PlayScreen.Run.Opening, PlayScreen.Run.Refused -> null
-        is PlayScreen.Run.Playing -> run.page
-    }
-    var party by remember { mutableStateOf(false) }
+    val page = screen.page
     val turn = turnOf(page)
-    val pick: (ChoiceGroup.Choice) -> Unit = { if (turn.value == 1f) onChoose(it) }
+    val pick: (ChoiceGroup.Choice) -> Unit = { if (turn.value == 1f) intents.choose(it) }
     // A question's dialog holds the keyboard, so the key that raised it is let go there, unseen: a new question, or
     // its putting away, starts the keys afresh.
-    val numbers = remember(screen.asking) { NumberKeys() }
+    val numbers = remember(screen.open) { NumberKeys() }
     val keys = Modifier.onPreviewKeyEvent { event ->
         val choice = numbers.picked(event)?.let { page?.numbered?.getOrNull(it - 1) }
-        // The party's drawer leaves the page in view and may leave it the keyboard, but nothing is picked behind it.
-        if (choice != null && !party) pick(choice)
+        choice?.let(pick)
         choice != null
     }
     val leaf: @Composable ColumnScope.() -> Unit = {
-        Leaf(screen, page, Modifier.turnedBy(turn), pick, onPlayAgain, onMenu, onParty = { party = true })
+        Leaf(screen, page, Modifier.turnedBy(turn), pick, intents::playAgain, onMenu, intents::openParty)
     }
     Box(Modifier.fillMaxSize().then(keys).holdsTheKeyboard(page), contentAlignment = Alignment.TopCenter) {
         when (width) {
@@ -103,11 +93,16 @@ fun Play(
             }
         }
     }
-    if (party && page != null) PartyDrawer(page.party, width, onClose = { party = false })
-    screen.asking?.let { choice ->
-        Confirmation(
-            "End the adventure here? “${choice.label}” ends this adventure. Other choices carry the story on.",
-            keep = "Keep playing", leave = "End the adventure here", onKeep = onKeepPlaying, onLeave = onEndHere,
+    when (val open = screen.open) {
+        null -> Unit
+        PlayScreen.Open.Party -> if (page != null) PartyDrawer(page.party, width, onClose = intents::close)
+        PlayScreen.Open.Leaving -> Confirmation(
+            "Leave this adventure? It isn't saved, so it can't be taken up again.",
+            keep = "Keep playing", leave = "Leave the adventure", onKeep = intents::close, onLeave = onMenu,
+        )
+        is PlayScreen.Open.EndingEarly -> Confirmation(
+            "End the adventure here? “${open.choice.label}” ends this adventure. Other choices carry the story on.",
+            keep = "Keep playing", leave = "End the adventure here", onKeep = intents::close, onLeave = intents::endHere,
         )
     }
 }

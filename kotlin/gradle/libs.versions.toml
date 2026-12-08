@@ -11,6 +11,8 @@ android-compileSdk-minor = "1"
 android-minSdk = "24"
 navigation-compose = "2.10.0"
 navigationevent-compose = "1.1.0"
+# The ViewModels the screens' holders are, at the lifecycle the navigation library brings.
+lifecycle = "2.11.0"
 material3-adaptive = "1.3.0"
 kotlinx-coroutines = "1.11.0"
 roborazzi = "1.81.0"
@@ -27,6 +29,7 @@ compose-components-resources = { module = "org.jetbrains.compose.components:comp
 compose-ui-test = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "compose-multiplatform" }
 compose-material3-adaptive = { module = "org.jetbrains.compose.material3.adaptive:adaptive", version.ref = "material3-adaptive" }
 navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "navigation-compose" }
+lifecycle-viewmodel-compose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 navigationevent-compose = { module = "org.jetbrains.androidx.navigationevent:navigationevent-compose", version.ref = "navigationevent-compose" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }

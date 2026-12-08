@@ -1,8 +1,10 @@
 package com.yonatankarp.reroll.ui.shelf
 
-import com.yonatankarp.reroll.ui.frame.bitmap
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.yonatankarp.reroll.application.port.input.content.ListAdventures
 import com.yonatankarp.reroll.application.port.input.picture.ReadPicture
+import com.yonatankarp.reroll.ui.frame.bitmap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,13 +25,13 @@ class ShelfHolder(
     readPicture: ReadPicture,
     scope: CoroutineScope,
     worker: CoroutineContext = Dispatchers.Default,
-) {
+) : ViewModel(scope) {
     private val shown = MutableStateFlow<ShelfScreen>(ShelfScreen.Listing)
 
     val screen: StateFlow<ShelfScreen> = shown.asStateFlow()
 
     init {
-        scope.launch {
+        viewModelScope.launch {
             val adventures = withContext(worker) { listAdventures() }
             shown.value = ShelfScreen.Listed(adventures)
             val covers = withContext(worker) {
