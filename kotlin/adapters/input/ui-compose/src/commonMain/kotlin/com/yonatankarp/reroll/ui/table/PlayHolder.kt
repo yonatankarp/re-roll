@@ -6,11 +6,16 @@ import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.input.content.Started
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.play.Answered
+import com.yonatankarp.reroll.application.port.input.play.Loaded
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.save.Restored
 import com.yonatankarp.reroll.application.port.input.save.Saved
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.ui.frame.CANT_LOAD
+import com.yonatankarp.reroll.ui.frame.CANT_OPEN
+import com.yonatankarp.reroll.ui.frame.Notice
 import com.yonatankarp.reroll.ui.frame.bitmap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -31,7 +36,8 @@ import kotlin.time.Clock
  * Nothing of the run is kept here but the session the game gave last. While the game works on one thing a second is
  * not asked, so a double press answers once; but a save, or a start again the player was asked about, pressed while
  * the game works on an answer waits for it and is done once it is, a later such press taking the place of an earlier
- * one. An autosave that fails is told until a save is kept. It is a ViewModel, kept by its navigation entry, and its
+ * one. An autosave that fails is told until a save is kept. The journal's leads count as seen once they are put away,
+ * by another tab or by closing the journal, so the clues found since are marked as new. It is a ViewModel, kept by its navigation entry, and its
  * fields beside the screen are only read and changed on the thread [scope] works on, as the screen is.
  */
 class PlayHolder(
@@ -84,14 +90,36 @@ class PlayHolder(
         restartFrom(now)
     }
 
-    override fun openParty() {
+    // The party's drawer opens in the journal's place, as one drawer at a time is open, never over a question.
+    override fun toggleParty() {
         val screen = shown.value
-        if (screen.open == null && screen.page?.party?.isNotEmpty() == true) shown.update { it.copy(open = PlayScreen.Open.Party) }
+        when (screen.open) {
+            PlayScreen.Open.Party -> close()
+            null, PlayScreen.Open.Journal ->
+                if (screen.page?.party?.isNotEmpty() == true) shown.update { it.leavingLeads().copy(open = PlayScreen.Open.Party) }
+            PlayScreen.Open.Leaving, PlayScreen.Open.Restarting, is PlayScreen.Open.EndingEarly -> Unit
+        }
     }
 
-    // The run saved is the one shown once any answer worked on is, and none once its story has ended.
+    // The journal opens over the party's drawer in its place, as one drawer at a time is open, never over a question.
+    override fun toggleJournal() {
+        val screen = shown.value
+        when (screen.open) {
+            PlayScreen.Open.Journal -> close()
+            null, PlayScreen.Open.Party -> if (screen.page != null) shown.update { it.copy(open = PlayScreen.Open.Journal) }
+            PlayScreen.Open.Leaving, PlayScreen.Open.Restarting, is PlayScreen.Open.EndingEarly -> Unit
+        }
+    }
+
+    override fun showTab(tab: PlayScreen.JournalTab) {
+        if (shown.value.open != PlayScreen.Open.Journal) return
+        shown.update { it.leavingLeads().copy(tab = tab) }
+    }
+
+    // The run saved is the one shown once any answer worked on is, and none once its story has ended; a drawer open
+    // over the page stays open.
     override fun save() {
-        if (session == null || !shown.value.underWay || shown.value.open != null) return
+        if (session == null || !shown.value.underWay || shown.value.asking) return
         afterAnswer {
             val now = session ?: return@afterAnswer
             if (!shown.value.underWay) return@afterAnswer
@@ -105,8 +133,9 @@ class PlayHolder(
         }
     }
 
+    // Asked in place of a drawer open over the page.
     override fun restart() {
-        if (shown.value.underWay && shown.value.open == null) shown.update { it.copy(open = PlayScreen.Open.Restarting) }
+        if (shown.value.underWay && !shown.value.asking) shown.update { it.leavingLeads().copy(open = PlayScreen.Open.Restarting) }
     }
 
     override fun startAgain() {
@@ -116,7 +145,7 @@ class PlayHolder(
     }
 
     override fun close() {
-        shown.update { it.copy(open = null) }
+        shown.update { it.leavingLeads().copy(open = null) }
     }
 
     /** Asks whether to leave the adventure for the menu. */
@@ -128,11 +157,11 @@ class PlayHolder(
         when (opening) {
             is Opening.New -> started(withContext(worker) { cases.startRun(adventure.id, opening.settings) })
             is Opening.Load -> when (val restored = withContext(worker) { cases.loadRun(opening.name) }) {
-                is Restored.Playing -> show(restored.session, kept = true)
-                Restored.NoSuchSave -> unloaded("This save is no longer there.")
-                is Restored.NotRead -> unloaded("This save can't be read: ${restored.said}")
-                is Restored.Unplayable -> unloaded("This save's adventure can't be played: something in its files is wrong.")
-                is Restored.Refused -> unloaded("This save can't be taken up again: it doesn't fit its adventure as it is now.")
+                is Restored.Playing -> show(restored.session, kept = true, begun = true)
+                Restored.NoSuchSave -> refused(Notice("This save is no longer there."))
+                is Restored.NotRead -> refused(Notice(CANT_LOAD, listOf(restored.said)))
+                is Restored.Unplayable -> refused(Notice(CANT_OPEN, restored.issues.map(Issue::toString)))
+                is Restored.Refused -> refused(Notice(CANT_LOAD, restored.findings.map(Loaded.Finding::said)))
             }
         }
     }
@@ -143,17 +172,14 @@ class PlayHolder(
 
     private suspend fun started(started: Started) {
         when (started) {
-            is Started.Playing -> show(started.session, kept = false)
-            is Started.Refused -> {
-                val cover = cover()
-                shown.update { it.copy(run = PlayScreen.Run.Refused, picture = cover) }
-            }
+            is Started.Playing -> show(started.session, kept = false, begun = true)
+            is Started.Refused -> refused(Notice(CANT_OPEN, started.issues.map(Issue::toString)))
         }
     }
 
-    private suspend fun unloaded(why: String) {
+    private suspend fun refused(notice: Notice) {
         val cover = cover()
-        shown.update { it.copy(run = PlayScreen.Run.Unloaded(why), picture = cover) }
+        shown.update { it.copy(run = PlayScreen.Run.Refused(notice), picture = cover) }
     }
 
     private suspend fun cover() = adventure.cover?.let { withContext(worker) { cases.readPicture.bitmap(it) } }
@@ -180,19 +206,21 @@ class PlayHolder(
     }
 
     // The page is read on the worker too: the choices that end early are found by trying each. A new painting is read
-    // before the page is shown, so a scene's words and its painting arrive together.
-    private suspend fun show(next: Session, kept: Boolean, note: PlayScreen.Note? = null) {
+    // before the page is shown, so a scene's words and its painting arrive together. The leads of a run just begun, or
+    // taken up again, are no news.
+    private suspend fun show(next: Session, kept: Boolean, note: PlayScreen.Note? = null, begun: Boolean = false) {
         session = next
         val page = withContext(worker) { Page.of(next) }
         val path = next.picture ?: adventure.cover
         val picture = if (path == painted) shown.value.picture else path?.let { withContext(worker) { cases.readPicture.bitmap(it) } }
         painted = path
-        // A question about a choice of the page before is put away with it; the party's drawer and the questions of
-        // leaving and starting again stay.
+        // A question about a choice of the page before is put away with it; the drawers and the questions of leaving and
+        // starting again stay.
         shown.update { screen ->
             screen.copy(
                 run = PlayScreen.Run.Playing(page), picture = picture, refusal = null, kept = kept, note = note,
                 open = screen.open.takeUnless { it is PlayScreen.Open.EndingEarly },
+                leadsSeen = if (begun) next.inputs.size else screen.leadsSeen,
             )
         }
     }
@@ -218,6 +246,10 @@ class PlayHolder(
             }
         }
     }
+
+    /** This screen once the journal's leads, if shown, are put away: every clue found so far has been seen. */
+    private fun PlayScreen.leavingLeads(): PlayScreen =
+        if (open == PlayScreen.Open.Journal && tab == PlayScreen.JournalTab.Leads) copy(leadsSeen = session?.inputs?.size ?: leadsSeen) else this
 
     /** Why the run was not kept, in the words the player is told, or none when it was. */
     private val Saved.why: String?

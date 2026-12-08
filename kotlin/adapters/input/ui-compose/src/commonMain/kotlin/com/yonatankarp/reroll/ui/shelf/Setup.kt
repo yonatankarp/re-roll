@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.system.SystemSetting
+import com.yonatankarp.reroll.ui.frame.NoticeLine
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.BookButton
 import com.yonatankarp.reroll.ui.look.BookCard
@@ -64,8 +65,7 @@ fun Setup(
             screen.adventure.blurb?.let { Text(it, style = MaterialTheme.typography.bodyLarge, fontStyle = FontStyle.Italic) }
             when (val offer = screen.offer) {
                 SetupScreen.Offer.Opening -> Unit
-                SetupScreen.Offer.Refused ->
-                    Text("This adventure can't be played: something in its files is wrong.", style = MaterialTheme.typography.bodyLarge)
+                is SetupScreen.Offer.Refused -> NoticeLine(offer.notice)
                 is SetupScreen.Offer.Settings -> {
                     offer.settings.forEach { setting -> Setting(setting, offer.chosen[setting.id], width, onChoose) }
                     BookButton("Begin the adventure", { onBegin(offer.chosen) }, Modifier.fillMaxWidth(), look = ButtonLook.Filled)

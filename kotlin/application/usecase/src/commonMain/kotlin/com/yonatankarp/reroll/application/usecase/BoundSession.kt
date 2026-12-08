@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.application.port.input.play.Replayed
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.check.Check
@@ -20,6 +21,7 @@ import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.kernel.system.SystemState
 import com.yonatankarp.reroll.run.log.LogEntry
+import com.yonatankarp.reroll.run.log.clues
 import com.yonatankarp.reroll.run.log.Replayed as PlayedAgain
 import com.yonatankarp.reroll.run.log.fold
 import com.yonatankarp.reroll.run.log.replay
@@ -87,6 +89,17 @@ internal data class BoundSession<
     override val scenes: List<Scene.Id> get() = game.sceneIds
 
     override val told: List<String> get() = lines.filter { it.kind == Line.Kind.Scene }.map { it.text }
+
+    // shortcut: the whole log is told again at each read, which a long run makes slow, so it is read off the thread
+    // that draws; keep it on the session as it grows if a long campaign shows it.
+    override val story: List<Line> get() = table.lines(game.told(null, log.flatMap { it.events }))
+
+    override val leads: List<Lead>
+        get() = log.flatMapIndexed { step, entry -> entry.clues.map { it.secret to Lead.Clue(it.text, step) } }
+            .asReversed()
+            .groupBy({ it.first }, { it.second })
+            .values
+            .map { Lead(it) }
 
     override val choices: List<ChoiceGroup> get() = waiting?.let { table.view.choices(it, state.system) }.orEmpty()
 

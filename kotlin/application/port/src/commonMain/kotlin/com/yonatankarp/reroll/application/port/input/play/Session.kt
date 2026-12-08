@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.application.port.input.play
 
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.decision.Decision
@@ -53,6 +54,18 @@ interface Session {
      * rule system's words for what happened on the way. None once the run is taken up again from a save.
      */
     val lines: List<Line>
+
+    /**
+     * Every line told since the run began, in the order it happened: the start's, then each answer's, as [lines] gave
+     * them. A run taken up again from its save, or played again, tells its whole story again, so it outlives a load.
+     */
+    val story: List<Line>
+
+    /**
+     * The clues the party has found since the run began, those of one secret together as one lead: the lead with the
+     * newest clue first, and in each the newest clue first. A clue found twice is there twice.
+     */
+    val leads: List<Lead>
 
     /** The options of the decision waited on, gathered under the rule system's headings; none once the story has ended. */
     val choices: List<ChoiceGroup>

@@ -3,12 +3,16 @@ package com.yonatankarp.reroll.ui.table
 import androidx.compose.ui.graphics.ImageBitmap
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Lead
+import com.yonatankarp.reroll.ui.frame.Notice
 
 /**
  * What the game screen shows of a run of [adventure]: where the [run] stands, the scene's painting or else the
  * adventure's cover once read ([picture]), the last answer refused in the words the player is told ([refusal]), what
  * is [open] over the page, if anything, whether the run as it stands is [kept] in a save, and what came of the
- * player's last save, until the next answer, or of the last autosave that failed, until a save is kept ([note]).
+ * player's last save, until the next answer, or of the last autosave that failed, until a save is kept ([note]). The
+ * journal shows its [tab], the one last shown, and marks as new each clue found at or after the step [leadsSeen], the
+ * run's inputs counted when its leads were last looked at, or when the run was begun or taken up.
  */
 data class PlayScreen(
     val adventure: AdventureCard,
@@ -18,27 +22,39 @@ data class PlayScreen(
     val open: Open? = null,
     val kept: Boolean = false,
     val note: Note? = null,
+    val tab: JournalTab = JournalTab.Story,
+    val leadsSeen: Int = 0,
 ) {
     /** The page shown, once the run is under way or has ended. */
     val page: Page?
         get() = when (run) {
-            Run.Opening, Run.Refused, is Run.Unloaded -> null
+            Run.Opening, is Run.Refused -> null
             is Run.Playing -> run.page
         }
 
     /** Whether the story goes on: a page is shown and it has not ended. */
     val underWay: Boolean get() = page?.let { it.closing == null } == true
 
+    /** Whether a question is put to the player over the page, as against a drawer or nothing being open. */
+    val asking: Boolean
+        get() = when (open) {
+            null, Open.Party, Open.Journal -> false
+            Open.Leaving, Open.Restarting, is Open.EndingEarly -> true
+        }
+
+    /** Whether the journal has a clue to mark as new: one found since its leads were last looked at. */
+    val newLeads: Boolean get() = page?.leads.orEmpty().any { lead -> lead.clues.any(::isNew) }
+
+    /** Whether [clue] is marked as new: it was found since the journal's leads were last looked at. */
+    fun isNew(clue: Lead.Clue): Boolean = clue.step >= leadsSeen
+
     /** Where the run stands. */
     sealed interface Run {
         /** The run is being started. */
         data object Opening : Run
 
-        /** The adventure cannot be played. */
-        data object Refused : Run
-
-        /** The save cannot be taken up again, for what [why] tells the player. */
-        data class Unloaded(val why: String) : Run
+        /** The run cannot be begun, or the save taken up again, for what [notice] tells the player. */
+        data class Refused(val notice: Notice) : Run
 
         /** The run is under way, or has ended, at [page]. */
         data class Playing(val page: Page) : Run
@@ -49,6 +65,9 @@ data class PlayScreen(
         /** The party's sheets, in their drawer. */
         data object Party : Open
 
+        /** The journal, in its drawer, at the screen's [tab]. */
+        data object Journal : Open
+
         /** The question whether to leave the adventure for the menu. */
         data object Leaving : Open
 
@@ -57,6 +76,15 @@ data class PlayScreen(
 
         /** The question whether to take [choice], which ends the adventure while another choice carries it on. */
         data class EndingEarly(val choice: ChoiceGroup.Choice) : Open
+    }
+
+    /** A tab of the journal: the story told since the run began, or the leads found. */
+    enum class JournalTab(val label: String) {
+        /** Every line told since the run began. */
+        Story("Story"),
+
+        /** The clues found, those of one secret together. */
+        Leads("Leads"),
     }
 
     /** What came of the player's last save, or of an autosave that failed. */

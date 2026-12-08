@@ -77,4 +77,31 @@ class PageTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a page keeps the story's newest five hundred lines for the journal`() {
+        // Given
+        val past = List(600) { Line(Line.Kind.Scene, "Mile $it of the old road goes by.") }
+        val walk = aWalkOnTheOldRoad(at = "fight").copy(past = past)
+        val expected = past.drop(102) + walk.lines
+
+        // When
+        val actual = Page.of(walk).story
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a page holds the leads the session found for the journal`() {
+        // Given
+        val walk = aWalkOnTheOldRoad(at = "fight")
+        val expected = walk.leads
+
+        // When
+        val actual = Page.of(walk).leads
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
