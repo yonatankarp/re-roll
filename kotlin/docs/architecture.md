@@ -51,6 +51,7 @@ the same commit (`kotlin/CLAUDE.md`, "How a slice is done").
 [u7]: engine-slices.md#42-u7-the-shown-seam-in-detail
 [u1]: engine-slices.md#43-u1-the-shelfs-cards-settings-and-pictures-in-detail
 [u2]: engine-slices.md#44-u2-the-game-screens-engine-side-in-detail
+[u3]: ui-slices.md#u3-in-detail
 
 ## 1. Context (C4 level 1)
 
@@ -110,7 +111,7 @@ flowchart TB
 | Black-box cases | recorded from the old game, `kotlin/testing/blackbox/cases/`; data only, no module | [blackbox.md][bb] |
 | Game core | `domain/kernel`, `domain/story`, `fixtures/system-d6` and `domain/run` built (a run's state, the fold, the opening, settling, answering, the system's own turns, the log, replay and resume), and the application's playing (`application/port` and `application/usecase`, slice 22: `Table`, `Session`, `ContentSource`, `SeedSource`, `ListAdventures`, `StartRun`, `AnswerDecision`, `ReplayRun`) and saves (slice 23: `SaveFormat`, `SaveStore`, `SaveRun`, `LoadRun`); `plugins/dnd` built, D1 to D12 (on `main` since `5765cab`, #235) | section 3 |
 | Content folders | scanned for plugins and their manifests read (slice 24, `adapters/output/content-yaml`), each run's content entries read through the rule system's `SystemFiles` (slice 25), and each adventure plugin's story files read into its adventure through the system's `StoryFiles` (slice 26a); a run of an adventure opened, `YamlContentSource` implementing `ContentSource` (slice 26b); d6's own `SystemFiles` and `StoryFiles`, `D6Files` (slice 27), with which the d6 fixture packs open and play; what a system does not play yet told as `NotPlayedYet`, and a run's entries listed by precedence and handed to its table (slice 33) | [24][p24] to [27][p27], [33][p33]; where tests read the d6 packs from: [#244](https://github.com/yonatankarp/re-roll/issues/244) |
-| Save store | built (slice 28, `adapters/output/save-json`): `FileSaveStore`, a folder for each adventure and a file for each save, written as JSON by `JsonSaveFormat`, the encoding of what a save stores in `adapters/output/save` (slice 32) | [28][p28], [32][p32] |
+| Save store | built (slice 28, `adapters/output/save-json`): `FileSaveStore`, a folder for each adventure and a file for each save, written as JSON by `JsonSaveFormat`, the encoding of what a save stores in `adapters/output/save` (slice 32), with its card beside it (U3) | [28][p28], [32][p32] |
 
 ## 3. Components (C4 level 3): the Gradle modules
 
@@ -347,6 +348,8 @@ flowchart BT
             package_application_port_input_content --> package_application_port_input_play
             package_application_port_input_play --> package_application_port_input_picture
             package_application_port_input_play --> package_application_port_input_shown
+            package_application_port_input_save --> package_application_port_input_content
+            package_application_port_input_save --> package_application_port_input_picture
             package_application_port_input_save --> package_application_port_input_play
             package_application_port_output --> package_application_port_input_content
             package_application_port_output --> package_application_port_input_picture
@@ -778,7 +781,7 @@ The application's packages (built, slices 22 and 23; split by role in the restru
 each implementation named for its interface with `Service` after it, and holds `BoundTable` and `BoundSession`.
 `port.input.content` reads `port.input.play`, for the `Session` a run starts at, and `port.input.save` reads it for the
 `Session` it saves and the `Loaded.Finding`s a refused save gives. `port.output` reads both: `ContentSource` opens an
-adventure onto a `Table`, `SaveStore` keeps a `SavedText` under a `SaveName`, tells it `Saved`, and reads it back as a `SaveStore.Read`. Nothing in `port.input` reads
+adventure onto a `Table`, `SaveStore` keeps a `SavedText` under a `SaveName` with its `SaveCard`, tells it `Saved`, reads it back as a `SaveStore.Read`, lists what it keeps as `SaveStore.Listed` and throws one away, telling it `Deleted` (U3). Nothing in `port.input` reads
 `port.output`, so the `SavedText` that `Table.load` takes and `Session.saved` gives is in `port.input.play` with them;
 were it in `port.output`, `port.input.play` and `port.output` would read each other. `port.input.picture` (U2) holds
 `ReadPicture`, `PicturePath` and `Picture`, which were in `port.input.content`: `Session` names the scene's painting,
@@ -790,7 +793,7 @@ flowchart BT
     app_in_play["application.port.input.play<br/>package · built<br/>playing a run: Table, Session, Answered, Replayed, Loaded, SavedText; the use cases AnswerDecision, ReplayRun"]
     app_in_picture["application.port.input.picture<br/>package · built (U2)<br/>a content picture: PicturePath, Picture; the use case ReadPicture"]
     app_in_content["application.port.input.content<br/>package · built<br/>what there is to play: AdventureCard, Offered, Started; the use cases ListAdventures, SettingsFor, StartRun"]
-    app_in_save["application.port.input.save<br/>package · built<br/>keeping runs: SaveName, Saved, Restored; the use cases SaveRun, LoadRun"]
+    app_in_save["application.port.input.save<br/>package · built<br/>keeping runs: SaveName, Saved, Restored, SaveCard, ListedSave, Deleted; the use cases SaveRun, LoadRun, Autosave, ListSaves, DeleteSave"]
     app_in_shown["application.port.input.shown<br/>package · built (U7)<br/>what a session shows: Line, ChoiceGroup, Sheet"]
     app_out["application.port.output<br/>package · built<br/>what the application needs: ContentSource, PictureSource, Opened, SeedSource, SaveStore, SaveFormat, SystemView, Presentation"]
     app_uc["application.usecase<br/>package · built<br/>the use cases' implementations, …Service; BoundTable, BoundSession"]
@@ -999,7 +1002,8 @@ application.port.input.content -> application.port.input.picture, application.po
                                   kernel.decision, kernel.plugin, kernel.system
 application.port.input.play -> application.port.input.picture, application.port.input.shown, kernel.decision,
                                kernel.plugin, kernel.system, run.log, run.start, run.turn, story.scene, story.state
-application.port.input.save -> application.port.input.play, kernel.content, kernel.plugin
+application.port.input.save -> application.port.input.content, application.port.input.picture,
+                               application.port.input.play, kernel.content, kernel.plugin
 application.port.input.shown -> kernel.actor, kernel.decision
 application.port.output -> application.port.input.content, application.port.input.picture, application.port.input.play,
                            application.port.input.save, application.port.input.shown, kernel.content, kernel.decision,
@@ -1041,7 +1045,8 @@ headless -> application.port.output, application.usecase, blackbox, bot, fixture
             yaml.run
 json.save -> application.port.input.play, application.port.output, kernel.decision, kernel.event, kernel.frame,
              kernel.system, run.log, save.record, save.run, save.system
-json.store -> application.port.input.play, application.port.input.save, application.port.output
+json.store -> application.port.input.picture, application.port.input.play, application.port.input.save,
+              application.port.output, kernel.plugin
 kernel.check -> kernel.decision, kernel.event, kernel.frame
 kernel.content -> kernel.plugin
 kernel.decision -> kernel.actor, kernel.frame
@@ -1117,7 +1122,7 @@ flowchart LR
     subgraph inports["Driving ports · application.port.input (application/port) · built"]
         ucplay["play<br/>AnswerDecision, ReplayRun<br/>Table and Session: all a driver sees of a run, no type parameters"]
         uccontent["content<br/>ListAdventures, SettingsFor, ReadPicture, StartRun"]
-        ucsave["save<br/>SaveRun, LoadRun"]
+        ucsave["save<br/>SaveRun, LoadRun, Autosave, ListSaves, DeleteSave"]
     end
     subgraph core["application.usecase (application/usecase) and the domain"]
         svc["…Service<br/>usecase · built<br/>one implementation per use case"]
@@ -1143,7 +1148,7 @@ flowchart LR
         jsonf["JsonSaveFormat<br/>adapters/output/save-json · built<br/>a save as JSON: its format version, then its records"]
         stored["StoredSaves<br/>adapters/output/save · built<br/>a save as records, in no encoding: whose run it is, its log"]
         sysrec["SystemRecords<br/>typed adapter seam · built<br/>a system's own things to stored records and back"]
-        files["FileSaveStore<br/>adapters/output/save-json · built<br/>a file for each save, replaced whole"]
+        files["FileSaveStore<br/>adapters/output/save-json · built<br/>a file for each save, replaced whole, its card beside it"]
         d6["D6System<br/>fixtures/system-d6, rule system · built"]
         dndsys["DndSystem<br/>rule system · planned, D13"]
         d6files["D6Files<br/>fixtures/system-d6-files · built<br/>d6's YAML seams"]
@@ -1205,6 +1210,7 @@ Driving side:
 | `ListAdventures`, `StartRun` (`port.input.content`) | driving ports (use cases) | `ListAdventuresService`, `StartRunService`; since U1 `ListAdventures` gives an `AdventureCard` each, sorted by title | built | [22][p22], [U1][u1] |
 | `SettingsFor`, `ReadPicture` (`port.input.content`) | driving ports (use cases) | `SettingsForService` (an adventure opened, its `Table.settings` offered or its issues refused), `ReadPictureService` | built | [U1][u1] |
 | `SaveRun`, `LoadRun` (`port.input.save`) | driving ports (use cases) | `SaveRunService`, `LoadRunService` | built | [23][p23] |
+| `Autosave`, `ListSaves`, `DeleteSave` (`port.input.save`), `RestartRun` (`port.input.content`) | driving ports (use cases) | `AutosaveService`, `ListSavesService`, `DeleteSaveService`, `RestartRunService` | built (U3) | [U3][u3] |
 | `Table`, `Session` (`port.input.play`) | what a driver holds of an adventure and a run | `BoundTable`, `BoundSession` (`usecase`); `Session`'s `standsIn`, `visited` and `scenes` read by the bot (30) | built | [22][p22], [30][p30] |
 | the random bot | driving adapter, `adapters/input/bot` | `RandomBot`: `StartRun`, `AnswerDecision` and `ReplayRun`, and nothing else of the application; its own dice are the kernel's `SeededDice` | built | [30][p30] |
 | the bot's command line | driving adapter, `adapters/input/bot` | `BotCommandLine`: `ListAdventures`, and the bot's `StartRun`, `AnswerDecision` and `ReplayRun`; run by `app/headless`'s `main` | built | [31][p31] |
@@ -1220,7 +1226,7 @@ Driven side:
 | `SeedSource` | driven port, `port.output` | `NumberedSeeds` in `app/headless` (built, 30; moved from `adapters/input/bot` in its validator round): `<prefix>-0`, `<prefix>-1`, …, handed to `StartRunService` by the composition root, a fresh one for each adventure the bot plays; a random one is Later | built | [22][p22], [30][p30], [Later][s145] |
 | `SaveFormat` (typed) | driven port, `port.output`, held by the `BoundTable` | `JsonSaveFormat` in `adapters/output/save-json` (built, 28; JSON only since 32), encoding the records `StoredSaves` lays out with the rule system's `SystemRecords`; reading gives the save or the `SaveFlaw` that leaves the text unreadable | built | [23][p23], [28][p28] |
 | `SystemView` (typed: `line`, `choices`, `party`, `playerDied`) | driven port, `port.output`, held by the `BoundTable` | `D6View` in `fixtures/system-d6-files` (built, U7), which shows nothing of d6's own; D&D's `DndView` in `adapters/output/dnd-view`, owed by the D&D track. What it gives is plain data of `port.input.shown`, which `Session` carries to the UI and the black box | built | [U7][u7] |
-| `SaveStore` | driven port, `port.output` | `FileSaveStore` in `adapters/output/save-json` (built, 28, JVM): a folder for each adventure, a file for each save, replaced whole | built | [23][p23], [28][p28] |
+| `SaveStore` | driven port, `port.output` | `FileSaveStore` in `adapters/output/save-json` (built, 28, JVM): a folder for each adventure, a file for each save, replaced whole, its card beside it in a `.card` file, listed and deleted (U3) | built | [23][p23], [28][p28] |
 | `GameSystem` | plugin port (kernel seam) | `D6System` (built); `DndSystem` (D13) | built | [14.2][s142], [D&D 2][dseam] |
 | `Rules` | the story's port to the rule system | `SystemRules` (internal to `run.turn`) | built | [18][p18] |
 | `SystemFiles` (`entry(folder, item)`) | typed seam of the YAML adapter, `yaml.content`; the folders and the kind of id each holds are `SystemDefinition.contentKinds` | `D6Files` (built, 27); D&D's `DndFiles` in `adapters/output/dnd-files` (D29); the adapter tests' `CardFiles`, `D6Entries` | built (25) | [25][p25], [27][p27], [D&D 5.2][dyaml] |
@@ -2158,8 +2164,28 @@ classDiagram
     }
     class `SaveStore` {
         <<interface>>
+        +delete(name: SaveName)* Deleted
+        +list()* List#lt;SaveStore.Listed#gt;
         +read(name: SaveName)* SaveStore.Read
-        +write(name: SaveName, text: SavedText)* Saved
+        +write(name: SaveName, text: SavedText, card: SaveCard)* Saved
+    }
+    class `SaveStore.Listed` {
+        <<sealed interface>>
+        +name: SaveName
+    }
+    class `SaveStore.Listed.Bare` {
+        <<data>>
+        +name: SaveName
+    }
+    class `SaveStore.Listed.Carded` {
+        <<data>>
+        +card: SaveCard
+        +name: SaveName
+    }
+    class `SaveStore.Listed.Unreadable` {
+        <<data>>
+        +name: SaveName
+        +said: String
     }
     class `SaveStore.Read` {
         <<sealed interface>>
@@ -2286,6 +2312,9 @@ classDiagram
     `SaveFormat.Read` <|.. `SaveFormat.Read.Saved` : SaveFormat.Read#lt;S, F, R, E, V#gt;
     `SaveFormat.Read` <|.. `SaveFormat.Read.Unreadable` : SaveFormat.Read#lt;Nothing, Nothing, Nothing, Nothing, Nothing#gt;
     `SaveRun` <|.. `SaveRunService`
+    `SaveStore.Listed` <|.. `SaveStore.Listed.Bare`
+    `SaveStore.Listed` <|.. `SaveStore.Listed.Carded`
+    `SaveStore.Listed` <|.. `SaveStore.Listed.Unreadable`
     `SaveStore.Read` <|.. `SaveStore.Read.Found`
     `SaveStore.Read` <|.. `SaveStore.Read.Missing`
     `SaveStore.Read` <|.. `SaveStore.Read.NotRead`
@@ -2313,6 +2342,10 @@ classDiagram
     `Restored.Playing` --> `Session` : session
     `Restored.Refused` --> `Loaded.Finding` : findings
     `SaveRunService` --> `SaveStore` : saves
+    `SaveStore.Listed.Bare` --> `SaveName` : name
+    `SaveStore.Listed.Carded` --> `SaveName` : name
+    `SaveStore.Listed.Unreadable` --> `SaveName` : name
+    `SaveStore.Listed` --> `SaveName` : name
     `SaveStore.Read.Found` --> `SavedText` : text
     `Session` --> `ChoiceGroup` : choices
     `Session` --> `Line` : lines
@@ -2381,8 +2414,10 @@ classDiagram
         +value: T
     }
     class `FileSaveStore` {
+        +delete(name: SaveName) Deleted
+        +list() List#lt;SaveStore.Listed#gt;
         +read(name: SaveName) SaveStore.Read
-        +write(name: SaveName, text: SavedText) Saved
+        +write(name: SaveName, text: SavedText, card: SaveCard) Saved
     }
     class `JsonSaveFormat`~S : SystemState, F : SystemFrame, R : Resume#lt;F#gt;, E : SystemEffect, V : SystemEvent~ {
         +read(text: SavedText) SaveFormat.Read#lt;S, F, R, E, V#gt;
@@ -2447,8 +2482,28 @@ classDiagram
     }
     class `SaveStore` {
         <<interface>>
+        +delete(name: SaveName)* Deleted
+        +list()* List#lt;SaveStore.Listed#gt;
         +read(name: SaveName)* SaveStore.Read
-        +write(name: SaveName, text: SavedText)* Saved
+        +write(name: SaveName, text: SavedText, card: SaveCard)* Saved
+    }
+    class `SaveStore.Listed` {
+        <<sealed interface>>
+        +name: SaveName
+    }
+    class `SaveStore.Listed.Bare` {
+        <<data>>
+        +name: SaveName
+    }
+    class `SaveStore.Listed.Carded` {
+        <<data>>
+        +card: SaveCard
+        +name: SaveName
+    }
+    class `SaveStore.Listed.Unreadable` {
+        <<data>>
+        +name: SaveName
+        +said: String
     }
     class `SaveStore.Read` {
         <<sealed interface>>
@@ -2537,6 +2592,9 @@ classDiagram
     `SaveFormat.Read` <|.. `SaveFormat.Read.Saved` : SaveFormat.Read#lt;S, F, R, E, V#gt;
     `SaveFormat.Read` <|.. `SaveFormat.Read.Unreadable` : SaveFormat.Read#lt;Nothing, Nothing, Nothing, Nothing, Nothing#gt;
     `SaveFormat` <|.. `JsonSaveFormat` : SaveFormat#lt;S, F, R, E, V#gt;
+    `SaveStore.Listed` <|.. `SaveStore.Listed.Bare`
+    `SaveStore.Listed` <|.. `SaveStore.Listed.Carded`
+    `SaveStore.Listed` <|.. `SaveStore.Listed.Unreadable`
     `SaveStore.Read` <|.. `SaveStore.Read.Found`
     `SaveStore.Read` <|.. `SaveStore.Read.Missing`
     `SaveStore.Read` <|.. `SaveStore.Read.NotRead`

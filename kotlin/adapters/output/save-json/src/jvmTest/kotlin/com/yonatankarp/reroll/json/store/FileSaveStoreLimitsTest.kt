@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.application.port.input.save.Saved
 import com.yonatankarp.reroll.application.port.output.SaveStore
+import com.yonatankarp.reroll.json.fixtures.A_PLAYERS_CARD
 import com.yonatankarp.reroll.json.fixtures.THE_RING
 import java.nio.file.Files
 import java.nio.file.Path
@@ -30,7 +31,7 @@ class FileSaveStoreLimitsTest {
         val expected = names.map { Saved.Kept }
 
         // When
-        val actual = names.map { saves.write(slot(it), SavedText("saved")) }
+        val actual = names.map { saves.write(slot(it), SavedText("saved"), A_PLAYERS_CARD) }
 
         // Then
         assertEquals(expected, actual)
@@ -43,7 +44,7 @@ class FileSaveStoreLimitsTest {
         val expected = names.map { Saved.NameTooLong }
 
         // When
-        val actual = names.map { saves.write(slot(it), SavedText("saved")) }
+        val actual = names.map { saves.write(slot(it), SavedText("saved"), A_PLAYERS_CARD) }
 
         // Then
         assertEquals(expected, actual)
@@ -52,7 +53,7 @@ class FileSaveStoreLimitsTest {
     @Test
     fun `nothing is read under a name too long to be kept`() {
         // Given
-        saves.write(slot("slot"), SavedText("saved"))
+        saves.write(slot("slot"), SavedText("saved"), A_PLAYERS_CARD)
         val expected = SaveStore.Read.Missing
 
         // When
@@ -80,7 +81,7 @@ class FileSaveStoreLimitsTest {
     fun `a save that a link leads to inside the saves is read`() {
         // Given
         val expected = SaveStore.Read.Found(SavedText("saved"))
-        saves.write(slot("kept"), expected.text)
+        saves.write(slot("kept"), expected.text, A_PLAYERS_CARD)
         root.resolve("the-ring/slot.json").createSymbolicLinkPointingTo(root.resolve("the-ring/kept.json"))
 
         // When
@@ -107,7 +108,7 @@ class FileSaveStoreLimitsTest {
     @Test
     fun `a save in an adventures folder that cannot be searched is there and is not read`() {
         // Given
-        saves.write(slot("slot"), SavedText("saved"))
+        saves.write(slot("slot"), SavedText("saved"), A_PLAYERS_CARD)
         val folder = root.resolve("the-ring").also { Files.setPosixFilePermissions(it, emptySet()) }
         val expected = SaveStore.Read.NotRead("${folder.resolve("slot.json")}: Permission denied")
 
@@ -125,7 +126,7 @@ class FileSaveStoreLimitsTest {
         val expected = Saved.NotKept("${root.resolve("the-ring")}: File exists")
 
         // When
-        val actual = saves.write(slot("slot"), SavedText("saved"))
+        val actual = saves.write(slot("slot"), SavedText("saved"), A_PLAYERS_CARD)
 
         // Then
         assertEquals(expected, actual)
@@ -138,7 +139,7 @@ class FileSaveStoreLimitsTest {
         val expected = Saved.NotKept("${root.resolve("the-ring")}: A link that leads to no folder")
 
         // When
-        val actual = saves.write(slot("slot"), SavedText("saved"))
+        val actual = saves.write(slot("slot"), SavedText("saved"), A_PLAYERS_CARD)
 
         // Then
         assertEquals(expected, actual)

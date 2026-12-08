@@ -1,0 +1,39 @@
+package com.yonatankarp.reroll.application.usecase
+
+import com.yonatankarp.reroll.application.port.input.content.AdventureCard
+import com.yonatankarp.reroll.application.port.input.save.ListSaves
+import com.yonatankarp.reroll.application.port.input.save.ListedSave
+import com.yonatankarp.reroll.application.port.input.save.SaveName
+import com.yonatankarp.reroll.application.port.output.ContentSource
+import com.yonatankarp.reroll.application.port.output.SaveStore
+import kotlin.time.Instant
+
+/**
+ * [ListSaves] from what [saves] keeps, each save by the card of its adventure as [content] lists it now: the newest
+ * first, then those kept with no card or whose card cannot be read, each group in the order of their adventures'
+ * ids and their names, the last first.
+ */
+class ListSavesService(private val content: ContentSource, private val saves: SaveStore) : ListSaves {
+    override operator fun invoke(): List<ListedSave> {
+        val kept = saves.list()
+        if (kept.isEmpty()) return emptyList()
+        val adventures = content.adventures().associateBy { it.id }
+        val cardOf = { name: SaveName -> adventures[name.adventure] ?: AdventureCard(name.adventure, name.adventure.value, null, null, null) }
+        return kept.map { listed ->
+            when (listed) {
+                is SaveStore.Listed.Carded -> ListedSave.Kept(listed.name, cardOf(listed.name), listed.card)
+                is SaveStore.Listed.Bare -> ListedSave.Kept(listed.name, cardOf(listed.name), null)
+                is SaveStore.Listed.Unreadable -> ListedSave.Damaged(listed.name, listed.said)
+            }
+        }.sortedWith(NEWEST_FIRST)
+    }
+
+    private companion object {
+        val NEWEST_FIRST: Comparator<ListedSave> = compareBy<ListedSave, Instant?>(nullsLast(reverseOrder())) { save ->
+            when (save) {
+                is ListedSave.Kept -> save.card?.savedAt
+                is ListedSave.Damaged -> null
+            }
+        }.thenByDescending { it.name.adventure.value }.thenByDescending { it.name.name }
+    }
+}

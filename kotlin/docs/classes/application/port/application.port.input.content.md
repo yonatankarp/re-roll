@@ -27,6 +27,10 @@ classDiagram
     class `Offered.Settings` {
         +settings: List#lt;SystemSetting#gt;
     }
+    class `RestartRun` {
+        <<interface>>
+        +invoke(session: Session)* Started
+    }
     class `SettingsFor` {
         <<interface>>
         +invoke(adventure: PluginId)* Offered

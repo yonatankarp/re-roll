@@ -1,12 +1,17 @@
 package com.yonatankarp.reroll.json.store
 
 import com.yonatankarp.reroll.application.port.input.play.SavedText
+import com.yonatankarp.reroll.application.port.input.save.Deleted
+import com.yonatankarp.reroll.application.port.input.save.SaveCard
 import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.application.port.input.save.Saved
 import com.yonatankarp.reroll.application.port.output.SaveStore
+import com.yonatankarp.reroll.kernel.plugin.PluginId
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
+import java.nio.charset.CharacterCodingException
 import java.nio.file.AccessDeniedException
 import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
@@ -16,6 +21,11 @@ import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
 import kotlin.io.path.createDirectories
 import kotlin.io.path.deleteIfExists
+import kotlin.io.path.exists
+import kotlin.io.path.isDirectory
+import kotlin.io.path.isRegularFile
+import kotlin.io.path.listDirectoryEntries
+import kotlin.io.path.name
 import kotlin.io.path.readText
 
 /**
@@ -24,16 +34,22 @@ import kotlin.io.path.readText
  * two names share a file, even where file names are told apart neither by case nor by how an accent is written, and
  * none leads out of its folder. A name whose file name would pass what a file system holds is not kept. A save is
  * replaced whole or not at all: its text is written beside it and flushed to the disk first, then moved over it in
- * one step. A folder or a save that a link leads out of the root is neither written nor read.
+ * one step. A folder or a save that a link leads out of the root is neither written nor read, listed nor deleted.
+ *
+ * Each save's card is kept beside it in a file of the same name ending `.card`, written after the save, the card
+ * before it thrown away first so a save is never shown by a card of the one it replaced. A save whose card is
+ * missing is listed with none, and one whose card cannot be read is listed as unreadable.
  */
 class FileSaveStore(private val root: Path) : SaveStore {
-    override fun write(name: SaveName, text: SavedText): Saved {
+    override fun write(name: SaveName, text: SavedText, card: SaveCard): Saved {
         val file = file(name)
         if (file.length > LONGEST) return Saved.NameTooLong
         return try {
             val folder = root.resolve(name.adventure.toString()).createDirectories()
             inside(folder)
-            replace(folder.resolve(file), text)
+            folder.resolve(cardOf(file)).deleteIfExists()
+            replace(folder.resolve(file), text.text)
+            replace(folder.resolve(cardOf(file)), SaveCards.write(card))
             Saved.Kept
         } catch (failed: IOException) {
             Saved.NotKept(said(failed))
@@ -58,11 +74,61 @@ class FileSaveStore(private val root: Path) : SaveStore {
         }
     }
 
-    private fun replace(file: Path, text: SavedText) {
+    // shortcut: a root that cannot be listed lists nothing, as SaveStore.list has no way to say why; give it one if a
+    // player ever needs to be told.
+    override fun list(): List<SaveStore.Listed> = try {
+        if (!root.isDirectory()) emptyList() else root.listDirectoryEntries().sorted().flatMap(::listed)
+    } catch (failed: IOException) {
+        emptyList()
+    }
+
+    override fun delete(name: SaveName): Deleted {
+        val file = file(name)
+        if (file.length > LONGEST) return Deleted.Gone
+        val folder = root.resolve(name.adventure.toString())
+        return try {
+            if (!folder.exists()) return Deleted.Gone
+            inside(folder)
+            folder.resolve(cardOf(file)).deleteIfExists()
+            folder.resolve(file).deleteIfExists()
+            Deleted.Gone
+        } catch (failed: IOException) {
+            Deleted.NotDeleted(said(failed))
+        }
+    }
+
+    // Only what this store writes is listed: a folder named for an adventure, under the root, and in it a save's file
+    // whose name is one this store would give the save it names, so a file half written or put there by hand is not.
+    private fun listed(folder: Path): List<SaveStore.Listed> {
+        val adventure = PluginId.parse(folder.name) ?: return emptyList()
+        if (!folder.isDirectory()) return emptyList()
+        try {
+            inside(folder)
+        } catch (outside: IOException) {
+            return emptyList()
+        }
+        return folder.listDirectoryEntries("*$SAVE").sorted().mapNotNull { save ->
+            val name = nameOf(save.name)?.let { SaveName(adventure, it) } ?: return@mapNotNull null
+            if (file(name) != save.name || !save.isRegularFile()) return@mapNotNull null
+            cardIn(name, folder.resolve(cardOf(save.name)))
+        }
+    }
+
+    private fun cardIn(name: SaveName, file: Path): SaveStore.Listed = try {
+        inside(file)
+        SaveCards.read(file.readText())?.let { SaveStore.Listed.Carded(name, it) }
+            ?: SaveStore.Listed.Unreadable(name, "${file.name} is not a save's card")
+    } catch (missing: NoSuchFileException) {
+        SaveStore.Listed.Bare(name)
+    } catch (failed: IOException) {
+        SaveStore.Listed.Unreadable(name, said(failed))
+    }
+
+    private fun replace(file: Path, text: String) {
         val written = Files.createTempFile(file.parent, ".", ".tmp")
         try {
             FileChannel.open(written, StandardOpenOption.WRITE).use { channel ->
-                channel.write(ByteBuffer.wrap(text.text.toByteArray(Charsets.UTF_8)))
+                channel.write(ByteBuffer.wrap(text.toByteArray(Charsets.UTF_8)))
                 channel.force(true)
             }
             Files.move(written, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
@@ -90,12 +156,38 @@ class FileSaveStore(private val root: Path) : SaveStore {
 
     // Every character of it is one byte, so its length is the bytes a file system counts.
     private fun file(name: SaveName): String =
-        name.name.toByteArray(Charsets.UTF_8).joinToString("", postfix = ".json") { byte ->
+        name.name.toByteArray(Charsets.UTF_8).joinToString("", postfix = SAVE) { byte ->
             val char = byte.toInt().toChar()
             if (char in 'a'..'z' || char in '0'..'9' || char == '-' || char == '_') "$char" else "%%%02x".format(byte)
         }
 
+    // The name a save's file was given, its `%xx` read back as bytes, or none when they are not UTF-8 or the file
+    // name holds a `%` not followed by two hex digits.
+    private fun nameOf(file: String): String? {
+        val written = file.removeSuffix(SAVE)
+        val bytes = ByteArrayOutputStream()
+        var at = 0
+        while (at < written.length) {
+            if (written[at] == '%') {
+                bytes.write(written.substring(at + 1, minOf(at + 3, written.length)).takeIf { it.length == 2 }?.toIntOrNull(16) ?: return null)
+                at += 3
+            } else {
+                bytes.write(written[at].code)
+                at++
+            }
+        }
+        return try {
+            Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes.toByteArray())).toString()
+        } catch (malformed: CharacterCodingException) {
+            null
+        }
+    }
+
+    private fun cardOf(save: String): String = save.removeSuffix(SAVE) + CARD
+
     private companion object {
+        const val SAVE = ".json"
+        const val CARD = ".card"
         /** The longest file name the common file systems hold, in bytes. */
         const val LONGEST = 255
     }
