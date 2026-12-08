@@ -133,18 +133,6 @@ class ShippedClassesTest {
     }
 
     @Test
-    fun `a spell list holds only the class's spells that play`() {
-        // Given
-        val expected = listOf("srd52:spell/poison-spray")
-
-        // When
-        val actual = read(WARLOCK).spellList.map { it.id.toString() }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `each class has the hit die saving throws slots casting and tools the rules are tested with`() {
         // Given
         val classes = tested + WARLOCK

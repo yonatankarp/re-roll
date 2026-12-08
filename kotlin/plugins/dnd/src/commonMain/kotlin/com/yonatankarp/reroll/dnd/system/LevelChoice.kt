@@ -5,7 +5,9 @@ import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.character.Pick
 import com.yonatankarp.reroll.dnd.progression.Level
+import com.yonatankarp.reroll.dnd.spellcasting.ListedSpell
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.spellcasting.StorySpell
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 
@@ -77,7 +79,7 @@ private val CharacterClass.Choice.what: String
         is CharacterClass.Choice.Variant -> "an option for ${feature.name}"
     }
 
-/** A subclass by its id and name, a spell by its id and level, a skill by its name, a weapon, a feat and a variant. */
+/** A subclass by its id and name, a spell by its id and level, marked when learned for the story only, a skill by its name, a weapon, a feat and a variant. */
 internal val Pick.option: Option
     get() = when (this) {
         is Pick.Subclass -> Option(Option.Id(subclass.id.toString()), subclass.name)
@@ -89,6 +91,13 @@ internal val Pick.option: Option
         is Pick.Variant -> Option(Option.Id(variant.name), variant.name)
     }
 
-private val Spell.label: String get() = if (isCantrip) id.toString() else "$id (level ${level.value})"
+private val ListedSpell.label: String
+    get() {
+        val named = if (level.isCantrip) id.toString() else "$id (level ${level.value})"
+        return when (this) {
+            is Spell -> named
+            is StorySpell -> "$named (story only)"
+        }
+    }
 
 private val Skill.option: Option get() = Option(Option.Id(name.replaceFirstChar { it.lowercase() }), name)

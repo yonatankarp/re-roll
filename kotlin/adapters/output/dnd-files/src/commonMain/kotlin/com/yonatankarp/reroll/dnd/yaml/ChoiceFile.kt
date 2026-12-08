@@ -4,10 +4,10 @@ import com.yonatankarp.reroll.dnd.character.CharacterClass
 
 /**
  * What a level of a class asks, by its `kind`: skills to be proficient in, Expertise in skills the character is
- * proficient in, or weapons whose mastery property to use. Each has an `id`, checked and not kept. A choice of a
- * subclass, a feat, weapons, tools, spells, a spellcasting ability, an option or a variant is not played yet, nor is
- * Expertise in any skill, a pick of a skill or its Expertise, a bonus to checks with the skills picked, melee weapons
- * only, or picks changed after a rest; such a choice is told and not asked.
+ * proficient in, or weapons whose mastery property to use, melee ones only where it says so. Each has an `id`, checked
+ * and not kept. A choice of a subclass, a feat, weapons, tools, spells, a spellcasting ability, an option or a variant
+ * is not played yet, nor is Expertise in any skill, a pick of a skill or its Expertise, a bonus to checks with the
+ * skills picked, or picks changed after a rest; such a choice is told and not asked.
  */
 internal val CLASS_CHOICE: Reads<CharacterClass.Choice> = kinded(
     mapOf(
@@ -34,8 +34,9 @@ private fun Keys.skills(): CharacterClass.Choice? {
 private fun Keys.weaponMastery(): CharacterClass.Choice? {
     required("id", Values.text)
     val count = required("count", Values.whole(least = 1))
-    notPlayed("melee", "swap")
-    return if (count != null && !has("melee") && !has("swap")) CharacterClass.Choice.WeaponMastery(count) else null
+    val melee = optional("melee", Values.trueOrFalse)
+    notPlayed("swap")
+    return if (count != null && !has("swap")) CharacterClass.Choice.WeaponMastery(count, melee == true) else null
 }
 
 private const val ANY_SKILL = "any"

@@ -11,6 +11,7 @@ import com.yonatankarp.reroll.dnd.feature.THAUMATURGE
 import com.yonatankarp.reroll.dnd.feature.TWO_WEAPON_FIGHTING
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT
+import com.yonatankarp.reroll.dnd.spellcasting.MAGE_HAND
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 import kotlin.test.Test
@@ -104,6 +105,18 @@ class LevelChoicePromptTest {
 
         // When
         val actual = askedAt(CharacterClass.Choice.Cantrips(3), listOf(Pick.LearnedSpell(FIRE_BOLT))).options
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cantrip the rules don't cast is offered marked for the story only`() {
+        // Given
+        val expected = listOf(Option(Option.Id("srd52:spell/mage-hand"), "srd52:spell/mage-hand (story only)"))
+
+        // When
+        val actual = askedAt(CharacterClass.Choice.Cantrips(1), listOf(Pick.LearnedSpell(MAGE_HAND))).options
 
         // Then
         assertEquals(expected, actual)

@@ -51,7 +51,7 @@ internal fun readSpell(item: Yaml): Decoded<SpellEntry> = Keys.entry(item) {
     }
     steps.tellUntaken(this)
     if (id != null && name != null && level != null && classes != null && text != null) {
-        SpellEntry(id, replaces, name, level, classes, spell, text)
+        SpellEntry(id, replaces, name, level, classes, spell, text, acts(written("activation")))
     } else {
         null
     }

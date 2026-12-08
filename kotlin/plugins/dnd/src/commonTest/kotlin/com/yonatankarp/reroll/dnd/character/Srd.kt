@@ -61,6 +61,7 @@ import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.HALF_CASTER
 import com.yonatankarp.reroll.dnd.spellcasting.HEALING_WORD
 import com.yonatankarp.reroll.dnd.spellcasting.LESSER_RESTORATION
+import com.yonatankarp.reroll.dnd.spellcasting.ListedSpell
 import com.yonatankarp.reroll.dnd.spellcasting.MAGE_ARMOR
 import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
 import com.yonatankarp.reroll.dnd.spellcasting.PACT_MAGIC
@@ -69,7 +70,6 @@ import com.yonatankarp.reroll.dnd.spellcasting.SACRED_FLAME
 import com.yonatankarp.reroll.dnd.spellcasting.SHIELD
 import com.yonatankarp.reroll.dnd.spellcasting.SHIELD_OF_FAITH
 import com.yonatankarp.reroll.dnd.spellcasting.SLEEP
-import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.spellcasting.SpellSlots
 import com.yonatankarp.reroll.kernel.content.ContentId
 
@@ -96,7 +96,7 @@ fun characterClass(
     scaling: Map<Level, Map<ScalingKey, Int>> = emptyMap(),
     choices: Map<Level, List<CharacterClass.Choice>> = emptyMap(),
     subclasses: List<Subclass> = emptyList(),
-    spellList: List<Spell> = emptyList(),
+    spellList: List<ListedSpell> = emptyList(),
     primaryAbilities: List<Ability> = emptyList(),
     tools: List<ContentId> = emptyList(),
 ) = CharacterClass(

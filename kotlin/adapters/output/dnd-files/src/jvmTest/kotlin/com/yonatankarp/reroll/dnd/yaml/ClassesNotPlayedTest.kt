@@ -26,13 +26,13 @@ class ClassesNotPlayedTest {
     }
 
     @Test
-    fun `a choice of masteries of melee weapons only is not played yet and the rest of the level is`() {
+    fun `a choice of masteries of melee weapons only asks for melee ones and tells nothing`() {
         // Given
-        val expected = listOf(NotPlayedYet("levels.0.choices.1.melee", "melee")) to 1
+        val expected = emptyList<NotPlayedYet>() to CharacterClass.Choice.WeaponMastery(2, melee = true)
 
         // When
         val barbarian = shipped<ClassEntry>("srd52:class/barbarian")
-        val actual = barbarian.notPlayed.filter { it.at.startsWith("levels.0.") } to barbarian.levels.first().choices.size
+        val actual = barbarian.notPlayed.filter { it.at.startsWith("levels.0.") } to barbarian.levels.first().choices.last()
 
         // Then
         assertEquals(expected, actual)

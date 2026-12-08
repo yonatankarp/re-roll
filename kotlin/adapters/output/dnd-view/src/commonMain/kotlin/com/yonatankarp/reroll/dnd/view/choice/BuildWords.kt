@@ -4,6 +4,8 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.ScoreMethod
 import com.yonatankarp.reroll.dnd.character.OriginPick
 import com.yonatankarp.reroll.dnd.character.Pick
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.spellcasting.StorySpell
 import com.yonatankarp.reroll.dnd.system.Sheet
 import com.yonatankarp.reroll.dnd.system.SheetChange
 import com.yonatankarp.reroll.dnd.view.words.Names
@@ -12,11 +14,18 @@ import com.yonatankarp.reroll.dnd.view.words.words
 
 /** The words for what a character picks as it is made or goes up a level, and for each change made on the sheet. */
 internal class BuildWords(private val names: Names) {
-    /** A subclass, a spell with its level unless a cantrip, a skill, a weapon, a feat or a feature's variant. */
+    /**
+     * A subclass, a spell with its level unless a cantrip, marked when the rules don't cast it, a skill, a weapon, a feat
+     * or a feature's variant.
+     */
     fun of(pick: Pick): String = when (pick) {
         is Pick.Subclass -> pick.subclass.name
         is Pick.LearnedSpell -> names.nameOf(pick.spell.id.content) +
-            if (pick.spell.isCantrip) "" else " (level ${pick.spell.level.value})"
+            (if (pick.spell.level.isCantrip) "" else " (level ${pick.spell.level.value})") +
+            when (pick.spell) {
+                is Spell -> ""
+                is StorySpell -> " (story only)"
+            }
         is Pick.Proficiency -> pick.skill.words
         is Pick.Expertise -> pick.skill.words
         is Pick.Mastery -> names.nameOf(pick.weapon)

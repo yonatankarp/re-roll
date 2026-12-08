@@ -16,13 +16,13 @@ import kotlin.jvm.JvmInline
  * keeps up with Concentration, the most minutes it lasts ([concentration]).
  */
 class Spell(
-    val id: Id,
-    val level: Level,
+    override val id: Id,
+    override val level: Level,
     val range: Int,
     val resolves: Resolution,
     val castingTime: CastingTime = CastingTime.Action,
     val concentration: Int? = null,
-) {
+) : ListedSpell {
     init {
         require(range >= TOUCH) { "A spell reaches at least $TOUCH feet, not $range" }
         val grows = when (resolves) {
@@ -48,6 +48,9 @@ class Spell(
             is Resolution.Save -> resolves.onFail is Resolution.Save.OnFail.Afflicts
             is Resolution.Automatic -> resolves.bonuses.isNotEmpty() || resolves.ward is Resolution.Automatic.Ward.HeldArmorClass
         }
+
+    /** A spell the rules cast always does something. */
+    override val acts: Boolean get() = true
 
     /** A cantrip, cast without a spell slot. */
     val isCantrip: Boolean get() = level.isCantrip

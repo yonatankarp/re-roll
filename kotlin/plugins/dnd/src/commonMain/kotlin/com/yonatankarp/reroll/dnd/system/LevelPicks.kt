@@ -57,7 +57,8 @@ internal fun Rulebook.picksByPolicy(
 
 /**
  * A companion's pick: one of those it prefers, if any is on offer, else any, drawn alike. It prefers to master the
- * weapons it would start with, so the mastery gets used, and a feature's first variant.
+ * weapons it would start with, so the mastery gets used, spells that act, cast or learned for the story, over those
+ * that only tell, and a feature's first variant.
  */
 internal fun Rulebook.policyPick(ahead: PickAhead, characterClass: CharacterClass, dice: Dice): Pick {
     val preferred = when (ahead.choice) {
@@ -73,8 +74,16 @@ internal fun Rulebook.policyPick(ahead: PickAhead, characterClass: CharacterClas
             }
         }
         is CharacterClass.Choice.Variant -> ahead.picks.take(1)
-        CharacterClass.Choice.Subclass, is CharacterClass.Choice.Cantrips, is CharacterClass.Choice.Spells,
-        is CharacterClass.Choice.Skills, is CharacterClass.Choice.Expertise, is CharacterClass.Choice.FightingStyle,
+        is CharacterClass.Choice.Cantrips, is CharacterClass.Choice.Spells -> ahead.picks.filter { pick ->
+            when (pick) {
+                is Pick.LearnedSpell -> pick.spell.acts
+                is Pick.Subclass, is Pick.Mastery, is Pick.Proficiency, is Pick.Expertise, is Pick.FightingStyle,
+                is Pick.Variant,
+                -> false
+            }
+        }
+        CharacterClass.Choice.Subclass, is CharacterClass.Choice.Skills, is CharacterClass.Choice.Expertise,
+        is CharacterClass.Choice.FightingStyle,
         -> emptyList()
     }
     val pool = preferred.ifEmpty { ahead.picks }

@@ -59,7 +59,7 @@ classDiagram
         +feat(text: String) Feat?
         +featureOf(variant: Feature.Variant) Feature?
         +lineage(text: String) Feature?
-        +spell(text: String) Spell?
+        +spell(text: String) ListedSpell?
         +subclass(text: String) Subclass?
         +variant(feature: String, name: String) Feature.Variant?
         +varied(text: String) Feature?

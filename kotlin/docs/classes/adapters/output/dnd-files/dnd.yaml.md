@@ -389,6 +389,7 @@ classDiagram
         +diceAndSpellcastingModifier(amount: Yaml) DiceExpression?
     }
     class `SpellEntry` {
+        +acts: Boolean
         +classes: List#lt;ContentId#gt;
         +id: ContentId
         +level: Spell.Level

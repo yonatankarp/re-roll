@@ -10,8 +10,10 @@ import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.formula.ScalingKey
 import com.yonatankarp.reroll.dnd.progression.Level
+import com.yonatankarp.reroll.dnd.spellcasting.ListedSpell
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.spellcasting.SpellSlots
+import com.yonatankarp.reroll.dnd.spellcasting.StorySpell
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 /**
@@ -68,9 +70,9 @@ class CharacterBuild private constructor(
             override fun toString(): String = "Expertise($values)"
         }
 
-        /** Spells learned or prepared. */
-        class Spells(spells: List<Spell>) : Answer {
-            val spells: List<Spell> = spells.toList()
+        /** Spells learned or prepared, those learned for the story among them. */
+        class Spells(spells: List<ListedSpell>) : Answer {
+            val spells: List<ListedSpell> = spells.toList()
 
             override fun equals(other: Any?): Boolean = other is Spells && other.spells == spells
 
@@ -295,8 +297,17 @@ class CharacterBuild private constructor(
     val spells: List<Spell>
         get() = (answeredSpells + passives.flatMap { it.preparedSpells }).distinctBy { it.id }
 
-    /** Every spell answered, in the order answered: not those its features keep prepared. */
-    internal val answeredSpells: List<Spell> = levels.flatMap { entry ->
+    /** Every spell answered that the rules cast, in the order answered: not those its features keep prepared. */
+    internal val answeredSpells: List<Spell>
+        get() = learnedSpells.mapNotNull { spell ->
+            when (spell) {
+                is Spell -> spell
+                is StorySpell -> null
+            }
+        }
+
+    /** Every spell answered, in the order answered, those learned for the story too. */
+    internal val learnedSpells: List<ListedSpell> = levels.flatMap { entry ->
         entry.answers.flatMap { answer ->
             when (answer) {
                 is Answer.Spells -> answer.spells

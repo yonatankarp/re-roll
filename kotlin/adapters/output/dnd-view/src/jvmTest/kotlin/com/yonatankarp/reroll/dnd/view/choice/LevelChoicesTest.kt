@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.character.Pick
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT
+import com.yonatankarp.reroll.dnd.spellcasting.MAGE_HAND
 import com.yonatankarp.reroll.dnd.spellcasting.RAY_OF_FROST
 import com.yonatankarp.reroll.dnd.system.DndEffect
 import com.yonatankarp.reroll.dnd.system.DndFrame
@@ -78,6 +79,21 @@ class LevelChoicesTest {
         val choice = LevelChoice(ActorId.PLAYER, emptyList(), Level.of(4), CharacterClass.Choice.Cantrips(1), picks)
         val asked = Decision<DndFrame, DndResume>("dnd5.5e:build:player:4:cantrips-0", ActorId.PLAYER, "Choose", choice.options, choice)
         val expected = listOf("srd52:spell/fire-bolt" to "Fire Bolt", "srd52:spell/ray-of-frost" to "Ray of Frost")
+
+        // When
+        val actual = THE_VIEW.choices(Pending.OfSystem(asked), HOLLIS_CHOSEN).labels()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cantrip the rules don't cast is offered by its name, marked for the story only`() {
+        // Given
+        val picks = listOf(Pick.LearnedSpell(FIRE_BOLT), Pick.LearnedSpell(MAGE_HAND))
+        val choice = LevelChoice(ActorId.PLAYER, emptyList(), Level.of(4), CharacterClass.Choice.Cantrips(1), picks)
+        val asked = Decision<DndFrame, DndResume>("dnd5.5e:build:player:4:cantrips-0", ActorId.PLAYER, "Choose", choice.options, choice)
+        val expected = listOf("srd52:spell/fire-bolt" to "Fire Bolt", "srd52:spell/mage-hand" to "Mage Hand (story only)")
 
         // When
         val actual = THE_VIEW.choices(Pending.OfSystem(asked), HOLLIS_CHOSEN).labels()
