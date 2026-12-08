@@ -477,6 +477,7 @@ classDiagram
         +combat: Combat?
         +difficulty: Difficulty
         +gold: Coins
+        +ordersEveryoneInItsFight: Boolean
         +revealed: Map#lt;Picture.Id, Set#lt;Square#gt;#gt;
         +shopBought: Map#lt;Merchant, List#lt;ContentId#gt;#gt;
         +sinceLongRest: Int?
