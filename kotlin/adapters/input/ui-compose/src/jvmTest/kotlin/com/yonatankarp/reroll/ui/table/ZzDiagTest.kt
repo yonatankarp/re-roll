@@ -21,14 +21,20 @@ import kotlin.test.Test
 @OptIn(ExperimentalTestApi::class)
 class ZzDiagTest {
     @Test
-    fun `diag`() = inADesktopWindow {
+    fun `diag switched`() = inADesktopWindow {
         var scene by mutableStateOf("Halt! cries a goblin from the rocks.")
         setContent { BookTheme { Column(Modifier.width(500.dp)) { StoryLines(listOf(Line(Line.Kind.Scene, scene))) } } }
         settled()
-        shot("zz-unquoted", "Halt! cries a goblin from the rocks.")
         scene = "“Halt!” cries a goblin from the rocks."
         settled()
-        shot("zz-quoted", "“Halt!” cries a goblin from the rocks.")
+        shot("zz-quoted-switched", "“Halt!” cries a goblin from the rocks.")
+    }
+
+    @Test
+    fun `diag direct`() = inADesktopWindow {
+        setContent { BookTheme { Column(Modifier.width(500.dp)) { StoryLines(listOf(Line(Line.Kind.Scene, "“Halt!” cries a goblin from the rocks."))) } } }
+        settled()
+        shot("zz-quoted-direct", "“Halt!” cries a goblin from the rocks.")
     }
 
     private fun androidx.compose.ui.test.ComposeUiTest.shot(name: String, text: String) {
