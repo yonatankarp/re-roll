@@ -5872,6 +5872,16 @@ D30k, spell attacks companions cast in the old game's fights (as built, 2026-12-
   `ShippedSpellsTest`, `ShippedSpellListsTest` updated. Mutation: a control and 25 mutants, all killed, four after new
   tests (the riders' ties at level 5 in each order, a touch not stretched, Eldritch Blast's two beams against Fire
   Bolt's 2d10).
+- Part 3, left for a later agent (2026-12-08). Command and Hideous Laughter were looked at and not built, as neither
+  fits what the rules play: Command's failed save leaves one of five commands the caster chooses (`option` Halt,
+  Grovel, Approach, Flee, Drop: a choice asked when cast, an `actionLimit` with `noActions` and `speed: none` until
+  `itsNextTurnEnd`, Prone, and a `compelled` move toward or away), and Hideous Laughter's leaves two conditions at once
+  (Prone and Incapacitated, under Concentration), with `repeatSave` at the end of each turn, `saveOnDamage: advantage`
+  and `cantStand`, where `Save.OnFail.Afflicts` holds one condition, Sleep's second failure, and no save on damage. Each
+  needs its own slice with an oracle of the old resolution and policy. Still to do, by the census's companion casts:
+  Command 52, Hideous Laughter 24, Sanctuary 14, Hex 12, Dissonant Whispers 12, Entangle 12, Chromatic Orb 11, Divine
+  Favor 10, Acid Splash 6, Burning Hands 2, False Life 1 (Hunter's Mark is D30j2's). Owed by name as new mechanics:
+  Thunderwave's push, Goodberry's items, Entangle's terrain if it needs zones.
 
 D30j2, Rage fixed by the rules (as built, 2026-12-08). Two old-game bugs fixed under the owner's standing rule, each a
 deliberate difference; this supersedes D30j1's "kept as the old game, not fixed". Oracle `d30j2/oracle-dnd-d30j2.ts` (`.out`), for the judge's values only: the old game has no
