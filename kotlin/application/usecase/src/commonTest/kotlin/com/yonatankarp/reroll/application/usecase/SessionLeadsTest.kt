@@ -3,12 +3,15 @@ package com.yonatankarp.reroll.application.usecase
 import com.yonatankarp.reroll.application.fixtures.HAUNTED_HOUSE
 import com.yonatankarp.reroll.application.fixtures.Keeping
 import com.yonatankarp.reroll.application.fixtures.STABLES
+import com.yonatankarp.reroll.application.fixtures.STABLES_AGAIN
+import com.yonatankarp.reroll.application.fixtures.THE_BRIDLE
 import com.yonatankarp.reroll.application.fixtures.THE_CRATES
 import com.yonatankarp.reroll.application.fixtures.THE_EMPTY_STALL
 import com.yonatankarp.reroll.application.fixtures.THE_LEDGER
 import com.yonatankarp.reroll.application.fixtures.aRunOf
 import com.yonatankarp.reroll.application.fixtures.answering
 import com.yonatankarp.reroll.application.fixtures.session
+import com.yonatankarp.reroll.application.fixtures.theStablesAgainShelf
 import com.yonatankarp.reroll.application.fixtures.theStablesShelf
 import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.application.port.input.shown.Lead
@@ -16,7 +19,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // The haunted house from bot-3, where talking to the caretaker finds the first clue of her letter, and the stables,
-// where the ledger and the loft's crates are clues of the smuggling and the empty stall one of the missing horse.
+// where the ledger and the loft's crates are clues of the smuggling and the empty stall one of the missing horse, and
+// the stables gone over again, where the ledger is read again and the stablehand and the straw each give two clues.
 class SessionLeadsTest {
     private val mortarDust = "Fresh mortar dust on the caretaker's sleeves."
 
@@ -96,4 +100,48 @@ class SessionLeadsTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a clue found again is kept again in its lead, the newest first`() {
+        // Given
+        val expected = listOf(Lead(listOf(Lead.Clue(THE_LEDGER, 2), Lead.Clue(THE_LEDGER, 1))))
+
+        // When
+        val actual = theStablesAgain().answering("0", "0").leads
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `of two clues found in one answer the one found second goes first`() {
+        // Given
+        val expected = listOf(
+            Lead(listOf(Lead.Clue(THE_LEDGER, 4), Lead.Clue(THE_LEDGER, 2), Lead.Clue(THE_LEDGER, 1))),
+            Lead(listOf(Lead.Clue(THE_EMPTY_STALL, 4))),
+        )
+
+        // When
+        val actual = theStablesAgain().answering("0", "0", "1", "0").leads
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `two clues found in one answer each go first in their own lead, the second found's lead on top`() {
+        // Given
+        val expected = listOf(
+            Lead(listOf(Lead.Clue(THE_BRIDLE, 5), Lead.Clue(THE_EMPTY_STALL, 4))),
+            Lead(listOf(Lead.Clue(THE_CRATES, 5), Lead.Clue(THE_LEDGER, 4), Lead.Clue(THE_LEDGER, 2), Lead.Clue(THE_LEDGER, 1))),
+        )
+
+        // When
+        val actual = theStablesAgain().answering("0", "0", "1", "0", "0").leads
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    private fun theStablesAgain() = aRunOf(STABLES_AGAIN, "e1", shelf = theStablesAgainShelf())
 }
