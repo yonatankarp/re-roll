@@ -174,6 +174,15 @@ class Feature(
 
                     /** It can't cast spells. */
                     data object NoSpells : Change
+
+                    /** The attack rolls of its spells of the class that grants the feature have Advantage. */
+                    data object AdvantageOnSpellAttacks : Change
+
+                    /**
+                     * The save DC of its spells of the class that grants the feature is [bonus] higher, worked out from
+                     * the user when it is used.
+                     */
+                    class SpellSaveDcBonus(val bonus: Formula) : Change
                 }
             }
         }

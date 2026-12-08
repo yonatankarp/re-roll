@@ -5890,6 +5890,38 @@ early end and no extending, so those tests take their expected values from the r
   used). The judge's `budget.action` check before its attacks was dropped as redundant: no attack is offered without
   the action.
 
+D30j3, Innate Sorcery (as built, 2026-12-08). Oracle `d30j3/oracle-dnd-d30j3.ts` (`.out`): a level 1 sorcerer made from the
+wizard pregen (Fire Bolt, Ray of Frost, Magic Missile, a dagger) 20 feet from a goblin, offered, unleashing, rolling,
+its DC and weighed.
+- Lasting changes gain Advantage on spell attack rolls (`Change.AdvantageOnSpellAttacks`, read from `advantage` on
+  `attacks` with `spellAttacks`) and a bonus to the spell save DC (`Change.SpellSaveDcBonus`, read from `bonus` to
+  `spellDc`); Advantage on every attack, or on spell attacks with one ability, and a bonus to anything else, stay told.
+  Used, each becomes a modifier naming the class whose levels grant the feature (`AdvantageOnSpellAttacksOf`,
+  `SpellSaveDcBonusFor`, `CharacterBuild.classGranting`); a feature no class grants leaves neither.
+- Played: a spell attack roll with a spell of that class has Advantage; a save against such a spell (one target, an
+  area, the judge's estimates) is against the DC raised by the bonus. A class's spells are those answered at the levels
+  taken in it (`CharacterBuild.spellsAnsweredAt`); species and lineage spells, which are kept prepared, are none
+  class's. No new stored field.
+- Deliberate differences, under the owner's rule: the old game gave the Advantage to every spell attack and the +1 to
+  every spell, where the rule says Sorcerer spells (a sorcerer that went on as a wizard keeps the plain roll and DC for
+  its wizard spells); and the old judge left Innate Sorcery's Advantage out of a spell attack's likely edge, so it
+  weighed an unleashed sorcerer's Fire Bolt as a calm one's. The test's expected value is the old judge's worth of the
+  same Fire Bolt with the Advantage made one on every attack, which it counts.
+- The judge weighs Innate Sorcery as the old one did: the Advantage a quarter of the sorcerer's own round, the DC
+  nothing, less a use; nothing while it holds it. DndView: "<name> is affected by Innate Sorcery.", once for each change.
+- Saves: no new kinds; an effect's modifier record gains the tags `advantageOnSpellAttacksOf` and `spellSaveDcBonusFor`
+  (with the class). The golden save gains two such effects on the dying cleric, additions only.
+- Measured: smart parity, 200 runs from `bot-0` (`d30j3/kt-smart-*.out`): Story 108, Normal 108, Hard 109 (108 before;
+  `bot-106` matches now). Of the runs whose first old feature use is Innate Sorcery, several go out of step later than
+  before; `bot-133` (Normal) still differs where the old player sorcerer unleashes on a fresh turn and here casts Magic
+  Missile first, which was not explained. Defeats, 200 smart runs (`d30j3/bot-*.out`): Story 0, Normal 1, Hard 7, no
+  failures. `SmartBotParityTest` passes.
+- Mutation: `d30j3/mutate-dnd-d30j3.py` (`mutants-{1,2,3,4}.out`), 26 and two controls against the slice's own tests
+  (`InnateSorcery*Test`, `ClassSpellsTest`, `Rage*Test`, the reader and save tests): 24 killed, three after tests added
+  for them (the granting class of a level after the first, the bonus read from its record, Advantage on checks for spell
+  attacks told). Two survive, owed: the judge's likely save damage and an area spell's save each at the plain DC, as no
+  test has an unleashed sorcerer cast a save spell.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

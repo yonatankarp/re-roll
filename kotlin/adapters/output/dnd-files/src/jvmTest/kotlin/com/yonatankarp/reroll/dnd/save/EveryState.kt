@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.character.ELF
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.character.ROGUE
+import com.yonatankarp.reroll.dnd.character.SORCERER
 import com.yonatankarp.reroll.dnd.character.THIEF
 import com.yonatankarp.reroll.dnd.character.WOOD_ELF
 import com.yonatankarp.reroll.dnd.character.buildOf
@@ -115,7 +116,12 @@ val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
 ) + ActiveEffect(
     ActiveEffect.Source.of("feature:srd52:feature/rage:0"), ActorId.PLAYER, ActiveEffect.What.Changes(Modifier.NoSpells),
     ActiveEffect.Lasts.UntilCastersNextTurnEnds, ActiveEffect.RunsOut(ActorId.PLAYER, 102), extendable = true,
-)
+) + listOf(Modifier.AdvantageOnSpellAttacksOf(SORCERER.id), Modifier.SpellSaveDcBonusFor(SORCERER.id, 2)).map { modifier ->
+    ActiveEffect(
+        ActiveEffect.Source.of("feature:srd52:feature/innate-sorcery:0"), ActorId.PLAYER, ActiveEffect.What.Changes(modifier),
+        ActiveEffect.Lasts.UntilEnded, ActiveEffect.RunsOut(ActorId.PLAYER, 13),
+    )
+}
 
 /**
  * The player's cleric, dying, under [effects], having done once-a-turn things and spent of each resource, playing

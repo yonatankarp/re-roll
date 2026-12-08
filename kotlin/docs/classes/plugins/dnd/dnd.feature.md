@@ -62,6 +62,9 @@ classDiagram
         <<data>>
         +ability: Ability
     }
+    class `Feature.Activation.Effect.Lasting.Change.AdvantageOnSpellAttacks` {
+        <<data object>>
+    }
     class `Feature.Activation.Effect.Lasting.Change.DamageBonus` {
         +ability: Ability
         +bonus: Formula
@@ -72,6 +75,9 @@ classDiagram
     class `Feature.Activation.Effect.Lasting.Change.Resistance` {
         <<data>>
         +type: DamageType
+    }
+    class `Feature.Activation.Effect.Lasting.Change.SpellSaveDcBonus` {
+        +bonus: Formula
     }
     class `Feature.Activation.Effect.SaveDamage` {
         +ability: Ability
@@ -233,9 +239,11 @@ classDiagram
     }
     `Feature.Activation.Effect.Lasting.Change` <|.. `Feature.Activation.Effect.Lasting.Change.AdvantageOnChecks`
     `Feature.Activation.Effect.Lasting.Change` <|.. `Feature.Activation.Effect.Lasting.Change.AdvantageOnSaves`
+    `Feature.Activation.Effect.Lasting.Change` <|.. `Feature.Activation.Effect.Lasting.Change.AdvantageOnSpellAttacks`
     `Feature.Activation.Effect.Lasting.Change` <|.. `Feature.Activation.Effect.Lasting.Change.DamageBonus`
     `Feature.Activation.Effect.Lasting.Change` <|.. `Feature.Activation.Effect.Lasting.Change.NoSpells`
     `Feature.Activation.Effect.Lasting.Change` <|.. `Feature.Activation.Effect.Lasting.Change.Resistance`
+    `Feature.Activation.Effect.Lasting.Change` <|.. `Feature.Activation.Effect.Lasting.Change.SpellSaveDcBonus`
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.ExtraAction`
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.Heal`
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.Lasting`

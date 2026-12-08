@@ -46,6 +46,7 @@ classDiagram
         +background: Background
         +backgroundIncrease: Map#lt;Ability, Int#gt;
         +base: AbilityScores
+        +classGranting(feature: Feature.Id) CharacterClass.Id?
         +classLevels: Map#lt;CharacterClass.Id, Level#gt;
         +classes: List#lt;CharacterClass#gt;
         +expertise: Set#lt;Skill#gt;
@@ -72,6 +73,7 @@ classDiagram
         +speedIn(armour: List#lt;Armor#gt;) Int
         +spellSlots: SpellSlots
         +spells: List#lt;Spell#gt;
+        +spellsAnsweredAt(characterClass: CharacterClass.Id) Set#lt;Spell.Id#gt;
         ~then(entry: CharacterBuild.LevelEntry) CharacterBuild.Result
         +untrainedIn(armour: List#lt;Armor#gt;) Boolean
     }

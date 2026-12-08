@@ -37,7 +37,7 @@ private val Modifier.addedDamage: Modifier.DamageBonus?
         is Modifier.DamageBonus -> this
         is Modifier.Adds, is Modifier.ArmorClassBase, is Modifier.ArmorClassBonus, is Modifier.MaxHpBonus,
         is Modifier.DamageAtTurnEnd, is Modifier.Resists, is Modifier.AdvantageOnChecksWith,
-        is Modifier.AdvantageOnSavesWith, Modifier.NoSpells, Modifier.NoHealing, Modifier.OpenToTheNextAttack,
+        is Modifier.AdvantageOnSavesWith, Modifier.NoSpells, is Modifier.AdvantageOnSpellAttacksOf, is Modifier.SpellSaveDcBonusFor, Modifier.NoHealing, Modifier.OpenToTheNextAttack,
         Modifier.AdvantageOnChecks, Modifier.AdvantageOnItsNextAttack, Modifier.DisadvantageOnItsNextAttack,
         Modifier.Slowed, Modifier.CannotMove, Modifier.NoOpportunityAttacks,
         -> null

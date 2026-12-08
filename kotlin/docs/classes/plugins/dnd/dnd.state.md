@@ -504,6 +504,10 @@ classDiagram
         <<data>>
         +ability: Ability
     }
+    class `Modifier.AdvantageOnSpellAttacksOf` {
+        <<data>>
+        +characterClass: CharacterClass.Id
+    }
     class `Modifier.ArmorClassBase` {
         <<data>>
         +base: Int
@@ -550,6 +554,11 @@ classDiagram
     }
     class `Modifier.Slowed` {
         <<data object>>
+    }
+    class `Modifier.SpellSaveDcBonusFor` {
+        <<data>>
+        +bonus: Int
+        +characterClass: CharacterClass.Id
     }
     `ActiveEffect.What` <|.. `ActiveEffect.What.Changes`
     `ActiveEffect.What` <|.. `ActiveEffect.What.Has`
@@ -618,6 +627,7 @@ classDiagram
     `Modifier` <|.. `Modifier.AdvantageOnChecks`
     `Modifier` <|.. `Modifier.AdvantageOnItsNextAttack`
     `Modifier` <|.. `Modifier.AdvantageOnSavesWith`
+    `Modifier` <|.. `Modifier.AdvantageOnSpellAttacksOf`
     `Modifier` <|.. `Modifier.ArmorClassBase`
     `Modifier` <|.. `Modifier.ArmorClassBonus`
     `Modifier` <|.. `Modifier.CannotMove`
@@ -631,6 +641,7 @@ classDiagram
     `Modifier` <|.. `Modifier.OpenToTheNextAttack`
     `Modifier` <|.. `Modifier.Resists`
     `Modifier` <|.. `Modifier.Slowed`
+    `Modifier` <|.. `Modifier.SpellSaveDcBonusFor`
     `SystemEvent` <|.. `DndEvent`
     `SystemState` <|.. `DndState`
     `ActiveEffect.What.Changes` --> `Modifier` : modifier

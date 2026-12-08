@@ -128,7 +128,8 @@ private fun Keys.noMoving(): Leaf? {
 
 /**
  * A modifier that lasts, as far as the rules play one: Resistance to a damage type, a bonus to the damage of weapon
- * attacks made with one ability, Advantage on the checks or saving throws of one ability, or no spells.
+ * attacks made with one ability, Advantage on the checks or saving throws of one ability or on spell attack rolls, a
+ * bonus to the save DC of spells, or no spells.
  */
 private val LASTING_CHANGE: Reads<Feature.Activation.Effect.Lasting.Change> = kinded(
     mapOf(
@@ -136,6 +137,7 @@ private val LASTING_CHANGE: Reads<Feature.Activation.Effect.Lasting.Change> = ki
         "damageBonus" to { damageBonus() },
         "advantage" to { advantageWith() },
         "actionLimit" to { noSpells() },
+        "bonus" to { bonusTo() },
     ),
     KnownKinds.modifiers,
 )
@@ -159,22 +161,39 @@ private val FLAT_AMOUNT: Reads<Formula> = Keys.map {
     bonus?.takeIf { allPlayed }
 }
 
-private val CHECKS_OR_SAVES = mapOf("checks" to Roll.Checks, "saves" to Roll.Saves)
+private val ADVANTAGE_ON = mapOf("checks" to Roll.Checks, "saves" to Roll.Saves, "attacks" to Roll.Attacks)
 
-private enum class Roll { Checks, Saves }
+private enum class Roll { Checks, Saves, Attacks }
 
+// Advantage on the checks or the saves of one ability, or on the attack rolls of spells.
 private fun Keys.advantageWith(): Feature.Activation.Effect.Lasting.Change? {
-    val on = required("on", Values.oneOf(CHECKS_OR_SAVES, setOf("attacks", "attacksAgainst")))
+    val on = required("on", Values.oneOf(ADVANTAGE_ON, setOf("attacksAgainst")))
     val ability = optional("ability", Values.oneOf(Words.abilities))
+    val spellAttacks = optional("spellAttacks", Values.trueOrFalse) == true
     notPlayed("conditions", "skills", "with")
-    notPlayedWhenTrue("once", "magical", "casterOnly", "spellAttacks", "halfMove")
-    // Advantage on every check or save is not played yet.
-    if (!has("ability")) tellWhole("advantage")
-    if (on == null || ability == null || !allPlayed) return null
-    return when (on) {
-        Roll.Checks -> Feature.Activation.Effect.Lasting.Change.AdvantageOnChecks(ability)
-        Roll.Saves -> Feature.Activation.Effect.Lasting.Change.AdvantageOnSaves(ability)
+    notPlayedWhenTrue("once", "magical", "casterOnly", "halfMove")
+    when (on) {
+        // Advantage on every check or save, or on spell attacks with one ability, is not played yet.
+        Roll.Checks, Roll.Saves -> if (!has("ability") || spellAttacks) tellWhole("advantage")
+        // Advantage on every attack, or on spell attacks with one ability, is not played yet.
+        Roll.Attacks -> if (!spellAttacks || has("ability")) tellWhole("advantage")
+        null -> Unit
     }
+    if (on == null || !allPlayed) return null
+    return when (on) {
+        Roll.Checks -> ability?.let(Feature.Activation.Effect.Lasting.Change::AdvantageOnChecks)
+        Roll.Saves -> ability?.let(Feature.Activation.Effect.Lasting.Change::AdvantageOnSaves)
+        Roll.Attacks -> Feature.Activation.Effect.Lasting.Change.AdvantageOnSpellAttacks
+    }
+}
+
+// A bonus to the save DC of spells, and nothing else.
+private fun Keys.bonusTo(): Feature.Activation.Effect.Lasting.Change? {
+    val to = required("to", Values.oneOf(mapOf("spellDc" to Unit), setOf("ac", "attacks", "saves", "checks", "speed", "initiative", "maxHp", "attacksAgainst")))
+    val bonus = required("amount", FLAT_AMOUNT)
+    notPlayed("skill", "tool", "ability", "modes")
+    notPlayedWhenTrue("once", "subtract", "melee", "ranged", "weapon")
+    return if (to != null && bonus != null && allPlayed) Feature.Activation.Effect.Lasting.Change.SpellSaveDcBonus(bonus) else null
 }
 
 private fun Keys.noSpells(): Feature.Activation.Effect.Lasting.Change? {

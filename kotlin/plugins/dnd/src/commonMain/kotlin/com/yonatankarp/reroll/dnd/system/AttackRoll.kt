@@ -61,7 +61,7 @@ internal fun DndState.attackRoll(
     val advantage = aimed.openingsSpent().isNotEmpty() || attacking.nextAttackHas(Modifier.AdvantageOnItsNextAttack) ||
         !sees(aimed, squareOf(attacking), rulebook) || unseenInvisible(attacking, aimed, rulebook) ||
         blindedTo(aimed, attacking, rulebook) || HELPLESS.any(aimed::has) || aimed.isUnconscious ||
-        (aimed.has(Condition.Prone) && close)
+        (aimed.has(Condition.Prone) && close) || (action is KnownAction.Id.Cast && attacking.favoured(action.spell))
     val disadvantage = crowded || longRange || (aimed.has(Condition.Prone) && !close) ||
         attacking.grappledAwayFrom(aimed) || HAMPERING.any(attacking::has) || attacking.frightenedInSight(this) ||
         !sees(attacking, squareOf(aimed), rulebook) || blindedTo(attacking, aimed, rulebook) ||

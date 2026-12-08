@@ -313,17 +313,35 @@ class CharacterBuild private constructor(
         }
 
     /** Every spell answered, in the order answered, those learned for the story too. */
-    internal val learnedSpells: List<ListedSpell> = levels.flatMap { entry ->
-        entry.answers.flatMap { answer ->
-            when (answer) {
-                is Answer.Spells -> answer.spells
-                is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Feats, is Answer.Subclass,
-                is Answer.WeaponMastery, is Answer.Variant, is Answer.Lineage,
-                is Answer.Invocation, is Answer.SpellAbility,
-                ->
-                    emptyList()
+    internal val learnedSpells: List<ListedSpell> = levels.flatMap { entry -> entry.answers.flatMap { it.spellsAnswered } }
+
+    /** The spells answered at the levels taken in [characterClass], which are that class's spells. */
+    fun spellsAnsweredAt(characterClass: CharacterClass.Id): Set<Spell.Id> = levels
+        .filter { it.characterClass.id == characterClass }
+        .flatMap { entry -> entry.answers.flatMap { it.spellsAnswered } }
+        .map { it.id }.toSet()
+
+    /**
+     * The class whose levels grant [feature], with its subclass and the invocations picked at them; null for one the
+     * species, the background or a feat gives.
+     */
+    fun classGranting(feature: Feature.Id): CharacterClass.Id? {
+        val taken = mutableMapOf<CharacterClass.Id, Int>()
+        return levels.firstOrNull { entry ->
+            val characterClass = entry.characterClass
+            val level = Level.of((taken[characterClass.id] ?: 0) + 1)
+            taken[characterClass.id] = level.value
+            val granted = characterClass.grantsAt(level) + entry.answers.flatMap { answer ->
+                when (answer) {
+                    is Answer.Subclass -> answer.subclass.featuresTo(classLevels.getValue(characterClass.id))
+                    is Answer.Invocation -> listOf(answer.invocation.feature)
+                    is Answer.Feats, is Answer.Lineage, is Answer.Skills, is Answer.Expertise, is Answer.Abilities,
+                    is Answer.Spells, is Answer.WeaponMastery, is Answer.Variant, is Answer.SpellAbility,
+                    -> emptyList()
+                }
             }
-        }
+            granted.any { it.id == feature }
+        }?.characterClass?.id
     }
 
     /** The class of the last level taken, which a character going up a level goes up in. */
@@ -530,4 +548,15 @@ private val CharacterBuild.Answer.lineage: Feature?
         is CharacterBuild.Answer.WeaponMastery, is CharacterBuild.Answer.Variant, is CharacterBuild.Answer.SpellAbility,
         is CharacterBuild.Answer.Invocation,
         -> null
+    }
+
+/** The spells this answer learns or prepares; none for any other answer. */
+private val CharacterBuild.Answer.spellsAnswered: List<ListedSpell>
+    get() = when (this) {
+        is CharacterBuild.Answer.Spells -> spells
+        is CharacterBuild.Answer.Skills, is CharacterBuild.Answer.Expertise, is CharacterBuild.Answer.Abilities,
+        is CharacterBuild.Answer.Feats, is CharacterBuild.Answer.Subclass, is CharacterBuild.Answer.WeaponMastery,
+        is CharacterBuild.Answer.Variant, is CharacterBuild.Answer.Lineage, is CharacterBuild.Answer.Invocation,
+        is CharacterBuild.Answer.SpellAbility,
+        -> emptyList()
     }

@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.view.line
 
 import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
@@ -11,6 +12,7 @@ import com.yonatankarp.reroll.dnd.system.ROADSIDE_GOBLIN_1
 import com.yonatankarp.reroll.dnd.view.anEffect
 import com.yonatankarp.reroll.dnd.view.told
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -26,6 +28,22 @@ private fun effectOnTheGoblin(source: String, what: ActiveEffect.What) =
     DndEvent.EffectAdded(ROADSIDE_GOBLIN_1, anEffect(source, what))
 
 class EffectLinesTest {
+    @Test
+    fun `innate sorcery's advantage is told as being affected by it`() {
+        // Given
+        val event = effectOnHollis(
+            "feature:srd52:feature/innate-sorcery:0",
+            ActiveEffect.What.Changes(Modifier.AdvantageOnSpellAttacksOf(CharacterClass.Id(requireNotNull(ContentId.parse("srd52:class/sorcerer"))))),
+        )
+        val expected = "Hollis Brand is affected by Innate Sorcery."
+
+        // When
+        val actual = told(event)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `a rage extended is told as kept up`() {
         // Given

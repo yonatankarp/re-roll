@@ -92,6 +92,27 @@ fun barbarianFromTheFighter() = buildOf(
     listOf(level(BARBARIAN, skills(Athletics, Intimidation), weaponMastery("longsword", "handaxe"))),
 )
 
+/**
+ * The wizard pregen made a level 1 sorcerer: the same scores, species and background, Arcana and Insight, Fire Bolt and
+ * Ray of Frost, and Magic Missile.
+ */
+fun sorcererFromTheWizard() = buildOf(
+    wizardScores, SAGE, wizardIncrease,
+    listOf(level(SORCERER, skills(Arcana, Insight), spells(FIRE_BOLT, RAY_OF_FROST), spells(MAGIC_MISSILE))),
+)
+
+/** That sorcerer having learned Ray of Frost as a wizard, at a second level taken in that class, not as a sorcerer. */
+fun sorcererThenWizard() = buildOf(
+    wizardScores, SAGE, wizardIncrease,
+    listOf(
+        level(SORCERER, skills(Arcana, Insight), spells(FIRE_BOLT), spells(MAGIC_MISSILE)),
+        level(WIZARD, spells(RAY_OF_FROST)),
+    ),
+)
+
+/** The wizard pregen's first level, then a level taken in the Sorcerer, learning Fire Bolt as a sorcerer. */
+fun wizardThenSorcerer() = buildOf(wizardScores, SAGE, wizardIncrease, listOf(wizardFirstLevel, level(SORCERER, spells(FIRE_BOLT))))
+
 /** The rogue pregen at level 1, taking Two-Weapon Fighting besides. */
 fun roguePregenFightingWithTwoWeapons() = buildOf(
     abilityScores(8, 15, 13, 12, 14, 10), CRIMINAL, mapOf(Dexterity to 2, Constitution to 1),

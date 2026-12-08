@@ -34,6 +34,7 @@ val SHIPPED_NAMES = mapOf(
     "srd52:feat/skilled" to "Skilled",
     "srd52:feat/two-weapon-fighting" to "Two-Weapon Fighting",
     "srd52:feature/rage" to "Rage",
+    "srd52:feature/innate-sorcery" to "Innate Sorcery",
     "srd52:feature/second-wind" to "Second Wind",
     "srd52:item/blowgun" to "Blowgun",
     "srd52:item/chain-mail" to "Chain Mail",

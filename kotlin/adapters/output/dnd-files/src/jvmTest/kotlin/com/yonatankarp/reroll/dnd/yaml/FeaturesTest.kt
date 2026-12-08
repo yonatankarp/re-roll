@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.dnd.feature.LIFE_DOMAIN_SPELLS
 import com.yonatankarp.reroll.dnd.feature.MAGIC_INITIATE_CLERIC
 import com.yonatankarp.reroll.dnd.feature.POTENT_CANTRIP
 import com.yonatankarp.reroll.dnd.feature.PRESERVE_LIFE
+import com.yonatankarp.reroll.dnd.feature.INNATE_SORCERY
 import com.yonatankarp.reroll.dnd.feature.RAGE
 import com.yonatankarp.reroll.dnd.feature.REMARKABLE_ATHLETE
 import com.yonatankarp.reroll.dnd.feature.SECOND_WIND
@@ -117,6 +118,18 @@ class FeaturesTest {
 
         // When
         val actual = seen(shipped<FeatureEntry>("srd52:feature/steady-aim"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `innate sorcery gives advantage on spell attacks and a higher spell save dc for a minute, two uses a long rest gives back`() {
+        // Given
+        val expected = seen(INNATE_SORCERY)
+
+        // When
+        val actual = seen(shipped<FeatureEntry>("srd52:feature/innate-sorcery"))
 
         // Then
         assertEquals(expected, actual)
