@@ -11,7 +11,8 @@ import com.yonatankarp.reroll.yaml.plugin.Yaml
  * whole, and each piece told; so is one whose effects make none of the uses the rules know: healing, healing shared
  * out, damage on a failed save, one more action, or Steady Aim's Advantage and standing still before moving. Any other
  * trigger is told. Changes that last some minutes of a fight, as Rage's, are played together when they last the same
- * minutes, with the end of the user's Concentration written after them.
+ * minutes, with the end of the user's Concentration written after them; those that spend a rage are extended turn by
+ * turn, as a Rage is.
  */
 internal val ACTIVATION: Reads<UsedFeature> = Keys.map {
     val atInitiative = written("trigger").isAtInitiative()
@@ -32,7 +33,7 @@ internal val ACTIVATION: Reads<UsedFeature> = Keys.map {
     val turn = cost?.let(::turnCost)
     val pools = cost.orEmpty().mapNotNull { it.pool }
     if (cost != null && (turn == null || pools.size > 1)) notPlayed("cost")
-    val effect = resolved?.let { effectOf(it, unmoved) }
+    val effect = resolved?.let { effectOf(it, unmoved, pools.singleOrNull()) }
     if (resolved != null && effect == null) notPlayed("resolution")
     if (turn != null && reaches != null && effect != null && allPlayed) {
         UsedFeature.OnTurn(Feature.Activation(turn, pools.singleOrNull(), effect, label, reaches))
@@ -100,8 +101,8 @@ private fun turnCost(parts: List<CostPart>): Feature.Activation.Cost? {
     }
 }
 
-// What the resolution's effects make together, if they make one the rules know.
-private fun effectOf(resolved: Resolved, unmoved: Boolean): Feature.Activation.Effect? = when (resolved) {
+// What the resolution's effects make together, if they make one the rules know; what spends a use of [pool].
+private fun effectOf(resolved: Resolved, unmoved: Boolean, pool: Pool?): Feature.Activation.Effect? = when (resolved) {
     is Resolved.Save -> resolved.effect.takeUnless { unmoved }
     is Resolved.Effects -> {
         val leaves = resolved.leaves
@@ -110,13 +111,14 @@ private fun effectOf(resolved: Resolved, unmoved: Boolean): Feature.Activation.E
             unmoved -> Feature.Activation.Effect.SteadyAim.takeIf { leaves == listOf(Leaf.NextAttackAdvantage, Leaf.NoMoving) }
             single is Leaf.Heal -> single.effect
             single == Leaf.ExtraAction -> Feature.Activation.Effect.ExtraAction
-            else -> lastingOf(leaves)
+            else -> lastingOf(leaves, extended = pool == RAGE)
         }
     }
 }
 
-// Changes that last the same minutes, each in its order, then, if written last, the end of the user's Concentration.
-private fun lastingOf(leaves: List<Leaf>): Feature.Activation.Effect.Lasting? {
+// Changes that last the same minutes, each in its order, then, if written last, the end of the user's Concentration;
+// [extended] turn by turn when they are a Rage.
+private fun lastingOf(leaves: List<Leaf>, extended: Boolean): Feature.Activation.Effect.Lasting? {
     val ends = leaves.lastOrNull() == Leaf.EndConcentration
     val lasting = (if (ends) leaves.dropLast(1) else leaves).map { leaf ->
         when (leaf) {
@@ -127,5 +129,9 @@ private fun lastingOf(leaves: List<Leaf>): Feature.Activation.Effect.Lasting? {
         }
     }
     val minutes = lasting.map { it.minutes }.distinct().singleOrNull() ?: return null
-    return Feature.Activation.Effect.Lasting(lasting.map { it.change }, minutes, ends)
+    return Feature.Activation.Effect.Lasting(lasting.map { it.change }, minutes, ends, extended)
 }
+
+// The pool of a barbarian's rages: what spends one is a Rage, whose duration the rules give in words alone (it lasts
+// until the end of the user's next turn unless extended), so it is known by what it spends.
+private val RAGE = Pool.of("rage")

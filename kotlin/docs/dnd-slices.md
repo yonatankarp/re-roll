@@ -5810,6 +5810,49 @@ fighter pregen beside a goblin, offered, raging, hitting and hit, saving, escapi
   survivor (the judge's estimate without the bonus) by a test added for it. The bar on spells, a source's one damage
   bonus and the judge's "already raging" are each tested with the deciding effect among others, first and last.
 
+D30j2, Rage fixed by the rules (as built, 2026-12-08). Two old-game bugs fixed under the owner's standing rule, each a
+deliberate difference; this supersedes D30j1's "kept as the old game, not fixed". Oracle `d30j2/oracle-dnd-d30j2.ts` (`.out`), for the judge's values only: the old game has no
+early end and no extending, so those tests take their expected values from the rule's text.
+- Rage's duration, as the SRD 5.2 text has it: it lasts until the end of the barbarian's next turn and ends early when
+  the barbarian is Incapacitated. On that turn an attack roll against a foe, a save forced on a foe (a Grapple, a Shove,
+  or what the barbarian's feature deals on a failed save) or a Bonus Action spent on it extends it to the end of the
+  next, up to its ten minutes. The old game kept it the whole ten minutes. Taking damage does not extend it: that is the
+  2014 rule, and the 2024 text lists only the three ways above. Donning Heavy armor is not played, since nothing dons
+  armor in a fight.
+- How: a lasting feature effect read from a Rage (`Feature.Activation.Effect.Lasting.extended`) leaves effects
+  `extendable`, lasting `UntilCastersNextTurnEnds`, which the turn order already makes `UntilCastersTurnEnds` as the
+  barbarian's turn starts and ends as it ends. An attack roll or a forced save on a foe, while they would end this
+  turn, adds `EffectExtended`, which sets them back to `UntilCastersNextTurnEnds`; nothing is added while they last past
+  this turn, so a run without a rage due to end has the events it had. The YAML gives the duration in words only, so
+  the reader knows a Rage by the pool it spends (`rage`); this is the one place it is named.
+- Ending early: as the fight is looked at (`CheckCombatEnd`, beside the grapples that no longer hold), each effect kept up
+  turn by turn whose caster is down or Incapacitated ends (`EffectEnded`).
+- Extending with the Bonus Action: `TurnChoice.Extend`, offered after the attacks, potions and features while the
+  Bonus Action is left and the rage would end this turn; it spends the Bonus Action and adds `EffectExtended`. A turn
+  waits on it before ending. The party's judge weighs it as Rage's changes (the same shares as raging, with no use
+  spent) when the barbarian has no attack to make, and nothing while it has one, since the attack extends it
+  too; it spends the Bonus Action in the policy's plan, so a barbarian near death drinks its potion first.
+- The judge's damage bonus: the estimate of a hit now adds an effect's damage bonus only where the hit adds it (a weapon
+  attack or Unarmed Strike made with the bonus's ability, a source once), as the rule says; the old game added it to
+  every weapon attack, a Dexterity one too. The test's expected value is the old game's worth of the same shortbow on a
+  barbarian raging without the damage bonus.
+- DndView: the extension is told "<name> keeps up Rage."; the option is "Extend Rage", under Other, its small print
+  "Spend your Bonus Action to keep it up until the end of your next turn."
+- Saves: new kinds `effectExtended` (event) and `extend` (turn choice); an effect record gains `extendable`, written only
+  when true. The golden JSON gains them only (an extendable effect on the dying cleric, the event in
+  `EVERY_EVENT_ADDED_SINCE`, a turn offering an extension); the first golden save reads as before.
+- Measured: smart parity, 200 runs from `bot-0` (D30c's driver, `d30j2/kt-smart-*.out`): Story 108, Normal 108, Hard
+  108, the same as the base commit measured the same way (`d30j2/base/`; the 107 on Normal recorded after D30g was out of
+  date). Three runs per difficulty with a barbarian companion now go out of step at another place (`bot-81` and `bot-167`
+  earlier, `bot-126` later); no run gained or lost parity. Defeats, 200 smart runs (`dndBot`, `d30j2/bot-*.out`): Story 0,
+  Normal 2, Hard 7 (10 before), no failures. `SmartBotParityTest` passes; its three seeds fight no one.
+- Mutation: `d30j2/mutate-dnd-d30j2.py` (`mutants-{1,2,3,4,5}.out`), 42 and three controls against the slice's own
+  tests (`Rage*Test`, `NoSpellsTest`, the reader, save and view tests): all killed, after tests added for the first
+  round's survivors (an effect due to end that isn't kept up, a rage another creature keeps up, extending one source
+  among two, a held barbarian's turn waiting on extending, the potion before extending, the extension's way of being
+  used). The judge's `budget.action` check before its attacks was dropped as redundant: no attack is offered without
+  the action.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

@@ -41,6 +41,7 @@ internal class TurnWords(
             else -> "Flee the fight (${choice.attacks} opportunity attacks)"
         }
         is TurnChoice.Drink -> "Drink ${choice.name}"
+        is TurnChoice.Extend -> "Extend ${choice.name}"
         is TurnChoice.UseFeature -> when (val aim = choice.aim) {
             TurnChoice.UseFeature.Aim.Itself -> choice.name
             is TurnChoice.UseFeature.Aim.At -> "${choice.name}: ${name(aim.id)} (${aim.looks.text})"

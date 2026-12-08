@@ -25,6 +25,7 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
         is DndEvent.TempHpGained -> "${name(event.actor)} gains ${event.amount} temporary HP."
         is DndEvent.EffectAdded -> "${name(event.actor)} is ${effect(event)}."
         is DndEvent.EffectEnded -> "${names.sourceOf(event.source)} ends on ${name(event.actor)}."
+        is DndEvent.EffectExtended -> "${name(event.actor)} keeps up ${names.sourceOf(event.source)}."
         is DndEvent.ExhaustionChanged -> exhaustion(event)
         is DndEvent.ExhaustedToDeath -> "${name(event.actor)} dies of Exhaustion."
         is DndEvent.ConditionRemoved -> "${name(event.actor)} is no longer ${event.condition.reads}."

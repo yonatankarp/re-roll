@@ -15,6 +15,19 @@ private fun feature(name: String) = Feature.Id(requireNotNull(ContentId.parse("s
 
 class FeatureSmallPrintTest {
     @Test
+    fun `extending what a feature left says it keeps it up for another turn`() {
+        // Given
+        val choice = TurnChoice.Extend(ActorId.PLAYER, feature("second-wind"), 0, "Second Wind")
+        val expected = "Spend your Bonus Action to keep it up until the end of your next turn."
+
+        // When
+        val actual = smallPrintOf(choice)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `second wind needs no roll and is told by the features own text`() {
         // Given
         val choice = TurnChoice.UseFeature(ActorId.PLAYER, feature("second-wind"), 0, "Second Wind")

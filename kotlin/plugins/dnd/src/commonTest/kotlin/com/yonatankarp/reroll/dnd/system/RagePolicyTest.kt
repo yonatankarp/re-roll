@@ -9,7 +9,8 @@ import kotlin.test.assertEquals
 
 // How a sensible barbarian weighs Rage: its Resistances are worth a share of an average foe's round, its damage and
 // Advantage a share of its own, less what being barred from spells costs it and the rage it spends; nothing while it
-// already rages. A fresh turn takes it with the Bonus Action before attacking. The barbarian beside a goblin.
+// already rages. A fresh turn takes it with the Bonus Action before attacking. Its damage is weighed on Strength attacks
+// only. The barbarian beside a goblin.
 
 private val SWINGING_AT_THE_GOBLIN = swinging("longsword", GOBLIN)
 
@@ -71,10 +72,10 @@ class RagePolicyTest {
     }
 
     @Test
-    fun `the judge weighs a raging barbarian's shortbow with rage damage too`() {
+    fun `the judge weighs a raging barbarian's shortbow without rage damage, as it goes by dexterity`() {
         // Given
         val raging = aGoblinBesideTheBarbarian(aBarbarian(*raged(103).toTypedArray(), budget = BONUS_ACTION_SPENT)).inRound(3)
-        val expected = 0.14511656250000005
+        val expected = 0.10046531250000003
 
         // When
         val actual = raging.worthOfTheTurns(TurnChoice.Use(SHORTBOW, GOBLIN, UNHURT))

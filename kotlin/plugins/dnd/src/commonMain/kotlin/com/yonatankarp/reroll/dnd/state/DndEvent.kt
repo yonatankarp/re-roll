@@ -77,6 +77,12 @@ sealed interface DndEvent : SystemEvent {
     data class EffectEnded(override val actor: ActorId, val source: ActiveEffect.Source, val caster: ActorId?) :
         ToActor
 
+    /**
+     * The effects [source] left on the [actor], which it extends turn by turn itself, as Rage, last until the end of its
+     * next turn again.
+     */
+    data class EffectExtended(override val actor: ActorId, val source: ActiveEffect.Source) : ToActor
+
     /** The [actor] began to concentrate on the spell that is the [source] of the effects it keeps up. */
     data class ConcentrationStarted(override val actor: ActorId, val source: ActiveEffect.Source) : ToActor
 

@@ -184,9 +184,12 @@ private val RESUMES_FIRST_SAVED: List<DndResume> = listOf(
     MissedAttack(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), THE_GOBLIN, withoutModifier = true, slot = FIRST_LEVEL),
 )
 
+/** A turn offering to extend what a feature left, asked since the first golden save. */
+private val EXTENDING = TurnOf(PLAYER, listOf(TurnChoice.Extend(PLAYER, SECOND_WIND.id, 1, "Second Wind"), TurnChoice.Pass))
+
 /** Every question the rules ask, then those added since the first golden save, and every alternative one holds. */
 val EVERY_RESUME: List<DndResume> =
-    RESUMES_FIRST_SAVED + InitiativeSwap(PLAYER, listOf(THE_ROGUE, THE_GOBLIN)) + RESUMES_ASKED_SINCE
+    RESUMES_FIRST_SAVED + InitiativeSwap(PLAYER, listOf(THE_ROGUE, THE_GOBLIN)) + RESUMES_ASKED_SINCE + EXTENDING
 
 /** Every effect a story can make the rules do, and every alternative one holds. */
 val EVERY_EFFECT_OF_A_STORY: List<DndEffect> = listOf(

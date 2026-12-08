@@ -136,7 +136,7 @@ private fun spends(actor: Actor, choice: TurnChoice): Spends? = when (choice) {
         Spell.CastingTime.BonusAction -> Spends.BonusAction
         Spell.CastingTime.Reaction -> null
     }
-    is TurnChoice.Drink -> Spends.BonusAction
+    is TurnChoice.Drink, is TurnChoice.Extend -> Spends.BonusAction
     is TurnChoice.UseFeature -> when (actor.activationOf(choice).second.cost) {
         Feature.Activation.Cost.Action -> Spends.Action
         Feature.Activation.Cost.BonusAction -> Spends.BonusAction
@@ -163,7 +163,7 @@ private val TurnChoice.isTactic: Boolean
         is TurnChoice.Shove, is TurnChoice.Escape, is TurnChoice.OffHand,
         -> true
         TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.PickUp, is TurnChoice.Flee,
-        is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Use, is TurnChoice.Cast,
+        is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.Use, is TurnChoice.Cast,
         -> false
     }
 
@@ -183,7 +183,7 @@ private fun Actor.spellChosen(choice: TurnChoice): Spell? = when (choice) {
     is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash, is TurnChoice.Disengage, is TurnChoice.Dodge,
     is TurnChoice.Hide, is TurnChoice.Study, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Shake,
     is TurnChoice.Stabilise, is TurnChoice.PickUp, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape,
-    is TurnChoice.OffHand, is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.UseFeature, TurnChoice.Pass,
+    is TurnChoice.OffHand, is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Extend, TurnChoice.Pass,
     TurnChoice.DeathSave, TurnChoice.Search,
     -> null
 }
@@ -194,7 +194,7 @@ private fun Actor.spellCast(choice: TurnChoice): Spell? = when (choice) {
     is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash, is TurnChoice.Disengage, is TurnChoice.Dodge,
     is TurnChoice.Hide, is TurnChoice.Study, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Shake,
     is TurnChoice.Stabilise, is TurnChoice.PickUp, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape,
-    is TurnChoice.OffHand, is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Use,
+    is TurnChoice.OffHand, is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.Use,
     TurnChoice.Pass, TurnChoice.DeathSave, TurnChoice.Search,
     -> null
 }

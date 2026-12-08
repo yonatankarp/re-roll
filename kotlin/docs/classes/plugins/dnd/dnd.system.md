@@ -813,6 +813,14 @@ classDiagram
         +present: Boolean
         +source: ActiveEffect.Source
     }
+    class `TurnChoice.Extend` {
+        <<data>>
+        +activation: Int
+        +feature: Feature.Id
+        +name: String
+        +option: Option
+        +user: ActorId
+    }
     class `TurnChoice.Flee` {
         <<data>>
         +attacks: Int
@@ -1103,6 +1111,7 @@ classDiagram
     `TurnChoice` <|.. `TurnChoice.Dodge`
     `TurnChoice` <|.. `TurnChoice.Drink`
     `TurnChoice` <|.. `TurnChoice.Escape`
+    `TurnChoice` <|.. `TurnChoice.Extend`
     `TurnChoice` <|.. `TurnChoice.Flee`
     `TurnChoice` <|.. `TurnChoice.Grapple`
     `TurnChoice` <|.. `TurnChoice.HelpAttack`

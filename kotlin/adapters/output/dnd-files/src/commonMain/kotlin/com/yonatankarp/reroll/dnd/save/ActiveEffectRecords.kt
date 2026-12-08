@@ -12,7 +12,8 @@ import com.yonatankarp.reroll.save.record.Fields
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.save.record.Stored
 
-// An effect on a creature as a save holds it: what gave it, who did, what it does, how long it lasts and what ends it.
+// An effect on a creature as a save holds it: what gave it, who did, what it does, how long it lasts and what ends it;
+// whether its caster extends it turn by turn only when it does, as a save from before that was kept reads none.
 
 internal val ActiveEffect.stored: Stored.Record
     get() = fieldsOf(
@@ -26,6 +27,7 @@ internal val ActiveEffect.stored: Stored.Record
         "repeats" to repeats?.let {
             fieldsOf("ability" to it.ability.name.stored, "dc" to it.dc.value.stored, "worse" to it.worse.name.stored)
         },
+        "extendable" to extendable.takeIf { it }?.stored,
     )
 
 internal fun Fields.activeEffect(): ActiveEffect = ActiveEffect(
@@ -39,6 +41,7 @@ internal fun Fields.activeEffect(): ActiveEffect = ActiveEffect(
     recordOrNull("repeats") {
         ActiveEffect.RepeatedSave(it.value("ability", ::ability), it.dc("dc"), it.value("worse", ::condition))
     },
+    truthOrNull("extendable") ?: false,
 )
 
 private val ActiveEffect.What.stored: Stored.Record

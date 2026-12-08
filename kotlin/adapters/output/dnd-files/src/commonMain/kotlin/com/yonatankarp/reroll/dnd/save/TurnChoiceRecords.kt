@@ -41,6 +41,10 @@ internal object TurnChoiceRecords {
         is TurnChoice.Drink -> tagged(
             "drink", "drinker" to choice.drinker.stored, "potion" to choice.potion.toString().stored, "name" to choice.name.stored,
         )
+        is TurnChoice.Extend -> tagged(
+            "extend", "user" to choice.user.stored, "feature" to choice.feature.toString().stored,
+            "activation" to choice.activation.stored, "name" to choice.name.stored,
+        )
         is TurnChoice.UseFeature -> tagged(
             "useFeature", "user" to choice.user.stored, "feature" to choice.feature.toString().stored,
             "activation" to choice.activation.stored, "name" to choice.name.stored,
@@ -105,6 +109,11 @@ internal object TurnChoiceRecords {
         "flee" to { fields -> TurnChoice.Flee(fields.whole("attacks")) },
         "drink" to { fields ->
             TurnChoice.Drink(fields.actor("drinker"), fields.value("potion", ContentId::parse), fields.value("name") { it })
+        },
+        "extend" to { fields ->
+            TurnChoice.Extend(
+                fields.actor("user"), fields.value("feature", ::featureId), fields.whole("activation"), fields.value("name") { it },
+            )
         },
         "useFeature" to { fields ->
             TurnChoice.UseFeature(

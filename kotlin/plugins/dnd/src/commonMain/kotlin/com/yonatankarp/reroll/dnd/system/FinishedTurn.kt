@@ -86,7 +86,7 @@ private fun Actor.givesWayToStabilising(choice: TurnChoice, dying: ActorId): Boo
         TurnChoice.DeathSave, is TurnChoice.StandUp, is TurnChoice.Dash, is TurnChoice.Disengage, is TurnChoice.Dodge,
         is TurnChoice.Hide, TurnChoice.Search, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Study, is TurnChoice.Stabilise, is TurnChoice.Shake,
         is TurnChoice.PickUp, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape, is TurnChoice.OffHand,
-        is TurnChoice.Flee, is TurnChoice.Drink,
+        is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.Extend,
         -> false
     }
 
@@ -99,7 +99,7 @@ private val TurnChoice.offHand: TurnChoice.OffHand?
         is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash, is TurnChoice.Disengage, is TurnChoice.Dodge,
         is TurnChoice.Hide, is TurnChoice.Study, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Shake,
         is TurnChoice.Stabilise, is TurnChoice.PickUp, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape,
-        is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Use, is TurnChoice.Cast,
+        is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.Use, is TurnChoice.Cast,
         TurnChoice.Pass, TurnChoice.DeathSave, TurnChoice.Search,
         -> null
     }
@@ -111,7 +111,7 @@ private val TurnChoice.stabilising: TurnChoice.Stabilise?
         is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash, is TurnChoice.Disengage, is TurnChoice.Dodge,
         is TurnChoice.Hide, is TurnChoice.Study, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Shake,
         is TurnChoice.PickUp, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape, is TurnChoice.OffHand,
-        is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Use, is TurnChoice.Cast,
+        is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.Use, is TurnChoice.Cast,
         TurnChoice.Pass, TurnChoice.DeathSave, TurnChoice.Search,
         -> null
     }

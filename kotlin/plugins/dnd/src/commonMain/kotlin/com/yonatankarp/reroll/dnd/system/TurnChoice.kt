@@ -158,6 +158,14 @@ sealed interface TurnChoice {
     }
 
     /**
+     * [user] spends its Bonus Action extending what its [feature], named [name], left on it in its way of being used at
+     * [activation], which would otherwise end as this turn ends, as a Rage is extended.
+     */
+    data class Extend(val user: ActorId, val feature: Feature.Id, val activation: Int, val name: String) : TurnChoice {
+        override val option get() = Option(Option.Id("extend:$feature:$activation|${user.value}"), "Extend $name")
+    }
+
+    /**
      * [user] uses its [feature], named [name], in its way of being used at [activation] among the feature's, where [aim]
      * says: on itself, on one creature, or on several chosen one by one.
      */

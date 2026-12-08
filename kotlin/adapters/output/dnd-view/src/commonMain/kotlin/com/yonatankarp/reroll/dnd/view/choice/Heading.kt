@@ -41,14 +41,14 @@ internal class Heading private constructor(val title: String, private val rank: 
             is TurnChoice.HelpCheck, is TurnChoice.Shake, is TurnChoice.Stabilise, is TurnChoice.Grapple,
             is TurnChoice.Shove, is TurnChoice.Escape,
             -> ACTIONS
-            is TurnChoice.UseFeature, TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move,
+            is TurnChoice.UseFeature, is TurnChoice.Extend, TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move,
             is TurnChoice.PickUp, is TurnChoice.Flee,
             -> OTHER
         }
 
         /** Whether [choice] is one of the creature's own actions, which a turn is grouped by. */
         fun isAction(choice: TurnChoice): Boolean = when (choice) {
-            is TurnChoice.Use, is TurnChoice.Cast, is TurnChoice.UseFeature, is TurnChoice.Drink -> true
+            is TurnChoice.Use, is TurnChoice.Cast, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.Drink -> true
             TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash,
             is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide, TurnChoice.Search,
             is TurnChoice.Study, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Shake,

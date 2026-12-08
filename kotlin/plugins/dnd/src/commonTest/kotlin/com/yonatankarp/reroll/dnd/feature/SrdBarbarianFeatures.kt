@@ -40,7 +40,7 @@ val RAGE = Feature(
         Feature.Activation(
             Feature.Activation.Cost.BonusAction,
             Pool.of("rage"),
-            Feature.Activation.Effect.Lasting(RAGE_CHANGES, minutes = 10, endsConcentration = true),
+            Feature.Activation.Effect.Lasting(RAGE_CHANGES, minutes = 10, endsConcentration = true, extended = true),
             null,
             Feature.Activation.Reach.Itself,
         ),

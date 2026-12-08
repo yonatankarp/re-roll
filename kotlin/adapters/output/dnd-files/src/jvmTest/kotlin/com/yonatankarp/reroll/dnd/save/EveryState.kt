@@ -97,7 +97,10 @@ val EVERY_EFFECT: List<ActiveEffect> = listOf(
     ActiveEffect(ActiveEffect.Source.of("source-$modifier"), ActorId.PLAYER, ActiveEffect.What.Changes(modifier), lasts)
 }
 
-/** An effect of each [Modifier] added since the first golden save, as Rage leaves them. */
+/**
+ * An effect of each [Modifier] added since the first golden save, as Rage leaves them, then one extended turn by turn, as
+ * Rage leaves them now.
+ */
 val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
     Modifier.Resists(DamageType.Slashing), Modifier.DamageBonus(Ability.Strength, 2),
     Modifier.AdvantageOnChecksWith(Ability.Strength), Modifier.AdvantageOnSavesWith(Ability.Constitution), Modifier.NoSpells,
@@ -106,7 +109,10 @@ val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
         ActiveEffect.Source.of("feature:srd52:feature/rage:0"), ActorId.PLAYER, ActiveEffect.What.Changes(modifier),
         ActiveEffect.Lasts.UntilEnded, ActiveEffect.RunsOut(ActorId.PLAYER, 102),
     )
-}
+} + ActiveEffect(
+    ActiveEffect.Source.of("feature:srd52:feature/rage:0"), ActorId.PLAYER, ActiveEffect.What.Changes(Modifier.NoSpells),
+    ActiveEffect.Lasts.UntilCastersNextTurnEnds, ActiveEffect.RunsOut(ActorId.PLAYER, 102), extendable = true,
+)
 
 /**
  * The player's cleric, dying, under [effects], having done once-a-turn things and spent of each resource, playing
