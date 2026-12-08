@@ -2294,7 +2294,9 @@ Built on `claude/kotlin-u8-sheets`, beside U8c and U8d, in its own package, `ui.
     the keyboard back as the drawer is put away.
 - **The bar's figures** (`ui.frame`: `TopBar`): U2 did not show the party's HP, so the top bar now shows the figures
   the player's sheet keeps in view (its `summary`, such as "HP 8/8  AC 12"), after the hero's name on a desktop or
-  tablet and the first figure alone on a phone, read out together, cut short before a button would be. `PlayRoute`
+  tablet and the first figure's value alone on a phone (its label still read out), read out together. They take only
+  the room the game's name leaves at its full size and are left out whole where they would be cut short (a phone at
+  the largest text), so neither the name nor a figure is half read. `PlayRoute`
   sends the player's sheet up (`onPlayer`) through `ReRoll` to `Frame`, as the window's title travels, and none once
   the run is left.
 - **The journal's Rolls tab** (`ui.sheet`: `RollList`), between Story and Leads (`PlayScreen.JournalTab.Rolls`), from
@@ -2333,8 +2335,8 @@ Ctrl+J and Ctrl+S in the drawer, Ctrl+I in the journal, the page's number keys w
 and none for damage, the newest answer first and each answer in order, none yet, and not "none yet" with rolls),
 `PageTest` (+4: the rolls' order and empty answers, the hundred kept with an answer cut and a run of exactly a
 hundred, the answers offered), `JournalHolderTest` (+1: the leads seen on turning to the rolls) and
-`PlayerFiguresTest` (6: the name and figures on a desktop, read out together, the first figure on a phone, none on the
-shelf, none once the run is left, every control of a phone's bar in the window at the largest text during a run);
+`PlayerFiguresTest` (8: the name and figures on a desktop, read out together, the first figure read out on a phone and
+its value shown without its label, left out at the largest text rather than cut short, none on the shelf, none once the run is left, every control of a phone's bar in the window at the largest text during a run);
 `PlayTest`'s party drawer test now checks the player's sheet. Expected values are the recorded fixtures' (Corin Vale's
 party in a fight and changing gear, Tobin at camp, the rolls from the start to the merchant), never the code's. The
 mutation pass planted 33 defects in the slice's code; 32 were caught, and the one that lived (a second press while an

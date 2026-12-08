@@ -72,6 +72,37 @@ class PlayerFiguresTest {
     }
 
     @Test
+    fun `on a phone the bar shows the first figure's value without its label`() = onAPhone {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        val expected = 1
+
+        // When
+        ontoTheRoad()
+        val actual = onAllNodesWithText("9 of 12").fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone at the largest text the figures are left out rather than cut short`() = onAPhone {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        ontoTheRoad()
+        val expected = 0
+
+        // When
+        repeat(LARGEST_STEP) { onNodeWithText(LARGER).performClick() }
+        settled()
+        // A node left unplaced is in the test's tree but not in what a screen reader is given.
+        val actual = onAllNodesWithContentDescription("Hit points 9 of 12").fetchSemanticsNodes().count { it.layoutInfo.isPlaced }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the bar shows no figures on the shelf`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
