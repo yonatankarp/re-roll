@@ -11,9 +11,10 @@ import com.yonatankarp.reroll.kernel.decision.Option
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// What a session says of how the story ends and what it shows: the goblin ambush from the seed 1, whose road leads
-// back to the village or into the fight and on to the safe road, painted and titled as the ambush shows them; its cost
-// from bot-4; the haunted house's hallway from bot-3; and the lighthouse's locked door from bot-2.
+// What a session says of how the story ends and what it shows, the scene's title among it: the goblin ambush from the
+// seed 1, whose road leads back to the village or into the fight and on to the safe road, painted and titled as the
+// ambush shows them; its cost from bot-4; the haunted house's hallway from bot-3; and the lighthouse's locked door from
+// bot-2.
 class SessionEndingTest {
     @Test
     fun `turning back on the road ends the ambush early while checking the treeline carries it on`() {
@@ -142,6 +143,30 @@ class SessionEndingTest {
 
         // When
         val actual = aRunOf(GOBLIN_AMBUSH, "1").answering("0").picture
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the fight is titled by its own title`() {
+        // Given
+        val expected = "Ambush"
+
+        // When
+        val actual = aRunOf(GOBLIN_AMBUSH, "1").answering("0").sceneTitle
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the road writes no title so its title is its name read as words`() {
+        // Given
+        val expected = "Road"
+
+        // When
+        val actual = aRunOf(GOBLIN_AMBUSH, "1").sceneTitle
 
         // Then
         assertEquals(expected, actual)

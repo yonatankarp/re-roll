@@ -11,24 +11,25 @@ import androidx.compose.ui.test.performClick
 import com.yonatankarp.reroll.ui.fixtures.ABOUT
 import com.yonatankarp.reroll.ui.fixtures.BACK
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
-import com.yonatankarp.reroll.ui.fixtures.PARTY
-import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
-import com.yonatankarp.reroll.ui.fixtures.TURNING_HOME
-import com.yonatankarp.reroll.ui.table.ENDS_HERE
+import com.yonatankarp.reroll.ui.fixtures.LARGER
 import com.yonatankarp.reroll.ui.fixtures.OMENS
 import com.yonatankarp.reroll.ui.fixtures.PACE
-import com.yonatankarp.reroll.ui.fixtures.TheGame
-import com.yonatankarp.reroll.ui.fixtures.theSettings
-import com.yonatankarp.reroll.ui.fixtures.titleOf
-import com.yonatankarp.reroll.ui.fixtures.LARGER
+import com.yonatankarp.reroll.ui.fixtures.PARTY
 import com.yonatankarp.reroll.ui.fixtures.SMALLER
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
+import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
+import com.yonatankarp.reroll.ui.fixtures.TURNING_HOME
+import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.focusedLabel
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.pressByKeyboard
 import com.yonatankarp.reroll.ui.fixtures.settled
+import com.yonatankarp.reroll.ui.fixtures.stepBackByKeyboard
 import com.yonatankarp.reroll.ui.fixtures.stepByKeyboard
+import com.yonatankarp.reroll.ui.fixtures.theSettings
+import com.yonatankarp.reroll.ui.fixtures.titleOf
+import com.yonatankarp.reroll.ui.table.ENDS_HERE
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -122,6 +123,41 @@ class FocusTest {
     }
 
     @Test
+    fun `on the shelf the keyboard's step back from the bar's first button lands on the last card, never on the frame`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        settled()
+        stepByKeyboard()
+        val expected = listOf(titleOf(THE_OLD_ROAD))
+
+        // When
+        stepBackByKeyboard()
+        val actual = focusedLabel().filter { it == titleOf(THE_OLD_ROAD) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on the game screen the keyboard's step back from the party lands on the bar, never on the page`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
+        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithText(BEGIN).performClick()
+        waitUntil { onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        stepByKeyboard()
+        val expected = listOf(ABOUT)
+
+        // When
+        stepBackByKeyboard()
+        val actual = focusedLabel()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a card with the keyboard's focus wears a ring it does not wear at rest`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
@@ -142,7 +178,6 @@ class FocusTest {
     private companion object {
         /** The steps from nothing focused to the shelf's first card: the bar's three buttons, then the card. */
         const val STEPS_TO_THE_FIRST_CARD = 4
-
 
         /** The steps up from the book's own text size to the largest. */
         const val LARGEST_STEP = 4

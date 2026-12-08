@@ -70,6 +70,8 @@ internal data class Walk(
 
     override val ending: String? get() = null
 
+    override val sceneTitle: String? get() = null
+
     override val picture: PicturePath? get() = null
 
     override val standsIn: Scene.Id? get() = sceneOrNone(at)

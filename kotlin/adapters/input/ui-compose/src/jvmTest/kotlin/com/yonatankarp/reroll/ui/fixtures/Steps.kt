@@ -9,11 +9,19 @@ import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.withKeyDown
 
 /** Presses Tab once, the keyboard's step to the next control, in the window or the sheet or dialog over it. */
 @OptIn(ExperimentalTestApi::class)
 fun ComposeUiTest.stepByKeyboard() {
     onAllNodes(isRoot()).onLast().performKeyInput { pressKey(Key.Tab) }
+    waitForIdle()
+}
+
+/** Presses Shift with Tab once, the keyboard's step back to the control before, in the window. */
+@OptIn(ExperimentalTestApi::class)
+fun ComposeUiTest.stepBackByKeyboard() {
+    onAllNodes(isRoot()).onLast().performKeyInput { withKeyDown(Key.ShiftLeft) { pressKey(Key.Tab) } }
     waitForIdle()
 }
 

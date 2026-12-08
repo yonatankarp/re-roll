@@ -24,6 +24,7 @@ classDiagram
         +numbered: List#lt;ChoiceGroup.Choice#gt;
         +of(session: Session)$ Page
         +party: List#lt;Sheet#gt;
+        +title: String?
     }
     class `PlayHolder` {
         +choose(choice: ChoiceGroup.Choice) Unit

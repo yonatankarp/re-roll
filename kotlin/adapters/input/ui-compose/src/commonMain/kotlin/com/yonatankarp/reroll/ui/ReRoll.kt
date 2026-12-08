@@ -19,6 +19,7 @@ import com.yonatankarp.reroll.ui.table.PlayRoute
  * The game's screens in the book's look, driven through the use cases given: the shelf of [listAdventures] first, its
  * covers read through [readPicture], then the setup of the adventure picked, with the settings [settingsFor] offers,
  * then its run, started through [startRun] and played through [answerDecision]. A run's way back leads to the shelf.
+ * The title a window would wear, the adventure and its scene during a run, none elsewhere, is sent up ([onTitle]).
  */
 @Composable
 fun ReRoll(
@@ -27,6 +28,7 @@ fun ReRoll(
     readPicture: ReadPicture,
     startRun: StartRun,
     answerDecision: AnswerDecision,
+    onTitle: (String?) -> Unit = {},
 ) {
     BookTheme {
         Frame(Route.Shelf) { navigation ->
@@ -43,7 +45,7 @@ fun ReRoll(
             }
             composable<Route.Play> { entry ->
                 val play = entry.toRoute<Route.Play>()
-                PlayRoute(play.card, play.chosen, startRun, answerDecision, readPicture) {
+                PlayRoute(play.card, play.chosen, startRun, answerDecision, readPicture, onTitle) {
                     navigation.popBackStack<Route.Shelf>(inclusive = false)
                 }
             }

@@ -40,7 +40,8 @@ fun theGallery(gallery: Gallery = Gallery()): ReadPicture = ReadPictureService(g
 
 /**
  * The game in its screens, over [listing], with [settings] for each adventure, the tests' gallery of covers, and its
- * runs started through [starts], all on the old road, and answered through [answers].
+ * runs started through [starts], all on the old road, and answered through [answers], the window's title sent to
+ * [onTitle].
  */
 @Composable
 fun TheGame(
@@ -49,6 +50,7 @@ fun TheGame(
     pictures: ReadPicture = theGallery(),
     starts: StartRun = remember { WatchedStarts() },
     answers: AnswerDecision = remember { WatchedAnswers() },
+    onTitle: (String?) -> Unit = {},
 ) {
-    ReRoll(listing, settings, pictures, starts, answers)
+    ReRoll(listing, settings, pictures, starts, answers, onTitle)
 }

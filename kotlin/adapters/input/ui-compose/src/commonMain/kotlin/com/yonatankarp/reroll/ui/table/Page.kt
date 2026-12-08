@@ -9,7 +9,7 @@ import com.yonatankarp.reroll.kernel.decision.Option
 /**
  * One page of a run as the session gives it: the [lines] told since the last answer, the [choices] in the groups they
  * are drawn under, those that end the adventure early ([endsEarly]), the words for how it ended once it has
- * ([closing]), and the party's sheets ([party]).
+ * ([closing]), the party's sheets ([party]), and the title of the scene the story stands in ([title]).
  */
 data class Page(
     val lines: List<Line>,
@@ -17,6 +17,7 @@ data class Page(
     val endsEarly: Set<Option.Id>,
     val closing: Closing?,
     val party: List<Sheet>,
+    val title: String?,
 ) {
     /** Every choice in the order drawn, so the first is numbered 1 whatever group it is in. */
     val numbered: List<ChoiceGroup.Choice> get() = choices.flatMap { it.choices }
@@ -34,6 +35,7 @@ data class Page(
                 session.endsEarly,
                 session.ended?.let { Closing.of(it, session.ending, session.playerDied) },
                 session.party,
+                session.sceneTitle,
             )
         }
     }

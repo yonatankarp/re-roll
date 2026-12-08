@@ -22,6 +22,8 @@ val DUCK_INTO_THE_DITCH = Option.Id("ditch")
 val RUN_FOR_IT = Option.Id("flee")
 val STAND_FIRM = Option.Id("stand")
 
+const val THE_ROAD_TITLE = "The Old Road"
+const val THE_AMBUSH_TITLE = "Ambush"
 const val THE_ROAD_READS = "The old road climbs east between the pines. Somewhere ahead a crow calls twice, and then " +
     "the wood goes still in the way woods do when something in them is listening."
 const val THE_AMBUSH_READS = "Goblins spill from the rocks on either side of the path."
@@ -50,7 +52,8 @@ val WREN = Sheet(ActorId("wren"), "Wren", null, listOf(Sheet.Row("Hit points", "
  * A place on the old road, as a session standing there shows it: its scene's text ([scene]), what was told coming
  * there ([lines]), its [choices] under their headings and those that end the adventure early ([endsEarly]), where each
  * choice leads ([ways]) and the words of each it refuses ([refusals]); or, once the story is over, how it ended
- * ([ended]), the ending's title ([ending]) and whether the hero died ([playerDied]). Its painting is [picture].
+ * ([ended]), the ending's title ([ending]) and whether the hero died ([playerDied]). Its painting is [picture], and its
+ * scene's title [title].
  */
 data class Stop(
     val scene: String,
@@ -63,6 +66,7 @@ data class Stop(
     val ending: String? = null,
     val playerDied: Boolean = false,
     val picture: PicturePath? = null,
+    val title: String? = null,
 )
 
 private fun scene(text: String) = Line(Line.Kind.Scene, text)
@@ -90,6 +94,7 @@ val THE_ROAD_STOPS: Map<String, Stop> = mapOf(
         endsEarly = setOf(TURN_HOME),
         ways = mapOf(UP_THE_HILL to "fight", TURN_HOME to "home"),
         picture = ROAD_PAINTED,
+        title = THE_ROAD_TITLE,
     ),
     "fight" to Stop(
         THE_AMBUSH_READS, listOf(scene(THE_AMBUSH_READS), told(A_GOBLIN_STRIKES)),
@@ -112,11 +117,12 @@ val THE_ROAD_STOPS: Map<String, Stop> = mapOf(
         ),
         ways = mapOf(LOOSE_AN_ARROW to "safe-road", SWING_THE_BLADE to "fallen", DUCK_INTO_THE_DITCH to "hollow", STAND_FIRM to "overrun"),
         refusals = mapOf(RUN_FOR_IT to HELD_FAST),
+        title = THE_AMBUSH_TITLE,
     ),
     "home" to Stop(HOME_READS, listOf(scene(HOME_READS)), ended = EndReason.Ending, ending = "Home Again"),
     "safe-road" to Stop(
         THE_SAFE_ROAD_READS, listOf(scene(THE_SAFE_ROAD_READS)),
-        ended = EndReason.Ending, ending = "The Road Is Safe", picture = SAFE_ROAD_PAINTED,
+        ended = EndReason.Ending, ending = "The Road Is Safe", picture = SAFE_ROAD_PAINTED, title = "The Road Is Safe",
     ),
     "fallen" to Stop(YOU_FALL_READS, listOf(scene(YOU_FALL_READS)), ended = EndReason.Defeat, playerDied = true),
     "overrun" to Stop(THE_PARTY_FALLS_READS, listOf(scene(THE_PARTY_FALLS_READS)), ended = EndReason.Defeat),

@@ -10916,7 +10916,48 @@ keyboard and the holder takes nothing while asking. The validator's fix round is
 - D&D's own decisions (a cost, a reaction) are never tried for `endsEarly`.
 - `PicturePath`, `Picture` and `ReadPicture` are imported from `application.port.input.picture`.
 
-## 45. The tactics a bot may ask for (D&D track, D30, owner-approved 2026-12-07)
+## 45. U2b, the scene's title, in detail
+
+What U2b's game screen needs of a run that U2a did not give: the title of the scene the story stands in, for the
+caption under a painting shown whole on the left page (`ui-decisions.md`, decision 7) and for the window's title. The
+UI's half is in `ui-slices.md`'s "U2 in detail", under U2b.
+
+### The API
+
+```kotlin
+// application.port.input.play
+interface Session {
+    /* … as before */
+    val sceneTitle: String?   // the scene's own title, or its name read as words; none before it has come to one
+}
+```
+
+`BoundSession` fills it from its table's `Presentation` (`presentation.title(scene)`, section 44), as `ending` is
+filled. The black box's `Visit`, the bot's `Walk` and the UI's `Walk` fakes give it.
+
+### Decisions
+
+- **A scene's title is its own, or else its name read as words**, as the old game named a scene for its window's
+  title (each dash a space, the first letter a capital); `Presentation.title` already does this for `ending`. So a
+  d6 run, whose packs write no titles, is titled by its scene's name ("Safe road").
+- **It is read while the story goes on and once it has ended**, unlike `ending`, which is only an ending's.
+
+### Oracle
+
+The old engine's scene title for the window (`sceneTitle`: the scene's title, or its id with each dash a space and a
+capital first) is `Presentation.title`'s, already checked against it in section 44. `SessionEndingTest` expects the
+fight's own title, "Ambush", and the road's name read as words, "Road", from the ambush's presentation fixture.
+
+### Tests
+
+- `SessionEndingTest` (`application/usecase`, +2): the fight titled by its own title; the road, which writes none,
+  by its name read as words.
+
+### For the D&D track
+
+- `Session` has one new member; a D&D test's fake `Session` gives `null` unless it tests it.
+
+## 46. The tactics a bot may ask for (D&D track, D30, owner-approved 2026-12-07)
 
 The smart bot plays the player's own decisions with the rule system's tactics, as the old bot's `--smart` did with
 `system.tactical` and `decidePolicy`. The owner approved the seam on these terms, and it is built so:
