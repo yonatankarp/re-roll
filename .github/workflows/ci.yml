@@ -17,6 +17,10 @@ on:
         description: Also build the desktop bundles on the three OSes
         type: boolean
         default: false
+      installers:
+        description: Also build the Kotlin game's installers on each OS, kept as the run's artifacts
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -85,6 +89,14 @@ jobs:
           path: kotlin/adapters/input/ui-compose/build/outputs/roborazzi/
           if-no-files-found: ignore
           retention-days: 14
+
+  # On demand: the Kotlin game's installers as kotlin-release.yml builds them, on a branch only as this run's artifacts.
+  # The release workflow's draft-release step asks to write, and runs only on a tag, which this run never is.
+  installers:
+    if: inputs.installers
+    uses: ./.github/workflows/kotlin-release.yml
+    permissions:
+      contents: write
 
   # Coverage reports and thresholds. continue-on-error keeps a failure here from failing the run.
   coverage:
