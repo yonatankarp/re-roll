@@ -8,7 +8,7 @@ import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
  * What the game screen shows of a run of [adventure]: where the [run] stands, the scene's painting or else the
  * adventure's cover once read ([picture]), the last answer refused in the words the player is told ([refusal]), what
  * is [open] over the page, if anything, whether the run as it stands is [kept] in a save, and what came of the
- * player's last save ([note]), until the next answer.
+ * player's last save, until the next answer, or of the last autosave that failed, until a save is kept ([note]).
  */
 data class PlayScreen(
     val adventure: AdventureCard,
@@ -59,12 +59,15 @@ data class PlayScreen(
         data class EndingEarly(val choice: ChoiceGroup.Choice) : Open
     }
 
-    /** What came of the player's last save. */
+    /** What came of the player's last save, or of an autosave that failed. */
     sealed interface Note {
         /** The run is saved. */
         data object Saved : Note
 
         /** The run could not be saved, for what [why] tells the player. */
         data class NotSaved(val why: String) : Note
+
+        /** The run could not be kept after the last answer, for what [why] tells the player. */
+        data class AutosaveFailed(val why: String) : Note
     }
 }

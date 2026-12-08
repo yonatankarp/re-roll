@@ -51,8 +51,9 @@ import com.yonatankarp.reroll.ui.look.Sizes
  * them in view, each pressed or picked by its number key; a choice that ends the adventure early is put to the player
  * first. Once the story has ended, its words, then Play again and the way back to the menu ([onMenu]). The party's
  * sheets open in a drawer, when there are any; while the story goes on the run is saved by Save or Ctrl+S (⌘S on a
- * Mac), what came of it said under the title, and started again by Restart, asked first; the questions of leaving and
- * of starting again are asked over the page when the screen has them open. What the player does is sent up to
+ * Mac), what came of it, or of an autosave that failed, said under the title, and started again by Restart, asked
+ * first, the question saying whether the run stays in the saves; the questions of leaving and of starting again are
+ * asked over the page when the screen has them open. What the player does is sent up to
  * [intents], which decides what is taken.
  * The page takes the keyboard's focus as each page is shown, so the number keys work without a click, and takes no
  * pick, by key or by press, until it has come in, so a second press meant for the page before never lands on a choice
@@ -114,7 +115,11 @@ fun Play(
             keep = "Keep playing", leave = "Leave the adventure", onKeep = intents::close, onLeave = onMenu,
         )
         PlayScreen.Open.Restarting -> Confirmation(
-            "Start this adventure again from the beginning? This run stays only as far as it was last saved.",
+            if (screen.kept) {
+                "Start this adventure again from the beginning? This run stays in your saves as it stands now."
+            } else {
+                "Start this adventure again from the beginning? Where this run stands isn't saved, so it can't be taken up again from here."
+            },
             keep = "Keep playing", leave = "Start again", onKeep = intents::close, onLeave = intents::startAgain,
         )
         is PlayScreen.Open.EndingEarly -> Confirmation(
@@ -161,11 +166,13 @@ private fun ColumnScope.Leaf(
         }
     }
     screen.note?.let { note ->
-        val said = when (note) {
-            PlayScreen.Note.Saved -> "✓ Saved"
-            is PlayScreen.Note.NotSaved -> "Not saved: ${note.why}"
+        // A failed autosave is told at once, as an error: the run is no longer being kept.
+        val (said, telling) = when (note) {
+            PlayScreen.Note.Saved -> "✓ Saved" to LiveRegionMode.Polite
+            is PlayScreen.Note.NotSaved -> "Not saved: ${note.why}" to LiveRegionMode.Polite
+            is PlayScreen.Note.AutosaveFailed -> "Autosave failed: ${note.why}" to LiveRegionMode.Assertive
         }
-        Text(said, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Palette.accent, style = MaterialTheme.typography.bodyLarge)
+        Text(said, Modifier.semantics { liveRegion = telling }, color = Palette.accent, style = MaterialTheme.typography.bodyLarge)
     }
     when (val run = screen.run) {
         PlayScreen.Run.Opening -> Unit

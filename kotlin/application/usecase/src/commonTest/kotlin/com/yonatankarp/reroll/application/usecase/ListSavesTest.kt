@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.application.fixtures.aCard
 import com.yonatankarp.reroll.application.fixtures.aPlayersCard
 import com.yonatankarp.reroll.application.fixtures.aShelfOfTitles
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
+import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.save.ListedSave
 import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.application.port.output.SaveStore
@@ -24,6 +25,10 @@ class ListSavesTest {
     private val shelf = aShelfOfTitles("lighthouse" to "The Lighthouse", "goblin-ambush" to "Goblin Ambush")
 
     private fun listed(vararg kept: SaveStore.Listed): List<ListedSave> = ListSavesService(shelf, RefusingChest(listed = kept.toList()))()
+
+    /** What is listed of [kept] when each save's text reads as [read] says. */
+    private fun listedReading(read: SaveStore.Read, vararg kept: SaveStore.Listed): List<ListedSave> =
+        ListSavesService(shelf, RefusingChest(unread = read, listed = kept.toList()))()
 
     private fun carded(adventure: PluginId, name: String, minutesAfterNoon: Int) =
         SaveStore.Listed.Carded(SaveName(adventure, name), aPlayersCard(NOON + minutesAfterNoon.minutes))
@@ -128,12 +133,42 @@ class ListSavesTest {
     }
 
     @Test
-    fun `a save whose card cannot be read is listed as damaged with what the saves said`() {
+    fun `a save whose card cannot be read and whose text is gone is listed as damaged with what the saves said`() {
         // Given
         val expected = listOf(ListedSave.Damaged(SaveName(lighthouse, "torn"), "the card is cut short"))
 
         // When
         val actual = listed(SaveStore.Listed.Unreadable(SaveName(lighthouse, "torn"), "the card is cut short"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save whose card cannot be read but whose text reads is listed as kept with no card`() {
+        // Given
+        val expected = listOf(ListedSave.Kept(SaveName(lighthouse, "torn"), aCard(lighthouse, "The Lighthouse"), null))
+
+        // When
+        val actual = listedReading(
+            SaveStore.Read.Found(SavedText("a run")),
+            SaveStore.Listed.Unreadable(SaveName(lighthouse, "torn"), "the card is cut short"),
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save whose card cannot be read nor its text is listed as damaged with why its text cannot be read`() {
+        // Given
+        val expected = listOf(ListedSave.Damaged(SaveName(lighthouse, "torn"), "Permission denied"))
+
+        // When
+        val actual = listedReading(
+            SaveStore.Read.NotRead("Permission denied"),
+            SaveStore.Listed.Unreadable(SaveName(lighthouse, "torn"), "the card is cut short"),
+        )
 
         // Then
         assertEquals(expected, actual)

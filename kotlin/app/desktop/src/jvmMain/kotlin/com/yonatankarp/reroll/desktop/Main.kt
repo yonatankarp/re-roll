@@ -9,21 +9,47 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import com.yonatankarp.reroll.ui.frame.Confirmation
+import com.yonatankarp.reroll.ui.look.BookTheme
 import java.awt.Dimension
 import java.nio.file.Path
+import java.awt.Desktop as Platform
 
 /**
  * The desktop game, in a window of 1280 by 800 that may be made as narrow as a phone, over the storage the first
  * argument names, or the folder it runs in, its saves kept where the system keeps the player's own data. The window
- * is titled by the adventure and its scene during a run, and by the game's name elsewhere.
+ * is titled by the adventure and its scene during a run, and by the game's name elsewhere. Closing the window, or
+ * quitting the game where the system has a way to (⌘Q on a Mac), asks first while a run goes on that is not kept.
  */
 fun main(args: Array<String>) {
     val storage = Path.of(args.firstOrNull() ?: "").toAbsolutePath()
     application {
         var playing by remember { mutableStateOf<String?>(null) }
-        Window(::exitApplication, rememberWindowState(width = 1280.dp, height = 800.dp), title = playing ?: GAME) {
-            LaunchedEffect(Unit) { window.minimumSize = Dimension(NARROWEST, SHORTEST) }
-            Desktop(storage, RandomSeeds, savesFolder()) { playing = it }
+        var unkept by remember { mutableStateOf(false) }
+        var asking by remember { mutableStateOf(false) }
+        Window({ if (unkept) asking = true else exitApplication() }, rememberWindowState(width = 1280.dp, height = 800.dp), title = playing ?: GAME) {
+            LaunchedEffect(Unit) {
+                window.minimumSize = Dimension(NARROWEST, SHORTEST)
+                if (Platform.isDesktopSupported() && Platform.getDesktop().isSupported(Platform.Action.APP_QUIT_HANDLER)) {
+                    Platform.getDesktop().setQuitHandler { _, quitting ->
+                        if (unkept) {
+                            quitting.cancelQuit()
+                            asking = true
+                        } else {
+                            quitting.performQuit()
+                        }
+                    }
+                }
+            }
+            Desktop(storage, RandomSeeds, savesFolder(), onTitle = { playing = it }, onUnkept = { unkept = it })
+            if (asking) {
+                BookTheme {
+                    Confirmation(
+                        "Quit the game? Where this run stands isn't saved, so it can't be taken up again from here.",
+                        keep = "Keep playing", leave = "Quit", onKeep = { asking = false }, onLeave = ::exitApplication,
+                    )
+                }
+            }
         }
     }
 }

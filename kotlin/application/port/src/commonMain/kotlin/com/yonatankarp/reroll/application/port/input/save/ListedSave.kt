@@ -8,10 +8,11 @@ sealed interface ListedSave {
 
     /**
      * A save of the [adventure] it names, by its card as the adventure's is now, or by its id alone when the
-     * adventure is not there to play, with what it shows of itself ([card]), none when it was kept without one.
+     * adventure is not there to play, with what it shows of itself ([card]), none when it was kept without one or its
+     * card cannot be read.
      */
     data class Kept(override val name: SaveName, val adventure: AdventureCard, val card: SaveCard?) : ListedSave
 
-    /** A save whose card cannot be read, as the saves [said], which can only be deleted. */
+    /** A save whose card cannot be read, nor its text, as the saves [said], which can only be deleted. */
     data class Damaged(override val name: SaveName, val said: String) : ListedSave
 }

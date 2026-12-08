@@ -29,8 +29,10 @@ import kotlin.time.Clock
  * says, started again, and the scene's painting, or else the adventure's cover (the cover alone for an adventure that
  * cannot be played or a save that cannot be loaded), read; each in [scope], on [worker], off the thread that draws.
  * Nothing of the run is kept here but the session the game gave last. While the game works on one thing a second is
- * not asked, so a double press answers once. It is a ViewModel, kept by its navigation entry, and its fields beside the
- * screen are only read and changed on the thread [scope] works on, as the screen is.
+ * not asked, so a double press answers once; but a save, or a start again the player was asked about, pressed while
+ * the game works on an answer waits for it and is done once it is, a later such press taking the place of an earlier
+ * one. An autosave that fails is told until a save is kept. It is a ViewModel, kept by its navigation entry, and its
+ * fields beside the screen are only read and changed on the thread [scope] works on, as the screen is.
  */
 class PlayHolder(
     private val adventure: AdventureCard,
@@ -43,6 +45,8 @@ class PlayHolder(
     private val shown = MutableStateFlow(PlayScreen(adventure))
     private var session: Session? = null
     private var working = false
+    private var answering = false
+    private var waiting: (suspend () -> Unit)? = null
     private var painted: PicturePath? = null
 
     val screen: StateFlow<PlayScreen> = shown.asStateFlow()
@@ -81,19 +85,21 @@ class PlayHolder(
     }
 
     override fun openParty() {
-        if (shown.value.page?.party?.isNotEmpty() == true) shown.update { it.copy(open = PlayScreen.Open.Party) }
+        val screen = shown.value
+        if (screen.open == null && screen.page?.party?.isNotEmpty() == true) shown.update { it.copy(open = PlayScreen.Open.Party) }
     }
 
+    // The run saved is the one shown once any answer worked on is, and none once its story has ended.
     override fun save() {
-        val now = session ?: return
-        if (!shown.value.underWay || shown.value.open != null) return
-        work {
+        if (session == null || !shown.value.underWay || shown.value.open != null) return
+        afterAnswer {
+            val now = session ?: return@afterAnswer
+            if (!shown.value.underWay) return@afterAnswer
             val saved = withContext(worker) { cases.saveRun(now, clock.now().toString()) }
             shown.update { screen ->
-                when (saved) {
-                    Saved.Kept -> screen.copy(kept = true, note = PlayScreen.Note.Saved)
-                    Saved.NameTooLong -> screen.copy(note = PlayScreen.Note.NotSaved("Its name is too long to keep."))
-                    is Saved.NotKept -> screen.copy(note = PlayScreen.Note.NotSaved(saved.said))
+                when (val why = saved.why) {
+                    null -> screen.copy(kept = true, note = PlayScreen.Note.Saved)
+                    else -> screen.copy(note = PlayScreen.Note.NotSaved(why))
                 }
             }
         }
@@ -106,8 +112,7 @@ class PlayHolder(
     override fun startAgain() {
         if (shown.value.open != PlayScreen.Open.Restarting) return
         shown.update { it.copy(open = null) }
-        val now = session ?: return
-        work { restartFrom(now) }
+        afterAnswer { session?.let { restartFrom(it) } }
     }
 
     override fun close() {
@@ -153,22 +158,30 @@ class PlayHolder(
 
     private suspend fun cover() = adventure.cover?.let { withContext(worker) { cases.readPicture.bitmap(it) } }
 
-    // The run is kept under its adventure's autosave as each answer is shown, in the same work, so the player's next
-    // press waits for it and leaving after an answer never loses it.
-    private fun answer(option: Option.Id) = work {
-        val now = session ?: return@work
-        when (val answered = withContext(worker) { cases.answerDecision(now, option) }) {
-            is Answered.Next -> {
-                val autosaved = withContext(worker) { cases.autosave(answered.session) }
-                show(answered.session, kept = autosaved == Saved.Kept)
+    // The run is kept under its autosave as each answer is shown, in the same work, so the player's next press waits
+    // for it and leaving after an answer never loses it.
+    private fun answer(option: Option.Id) {
+        if (working) return
+        answering = true
+        work {
+            try {
+                val now = session ?: return@work
+                when (val answered = withContext(worker) { cases.answerDecision(now, option) }) {
+                    is Answered.Next -> {
+                        val why = withContext(worker) { cases.autosave(answered.session) }.why
+                        show(answered.session, kept = why == null, note = why?.let(PlayScreen.Note::AutosaveFailed))
+                    }
+                    is Answered.Refused -> shown.update { it.copy(refusal = answered.reason.said) }
+                }
+            } finally {
+                answering = false
             }
-            is Answered.Refused -> shown.update { it.copy(refusal = answered.reason.said) }
         }
     }
 
     // The page is read on the worker too: the choices that end early are found by trying each. A new painting is read
     // before the page is shown, so a scene's words and its painting arrive together.
-    private suspend fun show(next: Session, kept: Boolean) {
+    private suspend fun show(next: Session, kept: Boolean, note: PlayScreen.Note? = null) {
         session = next
         val page = withContext(worker) { Page.of(next) }
         val path = next.picture ?: adventure.cover
@@ -178,10 +191,16 @@ class PlayHolder(
         // leaving and starting again stay.
         shown.update { screen ->
             screen.copy(
-                run = PlayScreen.Run.Playing(page), picture = picture, refusal = null, kept = kept, note = null,
+                run = PlayScreen.Run.Playing(page), picture = picture, refusal = null, kept = kept, note = note,
                 open = screen.open.takeUnless { it is PlayScreen.Open.EndingEarly },
             )
         }
+    }
+
+    // Only an answer is waited for: a press while anything else is worked on, such as a second Save while the first
+    // is written, is not taken, so it is done once.
+    private fun afterAnswer(job: suspend () -> Unit) {
+        if (answering) waiting = job else work(job)
     }
 
     private fun work(job: suspend () -> Unit) {
@@ -192,7 +211,19 @@ class PlayHolder(
                 job()
             } finally {
                 working = false
+                waiting?.let { next ->
+                    waiting = null
+                    work(next)
+                }
             }
         }
     }
+
+    /** Why the run was not kept, in the words the player is told, or none when it was. */
+    private val Saved.why: String?
+        get() = when (this) {
+            Saved.Kept -> null
+            Saved.NameTooLong -> "Its name is too long to keep."
+            is Saved.NotKept -> said
+        }
 }

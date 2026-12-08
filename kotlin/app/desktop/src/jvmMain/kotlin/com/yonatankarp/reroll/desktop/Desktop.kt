@@ -24,10 +24,11 @@ import java.nio.file.Path
 
 /**
  * The game's screens over the adventures in the d6 packs of [storage], their pictures read from it, each run started
- * from the next of [seeds] and saved as files in [saves]; the title the window wears is sent to [onTitle].
+ * from the next of [seeds] and saved as files in [saves]; the title the window wears is sent to [onTitle], and
+ * whether closing the window now would lose where a run stands to [onUnkept].
  */
 @Composable
-fun Desktop(storage: Path, seeds: SeedSource, saves: Path, onTitle: (String?) -> Unit = {}) {
+fun Desktop(storage: Path, seeds: SeedSource, saves: Path, onTitle: (String?) -> Unit = {}, onUnkept: (Boolean) -> Unit = {}) {
     val content = remember(storage) { d6Adventures(storage, listOf(D6_PACKS)) }
     val store = remember(saves) { FileSaveStore(saves) }
     val runs = remember(storage, content, seeds, store) {
@@ -49,5 +50,6 @@ fun Desktop(storage: Path, seeds: SeedSource, saves: Path, onTitle: (String?) ->
         remember(store) { DeleteSaveService(store) },
         runs,
         onTitle = onTitle,
+        onUnkept = onUnkept,
     )
 }

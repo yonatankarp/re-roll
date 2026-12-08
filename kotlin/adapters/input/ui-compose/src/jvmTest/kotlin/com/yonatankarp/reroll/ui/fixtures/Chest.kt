@@ -19,14 +19,15 @@ import kotlin.time.Instant
 val NOON: Instant = Instant.parse("2026-12-08T12:00:00Z")
 
 /**
- * The tests' saves, kept in memory: each run saved or autosaved kept under its name with a card of the scene it was
- * kept in, each a minute after the one before from noon; every save refused for [refusal] when one is given. They are
+ * The tests' saves, kept in memory: each run saved, or autosaved under its seed's autosave, kept under its name with a
+ * card of the scene it was kept in, each a minute after the one before from noon; every save refused for [refusal]
+ * while one is given, which a test may change as the disk fills or is mended. They are
  * listed newest first, with [alsoListed] after them, loaded as the session kept, and thrown away through
  * [deleteSave], or refused for [undeletable] when one is given. It keeps every name the player saved
  * under, every session autosaved, every name loaded and every name thrown away, in order.
  */
 class Chest(
-    private val refusal: String? = null,
+    var refusal: String? = null,
     private val alsoListed: List<ListedSave> = emptyList(),
     private val undeletable: String? = null,
 ) : SaveRun, Autosave, LoadRun, ListSaves {
@@ -53,7 +54,7 @@ class Chest(
 
     override fun invoke(session: Session): Saved {
         autosaved += session
-        return write(SaveName(session.adventure, "autosave"), session, SaveCard.Kind.Autosave)
+        return write(SaveName(session.adventure, "${session.seed}-autosave"), session, SaveCard.Kind.Autosave)
     }
 
     override fun invoke(name: SaveName): Restored {
@@ -77,7 +78,7 @@ class Chest(
     }
 
     private fun write(name: SaveName, session: Session, kind: SaveCard.Kind): Saved {
-        if (refusal != null) return Saved.NotKept(refusal)
+        refusal?.let { return Saved.NotKept(it) }
         kept.remove(name)
         kept[name] = session to cardOf(session, kind)
         return Saved.Kept

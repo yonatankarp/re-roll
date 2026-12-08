@@ -68,4 +68,31 @@ class SavesFolderTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `windows that names an empty or a relative app data keeps the saves in the roaming app data under home`() {
+        // Given
+        val expected = listOf(Path.of("/home/ash/AppData/Roaming/Re-roll/saves"), Path.of("/home/ash/AppData/Roaming/Re-roll/saves"))
+
+        // When
+        val actual = listOf(
+            savesFolder(home, "Windows 11") { if (it == "APPDATA") "" else null },
+            savesFolder(home, "Windows 11") { if (it == "APPDATA") "roaming" else null },
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `linux that names a relative data folder keeps the saves in the local share under home`() {
+        // Given
+        val expected = Path.of("/home/ash/.local/share/Re-roll/saves")
+
+        // When
+        val actual = savesFolder(home, "Linux") { if (it == "XDG_DATA_HOME") "data/ash" else null }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
