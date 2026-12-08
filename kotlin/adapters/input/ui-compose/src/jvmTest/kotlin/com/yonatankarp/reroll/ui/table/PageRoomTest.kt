@@ -1,0 +1,158 @@
+package com.yonatankarp.reroll.ui.table
+
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.DesktopComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.runDesktopComposeUiTest
+import com.yonatankarp.reroll.application.port.input.shown.Line
+import com.yonatankarp.reroll.ui.fixtures.BEGIN
+import com.yonatankarp.reroll.ui.fixtures.LARGER
+import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_READS
+import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
+import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
+import com.yonatankarp.reroll.ui.fixtures.TheGame
+import com.yonatankarp.reroll.ui.fixtures.aPlay
+import com.yonatankarp.reroll.ui.fixtures.aShelfOf
+import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
+import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.tagged
+import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
+import com.yonatankarp.reroll.ui.fixtures.theSettings
+import com.yonatankarp.reroll.ui.fixtures.titleOf
+import com.yonatankarp.reroll.ui.frame.TextSize
+import com.yonatankarp.reroll.ui.look.Sizes
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// The room a page shares between the scene's lines and its choices: the lines keep a few lines to be read, the choices
+// keep their share, and in a window as short as the desktop allows the painting gives up its band to them both.
+@OptIn(ExperimentalTestApi::class)
+class PageRoomTest {
+    @Test
+    fun `on a phone at the largest text a fight's choices leave the scene's lines room to be read`() = onAPhone {
+        // Given
+        intoTheFight(TextSize.Largest)
+        val expected = true
+
+        // When
+        val actual = readable(onNodeWithText(THE_AMBUSH_READS, substring = true).fetchSemanticsNode(), TextSize.Largest)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `in a window as short as the desktop allows a fight's lines and its first choice are in view`() = inTheShortestWindow {
+        // Given
+        intoTheFight(TextSize.Regular)
+        val expected = listOf(true, true)
+
+        // When
+        val lines = onNodeWithText(THE_AMBUSH_READS, substring = true).fetchSemanticsNode()
+        val actual = listOf(readable(lines, TextSize.Regular), wholly(onNodeWithText(SHORTBOW).fetchSemanticsNode()))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `in a window as short and as narrow as the desktop allows a fight's lines and its first choice are in view`() =
+        inTheSmallestWindow {
+            // Given
+            intoTheFight(TextSize.Regular)
+            val expected = listOf(true, true)
+
+            // When
+            val lines = onNodeWithText(THE_AMBUSH_READS, substring = true).fetchSemanticsNode()
+            val actual = listOf(readable(lines, TextSize.Regular), wholly(onNodeWithText(SHORTBOW).fetchSemanticsNode()))
+
+            // Then
+            assertEquals(expected, actual)
+        }
+
+    @Test
+    fun `in a window as short as the desktop allows no sliver of the painting is left across the page's top`() = inTheShortestWindow {
+        // Given
+        intoTheFight(TextSize.Regular)
+        val expected = 0
+
+        // When
+        val actual = tagged(PAINTING) + tagged(PLATE)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `under a long scene a fight's choices keep their room and every one can be reached on the page`() = inADesktopWindow {
+        // Given
+        val fight = Page.of(aWalkOnTheOldRoad(at = "fight"))
+        setContent { aPlay(theOldRoadOn(fight.copy(lines = listOf(Line(Line.Kind.Scene, A_LONG_SCENE))))) }
+        val expected = listOf(true, true, true)
+
+        // When
+        val first = wholly(onNodeWithText(SHORTBOW).fetchSemanticsNode())
+        // Choices left no room at all would scroll for ever, so the last is scrolled to only when the first is in view.
+        val last = first && wholly(onNodeWithText(RUN_FOR_IT).performScrollTo().fetchSemanticsNode())
+        val page = onAllNodes(isRoot()).onFirst().getUnclippedBoundsInRoot().bottom - Sizes.margin
+        val actual = listOf(first, last, onNodeWithText(RUN_FOR_IT).getUnclippedBoundsInRoot().bottom <= page)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    private fun ComposeUiTest.intoTheFight(size: TextSize) {
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings()) }
+        onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
+        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithText(BEGIN).performClick()
+        waitUntil { onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithText(HILL_PATH, substring = true).performClick()
+        waitUntil { onAllNodesWithText(THE_AMBUSH_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        repeat(size.ordinal) { onNodeWithText(LARGER).performClick() }
+        waitForIdle()
+    }
+
+    /** Whether [lines] show at least three lines of the book's text at [size], or all of them when they are fewer. */
+    private fun readable(lines: SemanticsNode, size: TextSize): Boolean =
+        lines.boundsInRoot.height >= minOf(LEAST_LINES * LINE * size.percent / PERCENT, lines.size.height.toFloat())
+
+    /** Whether all of [node] is in view, none of it scrolled or cut off. */
+    private fun wholly(node: SemanticsNode): Boolean = node.boundsInRoot.height == node.size.height.toFloat()
+
+    /** The smallest window the desktop opens, as wide as a tablet held upright: 700 by 480. */
+    private fun inTheShortestWindow(test: DesktopComposeUiTest.() -> Unit) = runDesktopComposeUiTest(TABLET_WIDTH, SHORTEST) { test() }
+
+    /** The smallest window the desktop opens, as narrow as a phone: 360 by 480. */
+    private fun inTheSmallestWindow(test: DesktopComposeUiTest.() -> Unit) = runDesktopComposeUiTest(NARROWEST, SHORTEST) { test() }
+
+    private companion object {
+        const val HILL_PATH = "Take the hill path"
+        const val SHORTBOW = "Shortbow"
+        const val RUN_FOR_IT = "Run for it"
+
+        /** A scene far longer than a page: the road's twelve times over. */
+        val A_LONG_SCENE = List(12) { THE_ROAD_READS }.joinToString(" ")
+
+        /** How many lines of a scene are always left to be read. */
+        const val LEAST_LINES = 3
+
+        /** A line of the book's text at its own size, in dp at one pixel to a dp. */
+        const val LINE = 25f
+
+        const val PERCENT = 100f
+
+        const val TABLET_WIDTH = 700
+        const val NARROWEST = 360
+        const val SHORTEST = 480
+    }
+}

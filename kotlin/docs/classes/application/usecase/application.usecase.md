@@ -14,12 +14,20 @@ classDiagram
         <<data>>
         +adventure: PluginId
         +answer(option: Option.Id) Answered
+        +choices: List#lt;ChoiceGroup#gt;
         +ended: EndReason?
+        +ending: String?
+        +endsEarly: Set#lt;Option.Id#gt;
         +inputs: List#lt;Input#gt;
+        +lines: List#lt;Line#gt;
+        +party: List#lt;Sheet#gt;
         +pending: Decision#lt;*, *#gt;?
+        +picture: PicturePath?
+        +playerDied: Boolean
         +replayed() Replayed
         +saved() SavedText
         +scene: String?
+        +sceneTitle: String?
         +scenes: List#lt;Scene.Id#gt;
         +seed: Seed
         +standsIn: Scene.Id?
@@ -29,15 +37,22 @@ classDiagram
     class `BoundTable`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
         ~adventure: PluginId
         ~game: Game#lt;S, C, N, F, E, P, V, R#gt;
+        ~lines(tellings: List#lt;Telling#lt;S, V#gt;#gt;) List#lt;Line#gt;
         +load(text: SavedText) Loaded
+        ~presentation: Presentation
         ~saves: SaveFormat#lt;S, F, R, E, V#gt;
+        +settings: List#lt;SystemSetting#gt;
         +start(seed: Seed, settings: Map#lt;SystemSetting.Id, Option.Id#gt;) Session
+        ~view: SystemView#lt;S, F, R, V#gt;
     }
     class `ListAdventuresService` {
-        +invoke() List#lt;PluginId#gt;
+        +invoke() List#lt;AdventureCard#gt;
     }
     class `LoadRunService` {
         +invoke(name: SaveName) Restored
+    }
+    class `ReadPictureService` {
+        +invoke(path: PicturePath) Picture
     }
     class `ReplayRunService` {
         <<object>>
@@ -46,15 +61,20 @@ classDiagram
     class `SaveRunService` {
         +invoke(session: Session, name: String) Saved
     }
+    class `SettingsForService` {
+        +invoke(adventure: PluginId) Offered
+    }
     class `StartRunService` {
         +invoke(adventure: PluginId, settings: Map#lt;SystemSetting.Id, Option.Id#gt;) Started
     }
     `AnswerDecision` <|.. `AnswerDecisionService`
     `ListAdventures` <|.. `ListAdventuresService`
     `LoadRun` <|.. `LoadRunService`
+    `ReadPicture` <|.. `ReadPictureService`
     `ReplayRun` <|.. `ReplayRunService`
     `SaveRun` <|.. `SaveRunService`
     `Session` <|.. `BoundSession`
+    `SettingsFor` <|.. `SettingsForService`
     `StartRun` <|.. `StartRunService`
     `Table` <|.. `BoundTable`
     `BoundSession` --> `BoundTable` : table

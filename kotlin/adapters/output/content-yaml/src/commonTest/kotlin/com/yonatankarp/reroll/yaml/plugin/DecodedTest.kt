@@ -34,4 +34,32 @@ class DecodedTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a read value keeps what it does not play yet when the callers list changes`() {
+        // Given
+        val weight = NotPlayedYet("weightLb", "weightLb")
+        val notPlayed = mutableListOf(weight)
+        val read = Decoded.Read("a dagger", notPlayed)
+        val expected = listOf(weight)
+
+        // When
+        notPlayed += NotPlayedYet("properties.1", "heavy")
+        val actual = read.notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a value read with nothing said plays all it holds`() {
+        // Given
+        val expected = emptyList<NotPlayedYet>()
+
+        // When
+        val actual = Decoded.Read("a dagger").notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

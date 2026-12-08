@@ -39,18 +39,22 @@ internal fun anAdventure(files: Map<String, String?> = emptyMap(), write: Storag
 /** The adventure a with one file, [name], holding [text]. */
 internal fun anAdventureWith(name: String, text: String?): Storage = anAdventure(mapOf(name to text))
 
-/** What a run of [requested], one of the plugins under the root `plugins`, reads for [system], asking [story]. */
+/**
+ * What a run of [requested], one of the plugins under the root `plugins`, reads for [system], asking [files] for its
+ * entries and [story] for its parts.
+ */
 internal fun Storage.read(
     requested: String = "a",
     story: D6Story = D6Story(),
     system: SystemDefinition = D6System.definition,
+    files: D6Entries = D6Entries(),
 ): D6Content {
     val catalog = scan("plugins")
     val selected = when (val selection = Selection.of(catalog.installed, PluginId.of(requested), listOf(system))) {
         is Selection.Selected -> selection
         is Selection.Refused -> error("Refused: ${selection.findings}")
     }
-    return readContent(folder, catalog, selected, D6Entries(), story)
+    return readContent(folder, catalog, selected, files, story)
 }
 
 /** What the author of the adventure a is told, each in [file] of its folder. */

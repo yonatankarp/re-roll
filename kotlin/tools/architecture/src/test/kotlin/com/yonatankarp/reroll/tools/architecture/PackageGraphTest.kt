@@ -7,7 +7,7 @@ import kotlin.test.assertFailsWith
 // The packages and modules the sources refer to, and what of it is refused.
 class PackageGraphTest {
     private companion object {
-        const val THE_ENCODINGS = "[adapters/input/bot, adapters/output/content-yaml, adapters/output/save-json]"
+        const val THE_ENCODINGS = "[adapters/input/bot, adapters/input/ui-compose, adapters/output/content-yaml, adapters/output/save-json]"
     }
 
     @Test
@@ -257,6 +257,21 @@ class PackageGraphTest {
             "adapters/output/content-yaml" to emptySet(),
             "adapters/output/save-json" to emptySet(),
         )
+
+        // When
+        val actual = PackageGraph(game).moduleEdges
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the compose ui may name kotlinx serialization for its routes`() {
+        // Given
+        val game = mapOf(
+            "adapters/input/ui-compose" to listOf(aSourceFile("ui.frame", "import kotlinx.serialization.Serializable")),
+        )
+        val expected = mapOf("adapters/input/ui-compose" to emptySet<String>())
 
         // When
         val actual = PackageGraph(game).moduleEdges

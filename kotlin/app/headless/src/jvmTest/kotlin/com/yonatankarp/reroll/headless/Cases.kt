@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.headless
 
+import com.yonatankarp.reroll.application.port.input.shown.Line
+import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.blackbox.Command
 import com.yonatankarp.reroll.blackbox.Pick
 import com.yonatankarp.reroll.blackbox.Played
@@ -98,7 +100,30 @@ private fun Any?.screen() = Screen(
     at("scene").textOrNull(), at("told").items().map { it.text() }, at("decision").textOrNull(),
     at("actor").textOrNull()?.let(::ActorId), at("prompt").textOrNull(),
     at("choices").items().map { Option(Option.Id(it.at("id").text()), it.at("label").text()) }, at("ended").textOrNull()?.ending(),
+    at("shown").at("log").items().map { Line(it.at("kind").text().kind(), it.at("text").text()) },
+    at("shown").at("details").entriesAsText().mapKeys { (choice, _) -> Option.Id(choice) },
+    at("shown").at("party").items().map { it.sheet() },
+    at("shown").at("playerDied").truth(),
+    at("shown").at("endsEarly").items().map { Option.Id(it.text()) }.toSet(),
+    at("shown").at("ending").textOrNull(),
 )
+
+private fun String.kind(): Line.Kind = when (this) {
+    "scene" -> Line.Kind.Scene
+    "event" -> Line.Kind.Event
+    else -> error("No kind of line: $this")
+}
+
+private fun Any?.sheet() = Sheet(
+    ActorId(at("id").text()), at("title").text(), at("subtitle").textOrNull(),
+    at("summary").items().map { Sheet.Row(it.at("label").text(), it.at("value").text()) },
+    at("tags").items().map { it.text() },
+)
+
+private fun Any?.truth(): Boolean = when (this) {
+    is Boolean -> this
+    else -> error("Not true or false: $this")
+}
 
 private fun String.ending(): EndReason = when (this) {
     "ending" -> EndReason.Ending

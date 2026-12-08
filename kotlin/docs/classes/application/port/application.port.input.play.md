@@ -104,12 +104,20 @@ classDiagram
         <<interface>>
         +adventure: PluginId
         +answer(option: Option.Id)* Answered
+        +choices: List#lt;ChoiceGroup#gt;
         +ended: EndReason?
+        +ending: String?
+        +endsEarly: Set#lt;Option.Id#gt;
         +inputs: List#lt;Input#gt;
+        +lines: List#lt;Line#gt;
+        +party: List#lt;Sheet#gt;
         +pending: Decision#lt;*, *#gt;?
+        +picture: PicturePath?
+        +playerDied: Boolean
         +replayed()* Replayed
         +saved()* SavedText
         +scene: String?
+        +sceneTitle: String?
         +scenes: List#lt;Scene.Id#gt;
         +seed: Seed
         +standsIn: Scene.Id?
@@ -119,6 +127,7 @@ classDiagram
     class `Table` {
         <<interface>>
         +load(text: SavedText)* Loaded
+        +settings: List#lt;SystemSetting#gt;
         +start(seed: Seed, settings: Map#lt;SystemSetting.Id, Option.Id#gt;)* Session
     }
     `Answered` <|.. `Answered.Next`

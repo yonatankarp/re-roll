@@ -1,0 +1,334 @@
+package com.yonatankarp.reroll.ui
+
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.requestFocus
+import com.yonatankarp.reroll.ui.fixtures.ABOUT
+import com.yonatankarp.reroll.ui.fixtures.BEGIN
+import com.yonatankarp.reroll.ui.fixtures.OMENS
+import com.yonatankarp.reroll.ui.fixtures.PACE
+import com.yonatankarp.reroll.ui.fixtures.THE_FERRY
+import com.yonatankarp.reroll.ui.fixtures.THE_MILL
+import com.yonatankarp.reroll.ui.fixtures.THE_ORCHARD
+import com.yonatankarp.reroll.ui.fixtures.covers
+import com.yonatankarp.reroll.ui.fixtures.coversDrawn
+import com.yonatankarp.reroll.ui.fixtures.theSettings
+import com.yonatankarp.reroll.ui.fixtures.titleOf
+import com.yonatankarp.reroll.ui.fixtures.HeldListing
+import com.yonatankarp.reroll.ui.fixtures.LARGER
+import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
+import com.yonatankarp.reroll.ui.fixtures.PREFERRED
+import com.yonatankarp.reroll.ui.fixtures.THE_LIGHTHOUSE
+import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
+import com.yonatankarp.reroll.ui.fixtures.TheGame
+import com.yonatankarp.reroll.ui.fixtures.aShelfOf
+import com.yonatankarp.reroll.ui.fixtures.aTypeSheet
+import com.yonatankarp.reroll.ui.fixtures.assertPicture
+import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.inASheetWindow
+import com.yonatankarp.reroll.ui.fixtures.inATabletWindow
+import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.settled
+import com.yonatankarp.reroll.ui.fixtures.window
+import kotlin.test.Test
+
+/**
+ * The screens as pictures, each at a desktop's 1280 by 800 and a phone's 400 by 860, and at a tablet's width where the
+ * screen differs there; the shelf's and the setup's once their covers are drawn. Each is compared with its committed picture when CI verifies; the pictures are made on Linux by
+ * CI only, since fonts render differently on each system.
+ */
+@OptIn(ExperimentalTestApi::class)
+class PicturesTest {
+    @Test
+    fun `the shelf in the frame on a desktop`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE)) }
+        coversDrawn(2)
+        val expected = "shelf-desktop"
+
+        // When
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `the shelf in the frame on a tablet`() = inATabletWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE)) }
+        coversDrawn(2)
+        val expected = "shelf-tablet"
+
+        // When
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `the shelf in the frame on a phone`() = onAPhone {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE)) }
+        coversDrawn(2)
+        val expected = "shelf-phone"
+
+        // When
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `the shelf on a phone at the largest text`() = onAPhone {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE)) }
+        coversDrawn(2)
+        val expected = "shelf-phone-largest-text"
+
+        // When
+        repeat(LARGEST_STEP) { onNodeWithText(LARGER).performClick() }
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `the shelf while it is listing on a desktop`() = inADesktopWindow {
+        HeldListing().use { listing ->
+            // Given
+            setContent { TheGame(listing) }
+            val expected = "shelf-listing-desktop"
+
+            // When
+            val actual = window()
+
+            // Then
+            assertPicture(expected, actual)
+        }
+    }
+
+    @Test
+    fun `the shelf while it is listing on a phone`() = onAPhone {
+        HeldListing().use { listing ->
+            // Given
+            setContent { TheGame(listing) }
+            val expected = "shelf-listing-phone"
+
+            // When
+            val actual = window()
+
+            // Then
+            assertPicture(expected, actual)
+        }
+    }
+
+    @Test
+    fun `an empty shelf on a desktop`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf()) }
+        val expected = "shelf-empty-desktop"
+
+        // When
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `an empty shelf on a phone`() = onAPhone {
+        // Given
+        setContent { TheGame(aShelfOf()) }
+        val expected = "shelf-empty-phone"
+
+        // When
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `about open in its drawer on a desktop`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE)) }
+        coversDrawn(2)
+        val expected = "drawer-desktop"
+
+        // When
+        onNodeWithText(ABOUT).performClick()
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `about open in its sheet on a phone`() = onAPhone {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE)) }
+        coversDrawn(2)
+        val expected = "drawer-phone"
+
+        // When
+        onNodeWithText(ABOUT).performClick()
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `the colour and type sheet with the keyboard on the button to prefer`() = inASheetWindow {
+        // Given
+        setContent { aTypeSheet() }
+        val expected = "type-sheet"
+
+        // When
+        settled()
+        onNodeWithText(PREFERRED).requestFocus()
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `a shelf past a handful with its filter on a desktop`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(*PAST_A_HANDFUL)) }
+        coversDrawn(2)
+        val expected = "shelf-filter-desktop"
+
+        // When
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `a shelf filtered by a word on a phone`() = onAPhone {
+        // Given
+        setContent { TheGame(aShelfOf(*PAST_A_HANDFUL)) }
+        coversDrawn(2)
+        val expected = "shelf-filter-phone"
+
+        // When
+        onNode(hasSetTextAction()).performTextInput("the")
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `a shelf filtered by a word no title has on a desktop`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(*PAST_A_HANDFUL)) }
+        val expected = "shelf-filter-empty-desktop"
+
+        // When
+        onNode(hasSetTextAction()).performTextInput("dragon")
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `the setup with the rule system's settings on a desktop`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(PACE, OMENS)) }
+        val expected = "setup-desktop"
+
+        // When
+        openTheSetupOf(THE_OLD_ROAD)
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `the setup with the rule system's settings on a tablet`() = inATabletWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(PACE, OMENS)) }
+        val expected = "setup-tablet"
+
+        // When
+        openTheSetupOf(THE_OLD_ROAD)
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `the setup with the rule system's settings on a phone`() = onAPhone {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(PACE, OMENS)) }
+        val expected = "setup-phone"
+
+        // When
+        openTheSetupOf(THE_OLD_ROAD)
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `the setup of an adventure whose rules ask nothing on a desktop`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_LIGHTHOUSE)) }
+        val expected = "setup-plain-desktop"
+
+        // When
+        onNodeWithText(titleOf(THE_LIGHTHOUSE)).performClick()
+        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `the setup of an adventure whose rules ask nothing on a phone`() = onAPhone {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        val expected = "setup-plain-phone"
+
+        // When
+        openTheSetupOf(THE_OLD_ROAD)
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    /** Picks [adventure] on the shelf and waits for its setup, cover and all. */
+    private fun ComposeUiTest.openTheSetupOf(adventure: String) {
+        coversDrawn(1)
+        onNodeWithText(titleOf(adventure)).performClick()
+        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() && covers() == 1 }
+    }
+
+    private companion object {
+        /** Six adventures, one past the handful a shelf shows without a filter. */
+        val PAST_A_HANDFUL = arrayOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE, THE_FERRY, THE_MILL, THE_ORCHARD)
+
+
+        /** The steps up from the book's own text size to the largest. */
+        const val LARGEST_STEP = 4
+    }
+}

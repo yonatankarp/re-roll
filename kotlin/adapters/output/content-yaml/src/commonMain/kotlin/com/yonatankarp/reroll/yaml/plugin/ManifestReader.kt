@@ -13,8 +13,9 @@ private val DISTRIBUTIONS = listOf("shipped", "private")
 
 /**
  * Reads one manifest, keeping every flaw. The kind is read first, since it says which keys a manifest may have;
- * then each key in a fixed order, then the keys no manifest has. `distribution`, `edition`, `attribution` and
- * `precedence` are checked and not kept: nothing reads them yet.
+ * then each key in a fixed order, then the keys no manifest has. `distribution`, `edition` and `attribution` are
+ * checked and not kept: nothing reads them yet. `precedence` is kept as written, in order and with any plugin named
+ * twice, and null when it is not written.
  */
 internal class ManifestReader {
     private val flaws = mutableListOf<Flaw>()
@@ -41,20 +42,20 @@ internal class ManifestReader {
             }
             Kind.Rules, Kind.Adventure -> {
                 val system = parsed("system", map["system"], SystemRequirement::parse, Problem.NotSystemRequirement)
-                map["precedence"]?.let(::precedence)
+                val precedence = map["precedence"]?.let(::precedence)
                 unknownKeys("", map, SYSTEM_KEYS)
                 if (id == null || version == null || sdk == null || system == null) refused()
                 else if (flaws.isNotEmpty()) refused()
-                else ManifestRead.Written(kind, PluginManifest(id, version, sdk, system, requires))
+                else ManifestRead.Written(kind, PluginManifest(id, version, sdk, system, requires), precedence)
             }
         }
     }
 
-    private fun precedence(value: Yaml) {
-        list("precedence", value)?.forEachIndexed { place, plugin ->
+    // Only read where it holds no flaw, so every plugin it names is kept.
+    private fun precedence(value: Yaml): List<PluginId> =
+        list("precedence", value)?.mapIndexedNotNull { place, plugin ->
             parsed("precedence.$place", plugin, PluginId::parse, Problem.NotPluginId)
-        }
-    }
+        }.orEmpty()
 
     private fun refused() = ManifestRead.Refused(flaws.toList())
 

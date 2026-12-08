@@ -28,7 +28,7 @@ class SourceRootsTest {
         val expected = listOf("tale")
 
         // When
-        val actual = storage.source("plugins", "./plugins").adventures().map { it.value }
+        val actual = storage.source("plugins", "./plugins").adventures().map { it.id.value }
 
         // Then
         assertEquals(expected, actual)

@@ -10,6 +10,7 @@ import com.yonatankarp.reroll.application.port.input.save.Restored
 import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.application.port.input.save.SaveRun
 import com.yonatankarp.reroll.application.port.input.save.Saved
+import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.run.start.Seed
@@ -46,7 +47,7 @@ class BlackBox(
     private fun start(start: Command.Start, seed: String): Played {
         val parsed = Seed.parse(seed) ?: return Played.Stopped("A seed needs at least one character")
         return when (val started = startRun(parsed)(start.adventure, start.settings.chosen())) {
-            is Started.Playing -> Playing(start, started.session).taken(started.session.told)
+            is Started.Playing -> Playing(start, started.session).taken(started.session.lines)
             is Started.Refused -> Played.Stopped(started.issues.joinToString("\n"))
         }
     }
@@ -63,7 +64,7 @@ class BlackBox(
         return when (named.size) {
             0 -> refused(Refusal.NotAChoice)
             1 -> when (val answered = answerDecision(session, named.single().id)) {
-                is Answered.Next -> Playing(start, answered.session).taken(answered.session.told)
+                is Answered.Next -> Playing(start, answered.session).taken(answered.session.lines)
                 is Answered.Refused -> Played.Stopped(answered.reason.said)
             }
             else -> refused(Refusal.Ambiguous)
@@ -73,7 +74,7 @@ class BlackBox(
     // Each id is answered in turn while it is on screen; one that is not keeps the answers before it, and what they told.
     private fun Playing.act(ids: List<String>): Played {
         var now = this
-        val told = mutableListOf<String>()
+        val told = mutableListOf<Line>()
         for (id in ids) {
             val option = now.session.pending?.options.orEmpty().find { it.id.value == id }
                 ?: return now.taken(told, Refusal.NotAChoice)
@@ -81,7 +82,7 @@ class BlackBox(
                 is Answered.Next -> Playing(start, answered.session)
                 is Answered.Refused -> return Played.Stopped(answered.reason.said).also { playing = now }
             }
-            told += now.session.told
+            told += now.session.lines
         }
         return now.taken(told)
     }
@@ -93,7 +94,7 @@ class BlackBox(
     }
 
     private fun Playing.load(name: String): Played = when (val restored = loadRun(SaveName(session.adventure, name))) {
-        is Restored.Playing -> Playing(start, restored.session).taken(restored.session.told)
+        is Restored.Playing -> Playing(start, restored.session).taken(restored.session.lines)
         Restored.NoSuchSave -> refused(Refusal.NoSuchSave)
         is Restored.NotRead -> Played.Stopped(restored.said)
         is Restored.Unplayable -> Played.Stopped(restored.issues.joinToString("\n"))
@@ -101,7 +102,7 @@ class BlackBox(
     }
 
     // The run goes on from here, and shows what it told since the command before; a refusal tells nothing new.
-    private fun Playing.taken(told: List<String>, refused: Refusal? = null): Played {
+    private fun Playing.taken(told: List<Line>, refused: Refusal? = null): Played {
         playing = this
         return Played.Shown(session.screen(told), refused)
     }
@@ -112,9 +113,20 @@ class BlackBox(
     private class Playing(val start: Command.Start, val session: Session)
 }
 
-/** What this session shows, having told [told] since the command before. */
-private fun Session.screen(told: List<String>): Screen =
-    Screen(scene, told, pending?.id, pending?.actor, pending?.prompt, pending?.options.orEmpty(), ended)
+/**
+ * What this session shows, having told [told] since the command before: of its choices, only the small print of
+ * those that have some.
+ */
+private fun Session.screen(told: List<Line>): Screen = Screen(
+    scene, told.filter { it.kind == Line.Kind.Scene }.map { it.text }, pending?.id, pending?.actor, pending?.prompt,
+    pending?.options.orEmpty(), ended,
+    told,
+    choices.flatMap { it.choices }.mapNotNull { choice -> choice.detail?.let { choice.option to it } }.toMap(),
+    party,
+    playerDied,
+    endsEarly,
+    ending,
+)
 
 /** The options chosen for the rule system's settings, a setting or a choice left blank read as none chosen. */
 private fun Map<String, String>.chosen(): Map<SystemSetting.Id, Option.Id> =

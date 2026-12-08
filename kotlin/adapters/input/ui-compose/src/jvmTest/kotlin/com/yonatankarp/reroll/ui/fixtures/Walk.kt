@@ -1,0 +1,76 @@
+package com.yonatankarp.reroll.ui.fixtures
+
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
+import com.yonatankarp.reroll.application.port.input.play.Answered
+import com.yonatankarp.reroll.application.port.input.play.Replayed
+import com.yonatankarp.reroll.application.port.input.play.SavedText
+import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Line
+import com.yonatankarp.reroll.application.port.input.shown.Sheet
+import com.yonatankarp.reroll.kernel.decision.Decision
+import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.run.start.Seed
+import com.yonatankarp.reroll.run.turn.Input
+import com.yonatankarp.reroll.run.turn.Step
+import com.yonatankarp.reroll.story.scene.Scene
+import com.yonatankarp.reroll.story.state.EndReason
+
+/**
+ * A session of a walk along [stops] from [seed], standing at [at], with [party] beside it: it shows the stop's scene,
+ * lines, choices and ending, and answering a choice walks on to where the stop's way leads, or is refused in the stop's
+ * words. What the screen never reads, such as the decision itself or the scenes visited, it holds nothing of.
+ */
+data class Walk(
+    val stops: Map<String, Stop>,
+    override val seed: Seed,
+    val at: String,
+    override val party: List<Sheet> = listOf(ASH, WREN),
+) : Session {
+    private val stop: Stop get() = stops.getValue(at)
+
+    override val adventure: PluginId get() = PluginId.of(THE_OLD_ROAD)
+
+    override val inputs: List<Input> get() = emptyList()
+
+    override val pending: Decision<*, *>? get() = null
+
+    override val ended: EndReason? get() = stop.ended
+
+    override val scene: String get() = stop.scene
+
+    override val standsIn: Scene.Id? get() = null
+
+    override val visited: Set<Scene.Id> get() = emptySet()
+
+    override val scenes: List<Scene.Id> get() = emptyList()
+
+    override val told: List<String> get() = stop.lines.filter { it.kind == Line.Kind.Scene }.map { it.text }
+
+    override val lines: List<Line> get() = stop.lines
+
+    override val choices: List<ChoiceGroup> get() = stop.choices
+
+    override val playerDied: Boolean get() = stop.playerDied
+
+    override val endsEarly: Set<Option.Id> get() = stop.endsEarly
+
+    override val ending: String? get() = stop.ending
+
+    override val picture: PicturePath? get() = stop.picture
+
+    override val sceneTitle: String? get() = stop.title
+
+    override fun answer(option: Option.Id): Answered =
+        stop.ways[option]?.let { Answered.Next(copy(at = it)) }
+            ?: Answered.Refused(Step.Refused.Unplayable(stop.refusals.getValue(option)))
+
+    override fun replayed(): Replayed = error("A walk is never played again")
+
+    override fun saved(): SavedText = error("A walk is never kept")
+}
+
+/** A walk along the old road from [seed], standing at [at], the road itself unless said. */
+fun aWalkOnTheOldRoad(seed: String = "1", at: String = "road", party: List<Sheet> = listOf(ASH, WREN)): Walk =
+    Walk(THE_ROAD_STOPS, Seed(seed), at, party)

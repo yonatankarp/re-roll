@@ -1,0 +1,130 @@
+package com.yonatankarp.reroll.ui.fixtures
+
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
+import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Line
+import com.yonatankarp.reroll.application.port.input.shown.Sheet
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.story.state.EndReason
+
+/** The old road's painting of the road through the pines. */
+val ROAD_PAINTED = PicturePath.of("plugins/adventures/goblin-ambush/assets/road.webp")
+
+/** The old road's painting of the road made safe. */
+val SAFE_ROAD_PAINTED = PicturePath.of("plugins/adventures/goblin-ambush/assets/safe-road.webp")
+
+val UP_THE_HILL = Option.Id("hills")
+val TURN_HOME = Option.Id("home")
+val LOOSE_AN_ARROW = Option.Id("shortbow")
+val SWING_THE_BLADE = Option.Id("scimitar")
+val DUCK_INTO_THE_DITCH = Option.Id("ditch")
+val RUN_FOR_IT = Option.Id("flee")
+val STAND_FIRM = Option.Id("stand")
+
+const val THE_ROAD_TITLE = "The Old Road"
+const val THE_AMBUSH_TITLE = "Ambush"
+const val THE_ROAD_READS = "The old road climbs east between the pines. Somewhere ahead a crow calls twice, and then " +
+    "the wood goes still in the way woods do when something in them is listening."
+const val THE_AMBUSH_READS = "Goblins spill from the rocks on either side of the path."
+const val A_GOBLIN_STRIKES = "A goblin's blade bites your arm for 3 damage."
+const val THE_HOLLOW_READS = "The ditch runs into a hollow with no way out but the way you came, and that is shut."
+const val HOME_READS = "You turn for home, and the road is left to whatever waits on it."
+const val THE_SAFE_ROAD_READS = "The last goblin flees into the trees. The road is quiet again."
+const val YOU_FALL_READS = "The blade finds you, and the road goes dark."
+const val THE_PARTY_FALLS_READS = "Your friends fall around you, one by one, until no one stands."
+const val HELD_FAST = "You are held fast and cannot run"
+const val TO_THE_FIGHT = "Attack"
+const val TO_THE_SIDE = "Act"
+const val TURNING_HOME = "Turn back home"
+const val SHORTBOW_DETAIL = "+4 to hit, 1d6 + 2"
+
+/** The player's hero on the old road: a fighter, hurt, poisoned. */
+val ASH = Sheet(
+    ActorId.PLAYER, "Ash", "Human fighter, level 1",
+    listOf(Sheet.Row("Hit points", "9 of 12"), Sheet.Row("Armour class", "16")), listOf("Poisoned"),
+)
+
+/** A friend walking the old road beside the hero. */
+val WREN = Sheet(ActorId("wren"), "Wren", null, listOf(Sheet.Row("Hit points", "7 of 7")), emptyList())
+
+/**
+ * A place on the old road, as a session standing there shows it: its scene's text ([scene]), what was told coming
+ * there ([lines]), its [choices] under their headings and those that end the adventure early ([endsEarly]), where each
+ * choice leads ([ways]) and the words of each it refuses ([refusals]); or, once the story is over, how it ended
+ * ([ended]), the ending's title ([ending]) and whether the hero died ([playerDied]). Its painting is [picture], and its
+ * scene's title [title].
+ */
+data class Stop(
+    val scene: String,
+    val lines: List<Line>,
+    val choices: List<ChoiceGroup> = emptyList(),
+    val endsEarly: Set<Option.Id> = emptySet(),
+    val ways: Map<Option.Id, String> = emptyMap(),
+    val refusals: Map<Option.Id, String> = emptyMap(),
+    val ended: EndReason? = null,
+    val ending: String? = null,
+    val playerDied: Boolean = false,
+    val picture: PicturePath? = null,
+    val title: String? = null,
+)
+
+private fun scene(text: String) = Line(Line.Kind.Scene, text)
+
+private fun told(text: String) = Line(Line.Kind.Event, text)
+
+/**
+ * The old road, by name: it starts on the road, painted, where the hill path leads to a fight and turning home ends the
+ * adventure early. The fight, which has no painting of its own, offers two attacks and two things to do; an arrow wins
+ * it, the blade gets the hero killed, the ditch comes to a dead end, standing firm sees the friends fall while the
+ * hero lives, and running is refused.
+ */
+val THE_ROAD_STOPS: Map<String, Stop> = mapOf(
+    "road" to Stop(
+        THE_ROAD_READS, listOf(scene(THE_ROAD_READS)),
+        listOf(
+            ChoiceGroup(
+                null,
+                listOf(
+                    ChoiceGroup.Choice(UP_THE_HILL, "Take the hill path", null),
+                    ChoiceGroup.Choice(TURN_HOME, TURNING_HOME, null),
+                ),
+            ),
+        ),
+        endsEarly = setOf(TURN_HOME),
+        ways = mapOf(UP_THE_HILL to "fight", TURN_HOME to "home"),
+        picture = ROAD_PAINTED,
+        title = THE_ROAD_TITLE,
+    ),
+    "fight" to Stop(
+        THE_AMBUSH_READS, listOf(scene(THE_AMBUSH_READS), told(A_GOBLIN_STRIKES)),
+        listOf(
+            ChoiceGroup(
+                TO_THE_FIGHT,
+                listOf(
+                    ChoiceGroup.Choice(LOOSE_AN_ARROW, "Shortbow", SHORTBOW_DETAIL),
+                    ChoiceGroup.Choice(SWING_THE_BLADE, "Scimitar", null),
+                ),
+            ),
+            ChoiceGroup(
+                TO_THE_SIDE,
+                listOf(
+                    ChoiceGroup.Choice(DUCK_INTO_THE_DITCH, "Duck into the ditch", null),
+                    ChoiceGroup.Choice(STAND_FIRM, "Stand firm", null),
+                    ChoiceGroup.Choice(RUN_FOR_IT, "Run for it", null),
+                ),
+            ),
+        ),
+        ways = mapOf(LOOSE_AN_ARROW to "safe-road", SWING_THE_BLADE to "fallen", DUCK_INTO_THE_DITCH to "hollow", STAND_FIRM to "overrun"),
+        refusals = mapOf(RUN_FOR_IT to HELD_FAST),
+        title = THE_AMBUSH_TITLE,
+    ),
+    "home" to Stop(HOME_READS, listOf(scene(HOME_READS)), ended = EndReason.Ending, ending = "Home Again"),
+    "safe-road" to Stop(
+        THE_SAFE_ROAD_READS, listOf(scene(THE_SAFE_ROAD_READS)),
+        ended = EndReason.Ending, ending = "The Road Is Safe", picture = SAFE_ROAD_PAINTED, title = "The Road Is Safe",
+    ),
+    "fallen" to Stop(YOU_FALL_READS, listOf(scene(YOU_FALL_READS)), ended = EndReason.Defeat, playerDied = true),
+    "overrun" to Stop(THE_PARTY_FALLS_READS, listOf(scene(THE_PARTY_FALLS_READS)), ended = EndReason.Defeat),
+    "hollow" to Stop(THE_HOLLOW_READS, listOf(scene(THE_HOLLOW_READS)), ended = EndReason.DeadEnd),
+)

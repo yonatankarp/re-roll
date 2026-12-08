@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.blackbox.fixtures.Visit
 import com.yonatankarp.reroll.blackbox.fixtures.aBlackBox
 import com.yonatankarp.reroll.blackbox.fixtures.place
 import com.yonatankarp.reroll.blackbox.fixtures.playedAfterAStart
+import com.yonatankarp.reroll.blackbox.fixtures.scene
 import com.yonatankarp.reroll.blackbox.fixtures.theGate
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.plugin.PluginId
@@ -41,7 +42,7 @@ class SavingTest {
     fun `a run is saved under the name among its adventures saves`() {
         // Given
         val kept = mutableMapOf<SaveName, Session>()
-        val expected = mapOf(SaveName(LANDS, "crossroads") to Visit(gate, Seed("gate-1"), "road", listOf("The road winds on.")))
+        val expected = mapOf(SaveName(LANDS, "crossroads") to Visit(gate, Seed("gate-1"), "road", listOf(scene("The road winds on."))))
 
         // When
         aBlackBox(Opening(gate), kept = kept).playedAfterAStart(place(1), Command.Save("crossroads"))

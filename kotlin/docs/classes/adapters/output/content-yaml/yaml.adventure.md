@@ -99,6 +99,7 @@ classDiagram
     }
     class `EncounterDraft`~out N : Encounter~ {
         +encounter: N
+        +notPlayed: List#lt;NotPlayedYet#gt;
         +onDefeat: List#lt;EffectDraft#gt;?
         +onFlee: List#lt;EffectDraft#gt;?
         +onVictory: List#lt;EffectDraft#gt;?
@@ -161,6 +162,7 @@ classDiagram
         +scene: Function2#lt;Yaml?, String, Got#lt;SceneDraft#gt;#gt;$
         +text: String
         +textVariants: List#lt;Pair#lt;ConditionDraft, String#gt;#gt;
+        +title: String?
     }
     class `ScenePart`~out E : SystemEffect, out P : SystemPredicate, out C : Check~ {
         +choices: List#lt;ChoicePart#lt;E, P, C#gt;#gt;
@@ -208,7 +210,9 @@ classDiagram
     }
     class `StoryRead.Built`~out E : SystemEffect, out P : SystemPredicate, out C : Check, out N : Encounter~ {
         +adventure: Adventure#lt;E, P, C, N#gt;
+        +notPlayed: List#lt;StoryRead.NotPlayed#gt;
         +references: List#lt;ContentId#gt;
+        +scenes: List#lt;SceneDraft#gt;
     }
     class `StoryRead.Finding` {
         <<sealed interface>>
@@ -304,6 +308,11 @@ classDiagram
         +message: String
         +variant: Variant.Id
     }
+    class `StoryRead.NotPlayed` {
+        <<data>>
+        +file: StoryFile
+        +piece: NotPlayedYet
+    }
     class `StoryRead.Refused` {
         +findings: List#lt;StoryRead.Finding#gt;
         +references: List#lt;ContentId#gt;
@@ -369,6 +378,8 @@ classDiagram
     `StoryDrafts` --> `SceneDraft` : scenes
     `StoryDrafts` --> `StoryRead.Finding` : findings
     `StoryDrafts` --> `VariantDraft` : variants
+    `StoryRead.Built` --> `SceneDraft` : scenes
+    `StoryRead.Built` --> `StoryRead.NotPlayed` : notPlayed
     `StoryRead.Finding.AboveMax` --> `StoryFile` : file
     `StoryRead.Finding.BeatsTooHeavy` --> `StoryFile` : file
     `StoryRead.Finding.BlankResult` --> `StoryFile` : file
@@ -384,6 +395,7 @@ classDiagram
     `StoryRead.Finding.Story` --> `StoryFile` : file
     `StoryRead.Finding.VariantTooHeavy` --> `StoryFile` : file
     `StoryRead.Finding` --> `StoryFile` : file
+    `StoryRead.NotPlayed` --> `StoryFile` : file
     `StoryRead.Refused` --> `StoryRead.Finding` : findings
     `VariantDraft` --> `EffectDraft` : options
 ```

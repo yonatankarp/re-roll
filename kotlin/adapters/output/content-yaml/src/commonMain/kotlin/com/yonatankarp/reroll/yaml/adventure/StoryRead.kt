@@ -20,6 +20,7 @@ import com.yonatankarp.reroll.story.scene.Clock
 import com.yonatankarp.reroll.story.scene.Scene
 import com.yonatankarp.reroll.story.scene.Variant
 import com.yonatankarp.reroll.yaml.plugin.Flaw
+import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import com.yonatankarp.reroll.story.finding.Finding as StoryFinding
 
 /**
@@ -30,11 +31,22 @@ import com.yonatankarp.reroll.story.finding.Finding as StoryFinding
 internal sealed interface StoryRead<out E : SystemEffect, out P : SystemPredicate, out C : Check, out N : Encounter> {
     val references: List<ContentId>
 
+    /**
+     * [notPlayed] holds each piece of the rule system's parts it does not play yet, in the order it was asked;
+     * [scenes] each scene as its file writes it, for its title and picture.
+     */
     class Built<out E : SystemEffect, out P : SystemPredicate, out C : Check, out N : Encounter>(
         val adventure: Adventure<E, P, C, N>,
+        notPlayed: List<NotPlayed>,
+        scenes: List<SceneDraft>,
     ) : StoryRead<E, P, C, N> {
+        val notPlayed: List<NotPlayed> = notPlayed.toList()
+        val scenes: List<SceneDraft> = scenes.toList()
         override val references: List<ContentId> get() = adventure.references
     }
+
+    /** A [piece] of the rule system's part of a story that it does not play yet, at its place in the [file]. */
+    data class NotPlayed(val file: StoryFile, val piece: NotPlayedYet)
 
     /** [findings] is never empty. */
     class Refused(findings: List<Finding>, references: List<ContentId>) :

@@ -81,7 +81,13 @@ classDiagram
         +actor: ActorId?
         +choices: List#lt;Option#gt;
         +decision: String?
+        +details: Map#lt;Option.Id, String#gt;
         +ended: EndReason?
+        +ending: String?
+        +endsEarly: Set#lt;Option.Id#gt;
+        +log: List#lt;Line#gt;
+        +party: List#lt;Sheet#gt;
+        +playerDied: Boolean
         +prompt: String?
         +scene: String?
         +told: List#lt;String#gt;

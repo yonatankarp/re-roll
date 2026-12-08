@@ -1,9 +1,13 @@
 package com.yonatankarp.reroll.bot.fixtures
 
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.play.Answered
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Replayed
 import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Line
+import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -50,6 +54,23 @@ internal data class Walk(
     override val scene: String get() = at
 
     override val told: List<String> get() = listOf(at)
+
+    // The bot reads only the decision and where the walk stands, never what is drawn around them.
+    override val lines: List<Line> get() = emptyList()
+
+    override val choices: List<ChoiceGroup> get() = emptyList()
+
+    override val party: List<Sheet> get() = emptyList()
+
+    override val playerDied: Boolean get() = false
+
+    override val endsEarly: Set<Option.Id> get() = emptySet()
+
+    override val ending: String? get() = null
+
+    override val sceneTitle: String? get() = null
+
+    override val picture: PicturePath? get() = null
 
     override val standsIn: Scene.Id? get() = sceneOrNone(at)
 

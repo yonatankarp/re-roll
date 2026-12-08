@@ -1,0 +1,53 @@
+package com.yonatankarp.reroll.ui.fixtures
+
+/** What the shelf is headed. */
+const val CHOOSE_AN_ADVENTURE = "Choose an adventure"
+
+/** What an empty shelf says. */
+const val NO_ADVENTURES = "There are no adventures to play yet."
+
+/** The bar's text size buttons, by what they show. */
+const val SMALLER = "A−"
+const val LARGER = "A+"
+
+/** The bar's button that opens About, and the drawer's own title. */
+const val ABOUT = "About"
+
+/** A word of the fonts' credit in About. */
+const val SOLBERA = "Solbera"
+
+/** The game's name, on the bar. */
+const val RE_ROLL = "Re-roll"
+
+/** A drawer's button that puts it away. */
+const val CLOSE = "Close"
+
+/** What the filter is called, read out and written in it while it is empty. */
+const val FILTER = "Filter adventures"
+
+/** The setup's way back to the shelf, by what it says, and by what it is read out as. */
+const val BACK = "Back"
+
+/** The setup's button that begins the run. */
+const val BEGIN = "Begin the adventure"
+
+/** What the setup of an adventure that cannot be played says. */
+const val CANNOT_BE_PLAYED = "This adventure can't be played: something in its files is wrong."
+
+/** The game screen's button that opens the party's sheets, and the drawer's own title. */
+const val PARTY = "Party"
+
+/** The ending's button that starts the adventure again. */
+const val PLAY_AGAIN = "Play again"
+
+/** The way back to the shelf once a run has ended, or cannot be played. */
+const val BACK_TO_THE_MENU = "Back to the menu"
+
+/** The answer to prefer when asked whether to end the adventure early, or to leave it. */
+const val KEEP_PLAYING = "Keep playing"
+
+/** The answer that takes a choice that ends the adventure early. */
+const val END_HERE = "End the adventure here"
+
+/** The answer that leaves a run under way for the shelf. */
+const val LEAVE = "Leave the adventure"
