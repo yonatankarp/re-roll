@@ -23,6 +23,7 @@ import com.yonatankarp.reroll.ui.fixtures.HeldListing
 import com.yonatankarp.reroll.ui.fixtures.LARGER
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
 import com.yonatankarp.reroll.ui.fixtures.PREFERRED
+import com.yonatankarp.reroll.ui.fixtures.SOUND
 import com.yonatankarp.reroll.ui.fixtures.THE_LIGHTHOUSE
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.TheGame
@@ -181,6 +182,65 @@ class PicturesTest {
 
         // When
         onNodeWithText(ABOUT).performClick()
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `the sound settings open in their drawer on a desktop`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE)) }
+        coversDrawn(2)
+        val expected = "sound-desktop"
+
+        // When
+        onNodeWithText(SOUND).performClick()
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `the sound settings open in their sheet on a phone`() = onAPhone {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE)) }
+        coversDrawn(2)
+        val expected = "sound-phone"
+
+        // When
+        onNodeWithText(SOUND).performClick()
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `the shelf in the night scheme on a desktop`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE), dark = true) }
+        coversDrawn(2)
+        val expected = "shelf-dark-desktop"
+
+        // When
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `the sound settings in the night scheme on a phone`() = onAPhone {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE), dark = true) }
+        coversDrawn(2)
+        val expected = "sound-dark-phone"
+
+        // When
+        onNodeWithText(SOUND).performClick()
         val actual = window()
 
         // Then

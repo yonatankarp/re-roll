@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.ui
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,7 +38,8 @@ import kotlin.time.Clock
  * adventure and its scene during a run, none elsewhere, is sent up ([onTitle]), and whether closing it now would lose
  * where a run stands ([onUnkept]). Each screen works on [worker], off the thread that draws. The player's
  * [preferences] are kept as they change, each change sent up ([onPreferences]): the text size the frame scales the text
- * by, and what is heard, on the speakers [speakers] opens, of the runs played.
+ * by, and what is heard, on the speakers [speakers] opens, of the runs played. The book is drawn in its [dark] scheme
+ * while the system is in its own, and by day otherwise.
  */
 @Composable
 fun ReRoll(
@@ -54,6 +56,7 @@ fun ReRoll(
     preferences: Preferences = Preferences(),
     onPreferences: (Preferences) -> Unit = {},
     speakers: (fill: (frames: Int) -> FloatArray) -> Speaker? = { null },
+    dark: Boolean = isSystemInDarkTheme(),
 ) {
     var kept by remember { mutableStateOf(preferences) }
     val change = { next: Preferences ->
@@ -61,7 +64,7 @@ fun ReRoll(
         onPreferences(next)
     }
     val accompanist = accompanied(speakers, runs.readSound, kept.sound, worker)
-    BookTheme {
+    BookTheme(dark) {
         Frame(
             Route.Shelf,
             kept.textSize, onTextSize = { change(kept.copy(textSize = it)) },

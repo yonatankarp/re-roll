@@ -19,7 +19,9 @@ import com.yonatankarp.reroll.ui.fixtures.ELSEWHERE
 import com.yonatankarp.reroll.ui.fixtures.GO_ELSEWHERE
 import com.yonatankarp.reroll.ui.fixtures.PlatformBack
 import com.yonatankarp.reroll.ui.fixtures.SOLBERA
+import com.yonatankarp.reroll.ui.fixtures.SOUND
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
+import com.yonatankarp.reroll.ui.fixtures.VOLUME
 import com.yonatankarp.reroll.ui.fixtures.aFrameWithTwoScreens
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
@@ -85,9 +87,9 @@ class DrawerTest {
         val expected = true
 
         // When
-        onNodeWithText(ABOUT).performClick()
+        onNodeWithText(SOUND).performClick()
         settled()
-        val actual = onNodeWithText(SOLBERA, substring = true).getUnclippedBoundsInRoot().top >= lowerHalf
+        val actual = onNodeWithText(VOLUME).getUnclippedBoundsInRoot().top >= lowerHalf
 
         // Then
         assertEquals(expected, actual)
@@ -167,14 +169,14 @@ class DrawerTest {
     fun `a tap above the sheet puts it away on a phone`() = onAPhone {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
-        onNodeWithText(ABOUT).performClick()
+        onNodeWithText(SOUND).performClick()
         settled()
         val expected = 0
 
         // When
         onAllNodes(isRoot()).onLast().performTouchInput { click(Offset(centerX, ABOVE_THE_SHEET)) }
         settled()
-        val actual = onAllNodesWithText(SOLBERA, substring = true).fetchSemanticsNodes().size
+        val actual = onAllNodesWithText(VOLUME).fetchSemanticsNodes().size
 
         // Then
         assertEquals(expected, actual)
@@ -202,7 +204,7 @@ class DrawerTest {
         /** The left edge of a desktop drawer beside the page: the window's width less the drawer's. */
         val BESIDE_THE_PAGE = 1280.dp - 360.dp
 
-        /** A height near the top of a phone's window, above the sheet. */
+        /** A height near the top of a phone's window, above the short Sound sheet. */
         const val ABOVE_THE_SHEET = 100f
     }
 }

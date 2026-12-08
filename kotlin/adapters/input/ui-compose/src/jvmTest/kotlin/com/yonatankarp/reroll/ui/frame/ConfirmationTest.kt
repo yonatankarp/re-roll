@@ -12,7 +12,7 @@ import androidx.compose.ui.test.performTouchInput
 import com.yonatankarp.reroll.ui.fixtures.fill
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.look.BookTheme
-import com.yonatankarp.reroll.ui.look.Palette
+import com.yonatankarp.reroll.ui.look.Scheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -81,7 +81,7 @@ class ConfirmationTest {
     fun `keep playing is drawn as the button to prefer`() = inADesktopWindow {
         // Given
         setContent { BookTheme { anEndingQuestion(mutableListOf()) } }
-        val expected = Palette.accent
+        val expected = Scheme.Light.accent
 
         // When
         val actual = onNodeWithText(KEEP).fill()
@@ -94,7 +94,7 @@ class ConfirmationTest {
     fun `ending the adventure is drawn as a plain button`() = inADesktopWindow {
         // Given
         setContent { BookTheme { anEndingQuestion(mutableListOf()) } }
-        val expected = Palette.panel
+        val expected = Scheme.Light.panel
 
         // When
         val actual = onNodeWithText(LEAVE).fill()

@@ -81,6 +81,34 @@ class PlayPicturesTest {
     }
 
     @Test
+    fun `the road in the night scheme on a desktop`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), dark = true) }
+        ontoTheRoad()
+        val expected = "play-road-dark-desktop"
+
+        // When
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `the road in the night scheme on a phone`() = onAPhone {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), dark = true) }
+        ontoTheRoad()
+        val expected = "play-road-dark-phone"
+
+        // When
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
     fun `a fight with its grouped choices and a refusal on a desktop`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }

@@ -57,6 +57,6 @@ fun TopBar(textSize: TextSize, onTextSize: (TextSize) -> Unit, onSound: () -> Un
                 BookButton("About", onAbout, look = ButtonLook.Leather)
             }
         }
-        HorizontalDivider(thickness = Sizes.ring, color = Palette.gold)
+        HorizontalDivider(thickness = Sizes.ring, color = Palette.leatherGold)
     }
 }

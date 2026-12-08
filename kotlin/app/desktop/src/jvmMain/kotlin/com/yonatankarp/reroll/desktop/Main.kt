@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.desktop
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -64,7 +65,7 @@ fun main(args: Array<String>) {
                 preferences = kept, onPreferences = { kept = it.copy(window = kept.window); file.write(kept) },
             )
             if (asking) {
-                BookTheme {
+                BookTheme(isSystemInDarkTheme()) {
                     Confirmation(
                         "Quit the game? Where this run stands isn't saved, so it can't be taken up again from here.",
                         keep = "Keep playing", leave = "Quit", onKeep = { asking = false }, onLeave = ::exitApplication,
