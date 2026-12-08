@@ -1156,7 +1156,7 @@ retakes them):
 
 Built on `claude/kotlin-rewrite` as U2a: the engine side (`f16fd15`, `engine-slices.md` section 44), the game screen
 and `app/desktop` (`e2fa428`), the mutation round (`4021875`) and CI's pictures (`12172d3`). U2b, the polish, is
-built after it (below, "U2b"). The owner plays it from this folder with `./gradlew :app:desktop:run`.
+built after it (below, "U2b"). The owner plays it from this folder with `./gradlew :reroll-app:desktop:run`.
 
 **The engine side** (section 44). `Session.endsEarly` (the choices that surely end the adventure while another
 carries it on), `Session.ending` (the title of the ending come to) and `Session.picture` (the scene's painting); the
@@ -1664,10 +1664,10 @@ Kotlin tree stands alone), its bundle id `app.re-roll.desktop`, description, cop
 toolchain's JDK 21 runtime, cut to the modules the game needs (with `java.net.http` and `jdk.crypto.ec` for the update
 check, which `suggestRuntimeModules` cannot see), and the d6 packs: the two folders `kotlin/testing/d6/rules` and
 `kotlin/testing/d6/adventures`, copied as Compose's resources (`packs`) under the same folders, which `main` reads from
-`compose.application.resources.dir`, as `./gradlew :app:desktop:run` now does too. Nothing else of the repository is
+`compose.application.resources.dir`, as `./gradlew :reroll-app:desktop:run` now does too. Nothing else of the repository is
 bundled. The MSI keeps one upgrade id, so a new one replaces the copy installed, and installs for the player alone, so
 neither installing nor updating asks for an administrator. None is signed by Apple or Microsoft (decision 14); the
-release notes say how to open each. This Mac's DMG, `./gradlew :app:desktop:packageDmg`, is 67.6 MB (the app inside,
+release notes say how to open each. This Mac's DMG, `./gradlew :reroll-app:desktop:packageDmg`, is 67.6 MB (the app inside,
 126 MB).
 
 - **Owner decision taken by U6, marked:** the Kotlin game's version starts at **1.0.0**, kept in
@@ -1779,7 +1779,7 @@ Owed, with why:
    - `gh secret set RE_ROLL_UPDATE_KEY --env release --repo yonatankarp/re-roll < re-roll-update-key.pem`;
    - then delete the repository-level one: `gh secret delete RE_ROLL_UPDATE_KEY --repo yonatankarp/re-roll`.
 3. Done: the public half (`openssl pkey -pubout -outform DER | base64`) is `RELEASE_KEY` in
-   `kotlin/app/desktop/src/jvmMain/kotlin/com/yonatankarp/reroll/desktop/Updates.kt`; tests pin its value and check it
+   `kotlin/reroll-app/desktop/src/jvmMain/kotlin/com/yonatankarp/reroll/desktop/Updates.kt`; tests pin its value and check it
    parses as an Ed25519 key, and `publish` refuses a key whose public half differs.
 4. Each release: set `reroll.version` in `kotlin/gradle.properties`, merge to `main`, push the tag
    `kotlin-v<that version>`, check the draft release, and publish it, marked latest.

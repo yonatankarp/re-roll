@@ -7,7 +7,7 @@ deleted (#240) they stay as the Kotlin game's regression suite.
 
 This file is the contract. Nothing here is bound to the old shell's formatting: the old game's screens are mapped
 into the contract by its recorder, and the Kotlin game speaks the contract through a driving adapter of its own,
-`BlackBox` in `adapters/input/blackbox` (engine slice 31, `engine-slices.md` section 39).
+`BlackBox` in `reroll-adapters/input/blackbox` (engine slice 31, `engine-slices.md` section 39).
 
 ## 1. The contract
 
@@ -128,8 +128,8 @@ What the player can observe after the command, in two parts:
 
 ## 2. How a case is run
 
-The Kotlin runner, `BlackBoxCorpusTest` in `app/headless`'s tests (engine slice 31, `engine-slices.md` section 39;
-`./gradlew :app:headless:jvmTest`), reads the corpus and plays the cases it lists, by their names and milestones. It
+The Kotlin runner, `BlackBoxCorpusTest` in `reroll-app/headless`'s tests (engine slice 31, `engine-slices.md` section 39;
+`./gradlew :reroll-app:headless:jvmTest`), reads the corpus and plays the cases it lists, by their names and milestones. It
 refuses a corpus or a case written under another contract than `blackbox/1`, a case file that names another pack,
 adventure, name or milestone than the corpus does, and a case file the corpus does not list. For each case file, it:
 

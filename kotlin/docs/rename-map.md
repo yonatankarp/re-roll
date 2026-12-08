@@ -1339,7 +1339,7 @@ What slice 31 (the wiring, milestone A) added. Apply it after everything above.
 | TypeScript | Kotlin |
 |---|---|
 | `createGame` with the installed systems, and `openHeadless` (`app/cli/headless-game.ts`) | `installed(storage, roots, system, files, story, json): ContentSource` and `d6Adventures(storage, roots)` (`headless`, new module `app/headless`): the composition root, d6 only |
-| `app/cli/bot.ts`, its arguments and its printed report | `class BotCommandLine(listAdventures, startRun, answerDecision, replayRun)` (`bot`): `run(args, out, err): Int`; `botCommandLine(content)` and `main` (`headless`), `./gradlew :app:headless:bot` |
+| `app/cli/bot.ts`, its arguments and its printed report | `class BotCommandLine(listAdventures, startRun, answerDecision, replayRun)` (`bot`): `run(args, out, err): Int`; `botCommandLine(content)` and `main` (`headless`), `./gradlew :reroll-app:headless:bot` |
 | `createDriver` (`engine/tools/headless.ts`) as the recorder drives it, and the recorder's `perform`, `observe` and `refusal` (`app/cli/record-blackbox.ts`) | `class BlackBox(startRun, answerDecision, saveRun, loadRun)` (`blackbox`, new module `adapters/input/blackbox`): `play(command): Played`; `blackBox(content, saves)` (`headless`) wires it |
 | the recorder's `Command` (a number, a string, `choose`, `act`, `save`, `load`, `restart`, `saves`, `delete`) | `sealed interface Command`: `Start`, `Choose(pick)`, `Act(ids)`, `Save`, `Load`, `Restart`, `ListSaves`, `Delete`; `sealed interface Pick`: `Place(number)`, `Text(text)` |
 | `observe(screen, told)` | `data class Screen(scene, told, decision, actor, prompt, choices, ended)`, the core screen |

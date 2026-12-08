@@ -1,10 +1,12 @@
 // Re-roll in Kotlin. Self-contained: this folder is to become the repo root.
 //
 // Each layer is a Gradle module, so the compiler enforces which way dependencies point (inwards only).
-// domain/ is a folder that groups the domain's modules, not a module itself:
-//   domain/kernel     Domain core: ids, versions, dice, content kinds, system requirements, issues and the GameSystem
+// reroll-domain/ is a folder that groups the domain's modules, not a module itself:
+//   reroll-domain/kernel
+//                     Domain core: ids, versions, dice, content kinds, system requirements, issues and the GameSystem
 //                     seam a rule system implements. Depends on nothing.
-//   domain/story      Domain: an adventure's scenes, choices (direct or a check), factions and their clocks, secrets,
+//   reroll-domain/story
+//                     Domain: an adventure's scenes, choices (direct or a check), factions and their clocks, secrets,
 //                     variants and beats, and what each may hold.
 //                     Adventure.of is the one place an adventure is checked as a whole: it gives the adventure or
 //                     every finding against it, as typed values, each check's in a fixed order.
@@ -21,8 +23,9 @@
 //                     A choice may ask the rule system for a check, an effect may start an encounter whose end the
 //                     story waits for, and after every scene entered the director may cut to a beat, each once.
 //                     Party draws the companions who set out with the player's character.
-//                     Depends on domain/kernel only; its tests also use fixtures/system-d6.
-//   domain/run        Domain: a run of one adventure under one rule system, its Game. GameState is where a
+//                     Depends on reroll-domain/kernel only; its tests also use reroll-fixtures/system-d6.
+//   reroll-domain/run
+//                     Domain: a run of one adventure under one rule system, its Game. GameState is where a
 //                     run stands (the play dice, the stack of what it waits on, the story's state, the system's), and
 //                     it changes only by applying what Happened: an event of the run's own (started, dice rolled, a
 //                     frame pushed or popped), of the story's, or a system's occurrence. A system's own event is
@@ -36,10 +39,11 @@
 //                     run waits on carries it on.
 //                     The log keeps each input with what it brought about. A save holds the log, so a run is taken
 //                     up again by folding it, never rolling again; a run is replayed from its seed and inputs.
-//                     Depends on domain/story (and so domain/kernel) only; its tests also use fixtures/system-d6.
-//   application       Use cases and the ports they need, split by role, then by subdomain, in two modules: the
-//                     ports in application/port, the use cases in application/usecase, so that an adapter, which
-//                     depends on application/port alone, cannot reach a use case. A driver calls use cases and
+//                     Depends on reroll-domain/story (and so reroll-domain/kernel) only; its tests also use reroll-fixtures/system-d6.
+//   reroll-application
+//                     Use cases and the ports they need, split by role, then by subdomain, in two modules: the
+//                     ports in reroll-application/port, the use cases in reroll-application/usecase, so that an adapter, which
+//                     depends on reroll-application/port alone, cannot reach a use case. A driver calls use cases and
 //                     nothing below them.
 //                     port/input: what a driver may call, one interface per use case with its input and result types.
 //                     play: a Table is one adventure set out under its rule system, and starts a Session, which is
@@ -62,9 +66,9 @@
 //                     usecase: each use case's implementation, named for its interface with Service after it, and
 //                     BoundTable and its session, the one place the rule system's eight classes are bound; Table and
 //                     Session have no type parameter.
-//                     application/port depends on domain/run (and so the domain) only; application/usecase on
-//                     application/port, and its tests, which are the tests of both, also use fixtures/system-d6.
-//   adapters/output/content-yaml
+//                     reroll-application/port depends on reroll-domain/run (and so the domain) only; reroll-application/usecase on
+//                     reroll-application/port, and its tests, which are the tests of both, also use reroll-fixtures/system-d6.
+//   reroll-adapters/output/content-yaml
 //                     Driven adapter: plugins read from YAML files, the only place YAML appears.
 //                     plugin: scanPlugins scans the roots of a storage, root by root, rules/ before adventures/, each
 //                     folder in the order of its files' paths, for plugins, and reads each plugin.yaml into a Catalog:
@@ -79,9 +83,9 @@
 //                     chosen, a refused choice told in its author's words with what the scan found wrong with them,
 //                     and an adventure that opens handed, with its id, to a function its wiring gives, which sets it
 //                     out at its Table, once.
-//                     Depends on domain/kernel, domain/story and application/port; its tests
-//                     also use fixtures/system-d6.
-//   adapters/output/save
+//                     Depends on reroll-domain/kernel, reroll-domain/story and reroll-application/port; its tests
+//                     also use reroll-fixtures/system-d6.
+//   reroll-adapters/output/save
 //                     Driven adapter, shared by every save format: what a save stores, in no encoding, and the seam a
 //                     rule system implements to have its own things stored. record: Stored, the closed set of stored
 //                     values (text, whole, truth, a list, a record of named fields; none, and what a format read that
@@ -93,36 +97,36 @@
 //                     out as records: whose run it is and its log, every run, story and told event, frame and effect
 //                     under its own kind, the system's own through its SystemRecords; a record it cannot read is a
 //                     SaveFlaw, the first found, never an exception. The stored shape is this adapter's own, not the
-//                     domain's. Depends on application/port; no serialization library.
-//   adapters/output/save-json
+//                     domain's. Depends on reroll-application/port; no serialization library.
+//   reroll-adapters/output/save-json
 //                     Driven adapter: saves written as JSON and kept as files.
 //                     save: JsonSaveFormat, the application's SaveFormat for one rule system: a save's format version,
-//                     then the records adapters/output/save lays it out as, each stored value as JSON has it. Text
+//                     then the records reroll-adapters/output/save lays it out as, each stored value as JSON has it. Text
 //                     that is not JSON, not an object or of a version it does not read is a SaveFlaw, and so is
 //                     whatever leaves its records unreadable, the first found, never an exception.
 //                     store: FileSaveStore, the application's SaveStore: a folder for each adventure, a file for each
 //                     save, replaced whole, its card in a file beside it, listed and deleted there. JVM code.
-//                     Depends on application/port and adapters/output/save; kotlinx-serialization-json is its own,
+//                     Depends on reroll-application/port and reroll-adapters/output/save; kotlinx-serialization-json is its own,
 //                     part of no seam.
-//   adapters/output/github-releases
+//   reroll-adapters/output/github-releases
 //                     Driven adapter: the game's releases on GitHub (U6). GitHubReleases, the application's
 //                     ReleaseSource: the newest release read from its latest.json once latest.json.sig shows the
 //                     release key signed it (ReleaseKey, the JDK's own Ed25519; anything else a typed failure, never
 //                     an exception), each installer downloaded within bounds and given only once its SHA-256 and
-//                     size are the ones listed. JVM code. Depends on application/port;
+//                     size are the ones listed. JVM code. Depends on reroll-application/port;
 //                     kotlinx-serialization-json is its own.
-//   adapters/output/dnd-files
+//   reroll-adapters/output/dnd-files
 //                     Driven adapter, the D&D track's: D&D's files and saves. dnd.save: DndRecords, D&D's
 //                     SystemRecords, its state, frames, resumes, effects and events as stored values, content written
 //                     by id and found again in the run's Rulebook. DndFiles, D&D read from YAML, comes with D29b.
-//                     Depends on plugins/dnd and adapters/output/save, never on save-json; its tests write the golden
+//                     Depends on reroll-plugins/dnd and reroll-adapters/output/save, never on save-json; its tests write the golden
 //                     save through save-json.
-//   adapters/output/dnd-view
+//   reroll-adapters/output/dnd-view
 //                     Driven adapter, the D&D track's: what D&D shows of its runs. dnd.view: DndView, D&D's
 //                     SystemView, made for a run from its Rulebook and the ContentWords its content names things in:
 //                     the line for each event, each decision's options in words, the party's sheets, the hero's death.
-//                     Depends on plugins/dnd and application/port only.
-//   adapters/input/bot
+//                     Depends on reroll-plugins/dnd and reroll-application/port only.
+//   reroll-adapters/input/bot
 //                     Driving adapter: the random bot. RandomBot plays runs of an adventure, each started through
 //                     the StartRun its wiring gives for a prefix (the seeds bot-0, bot-1, ...), answers
 //                     every decision through AnswerDecision with an option drawn by dice of its own, seeded from the
@@ -131,14 +135,15 @@
 //                     its Outcome), the failures, how many runs stopped in each scene, the defeats and the scenes no
 //                     run entered; an adventure that cannot be opened is Tested.Refused. BotCommandLine is its
 //                     command line, [runs] [adventure] [--seed-prefix=<prefix>], over ListAdventures, its report told
-//                     in words; the D&D bot's flags are refused. Depends on application/port,
+//                     in words; the D&D bot's flags are refused. Depends on reroll-application/port,
 //                     the kernel's dice, and kotlinx-serialization-json, which writes the endings it counted.
-//   adapters/input/blackbox
+//   reroll-adapters/input/blackbox
 //                     Driving adapter: the black box. BlackBox plays a black-box case's commands one after another
 //                     through StartRun, AnswerDecision, SaveRun and LoadRun, each Played as the Screen the player then
 //                     sees with the Refusal met, Stopped where the contract has no refusal for what went wrong, or
-//                     Owed (listing and deleting saves: their use cases exist, the black box does not drive them yet). Depends on application/port.
-//   plugins/dnd       The D&D 5.5e rules as a GameSystem: DndSystem, built for a run from its Rulebook, starts the
+//                     Owed (listing and deleting saves: their use cases exist, the black box does not drive them yet). Depends on reroll-application/port.
+//   reroll-plugins/dnd
+//                     The D&D 5.5e rules as a GameSystem: DndSystem, built for a run from its Rulebook, starts the
 //                     run, offers the choice of a pregen, grants Heroic Inspiration, rolls the scenes' checks, and
 //                     plays fights from their start to their end, creatures moving on the map, attacking on their
 //                     turns and dealing their hits. One package for each part of the rules: ability, progression, dice,
@@ -158,25 +163,26 @@
 //                     rest, shop and treasure; sight reads condition, creature, grid, grid.ground and state; fog reads
 //                     grid, grid.ground, sight and state; system reads every other package but
 //                     grid.area, which nothing in main code reads yet.
-//                     Depends on domain/kernel only.
-//   fixtures/system-d6
+//                     Depends on reroll-domain/kernel only.
+//   reroll-fixtures/system-d6
 //                     A deliberately un-D&D-like GameSystem, for tests only; never shipped. Its content is foes and the
-//                     tricks they play. Depends on domain/kernel only, as a plugin would.
-//   fixtures/system-d6-files
+//                     tricks they play. Depends on reroll-domain/kernel only, as a plugin would.
+//   reroll-fixtures/system-d6-files
 //                     d6 read from YAML: D6Files reads its foes and tricks and its parts of an adventure through the
 //                     YAML adapter's SystemFiles and StoryFiles, each refusal in the words its author is told, so the
 //                     d6 fixture packs open through YamlContentSource and play. d6 stored in a save: D6Records, d6's
 //                     SystemRecords, so its runs are saved and loaded in any format. Tests only; never shipped.
-//                     Depends on fixtures/system-d6, adapters/output/content-yaml and adapters/output/save; its tests
-//                     save as JSON through adapters/output/save-json.
-//   app/headless      The composition root for milestone A: installed binds a rule system's eight types once, into a
+//                     Depends on reroll-fixtures/system-d6, reroll-adapters/output/content-yaml and reroll-adapters/output/save; its tests
+//                     save as JSON through reroll-adapters/output/save-json.
+//   reroll-app/headless
+//                     The composition root for milestone A: installed binds a rule system's eight types once, into a
 //                     YamlContentSource whose tables are BoundTables with a JsonSaveFormat; d6Adventures installs d6;
 //                     the bot's command line and the black box are handed the use cases, the bot's runs their seeds
 //                     from NumberedSeeds (bot-0, bot-1, ...); main runs the bot
-//                     (./gradlew :app:headless:bot). Its tests are the black-box runner over the d6 cases. It wires
-//                     d6, so it is a harness and never ships. Depends on application/usecase, the file adapters and
-//                     the save adapter, both drivers and fixtures/system-d6-files.
-//   adapters/input/ui-compose
+//                     (./gradlew :reroll-app:headless:bot). Its tests are the black-box runner over the d6 cases. It wires
+//                     d6, so it is a harness and never ships. Depends on reroll-application/usecase, the file adapters and
+//                     the save adapter, both drivers and reroll-fixtures/system-d6-files.
+//   reroll-adapters/input/ui-compose
 //                     Driving adapter: the Compose Multiplatform UI, all of it shared code in commonMain, built for the
 //                     desktop (JVM) and compiled for Android as a check that nothing desktop-only creeps in.
 //                     look: the Player's Handbook page over Material 3, its palette, the Solbera fonts (CC BY-SA 4.0,
@@ -196,18 +202,20 @@
 //                     update: an installed game's newer release offered over the shelf, never during a run, installed
 //                     through InstallUpdate only when the player says so.
 //                     Each screen's holder is a ViewModel kept by its navigation entry.
-//                     Depends on application/port; kotlinx-serialization is its own, for the routes.
-//   app/desktop       The composition root of the desktop game: a window of 1280 by 800 holding the UI, over the d6
-//                     packs (wired as app/headless wires them, until D&D plays) and their pictures, each run from a
+//                     Depends on reroll-application/port; kotlinx-serialization is its own, for the routes.
+//   reroll-app/desktop
+//                     The composition root of the desktop game: a window of 1280 by 800 holding the UI, over the d6
+//                     packs (wired as reroll-app/headless wires them, until D&D plays) and their pictures, each run from a
 //                     RandomSeeds seed, its saves kept as JSON files in the system's folder for an app's data.
 //                     Its installers are Compose's packaging (U6); an installed copy built with the release key looks
 //                     for a newer release through GitHubReleases and ThisComputer, the application's ThisMachine.
-//                     ./gradlew :app:desktop:run plays it. Depends on the UI, application/usecase, the YAML adapter,
-//                     the JSON save adapter, the releases adapter and app/headless.
+//                     ./gradlew :reroll-app:desktop:run plays it. Depends on the UI, reroll-application/usecase, the YAML adapter,
+//                     the JSON save adapter, the releases adapter and reroll-app/headless.
 // "Only an adventure can set precedence" is Later, with precedence: the YAML adapter reads a manifest's precedence and
 // drops it.
 // Outside the hexagon:
-//   tools/architecture Generates docs/classes and the generated parts of docs/architecture.md from every other module,
+//   reroll-tools/architecture
+//                     Generates docs/classes and the generated parts of docs/architecture.md from every other module,
 //                     and its tests fail when they are out of date. Depends on every module; nothing depends on it.
 pluginManagement {
     repositories {
@@ -225,23 +233,23 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "re-roll"
-include(":domain:kernel")
-include(":domain:story")
-include(":domain:run")
-include(":application:port")
-include(":application:usecase")
-include(":adapters:output:content-yaml")
-include(":adapters:output:save")
-include(":adapters:output:save-json")
-include(":adapters:output:github-releases")
-include(":adapters:output:dnd-files")
-include(":adapters:output:dnd-view")
-include(":adapters:input:bot")
-include(":adapters:input:blackbox")
-include(":adapters:input:ui-compose")
-include(":plugins:dnd")
-include(":fixtures:system-d6")
-include(":fixtures:system-d6-files")
-include(":app:headless")
-include(":app:desktop")
-include(":tools:architecture")
+include(":reroll-domain:kernel")
+include(":reroll-domain:story")
+include(":reroll-domain:run")
+include(":reroll-application:port")
+include(":reroll-application:usecase")
+include(":reroll-adapters:output:content-yaml")
+include(":reroll-adapters:output:save")
+include(":reroll-adapters:output:save-json")
+include(":reroll-adapters:output:github-releases")
+include(":reroll-adapters:output:dnd-files")
+include(":reroll-adapters:output:dnd-view")
+include(":reroll-adapters:input:bot")
+include(":reroll-adapters:input:blackbox")
+include(":reroll-adapters:input:ui-compose")
+include(":reroll-plugins:dnd")
+include(":reroll-fixtures:system-d6")
+include(":reroll-fixtures:system-d6-files")
+include(":reroll-app:headless")
+include(":reroll-app:desktop")
+include(":reroll-tools:architecture")
