@@ -174,11 +174,12 @@ class PlayHolder(
         val path = next.picture ?: adventure.cover
         val picture = if (path == painted) shown.value.picture else path?.let { withContext(worker) { cases.readPicture.bitmap(it) } }
         painted = path
-        // A question about the page before is put away with it; the party's drawer and the question of leaving stay.
+        // A question about a choice of the page before is put away with it; the party's drawer and the questions of
+        // leaving and starting again stay.
         shown.update { screen ->
             screen.copy(
                 run = PlayScreen.Run.Playing(page), picture = picture, refusal = null, kept = kept, note = null,
-                open = screen.open.takeUnless { it is PlayScreen.Open.EndingEarly || it is PlayScreen.Open.Restarting },
+                open = screen.open.takeUnless { it is PlayScreen.Open.EndingEarly },
             )
         }
     }

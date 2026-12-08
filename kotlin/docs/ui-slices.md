@@ -695,10 +695,10 @@ Glossary terms (`SystemUi.terms`) are Later, with the library (U11).
 | `SettingsFor(adventure)` | the run's settings with their words: the system's difficulty, variant rules | use case, new | U1 | built (U1): the system's settings; their words wait for a `detail` (D&D's, U10) |
 | `ReadPicture(path)` over `PictureSource` | the bytes of a content picture: covers, scene art, portraits, tokens | use case and driven port, new; `adapters/output/content-yaml` implements the port | U1 | built (U1): covers; scene art and portraits read through it later |
 | `RandomSeeds : SeedSource` | a fresh seed for each run a player starts | driven adapter, new, in `app/desktop` | U2 | Later list |
-| `ListSaves`, `DeleteSave` | the save cards of every adventure, newest first; delete one | use cases, new; `SaveStore` gains `list` and `delete` | U3 | Later list |
-| `Autosave` | keep the run under its adventure's autosave after each answer | use case, new | U3 | Later list |
-| `RestartRun` | the same adventure and settings, a new seed | use case, new | U3 | Later list |
-| a save's card | hero, level, HP, scene, difficulty, kind and time, written with the save so the list needs no replay | `SaveRun` writes it, 28's format holds it | U3 | Later list |
+| `ListSaves`, `DeleteSave` | the save cards of every adventure, newest first; delete one | use cases, new; `SaveStore` gains `list` and `delete` | U3 | built (U3, engine-slices 46) |
+| `Autosave` | keep the run under its adventure's autosave after each answer | use case, new | U3 | built (U3) |
+| `RestartRun` | the same adventure and settings, a new seed | use case, new | U3 | built (U3) |
+| a save's card | hero, level, HP, scene, difficulty, kind and time, written with the save so the list needs no replay | `SaveRun` writes it, 28's format holds it | U3 | built (U3): kept in a card file beside the save, not in 28's format; d6 gives scene, painting and hero; level, HP and difficulty wait for `DndRecords` |
 | `UndoAnswer` | Story difficulty's "undo your last choice" | use case, new; `Decision.revisable` | U8 | Later list |
 | text answers (S8) | a typed character name | seam change, D26 | U8 | Later (S8) |
 | `ReadSound(path)` and the narration index | ambience, music, effects and recorded narration clips | use case over `PictureSource`'s sibling, `SoundSource` | U5 | none |
@@ -717,7 +717,8 @@ Jetpack DataStore; neither checked yet). They never enter a save.
   them). Doing it in 26 avoids a second pass over the same files. If 26 has already landed, U1 adds it. (U1 kept the
   title, blurb and levels, read for the cards from `adventure.yaml` alone as the old menu read it; the rest wait for
   their readers.)
-- **Slice 28's format holds a save's card** (4.2), so U3 can list saves without resuming each one.
+- **Slice 28's format holds a save's card** (4.2), so U3 can list saves without resuming each one. (U3 kept the card in its
+  own file beside the save instead, so 28's format did not change: engine-slices 46.)
 - **The composition root's one line per system takes a `SystemView`** beside its files and JSON seams (31 for d6,
   with d6's silent view; the D&D root for D&D).
 - **A rest on offer at full health** (`15`): today D&D offers one in the first scene; whether it should is the D&D
@@ -1405,7 +1406,8 @@ keep picking a fight's actions beside the board's own keys.
 - For the mobile port (its U-slice): `PlayRoute` keeps its `PlayHolder` in `remember`, so an Android recreation (a
   rotation, a change of theme or language) drops the holder and starts the run again from a new seed. The port must
   hold it in state that outlives a recreation (a `ViewModel`, or saveable state carrying the run's save once U3 gives
-  one). The phone's band is cut to fill and, on a phone of three pixels to a dp, enlarges the 1200-wide paintings
+  one). (Closed by U3a: the holders are `ViewModel`s kept by their navigation entries, and a run is autosaved after
+  each answer.) The phone's band is cut to fill and, on a phone of three pixels to a dp, enlarges the 1200-wide paintings
   about twice; whether the band should follow decision 7's fallback is the port's to look at on a device.
 
 ### U3. Saves
@@ -1414,6 +1416,48 @@ keep picking a fight's actions beside the board's own keys.
   autosave after each answer, restart; a save older than its content says so once.
 - **Before**: `16`, `27`, `28`, `39`, `42`.
 - **Owner gets**: a build that keeps runs across restarts.
+
+### U3 in detail
+
+Built on `claude/kotlin-rewrite` in three parts: U3a, the screens' holders as `ViewModel`s kept by their navigation
+entries and what is open over the game screen as its state (`14bb195`, `ui-decisions.md` decision 3, "The pattern as
+built"); U3b, the engine side (`9c68cb3` and its mutation round `ce4a300`, `engine-slices.md` section 46); and U3c, the
+screens (`982eead`) and their mutation round.
+
+- **The shelf**: once a save is kept, a row under the heading offers **Continue *the adventure*** (the newest save of a
+  run that has not ended) and **Load a game (*n*)**.
+- **Load a game** (`ui.saves`: `SavesScreen`, `SavesHolder`, `Saves`, `Route.Saves`): every save, newest first, as a
+  card with its scene's painting, the hero (or the adventure's title when there is no hero), the adventure, the scene
+  and when it was kept ("Autosave · 5 min. ago", "Saved · Dec 1, 2026, 3:04 PM" from a week on). A save whose card
+  cannot be read is shown as a damaged save that can only be deleted. Each card has its own Delete, which asks first
+  ("Delete this save? … It can't be brought back."). On a phone the cards fill the width and "Back to the menu" sits
+  under the heading.
+- **Loading** (`Route.Load`, the game screen opened with `Opening.Load`): the run is taken up where the save left it.
+  A save that is gone, cannot be read, or no longer fits its adventure says so on the page, with "Back to the menu".
+- **The game screen**: **Save** (and Ctrl+S or Cmd+S) keeps the run under a name of its time and says "✓ Saved" or
+  "Not saved: …" as a polite announcement; each answer is autosaved under the adventure's autosave; **Restart** asks
+  first ("Start this adventure again from the beginning? …") and starts the same adventure with its settings and a new
+  seed. Leaving asks only when the run is not kept.
+- **The desktop** keeps saves in the system's own place for an app's data (`savesFolder`: Application Support on macOS,
+  `%APPDATA%` on Windows, `$XDG_DATA_HOME` or `~/.local/share` elsewhere), through `FileSaveStore`.
+
+Deliberate differences, with their reasons:
+
+- **Delete asks in a dialog**, not by a second press of an armed button: the dialog is the game's one way to ask
+  (`Confirmation`), and it reads the same to touch, keyboard and screen readers.
+- **One autosave per adventure**, not one per run with the last five kept: Continue needs one save to take up, and
+  the list stays short. A run kept by hand keeps its own save.
+- **Autosave after each answer only**, not at the start: a run with no answer has nothing to lose.
+- **A save older than its content** is not told yet: telling it needs the content's hash in the card, which no port
+  gives yet. It is owed with U4's notices.
+- **Continue is on the menu only**, not on each adventure's card: one row serves every adventure until the owner asks
+  for more.
+- **Ties** in the list (two saves kept in the same instant) are ordered by adventure and name, not by the old game's
+  path comparison, which depended on the system's locale.
+
+Pictures (CI's baselines): `shelf-saves-desktop`, `shelf-saves-phone`, `saves-desktop`, `saves-phone`,
+`saves-delete-desktop`, `saves-empty-desktop`, `play-saved-desktop`, `play-saved-phone`, `play-restart-desktop`,
+`play-unloaded-desktop`; and the game screen's earlier pictures again, now with Save and Restart in the heading's row.
 
 ### U4. The journal, notices and errors
 
@@ -1582,7 +1626,7 @@ screens with a critique: `kotlin/docs/ui-reference/`.
 - [x] U0 The look and the frame, in shared code with a phone layout
 - [x] U1 Menu and setup: cards with covers, a filter past a handful, the setup screen (`SettingsFor`, `ReadPicture`)
 - [x] U2 The game screen: a d6 adventure in a window — first playable build (U2a), and its polish (U2b: decision 7's painting, quiet transitions, a two-line drop cap, the window's title, the choices in view on a phone); the ending's tally moves to U10, the window's size kept to U5
-- [ ] U3 Saves: save, load, continue, autosave, delete, restart
+- [x] U3 Saves: save, load, continue, autosave, delete, restart ("U3 in detail")
 - [ ] U4 The journal, notices and errors
 - [ ] U5 Sound (our own port, Ogg Opus; the spike is done), narration clips and preferences
 - [ ] U6 Installers for macOS, Windows and Linux, and free automatic updates

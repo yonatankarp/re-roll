@@ -134,6 +134,20 @@ The pattern every screen follows. It decides how easy screens are to test and ch
 **Mobile:** unchanged. A phone may close the app in the background or rebuild a screen when it is turned. With A
 that loses nothing: the game lives in the session and the autosave (U3), so a holder is simply rebuilt from them.
 
+**The pattern as built** (the owner, 2026-12-07, built in U3a). MVVM with unidirectional data flow:
+
+- Each screen's holder is an androidx `ViewModel` (`lifecycle-viewmodel-compose`, the Multiplatform build), created
+  per navigation entry with `viewModel { … }` in the screen's route, so it outlives a recreation and the back stack:
+  the shelf is listed once however often it is shown again, and a run survives the window being rebuilt.
+- One immutable screen state goes out, as a `StateFlow`; intent methods come in (`PlayIntents` for the game screen),
+  each deciding what is taken. What is open over a screen (a drawer, a question) is part of its state, never the
+  composable's, so a press and a key meet the same rule.
+- The holder reaches the engine only through the application's input ports, on a worker dispatcher, and works in
+  `viewModelScope`. Its scope is a test seam: the route hands it one on the composition's dispatcher (`holderScope`,
+  since the desktop has no `Dispatchers.Main`), a test a `TestScope`.
+- No UI-level MVI log or reducer, and no repository layer: the use cases are the only way to the game, and the saves
+  (U3) are its memory.
+
 ## Decision 4. Moving between screens
 
 **Decided: B, Compose's navigation library** (the owner, 2026-12-07). The owner's reason: it is more extensible, and

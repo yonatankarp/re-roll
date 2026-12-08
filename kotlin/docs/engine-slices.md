@@ -10956,3 +10956,102 @@ fight's own title, "Ambush", and the road's name read as words, "Road", from the
 ### For the D&D track
 
 - `Session` has one new member; a D&D test's fake `Session` gives `null` unless it tests it.
+
+## 46. U3, saves, in detail
+
+What U3's screens need of the engine: every adventure's saves listed with what each shows, one thrown away, the run
+kept after each answer, and a run started again. The UI's half is in `ui-slices.md`'s "U3 in detail". Built as U3b
+on `claude/kotlin-rewrite`.
+
+### The API
+
+```kotlin
+// application.port.input.save
+data class SaveCard(val kind: Kind, val savedAt: Instant, val scene: String?, val picture: PicturePath?, val hero: String?, val ended: Boolean) {
+    enum class Kind { Autosave, Manual }
+}
+interface Autosave { operator fun invoke(session: Session): Saved }     // under SaveName(adventure, "autosave")
+interface ListSaves { operator fun invoke(): List<ListedSave> }        // newest first
+sealed interface ListedSave { val name: SaveName
+    data class Kept(override val name: SaveName, val adventure: AdventureCard, val card: SaveCard?) : ListedSave
+    data class Damaged(override val name: SaveName, val said: String) : ListedSave
+}
+interface DeleteSave { operator fun invoke(name: SaveName): Deleted }
+sealed interface Deleted { data object Gone : Deleted; data class NotDeleted(val said: String) : Deleted }
+
+// application.port.input.content
+interface RestartRun { operator fun invoke(session: Session): Started }  // the run's adventure and settings, the next seed
+
+// application.port.output
+interface SaveStore {
+    fun write(name: SaveName, text: SavedText, card: SaveCard): Saved     // was write(name, text)
+    fun read(name: SaveName): Read
+    fun list(): List<Listed>                                              // Carded, Bare, Unreadable
+    fun delete(name: SaveName): Deleted
+}
+```
+
+`SaveRunService` and `AutosaveService` take a `Clock` (the system's unless given) and write the card with the save:
+the session's scene title, its painting, the first sheet as the hero ("Title, subtitle · value label", the subtitle
+left out when it repeats the title, none with no party), whether the story has ended, and the time. `ListSavesService`
+reads `ContentSource.adventures()` only when something is kept, and gives a save of an adventure no longer installed a
+card titled by its id, so it can still be deleted. `RestartRunService` reads the settings from the run's first input,
+its start. `RestartRun` sits in `content`, beside `StartRun`: `save` names `content` and `play`, and `content` naming
+`save` would make a cycle.
+
+`FileSaveStore` keeps each save's card beside it, in `<file>.card`, JSON written by `json.store.SaveCards`: `kind`
+("autosave" or "manual"), `savedAt` (ISO 8601), `scene`, `picture` and `hero` when shown, and `ended`. A field it does
+not know is passed over, so a later card with more on it still reads. It throws the old card away before writing the
+save, writes the card after it, and keeps the save when only its card cannot be written (it is listed with none).
+`list` lists only what it would have written: a folder named by an adventure id, under the root (a link out of it is
+not followed), and in it a save file whose name decodes to a save's name that encodes back to the same file name, so a
+half-written `.tmp`, a file named by hand or a stray `%` is never listed. A missing card is `Bare`, a card that does
+not read `Unreadable`. `delete` throws away the card and the save; a name too long to keep, or an adventure with no
+folder, is already gone.
+
+### Decisions
+
+- **The card is kept beside the save, not inside it.** Slice 28's format (and the golden saves of `EveryKindTest`
+  and `D6SavedAsJson`) stays byte for byte as it was; listing reads small cards, never a run. This departs from the
+  plan's row "28's format holds it" (`ui-slices.md` 4.2): no save format changes, so no `SAVE_FORMAT_VERSION` step.
+- **"Damaged" means the card cannot be read.** The old game called a save damaged when the save itself would not
+  open. Here a save whose card reads but whose text is garbled lists as a normal card and says why when loaded
+  (`Restored.NotRead`, `Refused`); one whose card is torn lists as damaged, to be deleted.
+- **One autosave per adventure.** The old game kept an autosave per run (`<seed>-autosave`), the five newest. Here
+  each adventure keeps one, the run played last, as the plan's row says: Continue takes up what the player last
+  played, and the list does not fill with old runs. Starting a new run of an adventure and answering once replaces its
+  autosave; the player's own saves are untouched.
+- **Ties.** Saves kept at the same instant are listed by their adventures' ids, then their names, the last first, by
+  code point. The old game broke ties by its file path with `localeCompare`, which differs where one id begins
+  another (`the-ring` and `the-ring-2`). Two saves in one millisecond are not something a player makes.
+- **What the card shows is d6's and the shared view's.** The level, the hit points as their own field, and the
+  difficulty's label are owed to D&D (below); the hero's first figure stands in for HP today.
+- **A save older than its content says so once** (the U3 row) is not built: there is no content hash to compare yet
+  (14.5, Later).
+
+### Oracle
+
+The old shell's list order (newest `savedAt` first, those with no time last) and the relative times and dates the
+saves screen shows (`ui-slices.md`, "U3 in detail") were run in Node 26. The card's hero line follows the old
+`saveHeading` ("Character, Kind · Level n · value label") with what the shared `Sheet` holds.
+
+### Tests
+
+- `application/usecase`: `SaveCardTest` (14: kind, time, scene, painting, the hero in four shapes, no party, ended),
+  `AutosaveTest` (6), `ListSavesTest` (12: order, ties, bare, damaged, an adventure not installed, nothing read when
+  nothing is kept), `DeleteSaveTest` (3), `RestartRunTest` (4); the fakes `SaveChest` and `RefusingChest` list and
+  delete.
+- `adapters/output/save-json`: `SaveCardsTest` (6, a table of 16 texts that are no card), `FileSaveStoreListTest`
+  (14: listing, cards missing, torn or replaced, files not its own, links out, deleting); the store's tests pass a
+  card.
+- The mutation round planted 13 defects here; the four that lived (a blank title, a restart after answers, a file
+  named by hand on a disk that ignores case, a card left from the save before) each have a test now. One is left: a
+  card that cannot be written after its save was needs a disk that fails between two writes.
+
+### For the D&D track
+
+- `DndRecords`' slice writes the D&D card's fields: the hero's level and kind, hit points, and the difficulty's label,
+  added to `SaveCard` as optional fields (with defaults, so a card written before reads) and to `SaveCards` under new
+  names, never by changing the ones here. Until then a D&D save's card shows the first sheet's title, subtitle and
+  first figure.
+- A D&D test's fake `SaveStore` implements `list` and `delete`.
