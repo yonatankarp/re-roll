@@ -85,12 +85,12 @@ class SheetChoicesTest {
     }
 
     @Test
-    fun `a cleric picks levelled spells with their levels and a way of its divine order by name`() {
+    fun `a cleric picks levelled spells with their levels and a way of its divine order by its id, shown by its name`() {
         // Given
         val expected = mapOf(
             "pick:spells=srd52:spell/shield-of-faith|srd52:spell/healing-word|srd52:spell/guiding-bolt|srd52:spell/bless" to
                 "Take Shield of Faith (level 1), Healing Word (level 1), Guiding Bolt (level 1), Bless (level 1)",
-            "pick:variant:srd52:feature/divine-order=Thaumaturge" to "Take Thaumaturge",
+            "pick:variant:srd52:feature/divine-order=thaumaturge" to "Take Thaumaturge",
         )
 
         // When

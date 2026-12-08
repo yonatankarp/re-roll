@@ -6457,3 +6457,15 @@ Mac was offline, so the owner approved the engine Mac taking them on `claude/kot
   class whose recommended species follows it carries nothing, where the old game carries a shared id, which only
   classes not played yet (the sorcerer's elf to the bard's tiefling) could show; owed to D44. `SheetSpeciesChangeTest`
   (4). Mutants: no carrying (2 fail), carrying by kind (1 fails).
+- **5. A variant's option id.** A class feature's variant (Divine Order's Protector or Thaumaturge, Primal Order's
+  Magician or Warden) was offered under its display name as its option id, and a save named it by that name.
+  `Feature.Variant` now keeps the id its file gives (`thaumaturge`, read by `FeatureFile`, which dropped it before), the
+  option is `Option(Option.Id(variant.id), variant.name)` as in the old game, whose picks hold a variant's id (as the
+  SRD cleric pregen's `values: [thaumaturge]` does), and a save writes the id. **Save format change:** a stored variant
+  record's `variant` field holds the id, not the name. The owner waived save compatibility for the Kotlin app while
+  nobody uses it, but reading still takes a name where no id matches, so the frozen first golden save (which holds
+  `"variant": "Thaumaturge"`) reads unchanged; the current golden `every-dnd-kind.json` was rewritten with the id in
+  its eleven variant records and nothing else. Tests renamed or changed for the ids: `LevelChoicePromptTest` ("a
+  variant is offered by its id under its name"), `SheetChoicesTest`, `SheetClassChangeTest`, `ReadyHeroTest`. Mutants:
+  the option under the name (4 fail), the save writing the name (the golden write fails), no reading by name (the
+  first golden fails), reading by name only (the current golden fails).

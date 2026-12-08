@@ -93,9 +93,9 @@ class LevelChoicePromptTest {
     }
 
     @Test
-    fun `a variant is offered by its name`() {
+    fun `a variant is offered by its id under its name`() {
         // Given
-        val expected = listOf(Option(Option.Id("Thaumaturge"), "Thaumaturge"))
+        val expected = listOf(Option(Option.Id("thaumaturge"), "Thaumaturge"))
 
         // When
         val actual = askedAt(CharacterClass.Choice.Variant(DIVINE_ORDER), listOf(Pick.Variant(THAUMATURGE))).options

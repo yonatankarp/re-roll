@@ -113,7 +113,7 @@ internal class BuildRecords(private val rulebook: Rulebook) {
 
     // A variant is written with the feature it is one of, since two features may have variants of one name.
     private fun variant(variant: Feature.Variant) =
-        arrayOf("feature" to picked.featureOf(variant)?.id?.toString()?.stored, "variant" to variant.name.stored)
+        arrayOf("feature" to picked.featureOf(variant)?.id?.toString()?.stored, "variant" to variant.id.stored)
 
     private fun Fields.variant(): Feature.Variant {
         val feature = value("feature") { it }

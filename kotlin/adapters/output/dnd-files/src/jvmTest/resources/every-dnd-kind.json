@@ -537,7 +537,7 @@
                                                     {
                                                         "is": "variant",
                                                         "feature": "srd52:feature/divine-order",
-                                                        "variant": "Thaumaturge"
+                                                        "variant": "thaumaturge"
                                                     },
                                                     {
                                                         "is": "skills",
@@ -2723,7 +2723,7 @@
                                     {
                                         "is": "variant",
                                         "feature": "srd52:feature/divine-order",
-                                        "variant": "Thaumaturge"
+                                        "variant": "thaumaturge"
                                     }
                                 ],
                                 "nth": 0
@@ -2789,7 +2789,7 @@
                                     {
                                         "is": "variant",
                                         "feature": "srd52:feature/divine-order",
-                                        "variant": "Thaumaturge"
+                                        "variant": "thaumaturge"
                                     }
                                 ],
                                 "nth": 1
@@ -2855,7 +2855,7 @@
                                     {
                                         "is": "variant",
                                         "feature": "srd52:feature/divine-order",
-                                        "variant": "Thaumaturge"
+                                        "variant": "thaumaturge"
                                     }
                                 ],
                                 "nth": 2
@@ -2925,7 +2925,7 @@
                                     {
                                         "is": "variant",
                                         "feature": "srd52:feature/divine-order",
-                                        "variant": "Thaumaturge"
+                                        "variant": "thaumaturge"
                                     }
                                 ],
                                 "nth": 3
@@ -2994,7 +2994,7 @@
                                     {
                                         "is": "variant",
                                         "feature": "srd52:feature/divine-order",
-                                        "variant": "Thaumaturge"
+                                        "variant": "thaumaturge"
                                     }
                                 ],
                                 "nth": 4
@@ -3060,7 +3060,7 @@
                                     {
                                         "is": "variant",
                                         "feature": "srd52:feature/divine-order",
-                                        "variant": "Thaumaturge"
+                                        "variant": "thaumaturge"
                                     }
                                 ],
                                 "nth": 5
@@ -3129,7 +3129,7 @@
                                     {
                                         "is": "variant",
                                         "feature": "srd52:feature/divine-order",
-                                        "variant": "Thaumaturge"
+                                        "variant": "thaumaturge"
                                     }
                                 ],
                                 "nth": 6
@@ -3195,7 +3195,7 @@
                                     {
                                         "is": "variant",
                                         "feature": "srd52:feature/divine-order",
-                                        "variant": "Thaumaturge"
+                                        "variant": "thaumaturge"
                                     }
                                 ],
                                 "nth": 7
@@ -6805,7 +6805,7 @@
                                     {
                                         "is": "variant",
                                         "feature": "srd52:feature/divine-order",
-                                        "variant": "Thaumaturge"
+                                        "variant": "thaumaturge"
                                     },
                                     {
                                         "is": "skills",
@@ -7266,7 +7266,7 @@
                                     {
                                         "is": "variant",
                                         "feature": "srd52:feature/divine-order",
-                                        "variant": "Thaumaturge"
+                                        "variant": "thaumaturge"
                                     },
                                     {
                                         "is": "skills",

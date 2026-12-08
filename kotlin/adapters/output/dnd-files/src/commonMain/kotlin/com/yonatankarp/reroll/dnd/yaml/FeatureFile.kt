@@ -76,7 +76,7 @@ private val VARIANT: Reads<Pair<String, ReadVariant>> = Keys.map {
     val passives = optional("passives", PASSIVES).orEmpty()
     val asks = optional("choices", Values.list(FEATURE_CHOICE)).orEmpty()
     notPlayed("activations", "resources", "spells", "replaces")
-    if (id != null && name != null) id to ReadVariant(Feature.Variant(name, passives), asks) else null
+    if (id != null && name != null) id to ReadVariant(Feature.Variant(id, name, passives), asks) else null
 }
 
 private val CANTRIP_NEEDED = mapOf(

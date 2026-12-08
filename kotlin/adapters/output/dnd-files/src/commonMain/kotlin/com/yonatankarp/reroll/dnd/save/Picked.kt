@@ -106,9 +106,9 @@ internal class Picked(rulebook: Rulebook) {
     fun featureOf(variant: Feature.Variant): Feature? =
         varied.find { choice -> choice.feature.variants.any { it === variant } }?.feature
 
-    /** The variant named [name] of the feature [feature] names. */
-    fun variant(feature: String, name: String): Feature.Variant? =
-        varied(feature)?.feature?.variants?.find { it.name == name }
+    /** The variant of the feature [feature] names whose id is [text], or for a save written before ids were, its name. */
+    fun variant(feature: String, text: String): Feature.Variant? =
+        varied(feature)?.feature?.variants?.let { variants -> variants.find { it.id == text } ?: variants.find { it.name == text } }
 
     /** The invocation whose feature [text] names. */
     fun invocation(text: String): Invocation? = invocations.find { it.feature.id.toString() == text }

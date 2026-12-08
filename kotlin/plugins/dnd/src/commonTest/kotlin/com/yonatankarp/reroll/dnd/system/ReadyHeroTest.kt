@@ -70,7 +70,7 @@ class ReadyHeroTest {
                 "spells" to listOf(
                     "srd52:spell/cure-wounds", "srd52:spell/healing-word", "srd52:spell/guiding-bolt", "srd52:spell/bless",
                 ),
-                "variant:srd52:feature/divine-order" to listOf("Protector"),
+                "variant:srd52:feature/divine-order" to listOf("protector"),
             ),
         )
 

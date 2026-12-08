@@ -41,10 +41,10 @@ val REPELLING_BLAST = invocation("repelling-blast", "Repelling Blast")
 val THIRSTING_BLADE = invocation("thirsting-blade", "Thirsting Blade")
 
 /** Primal Order's Magician, with no bonus to checks, since what it adds is not what these tests are about. */
-val MAGICIAN = Feature.Variant("Magician", emptyList())
+val MAGICIAN = Feature.Variant("magician", "Magician", emptyList())
 
 /** Primal Order's Warden, with no training, as for the Magician. */
-val WARDEN = Feature.Variant("Warden", emptyList())
+val WARDEN = Feature.Variant("warden", "Warden", emptyList())
 
 /** Primal Order: Magician or Warden. */
 val PRIMAL_ORDER = Feature(featureId("primal-order"), "Primal Order", emptyList(), null, emptyList(), listOf(MAGICIAN, WARDEN))

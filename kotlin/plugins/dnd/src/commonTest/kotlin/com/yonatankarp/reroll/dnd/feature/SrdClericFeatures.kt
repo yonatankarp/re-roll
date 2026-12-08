@@ -23,10 +23,11 @@ import com.yonatankarp.reroll.dnd.spellcasting.LESSER_RESTORATION
 private val WISDOM_AT_LEAST_ONE = Formula(0, listOf(Formula.Term.AbilityMod(Ability.Wisdom)), 1)
 
 /** Protector: training with Martial weapons and Heavy armour. */
-val PROTECTOR = Feature.Variant("Protector", listOf(Passive.MartialTraining, Passive.ArmorTraining(setOf(Armor.Type.Heavy))))
+val PROTECTOR = Feature.Variant("protector", "Protector", listOf(Passive.MartialTraining, Passive.ArmorTraining(setOf(Armor.Type.Heavy))))
 
 /** Thaumaturge: the Wisdom modifier, at least 1, added to Arcana and Religion checks. */
 val THAUMATURGE = Feature.Variant(
+    "thaumaturge",
     "Thaumaturge",
     listOf(Passive.CheckBonus(Skill.Arcana, WISDOM_AT_LEAST_ONE), Passive.CheckBonus(Skill.Religion, WISDOM_AT_LEAST_ONE)),
 )

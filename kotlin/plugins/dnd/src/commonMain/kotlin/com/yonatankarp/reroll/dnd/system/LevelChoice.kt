@@ -84,7 +84,7 @@ private val CharacterClass.Choice.what: String
         is CharacterClass.Choice.SpellsFrom -> if (from.all { it.level.isCantrip }) "a cantrip" else "a spell"
     }
 
-/** A subclass by its id and name, a spell by its id and level, marked when learned for the story only, a skill by its name, a weapon, a feat, a variant and an invocation by its feature's id and name, marked when it plays nothing. */
+/** A subclass by its id and name, a spell by its id and level, marked when learned for the story only, a skill by its name, a weapon, a feat and an invocation by its feature's id and name, a variant by its own id and name, marked when it plays nothing. */
 internal val Pick.option: Option
     get() = when (this) {
         is Pick.Subclass -> Option(Option.Id(subclass.id.toString()), subclass.name)
@@ -93,7 +93,7 @@ internal val Pick.option: Option
         is Pick.Expertise -> skill.option
         is Pick.Mastery -> Option(Option.Id(weapon.toString()), weapon.toString())
         is Pick.FightingStyle -> Option(Option.Id(feat.id.toString()), feat.grant?.name ?: feat.id.toString())
-        is Pick.Variant -> Option(Option.Id(variant.name), variant.name)
+        is Pick.Variant -> Option(Option.Id(variant.id), variant.name)
         is Pick.Invocation -> Option(Option.Id(invocation.feature.id.toString()), invocation.label)
     }
 
