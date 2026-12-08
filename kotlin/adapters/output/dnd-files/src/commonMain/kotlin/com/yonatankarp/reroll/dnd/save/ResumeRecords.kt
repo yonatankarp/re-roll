@@ -19,11 +19,11 @@ import com.yonatankarp.reroll.dnd.system.ShortRestChoice
 import com.yonatankarp.reroll.dnd.system.TurnOf
 import com.yonatankarp.reroll.dnd.system.Walk
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.save.record.Fields
 import com.yonatankarp.reroll.save.record.Fields.Item
-import com.yonatankarp.reroll.save.system.Kinded
-import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.save.record.Stored
+import com.yonatankarp.reroll.save.system.Kinded
 
 /**
  * What one of the D&D rules' decisions asks about, as a save holds it: each under its own name, with what was on offer.
@@ -201,6 +201,10 @@ internal class ResumeRecords(
             tagged("weaponMastery", "count" to choice.count.stored, "melee" to choice.melee.takeIf { it }?.stored)
         is CharacterClass.Choice.FightingStyle -> tagged("fightingStyle", "feats" to texts(choice.feats.map { it.id }))
         is CharacterClass.Choice.Variant -> tagged("variant", "feature" to choice.feature.id.toString().stored)
+        is CharacterClass.Choice.Invocations ->
+            tagged("invocations", "count" to choice.count.stored, "from" to texts(choice.from.map { it.feature.id }))
+        is CharacterClass.Choice.SpellsFrom ->
+            tagged("spellsFrom", "id" to choice.id.stored, "count" to choice.count.stored, "from" to texts(choice.from.map { it.id }))
     }
 
     private val choices: Map<String, (Fields) -> CharacterClass.Choice> = mapOf(
@@ -213,7 +217,15 @@ internal class ResumeRecords(
             CharacterClass.Choice.WeaponMastery(fields.whole("count"), fields.truthOrNull("melee") ?: false)
         },
         "fightingStyle" to { fields -> CharacterClass.Choice.FightingStyle(fields.list("feats", Item.value(builds.picked::feat))) },
-        "variant" to { fields -> CharacterClass.Choice.Variant(fields.value("feature", builds.picked::varied)) },
+        "variant" to { fields -> fields.value("feature", builds.picked::varied) },
+        "invocations" to { fields ->
+            CharacterClass.Choice.Invocations(fields.whole("count"), fields.list("from", Item.value(builds.picked::invocation)))
+        },
+        "spellsFrom" to { fields ->
+            CharacterClass.Choice.SpellsFrom(
+                fields.text("id"), fields.whole("count"), fields.list("from", Item.value(builds.picked::spell)),
+            )
+        },
     )
 
     private fun kinded(name: String, vararg fields: Pair<String, Stored?>) =

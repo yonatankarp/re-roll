@@ -4,6 +4,8 @@ import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.character.Pick
 import com.yonatankarp.reroll.dnd.character.Pregen
+import com.yonatankarp.reroll.dnd.character.TAKING_ELDRITCH_MIND
+import com.yonatankarp.reroll.dnd.character.TAKING_PACT_OF_THE_TOME
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.MAGE_HAND
@@ -150,4 +152,37 @@ class LevelChoicesTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `an invocation is offered by its feature's name`() {
+        // Given
+        val expected = listOf(
+            "srd52:feature/warlock-eldritch-mind" to "Eldritch Mind",
+            "srd52:feature/warlock-pact-of-the-tome" to "Pact of the Tome",
+        )
+
+        // When
+        val actual = THE_VIEW.choices(Pending.OfSystem(ANY_OF_TWO_INVOCATIONS), HOLLIS_CHOSEN).labels()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an invocation has no small print`() {
+        // Given
+        val expected = listOf("srd52:feature/warlock-eldritch-mind" to null, "srd52:feature/warlock-pact-of-the-tome" to null)
+
+        // When
+        val actual = THE_VIEW.choices(Pending.OfSystem(ANY_OF_TWO_INVOCATIONS), HOLLIS_CHOSEN).details()
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
+
+/** A warlock's first invocation: Eldritch Mind or Pact of the Tome. */
+private val ANY_OF_TWO_INVOCATIONS = LevelChoice(
+    ActorId.PLAYER, emptyList(), Level.of(1), CharacterClass.Choice.Invocations(1, emptyList()),
+    listOf(Pick.Invocation(TAKING_ELDRITCH_MIND), Pick.Invocation(TAKING_PACT_OF_THE_TOME)),
+).let { choice -> Decision<DndFrame, DndResume>("dnd5.5e:build:player:1:eldritch-invocations-0", ActorId.PLAYER, "Choose", choice.options, choice) }

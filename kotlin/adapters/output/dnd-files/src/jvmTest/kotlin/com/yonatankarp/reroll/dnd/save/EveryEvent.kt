@@ -3,6 +3,11 @@ package com.yonatankarp.reroll.dnd.save
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.character.CharacterBuild
+import com.yonatankarp.reroll.dnd.character.TAKING_ELDRITCH_MIND
+import com.yonatankarp.reroll.dnd.character.TAKING_PACT_OF_THE_TOME
+import com.yonatankarp.reroll.dnd.character.level
+import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
@@ -18,7 +23,6 @@ import com.yonatankarp.reroll.dnd.state.AttackOutcome
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndEvent.RollReported.Against.Check.Made as CheckMade
 import com.yonatankarp.reroll.dnd.system.SRD_CLERIC
-import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 
@@ -89,9 +93,15 @@ val EVERY_EVENT_AS_FIRST_SAVED: List<DndEvent> = listOf(
 
 /**
  * The events with what they have kept since the first golden save: damage's type, the spell a Reaction cast, the
- * pregen chosen, what a check was made with and for, and the action an attack was made with.
+ * pregen chosen, what a check was made with and for, and the action an attack was made with; and a level taken with
+ * two invocations.
  */
 val EVERY_EVENT_TOLD_SINCE: List<DndEvent> = listOf(
+    DndEvent.CharacterAdvanced(
+        THE_ROGUE,
+        level(AN_INVOKING_DRUID, CharacterBuild.Answer.Invocation(TAKING_ELDRITCH_MIND), CharacterBuild.Answer.Invocation(TAKING_PACT_OF_THE_TOME)),
+        9,
+    ),
     DndEvent.Damaged(PLAYER, 9, critical = true, massive = false, type = DamageType.Necrotic),
     DndEvent.BudgetSpent(PLAYER, Actor.Budget.Part.Reaction, SHIELD.id),
     DndEvent.CharacterChosen(PLAYER, SRD_CLERIC.build, SRD_CLERIC.equipment, 10, SRD_CLERIC.id),

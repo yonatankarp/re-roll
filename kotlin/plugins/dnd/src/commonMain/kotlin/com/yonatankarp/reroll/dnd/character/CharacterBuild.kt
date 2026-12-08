@@ -98,6 +98,9 @@ class CharacterBuild private constructor(
         /** The variant picked of a feature that has them, as Divine Order's Thaumaturge. */
         data class Variant(val variant: Feature.Variant) : Answer
 
+        /** An Eldritch Invocation taken: its feature the character then has. */
+        data class Invocation(val invocation: com.yonatankarp.reroll.dnd.character.Invocation) : Answer
+
         /** The lineage picked of a species that has them, as an elf's Wood Elf: a feature the character then has. */
         data class Lineage(val lineage: Feature) : Answer
 
@@ -189,7 +192,7 @@ class CharacterBuild private constructor(
                 is Answer.Skills -> answer.values
                 is Answer.Expertise -> answer.values
                 is Answer.Abilities, is Answer.Feats, is Answer.Spells, is Answer.Subclass, is Answer.WeaponMastery,
-                is Answer.Variant, is Answer.Lineage, is Answer.SpellAbility,
+                is Answer.Variant, is Answer.Lineage, is Answer.Invocation, is Answer.SpellAbility,
                 -> emptySet()
             }
         }
@@ -201,7 +204,8 @@ class CharacterBuild private constructor(
             when (answer) {
                 is Answer.Expertise -> answer.values
                 is Answer.Skills, is Answer.Abilities, is Answer.Feats, is Answer.Spells, is Answer.Subclass,
-                is Answer.WeaponMastery, is Answer.Variant, is Answer.Lineage, is Answer.SpellAbility,
+                is Answer.WeaponMastery, is Answer.Variant, is Answer.Lineage,
+                is Answer.Invocation, is Answer.SpellAbility,
                 -> emptySet()
             }
         }
@@ -213,7 +217,8 @@ class CharacterBuild private constructor(
             when (answer) {
                 is Answer.Variant -> answer.variant
                 is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Feats, is Answer.Spells,
-                is Answer.Subclass, is Answer.WeaponMastery, is Answer.Lineage, is Answer.SpellAbility,
+                is Answer.Subclass, is Answer.WeaponMastery, is Answer.Lineage,
+                is Answer.Invocation, is Answer.SpellAbility,
                 -> null
             }
         }
@@ -225,7 +230,8 @@ class CharacterBuild private constructor(
             when (answer) {
                 is Answer.Feats -> answer.feats
                 is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Variant, is Answer.Spells,
-                is Answer.Subclass, is Answer.WeaponMastery, is Answer.Lineage, is Answer.SpellAbility,
+                is Answer.Subclass, is Answer.WeaponMastery, is Answer.Lineage,
+                is Answer.Invocation, is Answer.SpellAbility,
                 -> emptyList()
             }
         }
@@ -237,7 +243,7 @@ class CharacterBuild private constructor(
             when (answer) {
                 is Answer.SpellAbility -> answer.ability
                 is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Feats, is Answer.Spells,
-                is Answer.Subclass, is Answer.WeaponMastery, is Answer.Variant, is Answer.Lineage,
+                is Answer.Subclass, is Answer.WeaponMastery, is Answer.Variant, is Answer.Lineage, is Answer.Invocation,
                 -> null
             }
         }
@@ -254,7 +260,7 @@ class CharacterBuild private constructor(
             when (answer) {
                 is Answer.WeaponMastery -> answer.weapons
                 is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Feats, is Answer.Spells,
-                is Answer.Subclass, is Answer.Variant, is Answer.Lineage, is Answer.SpellAbility,
+                is Answer.Subclass, is Answer.Variant, is Answer.Lineage, is Answer.Invocation, is Answer.SpellAbility,
                 -> emptySet()
             }
         }
@@ -312,7 +318,8 @@ class CharacterBuild private constructor(
             when (answer) {
                 is Answer.Spells -> answer.spells
                 is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Feats, is Answer.Subclass,
-                is Answer.WeaponMastery, is Answer.Variant, is Answer.Lineage, is Answer.SpellAbility,
+                is Answer.WeaponMastery, is Answer.Variant, is Answer.Lineage,
+                is Answer.Invocation, is Answer.SpellAbility,
                 ->
                     emptyList()
             }
@@ -387,6 +394,7 @@ class CharacterBuild private constructor(
                     is Answer.Feats -> answer.feats.mapNotNull { it.grant }
                     is Answer.Subclass -> answer.subclass.featuresTo(reached.getValue(characterClass.id))
                     is Answer.Lineage -> listOf(answer.lineage)
+                    is Answer.Invocation -> listOf(answer.invocation.feature)
                     is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Spells,
                     is Answer.WeaponMastery, is Answer.Variant, is Answer.SpellAbility,
                     -> emptyList()
@@ -444,7 +452,8 @@ private fun increases(entry: CharacterBuild.LevelEntry): List<Pair<Map<Ability, 
             is CharacterBuild.Answer.Abilities -> answer.increases to answer.cap.score
             is CharacterBuild.Answer.Skills, is CharacterBuild.Answer.Expertise, is CharacterBuild.Answer.Feats,
             is CharacterBuild.Answer.Spells, is CharacterBuild.Answer.Subclass, is CharacterBuild.Answer.WeaponMastery,
-            is CharacterBuild.Answer.Variant, is CharacterBuild.Answer.Lineage, is CharacterBuild.Answer.SpellAbility,
+            is CharacterBuild.Answer.Variant, is CharacterBuild.Answer.Lineage,
+            is CharacterBuild.Answer.Invocation, is CharacterBuild.Answer.SpellAbility,
             -> null
         }
     }
@@ -519,5 +528,6 @@ private val CharacterBuild.Answer.lineage: Feature?
         is CharacterBuild.Answer.Skills, is CharacterBuild.Answer.Expertise, is CharacterBuild.Answer.Abilities,
         is CharacterBuild.Answer.Feats, is CharacterBuild.Answer.Spells, is CharacterBuild.Answer.Subclass,
         is CharacterBuild.Answer.WeaponMastery, is CharacterBuild.Answer.Variant, is CharacterBuild.Answer.SpellAbility,
+        is CharacterBuild.Answer.Invocation,
         -> null
     }

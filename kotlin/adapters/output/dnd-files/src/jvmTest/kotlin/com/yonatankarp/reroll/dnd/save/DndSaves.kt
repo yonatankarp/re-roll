@@ -7,7 +7,6 @@ import com.yonatankarp.reroll.dnd.system.DndEffect
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.Rulebook
-import com.yonatankarp.reroll.dnd.system.THE_RULEBOOK_WITH_EVERY_SPECIES
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -31,8 +30,11 @@ import com.yonatankarp.reroll.story.state.StoryState
 /** A saved run of D&D. */
 typealias DndSave = Save<DndState, DndFrame, DndResume, DndEffect, DndEvent>
 
-/** The content the saves here are read against: the SRD's pregens, classes, every species and backgrounds. */
-val THE_CONTENT: Rulebook = THE_RULEBOOK_WITH_EVERY_SPECIES
+/**
+ * The content the saves here are read against: the SRD's pregens, classes, every species and backgrounds, and a class
+ * asking for invocations.
+ */
+val THE_CONTENT: Rulebook = THE_RULEBOOK_WITH_INVOCATIONS
 
 /** Saves of D&D runs over [THE_CONTENT], stored in no encoding. */
 val dndSaves = StoredSaves(DndRecords(THE_CONTENT))

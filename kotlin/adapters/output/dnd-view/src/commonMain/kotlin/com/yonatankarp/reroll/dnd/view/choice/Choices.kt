@@ -126,5 +126,7 @@ private val Pick.smallPrint: String?
     get() = when (this) {
         is Pick.Proficiency -> skill.ability.words
         is Pick.Expertise -> skill.ability.words
-        is Pick.Subclass, is Pick.LearnedSpell, is Pick.Mastery, is Pick.FightingStyle, is Pick.Variant -> null
+        is Pick.Subclass, is Pick.LearnedSpell, is Pick.Mastery, is Pick.FightingStyle, is Pick.Variant,
+        is Pick.Invocation,
+        -> null
     }

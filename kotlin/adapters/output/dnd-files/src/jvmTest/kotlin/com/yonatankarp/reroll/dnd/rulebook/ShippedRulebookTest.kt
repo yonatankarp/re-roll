@@ -35,6 +35,7 @@ class ShippedRulebookTest {
                     is CharacterBuild.Answer.Skills, is CharacterBuild.Answer.Expertise, is CharacterBuild.Answer.Abilities,
                     is CharacterBuild.Answer.Feats, is CharacterBuild.Answer.Subclass, is CharacterBuild.Answer.WeaponMastery,
                     is CharacterBuild.Answer.Variant, is CharacterBuild.Answer.Lineage, is CharacterBuild.Answer.SpellAbility,
+                    is CharacterBuild.Answer.Invocation,
                     -> true
                 }
             }.map(::seen)
@@ -96,6 +97,7 @@ class ShippedRulebookTest {
                     is CharacterBuild.Answer.Skills, is CharacterBuild.Answer.Expertise, is CharacterBuild.Answer.Abilities,
                     is CharacterBuild.Answer.Feats, is CharacterBuild.Answer.Subclass, is CharacterBuild.Answer.WeaponMastery,
                     is CharacterBuild.Answer.Variant, is CharacterBuild.Answer.Lineage, is CharacterBuild.Answer.SpellAbility,
+                    is CharacterBuild.Answer.Invocation,
                     -> emptyList()
                 }
             }
@@ -121,6 +123,7 @@ class ShippedRulebookTest {
                     is Pick.LearnedSpell -> pick.spell.id.toString()
                     is Pick.Subclass, is Pick.Proficiency, is Pick.Expertise, is Pick.Mastery, is Pick.FightingStyle,
                     is Pick.Variant,
+                    is Pick.Invocation,
                     -> pick.toString()
                 }
             }

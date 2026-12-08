@@ -15,8 +15,8 @@ import com.yonatankarp.reroll.dnd.view.words.words
 /** The words for what a character picks as it is made or goes up a level, and for each change made on the sheet. */
 internal class BuildWords(private val names: Names) {
     /**
-     * A subclass, a spell with its level unless a cantrip, marked when the rules don't cast it, a skill, a weapon, a feat
-     * or a feature's variant.
+     * A subclass, a spell with its level unless a cantrip, marked when the rules don't cast it, a skill, a weapon, a feat,
+     * a feature's variant, or an invocation.
      */
     fun of(pick: Pick): String = when (pick) {
         is Pick.Subclass -> pick.subclass.name
@@ -31,6 +31,7 @@ internal class BuildWords(private val names: Names) {
         is Pick.Mastery -> names.nameOf(pick.weapon)
         is Pick.FightingStyle -> names.nameOf(pick.feat.id.content)
         is Pick.Variant -> pick.variant.name
+        is Pick.Invocation -> pick.invocation.feature.name
     }
 
     /** A skill, a lineage, an origin feat, or the ability a character casts its spells with. */

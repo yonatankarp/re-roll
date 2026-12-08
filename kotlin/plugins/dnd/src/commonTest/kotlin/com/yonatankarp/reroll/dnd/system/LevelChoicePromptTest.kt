@@ -2,7 +2,10 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.character.CharacterClass
+import com.yonatankarp.reroll.dnd.character.MAGICIAN_CANTRIP
 import com.yonatankarp.reroll.dnd.character.Pick
+import com.yonatankarp.reroll.dnd.character.TAKING_ELDRITCH_MIND
+import com.yonatankarp.reroll.dnd.character.TOME_CANTRIPS
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
 import com.yonatankarp.reroll.dnd.feature.DIVINE_ORDER
@@ -10,7 +13,9 @@ import com.yonatankarp.reroll.dnd.feature.PROTECTOR
 import com.yonatankarp.reroll.dnd.feature.THAUMATURGE
 import com.yonatankarp.reroll.dnd.feature.TWO_WEAPON_FIGHTING
 import com.yonatankarp.reroll.dnd.progression.Level
+import com.yonatankarp.reroll.dnd.spellcasting.BLESS
 import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT
+import com.yonatankarp.reroll.dnd.spellcasting.LIGHT
 import com.yonatankarp.reroll.dnd.spellcasting.MAGE_HAND
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -117,6 +122,67 @@ class LevelChoicePromptTest {
 
         // When
         val actual = askedAt(CharacterClass.Choice.Cantrips(1), listOf(Pick.LearnedSpell(MAGE_HAND))).options
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an invocation is asked for as an option`() {
+        // Given
+        val expected = "Choose an option."
+
+        // When
+        val actual = askedAt(CharacterClass.Choice.Invocations(1, emptyList()), listOf(Pick.Invocation(TAKING_ELDRITCH_MIND))).prompt
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an invocation is offered under its feature's id, named for it`() {
+        // Given
+        val expected = listOf(Option(Option.Id("srd52:feature/warlock-eldritch-mind"), "Eldritch Mind"))
+
+        // When
+        val actual = askedAt(CharacterClass.Choice.Invocations(1, emptyList()), listOf(Pick.Invocation(TAKING_ELDRITCH_MIND))).options
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the magician's cantrip is told apart from the level's own cantrips by its key`() {
+        // Given
+        val expected = "dnd5.5e:build:player:2:variant:srd52:feature/primal-order:magician-cantrip-0"
+
+        // When
+        val actual = askedAt(MAGICIAN_CANTRIP, listOf(Pick.LearnedSpell(FIRE_BOLT))).key
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the book of shadows' cantrips are asked for as cantrips`() {
+        // Given
+        val expected = "Choose a cantrip (1 of 3)."
+
+        // When
+        val actual = askedAt(TOME_CANTRIPS, listOf(Pick.LearnedSpell(FIRE_BOLT))).prompt
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `spells of a feature's list with a level among them are asked for as spells`() {
+        // Given
+        val rituals = CharacterClass.Choice.SpellsFrom("eldritch-invocations:srd52:feature/warlock-pact-of-the-tome-tome-rituals", 2, listOf(LIGHT, BLESS))
+        val expected = "Choose a spell (1 of 2)."
+
+        // When
+        val actual = askedAt(rituals, listOf(Pick.LearnedSpell(BLESS))).prompt
 
         // Then
         assertEquals(expected, actual)

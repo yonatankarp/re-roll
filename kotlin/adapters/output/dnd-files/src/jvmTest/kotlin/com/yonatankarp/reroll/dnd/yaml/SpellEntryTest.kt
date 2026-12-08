@@ -137,4 +137,28 @@ class SpellEntryTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a spell with the ritual tag is read so, and casting it as a ritual is told`() {
+        // Given
+        val expected = true to listOf(NotPlayedYet("ritual", "ritual"))
+
+        // When
+        val actual = aSpellWith("level: 1, duration: instantaneous, ritual: true").let { it.ritual to it.notPlayed.filter { told -> told.at == "ritual" } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a spell without the ritual tag is read so`() {
+        // Given
+        val expected = false
+
+        // When
+        val actual = aSpellWith("level: 1, duration: instantaneous").ritual
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

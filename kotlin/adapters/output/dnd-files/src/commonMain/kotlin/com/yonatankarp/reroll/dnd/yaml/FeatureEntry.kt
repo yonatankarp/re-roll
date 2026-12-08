@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.character.Invocation
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.progression.Level
@@ -8,8 +9,9 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 /**
  * A feature as its file holds it: its [name], what it does all the time, the [uses] it counts, if any, the ways it can
  * be used on a turn and the variants a character picks one of, by their ids, each in the order written, the spells it
- * always gives from each level, by id, whether it [follows] another feature's pick, so asks for none of its own, and its
- * rules [text].
+ * always gives from each level, by id, whether it [follows] another feature's pick, so asks for none of its own, its
+ * rules [text], whether its content only [tells] what it does, what a character needs to take it as a class's option,
+ * what taking it [asks] besides, and what picking each variant asks, by the variant's id.
  */
 class FeatureEntry(
     override val id: ContentId,
@@ -22,7 +24,15 @@ class FeatureEntry(
     spells: Map<Level, List<ContentId>>,
     val follows: Boolean,
     val text: String,
+    val tells: Boolean,
+    val prerequisite: Invocation.Prerequisite,
+    asks: List<SpellChoice>,
+    variantAsks: Map<String, List<SpellChoice>>,
 ) : DndEntry {
+    val asks: List<SpellChoice> = asks.toList()
+
+    val variantAsks: Map<String, List<SpellChoice>> = variantAsks.mapValues { (_, choices) -> choices.toList() }
+
     val passives: List<Passive> = passives.toList()
 
     val activations: List<Feature.Activation> = activations.toList()

@@ -127,15 +127,19 @@ classDiagram
     }
     class `FeatureEntry` {
         +activations: List#lt;Feature.Activation#gt;
+        +asks: List#lt;SpellChoice#gt;
         +follows: Boolean
         +id: ContentId
         +name: String
         +passives: List#lt;Passive#gt;
+        +prerequisite: Invocation.Prerequisite
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
         +spells: Map#lt;Level, List#lt;ContentId#gt;#gt;
+        +tells: Boolean
         +text: String
         +uses: Feature.Uses?
+        +variantAsks: Map#lt;String, List#lt;SpellChoice#gt;#gt;
         +variants: Map#lt;String, Feature.Variant#gt;
     }
     class `Found` {
@@ -388,6 +392,13 @@ classDiagram
         +diceAlone(amount: Yaml) DiceExpression?
         +diceAndSpellcastingModifier(amount: Yaml) DiceExpression?
     }
+    class `SpellChoice` {
+        +count: Int
+        +id: String
+        +list: ContentId?
+        +most: Spell.Level
+        +ritual: Boolean
+    }
     class `SpellEntry` {
         +acts: Boolean
         +classes: List#lt;ContentId#gt;
@@ -396,6 +407,7 @@ classDiagram
         +name: String
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
+        +ritual: Boolean
         +spell: Spell?
         +text: String
     }
@@ -547,6 +559,7 @@ classDiagram
     `EquipmentEntry` *-- `EquipmentEntry.Gear` : gear
     `FeatEntry` *-- `FeatEntry.Category` : category
     `FeatEntry` --> `OriginQuestion` : questions
+    `FeatureEntry` --> `SpellChoice` : asks, variantAsks
     `Gold` --> `Found` : price
     `Keys` --> `Found` : found
     `Part.Lasting` --> `Given` : modifier

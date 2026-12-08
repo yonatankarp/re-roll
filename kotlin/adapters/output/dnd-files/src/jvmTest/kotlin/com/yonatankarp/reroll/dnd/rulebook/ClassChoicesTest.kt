@@ -33,6 +33,7 @@ class ClassChoicesTest {
         is CharacterClass.Choice.Variant -> "variant ${choice.feature.id}"
         is CharacterClass.Choice.Skills, is CharacterClass.Choice.Expertise, is CharacterClass.Choice.Cantrips,
         is CharacterClass.Choice.Spells, is CharacterClass.Choice.WeaponMastery, CharacterClass.Choice.Subclass,
+        is CharacterClass.Choice.Invocations, is CharacterClass.Choice.SpellsFrom,
         -> choice.toString()
     }
 

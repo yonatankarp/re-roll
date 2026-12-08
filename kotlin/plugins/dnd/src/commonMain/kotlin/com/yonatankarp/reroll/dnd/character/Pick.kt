@@ -39,4 +39,8 @@ sealed interface Pick {
     data class Variant(val variant: Feature.Variant) : Pick {
         override val answer: CharacterBuild.Answer get() = CharacterBuild.Answer.Variant(variant)
     }
+
+    data class Invocation(val invocation: com.yonatankarp.reroll.dnd.character.Invocation) : Pick {
+        override val answer: CharacterBuild.Answer get() = CharacterBuild.Answer.Invocation(invocation)
+    }
 }

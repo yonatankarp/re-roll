@@ -8,9 +8,9 @@ import com.yonatankarp.reroll.dnd.character.OriginPick
 import com.yonatankarp.reroll.dnd.character.Pick
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.system.Rulebook
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.save.record.Fields
 import com.yonatankarp.reroll.save.record.Fields.Item
-import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.save.record.Stored
 
 /**
@@ -62,6 +62,7 @@ internal class BuildRecords(private val rulebook: Rulebook) {
         is CharacterBuild.Answer.Feats -> tagged("feats", "feats" to texts(answer.feats.map { it.id }))
         is CharacterBuild.Answer.Variant -> tagged("variant", *variant(answer.variant))
         is CharacterBuild.Answer.Lineage -> tagged("lineage", "lineage" to answer.lineage.id.toString().stored)
+        is CharacterBuild.Answer.Invocation -> tagged("invocation", "feature" to answer.invocation.feature.id.toString().stored)
         is CharacterBuild.Answer.SpellAbility -> tagged("spellAbility", "ability" to answer.ability.name.stored)
         is CharacterBuild.Answer.WeaponMastery -> tagged("weaponMastery", "weapons" to texts(answer.weapons))
         is CharacterBuild.Answer.Abilities ->
@@ -77,6 +78,7 @@ internal class BuildRecords(private val rulebook: Rulebook) {
         is Pick.Mastery -> tagged("mastery", "weapon" to pick.weapon.toString().stored)
         is Pick.FightingStyle -> tagged("fightingStyle", "feat" to pick.feat.id.toString().stored)
         is Pick.Variant -> tagged("variant", *variant(pick.variant))
+        is Pick.Invocation -> tagged("invocation", "feature" to pick.invocation.feature.id.toString().stored)
     }
 
     fun pick(fields: Fields): Pick = fields.oneOf(picks)
@@ -99,6 +101,7 @@ internal class BuildRecords(private val rulebook: Rulebook) {
         "mastery" to { fields -> Pick.Mastery(fields.value("weapon", ContentId::parse)) },
         "fightingStyle" to { fields -> Pick.FightingStyle(fields.value("feat", picked::feat)) },
         "variant" to { fields -> Pick.Variant(fields.variant()) },
+        "invocation" to { fields -> Pick.Invocation(fields.value("feature", picked::invocation)) },
     )
 
     private val originPicks: Map<String, (Fields) -> OriginPick> = mapOf(
@@ -127,6 +130,7 @@ internal class BuildRecords(private val rulebook: Rulebook) {
         "feats" to { fields -> CharacterBuild.Answer.Feats(fields.list("feats", Item.value(picked::feat))) },
         "variant" to { fields -> CharacterBuild.Answer.Variant(fields.variant()) },
         "lineage" to { fields -> CharacterBuild.Answer.Lineage(fields.value("lineage", picked::lineage)) },
+        "invocation" to { fields -> CharacterBuild.Answer.Invocation(fields.value("feature", picked::invocation)) },
         "spellAbility" to { fields -> CharacterBuild.Answer.SpellAbility(fields.value("ability", ::ability)) },
         "weaponMastery" to { fields ->
             CharacterBuild.Answer.WeaponMastery(fields.list("weapons", Item.value(ContentId::parse)).toSet())

@@ -26,6 +26,7 @@ class ShippedLevelOffersTest {
                     is Pick.LearnedSpell -> pick.spell.id.toString()
                     is Pick.Subclass, is Pick.Proficiency, is Pick.Expertise, is Pick.Mastery, is Pick.FightingStyle,
                     is Pick.Variant,
+                    is Pick.Invocation,
                     -> pick.toString()
                 }
             }

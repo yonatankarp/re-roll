@@ -67,5 +67,6 @@ private fun subclassOf(answer: CharacterBuild.Answer): String? = when (answer) {
     is CharacterBuild.Answer.Skills, is CharacterBuild.Answer.Expertise, is CharacterBuild.Answer.Abilities,
     is CharacterBuild.Answer.Feats, is CharacterBuild.Answer.Spells, is CharacterBuild.Answer.WeaponMastery,
     is CharacterBuild.Answer.Variant, is CharacterBuild.Answer.Lineage, is CharacterBuild.Answer.SpellAbility,
+    is CharacterBuild.Answer.Invocation,
     -> null
 }

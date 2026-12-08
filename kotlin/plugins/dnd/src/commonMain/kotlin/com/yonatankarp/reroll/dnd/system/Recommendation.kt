@@ -106,7 +106,8 @@ internal fun Rulebook.recommendedBackground(characterClass: CharacterClass): Bac
 /**
  * The pick a new hero starts on for what [ahead] offers, the first of equals: a weapon the class would start with
  * first, in the order it would take them; a spell or feat a newcomer gets the most from; a skill of an ability the
- * class needs more, then one a newcomer uses more; anything else, the first offered.
+ * class needs more, then one a newcomer uses more; an invocation whose content plays more than it tells; anything else,
+ * the first offered.
  */
 internal fun Rulebook.recommended(ahead: PickAhead, characterClass: CharacterClass): Pick {
     val gear by lazy { startingGear(characterClass, ahead.character.abilities) }
@@ -117,6 +118,7 @@ internal fun Rulebook.recommended(ahead: PickAhead, characterClass: CharacterCla
         is Pick.FightingStyle -> FEAT_ORDER.rankOf(pick.feat.id.name)
         is Pick.Proficiency -> skill(pick.skill)
         is Pick.Expertise -> skill(pick.skill)
+        is Pick.Invocation -> if (pick.invocation.tells) 1 else 0
         is Pick.Subclass, is Pick.Variant -> 0
     }
     return ahead.picks.minBy(::rank)

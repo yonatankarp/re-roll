@@ -167,9 +167,55 @@ class CharacterClass(
             override fun toString(): String = "FightingStyle(${feats.map { it.id }})"
         }
 
-        /** One of the [feature]'s variants the character hasn't picked, as Divine Order's Protector. */
-        data class Variant(val feature: Feature) : Choice {
+        /**
+         * One of the [feature]'s variants the character hasn't picked, as Divine Order's Protector, and what picking
+         * each [asks] besides, as Primal Order's Magician an extra cantrip.
+         */
+        class Variant(val feature: Feature, asks: Map<Feature.Variant, List<Choice>> = emptyMap()) : Choice {
+            val asks: Map<Feature.Variant, List<Choice>> = asks.mapValues { (_, choices) -> choices.toList() }
+
             override val count: Int get() = 1
+
+            override fun equals(other: Any?): Boolean = other is Variant && other.feature == feature && other.asks == asks
+
+            override fun hashCode(): Int = listOf(feature, asks).hashCode()
+
+            override fun toString(): String = "Variant(${feature.id})"
+        }
+
+        /** Eldritch Invocations of [from] the character hasn't taken and meets the prerequisite of. */
+        class Invocations(override val count: Int, from: List<Invocation>) : Choice {
+            val from: List<Invocation> = from.toList()
+
+            init {
+                require(count >= 1) { "A choice asks at least one pick, not $count" }
+            }
+
+            override fun equals(other: Any?): Boolean = other is Invocations && other.count == count && other.from == from
+
+            override fun hashCode(): Int = listOf(count, from).hashCode()
+
+            override fun toString(): String = "Invocations($count of ${from.size})"
+        }
+
+        /**
+         * Spells of [from] the character hasn't learned, a list a feature's pick gives, as the Magician's Druid cantrip
+         * or the Book of Shadows' cantrips and rituals of any class's list; told apart from the level's other choices
+         * by its [id].
+         */
+        class SpellsFrom(val id: String, override val count: Int, from: List<ListedSpell>) : Choice {
+            val from: List<ListedSpell> = from.toList()
+
+            init {
+                require(count >= 1) { "A choice asks at least one pick, not $count" }
+            }
+
+            override fun equals(other: Any?): Boolean =
+                other is SpellsFrom && other.id == id && other.count == count && other.from == from
+
+            override fun hashCode(): Int = listOf(id, count, from).hashCode()
+
+            override fun toString(): String = "SpellsFrom($id, $count of ${from.size})"
         }
     }
 

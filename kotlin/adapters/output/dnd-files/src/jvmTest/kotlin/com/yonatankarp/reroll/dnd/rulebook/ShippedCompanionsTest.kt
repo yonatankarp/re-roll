@@ -41,6 +41,7 @@ class ShippedCompanionsTest {
                 is CharacterBuild.Answer.Skills, is CharacterBuild.Answer.Expertise, is CharacterBuild.Answer.Abilities,
                 is CharacterBuild.Answer.Feats, is CharacterBuild.Answer.Subclass, is CharacterBuild.Answer.WeaponMastery,
                 is CharacterBuild.Answer.Variant, is CharacterBuild.Answer.Lineage, is CharacterBuild.Answer.SpellAbility,
+                is CharacterBuild.Answer.Invocation,
                 -> emptyList()
             }
         }
@@ -61,6 +62,7 @@ class ShippedCompanionsTest {
                 is CharacterBuild.Answer.Skills, is CharacterBuild.Answer.Expertise, is CharacterBuild.Answer.Abilities,
                 is CharacterBuild.Answer.Feats, is CharacterBuild.Answer.Subclass, is CharacterBuild.Answer.Spells,
                 is CharacterBuild.Answer.Variant, is CharacterBuild.Answer.Lineage, is CharacterBuild.Answer.SpellAbility,
+                is CharacterBuild.Answer.Invocation,
                 -> emptyList()
             }
         }

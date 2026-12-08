@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.character.CharacterClass
+import com.yonatankarp.reroll.dnd.character.MAGICIAN_CANTRIP
 import com.yonatankarp.reroll.dnd.character.Pick
 import com.yonatankarp.reroll.dnd.character.WIZARD
 import com.yonatankarp.reroll.dnd.character.buildOf
@@ -43,6 +44,18 @@ class CompanionSpellPolicyTest {
 
         // When
         val actual = pickFor(CharacterClass.Choice.Spells(1))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a companion learns a spell of a feature's own list among those that act`() {
+        // Given
+        val expected = Pick.LearnedSpell(RAY_OF_FROST)
+
+        // When
+        val actual = pickFor(MAGICIAN_CANTRIP)
 
         // Then
         assertEquals(expected, actual)

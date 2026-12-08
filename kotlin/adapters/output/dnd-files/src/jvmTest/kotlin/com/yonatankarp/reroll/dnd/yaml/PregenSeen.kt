@@ -12,6 +12,7 @@ fun seen(answer: CharacterBuild.Answer): String = when (answer) {
     is CharacterBuild.Answer.Variant -> "variant ${answer.variant.name}"
     is CharacterBuild.Answer.Subclass -> "subclass ${answer.subclass.id}"
     is CharacterBuild.Answer.Lineage -> "lineage ${answer.lineage.name}"
+    is CharacterBuild.Answer.Invocation -> "invocation ${answer.invocation.feature.id}"
     is CharacterBuild.Answer.SpellAbility -> "spell ability ${answer.ability}"
     is CharacterBuild.Answer.Abilities -> "abilities ${answer.increases}"
 }

@@ -5660,6 +5660,45 @@ Mutation (D30h): `d30h/mutate-dnd-d30h.py` (`mutants-d30h-{1,2,3}.out`), 26 and 
 `AskedBetweenFightsTest`, `LevelChoicesTest` and `RecordedSmallPrintTest`. 25 were killed. The survivor is equivalent:
 the price worded by `Coins.toString()`, which counts coins out the same way.
 
+D30i, the Druid's Magician cantrip and the Warlock's Eldritch Invocations (as built, 2026-12-08). It closes D30d's
+gaps 2 and 3. Oracles in `<scratchpad>/d30i/`: `oracle-dnd-d30i-companion.ts` (`ts-companion.out`, every draw and
+first-level answer of `companion-0` to `-199`), `oracle-dnd-d30i-steps.ts` (`oracle-dnd-d30i-steps-{druid,warlock}.out`,
+and `oracle-dnd-d30i-companion-{14,61}.out` with `companion-14`'s and `companion-61`'s picks forced: each step's offer).
+- A level gaining a scaling key named for invocations (the Warlock's `eldritchInvocations`) asks
+  `CharacterClass.Choice.Invocations`, after the weapons mastered and before the cantrips, as the old game did. Its
+  options are the class's plugin's features named `<class>-...` that no level of the class or its subclasses grants, but
+  `...-options`, in content order: `Invocation` (feature, prerequisite, whether the content only tells, what taking it
+  asks). Offered: those not taken whose prerequisite is met (class level, features taken, a known cantrip that deals
+  damage or that does so with an attack roll). A companion prefers those whose `automation` isn't `text`; so does the
+  hero's sheet. Taken, `Answer.Invocation` gives the character the feature.
+- What a pick asks besides is asked after the level's own choices, invocations' first, then variants', as the old game's
+  option and variant choices: `Choice.SpellsFrom` (an id telling it apart, a count, the spells it offers). The
+  Magician's cantrip is of the Druid list; Pact of the Tome's three cantrips and two level-1 rituals are of every list,
+  the first spell of each name, in content order. Offers put those that act first; a companion draws among those that
+  act. `Choice.Variant` now holds what each of its variants asks. Spells read the Ritual tag (`SpellEntry.ritual`), and
+  features read `prerequisite`, `automation` as telling, and `spells` choices of a feature and of its variants (a
+  `swap` is told and the spells still asked; any other kind of choice, or spells chosen another way, is told and not
+  asked).
+- Saves: new record kinds `invocation` (an answer and a pick, by feature), `invocations` and `spellsFrom` (choices, by
+  ids); a variant choice is read back with what its variants ask. The golden JSON gains them only (`RESUMES_ASKED_SINCE`
+  and a level taken with two invocations in `EVERY_EVENT_TOLD_SINCE`); the first golden save reads as before.
+- Measured: companions made from `companion-0` to `-199` draw as the old game in 180 of 200 (151 before), with the same
+  first-level answers in all 180; all druids and warlocks match. The 20 left are D30d's rogues (its deliberate Expertise
+  difference). Smart parity, 200 runs from `bot-0` (D30c's driver): Story 106, Normal 106 (105 before), Hard 106 match
+  step for step. Defeats, 200 smart runs (`d30i/kt-bot-report.out`): Story 0, Normal 2 (1%), Hard 8 (4%), no failures.
+- Deliberate differences. A cantrip the rules don't cast (a `StorySpell`) never meets a cantrip prerequisite, since what
+  it does isn't known here; the old game read its activation. This matters from level 2 on (Agonizing Blast, Eldritch
+  Spear, Repelling Blast).
+- Owed: what the level-1 invocations do is told, not played (Armor of Shadows' AC formula, Eldritch Mind's advantage on
+  Concentration, Pact of the Blade's weapon, Pact of the Chain's familiar and its attack), so taking one changes nothing
+  in a fight and offers no turn option. Picks changed after a rest (the Tome's `shortRest`, the class's `options:
+  levelUp`), Lessons of the First Ones' origin feat, the Sorcerer's Metamagic and other option keys the old game read
+  (`maneuvers`, `metamagic`), and variants granted by a subclass level are not asked yet.
+- Mutation: `d30i/mutate-dnd-d30i.py` (`mutants-d30i-{1,2,3,4}.out`), 48 and a control against the slice's own test
+  classes; all 48 killed, after five new tests for the first round's survivors (a level too low with the cantrip known,
+  a levelled spell meeting no cantrip prerequisite, a spell learned not offered again, a damage cantrip prerequisite
+  read, two invocations in one saved level, the sheet's start on an invocation).
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

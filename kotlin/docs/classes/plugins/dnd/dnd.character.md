@@ -94,6 +94,10 @@ classDiagram
     class `CharacterBuild.Answer.Feats` {
         +feats: List#lt;Feat#gt;
     }
+    class `CharacterBuild.Answer.Invocation` {
+        <<data>>
+        +invocation: Invocation
+    }
     class `CharacterBuild.Answer.Lineage` {
         <<data>>
         +lineage: Feature
@@ -190,6 +194,10 @@ classDiagram
         +count: Int
         +feats: List#lt;Feat#gt;
     }
+    class `CharacterClass.Choice.Invocations` {
+        +count: Int
+        +from: List#lt;Invocation#gt;
+    }
     class `CharacterClass.Choice.Skills` {
         +count: Int
         +from: List#lt;Skill#gt;
@@ -198,12 +206,17 @@ classDiagram
         <<data>>
         +count: Int
     }
+    class `CharacterClass.Choice.SpellsFrom` {
+        +count: Int
+        +from: List#lt;ListedSpell#gt;
+        +id: String
+    }
     class `CharacterClass.Choice.Subclass` {
         <<data object>>
         +count: Int
     }
     class `CharacterClass.Choice.Variant` {
-        <<data>>
+        +asks: Map#lt;Feature.Variant, List#lt;CharacterClass.Choice#gt;#gt;
         +count: Int
         +feature: Feature
     }
@@ -220,6 +233,25 @@ classDiagram
         D12
         +die: Die
         +fixedValue: Int
+    }
+    class `Invocation` {
+        +asks: List#lt;CharacterClass.Choice#gt;
+        +feature: Feature
+        +prerequisite: Invocation.Prerequisite
+        +tells: Boolean
+    }
+    class `Invocation.Prerequisite` {
+        +NONE: Invocation.Prerequisite$
+        +cantrip: Invocation.Prerequisite.Cantrip?
+        +features: Set#lt;Feature.Id#gt;
+        +level: Level?
+        +metBy(classLevel: Level, had: Set#lt;Feature.Id#gt;, known: List#lt;ListedSpell#gt;) Boolean
+    }
+    class `Invocation.Prerequisite.Cantrip` {
+        <<enum>>
+        Damage
+        Attack
+        +isMetBy(spell: ListedSpell) Boolean
     }
     class `OriginPick` {
         <<sealed interface>>
@@ -258,6 +290,11 @@ classDiagram
         <<data>>
         +answer: CharacterBuild.Answer
         +feat: Feat
+    }
+    class `Pick.Invocation` {
+        <<data>>
+        +answer: CharacterBuild.Answer
+        +invocation: Invocation
     }
     class `Pick.LearnedSpell` {
         <<data>>
@@ -309,6 +346,7 @@ classDiagram
     `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Abilities`
     `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Expertise`
     `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Feats`
+    `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Invocation`
     `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Lineage`
     `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.Skills`
     `CharacterBuild.Answer` <|.. `CharacterBuild.Answer.SpellAbility`
@@ -326,7 +364,9 @@ classDiagram
     `CharacterClass.Choice` <|.. `CharacterClass.Choice.Cantrips`
     `CharacterClass.Choice` <|.. `CharacterClass.Choice.Expertise`
     `CharacterClass.Choice` <|.. `CharacterClass.Choice.FightingStyle`
+    `CharacterClass.Choice` <|.. `CharacterClass.Choice.Invocations`
     `CharacterClass.Choice` <|.. `CharacterClass.Choice.Skills`
+    `CharacterClass.Choice` <|.. `CharacterClass.Choice.SpellsFrom`
     `CharacterClass.Choice` <|.. `CharacterClass.Choice.Spells`
     `CharacterClass.Choice` <|.. `CharacterClass.Choice.Subclass`
     `CharacterClass.Choice` <|.. `CharacterClass.Choice.Variant`
@@ -337,12 +377,14 @@ classDiagram
     `OriginPick` <|.. `OriginPick.SpellAbility`
     `Pick` <|.. `Pick.Expertise`
     `Pick` <|.. `Pick.FightingStyle`
+    `Pick` <|.. `Pick.Invocation`
     `Pick` <|.. `Pick.LearnedSpell`
     `Pick` <|.. `Pick.Mastery`
     `Pick` <|.. `Pick.Proficiency`
     `Pick` <|.. `Pick.Subclass`
     `Pick` <|.. `Pick.Variant`
     `CharacterBuild.Answer.Abilities` *-- `CharacterBuild.Answer.Abilities.Cap` : cap
+    `CharacterBuild.Answer.Invocation` --> `Invocation` : invocation
     `CharacterBuild.Answer.Subclass` --> `Subclass` : subclass
     `CharacterBuild.Finding.NoLevelData` ..> `CharacterClass` : characterClass
     `CharacterBuild.LevelEntry` --> `CharacterBuild.Answer` : answers
@@ -355,10 +397,15 @@ classDiagram
     `CharacterBuild` --> `CharacterClass` : classes, lastClass
     `CharacterBuild` --> `Species` : species
     `CharacterBuild` ..> `CharacterClass` : classLevels
+    `CharacterClass.Choice.Invocations` --> `Invocation` : from
+    `CharacterClass.Choice.Variant` --> `CharacterClass.Choice` : asks
     `CharacterClass` *-- `CharacterClass.Choice` : choices
     `CharacterClass` *-- `CharacterClass.HitDie` : hitDie
     `CharacterClass` --> `Subclass` : subclasses
     `Character` --> `CharacterBuild` : build
+    `Invocation.Prerequisite` *-- `Invocation.Prerequisite.Cantrip` : cantrip
+    `Invocation` *-- `Invocation.Prerequisite` : prerequisite
+    `Invocation` --> `CharacterClass.Choice` : asks
     `OriginPick.Lineage` --> `CharacterBuild.Answer` : answer
     `OriginPick.OriginFeat` --> `CharacterBuild.Answer` : answer
     `OriginPick.Proficiency` --> `CharacterBuild.Answer` : answer
@@ -366,6 +413,8 @@ classDiagram
     `OriginPick` --> `CharacterBuild.Answer` : answer
     `Pick.Expertise` --> `CharacterBuild.Answer` : answer
     `Pick.FightingStyle` --> `CharacterBuild.Answer` : answer
+    `Pick.Invocation` --> `CharacterBuild.Answer` : answer
+    `Pick.Invocation` --> `Invocation` : invocation
     `Pick.LearnedSpell` --> `CharacterBuild.Answer` : answer
     `Pick.Mastery` --> `CharacterBuild.Answer` : answer
     `Pick.Proficiency` --> `CharacterBuild.Answer` : answer

@@ -66,6 +66,8 @@ internal val CharacterClass.Choice.key: String
         is CharacterClass.Choice.WeaponMastery -> "weapon-mastery"
         is CharacterClass.Choice.FightingStyle -> "fighting-style"
         is CharacterClass.Choice.Variant -> "variant:${feature.id}"
+        is CharacterClass.Choice.Invocations -> "eldritch-invocations"
+        is CharacterClass.Choice.SpellsFrom -> id
     }
 
 private val CharacterClass.Choice.what: String
@@ -77,9 +79,11 @@ private val CharacterClass.Choice.what: String
         is CharacterClass.Choice.WeaponMastery -> "a weapon to master"
         is CharacterClass.Choice.FightingStyle -> "a feat"
         is CharacterClass.Choice.Variant -> "an option for ${feature.name}"
+        is CharacterClass.Choice.Invocations -> "an option"
+        is CharacterClass.Choice.SpellsFrom -> if (from.all { it.level.isCantrip }) "a cantrip" else "a spell"
     }
 
-/** A subclass by its id and name, a spell by its id and level, marked when learned for the story only, a skill by its name, a weapon, a feat and a variant. */
+/** A subclass by its id and name, a spell by its id and level, marked when learned for the story only, a skill by its name, a weapon, a feat, a variant and an invocation by its feature's id and name. */
 internal val Pick.option: Option
     get() = when (this) {
         is Pick.Subclass -> Option(Option.Id(subclass.id.toString()), subclass.name)
@@ -89,6 +93,7 @@ internal val Pick.option: Option
         is Pick.Mastery -> Option(Option.Id(weapon.toString()), weapon.toString())
         is Pick.FightingStyle -> Option(Option.Id(feat.id.toString()), feat.grant?.name ?: feat.id.toString())
         is Pick.Variant -> Option(Option.Id(variant.name), variant.name)
+        is Pick.Invocation -> Option(Option.Id(invocation.feature.id.toString()), invocation.feature.name)
     }
 
 private val ListedSpell.label: String

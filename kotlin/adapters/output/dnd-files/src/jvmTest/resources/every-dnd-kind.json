@@ -6020,6 +6020,151 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-23",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:levelChoice",
+                                "actor": "player",
+                                "answered": [
+                                    {
+                                        "is": "skills",
+                                        "skills": [
+                                            "Insight"
+                                        ]
+                                    }
+                                ],
+                                "level": 1,
+                                "choice": {
+                                    "is": "invocations",
+                                    "count": 1,
+                                    "from": [
+                                        "srd52:feature/warlock-eldritch-mind",
+                                        "srd52:feature/warlock-pact-of-the-tome"
+                                    ]
+                                },
+                                "picks": [
+                                    {
+                                        "is": "invocation",
+                                        "feature": "srd52:feature/warlock-pact-of-the-tome"
+                                    },
+                                    {
+                                        "is": "learnedSpell",
+                                        "spell": "srd52:spell/ray-of-frost"
+                                    }
+                                ],
+                                "nth": 0
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-24",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:levelChoice",
+                                "actor": "player",
+                                "answered": [
+                                    {
+                                        "is": "skills",
+                                        "skills": [
+                                            "Insight"
+                                        ]
+                                    }
+                                ],
+                                "level": 1,
+                                "choice": {
+                                    "is": "variant",
+                                    "feature": "srd52:feature/primal-order"
+                                },
+                                "picks": [
+                                    {
+                                        "is": "invocation",
+                                        "feature": "srd52:feature/warlock-pact-of-the-tome"
+                                    },
+                                    {
+                                        "is": "learnedSpell",
+                                        "spell": "srd52:spell/ray-of-frost"
+                                    }
+                                ],
+                                "nth": 0
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-25",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:levelChoice",
+                                "actor": "player",
+                                "answered": [
+                                    {
+                                        "is": "skills",
+                                        "skills": [
+                                            "Insight"
+                                        ]
+                                    }
+                                ],
+                                "level": 1,
+                                "choice": {
+                                    "is": "spellsFrom",
+                                    "id": "eldritch-invocations:srd52:feature/warlock-pact-of-the-tome-tome-cantrips",
+                                    "count": 3,
+                                    "from": [
+                                        "srd52:spell/light",
+                                        "srd52:spell/mage-hand",
+                                        "srd52:spell/ray-of-frost"
+                                    ]
+                                },
+                                "picks": [
+                                    {
+                                        "is": "invocation",
+                                        "feature": "srd52:feature/warlock-pact-of-the-tome"
+                                    },
+                                    {
+                                        "is": "learnedSpell",
+                                        "spell": "srd52:spell/ray-of-frost"
+                                    }
+                                ],
+                                "nth": 0
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "applyEffects",
                         "effects": [
                             {
@@ -6768,6 +6913,24 @@
                             "critical": true
                         }
                     }
+                },
+                {
+                    "kind": "dnd5.5e:characterAdvanced",
+                    "actor": "ally",
+                    "entry": {
+                        "class": "srd52:class/invoking-druid",
+                        "answers": [
+                            {
+                                "is": "invocation",
+                                "feature": "srd52:feature/warlock-eldritch-mind"
+                            },
+                            {
+                                "is": "invocation",
+                                "feature": "srd52:feature/warlock-pact-of-the-tome"
+                            }
+                        ]
+                    },
+                    "hp": 9
                 },
                 {
                     "kind": "dnd5.5e:damaged",

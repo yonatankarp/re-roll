@@ -58,11 +58,12 @@ classDiagram
     class `Picked` {
         +feat(text: String) Feat?
         +featureOf(variant: Feature.Variant) Feature?
+        +invocation(text: String) Invocation?
         +lineage(text: String) Feature?
         +spell(text: String) ListedSpell?
         +subclass(text: String) Subclass?
         +variant(feature: String, name: String) Feature.Variant?
-        +varied(text: String) Feature?
+        +varied(text: String) CharacterClass.Choice.Variant?
     }
     class `ResumeRecords` {
         +read(name: String, fields: Fields) DndResume?

@@ -9,6 +9,8 @@ import com.yonatankarp.reroll.dnd.character.FIGHTER
 import com.yonatankarp.reroll.dnd.character.LIFE_DOMAIN
 import com.yonatankarp.reroll.dnd.character.OriginPick
 import com.yonatankarp.reroll.dnd.character.Pick
+import com.yonatankarp.reroll.dnd.character.TAKING_PACT_OF_THE_TOME
+import com.yonatankarp.reroll.dnd.character.TOME_CANTRIPS
 import com.yonatankarp.reroll.dnd.character.WOOD_ELF
 import com.yonatankarp.reroll.dnd.character.skills
 import com.yonatankarp.reroll.dnd.character.srdItem
@@ -25,6 +27,7 @@ import com.yonatankarp.reroll.dnd.health.Wounds
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
+import com.yonatankarp.reroll.dnd.spellcasting.RAY_OF_FROST
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.system.AimArea
@@ -127,6 +130,17 @@ val EVERY_CLASS_CHOICE: List<CharacterClass.Choice> = listOf(
     CharacterClass.Choice.Variant(DIVINE_ORDER),
 )
 
+/**
+ * The questions asked since the first golden save: an invocation, Primal Order with what the Magician asks, and the
+ * Book of Shadows' cantrips, each offering an invocation and a cantrip.
+ */
+val RESUMES_ASKED_SINCE: List<DndResume> = listOf(TWO_INVOCATIONS, PRIMAL_ORDER_ASKING, TOME_CANTRIPS).map { choice ->
+    LevelChoice(
+        PLAYER, listOf(skills(Skill.Insight)), Level.of(1), choice,
+        listOf(Pick.Invocation(TAKING_PACT_OF_THE_TOME), Pick.LearnedSpell(RAY_OF_FROST)),
+    )
+}
+
 /** An area aimed: the goblin caught on one square and nobody on the other. */
 private val AIMED = anAim(listOf(THE_GOBLIN))
 
@@ -167,7 +181,7 @@ val EVERY_RESUME: List<DndResume> = listOf(
     PickTargets(PLAYER, Picking.OfFeature(SECOND_WIND.id, 1, "Second Wind"), emptyList(), 1, false, emptyList()),
     MissedAttack(PLAYER, A_DAGGER, THE_GOBLIN),
     MissedAttack(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), THE_GOBLIN, withoutModifier = true, slot = FIRST_LEVEL),
-)
+) + RESUMES_ASKED_SINCE
 
 /** Every effect a story can make the rules do, and every alternative one holds. */
 val EVERY_EFFECT_OF_A_STORY: List<DndEffect> = listOf(
@@ -184,4 +198,5 @@ val EVERY_EFFECT_OF_A_STORY: List<DndEffect> = listOf(
 )
 
 /** Every question as the first golden save held them, when an area's squares kept only words for whom they caught. */
-val EVERY_RESUME_AS_FIRST_SAVED: List<DndResume> = EVERY_RESUME.map { if (it == AIMED) anAim(emptyList()) else it }
+val EVERY_RESUME_AS_FIRST_SAVED: List<DndResume> =
+    EVERY_RESUME.filterNot { it in RESUMES_ASKED_SINCE }.map { if (it == AIMED) anAim(emptyList()) else it }
