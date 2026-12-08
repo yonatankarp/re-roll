@@ -15,6 +15,7 @@ import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.ui.ReRoll
 import com.yonatankarp.reroll.ui.table.RunCases
+import com.yonatankarp.reroll.ui.update.UpdateCases
 import kotlinx.datetime.TimeZone
 
 /** The pace a house's rules play at, steady unless chosen: a rule system's setting of three options. */
@@ -57,7 +58,8 @@ fun theRuns(
  * The game in its screens, over [listing], with [settings] for each adventure, the tests' gallery of covers, and its
  * runs started through [starts], all on the old road, answered through [answers], kept in [chest] and started again
  * through [restarts], at an hour past noon in UTC, the window's title sent to [onTitle], and whether closing it would
- * lose a run to [onUnkept].
+ * lose a run to [onUnkept]; an update looked for and installed through [updates], none unless given, its installer
+ * running told to [onHandedOver].
  */
 @Composable
 fun TheGame(
@@ -70,6 +72,11 @@ fun TheGame(
     restarts: RestartRun = remember { WatchedRestarts() },
     onTitle: (String?) -> Unit = {},
     onUnkept: (Boolean) -> Unit = {},
+    updates: UpdateCases? = null,
+    onHandedOver: () -> Unit = {},
 ) {
-    ReRoll(listing, settings, chest, chest.deleteSave, theRuns(starts, answers, chest, restarts, pictures), StoppedClock(), TimeZone.UTC, onTitle, onUnkept)
+    ReRoll(
+        listing, settings, chest, chest.deleteSave, theRuns(starts, answers, chest, restarts, pictures), StoppedClock(), TimeZone.UTC,
+        onTitle, onUnkept, updates = updates, onHandedOver = onHandedOver,
+    )
 }
