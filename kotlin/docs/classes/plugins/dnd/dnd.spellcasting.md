@@ -15,9 +15,16 @@ classDiagram
         +at(level: Level)$ CantripTier
         +upgrades: Int
     }
+    class `ListedSpell` {
+        <<sealed interface>>
+        +acts: Boolean
+        +id: Spell.Id
+        +level: Spell.Level
+    }
     class `Spell` {
         value Id(id: ContentId)
         value Level(value: Int)
+        +acts: Boolean
         +castingTime: Spell.CastingTime
         +concentration: Int?
         +damageAt(tier: CantripTier) Damage
@@ -147,6 +154,14 @@ classDiagram
         +level: Level
         +slots: SpellSlots
     }
+    class `StorySpell` {
+        <<data>>
+        +acts: Boolean
+        +id: Spell.Id
+        +level: Spell.Level
+    }
+    `ListedSpell` <|.. `Spell`
+    `ListedSpell` <|.. `StorySpell`
     `Spell.Resolution.Attack.OnHit` <|.. `Spell.Resolution.Attack.OnHit.DamageAtItsTurnEnd`
     `Spell.Resolution.Attack.OnHit` <|.. `Spell.Resolution.Attack.OnHit.OpenToTheNextAttack`
     `Spell.Resolution.Automatic.Ward` <|.. `Spell.Resolution.Automatic.Ward.BaseArmorClass`
@@ -159,6 +174,7 @@ classDiagram
     `Spell.Resolution` <|.. `Spell.Resolution.Save`
     `Spell.Targets` <|.. `Spell.Targets.Creatures`
     `Spell.Targets` <|.. `Spell.Targets.Darts`
+    `ListedSpell` ..> `Spell` : id, level
     `Spell.Resolution.Attack` *-- `Spell.Resolution.Attack.OnHit` : onHit
     `Spell.Resolution.Automatic` *-- `Spell.Resolution.Automatic.Cure` : cure
     `Spell.Resolution.Automatic` *-- `Spell.Resolution.Automatic.Healing` : healing
@@ -170,4 +186,5 @@ classDiagram
     `SpellSlots.Caster` --> `SpellSlots` : slots
     `Spell` *-- `Spell.CastingTime` : castingTime
     `Spell` *-- `Spell.Resolution` : resolves
+    `StorySpell` ..> `Spell` : id, level
 ```

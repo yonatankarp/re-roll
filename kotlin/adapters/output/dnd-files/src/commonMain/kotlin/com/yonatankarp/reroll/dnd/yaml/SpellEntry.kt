@@ -4,8 +4,9 @@ import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 /**
- * A spell as its file holds it: its [name], its [level], the classes that may learn it, by id, and the [spell] the rules
- * cast in a fight, or null where what it does is not played yet, each such piece told.
+ * A spell as its file holds it: its [name], its [level], the classes that may learn it, by id, the [spell] the rules
+ * cast in a fight, or null where what it does is not played yet, each such piece told, and whether it [acts]: whether
+ * its activation does something, in a fight or between fights, played or not.
  */
 class SpellEntry(
     override val id: ContentId,
@@ -14,6 +15,7 @@ class SpellEntry(
     val level: Spell.Level,
     classes: List<ContentId>,
     val spell: Spell?,
+    val acts: Boolean,
 ) : DndEntry {
     val classes: List<ContentId> = classes.toList()
 

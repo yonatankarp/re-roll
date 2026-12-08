@@ -54,6 +54,7 @@ classDiagram
         +hitDice: List#lt;CharacterClass.HitDie#gt;
         +initiative: Int
         ~lastClass: CharacterClass
+        ~learnedSpells: List#lt;ListedSpell#gt;
         +level: Level
         +levels: List#lt;CharacterBuild.LevelEntry#gt;
         +masteredWeapons: Set#lt;ContentId#gt;
@@ -105,7 +106,7 @@ classDiagram
         +ability: Ability
     }
     class `CharacterBuild.Answer.Spells` {
-        +spells: List#lt;Spell#gt;
+        +spells: List#lt;ListedSpell#gt;
     }
     class `CharacterBuild.Answer.Subclass` {
         <<data>>
@@ -167,7 +168,7 @@ classDiagram
         +priority: List#lt;Ability#gt;
         +savingThrows: Set#lt;Ability#gt;
         +scalingAt(level: Level) Map#lt;ScalingKey, Int#gt;
-        +spellList: List#lt;Spell#gt;
+        +spellList: List#lt;ListedSpell#gt;
         +spellcastingAbility: Ability?
         +subclasses: List#lt;Subclass#gt;
         +tools: List#lt;ContentId#gt;
@@ -209,6 +210,7 @@ classDiagram
     class `CharacterClass.Choice.WeaponMastery` {
         <<data>>
         +count: Int
+        +melee: Boolean
     }
     class `CharacterClass.HitDie` {
         <<enum>>
@@ -260,7 +262,7 @@ classDiagram
     class `Pick.LearnedSpell` {
         <<data>>
         +answer: CharacterBuild.Answer
-        +spell: Spell
+        +spell: ListedSpell
     }
     class `Pick.Mastery` {
         <<data>>

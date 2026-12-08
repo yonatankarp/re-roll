@@ -2,13 +2,15 @@ package com.yonatankarp.reroll.dnd.rulebook
 
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.character.Subclass
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.spellcasting.StorySpell
 import com.yonatankarp.reroll.dnd.yaml.ClassEntry
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 /**
  * The classes the rules play, each made once, by id: its features granted at each level, its scaling numbers and
- * what each level asks, its subclasses and its spell list in the content's order, the spells the rules play alone,
- * and its tools, each an item. A class that names a feature or a tool the rules do not play is not played.
+ * what each level asks, its subclasses and its spell list in the content's order, those the rules don't cast yet among
+ * them for the story, and its tools, each an item. A class that names a feature or a tool the rules do not play is not played.
  */
 internal class Classes(private val shelf: Shelf, private val feats: Feats) {
     private val made = Made<CharacterClass>()
@@ -52,7 +54,9 @@ internal class Classes(private val shelf: Shelf, private val feats: Feats) {
                     subclass.grants.mapValues { (_, features) -> features.map { shelf.feature(it, subclass.id) ?: return null } },
                 )
             },
-            shelf.spells.values.filter { entry.id in it.classes }.mapNotNull { it.spell },
+            shelf.spells.values.filter { entry.id in it.classes }.map { listed ->
+                listed.spell ?: StorySpell(Spell.Id(listed.id), listed.level, listed.acts)
+            },
             entry.primaryAbilities,
             tools,
         )

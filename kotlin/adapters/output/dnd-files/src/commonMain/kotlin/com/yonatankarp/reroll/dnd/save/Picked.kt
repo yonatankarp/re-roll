@@ -6,12 +6,12 @@ import com.yonatankarp.reroll.dnd.feature.Feat
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.OriginChoice
 import com.yonatankarp.reroll.dnd.progression.Level
-import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.spellcasting.ListedSpell
 import com.yonatankarp.reroll.dnd.system.Rulebook
 
 /**
  * Everything a character's answers can pick in every class, species and background of the [rulebook], offered or not,
- * found by the id a save names it by: the classes' spells, subclasses, Fighting Styles and features with variants, the species'
+ * found by the id a save names it by: the classes' spells, those learned for the story too, subclasses, Fighting Styles and features with variants, the species'
  * lineages and origin feats, and the backgrounds' feats. The first of each id is the one found.
  */
 internal class Picked(rulebook: Rulebook) {
@@ -20,7 +20,7 @@ internal class Picked(rulebook: Rulebook) {
 
     private val originChoices: List<OriginChoice> = rulebook.everySpecies.flatMap { it.choices }
 
-    private val spells: List<Spell> = rulebook.everyClass.flatMap { it.spellList }
+    private val spells: List<ListedSpell> = rulebook.everyClass.flatMap { it.spellList }
 
     private val subclasses: List<Subclass> = rulebook.everyClass.flatMap { it.subclasses }
 
@@ -56,7 +56,7 @@ internal class Picked(rulebook: Rulebook) {
         }
     }
 
-    fun spell(text: String): Spell? = spells.find { it.id.toString() == text }
+    fun spell(text: String): ListedSpell? = spells.find { it.id.toString() == text }
 
     fun subclass(text: String): Subclass? = subclasses.find { it.id.toString() == text }
 

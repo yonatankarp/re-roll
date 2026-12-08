@@ -9,7 +9,7 @@ import com.yonatankarp.reroll.dnd.feature.Feat
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.formula.ScalingKey
 import com.yonatankarp.reroll.dnd.progression.Level
-import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.spellcasting.ListedSpell
 import com.yonatankarp.reroll.dnd.spellcasting.SpellSlots
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.jvm.JvmInline
@@ -35,7 +35,7 @@ class CharacterClass(
     scaling: Map<Level, Map<ScalingKey, Int>>,
     choices: Map<Level, List<Choice>>,
     subclasses: List<Subclass>,
-    spellList: List<Spell>,
+    spellList: List<ListedSpell>,
     primaryAbilities: List<Ability>,
     tools: List<ContentId>,
 ) {
@@ -55,8 +55,11 @@ class CharacterClass(
     /** The subclasses a character of the class may choose, in the order the content lists them. */
     val subclasses: List<Subclass> = subclasses.toList()
 
-    /** The spells a character of the class may learn or prepare, in the order the content lists them. */
-    val spellList: List<Spell> = spellList.toList()
+    /**
+     * The spells a character of the class may learn or prepare, in the order the content lists them, those the rules
+     * don't cast yet among them.
+     */
+    val spellList: List<ListedSpell> = spellList.toList()
 
     /** Each level the class has data for, with the spell slots it gives at that level (none for most classes). */
     val levels: Map<Level, SpellSlots> = levels.toMap()
@@ -141,8 +144,11 @@ class CharacterClass(
             override fun toString(): String = "Expertise($count of $from)"
         }
 
-        /** Weapons the class is proficient with whose mastery property the character hasn't taken yet. */
-        data class WeaponMastery(override val count: Int) : Choice {
+        /**
+         * Weapons the class is proficient with whose mastery property the character hasn't taken yet; [melee] ones only,
+         * those without Ammunition, where the class says so.
+         */
+        data class WeaponMastery(override val count: Int, val melee: Boolean = false) : Choice {
             init {
                 require(count >= 1) { "A choice asks at least one pick, not $count" }
             }

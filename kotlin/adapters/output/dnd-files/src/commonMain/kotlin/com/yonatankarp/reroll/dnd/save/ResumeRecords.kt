@@ -194,7 +194,8 @@ internal class ResumeRecords(
         is CharacterClass.Choice.Spells -> tagged("spells", "count" to choice.count.stored)
         is CharacterClass.Choice.Skills -> tagged("skills", "count" to choice.count.stored, "from" to names(choice.from))
         is CharacterClass.Choice.Expertise -> tagged("expertise", "count" to choice.count.stored, "from" to names(choice.from))
-        is CharacterClass.Choice.WeaponMastery -> tagged("weaponMastery", "count" to choice.count.stored)
+        is CharacterClass.Choice.WeaponMastery ->
+            tagged("weaponMastery", "count" to choice.count.stored, "melee" to choice.melee.takeIf { it }?.stored)
         is CharacterClass.Choice.FightingStyle -> tagged("fightingStyle", "feats" to texts(choice.feats.map { it.id }))
         is CharacterClass.Choice.Variant -> tagged("variant", "feature" to choice.feature.id.toString().stored)
     }
@@ -205,7 +206,9 @@ internal class ResumeRecords(
         "spells" to { fields -> CharacterClass.Choice.Spells(fields.whole("count")) },
         "skills" to { fields -> CharacterClass.Choice.Skills(fields.whole("count"), fields.list("from", Item.value(::skill))) },
         "expertise" to { fields -> CharacterClass.Choice.Expertise(fields.whole("count"), fields.list("from", Item.value(::skill))) },
-        "weaponMastery" to { fields -> CharacterClass.Choice.WeaponMastery(fields.whole("count")) },
+        "weaponMastery" to { fields ->
+            CharacterClass.Choice.WeaponMastery(fields.whole("count"), fields.truthOrNull("melee") ?: false)
+        },
         "fightingStyle" to { fields -> CharacterClass.Choice.FightingStyle(fields.list("feats", Item.value(builds.picked::feat))) },
         "variant" to { fields -> CharacterClass.Choice.Variant(fields.value("feature", builds.picked::varied)) },
     )

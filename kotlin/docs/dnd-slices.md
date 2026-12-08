@@ -5437,6 +5437,41 @@ drawn among, the answer, the play dice after it; `ts-smart-{story,normal,hard}.o
      one of 17 also send most other draws to another character.
 - Hard is harder here (4.5% against 0.5%), as gaps 1 and 3 leave the companions weaker.
 
+D30d, making picks from the whole of a class's lists (as built, 2026-12-08). It closes most of D30c's gap 1, and on purpose
+reverses D25a's "Kotlin offers only the spells its content models" and D29d1b's "the rules never offer such a spell, so
+the view never shows it".
+- A class's spell list holds every spell the content lists for it, in the content's order: a `Spell` the rules cast, or
+  a `StorySpell` (id, level, whether it acts) they don't cast yet. Both are `ListedSpell`, which `Pick.LearnedSpell` and
+  `Answer.Spells` now hold. A story spell is kept on the build and offered no more, but `CharacterBuild.spells` (what a
+  character casts) holds only `Spell`s, so it is never cast or used. Saves store spells by id as before, and `Picked`
+  finds story spells too, so no record changes and the golden save is untouched.
+- Whether a spell acts is read from its file (`SpellActs.kt`): damage on its resolution, or an effect of a kind the old
+  game counted (heal, modifier, zone and the rest of its list; exhaustion only when cleared; any condition but deafened
+  and grappled). For all 339 shipped spells it equals the old game's `doesSomething` (`d30d/oracle-dnd-d30d-acts.ts`).
+- Offers put the spells that act first, then those that only tell, as the old game did; a companion draws among those
+  that act, cast by the rules or not, as the old game drew among its `prefer`.
+- Labels: the rules and the view mark a story spell " (story only)". The old game marked the spells it couldn't play;
+  here the mark is on those the Kotlin rules don't cast, so more spells carry it.
+- A Weapon Mastery choice with `melee: true` (the Barbarian's) is now played: it offers weapons without Ammunition.
+  Before, the whole choice was told and a barbarian companion mastered nothing. A resume stores `melee` only when true,
+  read as false when absent, so older saves and the golden save still read.
+- Measured (`d30d/`): companions made from `companion-0` to `-199` draw as the old game in 151 of 200; of the first 40,
+  34 where D30c's 7 did. The rest: rogues 20, druids 17, warlocks 12.
+  1. Rogue Expertise: the old game offers the skill just picked again for the second pick (it excluded only expertise
+     from earlier levels), so it draws among 6 where this draws among 5. An old-engine bug, kept fixed here as a
+     deliberate difference.
+  2. Druid: the old game asks the Magician's extra cantrip (the variant's own `choices`), which this doesn't ask yet.
+  3. Warlock: the old game asks an Eldritch Invocation (`option`) before the cantrips; not played here. Pact Magic's
+     spells are not asked here either, as no Spells choice is inferred without slots in the table. Owed, with 2.
+- Smart parity, 200 runs from `bot-0` with the old list of 18 drawing the character (the test-only driver of D30c):
+  Story 106, Normal 105 (104 before: `bot-150`'s level-2 pick now matches), Hard 106 match step for step, every one
+  ending at the village. Every run with a fight still differs (gaps 2 and 3 of D30c, and companions here that learned
+  spells they don't cast). The real bot's three matching Normal seeds are unchanged, as the character draw is.
+- Defeats, 200 smart runs from `bot-0` (`dndBot`, `d30d/kt-bot-report.out`): Story 0, Normal 2 (1%), Hard 10 (5%),
+  against the old 0, 1, 1; all inside the old bands.
+- Mutation: `d30d/mutate-dnd-d30d.py` (`mutants-d30d-{1,2,3}.out`), 31 and a control against the slice's own tests: 30
+  killed; one equivalent (a story spell can't be put among the spells cast, as the type holds only `Spell`s).
+
 Oracle (D30): `<scratchpad>/d30/oracle-dnd-d30.ts`, the old bot's loop traced on goblin-ambush (`RE_ROLL_ROOTS=plugins`):
 each decision, its options marked as rests, scene actions or hidden, the option taken, the rolls, and the ending.
 `random.out`, `smart.out` and `smart40.out` are its runs.

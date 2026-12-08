@@ -9,7 +9,7 @@ import com.yonatankarp.reroll.dnd.character.CharacterBuild.LevelEntry
 import com.yonatankarp.reroll.dnd.feature.Feat
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.progression.Level
-import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.spellcasting.ListedSpell
 import com.yonatankarp.reroll.dnd.spellcasting.SpellSlots
 
 fun skills(vararg values: Skill) = Answer.Skills(values.toSet())
@@ -18,7 +18,7 @@ fun expertise(vararg values: Skill) = Answer.Expertise(values.toSet())
 
 fun feats(vararg values: Feat) = Answer.Feats(values.toList())
 
-fun spells(vararg values: Spell) = Answer.Spells(values.toList())
+fun spells(vararg values: ListedSpell) = Answer.Spells(values.toList())
 
 fun subclass(value: Subclass) = Answer.Subclass(value)
 

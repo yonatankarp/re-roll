@@ -3,7 +3,7 @@ package com.yonatankarp.reroll.dnd.character
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.feature.Feat
 import com.yonatankarp.reroll.dnd.feature.Feature
-import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.spellcasting.ListedSpell
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 /** One thing a level's choice offers, as the answer that picks it. */
@@ -14,8 +14,8 @@ sealed interface Pick {
         override val answer: CharacterBuild.Answer get() = CharacterBuild.Answer.Subclass(subclass)
     }
 
-    /** A spell or a cantrip learned. */
-    data class LearnedSpell(val spell: Spell) : Pick {
+    /** A spell or a cantrip learned, one the rules don't cast yet among them, for the story. */
+    data class LearnedSpell(val spell: ListedSpell) : Pick {
         override val answer: CharacterBuild.Answer get() = CharacterBuild.Answer.Spells(listOf(spell))
     }
 
