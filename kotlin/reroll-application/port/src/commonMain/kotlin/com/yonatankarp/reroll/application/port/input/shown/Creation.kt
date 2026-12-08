@@ -4,8 +4,8 @@ import com.yonatankarp.reroll.kernel.decision.Option
 
 /**
  * A step of making a character or of levelling one up, drawn in place of the choices of the decision waited on: where
- * it stands among the [steps], the step's [heading] and the words under it ([intro]), its [choices] drawn by [layout],
- * the character so far ([summary]); and, where the step is drawn as the making of a hero, the ways in before anything
+ * it stands among the [steps], the step's [heading] and the words under it ([intro]), its [choices] drawn as cards, the
+ * character so far ([summary]); and, where the step is drawn as the making of a hero, the ways in before anything
  * is chosen ([doors]), the picks of the page ([groups]), the numbers changed in small steps ([steppers]), the hero as it
  * stands ([hero]), what was chosen, each with the way back to change it ([review]), and the way on ([next]). Each
  * answer it holds is an option of the decision waited on. Its lists are kept as they are now whatever becomes of those
@@ -16,7 +16,6 @@ data class Creation private constructor(
     val steps: List<Step>,
     val heading: String,
     val intro: String?,
-    val layout: Layout,
     val choices: List<Choice>,
     val summary: List<Sheet.Row>,
     val doors: List<Door>,
@@ -26,15 +25,6 @@ data class Creation private constructor(
     val review: List<Review>,
     val next: Next?,
 ) {
-    /** How a step's own choices are drawn. */
-    enum class Layout {
-        /** Cards, for pictures and blurbs. */
-        Cards,
-
-        /** A list, for short picks such as a skill. */
-        List,
-    }
-
     /** One step of the making, by its [title], how far it is along ([status]), and the [answer] that goes straight to it. */
     data class Step(val title: String, val status: Status, val answer: Option.Id?) {
         /** How far a step is along. */
@@ -154,7 +144,6 @@ data class Creation private constructor(
             steps: List<Step>,
             heading: String,
             intro: String?,
-            layout: Layout,
             choices: List<Choice>,
             summary: List<Sheet.Row>,
             doors: List<Door>,
@@ -164,7 +153,7 @@ data class Creation private constructor(
             review: List<Review>,
             next: Next?,
         ): Creation = Creation(
-            steps.toList(), heading, intro, layout, choices.toList(), summary.toList(), doors.toList(), groups.toList(), steppers, hero,
+            steps.toList(), heading, intro, choices.toList(), summary.toList(), doors.toList(), groups.toList(), steppers, hero,
             review.toList(), next,
         )
     }

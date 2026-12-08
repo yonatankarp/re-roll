@@ -11369,9 +11369,8 @@ data class Sheet.Answer(option: Option.Id, label, hint: String?, offered = false
 class Card(title, icon: Icon? /* Coin */, lines: List<String>, footer?)
 class Shop(merchant, purse, buy: List<Ware>, sell: List<Ware>, leave: Option.Id)
 data class Shop.Ware(name, summary, price, note?, option: Option.Id?)   // no option: shown, not offered
-class Creation(steps, heading, intro, layout /* Cards, List */, choices, summary: List<Sheet.Row>,
-               doors, groups, steppers?, hero?, review, next?)   // Step, Choice, Door, Question, Group,
-                                                                 // Steppers, Hero, Review, Next nested
+class Creation(steps, heading, intro, choices, summary: List<Sheet.Row>, doors, groups, steppers?, hero?,
+               review, next?)   // Step, Choice, Door, Question, Group, Steppers, Hero, Review, Next nested
 data class Roll(actor, label, math, outcome: Outcome /* Success, Failure, None */)
 
 // application.port.output
@@ -11379,7 +11378,7 @@ interface SystemView<S, F, R, V> {
     fun card(pending: Pending<F, R>, state: S): Card? = null
     fun shop(pending: Pending<F, R>, state: S): Shop? = null
     fun creation(pending: Pending<F, R>, state: S): Creation? = null
-    fun roll(occurrence: Occurrence<V>, before: S): Roll? = null
+    fun roll(event: V, before: S): Roll? = null   // the system's own events only
 }
 
 // application.port.input.play
@@ -11389,9 +11388,9 @@ interface Session {
 }
 ```
 
-`BoundSession` asks the view for the card, shop and creation of the decision it waits on (none once the run has
-ended), and for each said event's roll, entry by entry over the log, each against the state before it, so a loaded or
-replayed run lists the same rolls as the one played.
+`BoundSession` asks the view for the card, shop and creation of the decision it waits on (none once the run has ended),
+and for the roll of each event of the system's own, entry by entry over the log, each against the state before it, so a
+loaded or replayed run lists the same rolls as the one played.
 
 ### Decisions
 
@@ -11405,6 +11404,11 @@ replayed run lists the same rolls as the one played.
 - **Answers are options.** The old build sheet took typed text; the Kotlin `MakeHero` already offers each change as an
   option with the same ids, so every answer the screens send is an `Option.Id` and goes through `AnswerDecision`.
 - **Rolls are per input.** The journal's Rolls tab groups them by what the player did; a flat list would lose that.
+- **Only the system's own events roll**, as the old game asked only of them: the dice are the system's, and an event
+  every system shares (a foe beaten, a fight begun) is the story's. `roll` takes the system's event type, so the
+  compiler keeps the shared ones out.
+- **A creation has no layout.** The old game drew a step's choices as a list only when none had a summary or picture,
+  and every recorded step is cards; the screen slice adds the layout back with its first reader (rule 5).
 - **Not modelled** (rule 5, no reader): pictures and looks (shipped content has none), rests (S10 is not built),
   typed names and undo (S8 and D26, Later), a ware's item, a sheet's pinned rows and meter, glossary terms.
 
@@ -11419,16 +11423,26 @@ check of `DndView`.
 
 - `reroll-application/port`: `SheetTest` (+2: sections and a section's rows copied), `CardTest` (1), `ShopTest` (2),
   `CreationTest` (1, every nested list copied).
-- `reroll-application/usecase`: `SessionRollsTest` (5: none at the start, an answer's rolls in the order rolled after
-  the inputs before it, the last answer's added, a loaded run's the same, a replay's equal), `SessionDrawnTest` (3: the
+- `reroll-application/usecase`: `SessionRollsTest` (5: none at the start, spending luck rolled at its own answer after
+  the inputs before it and the foes it beats rolling none, the last answer's added, a loaded run's the same, a
+  replay's the same, each written out), `SessionDrawnTest` (3: the
   card, the shop and the creation of the decision waited on), `SessionSheetAnswersTest` (4: an answer offered to its
   actor, another actor's not, a hinted one kept and an unhinted one dropped when not offered, none offered once ended).
-- `ui-compose`: `RecordedViewTest` (5) reads every recorded fixture into the `shown` types.
+- `ui-compose`: `RecordedViewTest` (8) and `RecordedCreationTest` (6) read every recorded fixture into the `shown`
+  types, and one of each kind whole, written out in the test: the treasure card, Tam's stall, the fight's combat boxes
+  and saving throws, every roll, the ways in, the steppers, the hero, the elf's picks, the folded groups, the review.
 - The mutation round planted 29 defects (each member answering none, the rolls of the last entry only, the state never
   advanced or folded from the entry alone, the rolls reversed; the party not answered, offered to anyone or whatever
   is offered, an offered answer not marked, a hinted answer dropped, an unhinted kept, a section's mark or the tags
-  lost; each list copy; the fixture reader's fields). All were killed; the rolls reversed lived until the test system
-  rolled more than once for one answer.
+  lost; each list copy; six of the fixture reader's fields). All were killed; the rolls reversed lived until the test
+  system rolled more than once for one answer.
+- **Fix round.** The validator found 10 of the reader's field mutants alive (a choice's selected and recommended
+  swapped, a stepper's minus and plus swapped, a row's detail and note swapped, a ware's option, a door's question, a
+  review's change and the hero dropped, a roll's outcome always `None`, a section's mark lost, folded never true): the
+  answers test only checked that each answer was among the decision's options. The whole values above were written,
+  and all 10, planted again, are caught. With the rolls narrowed to the system's own events, d6 rolls at most once an
+  answer, so the rolls reversed within an answer is no longer caught here; U10's check of `DndView` against
+  `rolls.json`, whose answers roll up to six times, catches it.
 
 ### For the D&D track
 

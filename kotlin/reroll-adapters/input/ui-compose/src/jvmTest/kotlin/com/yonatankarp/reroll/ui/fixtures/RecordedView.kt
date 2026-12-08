@@ -71,7 +71,6 @@ private fun creationOf(json: JsonObject) = Creation(
     steps = json.list("steps") { Creation.Step(it.string("title"), Creation.Step.Status.valueOf(it.string("status")), it.optionOrNull("answer")) },
     heading = json.string("heading"),
     intro = json.text("intro"),
-    layout = Creation.Layout.valueOf(json.string("layout")),
     choices = json.list("choices", ::pick),
     summary = json.list("summary", ::row),
     doors = json.list("doors") { door ->

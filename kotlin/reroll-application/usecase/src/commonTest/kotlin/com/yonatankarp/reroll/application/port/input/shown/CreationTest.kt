@@ -33,7 +33,7 @@ class CreationTest {
             doors += Creation.Door("Answer a question", "Let it pick", null, doorChoices, Creation.Question("How do you play?", answers))
             groups += Creation.Group("Choose your species", null, Creation.Group.Layout.Cards, groupChoices, folded = false)
             return Creation(
-                steps, "Species", null, Creation.Layout.Cards, choices, summary, doors, groups,
+                steps, "Species", null, choices, summary, doors, groups,
                 Creation.Steppers("Standard array", "Raising one swaps it", stepperRows),
                 Creation.Hero("Bruni Ironhold", "Level 1 Dwarf Fighter", numbers, abilities, strengths),
                 review, Creation.Next("Next: Class", Option.Id("next")),

@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.kernel.check.Check
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.decision.Resume
 import com.yonatankarp.reroll.kernel.encounter.Encounter
+import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.kernel.event.SystemEvent
 import com.yonatankarp.reroll.kernel.frame.SystemFrame
 import com.yonatankarp.reroll.kernel.plugin.PluginId
@@ -114,11 +115,14 @@ class BoundTable<
         }
     }
 
-    /** What the system said in [tellings] that rolled dice, a roll each in its view's words; the scenes roll nothing. */
+    /** What the system said of its own in [tellings] that rolled dice, a roll each in its view's words; scenes and shared events roll nothing. */
     internal fun rolls(tellings: List<Telling<S, V>>): List<Roll> = tellings.mapNotNull { telling ->
         when (telling) {
             is Telling.Scene -> null
-            is Telling.Said -> view.roll(telling.occurrence, telling.before)
+            is Telling.Said -> when (val occurrence = telling.occurrence) {
+                is Occurrence.Told -> null
+                is Occurrence.Own -> view.roll(occurrence.event, telling.before)
+            }
         }
     }
 }

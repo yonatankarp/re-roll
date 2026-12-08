@@ -2179,30 +2179,55 @@ reader (`12169f4`), U5's loose ends (`51cf7ef`), and the mutation round's test (
   - **`Shop`**: drawn in place of the choices: the merchant, the purse, `Ware`s to buy and to sell (name, summary,
     price, a note, and the option that buys or sells it, none where the player cannot), and the option that leaves.
   - **`Creation`**: a step of making or levelling a hero, drawn in place of the choices: the steps along the top
-    (`Done`, `Current`, `Todo`, each with the option that goes back to it), a heading and intro, `Cards` or a `List` of
-    `Choice`s (selected, recommended), the summary rows, the ways in (`Door`s, with the question asked behind one), the
+    (`Done`, `Current`, `Todo`, each with the option that goes back to it), a heading and intro, its `Choice`s drawn as
+    cards (selected, recommended), the summary rows, the ways in (`Door`s, with the question asked behind one), the
     groups of picks (`Cards` or `Chips`, folded or not), the steppers of the ability scores, the hero card (title,
     numbers, abilities, strengths), the review rows (each with the option that changes it) and the button onward.
   - **`Roll`**: a line of the journal's Rolls tab: who, what, the arithmetic, and `Success`, `Failure` or `None`.
 - **The ports**: `SystemView`'s new members answer none unless a system draws them, so `D6View`, the test views and
   `DndView` compile unchanged and d6 answers empty. `Session.rolls` is a list for each input, the start first, worked
-  out over the log against the state before each entry, so a loaded or replayed run lists the same rolls.
+  out over the log against the state before each entry, so a loaded or replayed run lists the same rolls. Only the
+  system's own events are asked for a roll, as the old game did: the dice are the system's, and an event every system
+  shares (a foe beaten, a fight begun) rolls none.
 - **Each row's answer is worked out by the session**: offered only where the decision waited on is the sheet's actor's
   and accepts the option; otherwise kept, not pressable, if it has a hint, and dropped if not. A stow or equip is then an
   answer through `AnswerDecision` like any choice, and the screen reckons nothing.
-- **Where the fixtures came from**: a recorder kept in the session's scratch folder played the old game (Node 26, the
-  TypeScript engine and the D&D system's view functions) over the shipped `goblin-ambush`, at the default difficulty,
-  and wrote what its screens read at each moment into `kotlin/testing/dnd-views/goblin-ambush`, 20 JSON files: the
-  ways in, species, class, abilities, background, skills, name and review of making a hero (seed `u8b`: build, an elf
-  wizard, the rest taken as suggested); the treasure and spoils cards, the sheets in a fight and changing gear, a short
-  rest, the camp before and after a rest, level 2's skill and spell, Tam the Peddler's stall before and after buying a
-  dagger, and every roll of the run (seed `u8a`, the ready wizard, each fight answered with its first attack). Each file
-  holds the decision waited on (its id, actor, options and whether it takes typed answers) and the view, its fields
-  renamed to the `shown` types' and its closed sets written as their enum names; nothing is left out, so a null is
-  written as null. Recording twice gave the same bytes. The UI tests read them through `RecordedView`
-  (`ui/fixtures`), whose test checks every file reads, the treasure card as shown, every answer among its decision's
-  options unless typed, the gear change's offered shortbow and hinted potion, and a list of rolls for each of the 21
-  inputs. U8 draws its screens from them; U10 checks `DndView` against them.
+- **Where the fixtures came from**: the old game, played headless (Node 26, `engine/tools/headless.ts`'s driver over
+  `createGame` with the D&D UI, `plugins` as the only root) over the shipped `goblin-ambush` at the default
+  difficulty (normal), the view it gave after each input mapped into `kotlin/testing/dnd-views/goblin-ambush`, 20 JSON
+  files. Recording twice gave the same bytes. Enough to record them again, or to bring a Kotlin run to the same
+  moments (U10):
+  - **Seed `u8a`**, the inputs in order: `srd52:pregen/wizard`, `0`, `done`, `0`, the fight, `done`, `arcana`,
+    `srd52:spell/burning-hands`, `rest:short`, `gear`, `attune:srd52:item/ring-of-protection`, `done`, `finish`, `2`,
+    `buy:srd52:item/dagger`, `leave`. The fight is answered, for as long as one is on, with the first listed choice in
+    the `Attacks` group, else `pass`, else the first that is neither `move` nor `flee`. An input not on screen (a typed
+    answer) is given to the game directly.
+  - **Seed `u8b`**: `build`, `species:srd52:species/elf`, `next`, `class:srd52:class/wizard`, then `next` five times.
+  - **The moments**, from `u8a`: `creation-ways-in` at the start, before any input; `card-treasure` at the first view
+    with a card and `card-spoils` at the second; `sheet-in-a-fight` at the first decision whose id starts
+    `dnd5.5e:turn:player`; `level-up-skill` and `level-up-spell` at the decisions whose ids end `:scholar-0` and
+    `:spells-0`; `camp` at the first decision `scene:camp`, and `camp-after-the-rest` at `scene:camp` just after
+    `finish`; `short-rest` at the first decision starting `dnd5.5e:shortRest`; `sheet-changing-gear` at the first
+    starting `dnd5.5e:gear`; `shop` at the first view with a shop, and `shop-after-buying` just after the dagger is
+    bought; `rolls` at the last view. From `u8b`, after its 1st, 3rd, 5th, 6th, 7th, 8th and 9th inputs:
+    `creation-species`, `-class`, `-background`, `-abilities`, `-skills`, `-name` and `-review`.
+  - **What each file holds**: `decision` (its id, its actor, `options`, every option's id, those the old list hid
+    included, and `typedAnswers`, whether the decision has a `text` field), and the moment's view: `card`, `shop`,
+    `creation`, `party`, the camp's `choices` (the option groups: title, and each option's id, label and detail) and
+    `rests`, or `rolls` with `inputs`.
+  - **The mapping**: fields renamed to the `shown` types' (a sheet's `id` as `actor`, a creation's `card` as `hero`);
+    every closed set's value title-cased into its enum's name (`cards` to `Cards`, `done` to `Done`; a section with no
+    layout `List`); a choice's option is its `answer`, else its `id`; a row's answer is the row's `option` (id, label,
+    hint), `offered` when the view's choices hold one drawn on that sheet with that id; a card's icon, when there is
+    one, is `Coin` (the gold coin, the only one the game draws); a roll is `None` when it has no success, else `Success`
+    or `Failure`; the rolls are grouped by the input they came in, one list for each input (`inputs`, the view's
+    count), the start first. Nothing is left out, so a missing value is written as null.
+  - **Read** by the UI tests through `RecordedView` (`ui/fixtures`). `RecordedViewTest` (8) checks every file reads;
+    the treasure card, Tam's stall, the fight's combat boxes and saving throws, and every roll, each whole; every answer
+    among its decision's options unless typed; the gear change's offered shortbow and hinted potion; and a list of rolls
+    for each recorded input. `RecordedCreationTest` (6) reads the ways in, the steppers, the hero, the elf's picks, the
+    folded groups and the review whole. Each expected value is written out in the test from the file, never from the
+    reader. U8 draws its screens from them; U10 checks `DndView` against them.
 - **Left out on purpose**:
   - **Typed names and undo.** U8 ships making a hero with the suggested names only, and Story difficulty without
     "undo your last choice": a typed answer is S8 (D26) and `UndoAnswer` with `Decision.revisable` is on the engine
@@ -2213,7 +2238,9 @@ reader (`12169f4`), U5's loose ends (`51cf7ef`), and the mutation round's test (
   - **Pictures and looks.** Every creation and item picture the shipped adventure gave was empty, so neither is
     modelled.
   - **Things with no reader yet** (rule 5): glossary terms in rows (U11), print and the character form (U11), a
-    sheet's level and kind (the save cards have their own), pinned rows, the top bar's meter, a ware's item id.
+    sheet's level and kind (the save cards have their own), pinned rows, the top bar's meter, a ware's item id. A step
+    drawn as a list rather than cards: the old game draws one only for choices with no summary or picture, and every
+    recorded step is cards, so `Creation` has no layout; the screen slice adds it back with its first reader.
   - **What the screens decide**: a shop or creation is drawn in place of the choices, a section with no rows and an
     empty list of creation choices are not drawn. The recorded data says what is there; drawing it is U8's.
   - **Typed build answers.** The old build sheet sent its changes as typed text; the Kotlin `MakeHero` offers each as
@@ -2233,8 +2260,11 @@ reader (`12169f4`), U5's loose ends (`51cf7ef`), and the mutation round's test (
     opens no other (`DrawerTest`).
   - Three paths in the docs given their `reroll-` prefix.
 - **The mutation round**: 29 defects planted in the session, the types and the fixture reader (listed in
-  `engine-slices.md` section 51), all killed; one, the rolls reversed, lived until the test system rolled more than
-  once for one answer.
+  `engine-slices.md` section 51). The validator then found 10 of the reader's field mutants alive; the fix round wrote
+  the whole values above and planted all 10 again, each caught.
+- **Fix round** (validator, 2026-12-08): the reader's tests read whole values; `Creation.Layout` dropped (rule 5);
+  this section says how to record the fixtures again; the rolls asked of the system's own events only; the rolls'
+  count compared with the recorded inputs; the replay test's expected rolls written out.
 
 ### U9. The board against recorded data
 

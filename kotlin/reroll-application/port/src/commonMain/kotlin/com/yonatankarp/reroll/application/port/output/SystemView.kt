@@ -48,6 +48,9 @@ interface SystemView<S : SystemState, F : SystemFrame, R : Resume<F>, V : System
     /** The step of making or levelling up a character [pending] is drawn as at [state], in place of its options; none for any other. */
     fun creation(pending: Pending<F, R>, state: S): Creation? = null
 
-    /** [occurrence] as a roll of the dice for the journal, read against the state [before] it; none when it rolled nothing. */
-    fun roll(occurrence: Occurrence<V>, before: S): Roll? = null
+    /**
+     * [event], one of the system's own, as a roll of the dice for the journal, read against the state [before] it; none
+     * when it rolled nothing. An event every system shares is never a roll: the dice are the system's.
+     */
+    fun roll(event: V, before: S): Roll? = null
 }

@@ -28,7 +28,6 @@
     "steps": [],
     "heading": "Who will you play?",
     "intro": null,
-    "layout": "Cards",
     "choices": [
       {
         "option": "srd52:pregen/cleric",

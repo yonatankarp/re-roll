@@ -53,7 +53,6 @@ internal fun theCostAsAStep(costs: List<Option>) = Creation(
     steps = listOf(Creation.Step("Cost", Creation.Step.Status.Current, null)),
     heading = "What will it cost?",
     intro = null,
-    layout = Creation.Layout.Cards,
     choices = costs.map { Creation.Choice(it.id, it.label, null, null, selected = false, recommended = false) },
     summary = emptyList(),
     doors = emptyList(),

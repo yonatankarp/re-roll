@@ -2691,7 +2691,7 @@ classDiagram
         +line(occurrence: Occurrence#lt;V#gt;, before: S)* String?
         +party(state: S)* List#lt;Sheet#gt;
         +playerDied(state: S)* Boolean
-        +roll(occurrence: Occurrence#lt;V#gt;, before: S) Roll?
+        +roll(event: V, before: S) Roll?
         +shop(pending: Pending#lt;F, R#gt;, state: S) Shop?
     }
     class `Table` {

@@ -38,8 +38,7 @@ classDiagram
         +heading: String
         +hero: Creation.Hero?
         +intro: String?
-        +invoke(steps: List#lt;Creation.Step#gt;, heading: String, intro: String?, layout: Creation.Layout, choices: List#lt;Creation.Choice#gt;, summary: List#lt;Sheet.Row#gt;, doors: List#lt;Creation.Door#gt;, groups: List#lt;Creation.Group#gt;, steppers: Creation.Steppers?, hero: Creation.Hero?, review: List#lt;Creation.Review#gt;, next: Creation.Next?)$ Creation
-        +layout: Creation.Layout
+        +invoke(steps: List#lt;Creation.Step#gt;, heading: String, intro: String?, choices: List#lt;Creation.Choice#gt;, summary: List#lt;Sheet.Row#gt;, doors: List#lt;Creation.Door#gt;, groups: List#lt;Creation.Group#gt;, steppers: Creation.Steppers?, hero: Creation.Hero?, review: List#lt;Creation.Review#gt;, next: Creation.Next?)$ Creation
         +next: Creation.Next?
         +review: List#lt;Creation.Review#gt;
         +steppers: Creation.Steppers?
@@ -86,11 +85,6 @@ classDiagram
         +strengths: List#lt;String#gt;
         +subtitle: String
         +title: String
-    }
-    class `Creation.Layout` {
-        <<enum>>
-        Cards
-        List
     }
     class `Creation.Next` {
         <<data>>
@@ -248,7 +242,6 @@ classDiagram
     `Creation` *-- `Creation.Door` : doors
     `Creation` *-- `Creation.Group` : groups
     `Creation` *-- `Creation.Hero` : hero
-    `Creation` *-- `Creation.Layout` : layout
     `Creation` *-- `Creation.Next` : next
     `Creation` *-- `Creation.Review` : review
     `Creation` *-- `Creation.Step` : steps
