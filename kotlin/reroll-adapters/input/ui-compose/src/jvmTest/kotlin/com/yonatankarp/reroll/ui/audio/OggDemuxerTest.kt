@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.ui.fixtures.aRichChord
 import com.yonatankarp.reroll.ui.fixtures.aShortTone
 import com.yonatankarp.reroll.ui.fixtures.aStereoChord
 import com.yonatankarp.reroll.ui.fixtures.withAudioRepaged
+import com.yonatankarp.reroll.ui.fixtures.withTagsOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -84,6 +85,34 @@ class OggDemuxerTest {
 
         // When
         val actual = assertIs<OggOpus.Read>(readOggOpus(withAudioRepaged(aRichChord(), segments = 2))).packets.map { it.toList() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `tags longer than any audio packet, as a cover picture makes them, are read past to the sound`() {
+        // Given
+        val tone = withTagsOf(aShortTone(), size = 100_000)
+        val expected = Triple(6, SHORT_TONE_FRAMES, emptyList<OggFlaw>())
+
+        // When
+        val read = assertIs<OggOpus.Read>(readOggOpus(tone))
+        val actual = Triple(read.packets.size, read.frames, read.skipped)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a sound of more than a mebibyte is read whole`() {
+        // Given
+        val tone = withTagsOf(aShortTone(), size = 1_200_000)
+        val expected = Triple(6, SHORT_TONE_FRAMES, emptyList<OggFlaw>())
+
+        // When
+        val read = assertIs<OggOpus.Read>(readOggOpus(tone))
+        val actual = Triple(read.packets.size, read.frames, read.skipped)
 
         // Then
         assertEquals(expected, actual)

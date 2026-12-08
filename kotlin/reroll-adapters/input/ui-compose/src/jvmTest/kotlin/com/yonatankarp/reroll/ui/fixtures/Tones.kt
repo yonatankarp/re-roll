@@ -162,3 +162,26 @@ fun withLastGranule(bytes: ByteArray, granule: Long): ByteArray {
     for (at in 0 until 8) copy[last + 6 + at] = (granule shr (8 * at)).toByte()
     return withChecksum(copy, last)
 }
+
+/**
+ * [bytes], a sound of three pages (head, tags, audio), with its tags made [size] bytes long, as a cover picture among
+ * them would make them, laid over as many pages as they need, and the audio page numbered on after them.
+ */
+fun withTagsOf(bytes: ByteArray, size: Int): ByteArray {
+    val (tags, audio) = pageStarts(bytes).let { it[1] to it[2] }
+    val packet = "OpusTags".encodeToByteArray() + ByteArray(size - 8) { 'x'.code.toByte() }
+    val segments = List(size / 255) { 255 } + (size % 255)
+    var body = 0
+    val pages = segments.chunked(255).mapIndexed { index, lacing ->
+        val header = bytes.copyOfRange(tags, tags + 27)
+        header[5] = (if (index > 0) 1 else 0).toByte()
+        for (at in 6..13) header[at] = 0
+        for (at in 0 until 4) header[18 + at] = ((1 + index) shr (8 * at)).toByte()
+        header[26] = lacing.size.toByte()
+        val content = packet.copyOfRange(body, body + lacing.sum()).also { body += it.size }
+        withChecksum(header + ByteArray(lacing.size) { lacing[it].toByte() } + content, 0)
+    }
+    val moved = bytes.copyOfRange(audio, bytes.size)
+    for (at in 0 until 4) moved[18 + at] = ((1 + pages.size) shr (8 * at)).toByte()
+    return bytes.copyOfRange(0, tags) + pages.reduce(ByteArray::plus) + withChecksum(moved, 0)
+}

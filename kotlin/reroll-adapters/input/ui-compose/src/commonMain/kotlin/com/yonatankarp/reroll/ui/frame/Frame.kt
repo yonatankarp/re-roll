@@ -30,7 +30,8 @@ import com.yonatankarp.reroll.ui.look.paper
  * `-` lowers and with `0` sets back to the book's own, from the moment a screen is shown, each change sent up
  * ([onTextSize]). The bar's Sound opens the drawer of what the player hears, [sound], each change sent up ([onSound]).
  * On a phone the bar's one Settings button opens a single drawer with the sound at its top, ready to change at once,
- * and About below it, scrolled to.
+ * and About below it, scrolled to. One drawer is open at a time, and none once the window is made a width whose bar
+ * has other buttons.
  */
 @Composable
 fun Frame(
@@ -42,9 +43,7 @@ fun Frame(
     screens: NavGraphBuilder.(NavController) -> Unit,
 ) {
     val width = WidthClass.current()
-    var about by rememberSaveable { mutableStateOf(false) }
-    var hearing by rememberSaveable { mutableStateOf(false) }
-    var settling by rememberSaveable { mutableStateOf(false) }
+    var open by rememberSaveable(width) { mutableStateOf<BarDrawer?>(null) }
     val navigation = rememberNavController()
     val density = LocalDensity.current
     val scaled = Density(density.density, density.fontScale * textSize.percent / 100f)
@@ -59,20 +58,21 @@ fun Frame(
         ) {
             TopBar(
                 textSize, onTextSize, width,
-                onSound = { hearing = true; about = false },
-                onAbout = { about = true; hearing = false },
-                onSettings = { settling = true },
+                onSound = { open = BarDrawer.Sound },
+                onAbout = { open = BarDrawer.About },
+                onSettings = { open = BarDrawer.Settings },
             )
             Box(Modifier.fillMaxSize()) {
                 NavHost(navigation, start) { screens(navigation) }
-                if (about) Drawer("About", width, onClose = { about = false }) { About() }
-                if (hearing) Drawer("Sound", width, onClose = { hearing = false }) { SoundPanel(sound, onSound) }
-                if (settling) {
-                    Drawer("Settings", width, onClose = { settling = false }) {
+                when (open) {
+                    BarDrawer.About -> Drawer("About", width, onClose = { open = null }) { About() }
+                    BarDrawer.Sound -> Drawer("Sound", width, onClose = { open = null }) { SoundPanel(sound, onSound) }
+                    BarDrawer.Settings -> Drawer("Settings", width, onClose = { open = null }) {
                         SoundPanel(sound, onSound)
                         Subheading("About")
                         About()
                     }
+                    null -> Unit
                 }
             }
         }

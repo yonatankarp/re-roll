@@ -3,14 +3,13 @@ package com.yonatankarp.reroll.ui.audio
 import javax.sound.sampled.AudioFormat
 import javax.sound.sampled.AudioSystem
 import javax.sound.sampled.LineUnavailableException
-import javax.sound.sampled.SourceDataLine
 import kotlin.concurrent.thread
 
 /**
  * The desktop's speakers, through Java's own sound: a line of 16-bit stereo at 48,000 frames a second, fed by a thread
  * of its own that asks for the next block each time the line has room for it. None when the system has no line to
- * give, as on a machine with no sound device; a line that fails while it plays falls silent, and a mix that fails is
- * a moment of silence.
+ * give, as on a machine with no sound device; a line that fails while it plays, by throwing or by taking less than it
+ * was given, falls silent, and a mix that fails is a moment of silence.
  */
 actual fun openSpeaker(fill: (frames: Int) -> FloatArray): Speaker? {
     val format = AudioFormat(RATE.toFloat(), BITS, CHANNELS, true, false)
@@ -26,12 +25,16 @@ actual fun openSpeaker(fill: (frames: Int) -> FloatArray): Speaker? {
     } catch (_: SecurityException) {
         return null
     }
-    val speaker = LineSpeaker(line)
+    val speaker = LineSpeaker({ bytes -> line.write(bytes, 0, bytes.size) }, line::close)
     thread(isDaemon = true, name = "Re-roll sound") { speaker.feed(fill) }
     return speaker
 }
 
-private class LineSpeaker(private val line: SourceDataLine) : Speaker {
+/**
+ * Speakers fed through [write], which takes a block of 16-bit sound and tells how many of its bytes it took, until
+ * they are closed or the line fails, and then let go through [release].
+ */
+internal class LineSpeaker(private val write: (ByteArray) -> Int, private val release: () -> Unit) : Speaker {
     @Volatile
     private var open = true
 
@@ -39,13 +42,15 @@ private class LineSpeaker(private val line: SourceDataLine) : Speaker {
         try {
             while (open) {
                 val bytes = toPcm16(mixed(fill))
-                line.write(bytes, 0, bytes.size)
+                // A line that takes less than a whole block has failed, or stopped, without saying so: it would
+                // otherwise be fed as fast as the mix can be made.
+                if (write(bytes) < bytes.size) break
             }
         } catch (_: RuntimeException) {
             // The line itself failed: the game goes on without sound.
             Unit
         } finally {
-            line.close()
+            release()
         }
     }
 

@@ -7,19 +7,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import com.yonatankarp.reroll.ui.frame.Confirmation
 import com.yonatankarp.reroll.ui.look.BookTheme
-import com.yonatankarp.reroll.ui.preferences.Preferences
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import java.awt.Dimension
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.drop
 import java.awt.GraphicsEnvironment
 import java.nio.file.Path
 import kotlin.math.roundToInt
@@ -39,52 +35,38 @@ fun main() {
     val storage = Path.of(System.getProperty("compose.application.resources.dir") ?: "").toAbsolutePath()
     val updates = updatesOf(System.getProperty("jpackage.app-version"))
     val file = PreferencesFile(savesFolder().resolveSibling(PREFERENCES))
-    var kept by mutableStateOf(file.read())
+    val keeper = PreferencesKeeper(file.read(), file::write, CoroutineScope(SupervisorJob() + Dispatchers.IO))
+    val room = GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds.let { ScreenRoom(it.width, it.height) }
+    // The game starts from the preferences kept; what changes after is the game's to hold and send up.
+    val starting = keeper.kept
     application {
         var playing by remember { mutableStateOf<String?>(null) }
         var unkept by remember { mutableStateOf(false) }
         var asking by remember { mutableStateOf(false) }
-        // What is kept last is written as the game is left, though the moment to keep it has not come yet.
-        val quit = {
-            file.write(kept)
-            exitApplication()
-        }
-        // The game starts from the preferences kept; what changes after is the game's to hold and send up.
-        val starting = remember { kept }
-        val opening = onScreen(kept.window)
-        val size = rememberWindowState(width = opening.width.dp, height = opening.height.dp)
+        val quit = { keeper.quit { exitApplication() } }
+        val size = rememberWindowState(size = room.opening(starting.window))
         Window({ if (unkept) asking = true else quit() }, size, title = playing ?: GAME) {
             LaunchedEffect(size) {
                 snapshotFlow { size.size }.drop(1).collect {
-                    kept = kept.copy(window = Preferences.Window.within(it.width.value.roundToInt(), it.height.value.roundToInt()))
-                }
-            }
-            // Kept off the thread that draws once the preferences have stayed the same for a moment, not at every step
-            // of a slider or a drag.
-            LaunchedEffect(Unit) {
-                snapshotFlow { kept }.drop(1).collectLatest {
-                    delay(SETTLED)
-                    withContext(Dispatchers.IO) { file.write(it) }
+                    keeper.resized(it.width.value.roundToInt(), it.height.value.roundToInt())
                 }
             }
             LaunchedEffect(Unit) {
-                window.minimumSize = Dimension(Preferences.Window.NARROWEST, Preferences.Window.SHORTEST)
+                window.minimumSize = room.least()
                 if (Platform.isDesktopSupported() && Platform.getDesktop().isSupported(Platform.Action.APP_QUIT_HANDLER)) {
                     Platform.getDesktop().setQuitHandler { _, quitting ->
                         if (unkept) {
                             quitting.cancelQuit()
                             asking = true
                         } else {
-                            file.write(kept)
-                            quitting.performQuit()
+                            keeper.quit(quitting::performQuit)
                         }
                     }
                 }
             }
             Desktop(
                 storage, RandomSeeds, savesFolder(), onTitle = { playing = it }, onUnkept = { unkept = it },
-                preferences = starting, onPreferences = { kept = it.copy(window = kept.window) },
-                updates = updates, onHandedOver = quit,
+                preferences = starting, onPreferences = keeper::chosen, updates = updates, onHandedOver = quit,
             )
             if (asking) {
                 BookTheme(isSystemInDarkTheme()) {
@@ -101,22 +83,3 @@ fun main() {
 private const val GAME = "Re-roll"
 
 private const val PREFERENCES = "preferences.txt"
-
-/** The window's size the first time the game is played. */
-private const val WIDTH = 1280
-private const val HEIGHT = 800
-
-/** How long, in milliseconds, the preferences stay the same before they are kept. */
-private const val SETTLED = 500L
-
-/**
- * The window's size to open at: the one [kept], else the first time's, no larger than the screen it opens on leaves
- * room for, so a size kept on a larger screen still opens whole.
- */
-private fun onScreen(kept: Preferences.Window?): Preferences.Window {
-    val room = GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds
-    return Preferences.Window.within(
-        minOf(kept?.width ?: WIDTH, room.width),
-        minOf(kept?.height ?: HEIGHT, room.height),
-    )
-}

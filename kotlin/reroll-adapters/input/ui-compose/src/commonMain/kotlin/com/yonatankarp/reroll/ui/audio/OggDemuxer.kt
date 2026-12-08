@@ -4,8 +4,9 @@ package com.yonatankarp.reroll.ui.audio
  * The Opus stream in [bytes], read from its Ogg pages: the first stream's packets joined across pages, its head and
  * tags first. A page whose checksum does not match, or that follows a page lost, loses the packet broken across it and
  * is passed over, the reading going on at the next page found; bytes that end inside a page end the reading there. Only
- * packets whose end a page's granule position places are kept, so the sound's length is known. A packet longer than
- * any Opus packet can be is damage and is passed over. Every step reads on by a byte or more, and the pages checked
+ * packets whose end a page's granule position places are kept, so the sound's length is known. An audio packet longer
+ * than any Opus packet can be is damage and is passed over; the head and the tags, whose tags may hold a cover picture,
+ * may be as long as any sound the game reads. Every step reads on by a byte or more, and the pages checked
  * against their checksums add up to a bounded multiple of the bytes, so no input, however damaged, holds the reading.
  */
 fun readOggOpus(bytes: ByteArray): OggOpus {
@@ -57,7 +58,8 @@ fun readOggOpus(bytes: ByteArray): OggOpus {
         for (segment in page.lacing) {
             if (!dropping) {
                 val joining = partial ?: Joining().also { partial = it }
-                if (joining.size + segment > MOST_PACKET) {
+                val most = if (packets.size < HEADERS) MOST_HEADER else MOST_PACKET
+                if (joining.size + segment > most) {
                     skipped += OggFlaw.Damaged
                     partial = null
                     dropping = true
@@ -101,8 +103,11 @@ private const val CONTINUES = 0x01
 private const val BEGINS = 0x02
 private const val ENDS = 0x04
 
-/** The longest a packet may be, 64 KiB: more than an Opus packet ever holds, 48 frames of 1,275 bytes each. */
+/** The longest an audio packet may be, 64 KiB: more than an Opus packet ever holds, 48 frames of 1,275 bytes each. */
 private const val MOST_PACKET = 65_536
+
+/** The longest the head or the tags may be, 16 MiB: as much as the game reads of any one file. */
+private const val MOST_HEADER = 1 shl 24
 
 /** How many times over the pages checked may add up to the bytes read, damage's false starts included, and at least. */
 private const val CHECKED_PER_BYTE = 16L

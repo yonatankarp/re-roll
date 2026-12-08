@@ -214,4 +214,17 @@ class OggDamageTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a granule position inside the pre skip is heard as nothing`() {
+        // Given
+        val tone = withLastGranule(aShortTone(), granule = 100)
+        val expected = 0L
+
+        // When
+        val actual = assertIs<OggOpus.Read>(readOggOpus(tone)).frames
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

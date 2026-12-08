@@ -29,6 +29,8 @@ kotlin {
         jvmTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.compose.ui.test)
+            // The preferences' moment of settling, passed in virtual time.
+            implementation(libs.kotlinx.coroutines.test)
         }
     }
 }
