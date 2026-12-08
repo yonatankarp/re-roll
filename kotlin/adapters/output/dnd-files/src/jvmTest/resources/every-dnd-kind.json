@@ -256,6 +256,96 @@
                                             "lasts": "UntilCastersNextTurnEnds",
                                             "endsOnDamage": false,
                                             "shaken": false
+                                        },
+                                        {
+                                            "source": "feature:srd52:feature/rage:0",
+                                            "caster": "player",
+                                            "what": {
+                                                "is": "changes",
+                                                "modifier": {
+                                                    "is": "resists",
+                                                    "type": "Slashing"
+                                                }
+                                            },
+                                            "lasts": "UntilEnded",
+                                            "runsOut": {
+                                                "actor": "player",
+                                                "round": 102
+                                            },
+                                            "endsOnDamage": false,
+                                            "shaken": false
+                                        },
+                                        {
+                                            "source": "feature:srd52:feature/rage:0",
+                                            "caster": "player",
+                                            "what": {
+                                                "is": "changes",
+                                                "modifier": {
+                                                    "is": "damageBonus",
+                                                    "ability": "Strength",
+                                                    "bonus": 2
+                                                }
+                                            },
+                                            "lasts": "UntilEnded",
+                                            "runsOut": {
+                                                "actor": "player",
+                                                "round": 102
+                                            },
+                                            "endsOnDamage": false,
+                                            "shaken": false
+                                        },
+                                        {
+                                            "source": "feature:srd52:feature/rage:0",
+                                            "caster": "player",
+                                            "what": {
+                                                "is": "changes",
+                                                "modifier": {
+                                                    "is": "advantageOnChecksWith",
+                                                    "ability": "Strength"
+                                                }
+                                            },
+                                            "lasts": "UntilEnded",
+                                            "runsOut": {
+                                                "actor": "player",
+                                                "round": 102
+                                            },
+                                            "endsOnDamage": false,
+                                            "shaken": false
+                                        },
+                                        {
+                                            "source": "feature:srd52:feature/rage:0",
+                                            "caster": "player",
+                                            "what": {
+                                                "is": "changes",
+                                                "modifier": {
+                                                    "is": "advantageOnSavesWith",
+                                                    "ability": "Constitution"
+                                                }
+                                            },
+                                            "lasts": "UntilEnded",
+                                            "runsOut": {
+                                                "actor": "player",
+                                                "round": 102
+                                            },
+                                            "endsOnDamage": false,
+                                            "shaken": false
+                                        },
+                                        {
+                                            "source": "feature:srd52:feature/rage:0",
+                                            "caster": "player",
+                                            "what": {
+                                                "is": "changes",
+                                                "modifier": {
+                                                    "is": "noSpells"
+                                                }
+                                            },
+                                            "lasts": "UntilEnded",
+                                            "runsOut": {
+                                                "actor": "player",
+                                                "round": 102
+                                            },
+                                            "endsOnDamage": false,
+                                            "shaken": false
                                         }
                                     ],
                                     "exhaustion": 2,

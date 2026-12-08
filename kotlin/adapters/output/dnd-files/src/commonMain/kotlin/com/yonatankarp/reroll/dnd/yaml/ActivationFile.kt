@@ -10,7 +10,8 @@ import com.yonatankarp.reroll.yaml.plugin.Yaml
  * no cost, swapping Initiative with an ally, as Alert's. An activation with any piece the rules do not play is left out
  * whole, and each piece told; so is one whose effects make none of the uses the rules know: healing, healing shared
  * out, damage on a failed save, one more action, or Steady Aim's Advantage and standing still before moving. Any other
- * trigger is told.
+ * trigger is told. Changes that last some minutes of a fight, as Rage's, are played together when they last the same
+ * minutes, with the end of the user's Concentration written after them.
  */
 internal val ACTIVATION: Reads<UsedFeature> = Keys.map {
     val atInitiative = written("trigger").isAtInitiative()
@@ -109,7 +110,22 @@ private fun effectOf(resolved: Resolved, unmoved: Boolean): Feature.Activation.E
             unmoved -> Feature.Activation.Effect.SteadyAim.takeIf { leaves == listOf(Leaf.NextAttackAdvantage, Leaf.NoMoving) }
             single is Leaf.Heal -> single.effect
             single == Leaf.ExtraAction -> Feature.Activation.Effect.ExtraAction
-            else -> null
+            else -> lastingOf(leaves)
         }
     }
+}
+
+// Changes that last the same minutes, each in its order, then, if written last, the end of the user's Concentration.
+private fun lastingOf(leaves: List<Leaf>): Feature.Activation.Effect.Lasting? {
+    val ends = leaves.lastOrNull() == Leaf.EndConcentration
+    val lasting = (if (ends) leaves.dropLast(1) else leaves).map { leaf ->
+        when (leaf) {
+            is Leaf.Lasting -> leaf
+            is Leaf.Heal, Leaf.ExtraAction, Leaf.NextAttackAdvantage, Leaf.NoMoving, Leaf.SwapInitiative,
+            Leaf.EndConcentration,
+            -> return null
+        }
+    }
+    val minutes = lasting.map { it.minutes }.distinct().singleOrNull() ?: return null
+    return Feature.Activation.Effect.Lasting(lasting.map { it.change }, minutes, ends)
 }

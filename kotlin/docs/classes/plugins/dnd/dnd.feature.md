@@ -45,6 +45,33 @@ classDiagram
     class `Feature.Activation.Effect.Heal` {
         +amount: Amount
     }
+    class `Feature.Activation.Effect.Lasting` {
+        +changes: List#lt;Feature.Activation.Effect.Lasting.Change#gt;
+        +endsConcentration: Boolean
+        +minutes: Int
+    }
+    class `Feature.Activation.Effect.Lasting.Change` {
+        <<sealed interface>>
+    }
+    class `Feature.Activation.Effect.Lasting.Change.AdvantageOnChecks` {
+        <<data>>
+        +ability: Ability
+    }
+    class `Feature.Activation.Effect.Lasting.Change.AdvantageOnSaves` {
+        <<data>>
+        +ability: Ability
+    }
+    class `Feature.Activation.Effect.Lasting.Change.DamageBonus` {
+        +ability: Ability
+        +bonus: Formula
+    }
+    class `Feature.Activation.Effect.Lasting.Change.NoSpells` {
+        <<data object>>
+    }
+    class `Feature.Activation.Effect.Lasting.Change.Resistance` {
+        <<data>>
+        +type: DamageType
+    }
     class `Feature.Activation.Effect.SaveDamage` {
         +ability: Ability
         +damage: Damage
@@ -203,8 +230,14 @@ classDiagram
         +of(name: String)$ Pool
         +parse(name: String)$ Pool?
     }
+    `Feature.Activation.Effect.Lasting.Change` <|.. `Feature.Activation.Effect.Lasting.Change.AdvantageOnChecks`
+    `Feature.Activation.Effect.Lasting.Change` <|.. `Feature.Activation.Effect.Lasting.Change.AdvantageOnSaves`
+    `Feature.Activation.Effect.Lasting.Change` <|.. `Feature.Activation.Effect.Lasting.Change.DamageBonus`
+    `Feature.Activation.Effect.Lasting.Change` <|.. `Feature.Activation.Effect.Lasting.Change.NoSpells`
+    `Feature.Activation.Effect.Lasting.Change` <|.. `Feature.Activation.Effect.Lasting.Change.Resistance`
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.ExtraAction`
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.Heal`
+    `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.Lasting`
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.SaveDamage`
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.SharedHeal`
     `Feature.Activation.Effect` <|.. `Feature.Activation.Effect.SteadyAim`
@@ -243,6 +276,7 @@ classDiagram
     `Passive` <|.. `Passive.TwoWeaponFighting`
     `Feat` --> `Feature` : grant
     `Feat` --> `OriginChoice` : choices
+    `Feature.Activation.Effect.Lasting` *-- `Feature.Activation.Effect.Lasting.Change` : changes
     `Feature.Activation` *-- `Feature.Activation.Cost` : cost
     `Feature.Activation` *-- `Feature.Activation.Effect` : effect
     `Feature.Activation` *-- `Feature.Activation.Reach` : reaches

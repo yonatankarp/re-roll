@@ -17,7 +17,8 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 /**
  * [attacker]'s hit with its [action] on [target], dealt: every damage die rolled twice over on a Critical Hit. A stat
  * block's dice for a roll with Advantage, or a rogue's Sneak Attack dice, are rolled first and added to the first
- * damage. Once a turn, Savage Attacker rolls a weapon's first damage twice and keeps the higher. An attack
+ * damage, and so is what the attacker's effects add to a weapon attack's ([damageBonus]), as Rage Damage, never doubled.
+ * Once a turn, Savage Attacker rolls a weapon's first damage twice and keeps the higher. An attack
  * [withoutModifier] deals none of the weapon's ability modifier above 0 with its first damage. The damage of each type,
  * at least 0, is then dealt type by type in the order the attack lists them, as [dealt] does. A levelled spell deals
  * the damage of the [slot] it was cast with, and then leaves its rider on the target, as [riderOf] says.
@@ -52,10 +53,11 @@ internal fun DndState.hit(
     if (savage) events += Occurrence.Own(DndEvent.OncePerTurnUsed(attacker, SAVAGE_ATTACKER))
     // An attack without its modifier deals none of the weapon's ability modifier above 0.
     val unmodified = if (withoutModifier) maxOf(0, hitting.weaponModifier(action, rulebook)) else 0
+    val bonus = hitting.damageBonus(action, rulebook)
     val byType = linkedMapOf<DamageType, Int>()
     damages.forEachIndexed { index, damage ->
         val roll = { damage.amount.roll(numbers, dice, times) }
-        val first = if (index == 0) extra - unmodified else 0
+        val first = if (index == 0) extra + bonus - unmodified else 0
         val rolled = (if (savage && index == 0) maxOf(roll(), roll()) else roll()) + first
         byType[damage.type] = (byType[damage.type] ?: 0) + maxOf(0, rolled)
     }

@@ -72,7 +72,10 @@ val A_WOOD_ELF_THIEF: CharacterBuild = buildOf(
     ),
 ).built()
 
-/** An effect of each [ActiveEffect.What], each [Modifier] and each way of lasting, some running out or saved against. */
+/**
+ * An effect of each [ActiveEffect.What], each [Modifier] the first golden save held and each way of lasting, some running
+ * out or saved against.
+ */
 val EVERY_EFFECT: List<ActiveEffect> = listOf(
     ActiveEffect(
         ActiveEffect.Source.of("hold-person"), THE_ROGUE, ActiveEffect.What.Has(Condition.Paralyzed),
@@ -94,12 +97,23 @@ val EVERY_EFFECT: List<ActiveEffect> = listOf(
     ActiveEffect(ActiveEffect.Source.of("source-$modifier"), ActorId.PLAYER, ActiveEffect.What.Changes(modifier), lasts)
 }
 
+/** An effect of each [Modifier] added since the first golden save, as Rage leaves them. */
+val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
+    Modifier.Resists(DamageType.Slashing), Modifier.DamageBonus(Ability.Strength, 2),
+    Modifier.AdvantageOnChecksWith(Ability.Strength), Modifier.AdvantageOnSavesWith(Ability.Constitution), Modifier.NoSpells,
+).map { modifier ->
+    ActiveEffect(
+        ActiveEffect.Source.of("feature:srd52:feature/rage:0"), ActorId.PLAYER, ActiveEffect.What.Changes(modifier),
+        ActiveEffect.Lasts.UntilEnded, ActiveEffect.RunsOut(ActorId.PLAYER, 102),
+    )
+}
+
 /**
- * The player's cleric, dying, under every effect, having done once-a-turn things and spent of each resource, playing
+ * The player's cleric, dying, under [effects], having done once-a-turn things and spent of each resource, playing
  * the [pregen] it was chosen as.
  */
-fun theDyingCleric(pregen: Pregen.Id?) = Actor(
-    ActorId.PLAYER, Actor.Side.Party, 0, 3, Actor.DeathSaves(2, 1), EVERY_EFFECT, Actor.Exhaustion.of(2),
+fun theDyingCleric(pregen: Pregen.Id?, effects: List<ActiveEffect> = EVERY_EFFECT) = Actor(
+    ActorId.PLAYER, Actor.Side.Party, 0, 3, Actor.DeathSaves(2, 1), effects, Actor.Exhaustion.of(2),
     Actor.Budget(action = false, bonusAction = true, reaction = false),
     listOf(Actor.TurnMark.of("attacked"), Actor.TurnMark.LightAttack(KnownAction.Id.Wielded(srdItem("dagger")))),
     Actor.Spent(mapOf(Actor.Resource.HitDice to 1, Actor.Resource.of("slot:1") to 2, Actor.Resource.of("channel-divinity") to 1)),
@@ -108,8 +122,8 @@ fun theDyingCleric(pregen: Pregen.Id?) = Actor(
     pregen = pregen,
 )
 
-/** The dying cleric, chosen as the cleric pregen. */
-val THE_DYING_CLERIC = theDyingCleric(SRD_CLERIC.id)
+/** The dying cleric, chosen as the cleric pregen, under every effect. */
+val THE_DYING_CLERIC = theDyingCleric(SRD_CLERIC.id, EVERY_EFFECT + EVERY_EFFECT_ADDED_SINCE)
 
 /** The wood elf thief beside the cleric. */
 val THE_THIEF = Actor(

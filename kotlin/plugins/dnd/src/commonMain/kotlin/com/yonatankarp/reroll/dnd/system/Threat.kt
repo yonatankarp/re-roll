@@ -56,7 +56,7 @@ private fun featureDamage(
     is Feature.Activation.Effect.SaveDamage ->
         foes.sumOf { likelySaveDamage(user, it, effect.ability, effect.damage, SavedDamage.Half, rulebook, reckoning) } / foes.size
     is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SharedHeal, Feature.Activation.Effect.ExtraAction,
-    Feature.Activation.Effect.SteadyAim,
+    Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting,
     -> 0.0
 }
 
@@ -152,7 +152,8 @@ internal enum class Reckoning {
  * The damage [attacker]'s [action] is likely to deal [target]: the chance it hits, on a d20 with the likely edge (every
  * time when the [reckoning] is sure), times the average of each part of its damage as the target takes it, with a
  * twentieth more for Critical Hits. A stat block's extra dice on a roll with Advantage, and Sneak Attack's dice where
- * the hit would deal them, are added as they are, past the target's defences.
+ * the hit would deal them, are added as they are, past the target's defences, and so is what the attacker's effects add
+ * to its damage ([likelyDamageBonus]).
  */
 internal fun DndState.likelyDamage(
     attacker: Actor,
@@ -176,7 +177,8 @@ internal fun DndState.likelyDamage(
         ?.takeIf { edge == Edge.Advantage }
         ?.let { it.count * (it.die.sides + 1) / 2.0 } ?: 0.0
     val sneak = sneakAttack(attacker, action.id, target, edge, rulebook)?.dice?.doubledAverage(numbers)?.div(2.0) ?: 0.0
-    return hit * ((dealt + extra + sneak) * CRITICAL_WEIGHT)
+    val bonus = attacker.likelyDamageBonus(action.id)
+    return hit * ((dealt + extra + sneak + bonus) * CRITICAL_WEIGHT)
 }
 
 /**

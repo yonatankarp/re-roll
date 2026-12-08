@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.feature
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.damage.Damage
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.formula.Formula
 import com.yonatankarp.reroll.dnd.formula.Numbers
@@ -134,6 +135,40 @@ class Feature(
              * Steady Aim does.
              */
             data object SteadyAim : Effect
+
+            /**
+             * It is changed as each of [changes] says, in their order, for [minutes] of a fight, as Rage changes the
+             * barbarian; when it [endsConcentration], the user's Concentration ends too.
+             */
+            class Lasting(changes: List<Change>, val minutes: Int, val endsConcentration: Boolean) : Effect {
+                val changes: List<Change> = changes.toList()
+
+                init {
+                    require(this.changes.isNotEmpty()) { "A lasting effect changes something" }
+                    require(minutes >= 1) { "A lasting effect lasts at least a minute, not $minutes" }
+                }
+
+                /** One way a lasting effect changes the creature it works on. */
+                sealed interface Change {
+                    /** It has Resistance to damage of [type]. */
+                    data class Resistance(val type: DamageType) : Change
+
+                    /**
+                     * Its weapon attacks made with [ability] deal [bonus] more damage, worked out from the user when it
+                     * is used, as Rage Damage.
+                     */
+                    class DamageBonus(val ability: Ability, val bonus: Formula) : Change
+
+                    /** Its checks of [ability] have Advantage. */
+                    data class AdvantageOnChecks(val ability: Ability) : Change
+
+                    /** Its saving throws of [ability] have Advantage. */
+                    data class AdvantageOnSaves(val ability: Ability) : Change
+
+                    /** It can't cast spells. */
+                    data object NoSpells : Change
+                }
+            }
         }
     }
 }

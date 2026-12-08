@@ -487,8 +487,16 @@ classDiagram
     class `Modifier.AdvantageOnChecks` {
         <<data object>>
     }
+    class `Modifier.AdvantageOnChecksWith` {
+        <<data>>
+        +ability: Ability
+    }
     class `Modifier.AdvantageOnItsNextAttack` {
         <<data object>>
+    }
+    class `Modifier.AdvantageOnSavesWith` {
+        <<data>>
+        +ability: Ability
     }
     class `Modifier.ArmorClassBase` {
         <<data>>
@@ -506,6 +514,11 @@ classDiagram
         +dice: DiceExpression
         +type: DamageType
     }
+    class `Modifier.DamageBonus` {
+        <<data>>
+        +ability: Ability
+        +bonus: Int
+    }
     class `Modifier.DisadvantageOnItsNextAttack` {
         <<data object>>
     }
@@ -516,8 +529,15 @@ classDiagram
     class `Modifier.NoHealing` {
         <<data object>>
     }
+    class `Modifier.NoSpells` {
+        <<data object>>
+    }
     class `Modifier.OpenToTheNextAttack` {
         <<data object>>
+    }
+    class `Modifier.Resists` {
+        <<data>>
+        +type: DamageType
     }
     class `Modifier.Slowed` {
         <<data object>>
@@ -584,16 +604,21 @@ classDiagram
     `DndEvent` <|.. `DndEvent.WeaponThrown`
     `DndEvent` <|.. `DndEvent.XpAwarded`
     `Modifier` <|.. `Modifier.Adds`
+    `Modifier` <|.. `Modifier.AdvantageOnChecksWith`
     `Modifier` <|.. `Modifier.AdvantageOnChecks`
     `Modifier` <|.. `Modifier.AdvantageOnItsNextAttack`
+    `Modifier` <|.. `Modifier.AdvantageOnSavesWith`
     `Modifier` <|.. `Modifier.ArmorClassBase`
     `Modifier` <|.. `Modifier.ArmorClassBonus`
     `Modifier` <|.. `Modifier.CannotMove`
     `Modifier` <|.. `Modifier.DamageAtTurnEnd`
+    `Modifier` <|.. `Modifier.DamageBonus`
     `Modifier` <|.. `Modifier.DisadvantageOnItsNextAttack`
     `Modifier` <|.. `Modifier.MaxHpBonus`
     `Modifier` <|.. `Modifier.NoHealing`
+    `Modifier` <|.. `Modifier.NoSpells`
     `Modifier` <|.. `Modifier.OpenToTheNextAttack`
+    `Modifier` <|.. `Modifier.Resists`
     `Modifier` <|.. `Modifier.Slowed`
     `SystemEvent` <|.. `DndEvent`
     `SystemState` <|.. `DndState`

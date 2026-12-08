@@ -296,6 +296,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
                 hurtWorth(target, likelySaveDamage(actor, target, effect.ability, effect.damage, SavedDamage.Half, rulebook))
             Feature.Activation.Effect.ExtraAction -> rate * threat(actor)
             Feature.Activation.Effect.SteadyAim -> steadyAimWorth(actor)
+            is Feature.Activation.Effect.Lasting -> lastingWorth(actor, target, use, effect)
         }
         if (gained <= 0) return gained
         val used = if (activation.spends == null) 0.0 else A_USE
@@ -315,6 +316,28 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         val each = heal.amount.doubledAverage(actor.numbers(rulebook)) / 2.0
         return state.bloodiedReached(actor, bloodied, rulebook).map { healWorth(it, each) }
             .sortedDescending().take(bloodied.count).sumOf { maxOf(0.0, it) }
+    }
+
+    /**
+     * What [effect], from [actor]'s [use], is worth on [target] while the fight is likely to last, nothing where the same
+     * use already holds the target or on a foe; on one of the actor's side, the sum of its changes: each Resistance
+     * [RESISTING] of an average foe's round, a bonus to damage [HARDER_HITTING] of the target's own round, Advantage on
+     * checks or saves [FAVOURED] of it, and being barred from spells costs [BARRED] of it.
+     */
+    private fun lastingWorth(actor: Actor, target: Actor, use: TurnChoice.UseFeature, effect: Feature.Activation.Effect.Lasting): Double {
+        val held = target.effects.any { it.source == use.source && it.caster == actor.id }
+        if (held || target.side != actor.side) return 0.0
+        val own = threat(target)
+        return effect.changes.sumOf { change ->
+            when (change) {
+                is Feature.Activation.Effect.Lasting.Change.Resistance -> RESISTING * meanFoeThreat
+                is Feature.Activation.Effect.Lasting.Change.DamageBonus -> HARDER_HITTING * own
+                is Feature.Activation.Effect.Lasting.Change.AdvantageOnChecks,
+                is Feature.Activation.Effect.Lasting.Change.AdvantageOnSaves,
+                -> FAVOURED * own
+                Feature.Activation.Effect.Lasting.Change.NoSpells -> -BARRED * own
+            }
+        }
     }
 
     /**
@@ -426,5 +449,9 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         const val DEAREST_SLOT = 0.5
         const val AIMED = 0.25
         const val ROOTED = 0.3
+        const val RESISTING = 0.08
+        const val HARDER_HITTING = 0.2
+        const val FAVOURED = 0.05
+        const val BARRED = 0.3
     }
 }

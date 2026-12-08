@@ -1,11 +1,13 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.formula.Formula
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 
 /**
  * One effect of an activation the rules play a part of: healing, healing shared out, one more action, Advantage on the
- * next attack this turn, no moving this turn, or swapping Initiative with an ally. An activation plays the parts it is made of only together.
+ * next attack this turn, no moving this turn, swapping Initiative with an ally, a change for some minutes of a fight, or
+ * ending the user's Concentration. An activation plays the parts it is made of only together.
  */
 internal sealed interface Leaf {
     class Heal(val effect: Feature.Activation.Effect) : Leaf
@@ -17,6 +19,10 @@ internal sealed interface Leaf {
     data object NoMoving : Leaf
 
     data object SwapInitiative : Leaf
+
+    class Lasting(val change: Feature.Activation.Effect.Lasting.Change, val minutes: Int) : Leaf
+
+    data object EndConcentration : Leaf
 }
 
 /** An effect of an activation, by its `kind`; any other kind, and an effect with a piece not played, is told. */
@@ -25,7 +31,8 @@ internal val EFFECT: Reads<Leaf> = kinded(
         "heal" to { heal() },
         "extraAction" to { Leaf.ExtraAction },
         "swapInitiative" to { Leaf.SwapInitiative },
-        "modifier" to { untilTurnEnds() },
+        "modifier" to { modifier() },
+        "endConcentration" to { Leaf.EndConcentration },
     ),
     KnownKinds.effects,
 )
@@ -51,6 +58,34 @@ private val DURATION: Reads<Unit> = Keys.map {
     until?.takeIf { allPlayed }
 }
 
+// A modifier for some minutes of a fight, or until this turn ends.
+private fun Keys.modifier(): Leaf? {
+    val duration = written("duration")
+    val forMinutes = duration is Yaml.Mapping && duration.entries.any { (key, _) -> key == "minutes" }
+    return if (forMinutes) lasting() else untilTurnEnds()
+}
+
+// A change for whole minutes of a fight, with nothing else to its duration.
+private fun Keys.lasting(): Leaf? {
+    val minutes = required("duration", MINUTES)
+    val change = required("modifier", LASTING_CHANGE)
+    notPlayed(*MODIFIER_PIECES)
+    return if (minutes != null && change != null && allPlayed) Leaf.Lasting(change, minutes) else null
+}
+
+private val MINUTES: Reads<Int> = Keys.map {
+    val minutes = required("minutes", Values.whole(least = 1))
+    notPlayed("concentration", "until", "text")
+    minutes?.takeIf { allPlayed }
+}
+
+// The pieces of a modifier effect beside its modifier and duration, none played yet.
+private val MODIFIER_PIECES = arrayOf(
+    "option", "hpAtMost", "hpAbove", "endsOnDamage", "endsOn", "saveOnDamage", "endSave", "immuneWith", "gone",
+    "repeatSave", "whileTempHp", "endsInLight", "untilIncapacitated", "casterIncapacitated", "studyEnds", "choose",
+    "pick",
+)
+
 // A modifier until this turn ends: Advantage on the next attack, or no moving.
 private fun Keys.untilTurnEnds(): Leaf? {
     val leaf = required("modifier", TURN_MODIFIER)
@@ -60,11 +95,7 @@ private fun Keys.untilTurnEnds(): Leaf? {
         is Yaml.Mapping -> required("duration", DURATION)
         is Yaml.Sequence, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> null.also { notPlayed("duration") }
     }
-    notPlayed(
-        "option", "hpAtMost", "hpAbove", "endsOnDamage", "endsOn", "saveOnDamage", "endSave", "immuneWith", "gone",
-        "repeatSave", "whileTempHp", "endsInLight", "untilIncapacitated", "casterIncapacitated", "studyEnds", "choose",
-        "pick",
-    )
+    notPlayed(*MODIFIER_PIECES)
     return leaf?.takeIf { lasts != null && allPlayed }
 }
 
@@ -93,4 +124,65 @@ private fun Keys.noMoving(): Leaf? {
     )
     notPlayed("spellFailure", "speedMax")
     return Leaf.NoMoving.takeIf { allPlayed }
+}
+
+/**
+ * A modifier that lasts, as far as the rules play one: Resistance to a damage type, a bonus to the damage of weapon
+ * attacks made with one ability, Advantage on the checks or saving throws of one ability, or no spells.
+ */
+private val LASTING_CHANGE: Reads<Feature.Activation.Effect.Lasting.Change> = kinded(
+    mapOf(
+        "resistance" to { resistance() },
+        "damageBonus" to { damageBonus() },
+        "advantage" to { advantageWith() },
+        "actionLimit" to { noSpells() },
+    ),
+    KnownKinds.modifiers,
+)
+
+private fun Keys.resistance(): Feature.Activation.Effect.Lasting.Change? =
+    required("damage", Values.oneOf(Words.damageTypes))?.let(Feature.Activation.Effect.Lasting.Change::Resistance)
+
+private fun Keys.damageBonus(): Feature.Activation.Effect.Lasting.Change? {
+    val ability = optional("ability", Values.oneOf(Words.abilities))
+    val bonus = required("amount", FLAT_AMOUNT)
+    notPlayedWhenTrue("subtract", "once")
+    // A bonus with any ability is not played yet.
+    if (!has("ability")) tellWhole("damageBonus")
+    return if (ability != null && bonus != null && allPlayed) Feature.Activation.Effect.Lasting.Change.DamageBonus(ability, bonus) else null
+}
+
+// An amount that adds a bonus and rolls no dice.
+private val FLAT_AMOUNT: Reads<Formula> = Keys.map {
+    val bonus = required("bonus", FORMULA)
+    notPlayed("dice", "diceCount", "dieSize", "dieAtLeast", "reroll", "rerollOnes", "halfDice", "highest", "explode", "times")
+    bonus?.takeIf { allPlayed }
+}
+
+private val CHECKS_OR_SAVES = mapOf("checks" to Roll.Checks, "saves" to Roll.Saves)
+
+private enum class Roll { Checks, Saves }
+
+private fun Keys.advantageWith(): Feature.Activation.Effect.Lasting.Change? {
+    val on = required("on", Values.oneOf(CHECKS_OR_SAVES, setOf("attacks", "attacksAgainst")))
+    val ability = optional("ability", Values.oneOf(Words.abilities))
+    notPlayed("conditions", "skills", "with")
+    notPlayedWhenTrue("once", "magical", "casterOnly", "spellAttacks", "halfMove")
+    // Advantage on every check or save is not played yet.
+    if (!has("ability")) tellWhole("advantage")
+    if (on == null || ability == null || !allPlayed) return null
+    return when (on) {
+        Roll.Checks -> Feature.Activation.Effect.Lasting.Change.AdvantageOnChecks(ability)
+        Roll.Saves -> Feature.Activation.Effect.Lasting.Change.AdvantageOnSaves(ability)
+    }
+}
+
+private fun Keys.noSpells(): Feature.Activation.Effect.Lasting.Change? {
+    if (optional("noSpells", Values.trueOrFalse) != true) tellWhole("actionLimit")
+    notPlayedWhenTrue(
+        "oneAction", "noActions", "noReactions", "noOpportunityAttacks", "noDisengage", "noDash", "oneAttack", "noAttacks",
+        "dodgeOnly", "cantripsOnly", "oneThing",
+    )
+    notPlayed("speed", "spellFailure", "speedMax")
+    return Feature.Activation.Effect.Lasting.Change.NoSpells.takeIf { allPlayed }
 }

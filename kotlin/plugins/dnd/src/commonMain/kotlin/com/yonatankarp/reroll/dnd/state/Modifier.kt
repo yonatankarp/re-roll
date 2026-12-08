@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.state
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.RollBonus
@@ -41,4 +42,22 @@ sealed interface Modifier {
 
     /** At the end of its turn it takes [dice] of [type], and the effect ends. */
     data class DamageAtTurnEnd(val dice: DiceExpression, val type: DamageType) : Modifier
+
+    /** It has Resistance to damage of [type] while the effect lasts. */
+    data class Resists(val type: DamageType) : Modifier
+
+    /**
+     * Its weapon attacks made with [ability] deal [bonus] more damage on their first damage while the effect lasts, once
+     * however many such effects one source leaves.
+     */
+    data class DamageBonus(val ability: Ability, val bonus: Int) : Modifier
+
+    /** Its checks of [ability] have Advantage while the effect lasts. */
+    data class AdvantageOnChecksWith(val ability: Ability) : Modifier
+
+    /** Its saving throws of [ability] have Advantage while the effect lasts. */
+    data class AdvantageOnSavesWith(val ability: Ability) : Modifier
+
+    /** It can't cast spells while the effect lasts. */
+    data object NoSpells : Modifier
 }

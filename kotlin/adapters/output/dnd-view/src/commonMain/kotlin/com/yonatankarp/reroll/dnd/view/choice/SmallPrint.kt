@@ -100,7 +100,7 @@ internal class SmallPrint(rulebook: Rulebook, private val words: ContentWords, p
             is Feature.Activation.Effect.SaveDamage -> "DC ${this.numbers.spellSaveDc} ${effect.ability.short} save, " +
                 "${damage(listOf(effect.damage))} damage on a failure, half on a success."
             is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SharedHeal,
-            Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim,
+            Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting,
             -> NO_ROLL
         }
         return paragraphs(numbers, words.text(feature.id.content))
