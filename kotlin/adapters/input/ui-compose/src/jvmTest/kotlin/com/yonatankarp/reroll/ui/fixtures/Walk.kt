@@ -9,6 +9,8 @@ import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
+import com.yonatankarp.reroll.application.port.input.sound.Ambience
+import com.yonatankarp.reroll.application.port.input.sound.SoundPath
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
@@ -70,6 +72,10 @@ data class Walk(
     override val picture: PicturePath? get() = stop.picture
 
     override val sceneTitle: String? get() = stop.title
+
+    override val ambience: Ambience get() = stop.ambience
+
+    override val reading: SoundPath? get() = stop.reading
 
     override fun answer(option: Option.Id): Answered =
         stop.ways[option]?.let { Answered.Next(walkedTo(it)) }
