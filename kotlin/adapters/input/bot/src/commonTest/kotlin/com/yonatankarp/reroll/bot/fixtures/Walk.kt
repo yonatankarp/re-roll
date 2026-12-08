@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Replayed
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -57,6 +58,10 @@ internal data class Walk(
 
     // The bot reads only the decision and where the walk stands, never what is drawn around them.
     override val lines: List<Line> get() = emptyList()
+
+    override val story: List<Line> get() = emptyList()
+
+    override val leads: List<Lead> get() = emptyList()
 
     override val choices: List<ChoiceGroup> get() = emptyList()
 

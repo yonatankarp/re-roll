@@ -28,13 +28,16 @@ classDiagram
     }
     class `Page` {
         <<data>>
+        +STORY_KEPT: Int$
         +choices: List#lt;ChoiceGroup#gt;
         +closing: Closing?
         +endsEarly: Set#lt;Option.Id#gt;
+        +leads: List#lt;Lead#gt;
         +lines: List#lt;Line#gt;
         +numbered: List#lt;ChoiceGroup.Choice#gt;
         +of(session: Session)$ Page
         +party: List#lt;Sheet#gt;
+        +story: List#lt;Line#gt;
         +title: String?
     }
     class `PlayHolder` {
@@ -47,7 +50,9 @@ classDiagram
         +restart() Unit
         +save() Unit
         +screen: StateFlow#lt;PlayScreen#gt;
+        +showTab(tab: PlayScreen.JournalTab) Unit
         +startAgain() Unit
+        +toggleJournal() Unit
     }
     class `PlayIntents` {
         <<interface>>
@@ -58,19 +63,31 @@ classDiagram
         +playAgain()* Unit
         +restart()* Unit
         +save()* Unit
+        +showTab(tab: PlayScreen.JournalTab)* Unit
         +startAgain()* Unit
+        +toggleJournal()* Unit
     }
     class `PlayScreen` {
         <<data>>
         +adventure: AdventureCard
+        +isNew(clue: Lead.Clue) Boolean
         +kept: Boolean
+        +leadsSeen: Int
+        +newLeads: Boolean
         +note: PlayScreen.Note?
         +open: PlayScreen.Open?
         +page: Page?
         +picture: ImageBitmap?
         +refusal: String?
         +run: PlayScreen.Run
+        +tab: PlayScreen.JournalTab
         +underWay: Boolean
+    }
+    class `PlayScreen.JournalTab` {
+        <<enum>>
+        Story
+        Leads
+        +label: String
     }
     class `PlayScreen.Note` {
         <<sealed interface>>
@@ -92,6 +109,9 @@ classDiagram
     class `PlayScreen.Open.EndingEarly` {
         <<data>>
         +choice: ChoiceGroup.Choice
+    }
+    class `PlayScreen.Open.Journal` {
+        <<data object>>
     }
     class `PlayScreen.Open.Leaving` {
         <<data object>>
@@ -135,6 +155,7 @@ classDiagram
     `PlayScreen.Note` <|.. `PlayScreen.Note.NotSaved`
     `PlayScreen.Note` <|.. `PlayScreen.Note.Saved`
     `PlayScreen.Open` <|.. `PlayScreen.Open.EndingEarly`
+    `PlayScreen.Open` <|.. `PlayScreen.Open.Journal`
     `PlayScreen.Open` <|.. `PlayScreen.Open.Leaving`
     `PlayScreen.Open` <|.. `PlayScreen.Open.Party`
     `PlayScreen.Open` <|.. `PlayScreen.Open.Restarting`
@@ -147,6 +168,7 @@ classDiagram
     `PlayHolder` --> `PlayScreen` : screen, shown
     `PlayHolder` --> `RunCases` : cases
     `PlayScreen.Run.Playing` --> `Page` : page
+    `PlayScreen` *-- `PlayScreen.JournalTab` : tab
     `PlayScreen` *-- `PlayScreen.Note` : note
     `PlayScreen` *-- `PlayScreen.Open` : open
     `PlayScreen` *-- `PlayScreen.Run` : run

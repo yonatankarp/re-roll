@@ -109,6 +109,7 @@ classDiagram
         +ending: String?
         +endsEarly: Set#lt;Option.Id#gt;
         +inputs: List#lt;Input#gt;
+        +leads: List#lt;Lead#gt;
         +lines: List#lt;Line#gt;
         +party: List#lt;Sheet#gt;
         +pending: Decision#lt;*, *#gt;?
@@ -121,6 +122,7 @@ classDiagram
         +scenes: List#lt;Scene.Id#gt;
         +seed: Seed
         +standsIn: Scene.Id?
+        +story: List#lt;Line#gt;
         +told: List#lt;String#gt;
         +visited: Set#lt;Scene.Id#gt;
     }

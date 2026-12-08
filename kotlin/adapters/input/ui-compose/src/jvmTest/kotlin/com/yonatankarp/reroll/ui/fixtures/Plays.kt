@@ -49,7 +49,11 @@ fun aPlay(
     onSave: () -> Unit = {},
     onRestart: () -> Unit = {},
     onStartAgain: () -> Unit = {},
-) = BookTheme { Play(screen, width, SentUp(onChoose, onEndHere, onPlayAgain, onParty, onClose, onSave, onRestart, onStartAgain), onMenu) }
+    onJournal: () -> Unit = {},
+    onTab: (PlayScreen.JournalTab) -> Unit = {},
+) = BookTheme {
+    Play(screen, width, SentUp(onChoose, onEndHere, onPlayAgain, onParty, onClose, onSave, onRestart, onStartAgain, onJournal, onTab), onMenu)
+}
 
 /** How many nodes carry [tag], looked for inside what merges them. */
 @OptIn(ExperimentalTestApi::class)

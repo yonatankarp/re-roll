@@ -14,6 +14,7 @@ import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.LARGER
 import com.yonatankarp.reroll.ui.fixtures.OMENS
 import com.yonatankarp.reroll.ui.fixtures.PACE
+import com.yonatankarp.reroll.ui.fixtures.JOURNAL
 import com.yonatankarp.reroll.ui.fixtures.PARTY
 import com.yonatankarp.reroll.ui.fixtures.RESTART
 import com.yonatankarp.reroll.ui.fixtures.SAVE
@@ -105,14 +106,14 @@ class FocusTest {
     }
 
     @Test
-    fun `on the game screen the keyboard steps from the page to the party save and restart then each choice`() = inADesktopWindow {
+    fun `on the game screen the keyboard steps from the page to the party journal save and restart then each choice`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
         waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText(BEGIN).performClick()
         waitUntil { onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
-        val expected = listOf(PARTY, SAVE, RESTART, "1, Take the hill path", "2, $TURNING_HOME, $ENDS_HERE")
+        val expected = listOf(PARTY, JOURNAL, SAVE, RESTART, "1, Take the hill path", "2, $TURNING_HOME, $ENDS_HERE")
 
         // When
         val actual = expected.map {

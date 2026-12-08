@@ -72,3 +72,12 @@ const val DELETE = "Delete"
 
 /** The saves' question's answer that keeps the save. */
 const val KEEP_IT = "Keep it"
+
+/** The game screen's button that opens the journal, and the drawer's own title. */
+const val JOURNAL = "Journal"
+
+/** The journal's tab of the story told since the run began. */
+const val STORY = "Story"
+
+/** The journal's tab of the leads found. */
+const val LEADS = "Leads"

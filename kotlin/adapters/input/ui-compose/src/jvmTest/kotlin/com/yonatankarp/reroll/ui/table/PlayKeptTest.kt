@@ -16,6 +16,7 @@ import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.TornSaves
 import com.yonatankarp.reroll.ui.fixtures.UP_THE_HILL
 import com.yonatankarp.reroll.ui.fixtures.WatchedRestarts
+import com.yonatankarp.reroll.ui.fixtures.aWalkIntoTheFight
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.cardOf
 import com.yonatankarp.reroll.ui.fixtures.theRuns
@@ -63,7 +64,7 @@ class PlayKeptTest {
         // Given
         val chest = Chest()
         val holder = aRunOnTheOldRoad(chest)
-        val expected = listOf<Session>(aWalkOnTheOldRoad(at = "fight"), aWalkOnTheOldRoad(at = "safe-road"))
+        val expected = listOf<Session>(aWalkIntoTheFight(), aWalkIntoTheFight().walkedTo("safe-road"))
 
         // When
         holder.chooseOption(UP_THE_HILL)
@@ -222,7 +223,7 @@ class PlayKeptTest {
         val restarts = WatchedRestarts()
         val holder = aRunOnTheOldRoad(restarts = restarts).apply { chooseOption(UP_THE_HILL) }
         holder.restart()
-        val expected = Triple(listOf<Session>(aWalkOnTheOldRoad(at = "fight")), Page.of(aWalkOnTheOldRoad(seed = "again 1")), false)
+        val expected = Triple(listOf<Session>(aWalkIntoTheFight()), Page.of(aWalkOnTheOldRoad(seed = "again 1")), false)
 
         // When
         holder.startAgain()

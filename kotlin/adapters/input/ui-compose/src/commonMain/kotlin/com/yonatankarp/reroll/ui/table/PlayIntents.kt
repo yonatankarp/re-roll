@@ -16,6 +16,12 @@ interface PlayIntents {
     /** Opens the party's drawer. */
     fun openParty()
 
+    /** Opens the journal, or puts it away when it is open, by the Journal button or Ctrl+J (⌘J on a Mac). */
+    fun toggleJournal()
+
+    /** Shows the journal's [tab]. */
+    fun showTab(tab: PlayScreen.JournalTab)
+
     /** Saves the run as it stands, by the Save button or Ctrl+S (⌘S on a Mac). */
     fun save()
 

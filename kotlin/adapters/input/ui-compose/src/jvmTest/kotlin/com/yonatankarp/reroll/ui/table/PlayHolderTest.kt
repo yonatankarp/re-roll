@@ -19,6 +19,7 @@ import com.yonatankarp.reroll.ui.fixtures.UP_THE_HILL
 import com.yonatankarp.reroll.ui.fixtures.WatchedAnswers
 import com.yonatankarp.reroll.ui.fixtures.WatchedRestarts
 import com.yonatankarp.reroll.ui.fixtures.WatchedStarts
+import com.yonatankarp.reroll.ui.fixtures.aWalkIntoTheFight
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.cardOf
 import com.yonatankarp.reroll.ui.fixtures.theGallery
@@ -148,7 +149,7 @@ class PlayHolderTest {
         // Given
         val holder = aRunOnTheOldRoad()
         table.advanceUntilIdle()
-        val expected = Page.of(aWalkOnTheOldRoad(at = "fight"))
+        val expected = Page.of(aWalkIntoTheFight())
 
         // When
         holder.chooseOption(UP_THE_HILL)
@@ -203,7 +204,7 @@ class PlayHolderTest {
         val holder = aRunOnTheOldRoad()
         table.advanceUntilIdle()
         holder.chooseOption(UP_THE_HILL)
-        val expected = HELD_FAST to Page.of(aWalkOnTheOldRoad(at = "fight"))
+        val expected = HELD_FAST to Page.of(aWalkIntoTheFight())
 
         // When
         holder.chooseOption(RUN_FOR_IT)
@@ -253,7 +254,7 @@ class PlayHolderTest {
         val holder = aRunOnTheOldRoad()
         table.advanceUntilIdle()
         holder.chooseOption(TURN_HOME)
-        val expected = null to Page.of(aWalkOnTheOldRoad(at = "home"))
+        val expected = null to Page.of(aWalkOnTheOldRoad().walkedTo("home"))
 
         // When
         holder.endHere()
@@ -359,7 +360,7 @@ class PlayHolderTest {
         table.advanceUntilIdle()
         holder.chooseOption(UP_THE_HILL)
         holder.chooseOption(LOOSE_AN_ARROW)
-        val expected = listOf<Session>(aWalkOnTheOldRoad(at = "safe-road")) to Page.of(aWalkOnTheOldRoad(seed = "again 1"))
+        val expected = listOf<Session>(aWalkIntoTheFight().walkedTo("safe-road")) to Page.of(aWalkOnTheOldRoad(seed = "again 1"))
 
         // When
         holder.playAgain()
