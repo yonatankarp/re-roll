@@ -13,8 +13,8 @@ interface PlayIntents {
     /** Starts the adventure again with the same settings, a new run from a new seed, once it has ended. */
     fun playAgain()
 
-    /** Opens the party's drawer. */
-    fun openParty()
+    /** Opens the party's drawer, or puts it away when it is open, by the Party button. */
+    fun toggleParty()
 
     /** Opens the journal, or puts it away when it is open, by the Journal button or Ctrl+J (⌘J on a Mac). */
     fun toggleJournal()

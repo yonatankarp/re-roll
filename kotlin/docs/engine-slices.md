@@ -11164,6 +11164,20 @@ fixture, written for these tests.
 - The mutation round planted 7 defects here (the order, the grouping, the step, the whole log, the clue read, the
   lead's checks); all were killed.
 
+### Fix round
+
+The validator's mutants of a clue order within one answer reversed, of only an answer's first clue kept, and of a clue
+found again dropped all lived: no fixture found two clues in one answer or one clue twice. The use-case fixture
+`Stables` has a second adventure now, the stables gone over again (`stablesAgain`): the ledger at the gate can be read
+again and again (a reveal that loops back to its own scene), the stablehand in the yard gives a clue of the missing
+horse and then one of the smuggling in one answer, and the loft's straw the crates and then the bridle, or is set
+alight to end the run. The same pack, written as YAML for the old engine, played `0 0 1 0 0` from seed e1 gave
+`[[2 ledger, 1 ledger]]` after two answers, `[[4 ledger, 2 ledger, 1 ledger], [4 stall]]` after four and
+`[[5 bridle, 4 stall], [5 crates, 4 ledger, 2 ledger, 1 ledger]]` after five, the values the validator found; the
+Kotlin answers them alike. `SessionLeadsTest` has three tests more (9): a clue found again kept again, two clues of
+one answer the second first, and each of two clues of one answer heading its own lead, the second's on top. Each of
+the three mutants was planted alone and made only these fail.
+
 ### For the D&D track
 
 - `Session` has two more members: every fake `Session` in a D&D test implements `story` and `leads` (the black box's

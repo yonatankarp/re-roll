@@ -1,6 +1,9 @@
 package com.yonatankarp.reroll.ui.table
 
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.isRoot
@@ -12,6 +15,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
 import com.yonatankarp.reroll.ui.fixtures.BACK_TO_THE_MENU
+import com.yonatankarp.reroll.ui.fixtures.DETAILS
 import com.yonatankarp.reroll.ui.fixtures.KEEP_PLAYING
 import com.yonatankarp.reroll.ui.fixtures.RESTART
 import com.yonatankarp.reroll.ui.fixtures.SAVE
@@ -135,26 +139,43 @@ class PlaySavingTest {
     }
 
     @Test
-    fun `a run that could not be saved says why`() = inADesktopWindow {
+    fun `a run that could not be saved says so plainly, what the saves said folded under details`() = inADesktopWindow {
         // Given
-        setContent { aPlay(theOldRoadAt("road").copy(note = PlayScreen.Note.NotSaved("the disk is full"))) }
-        val expected = true
+        setContent { aPlay(theOldRoadAt("road").copy(note = PlayScreen.Note.NotSaved(DISK_FULL))) }
+        val expected = listOf(true, false, true)
 
         // When
-        val actual = shows("Not saved: the disk is full")
+        val folded = listOf(shows(NOT_SAVED), shows(DISK_FULL))
+        onNodeWithText(DETAILS).performClick()
+        val actual = folded + shows(DISK_FULL)
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a run whose autosave failed says why under the title`() = inADesktopWindow {
+    fun `a run whose autosave failed says so plainly under the title, what the saves said folded under details`() = inADesktopWindow {
         // Given
-        setContent { aPlay(theOldRoadAt("road").copy(note = PlayScreen.Note.AutosaveFailed("the disk is full"))) }
-        val expected = true
+        setContent { aPlay(theOldRoadAt("road").copy(note = PlayScreen.Note.AutosaveFailed(DISK_FULL))) }
+        val expected = listOf(true, false, true)
 
         // When
-        val actual = shows("Autosave failed: the disk is full")
+        val folded = listOf(shows(AUTOSAVE_FAILED), shows(DISK_FULL))
+        onNodeWithText(DETAILS).performClick()
+        val actual = folded + shows(DISK_FULL)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a failed autosave is told at once as an error`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadAt("road").copy(note = PlayScreen.Note.AutosaveFailed(DISK_FULL))) }
+        val expected = LiveRegionMode.Assertive
+
+        // When
+        val actual = onNodeWithText(AUTOSAVE_FAILED).fetchSemanticsNode().config.getOrNull(SemanticsProperties.LiveRegion)
 
         // Then
         assertEquals(expected, actual)
@@ -221,5 +242,9 @@ class PlaySavingTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    private companion object {
+        const val DISK_FULL = "the disk is full"
     }
 }

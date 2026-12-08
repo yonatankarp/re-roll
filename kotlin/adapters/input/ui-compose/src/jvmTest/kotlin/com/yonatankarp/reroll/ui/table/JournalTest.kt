@@ -4,6 +4,8 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithText
@@ -63,6 +65,19 @@ class JournalTest {
         // When
         onNodeWithText(JOURNAL).performClick()
         val actual = pressed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the journal's button is there once the story has ended`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadAt("safe-road")) }
+        val expected = 1
+
+        // When
+        val actual = onAllNodes(hasText(JOURNAL) and hasClickAction()).fetchSemanticsNodes().size
 
         // Then
         assertEquals(expected, actual)

@@ -35,6 +35,13 @@ data class PlayScreen(
     /** Whether the story goes on: a page is shown and it has not ended. */
     val underWay: Boolean get() = page?.let { it.closing == null } == true
 
+    /** Whether a question is put to the player over the page, as against a drawer or nothing being open. */
+    val asking: Boolean
+        get() = when (open) {
+            null, Open.Party, Open.Journal -> false
+            Open.Leaving, Open.Restarting, is Open.EndingEarly -> true
+        }
+
     /** Whether the journal has a clue to mark as new: one found since its leads were last looked at. */
     val newLeads: Boolean get() = page?.leads.orEmpty().any { lead -> lead.clues.any(::isNew) }
 

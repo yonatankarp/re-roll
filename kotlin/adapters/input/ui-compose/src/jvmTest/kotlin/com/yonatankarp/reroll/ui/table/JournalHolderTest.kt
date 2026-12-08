@@ -64,7 +64,7 @@ class JournalHolderTest {
     @Test
     fun `the journal opens in place of the party's drawer`() {
         // Given
-        val holder = aRunOnTheOldRoad().apply { openParty() }
+        val holder = aRunOnTheOldRoad().apply { toggleParty() }
         val expected = PlayScreen.Open.Journal
 
         // When
@@ -226,6 +226,23 @@ class JournalHolderTest {
     }
 
     @Test
+    fun `the clues are seen once the leads looked at give way to the party's drawer`() {
+        // Given
+        val holder = aRunOnTheOldRoad().upTheHill().apply {
+            toggleJournal()
+            showTab(PlayScreen.JournalTab.Leads)
+        }
+        val expected = false
+
+        // When
+        holder.toggleParty()
+        val actual = holder.screen.value.newLeads
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the clues stay new while they are looked at`() {
         // Given
         val holder = aRunOnTheOldRoad().upTheHill().apply { toggleJournal() }
@@ -262,6 +279,43 @@ class JournalHolderTest {
         // When
         val holder = aRunOnTheOldRoad(chest = chest, opening = Opening.Load(SaveName(PluginId.of(THE_OLD_ROAD), "kept")))
         val actual = holder.screen.value.newLeads
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a clue found after a run started again began is news, whatever was seen of the run before`() {
+        // Given
+        val holder = aRunOnTheOldRoad().upTheHill().apply {
+            toggleJournal()
+            showTab(PlayScreen.JournalTab.Leads)
+            close()
+            restart()
+            startAgain()
+        }
+        table.advanceUntilIdle()
+        val expected = true
+
+        // When
+        holder.upTheHill()
+        val actual = holder.screen.value.newLeads
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the journal opened while an answer is worked on stays open over the page the answer leads to`() {
+        // Given
+        val holder = aRunOnTheOldRoad()
+        holder.choose(holder.screen.value.page!!.numbered.first { it.option == UP_THE_HILL })
+        holder.toggleJournal()
+        val expected = PlayScreen.Open.Journal
+
+        // When
+        table.advanceUntilIdle()
+        val actual = holder.screen.value.open
 
         // Then
         assertEquals(expected, actual)

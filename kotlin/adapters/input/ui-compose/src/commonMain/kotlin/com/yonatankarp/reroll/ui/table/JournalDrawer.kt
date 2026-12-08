@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.ui.table
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,6 +26,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.unit.Dp
 import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.ui.frame.Drawer
@@ -39,16 +41,18 @@ import com.yonatankarp.reroll.ui.look.Sizes
  * headings' red and the rule system's words plain, scrolled to the newest line; or the leads found, each secret's clues
  * on a card of their own, the newest first, a clue found since the leads were last looked at marked New, and the Leads
  * tab marked while it has one. It takes the keyboard to the tab shown as it opens, so a screen reader starts there, and
- * Ctrl+J (⌘J on a Mac) in it puts it away. What the player does is sent up to [intents].
+ * Ctrl+J (⌘J on a Mac) in it puts it away. Its title, Close and tabs stay in place while the story or the leads scroll
+ * below them; on a tablet or desktop it opens [top] below the top of the game screen. What the player does is sent up
+ * to [intents].
  */
 @Composable
-fun JournalDrawer(screen: PlayScreen, page: Page, width: WidthClass, intents: PlayIntents) {
+fun JournalDrawer(screen: PlayScreen, page: Page, width: WidthClass, top: Dp, intents: PlayIntents) {
     val scroll = rememberScrollState()
     val shown = remember { FocusRequester() }
     val keys = Modifier.onPreviewKeyEvent { event ->
         event.togglesTheJournal().also { if (it) intents.toggleJournal() }
     }
-    Drawer("Journal", width, onClose = intents::close, modifier = keys, scroll = scroll) {
+    val tabs: @Composable ColumnScope.() -> Unit = {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
             PlayScreen.JournalTab.entries.forEach { tab ->
                 val open = tab == screen.tab
@@ -65,12 +69,14 @@ fun JournalDrawer(screen: PlayScreen, page: Page, width: WidthClass, intents: Pl
                 )
             }
         }
+        // Here, with the tabs, since on a phone the drawer's sheet is drawn apart from the page.
+        LaunchedEffect(Unit) { shown.requestFocus() }
+    }
+    Drawer("Journal", width, onClose = intents::close, modifier = keys, top = top, scroll = scroll, head = tabs) {
         when (screen.tab) {
             PlayScreen.JournalTab.Story -> Story(page.story)
             PlayScreen.JournalTab.Leads -> Leads(page.leads, screen::isNew)
         }
-        // Here, with the tabs, since on a phone the drawer's sheet is drawn apart from the page.
-        LaunchedEffect(Unit) { shown.requestFocus() }
         // The story opens at its newest line, and stays there as the drawer finds its height.
         LaunchedEffect(screen.tab) {
             if (screen.tab == PlayScreen.JournalTab.Story) snapshotFlow { scroll.maxValue }.collect { scroll.scrollTo(it) }
