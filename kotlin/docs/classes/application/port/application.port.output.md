@@ -46,8 +46,28 @@ classDiagram
     }
     class `SaveStore` {
         <<interface>>
+        +delete(name: SaveName)* Deleted
+        +list()* List#lt;SaveStore.Listed#gt;
         +read(name: SaveName)* SaveStore.Read
-        +write(name: SaveName, text: SavedText)* Saved
+        +write(name: SaveName, text: SavedText, card: SaveCard)* Saved
+    }
+    class `SaveStore.Listed` {
+        <<sealed interface>>
+        +name: SaveName
+    }
+    class `SaveStore.Listed.Bare` {
+        <<data>>
+        +name: SaveName
+    }
+    class `SaveStore.Listed.Carded` {
+        <<data>>
+        +card: SaveCard
+        +name: SaveName
+    }
+    class `SaveStore.Listed.Unreadable` {
+        <<data>>
+        +name: SaveName
+        +said: String
     }
     class `SaveStore.Read` {
         <<sealed interface>>
@@ -78,6 +98,9 @@ classDiagram
     `Opened` <|.. `Opened.Refused`
     `SaveFormat.Read` <|.. `SaveFormat.Read.Saved` : SaveFormat.Read#lt;S, F, R, E, V#gt;
     `SaveFormat.Read` <|.. `SaveFormat.Read.Unreadable` : SaveFormat.Read#lt;Nothing, Nothing, Nothing, Nothing, Nothing#gt;
+    `SaveStore.Listed` <|.. `SaveStore.Listed.Bare`
+    `SaveStore.Listed` <|.. `SaveStore.Listed.Carded`
+    `SaveStore.Listed` <|.. `SaveStore.Listed.Unreadable`
     `SaveStore.Read` <|.. `SaveStore.Read.Found`
     `SaveStore.Read` <|.. `SaveStore.Read.Missing`
     `SaveStore.Read` <|.. `SaveStore.Read.NotRead`

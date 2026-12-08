@@ -1,0 +1,57 @@
+# `ui.saves`
+
+The classes of `com.yonatankarp.reroll.ui.saves`, in `adapters/input/ui-compose`. Generated from the compiled classes by `./gradlew :tools:architecture:generate`, and checked by
+`./gradlew check`; do not edit. How to read it:
+[architecture.md, section 5](../../../../architecture.md#5-level-4-classes).
+
+```mermaid
+classDiagram
+    class `SaveEntry` {
+        <<sealed interface>>
+        +label: String
+        +name: SaveName
+    }
+    class `SaveEntry.Damaged` {
+        <<data>>
+        +label: String
+        +name: SaveName
+        +why: String
+    }
+    class `SaveEntry.Loadable` {
+        <<data>>
+        +adventure: AdventureCard
+        +adventureTitle: String?
+        +date: String?
+        +heading: String
+        +kept: String
+        +label: String
+        +name: SaveName
+        +picture: PicturePath?
+        +scene: String?
+    }
+    class `SavesHolder` {
+        +askToDelete(save: SaveEntry) Unit
+        +delete() Unit
+        +keep() Unit
+        +screen: StateFlow#lt;SavesScreen#gt;
+    }
+    class `SavesScreen` {
+        <<sealed interface>>
+    }
+    class `SavesScreen.Listed` {
+        <<data>>
+        +deleting: SaveEntry?
+        +pictures: Map#lt;PicturePath, ImageBitmap#gt;
+        +refusal: String?
+        +saves: List#lt;SaveEntry#gt;
+    }
+    class `SavesScreen.Listing` {
+        <<data object>>
+    }
+    `SaveEntry` <|.. `SaveEntry.Damaged`
+    `SaveEntry` <|.. `SaveEntry.Loadable`
+    `SavesScreen` <|.. `SavesScreen.Listed`
+    `SavesScreen` <|.. `SavesScreen.Listing`
+    `SavesHolder` --> `SavesScreen` : screen, shown
+    `SavesScreen.Listed` --> `SaveEntry` : deleting, saves
+```

@@ -7,8 +7,21 @@ The classes of `com.yonatankarp.reroll.json.store`, in `adapters/output/save-jso
 ```mermaid
 classDiagram
     class `FileSaveStore` {
+        +delete(name: SaveName) Deleted
+        +list() List#lt;SaveStore.Listed#gt;
         +read(name: SaveName) SaveStore.Read
-        +write(name: SaveName, text: SavedText) Saved
+        +write(name: SaveName, text: SavedText, card: SaveCard) Saved
+    }
+    class `SaveCards` {
+        <<object>>
+        +ENDED: String
+        +HERO: String
+        +KIND: String
+        +PICTURE: String
+        +SAVED_AT: String
+        +SCENE: String
+        +read(text: String) SaveCard?
+        +write(card: SaveCard) String
     }
     `SaveStore` <|.. `FileSaveStore`
 ```

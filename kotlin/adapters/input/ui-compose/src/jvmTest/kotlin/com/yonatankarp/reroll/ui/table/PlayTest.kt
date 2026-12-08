@@ -23,6 +23,7 @@ import com.yonatankarp.reroll.ui.fixtures.CANNOT_BE_PLAYED
 import com.yonatankarp.reroll.ui.fixtures.END_HERE
 import com.yonatankarp.reroll.ui.fixtures.HELD_FAST
 import com.yonatankarp.reroll.ui.fixtures.KEEP_PLAYING
+import com.yonatankarp.reroll.ui.fixtures.LEAVE
 import com.yonatankarp.reroll.ui.fixtures.PARTY
 import com.yonatankarp.reroll.ui.fixtures.PLAY_AGAIN
 import com.yonatankarp.reroll.ui.fixtures.SHORTBOW_DETAIL
@@ -170,17 +171,33 @@ class PlayTest {
     }
 
     @Test
-    fun `no number key picks a choice while the party's drawer is open`() = inADesktopWindow {
+    fun `the party's button sends up that the party's drawer is to open`() = inADesktopWindow {
         // Given
-        val chosen = mutableListOf<Option.Id>()
-        setContent { aPlay(theOldRoadAt("road"), onChoose = { chosen += it.option }) }
-        onNodeWithText(PARTY).performClick()
-        val expected = emptyList<Option.Id>()
+        val pressed = mutableListOf<String>()
+        setContent { aPlay(theOldRoadAt("road"), onParty = { pressed += PARTY }) }
+        val expected = listOf(PARTY)
 
         // When
-        onAllNodes(isRoot()).onFirst().performKeyInput { pressKey(Key.One) }
-        waitForIdle()
-        val actual = chosen
+        onNodeWithText(PARTY).performClick()
+        val actual = pressed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the question of leaving is asked over the page while the screen has it open`() = inADesktopWindow {
+        // Given
+        val pressed = mutableListOf<String>()
+        setContent {
+            aPlay(theOldRoadAt("road", open = PlayScreen.Open.Leaving), onClose = { pressed += KEEP_PLAYING }, onMenu = { pressed += LEAVE })
+        }
+        val expected = listOf(KEEP_PLAYING, LEAVE)
+
+        // When
+        onNodeWithText(KEEP_PLAYING).performClick()
+        onNodeWithText(LEAVE).performClick()
+        val actual = pressed
 
         // Then
         assertEquals(expected, actual)
@@ -193,7 +210,7 @@ class PlayTest {
         val chosen = mutableListOf<Option.Id>()
         var screen by mutableStateOf(theOldRoadAt("road"))
         setContent {
-            aPlay(screen, onChoose = { chosen += it.option; screen = theOldRoadAt("road", asking = it) }, onKeepPlaying = { screen = theOldRoadAt("road") })
+            aPlay(screen, onChoose = { chosen += it.option; screen = theOldRoadAt("road", asking = it) }, onClose = { screen = theOldRoadAt("road") })
         }
         onAllNodes(isRoot()).onFirst().performKeyInput { keyDown(Key.Two) }
         waitForIdle()
@@ -228,7 +245,7 @@ class PlayTest {
         // Given
         val pressed = mutableListOf<String>()
         setContent {
-            aPlay(theOldRoadAt("road", asking = turningHome), onEndHere = { pressed += END_HERE }, onKeepPlaying = { pressed += KEEP_PLAYING })
+            aPlay(theOldRoadAt("road", asking = turningHome), onEndHere = { pressed += END_HERE }, onClose = { pressed += KEEP_PLAYING })
         }
         val expected = listOf(KEEP_PLAYING, END_HERE)
 
@@ -326,11 +343,10 @@ class PlayTest {
     @Test
     fun `the party's drawer shows each sheet's figures and words`() = inADesktopWindow {
         // Given
-        setContent { aPlay(theOldRoadAt("road")) }
+        setContent { aPlay(theOldRoadAt("road", open = PlayScreen.Open.Party)) }
         val expected = listOf("Ash", "Human fighter, level 1", "9 of 12", "Armour class", "Poisoned", "Wren", "7 of 7")
 
         // When
-        onNodeWithText(PARTY).performClick()
         val actual = expected.filter { onAllNodesWithText(it).fetchSemanticsNodes().size == 1 }
 
         // Then

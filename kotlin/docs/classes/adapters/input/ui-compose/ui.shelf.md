@@ -33,16 +33,25 @@ classDiagram
     class `ShelfHolder` {
         +filter(text: String) Unit
         +screen: StateFlow#lt;ShelfScreen#gt;
+        +showSaves() Unit
     }
     class `ShelfScreen` {
         <<sealed interface>>
     }
+    class `ShelfScreen.Continuing` {
+        <<data>>
+        +kept: String
+        +save: ListedSave.Kept
+        +where: String?
+    }
     class `ShelfScreen.Listed` {
         <<data>>
         +adventures: List#lt;AdventureCard#gt;
+        +continuing: ShelfScreen.Continuing?
         +covers: Map#lt;PluginId, ImageBitmap#gt;
         +filter: String
         +filterable: Boolean
+        +saves: List#lt;ListedSave#gt;
         +shown: List#lt;AdventureCard#gt;
         +wanted: String
     }
@@ -56,5 +65,7 @@ classDiagram
     `ShelfScreen` <|.. `ShelfScreen.Listing`
     `SetupHolder` --> `SetupScreen` : screen, shown
     `SetupScreen` *-- `SetupScreen.Offer` : offer
+    `ShelfHolder` --> `ShelfScreen.Continuing` : continuing
     `ShelfHolder` --> `ShelfScreen` : screen, shown
+    `ShelfScreen.Listed` --> `ShelfScreen.Continuing` : continuing
 ```

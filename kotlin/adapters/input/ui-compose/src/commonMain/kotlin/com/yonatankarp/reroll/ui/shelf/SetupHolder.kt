@@ -1,12 +1,14 @@
 package com.yonatankarp.reroll.ui.shelf
 
-import com.yonatankarp.reroll.ui.frame.bitmap
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.input.content.Offered
-import com.yonatankarp.reroll.application.port.input.picture.ReadPicture
 import com.yonatankarp.reroll.application.port.input.content.SettingsFor
+import com.yonatankarp.reroll.application.port.input.picture.ReadPicture
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.system.SystemSetting
+import com.yonatankarp.reroll.ui.frame.bitmap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,13 +30,13 @@ class SetupHolder(
     readPicture: ReadPicture,
     scope: CoroutineScope,
     worker: CoroutineContext = Dispatchers.Default,
-) {
+) : ViewModel(scope) {
     private val shown = MutableStateFlow(SetupScreen(adventure))
 
     val screen: StateFlow<SetupScreen> = shown.asStateFlow()
 
     init {
-        scope.launch {
+        viewModelScope.launch {
             val offer = when (val offered = withContext(worker) { settingsFor(adventure.id) }) {
                 is Offered.Settings ->
                     SetupScreen.Offer.Settings(offered.settings, offered.settings.associate { it.id to it.default })

@@ -6,6 +6,43 @@ The classes of `com.yonatankarp.reroll.application.port.input.save`, in `applica
 
 ```mermaid
 classDiagram
+    class `Autosave` {
+        <<interface>>
+        +invoke(session: Session)* Saved
+    }
+    class `DeleteSave` {
+        <<interface>>
+        +invoke(name: SaveName)* Deleted
+    }
+    class `Deleted` {
+        <<sealed interface>>
+    }
+    class `Deleted.Gone` {
+        <<data object>>
+    }
+    class `Deleted.NotDeleted` {
+        <<data>>
+        +said: String
+    }
+    class `ListSaves` {
+        <<interface>>
+        +invoke()* List#lt;ListedSave#gt;
+    }
+    class `ListedSave` {
+        <<sealed interface>>
+        +name: SaveName
+    }
+    class `ListedSave.Damaged` {
+        <<data>>
+        +name: SaveName
+        +said: String
+    }
+    class `ListedSave.Kept` {
+        <<data>>
+        +adventure: AdventureCard
+        +card: SaveCard?
+        +name: SaveName
+    }
     class `LoadRun` {
         <<interface>>
         +invoke(name: SaveName)* Restored
@@ -29,6 +66,20 @@ classDiagram
     class `Restored.Unplayable` {
         +issues: List#lt;Issue#gt;
     }
+    class `SaveCard` {
+        <<data>>
+        +ended: Boolean
+        +hero: String?
+        +kind: SaveCard.Kind
+        +picture: PicturePath?
+        +savedAt: Instant
+        +scene: String?
+    }
+    class `SaveCard.Kind` {
+        <<enum>>
+        Autosave
+        Manual
+    }
     class `SaveName` {
         <<data>>
         +adventure: PluginId
@@ -51,6 +102,10 @@ classDiagram
         <<data>>
         +said: String
     }
+    `Deleted` <|.. `Deleted.Gone`
+    `Deleted` <|.. `Deleted.NotDeleted`
+    `ListedSave` <|.. `ListedSave.Damaged`
+    `ListedSave` <|.. `ListedSave.Kept`
     `Restored` <|.. `Restored.NoSuchSave`
     `Restored` <|.. `Restored.NotRead`
     `Restored` <|.. `Restored.Playing`
@@ -59,4 +114,9 @@ classDiagram
     `Saved` <|.. `Saved.Kept`
     `Saved` <|.. `Saved.NameTooLong`
     `Saved` <|.. `Saved.NotKept`
+    `ListedSave.Damaged` --> `SaveName` : name
+    `ListedSave.Kept` --> `SaveCard` : card
+    `ListedSave.Kept` --> `SaveName` : name
+    `ListedSave` --> `SaveName` : name
+    `SaveCard` *-- `SaveCard.Kind` : kind
 ```

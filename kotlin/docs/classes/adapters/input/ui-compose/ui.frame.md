@@ -9,6 +9,26 @@ classDiagram
     class `Route` {
         <<sealed interface>>
     }
+    class `Route.Load` {
+        <<data>>
+        +adventure: String
+        +blurb: String?
+        +card: AdventureCard
+        +cover: String?
+        +levels: String?
+        +name: SaveName
+        +of(card: AdventureCard, name: SaveName)$ Route.Load
+        +save: String
+        +title: String
+        ~write$Self(self: Route.Load, output: CompositeEncoder, serialDesc: SerialDescriptor) Unit
+    }
+    class `Route.Load.$serializer` {
+        <<object>>
+        +childSerializers() Array#lt;KSerializer#lt;*#gt;#gt;
+        +descriptor: SerialDescriptor
+        +deserialize(decoder: Decoder) Route.Load
+        +serialize(encoder: Encoder, value: Route.Load) Unit
+    }
     class `Route.Play` {
         <<data>>
         +adventure: String
@@ -29,6 +49,9 @@ classDiagram
         +descriptor: SerialDescriptor
         +deserialize(decoder: Decoder) Route.Play
         +serialize(encoder: Encoder, value: Route.Play) Unit
+    }
+    class `Route.Saves` {
+        <<data object>>
     }
     class `Route.Setup` {
         <<data>>
@@ -70,7 +93,9 @@ classDiagram
         +current()$ WidthClass
         +of(window: WindowSizeClass)$ WidthClass
     }
+    `Route` <|.. `Route.Load`
     `Route` <|.. `Route.Play`
+    `Route` <|.. `Route.Saves`
     `Route` <|.. `Route.Setup`
     `Route` <|.. `Route.Shelf`
 ```

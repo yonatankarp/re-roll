@@ -15,6 +15,17 @@ classDiagram
     class `NumberKeys` {
         +picked(event: KeyEvent) Int?
     }
+    class `Opening` {
+        <<sealed interface>>
+    }
+    class `Opening.Load` {
+        <<data>>
+        +name: SaveName
+    }
+    class `Opening.New` {
+        <<data>>
+        +settings: Map#lt;SystemSetting.Id, Option.Id#gt;
+    }
     class `Page` {
         <<data>>
         +choices: List#lt;ChoiceGroup#gt;
@@ -28,18 +39,68 @@ classDiagram
     }
     class `PlayHolder` {
         +choose(choice: ChoiceGroup.Choice) Unit
+        +close() Unit
         +endHere() Unit
-        +keepPlaying() Unit
+        +leave() Unit
+        +openParty() Unit
         +playAgain() Unit
+        +restart() Unit
+        +save() Unit
         +screen: StateFlow#lt;PlayScreen#gt;
+        +startAgain() Unit
+    }
+    class `PlayIntents` {
+        <<interface>>
+        +choose(choice: ChoiceGroup.Choice)* Unit
+        +close()* Unit
+        +endHere()* Unit
+        +openParty()* Unit
+        +playAgain()* Unit
+        +restart()* Unit
+        +save()* Unit
+        +startAgain()* Unit
     }
     class `PlayScreen` {
         <<data>>
         +adventure: AdventureCard
-        +asking: ChoiceGroup.Choice?
+        +kept: Boolean
+        +note: PlayScreen.Note?
+        +open: PlayScreen.Open?
+        +page: Page?
         +picture: ImageBitmap?
         +refusal: String?
         +run: PlayScreen.Run
+        +underWay: Boolean
+    }
+    class `PlayScreen.Note` {
+        <<sealed interface>>
+    }
+    class `PlayScreen.Note.AutosaveFailed` {
+        <<data>>
+        +why: String
+    }
+    class `PlayScreen.Note.NotSaved` {
+        <<data>>
+        +why: String
+    }
+    class `PlayScreen.Note.Saved` {
+        <<data object>>
+    }
+    class `PlayScreen.Open` {
+        <<sealed interface>>
+    }
+    class `PlayScreen.Open.EndingEarly` {
+        <<data>>
+        +choice: ChoiceGroup.Choice
+    }
+    class `PlayScreen.Open.Leaving` {
+        <<data object>>
+    }
+    class `PlayScreen.Open.Party` {
+        <<data object>>
+    }
+    class `PlayScreen.Open.Restarting` {
+        <<data object>>
     }
     class `PlayScreen.Run` {
         <<sealed interface>>
@@ -54,11 +115,40 @@ classDiagram
     class `PlayScreen.Run.Refused` {
         <<data object>>
     }
+    class `PlayScreen.Run.Unloaded` {
+        <<data>>
+        +why: String
+    }
+    class `RunCases` {
+        +answerDecision: AnswerDecision
+        +autosave: Autosave
+        +loadRun: LoadRun
+        +readPicture: ReadPicture
+        +restartRun: RestartRun
+        +saveRun: SaveRun
+        +startRun: StartRun
+    }
+    `Opening` <|.. `Opening.Load`
+    `Opening` <|.. `Opening.New`
+    `PlayIntents` <|.. `PlayHolder`
+    `PlayScreen.Note` <|.. `PlayScreen.Note.AutosaveFailed`
+    `PlayScreen.Note` <|.. `PlayScreen.Note.NotSaved`
+    `PlayScreen.Note` <|.. `PlayScreen.Note.Saved`
+    `PlayScreen.Open` <|.. `PlayScreen.Open.EndingEarly`
+    `PlayScreen.Open` <|.. `PlayScreen.Open.Leaving`
+    `PlayScreen.Open` <|.. `PlayScreen.Open.Party`
+    `PlayScreen.Open` <|.. `PlayScreen.Open.Restarting`
     `PlayScreen.Run` <|.. `PlayScreen.Run.Opening`
     `PlayScreen.Run` <|.. `PlayScreen.Run.Playing`
     `PlayScreen.Run` <|.. `PlayScreen.Run.Refused`
+    `PlayScreen.Run` <|.. `PlayScreen.Run.Unloaded`
     `Page` --> `Closing` : closing
+    `PlayHolder` --> `Opening` : opening
     `PlayHolder` --> `PlayScreen` : screen, shown
+    `PlayHolder` --> `RunCases` : cases
     `PlayScreen.Run.Playing` --> `Page` : page
+    `PlayScreen` *-- `PlayScreen.Note` : note
+    `PlayScreen` *-- `PlayScreen.Open` : open
     `PlayScreen` *-- `PlayScreen.Run` : run
+    `PlayScreen` --> `Page` : page
 ```

@@ -32,6 +32,7 @@ import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
 import com.yonatankarp.reroll.ui.fixtures.THE_SAFE_ROAD_READS
 import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.WatchedAnswers
+import com.yonatankarp.reroll.ui.fixtures.WatchedRestarts
 import com.yonatankarp.reroll.ui.fixtures.WatchedStarts
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
@@ -184,16 +185,16 @@ class PlayRouteTest {
     @Test
     fun `playing again from an ending starts the road over`() = inADesktopWindow {
         // Given
-        val starts = WatchedStarts()
-        setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(), starts = starts) }
+        val restarts = WatchedRestarts()
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(), restarts = restarts) }
         beginTheOldRoad()
         take(HILL_PATH, THE_AMBUSH_READS)
         take("Shortbow", THE_SAFE_ROAD_READS)
-        val expected = 2 to true
+        val expected = 1 to true
 
         // When
         take(PLAY_AGAIN, THE_ROAD_READS)
-        val actual = starts.asked.size to shows(THE_ROAD_READS)
+        val actual = restarts.asked.size to shows(THE_ROAD_READS)
 
         // Then
         assertEquals(expected, actual)

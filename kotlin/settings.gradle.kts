@@ -49,11 +49,12 @@
 //                     session or a refusal in the words a player is told; a session replays itself from its seed and
 //                     inputs; a table loads a session's SavedText, taking the run up where it stood, or refuses it.
 //                     The use cases: AnswerDecision and ReplayRun (play), ListAdventures (a card each, by title),
-//                     SettingsFor (a rule system's settings), ReadPicture and StartRun (content),
-//                     SaveRun and LoadRun (save, with SaveName and Restored).
+//                     SettingsFor (a rule system's settings), ReadPicture, StartRun and RestartRun (content),
+//                     SaveRun, LoadRun, Autosave, ListSaves and DeleteSave (save, with SaveName, Restored and the
+//                     SaveCard written beside each save so the list needs no replay).
 //                     port/output: what the application needs from outside: ContentSource (the adventures there are,
 //                     and opening one onto its table), PictureSource (a content picture's bytes), SeedSource, SaveStore (texts kept under an adventure and a
-//                     name) and SaveFormat (a session written as text by its table). They name port/input's types,
+//                     name with their cards, listed and deleted) and SaveFormat (a session written as text by its table). They name port/input's types,
 //                     never the other way.
 //                     usecase: each use case's implementation, named for its interface with Service after it, and
 //                     BoundTable and its session, the one place the rule system's eight classes are bound; Table and
@@ -97,7 +98,7 @@
 //                     that is not JSON, not an object or of a version it does not read is a SaveFlaw, and so is
 //                     whatever leaves its records unreadable, the first found, never an exception.
 //                     store: FileSaveStore, the application's SaveStore: a folder for each adventure, a file for each
-//                     save, replaced whole. JVM code.
+//                     save, replaced whole, its card in a file beside it, listed and deleted there. JVM code.
 //                     Depends on application/port and adapters/output/save; kotlinx-serialization-json is its own,
 //                     part of no seam.
 //   adapters/input/bot
@@ -115,7 +116,7 @@
 //                     Driving adapter: the black box. BlackBox plays a black-box case's commands one after another
 //                     through StartRun, AnswerDecision, SaveRun and LoadRun, each Played as the Screen the player then
 //                     sees with the Refusal met, Stopped where the contract has no refusal for what went wrong, or
-//                     Owed (listing and deleting saves, the session layer's). Depends on application/port.
+//                     Owed (listing and deleting saves: their use cases exist, the black box does not drive them yet). Depends on application/port.
 //   plugins/dnd       The D&D 5.5e rules, to become a GameSystem plugin. So far its plain rules, one package for each
 //                     part of the rules: ability, progression, dice, damage, difficulty, health, grid, formula,
 //                     equipment, spellcasting, feature, character, action, creature, monster, condition, treasure,
@@ -155,12 +156,17 @@
 //                     table: the game screen, a run started by StartRun and answered by AnswerDecision: the scene's
 //                     lines, its painting or the adventure's cover, the choices numbered across their groups (pressed,
 //                     tapped or picked by number key), a choice that ends the adventure early asked about first, the
-//                     party's sheets in a drawer, and the ending, the hero's death or the party's fall.
+//                     party's sheets in a drawer, and the ending, the hero's death or the party's fall; Save, Ctrl+S,
+//                     the autosave after each answer and Restart, through SaveRun, Autosave and RestartRun.
+//                     saves: the saved games listed by ListSaves, each loaded by LoadRun or deleted by DeleteSave
+//                     after asking; the shelf's Continue and Load a game reach them.
+//                     Each screen's holder is a ViewModel kept by its navigation entry.
 //                     Depends on application/port; kotlinx-serialization is its own, for the routes.
 //   app/desktop       The composition root of the desktop game: a window of 1280 by 800 holding the UI, over the d6
 //                     packs (wired as app/headless wires them, until D&D plays) and their pictures, each run from a
-//                     RandomSeeds seed. ./gradlew :app:desktop:run plays it. Depends on the UI, application/usecase,
-//                     the YAML adapter and app/headless.
+//                     RandomSeeds seed, its saves kept as JSON files in the system's folder for an app's data.
+//                     ./gradlew :app:desktop:run plays it. Depends on the UI, application/usecase, the YAML adapter,
+//                     the JSON save adapter and app/headless.
 // "Only an adventure can set precedence" is Later, with precedence: the YAML adapter reads a manifest's precedence and
 // drops it.
 // Outside the hexagon:

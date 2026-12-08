@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.ui.shelf
 
 import androidx.compose.ui.graphics.ImageBitmap
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
+import com.yonatankarp.reroll.application.port.input.save.ListedSave
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 
 /** The most adventures the shelf shows with no filter: a handful. */
@@ -14,12 +15,15 @@ sealed interface ShelfScreen {
 
     /**
      * The [adventures] there are to play, in the order they were listed, none if there are none; the [covers] read so
-     * far, by adventure; and the [filter] the player has typed.
+     * far, by adventure; the [filter] the player has typed; the [saves] kept, newest first, as last listed; and the
+     * newest of them that can be played on, to continue ([continuing]).
      */
     data class Listed(
         val adventures: List<AdventureCard>,
         val covers: Map<PluginId, ImageBitmap> = emptyMap(),
         val filter: String = "",
+        val saves: List<ListedSave> = emptyList(),
+        val continuing: Continuing? = null,
     ) : ShelfScreen {
         /** Whether the shelf offers a filter: only past a handful of adventures, where one helps. */
         val filterable: Boolean get() = adventures.size > HANDFUL
@@ -30,4 +34,11 @@ sealed interface ShelfScreen {
         /** The adventures whose title holds what the filter wants, in any case; all of them when it wants nothing. */
         val shown: List<AdventureCard> get() = adventures.filter { it.title.contains(wanted, ignoreCase = true) }
     }
+
+    /**
+     * The newest save that can be played on, kept with a card, of a story that has not ended, as Continue shows it:
+     * the [save], who it shows and where its story stands ([where], none when it shows neither), and how long ago it
+     * was kept, or the date from a week on ([kept]).
+     */
+    data class Continuing(val save: ListedSave.Kept, val where: String?, val kept: String)
 }

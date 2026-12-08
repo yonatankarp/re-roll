@@ -10956,3 +10956,149 @@ fight's own title, "Ambush", and the road's name read as words, "Road", from the
 ### For the D&D track
 
 - `Session` has one new member; a D&D test's fake `Session` gives `null` unless it tests it.
+
+## 46. U3, saves, in detail
+
+What U3's screens need of the engine: every adventure's saves listed with what each shows, one thrown away, the run
+kept after each answer, and a run started again. The UI's half is in `ui-slices.md`'s "U3 in detail". Built as U3b
+on `claude/kotlin-rewrite`.
+
+### The API
+
+```kotlin
+// application.port.input.save
+data class SaveCard(val kind: Kind, val savedAt: Instant, val scene: String?, val picture: PicturePath?, val hero: String?, val ended: Boolean) {
+    enum class Kind { Autosave, Manual }
+}
+interface Autosave { operator fun invoke(session: Session): Saved }     // under SaveName(adventure, "<seed>-autosave"); five kept
+interface ListSaves { operator fun invoke(): List<ListedSave> }        // newest first
+sealed interface ListedSave { val name: SaveName
+    data class Kept(override val name: SaveName, val adventure: AdventureCard, val card: SaveCard?) : ListedSave
+    data class Damaged(override val name: SaveName, val said: String) : ListedSave   // neither card nor text reads
+}
+interface DeleteSave { operator fun invoke(name: SaveName): Deleted }
+sealed interface Deleted { data object Gone : Deleted; data class NotDeleted(val said: String) : Deleted }
+
+// application.port.input.content
+interface RestartRun { operator fun invoke(session: Session): Started }  // the run's adventure and settings, the next seed
+
+// application.port.output
+interface SaveStore {
+    fun write(name: SaveName, text: SavedText, card: SaveCard): Saved     // was write(name, text)
+    fun read(name: SaveName): Read
+    fun list(): List<Listed>                                              // Carded, Bare, Unreadable
+    fun delete(name: SaveName): Deleted
+}
+```
+
+`SaveRunService` and `AutosaveService` take a `Clock` (the system's unless given) and write the card with the save:
+the session's scene title, its painting, the first sheet as the hero ("Title, subtitle · value label", the subtitle
+left out when it repeats the title, none with no party), whether the story has ended, and the time. `AutosaveService`
+keeps each run under its own name, `<seed>-autosave`, then throws away all but the five newest autosaves (below).
+`ListSavesService` reads `ContentSource.adventures()` only when something is kept, and gives a save of an adventure no
+longer installed a card titled by its id, so it can still be deleted. A save whose card cannot be read is read as text
+(`SaveStore.read`, nothing replayed): when the text reads it is listed as kept with no card, since it may still load;
+when it does not, it is `Damaged`, with what the store said of the text. `RestartRunService` reads the settings from
+the run's first input, its start. `RestartRun` sits in `content`, beside `StartRun`: `save` names `content` and
+`play`, and `content` naming `save` would make a cycle.
+
+`FileSaveStore` keeps each save's card beside it, in `<file>.card`, JSON written by `json.store.SaveCards`: `kind`
+("autosave" or "manual"), `savedAt` (ISO 8601), `scene`, `picture` and `hero` when shown, and `ended`. A field it does
+not know is passed over, so a later card with more on it still reads. It writes the save first, replaced whole, then
+its card, replaced whole: a save that cannot be written leaves the save before it and its card as they were, and a
+card that cannot be written once its save was is thrown away where it can be, so the save is still `Kept` and is
+listed with none rather than by the card of the save it replaced. Two files cannot be replaced in one step, so a crash
+or a power cut between the save and its card leaves the new save shown by the card of the one before, until it is
+saved again; the save itself is whole either way. `list` lists only what it would have written: a
+folder named by an adventure id, under the root (a link out of it is not followed), and in it a save file whose name
+decodes to a save's name that encodes back to the same file name, so a half-written `.tmp`, a file named by hand or a
+stray `%` is never listed. A missing card is `Bare`, a card that does not read `Unreadable`. `delete` throws away the
+save, then its card, so a save that cannot be thrown away keeps its card; a card left behind when it cannot be thrown
+away is never listed, and the next save under its name replaces it. A name too long to keep, or an adventure with no
+folder, is already gone.
+
+### Decisions
+
+- **The card is kept beside the save, not inside it.** Slice 28's format (and the golden saves of `EveryKindTest`
+  and `D6SavedAsJson`) stays byte for byte as it was; listing reads small cards, never a run. This departs from the
+  plan's row "28's format holds it" (`ui-slices.md` 4.2): no save format changes, so no `SAVE_FORMAT_VERSION` step.
+- **"Damaged" means neither the card nor the text can be read** (fix round; before it, a torn card alone). The old
+  game called a save damaged when the save itself would not open. Here a save whose card reads but whose text is
+  garbled lists as a normal card and says why when loaded (`Restored.NotRead`, `Refused`); one whose card is torn but
+  whose text reads lists as a save with no card, to be loaded or deleted; only one whose text cannot be read either
+  is damaged, to be deleted.
+- **One autosave per run, like the old game** (fix round). U3b kept one autosave per adventure, so starting again,
+  or taking up another run, and answering once wrote over the only save of the run before; that departure is
+  removed. Each run is autosaved under `<seed>-autosave` in its adventure's folder (the old game's
+  `<adventure>-<seed>-autosave` in its one folder of saves), and only the five newest autosaves of every adventure
+  together stay, the run's own among them: the oldest of the others go first, those with no card (so no time) before
+  any with one, ties by adventure id and then name, the last first. The player's own saves are never thrown away, nor
+  a single `autosave` an earlier build of this slice left, which keeps listing (nothing shipped, so nothing migrates).
+  Two departures: the old game pruned only when a run started, the only time a new autosave appeared there, and here
+  a run is first autosaved after its first answer, so the pruning follows every kept autosave; and the old game left
+  ties in the order its folder listed them. As there, an old autosave that cannot be thrown away is left, and the run
+  is kept all the same.
+- **Ties.** Saves kept at the same instant are listed by their adventures' ids, then their names, the last first, by
+  `String.compareTo`, which compares UTF-16 code units (a character past the Basic Multilingual Plane sorts by its
+  surrogates, not its code point). The old game broke ties by its file path with `localeCompare`, which differs where
+  one id begins another (`the-ring` and `the-ring-2`). Two saves in one millisecond are not something a player makes.
+- **What the card shows is d6's and the shared view's.** The level, the hit points as their own field, and the
+  difficulty's label are owed to D&D (below); the hero's first figure stands in for HP today.
+- **A save older than its content says so once** (the U3 row) is not built: there is no content hash to compare yet
+  (14.5, Later).
+
+### Oracle
+
+The old shell's list order (newest `savedAt` first, those with no time last) and the relative times and dates the
+saves screen shows (`ui-slices.md`, "U3 in detail") were run in Node 26. The card's hero line follows the old
+`saveHeading` ("Character, Kind · Level n · value label") with what the shared `Sheet` holds.
+
+### Tests
+
+- `application/usecase`: `SaveCardTest` (14: kind, time, scene, painting, the hero in four shapes, no party, ended),
+  `AutosaveTest` (12: the run's own name, another run beside it, the cap of five, across adventures, ties, the
+  player's saves and the old single autosave never thrown away), `ListSavesTest` (14: order, ties, bare, damaged, a
+  torn card whose text reads or does not, an adventure not installed, nothing read when nothing is kept),
+  `DeleteSaveTest` (3), `RestartRunTest` (4); the fakes `SaveChest` and `RefusingChest` list and delete.
+- `adapters/output/save-json`: `SaveCardsTest` (6, a table of 16 texts that are no card), `FileSaveStoreListTest`
+  (12: listing, cards missing, torn or replaced, files not its own, links out, deleting), `FileSaveStoreFaultsTest`
+  (5: a folder full of things where a save or its card would be written or thrown away, so one step fails); the
+  store's tests pass a card.
+- `app/headless`: `AutosavedRunsTest` (5, the real wiring over files: the file `goblin-ambush/bot-0-autosave.json`
+  and its card, a restart and an earlier run taken up each leaving the other run's autosave, the sixth run dropping
+  the oldest, a cardless autosave dropped first).
+- The mutation round planted 13 defects here; the four that lived (a blank title, a restart after answers, a file
+  named by hand on a disk that ignores case, a card left from the save before) each have a test now. The fix round
+  kills the one left (a card that cannot be written after its save was fails the save, M13) with a folder where the
+  card would go. Still untested: the atomic move and the flush to disk when a save is replaced (M2, M3), which need a
+  disk that fails or loses power mid-write; no fault-injecting seam was added for them.
+
+### Fix round
+
+The validator failed U3; what it found and what changed, the screens' half in `ui-slices.md`'s "U3 in detail":
+
+- **A new run wiped the old run's only save.** One autosave per run now, five kept (Decisions, above). The tests:
+  `AutosaveTest`'s five new ones and `AutosavedRunsTest`.
+- **The store's order** contradicted "kept as it was" (`Saved.NotKept`, `Deleted.NotDeleted`): a save is written
+  before its card, and thrown away before it (above). `FileSaveStoreFaultsTest`.
+- **A torn card read as a damaged save**: its text is read now, and it loads when it reads (above). `ListSavesTest`.
+- **Plugin ids that Windows cannot hold as a folder's name**: `PluginId` refuses an id ending in `.` and one Windows
+  keeps for a device, with or without an extension (`con`, `prn`, `aux`, `nul`, `com0` to `com9`, `lpt0` to `lpt9`,
+  `nul.x`): an id names the folder its saves are kept in, and Windows drops a trailing dot and opens a device for
+  those names. A deliberate difference from the old game's pattern (`[a-z0-9][a-z0-9.-]*`), which allowed them;
+  `com0` and `lpt0` are refused too, as Windows' own list names them. Every id of the shipped plugins, d6 and the tests
+  still reads; the ids of the owner's books are not read here (`books/` is never read for this work), so a book plugin
+  with such an id would now be refused when scanned, a risk to check there. A save's own name is not checked so: a
+  name `con` would be written as `con.json`, which Windows refuses, but the game names saves only by their time and a
+  run's seed, so none comes from the UI.
+- **Ties "by code point"** were by UTF-16 code unit, as `String.compareTo` compares; the words are fixed (Decisions).
+- **The desktop's folder of saves** took an empty `APPDATA` or a relative `XDG_DATA_HOME` (`savesFolder`): only a
+  whole path is taken now, else the folder under the home. `SavesFolderTest`.
+
+### For the D&D track
+
+- `DndRecords`' slice writes the D&D card's fields: the hero's level and kind, hit points, and the difficulty's label,
+  added to `SaveCard` as optional fields (with defaults, so a card written before reads) and to `SaveCards` under new
+  names, never by changing the ones here. Until then a D&D save's card shows the first sheet's title, subtitle and
+  first figure.
+- A D&D test's fake `SaveStore` implements `list` and `delete`.

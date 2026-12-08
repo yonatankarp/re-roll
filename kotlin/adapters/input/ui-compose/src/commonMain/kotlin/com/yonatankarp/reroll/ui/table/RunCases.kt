@@ -1,0 +1,24 @@
+package com.yonatankarp.reroll.ui.table
+
+import com.yonatankarp.reroll.application.port.input.content.RestartRun
+import com.yonatankarp.reroll.application.port.input.content.StartRun
+import com.yonatankarp.reroll.application.port.input.picture.ReadPicture
+import com.yonatankarp.reroll.application.port.input.play.AnswerDecision
+import com.yonatankarp.reroll.application.port.input.save.Autosave
+import com.yonatankarp.reroll.application.port.input.save.LoadRun
+import com.yonatankarp.reroll.application.port.input.save.SaveRun
+
+/**
+ * The use cases a run on the game screen is played through: begun by [startRun] or [loadRun], answered by
+ * [answerDecision] and kept after each answer by [autosave], saved by the player through [saveRun], started again by
+ * [restartRun], and its pictures read by [readPicture].
+ */
+class RunCases(
+    val startRun: StartRun,
+    val loadRun: LoadRun,
+    val answerDecision: AnswerDecision,
+    val autosave: Autosave,
+    val saveRun: SaveRun,
+    val restartRun: RestartRun,
+    val readPicture: ReadPicture,
+)
