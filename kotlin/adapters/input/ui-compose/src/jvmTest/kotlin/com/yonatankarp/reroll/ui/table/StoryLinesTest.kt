@@ -122,11 +122,8 @@ class StoryLinesTest {
         val expected = true
 
         // When
-        val drawn = onNodeWithText(THE_ROAD_READS).captureToImage().toPixelMap()
-        val besideTheCap = 0 until (0 until drawn.height).last { y -> (0 until drawn.width).any { x -> drawn[x, y].isCapInk() } }
-        val capEnds = (0 until drawn.width).last { x -> besideTheCap.any { y -> drawn[x, y].isCapInk() } }
-        val linesStart = (capEnds + 1 until drawn.width).first { x -> besideTheCap.any { y -> drawn[x, y].isTextInk() && !drawn[x, y].isCapInk() } }
-        val actual = linesStart - capEnds > with(density) { Sizes.capGap.toPx() }
+        val opening = openingOf(THE_ROAD_READS)
+        val actual = opening.linesStart - opening.capEnds > with(density) { Sizes.capGap.toPx() }
 
         // Then
         assertEquals(expected, actual)
@@ -141,10 +138,10 @@ class StoryLinesTest {
         val expected = true
 
         // When
-        val theLetterAlone = capInkOf(AN_UNQUOTED_SCENE)
+        val besideTheLetterAlone = openingOf(AN_UNQUOTED_SCENE).linesStart
         scene = A_QUOTED_SCENE
         settled()
-        val actual = capInkOf(A_QUOTED_SCENE) > theLetterAlone
+        val actual = openingOf(A_QUOTED_SCENE).linesStart > besideTheLetterAlone
 
         // Then
         assertEquals(expected, actual)
@@ -162,11 +159,17 @@ class StoryLinesTest {
     @Composable
     private fun oneScene(text: String) = BookTheme { Column(Modifier.width(PAGE_WIDTH)) { StoryLines(listOf(Line(Line.Kind.Scene, text))) } }
 
-    /** How many pixels of the scene opened by [text] are drawn in the drop cap's deep red. */
-    private fun ComposeUiTest.capInkOf(text: String): Int =
-        onNodeWithText(text).captureToImage().toPixelMap().let { drawn ->
-            (0 until drawn.width).sumOf { x -> (0 until drawn.height).count { y -> drawn[x, y].isCapInk() } }
-        }
+    /** Where, in the drawing of the scene opened by [text], its drop cap's ink ends and the lines beside it start. */
+    private fun ComposeUiTest.openingOf(text: String): Opening {
+        val drawn = onNodeWithText(text).captureToImage().toPixelMap()
+        val besideTheCap = 0 until (0 until drawn.height).last { y -> (0 until drawn.width).any { x -> drawn[x, y].isCapInk() } }
+        val capEnds = (0 until drawn.width).last { x -> besideTheCap.any { y -> drawn[x, y].isCapInk() } }
+        val linesStart = (capEnds + 1 until drawn.width).first { x -> besideTheCap.any { y -> drawn[x, y].isTextInk() && !drawn[x, y].isCapInk() } }
+        return Opening(capEnds, linesStart)
+    }
+
+    /** The last column of a drop cap's ink and the first of the lines' beside it, in pixels from the page's edge. */
+    private data class Opening(val capEnds: Int, val linesStart: Int)
 
     /** Drawn in the drop cap's deep red, redder than green as the text's near black is not. */
     private fun Color.isCapInk(): Boolean = alpha > HALF && red - green > REDDER

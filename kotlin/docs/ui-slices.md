@@ -1337,8 +1337,8 @@ mutant:
   takes the punctuation before the first letter (opening and closing quotes and brackets, an ellipsis, as a printed
   page and CSS's `::first-letter` do), the whole character (both halves of a surrogate pair) and the marks after it
   (a combining accent, an emoji's variation selector); an emoji joined of several (ZWJ) is still cut at its first.
-  `StoryLinesTest`: a table of 13 openings, and a quoted scene's cap redder than the same scene's unquoted, each drawn
-  in turn at the top of the page.
+  `StoryLinesTest`: a table of 13 openings, and the lines beside a quoted scene's cap starting further in than beside
+  the same scene's unquoted, each drawn in turn at the top of the page.
 - **The frame's focus stop.** The frame's column, and the game screen's page, took the keyboard as a focusable with no
   label or ring, and Shift with Tab came back to them. Both now hold it through `holdsTheKeyboard` (`ui.frame`): it
   takes the focus each time its screen or page changes and can be focused only until the focus leaves it, so Tab and
@@ -1376,9 +1376,11 @@ still coming in.
 CI's Linux runs (47952362055, 47953432264, 47954682935) failed the drop cap's two pixel tests, and only them: Linux sets
 the scene's lines about 23 pixels apart where the Mac sets 25, and wraps the road's scene a word earlier, so a third
 line read at rows fixed on the Mac's lines fell off the drawing. The tests now find the cap's rows in the drawing
-itself (ink under the cap's last red row, the text's first column past its last), and the quoted scene's test draws
-the two openings in turn at the top of the page rather than one below the other. Run 47955556163 drew the page on
-Linux to see it; its test was removed after.
+itself (ink under the cap's last red row, the text's first column past its last). The quoted scene's test counted the
+cap's red pixels, and on Linux the quoted cap's H, set a few pixels further in, came out with fewer of them than the
+whole quote added (460 against 466); it now compares where the lines beside the cap start (44 pixels in against 30 on
+Linux), with the two openings drawn in turn at the top of the page. Runs 47955556163, 47958924641 and 47959823714 drew
+the pages on Linux to see them (`ZzDiagTest`, removed after); run 47957099513 passed the other two tests.
 
 Before and after pictures of the ending, the two smallest windows and the tall and small paintings are in the
 session's scratch folder (`u2b-fix-shots/`).
