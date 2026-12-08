@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.ui.fixtures.Chest
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.UP_THE_HILL
 import com.yonatankarp.reroll.ui.fixtures.WatchedAnswers
+import com.yonatankarp.reroll.ui.fixtures.WatchedStarts
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.cardOf
 import com.yonatankarp.reroll.ui.fixtures.theRuns
@@ -40,6 +41,21 @@ class JournalHolderTest {
         // When
         holder.toggleJournal()
         val actual = holder.screen.value.let { it.open to it.tab }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the journal does not open while no page is shown, as when the adventure cannot be played`() {
+        // Given
+        val holder = PlayHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(WatchedStarts(opens = false)), table, worker)
+        table.advanceUntilIdle()
+        val expected: PlayScreen.Open? = null
+
+        // When
+        holder.toggleJournal()
+        val actual = holder.screen.value.open
 
         // Then
         assertEquals(expected, actual)

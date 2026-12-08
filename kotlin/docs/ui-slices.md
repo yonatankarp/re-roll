@@ -672,8 +672,8 @@ nothing, as today's d6 stub does.
 | `ending: String?` | the ending's title | story, from the adventure's presentation (4.3) | `ending` | U2 |
 | `picture: AssetPath?` | the scene's painting | story, presentation | not compared (art) | U2 |
 | `sceneTitle: String?` | the scene's title, for the whole painting's caption and the window's title | story, presentation | not compared | U2b |
-| `story: List<String>` | every scene told since the run began, so the journal survives a load | story, folded from the log | not in `blackbox/1` (journal) | U4 |
-| `leads: List<String>` | the clues revealed so far | story (`ClueRevealed`) | not in `blackbox/1` (journal) | U4 |
+| `story: List<Line>` | every line told since the run began, scenes and the system's words, so the journal survives a load (built as `Line`s, not strings: the old journal showed the system's lines too) | story and `SystemView.line`, folded from the log | not compared (U4 in detail) | U4 ✓ |
+| `leads: List<Lead>` | the clues revealed so far, those of one secret together, the newest first, each with the step it was found at | story (`ClueRevealed`) | not compared (U4 in detail) | U4 ✓ |
 | `lines: List<Line>` | every line told since the last input: scenes and the system's events in words | story and `SystemView.line` (`describe`) | `log` | U7 |
 | `choices: List<ChoiceGroup>` | the pending decision's options grouped under headings, each with its small print | `SystemView.choices` (`optionGroups`) | `details` | U7 |
 | `party: List<Sheet>` | the player's sheet first, then the party's: summary and tags (U7); sections of rows come with the sheet drawer, their first reader | `SystemView.party` (`sheets`) | `party` | U7 (sections U8) |
@@ -1490,6 +1490,69 @@ again, now with Save and Restart in the heading's row. The fix round changed `sh
   (content that cannot be read, a save that cannot be loaded), in plain words with details folded.
 - **Before**: `12`, `12-journal-leads`.
 
+### U4 in detail
+
+Built on `claude/kotlin-rewrite` in two parts: U4a, the engine's `story` and `leads` and the journal (`5f80bbc`,
+`engine-slices.md` section 47), and U4b, the notice line (`2e4ba70`); then their mutation round.
+
+- **The journal** (`ui.table`: `JournalDrawer`, decision 10's A). A **Journal** button after Party, whenever a page is
+  shown, and Ctrl+J (⌘J on a Mac) open it, and either puts it away again, as does Close (and on a phone the sheet's
+  own dismissal, swiped down or by the platform's back, as the party's sheet does). It is
+  the game screen's state (`PlayScreen.Open.Journal`, the tab in `PlayScreen.tab`), in place of the party's drawer when
+  that is open; it does not open over a question, and while it is open no number key or press picks a choice behind
+  it. On a desktop it is the right-hand drawer, on a phone the sheet from below, both scrolling.
+  - **Story**: every line told since the run began, the scenes in the accent's italics and the system's lines plain,
+    as the old journal showed them; it opens at the newest line. A very long run shows its newest 500 lines
+    (`Page.STORY_KEPT`), so the drawer never lays out an unbounded list.
+  - **Leads**: the clues found, those of one secret on one card, the newest secret first, as the old journal's
+    groups. A clue found since the leads were last looked at wears a **New** pill, and the Leads tab reads "Leads •"
+    ("Leads, with new clues") while one does and the tab is not shown. Clues are seen when the leads are put away,
+    by closing or by turning to Story; those of a run just begun or taken up again are no news. With none: "No leads
+    yet. The clues you find are kept here."
+  - **Keyboard and screen reader**: the tabs are `Role.Tab` with `selected`, the drawer a pane titled "Journal"; the
+    open tab takes the focus when the drawer opens, and Ctrl+J inside it puts it away.
+- **The notice line** (`ui.frame`: `Notice`, `NoticeLine`). An error the player can act on is told in plain words,
+  at once (an assertive live region), with what went wrong folded under a **Details** button, read out as hidden or
+  shown, one line a detail. Used for: an adventure that cannot be opened, on its setup and on the game screen ("This
+  adventure couldn't be opened.", the content's issues as details); a save that cannot be taken up ("This save
+  couldn't be opened. It may be damaged, or from an older version of the adventure.", what the saves said or each
+  finding as details; a save whose adventure cannot be opened says the adventure's words, with its issues); a save
+  that could not be deleted ("… couldn't be deleted.", what the store said as details); and the failed autosave
+  ("Autosave failed: …", no details). These are the old game's words. "✓ Saved" and "Not saved: …" stay polite notes.
+
+Deliberate differences, with their reasons:
+
+- **The whole story is told again after a load.** The old game retold only from the last scene; the plan's row asks
+  for a journal that survives a load, so `story` is folded from the whole log.
+- **The notice is the screen's own**, under its heading, not the old global bar hung from the top bar, and it is not
+  put away by Esc or a click: each screen with an error shows it where the work failed, and it goes with the screen.
+  Whether its details are unfolded is the line's own `rememberSaveable` state, like a scroll, not screen state: it
+  opens nothing over the screen and the game does not wait on it.
+- **The Journal button toggles**; the old one only opened. Focus moves into the journal when it opens and back with
+  the platform's own handling when it closes; the party's and About drawers are unchanged.
+- **On a phone the game screen's four buttons wrap** at the largest text sizes (a `FlowRow`), against section 3's "no
+  wrapping row": in a plain row, "Restart" broke inside the word.
+- **Not ported**: the old journal's About section (About is in the top bar) and its Rolls tab (U8's, with the rolls).
+
+Owed, with why:
+
+- **A save older than its content** (U3's row) is still not told. Nothing computes a content hash in Kotlin and the
+  Kotlin save holds no plugin list (`engine-slices.md` 14.5, Later); `SaveStore.read` returns no card, so loading
+  would need a port change through the store and every fake; the hash would travel from `ContentSource` through
+  `Table` and `Session` to `SaveRun` and `Autosave`; and a hash of the files' bytes differs where Git turns line ends
+  into CRLF on Windows. It belongs with the content format's versioning, before the desktop release.
+- **A line's actor** (the old journal's "Ash: …") and **moment** (U2's owed items): `SystemView.line` gives a string,
+  so an actor needs the seam to give one; D&D's view is the first that has speakers (U8).
+
+Tests: `JournalHolderTest` (16), `JournalTest` (19), `PageTest`'s story and leads, `NoticeLineTest` (7), and the
+holders' refusals with their details (`PlayHolderTest`, `PlayKeptTest`, `SetupHolderTest`, `SavesHolderTest`). The
+mutation round planted 35 defects across U4 (7 in the engine, 28 in the UI); three lived (a lead news only when all
+its clues are, the journal opening with no page, the Leads tab marked while shown) and each has a test now.
+
+Pictures (CI's baselines): `journal-story-desktop`, `journal-story-phone`, `journal-leads-desktop`,
+`journal-leads-phone`, `play-refused-details-phone`; and the game screen's earlier pictures again, now with Journal
+in the heading's row, `play-refused-desktop` and `play-unloaded-desktop` with the notice's words and Details.
+
 ### U5. Sound and preferences
 
 - **The audio spike is done** (decision 11, re-decided after its two trials): no library; our own sound port. U5
@@ -1652,7 +1715,7 @@ screens with a critique: `kotlin/docs/ui-reference/`.
 - [x] U1 Menu and setup: cards with covers, a filter past a handful, the setup screen (`SettingsFor`, `ReadPicture`)
 - [x] U2 The game screen: a d6 adventure in a window — first playable build (U2a), and its polish (U2b: decision 7's painting, quiet transitions, a two-line drop cap, the window's title, the choices in view on a phone); the ending's tally moves to U10, the window's size kept to U5
 - [x] U3 Saves: save, load, continue, autosave, delete, restart ("U3 in detail")
-- [ ] U4 The journal, notices and errors
+- [x] U4 The journal, notices and errors: Story and Leads in a drawer (Ctrl+J), and the notice line ("U4 in detail")
 - [ ] U5 Sound (our own port, Ogg Opus; the spike is done), narration clips and preferences
 - [ ] U6 Installers for macOS, Windows and Linux, and free automatic updates
 - [x] U7 The shown seam: `SystemView`, log lines, grouped choices, sheets (after 31); the drawing landed with U2

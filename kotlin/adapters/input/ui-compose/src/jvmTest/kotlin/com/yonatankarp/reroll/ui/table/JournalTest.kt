@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.dp
+import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
@@ -23,6 +24,8 @@ import com.yonatankarp.reroll.ui.fixtures.LEADS
 import com.yonatankarp.reroll.ui.fixtures.STORY
 import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_READS
 import com.yonatankarp.reroll.ui.fixtures.THE_BRAND
+import com.yonatankarp.reroll.ui.fixtures.THE_BRAND_FOUND
+import com.yonatankarp.reroll.ui.fixtures.THE_FEATHERS_FOUND
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
 import com.yonatankarp.reroll.ui.fixtures.TheGame
@@ -192,6 +195,33 @@ class JournalTest {
         // Given
         setContent { aPlay(fightInTheJournal.copy(leadsSeen = 1)) }
         val expected = 1
+
+        // When
+        val actual = onAllNodesWithText("$LEADS •").fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the leads tab is marked when a secret has a clue found since beside one seen before`() = inADesktopWindow {
+        // Given
+        val onTheTrail = Page.of(aWalkIntoTheFight()).copy(leads = listOf(Lead(listOf(THE_FEATHERS_FOUND, THE_BRAND_FOUND))))
+        setContent { aPlay(theOldRoadOn(onTheTrail, open = PlayScreen.Open.Journal).copy(leadsSeen = 1)) }
+        val expected = 1
+
+        // When
+        val actual = onAllNodesWithText("$LEADS •").fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the leads tab is not marked while it is the tab shown`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(fightInTheJournal.copy(tab = PlayScreen.JournalTab.Leads, leadsSeen = 1)) }
+        val expected = 0
 
         // When
         val actual = onAllNodesWithText("$LEADS •").fetchSemanticsNodes().size
