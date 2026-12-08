@@ -17,14 +17,12 @@ import com.yonatankarp.reroll.ui.fixtures.Chest
 import com.yonatankarp.reroll.ui.fixtures.DELETE
 import com.yonatankarp.reroll.ui.fixtures.LOAD_A_GAME
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
-import com.yonatankarp.reroll.ui.fixtures.OLD_ROAD_PAINTING
 import com.yonatankarp.reroll.ui.fixtures.RESTART
 import com.yonatankarp.reroll.ui.fixtures.SAVE
 import com.yonatankarp.reroll.ui.fixtures.THE_LIGHTHOUSE
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
 import com.yonatankarp.reroll.ui.fixtures.TheGame
-import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.assertPicture
@@ -36,7 +34,6 @@ import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.fixtures.window
 import com.yonatankarp.reroll.ui.saves.SAVE_PAINTING
 import com.yonatankarp.reroll.ui.table.PAINTING
-import com.yonatankarp.reroll.ui.table.PlayScreen
 import com.yonatankarp.reroll.ui.table.WHOLE_PAINTING
 import kotlin.test.Test
 
@@ -226,13 +223,16 @@ class SavesPicturesTest {
     @Test
     fun `a save that cannot be taken up again on a desktop`() = inADesktopWindow {
         // Given
-        setContent {
-            aPlay(PlayScreen(cardOf(THE_OLD_ROAD), PlayScreen.Run.Unloaded("This save is no longer there."), OLD_ROAD_PAINTING))
-        }
-        waitUntil { shows("This save is no longer there.") }
+        val gone = ListedSave.Kept(SaveName(PluginId.of(THE_OLD_ROAD), "gone"), cardOf(THE_OLD_ROAD), null)
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), chest = Chest(alsoListed = listOf(gone))) }
+        waitUntil { shows(LOAD_A_GAME) }
+        onAllNodesWithText(LOAD_A_GAME, substring = true).onFirst().performClick()
+        waitUntil { shows("Back to the menu") }
         val expected = "play-unloaded-desktop"
 
         // When
+        onAllNodesWithText(titleOf(THE_OLD_ROAD)).onFirst().performClick()
+        waitUntil { shows("This save is no longer there.") }
         val actual = window()
 
         // Then

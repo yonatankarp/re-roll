@@ -1424,8 +1424,8 @@ entries and what is open over the game screen as its state (`14bb195`, `ui-decis
 built"); U3b, the engine side (`9c68cb3` and its mutation round `ce4a300`, `engine-slices.md` section 46); and U3c, the
 screens (`982eead`) and their mutation round.
 
-- **The shelf**: once a save is kept, a row under the heading offers **Continue *the adventure*** (the newest save of a
-  run that has not ended) and **Load a game (*n*)**.
+- **The shelf**: once a save is kept, a row under the heading offers **Continue** (the newest save of a run that has
+  not ended; a screen reader hears the adventure's title with it) and **Load a game (*n*)**.
 - **Load a game** (`ui.saves`: `SavesScreen`, `SavesHolder`, `Saves`, `Route.Saves`): every save, newest first, as a
   card with its scene's painting, the hero (or the adventure's title when there is no hero), the adventure, the scene
   and when it was kept ("Autosave · 5 min. ago", "Saved · Dec 1, 2026, 3:04 PM" from a week on). A save whose card
