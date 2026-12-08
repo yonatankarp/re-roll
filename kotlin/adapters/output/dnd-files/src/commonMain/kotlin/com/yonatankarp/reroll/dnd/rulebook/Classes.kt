@@ -2,8 +2,6 @@ package com.yonatankarp.reroll.dnd.rulebook
 
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.character.Subclass
-import com.yonatankarp.reroll.dnd.spellcasting.Spell
-import com.yonatankarp.reroll.dnd.spellcasting.StorySpell
 import com.yonatankarp.reroll.dnd.yaml.ClassEntry
 import com.yonatankarp.reroll.kernel.content.ContentId
 
@@ -54,9 +52,7 @@ internal class Classes(private val shelf: Shelf, private val feats: Feats) {
                     subclass.grants.mapValues { (_, features) -> features.map { shelf.feature(it, subclass.id) ?: return null } },
                 )
             },
-            shelf.spells.values.filter { entry.id in it.classes }.map { listed ->
-                listed.spell ?: StorySpell(Spell.Id(listed.id), listed.level, listed.acts)
-            },
+            shelf.spells.values.filter { entry.id in it.classes }.mapNotNull { listed -> shelf.listedSpell(listed.id) },
             entry.primaryAbilities,
             tools,
         )

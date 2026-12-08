@@ -5567,6 +5567,13 @@ the view never shows it".
 - Mutation: `d30d/mutate-dnd-d30d.py` (`mutants-d30d-{1,2,3}.out`), 31 and a control against the slice's own tests: 30
   killed; one equivalent (a story spell can't be put among the spells cast, as the type holds only `Spell`s).
 
+D30e, pregens keep the spells the rules don't cast (as built, 2026-12-08). Oracle `d30d/oracle-dnd-d30e-pregens.ts`
+(`.out`): each pregen's spell answers as the old game reads them. A pregen's spells answer now keeps each spell the content
+holds, those the rules don't cast as `StorySpell`s (`Shelf.listedSpell`, which the classes' lists use too), so the cleric
+keeps Guidance, Light and Spare the Dying and the wizard Light, and a later pick doesn't offer them again; before, they
+were dropped. They are never cast. Mutant: dropping them again (back to the played spells only) is killed by
+`ShippedRulebookTest`'s two new tests.
+
 Oracle (D30): `<scratchpad>/d30/oracle-dnd-d30.ts`, the old bot's loop traced on goblin-ambush (`RE_ROLL_ROOTS=plugins`):
 each decision, its options marked as rests, scene actions or hidden, the option taken, the rolls, and the ending.
 `random.out`, `smart.out` and `smart40.out` are its runs.

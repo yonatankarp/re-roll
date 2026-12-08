@@ -2,7 +2,9 @@ package com.yonatankarp.reroll.dnd.rulebook
 
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Passive
+import com.yonatankarp.reroll.dnd.spellcasting.ListedSpell
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.spellcasting.StorySpell
 import com.yonatankarp.reroll.dnd.yaml.BackgroundEntry
 import com.yonatankarp.reroll.dnd.yaml.ClassEntry
 import com.yonatankarp.reroll.dnd.yaml.DndEntry
@@ -70,6 +72,13 @@ internal class Shelf(entries: List<DndEntry>) {
 
     /** The spell [id] as the rules play it, or null when they do not play it yet; its pieces are told as it is read. */
     fun playedSpell(id: ContentId): Spell? = spells[id]?.spell
+
+    /**
+     * The spell [id] as a character learns it: the spell the rules cast, or one they don't cast yet, learned for the
+     * story; null when the content holds no such spell.
+     */
+    fun listedSpell(id: ContentId): ListedSpell? =
+        spells[id]?.let { entry -> entry.spell ?: StorySpell(Spell.Id(entry.id), entry.level, entry.acts) }
 
     // A feature's spells always prepared are those the rules play of the first level that gives any; the rules hold
     // them for every level the feature is had at.

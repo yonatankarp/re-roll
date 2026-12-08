@@ -36,13 +36,13 @@ internal class Pregens(private val shelf: Shelf, private val feats: Feats, priva
         return characterClass?.let { CharacterBuild.LevelEntry(it, answers.map { answer -> answer ?: return null }.flatten()) }
     }
 
-    // What was picked, as the rules hold it: nothing for spells none of which plays yet, null, found, for anything
-    // picked that does not play.
+    // What was picked, as the rules hold it: spells the rules don't cast yet kept for the story, nothing for spells the
+    // content doesn't hold, null, found, for anything else picked that does not play.
     private fun answerOf(answer: PregenEntry.Answer, pregen: ContentId): List<CharacterBuild.Answer>? = when (answer) {
         is PregenEntry.Answer.Skills -> listOf(CharacterBuild.Answer.Skills(answer.skills))
         is PregenEntry.Answer.Expertise -> listOf(CharacterBuild.Answer.Expertise(answer.skills))
         is PregenEntry.Answer.Spells ->
-            listOfNotNull(answer.spells.mapNotNull(shelf::playedSpell).takeIf { it.isNotEmpty() }?.let(CharacterBuild.Answer::Spells))
+            listOfNotNull(answer.spells.mapNotNull(shelf::listedSpell).takeIf { it.isNotEmpty() }?.let(CharacterBuild.Answer::Spells))
         is PregenEntry.Answer.Feats -> answer.feats.map { feats.feat(it, pregen) }
             .let { picked -> picked.filterNotNull().takeIf { it.size == picked.size } }
             ?.let { listOf(CharacterBuild.Answer.Feats(it)) }

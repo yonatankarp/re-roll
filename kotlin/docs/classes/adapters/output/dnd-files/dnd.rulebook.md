@@ -63,6 +63,7 @@ classDiagram
         +feature(id: ContentId, from: ContentId) Feature?
         +features: LinkedHashMap#lt;ContentId, FeatureEntry#gt;
         +findings: List#lt;Assembled.Finding#gt;
+        +listedSpell(id: ContentId) ListedSpell?
         +monsters: LinkedHashMap#lt;ContentId, MonsterEntry#gt;
         +notPlayed(reference: ContentId, from: ContentId?) Nothing?
         +playedSpell(id: ContentId) Spell?

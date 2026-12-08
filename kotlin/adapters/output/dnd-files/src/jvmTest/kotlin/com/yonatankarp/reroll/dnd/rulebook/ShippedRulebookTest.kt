@@ -1,7 +1,12 @@
 package com.yonatankarp.reroll.dnd.rulebook
 
+import com.yonatankarp.reroll.dnd.character.CharacterBuild
+import com.yonatankarp.reroll.dnd.character.CharacterClass
+import com.yonatankarp.reroll.dnd.character.Pick
 import com.yonatankarp.reroll.dnd.character.Pregen
+import com.yonatankarp.reroll.dnd.character.offered
 import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.system.SRD_ARMOUR
 import com.yonatankarp.reroll.dnd.system.SRD_CLERIC
 import com.yonatankarp.reroll.dnd.system.SRD_FIGHTER
@@ -21,9 +26,20 @@ class ShippedRulebookTest {
     private val tested = listOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD)
 
     // A pregen's build as the rules read it: its scores, species, background, increase, and each level's class and
-    // picks, a variant by its name.
+    // picks other than spells, a variant by its name.
     private fun built(pregen: Pregen): List<Any> = with(pregen.build) {
-        listOf(base, species.id, background.id, backgroundIncrease, levels.map { it.characterClass.id to it.answers.map(::seen) })
+        val picks = { level: CharacterBuild.LevelEntry ->
+            level.answers.filter { answer ->
+                when (answer) {
+                    is CharacterBuild.Answer.Spells -> false
+                    is CharacterBuild.Answer.Skills, is CharacterBuild.Answer.Expertise, is CharacterBuild.Answer.Abilities,
+                    is CharacterBuild.Answer.Feats, is CharacterBuild.Answer.Subclass, is CharacterBuild.Answer.WeaponMastery,
+                    is CharacterBuild.Answer.Variant, is CharacterBuild.Answer.Lineage, is CharacterBuild.Answer.SpellAbility,
+                    -> true
+                }
+            }.map(::seen)
+        }
+        listOf(base, species.id, background.id, backgroundIncrease, levels.map { it.characterClass.id to picks(it) })
     }
 
     @Test
@@ -51,12 +67,63 @@ class ShippedRulebookTest {
     }
 
     @Test
-    fun `each pregen's build picks what the rules are tested with it picking leaving out spells that do not play yet`() {
+    fun `each pregen's build picks what the rules are tested with it picking, its spells aside`() {
         // Given
         val expected = tested.map(::built)
 
         // When
         val actual = goblinAmbushRulebook.pregens.map(::built)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `each pregen learns the spells its content lists, those the rules don't cast kept for the story`() {
+        // Given
+        val expected = listOf(
+            listOf("sacred-flame", "guidance", "light", "bless", "cure-wounds", "healing-word", "guiding-bolt", "spare-the-dying"),
+            emptyList(),
+            emptyList(),
+            listOf("fire-bolt", "ray-of-frost", "light", "magic-missile", "shield", "sleep", "mage-armor"),
+        ).map { names -> names.map { "srd52:spell/$it" } }
+
+        // When
+        val actual = goblinAmbushRulebook.pregens.map { pregen ->
+            pregen.build.levels.flatMap { it.answers }.flatMap { answer ->
+                when (answer) {
+                    is CharacterBuild.Answer.Spells -> answer.spells.map { it.id.toString() }
+                    is CharacterBuild.Answer.Skills, is CharacterBuild.Answer.Expertise, is CharacterBuild.Answer.Abilities,
+                    is CharacterBuild.Answer.Feats, is CharacterBuild.Answer.Subclass, is CharacterBuild.Answer.WeaponMastery,
+                    is CharacterBuild.Answer.Variant, is CharacterBuild.Answer.Lineage, is CharacterBuild.Answer.SpellAbility,
+                    -> emptyList()
+                }
+            }
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a pregen offered cantrips is not offered one it learned for the story`() {
+        // Given
+        val wizard = goblinAmbushRulebook.pregens.single { it.id.toString() == "srd52:pregen/wizard" }.build
+        val expected = listOf(
+            "acid-splash", "chill-touch", "dancing-lights", "minor-illusion", "poison-spray", "shocking-grasp", "true-strike",
+            "elementalism", "mage-hand", "mending", "message", "prestidigitation",
+        ).map { "srd52:spell/$it" }
+
+        // When
+        val actual = wizard.offered(CharacterClass.Choice.Cantrips(1), wizard.levels.first().characterClass, Level.of(4), emptyMap())
+            .map { pick ->
+                when (pick) {
+                    is Pick.LearnedSpell -> pick.spell.id.toString()
+                    is Pick.Subclass, is Pick.Proficiency, is Pick.Expertise, is Pick.Mastery, is Pick.FightingStyle,
+                    is Pick.Variant,
+                    -> pick.toString()
+                }
+            }
 
         // Then
         assertEquals(expected, actual)
