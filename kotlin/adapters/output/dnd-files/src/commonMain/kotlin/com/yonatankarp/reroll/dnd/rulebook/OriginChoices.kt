@@ -14,8 +14,9 @@ internal fun originChoices(questions: List<OriginQuestion>, shelf: Shelf, feats:
     questions.mapNotNull { question ->
         when (question) {
             is OriginQuestion.Asked -> question.choice
-            is OriginQuestion.Lineage -> OriginChoice.Lineage(question.options.map { shelf.feature(it, from) ?: return null })
-            OriginQuestion.OriginFeat ->
-                feats.ofCategory(FeatEntry.Category.Origin).takeIf { it.isNotEmpty() }?.let(OriginChoice::Feat)
+            is OriginQuestion.Lineage ->
+                OriginChoice.Lineage(question.id, question.options.map { shelf.feature(it, from) ?: return null })
+            is OriginQuestion.OriginFeat ->
+                feats.ofCategory(FeatEntry.Category.Origin).takeIf { it.isNotEmpty() }?.let { OriginChoice.Feat(question.id, it) }
         }
     }

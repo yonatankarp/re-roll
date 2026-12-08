@@ -22,16 +22,29 @@ internal val OriginPick.option: Option
  * feat whose choices hold it, and what it asks. Each species and feat asks at most one choice of each kind.
  */
 internal fun originKey(choice: OriginChoice, species: Species, feats: List<Feat>): String {
-    val owner = if (choice in species.choices) {
-        species.id.name
-    } else {
-        checkNotNull(feats.firstOrNull { choice in it.choices }) { "No species or feat asks $choice" }.id.name
-    }
-    val kind = when (choice) {
+    if (choice in species.choices) return speciesKey(choice, species)
+    val feat = checkNotNull(feats.firstOrNull { choice in it.choices }) { "No species or feat asks $choice" }
+    return "${feat.id.name}-${choice.kind}"
+}
+
+/**
+ * [picks] with those taken for a choice [before] asks moved to the key of the choice [after] asks under the same id,
+ * as the ability an elf's or a gnome's spells are cast with, so a new species keeps them while it offers them. A
+ * choice of the same kind under another id, as an elf's Keen Senses and a human's Skillful, keeps nothing.
+ */
+internal fun carried(picks: Map<String, List<OriginPick>>, before: Species, after: Species): Map<String, List<OriginPick>> {
+    val moved = before.choices.mapNotNull { asked ->
+        after.choices.firstOrNull { it.id == asked.id }?.let { speciesKey(asked, before) to speciesKey(it, after) }
+    }.toMap()
+    return picks.mapKeys { (slot, _) -> moved[slot] ?: slot }
+}
+
+private fun speciesKey(choice: OriginChoice, species: Species) = "${species.id.name}-${choice.kind}"
+
+private val OriginChoice.kind: String
+    get() = when (this) {
         is OriginChoice.Skills -> "skills"
         is OriginChoice.Lineage -> "lineage"
         is OriginChoice.Feat -> "feat"
         is OriginChoice.SpellAbility -> "spellcasting"
     }
-    return "$owner-$kind"
-}

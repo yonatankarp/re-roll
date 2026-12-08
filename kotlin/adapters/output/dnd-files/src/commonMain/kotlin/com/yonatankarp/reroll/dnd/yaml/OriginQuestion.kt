@@ -15,13 +15,13 @@ sealed interface OriginQuestion {
         override val references: List<ContentId> get() = emptyList()
     }
 
-    class Lineage(options: List<ContentId>) : OriginQuestion {
+    class Lineage(val id: String, options: List<ContentId>) : OriginQuestion {
         val options: List<ContentId> = options.toList()
 
         override val references: List<ContentId> get() = options
     }
 
-    data object OriginFeat : OriginQuestion {
+    class OriginFeat(val id: String) : OriginQuestion {
         override val references: List<ContentId> get() = emptyList()
     }
 }

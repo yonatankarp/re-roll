@@ -29,7 +29,7 @@ class RecommendedPickTest {
     private fun spellAbilityRecommendedWith(base: AbilityScores): OriginPick {
         val mental = listOf(Intelligence, Wisdom, Charisma)
         val ahead = Walked.Ahead(
-            OriginChoice.SpellAbility(mental), 0, mental.map(OriginPick::SpellAbility),
+            OriginChoice.SpellAbility("spellcasting", mental), 0, mental.map(OriginPick::SpellAbility),
             buildOf(base, SOLDIER, mapOf(Strength to 2, Dexterity to 1)).built(),
         )
         return recommendedOrigin(ahead, FIGHTER)

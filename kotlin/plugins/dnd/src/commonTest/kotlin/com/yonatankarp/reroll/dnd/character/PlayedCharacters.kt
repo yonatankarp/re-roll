@@ -45,7 +45,7 @@ val HUMAN = Species(
     listOf(
         Feature(featureId("human-traits"), "Human Traits", listOf(Passive.InspirationAfterRest(Rest.Long)), null, emptyList()),
     ),
-    listOf(OriginChoice.Skills(1, Skill.entries), OriginChoice.Feat(ORIGIN_FEATS)),
+    listOf(OriginChoice.Skills("skillful", 1, Skill.entries), OriginChoice.Feat("versatile", ORIGIN_FEATS)),
 )
 
 fun srdItem(name: String) = requireNotNull(ContentId.parse("srd52:item/$name"))

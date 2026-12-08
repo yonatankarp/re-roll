@@ -17,7 +17,7 @@ import kotlin.test.assertEquals
 
 // What a species' or an origin feat's choice offers a fighter of level 1 as it is made, its earlier picks counted.
 class OriginOffersTest {
-    private val versatile = OriginChoice.Feat(ORIGIN_FEATS)
+    private val versatile = OriginChoice.Feat("versatile", ORIGIN_FEATS)
 
     private fun aFighter(background: Background, species: Species = HUMAN, vararg answers: CharacterBuild.Answer) =
         buildOf(background = background, levels = listOf(level(FIGHTER, *answers)), species = species).built()
@@ -89,7 +89,7 @@ class OriginOffersTest {
         ).map(OriginPick::Proficiency)
 
         // When
-        val actual = soldier.offered(OriginChoice.Skills(1, Skill.entries))
+        val actual = soldier.offered(OriginChoice.Skills("skillful", 1, Skill.entries))
 
         // Then
         assertEquals(expected, actual)
@@ -102,7 +102,7 @@ class OriginOffersTest {
         val expected = listOf(OriginPick.Proficiency(Skill.Survival))
 
         // When
-        val actual = acolyte.offered(OriginChoice.Skills(1, listOf(Skill.Insight, Skill.Perception, Skill.Survival)))
+        val actual = acolyte.offered(OriginChoice.Skills("keen-senses", 1, listOf(Skill.Insight, Skill.Perception, Skill.Survival)))
 
         // Then
         assertEquals(expected, actual)
@@ -115,7 +115,7 @@ class OriginOffersTest {
         val expected = listOf(HIGH_ELF, WOOD_ELF).map(OriginPick::Lineage)
 
         // When
-        val actual = drow.offered(OriginChoice.Lineage(listOf(DROW, HIGH_ELF, WOOD_ELF)))
+        val actual = drow.offered(OriginChoice.Lineage("elven-lineage", listOf(DROW, HIGH_ELF, WOOD_ELF)))
 
         // Then
         assertEquals(expected, actual)
@@ -128,7 +128,7 @@ class OriginOffersTest {
         val expected = listOf(DROW, WOOD_ELF).map(OriginPick::Lineage)
 
         // When
-        val actual = highElf.offered(OriginChoice.Lineage(listOf(DROW, HIGH_ELF, WOOD_ELF)))
+        val actual = highElf.offered(OriginChoice.Lineage("elven-lineage", listOf(DROW, HIGH_ELF, WOOD_ELF)))
 
         // Then
         assertEquals(expected, actual)
@@ -141,7 +141,7 @@ class OriginOffersTest {
         val expected = listOf(DROW, HIGH_ELF).map(OriginPick::Lineage)
 
         // When
-        val actual = woodElf.offered(OriginChoice.Lineage(listOf(DROW, HIGH_ELF, WOOD_ELF)))
+        val actual = woodElf.offered(OriginChoice.Lineage("elven-lineage", listOf(DROW, HIGH_ELF, WOOD_ELF)))
 
         // Then
         assertEquals(expected, actual)
@@ -154,7 +154,7 @@ class OriginOffersTest {
         val expected = listOf(Intelligence, Wisdom, Charisma).map(OriginPick::SpellAbility)
 
         // When
-        val actual = elf.offered(OriginChoice.SpellAbility(listOf(Intelligence, Wisdom, Charisma)))
+        val actual = elf.offered(OriginChoice.SpellAbility("spellcasting", listOf(Intelligence, Wisdom, Charisma)))
 
         // Then
         assertEquals(expected, actual)

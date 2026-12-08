@@ -6440,3 +6440,20 @@ Mac was offline, so the owner approved the engine Mac taking them on `claude/kot
   `AssemblyFindingsTest`: "an encounter fielding a monster none of whose actions plays keeps the run from playing"
   (two wolves). Mutants: the old check (11 tests fail, the wolf's among them); a stat block that plays no action
   always playing (5 fail); one that prints none told whole (18 fail).
+- **4. A species' origin picks across a change of species.** Round 4 keyed each origin choice by its species and kind
+  (`elf-spellcasting`), so a gnome wizard casting with Wisdom became an elf casting with Intelligence, the elf's
+  recommendation. The old game keys a species' choices by the content's own id (`species-spellcasting`), so a pick for
+  a choice the new species asks under the same id stays while it is offered, and one for a choice of the same kind
+  under another id does not (an elf's Keen Senses and a human's Skillful are both skills). Oracle (a script driving the
+  old sheet from the goblin ambush): a ready wizard as a gnome, Wisdom picked, then an elf, casts with Wisdom; a fighter
+  built from nothing as a gnome with Charisma, then an elf, with Charisma; an elf with Survival for Keen Senses, then a
+  human, takes Skillful's recommended Stealth; a fighter elf built from nothing casts with Wisdom. `OriginChoice` now
+  keeps the id its file gives (read by `OriginQuestionFile`, which checked it and dropped it before), and choosing a
+  species moves the picks of each of the old species' choices to the key of the new species' choice with the same id
+  (`carried`). The stored keys are unchanged, so saves are as they were, both golden saves included. Known differences
+  left, neither seen with the content shipped: the old game keys a feat's choices by its place among the hero's feats
+  (`feat<n>-<id>`), here by the feat's name and kind, which differ only for two feats asking a choice of the same id at
+  one place, and no shipped feat asks one the sheet plays (Magic Initiate's spells are picked later); and a change of
+  class whose recommended species follows it carries nothing, where the old game carries a shared id, which only
+  classes not played yet (the sorcerer's elf to the bard's tiefling) could show; owed to D44. `SheetSpeciesChangeTest`
+  (4). Mutants: no carrying (2 fail), carrying by kind (1 fails).

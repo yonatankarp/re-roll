@@ -59,7 +59,7 @@ class OriginQuestionsTest {
     @Test
     fun `a choice of a kind not played is told at its place and those around it are asked`() {
         // Given
-        val expected = listOf<Any>("origin feat", "origin feat") to listOf(NotPlayedYet("choices.1", "tools"))
+        val expected = listOf<Any>("origin feat" to "f", "origin feat" to "g") to listOf(NotPlayedYet("choices.1", "tools"))
 
         // When
         val read = asking("{ kind: feat, id: f, category: origin }", "{ kind: tools, id: t, count: 1 }", "{ kind: feat, id: g, category: origin }")

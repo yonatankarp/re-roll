@@ -20,7 +20,7 @@ private fun trait(name: String, label: String, vararg passives: Passive) =
     Feature(featureId(name), label, passives.toList(), null, emptyList())
 
 /** Intelligence, Wisdom or Charisma, as an elf, a gnome and a tiefling choose for their traits' spells. */
-private val MENTAL_SPELLCASTING = OriginChoice.SpellAbility(listOf(Intelligence, Wisdom, Charisma))
+private val MENTAL_SPELLCASTING = OriginChoice.SpellAbility("spellcasting", listOf(Intelligence, Wisdom, Charisma))
 
 val RED_DRAGON_ANCESTRY =
     trait("dragonborn-red-dragon-ancestry", "Red Dragon Ancestry", Passive.Resistance(DamageType.Fire))
@@ -32,6 +32,7 @@ val DRAGONBORN = Species(
     listOf(trait("dragonborn-darkvision", "Darkvision", Passive.Darkvision(60))),
     listOf(
         OriginChoice.Lineage(
+            "draconic-ancestry",
             listOf(
                 trait("dragonborn-black-dragon-ancestry", "Black Dragon Ancestry", Passive.Resistance(DamageType.Acid)),
                 trait("dragonborn-blue-dragon-ancestry", "Blue Dragon Ancestry", Passive.Resistance(DamageType.Lightning)),
@@ -78,8 +79,8 @@ val ELF = Species(
     30,
     listOf(trait("elf-traits", "Elf Traits", Passive.Darkvision(60))),
     listOf(
-        OriginChoice.Lineage(listOf(DROW, HIGH_ELF, WOOD_ELF)),
-        OriginChoice.Skills(1, listOf(Skill.Insight, Skill.Perception, Skill.Survival)),
+        OriginChoice.Lineage("elven-lineage", listOf(DROW, HIGH_ELF, WOOD_ELF)),
+        OriginChoice.Skills("keen-senses", 1, listOf(Skill.Insight, Skill.Perception, Skill.Survival)),
         MENTAL_SPELLCASTING,
     ),
 )
@@ -91,7 +92,7 @@ val GNOME = Species(
     srdSpecies("gnome"),
     30,
     listOf(trait("gnome-darkvision", "Darkvision", Passive.Darkvision(60))),
-    listOf(OriginChoice.Lineage(listOf(FOREST_GNOME, trait("gnome-rock-gnome-lineage", "Rock Gnome"))), MENTAL_SPELLCASTING),
+    listOf(OriginChoice.Lineage("gnomish-lineage", listOf(FOREST_GNOME, trait("gnome-rock-gnome-lineage", "Rock Gnome"))), MENTAL_SPELLCASTING),
 )
 
 val FIRE_GIANT_ANCESTRY = trait("goliath-fire-giant-ancestry", "Fire’s Burn")
@@ -102,6 +103,7 @@ val GOLIATH = Species(
     35,
     choices = listOf(
         OriginChoice.Lineage(
+            "giant-ancestry",
             listOf(
                 trait("goliath-cloud-giant-ancestry", "Cloud’s Jaunt"),
                 FIRE_GIANT_ANCESTRY,
@@ -132,6 +134,7 @@ val TIEFLING = Species(
     listOf(trait("tiefling-darkvision", "Darkvision", Passive.Darkvision(60))),
     listOf(
         OriginChoice.Lineage(
+            "fiendish-legacy",
             listOf(
                 trait("tiefling-abyssal-legacy", "Abyssal", Passive.Resistance(DamageType.Poison)),
                 CHTHONIC_LEGACY,

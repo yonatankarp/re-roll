@@ -4,19 +4,19 @@ import com.yonatankarp.reroll.dnd.character.Species
 import com.yonatankarp.reroll.dnd.feature.OriginChoice
 import com.yonatankarp.reroll.dnd.feature.Passive
 
-/** What a question asks, as words and the ids of what it offers, the same for one read and one the rules are tested with. */
+/** What a question asks, as words, its id and the ids of what it offers, the same for one read and one the rules are tested with. */
 fun seen(question: OriginQuestion): Any = when (question) {
     is OriginQuestion.Asked -> seen(question.choice)
-    is OriginQuestion.Lineage -> "lineage" to question.options.map { it.toString() }
-    OriginQuestion.OriginFeat -> "origin feat"
+    is OriginQuestion.Lineage -> Triple("lineage", question.id, question.options.map { it.toString() })
+    is OriginQuestion.OriginFeat -> "origin feat" to question.id
 }
 
 /** What a choice the rules are tested with asks, as [seen] words a question read. */
 fun seen(choice: OriginChoice): Any = when (choice) {
-    is OriginChoice.Skills -> Triple("skills", choice.count, choice.from)
-    is OriginChoice.SpellAbility -> "spell ability" to choice.from
-    is OriginChoice.Lineage -> "lineage" to choice.lineages.map { it.id.toString() }
-    is OriginChoice.Feat -> "origin feat"
+    is OriginChoice.Skills -> listOf("skills", choice.id, choice.count, choice.from)
+    is OriginChoice.SpellAbility -> Triple("spell ability", choice.id, choice.from)
+    is OriginChoice.Lineage -> Triple("lineage", choice.id, choice.lineages.map { it.id.toString() })
+    is OriginChoice.Feat -> "origin feat" to choice.id
 }
 
 /** What a species the rules are tested with does all the time: its traits' passives, each seen. */

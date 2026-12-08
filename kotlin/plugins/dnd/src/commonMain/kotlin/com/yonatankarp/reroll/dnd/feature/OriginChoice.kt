@@ -8,10 +8,13 @@ import com.yonatankarp.reroll.dnd.ability.Skill
  * those its class asks there, answered [count] picks one at a time.
  */
 sealed interface OriginChoice {
+    /** The name the content gives it, which a choice another species asks may share, as the ability spells are cast with. */
+    val id: String
+
     val count: Int
 
     /** Skills to be proficient in among [from], as the human's Skillful or the Skilled feat. */
-    class Skills(override val count: Int, from: List<Skill>) : OriginChoice {
+    class Skills(override val id: String, override val count: Int, from: List<Skill>) : OriginChoice {
         val from: List<Skill> = from.toList()
 
         init {
@@ -20,7 +23,7 @@ sealed interface OriginChoice {
     }
 
     /** One of the [lineages], each a feature, as an elf's Elven Lineage or a dragonborn's Draconic Ancestry. */
-    class Lineage(lineages: List<Feature>) : OriginChoice {
+    class Lineage(override val id: String, lineages: List<Feature>) : OriginChoice {
         val lineages: List<Feature> = lineages.toList()
 
         override val count: Int get() = 1
@@ -31,7 +34,7 @@ sealed interface OriginChoice {
     }
 
     /** One of the origin [feats], as the human's Versatile. */
-    class Feat(feats: List<com.yonatankarp.reroll.dnd.feature.Feat>) : OriginChoice {
+    class Feat(override val id: String, feats: List<com.yonatankarp.reroll.dnd.feature.Feat>) : OriginChoice {
         val feats: List<com.yonatankarp.reroll.dnd.feature.Feat> = feats.toList()
 
         override val count: Int get() = 1
@@ -42,7 +45,7 @@ sealed interface OriginChoice {
     }
 
     /** The ability the spells of its traits are cast with, one of [from], as an elf's, a gnome's or a tiefling's. */
-    class SpellAbility(from: List<Ability>) : OriginChoice {
+    class SpellAbility(override val id: String, from: List<Ability>) : OriginChoice {
         val from: List<Ability> = from.toList()
 
         override val count: Int get() = 1

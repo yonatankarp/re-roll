@@ -40,7 +40,10 @@ internal fun Rulebook.sheetChanged(sheet: Sheet, change: SheetChange): Made = wh
     SheetChange.Accept -> SystemResult(events = listOf(Occurrence.Own(made(sheet))))
     is SheetChange.Next -> asking(sheet.lookingAt(change.section))
     is SheetChange.Look -> asking(sheet.lookingAt(change.section))
-    is SheetChange.ChooseSpecies -> asking(completed(sheet.draft().copy(species = change.species), sheet.method, sheet.at))
+    is SheetChange.ChooseSpecies -> {
+        val originPicks = carried(sheet.originPicks, sheet.species, change.species)
+        asking(completed(sheet.draft().copy(species = change.species, originPicks = originPicks), sheet.method, sheet.at))
+    }
     is SheetChange.ChooseClass -> {
         // A new class wants its own scores and increase. A species or background still on the old class's
         // recommendation follows the new one; one the player chose stays, as does the rest while the rules allow it.

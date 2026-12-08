@@ -24,7 +24,7 @@ import kotlin.test.assertEquals
 // Which ability a companion casts its species' spells with: its highest of Intelligence, Wisdom and Charisma, the first
 // listed of equals, its background's increase counted.
 class OriginPolicyTest {
-    private val mentalSpellcasting = OriginChoice.SpellAbility(listOf(Intelligence, Wisdom, Charisma))
+    private val mentalSpellcasting = OriginChoice.SpellAbility("spellcasting", listOf(Intelligence, Wisdom, Charisma))
 
     /** The ability a companion elf fighter picks with these base scores, background and increase. */
     private fun thePickedAbility(

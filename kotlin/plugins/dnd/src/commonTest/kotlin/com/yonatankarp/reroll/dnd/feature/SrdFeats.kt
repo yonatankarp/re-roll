@@ -41,7 +41,7 @@ val MAGIC_INITIATE_WIZARD = Feat(featId("magic-initiate-wizard"), MAGIC_INITIATE
 val SKILLED = Feat(
     featId("skilled"),
     Feature(featureId("skilled"), "Skilled", emptyList(), null, emptyList()),
-    listOf(OriginChoice.Skills(3, Skill.entries)),
+    listOf(OriginChoice.Skills("skilled", 3, Skill.entries)),
 )
 
 /** Alert: the proficiency bonus added to Initiative. */
