@@ -77,7 +77,7 @@ class GitHubReleasesTest {
         val expected = installerBytes.toList()
 
         // When
-        val actual = (releases.download(installer) as? Downloaded.Signed)?.bytes?.toList()
+        val actual = releases.download(installer).signedBytes()
 
         // Then
         assertEquals(expected, actual)
@@ -120,6 +120,12 @@ class GitHubReleasesTest {
         // Then
         assertEquals(expected, actual)
     }
+}
+
+// The bytes of a download that was signed; any other is the test's failure.
+private fun Downloaded.signedBytes(): List<Byte> = when (this) {
+    is Downloaded.Signed -> bytes.toList()
+    Downloaded.Tampered, is Downloaded.Failed -> error("Not signed: $this")
 }
 
 private const val COULD_NOT_READ = "latest.json couldn't be read: "

@@ -15,6 +15,11 @@ import kotlin.test.assertEquals
 
 // Looking for an update: the game 1.1.0 installed, on a Mac with Apple silicon unless a case says otherwise.
 class CheckForUpdateTest {
+    private fun Checked.offered(): Update = when (this) {
+        is Checked.Ready -> update
+        Checked.UpToDate, is Checked.Failed -> error("No update was offered: $this")
+    }
+
     @Test
     fun `a newer release is offered with its installer for this machine`() {
         // Given
@@ -62,7 +67,7 @@ class CheckForUpdateTest {
 
         // When
         val actual = Platform.entries.associateWith { platform ->
-            (CheckForUpdateService(releases, Computer(platform = platform))() as? Checked.Ready)?.update?.installer
+            CheckForUpdateService(releases, Computer(platform = platform))().offered().installer
         }
 
         // Then

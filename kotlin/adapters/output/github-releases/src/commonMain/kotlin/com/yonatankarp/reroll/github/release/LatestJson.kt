@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.application.port.input.update.Platform
 import com.yonatankarp.reroll.application.port.output.Latest
 import com.yonatankarp.reroll.kernel.version.Version
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -20,10 +21,10 @@ fun latestOf(text: String): Latest {
     } catch (_: IllegalArgumentException) {
         return Latest.Failed("latest.json is not JSON")
     }
-    val release = json as? JsonObject ?: return Latest.Failed("latest.json is not an object")
+    val release = json.asObject() ?: return Latest.Failed("latest.json is not an object")
     val written = release.text("version") ?: return Latest.Failed("latest.json has no version")
     val version = Version.parse(written) ?: return Latest.Failed("latest.json's version $written is not a version")
-    val platforms = release["platforms"] as? JsonObject ?: return Latest.Failed("latest.json has no platforms")
+    val platforms = release["platforms"].asObject() ?: return Latest.Failed("latest.json has no platforms")
     val installers = Platform.entries.mapNotNull { platform ->
         val listed = platforms[platform.key] ?: return@mapNotNull null
         installerOf(platform, listed) ?: return Latest.Failed("latest.json's ${platform.key} has no HTTPS url or signature")
@@ -42,10 +43,19 @@ internal val Platform.key: String
     }
 
 private fun installerOf(platform: Platform, listed: JsonElement): Installer? {
-    val entry = listed as? JsonObject ?: return null
+    val entry = listed.asObject() ?: return null
     val url = entry.text("url")?.takeIf { it.startsWith("https://") } ?: return null
     val signature = entry.text("signature")?.takeIf(String::isNotBlank) ?: return null
     return Installer(platform, url, signature)
 }
 
-private fun JsonObject.text(name: String): String? = (this[name] as? JsonPrimitive)?.takeIf { it.isString }?.content
+private fun JsonElement?.asObject(): JsonObject? = when (this) {
+    is JsonObject -> this
+    is JsonArray, is JsonPrimitive, null -> null
+}
+
+// A string, never a number, truth or null written where text belongs.
+private fun JsonObject.text(name: String): String? = when (val value = this[name]) {
+    is JsonPrimitive -> value.takeIf { it.isString }?.content
+    is JsonArray, is JsonObject, null -> null
+}
