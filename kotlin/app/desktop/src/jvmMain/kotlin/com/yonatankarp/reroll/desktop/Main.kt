@@ -16,13 +16,13 @@ import java.nio.file.Path
 import java.awt.Desktop as Platform
 
 /**
- * The desktop game, in a window of 1280 by 800 that may be made as narrow as a phone, over the storage the first
- * argument names, or the folder it runs in, its saves kept where the system keeps the player's own data. The window
+ * The desktop game, in a window of 1280 by 800 that may be made as narrow as a phone, over the packs it was installed
+ * with (Compose's resources folder, which ./gradlew :app:desktop:run fills too), its saves kept where the system keeps the player's own data. The window
  * is titled by the adventure and its scene during a run, and by the game's name elsewhere. Closing the window, or
  * quitting the game where the system has a way to (⌘Q on a Mac), asks first while a run goes on that is not kept.
  */
-fun main(args: Array<String>) {
-    val storage = Path.of(args.firstOrNull() ?: "").toAbsolutePath()
+fun main() {
+    val storage = Path.of(System.getProperty("compose.application.resources.dir") ?: "").toAbsolutePath()
     application {
         var playing by remember { mutableStateOf<String?>(null) }
         var unkept by remember { mutableStateOf(false) }
