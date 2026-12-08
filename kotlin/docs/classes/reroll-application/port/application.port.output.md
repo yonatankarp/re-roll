@@ -50,7 +50,9 @@ classDiagram
         +read(path: PicturePath)* Picture
     }
     class `Presentation` {
+        +ambience(scene: Scene.Id, text: String) Ambience
         +picture(scene: Scene.Id) PicturePath?
+        +reading(text: String) SoundPath?
         +title(scene: Scene.Id) String
     }
     class `ReleaseSource` {
@@ -116,6 +118,10 @@ classDiagram
     class `SeedSource` {
         <<interface>>
         +next()* Seed
+    }
+    class `SoundSource` {
+        <<interface>>
+        +read(path: SoundPath)* Sound
     }
     class `SystemView`~S : SystemState, F : SystemFrame, R : Resume#lt;F#gt;, V : SystemEvent~ {
         <<interface>>

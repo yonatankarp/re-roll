@@ -1,20 +1,25 @@
 package com.yonatankarp.reroll.yaml.adventure
 
+import com.yonatankarp.reroll.application.port.input.sound.Ambience
 import com.yonatankarp.reroll.story.scene.Scene
 import com.yonatankarp.reroll.yaml.plugin.Flaw
 import com.yonatankarp.reroll.yaml.plugin.Problem
 
 private val ASSET_PATH = Regex("assets/[^\\\\:]+")
 
+// The sounds a scene may name, each by its word; `none` keeps it quiet.
+private val AMBIENCES = Ambience.entries.associateBy { it.name.lowercase() }
+
 /**
- * A scene as a story file writes it, its [title] and the picture it shows ([art]), if any, which must be one of the
- * plugin's own; both are shown beside the story. Its sound and whether the party may rest there are checked and not
- * kept: no part of a run reads them.
+ * A scene as a story file writes it, its [title], the picture it shows ([art]), if any, which must be one of the
+ * plugin's own, and the sound it names ([ambience]), if it names one; all are shown beside the story. Whether the party
+ * may rest there is checked and not kept: no part of a run reads it.
  */
 internal class SceneDraft(
     val id: Scene.Id,
     val title: String?,
     val art: String?,
+    val ambience: Ambience?,
     val text: String,
     val textVariants: List<Pair<ConditionDraft, String>>,
     val choices: List<ChoiceDraft>,
@@ -45,10 +50,15 @@ internal class SceneDraft(
             val text = required("text", Read.text(least = 1))
             val textVariants = defaulted("textVariants", emptyList(), Read.list(item = textVariant))
             val art = optional("art", art)
-            optional("ambience", Read.word(Ambience.entries.map { it.word }))
+            val ambience = optional("ambience", Read.word(AMBIENCES.keys.toList()))
             defaulted("rest", true, Read.truth)
             val choices = defaulted("choices", emptyList(), Read.list(item = ChoiceDraft.choice))
-            done { SceneDraft(Scene.Id(id.read), title.read, art.read, text.read, textVariants.read, choices.read) }
+            done {
+                SceneDraft(
+                    Scene.Id(id.read), title.read, art.read, ambience.read?.let(AMBIENCES::getValue), text.read,
+                    textVariants.read, choices.read,
+                )
+            }
         }
     }
 }

@@ -6,9 +6,23 @@ The classes of `com.yonatankarp.reroll.desktop`, in `reroll-app/desktop`. Genera
 
 ```mermaid
 classDiagram
+    class `PreferencesFile` {
+        +read() Preferences
+        +write(preferences: Preferences) Unit
+    }
+    class `PreferencesKeeper` {
+        +chosen(preferences: Preferences) Unit
+        +kept: Preferences
+        +quit(exit: Function0#lt;Unit#gt;) Unit
+        +resized(width: Int, height: Int) Unit
+    }
     class `RandomSeeds` {
         <<object>>
         +next() Seed
+    }
+    class `ScreenRoom` {
+        +least() Dimension
+        +opening(kept: Preferences.Window?) DpSize
     }
     class `ThisComputer` {
         +handOver(update: Update, bytes: ByteArray) Result#lt;Unit#gt;

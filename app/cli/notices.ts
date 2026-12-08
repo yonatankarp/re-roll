@@ -171,6 +171,15 @@ const fonts: Entry = {
   texts: licenceTexts(join(root, "app/desktop/fonts")),
 };
 
+// Vendored into the Kotlin desktop game as a module of its own, unmodified (its README pins the upstream commit).
+const concentus: Entry = {
+  name: "Concentus",
+  version: "",
+  licence: "BSD-3-Clause",
+  source: "https://github.com/lostromb/concentus",
+  texts: licenceTexts(join(root, "kotlin/third-party/concentus")),
+};
+
 // Bundled media list their files in a credits.json beside them: title, author, source and licence (SPDX).
 interface Credit {
   file: string;
@@ -180,16 +189,18 @@ interface Credit {
   licence: string;
   changes?: string;
 }
-const creditFiles = ["engine", "plugins", "app/desktop"].flatMap((dir) =>
-  readdirSync(join(root, dir), { recursive: true, encoding: "utf8" })
-    .filter(
-      (file) =>
-        file.endsWith("credits.json") &&
-        !file.includes("node_modules") &&
-        !file.includes("target"),
-    )
-    .map((file) => join(dir, file).replace(/\\/g, "/"))
-    .sort(),
+const creditFiles = ["engine", "plugins", "app/desktop", "kotlin"].flatMap(
+  (dir) =>
+    readdirSync(join(root, dir), { recursive: true, encoding: "utf8" })
+      .filter(
+        (file) =>
+          file.endsWith("credits.json") &&
+          !file.includes("node_modules") &&
+          !file.includes("target") &&
+          !/(^|[\\/])(build|\.gradle)[\\/]/.test(file),
+      )
+      .map((file) => join(dir, file).replace(/\\/g, "/"))
+      .sort(),
 );
 const media = creditFiles.flatMap((file) =>
   (JSON.parse(readFileSync(join(root, file), "utf8")) as Credit[]).map(
@@ -214,7 +225,7 @@ if (unlicensed.length > 0) {
 
 // Identical texts are printed once, with every package that carries them.
 const users = new Map<string, string[]>();
-for (const e of [fonts, ...npm, ...crates]) {
+for (const e of [fonts, concentus, ...npm, ...crates]) {
   const own =
     e.texts.length > 0
       ? e.texts
@@ -252,6 +263,7 @@ Re-roll is licensed under the GNU General Public License, version 3 or later (se
 - **Art in the shipped adventures**: public-domain paintings from Wikimedia Commons, and icons by Lorc and Delapouite from game-icons.net (CC BY 3.0), resized or drawn onto tokens and a map. Each file is listed under Music, sounds and art below, and a game's About credits its own.
 - **Music and sounds**: Kevin MacLeod's music from incompetech.com (CC BY 4.0) and Kenney's audio packs from kenney.nl (CC0 1.0), trimmed and re-encoded. Each file is listed under Music, sounds and art below, and the game's About credits them.
 - **System Reference Document 5.2** (CC BY 4.0) by Wizards of the Coast, the basis of \`plugins/rules/srd52\` and the shipped adventures' rules. See the attribution in that plugin.
+- **Concentus** (BSD-3-Clause), the Java port of the Opus reference library by Logan Stromberg, after the Xiph.Org Foundation, Skype, CSIRO, Octasic, Jean-Marc Valin, Gregory Maxwell, Koen Vos, Timothy B. Terriberry and Mark Borgerding, vendored unmodified in \`kotlin/third-party/concentus\` from ${concentus.source} at commit 9edc8dcd3ae9f3fa4793c03ff3caeaec1add42c5; the Kotlin desktop game decodes its sounds with it. Its licence is below.
 - **glib 0.18.5** (MIT) in \`app/desktop/src-tauri/patches/glib-0.18.5\`, with the GHSA-wrw7-89jp-8q8g fix from glib 0.20 backported, because Tauri's Linux GTK stack still pins glib 0.18.
 
 ## Music, sounds and art

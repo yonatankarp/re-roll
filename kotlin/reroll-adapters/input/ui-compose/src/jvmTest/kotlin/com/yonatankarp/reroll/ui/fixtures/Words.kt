@@ -10,11 +10,27 @@ const val NO_ADVENTURES = "There are no adventures to play yet."
 const val SMALLER = "A−"
 const val LARGER = "A+"
 
+/** The bar's button that opens what is heard, and the drawer's own title. */
+const val SOUND = "Sound"
+
+/** The sound drawer's boxes, each by its label. */
+const val NARRATION = "Narration"
+const val MUSIC = "Music"
+
+/** The sound drawer's volume, as a screen reader is told it. */
+const val VOLUME = "Volume"
+
 /** The bar's button that opens About, and the drawer's own title. */
 const val ABOUT = "About"
 
+/** The phone bar's one button for the sound and About, and its drawer's own title. */
+const val SETTINGS = "Settings"
+
 /** A word of the fonts' credit in About. */
 const val SOLBERA = "Solbera"
+
+/** The words that open the disclaimer of the BSD licence the Opus decoder's code is under, which About carries. */
+const val BSD_DISCLAIMER = "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS"
 
 /** The game's name, on the bar. */
 const val RE_ROLL = "Re-roll"

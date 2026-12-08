@@ -748,9 +748,9 @@ Recorded so the port is not a surprise; none of it is done before the desktop re
   targets exactly, not checked).
 - **`app/desktop` holds `RandomSeeds` and the file save store's wiring.** Each phone app needs its own composition
   root beside it (`app/android`, `app/ios`), and `RandomSeeds` moves to shared code or gets a phone twin.
-- **Sound** plays on Android and iOS through the audio library U5's spike picks (decision 11), or, if none passes
-  and the owner chooses our own sound port, through an Android and an iOS player behind it; either way it needs an
-  answer for OGG files on iOS.
+- **Sound** plays on Android and iOS through our own sound port (decision 11): each phone's `opusDecoder` and
+  `openSpeaker` (Android's `MediaCodec` and `AudioTrack`, iOS's `AudioConverter`), the rest shared ("U5 in detail",
+  Owed).
 - **Desktop-only features of U11 need a phone form**: "Open content folder" and "Install from a zip" become a file
   picker or the share sheet (iOS has no folder the player browses); printing goes through each phone's print or share
   sheet; the Store's token goes to Android's Keystore and iOS's Keychain.
@@ -778,8 +778,8 @@ thread and publishes the state as a `StateFlow`, and a composable that draws the
 
 All of it is shared code (`commonMain`): no desktop window, file, sound or preference API. A screen picks its layout
 from the width class (decision 6), read once in `frame` through Compose's multiplatform `material3-adaptive`, and passed
-down. What a platform must answer (keeping preferences, and playing a sound if U5's spike finds no library) is an
-`expect`/`actual` pair, the desktop's `actual` written now, the phones' at the port.
+down. What a platform must answer (decoding Opus and opening the speakers, U5) is an `expect`/`actual` pair, the
+desktop's `actual` written now, the phones' at the port; preferences are text the composition root keeps.
 
 ### 5.3 The look
 
@@ -821,8 +821,8 @@ repository's Kotlin and JDK 21; if they do not build together, U0 records the ve
 Checked and chosen by U0 (its section below, "U0 in detail", gives the sources): Compose Multiplatform `1.13.0` with
 the Compose compiler plugin `2.5.0`; Material 3 `1.13.0`; `material3-adaptive` `1.3.0` for the width classes; the
 navigation library `2.10.0`, whose typed routes do need kotlinx-serialization; `navigationevent-compose` `1.1.0`; the
-Android Gradle plugin `9.4.1`; Roborazzi `1.81.0`; `kotlinx-coroutines-test` `1.11.0`. Not checked yet: the audio
-library, if U5's spike finds one (decision 11). Compose's shared `BackHandler` library is not needed: the navigation
+Android Gradle plugin `9.4.1`; Roborazzi `1.81.0`; `kotlinx-coroutines-test` `1.11.0`. No audio library: U5's sound
+port is our own, with Concentus vendored for the desktop (decision 11). Compose's shared `BackHandler` library is not needed: the navigation
 library turns each platform's back gesture into "go back".
 
 ## 6. The slices
@@ -1623,6 +1623,275 @@ sheet's fixed head) and `play-autosave-failed-desktop` ("Autosave failed." with 
   does.
 - **Before**: `13`.
 
+### U5 in detail
+
+Built on `claude/kotlin-u5`: Concentus vendored (`d5053b9`); the shipped narration as Ogg Opus (`aa030f7`); the sound
+port's core (`1940d86`); the engine's side (`c6b564e`, `engine-slices.md` section 49) and its docs (`8d2f1e9`); the
+game heard, the Sound drawer and the preferences (`2864a64`); the dark scheme (`c30723f`); the ambience and the
+mutation round (`cf62f61`).
+
+- **The port, no audio library** (decision 11). All in `ui.audio`, shared code but for two `expect`/`actual` pairs:
+  - **The Ogg demuxer** (`readOggOpus`): pages found by their capture pattern, each checked by its CRC-32; packets
+    joined across pages; the Opus head (channels, pre-skip, output gain) and tags read first. A damaged page, or bytes
+    between pages that are none, is passed over (`OggFlaw.Damaged`); bytes that end inside a page end the stream
+    there (`Truncated`); a page of another stream, multiplexed or chained, is not read (`OtherStream`); bytes with no
+    Ogg page, or a stream whose head is not Opus, are refused (`NotOgg`, `NotOpus`). Nothing is thrown and every loop
+    moves forward, so damaged bytes never hang the game (`OggDamageTest`).
+  - **The decoded source** (`OpusSource`): cuts the head's pre-skip from the start and trims the end to the last
+    page's granule, applies the head's gain, and loops from the first packet when asked (music).
+  - **The mixer** (`Mixer`): four buses, `Ambience` at 0.35 ducked to 0.3 of that, `Music` at 0.3 ducked to 0.35,
+    `Effects` and `Narration` at 1; each sound with its gain and a straight-line fade; the buses and the one volume
+    glide to a new level so nothing clicks; the game's requests carried out at the start of the next block, on the
+    thread that renders, so a sound never changes halfway through a block. A sound that throws while it is read ends
+    there and the rest play on. `Pcm16` clips to 16 bits for the speakers.
+  - **The platform's two answers**: `opusDecoder(channels)` and `openSpeaker(fill)`. The desktop's decode with
+    Concentus (`third-party/concentus`, vendored unmodified from lostromb/concentus at `9edc8dc`, BSD, its README
+    pinning the commit) and play through a javax.sound `SourceDataLine` at 48,000 stereo frames a second, fed 1,024
+    frames at a time on a thread of its own. Android's both return none and say so in their KDoc: every sound stays
+    silent there, never pretending to play. No speakers that open means no `Accompaniment` at all.
+- **What is heard** (`Accompaniment`, followed by the play screen through `Accompanist`, opened by `accompanied` for
+  as long as the game is shown):
+  - **The ambience**: a `Soundscape` made as it plays for each `Ambience` the session reports, from no file, as the old
+    game made it with Web Audio: beds of looped white noise through biquad filters (`Biquad`, the cookbook's low,
+    high and band pass, Q in decibels for the first two as Web Audio has it), held sine and triangle notes, slow
+    sways (`Sway`), short noise bursts and falling pings at moments a `Random` picks (`Swell`, exponential like Web
+    Audio's ramps), and a stone echo for caves and temples (`Echo`, 0.23 s, fed back through a 1,800 Hz low pass at
+    0.4). Each of the ten places keeps the old recipe's numbers. A change of place crossfades over 1.5 s; a place
+    with no sound fades out; the ambience is ducked under a reading.
+  - **The music**: `Mood.of(ambience, ended)` (calm, or darker in a cave, temple, storm or swamp; none once the story
+    has ended), crossfading over 2 s, looped. The two pieces are Kevin MacLeod's (CC BY 4.0), loudness-normalised,
+    cut to 100 s and re-encoded to Opus once; credited in About and in `credits.json`.
+  - **The effects**: `Sting.between(before, after, begun)`: the page turning to a new scene, the ending's or the
+    defeat's sound in its place, none for a run just begun, started again or loaded; Kenney's CC0 sounds, at half gain.
+  - **The narration**: the session's `reading` read through `ReadSound` on the worker, played on its bus with the
+    ambience and the music ducked under it; stopped by any answer and started again only by a new scene; a reading
+    that is missing, damaged or cannot be decoded is silence, and the game goes on.
+  - Every sound is read and decoded off the thread that draws, and each read is wrapped so a failure is silence.
+    The game's own sounds (`files/sounds/*.ogg`, Compose resources) are read once each.
+- **The Sound drawer** (`ui.frame.SoundPanel`), opened by a **Sound** button on the bar between A+ and About: the
+  volume as a slider from 0 to 100 percent (said as "N percent"), and a box each for Ambience, Music, Effects and
+  Narration, as the old panel had them, each a 48dp row that the whole row ticks, with a ring, sent up as it changes. A phone gets it as a sheet, a desktop as the drawer.
+- **The preferences** (`ui.preferences.Preferences`): the text size, the sound settings and the window's size, kept
+  as `key=value` lines (`text-size`, `volume`, `ambience`, `music`, `effects`, `narration`, `window=WxH`). Each is
+  read on its own: one missing or damaged is the game's own and the rest are kept; a volume past its ends is taken
+  at the nearer one; a key the game does not know, or a line that is none, is passed over. The desktop keeps them
+  in `preferences.txt` beside the saves (`PreferencesFile`, `app/desktop`): written to a file beside it and moved
+  into place, so a game stopped mid-write leaves the old file whole; a file that cannot be read is the game's own, one
+  that cannot be written is not remembered and applies for now. The window opens at its kept size.
+- **The dark scheme** (`ui.look.Scheme`): a night scheme beside the day's, read through `LocalScheme` by the
+  composable `Palette`; `ReRoll` follows the system's dark mode (`isSystemInDarkTheme`), `BookTheme` defaults to day
+  so tests are the same everywhere. The colours are the old page's `prefers-color-scheme: dark` ones where it had
+  them; every text and ring is checked at AA by `ContrastTest`, for both schemes.
+
+Deliberate differences, with their reasons:
+
+- **The Filled button's ring in the dark** is a dark band inside the gold button (`brass` #17130F), not a light ring
+  around it: no one colour stands 3:1 against both the gold button and the dark page, and the band does against the
+  button, which stands out from the page itself. `ContrastTest` checks the button or its ring against the page.
+- **No voice picker**: the shipped clips are one voice (`af_heart`), and narration is clips only (decision 11).
+- **No narration Pause or Skip**: the reading stops at an answer or when Narration is turned off.
+- **A drawer, not a dialog** (`docs/ui-reference/13-sound-panel.webp`): the old panel was a dialog over the page; the
+  Kotlin frame shows its panels in drawers (decision 10), so the page stays in view beside it on a desktop.
+- **Close, not Done**, at the head of the Sound drawer, as every drawer of the frame has it.
+- **No narrator note about a downloaded voice**: a line says narration is quiet where a scene has no recording.
+- **One button on phones, sound at most one click away** (the owner's decision, 2026-12-08, made in the fix round
+  below). With Sound a fourth button, A−, A+, Sound and About filled a 400dp bar at the largest text size, and the
+  game's name was cut to nothing. On a phone the bar now has one Settings button. It opens a single drawer with the
+  Sound panel at its top and About below it. Desktop and tablet keep Sound and About.
+- **The soundscape has no oracle run.** The old one ran only in a browser's Web Audio, which Node 26 lacks. The Kotlin
+  keeps its recipes' numbers; the filters, ramps and echo are tested against their published definitions (the
+  cookbook biquad's level at and away from its frequency, an exponential ramp's ends, the delay's time); and its
+  moments are random by nature, so the tests check properties (every place heard, both ears alike, never ending).
+- **The music starts from its beginning** when its mood comes back.
+- **The old migration of ambience and music from the old single "effects" setting** is not ported: no Kotlin
+  preferences existed before.
+- **The game's own sounds** are UI resources (Compose's `files/`), not content, since every adventure shares them.
+- **Preferences in a plain file**, not `java.util.prefs`: shared code reads and writes the text, and the desktop's
+  file sits beside the saves, so a player can find, move or delete it.
+
+Owed:
+
+- **Android and iOS**: Android's `MediaExtractor` and `MediaCodec` decoder and its `AudioTrack` speaker, minding that
+  `MediaCodec` may apply the codec delay itself so pre-skip is not cut twice; iOS's `AudioConverter` with
+  `kAudioFormatOpus` and its priming read from its prime info, a speaker through `AVAudioEngine`, a real iPhone and the
+  oldest iOS that works (decision 11).
+- **The private books repository's sounds** need the same one-time conversion to Ogg Opus there (its narration clips
+  and any sound it ships); this repository never reads it.
+- **Chained Ogg streams**: a stream chained after the first is not read (`OtherStream`); no shipped sound is chained.
+- **A fight's music and ducking, and the level-up, rest and shop sounds**: with the screens that show them (U9, U10).
+  The old D&D fight sounds (`plugins/systems/dnd5.5e/ui/sounds`: six M4A, three already Ogg Opus) are converted then,
+  as the game's own sounds; the Kotlin game plays none of them yet.
+- **The motion preference** (decision 9's reduced motion on the desktop, U2's note): not in this slice's scope;
+  the desktop still fades.
+- **A Kotlin narration tool** (#240), writing Ogg Opus from the start.
+
+Tests (each important one proved by planting its defect and seeing it fail; the last round planted 47 defects in
+the sound, preferences and scheme code, and `Preferences.read`'s `limit = 2` split is the one left, equivalent, since
+a value holding `=` is refused either way): new,
+`OggDemuxerTest` (6), `OggDamageTest` (11), `OpusHeadTest` (5), `OpusSourceTest` (8), `Pcm16Test` (2), `MixerTest`
+(12), `DesktopDecodingTest` (4, against ffmpeg's own decode of the same files), `BiquadTest` (8), `EchoTest` (3),
+`SwellTest` (3), `SoundscapeTest` (4), `AccompanimentTest` (15), `MoodTest` (2), `StingTest` (8), `PreferencesTest`
+(8), `SoundPanelTest` (4), `AccompaniedPlayTest` (4), `PreferencesFileTest` (5); changed, `ContrastTest` (both
+schemes), `FocusTest` (the Sound button), `DrawerTest` (the phone sheet's tests open the short Sound sheet, since the
+About sheet with the sounds' credits fills the window), `PicturesTest` (+4) and `PlayPicturesTest` (+2),
+`PackageGraphUiTest` (+2, the UI's desktop code may name desktop Java, its shared code may not). Pictures: new,
+`sound-desktop`, `sound-phone`, `sound-dark-phone`, `shelf-dark-desktop`, `play-road-dark-desktop` and
+`play-road-dark-phone`; changed, every picture with the bar (the Sound button and its gold rule), `drawer-desktop` and
+`drawer-phone` (the sounds' credits) and `type-sheet`.
+
+#### U5 fix round
+
+The validator failed U5 at `ad80bcd` with six findings and nine further notes. What changed:
+
+- **A damaged packet no longer silences everything.** Concentus checks itself with Java assertions that throw an
+  `AssertionError` whether or not assertions are on, and one such packet ended the speakers' feed. The desktop
+  decoder now takes an `AssertionError` as a damaged packet. When a sound's read throws, the mixer ends that sound
+  and the rest play on. An exception or a failed check stops there. Anything else is passed on once the sound is
+  gone, for the platform to judge, since shared code cannot name a failing machine. The desktop's speakers play a
+  block of silence for a mix that fails and ask for the next. Only a `VirtualMachineError` or the line's own failure
+  ends their feed.
+  Tests: `DesktopDecodingTest`'s "a packet that trips the decoder's own checks is decoded as damaged rather than
+  thrown" and "… is passed over and the other sounds play on" (the validator's 389-byte file, `a-tripping-packet.ogg`).
+  `MixerTest`'s "a sound that fails one of its own checks ends and the others play on" uses `TrippingSource`.
+  "A sound that throws what no sound should is passed on" and "… is ended first and the others play on" use
+  `UnfinishedSource`.
+- **The window's size is clamped.** `Preferences.Window` holds 360 by 480 up to 7680 by 4320. A kept size outside
+  that is read at the nearer end (`Window.within`), and the window opens no larger than the screen's room for it.
+  Test: `PreferencesTest`'s "a window's size beyond its ends is taken at the nearer one", both ends and one side alone.
+- **Concentus's BSD notice is in About**, under Code, with its copyright, conditions and disclaimer. Test:
+  `DrawerTest`'s "about carries the licence of the code the game's sounds are decoded with". The installers
+  carry the repository's `THIRD_PARTY_NOTICES.md`, which holds Concentus's licence, in the resources they install
+  beside the game, as the old app's `tauri.conf.json` bundles it. Added after U6 reached `main`; `BundledNoticesTest`
+  checks the installers' resources hold it as it stands.
+- **The duck is released when a reading ends by itself**: `AccompanimentTest`'s "the place comes back up once a
+  reading has ended by itself" fails with the narrator's `onEnd` emptied.
+- **Preferences are written whole beside the file and moved into its place.** A failed write leaves no temporary file.
+  Writes happen off the thread that draws, half a second after the preferences stop changing, and once more as the
+  game quits. Writes go one at a time, so the write made as the game quits lands last. Tests: `PreferencesFileTest`'s "preferences are written whole beside the file and moved into its place,
+  never written into it" compares the file's key before and after, and is skipped where the file system has none.
+  "Preferences written where a folder full of other things stands leave nothing beside it" covers a failed write.
+- **The dark scheme follows the system**: `SystemSchemeTest` shows the game with the system's scheme set dark, then
+  light, and passes no `dark`. It reads the scheme through `LocalSystemTheme`, which Compose marks internal and means
+  to hide; the test must change when Compose does.
+- **Ogg packets are joined in linear time** into room that doubles as it fills. A packet over 64 KiB, more than any
+  Opus packet holds, is passed over as damage. The pages checked against their checksums are bounded at 16 times the
+  bytes plus 1 MiB, so a run of false page starts is given up on. A granule position before the pre-skip, however far,
+  gives no frames rather than overflowing. Tests: `OggDamageTest`'s "a packet longer than any opus packet is passed
+  over as damage and the packets after it are read", "a long run of false page starts is given up on before each is
+  checked" and "a granule position as far before the start as can be is heard as nothing".
+- **A place's noise is made off the thread that draws**, and a place made after another was asked for is not heard.
+  Test: `AccompanimentTest`'s "ambience turned off while its place is still being made is not heard". **The speakers
+  are still opened on it**: the play screen's holder takes its accompanist once, as it is made, so speakers opened
+  later would go unheard by a run already under way. Opening them off that thread needs the holder to be told when the
+  accompanist arrives, which is more than this round's scope.
+- **The music guard and the speakers' release are tested**: "music turned off while its piece is still being read is
+  not heard" (`AccompanimentTest`) and "the speakers are let go once the game is no longer shown"
+  (`AccompaniedTest`, with `ClosingSpeaker`).
+- **Rule 9**: the tolerances in `DesktopDecodingTest`, `MixerTest`, `OpusHeadTest` and `BiquadTest` are named under
+  Given, and the tests asserting two things are split in two.
+- **The phone bar** (the owner's decision, 2026-12-08: "one button on phones, sound at most one click away"). On a
+  phone, A−, A+ and Settings are the bar's buttons. Settings is a plain word beside the text size and is at least 48dp,
+  and a screen reader hears "Settings: the volume, what is heard, and about the game". "Menu" was passed over, since the
+  game already calls the shelf the menu ("Back to the menu"). Settings opens one drawer with the Sound panel at its
+  top, its volume and four boxes usable at once, then About under its own subheading, reached by scrolling. Desktop and
+  tablet keep Sound and About as they were. The settings sheet fills a phone's window, so two drawer tests changed.
+  "On a phone the drawer is a sheet that comes up from below" now looks four frames into the sheet's rise. "A tap above
+  the sheet puts it away" became "a swipe down puts the sheet away on a phone", since no room is left above the sheet.
+  Tests: `SettingsTest` (4) covers the phone bar's one button, the desktop bar unchanged, the volume shown with no
+  further press, and About below the sound. `TouchTargetTest`'s "every control of the frame and the open settings is a
+  fingertip wide and tall on a phone" checks the sizes. At the largest text on a phone, the game's name now shows
+  whole beside A−, A+ and Settings (`shelf-phone-largest-text`, `play-road-phone-largest-text`). The phone tests in `DrawerTest` and `PicturesTest` press
+  Settings. The pictures `drawer-phone` (now the end of About, scrolled to in the settings sheet), `sound-phone`, `sound-dark-phone`
+  and every phone picture with the bar change.
+- **The Sound panel's slider** uses the `SliderState` overload in place of the deprecated one. That overload leaves
+  moving the thumb to its caller, so the panel sets it from the settings. Test: `SoundPanelTest`'s "the volume slider
+  stands where the volume set leaves it".
+
+Each new test was seen to fail with its defect planted: the decoder's and the mixer's catches, both ends of the
+clamp, the licence, the narrator's end, the music and place guards, the speakers' release, the system's scheme, the
+packet cap, the checking bound, the granule guard, the temporary file's removal, a write straight into the file, and
+in the mixer a failing sound kept, a failure swallowed, and a failed check passed on, and in the slider its change
+dropped and its thumb left where it was, and for the phone bar its branches swapped, the sound left out of the
+settings drawer, About left out, and About put above the sound (26 defects, all caught). The
+speakers' feed going on past a failed mix has no test, since it needs a sound device.
+
+The test counts in "Tests" above are as of `ad80bcd`. This round adds, by class:
+- `DesktopDecodingTest` +3: the tripping packet twice, and a test split.
+- `MixerTest` +5: one tripping source, two unfinished, and two tests split.
+- `OggDamageTest` +3.
+- `AccompanimentTest` +3.
+- `PreferencesTest` +1.
+- `PreferencesFileTest` +2.
+- `DrawerTest` +1.
+- `SoundPanelTest` +1.
+- `TouchTargetTest` +1.
+- `SettingsTest` (4), new.
+- `AccompaniedTest` (1) and `SystemSchemeTest` (2), both new.
+
+#### U5 second fix round
+
+The validator's second look, at `165d350`, confirmed the first round's six fixes and found four more, with five
+further notes. What changed:
+
+- **Tags of any size are read.** The 64 KiB cap held the head and tags too, so a sound whose tags carry a cover
+  picture was refused as not Opus. Only audio packets are capped now. The head and the tags may be as long as the
+  most the game reads of any one file, 16 MiB. Test: `OggDemuxerTest`'s "tags longer than any audio packet, as a cover
+  picture makes them, are read past to the sound", over tags of 100,000 bytes laid on pages by `withTagsOf`.
+- **The speakers stop feeding a line that fails quietly.** Java's line can take less than a block, or nothing,
+  without throwing, when its device fails or stops. The feed ignored that and mixed as fast as the processor allowed.
+  A write that takes less than a whole block now ends the feed and lets the line go. `LineSpeaker` takes the write and
+  the release as functions, so a test can stand in for the line. Test: `LineSpeakerTest`'s "a line that takes less
+  than a whole block is fed no more and let go", with `ShortLine`.
+- **The desktop's preferences are kept by `PreferencesKeeper`**, out of `main`. It holds what the player chose and
+  what the window was made, writes them half a second after they stop changing, and writes them once more as the
+  game is left. A write already under way when the game is left finishes first, and none starts after. The window's
+  size comes from **`ScreenRoom`**: it opens within the screen's room, and on a screen smaller than 360 by 480 the
+  screen wins, both for the opening size and for the least the window may be made. Every way out (closing the window,
+  ⌘Q, Quit after asking, and the update's hand-over) goes through the keeper's `quit`. Tests:
+  - `PreferencesKeeperTest` (4): only the last of several changes is written once they settle, with the window kept;
+    the window's size is held within its least; quitting writes before the game is left and nothing after; and a
+    write held halfway finishes before the quit's write, which lands last.
+  - `ScreenRoomTest` (4): a kept size cut to a smaller screen, the first opening, the least on a large screen, and
+    a screen smaller than the least window.
+- **The tablet bar is tested.** `SettingsTest`'s "on a tablet the bar keeps sound and about and has no settings
+  button".
+- **Writes are checked to be whole.** The test that compared the file's key is replaced: `PreferencesFileTest`'s
+  "preferences read while others are written are always the old or the new, never none or half of one" reads the
+  file over and over while 2,000 writes go on. Writing into the file in place lets it read a missing or half-written
+  file.
+- **Sounds over a mebibyte are read whole**: `OggDemuxerTest`'s "a sound of more than a mebibyte is read whole" (tags
+  of 1,200,000 bytes), which fails with the checking bound's per-byte term dropped.
+- **A granule position inside the pre-skip gives no frames**: `OggDamageTest`'s "a granule position inside the pre
+  skip is heard as nothing" (granule 100, pre-skip 312).
+- **The bar's drawers are one at a time** (`BarDrawer`), and none stays open once the window is made a width whose
+  bar has other buttons. Narrowing or widening the window no longer carries the phone's Settings onto the desktop bar.
+  Test: `SettingsTest`'s "settings open on a phone close as the window is widened and sound then opens alone", which
+  widens the window the game is told it is in (`StretchedWindow`).
+
+Each new test was seen to fail with its defect planted, each alone (14 defects, all caught):
+- the head and tags held to the audio cap;
+- the checking bound's per-byte term dropped;
+- the granule guard at nought;
+- a short write ignored, which spins the feed (the test fails it from a separate thread within five seconds, since
+  the spinning feed would not hear an interruption);
+- the drawer kept across widths;
+- the tablet put on the phone's bar;
+- the window dropped from a change chosen;
+- the moment of settling skipped;
+- the quit's write left out;
+- the quit's write not waiting for one under way;
+- a write let through after the quit;
+- the screen's room not capping the opening size;
+- the least size held over a small screen;
+- a write made in place.
+
+This round adds, by class:
+- `OggDemuxerTest` +2.
+- `OggDamageTest` +1.
+- `SettingsTest` +2.
+- `LineSpeakerTest` (1), `PreferencesKeeperTest` (4) and `ScreenRoomTest` (4), all new.
+- `PreferencesFileTest`: one test replaced.
+
 ### U6. Installers and updates for the three desktop systems
 
 - **Scope**: Compose's packaging (decision 14) on a CI matrix of macOS, Windows and Linux runners (hosted only), on
@@ -1664,8 +1933,9 @@ Kotlin tree stands alone), its bundle id `app.re-roll.desktop`, description, cop
 toolchain's JDK 21 runtime, cut to the modules the game needs (with `java.net.http` and `jdk.crypto.ec` for the update
 check, which `suggestRuntimeModules` cannot see), and the d6 packs: the two folders `kotlin/testing/d6/rules` and
 `kotlin/testing/d6/adventures`, copied as Compose's resources (`packs`) under the same folders, which `main` reads from
-`compose.application.resources.dir`, as `./gradlew :reroll-app:desktop:run` now does too. Nothing else of the repository is
-bundled. The MSI keeps one upgrade id, so a new one replaces the copy installed, and installs for the player alone, so
+`compose.application.resources.dir`, as `./gradlew :reroll-app:desktop:run` now does too, and beside them the
+repository's `THIRD_PARTY_NOTICES.md` (added in U5's fix round, once U6 was on `main`). Nothing else of the repository
+is bundled. The MSI keeps one upgrade id, so a new one replaces the copy installed, and installs for the player alone, so
 neither installing nor updating asks for an administrator. None is signed by Apple or Microsoft (decision 14); the
 release notes say how to open each. This Mac's DMG, `./gradlew :reroll-app:desktop:packageDmg`, is 67.6 MB (the app inside,
 126 MB).
@@ -1985,7 +2255,7 @@ screens with a critique: `kotlin/docs/ui-reference/`.
 - [x] U2 The game screen: a d6 adventure in a window — first playable build (U2a), and its polish (U2b: decision 7's painting, quiet transitions, a two-line drop cap, the window's title, the choices in view on a phone); the ending's tally moves to U10, the window's size kept to U5
 - [x] U3 Saves: save, load, continue, autosave, delete, restart ("U3 in detail")
 - [x] U4 The journal, notices and errors: Story and Leads in a drawer (Ctrl+J), and the notice line ("U4 in detail")
-- [ ] U5 Sound (our own port, Ogg Opus; the spike is done), narration clips and preferences
+- [x] U5 Sound (our own port, Ogg Opus), ambience, music, effects, narration clips, the Sound drawer, preferences and the dark scheme ("U5 in detail")
 - [x] U6 Installers for macOS, Windows and Linux, and free automatic updates ("U6 in detail"; the release key is the owner's to make)
 - [x] U7 The shown seam: `SystemView`, log lines, grouped choices, sheets (after 31); the drawing landed with U2
 - [ ] U8 D&D's screens against recorded data: sheets, creation, card, shop, camp, level-up, rolls

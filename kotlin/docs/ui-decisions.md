@@ -222,6 +222,12 @@ and a large tablet held sideways or a desktop window above 840dp.
 pixels, with a minimum window of 800 by 600". It is now three widths in dp, and the desktop window may go as narrow
 as a phone. The letter recommended is the same.
 
+**The phone bar** (the owner, 2026-12-08: "one button on phones, sound at most one click away"). On a phone, Sound
+and About share one bar button, Settings. It opens a single drawer with the Sound panel at its top, ready to use at
+once, and About below it, reached by scrolling. Desktop and tablet keep their separate Sound and About buttons. This
+was asked for because, at the largest text size on a phone, four buttons left no room for the game's name. Built in
+U5's fix round (`ui-slices.md`, "U5 in detail").
+
 ## Decision 7. The game screen's layout
 
 **Decided: B, the open book** (the owner, 2026-12-07, after seeing the mocks). One thing for U2 that the mocks
@@ -455,6 +461,12 @@ spike's two trials). Narration stays clip-only.
   `MediaCodec` may apply the codec delay itself, so pre-skip is not trimmed twice; the converter's priming read from
   its prime info, not the 120 frames seen on the simulator; CRC checks and chained Ogg streams.
 - U5 builds it; the trials' code is not in the repository.
+- **Built in U5** (`ui-slices.md`, "U5 in detail"): the demuxer with its CRC checks, pre-skip and end trim, the mixer,
+  the desktop's Concentus decoder and `SourceDataLine` speaker; the shipped narration converted to Ogg Opus once,
+  beside its MP3s. **Still owed**: Android's and iOS's decoders and speakers (their `actual`s say plainly they play
+  nothing yet), with the runtime checks above; the same one-time conversion of the private books repository's
+  sounds, there; chained Ogg streams (a stream chained after the first is not read); a fight's music and the
+  level-up, rest and shop sounds, with their screens (U9, U10).
 
 What was decided before the spike, kept as history:
 

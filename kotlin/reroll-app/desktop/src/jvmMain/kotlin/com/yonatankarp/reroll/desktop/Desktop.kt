@@ -10,6 +10,7 @@ import com.yonatankarp.reroll.application.usecase.ListAdventuresService
 import com.yonatankarp.reroll.application.usecase.ListSavesService
 import com.yonatankarp.reroll.application.usecase.LoadRunService
 import com.yonatankarp.reroll.application.usecase.ReadPictureService
+import com.yonatankarp.reroll.application.usecase.ReadSoundService
 import com.yonatankarp.reroll.application.usecase.RestartRunService
 import com.yonatankarp.reroll.application.usecase.SaveRunService
 import com.yonatankarp.reroll.application.usecase.SettingsForService
@@ -18,19 +19,24 @@ import com.yonatankarp.reroll.headless.D6_PACKS
 import com.yonatankarp.reroll.headless.d6Adventures
 import com.yonatankarp.reroll.json.store.FileSaveStore
 import com.yonatankarp.reroll.ui.ReRoll
+import com.yonatankarp.reroll.ui.audio.Speaker
+import com.yonatankarp.reroll.ui.audio.openSpeaker
+import com.yonatankarp.reroll.ui.preferences.Preferences
 import com.yonatankarp.reroll.ui.table.RunCases
 import com.yonatankarp.reroll.ui.update.UpdateCases
 import com.yonatankarp.reroll.yaml.art.FilePictureSource
+import com.yonatankarp.reroll.yaml.sound.FileSoundSource
 import kotlinx.coroutines.Dispatchers
 import java.nio.file.Path
 import kotlin.coroutines.CoroutineContext
 
 /**
- * The game's screens over the adventures in the d6 packs of [storage], their pictures read from it, each run started
- * from the next of [seeds] and saved as files in [saves]; the title the window wears is sent to [onTitle], and
- * whether closing the window now would lose where a run stands to [onUnkept]; each screen works on [worker], off the
- * thread that draws. An installed game is offered a newer release through [updates], and [onHandedOver] is told once
- * its installer runs.
+ * The game's screens over the adventures in the d6 packs of [storage], their pictures and recordings read from it, each
+ * run started from the next of [seeds] and saved as files in [saves]; the title the window wears is sent to [onTitle],
+ * and whether closing the window now would lose where a run stands to [onUnkept]; each screen works on [worker], off
+ * the thread that draws. The player's [preferences] are the frame's to start from, each change sent up
+ * ([onPreferences]), and the game is heard on the speakers [speakers] opens. An installed game is offered a newer
+ * release through [updates], and [onHandedOver] is told once its installer runs.
  */
 @Composable
 fun Desktop(
@@ -40,6 +46,9 @@ fun Desktop(
     onTitle: (String?) -> Unit = {},
     onUnkept: (Boolean) -> Unit = {},
     worker: CoroutineContext = Dispatchers.Default,
+    preferences: Preferences = Preferences(),
+    onPreferences: (Preferences) -> Unit = {},
+    speakers: (fill: (frames: Int) -> FloatArray) -> Speaker? = ::openSpeaker,
     updates: UpdateCases? = null,
     onHandedOver: () -> Unit = {},
 ) {
@@ -55,6 +64,7 @@ fun Desktop(
             saveRun = SaveRunService(store),
             restartRun = RestartRunService(starts),
             readPicture = ReadPictureService(FilePictureSource(storage)),
+            readSound = ReadSoundService(FileSoundSource(storage)),
         )
     }
     ReRoll(
@@ -66,6 +76,9 @@ fun Desktop(
         onTitle = onTitle,
         onUnkept = onUnkept,
         worker = worker,
+        preferences = preferences,
+        onPreferences = onPreferences,
+        speakers = speakers,
         updates = updates,
         onHandedOver = onHandedOver,
     )

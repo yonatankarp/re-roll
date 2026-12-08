@@ -6,9 +6,11 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.requestFocus
 import com.yonatankarp.reroll.ui.fixtures.ABOUT
+import com.yonatankarp.reroll.ui.fixtures.BSD_DISCLAIMER
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.OMENS
 import com.yonatankarp.reroll.ui.fixtures.PACE
@@ -23,6 +25,8 @@ import com.yonatankarp.reroll.ui.fixtures.HeldListing
 import com.yonatankarp.reroll.ui.fixtures.LARGER
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
 import com.yonatankarp.reroll.ui.fixtures.PREFERRED
+import com.yonatankarp.reroll.ui.fixtures.SOUND
+import com.yonatankarp.reroll.ui.fixtures.SETTINGS
 import com.yonatankarp.reroll.ui.fixtures.THE_LIGHTHOUSE
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.TheGame
@@ -173,14 +177,74 @@ class PicturesTest {
     }
 
     @Test
-    fun `about open in its sheet on a phone`() = onAPhone {
+    fun `the end of about scrolled to in the settings sheet on a phone`() = onAPhone {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE)) }
         coversDrawn(2)
         val expected = "drawer-phone"
 
         // When
-        onNodeWithText(ABOUT).performClick()
+        onNodeWithText(SETTINGS).performClick()
+        onNodeWithText(BSD_DISCLAIMER, substring = true).performScrollTo()
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `the sound settings open in their drawer on a desktop`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE)) }
+        coversDrawn(2)
+        val expected = "sound-desktop"
+
+        // When
+        onNodeWithText(SOUND).performClick()
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `the settings open in their sheet on a phone`() = onAPhone {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE)) }
+        coversDrawn(2)
+        val expected = "sound-phone"
+
+        // When
+        onNodeWithText(SETTINGS).performClick()
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `the shelf in the night scheme on a desktop`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE), dark = true) }
+        coversDrawn(2)
+        val expected = "shelf-dark-desktop"
+
+        // When
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `the settings in the night scheme on a phone`() = onAPhone {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE), dark = true) }
+        coversDrawn(2)
+        val expected = "sound-dark-phone"
+
+        // When
+        onNodeWithText(SETTINGS).performClick()
         val actual = window()
 
         // Then

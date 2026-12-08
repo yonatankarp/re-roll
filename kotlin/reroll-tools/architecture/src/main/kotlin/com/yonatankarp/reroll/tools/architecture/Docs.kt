@@ -17,7 +17,10 @@ const val REGENERATE = "./gradlew :reroll-tools:architecture:generate"
  * architecture document with its regions rewritten.
  */
 fun generate(root: File, modules: List<String>, settings: Settings): Map<String, String> {
-    val graph = PackageGraph(modules.associateWith { mainSources(root.resolve(it)) })
+    val graph = PackageGraph(
+        modules.associateWith { mainSources(root.resolve(it)) { set -> set != DESKTOP } },
+        modules.associateWith { mainSources(root.resolve(it)) { set -> set == DESKTOP } },
+    )
     val pages = graph.packagesOf.flatMap { (module, packages) ->
         packages.map { name -> page(module, name) to packagePage(module, name, classesOf(name), settings) }
     }.toMap()
@@ -31,9 +34,12 @@ fun generate(root: File, modules: List<String>, settings: Settings): Map<String,
     return pages + (ARCHITECTURE to withRegions(root.resolve(ARCHITECTURE).readText(), regions))
 }
 
-/** The texts of a module's main source files: those under a `src/<target>Main` folder. */
-fun mainSources(module: File): List<String> = module.resolve("src").listFiles().orEmpty()
-    .filter { it.isDirectory && it.name.endsWith("Main") }
+/** The desktop's own main source set, beside the shared one and the other platforms'. */
+private const val DESKTOP = "jvmMain"
+
+/** The texts of a module's main source files: those under a `src/<target>Main` folder whose name [taking] takes. */
+fun mainSources(module: File, taking: (String) -> Boolean = { true }): List<String> = module.resolve("src").listFiles().orEmpty()
+    .filter { it.isDirectory && it.name.endsWith("Main") && taking(it.name) }
     .flatMap { set -> set.walk().filter { it.isFile && it.extension == "kt" } }
     .sortedBy { it.invariantSeparatorsPath }
     .map { it.readText() }

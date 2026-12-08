@@ -5,6 +5,8 @@ import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
+import com.yonatankarp.reroll.application.port.input.sound.Ambience
+import com.yonatankarp.reroll.application.port.input.sound.SoundPath
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.story.state.EndReason
@@ -62,7 +64,8 @@ val WREN = Sheet(ActorId("wren"), "Wren", null, listOf(Sheet.Row("Hit points", "
  * there ([lines]), its [choices] under their headings and those that end the adventure early ([endsEarly]), where each
  * choice leads ([ways]) and the words of each it refuses ([refusals]); or, once the story is over, how it ended
  * ([ended]), the ending's title ([ending]) and whether the hero died ([playerDied]). Its painting is [picture], its
- * scene's title [title], and the [leads] found by the time it is reached.
+ * scene's title [title], the [leads] found by the time it is reached, the [ambience] heard there and the recorded
+ * [reading] of its scene, if one was made.
  */
 data class Stop(
     val scene: String,
@@ -77,6 +80,8 @@ data class Stop(
     val picture: PicturePath? = null,
     val title: String? = null,
     val leads: List<Lead> = emptyList(),
+    val ambience: Ambience = Ambience.None,
+    val reading: SoundPath? = null,
 )
 
 private fun scene(text: String) = Line(Line.Kind.Scene, text)

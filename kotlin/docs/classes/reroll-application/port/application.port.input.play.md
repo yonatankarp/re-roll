@@ -103,6 +103,7 @@ classDiagram
     class `Session` {
         <<interface>>
         +adventure: PluginId
+        +ambience: Ambience
         +answer(option: Option.Id)* Answered
         +choices: List#lt;ChoiceGroup#gt;
         +ended: EndReason?
@@ -115,6 +116,7 @@ classDiagram
         +pending: Decision#lt;*, *#gt;?
         +picture: PicturePath?
         +playerDied: Boolean
+        +reading: SoundPath?
         +replayed()* Replayed
         +saved()* SavedText
         +scene: String?

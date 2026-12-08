@@ -9,13 +9,15 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
+import com.yonatankarp.reroll.ui.audio.Accompanist
 import com.yonatankarp.reroll.ui.frame.LocalWidthClass
 import com.yonatankarp.reroll.ui.frame.holderScope
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.Clock
 
 /**
- * A run of [adventure], begun as [opening] says, as the frame shows it: its holder over [cases], the player's saves
+ * A run of [adventure], begun as [opening] says, as the frame shows it: its holder over [cases], heard through
+ * [accompanist] where the game is heard, the player's saves
  * named by the time [clock] says, its work done on [worker], drawn at the frame's width class, sending up the way back to the menu ([onMenu]).
  * The platform's back (a gesture, the Back button, Esc on desktop) asks first while the story goes on and where it
  * stands is not kept in a save: Keep playing is the answer to prefer. The window's title names the adventure and the
@@ -27,6 +29,7 @@ fun PlayRoute(
     adventure: AdventureCard,
     opening: Opening,
     cases: RunCases,
+    accompanist: Accompanist?,
     clock: Clock,
     worker: CoroutineContext,
     onTitle: (String?) -> Unit,
@@ -34,7 +37,7 @@ fun PlayRoute(
     onMenu: () -> Unit,
 ) {
     val scope = holderScope()
-    val holder = viewModel { PlayHolder(adventure, opening, cases, scope(), worker, clock) }
+    val holder = viewModel { PlayHolder(adventure, opening, cases, scope(), worker, clock, accompanist) }
     val screen by holder.screen.collectAsState()
     val title = listOfNotNull(adventure.title, screen.page?.title).joinToString(" — ")
     DisposableEffect(title) {

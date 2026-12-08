@@ -25,12 +25,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.yonatankarp.reroll.ui.frame.TextSize
 import com.yonatankarp.reroll.ui.frame.TopBar
+import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.BookButton
 import com.yonatankarp.reroll.ui.look.BookTheme
 import com.yonatankarp.reroll.ui.look.ButtonLook
 import com.yonatankarp.reroll.ui.look.Faces
 import com.yonatankarp.reroll.ui.look.Heading
 import com.yonatankarp.reroll.ui.look.Palette
+import com.yonatankarp.reroll.ui.look.Scheme
 import com.yonatankarp.reroll.ui.look.Subheading
 import com.yonatankarp.reroll.ui.look.paper
 
@@ -39,11 +41,11 @@ import com.yonatankarp.reroll.ui.look.paper
 fun aTypeSheet() {
     BookTheme {
         Column(Modifier.fillMaxSize().paper()) {
-            TopBar(TextSize.Regular, onTextSize = {}, onAbout = {})
+            TopBar(TextSize.Regular, onTextSize = {}, WidthClass.Desktop, onSound = {}, onAbout = {}, onSettings = {})
             Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Subheading("Colours")
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    colours.forEach { (name, colour) -> Swatch(name, colour) }
+                    coloursOf(Palette).forEach { (name, colour) -> Swatch(name, colour) }
                 }
                 Subheading("Typefaces")
                 val faces = Faces.read()
@@ -91,22 +93,23 @@ private fun Face(name: String, style: TextStyle) {
     Text("$name: Re-roll the dice, 1 2 3 4 5 6", style = style.copy(fontSize = MaterialTheme.typography.bodyLarge.fontSize, color = Palette.ink))
 }
 
-private val colours = listOf(
-    "parchment" to Palette.parchment,
-    "panel" to Palette.panel,
-    "ink" to Palette.ink,
-    "muted" to Palette.muted,
-    "gold" to Palette.gold,
-    "edge" to Palette.edge,
-    "accent" to Palette.accent,
-    "brass" to Palette.brass,
-    "accent ink" to Palette.accentInk,
-    "pressed" to Palette.pressed,
-    "accent pressed" to Palette.accentPressed,
-    "leather" to Palette.leather,
-    "leather ink" to Palette.leatherInk,
-    "leather pressed" to Palette.leatherPressed,
-    "glow" to Palette.glow,
-    "age" to Palette.age,
-    "sheen" to Palette.sheen,
+private fun coloursOf(scheme: Scheme) = listOf(
+    "parchment" to scheme.parchment,
+    "panel" to scheme.panel,
+    "ink" to scheme.ink,
+    "muted" to scheme.muted,
+    "gold" to scheme.gold,
+    "edge" to scheme.edge,
+    "accent" to scheme.accent,
+    "brass" to scheme.brass,
+    "accent ink" to scheme.accentInk,
+    "pressed" to scheme.pressed,
+    "accent pressed" to scheme.accentPressed,
+    "leather" to scheme.leather,
+    "leather ink" to scheme.leatherInk,
+    "leather pressed" to scheme.leatherPressed,
+    "leather gold" to scheme.leatherGold,
+    "glow" to scheme.glow,
+    "age" to scheme.age,
+    "sheen" to scheme.sheen,
 )

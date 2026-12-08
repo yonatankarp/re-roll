@@ -7,11 +7,12 @@ import com.yonatankarp.reroll.application.port.input.play.AnswerDecision
 import com.yonatankarp.reroll.application.port.input.save.Autosave
 import com.yonatankarp.reroll.application.port.input.save.LoadRun
 import com.yonatankarp.reroll.application.port.input.save.SaveRun
+import com.yonatankarp.reroll.application.port.input.sound.ReadSound
 
 /**
  * The use cases a run on the game screen is played through: begun by [startRun] or [loadRun], answered by
  * [answerDecision] and kept after each answer by [autosave], saved by the player through [saveRun], started again by
- * [restartRun], and its pictures read by [readPicture].
+ * [restartRun], its pictures read by [readPicture] and its sounds by [readSound].
  */
 class RunCases(
     val startRun: StartRun,
@@ -21,4 +22,5 @@ class RunCases(
     val saveRun: SaveRun,
     val restartRun: RestartRun,
     val readPicture: ReadPicture,
+    val readSound: ReadSound,
 )

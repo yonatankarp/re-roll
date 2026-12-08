@@ -29,6 +29,8 @@ kotlin {
         jvmTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.compose.ui.test)
+            // The preferences' moment of settling, passed in virtual time.
+            implementation(libs.kotlinx.coroutines.test)
         }
     }
 }
@@ -37,12 +39,14 @@ kotlin {
 val repository: File = rootDir.parentFile
 
 // The d6 packs the game ships with, copied where the installers take their resources from, under the same folders, so
-// the installed game and ./gradlew :reroll-app:desktop:run read them alike. Only these two folders: nothing else of the
-// repository is ever bundled.
+// the installed game and ./gradlew :reroll-app:desktop:run read them alike, and beside them the notices of the
+// third-party work the game is built from, whose licences ask to be carried with it (Concentus's among them). Only
+// these: nothing else of the repository is ever bundled.
 val packs = tasks.register<Sync>("packs") {
     listOf("rules", "adventures").forEach { root ->
         from(repository.resolve("kotlin/testing/d6/$root")) { into("common/kotlin/testing/d6/$root") }
     }
+    from(repository.resolve("THIRD_PARTY_NOTICES.md")) { into("common") }
     into(layout.buildDirectory.dir("packs"))
 }
 
@@ -97,6 +101,9 @@ tasks.withType<Test> {
     useJUnitPlatform()
     systemProperty("reroll.repository", repository.path)
     inputs.dir(repository.resolve("kotlin/testing/d6"))
+    // What the installers bundle, so a test can see the notices go with the game.
+    inputs.files(packs)
+    systemProperty("reroll.bundled", packs.get().destinationDir.path)
     // Where the end-to-end run keeps its pictures, when asked for them: -Preroll.shots=<folder>.
     providers.gradleProperty("reroll.shots").orNull?.let { systemProperty("reroll.shots", it) }
 }

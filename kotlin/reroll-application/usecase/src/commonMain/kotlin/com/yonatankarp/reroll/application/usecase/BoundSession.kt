@@ -9,6 +9,8 @@ import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
+import com.yonatankarp.reroll.application.port.input.sound.Ambience
+import com.yonatankarp.reroll.application.port.input.sound.SoundPath
 import com.yonatankarp.reroll.kernel.check.Check
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -123,6 +125,10 @@ internal data class BoundSession<
     override val picture: PicturePath? get() = state.story.scene?.let(table.presentation::picture)
 
     override val sceneTitle: String? get() = state.story.scene?.let(table.presentation::title)
+
+    override val ambience: Ambience get() = standsIn?.let { table.presentation.ambience(it, scene.orEmpty()) } ?: Ambience.None
+
+    override val reading: SoundPath? get() = scene?.let(table.presentation::reading)
 
     override fun answer(option: Option.Id): Answered {
         val decision = pending ?: return Answered.Refused(Step.Refused.NothingWaiting)

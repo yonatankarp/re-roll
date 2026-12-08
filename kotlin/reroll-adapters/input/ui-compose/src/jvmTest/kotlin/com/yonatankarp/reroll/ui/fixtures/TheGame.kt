@@ -8,12 +8,14 @@ import com.yonatankarp.reroll.application.port.input.content.SettingsFor
 import com.yonatankarp.reroll.application.port.input.content.StartRun
 import com.yonatankarp.reroll.application.port.input.picture.ReadPicture
 import com.yonatankarp.reroll.application.port.input.play.AnswerDecision
+import com.yonatankarp.reroll.application.port.input.sound.ReadSound
 import com.yonatankarp.reroll.application.usecase.ReadPictureService
 import com.yonatankarp.reroll.application.usecase.SettingsForService
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.ui.ReRoll
+import com.yonatankarp.reroll.ui.preferences.Preferences
 import com.yonatankarp.reroll.ui.table.RunCases
 import com.yonatankarp.reroll.ui.update.UpdateCases
 import kotlinx.coroutines.Dispatchers
@@ -46,7 +48,8 @@ fun theGallery(gallery: Gallery = Gallery()): ReadPicture = ReadPictureService(g
 
 /**
  * The use cases of the tests' runs: started through [starts], all on the old road, answered through [answers], kept,
- * saved, loaded and listed in [chest], started again through [restarts], and their pictures read through [pictures].
+ * saved, loaded and listed in [chest], started again through [restarts], their pictures read through [pictures] and
+ * their recordings through [sounds].
  */
 fun theRuns(
     starts: StartRun = WatchedStarts(),
@@ -54,14 +57,16 @@ fun theRuns(
     chest: Chest = Chest(),
     restarts: RestartRun = WatchedRestarts(),
     pictures: ReadPicture = theGallery(),
-) = RunCases(starts, chest, answers, chest, chest, restarts, pictures)
+    sounds: ReadSound = Recordings(),
+) = RunCases(starts, chest, answers, chest, chest, restarts, pictures, sounds)
 
 /**
  * The game in its screens, over [listing], with [settings] for each adventure, the tests' gallery of covers, and its
  * runs started through [starts], all on the old road, answered through [answers], kept in [chest] and started again
  * through [restarts], at an hour past noon in UTC, the window's title sent to [onTitle], and whether closing it would
- * lose a run to [onUnkept]; an update looked for and installed through [updates], none unless given, its installer
- * running told to [onHandedOver]; the screens' work done on [worker].
+ * lose a run to [onUnkept]; the player's [preferences] to start from, each change sent to [onPreferences]; an update
+ * looked for and installed through [updates], none unless given, its installer running told to [onHandedOver]; the
+ * screens' work done on [worker]; drawn by day unless [dark], whatever the system's scheme.
  */
 @Composable
 fun TheGame(
@@ -74,12 +79,23 @@ fun TheGame(
     restarts: RestartRun = remember { WatchedRestarts() },
     onTitle: (String?) -> Unit = {},
     onUnkept: (Boolean) -> Unit = {},
+    preferences: Preferences = Preferences(),
+    onPreferences: (Preferences) -> Unit = {},
     updates: UpdateCases? = null,
     onHandedOver: () -> Unit = {},
     worker: CoroutineContext = Dispatchers.Default,
+    dark: Boolean = false,
 ) {
     ReRoll(
         listing, settings, chest, chest.deleteSave, theRuns(starts, answers, chest, restarts, pictures), StoppedClock(), TimeZone.UTC,
-        onTitle, onUnkept, worker, updates = updates, onHandedOver = onHandedOver,
+        onTitle, onUnkept, worker, preferences = preferences, onPreferences = onPreferences, updates = updates,
+        onHandedOver = onHandedOver, dark = dark,
     )
+}
+
+/** The game in its screens, over [listing], drawn in the scheme the system is in, the rest as [TheGame] has it. */
+@Composable
+fun TheGameAsTheSystemShowsIt(listing: ListAdventures) {
+    val chest = remember { Chest() }
+    ReRoll(listing, theSettings(), chest, chest.deleteSave, theRuns(chest = chest), StoppedClock(), TimeZone.UTC)
 }

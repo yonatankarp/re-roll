@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.application.port.input.save.Saved
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.ui.audio.Accompanist
 import com.yonatankarp.reroll.ui.frame.CANT_LOAD
 import com.yonatankarp.reroll.ui.frame.CANT_OPEN
 import com.yonatankarp.reroll.ui.frame.Notice
@@ -37,7 +38,9 @@ import kotlin.time.Clock
  * not asked, so a double press answers once; but a save, or a start again the player was asked about, pressed while
  * the game works on an answer waits for it and is done once it is, a later such press taking the place of an earlier
  * one. An autosave that fails is told until a save is kept. The journal's leads count as seen once they are put away,
- * by another tab or by closing the journal, so the clues found since are marked as new. It is a ViewModel, kept by its navigation entry, and its
+ * by another tab or by closing the journal, so the clues found since are marked as new. Each session shown is followed
+ * by [accompanist], if the game is heard, told whether the run was just begun, and told when the run is left, as the
+ * holder is cleared. It is a ViewModel, kept by its navigation entry, and its
  * fields beside the screen are only read and changed on the thread [scope] works on, as the screen is.
  */
 class PlayHolder(
@@ -47,6 +50,7 @@ class PlayHolder(
     scope: CoroutineScope,
     private val worker: CoroutineContext = Dispatchers.Default,
     private val clock: Clock = Clock.System,
+    private val accompanist: Accompanist? = null,
 ) : ViewModel(scope), PlayIntents {
     private val shown = MutableStateFlow(PlayScreen(adventure))
     private var session: Session? = null
@@ -148,6 +152,10 @@ class PlayHolder(
         shown.update { it.leavingLeads().copy(open = null) }
     }
 
+    override fun onCleared() {
+        accompanist?.leave()
+    }
+
     /** Asks whether to leave the adventure for the menu. */
     fun leave() {
         shown.update { it.copy(open = PlayScreen.Open.Leaving) }
@@ -214,6 +222,7 @@ class PlayHolder(
         val path = next.picture ?: adventure.cover
         val picture = if (path == painted) shown.value.picture else path?.let { withContext(worker) { cases.readPicture.bitmap(it) } }
         painted = path
+        accompanist?.follow(next, begun)
         // A question about a choice of the page before is put away with it; the drawers and the questions of leaving and
         // starting again stay.
         shown.update { screen ->

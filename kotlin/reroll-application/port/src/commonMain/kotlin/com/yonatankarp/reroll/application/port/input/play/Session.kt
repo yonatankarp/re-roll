@@ -5,6 +5,8 @@ import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
+import com.yonatankarp.reroll.application.port.input.sound.Ambience
+import com.yonatankarp.reroll.application.port.input.sound.SoundPath
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.dice.Dice
@@ -95,6 +97,18 @@ interface Session {
      * title; none before it has come to one.
      */
     val sceneTitle: String?
+
+    /**
+     * The sound heard behind the scene the story stands in, as it reads now: the one the scene names, or else the one
+     * its words suggest, or else that of the scene that led to it; quiet before it has come to one.
+     */
+    val ambience: Ambience
+
+    /**
+     * Where the recorded reading of the scene as it reads now would be, or none before it has come to one; an
+     * adventure need not have recorded it, so the file may not be there.
+     */
+    val reading: SoundPath?
 
     /** The decision waiting answered with [option]: the session it carries the run on to, or why it was refused. */
     fun answer(option: Option.Id): Answered

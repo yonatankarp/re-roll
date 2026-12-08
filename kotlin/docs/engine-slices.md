@@ -11212,6 +11212,88 @@ The smart bot plays the player's own decisions with the rule system's tactics, a
   a suggestion plays as answering without one; the session asked is left as it was. The session fakes of the bot, the
   black box and the UI suggest nothing.
 
+## 49. U5, a scene's sound and its recorded reading, in detail
+
+What U5's sound needs of the engine: the sound of the place a scene stands in, where the recorded reading of what it
+reads as is kept, and the reading's bytes. The UI's half is in `ui-slices.md`'s "U5 in detail". Built on
+`claude/kotlin-u5` (`c6b564e`).
+
+### The API
+
+```kotlin
+// application.port.input.sound
+enum class Ambience { Wind, Cave, Town, Rain, Storm, Campfire, Sea, Swamp, Temple, Interior, None }
+value class SoundPath   // a path inside the storage to an Ogg Opus file (.ogg, any case); parse/of
+sealed interface Sound { class Found(bytes: ByteArray); data object Missing }   // Found copies in and out
+interface ReadSound { operator fun invoke(path: SoundPath): Sound }
+
+// application.port.input.play
+interface Session {
+    val ambience: Ambience    // the sound behind the scene as it reads now; None before a scene
+    val reading: SoundPath?   // where the recorded reading of what it reads as would be; the file may be missing
+}
+
+// application.port.output
+interface SoundSource { fun read(path: SoundPath): Sound }
+class Presentation(..., ambiences: Map<Scene.Id, Map<String, Ambience>>, readings: Map<String, SoundPath>)
+```
+
+`ReadSoundService` hands the path to the `SoundSource`. `content-yaml` gives `FileSoundSource` (`yaml.sound`), a file
+of the storage read as bytes, one missing, unreadable, a folder, or reached through a symlink out of the storage
+`Missing`, by the same `fileText` the pictures use. `presentationOf` fills the two maps: for each text a scene can show
+(its own and each variant's), the sound it names (`ambience:` in its story file, `none` keeping it quiet), else the one
+its text suggests, else the sound of the place it stands in; and for every text, `narration/af_heart/<hash>.ogg` under
+the plugin's folder.
+
+- **The guess** (`guessAmbience`): the old engine's keyword table, whole words in any letter case, the one named most
+  often, the first listed on a tie (weather before places); a wall, floor, door or the like says indoors only when
+  nothing else says where; else quiet. The case folds in the pattern (`(?i)`) so only ASCII letters fold, as a
+  JavaScript regex without its `u` flag does (`island` spelt with a long s is not an island).
+- **The place** (`placesOf`): a scene whose text names no place carries the sound of a scene that leads to it, by a
+  `goto` or by a check's result, gone over in order until nothing changes, so a run of talk carries the place it began
+  in. One led to only from quiet scenes stays quiet.
+- **The hash** (`textHash`): cyrb53 of the text with every run of JavaScript's `\s` characters made one space and the
+  ends trimmed, in lower-case hexadecimal, so a text keeps the name the old narration tool gave its clip.
+
+### Decisions
+
+- **A reading is a path, never a voice.** The old game read a scene with no clip through a voice model on the device;
+  decision 11 keeps narration to recorded clips, so a path whose file is missing is silence, not an error, and the
+  session never says whether the file is there.
+- **One voice**, `af_heart`, the only one the shipped clips were recorded in; the old voice picker is not kept.
+- **Ogg Opus only.** The shipped adventures' 13 clips were converted once with ffmpeg (libopus, 32 kb/s, mono) and
+  added beside their MP3s (`aa030f7`), which the old game still reads; its narration index is unchanged. **Owed**: the
+  private books repository's clips need the same one-time conversion there, and a Kotlin narration tool (#240) writes
+  Opus from the start.
+- **The sound's guess stays in the adapter.** It reads the content's words, so it is the YAML reader's, not the
+  domain's; the application only carries the result.
+- **Not in the black box**: the recorded screens hold no sound. The tests compare the old engine instead (Oracle).
+
+### Oracle
+
+A Node 26 script over the old engine's `story/ambience.ts` and `story/narration.ts` gave the guessed sound of each
+test text (ties, endings, whole words, `ſ`, the indoors words), the places of a small test adventure (talk after a
+place, talk listed before its place, a check's result, a scene that names its sound, one led to only from quiet), and
+the hash of each shipped text, which names its clip in the shipped narration folders.
+
+### Tests
+
+- `application/port`: `SoundPathTest` (3), `PresentationSoundTest` (6).
+- `application/usecase`: `ReadSoundTest` (4), `SessionSoundTest` (5: the road heard as its scene sounds, a village
+  given no sound quiet, an adventure that gives none quiet, the road read from its recording, the fight with no
+  recording having none).
+- `content-yaml`: `TextHashTest` (2), `AmbienceGuessTest` (10), `ScenePlacesTest` (8), `ShippedSoundsTest` (5: each
+  text of both shipped adventures read from the clip named for it, every such clip there, the goblin ambush in the wind
+  but for its camp, the haunted house indoors throughout), `FileSoundSourceTest` (4).
+- Every test was proved by planting its defect; one mutant, case folding made Unicode-aware, lived until the test text
+  held a letter only Unicode folds.
+
+### For the D&D track
+
+- `Session` has two more members: every fake `Session` implements `ambience` and `reading`.
+- A fight's music and its ducking of the ambience (the old game's), and the level-up, rest and shop sounds, wait for
+  the screens that show them (U9, U10).
+
 ## 50. U6, updates, in detail
 
 What U6's updater needs of the engine and the application. Number 49 is left to U5, which was built beside it. The

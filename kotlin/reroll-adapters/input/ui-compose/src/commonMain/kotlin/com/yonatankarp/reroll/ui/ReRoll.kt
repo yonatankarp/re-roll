@@ -1,15 +1,23 @@
 package com.yonatankarp.reroll.ui
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.yonatankarp.reroll.application.port.input.content.ListAdventures
 import com.yonatankarp.reroll.application.port.input.content.SettingsFor
 import com.yonatankarp.reroll.application.port.input.save.DeleteSave
 import com.yonatankarp.reroll.application.port.input.save.ListSaves
+import com.yonatankarp.reroll.ui.audio.Speaker
+import com.yonatankarp.reroll.ui.audio.accompanied
 import com.yonatankarp.reroll.ui.frame.Frame
 import com.yonatankarp.reroll.ui.frame.Route
 import com.yonatankarp.reroll.ui.look.BookTheme
+import com.yonatankarp.reroll.ui.preferences.Preferences
 import com.yonatankarp.reroll.ui.saves.SavesRoute
 import com.yonatankarp.reroll.ui.shelf.SetupRoute
 import com.yonatankarp.reroll.ui.shelf.ShelfRoute
@@ -32,7 +40,10 @@ import kotlin.time.Clock
  * adventure and its scene during a run, none elsewhere, is sent up ([onTitle]), and whether closing it now would lose
  * where a run stands ([onUnkept]). An installed game is offered a newer release over the shelf, never during a run,
  * through [updates], and installs it only when the player says so, telling [onHandedOver] once its installer runs.
- * Each screen works on [worker], off the thread that draws.
+ * Each screen works on [worker], off the thread that draws. The player's [preferences] are kept as they change, each
+ * change sent up ([onPreferences]): the text size the frame scales the text by, and what is heard, on the speakers
+ * [speakers] opens, of the runs played. The book is drawn in its [dark] scheme while the system is in its own, and by
+ * day otherwise.
  */
 @Composable
 fun ReRoll(
@@ -46,11 +57,25 @@ fun ReRoll(
     onTitle: (String?) -> Unit = {},
     onUnkept: (Boolean) -> Unit = {},
     worker: CoroutineContext = Dispatchers.Default,
+    preferences: Preferences = Preferences(),
+    onPreferences: (Preferences) -> Unit = {},
+    speakers: (fill: (frames: Int) -> FloatArray) -> Speaker? = { null },
     updates: UpdateCases? = null,
     onHandedOver: () -> Unit = {},
+    dark: Boolean = isSystemInDarkTheme(),
 ) {
-    BookTheme {
-        Frame(Route.Shelf) { navigation ->
+    var kept by remember { mutableStateOf(preferences) }
+    val change = { next: Preferences ->
+        kept = next
+        onPreferences(next)
+    }
+    val accompanist = accompanied(speakers, runs.readSound, kept.sound, worker)
+    BookTheme(dark) {
+        Frame(
+            Route.Shelf,
+            kept.textSize, onTextSize = { change(kept.copy(textSize = it)) },
+            kept.sound, onSound = { change(kept.copy(sound = it)) },
+        ) { navigation ->
             composable<Route.Shelf> {
                 ShelfRoute(
                     listAdventures, runs.readPicture, listSaves, clock, zone, worker,
@@ -77,13 +102,13 @@ fun ReRoll(
             }
             composable<Route.Play> { entry ->
                 val play = entry.toRoute<Route.Play>()
-                PlayRoute(play.card, Opening.New(play.chosen), runs, clock, worker, onTitle, onUnkept) {
+                PlayRoute(play.card, Opening.New(play.chosen), runs, accompanist, clock, worker, onTitle, onUnkept) {
                     navigation.popBackStack<Route.Shelf>(inclusive = false)
                 }
             }
             composable<Route.Load> { entry ->
                 val load = entry.toRoute<Route.Load>()
-                PlayRoute(load.card, Opening.Load(load.name), runs, clock, worker, onTitle, onUnkept) {
+                PlayRoute(load.card, Opening.Load(load.name), runs, accompanist, clock, worker, onTitle, onUnkept) {
                     navigation.popBackStack<Route.Shelf>(inclusive = false)
                 }
             }
