@@ -23,5 +23,5 @@ fun UpdateRoute(cases: UpdateCases, worker: CoroutineContext, onHandedOver: () -
             UpdateScreen.Quiet, is UpdateScreen.Offered, is UpdateScreen.Installing, is UpdateScreen.Refused -> Unit
         }
     }
-    UpdateOffer(screen, holder::install, holder::later)
+    UpdateOffer(screen, holder::install, holder::later, holder::cancel)
 }

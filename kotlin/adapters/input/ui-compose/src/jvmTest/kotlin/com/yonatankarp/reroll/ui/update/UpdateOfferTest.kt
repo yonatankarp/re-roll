@@ -1,14 +1,20 @@
 package com.yonatankarp.reroll.ui.update
 
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performMouseInput
 import com.yonatankarp.reroll.application.port.input.update.Checked
+import com.yonatankarp.reroll.application.port.input.update.Installed
 import com.yonatankarp.reroll.application.port.input.update.Update
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
+import com.yonatankarp.reroll.ui.fixtures.CANCEL
 import com.yonatankarp.reroll.ui.fixtures.CHOOSE_AN_ADVENTURE
 import com.yonatankarp.reroll.ui.fixtures.INSTALL
 import com.yonatankarp.reroll.ui.fixtures.NOT_NOW
@@ -17,12 +23,16 @@ import com.yonatankarp.reroll.ui.fixtures.RE_ROLL_1_2
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
 import com.yonatankarp.reroll.ui.fixtures.TheGame
+import com.yonatankarp.reroll.ui.fixtures.UPDATE_INSTALLING
 import com.yonatankarp.reroll.ui.fixtures.UPDATE_OFFERED
 import com.yonatankarp.reroll.ui.fixtures.WatchedInstalls
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.titleOf
+import kotlinx.coroutines.asCoroutineDispatcher
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -83,10 +93,78 @@ class UpdateOfferTest {
     }
 
     @Test
+    fun `putting the offer away installs nothing`() = inADesktopWindow {
+        // Given
+        val installs = WatchedInstalls()
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2)), installs)) }
+        waitUntil { shows(UPDATE_OFFERED) }
+        val expected = false to emptyList<Update>()
+
+        // When
+        onAllNodes(isRoot()).onFirst().performMouseInput { click(Offset(2f, 2f)) }
+        waitForIdle()
+        val actual = shows(UPDATE_OFFERED) to installs.asked.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `pressing cancel while an update is fetched stops it and goes back to the shelf without closing the game`() = inADesktopWindow {
+        // Given
+        val installs = WatchedInstalls(answering = CountDownLatch(1))
+        val closed = mutableStateListOf<Unit>()
+        setContent {
+            TheGame(aShelfOf(THE_OLD_ROAD), updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2)), installs), onHandedOver = { closed += Unit })
+        }
+        waitUntil { shows(UPDATE_OFFERED) }
+        onAllNodesWithText(INSTALL).onFirst().performClick()
+        waitUntil { shows(UPDATE_INSTALLING) }
+        val expected = listOf(true, false, false, true, false)
+
+        // When
+        onAllNodesWithText(CANCEL).onFirst().performClick()
+        val stopped = installs.interrupted.await(WITHIN_SECONDS, TimeUnit.SECONDS)
+        waitForIdle()
+        val actual = listOf(stopped, shows(UPDATE_INSTALLING), shows(CANT_UPDATE), shows(CHOOSE_AN_ADVENTURE), closed.isNotEmpty())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an update that was not installed never closes the game`() = inADesktopWindow {
+        // Given
+        val closed = mutableStateListOf<Unit>()
+        val installs = WatchedInstalls(Installed.Failed("the connection was reset"))
+        setContent {
+            TheGame(aShelfOf(THE_OLD_ROAD), updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2)), installs), onHandedOver = { closed += Unit })
+        }
+        waitUntil { shows(UPDATE_OFFERED) }
+        val expected = true to false
+
+        // When
+        onAllNodesWithText(INSTALL).onFirst().performClick()
+        waitUntil { shows(CANT_UPDATE) }
+        waitForIdle()
+        val actual = shows(CANT_UPDATE) to closed.isNotEmpty()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an update found while a run is played is not offered over it`() = inADesktopWindow {
         // Given
         val answering = CountDownLatch(1)
-        setContent { TheGame(aShelfOf(THE_OLD_ROAD), updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2), answering), WatchedInstalls())) }
+        val working = Executors.newCachedThreadPool()
+        setContent {
+            TheGame(
+                aShelfOf(THE_OLD_ROAD),
+                updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2), answering), WatchedInstalls()),
+                worker = working.asCoroutineDispatcher(),
+            )
+        }
         waitUntil { shows(titleOf(THE_OLD_ROAD)) }
         onAllNodesWithText(titleOf(THE_OLD_ROAD)).onFirst().performClick()
         waitUntil { shows(BEGIN) }
@@ -96,7 +174,9 @@ class UpdateOfferTest {
 
         // When
         answering.countDown()
-        Thread.sleep(SETTLING)
+        // Once the worker has finished all it was given, the check has answered and its answer been sent to the shelf.
+        working.shutdown()
+        working.awaitTermination(WITHIN_SECONDS, TimeUnit.SECONDS)
         waitForIdle()
         val actual = shows(UPDATE_OFFERED)
 
@@ -105,5 +185,5 @@ class UpdateOfferTest {
     }
 }
 
-// Long enough for the check, let go, to answer on its worker before the screen is read.
-private const val SETTLING = 300L
+// Longer than anything a test waits on should take, so one that never comes fails rather than hangs.
+private const val WITHIN_SECONDS = 20L
