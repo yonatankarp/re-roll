@@ -114,17 +114,18 @@ class DrawerTest {
     }
 
     @Test
-    fun `close puts the drawer away`() = inADesktopWindow {
+    fun `close puts the drawer away and opens no other`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         onNodeWithText(ABOUT).performClick()
         settled()
-        val expected = 0
+        // No credit and no Close left, and About and Sound each only on the bar, with no drawer's title.
+        val expected = listOf(0, 0, 1, 1)
 
         // When
         onNodeWithText(CLOSE).performClick()
         settled()
-        val actual = onAllNodesWithText(SOLBERA, substring = true).fetchSemanticsNodes().size
+        val actual = listOf(SOLBERA, CLOSE, ABOUT, SOUND).map { onAllNodesWithText(it, substring = it == SOLBERA).fetchSemanticsNodes().size }
 
         // Then
         assertEquals(expected, actual)

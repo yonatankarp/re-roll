@@ -155,6 +155,17 @@ fun withFalsePages(count: Int): ByteArray {
     return heads + pages + ByteArray(255 * 255)
 }
 
+/**
+ * The short tone with [count] false starts of a page, as [withFalsePages] makes them, between its tags and its audio,
+ * and room after them for every page claimed before the audio comes.
+ */
+fun withFalsePagesBeforeTheAudio(count: Int): ByteArray {
+    val tone = aShortTone()
+    val audio = pageStarts(tone)[2]
+    val falseStarts = withFalsePages(count).copyOfRange(audio, audio + 282 * count)
+    return tone.copyOfRange(0, audio) + falseStarts + ByteArray(255 * 255) + tone.copyOfRange(audio, tone.size)
+}
+
 /** [bytes] with its last page placing [granule], given a fresh checksum. */
 fun withLastGranule(bytes: ByteArray, granule: Long): ByteArray {
     val last = pageStarts(bytes).last()

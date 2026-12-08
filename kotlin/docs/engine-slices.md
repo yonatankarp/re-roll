@@ -11278,8 +11278,8 @@ the hash of each shipped text, which names its clip in the shipped narration fol
 
 ### Tests
 
-- `application/port`: `SoundPathTest` (3), `PresentationSoundTest` (6).
-- `application/usecase`: `ReadSoundTest` (4), `SessionSoundTest` (5: the road heard as its scene sounds, a village
+- `reroll-application/port`: `SoundPathTest` (3), `PresentationSoundTest` (6).
+- `reroll-application/usecase`: `ReadSoundTest` (4), `SessionSoundTest` (5: the road heard as its scene sounds, a village
   given no sound quiet, an adventure that gives none quiet, the road read from its recording, the fight with no
   recording having none).
 - `content-yaml`: `TextHashTest` (2), `AmbienceGuessTest` (10), `ScenePlacesTest` (8), `ShippedSoundsTest` (5: each

@@ -1675,7 +1675,7 @@ mutation round (`cf62f61`).
   as `key=value` lines (`text-size`, `volume`, `ambience`, `music`, `effects`, `narration`, `window=WxH`). Each is
   read on its own: one missing or damaged is the game's own and the rest are kept; a volume past its ends is taken
   at the nearer one; a key the game does not know, or a line that is none, is passed over. The desktop keeps them
-  in `preferences.txt` beside the saves (`PreferencesFile`, `app/desktop`): written to a file beside it and moved
+  in `preferences.txt` beside the saves (`PreferencesFile`, `reroll-app/desktop`): written to a file beside it and moved
   into place, so a game stopped mid-write leaves the old file whole; a file that cannot be read is the game's own, one
   that cannot be written is not remembered and applies for now. The window opens at its kept size.
 - **The dark scheme** (`ui.look.Scheme`): a night scheme beside the day's, read through `LocalScheme` by the

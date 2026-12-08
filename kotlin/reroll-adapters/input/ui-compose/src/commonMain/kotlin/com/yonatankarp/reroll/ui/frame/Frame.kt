@@ -43,7 +43,8 @@ fun Frame(
     screens: NavGraphBuilder.(NavController) -> Unit,
 ) {
     val width = WidthClass.current()
-    var open by rememberSaveable(width) { mutableStateOf<BarDrawer?>(null) }
+    // Kept while the bar keeps its buttons: a phone's bar has Settings in place of Sound and About.
+    var open by rememberSaveable(width == WidthClass.Phone) { mutableStateOf<BarDrawer?>(null) }
     val navigation = rememberNavController()
     val density = LocalDensity.current
     val scaled = Density(density.density, density.fontScale * textSize.percent / 100f)
