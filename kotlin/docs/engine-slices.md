@@ -11007,7 +11007,9 @@ the run's first input, its start. `RestartRun` sits in `content`, beside `StartR
 not know is passed over, so a later card with more on it still reads. It writes the save first, replaced whole, then
 its card, replaced whole: a save that cannot be written leaves the save before it and its card as they were, and a
 card that cannot be written once its save was is thrown away where it can be, so the save is still `Kept` and is
-listed with none rather than by the card of the save it replaced. `list` lists only what it would have written: a
+listed with none rather than by the card of the save it replaced. Two files cannot be replaced in one step, so a crash
+or a power cut between the save and its card leaves the new save shown by the card of the one before, until it is
+saved again; the save itself is whole either way. `list` lists only what it would have written: a
 folder named by an adventure id, under the root (a link out of it is not followed), and in it a save file whose name
 decodes to a save's name that encodes back to the same file name, so a half-written `.tmp`, a file named by hand or a
 stray `%` is never listed. A missing card is `Bare`, a card that does not read `Unreadable`. `delete` throws away the
@@ -11054,7 +11056,7 @@ saves screen shows (`ui-slices.md`, "U3 in detail") were run in Node 26. The car
 ### Tests
 
 - `application/usecase`: `SaveCardTest` (14: kind, time, scene, painting, the hero in four shapes, no party, ended),
-  `AutosaveTest` (11: the run's own name, another run beside it, the cap of five, across adventures, ties, the
+  `AutosaveTest` (12: the run's own name, another run beside it, the cap of five, across adventures, ties, the
   player's saves and the old single autosave never thrown away), `ListSavesTest` (14: order, ties, bare, damaged, a
   torn card whose text reads or does not, an adventure not installed, nothing read when nothing is kept),
   `DeleteSaveTest` (3), `RestartRunTest` (4); the fakes `SaveChest` and `RefusingChest` list and delete.

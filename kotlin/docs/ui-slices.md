@@ -1447,16 +1447,18 @@ screens (`982eead`) and their mutation round; then a fix round after the validat
   this run stands isn't saved, so it can't be taken up again from here." when it is not. Leaving asks only when the
   run is not kept. A Save, or a Start again the player was asked about, pressed while the game works on an answer
   waits for it and is done once it is, on the run the answer led to (a Save is let go when that answer ended the
-  story, since an ended run offers no Save); a later such press takes the place of an earlier one. A choice pressed
-  then is still not taken, so a double press answers once. The party's drawer does not open over a question.
+  story, since an ended run offers no Save); a later such press takes the place of an earlier one. A press while
+  anything else is worked on is not taken, as before, so a second Save pressed while the first is written saves once,
+  and a choice pressed during an answer is still not taken, so a double press answers once. The party's drawer does not open over a question.
 - **The desktop** keeps saves in the system's own place for an app's data (`savesFolder`: Application Support on macOS,
   `%APPDATA%` on Windows, `$XDG_DATA_HOME` or `~/.local/share` elsewhere, a named folder taken only when it is a whole
   path, so an empty or relative one never puts the saves where the game was started), through `FileSaveStore`.
   Closing the window while a run goes on that is not kept asks first ("Quit the game? Where this run stands isn't
   saved, …", Keep playing or Quit): the game screen tells the window whether it would lose the run (`ReRoll`'s
   `onUnkept`), and the window's `onCloseRequest` asks. ⌘Q on a Mac goes through the system's quit handler
-  (`java.awt.Desktop`'s, where the system has one), which asks the same; that path is not tested (it needs a real
-  window and the system's menu), and an end the system forces (logging out, a crash) is not asked about.
+  (`java.awt.Desktop`'s, where the system has one), which is meant to ask the same but has not been tried; neither the
+  window's question nor the quit handler has a test (they need a real window and the system's menu), only what the
+  game screen tells the window (`PlayUnkeptTest`). An end the system forces (logging out, a crash) is not asked about.
 
 Deliberate differences, with their reasons:
 

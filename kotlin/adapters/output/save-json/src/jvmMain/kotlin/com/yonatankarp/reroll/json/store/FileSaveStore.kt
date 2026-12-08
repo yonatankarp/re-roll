@@ -39,7 +39,8 @@ import kotlin.io.path.readText
  * Each save's card is kept beside it in a file of the same name ending `.card`, replaced as the save is, once the
  * save has taken its place: a save that cannot be written leaves the save before it and its card as they were, and a
  * card that cannot be written once its save was is thrown away where it can be, so the save is listed with none
- * rather than by the card of the save it replaced. A save is thrown away before its card, so one that cannot be is
+ * rather than by the card of the save it replaced (a crash between the two leaves the new save shown by the card of
+ * the one before until it is saved again). A save is thrown away before its card, so one that cannot be is
  * kept with its card as it was; a card left behind by a save thrown away is never listed. A save whose card is
  * missing is listed with none, and one whose card cannot be read is listed as unreadable.
  */

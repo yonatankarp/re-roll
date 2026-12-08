@@ -116,4 +116,21 @@ class PlayPressedWhileAnsweringTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a second save pressed while the first is written saves once`() {
+        // Given
+        val chest = Chest()
+        val holder = aRunOnTheOldRoad(chest)
+        val expected = listOf("2026-12-08T12:00:00Z")
+
+        // When
+        holder.save()
+        holder.save()
+        table.advanceUntilIdle()
+        val actual = chest.saved.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

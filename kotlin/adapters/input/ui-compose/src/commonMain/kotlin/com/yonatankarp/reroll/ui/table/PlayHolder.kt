@@ -45,6 +45,7 @@ class PlayHolder(
     private val shown = MutableStateFlow(PlayScreen(adventure))
     private var session: Session? = null
     private var working = false
+    private var answering = false
     private var waiting: (suspend () -> Unit)? = null
     private var painted: PicturePath? = null
 
@@ -91,9 +92,9 @@ class PlayHolder(
     // The run saved is the one shown once any answer worked on is, and none once its story has ended.
     override fun save() {
         if (session == null || !shown.value.underWay || shown.value.open != null) return
-        afterWork {
-            val now = session ?: return@afterWork
-            if (!shown.value.underWay) return@afterWork
+        afterAnswer {
+            val now = session ?: return@afterAnswer
+            if (!shown.value.underWay) return@afterAnswer
             val saved = withContext(worker) { cases.saveRun(now, clock.now().toString()) }
             shown.update { screen ->
                 when (val why = saved.why) {
@@ -111,7 +112,7 @@ class PlayHolder(
     override fun startAgain() {
         if (shown.value.open != PlayScreen.Open.Restarting) return
         shown.update { it.copy(open = null) }
-        afterWork { session?.let { restartFrom(it) } }
+        afterAnswer { session?.let { restartFrom(it) } }
     }
 
     override fun close() {
@@ -159,14 +160,22 @@ class PlayHolder(
 
     // The run is kept under its autosave as each answer is shown, in the same work, so the player's next press waits
     // for it and leaving after an answer never loses it.
-    private fun answer(option: Option.Id) = work {
-        val now = session ?: return@work
-        when (val answered = withContext(worker) { cases.answerDecision(now, option) }) {
-            is Answered.Next -> {
-                val why = withContext(worker) { cases.autosave(answered.session) }.why
-                show(answered.session, kept = why == null, note = why?.let(PlayScreen.Note::AutosaveFailed))
+    private fun answer(option: Option.Id) {
+        if (working) return
+        answering = true
+        work {
+            try {
+                val now = session ?: return@work
+                when (val answered = withContext(worker) { cases.answerDecision(now, option) }) {
+                    is Answered.Next -> {
+                        val why = withContext(worker) { cases.autosave(answered.session) }.why
+                        show(answered.session, kept = why == null, note = why?.let(PlayScreen.Note::AutosaveFailed))
+                    }
+                    is Answered.Refused -> shown.update { it.copy(refusal = answered.reason.said) }
+                }
+            } finally {
+                answering = false
             }
-            is Answered.Refused -> shown.update { it.copy(refusal = answered.reason.said) }
         }
     }
 
@@ -188,8 +197,10 @@ class PlayHolder(
         }
     }
 
-    private fun afterWork(job: suspend () -> Unit) {
-        if (working) waiting = job else work(job)
+    // Only an answer is waited for: a press while anything else is worked on, such as a second Save while the first
+    // is written, is not taken, so it is done once.
+    private fun afterAnswer(job: suspend () -> Unit) {
+        if (answering) waiting = job else work(job)
     }
 
     private fun work(job: suspend () -> Unit) {

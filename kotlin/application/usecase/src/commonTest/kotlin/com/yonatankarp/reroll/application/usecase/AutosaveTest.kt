@@ -170,16 +170,30 @@ class AutosaveTest {
     }
 
     @Test
-    fun `the players own saves and the one autosave of before are never thrown away`() {
+    fun `the players own saves are never thrown away`() {
         // Given
         keeping.keep(SaveName(HAUNTED_HOUSE, "by the door"), keeping.saveOf(inTheHallway))
-        keeping.keep(SaveName(HAUNTED_HOUSE, "autosave"), keeping.saveOf(inTheHallway))
         (1..5).forEach { minute -> AutosaveService(keeping.chest, StoppedClock(NOON + minute.minutes))(keeping.aRunOf(HAUNTED_HOUSE, "run-$minute")) }
-        val expected = setOf(SaveName(HAUNTED_HOUSE, "by the door"), SaveName(HAUNTED_HOUSE, "autosave"))
+        val expected = true
 
         // When
         AutosaveService(keeping.chest, StoppedClock(NOON + 6.minutes))(keeping.aRunOf(HAUNTED_HOUSE, "run-6"))
-        val actual = keeping.chest.names.filterNot { it.name.startsWith("run-") }.toSet()
+        val actual = SaveName(HAUNTED_HOUSE, "by the door") in keeping.chest.names
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the one autosave an adventure kept before runs had their own is never thrown away`() {
+        // Given
+        keeping.keep(SaveName(HAUNTED_HOUSE, "autosave"), keeping.saveOf(inTheHallway))
+        (1..5).forEach { minute -> AutosaveService(keeping.chest, StoppedClock(NOON + minute.minutes))(keeping.aRunOf(HAUNTED_HOUSE, "run-$minute")) }
+        val expected = true
+
+        // When
+        AutosaveService(keeping.chest, StoppedClock(NOON + 6.minutes))(keeping.aRunOf(HAUNTED_HOUSE, "run-6"))
+        val actual = SaveName(HAUNTED_HOUSE, "autosave") in keeping.chest.names
 
         // Then
         assertEquals(expected, actual)
