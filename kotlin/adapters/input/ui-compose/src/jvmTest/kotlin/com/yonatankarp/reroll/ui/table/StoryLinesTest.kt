@@ -138,10 +138,10 @@ class StoryLinesTest {
         var scene by mutableStateOf(AN_UNQUOTED_SCENE)
         setContent { oneScene(scene) }
         settled()
-        val theLetterAlone = capInkOf(AN_UNQUOTED_SCENE)
         val expected = true
 
         // When
+        val theLetterAlone = capInkOf(AN_UNQUOTED_SCENE)
         scene = A_QUOTED_SCENE
         settled()
         val actual = capInkOf(A_QUOTED_SCENE) > theLetterAlone
