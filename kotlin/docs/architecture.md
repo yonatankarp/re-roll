@@ -1354,11 +1354,11 @@ ui.frame -> application.port.input.content, application.port.input.picture, appl
             kernel.plugin, kernel.system, ui.look
 ui.saves -> application.port.input.content, application.port.input.picture, application.port.input.save, ui.frame,
             ui.look
-ui.shelf -> application.port.input.content, application.port.input.picture, application.port.input.save, kernel.decision,
-            kernel.plugin, kernel.system, ui.frame, ui.look, ui.saves
+ui.shelf -> application.port.input.content, application.port.input.picture, application.port.input.save, kernel.content,
+            kernel.decision, kernel.plugin, kernel.system, ui.frame, ui.look, ui.saves
 ui.table -> application.port.input.content, application.port.input.picture, application.port.input.play,
-            application.port.input.save, application.port.input.shown, kernel.decision, kernel.system, story.state,
-            ui.frame, ui.look
+            application.port.input.save, application.port.input.shown, kernel.content, kernel.decision, kernel.system,
+            story.state, ui.frame, ui.look
 yaml.adventure -> application.port.input.content, application.port.input.picture, application.port.output, kernel.check,
                   kernel.content, kernel.encounter, kernel.plugin, kernel.system, story.adventure, story.finding,
                   story.party, story.scene, yaml.plugin
@@ -2519,6 +2519,7 @@ classDiagram
         +ending: String?
         +endsEarly: Set#lt;Option.Id#gt;
         +inputs: List#lt;Input#gt;
+        +leads: List#lt;Lead#gt;
         +lines: List#lt;Line#gt;
         +party: List#lt;Sheet#gt;
         +pending: Decision#lt;*, *#gt;?
@@ -2531,6 +2532,7 @@ classDiagram
         +scenes: List#lt;Scene.Id#gt;
         +seed: Seed
         +standsIn: Scene.Id?
+        +story: List#lt;Line#gt;
         +suggested(dice: Dice)* Option.Id?
         +told: List#lt;String#gt;
         +visited: Set#lt;Scene.Id#gt;
@@ -2637,7 +2639,7 @@ classDiagram
     `SaveStore.Listed` --> `SaveName` : name
     `SaveStore.Read.Found` --> `SavedText` : text
     `Session` --> `ChoiceGroup` : choices
-    `Session` --> `Line` : lines
+    `Session` --> `Line` : lines, story
     `Session` --> `Sheet` : party
     `Sheet` *-- `Sheet.Row` : summary
     `StartRunService` --> `ContentSource` : content
@@ -3028,6 +3030,7 @@ classDiagram
         +ending: String?
         +endsEarly: Set#lt;Option.Id#gt;
         +inputs: List#lt;Input#gt;
+        +leads: List#lt;Lead#gt;
         +lines: List#lt;Line#gt;
         +party: List#lt;Sheet#gt;
         +pending: Decision#lt;*, *#gt;?
@@ -3040,6 +3043,7 @@ classDiagram
         +scenes: List#lt;Scene.Id#gt;
         +seed: Seed
         +standsIn: Scene.Id?
+        +story: List#lt;Line#gt;
         +suggested(dice: Dice)* Option.Id?
         +told: List#lt;String#gt;
         +visited: Set#lt;Scene.Id#gt;
@@ -3205,6 +3209,7 @@ classDiagram
         +ending: String?
         +endsEarly: Set#lt;Option.Id#gt;
         +inputs: List#lt;Input#gt;
+        +leads: List#lt;Lead#gt;
         +lines: List#lt;Line#gt;
         +party: List#lt;Sheet#gt;
         +pending: Decision#lt;*, *#gt;?
@@ -3217,6 +3222,7 @@ classDiagram
         +scenes: List#lt;Scene.Id#gt;
         +seed: Seed
         +standsIn: Scene.Id?
+        +story: List#lt;Line#gt;
         +suggested(dice: Dice)* Option.Id?
         +told: List#lt;String#gt;
         +visited: Set#lt;Scene.Id#gt;

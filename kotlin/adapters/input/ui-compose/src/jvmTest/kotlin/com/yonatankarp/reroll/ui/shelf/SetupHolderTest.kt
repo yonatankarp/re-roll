@@ -3,10 +3,12 @@ package com.yonatankarp.reroll.ui.shelf
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemSetting
+import com.yonatankarp.reroll.ui.fixtures.CANNOT_BE_PLAYED
 import com.yonatankarp.reroll.ui.fixtures.Gallery
-import com.yonatankarp.reroll.ui.fixtures.THE_BRIDGE
+import com.yonatankarp.reroll.ui.fixtures.NO_ATTIC
 import com.yonatankarp.reroll.ui.fixtures.OMENS
 import com.yonatankarp.reroll.ui.fixtures.PACE
+import com.yonatankarp.reroll.ui.fixtures.THE_BRIDGE
 import com.yonatankarp.reroll.ui.fixtures.THE_LIGHTHOUSE
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.THE_TOWER
@@ -16,6 +18,7 @@ import com.yonatankarp.reroll.ui.fixtures.cardOf
 import com.yonatankarp.reroll.ui.fixtures.noSettingsFor
 import com.yonatankarp.reroll.ui.fixtures.theGallery
 import com.yonatankarp.reroll.ui.fixtures.theSettings
+import com.yonatankarp.reroll.ui.frame.Notice
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -76,10 +79,10 @@ class SetupHolderTest {
     }
 
     @Test
-    fun `an adventure that cannot be opened is refused`() {
+    fun `an adventure that cannot be opened is refused with what is wrong in its files in its details`() {
         // Given
         val holder = SetupHolder(cardOf(THE_OLD_ROAD), noSettingsFor(THE_OLD_ROAD), theGallery(), table, worker)
-        val expected = SetupScreen.Offer.Refused
+        val expected = SetupScreen.Offer.Refused(Notice(CANNOT_BE_PLAYED, listOf(NO_ATTIC)))
 
         // When
         table.advanceUntilIdle()
@@ -202,7 +205,7 @@ class SetupHolderTest {
     /** The option chosen for each setting, none before the settings are offered. */
     private val SetupScreen.chosen: Map<SystemSetting.Id, Option.Id>
         get() = when (val offer = offer) {
-            SetupScreen.Offer.Opening, SetupScreen.Offer.Refused -> emptyMap()
+            SetupScreen.Offer.Opening, is SetupScreen.Offer.Refused -> emptyMap()
             is SetupScreen.Offer.Settings -> offer.chosen
         }
 

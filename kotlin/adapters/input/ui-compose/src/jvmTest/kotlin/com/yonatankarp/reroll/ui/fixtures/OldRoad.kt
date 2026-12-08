@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.ui.fixtures
 
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -38,6 +39,14 @@ const val TO_THE_FIGHT = "Attack"
 const val TO_THE_SIDE = "Act"
 const val TURNING_HOME = "Turn back home"
 const val SHORTBOW_DETAIL = "+4 to hit, 1d6 + 2"
+const val THE_BRAND = "The dead horses wear the village's brand."
+const val THE_FEATHERS = "The goblins' arrows are fletched with the village's goose feathers."
+
+/** The clue found on the road as the run starts. */
+val THE_BRAND_FOUND = Lead.Clue(THE_BRAND, 0)
+
+/** The clue found in the fight, at the first answer. */
+val THE_FEATHERS_FOUND = Lead.Clue(THE_FEATHERS, 1)
 
 /** The player's hero on the old road: a fighter, hurt, poisoned. */
 val ASH = Sheet(
@@ -52,8 +61,8 @@ val WREN = Sheet(ActorId("wren"), "Wren", null, listOf(Sheet.Row("Hit points", "
  * A place on the old road, as a session standing there shows it: its scene's text ([scene]), what was told coming
  * there ([lines]), its [choices] under their headings and those that end the adventure early ([endsEarly]), where each
  * choice leads ([ways]) and the words of each it refuses ([refusals]); or, once the story is over, how it ended
- * ([ended]), the ending's title ([ending]) and whether the hero died ([playerDied]). Its painting is [picture], and its
- * scene's title [title].
+ * ([ended]), the ending's title ([ending]) and whether the hero died ([playerDied]). Its painting is [picture], its
+ * scene's title [title], and the [leads] found by the time it is reached.
  */
 data class Stop(
     val scene: String,
@@ -67,6 +76,7 @@ data class Stop(
     val playerDied: Boolean = false,
     val picture: PicturePath? = null,
     val title: String? = null,
+    val leads: List<Lead> = emptyList(),
 )
 
 private fun scene(text: String) = Line(Line.Kind.Scene, text)
@@ -74,10 +84,11 @@ private fun scene(text: String) = Line(Line.Kind.Scene, text)
 private fun told(text: String) = Line(Line.Kind.Event, text)
 
 /**
- * The old road, by name: it starts on the road, painted, where the hill path leads to a fight and turning home ends the
- * adventure early. The fight, which has no painting of its own, offers two attacks and two things to do; an arrow wins
- * it, the blade gets the hero killed, the ditch comes to a dead end, standing firm sees the friends fall while the
- * hero lives, and running is refused.
+ * The old road, by name: it starts on the road, painted, where the village's brand is found on the dead horses, and
+ * where the hill path leads to a fight and turning home ends the adventure early. The fight, which has no painting of
+ * its own, offers two attacks and two things to do; an arrow wins it, the blade gets the hero killed, the ditch comes
+ * to a dead end, standing firm sees the friends fall while the hero lives, and running is refused. In the fight the
+ * goblins' arrows are found to be fletched with the village's feathers, a lead of its own.
  */
 val THE_ROAD_STOPS: Map<String, Stop> = mapOf(
     "road" to Stop(
@@ -95,6 +106,7 @@ val THE_ROAD_STOPS: Map<String, Stop> = mapOf(
         ways = mapOf(UP_THE_HILL to "fight", TURN_HOME to "home"),
         picture = ROAD_PAINTED,
         title = THE_ROAD_TITLE,
+        leads = listOf(Lead(listOf(THE_BRAND_FOUND))),
     ),
     "fight" to Stop(
         THE_AMBUSH_READS, listOf(scene(THE_AMBUSH_READS), told(A_GOBLIN_STRIKES)),
@@ -118,6 +130,7 @@ val THE_ROAD_STOPS: Map<String, Stop> = mapOf(
         ways = mapOf(LOOSE_AN_ARROW to "safe-road", SWING_THE_BLADE to "fallen", DUCK_INTO_THE_DITCH to "hollow", STAND_FIRM to "overrun"),
         refusals = mapOf(RUN_FOR_IT to HELD_FAST),
         title = THE_AMBUSH_TITLE,
+        leads = listOf(Lead(listOf(THE_FEATHERS_FOUND)), Lead(listOf(THE_BRAND_FOUND))),
     ),
     "home" to Stop(HOME_READS, listOf(scene(HOME_READS)), ended = EndReason.Ending, ending = "Home Again"),
     "safe-road" to Stop(

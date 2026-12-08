@@ -101,6 +101,12 @@ fun sorcererFromTheWizard() = buildOf(
     listOf(level(SORCERER, skills(Arcana, Insight), spells(FIRE_BOLT, RAY_OF_FROST), spells(MAGIC_MISSILE))),
 )
 
+/** The same sorcerer knowing [cantrip] (Ray of Frost) beside Fire Bolt, and Sleep beside Magic Missile. */
+fun sorcererKnowingSleep(cantrip: Spell = RAY_OF_FROST) = buildOf(
+    wizardScores, SAGE, wizardIncrease,
+    listOf(level(SORCERER, skills(Arcana, Insight), spells(FIRE_BOLT, cantrip), spells(MAGIC_MISSILE, SLEEP))),
+)
+
 /** That sorcerer having learned Ray of Frost as a wizard, at a second level taken in that class, not as a sorcerer. */
 fun sorcererThenWizard() = buildOf(
     wizardScores, SAGE, wizardIncrease,

@@ -5486,7 +5486,7 @@ Deviations (D30b, the command line's part, coordinator's decisions 4 and 5; the 
   choice only when it ends with no die rolled. A choice whose check ends the adventure on this roll would be kept by
   one and dropped by the other, so the draws would differ. It needs a session member that tries a choice with the run's
   dice and reports any ending (the engine's).
-- `--smart` is played through the engine's seam (engine plan, section 47): `RandomBot` asks `SuggestAnswer` with its
+- `--smart` is played through the engine's seam (engine plan, section 48): `RandomBot` asks `SuggestAnswer` with its
   own dice before each draw and takes the answer suggested, drawing nothing then, as the old bot took `decidePolicy`
   on a tactical decision instead of a draw; the rest are drawn as ever. `DndSystem.tactical` answers with the policy
   where `isTactical` holds and null elsewhere. `--check` stays refused: no defeat bands are set.
@@ -5957,6 +5957,18 @@ its DC and weighed.
   for them (the granting class of a level after the first, the bonus read from its record, Advantage on checks for spell
   attacks told). Two survive, owed: the judge's likely save damage and an area spell's save each at the plain DC, as no
   test has an unleashed sorcerer cast a save spell.
+
+D30j4, the rest of the first turn's class features (as built, 2026-12-08), each part its own commit. Oracles in
+`<scratchpad>/d30j4/`.
+- Part 1, D30j3's two survivors. Oracle `oracle-innate.ts` (`.out`): the wizard pregen made a level 1 sorcerer knowing
+  Sleep beside Magic Missile, casting it at two goblins calm and unleashed, and weighing it and a made-up Sorcerous
+  Flame (Sacred Flame on the Sorcerer's list, `MADE_UP` in the oracle, `testSpellId` in the test), since no shipped
+  sorcerer spell saved against deals damage to one foe. The old game raises every spell's DC, so its numbers for a
+  spell learned at a sorcerer level are the rule's. `InnateSorcerySaveSpellsTest` (7): a goblin rolling 10 stays awake
+  against the calm sorcerer's Sleep and falls asleep against the unleashed one's, saving again against 11; the judge
+  weighs Sleep and the flame at the plain and the raised DC. Mutants (`mutate-innate.py`, `mutants-innate.out`): the
+  two survivors and the judge's area estimate at the plain DC, all killed; the control survived. Parity unchanged
+  (tests only).
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 

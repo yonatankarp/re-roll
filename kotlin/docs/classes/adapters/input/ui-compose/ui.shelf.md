@@ -23,7 +23,8 @@ classDiagram
         <<data object>>
     }
     class `SetupScreen.Offer.Refused` {
-        <<data object>>
+        <<data>>
+        +notice: Notice
     }
     class `SetupScreen.Offer.Settings` {
         <<data>>

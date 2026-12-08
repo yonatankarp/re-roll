@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.application.port.input.play.Replayed
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.decision.Decision
@@ -19,21 +20,25 @@ import com.yonatankarp.reroll.story.scene.Scene
 import com.yonatankarp.reroll.story.state.EndReason
 
 /**
- * A session of a walk along [stops] from [seed], standing at [at], with [party] beside it: it shows the stop's scene,
- * lines, choices and ending, and answering a choice walks on to where the stop's way leads, or is refused in the stop's
- * words. What the screen never reads, such as the decision itself or the scenes visited, it holds nothing of.
+ * A session of a walk along [stops] from [seed], standing at [at], with [party] beside it, having told [past] at the
+ * stops before and taken [taken] ways: it shows the stop's scene, lines, choices, leads and ending, its story the past
+ * and the stop's lines, and answering a choice walks on to where the stop's way leads, or is refused in the stop's
+ * words. Its inputs are one for its start and one for each way taken, their kinds never read. What the screen never
+ * reads, such as the decision itself or the scenes visited, it holds nothing of.
  */
 data class Walk(
     val stops: Map<String, Stop>,
     override val seed: Seed,
     val at: String,
     override val party: List<Sheet> = listOf(ASH, WREN),
+    val past: List<Line> = emptyList(),
+    val taken: Int = 0,
 ) : Session {
     private val stop: Stop get() = stops.getValue(at)
 
     override val adventure: PluginId get() = PluginId.of(THE_OLD_ROAD)
 
-    override val inputs: List<Input> get() = emptyList()
+    override val inputs: List<Input> get() = List(taken + 1) { Input.Start(emptyMap()) }
 
     override val pending: Decision<*, *>? get() = null
 
@@ -51,6 +56,10 @@ data class Walk(
 
     override val lines: List<Line> get() = stop.lines
 
+    override val story: List<Line> get() = past + stop.lines
+
+    override val leads: List<Lead> get() = stop.leads
+
     override val choices: List<ChoiceGroup> get() = stop.choices
 
     override val playerDied: Boolean get() = stop.playerDied
@@ -64,11 +73,14 @@ data class Walk(
     override val sceneTitle: String? get() = stop.title
 
     override fun answer(option: Option.Id): Answered =
-        stop.ways[option]?.let { Answered.Next(copy(at = it)) }
+        stop.ways[option]?.let { Answered.Next(walkedTo(it)) }
             ?: Answered.Refused(Step.Refused.Unplayable(stop.refusals.getValue(option)))
 
     // It has no rule system, so no tactics to suggest.
     override fun suggested(dice: Dice): Option.Id? = null
+
+    /** This walk gone on to [stop], what it told so far its past and one more way taken. */
+    fun walkedTo(stop: String): Walk = copy(at = stop, past = story, taken = taken + 1)
 
     override fun replayed(): Replayed = error("A walk is never played again")
 
@@ -78,3 +90,7 @@ data class Walk(
 /** A walk along the old road from [seed], standing at [at], the road itself unless said. */
 fun aWalkOnTheOldRoad(seed: String = "1", at: String = "road", party: List<Sheet> = listOf(ASH, WREN)): Walk =
     Walk(THE_ROAD_STOPS, Seed(seed), at, party)
+
+/** A walk on the old road from [seed] that has taken the hill path from the road into the fight. */
+fun aWalkIntoTheFight(seed: String = "1"): Walk =
+    aWalkOnTheOldRoad(seed).walkedTo("fight")

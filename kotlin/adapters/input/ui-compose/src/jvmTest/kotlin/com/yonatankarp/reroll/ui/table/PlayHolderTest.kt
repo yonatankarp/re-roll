@@ -5,10 +5,12 @@ import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemSetting
+import com.yonatankarp.reroll.ui.fixtures.CANNOT_BE_PLAYED
 import com.yonatankarp.reroll.ui.fixtures.DUCK_INTO_THE_DITCH
 import com.yonatankarp.reroll.ui.fixtures.Gallery
 import com.yonatankarp.reroll.ui.fixtures.HELD_FAST
 import com.yonatankarp.reroll.ui.fixtures.LOOSE_AN_ARROW
+import com.yonatankarp.reroll.ui.fixtures.NO_ATTIC
 import com.yonatankarp.reroll.ui.fixtures.OLD_ROAD_COVER
 import com.yonatankarp.reroll.ui.fixtures.PACE
 import com.yonatankarp.reroll.ui.fixtures.ROAD_PAINTED
@@ -19,10 +21,12 @@ import com.yonatankarp.reroll.ui.fixtures.UP_THE_HILL
 import com.yonatankarp.reroll.ui.fixtures.WatchedAnswers
 import com.yonatankarp.reroll.ui.fixtures.WatchedRestarts
 import com.yonatankarp.reroll.ui.fixtures.WatchedStarts
+import com.yonatankarp.reroll.ui.fixtures.aWalkIntoTheFight
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.cardOf
 import com.yonatankarp.reroll.ui.fixtures.theGallery
 import com.yonatankarp.reroll.ui.fixtures.theRuns
+import com.yonatankarp.reroll.ui.frame.Notice
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -48,7 +52,7 @@ class PlayHolderTest {
     ) = PlayHolder(cardOf(THE_OLD_ROAD), Opening.New(settings), theRuns(starts, answers, restarts = restarts, pictures = theGallery(gallery)), table, worker)
 
     private fun PlayHolder.page(): Page = when (val run = screen.value.run) {
-        PlayScreen.Run.Opening, PlayScreen.Run.Refused, is PlayScreen.Run.Unloaded -> error("No page is shown")
+        PlayScreen.Run.Opening, is PlayScreen.Run.Refused -> error("No page is shown")
         is PlayScreen.Run.Playing -> run.page
     }
 
@@ -115,10 +119,10 @@ class PlayHolderTest {
     }
 
     @Test
-    fun `an adventure that cannot be played is refused`() {
+    fun `an adventure that cannot be played is refused with what is wrong in its files in its details`() {
         // Given
         val holder = aRunOnTheOldRoad(WatchedStarts(opens = false))
-        val expected = PlayScreen.Run.Refused
+        val expected = PlayScreen.Run.Refused(Notice(CANNOT_BE_PLAYED, listOf(NO_ATTIC)))
 
         // When
         table.advanceUntilIdle()
@@ -148,7 +152,7 @@ class PlayHolderTest {
         // Given
         val holder = aRunOnTheOldRoad()
         table.advanceUntilIdle()
-        val expected = Page.of(aWalkOnTheOldRoad(at = "fight"))
+        val expected = Page.of(aWalkIntoTheFight())
 
         // When
         holder.chooseOption(UP_THE_HILL)
@@ -203,7 +207,7 @@ class PlayHolderTest {
         val holder = aRunOnTheOldRoad()
         table.advanceUntilIdle()
         holder.chooseOption(UP_THE_HILL)
-        val expected = HELD_FAST to Page.of(aWalkOnTheOldRoad(at = "fight"))
+        val expected = HELD_FAST to Page.of(aWalkIntoTheFight())
 
         // When
         holder.chooseOption(RUN_FOR_IT)
@@ -253,7 +257,7 @@ class PlayHolderTest {
         val holder = aRunOnTheOldRoad()
         table.advanceUntilIdle()
         holder.chooseOption(TURN_HOME)
-        val expected = null to Page.of(aWalkOnTheOldRoad(at = "home"))
+        val expected = null to Page.of(aWalkOnTheOldRoad().walkedTo("home"))
 
         // When
         holder.endHere()
@@ -359,7 +363,7 @@ class PlayHolderTest {
         table.advanceUntilIdle()
         holder.chooseOption(UP_THE_HILL)
         holder.chooseOption(LOOSE_AN_ARROW)
-        val expected = listOf<Session>(aWalkOnTheOldRoad(at = "safe-road")) to Page.of(aWalkOnTheOldRoad(seed = "again 1"))
+        val expected = listOf<Session>(aWalkIntoTheFight().walkedTo("safe-road")) to Page.of(aWalkOnTheOldRoad(seed = "again 1"))
 
         // When
         holder.playAgain()

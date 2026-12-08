@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.CANNOT_BE_PLAYED
+import com.yonatankarp.reroll.ui.fixtures.DETAILS
 import com.yonatankarp.reroll.ui.fixtures.LARGER
 import com.yonatankarp.reroll.ui.fixtures.PARTY
 import com.yonatankarp.reroll.ui.fixtures.PLAY_AGAIN
@@ -268,6 +269,22 @@ class PlayPicturesTest {
         begin(THE_OLD_ROAD)
         waitUntil { onAllNodesWithText(CANNOT_BE_PLAYED).fetchSemanticsNodes().isNotEmpty() }
         val expected = "play-refused-desktop"
+
+        // When
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `an adventure that cannot be played on a phone with what is wrong unfolded`() = onAPhone {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), starts = WatchedStarts(opens = false)) }
+        begin(THE_OLD_ROAD)
+        waitUntil { onAllNodesWithText(CANNOT_BE_PLAYED).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithText(DETAILS).performClick()
+        val expected = "play-refused-details-phone"
 
         // When
         val actual = window()
