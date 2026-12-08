@@ -3,7 +3,11 @@ package com.yonatankarp.reroll.ui.table
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -21,6 +25,7 @@ import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.settled
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadAt
 import com.yonatankarp.reroll.ui.look.BookTheme
+import com.yonatankarp.reroll.ui.look.Sizes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -96,15 +101,32 @@ class StoryLinesTest {
     @Test
     fun `the third line of a scene runs the page's full width under its drop cap`() = inADesktopWindow {
         // Given
-        setContent { BookTheme { Column(Modifier.width(PAGE_WIDTH)) { StoryLines(listOf(Line(Line.Kind.Scene, THE_ROAD_READS))) } } }
+        setContent { oneScene(THE_ROAD_READS) }
         settled()
         val expected = true
 
         // When
         val drawn = onNodeWithText(THE_ROAD_READS).captureToImage().toPixelMap()
-        val actual = (0 until UNDER_THE_CAP).any { x ->
-            (THIRD_LINE_TOP until THIRD_LINE_BOTTOM).any { y -> drawn[x, y].let { it.alpha > HALF && it.red < HALF } }
-        }
+        val underTheCap = (0 until drawn.height).last { y -> (0 until drawn.width).any { x -> drawn[x, y].isCapInk() } } + 1
+        val actual = (0 until UNDER_THE_CAP).any { x -> (underTheCap until drawn.height).any { y -> drawn[x, y].isTextInk() } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the lines beside a drop cap stand clear of it by the cap's gap`() = inADesktopWindow {
+        // Given
+        setContent { oneScene(THE_ROAD_READS) }
+        settled()
+        val expected = true
+
+        // When
+        val drawn = onNodeWithText(THE_ROAD_READS).captureToImage().toPixelMap()
+        val besideTheCap = 0 until (0 until drawn.height).last { y -> (0 until drawn.width).any { x -> drawn[x, y].isCapInk() } }
+        val capEnds = (0 until drawn.width).last { x -> besideTheCap.any { y -> drawn[x, y].isCapInk() } }
+        val linesStart = (capEnds + 1 until drawn.width).first { x -> besideTheCap.any { y -> drawn[x, y].isTextInk() && !drawn[x, y].isCapInk() } }
+        val actual = linesStart - capEnds > with(density) { Sizes.capGap.toPx() }
 
         // Then
         assertEquals(expected, actual)
@@ -113,12 +135,16 @@ class StoryLinesTest {
     @Test
     fun `a scene opened by a quote sets its first letter in the drop cap with the quote`() = inADesktopWindow {
         // Given
-        setContent { twoScenes(A_QUOTED_SCENE, AN_UNQUOTED_SCENE) }
+        var scene by mutableStateOf(AN_UNQUOTED_SCENE)
+        setContent { oneScene(scene) }
         settled()
+        val theLetterAlone = capInkOf(AN_UNQUOTED_SCENE)
         val expected = true
 
         // When
-        val actual = capInkOf(A_QUOTED_SCENE) > capInkOf(AN_UNQUOTED_SCENE)
+        scene = A_QUOTED_SCENE
+        settled()
+        val actual = capInkOf(A_QUOTED_SCENE) > theLetterAlone
 
         // Then
         assertEquals(expected, actual)
@@ -132,11 +158,21 @@ class StoryLinesTest {
         }
     }
 
-    /** How many pixels of the scene opened by [text] are drawn in the drop cap's deep red rather than the text's ink. */
+    /** One scene alone at the top of a page [PAGE_WIDTH] wide. */
+    @Composable
+    private fun oneScene(text: String) = BookTheme { Column(Modifier.width(PAGE_WIDTH)) { StoryLines(listOf(Line(Line.Kind.Scene, text))) } }
+
+    /** How many pixels of the scene opened by [text] are drawn in the drop cap's deep red. */
     private fun ComposeUiTest.capInkOf(text: String): Int =
         onNodeWithText(text).captureToImage().toPixelMap().let { drawn ->
-            (0 until drawn.width).sumOf { x -> (0 until drawn.height).count { y -> drawn[x, y].let { it.alpha > HALF && it.red - it.green > REDDER } } }
+            (0 until drawn.width).sumOf { x -> (0 until drawn.height).count { y -> drawn[x, y].isCapInk() } }
         }
+
+    /** Drawn in the drop cap's deep red, redder than green as the text's near black is not. */
+    private fun Color.isCapInk(): Boolean = alpha > HALF && red - green > REDDER
+
+    /** Drawn in the text's dark ink. */
+    private fun Color.isTextInk(): Boolean = alpha > HALF && red < HALF
 
     private fun ComposeUiTest.heightOf(text: String): Dp = boundsOf(text).let { it.bottom - it.top }
 
@@ -149,12 +185,7 @@ class StoryLinesTest {
         /** About as wide as a desktop's right page. */
         val PAGE_WIDTH = 500.dp
 
-        /**
-         * The third line of the book's text, of 25 to a line in the test's window of one pixel to a dp, kept clear of the lines above and
-         * below it, and the first pixels of it, where the drop cap stands on the two lines above.
-         */
-        const val THIRD_LINE_TOP = 55
-        const val THIRD_LINE_BOTTOM = 70
+        /** The first pixels of a line, where the drop cap stands beside the first two. */
         const val UNDER_THE_CAP = 10
 
         /** A scene whose first letter comes after an opening quote, and the same scene without the quotes. */

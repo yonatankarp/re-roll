@@ -1337,7 +1337,8 @@ mutant:
   takes the punctuation before the first letter (opening and closing quotes and brackets, an ellipsis, as a printed
   page and CSS's `::first-letter` do), the whole character (both halves of a surrogate pair) and the marks after it
   (a combining accent, an emoji's variation selector); an emoji joined of several (ZWJ) is still cut at its first.
-  `StoryLinesTest`: a table of 13 openings, and a quoted scene's cap redder than an unquoted one's.
+  `StoryLinesTest`: a table of 13 openings, and a quoted scene's cap redder than the same scene's unquoted, each drawn
+  in turn at the top of the page.
 - **The frame's focus stop.** The frame's column, and the game screen's page, took the keyboard as a focusable with no
   label or ring, and Shift with Tab came back to them. Both now hold it through `holdsTheKeyboard` (`ui.frame`): it
   takes the focus each time its screen or page changes and can be focused only until the focus leaves it, so Tab and
@@ -1350,14 +1351,14 @@ mutant:
 - **The fade's mutants.** V8 (150ms) is killed by the fade test now catching the page still coming in at 200ms; V9 (the
   cropped painting not faded) by a new painting compared at its first frame and settled; V10 (the page's fade keyed on
   the whole screen) by a refusal that leaves the page's pixels as they were; V14 (`CAP_LINES` 3) by ink at the left
-  edge of the third line. V4 (the painting's sides swapped) by the 1400 by 400 painting.
+  edge under the cap. V4 (the painting's sides swapped) by the 1400 by 400 painting.
 - **Style.** The fade test's behaviour moved from Given to When; tests no longer follow the companion object; imports
   sorted; `PlayHolder`'s long KDoc line wrapped. `PlayTest`'s drop-cap and left-page tests moved to `StoryLinesTest`
   and `LeftPageTest`, and its fixtures to `fixtures/Plays.kt`, so no file passes a few hundred lines.
 
 The validator's V13 (the room left one gap short) is killed too: under a long scene the last choice, scrolled to, must
-end inside the page's margin. V17 (no gap after the cap) is killed by the third line's test, whose ink then reaches
-past the cap's column. V15 (the rest under the cap not trimmed) stays: it is equivalent, since a line breaks after its
+end inside the page's margin. V17 (no gap after the cap) is killed by a new test: the lines beside the cap stand
+clear of its ink by more than the gap (7 pixels with it, 3 without, at one pixel to a dp). V15 (the rest under the cap not trimmed) stays: it is equivalent, since a line breaks after its
 space, so the rest never starts with one.
 
 **The fix round's mutation pass.** 21 mutants planted one at a time over the fix, each against the whole module's
@@ -1367,10 +1368,17 @@ punctuation, surrogate and marks each dropped, `capOf` not used, the holder stay
 taking the keyboard. 20 were killed, each by the test written for it (the last also by the number-key and text-size
 tests). V15 is equivalent. Two needed a second look: `capOf` unused first lived, and the quoted scene's test was added;
 V12 first hung the run (scrolling to a choice in a list of no height never ends), and the test now scrolls only once
-the first choice is in view. Tests added: `LeftPageTest` +4 (with 2 moved from `PlayTest`), `StoryLinesTest` +3 (with 3
+the first choice is in view. Tests added: `LeftPageTest` +4 (with 2 moved from `PlayTest`), `StoryLinesTest` +4 (with 3
 moved), `PageTurnTest` 4, `PageRoomTest` +4 (with the largest-text test moved from `PlayRouteTest` and made to ask
 for three lines, or all of a shorter scene), `FocusTest` +2, and `PlayRouteTest`'s fade test made to catch the page
 still coming in.
+
+CI's Linux runs (47952362055, 47953432264, 47954682935) failed the drop cap's two pixel tests, and only them: Linux sets
+the scene's lines about 23 pixels apart where the Mac sets 25, and wraps the road's scene a word earlier, so a third
+line read at rows fixed on the Mac's lines fell off the drawing. The tests now find the cap's rows in the drawing
+itself (ink under the cap's last red row, the text's first column past its last), and the quoted scene's test draws
+the two openings in turn at the top of the page rather than one below the other. Run 47955556163 drew the page on
+Linux to see it; its test was removed after.
 
 Before and after pictures of the ending, the two smallest windows and the tall and small paintings are in the
 session's scratch folder (`u2b-fix-shots/`).
