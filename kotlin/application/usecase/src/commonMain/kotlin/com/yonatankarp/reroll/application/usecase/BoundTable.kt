@@ -15,6 +15,7 @@ import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.event.SystemEvent
 import com.yonatankarp.reroll.kernel.frame.SystemFrame
 import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.kernel.system.GameSystem
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.kernel.system.SystemSetting
@@ -29,12 +30,14 @@ import com.yonatankarp.reroll.run.state.Game
 import com.yonatankarp.reroll.run.turn.Input
 import com.yonatankarp.reroll.run.turn.pending
 import com.yonatankarp.reroll.run.turn.start
+import com.yonatankarp.reroll.story.adventure.Adventure
 
 /**
  * The table of [game], the [adventure] it names under one rule system, whose classes it is typed by; nothing it hands
  * on is. Its runs are saved in [saves] and shown through the system's [view], its scenes with the titles and
  * paintings of its [presentation]. The start is logged with the settings as chosen, so playing it again chooses them
- * again.
+ * again. Its [tactics] are the system the game is played under, asked what it would answer; a table set out from a
+ * game alone has none and suggests nothing.
  */
 class BoundTable<
     S : SystemState,
@@ -45,13 +48,32 @@ class BoundTable<
     P : SystemPredicate,
     V : SystemEvent,
     R : Resume<F>,
-    >(
+    > private constructor(
     internal val adventure: PluginId,
     internal val game: Game<S, C, N, F, E, P, V, R>,
     internal val saves: SaveFormat<S, F, R, E, V>,
     internal val view: SystemView<S, F, R, V>,
     internal val presentation: Presentation,
+    internal val tactics: GameSystem<S, C, N, F, E, P, V, R>?,
 ) : Table {
+    constructor(
+        adventure: PluginId,
+        game: Game<S, C, N, F, E, P, V, R>,
+        saves: SaveFormat<S, F, R, E, V>,
+        view: SystemView<S, F, R, V>,
+        presentation: Presentation,
+    ) : this(adventure, game, saves, view, presentation, null)
+
+    /** The table of [played] under [system], whose tactics it asks of the decisions the system waits on. */
+    constructor(
+        adventure: PluginId,
+        system: GameSystem<S, C, N, F, E, P, V, R>,
+        played: Adventure<E, P, C, N>,
+        saves: SaveFormat<S, F, R, E, V>,
+        view: SystemView<S, F, R, V>,
+        presentation: Presentation,
+    ) : this(adventure, Game(system, played), saves, view, presentation, system)
+
     override val settings: List<SystemSetting> get() = game.settings
 
     override fun start(seed: Seed, settings: Map<SystemSetting.Id, Option.Id>): Session {

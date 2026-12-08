@@ -1,0 +1,109 @@
+package com.yonatankarp.reroll.dnd.save
+
+import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.character.Pregen
+import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
+import com.yonatankarp.reroll.dnd.system.Rulebook
+import com.yonatankarp.reroll.save.record.Fields
+import com.yonatankarp.reroll.save.record.Fields.Item
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.save.record.Stored
+
+/**
+ * A creature in the run as a save holds it: everything the state keeps of it, the character it plays written by
+ * [builds], and the monster it is by its id, which the [rulebook] must hold.
+ */
+internal class ActorRecords(private val builds: BuildRecords, private val rulebook: Rulebook) {
+    fun write(actor: Actor): Stored.Record = fieldsOf(
+        "id" to actor.id.value.stored,
+        "side" to actor.side.name.stored,
+        "hp" to actor.hp.stored,
+        "tempHp" to actor.tempHp.stored,
+        "deathSaves" to fieldsOf("successes" to actor.deathSaves.successes.stored, "failures" to actor.deathSaves.failures.stored),
+        "effects" to objects(actor.effects) { it.stored },
+        "exhaustion" to actor.exhaustion.levels.stored,
+        "budget" to fieldsOf(
+            "action" to actor.budget.action.stored,
+            "bonusAction" to actor.budget.bonusAction.stored,
+            "reaction" to actor.budget.reaction.stored,
+        ),
+        "usedThisTurn" to objects(actor.usedThisTurn) { it.stored },
+        "spent" to actor.spent.stored,
+        "inventory" to fieldsOf("items" to texts(actor.inventory.items), "stowed" to texts(actor.inventory.stowed)),
+        "build" to actor.build?.let(builds::write),
+        "heroicInspiration" to actor.heroicInspiration.stored,
+        "monster" to actor.monster?.toString()?.stored,
+        "concentratingOn" to actor.concentratingOn?.toString()?.stored,
+        "pregen" to actor.pregen?.toString()?.stored,
+    )
+
+    fun read(fields: Fields): Actor = Actor(
+        fields.value("id", ::ActorId),
+        fields.value("side", ::side),
+        fields.whole("hp"),
+        fields.whole("tempHp"),
+        fields.record("deathSaves") { Actor.DeathSaves(it.whole("successes"), it.whole("failures")) },
+        fields.list("effects", Item.record { it.activeEffect() }),
+        Actor.Exhaustion.of(fields.whole("exhaustion")),
+        fields.record("budget") { Actor.Budget(it.truth("action"), it.truth("bonusAction"), it.truth("reaction")) },
+        fields.list("usedThisTurn", Item.record { it.turnMark() }),
+        fields.spent("spent"),
+        fields.record("inventory") { Actor.Inventory(it.list("items", Item.value(ContentId::parse)), it.list("stowed", Item.value(ContentId::parse))) },
+        fields.recordOrNull("build", builds::read),
+        fields.truth("heroicInspiration"),
+        fields.valueOrNull("monster") { text -> ContentId.parse(text)?.let(Monster::Id)?.takeIf { rulebook.monster(it) != null } },
+        fields.valueOrNull("concentratingOn", ActiveEffect.Source::parse),
+        fields.valueOrNull("pregen", ::pregen),
+    )
+
+    /** The pregen [text] names, which the rulebook must hold. */
+    fun pregen(text: String): Pregen.Id? =
+        ContentId.parse(text)?.let(Pregen::Id)?.takeIf { id -> rulebook.pregens.any { it.id == id } }
+}
+
+internal fun side(name: String): Actor.Side? = named(Actor.Side.entries, name)
+
+/** What is spent is written as how many of each resource, under its name. */
+internal val Actor.Spent.stored: Stored.Record
+    get() = fieldsOf(*counts.entries.map { (resource, count) -> resource.toString() to count.stored }.toTypedArray())
+
+/** What is spent of each resource, in the object under [key]. */
+internal fun Fields.spent(key: String): Actor.Spent = Actor.Spent(map(key, Actor.Resource::parse, Item.whole))
+
+internal val Actor.TurnMark.stored: Stored.Record
+    get() = when (this) {
+        is Actor.TurnMark.Named -> tagged("named", "name" to toString().stored)
+        is Actor.TurnMark.LightAttack -> tagged("lightAttack", "action" to action.stored)
+    }
+
+internal fun Fields.turnMark(): Actor.TurnMark = oneOf(TURN_MARKS)
+
+private val TURN_MARKS: Map<String, (Fields) -> Actor.TurnMark> = mapOf(
+    "named" to { fields -> fields.value("name", Actor.TurnMark.Named::parse) },
+    "lightAttack" to { fields -> Actor.TurnMark.LightAttack(fields.record("action") { it.knownAction() }) },
+)
+
+internal val KnownAction.Id.stored: Stored.Record
+    get() = when (this) {
+        is KnownAction.Id.Printed -> tagged("printed", "index" to index.stored)
+        is KnownAction.Id.Wielded -> tagged("wielded", "weapon" to weapon.toString().stored)
+        is KnownAction.Id.Thrown -> tagged("thrown", "weapon" to weapon.toString().stored)
+        KnownAction.Id.UnarmedStrike -> tagged("unarmedStrike")
+        is KnownAction.Id.Cast -> tagged("cast", "spell" to spell.toString().stored)
+    }
+
+internal fun Fields.knownAction(): KnownAction.Id = oneOf(KNOWN_ACTIONS)
+
+private val KNOWN_ACTIONS: Map<String, (Fields) -> KnownAction.Id> = mapOf(
+    "printed" to { fields -> KnownAction.Id.Printed(fields.whole("index")) },
+    "wielded" to { fields -> KnownAction.Id.Wielded(fields.value("weapon", ContentId::parse)) },
+    "thrown" to { fields -> KnownAction.Id.Thrown(fields.value("weapon", ContentId::parse)) },
+    "unarmedStrike" to { _ -> KnownAction.Id.UnarmedStrike },
+    "cast" to { fields -> KnownAction.Id.Cast(fields.value("spell", ::spellId)) },
+)
+
+internal fun spellId(text: String): Spell.Id? = ContentId.parse(text)?.let(Spell::Id)

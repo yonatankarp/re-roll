@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.monster
 
 import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
 
 /**
@@ -10,8 +11,14 @@ import com.yonatankarp.reroll.dnd.damage.DamageType
  */
 fun aBeast(multiattack: Int, vararg attacks: String, text: String?) = Monster(
     12, 10, abilityScores(), 2, multiattack,
-    attacks.map { action(it, 3, printed("1d6", null, DamageType.Slashing)) },
+    attacks.map { action(it, 3, 5, printed("1d6", null, DamageType.Slashing)) },
     text,
+    initiative = 0,
+    speed = 30,
+    damageResponse = DamageResponse.None,
+    advantageDamage = null,
+    bonusTactics = emptySet(),
+    creatureType = Monster.CreatureType.Beast,
 )
 
 /** The printed action at [place], the first being 0. */

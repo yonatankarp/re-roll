@@ -49,4 +49,37 @@ class XpTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `points still needed for a level are what its threshold asks beyond those earned`() {
+        // Given
+        val table = listOf(
+            // points earned, level, points still needed
+            Triple(0, 2, 300),
+            Triple(100, 2, 200),
+            Triple(299, 2, 1),
+            Triple(300, 2, 0),
+            Triple(450, 2, -150),
+            Triple(305_000, 20, 50_000),
+        )
+        val expected = table.map { (_, _, needed) -> needed }
+
+        // When
+        val actual = table.map { (xp, level, _) -> Xp.of(xp).toReach(Level.of(level)) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `points added to points earned reach the level of their sum`() {
+        // Given
+        val expected = Level.of(3)
+
+        // When
+        val actual = (Xp.of(300) + 600).level
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

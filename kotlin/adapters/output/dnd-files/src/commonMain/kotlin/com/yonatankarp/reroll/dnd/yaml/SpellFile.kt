@@ -1,0 +1,59 @@
+package com.yonatankarp.reroll.dnd.yaml
+
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.yaml.plugin.Decoded
+import com.yonatankarp.reroll.yaml.plugin.Yaml
+
+private val AUTOMATION = mapOf("full" to Unit, "partial" to Unit, "text" to Unit)
+
+private val SCHOOLS = setOf(
+    "abjuration", "conjuration", "divination", "enchantment", "evocation", "illusion", "necromancy", "transmutation",
+)
+
+private val LEVEL: Reads<Spell.Level> = { value, at, found ->
+    Values.whole(least = 0, most = 9)(value, at, found)?.let(Spell.Level::of)
+}
+
+/**
+ * A spell read from its file: its name, its level, the classes that learn it, its rules text, and the spell the rules cast in a fight,
+ * made of its activation, its upcast, its cantrip growth and its Concentration, and whether it has the Ritual tag.
+ * Its school, its components, casting it as a ritual and every other thing a spell may do (an action while it lasts, its use between fights, a companion it gives, and
+ * more) are told. A spell that does nothing the rules play in a fight is read with no spell, and what it does told.
+ */
+internal fun readSpell(item: Yaml): Decoded<SpellEntry> = Keys.entry(item) {
+    val (id, replaces) = base()
+    val name = required("name", Values.words)
+    val level = required("level", LEVEL)
+    required("school", Values.oneOf(emptyMap<String, Unit>(), SCHOOLS))
+    val classes = required("classes", Values.list(Values.contentId))
+    required("castingTime", Values.words)
+    val ritual = optional("ritual", Values.trueOrFalse) == true
+    if (ritual) tellAt("ritual", "ritual")
+    required("range", Values.words)
+    required("components", Values.words)
+    notPlayed("components")
+    val lasts = required("duration", LASTS)
+    val text = required("text", Values.words)
+    required("automation", Values.oneOf(AUTOMATION))
+    val cast = optional("activation", CAST)
+    val upcast = optional("upcast", UPCAST)
+    val cantrip = optional("cantrip", CANTRIP)
+    notPlayed("lasting", "scene", "granted", "spheres", "companion", "familiar")
+    val other = tells {
+        notPlayed("castRounds", "rolled")
+        optional("outOfCombat", Values.oneOf(emptyMap<String, Unit>(), setOf("castingTime", "utility")))
+    }
+    if (!has("activation")) tellWhole("spell")
+    val steps = Steps(upcast, cantrip)
+    val spell = if (id != null && level != null && lasts != null && cast != null && !other) {
+        spellOf(Spell.Id(id), level, lasts, cast, steps)
+    } else {
+        null
+    }
+    steps.tellUntaken(this)
+    if (id != null && name != null && level != null && classes != null && text != null) {
+        SpellEntry(id, replaces, name, level, classes, spell, text, acts(written("activation")), ritual)
+    } else {
+        null
+    }
+}

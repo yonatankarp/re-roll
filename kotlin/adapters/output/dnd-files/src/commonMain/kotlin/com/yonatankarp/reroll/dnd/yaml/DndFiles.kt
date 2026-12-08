@@ -1,0 +1,49 @@
+package com.yonatankarp.reroll.dnd.yaml
+
+import com.yonatankarp.reroll.dnd.check.DndCheck
+import com.yonatankarp.reroll.dnd.encounter.DndEncounter
+import com.yonatankarp.reroll.dnd.system.DndEffect
+import com.yonatankarp.reroll.dnd.system.DndPredicate
+import com.yonatankarp.reroll.dnd.system.precedence
+import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.yaml.adventure.StoryFiles
+import com.yonatankarp.reroll.yaml.content.SystemFiles
+import com.yonatankarp.reroll.yaml.plugin.Decoded
+import com.yonatankarp.reroll.yaml.plugin.Yaml
+
+/**
+ * How D&D is read from YAML files: each entry of a content folder into what the rules play of it, with every piece they
+ * do not play yet told. Each kind is a map of the keys the content knows of, read in the order its kind lists them; a
+ * key the content knows of and the rules do not play is told as not played, and any other key is refused. An entry
+ * that plays as another reaches D&D only once the reader has filled it from that entry. An entry of a kind the rules
+ * do not play (conditions and companions) is kept by its id and told whole as not played yet. An adventure's effects,
+ * predicates, checks and encounters are read into D&D's own: one the rules cannot play at all is refused, and a piece
+ * they do not play yet of one whose rest plays as written is told. The books rank as the rules rank them where entries
+ * of two share a name.
+ */
+object DndFiles : SystemFiles<DndEntry>, StoryFiles<DndEffect, DndPredicate, DndCheck, DndEncounter> {
+    override fun entry(folder: String, item: Yaml): Decoded<DndEntry> = when (folder) {
+        "classes" -> readClass(item)
+        "subclasses" -> readSubclass(item)
+        "backgrounds" -> readBackground(item)
+        "equipment" -> readEquipment(item)
+        "features" -> readFeature(item)
+        "feats" -> readFeat(item)
+        "species" -> readSpecies(item)
+        "spells" -> readSpell(item)
+        "monsters" -> readMonster(item)
+        "pregens" -> readPregen(item)
+        // Kinds the rules do not play.
+        else -> readUnplayed(item)
+    }
+
+    override fun rank(plugin: PluginId): Int = precedence(plugin)
+
+    override fun effect(name: String, args: Yaml): Decoded<DndEffect>? = readStoryEffect(name, args)
+
+    override fun predicate(name: String, args: Yaml): Decoded<DndPredicate>? = readStoryPredicate(name, args)
+
+    override fun check(check: Yaml): Decoded<DndCheck> = readCheck(check)
+
+    override fun encounter(encounter: Yaml.Mapping): Decoded<DndEncounter> = readEncounter(encounter)
+}

@@ -36,6 +36,7 @@ classDiagram
         +seed: Seed
         +standsIn: Scene.Id?
         +story: List#lt;Line#gt;
+        +suggested(dice: Dice) Option.Id?
         +told: List#lt;String#gt;
         +visited: Set#lt;Scene.Id#gt;
     }
@@ -48,6 +49,7 @@ classDiagram
         ~saves: SaveFormat#lt;S, F, R, E, V#gt;
         +settings: List#lt;SystemSetting#gt;
         +start(seed: Seed, settings: Map#lt;SystemSetting.Id, Option.Id#gt;) Session
+        ~tactics: GameSystem#lt;S, C, N, F, E, P, V, R#gt;?
         ~view: SystemView#lt;S, F, R, V#gt;
     }
     class `DeleteSaveService` {
@@ -81,6 +83,10 @@ classDiagram
     class `StartRunService` {
         +invoke(adventure: PluginId, settings: Map#lt;SystemSetting.Id, Option.Id#gt;) Started
     }
+    class `SuggestAnswerService` {
+        <<object>>
+        +invoke(session: Session, dice: Dice) Option.Id?
+    }
     `AnswerDecision` <|.. `AnswerDecisionService`
     `Autosave` <|.. `AutosaveService`
     `DeleteSave` <|.. `DeleteSaveService`
@@ -94,6 +100,7 @@ classDiagram
     `Session` <|.. `BoundSession`
     `SettingsFor` <|.. `SettingsForService`
     `StartRun` <|.. `StartRunService`
+    `SuggestAnswer` <|.. `SuggestAnswerService`
     `Table` <|.. `BoundTable`
     `BoundSession` --> `BoundTable` : table
 ```

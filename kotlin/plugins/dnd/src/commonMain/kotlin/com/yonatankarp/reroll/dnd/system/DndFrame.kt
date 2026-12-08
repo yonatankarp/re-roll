@@ -1,0 +1,313 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.character.CharacterBuild
+import com.yonatankarp.reroll.dnd.character.CharacterClass
+import com.yonatankarp.reroll.dnd.character.Pregen
+import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.dice.Edge
+import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.dnd.shop.Shop
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
+import com.yonatankarp.reroll.dnd.treasure.Coins
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.frame.SystemFrame
+
+/** A step the D&D rules run themselves. */
+sealed interface DndFrame : SystemFrame {
+    /** The player chose to play [pregen]. */
+    data class CharacterChosen(val pregen: Pregen) : DndFrame
+
+    /** The player starts making a hero on the sheet: a ready hero of [ready]'s class, or with none, from nothing. */
+    data class StartSheet(val ready: CharacterClass?) : DndFrame
+
+    /** The player makes [change] to [sheet]. */
+    data class ChangeSheet(val sheet: Sheet, val change: SheetChange) : DndFrame
+
+    /** [actor] does what it chose with its turn. */
+    data class TakeAction(val actor: ActorId, val choice: TurnChoice) : DndFrame
+
+    /** [actor] moves to [to], along the cheapest way there. */
+    data class Move(val actor: ActorId, val to: Square) : DndFrame
+
+    /**
+     * [actor] ends its walk on [to], having spent [feet] of its movement, once any Opportunity Attacks it provoked are
+     * made: not when they left it down, nor with no movement left to spend. Those it [dragged] and still holds come
+     * along to their squares without spending their own movement.
+     */
+    class FinishMove(val actor: ActorId, val to: Square, val feet: Int, dragged: List<Walk.Dragged> = emptyList()) : DndFrame {
+        val dragged: List<Walk.Dragged> = dragged.toList()
+
+        override fun equals(other: Any?): Boolean = other is FinishMove && other.actor == actor && other.to == to &&
+            other.feet == feet && other.dragged == dragged
+
+        override fun hashCode(): Int = listOf(actor, to, feet, dragged).hashCode()
+
+        override fun toString(): String = "FinishMove(actor=$actor, to=$to, feet=$feet, dragged=$dragged)"
+    }
+
+    /** [actor] has run from the fight: the party gets away unless it is down. */
+    data class Escape(val actor: ActorId) : DndFrame
+
+    /** [actor] chose not to move after all. */
+    data class Stay(val actor: ActorId) : DndFrame
+
+    /**
+     * [attacker] makes an attack roll with its [action] at [target]; one [withoutModifier], as Cleave's, deals no
+     * damage from the ability's modifier when it is above 0, and a levelled spell is cast with a [slot] of that level.
+     */
+    data class AttackRoll(
+        val attacker: ActorId,
+        val action: KnownAction.Id,
+        val target: ActorId,
+        val withoutModifier: Boolean = false,
+        val slot: Spell.Level? = null,
+    ) : DndFrame
+
+    /**
+     * [attacker]'s hit with its [action] on [target] is dealt: a [critical] one, rolled with [edge] (Advantage only when
+     * Disadvantage did not cancel it), a levelled spell's with the [slot] it was cast with.
+     */
+    data class ApplyHit(
+        val attacker: ActorId,
+        val action: KnownAction.Id,
+        val target: ActorId,
+        val critical: Boolean,
+        val edge: Edge,
+        val withoutModifier: Boolean = false,
+        val slot: Spell.Level? = null,
+    ) : DndFrame
+
+    /** [thrower]'s [weapon], thrown at [target], leaves its hand and lands on the ground, hit or miss. */
+    data class ThrowWeapon(val thrower: ActorId, val weapon: ContentId, val target: ActorId) : DndFrame
+
+    /**
+     * [attacker] spends its Heroic Inspiration to roll its missed attack with [action] at [target] again, a levelled
+     * spell with the [slot] already spent on it.
+     */
+    data class Reroll(
+        val attacker: ActorId,
+        val action: KnownAction.Id,
+        val target: ActorId,
+        val withoutModifier: Boolean = false,
+        val slot: Spell.Level? = null,
+    ) : DndFrame
+
+    /** [attacker] keeps its miss at [target]. */
+    data class KeepTheMiss(val attacker: ActorId, val target: ActorId) : DndFrame
+
+    /** [actor] swaps Initiative with [ally], right after Initiative is rolled. */
+    data class SwapInitiative(val actor: ActorId, val ally: ActorId) : DndFrame
+
+    /** The one asked to swap Initiative keeps its place in the order. */
+    data object KeepPlace : DndFrame
+
+    /**
+     * What [attacker]'s miss with its [action] at [target] still deals: half its damage, as Potent Cantrip or the spell
+     * itself gives, a levelled spell's cast with a slot of [slot].
+     */
+    data class ApplyMiss(
+        val attacker: ActorId,
+        val action: KnownAction.Id,
+        val target: ActorId,
+        val slot: Spell.Level? = null,
+    ) : DndFrame
+
+    /** What [attacker]'s miss with its [action] at [target] does by its mastery. */
+    data class MasteryMiss(val attacker: ActorId, val action: KnownAction.Id, val target: ActorId) : DndFrame
+
+    /** What [attacker]'s hit with its [action] on [target], having [dealt] that much damage, adds by its mastery. */
+    data class MasteryHit(val attacker: ActorId, val action: KnownAction.Id, val target: ActorId, val dealt: Int) :
+        DndFrame
+
+    /**
+     * [actor] chooses, one by one, the creatures its [spell] strikes, cast with the higher [slot] chosen or else the
+     * lowest that will do, having [picked] those so far (a creature once for each dart aimed at it).
+     */
+    class ChooseTargets(val actor: ActorId, val spell: Spell.Id, val slot: Spell.Level?, picked: List<ActorId>) : DndFrame {
+        val picked: List<ActorId> = picked.toList()
+
+        override fun equals(other: Any?): Boolean = other is ChooseTargets && other.actor == actor &&
+            other.spell == spell && other.slot == slot && other.picked == picked
+
+        override fun hashCode(): Int = listOf(actor, spell, slot, picked).hashCode()
+
+        override fun toString(): String = "ChooseTargets(actor=$actor, spell=$spell, slot=$slot, picked=$picked)"
+    }
+
+    /** [actor] casts its [spell] at the creatures it [picked], with the higher [slot] chosen or else the lowest that will do. */
+    class CastAt(val actor: ActorId, val spell: Spell.Id, val slot: Spell.Level?, picked: List<ActorId>) : DndFrame {
+        val picked: List<ActorId> = picked.toList()
+
+        override fun equals(other: Any?): Boolean = other is CastAt && other.actor == actor && other.spell == spell &&
+            other.slot == slot && other.picked == picked
+
+        override fun hashCode(): Int = listOf(actor, spell, slot, picked).hashCode()
+
+        override fun toString(): String = "CastAt(actor=$actor, spell=$spell, slot=$slot, picked=$picked)"
+    }
+
+    /**
+     * [actor] chooses, one by one, the creatures its [feature]'s way of being used at [activation] works on, having
+     * [picked] those so far.
+     */
+    class ChooseFeatureTargets(val actor: ActorId, val feature: Feature.Id, val activation: Int, picked: List<ActorId>) :
+        DndFrame {
+        val picked: List<ActorId> = picked.toList()
+
+        override fun equals(other: Any?): Boolean = other is ChooseFeatureTargets && other.actor == actor &&
+            other.feature == feature && other.activation == activation && other.picked == picked
+
+        override fun hashCode(): Int = listOf(actor, feature, activation, picked).hashCode()
+
+        override fun toString(): String =
+            "ChooseFeatureTargets(actor=$actor, feature=$feature, activation=$activation, picked=$picked)"
+    }
+
+    /** [actor] uses its [feature]'s way of being used at [activation] on the creatures it [picked]. */
+    class UseFeatureOn(val actor: ActorId, val feature: Feature.Id, val activation: Int, picked: List<ActorId>) : DndFrame {
+        val picked: List<ActorId> = picked.toList()
+
+        override fun equals(other: Any?): Boolean = other is UseFeatureOn && other.actor == actor &&
+            other.feature == feature && other.activation == activation && other.picked == picked
+
+        override fun hashCode(): Int = listOf(actor, feature, activation, picked).hashCode()
+
+        override fun toString(): String = "UseFeatureOn(actor=$actor, feature=$feature, activation=$activation, picked=$picked)"
+    }
+
+    /** [actor] aims its [spell]'s area, cast with the higher [slot] chosen or else the lowest that will do. */
+    data class AimingArea(val actor: ActorId, val spell: Spell.Id, val slot: Spell.Level?) : DndFrame
+
+    /** [actor] casts its [spell] with its area aimed at [square], with the higher [slot] chosen or else the lowest that will do. */
+    data class CastInArea(val actor: ActorId, val spell: Spell.Id, val slot: Spell.Level?, val square: Square) : DndFrame
+
+    /** One dart of [caster]'s [spell] strikes where it is [aimed], dealing the spell's damage. */
+    data class Dart(val caster: ActorId, val spell: Spell.Id, val aimed: Aimed) : DndFrame {
+        /** Where a dart goes. */
+        sealed interface Aimed {
+            /** At [target], or at the first foe still standing in the Initiative order once the target is down. */
+            data class At(val target: ActorId) : Aimed
+
+            /**
+             * At the foe still standing with the fewest Hit Points, the first in the Initiative order of equals, not
+             * behind Total Cover from the caster and not one that has it Charmed.
+             */
+            data object LowestHitPoints : Aimed
+        }
+    }
+
+    /** [actor] makes a Constitution save against [dc] to keep its Concentration through the damage it just took. */
+    data class ConcentrationSave(val actor: ActorId, val dc: Dc) : DndFrame
+
+    /** The creature whose turn it is chose to do something else after all. */
+    data object ChooseSomethingElse : DndFrame
+
+    /**
+     * [actor] has done what it chose: whoever's turn it is ends it when nothing is left for it to do, or when it is
+     * down or Incapacitated.
+     */
+    data class AfterAction(val actor: ActorId) : DndFrame
+
+    /** The turn of whoever's turn it is ends, and the next one's begins. */
+    data object EndTurn : DndFrame
+
+    /** What the effect from [source] on [actor] deals it as its turn ends. */
+    data class TurnEndDamage(val actor: ActorId, val source: ActiveEffect.Source) : DndFrame
+
+    /** The turn of whoever's turn it is ends, once what its end deals is dealt, and the next one's begins. */
+    data object FinishTurn : DndFrame
+
+    /** Whether the fight is over: one side beaten, or the player's character dead. */
+    data object CheckCombatEnd : DndFrame
+
+    /** A moment the player's character chooses what to put on or take off, having chosen [step] times already. */
+    sealed interface ChoosingGear : DndFrame {
+        val step: Int
+    }
+
+    /** The player's character chooses what to put on of what was just found, the [gold] and the [items]. */
+    class GearStep(override val step: Int, val gold: Coins, items: List<ContentId>) : ChoosingGear {
+        val items: List<ContentId> = items.toList()
+
+        init {
+            require(step >= 0) { "A choice has been made no times or more, not $step" }
+        }
+
+        override fun equals(other: Any?): Boolean =
+            other is GearStep && other.step == step && other.gold == gold && other.items == items
+
+        override fun hashCode(): Int = listOf(step, gold, items).hashCode()
+
+        override fun toString(): String = "GearStep(step=$step, gold=$gold, items=$items)"
+    }
+
+    /** The player's character, resting, chooses what to put on or take off of everything it carries. */
+    data class GearAtRest(override val step: Int) : ChoosingGear {
+        init {
+            require(step >= 0) { "A choice has been made no times or more, not $step" }
+        }
+    }
+
+    /** The player's character takes [item] from its pack and puts it on, then chooses again after [step]. */
+    data class Equip(val item: ContentId, val step: ChoosingGear) : DndFrame
+
+    /** The player's character puts [item] it has at hand in its pack, then chooses again after [step]. */
+    data class Stow(val item: ContentId, val step: ChoosingGear) : DndFrame
+
+    /** The player's character keeps its gear as it is. */
+    data object CarryOn : DndFrame
+
+    /** The player is shown the wares of [shop], having traded there [step] times already. */
+    data class ShopStep(val step: Int, val shop: Shop) : DndFrame {
+        init {
+            require(step >= 0) { "A trade has been made no times or more, not $step" }
+        }
+    }
+
+    /** The player buys [item] at the shop of [step], then is shown its wares again. */
+    data class Buy(val item: ContentId, val step: ShopStep) : DndFrame
+
+    /** The player sells [item] at the shop of [step], then is shown its wares again. */
+    data class Sell(val item: ContentId, val step: ShopStep) : DndFrame
+
+    /** The player leaves the shop. */
+    data object LeaveShop : DndFrame
+
+    /** The player's character rests an hour, spending Hit Dice to heal while it chooses to, or changing its gear. */
+    data object ShortRestStep : DndFrame
+
+    /** The player's character spends its next Hit Die to heal. */
+    data object SpendHitDie : DndFrame
+
+    /** The player's character changes its gear while resting, then goes on resting. */
+    data object GearWhileResting : DndFrame
+
+    /** The party's other members spend their Hit Dice until healed, and the Short Rest ends. */
+    data object CompanionsSpend : DndFrame
+
+    /** The party's [rest] ends, and gives back what it gives. */
+    data class FinishRest(val rest: Rest) : DndFrame
+
+    /** Every living party member goes up a level: the player answering what it asks, the others by the policy. */
+    data object AdvanceParty : DndFrame
+
+    /**
+     * The player's character goes up a level, having [answered] the level's choices so far, in the order asked: the next
+     * is asked, or the level is taken once nothing is left to ask.
+     */
+    class BuildStep(val actor: ActorId, answered: List<CharacterBuild.Answer>) : DndFrame {
+        val answered: List<CharacterBuild.Answer> = answered.toList()
+
+        override fun equals(other: Any?): Boolean =
+            other is BuildStep && other.actor == actor && other.answered == answered
+
+        override fun hashCode(): Int = listOf(actor, answered).hashCode()
+
+        override fun toString(): String = "BuildStep(actor=$actor, answered=$answered)"
+    }
+}

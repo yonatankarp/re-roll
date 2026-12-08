@@ -9,12 +9,16 @@ import com.yonatankarp.reroll.dnd.dice.Die
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.formula.Formula
 
-/** A weapon as the rules describe it: whether it is simple or martial, its damage, its properties and its range. */
+/**
+ * A weapon as the rules describe it: whether it is simple or martial, its damage, its properties, its range, and the
+ * [mastery] property a character who has mastered it can use (null for one these rules do not play yet).
+ */
 class Weapon(
     val category: Category,
     private val baseDamage: BaseDamage,
     properties: Set<Property>,
     private val range: Range?,
+    val mastery: Mastery?,
 ) {
     val properties: Set<Property> = properties.toSet()
 
@@ -44,7 +48,11 @@ class Weapon(
         return Attack(ability, proficient, thrown.long, thrown.disadvantagePast, baseDamage.dealt(ability, larger = false))
     }
 
-    private fun abilityFor(abilities: AbilityScores): Ability {
+    /** The damage a hit deals on average before any modifier: each die's middle, or the flat number. */
+    val averageDamage: Double get() = baseDamage.average
+
+    /** The ability its attacks use: Dexterity for ammunition, the better of the two for Finesse, else Strength. */
+    fun abilityFor(abilities: AbilityScores): Ability {
         val finesse = Property.Finesse in properties &&
             abilities[Ability.Dexterity].modifier > abilities[Ability.Strength].modifier
         return if (Property.Ammunition in properties || finesse) Ability.Dexterity else Ability.Strength
@@ -52,15 +60,28 @@ class Weapon(
 
     enum class Category { Simple, Martial }
 
+    /**
+     * A mastery property. On a hit: Cleave (an attack at another foe beside the target, once a turn), Push (the target
+     * pushed 10 feet away), Sap (the target's next attack has Disadvantage), Slow (the target's speed 10 feet less),
+     * Topple (a Constitution save or the target falls Prone) and Vex (the attacker's next attack has Advantage). Graze
+     * deals the ability's modifier on a miss; Nick's use is the off-hand attack's.
+     */
+    enum class Mastery { Cleave, Graze, Nick, Push, Sap, Slow, Topple, Vex }
+
     /** The properties the rules read so far; the others arrive with the rules that read them. */
-    enum class Property { Ammunition, Finesse, Light, Reach, Thrown, Versatile }
+    enum class Property { Ammunition, Finesse, Light, Reach, Thrown, TwoHanded, Versatile }
 
     /** What a hit with the weapon deals before any modifier: dice, or a flat number as a Blowgun's 1. */
     sealed interface BaseDamage {
         /** The damage of an attack made with [ability]; [larger] rolls a die one size larger. */
         fun dealt(ability: Ability, larger: Boolean): Damage
 
+        /** What a hit deals on average before any modifier. */
+        val average: Double
+
         class Rolled(private val dice: DiceExpression, private val type: DamageType) : BaseDamage {
+            override val average: Double get() = dice.count * (dice.die.sides + 1) / 2.0
+
             override fun dealt(ability: Ability, larger: Boolean): Damage {
                 val rolled = if (larger) DiceExpression(dice.count, oneSizeLarger(dice.die)) else dice
                 return Damage(Amount(Amount.Rolled(rolled, null), modifierOf(ability, base = 0)), type)
@@ -71,6 +92,8 @@ class Weapon(
             init {
                 require(points >= 1) { "Flat damage is at least 1, not $points" }
             }
+
+            override val average: Double get() = points.toDouble()
 
             override fun dealt(ability: Ability, larger: Boolean): Damage =
                 Damage(Amount(null, modifierOf(ability, base = points)), type)
@@ -100,7 +123,7 @@ class Weapon(
     companion object {
         private const val MELEE = 5
         private const val REACH = 10
-        private val UNARMED = Weapon(Category.Simple, BaseDamage.Flat(1, DamageType.Bludgeoning), emptySet(), null)
+        private val UNARMED = Weapon(Category.Simple, BaseDamage.Flat(1, DamageType.Bludgeoning), emptySet(), null, null)
 
         /** The Unarmed Strike every creature can make: 1 plus its Strength modifier in Bludgeoning damage. */
         fun unarmedStrike(abilities: AbilityScores): Attack =

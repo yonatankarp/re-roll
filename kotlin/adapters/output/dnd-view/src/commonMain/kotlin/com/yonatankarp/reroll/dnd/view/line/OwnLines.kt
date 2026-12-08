@@ -1,0 +1,129 @@
+package com.yonatankarp.reroll.dnd.view.line
+
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.system.Rulebook
+import com.yonatankarp.reroll.dnd.system.armorClass
+import com.yonatankarp.reroll.dnd.view.words.Names
+import com.yonatankarp.reroll.dnd.view.words.coins
+import com.yonatankarp.reroll.dnd.view.words.reads
+import com.yonatankarp.reroll.dnd.view.words.words
+import com.yonatankarp.reroll.kernel.actor.ActorId
+
+/** The lines for what happens to the D&D state, told against the run [before] it happened. */
+internal class OwnLines(private val rulebook: Rulebook, private val names: Names, private val before: DndState) {
+    fun of(event: DndEvent): String? = when (event) {
+        is DndEvent.CharacterChosen -> chosen(event)
+        is DndEvent.XpAwarded -> "The party earns ${event.amount} XP."
+        is DndEvent.Rested -> "${name(event.actor)} finishes a ${event.rest.name.lowercase()} rest."
+        is DndEvent.RollReported -> rolled(event)
+        is DndEvent.ResourceSpent -> spent(event.actor, event.resource)
+        is DndEvent.Damaged -> "${name(event.actor)} takes ${event.amount} ${event.type?.let { "${it.words} " }.orEmpty()}" +
+            "damage${if (event.critical) " from a critical hit" else ""}."
+        is DndEvent.Healed -> "${name(event.actor)} regains ${event.amount} HP."
+        is DndEvent.TempHpGained -> "${name(event.actor)} gains ${event.amount} temporary HP."
+        is DndEvent.EffectAdded -> "${name(event.actor)} is ${effect(event)}."
+        is DndEvent.EffectEnded -> "${names.sourceOf(event.source)} ends on ${name(event.actor)}."
+        is DndEvent.EffectExtended -> "${name(event.actor)} keeps up ${names.sourceOf(event.source)}."
+        is DndEvent.ExhaustionChanged -> exhaustion(event)
+        is DndEvent.ExhaustedToDeath -> "${name(event.actor)} dies of Exhaustion."
+        is DndEvent.ConditionRemoved -> "${name(event.actor)} is no longer ${event.condition.reads}."
+        is DndEvent.ConcentrationStarted ->
+            "${name(event.actor)} is concentrating on ${names.sourceOf(event.source)}."
+        is DndEvent.ConcentrationEnded -> "${name(event.actor)} stops concentrating."
+        is DndEvent.DeathSaveRolled -> "${name(event.actor)} rolls a death saving throw: ${event.counts}."
+        is DndEvent.Stabilized -> "${name(event.actor)} is stable."
+        is DndEvent.InspirationGranted -> "${name(event.actor)} gains Heroic Inspiration."
+        is DndEvent.TreasureFound -> found(event)
+        is DndEvent.ItemUsed -> "${name(event.actor)} uses ${names.nameOf(event.item)}."
+        is DndEvent.GoldSpent -> "The party pays ${coins(event.gold)}."
+        is DndEvent.Traded -> "${name(event.actor)} ${if (event.bought) "buys" else "sells"} " +
+            "${names.nameOf(event.item)} for ${coins(event.price)}."
+        is DndEvent.GearChanged -> "${name(event.actor)} changes gear."
+        // Told by the line of the level gained after it.
+        is DndEvent.CharacterAdvanced -> null
+        // A Reaction taken on its own to cast a spell says which it was.
+        is DndEvent.BudgetSpent -> event.spell?.let { "${name(event.actor)} uses ${names.nameOf(it.content)}." }
+        is DndEvent.ActionRegained, is DndEvent.ReactionRegained,
+        is DndEvent.OncePerTurnUsed, is DndEvent.ResourceRestored, is DndEvent.RestFinished, is DndEvent.SurpriseSet,
+        is DndEvent.InspirationSpent, is DndEvent.CombatStarted, is DndEvent.SquaresSeen,
+        is DndEvent.DamageShareLowered, is DndEvent.Moved, is DndEvent.WeaponThrown, is DndEvent.ItemPickedUp,
+        DndEvent.CombatEnded, DndEvent.TurnAdvanced, is DndEvent.InitiativeSwapped,
+        -> null
+    }
+
+    private fun name(id: ActorId): String = names.of(id, before)
+
+    /**
+     * A character named for what it is reads "the Human Fighter"; one with its own name says what it is. Its name is
+     * the hero of the pregen chosen, or, in a save from before that was kept, of the pregen its build is.
+     */
+    private fun chosen(event: DndEvent.CharacterChosen): String {
+        val kind = names.kindOf(event.build)
+        val hero = event.pregen?.let(names::heroOf) ?: names.heroOf(event.build) ?: kind
+        if (hero == kind) return "You are playing the $hero."
+        val article = if (kind.first().uppercaseChar() in VOWELS) "an" else "a"
+        return "You are playing $hero, $article $kind."
+    }
+
+    /**
+     * A roll names who rolled and against whom by name, seen or not, since the party saw the roll made, and what was
+     * rolled: the check's skill or ability, and the attack's weapon, spell or action. A save from before rolls kept
+     * that tells a plain check, and an attack without its weapon.
+     */
+    private fun rolled(event: DndEvent.RollReported): String? {
+        val rolled = "rolled ${event.natural}, total ${event.total}"
+        return when (val against = event.against) {
+            is DndEvent.RollReported.Against.Check -> "${against.made?.let { checked(it, event.success) } ?: "Check"}: " +
+                "$rolled against DC ${against.dc.value}, ${if (event.success) "success" else "failure"}."
+            is DndEvent.RollReported.Against.Attack -> {
+                val attacks = against.action?.let { "uses ${names.actionOf(event.actor, it, before)} on" } ?: "attacks"
+                "${name(event.actor)} $attacks ${name(against.target)}: $rolled against AC ${against.armorClass}, " +
+                    "${if (event.success) "hit" else "miss"}."
+            }
+            is DndEvent.RollReported.Against.Save -> null
+        }
+    }
+
+    /** What a check was made with and for, "Perception check"; a study that succeeds tells what the foe is. */
+    private fun checked(made: DndEvent.RollReported.Against.Check.Made, success: Boolean): String = when (made) {
+        is DndEvent.RollReported.Against.Check.Made.WithSkill -> "${made.skill.words} check"
+        is DndEvent.RollReported.Against.Check.Made.OfAbility -> "${made.ability.words} check"
+        is DndEvent.RollReported.Against.Check.Made.ToEscape -> "Escape (${made.skill.words}) check"
+        is DndEvent.RollReported.Against.Check.Made.ToStudy -> if (success) {
+            "${made.skill.words} (${name(made.foe)}: ${lore(made.foe)}) check"
+        } else {
+            "${made.skill.words} check"
+        }
+    }
+
+    /** What studying [foe] tells of it: its Armor Class. */
+    private fun lore(foe: ActorId): String = "AC ${before.actors.getValue(foe).armorClass(rulebook)}"
+
+    /** Spells that never roll have no other line saying who cast them. */
+    private fun spent(actor: ActorId, resource: Actor.Resource): String = when (resource) {
+        is Actor.Resource.SpellSlot -> "${name(actor)} spends a level ${resource.level} spell slot."
+        Actor.Resource.HitDice -> "${name(actor)} spends a Hit Die."
+        is Actor.Resource.Pool -> "${name(actor)} uses ${resource.toString().replace(SEPARATORS, " ")}."
+    }
+
+    /** What an effect leaves the creature: a tactic's or a condition's word, or affected by where it came from. */
+    private fun effect(event: DndEvent.EffectAdded): String = event.effect.reads(names)
+
+    private fun exhaustion(event: DndEvent.ExhaustionChanged): String {
+        val levels = kotlin.math.abs(event.levels)
+        return "${name(event.actor)} ${if (event.levels > 0) "gains" else "loses"} $levels " +
+            "level${if (levels == 1) "" else "s"} of Exhaustion."
+    }
+
+    private fun found(event: DndEvent.TreasureFound): String? {
+        val found = listOfNotNull(event.gold.takeIf { it.copper > 0 }?.let(::coins)) + event.items.map(names::nameOf)
+        return if (found.isEmpty()) null else "Found: ${found.joinToString(", ")}."
+    }
+
+    private companion object {
+        val VOWELS = setOf('A', 'E', 'I', 'O', 'U')
+        val SEPARATORS = Regex("[-_:]")
+    }
+}

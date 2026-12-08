@@ -1,0 +1,130 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.ability.abilityScores
+import com.yonatankarp.reroll.dnd.character.CLERIC
+import com.yonatankarp.reroll.dnd.character.FIGHTER
+import com.yonatankarp.reroll.dnd.character.ROGUE
+import com.yonatankarp.reroll.dnd.character.WIZARD
+import com.yonatankarp.reroll.dnd.character.characterClass
+import com.yonatankarp.reroll.dnd.character.srdItem
+import com.yonatankarp.reroll.dnd.equipment.Weapon
+import com.yonatankarp.reroll.dnd.equipment.WeaponTraining
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// The best gear a new character can use and afford among every SRD weapon and armour: a melee weapon, a ranged one,
+// armour that beats going without, and a shield.
+class StartingGearTest {
+    private val strong = abilityScores(17, 14, 15, 8, 12, 10)
+    private val nimble = abilityScores(8, 17, 14, 10, 13, 12)
+    private val veryNimble = abilityScores(8, 20, 10, 10, 10, 10)
+
+    @Test
+    fun `a strong fighter takes a battleaxe, a heavy crossbow, chain mail and a shield`() {
+        // Given
+        val expected = listOf("battleaxe", "heavy-crossbow", "chain-mail", "shield").map(::srdItem)
+
+        // When
+        val actual = THE_RULEBOOK_WITH_COMPANIONS.startingGear(FIGHTER, strong)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a nimble fighter takes a rapier, the finesse weapon its Dexterity hits hardest with`() {
+        // Given
+        val expected = listOf("rapier", "heavy-crossbow", "chain-mail", "shield").map(::srdItem)
+
+        // When
+        val actual = THE_RULEBOOK_WITH_COMPANIONS.startingGear(FIGHTER, nimble)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a very nimble fighter wears studded leather, which its Dexterity makes better than chain mail`() {
+        // Given
+        val expected = listOf("rapier", "heavy-crossbow", "studded-leather-armor", "shield").map(::srdItem)
+
+        // When
+        val actual = THE_RULEBOOK_WITH_COMPANIONS.startingGear(FIGHTER, veryNimble)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a strong rogue with no shield takes a two-handed greatclub`() {
+        // Given
+        val expected = listOf("greatclub", "light-crossbow", "studded-leather-armor").map(::srdItem)
+
+        // When
+        val actual = THE_RULEBOOK_WITH_COMPANIONS.startingGear(ROGUE, strong)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a strong cleric with a shield leaves the greatclub for the first of the one-handed weapons that hit as hard`() {
+        // Given
+        val expected = listOf("handaxe", "light-crossbow", "scale-mail", "shield").map(::srdItem)
+
+        // When
+        val actual = THE_RULEBOOK_WITH_COMPANIONS.startingGear(CLERIC, strong)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a very nimble cleric wears studded leather over scale mail`() {
+        // Given
+        val expected = listOf("dagger", "light-crossbow", "studded-leather-armor", "shield").map(::srdItem)
+
+        // When
+        val actual = THE_RULEBOOK_WITH_COMPANIONS.startingGear(CLERIC, veryNimble)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a wizard trained with no armour nor shield takes only weapons`() {
+        // Given
+        val expected = listOf("dagger", "light-crossbow").map(::srdItem)
+
+        // When
+        val actual = THE_RULEBOOK_WITH_COMPANIONS.startingGear(WIZARD, nimble)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a martial class with no armour nor shield takes a greatsword, whose two dice hit harder than a greataxe's one`() {
+        // Given
+        val unarmoured = characterClass("test:class/unarmoured", weapons = WeaponTraining(setOf(Weapon.Category.Simple, Weapon.Category.Martial), null))
+        val expected = listOf("greatsword", "heavy-crossbow").map(::srdItem)
+
+        // When
+        val actual = THE_RULEBOOK_WITH_COMPANIONS.startingGear(unarmoured, abilityScores(strength = 17))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a wizard one point of modifier more nimble than strong takes a dagger, counting its Dexterity twice`() {
+        // Given
+        val expected = listOf("dagger", "light-crossbow").map(::srdItem)
+
+        // When
+        val actual = THE_RULEBOOK_WITH_COMPANIONS.startingGear(WIZARD, abilityScores(strength = 10, dexterity = 12))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

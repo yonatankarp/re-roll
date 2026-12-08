@@ -15,7 +15,6 @@ class CharacterArmorClassTest {
     private fun theFighterWith(vararg levels: CharacterBuild.LevelEntry) = Character(
         buildOf(abilityScores(15, 13, 14, 8, 12, 10), SOLDIER, mapOf(Strength to 2, Constitution to 1), levels.toList())
             .built(),
-        HUMAN,
         listOf(chainMail),
     )
 

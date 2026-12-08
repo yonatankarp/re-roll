@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.state
 
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.dice.face
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -70,7 +71,7 @@ class EffectsThroughOtherEventsTest {
         val expected = held
 
         // When
-        val actual = creature.after(DndEvent.DeathSaveRolled(HERO, 12, 12)).effects
+        val actual = creature.after(DndEvent.DeathSaveRolled(HERO, face(12), 12)).effects
 
         // Then
         assertEquals(expected, actual)

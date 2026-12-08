@@ -7,11 +7,39 @@ The classes of `com.yonatankarp.reroll.dnd.monster`, in `plugins/dnd`. Generated
 ```mermaid
 classDiagram
     class `Monster` {
+        value Id(id: ContentId)
+        +actions: List#lt;Monster.Action#gt;
+        +advantageDamage: DiceExpression?
+        +bonusTactics: Set#lt;Tactic#gt;
+        +creatureType: Monster.CreatureType
+        +damageResponse: DamageResponse
+        +initiative: Int
+        +senses() Senses
+        +speed: Int
         +stats() Stats
     }
     class `Monster.Action` {
         +attack: Attack
         +name: String
     }
+    class `Monster.CreatureType` {
+        <<enum>>
+        Aberration
+        Beast
+        Celestial
+        Construct
+        Dragon
+        Elemental
+        Fey
+        Fiend
+        Giant
+        Humanoid
+        Monstrosity
+        Ooze
+        Plant
+        Undead
+        +studiedWith: Skill
+    }
     `Monster` *-- `Monster.Action` : actions
+    `Monster` *-- `Monster.CreatureType` : creatureType
 ```

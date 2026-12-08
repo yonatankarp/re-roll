@@ -45,4 +45,17 @@ class LevelTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `each level is followed by the one above it, and level 20 by none`() {
+        // Given
+        val table = listOf(1 to 2, 2 to 3, 19 to 20, 20 to null)
+        val expected = table.map { (_, next) -> next?.let(Level::of) }
+
+        // When
+        val actual = table.map { (level, _) -> Level.of(level).next }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

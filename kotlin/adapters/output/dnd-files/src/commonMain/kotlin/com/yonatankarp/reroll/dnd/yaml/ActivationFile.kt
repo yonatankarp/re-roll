@@ -1,0 +1,137 @@
+package com.yonatankarp.reroll.dnd.yaml
+
+import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.feature.Pool
+import com.yonatankarp.reroll.yaml.plugin.Yaml
+
+/**
+ * A way of using a feature, as the rules play it: on a turn, with what it costs (the action, the Bonus Action or
+ * neither, and a use of a pool), its label, whom it reaches and what it does; or, right after Initiative is rolled at
+ * no cost, swapping Initiative with an ally, as Alert's. An activation with any piece the rules do not play is left out
+ * whole, and each piece told; so is one whose effects make none of the uses the rules know: healing, healing shared
+ * out, damage on a failed save, one more action, or Steady Aim's Advantage and standing still before moving. Any other
+ * trigger is told. Changes that last some minutes of a fight, as Rage's, are played together when they last the same
+ * minutes, with the end of the user's Concentration written after them; those that spend a rage are extended turn by
+ * turn, as a Rage is.
+ */
+internal val ACTIVATION: Reads<UsedFeature> = Keys.map {
+    val atInitiative = written("trigger").isAtInitiative()
+    if (atInitiative) required("trigger", ANYTHING) else notPlayed("trigger")
+    val cost = required("cost", Values.list(COST_PART))
+    val unmoved = optional("unmoved", Values.trueOrFalse) == true
+    val label = optional("label", Values.words)
+    val reaches = required("targeting", REACH)
+    val resolved = required("resolution", RESOLUTION)
+    notPlayed(
+        "carrying", "minSlot", "whileIn", "afterAction", "beforeAction", "afterBonusAction", "afterCast",
+        "bloodied", "oncePerTurn", "withShield", "weaponDie", "withExtraAttack", "weaponDamage", "emptyHanded", "withAttack",
+        "endsAffliction", "oneTarget", "transfers", "keepsHidden", "selfEffects", "alsoSelf", "alsoAllies", "dismisses",
+        "teleportAfter", "userEffects", "while", "whileAspect", "outOfCombat", "projectiles", "distinct", "minLevel",
+        "afterTargets", "afterUse", "anchor", "growsBy", "siphon", "remark", "area", "areas", "shapes", "table",
+    )
+    if (atInitiative) return@map swapping(cost, reaches, resolved)
+    val turn = cost?.let(::turnCost)
+    val pools = cost.orEmpty().mapNotNull { it.pool }
+    if (cost != null && (turn == null || pools.size > 1)) notPlayed("cost")
+    val effect = resolved?.let { effectOf(it, unmoved, pools.singleOrNull()) }
+    if (resolved != null && effect == null) notPlayed("resolution")
+    if (turn != null && reaches != null && effect != null && allPlayed) {
+        UsedFeature.OnTurn(Feature.Activation(turn, pools.singleOrNull(), effect, label, reaches))
+    } else {
+        null
+    }
+}
+
+/** A way of using a feature the rules play: on a turn, or swapping Initiative right after it is rolled. */
+internal sealed interface UsedFeature {
+    class OnTurn(val activation: Feature.Activation) : UsedFeature
+
+    data object SwapsInitiative : UsedFeature
+}
+
+// Right after Initiative is rolled, at no cost, on the one using it, nothing but swapping Initiative is played; any
+// other activation then is told by its trigger.
+private fun Keys.swapping(cost: List<CostPart>?, reaches: Feature.Activation.Reach?, resolved: Resolved?): UsedFeature? {
+    val swaps = resolved is Resolved.Effects && resolved.leaves == listOf(Leaf.SwapInitiative)
+    if (cost != emptyList<CostPart>() || reaches != Feature.Activation.Reach.Itself || !swaps) tellAt("trigger", "trigger")
+    return UsedFeature.SwapsInitiative.takeIf { allPlayed }
+}
+
+// Whether a trigger is right after Initiative is rolled and nothing else.
+private fun Yaml?.isAtInitiative(): Boolean = when (this) {
+    is Yaml.Mapping -> entries == listOf("initiative" to Yaml.TrueOrFalse(true))
+    null, is Yaml.Sequence, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> false
+}
+
+// Any value at all, read as written.
+private val ANYTHING: Reads<Unit> = { _, _, _ -> Unit }
+
+// One part of what an activation costs: a part of the turn, or a use of a pool.
+internal class CostPart(val turn: Feature.Activation.Cost?, val pool: Pool?)
+
+private val TURN_PARTS = mapOf(
+    "action" to CostPart(Feature.Activation.Cost.Action, null),
+    "bonusAction" to CostPart(Feature.Activation.Cost.BonusAction, null),
+)
+
+internal val COST_PART: Reads<CostPart> = { value, at, found ->
+    when (value) {
+        is Yaml.Mapping -> Keys.map {
+            if (has("gold")) {
+                notPlayed("gold")
+                null
+            } else {
+                val pool = required("resource", POOL)
+                notPlayed("count")
+                pool?.let { CostPart(null, it) }?.takeIf { allPlayed }
+            }
+        }(value, at, found)
+        null, is Yaml.Sequence, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing ->
+            Values.oneOf(TURN_PARTS, setOf("reaction", "slot"))(value, at, found)
+    }
+}
+
+// The part of the turn a cost takes: the one written, or none; two are not played.
+private fun turnCost(parts: List<CostPart>): Feature.Activation.Cost? {
+    val turns = parts.mapNotNull { it.turn }
+    return when (turns.size) {
+        0 -> Feature.Activation.Cost.Free
+        1 -> turns.single()
+        else -> null
+    }
+}
+
+// What the resolution's effects make together, if they make one the rules know; what spends a use of [pool].
+private fun effectOf(resolved: Resolved, unmoved: Boolean, pool: Pool?): Feature.Activation.Effect? = when (resolved) {
+    is Resolved.Save -> resolved.effect.takeUnless { unmoved }
+    is Resolved.Effects -> {
+        val leaves = resolved.leaves
+        val single = leaves.singleOrNull()
+        when {
+            unmoved -> Feature.Activation.Effect.SteadyAim.takeIf { leaves == listOf(Leaf.NextAttackAdvantage, Leaf.NoMoving) }
+            single is Leaf.Heal -> single.effect
+            single == Leaf.ExtraAction -> Feature.Activation.Effect.ExtraAction
+            else -> lastingOf(leaves, extended = pool == RAGE)
+        }
+    }
+}
+
+// Changes that last the same minutes, each in its order, then, if written last, the end of the user's Concentration;
+// [extended] turn by turn when they are a Rage.
+private fun lastingOf(leaves: List<Leaf>, extended: Boolean): Feature.Activation.Effect.Lasting? {
+    val ends = leaves.lastOrNull() == Leaf.EndConcentration
+    val lasting = (if (ends) leaves.dropLast(1) else leaves).map { leaf ->
+        when (leaf) {
+            is Leaf.Lasting -> leaf
+            is Leaf.Heal, Leaf.ExtraAction, Leaf.NextAttackAdvantage, Leaf.NoMoving, Leaf.SwapInitiative,
+            Leaf.EndConcentration,
+            -> return null
+        }
+    }
+    val minutes = lasting.map { it.minutes }.distinct().singleOrNull() ?: return null
+    return Feature.Activation.Effect.Lasting(lasting.map { it.change }, minutes, ends, extended)
+}
+
+// The pool of a barbarian's rages: what spends one is a Rage, whose duration the rules give in words alone (it lasts
+// until the end of the user's next turn unless extended), so it is known by what it spends.
+private val RAGE = Pool.of("rage")

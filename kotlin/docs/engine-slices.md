@@ -11186,3 +11186,26 @@ the three mutants was planted alone and made only these fail.
   speakers, so it is D&D's to add, with the screen that shows it (U8).
 - A save older than its content (U3) still needs a content hash, which no port carries (14.5, and `ui-slices.md`'s
   "U4 in detail", Owed).
+
+## 48. The tactics a bot may ask for (D&D track, D30, owner-approved 2026-12-07)
+
+The smart bot plays the player's own decisions with the rule system's tactics, as the old bot's `--smart` did with
+`system.tactical` and `decidePolicy`. The owner approved the seam on these terms, and it is built so:
+
+- The kernel's `GameSystem` has `open fun tactical(decision, state, dice): Option.Id?`, null by default, the shape of
+  `decidePolicy`: the answer its tactics would give to its own decision, or null where they say nothing. d6 and every
+  test system keep the default.
+- `domain/run` is unchanged. The usecase's `BoundTable` keeps the system as its tactics when it is set out from a
+  system and an adventure (its new constructor, which builds the `Game` itself, so the two cannot disagree; the app
+  sets out every table so), and `BoundSession.suggested` asks them of the system's decision the session waits on; a
+  scene's choice is the story's and gets none. A table set out from a `Game` alone, as test tables of systems without
+  tactics are, suggests nothing.
+- The driving port `SuggestAnswer(session, dice)` (`application.port.input.play`), with `SuggestAnswerService` in
+  `usecase`, answers through the new `Session.suggested(dice)`, as `AnswerDecision` does through `Session.answer`. It
+  only asks: the bot then answers through `AnswerDecision`.
+- The dice are the asker's, drawn from the bot's own seed, never the run's; nothing tactics roll is written to the
+  run's log, so a save replays without the bot.
+- Tests (`SuggestAnswerTest`, over `Fencing`, a usecase test system with tactics or without, in the salle): the
+  suggestion drawn on the asker's dice; none from a system without tactics; none for a scene's choice; answering after
+  a suggestion plays as answering without one; the session asked is left as it was. The session fakes of the bot, the
+  black box and the UI suggest nothing.

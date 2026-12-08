@@ -1,0 +1,177 @@
+package com.yonatankarp.reroll.dnd.yaml
+
+import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.dice.D20Face
+import com.yonatankarp.reroll.dnd.equipment.Armor
+import com.yonatankarp.reroll.dnd.feature.Passive
+import com.yonatankarp.reroll.dnd.formula.Amount
+import com.yonatankarp.reroll.dnd.formula.Formula
+import com.yonatankarp.reroll.dnd.rest.Rest
+
+private const val STANDING_RUN_UP = 10
+
+// A critical range starts on a d20 of 2 to 19, and darkvision reaches at least 5 feet.
+private const val LOWEST_CRITICAL = 2
+private const val HIGHEST_CRITICAL = 19
+private const val LEAST_DARKVISION = 5
+
+/**
+ * What a feature does all the time, by its `kind`, as the passives the rules play: one written passive may be several,
+ * as Advantage on two skills' checks. A passive with any piece the rules do not play, a key or a value, is left out
+ * whole, so none plays other than as written; each such piece is told. A kind the content knows of and the rules do not
+ * play is told whole.
+ */
+internal val PASSIVE: Reads<List<Passive>> = kinded(
+    mapOf(
+        "modifier" to { modifier() },
+        "savageAttacker" to { listOf(Passive.SavageAttacker) },
+        "restInspiration" to { restInspiration() },
+        "criticalRange" to { criticalRange() },
+        "seesInDarkness" to { required("feet", Values.whole(least = LEAST_DARKVISION))?.let { listOf(Passive.Darkvision(it)) } },
+        "initiativeAdvantage" to { played(Passive.InitiativeAdvantage) { notPlayedWhenTrue("allies") } },
+        "checkRescue" to { checkRescue() },
+        "extraDamage" to { sneakAttack() },
+        "bonusTactics" to { bonusTactics() },
+        "jump" to { jump() },
+        "slotRecovery" to { slotRecovery() },
+        "potentCantrip" to { listOf(Passive.PotentCantrip) },
+        "cantripRider" to { cantripRider() },
+        "martialTraining" to {
+            played(Passive.MartialTraining) {
+                notPlayedWhenTrue("ranged", "melee")
+                notPlayed("without")
+            }
+        },
+        "spellHealing" to { spellHealing() },
+        "armorTraining" to { armorTraining() },
+    ),
+    KnownKinds.passives,
+)
+
+/** Every passive of a list, in the order written, each written passive's own in its order. */
+internal val PASSIVES: Reads<List<Passive>> = { value, at, found -> Values.list(PASSIVE)(value, at, found)?.flatten() }
+
+// The one passive, once the keys [rest] reads tell nothing.
+private fun Keys.played(passive: Passive, rest: Keys.() -> Unit): List<Passive>? {
+    rest()
+    return listOf(passive).takeIf { allPlayed }
+}
+
+private fun Keys.modifier(): List<Passive>? {
+    val passives = required("modifier", PASSIVE_MODIFIER)
+    notPlayedWhenTrue("bloodied", "concentrating")
+    notPlayed("armor", "while", "whileAspect")
+    return passives.takeIf { allPlayed }
+}
+
+private val RESTS = mapOf("short" to Rest.Short, "long" to Rest.Long)
+
+private fun Keys.restInspiration(): List<Passive>? {
+    val rests = required("rests", Values.list(Values.oneOf(RESTS), atLeastOne = true))
+    notPlayedWhenTrue("allies")
+    notPlayed("count")
+    return rests?.map(Passive::InspirationAfterRest)?.takeIf { allPlayed }
+}
+
+private fun Keys.criticalRange(): List<Passive>? {
+    val from = required("from", Values.whole(least = LOWEST_CRITICAL, most = HIGHEST_CRITICAL))?.let(D20Face::of)
+    notPlayed("against", "while")
+    return from?.let { listOf(Passive.CriticalRange(it)) }?.takeIf { allPlayed }
+}
+
+private fun Keys.checkRescue(): List<Passive>? {
+    val dice = required("bonusDice", Values.dice)
+    val pool = required("resource", POOL)
+    notPlayed("dieSize", "skills")
+    // The rules keep the use when the check still fails; a rescue that spends it anyway is not played.
+    val keeps = optional("keep", Values.trueOrFalse) == true
+    if (!keeps) tellWhole("checkRescue")
+    return if (dice != null && pool != null && allPlayed) listOf(Passive.RescuedCheck(dice, pool)) else null
+}
+
+private val SNEAK_ATTACK_WHEN = mapOf("advantageOrAlly" to Unit)
+
+private fun Keys.sneakAttack(): List<Passive>? {
+    val dice = optional("dice", Values.dice)
+    val count = optional("diceCount", SCALING_KEY)
+    if (!has("dice") || !has("diceCount")) tellWhole("extraDamage")
+    required("when", Values.oneOf(SNEAK_ATTACK_WHEN, setOf("advantage", "targetHurt", "always", "natural20")))
+    notPlayed(
+        "dieSize", "bonus", "with", "type", "types", "ownTurn", "firstRound", "while", "against", "only", "whileCondition",
+        "whileAspect", "targetCondition", "oneDieOf",
+    )
+    // Extra damage on every hit, rather than once a turn, is not played.
+    if (optional("oncePerTurn", Values.trueOrFalse) != true) tellWhole("extraDamage")
+    return if (dice != null && count != null && allPlayed) listOf(Passive.SneakAttack(Amount.Rolled(dice, count))) else null
+}
+
+/** The tactics the rules let a creature take with its Bonus Action, by the content's word for each. */
+internal val TACTICS = mapOf(
+    "dash" to Tactic.Dash,
+    "disengage" to Tactic.Disengage,
+    "hide" to Tactic.Hide,
+    "dodge" to Tactic.Dodge,
+)
+
+private fun Keys.bonusTactics(): List<Passive>? {
+    val tactics = required("tactics", Values.list(Values.oneOf(TACTICS, setOf("search", "study", "help")), atLeastOne = true))
+    notPlayedWhenTrue("half", "safe")
+    notPlayed("resource", "whileCondition")
+    return tactics?.let { listOf(Passive.BonusTactics(it.toSet())) }?.takeIf { allPlayed }
+}
+
+private fun Keys.jump(): List<Passive>? {
+    // A jump by Dexterity after the usual 10-foot run-up is played; a longer or shorter one, or more feet, is not.
+    val runUp = optional("runUp", Values.whole())
+    if (runUp != null && runUp != STANDING_RUN_UP) tellWhole("runUp")
+    val byDexterity = optional("ability", Values.oneOf(mapOf("dex" to Unit))) != null
+    if (!byDexterity) tellWhole("jump")
+    notPlayed("feet", "times")
+    return listOf(Passive.JumpsByDexterity).takeIf { allPlayed }
+}
+
+private fun Keys.slotRecovery(): List<Passive>? {
+    val budget = required("levels", FORMULA)
+    val pool = required("resource", POOL)
+    return if (budget != null && pool != null && allPlayed) listOf(Passive.SlotRecovery(budget, pool)) else null
+}
+
+private fun Keys.spellHealing(): List<Passive>? {
+    val bonus = optional("bonus", FORMULA)
+    notPlayed("dice", "list")
+    // The rules add the bonus and the slot's level to a spell cast with a slot; any other healing bonus is not played.
+    val perSlot = optional("perSlot", Values.trueOrFalse) == true
+    val slot = optional("slot", Values.trueOrFalse) == true
+    if (bonus == null || !perSlot || !slot) tellWhole("spellHealing")
+    return bonus?.let { listOf(Passive.SlotHealing(it)) }?.takeIf { allPlayed }
+}
+
+/**
+ * What a cantrip rider adds: a bonus to its damage, and feet of range for each level of a class. Only a cantrip making a
+ * spell attack is ridden, so `attackOnly` changes nothing; a class's list, a flat range, a rider on a hit and effects on
+ * the caster are told, and so is a rider adding none of the two.
+ */
+private fun Keys.cantripRider(): List<Passive>? {
+    val damage = optional("damage", FORMULA)
+    val range = optional("rangePerLevel", RANGE_PER_LEVEL)
+    optional("attackOnly", Values.trueOrFalse)
+    notPlayed("list", "range", "onHit", "selfEffects")
+    if (damage == null && range == null && !has("damage") && !has("rangePerLevel")) tellWhole("cantripRider")
+    return if ((damage != null || range != null) && allPlayed) listOf(Passive.CantripRider(damage, range)) else null
+}
+
+// Feet for each level of a class, as a formula of the class's levels.
+private val RANGE_PER_LEVEL: Reads<Formula> = Keys.map {
+    val characterClass = required("class", Values.contentId)
+    val feet = required("feet", Values.whole(least = 1))
+    if (characterClass != null && feet != null) {
+        Formula(0, listOf(Formula.Term.ClassLevel(characterClass, Formula.Term.ClassLevel.Portion.Whole, feet)), null)
+    } else {
+        null
+    }
+}
+
+private fun Keys.armorTraining(): List<Passive>? {
+    val types = required("armor", Values.list(Values.oneOf(Words.armorTypes, setOf("shield")), atLeastOne = true))
+    return types?.let { listOf(Passive.ArmorTraining(it.toSet())) }?.takeIf { allPlayed }
+}

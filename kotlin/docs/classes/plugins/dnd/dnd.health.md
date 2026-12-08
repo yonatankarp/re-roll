@@ -8,7 +8,7 @@ The classes of `com.yonatankarp.reroll.dnd.health`, in `plugins/dnd`. Generated 
 classDiagram
     class `DeathSave` {
         <<sealed interface>>
-        +of(natural: Int, total: Int)$ DeathSave
+        +of(natural: D20Face, total: Int)$ DeathSave
     }
     class `DeathSave.Failures` {
         <<data>>

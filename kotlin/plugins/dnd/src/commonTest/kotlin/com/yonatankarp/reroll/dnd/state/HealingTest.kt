@@ -90,7 +90,7 @@ class HealingTest {
         val expected = "Hit Points can't go past ${Int.MAX_VALUE}"
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { creature.after(DndEvent.Healed(HERO, 6)) }.message
+        val actual = assertFailsWith<IllegalArgumentException> { creature.after(DndEvent.Healed(HERO, 6)) }.message
 
         // Then
         assertEquals(expected, actual)

@@ -57,8 +57,8 @@ class Game<
                 is Occurrence.Told -> when (val told = occurrence.event) {
                     is NarrativeEvent.EncounterEnded ->
                         GameState(state.dice, state.stack, state.story.apply(told), state.system)
-                    is NarrativeEvent.ActorDefeated, is NarrativeEvent.EncounterStarted, NarrativeEvent.GmOpportunity,
-                    NarrativeEvent.PartyDefeated,
+                    is NarrativeEvent.ActorDefeated, is NarrativeEvent.ActorDowned, is NarrativeEvent.EncounterStarted,
+                    NarrativeEvent.GmOpportunity, is NarrativeEvent.LevelGained, NarrativeEvent.PartyDefeated,
                     -> state
                 }
             }

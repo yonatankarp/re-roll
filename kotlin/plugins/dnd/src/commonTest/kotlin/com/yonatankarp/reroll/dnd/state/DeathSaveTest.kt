@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.state
 
+import com.yonatankarp.reroll.dnd.dice.face
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -11,7 +12,7 @@ class DeathSaveTest {
         val expected = aDyingHero(successes = 1)
 
         // When
-        val actual = creature.after(DndEvent.DeathSaveRolled(HERO, 10, 10))
+        val actual = creature.after(DndEvent.DeathSaveRolled(HERO, face(10), 10))
 
         // Then
         assertEquals(expected, actual)
@@ -24,7 +25,7 @@ class DeathSaveTest {
         val expected = aDyingHero(successes = 1)
 
         // When
-        val actual = creature.after(DndEvent.DeathSaveRolled(HERO, 2, 12))
+        val actual = creature.after(DndEvent.DeathSaveRolled(HERO, face(2), 12))
 
         // Then
         assertEquals(expected, actual)
@@ -37,7 +38,7 @@ class DeathSaveTest {
         val expected = aDyingHero(failures = 1)
 
         // When
-        val actual = creature.after(DndEvent.DeathSaveRolled(HERO, 12, 9))
+        val actual = creature.after(DndEvent.DeathSaveRolled(HERO, face(12), 9))
 
         // Then
         assertEquals(expected, actual)
@@ -50,7 +51,7 @@ class DeathSaveTest {
         val expected = aStableHero(failures = 1)
 
         // When
-        val actual = creature.after(DndEvent.DeathSaveRolled(HERO, 15, 15))
+        val actual = creature.after(DndEvent.DeathSaveRolled(HERO, face(15), 15))
 
         // Then
         assertEquals(expected, actual)
@@ -63,7 +64,7 @@ class DeathSaveTest {
         val expected = aDyingHero(successes = 1, failures = 2)
 
         // When
-        val actual = creature.after(DndEvent.DeathSaveRolled(HERO, 1, 25))
+        val actual = creature.after(DndEvent.DeathSaveRolled(HERO, face(1), 25))
 
         // Then
         assertEquals(expected, actual)
@@ -76,7 +77,7 @@ class DeathSaveTest {
         val expected = aHeroDeadOfFailures()
 
         // When
-        val actual = creature.after(DndEvent.DeathSaveRolled(HERO, 1, 1))
+        val actual = creature.after(DndEvent.DeathSaveRolled(HERO, face(1), 1))
 
         // Then
         assertEquals(expected, actual)
@@ -89,7 +90,7 @@ class DeathSaveTest {
         val expected = aStableHero()
 
         // When
-        val actual = creature.after(DndEvent.DeathSaveRolled(HERO, 15, 15))
+        val actual = creature.after(DndEvent.DeathSaveRolled(HERO, face(15), 15))
 
         // Then
         assertEquals(expected, actual)
@@ -102,7 +103,7 @@ class DeathSaveTest {
         val expected = hero(hp = 1)
 
         // When
-        val actual = creature.after(DndEvent.DeathSaveRolled(HERO, 20, 5))
+        val actual = creature.after(DndEvent.DeathSaveRolled(HERO, face(20), 5))
 
         // Then
         assertEquals(expected, actual)
@@ -115,7 +116,7 @@ class DeathSaveTest {
         val expected = hero(hp = 1)
 
         // When
-        val actual = creature.after(DndEvent.DeathSaveRolled(HERO, 20, 20))
+        val actual = creature.after(DndEvent.DeathSaveRolled(HERO, face(20), 20))
 
         // Then
         assertEquals(expected, actual)
@@ -128,7 +129,7 @@ class DeathSaveTest {
         val expected = hero(hp = 1)
 
         // When
-        val actual = creature.after(DndEvent.DeathSaveRolled(HERO, 20, 3))
+        val actual = creature.after(DndEvent.DeathSaveRolled(HERO, face(20), 3))
 
         // Then
         assertEquals(expected, actual)
@@ -141,7 +142,7 @@ class DeathSaveTest {
         val expected = foe(hp = 0, successes = 1)
 
         // When
-        val actual = creature.after(DndEvent.DeathSaveRolled(FOE, 15, 15))
+        val actual = creature.after(DndEvent.DeathSaveRolled(FOE, face(15), 15))
 
         // Then
         assertEquals(expected, actual)
@@ -154,7 +155,7 @@ class DeathSaveTest {
         val expected = foe(hp = 1)
 
         // When
-        val actual = creature.after(DndEvent.DeathSaveRolled(FOE, 20, 20))
+        val actual = creature.after(DndEvent.DeathSaveRolled(FOE, face(20), 20))
 
         // Then
         assertEquals(expected, actual)
@@ -167,7 +168,7 @@ class DeathSaveTest {
         val expected = aStableHero(failures = 1)
 
         // When
-        val actual = creature.after(DndEvent.DeathSaveRolled(HERO, 12, 9))
+        val actual = creature.after(DndEvent.DeathSaveRolled(HERO, face(12), 9))
 
         // Then
         assertEquals(expected, actual)
