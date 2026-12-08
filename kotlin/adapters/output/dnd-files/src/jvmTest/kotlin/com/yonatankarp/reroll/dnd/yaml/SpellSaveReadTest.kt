@@ -34,6 +34,30 @@ class SpellSaveReadTest {
     }
 
     @Test
+    fun `something a success does besides is told and the spell does not play`() {
+        // Given
+        val expected = listOf(NotPlayedYet("activation.resolution.onSuccess", "onSuccess")) to null
+
+        // When
+        val actual = aSpellCast("cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }], onSuccessDamage: none, onSuccess: [{ kind: modifier }] }").let { it.notPlayed.drop(2) to it.spell }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `nothing written for a success besides plays`() {
+        // Given
+        val expected = emptyList<NotPlayedYet>() to true
+
+        // When
+        val actual = aSpellCast("cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }], onSuccessDamage: none, onSuccess: [] }").let { it.notPlayed.drop(2) to (it.spell != null) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `no damage on a success written as such plays`() {
         // Given
         val expected = true

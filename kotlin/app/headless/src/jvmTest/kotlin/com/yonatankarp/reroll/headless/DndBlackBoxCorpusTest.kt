@@ -4,7 +4,7 @@ import com.yonatankarp.reroll.run.turn.Input
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Milestone B: the D&D black-box cases recorded from the old game, played through the black box over the D&D
+// Milestone B: the recorded D&D black-box cases, played through the black box over the D&D
 // adventures as they ship. Which cases there are is the corpus's to say. A case answering by place counts in the
 // order the player was shown, so each place picked must name the choice the recorded screen numbered there: in the
 // order the black box numbers, in the order the view draws, and as the black box answered it.

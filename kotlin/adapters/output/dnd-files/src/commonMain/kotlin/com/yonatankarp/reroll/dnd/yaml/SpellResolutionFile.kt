@@ -69,8 +69,13 @@ private fun Keys.save(): SpellResolved? {
     val dc = required("dc", Values.checked(FORMULA))
     val damage = if (has("damage")) required("damage", every(DICE_DAMAGE)) else emptyList()
     val noneOnSuccess = optional("onSuccessDamage", Values.oneOf(mapOf("none" to Unit), setOf("half", "full")))
-    notPlayed("edges", "onSuccess")
+    // shortcut: creatures that save otherwise (Sleep's elves, constructs and undead) are told and the spell plays as
+    // if they saved as any other; Sleep is the wizard pregen's, so keeping the spell from playing would refuse the
+    // pregen and every adventure offering it. Played properly with saves' edges.
+    notPlayed("edges")
     val other = tells {
+        // What a success does besides, when it does anything.
+        notPlayed("onSuccess")
         // The rules play a save against the caster's spell save DC only.
         if (dc != null && !AmountShapes.formulaOfTermAlone(dc, "spellSaveDc")) notPlayed("dc")
         notPlayedWhenTrue("advantage", "willing", "heard")

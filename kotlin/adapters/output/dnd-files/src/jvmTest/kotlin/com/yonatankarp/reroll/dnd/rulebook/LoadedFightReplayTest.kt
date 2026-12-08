@@ -35,7 +35,7 @@ private val goblinAmbush: PlayedOn by lazy {
 }
 
 // The shipped goblin ambush fights, read from its files and the SRD's and played by the script of the replays, log
-// what they log on the content the rules are tested with, which is what the old game logged.
+// what they log on the content the rules are tested with, which is what the replays recorded.
 class LoadedFightReplayTest {
     @Test
     fun `the roadside fight on normal read from the content plays as it always has`() {

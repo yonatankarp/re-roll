@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.bot
 
 import com.yonatankarp.reroll.bot.fixtures.Answering
+import com.yonatankarp.reroll.bot.fixtures.DrawingAnswers
 import com.yonatankarp.reroll.bot.fixtures.OpensTrail
 import com.yonatankarp.reroll.bot.fixtures.ReplaysTheSame
 import com.yonatankarp.reroll.bot.fixtures.SeedsAfter
@@ -28,6 +29,27 @@ class PlayingSmartTest {
         val bot = RandomBot(OpensTrail(trail, SeedsAfter("bot")), Answering, ReplaysTheSame, limit = 300, tactics = tactics)
         val dice = SeededDice(RngState.fromSeed("bot-0:bot"))
         val expected = listOf(inputs("fork-1" to "1c", "fork-2" to "2${'a' + dice.below(5)}", "fork-3" to "3${'a' + dice.below(2)}", "fork-4" to "4${'a' + dice.below(7)}"))
+
+        // When
+        val actual = bot.reported(runs = 1).runs.map { it.inputs }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the tactics draw on the bot's own dice, those of the run's seed for the bot`() {
+        // Given
+        val bot = RandomBot(OpensTrail(trail, SeedsAfter("bot")), Answering, ReplaysTheSame, limit = 300, tactics = DrawingAnswers)
+        val dice = SeededDice(RngState.fromSeed("bot-0:bot"))
+        val expected = listOf(
+            inputs(
+                "fork-1" to "1${'a' + dice.below(3)}",
+                "fork-2" to "2${'a' + dice.below(5)}",
+                "fork-3" to "3${'a' + dice.below(2)}",
+                "fork-4" to "4${'a' + dice.below(7)}",
+            ),
+        )
 
         // When
         val actual = bot.reported(runs = 1).runs.map { it.inputs }

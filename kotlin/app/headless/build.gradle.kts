@@ -28,8 +28,8 @@ kotlin {
     }
 }
 
-// The repository, whose tests/fixtures holds the d6 packs, whose plugins holds the D&D rules and adventures as they ship, whose kotlin/testing/blackbox holds the cases recorded from
-// the old game, and whose kotlin/testing/bot holds the dice its bot's runs rolled.
+// The repository, whose tests/fixtures holds the d6 packs, whose plugins holds the D&D rules and adventures as they ship, whose kotlin/testing/blackbox holds the recorded
+// black-box cases, and whose kotlin/testing/bot holds the dice its bot's runs rolled.
 val repository: File = rootDir.parentFile
 
 tasks.withType<Test> {

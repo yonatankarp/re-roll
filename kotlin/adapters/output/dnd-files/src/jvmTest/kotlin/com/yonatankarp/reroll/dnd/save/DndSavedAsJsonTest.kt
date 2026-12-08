@@ -7,14 +7,17 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // A save holding every D&D kind, written as the golden JSON committed beside these tests and read back from it.
+
+/** The JSON text with the spaces and line breaks it is laid out with left out, its fields in their order. */
+private fun String.withoutItsLayout(): String = Json.parseToJsonElement(this).toString()
 class DndSavedAsJsonTest {
     @Test
-    fun `a save holding every d&d kind is written as the golden json`() {
+    fun `a save holding every d&d kind is written as the golden json, field for field in its order`() {
         // Given
-        val expected = Json.parseToJsonElement(EVERY_KIND_AS_JSON)
+        val expected = EVERY_KIND_AS_JSON.withoutItsLayout()
 
         // When
-        val actual = Json.parseToJsonElement(dndJsonSaves.write(EVERY_KIND).text)
+        val actual = dndJsonSaves.write(EVERY_KIND).text
 
         // Then
         assertEquals(expected, actual)

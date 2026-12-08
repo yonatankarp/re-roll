@@ -15,9 +15,9 @@ import com.yonatankarp.reroll.run.turn.Input
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The smart bot on the goblin ambush at Normal, from the seeds bot-0 on, against the old smart bot on the same seeds:
-// where both draw the same character and the run turns back to the village, it answers as the old one did, answer for
-// answer; and over two hundred runs its party is defeated about as often, inside the band the old bot was held to.
+// The smart bot on the goblin ambush at Normal, from the seeds bot-0 on, against smart runs recorded on the same seeds:
+// where a run draws the recorded character and turns back to the village, it answers as recorded, answer for answer;
+// and over two hundred runs its party is defeated at most fifteen times in a hundred, the band Normal is held to here.
 class SmartBotParityTest {
     private fun smartRunsOnNormal(runs: Int): Report {
         val bot = RandomBot(
@@ -33,7 +33,7 @@ class SmartBotParityTest {
     private fun answers(vararg answers: Pair<String, String>) = answers.map { (decision, option) -> Input.Answer(decision, Option.Id(option)) }
 
     @Test
-    fun `three runs that turn back to the village answer as the old smart bot did`() {
+    fun `three runs that turn back to the village answer as recorded`() {
         // Given
         val expected = listOf(
             Seed("bot-27") to answers("dnd5.5e:chooseCharacter" to "ready:srd52:class/monk", "dnd5.5e:build:player:sheet" to "accept", "scene:road" to "1"),
@@ -50,7 +50,7 @@ class SmartBotParityTest {
     }
 
     @Test
-    fun `two hundred smart runs at normal are defeated inside the old bots band`() {
+    fun `two hundred smart runs at normal are defeated at most fifteen times in a hundred`() {
         // Given
         val band = 0.0..15.0
         val expected = true

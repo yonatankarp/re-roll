@@ -6469,3 +6469,34 @@ Mac was offline, so the owner approved the engine Mac taking them on `claude/kot
   variant is offered by its id under its name"), `SheetChoicesTest`, `SheetClassChangeTest`, `ReadyHeroTest`. Mutants:
   the option under the name (4 fail), the save writing the name (the golden write fails), no reading by name (the
   first golden fails), reading by name only (the current golden fails).
+- **Sleep's edges and what a success does besides.** A save resolution told `edges` and `onSuccess` outside
+  `tells{}`, so a spell whose success did something besides (a modifier, a condition) played as if a success did
+  nothing. `onSuccess` is now told inside `tells{}`, so such a spell does not play; an empty `onSuccess: []` tells
+  nothing. `edges` stays outside, recorded in the code as a shortcut: Sleep's edges (elves, constructs and undead save
+  otherwise) are told and the spell plays as if they saved as anyone else, because keeping Sleep from playing would
+  refuse the SRD wizard pregen and with it every adventure offering it. Playing edges properly touches the spell model,
+  casting, the judge and the tactics' threat, slice-sized work; owed. No shipped spell's play changed (the dnd-files
+  suite passes unchanged). `SpellSaveReadTest` (2). Mutant: `onSuccess` told outside `tells{}` again (1 fails).
+- **The golden save compared as text.** `DndSavedAsJsonTest`'s write test parsed both texts and compared the trees,
+  which ignores the order of an object's fields. It now compares the written text with the golden one stripped of its
+  layout only ("…written as the golden json, field for field in its order"). Mutant: the state writing its gold before
+  its actors (only this test fails).
+- **The bot's dice given to the tactics.** Nothing checked that a smart bot hands the tactics its own dice, drawn from
+  `"$seed:bot"`. `PlayingSmartTest` gains "the tactics draw on the bot's own dice, those of the run's seed for the bot",
+  with a fake `SuggestAnswer` (`DrawingAnswers`) answering with an option its given dice draw; the expected inputs are
+  drawn from `bot-0:bot`'s stream. Mutants: the tactics handed the run's seed's stream (only the new test fails); the
+  bot's own dice from the run's seed (9 fail).
+- **Rule 7's wording.** `SmartBotParityTest`, `DndBlackBoxCorpusTest`, `LoadedFightReplayTest` and
+  `app/headless/build.gradle.kts` spoke of the old game, the old bot or the old engine in test names, comments and
+  KDoc. They now speak of the runs, cases and replays as recorded. Left: the engine track's d6 tests
+  (`DiceRolledOnD6Test`, `BlackBoxCorpusTest`, `BotOnD6Test`, `BotProgramTest`, the black box's `Cases.kt`) still say
+  "old engine", "old game" or "old bot"; they are the engine track's, outside this round, and owed there.
+- **Smart parity is measured, not tested.** The step-for-step smart parity recorded through D30 (Story 108, Normal 108,
+  Hard 108 or 109 of 200 runs from `bot-0`) comes from D30c's test-only driver, which drew the character as the old list
+  of 18 would and was not kept. No test guards those counts: a change that broke parity on those seeds would pass
+  `check`. What is tested is `SmartBotParityTest`: three recorded runs that turn back to the village answer as recorded,
+  and 200 smart runs at Normal are defeated at most 15 times in 100. A cheap deterministic replacement would need the
+  driver's character draw kept as a fixture; owed, not taken here.
+- **Owed, not taken: file sizes.** Rule 4's few hundred lines are overrun by `DndSystem.kt` (680 lines),
+  `CharacterBuild.kt` (563) and `Judge.kt` (504) in `plugins/dnd`. Splitting them is a refactor with no behaviour
+  change; left for its own commit so this round's diffs stay readable.
