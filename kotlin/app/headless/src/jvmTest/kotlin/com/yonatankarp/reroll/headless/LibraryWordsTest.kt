@@ -12,13 +12,15 @@ import kotlin.test.assertEquals
 // A goblin ambush played under D&D shows each action's small print with the rules text its content prints: a spell's
 // after its numbers, and a feature's after its own.
 class LibraryWordsTest {
-    // The hero's first turn of the fight, the pregen [pregen] chosen and the first way taken at the road and at the fight.
+    // The hero's first turn of the fight, the pregen [pregen] chosen and the first way taken at the road. Before this
+    // turn the rules also offer Alert's Initiative Swap, which is not played yet and is owed to the Alert slice, so the
+    // fight goes straight to the hero's turn here.
     private fun firstTurnOf(pregen: String): Session {
         val started = when (val run = StartRunService(dndAdventures(repository, listOf(DND_PLUGINS)), NumberedSeeds("p1"))(PluginId.of("goblin-ambush"), emptyMap())) {
             is Started.Playing -> run.session
             is Started.Refused -> error("Refused: ${run.issues}")
         }
-        return listOf("srd52:pregen/$pregen", "0", "0").fold(started) { session, option ->
+        return listOf("srd52:pregen/$pregen", "0").fold(started) { session, option ->
             when (val answered = session.answer(Option.Id(option))) {
                 is Answered.Next -> answered.session
                 is Answered.Refused -> error("Refused: ${answered.reason}")
