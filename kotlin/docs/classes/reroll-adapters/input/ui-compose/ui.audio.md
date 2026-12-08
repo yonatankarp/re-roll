@@ -98,6 +98,10 @@ classDiagram
     class `Layer.Tone.Wave.Triangle` {
         +at(arg0: Double) Double
     }
+    class `LineSpeaker` {
+        +close() Unit
+        +feed(fill: Function1#lt;Int, FloatArray#gt;) Unit
+    }
     class `Mixer` {
         +duck(bus: Bus, ducked: Boolean) Unit
         +fadeOut(voice: Mixer.Voice, seconds: Float) Unit
@@ -208,6 +212,7 @@ classDiagram
     `OggOpus` <|.. `OggOpus.Refused`
     `Source` <|.. `OpusSource`
     `Source` <|.. `Soundscape`
+    `Speaker` <|.. `LineSpeaker`
     `Accompaniment` --> `Mixer.Voice` : music, narrator, soundscape
     `Accompaniment` --> `Mixer` : mixer
     `Accompaniment` --> `Mood` : mood

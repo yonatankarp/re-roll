@@ -1828,6 +1828,70 @@ The test counts in "Tests" above are as of `ad80bcd`. This round adds, by class:
 - `SettingsTest` (4), new.
 - `AccompaniedTest` (1) and `SystemSchemeTest` (2), both new.
 
+#### U5 second fix round
+
+The validator's second look, at `165d350`, confirmed the first round's six fixes and found four more, with five
+further notes. What changed:
+
+- **Tags of any size are read.** The 64 KiB cap held the head and tags too, so a sound whose tags carry a cover
+  picture was refused as not Opus. Only audio packets are capped now. The head and the tags may be as long as the
+  most the game reads of any one file, 16 MiB. Test: `OggDemuxerTest`'s "tags longer than any audio packet, as a cover
+  picture makes them, are read past to the sound", over tags of 100,000 bytes laid on pages by `withTagsOf`.
+- **The speakers stop feeding a line that fails quietly.** Java's line can take less than a block, or nothing,
+  without throwing, when its device fails or stops. The feed ignored that and mixed as fast as the processor allowed.
+  A write that takes less than a whole block now ends the feed and lets the line go. `LineSpeaker` takes the write and
+  the release as functions, so a test can stand in for the line. Test: `LineSpeakerTest`'s "a line that takes less
+  than a whole block is fed no more and let go", with `ShortLine`.
+- **The desktop's preferences are kept by `PreferencesKeeper`**, out of `main`. It holds what the player chose and
+  what the window was made, writes them half a second after they stop changing, and writes them once more as the
+  game is left. A write already under way when the game is left finishes first, and none starts after. The window's
+  size comes from **`ScreenRoom`**: it opens within the screen's room, and on a screen smaller than 360 by 480 the
+  screen wins, both for the opening size and for the least the window may be made. Every way out (closing the window,
+  ⌘Q, Quit after asking, and the update's hand-over) goes through the keeper's `quit`. Tests:
+  - `PreferencesKeeperTest` (4): only the last of several changes is written once they settle, with the window kept;
+    the window's size is held within its least; quitting writes before the game is left and nothing after; and a
+    write held halfway finishes before the quit's write, which lands last.
+  - `ScreenRoomTest` (4): a kept size cut to a smaller screen, the first opening, the least on a large screen, and
+    a screen smaller than the least window.
+- **The tablet bar is tested.** `SettingsTest`'s "on a tablet the bar keeps sound and about and has no settings
+  button".
+- **Writes are checked to be whole.** The test that compared the file's key is replaced: `PreferencesFileTest`'s
+  "preferences read while others are written are always the old or the new, never none or half of one" reads the
+  file over and over while 2,000 writes go on. Writing into the file in place lets it read a missing or half-written
+  file.
+- **Sounds over a mebibyte are read whole**: `OggDemuxerTest`'s "a sound of more than a mebibyte is read whole" (tags
+  of 1,200,000 bytes), which fails with the checking bound's per-byte term dropped.
+- **A granule position inside the pre-skip gives no frames**: `OggDamageTest`'s "a granule position inside the pre
+  skip is heard as nothing" (granule 100, pre-skip 312).
+- **The bar's drawers are one at a time** (`BarDrawer`), and none stays open once the window is made a width whose
+  bar has other buttons. Narrowing or widening the window no longer carries the phone's Settings onto the desktop bar.
+  Test: `SettingsTest`'s "settings open on a phone close as the window is widened and sound then opens alone", which
+  widens the window the game is told it is in (`StretchedWindow`).
+
+Each new test was seen to fail with its defect planted, each alone (14 defects, all caught):
+- the head and tags held to the audio cap;
+- the checking bound's per-byte term dropped;
+- the granule guard at nought;
+- a short write ignored, which spins the feed (the test fails it from a separate thread within five seconds, since
+  the spinning feed would not hear an interruption);
+- the drawer kept across widths;
+- the tablet put on the phone's bar;
+- the window dropped from a change chosen;
+- the moment of settling skipped;
+- the quit's write left out;
+- the quit's write not waiting for one under way;
+- a write let through after the quit;
+- the screen's room not capping the opening size;
+- the least size held over a small screen;
+- a write made in place.
+
+This round adds, by class:
+- `OggDemuxerTest` +2.
+- `OggDamageTest` +1.
+- `SettingsTest` +2.
+- `LineSpeakerTest` (1), `PreferencesKeeperTest` (4) and `ScreenRoomTest` (4), all new.
+- `PreferencesFileTest`: one test replaced.
+
 ### U6. Installers and updates for the three desktop systems
 
 - **Scope**: Compose's packaging (decision 14) on a CI matrix of macOS, Windows and Linux runners (hosted only), on

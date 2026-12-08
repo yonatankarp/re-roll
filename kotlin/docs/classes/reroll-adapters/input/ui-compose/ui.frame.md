@@ -6,6 +6,12 @@ The classes of `com.yonatankarp.reroll.ui.frame`, in `reroll-adapters/input/ui-c
 
 ```mermaid
 classDiagram
+    class `BarDrawer` {
+        <<enum>>
+        About
+        Sound
+        Settings
+    }
     class `Notice` {
         <<data>>
         +details: List#lt;String#gt;

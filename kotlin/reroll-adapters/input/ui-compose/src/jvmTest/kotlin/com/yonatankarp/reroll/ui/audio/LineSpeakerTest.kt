@@ -4,8 +4,9 @@ import org.junit.jupiter.api.Timeout
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The desktop's speakers when the line under them fails without throwing.
-@Timeout(5)
+// The desktop's speakers when the line under them fails without throwing. A feed that never stops is failed from
+// beside it, since it would not hear an interruption.
+@Timeout(value = 5, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
 class LineSpeakerTest {
     @Test
     fun `a line that takes less than a whole block is fed no more and let go`() {
