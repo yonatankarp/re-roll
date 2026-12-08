@@ -60,7 +60,15 @@ private fun List<CharacterClass.Choice>.thenAsked(taken: List<CharacterBuild.Ans
             -> emptyList()
         }
     }
-    val variants = filterIsInstance<CharacterClass.Choice.Variant>().flatMap { choice ->
+    val variants = mapNotNull { choice ->
+        when (choice) {
+            is CharacterClass.Choice.Variant -> choice
+            CharacterClass.Choice.Subclass, is CharacterClass.Choice.Cantrips, is CharacterClass.Choice.Spells,
+            is CharacterClass.Choice.Skills, is CharacterClass.Choice.Expertise, is CharacterClass.Choice.WeaponMastery,
+            is CharacterClass.Choice.FightingStyle, is CharacterClass.Choice.Invocations, is CharacterClass.Choice.SpellsFrom,
+            -> null
+        }
+    }.flatMap { choice ->
         taken.flatMap { answer ->
             when (answer) {
                 is CharacterBuild.Answer.Variant -> choice.asks[answer.variant].orEmpty()

@@ -48,7 +48,7 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
         is DndEvent.OncePerTurnUsed, is DndEvent.ResourceRestored, is DndEvent.RestFinished, is DndEvent.SurpriseSet,
         is DndEvent.InspirationSpent, is DndEvent.CombatStarted, is DndEvent.SquaresSeen,
         is DndEvent.DamageShareLowered, is DndEvent.Moved, is DndEvent.WeaponThrown, is DndEvent.ItemPickedUp,
-        DndEvent.CombatEnded, DndEvent.TurnAdvanced,
+        DndEvent.CombatEnded, DndEvent.TurnAdvanced, is DndEvent.InitiativeSwapped,
         -> null
     }
 

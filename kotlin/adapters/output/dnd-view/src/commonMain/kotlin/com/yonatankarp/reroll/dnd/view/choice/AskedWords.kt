@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.GearChoice
+import com.yonatankarp.reroll.dnd.system.InitiativeSwap
 import com.yonatankarp.reroll.dnd.system.LevelChoice
 import com.yonatankarp.reroll.dnd.system.MakeHero
 import com.yonatankarp.reroll.dnd.system.MissedAttack
@@ -51,6 +52,9 @@ internal class AskedWords(private val names: Names, private val state: DndState)
 
     fun of(resume: MissedAttack): Map<Option.Id, String> =
         worded(resume.options, listOf("Reroll with Heroic Inspiration", "Keep the miss"))
+
+    fun of(resume: InitiativeSwap): Map<Option.Id, String> =
+        worded(resume.options, listOf("Keep your place") + resume.allies.map { "Swap with ${names.of(it, state)}" })
 
     fun of(resume: MoveTo): Map<Option.Id, String> =
         worded(resume.options, resume.walks.map(::walk) + "Stay where you are")

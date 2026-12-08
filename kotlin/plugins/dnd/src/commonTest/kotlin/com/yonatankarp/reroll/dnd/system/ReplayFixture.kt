@@ -144,6 +144,7 @@ private fun written(occurrence: Occurrence<DndEvent>): String? = when (occurrenc
         is DndEvent.Healed -> "healed ${event.actor.value} ${event.amount}"
         is DndEvent.DeathSaveRolled -> "death save ${event.actor.value} ${event.counts}"
         DndEvent.TurnAdvanced -> "turn passes"
+        is DndEvent.InitiativeSwapped -> "swapped ${event.actor.value} ${event.ally.value}"
         DndEvent.CombatEnded -> "fight over"
         is DndEvent.TreasureFound -> "treasure"
         is DndEvent.BudgetSpent -> "spent ${event.actor.value} ${event.part.name.replaceFirstChar(Char::lowercase)}"

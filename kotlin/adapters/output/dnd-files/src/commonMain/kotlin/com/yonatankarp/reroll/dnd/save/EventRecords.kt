@@ -108,6 +108,8 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             Kinded("itemPickedUp", fieldsOf("actor" to event.actor.value.stored, "place" to event.place.stored).fields)
         DndEvent.CombatEnded -> Kinded("combatEnded", fieldsOf().fields)
         DndEvent.TurnAdvanced -> Kinded("turnAdvanced", fieldsOf().fields)
+        is DndEvent.InitiativeSwapped ->
+            Kinded("initiativeSwapped", fieldsOf("actor" to event.actor.value.stored, "ally" to event.ally.value.stored).fields)
         is DndEvent.RollReported -> Kinded(
             "rollReported",
             fieldsOf(
@@ -228,6 +230,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         "itemPickedUp" to { fields -> DndEvent.ItemPickedUp(fields.actor(), fields.whole("place")) },
         "combatEnded" to { _ -> DndEvent.CombatEnded },
         "turnAdvanced" to { _ -> DndEvent.TurnAdvanced },
+        "initiativeSwapped" to { fields -> DndEvent.InitiativeSwapped(fields.actor(), fields.value("ally", ::ActorId)) },
         "rollReported" to { fields ->
             DndEvent.RollReported(
                 fields.actor(), D20Face.of(fields.whole("natural")), fields.whole("total"),

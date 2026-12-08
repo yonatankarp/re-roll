@@ -71,6 +71,7 @@ class DndState(
         is DndEvent.DamageShareLowered -> copy(combat = combat?.sharing(event.share))
         is DndEvent.CombatEnded -> ended()
         is DndEvent.TurnAdvanced -> combat?.let(::advanced) ?: this
+        is DndEvent.InitiativeSwapped -> copy(combat = combat?.swapped(event.actor, event.ally))
         is DndEvent.Moved -> copy(combat = combat?.movedTo(event.actor, event.to, event.feet))
         is DndEvent.WeaponThrown -> copy(
             actors = actors.values.map { if (it.id == event.by) it.without(event.item) else it },

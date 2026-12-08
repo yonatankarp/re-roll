@@ -73,12 +73,17 @@ class DndSystem(private val rulebook: Rulebook) :
         return CheckResult(FAILURE, rolled.events + Occurrence.Told(NarrativeEvent.GmOpportunity))
     }
 
+    /** The fight starts, and the player is then asked whether to swap Initiative with an ally, if it may. */
     override fun startEncounter(
         encounter: DndEncounter,
         options: Encounter.Options,
         state: DndState,
         dice: Dice,
-    ): Result = state.revealing(SystemResult(events = startFight(encounter, options, state, rulebook, dice)), rulebook)
+    ): Result {
+        val started = startFight(encounter, options, state, rulebook, dice)
+        val swap = state.initiativeSwap()?.let { listOf(Next.Ask(it)) }.orEmpty()
+        return state.revealing(SystemResult(events = started, next = swap), rulebook)
+    }
 
     /** Each step ends by revealing what the party sees once its events land, so the fog lifts as it happens. */
     override fun runFrame(frame: DndFrame, state: DndState, dice: Dice): Result =
@@ -282,6 +287,9 @@ class DndSystem(private val rulebook: Rulebook) :
                 state.actors[frame.target]?.openingsSpent().orEmpty()
             SystemResult(events = spent.map { Occurrence.Own(it) })
         }
+        is DndFrame.SwapInitiative ->
+            SystemResult(events = listOf(Occurrence.Own(DndEvent.InitiativeSwapped(frame.actor, frame.ally))))
+        DndFrame.KeepPlace -> SystemResult()
         is DndFrame.MasteryHit -> {
             val played = state.masteryHit(frame.attacker, frame.action, frame.target, frame.dealt, rulebook, dice)
             SystemResult(events = played.events.map { Occurrence.Own(it) }, next = played.next.map { Next.Run(it) })
@@ -375,7 +383,7 @@ class DndSystem(private val rulebook: Rulebook) :
      * The choice of character is never the policy's: only the player makes it. On the hero's sheet it begins the
      * adventure as the sheet stands, a sound build as offered. A monster plays its turn and its moves
      * by the monsters' rules ([monsterTurn], [monsterMove]); a party member, the player too when a bot plays it, by the
-     * party's ([partyTurn], [partyMove]). A miss is kept or rerolled as first offered. After a find it puts on what
+     * party's ([partyTurn], [partyMove]). A miss is kept or rerolled as first offered, and Initiative kept rather than swapped. After a find it puts on what
      * makes its character better, and at a shop it leaves; in a Short Rest it spends Hit Dice while hurt, then changes
      * gear when that makes its character better. Going up a level, it makes each pick as a companion makes it.
      * The policy draws no dice in a fight.
@@ -389,6 +397,7 @@ class DndSystem(private val rulebook: Rulebook) :
             is TurnOf -> (if (monster) state.monsterTurn(asked, rulebook) else state.partyTurn(asked, rulebook)).option.id
             is MoveTo -> if (monster) state.monsterMove(asked, rulebook) else state.partyMove(asked, rulebook)
             is MissedAttack -> asked.options.first().id
+            is InitiativeSwap -> asked.options.first().id
             is PickTargets -> state.pickPolicy(asked, rulebook)
             is AimArea -> state.aimPolicy(asked, rulebook)
             is GearChoice -> gearPolicy(asked, state, rulebook)
@@ -400,7 +409,7 @@ class DndSystem(private val rulebook: Rulebook) :
 
     /**
      * The policy's answer to [decision] where it plays well enough to stand in for the player, as a bot that plays
-     * sensibly asks it to: the turns and moves of a fight, where an attack goes, a missed attack, the hero's sheet,
+     * sensibly asks it to: the turns and moves of a fight, where an attack goes, a missed attack, swapping Initiative, the hero's sheet,
      * going up a level, the gear after a find and a Short Rest. None for the choice of character, which the policy
      * never makes, nor a shop, where it would only ever leave: those stay the player's.
      */
@@ -410,7 +419,7 @@ class DndSystem(private val rulebook: Rulebook) :
     /** Whether [decision] is one the policy answers when asked for its tactics. */
     internal fun isTactical(decision: Decision<DndFrame, DndResume>): Boolean = when (decision.resume) {
         is ChooseCharacter, is ShopChoice -> false
-        is MakeHero, is TurnOf, is MoveTo, is MissedAttack, is PickTargets, is AimArea, is GearChoice, is ShortRestChoice,
+        is MakeHero, is TurnOf, is MoveTo, is MissedAttack, is InitiativeSwap, is PickTargets, is AimArea, is GearChoice, is ShortRestChoice,
         is LevelChoice,
         -> true
     }

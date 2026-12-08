@@ -5,35 +5,64 @@ import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 
 /**
- * A way of using a feature on a turn, as the rules play it: what it costs (the action, the Bonus Action or neither,
- * and a use of a pool), its label, whom it reaches and what it does. An activation with any piece the rules do not play
- * is left out whole, and each piece told; so is one whose effects make none of the uses the rules know: healing, healing
- * shared out, damage on a failed save, one more action, or Steady Aim's Advantage and standing still before moving.
+ * A way of using a feature, as the rules play it: on a turn, with what it costs (the action, the Bonus Action or
+ * neither, and a use of a pool), its label, whom it reaches and what it does; or, right after Initiative is rolled at
+ * no cost, swapping Initiative with an ally, as Alert's. An activation with any piece the rules do not play is left out
+ * whole, and each piece told; so is one whose effects make none of the uses the rules know: healing, healing shared
+ * out, damage on a failed save, one more action, or Steady Aim's Advantage and standing still before moving. Any other
+ * trigger is told.
  */
-internal val ACTIVATION: Reads<Feature.Activation> = Keys.map {
+internal val ACTIVATION: Reads<UsedFeature> = Keys.map {
+    val atInitiative = written("trigger").isAtInitiative()
+    if (atInitiative) required("trigger", ANYTHING) else notPlayed("trigger")
     val cost = required("cost", Values.list(COST_PART))
     val unmoved = optional("unmoved", Values.trueOrFalse) == true
     val label = optional("label", Values.words)
     val reaches = required("targeting", REACH)
     val resolved = required("resolution", RESOLUTION)
     notPlayed(
-        "trigger", "carrying", "minSlot", "whileIn", "afterAction", "beforeAction", "afterBonusAction", "afterCast",
+        "carrying", "minSlot", "whileIn", "afterAction", "beforeAction", "afterBonusAction", "afterCast",
         "bloodied", "oncePerTurn", "withShield", "weaponDie", "withExtraAttack", "weaponDamage", "emptyHanded", "withAttack",
         "endsAffliction", "oneTarget", "transfers", "keepsHidden", "selfEffects", "alsoSelf", "alsoAllies", "dismisses",
         "teleportAfter", "userEffects", "while", "whileAspect", "outOfCombat", "projectiles", "distinct", "minLevel",
         "afterTargets", "afterUse", "anchor", "growsBy", "siphon", "remark", "area", "areas", "shapes", "table",
     )
+    if (atInitiative) return@map swapping(cost, reaches, resolved)
     val turn = cost?.let(::turnCost)
     val pools = cost.orEmpty().mapNotNull { it.pool }
     if (cost != null && (turn == null || pools.size > 1)) notPlayed("cost")
     val effect = resolved?.let { effectOf(it, unmoved) }
     if (resolved != null && effect == null) notPlayed("resolution")
     if (turn != null && reaches != null && effect != null && allPlayed) {
-        Feature.Activation(turn, pools.singleOrNull(), effect, label, reaches)
+        UsedFeature.OnTurn(Feature.Activation(turn, pools.singleOrNull(), effect, label, reaches))
     } else {
         null
     }
 }
+
+/** A way of using a feature the rules play: on a turn, or swapping Initiative right after it is rolled. */
+internal sealed interface UsedFeature {
+    class OnTurn(val activation: Feature.Activation) : UsedFeature
+
+    data object SwapsInitiative : UsedFeature
+}
+
+// Right after Initiative is rolled, at no cost, on the one using it, nothing but swapping Initiative is played; any
+// other activation then is told by its trigger.
+private fun Keys.swapping(cost: List<CostPart>?, reaches: Feature.Activation.Reach?, resolved: Resolved?): UsedFeature? {
+    val swaps = resolved is Resolved.Effects && resolved.leaves == listOf(Leaf.SwapInitiative)
+    if (cost != emptyList<CostPart>() || reaches != Feature.Activation.Reach.Itself || !swaps) tellAt("trigger", "trigger")
+    return UsedFeature.SwapsInitiative.takeIf { allPlayed }
+}
+
+// Whether a trigger is right after Initiative is rolled and nothing else.
+private fun Yaml?.isAtInitiative(): Boolean = when (this) {
+    is Yaml.Mapping -> entries == listOf("initiative" to Yaml.TrueOrFalse(true))
+    null, is Yaml.Sequence, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> false
+}
+
+// Any value at all, read as written.
+private val ANYTHING: Reads<Unit> = { _, _, _ -> Unit }
 
 // One part of what an activation costs: a part of the turn, or a use of a pool.
 internal class CostPart(val turn: Feature.Activation.Cost?, val pool: Pool?)

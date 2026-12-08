@@ -347,6 +347,9 @@ sealed interface DndEvent : SystemEvent {
     /** The turn passed to the next in the order who is neither dead nor Stable, a new round when it came round. */
     data object TurnAdvanced : DndEvent
 
+    /** [actor] and [ally] traded places in the Initiative order, as Alert's Initiative Swap lets them. */
+    data class InitiativeSwapped(val actor: ActorId, val ally: ActorId) : DndEvent
+
     /**
      * The [actor] rolled a d20 for the log: [natural] is the die that counted, [total] that with its bonus, and
      * [against] what it was rolled against. It changes nothing.

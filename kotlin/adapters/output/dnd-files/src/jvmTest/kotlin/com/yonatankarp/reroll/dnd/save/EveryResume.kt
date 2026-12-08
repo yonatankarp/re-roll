@@ -37,6 +37,7 @@ import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
 import com.yonatankarp.reroll.dnd.system.LevelChoice
+import com.yonatankarp.reroll.dnd.system.InitiativeSwap
 import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.PickTargets
@@ -148,8 +149,8 @@ private fun anAim(caught: List<ActorId>) = AimArea(
     PLAYER, MAGIC_MISSILE.id, FIRST_LEVEL, listOf(AimArea.Aim(Square(4, 4), caught), AimArea.Aim(Square(5, 4), emptyList())),
 )
 
-/** Every question the rules ask, and every alternative one holds. */
-val EVERY_RESUME: List<DndResume> = listOf(
+// Every question the rules asked when the first golden save was written.
+private val RESUMES_FIRST_SAVED: List<DndResume> = listOf(
     GearChoice(
         THE_GEAR_STEP,
         listOf(GearChoice.Change.Equip(srdItem("shortbow"), "Shortbow"), GearChoice.Change.Stow(srdItem("shield"), "Shield")),
@@ -181,7 +182,11 @@ val EVERY_RESUME: List<DndResume> = listOf(
     PickTargets(PLAYER, Picking.OfFeature(SECOND_WIND.id, 1, "Second Wind"), emptyList(), 1, false, emptyList()),
     MissedAttack(PLAYER, A_DAGGER, THE_GOBLIN),
     MissedAttack(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), THE_GOBLIN, withoutModifier = true, slot = FIRST_LEVEL),
-) + RESUMES_ASKED_SINCE
+)
+
+/** Every question the rules ask, then those added since the first golden save, and every alternative one holds. */
+val EVERY_RESUME: List<DndResume> =
+    RESUMES_FIRST_SAVED + InitiativeSwap(PLAYER, listOf(THE_ROGUE, THE_GOBLIN)) + RESUMES_ASKED_SINCE
 
 /** Every effect a story can make the rules do, and every alternative one holds. */
 val EVERY_EFFECT_OF_A_STORY: List<DndEffect> = listOf(
@@ -198,5 +203,4 @@ val EVERY_EFFECT_OF_A_STORY: List<DndEffect> = listOf(
 )
 
 /** Every question as the first golden save held them, when an area's squares kept only words for whom they caught. */
-val EVERY_RESUME_AS_FIRST_SAVED: List<DndResume> =
-    EVERY_RESUME.filterNot { it in RESUMES_ASKED_SINCE }.map { if (it == AIMED) anAim(emptyList()) else it }
+val EVERY_RESUME_AS_FIRST_SAVED: List<DndResume> = RESUMES_FIRST_SAVED.map { if (it == AIMED) anAim(emptyList()) else it }

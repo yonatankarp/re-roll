@@ -8,7 +8,9 @@ import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
 import com.yonatankarp.reroll.dnd.spellcasting.SLEEP
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.decision.Decision
+import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.decision.Option
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -31,6 +33,7 @@ class TacticalTest {
             asked(TurnOf(ActorId.PLAYER, listOf(TurnChoice.Pass))) to true,
             asked(MoveTo(ActorId.PLAYER, emptyList())) to true,
             asked(MissedAttack(ActorId.PLAYER, KnownAction.Id.UnarmedStrike, goblin)) to true,
+            asked(InitiativeSwap(ActorId.PLAYER, listOf(ActorId("companion-1")))) to true,
             asked(PickTargets(ActorId.PLAYER, Picking.OfSpell(MAGIC_MISSILE.id, null), listOf(PickTargets.Candidate(goblin, 10)), 3, true, emptyList())) to true,
             asked(AimArea(ActorId.PLAYER, SLEEP.id, null, emptyList())) to true,
             aRunAs(SRD_FIGHTER).gearAtRestAsked() to true,
@@ -55,6 +58,23 @@ class TacticalTest {
 
         // When
         val actual = THE_RULES_WITH_COMPANIONS.tactical(sheet, aNewRun(THE_RULES_WITH_COMPANIONS), noDice())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `asked for its tactics on alert's question as a fight starts the policy keeps the hero's place`() {
+        // Given
+        val party = DndState(listOf(thePlayer(SRD_FIGHTER), aCompanion(ActorId("companion-1"))))
+        val swap = THE_RULES.startEncounter(ROADSIDE_FIGHT, NO_WAY_OUT, party, seeded("start-0")).next.single()
+        val expected = Option.Id("decline")
+
+        // When
+        val actual = when (swap) {
+            is Next.Ask -> THE_RULES.tactical(swap.decision, party, noDice())
+            is Next.Run -> null
+        }
 
         // Then
         assertEquals(expected, actual)

@@ -46,7 +46,7 @@ val SKILLED = Feat(
 
 /** Alert: the proficiency bonus added to Initiative. */
 val ALERT =
-    Feat(featId("alert"), Feature(featureId("alert"), "Alert", listOf(Passive.ProficiencyToInitiative), null, emptyList()))
+    Feat(featId("alert"), Feature(featureId("alert"), "Alert", listOf(Passive.ProficiencyToInitiative, Passive.InitiativeSwap), null, emptyList()))
 
 /** The origin feats, in the content's order: those a human's Versatile is chosen among. */
 val ORIGIN_FEATS = listOf(ALERT, MAGIC_INITIATE_CLERIC, MAGIC_INITIATE_DRUID, MAGIC_INITIATE_WIZARD, SAVAGE_ATTACKER, SKILLED)

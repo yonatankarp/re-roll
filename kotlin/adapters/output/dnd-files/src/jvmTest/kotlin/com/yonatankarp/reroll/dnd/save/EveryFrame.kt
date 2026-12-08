@@ -67,8 +67,8 @@ val THE_GEAR_STEP = DndFrame.GearStep(1, Coins.of(300), listOf(srdItem("shortbow
 
 val THE_SHOP_STEP = DndFrame.ShopStep(2, A_SHOP)
 
-/** Every step the rules run, in the order they are declared, and every alternative one holds. */
-val EVERY_FRAME: List<DndFrame> = listOf(
+/** Every step the rules ran when the first golden save was written, in the order they are declared. */
+val EVERY_FRAME_AS_FIRST_SAVED: List<DndFrame> = listOf(
     DndFrame.CharacterChosen(SRD_CLERIC),
     DndFrame.StartSheet(CLERIC),
     DndFrame.StartSheet(null),
@@ -120,3 +120,7 @@ val EVERY_FRAME: List<DndFrame> = listOf(
     DndFrame.AdvanceParty,
     DndFrame.BuildStep(PLAYER, listOf(skills(Skill.Insight)) + A_WOOD_ELF_THIEF.levels.flatMap { it.answers }),
 )
+
+/** Every step the rules run, then those added since, and every alternative one holds. */
+val EVERY_FRAME: List<DndFrame> =
+    EVERY_FRAME_AS_FIRST_SAVED + listOf(DndFrame.SwapInitiative(PLAYER, THE_ROGUE), DndFrame.KeepPlace)

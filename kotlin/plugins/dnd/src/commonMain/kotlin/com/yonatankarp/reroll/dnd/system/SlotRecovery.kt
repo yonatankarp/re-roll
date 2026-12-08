@@ -42,7 +42,7 @@ private val Passive.slotRecovery: Passive.SlotRecovery?
         is Passive.Resistance, is Passive.SpeedBonus, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
         is Passive.SneakAttack, is Passive.BonusTactics, is Passive.CheckBonus, is Passive.SlotHealing,
         is Passive.PreparedSpells, is Passive.ArmorTraining, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
-        Passive.TwoWeaponFighting, Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.JumpsByDexterity,
+        Passive.TwoWeaponFighting, Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.InitiativeSwap, Passive.JumpsByDexterity,
         Passive.ClimbSpeed, Passive.PotentCantrip, Passive.MartialTraining,
         -> null
     }

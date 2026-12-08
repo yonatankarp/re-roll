@@ -2318,6 +2318,20 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "dnd5.5e:swapInitiative",
+                        "actor": "player",
+                        "ally": "ally"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:keepPlace"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "waiting",
                         "decision": {
                             "id": "asked-0",
@@ -6032,6 +6046,31 @@
                                 }
                             ],
                             "resume": {
+                                "kind": "dnd5.5e:initiativeSwap",
+                                "actor": "player",
+                                "allies": [
+                                    "ally",
+                                    "rearguard:goblin-warrior-1"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-24",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
                                 "kind": "dnd5.5e:levelChoice",
                                 "actor": "player",
                                 "answered": [
@@ -6071,7 +6110,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-24",
+                            "id": "asked-25",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -6116,7 +6155,7 @@
                     "frame": {
                         "kind": "waiting",
                         "decision": {
-                            "id": "asked-25",
+                            "id": "asked-26",
                             "actor": "player",
                             "prompt": "What now?",
                             "options": [
@@ -7113,6 +7152,11 @@
                             "spell": "srd52:spell/guiding-bolt"
                         }
                     }
+                },
+                {
+                    "kind": "dnd5.5e:initiativeSwapped",
+                    "actor": "player",
+                    "ally": "ally"
                 }
             ]
         }

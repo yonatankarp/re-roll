@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
+import com.yonatankarp.reroll.dnd.system.InitiativeSwap
 import com.yonatankarp.reroll.dnd.system.LevelChoice
 import com.yonatankarp.reroll.dnd.system.MakeHero
 import com.yonatankarp.reroll.dnd.system.MissedAttack
@@ -51,7 +52,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
                     },
                 ),
             )
-            is ChooseCharacter, is GearChoice, is MakeHero, is MissedAttack, is MoveTo, is PickTargets,
+            is ChooseCharacter, is GearChoice, is MakeHero, is MissedAttack, is InitiativeSwap, is MoveTo, is PickTargets,
             is ShortRestChoice, is AimArea,
             -> plain(options)
         }
@@ -69,6 +70,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
             is LevelChoice -> asked.of(resume)
             is MakeHero -> asked.of(resume)
             is MissedAttack -> asked.of(resume)
+            is InitiativeSwap -> asked.of(resume)
             is MoveTo -> asked.of(resume)
             is PickTargets -> asked.of(resume)
             is ShopChoice -> asked.of(resume)

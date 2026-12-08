@@ -146,6 +146,9 @@ classDiagram
     class `Passive.InitiativeAdvantage` {
         <<data object>>
     }
+    class `Passive.InitiativeSwap` {
+        <<data object>>
+    }
     class `Passive.InspirationAfterRest` {
         <<data>>
         +rest: Rest
@@ -223,6 +226,7 @@ classDiagram
     `Passive` <|.. `Passive.Darkvision`
     `Passive` <|.. `Passive.HitPointPerLevel`
     `Passive` <|.. `Passive.InitiativeAdvantage`
+    `Passive` <|.. `Passive.InitiativeSwap`
     `Passive` <|.. `Passive.InspirationAfterRest`
     `Passive` <|.. `Passive.JumpsByDexterity`
     `Passive` <|.. `Passive.MartialTraining`

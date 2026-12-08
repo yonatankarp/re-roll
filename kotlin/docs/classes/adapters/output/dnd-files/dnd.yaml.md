@@ -250,6 +250,9 @@ classDiagram
     class `Leaf.NoMoving` {
         <<data object>>
     }
+    class `Leaf.SwapInitiative` {
+        <<data object>>
+    }
     class `MonsterEntry` {
         +id: ContentId
         +monster: Monster?
@@ -461,6 +464,15 @@ classDiagram
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
     }
+    class `UsedFeature` {
+        <<sealed interface>>
+    }
+    class `UsedFeature.OnTurn` {
+        +activation: Feature.Activation
+    }
+    class `UsedFeature.SwapsInitiative` {
+        <<data object>>
+    }
     class `Values` {
         <<object>>
         +checked(reads: Function3#lt;Yaml?, String, Found, T?#gt;) Function3#lt;Yaml?, String, Found, Yaml?#gt;
@@ -524,6 +536,7 @@ classDiagram
     `Leaf` <|.. `Leaf.Heal`
     `Leaf` <|.. `Leaf.NextAttackAdvantage`
     `Leaf` <|.. `Leaf.NoMoving`
+    `Leaf` <|.. `Leaf.SwapInitiative`
     `MonsterTrait` <|.. `MonsterTrait.Absorbs`
     `MonsterTrait` <|.. `MonsterTrait.AdvantageDamage`
     `MonsterTrait` <|.. `MonsterTrait.BonusTactics`
@@ -553,6 +566,8 @@ classDiagram
     `Step` <|.. `Step.AddTargets`
     `StoryFiles` <|.. `DndFiles` : StoryFiles#lt;DndEffect, DndPredicate, DndCheck, DndEncounter#gt;
     `SystemFiles` <|.. `DndFiles` : SystemFiles#lt;DndEntry#gt;
+    `UsedFeature` <|.. `UsedFeature.OnTurn`
+    `UsedFeature` <|.. `UsedFeature.SwapsInitiative`
     `Cast` --> `Aim` : aim
     `Cast` --> `SpellResolved` : resolved
     `ClassEntry` *-- `ClassEntry.AtLevel` : levels

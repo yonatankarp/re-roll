@@ -92,6 +92,8 @@ internal class FrameRecords(
         DndFrame.ChooseSomethingElse -> kinded("chooseSomethingElse")
         is DndFrame.AfterAction -> kinded("afterAction", "actor" to frame.actor.stored)
         DndFrame.EndTurn -> kinded("endTurn")
+        is DndFrame.SwapInitiative -> kinded("swapInitiative", "actor" to frame.actor.stored, "ally" to frame.ally.stored)
+        DndFrame.KeepPlace -> kinded("keepPlace")
         is DndFrame.TurnEndDamage ->
             kinded("turnEndDamage", "actor" to frame.actor.stored, "source" to frame.source.toString().stored)
         DndFrame.FinishTurn -> kinded("finishTurn")
@@ -201,6 +203,8 @@ internal class FrameRecords(
         "chooseSomethingElse" to { _ -> DndFrame.ChooseSomethingElse },
         "afterAction" to { fields -> DndFrame.AfterAction(fields.actor("actor")) },
         "endTurn" to { _ -> DndFrame.EndTurn },
+        "swapInitiative" to { fields -> DndFrame.SwapInitiative(fields.actor("actor"), fields.actor("ally")) },
+        "keepPlace" to { _ -> DndFrame.KeepPlace },
         "turnEndDamage" to { fields ->
             DndFrame.TurnEndDamage(fields.actor("actor"), fields.value("source", ActiveEffect.Source::parse))
         },

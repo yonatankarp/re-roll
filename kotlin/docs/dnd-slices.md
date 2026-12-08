@@ -5660,6 +5660,57 @@ Mutation (D30h): `d30h/mutate-dnd-d30h.py` (`mutants-d30h-{1,2,3}.out`), 26 and 
 `AskedBetweenFightsTest`, `LevelChoicesTest` and `RecordedSmallPrintTest`. 25 were killed. The survivor is equivalent:
 the price worded by `Coins.toString()`, which counts coins out the same way.
 
+D30g, Alert's Initiative Swap (as built, 2026-12-08). It closes D30c's gap 2 and D14a's and D26's owed swap. Oracle
+`d30g/oracle-dnd-d30g.ts` (`.out`): goblin-ambush on seed `p1-0`, each pregen, the party changed before the road's "0"
+starts the fight (a companion down first, middle and last, each condition, dead of Exhaustion, the hero Incapacitated
+or prone, every ready hero), the question asked and each answer's order and next decision.
+- Right after Initiative is rolled, the player with a feature that swaps Initiative, and not Incapacitated, is asked
+  `dnd5.5e:reaction:player:initiative`, "<feature's name>: swap Initiative with an ally?": `decline` ("Keep your place"),
+  then each ally willing, by its id, in the party's order. Willing is one of the living party, not the player, neither
+  down nor Incapacitated (stunned, paralyzed, petrified, unconscious and Incapacitated itself; prone, poisoned,
+  restrained, grappled, charmed and frightened don't stop it), and not dead of Exhaustion. Nothing is asked without the
+  feature (a ready barbarian, bard, cleric, druid, fighter, sorcerer or warlock), with nobody willing, or of an
+  Incapacitated player. `startEncounter` returns it as its `Next.Ask` after the fight's events.
+- Answering an ally gives `InitiativeSwapped(actor, ally)`, which trades the two in `Combat.order`; the turn stays at its
+  place in the order, so swapping with the ally whose turn it is makes it the player's. `decline` runs `KeepPlace`,
+  which tells nothing.
+- A companion with Alert keeps its place and is never asked, as the old game: a swap inside the party only changes which
+  of it goes first.
+- The policy keeps its place (the first option), and the question is tactical, so the smart bot declines, as the old
+  smart bot did.
+- Model: `Passive.InitiativeSwap`, read from a feature's activation that triggers right after Initiative (`trigger` of
+  `initiative: true` alone), costs nothing, reaches the one using it and does nothing but `swapInitiative`; it comes after
+  the feature's own passives. Every other activation at that moment, and a swap on any other trigger, is told by its
+  trigger, as every trigger was before. Alert's activation was told and never offered on a turn; it still isn't.
+  `InitiativeSwap` (resume, the player and the allies), `DndFrame.SwapInitiative(actor, ally)` and
+  `DndFrame.KeepPlace`, `DndEvent.InitiativeSwapped(actor, ally)`.
+- Saves: new kinds `dnd5.5e:initiativeSwap` (resume), `dnd5.5e:swapInitiative` and `dnd5.5e:keepPlace` (frames),
+  `dnd5.5e:initiativeSwapped` (event); the golden save gains them (only additions), and the first golden still reads.
+  The every-kind fixtures now keep what the first golden save held apart from what was added since
+  (`EVERY_FRAME_AS_FIRST_SAVED`, `EVERY_EVENT_ADDED_SINCE`), as the frames had no such split before.
+- DndView: the options are "Keep your place" and "Swap with <name>", a creature named as everywhere in the view, so a
+  companion with no pregen's character goes by its id ("Swap with companion-1") where the old game named it ("Swap
+  with Sera"); companions have no names here (D14a). The swap tells no line, as the old game told none. The prompt is the
+  domain's, with the feature's name.
+- Headless: `LibraryWordsTest` answers `decline` before the hero's first turn, and pins the prompt and the options.
+- D30f's "Fights" gap: the question is now asked, so a case answering `decline` there is no longer refused for it; how
+  far each case now runs in step was not measured here.
+- Smart parity, 200 runs from `bot-0` with the old list of 18 drawing the character (D30c's test-only driver, now taking
+  the engine's `tactical` suggestion): Story 108 (106 before), Normal 107 (105), Hard 108 (106) match step for step. No
+  run now stops on the swap question. Where a run still differs right after it (Story 6, Normal 4, Hard 5), both decline
+  and reach the same next decision, but a different number of dice is drawn in the turns before it (`bot-100` on Normal:
+  four draws in the old game, three here); which turn draws differently was not examined. The real bot:
+  `SmartBotParityTest` still passes, which shows only that its three seeds still match; how many real `--smart` seeds
+  match now was not measured. Defeats, 200
+  smart runs (`dndBot`, `d30g/kt-bot-report.out`): Story 0, Normal 2, Hard 10, as after D30d.
+- Mutation: `d30g/mutate-dnd-d30g.py` (`mutants-d30g-{1,2,3,4,5}.out`; the file mutants rerun in `-4` with a control
+  of their own, once the golden save kept the first one's frames apart; `-5` the prompt's and the feature's), 38 and two
+  controls against the slice's own tests
+  (`InitiativeSwapAskedTest`, `InitiativeSwapAnsweredTest`, `InitiativeSwappedTest`, `TacticalTest`,
+  `FeatureInitiativeSwapTest`, the save and feat tests, `AskedAtFightStartTest`, `LibraryWordsTest`): all killed. A
+  made-up feat, Watchful, that only swaps, keeps the prompt's feature name and the passive asked for from leaning on
+  Alert, the only shipped feature with either.
+
 D30i, the Druid's Magician cantrip and the Warlock's Eldritch Invocations (as built, 2026-12-08). It closes D30d's
 gaps 2 and 3. Oracles in `<scratchpad>/d30i/`: `oracle-dnd-d30i-companion.ts` (`ts-companion.out`, every draw and
 first-level answer of `companion-0` to `-199`), `oracle-dnd-d30i-steps.ts` (`oracle-dnd-d30i-steps-{druid,warlock}.out`,
@@ -5682,13 +5733,20 @@ and `oracle-dnd-d30i-companion-{14,61}.out` with `companion-14`'s and `companion
 - Saves: new record kinds `invocation` (an answer and a pick, by feature), `invocations` and `spellsFrom` (choices, by
   ids); a variant choice is read back with what its variants ask. The golden JSON gains them only (`RESUMES_ASKED_SINCE`
   and a level taken with two invocations in `EVERY_EVENT_TOLD_SINCE`); the first golden save reads as before.
-- Measured: companions made from `companion-0` to `-199` draw as the old game in 180 of 200 (151 before), with the same
-  first-level answers in all 180; all druids and warlocks match. The 20 left are D30d's rogues (its deliberate Expertise
-  difference). Smart parity, 200 runs from `bot-0` (D30c's driver): Story 106, Normal 106 (105 before), Hard 106 match
-  step for step. Defeats, 200 smart runs (`d30i/kt-bot-report.out`): Story 0, Normal 2 (1%), Hard 8 (4%), no failures.
+- Measured after merging D30g: companions made from `companion-0` to `-199` draw as the old game in 180 of 200 (151
+  before), with the same first-level answers in all 180; all druids and warlocks match. The 20 left are D30d's rogues
+  (its deliberate Expertise difference). Smart parity, 200 runs from `bot-0` (D30c's driver): Story 108, Normal 108
+  (107 after D30g), Hard 108 match step for step. Defeats, 200 smart runs (`d30i/kt-bot-report.out`): Story 0, Normal 2
+  (1%), Hard 8 (4%; 10 after D30g), no failures.
+- Pact Magic's spells needed nothing here: D30d's note was out of date, as the warlock's level-1 spells were already
+  asked and drawn as the old game draws them (its `11:` and `10:` draws matched before this slice).
 - Deliberate differences. A cantrip the rules don't cast (a `StorySpell`) never meets a cantrip prerequisite, since what
-  it does isn't known here; the old game read its activation. This matters from level 2 on (Agonizing Blast, Eldritch
-  Spear, Repelling Blast).
+  it does isn't known here; the old game read its activation. Of the Warlock's cantrips only Poison Spray is cast here
+  (Eldritch Blast and Chill Touch are story spells), so from level 2 a warlock without Poison Spray is not offered
+  Agonizing Blast, Eldritch Spear or Repelling Blast, where the old game offered them. It goes away as those cantrips are cast. And what an invocation asks is keyed by
+  the invocation's feature (`eldritch-invocations:<feature>-tome-cantrips`), where the old game keyed it by the pick's
+  place among the level's invocations (`eldritch-invocations:option0-tome-cantrips`), so a hero's decision asking the
+  Book of Shadows' cantrips is told apart by another id; the Magician's key is the old game's.
 - Owed: what the level-1 invocations do is told, not played (Armor of Shadows' AC formula, Eldritch Mind's advantage on
   Concentration, Pact of the Blade's weapon, Pact of the Chain's familiar and its attack), so taking one changes nothing
   in a fight and offers no turn option. Picks changed after a rest (the Tome's `shortRest`, the class's `options:

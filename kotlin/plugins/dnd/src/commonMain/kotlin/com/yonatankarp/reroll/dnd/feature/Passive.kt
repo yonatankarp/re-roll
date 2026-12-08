@@ -54,6 +54,12 @@ sealed interface Passive {
     /** Initiative rolled with Advantage, as Remarkable Athlete gives. */
     data object InitiativeAdvantage : Passive
 
+    /**
+     * Right after Initiative is rolled, the player may swap Initiative with a willing ally, as Alert's Initiative
+     * Swap.
+     */
+    data object InitiativeSwap : Passive
+
     /** Checks with [skill] rolled with Advantage, as Remarkable Athlete's Athletics. */
     data class AdvantageOnChecks(val skill: Skill) : Passive
 

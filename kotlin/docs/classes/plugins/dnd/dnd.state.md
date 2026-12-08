@@ -180,6 +180,7 @@ classDiagram
         +placement: Placement
         +round: Int
         ~sharing(share: PartyShare?) Combat
+        ~swapped(one: ActorId, other: ActorId) Combat
         +terrain: Terrain
     }
     class `Combat.Dropped` {
@@ -292,6 +293,11 @@ classDiagram
         <<data>>
         +actor: ActorId
         +amount: Int
+    }
+    class `DndEvent.InitiativeSwapped` {
+        <<data>>
+        +actor: ActorId
+        +ally: ActorId
     }
     class `DndEvent.InspirationGranted` {
         <<data>>
@@ -566,6 +572,7 @@ classDiagram
     `DndEvent` <|.. `DndEvent.ConcentrationEnded`
     `DndEvent` <|.. `DndEvent.DamageShareLowered`
     `DndEvent` <|.. `DndEvent.GoldSpent`
+    `DndEvent` <|.. `DndEvent.InitiativeSwapped`
     `DndEvent` <|.. `DndEvent.ItemPickedUp`
     `DndEvent` <|.. `DndEvent.Moved`
     `DndEvent` <|.. `DndEvent.RestFinished`
