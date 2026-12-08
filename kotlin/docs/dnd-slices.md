@@ -5969,6 +5969,12 @@ D30j4, the rest of the first turn's class features (as built, 2026-12-08), each 
   weighs Sleep and the flame at the plain and the raised DC. Mutants (`mutate-innate.py`, `mutants-innate.out`): the
   two survivors and the judge's area estimate at the plain DC, all killed; the control survived. Parity unchanged
   (tests only).
+- Part 2, `bot-133` (Normal), explained and owed (oracle `oracle-bot133.ts`, `.out`). The old player sorcerer found the
+  Spell Scroll of Magic Missile on the road (the goblin ambush's treasure for spotting it) and reads it in its first
+  fight: with the scroll, Magic Missile costs no slot, so the old plan unleashes first with the Bonus Action and reads
+  the scroll with the action (the scroll 2.57 against Magic Missile with a slot 2.45; without the scroll it casts Magic
+  Missile with its slot first, as here). The rules here read no spell scroll in a fight, so this run casts Magic Missile
+  first. Owed to D36 (magic items). The old smart runs reading a spell scroll in a fight: Story 11, Normal 9, Hard 9.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
