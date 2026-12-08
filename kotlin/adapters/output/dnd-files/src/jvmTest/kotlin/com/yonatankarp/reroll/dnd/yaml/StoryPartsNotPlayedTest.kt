@@ -1,0 +1,114 @@
+package com.yonatankarp.reroll.dnd.yaml
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+private const val WARRIOR = "{ monster: 'srd52:monster/goblin-warrior' }"
+
+private const val MAP = "{ image: assets/m.webp, imageWidth: 800, imageHeight: 600, " +
+    "crop: { x: 0, y: 0, width: 400, height: 300 }, columns: 4, rows: 3, walls: ['....', '....', '....'], " +
+    "party: [[0, 0]], monsters: [[3, 2]] }"
+
+// A part of a story the rules know of and cannot play at all, or with a piece whose absence would change a roll, a
+// total or what is seen, is refused at the place of what is not played, so the adventure does not open until the rules
+// play it. A piece that only takes away something apart, as a lair's actions, is told at its place, and it opens.
+class StoryPartsNotPlayedTest {
+    @Test
+    fun `each effect the rules do not play yet is refused whole`() {
+        // Given
+        val names = listOf(
+            "castBetween", "changeGear", "coat", "contagion", "environment", "grantOption", "pickItemSkill", "replicate",
+            "replicateMenu", "sceneDamage", "storeSpell", "study", "swap",
+        )
+        val expected = names.map { "dnd5.5e:$it: Invalid input" }
+
+        // When
+        val actual = names.flatMap { doing("dnd5.5e:$it", "{}").told() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `whether the party understands a language is not played yet`() {
+        // Given
+        val expected = listOf("dnd5.5e:understands: Invalid input")
+
+        // When
+        val actual = asking("dnd5.5e:understands", "{ language: Common }").told()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a dungeon features check and a check with a tool are not played yet`() {
+        // Given
+        val expected = listOf("start.check: Invalid input", "start.check: Invalid input")
+
+        // When
+        val actual = checking("{ feature: 'srd52:hazard/locked-door', dc: 12 }").told() +
+            checking("{ tool: 'srd52:item/thieves-tools', dc: 12, needs: true }").told()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a check paired with another ability, said to act on something or made with a creature is not played yet`() {
+        // Given
+        val expected = listOf(
+            "start.check.ability: Invalid input",
+            "start.check.about: Invalid input",
+            "start.check.with: Invalid input",
+            "start.check.about: Invalid input",
+        )
+
+        // When
+        val actual = checking("{ skill: athletics, ability: con, dc: 12 }").told() +
+            checking("{ skill: perception, dc: 12, about: [lock] }").told() +
+            checking("{ skill: persuasion, dc: 12, with: { hostile: true } }").told() +
+            checking("{ ability: str, dc: 12, about: [door] }").told()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an encounter in sunlight is not played yet`() {
+        // Given
+        val expected = listOf("0.sunlight: Invalid input")
+
+        // When
+        val actual = fighting("{ id: e, monsters: [$WARRIOR], sunlight: true }").told()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a map in dim light or in darkness all over is not played yet`() {
+        // Given
+        val expected = listOf("0.battlemap.light: Invalid input", "0.battlemap.light: Invalid input")
+
+        // When
+        val actual = listOf("dim", "dark").flatMap { light ->
+            fighting("{ id: e, monsters: [$WARRIOR], battlemap: ${MAP.dropLast(2)}, light: $light } }").told()
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an encounter in a lair is told and opens, its lair's actions left off`() {
+        // Given
+        val expected = listOf("encounters.yaml 0.lair: lair")
+
+        // When
+        val actual = fighting("{ id: e, monsters: [$WARRIOR], lair: true }").toldNotPlayed()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

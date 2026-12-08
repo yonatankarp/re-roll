@@ -7,6 +7,12 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 class Formula(private val base: Int, terms: List<Term>, private val min: Int?) {
     private val terms: List<Term> = terms.toList()
 
+    /** This and [other] added together, as two bonuses to the same roll: neither may have a least. */
+    operator fun plus(other: Formula): Formula {
+        require(min == null && other.min == null) { "Only formulas with no least add together" }
+        return Formula(base + other.base, terms + other.terms, null)
+    }
+
     fun evaluate(numbers: Numbers): Int {
         val total = base + terms.sumOf { it.valueFor(numbers) }
         return if (min == null) total else maxOf(total, min)

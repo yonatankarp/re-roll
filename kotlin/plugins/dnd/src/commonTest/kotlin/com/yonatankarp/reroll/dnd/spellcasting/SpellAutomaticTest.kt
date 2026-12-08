@@ -117,7 +117,7 @@ class SpellAutomaticTest {
     @Test
     fun `creatures struck with neither a bonus, healing nor a ward to give cannot be built`() {
         // Given
-        val expected = "A spell that strikes creatures without darts gives them one of bonuses, healing, a ward, toughness or a cure, and deals no damage"
+        val expected = "A spell that strikes creatures without darts gives them one of bonuses, healing, a ward, toughness, a cure or a mark, and deals no damage"
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> {
@@ -131,7 +131,7 @@ class SpellAutomaticTest {
     @Test
     fun `creatures struck with damage cannot be built`() {
         // Given
-        val expected = "A spell that strikes creatures without darts gives them one of bonuses, healing, a ward, toughness or a cure, and deals no damage"
+        val expected = "A spell that strikes creatures without darts gives them one of bonuses, healing, a ward, toughness, a cure or a mark, and deals no damage"
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> {

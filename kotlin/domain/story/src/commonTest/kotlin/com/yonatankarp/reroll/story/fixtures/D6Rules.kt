@@ -1,19 +1,19 @@
 package com.yonatankarp.reroll.story.fixtures
 
+import com.yonatankarp.reroll.fixtures.d6.ChooseCost
+import com.yonatankarp.reroll.fixtures.d6.D6Check
+import com.yonatankarp.reroll.fixtures.d6.D6Encounter
+import com.yonatankarp.reroll.fixtures.d6.D6Frame
+import com.yonatankarp.reroll.fixtures.d6.D6State
+import com.yonatankarp.reroll.fixtures.d6.D6System
+import com.yonatankarp.reroll.fixtures.d6.GainLuck
+import com.yonatankarp.reroll.fixtures.d6.HasLuck
+import com.yonatankarp.reroll.fixtures.d6.LuckChanged
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.system.SystemResult
 import com.yonatankarp.reroll.story.scene.Rules
-import com.yonatankarp.reroll.testing.d6.ChooseCost
-import com.yonatankarp.reroll.testing.d6.D6Check
-import com.yonatankarp.reroll.testing.d6.D6Encounter
-import com.yonatankarp.reroll.testing.d6.D6Frame
-import com.yonatankarp.reroll.testing.d6.D6State
-import com.yonatankarp.reroll.testing.d6.D6System
-import com.yonatankarp.reroll.testing.d6.GainLuck
-import com.yonatankarp.reroll.testing.d6.HasLuck
-import com.yonatankarp.reroll.testing.d6.LuckChanged
 
 /**
  * The d6 fixture system and the state it keeps for one run, as a story is handed them. The system rolls only for a
@@ -39,4 +39,4 @@ internal typealias D6Made = SystemResult<LuckChanged, D6Frame, ChooseCost>
 
 /** The d6 system in a run whose player has this much luck, or none on record. */
 internal fun d6Rules(luck: Int? = null) =
-    D6Rules(D6State(if (luck == null) emptyMap() else mapOf(ActorId.PLAYER to luck)))
+    D6Rules(D6State(if (luck == null) emptyMap() else mapOf(ActorId.PLAYER to luck.toLong())))

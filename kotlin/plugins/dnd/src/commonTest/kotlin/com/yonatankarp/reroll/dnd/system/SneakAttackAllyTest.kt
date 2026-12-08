@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.grid.Square
@@ -16,10 +17,10 @@ import kotlin.test.assertEquals
 private val PLAYER = ActorId.PLAYER
 
 /** A hit that dealt Sneak Attack. */
-private val SNEAKED = Dealt(listOf(sneakAttackUsed(), savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 12)), listOf(3, 5, 6))
+private val SNEAKED = Dealt(listOf(sneakAttackUsed(), savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 12, DamageType.Piercing)), listOf(3, 5, 6))
 
 /** A hit that dealt none. */
-private val NOT_SNEAKED = Dealt(listOf(savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 8)), listOf(3, 5))
+private val NOT_SNEAKED = Dealt(listOf(savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 8, DamageType.Piercing)), listOf(3, 5))
 
 /** The rogue's shot at the goblin in [state], with no Advantage unless [edge] says otherwise. */
 private fun shotIn(state: DndState, edge: Edge = Edge.None) = sneakingIn(state, SHORTBOW, 3, 5, 6, edge = edge)
@@ -136,7 +137,7 @@ class SneakAttackAllyTest {
     @Test
     fun `the rogue beside the target is not its own ally`() {
         // Given
-        val expected = Dealt(listOf(savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 8)), listOf(3, 5))
+        val expected = Dealt(listOf(savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 8, DamageType.Piercing)), listOf(3, 5))
 
         // When
         val actual = sneakingIn(aGoblinBesideTheRogue(), SHORTSWORD, 3, 5, 6)

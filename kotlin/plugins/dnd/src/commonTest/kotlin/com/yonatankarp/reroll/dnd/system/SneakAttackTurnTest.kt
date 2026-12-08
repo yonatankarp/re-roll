@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -30,7 +31,7 @@ class SneakAttackTurnTest {
     fun `a hit with advantage on the goblin's turn deals a sneak attack`() {
         // Given
         val fight = aGoblinBesideTheRogue().onTurn(1)
-        val expected = Dealt(listOf(sneakAttackUsed(), savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 12)), listOf(3, 5, 6))
+        val expected = Dealt(listOf(sneakAttackUsed(), savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 12, DamageType.Piercing)), listOf(3, 5, 6))
 
         // When
         val actual = sneakingIn(fight, SHORTSWORD, 3, 5, 6, edge = Edge.Advantage)
@@ -43,7 +44,7 @@ class SneakAttackTurnTest {
     fun `a sneak attack dealt on the rogue's turn is spent on the goblin's`() {
         // Given
         val fight = aGoblinBesideTheRogue(aRogue(marks = listOf(SNEAK_ATTACK_MARK))).onTurn(1)
-        val expected = Dealt(listOf(savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 8)), listOf(3, 5))
+        val expected = Dealt(listOf(savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 8, DamageType.Piercing)), listOf(3, 5))
 
         // When
         val actual = sneakingIn(fight, SHORTSWORD, 3, 5, 6, edge = Edge.Advantage)
@@ -71,7 +72,7 @@ class SneakAttackTurnTest {
     fun `a sneak attack on seed sneak-1 deals what it always has`() {
         // Given: 6 on the Sneak Attack die, then 2 and 2 on the shortsword's
         val expected = SeededSneak(
-            listOf(sneakAttackUsed(), savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 11)),
+            listOf(sneakAttackUsed(), savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 11, DamageType.Piercing)),
             listOf(d6(6), d6(2), d6(2)),
         )
 
@@ -87,7 +88,7 @@ class SneakAttackTurnTest {
         // Given: 1, 4, 6 and 1 on the Sneak Attack dice, then the shortsword's two dice twice, 6 and 6, then 6 and 5
         val fight = aGoblinBesideTheRogue(aRogue(A_LEVEL_THREE_ROGUE))
         val expected = SeededSneak(
-            listOf(sneakAttackUsed(), savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 27, critical = true)),
+            listOf(sneakAttackUsed(), savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 27, DamageType.Piercing, critical = true)),
             listOf(d6(1), d6(4), d6(6), d6(1), d6(6), d6(6), d6(6), d6(5)),
         )
 
@@ -102,7 +103,7 @@ class SneakAttackTurnTest {
     fun `a level three rogue's hit without advantage on seed sneak-3 rolls only the weapon`() {
         // Given
         val fight = aGoblinBesideTheRogue(aRogue(A_LEVEL_THREE_ROGUE))
-        val expected = SeededSneak(listOf(savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 7)), listOf(d6(4), d6(2)))
+        val expected = SeededSneak(listOf(savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 7, DamageType.Piercing)), listOf(d6(4), d6(2)))
 
         // When
         val actual = fight.seededShortswordHit("sneak-3", critical = false, Edge.None)

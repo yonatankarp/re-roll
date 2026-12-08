@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.character
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
 import com.yonatankarp.reroll.dnd.feature.TWO_WEAPON_FIGHTING
@@ -52,6 +53,43 @@ class AnswerSamenessTest {
 
         // When
         val actual = feats(TWO_WEAPON_FIGHTING)
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `two increases of the same abilities under the same cap are the same`() {
+        // Given
+        val expected = increase(Ability.Dexterity to 2)
+
+        // When
+        val actual = increase(Ability.Dexterity to 2)
+
+        // Then
+        assertEquals(expected, actual)
+        assertEquals(expected.hashCode(), actual.hashCode())
+    }
+
+    @Test
+    fun `increases of different abilities are not the same`() {
+        // Given
+        val expected = increase(Ability.Dexterity to 2)
+
+        // When
+        val actual = increase(Ability.Strength to 2)
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `increases apart only in their cap are not the same`() {
+        // Given
+        val expected = increase(Ability.Dexterity to 2)
+
+        // When
+        val actual = increase(Ability.Dexterity to 2, cap = CharacterBuild.Answer.Abilities.Cap.Thirty)
 
         // Then
         assertNotEquals(expected, actual)

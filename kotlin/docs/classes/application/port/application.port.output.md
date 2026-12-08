@@ -1,0 +1,107 @@
+# `application.port.output`
+
+The classes of `com.yonatankarp.reroll.application.port.output`, in `application/port`. Generated from the compiled classes by `./gradlew :tools:architecture:generate`, and checked by
+`./gradlew check`; do not edit. How to read it:
+[architecture.md, section 5](../../../architecture.md#5-level-4-classes).
+
+```mermaid
+classDiagram
+    class `ContentSource` {
+        <<interface>>
+        +adventures()* List#lt;AdventureCard#gt;
+        +open(adventure: PluginId)* Opened
+    }
+    class `Opened` {
+        <<sealed interface>>
+    }
+    class `Opened.Ready` {
+        +table: Table
+    }
+    class `Opened.Refused` {
+        +issues: List#lt;Issue#gt;
+    }
+    class `PictureSource` {
+        <<interface>>
+        +read(path: PicturePath)* Picture
+    }
+    class `Presentation` {
+        +picture(scene: Scene.Id) PicturePath?
+        +title(scene: Scene.Id) String
+    }
+    class `SaveFormat`~S : SystemState, F : SystemFrame, R : Resume#lt;F#gt;, E : SystemEffect, V : SystemEvent~ {
+        <<interface>>
+        +read(text: SavedText)* SaveFormat.Read#lt;S, F, R, E, V#gt;
+        +write(save: Save#lt;S, F, R, E, V#gt;)* SavedText
+    }
+    class `SaveFormat.Read`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect, out V : SystemEvent~ {
+        <<sealed interface>>
+    }
+    class `SaveFormat.Read.Saved`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect, out V : SystemEvent~ {
+        <<data>>
+        +save: Save#lt;S, F, R, E, V#gt;
+    }
+    class `SaveFormat.Read.Unreadable` {
+        <<data>>
+        +flaw: SaveFlaw
+    }
+    class `SaveStore` {
+        <<interface>>
+        +delete(name: SaveName)* Deleted
+        +list()* List#lt;SaveStore.Listed#gt;
+        +read(name: SaveName)* SaveStore.Read
+        +write(name: SaveName, text: SavedText, card: SaveCard)* Saved
+    }
+    class `SaveStore.Listed` {
+        <<sealed interface>>
+        +name: SaveName
+    }
+    class `SaveStore.Listed.Bare` {
+        <<data>>
+        +name: SaveName
+    }
+    class `SaveStore.Listed.Carded` {
+        <<data>>
+        +card: SaveCard
+        +name: SaveName
+    }
+    class `SaveStore.Listed.Unreadable` {
+        <<data>>
+        +name: SaveName
+        +said: String
+    }
+    class `SaveStore.Read` {
+        <<sealed interface>>
+    }
+    class `SaveStore.Read.Found` {
+        <<data>>
+        +text: SavedText
+    }
+    class `SaveStore.Read.Missing` {
+        <<data object>>
+    }
+    class `SaveStore.Read.NotRead` {
+        <<data>>
+        +said: String
+    }
+    class `SeedSource` {
+        <<interface>>
+        +next()* Seed
+    }
+    class `SystemView`~S : SystemState, F : SystemFrame, R : Resume#lt;F#gt;, V : SystemEvent~ {
+        <<interface>>
+        +choices(pending: Pending#lt;F, R#gt;, state: S)* List#lt;ChoiceGroup#gt;
+        +line(occurrence: Occurrence#lt;V#gt;, before: S)* String?
+        +party(state: S)* List#lt;Sheet#gt;
+        +playerDied(state: S)* Boolean
+    }
+    `Opened` <|.. `Opened.Ready`
+    `Opened` <|.. `Opened.Refused`
+    `SaveFormat.Read` <|.. `SaveFormat.Read.Saved` : SaveFormat.Read#lt;S, F, R, E, V#gt;
+    `SaveFormat.Read` <|.. `SaveFormat.Read.Unreadable` : SaveFormat.Read#lt;Nothing, Nothing, Nothing, Nothing, Nothing#gt;
+    `SaveStore.Listed` <|.. `SaveStore.Listed.Bare`
+    `SaveStore.Listed` <|.. `SaveStore.Listed.Carded`
+    `SaveStore.Listed` <|.. `SaveStore.Listed.Unreadable`
+    `SaveStore.Read` <|.. `SaveStore.Read.Found`
+    `SaveStore.Read` <|.. `SaveStore.Read.Missing`
+    `SaveStore.Read` <|.. `SaveStore.Read.NotRead`
+```

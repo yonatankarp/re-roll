@@ -30,7 +30,7 @@ internal fun nextOriginPick(
             is CharacterBuild.Answer.Skills, is CharacterBuild.Answer.Expertise, is CharacterBuild.Answer.Spells,
             is CharacterBuild.Answer.Subclass, is CharacterBuild.Answer.Variant, is CharacterBuild.Answer.Lineage,
             is CharacterBuild.Answer.SpellAbility, is CharacterBuild.Answer.WeaponMastery,
-            is CharacterBuild.Answer.Abilities,
+            is CharacterBuild.Answer.Abilities, is CharacterBuild.Answer.Invocation,
             -> emptyList()
         }
     }

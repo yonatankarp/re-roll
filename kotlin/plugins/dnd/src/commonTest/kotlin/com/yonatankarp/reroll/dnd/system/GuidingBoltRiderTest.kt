@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
@@ -42,7 +43,7 @@ class GuidingBoltRiderTest {
     fun `its hit leaves the goblin open to the next attack until the end of the cleric's next turn, after the damage`() {
         // Given
         val fight = facingTheGoblin(hp = 20)
-        val expected = listOf(Occurrence.Own(DndEvent.Damaged(GOBLIN, 10, false, false)), THE_GOBLIN_OPENED)
+        val expected = listOf(Occurrence.Own(DndEvent.Damaged(GOBLIN, 10, false, false, DamageType.Radiant)), THE_GOBLIN_OPENED)
 
         // When
         val actual = fight.hitBy(CAST_GUIDING_BOLT, Spell.Level.of(1), 1, 2, 3, 4)
@@ -56,7 +57,7 @@ class GuidingBoltRiderTest {
         // Given
         val fight = facingTheGoblin(hp = 10)
         val expected = listOf(
-            Occurrence.Own(DndEvent.Damaged(GOBLIN, 10, false, false)), Occurrence.Told(NarrativeEvent.ActorDefeated(GOBLIN)),
+            Occurrence.Own(DndEvent.Damaged(GOBLIN, 10, false, false, DamageType.Radiant)), Occurrence.Told(NarrativeEvent.ActorDefeated(GOBLIN)),
             THE_GOBLIN_OPENED,
         )
 
@@ -71,7 +72,7 @@ class GuidingBoltRiderTest {
     fun `a hit with the mace leaves nothing on the goblin`() {
         // Given
         val fight = facingTheGoblin(hp = 20)
-        val expected = listOf(Occurrence.Own(DndEvent.Damaged(GOBLIN, 5, false, false)))
+        val expected = listOf(Occurrence.Own(DndEvent.Damaged(GOBLIN, 5, false, false, DamageType.Bludgeoning)))
 
         // When
         val actual = fight.hitBy(MACE, null, 4)

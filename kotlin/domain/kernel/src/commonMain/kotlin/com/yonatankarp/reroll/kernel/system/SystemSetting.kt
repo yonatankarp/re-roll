@@ -3,14 +3,17 @@ package com.yonatankarp.reroll.kernel.system
 import com.yonatankarp.reroll.kernel.decision.Option
 import kotlin.jvm.JvmInline
 
-/** A choice the player makes when starting a game, such as difficulty, kept with the run. */
+/**
+ * A choice the player makes when starting a game, such as difficulty, kept with the run: what it is called, the
+ * [options] to choose among, in the order the system offers them, and the one played when none is chosen.
+ */
 class SystemSetting(
     val id: Id,
-    private val label: String,
+    val label: String,
     options: List<Option>,
-    private val default: Option.Id,
+    val default: Option.Id,
 ) {
-    private val options: List<Option> = options.toList()
+    val options: List<Option> = options.toList()
 
     // A broken setting is a programming error in its system, so it fails at startup.
     init {

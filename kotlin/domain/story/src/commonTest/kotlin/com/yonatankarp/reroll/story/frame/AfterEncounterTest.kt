@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.story.frame
 
+import com.yonatankarp.reroll.fixtures.d6.GainLuck
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.story.fixtures.LoadedDice
 import com.yonatankarp.reroll.story.fixtures.adjustAttitude
@@ -11,7 +12,6 @@ import com.yonatankarp.reroll.story.fixtures.goto
 import com.yonatankarp.reroll.story.fixtures.setFlag
 import com.yonatankarp.reroll.story.scene.StoryEffect
 import com.yonatankarp.reroll.story.state.StoryState
-import com.yonatankarp.reroll.testing.d6.GainLuck
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

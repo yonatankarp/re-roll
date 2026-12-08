@@ -65,15 +65,23 @@ classDiagram
         +apply(event: NarrativeEvent.EncounterEnded) StoryState
         +apply(event: StoryEvent) StoryState
         +attitude(npc: Npc.Id) Int
+        +attitudes: Map#lt;Npc.Id, Int#gt;
         +clock(clock: Clock.Id) Int
+        +clocks: Map#lt;Clock.Id, Int#gt;
         +ended: EndReason?
         +fired(beat: Beat.Id) Boolean
+        +fired: Set#lt;Beat.Id#gt;
         +flag(flag: FlagId) Boolean
+        +flags: Map#lt;FlagId, Boolean#gt;
+        +invoke(scene: Scene.Id?, visits: Map#lt;Scene.Id, Int#gt;, flags: Map#lt;FlagId, Boolean#gt;, clocks: Map#lt;Clock.Id, Int#gt;, attitudes: Map#lt;Npc.Id, Int#gt;, resources: Map#lt;ResourceId, Int#gt;, revealed: Set#lt;Secret.Id#gt;, fired: Set#lt;Beat.Id#gt;, lastEncounter: Encounter.Outcome?, ended: EndReason?)$ StoryState
         +lastEncounter: Encounter.Outcome?
         +resource(resource: ResourceId) Int
+        +resources: Map#lt;ResourceId, Int#gt;
         +revealed(secret: Secret.Id) Boolean
+        +revealed: Set#lt;Secret.Id#gt;
         +scene: Scene.Id?
         +visits(scene: Scene.Id) Int
+        +visits: Map#lt;Scene.Id, Int#gt;
     }
     `StoryEvent` <|.. `StoryEvent.AdventureEnded`
     `StoryEvent` <|.. `StoryEvent.AttitudeAdjusted`

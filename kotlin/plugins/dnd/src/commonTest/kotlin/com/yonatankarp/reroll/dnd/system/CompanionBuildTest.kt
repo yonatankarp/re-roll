@@ -61,7 +61,7 @@ class CompanionBuildTest {
             listOf(
                 level(
                     ROGUE, skills(Stealth), skills(Perception), skills(Athletics), skills(SleightOfHand),
-                    expertise(SleightOfHand), expertise(Insight), weaponMastery("light-crossbow"), weaponMastery("rapier"),
+                    expertise(SleightOfHand), expertise(Athletics), weaponMastery("light-crossbow"), weaponMastery("rapier"),
                 ),
             ),
             species = ORC,
@@ -138,14 +138,14 @@ class CompanionBuildTest {
     }
 
     @Test
-    fun `a rogue companion may take the same expertise twice, as both are drawn among its proficient skills`() {
+    fun `a rogue companion's second expertise is drawn among the proficient skills its first left`() {
         // Given
         val expected = buildOf(
             abilityScores(8, 15, 14, 10, 13, 12), SOLDIER, mapOf(Dexterity to 2, Constitution to 1),
             listOf(
                 level(
                     ROGUE, skills(Persuasion), skills(SleightOfHand), skills(Investigation), skills(Acrobatics),
-                    expertise(Investigation), expertise(Investigation), weaponMastery("rapier"),
+                    expertise(Investigation), expertise(Persuasion), weaponMastery("rapier"),
                     weaponMastery("light-crossbow"),
                 ),
             ),

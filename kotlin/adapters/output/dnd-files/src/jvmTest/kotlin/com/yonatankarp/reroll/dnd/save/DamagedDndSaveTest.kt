@@ -1,0 +1,209 @@
+package com.yonatankarp.reroll.dnd.save
+
+import com.yonatankarp.reroll.application.port.input.play.SaveFlaw
+import com.yonatankarp.reroll.application.port.output.SaveFormat
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.system.DndFrame
+import com.yonatankarp.reroll.dnd.system.SRD_CLERIC
+import com.yonatankarp.reroll.dnd.system.SheetChange
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// D&D saves holding what no run could have written: each is refused with the flaw found where it stands, never half
+// read and never thrown.
+
+private const val THE_EVENT = "save.log.0.events.1"
+
+private val CHOSEN_AS_THE_CLERIC = DndEvent.CharacterChosen(ActorId.PLAYER, SRD_CLERIC.build, SRD_CLERIC.equipment, 10, SRD_CLERIC.id)
+
+private fun unreadable(flaw: SaveFlaw): SaveFormat.Read<*, *, *, *, *> = SaveFormat.Read.Unreadable(flaw)
+
+class DamagedDndSaveTest {
+    @Test
+    fun `an event of a kind the rules do not have is refused as of an unknown kind`() {
+        // Given
+        val expected = unreadable(SaveFlaw.UnknownKind(THE_EVENT, "dnd5.5e:madeUp"))
+
+        // When
+        val actual = dndJsonSaves.read(aSaveTextWith("""{"kind":"dnd5.5e:madeUp","actor":"player"}"""))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a step of a kind the rules do not have is refused as of an unknown kind`() {
+        // Given
+        val expected = unreadable(SaveFlaw.UnknownKind("$THE_EVENT.frame", "dnd5.5e:madeUp"))
+
+        // When
+        val actual = dndJsonSaves.read(aSaveTextWith(pushed("""{"kind":"dnd5.5e:madeUp","actor":"player"}""")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a question of a kind the rules do not have is refused as of an unknown kind`() {
+        // Given
+        val expected = unreadable(SaveFlaw.UnknownKind("$THE_EVENT.frame.decision.resume", "dnd5.5e:madeUp"))
+
+        // When
+        val actual = dndJsonSaves.read(aSaveTextWith(waitingOn("""{"kind":"dnd5.5e:madeUp"}""")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a story effect of a kind the rules do not have is refused as of an unknown kind`() {
+        // Given
+        val expected = unreadable(SaveFlaw.UnknownKind("$THE_EVENT.frame.effects.0", "dnd5.5e:madeUp"))
+
+        // When
+        val actual = dndJsonSaves.read(aSaveTextWith(applying("""{"kind":"dnd5.5e:madeUp"}""")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an effect that does what the rules have no name for is malformed at its name`() {
+        // Given
+        val expected = unreadable(SaveFlaw.Malformed("$THE_EVENT.effect.what.is"))
+        val event = """{"kind":"dnd5.5e:effectAdded","actor":"player","effect":{"source":"bless","caster":"player",""" +
+            """"what":{"is":"madeUp"},"lasts":"UntilEnded","endsOnDamage":false,"shaken":false}}"""
+
+        // When
+        val actual = dndJsonSaves.read(aSaveTextWith(event))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `damage written as words is malformed at its amount`() {
+        // Given
+        val expected = unreadable(SaveFlaw.Malformed("$THE_EVENT.amount"))
+
+        // When
+        val actual = dndJsonSaves.read(
+            aSaveTextWith("""{"kind":"dnd5.5e:damaged","actor":"player","amount":"nine","critical":false,"massive":false}"""),
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `damage below none, which the rules refuse, is malformed at the event`() {
+        // Given
+        val expected = unreadable(SaveFlaw.Malformed(THE_EVENT))
+
+        // When
+        val actual = dndJsonSaves.read(
+            aSaveTextWith("""{"kind":"dnd5.5e:damaged","actor":"player","amount":-1,"critical":false,"massive":false}"""),
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a pregen the content does not hold is malformed at the pregen`() {
+        // Given
+        val expected = unreadable(SaveFlaw.Malformed("$THE_EVENT.frame.pregen"))
+
+        // When
+        val actual = dndJsonSaves.read(aSaveTextWith(pushed("""{"kind":"dnd5.5e:characterChosen","pregen":"srd52:pregen/bard"}""")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a character chosen as a pregen the content does not hold is malformed at its pregen`() {
+        // Given
+        val expected = unreadable(SaveFlaw.Malformed("$THE_EVENT.pregen"))
+        val chosen = theJsonOfTheOneIn(aSaveHolding(events = listOf(CHOSEN_AS_THE_CLERIC)))
+
+        // When
+        val actual = dndJsonSaves.read(aSaveTextWith(chosen.replace("srd52:pregen/cleric", "srd52:pregen/bard")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a level in a class the content does not hold is malformed at the class`() {
+        // Given
+        val expected = unreadable(SaveFlaw.Malformed("$THE_EVENT.entry.class"))
+        val advanced = theJsonOfTheOneIn(
+            aSaveHolding(events = listOf(DndEvent.CharacterAdvanced(ActorId.PLAYER, SRD_CLERIC.build.levels.first(), 10))),
+        )
+
+        // When
+        val actual = dndJsonSaves.read(aSaveTextWith(advanced.replace("srd52:class/cleric", "srd52:class/bard")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a build of a species the content does not hold is malformed at the species`() {
+        // Given
+        val expected = unreadable(SaveFlaw.Malformed("$THE_EVENT.build.species"))
+        val chosen = theJsonOfTheOneIn(
+            aSaveHolding(events = listOf(DndEvent.CharacterChosen(ActorId.PLAYER, SRD_CLERIC.build, emptyList(), 10))),
+        )
+
+        // When
+        val actual = dndJsonSaves.read(aSaveTextWith(chosen.replace("srd52:species/human", "srd52:species/kender")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a spell the content's classes do not offer is malformed where it is named`() {
+        // Given
+        val expected = unreadable(SaveFlaw.Malformed("$THE_EVENT.build.levels.0.answers.1.spells.0"))
+        val chosen = theJsonOfTheOneIn(
+            aSaveHolding(events = listOf(DndEvent.CharacterChosen(ActorId.PLAYER, SRD_CLERIC.build, emptyList(), 10))),
+        )
+
+        // When
+        val actual = dndJsonSaves.read(aSaveTextWith(chosen.replace("srd52:spell/sacred-flame", "srd52:spell/wish")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a monster whose stat block the content does not hold is malformed at the monster`() {
+        // Given
+        val expected = unreadable(SaveFlaw.Malformed("$THE_EVENT.monsters.0.monster"))
+        val started = theJsonOfTheOneIn(aSaveHolding(events = listOf(EVERY_EVENT.filterIsInstance<DndEvent.CombatStarted>().first())))
+
+        // When
+        val actual = dndJsonSaves.read(aSaveTextWith(started.replace("srd52:monster/goblin-warrior", "srd52:monster/tarrasque")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a sheet with scores its method does not allow is malformed at the sheet`() {
+        // Given
+        val expected = unreadable(SaveFlaw.Malformed("$THE_EVENT.frame.sheet"))
+        val changed = theJsonOfTheOneIn(aSaveHolding(frames = listOf(DndFrame.ChangeSheet(A_HERO_BEING_MADE.sheet, SheetChange.Accept))))
+        val strength = Regex(""""base":\{"Strength":\d+""")
+
+        // When
+        val actual = dndJsonSaves.read(aSaveTextWith(changed.replace(strength, """"base":{"Strength":30""")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

@@ -54,6 +54,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
     fun worth(actor: Actor, choice: TurnChoice): Double? = when (choice) {
         is TurnChoice.Use -> attackWorth(actor, choice.action, state.actors.getValue(choice.target), choice.slot)
         is TurnChoice.UseFeature -> featureWorth(actor, choice)
+        is TurnChoice.Extend -> extendWorth(actor, choice)
         is TurnChoice.Drink -> drinkWorth(actor, choice)
         is TurnChoice.Cast -> castWorth(actor, choice)
         TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash,
@@ -80,7 +81,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
      * Points, times what the foe deals a round. A bare Unarmed Strike gives up the mastery a mastered weapon would put on
      * the hit; a thrown weapon is out of hand until picked up, the last one most of all. A levelled spell deals its
      * damage at the level of the slot it spends ([slot], or the lowest that will do), whose price is paid for each level.
-     * A spell attack's rider adds what it is worth on a hit ([riderWorth]).
+     * A spell attack's every beam goes at the target, and its rider adds what it is worth on a hit ([riderWorth]).
      */
     fun attackWorth(actor: Actor, actionId: KnownAction.Id, target: Actor, slot: Spell.Level? = null): Double {
         val known = actor.knownActions(rulebook).single { it.id == actionId }
@@ -89,7 +90,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
             val spell = checkNotNull(actor.spellOf(actionId))
             KnownAction(actionId, Attack(known.attack.bonus, listOf(spell.damageWith(upcast)), known.attack.range), known.cost)
         } ?: known
-        val gained = hurtWorth(target, state.likelyDamage(actor, target, action, rulebook)) +
+        val gained = hurtWorth(target, state.likelyDamage(actor, target, action, rulebook) * actor.beamsOf(actionId)) +
             riderWorth(actor, action, target, level)
         if (gained <= 0) return gained
         val masterless = if (actionId == KnownAction.Id.UnarmedStrike && actor.mastersAWeapon()) BARE_HANDED else 1.0
@@ -104,8 +105,9 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
      * What [actor]'s spell attack [action]'s rider, cast with a slot of [level] if levelled, is worth on [target], times
      * the chance it hits, for one round of the fight's likely length: the next attack at it having Advantage, three
      * twentieths of the greater of its round and an average foe's; or the damage it takes as its turn ends, three
-     * quarters of its average as the target takes it, as a share of its Hit Points. Nothing where the actor's same
-     * spell already holds it, and nothing for an attack without one.
+     * quarters of its average as the target takes it, as a share of its Hit Points. Barring its healing or its
+     * Opportunity Attacks is worth nothing. Nothing where the actor's same spell already holds it, and nothing for an
+     * attack without one.
      */
     private fun riderWorth(actor: Actor, action: KnownAction, target: Actor, level: Spell.Level?): Double {
         val spell = actor.spellOf(action.id) ?: return 0.0
@@ -122,6 +124,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
                 val average = later.dice.count * (later.dice.die.sides + 1) / 2.0
                 hurtWorth(target, LINGERING * target.damageResponse(rulebook).takenOnAverage(average, later.type))
             }
+            Spell.Resolution.Attack.OnHit.NoHealing, Spell.Resolution.Attack.OnHit.NoOpportunityAttacks -> 0.0
         }
         return state.hitChance(actor, target, action, rulebook) * worth
     }
@@ -140,7 +143,16 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
             is Spell.Resolution.Save -> when (val aim = cast.aim) {
                 is TurnChoice.Cast.Aim.At -> {
                     val target = state.actors.getValue(aim.target)
-                    hurtWorth(target, likelySaveDamage(actor, target, resolves.ability, actor.saveDamageOf(spell), actor.savedDamageOf(spell), rulebook))
+                    when (val failed = resolves.onFail) {
+                        is Spell.Resolution.Save.OnFail.Damages -> hurtWorth(
+                            target,
+                            likelySaveDamage(actor, target, resolves.ability, actor.saveDamageOf(spell), actor.savedDamageOf(spell), rulebook, spell = spell.id),
+                        )
+                        is Spell.Resolution.Save.OnFail.Afflicts -> {
+                            val saved = target.saveChance(resolves.ability, actor.spellSaveDc(spell.id, rulebook), rulebook)
+                            (1 - saved) * afflictedWorth(target, failed, saved)
+                        }
+                    }
                 }
                 TurnChoice.Cast.Aim.Area -> areaWorth(actor, cast.spell)
                 is TurnChoice.Cast.Aim.Choose, TurnChoice.Cast.Aim.LowestHitPoints -> error("${cast.spell} strikes one foe")
@@ -171,20 +183,24 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
     private fun areaWorth(actor: Actor, spell: Spell.Id): Double {
         val area = actor.areaSpell(spell)
         val caught = state.aimsFor(actor, area.spell, area.sphere, rulebook).firstOrNull()?.caught.orEmpty()
-        val dc = actor.numbers(rulebook).spellSaveDc
+        val dc = actor.spellSaveDc(spell, rulebook)
         return caught.sumOf { foe ->
-            (1 - foe.saveChance(area.ability, dc, rulebook)) * afflictedWorth(foe, area.afflicts)
+            val saved = foe.saveChance(area.ability, dc, rulebook)
+            (1 - saved) * afflictedWorth(foe, area.afflicts, saved)
         }
     }
 
     /**
-     * What [afflicts] takes from [foe]: most of its turn ([INCAPACITATED]) for about a round, as damage or its next save
-     * likely ends it, of its round or a quarter of an average foe's, over the fight's likely rounds. Nothing on a foe
-     * already so afflicted.
+     * What [afflicts] takes from [foe], which saves against it with the chance [saved]: for each of its conditions the
+     * foe does not have yet, the share of a round it hampers ([hampering]) of its round or a quarter of an average foe's,
+     * for as long as it likely lasts of the fight's likely rounds: a round when damage ends it, else as many rounds as
+     * its saves likely take, at most four and at most the fight.
      */
-    private fun afflictedWorth(foe: Actor, afflicts: Spell.Resolution.Save.OnFail.Afflicts): Double {
-        if (foe.has(afflicts.condition)) return 0.0
-        return INCAPACITATED * maxOf(threat(foe), QUARTER * meanFoeThreat) * minOf(1.0, horizon) / horizon
+    private fun afflictedWorth(foe: Actor, afflicts: Spell.Resolution.Save.OnFail.Afflicts, saved: Double): Double {
+        val rounds = if (afflicts.endsOnDamage) 1.0 else minOf(horizon, 1 / maxOf(QUARTER, saved))
+        return afflicts.conditions.filterNot(foe::has).sumOf { condition ->
+            hampering(condition) * maxOf(threat(foe), QUARTER * meanFoeThreat) * (minOf(rounds, horizon) / horizon)
+        }
     }
 
     /**
@@ -226,7 +242,9 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
      * [levels] above its own level ([healWorth]); its toughness, a twentieth of an average foe's round for the raised
      * maximum (nothing where the caster's same spell already raises it) and what healing its points is worth; or ending
      * the worst condition its cure ends on the target, as much as the condition hampers it ([hampering]) of the greater
-     * of its round and half an average foe's.
+     * of its round and half an average foe's; or its mark, three fifths of the mark's average as the target takes it on
+     * one hit a round while the fight lasts, as a share of its Hit Points (nothing where the caster's same spell already
+     * marks it).
      */
     private fun worthOn(
         actor: Actor,
@@ -254,7 +272,11 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
             (if (already) 0.0 else ARMOURED * meanFoeThreat) + healWorth(target, toughness.points.toDouble())
         } ?: 0.0
         val cured = automatic.cure?.worstOf(target::has)?.let { hampering(it) * maxOf(threat(target), HALF * meanFoeThreat) } ?: 0.0
-        return hurt + each * automatic.bonuses.size + healing + warded + toughened + cured
+        val marked = automatic.mark?.takeUnless { already }?.let { mark ->
+            val each = target.damageResponse(rulebook).takenOnAverage(mark.dice.average, mark.type)
+            hurtWorth(target, each * MARKED * horizon)
+        } ?: 0.0
+        return hurt + each * automatic.bonuses.size + healing + warded + toughened + cured + marked
     }
 
     /** How much [condition] hampers a creature, as a share of its round. */
@@ -296,6 +318,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
                 hurtWorth(target, likelySaveDamage(actor, target, effect.ability, effect.damage, SavedDamage.Half, rulebook))
             Feature.Activation.Effect.ExtraAction -> rate * threat(actor)
             Feature.Activation.Effect.SteadyAim -> steadyAimWorth(actor)
+            is Feature.Activation.Effect.Lasting -> lastingWorth(actor, target, use, effect)
         }
         if (gained <= 0) return gained
         val used = if (activation.spends == null) 0.0 else A_USE
@@ -315,6 +338,51 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         val each = heal.amount.doubledAverage(actor.numbers(rulebook)) / 2.0
         return state.bloodiedReached(actor, bloodied, rulebook).map { healWorth(it, each) }
             .sortedDescending().take(bloodied.count).sumOf { maxOf(0.0, it) }
+    }
+
+    /**
+     * What [effect], from [actor]'s [use], is worth on [target] while the fight is likely to last, nothing where the same
+     * use already holds the target or on a foe; on one of the actor's side, the sum of its changes: each Resistance
+     * [RESISTING] of an average foe's round, a bonus to damage [HARDER_HITTING] of the target's own round, Advantage on
+     * checks or saves [FAVOURED] of it, Advantage on its spell attacks [SURER] of it, a higher spell save DC nothing, and
+     * being barred from spells costs [BARRED] of it.
+     */
+    private fun lastingWorth(actor: Actor, target: Actor, use: TurnChoice.UseFeature, effect: Feature.Activation.Effect.Lasting): Double {
+        val held = target.effects.any { it.source == use.source && it.caster == actor.id }
+        if (held || target.side != actor.side) return 0.0
+        return changesWorth(target, effect)
+    }
+
+    /**
+     * What [actor] extending what its feature left on it is worth: as much as its changes ([changesWorth]) when it has no
+     * attack to make this turn, and nothing while it has one, since the attack roll extends it as well.
+     */
+    private fun extendWorth(actor: Actor, extending: TurnChoice.Extend): Double {
+        if (actor.attacks(state, rulebook).isNotEmpty()) return 0.0
+        val (_, activation) = actor.activationOf(extending.feature, extending.activation)
+        return when (val effect = activation.effect) {
+            is Feature.Activation.Effect.Lasting -> changesWorth(actor, effect)
+            is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SharedHeal, is Feature.Activation.Effect.SaveDamage,
+            Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim,
+            -> 0.0
+        }
+    }
+
+    /** What [effect]'s changes are worth on [target], as [lastingWorth] weighs them. */
+    private fun changesWorth(target: Actor, effect: Feature.Activation.Effect.Lasting): Double {
+        val own = threat(target)
+        return effect.changes.sumOf { change ->
+            when (change) {
+                is Feature.Activation.Effect.Lasting.Change.Resistance -> RESISTING * meanFoeThreat
+                is Feature.Activation.Effect.Lasting.Change.DamageBonus -> HARDER_HITTING * own
+                is Feature.Activation.Effect.Lasting.Change.AdvantageOnChecks,
+                is Feature.Activation.Effect.Lasting.Change.AdvantageOnSaves,
+                -> FAVOURED * own
+                Feature.Activation.Effect.Lasting.Change.NoSpells -> -BARRED * own
+                Feature.Activation.Effect.Lasting.Change.AdvantageOnSpellAttacks -> SURER * own
+                is Feature.Activation.Effect.Lasting.Change.SpellSaveDcBonus -> 0.0
+            }
+        }
     }
 
     /**
@@ -399,6 +467,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
     private companion object {
         const val DODGED = 0.4
         const val BLESSED = 0.12
+const val MARKED = 0.6
         const val INCAPACITATED = 0.9
         const val PARALYZED = 1.2
         const val RESTRAINED = 0.45
@@ -426,5 +495,10 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         const val DEAREST_SLOT = 0.5
         const val AIMED = 0.25
         const val ROOTED = 0.3
+        const val RESISTING = 0.08
+        const val HARDER_HITTING = 0.2
+        const val FAVOURED = 0.05
+        const val SURER = 0.25
+        const val BARRED = 0.3
     }
 }

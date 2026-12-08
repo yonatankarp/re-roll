@@ -72,14 +72,14 @@ private val DndEvent.startsAFight: Boolean
         is DndEvent.CombatStarted -> true
         is DndEvent.Damaged, is DndEvent.RollReported, is DndEvent.Healed, is DndEvent.DeathSaveRolled,
         is DndEvent.TreasureFound, is DndEvent.BudgetSpent, is DndEvent.OncePerTurnUsed, is DndEvent.DamageShareLowered,
-        is DndEvent.TempHpGained, is DndEvent.Stabilized, is DndEvent.EffectAdded, is DndEvent.EffectEnded,
+        is DndEvent.TempHpGained, is DndEvent.Stabilized, is DndEvent.EffectAdded, is DndEvent.EffectEnded, is DndEvent.EffectExtended,
         is DndEvent.ConditionRemoved, is DndEvent.ExhaustionChanged, is DndEvent.ExhaustedToDeath,
         is DndEvent.ActionRegained, is DndEvent.ReactionRegained, is DndEvent.ResourceSpent,
         is DndEvent.ResourceRestored, is DndEvent.GearChanged, is DndEvent.GoldSpent, is DndEvent.CharacterChosen,
         is DndEvent.InspirationGranted, is DndEvent.InspirationSpent, is DndEvent.Moved, is DndEvent.SquaresSeen,
         is DndEvent.WeaponThrown, is DndEvent.ItemPickedUp, is DndEvent.Traded, is DndEvent.ItemUsed,
         is DndEvent.Rested, is DndEvent.RestFinished, is DndEvent.SurpriseSet, is DndEvent.ConcentrationStarted,
-        is DndEvent.ConcentrationEnded, is DndEvent.CharacterAdvanced, is DndEvent.XpAwarded, DndEvent.TurnAdvanced,
+        is DndEvent.ConcentrationEnded, is DndEvent.CharacterAdvanced, is DndEvent.XpAwarded, DndEvent.TurnAdvanced, is DndEvent.InitiativeSwapped,
         DndEvent.CombatEnded,
         -> false
     }
@@ -90,7 +90,7 @@ private val DndEvent.moved: DndEvent.Moved?
         is DndEvent.Moved -> this
         is DndEvent.Damaged, is DndEvent.RollReported, is DndEvent.Healed, is DndEvent.DeathSaveRolled,
         is DndEvent.TreasureFound, is DndEvent.BudgetSpent, is DndEvent.OncePerTurnUsed, is DndEvent.DamageShareLowered,
-        is DndEvent.TempHpGained, is DndEvent.Stabilized, is DndEvent.EffectAdded, is DndEvent.EffectEnded,
+        is DndEvent.TempHpGained, is DndEvent.Stabilized, is DndEvent.EffectAdded, is DndEvent.EffectEnded, is DndEvent.EffectExtended,
         is DndEvent.ConditionRemoved, is DndEvent.ExhaustionChanged, is DndEvent.ExhaustedToDeath,
         is DndEvent.ActionRegained, is DndEvent.ReactionRegained, is DndEvent.ResourceSpent,
         is DndEvent.ResourceRestored, is DndEvent.GearChanged, is DndEvent.GoldSpent, is DndEvent.CharacterChosen,
@@ -98,6 +98,6 @@ private val DndEvent.moved: DndEvent.Moved?
         is DndEvent.SquaresSeen, is DndEvent.WeaponThrown, is DndEvent.ItemPickedUp, is DndEvent.Traded,
         is DndEvent.ItemUsed, is DndEvent.Rested, is DndEvent.RestFinished, is DndEvent.SurpriseSet,
         is DndEvent.ConcentrationStarted, is DndEvent.ConcentrationEnded, is DndEvent.CharacterAdvanced,
-        is DndEvent.XpAwarded, DndEvent.TurnAdvanced, DndEvent.CombatEnded,
+        is DndEvent.XpAwarded, DndEvent.TurnAdvanced, is DndEvent.InitiativeSwapped, DndEvent.CombatEnded,
         -> null
     }

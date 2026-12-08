@@ -45,12 +45,15 @@ val CASTING_SLEEP: DndFrame = castingSpell(SLEEP.id, TurnChoice.Cast.Aim.Area)
 /** The player's Sleep aimed at [square]. */
 fun sleepAimedAt(square: Square): DndFrame = DndFrame.CastInArea(ActorId.PLAYER, SLEEP.id, null, square)
 
-/** What a failed save against the level 1 wizard's Sleep leaves: Incapacitated until a minute on from the first round. */
-fun putToSleep(caster: ActorId = ActorId.PLAYER, runsOut: ActiveEffect.RunsOut? = ActiveEffect.RunsOut(caster, 11)) =
+/**
+ * What a failed save against the level 1 wizard's Sleep leaves: Incapacitated until a minute on from the first round,
+ * saving again against [dc] (13).
+ */
+fun putToSleep(caster: ActorId = ActorId.PLAYER, runsOut: ActiveEffect.RunsOut? = ActiveEffect.RunsOut(caster, 11), dc: Int = 13) =
     ActiveEffect(
         SLEEPING, caster, ActiveEffect.What.Has(Condition.Incapacitated), ActiveEffect.Lasts.WhileConcentrating, runsOut,
         endsOnDamage = true, shaken = true,
-        repeats = ActiveEffect.RepeatedSave(Ability.Wisdom, Dc.of(13), Condition.Unconscious),
+        repeats = ActiveEffect.RepeatedSave(Ability.Wisdom, Dc.of(dc), Condition.Unconscious),
     )
 
 /** What a second failed save leaves: Unconscious while the wizard concentrates, until damage or a shake ends it. */

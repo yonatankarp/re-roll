@@ -139,10 +139,10 @@ class SheetChangesTest {
     @Test
     fun `a skill taken where it was an expertise's leaves the other expertise as it was`() {
         // Given
-        val expected = listOf("insight", "stealth")
+        val expected = listOf("insight", "acrobatics")
 
         // When
-        val actual = theSheetAfter(readyHero(ROGUE), "pick:expertise=insight|stealth").hero.picks["expertise"]
+        val actual = theSheetAfter(readyHero(ROGUE), "pick:expertise=insight|acrobatics").hero.picks["expertise"]
 
         // Then
         assertEquals(expected, actual)
@@ -153,13 +153,14 @@ class SheetChangesTest {
         // Given
         val expected = mapOf(
             "skills" to listOf("athletics", "perception", "insight", "persuasion"),
-            "expertise" to listOf("insight", "stealth"),
+            "expertise" to listOf("insight", "sleightOfHand"),
             "weapon-mastery" to listOf("srd52:item/rapier", "srd52:item/light-crossbow"),
         )
 
         // When
         val actual = theSheetAfter(
-            readyHero(ROGUE), "pick:skills=athletics|perception|insight|persuasion", "pick:expertise=insight|stealth",
+            readyHero(ROGUE), "pick:skills=athletics|perception|insight|persuasion",
+            "pick:expertise=insight|sleightOfHand",
         ).hero.picks
 
         // Then

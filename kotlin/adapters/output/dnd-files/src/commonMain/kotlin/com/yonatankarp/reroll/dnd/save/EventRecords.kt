@@ -1,0 +1,305 @@
+package com.yonatankarp.reroll.dnd.save
+
+import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.D20Face
+import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.dnd.shop.Merchant
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
+import com.yonatankarp.reroll.dnd.state.AttackOutcome
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.save.record.Fields
+import com.yonatankarp.reroll.save.record.Fields.Item
+import com.yonatankarp.reroll.save.system.Kinded
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.encounter.Encounter
+import com.yonatankarp.reroll.save.record.Stored
+
+/**
+ * What happened to the D&D state as a save holds it: each event under its own name, with the outcome it carries. The
+ * monsters a fight fields are written by [actors], and a character chosen or levelled by [builds].
+ */
+internal class EventRecords(private val actors: ActorRecords, private val builds: BuildRecords) {
+    fun write(event: DndEvent): Kinded = when (event) {
+        is DndEvent.Damaged -> kinded(
+            "damaged", event.actor, "amount" to event.amount.stored, "critical" to event.critical.stored,
+            "massive" to event.massive.stored, "type" to event.type?.name?.stored,
+        )
+        is DndEvent.Healed -> kinded("healed", event.actor, "amount" to event.amount.stored)
+        is DndEvent.TempHpGained -> kinded("tempHpGained", event.actor, "amount" to event.amount.stored)
+        is DndEvent.DeathSaveRolled ->
+            kinded("deathSaveRolled", event.actor, "counts" to event.counts.value.stored, "total" to event.total.stored)
+        is DndEvent.Stabilized -> kinded("stabilized", event.actor)
+        is DndEvent.EffectAdded -> kinded("effectAdded", event.actor, "effect" to event.effect.stored)
+        is DndEvent.EffectEnded -> kinded(
+            "effectEnded", event.actor, "source" to event.source.toString().stored, "caster" to event.caster?.value?.stored,
+        )
+        is DndEvent.EffectExtended -> kinded("effectExtended", event.actor, "source" to event.source.toString().stored)
+        is DndEvent.ConcentrationStarted ->
+            kinded("concentrationStarted", event.actor, "source" to event.source.toString().stored)
+        is DndEvent.ConcentrationEnded -> kinded("concentrationEnded", event.actor)
+        is DndEvent.ConditionRemoved -> kinded("conditionRemoved", event.actor, "condition" to event.condition.name.stored)
+        is DndEvent.ExhaustionChanged -> kinded("exhaustionChanged", event.actor, "levels" to event.levels.stored)
+        is DndEvent.ExhaustedToDeath -> kinded("exhaustedToDeath", event.actor)
+        is DndEvent.BudgetSpent ->
+            kinded("budgetSpent", event.actor, "part" to event.part.name.stored, "spell" to event.spell?.toString()?.stored)
+        is DndEvent.ActionRegained -> kinded("actionRegained", event.actor)
+        is DndEvent.ReactionRegained -> kinded("reactionRegained", event.actor)
+        is DndEvent.OncePerTurnUsed -> kinded("oncePerTurnUsed", event.actor, "mark" to event.mark.stored)
+        is DndEvent.ResourceSpent ->
+            kinded("resourceSpent", event.actor, "resource" to event.resource.toString().stored, "amount" to event.amount.stored)
+        is DndEvent.ResourceRestored -> kinded(
+            "resourceRestored", event.actor, "resource" to event.resource.toString().stored,
+            "uses" to when (val restoring = event.restoring) {
+                DndEvent.ResourceRestored.Restoring.All -> null
+                is DndEvent.ResourceRestored.Restoring.Uses -> restoring.count.stored
+            },
+        )
+        is DndEvent.TreasureFound -> kinded(
+            "treasureFound", event.actor, "gold" to event.gold.stored, "items" to texts(event.items),
+            "stowed" to texts(event.stowed),
+        )
+        is DndEvent.GearChanged -> kinded("gearChanged", event.actor, "stowed" to texts(event.stowed))
+        is DndEvent.Traded -> kinded(
+            "traded", event.actor, "merchant" to event.merchant.toString().stored, "item" to event.item.toString().stored,
+            "price" to event.price.stored, "bought" to event.bought.stored, "stowed" to event.stowed.stored,
+        )
+        is DndEvent.ItemUsed -> kinded("itemUsed", event.actor, "item" to event.item.toString().stored)
+        is DndEvent.Rested -> kinded(
+            "rested", event.actor, "rest" to event.rest.name.stored, "maxHp" to event.maxHp.stored, "spent" to event.spent.stored,
+        )
+        is DndEvent.RestFinished -> Kinded("restFinished", fieldsOf("rest" to event.rest.name.stored, "hours" to event.hours.stored).fields)
+        is DndEvent.SurpriseSet -> Kinded("surpriseSet", fieldsOf("caught" to event.caught.name.stored).fields)
+        is DndEvent.GoldSpent -> Kinded("goldSpent", fieldsOf("gold" to event.gold.stored).fields)
+        is DndEvent.CharacterChosen -> kinded(
+            "characterChosen", event.actor, "build" to builds.write(event.build), "inventory" to texts(event.inventory),
+            "hp" to event.hp.stored, "pregen" to event.pregen?.toString()?.stored,
+        )
+        is DndEvent.CharacterAdvanced ->
+            kinded("characterAdvanced", event.actor, "entry" to builds.write(event.entry), "hp" to event.hp.stored)
+        is DndEvent.XpAwarded -> Kinded("xpAwarded", fieldsOf("amount" to event.amount.stored).fields)
+        is DndEvent.InspirationGranted -> kinded("inspirationGranted", event.actor)
+        is DndEvent.InspirationSpent -> kinded("inspirationSpent", event.actor)
+        is DndEvent.CombatStarted -> Kinded(
+            "combatStarted",
+            fieldsOf(
+                "encounter" to event.encounter.value.stored,
+                "monsters" to objects(event.monsters, actors::write),
+                "order" to texts(event.order.map { it.value }),
+                "placement" to event.placement.stored,
+                "terrain" to event.terrain.stored,
+                "options" to event.options.stored,
+                "loot" to event.loot?.stored,
+                "partyShare" to event.partyShare?.stored,
+                "picture" to event.picture?.stored,
+            ).fields,
+        )
+        is DndEvent.SquaresSeen ->
+            Kinded("squaresSeen", fieldsOf("picture" to event.picture.toString().stored, "cells" to squares(event.cells)).fields)
+        is DndEvent.DamageShareLowered -> Kinded("damageShareLowered", fieldsOf("share" to event.share.stored).fields)
+        is DndEvent.Moved ->
+            Kinded("moved", fieldsOf("actor" to event.actor.value.stored, "to" to event.to.stored, "feet" to event.feet.stored).fields)
+        is DndEvent.WeaponThrown -> Kinded(
+            "weaponThrown",
+            fieldsOf("by" to event.by.value.stored, "item" to event.item.toString().stored, "at" to event.at.stored).fields,
+        )
+        is DndEvent.ItemPickedUp ->
+            Kinded("itemPickedUp", fieldsOf("actor" to event.actor.value.stored, "place" to event.place.stored).fields)
+        DndEvent.CombatEnded -> Kinded("combatEnded", fieldsOf().fields)
+        DndEvent.TurnAdvanced -> Kinded("turnAdvanced", fieldsOf().fields)
+        is DndEvent.InitiativeSwapped ->
+            Kinded("initiativeSwapped", fieldsOf("actor" to event.actor.value.stored, "ally" to event.ally.value.stored).fields)
+        is DndEvent.RollReported -> Kinded(
+            "rollReported",
+            fieldsOf(
+                "actor" to event.actor.value.stored,
+                "natural" to event.natural.value.stored,
+                "total" to event.total.stored,
+                "against" to event.against.stored,
+            ).fields,
+        )
+    }
+
+    fun read(name: String, fields: Fields): DndEvent? = readers[name]?.invoke(fields)
+
+    private val readers: Map<String, (Fields) -> DndEvent> = mapOf(
+        "damaged" to { fields ->
+            DndEvent.Damaged(
+                fields.actor(), fields.whole("amount"), fields.truth("critical"), fields.truth("massive"),
+                fields.valueOrNull("type") { named(DamageType.entries, it) },
+            )
+        },
+        "healed" to { fields -> DndEvent.Healed(fields.actor(), fields.whole("amount")) },
+        "tempHpGained" to { fields -> DndEvent.TempHpGained(fields.actor(), fields.whole("amount")) },
+        "deathSaveRolled" to { fields ->
+            DndEvent.DeathSaveRolled(fields.actor(), D20Face.of(fields.whole("counts")), fields.whole("total"))
+        },
+        "stabilized" to { fields -> DndEvent.Stabilized(fields.actor()) },
+        "effectAdded" to { fields -> DndEvent.EffectAdded(fields.actor(), fields.record("effect") { it.activeEffect() }) },
+        "effectEnded" to { fields ->
+            DndEvent.EffectEnded(fields.actor(), fields.value("source", ActiveEffect.Source::parse), fields.valueOrNull("caster", ::ActorId))
+        },
+        "effectExtended" to { fields ->
+            DndEvent.EffectExtended(fields.actor(), fields.value("source", ActiveEffect.Source::parse))
+        },
+        "concentrationStarted" to { fields ->
+            DndEvent.ConcentrationStarted(fields.actor(), fields.value("source", ActiveEffect.Source::parse))
+        },
+        "concentrationEnded" to { fields -> DndEvent.ConcentrationEnded(fields.actor()) },
+        "conditionRemoved" to { fields ->
+            DndEvent.ConditionRemoved(fields.actor(), fields.value("condition") { named(Condition.entries, it) })
+        },
+        "exhaustionChanged" to { fields -> DndEvent.ExhaustionChanged(fields.actor(), fields.whole("levels")) },
+        "exhaustedToDeath" to { fields -> DndEvent.ExhaustedToDeath(fields.actor()) },
+        "budgetSpent" to { fields ->
+            DndEvent.BudgetSpent(
+                fields.actor(), fields.value("part") { named(Actor.Budget.Part.entries, it) }, fields.valueOrNull("spell", ::spellId),
+            )
+        },
+        "actionRegained" to { fields -> DndEvent.ActionRegained(fields.actor()) },
+        "reactionRegained" to { fields -> DndEvent.ReactionRegained(fields.actor()) },
+        "oncePerTurnUsed" to { fields -> DndEvent.OncePerTurnUsed(fields.actor(), fields.record("mark") { it.turnMark() }) },
+        "resourceSpent" to { fields ->
+            DndEvent.ResourceSpent(fields.actor(), fields.value("resource", Actor.Resource::parse), fields.whole("amount"))
+        },
+        "resourceRestored" to { fields ->
+            val uses = fields.wholeOrNull("uses")
+            DndEvent.ResourceRestored(
+                fields.actor(),
+                fields.value("resource", Actor.Resource::parse),
+                if (uses == null) {
+                    DndEvent.ResourceRestored.Restoring.All
+                } else {
+                    DndEvent.ResourceRestored.Restoring.Uses(uses)
+                },
+            )
+        },
+        "treasureFound" to { fields ->
+            DndEvent.TreasureFound(
+                fields.actor(), fields.coins("gold"), fields.list("items", Item.value(ContentId::parse)),
+                fields.list("stowed", Item.value(ContentId::parse)),
+            )
+        },
+        "gearChanged" to { fields -> DndEvent.GearChanged(fields.actor(), fields.list("stowed", Item.value(ContentId::parse))) },
+        "traded" to { fields ->
+            DndEvent.Traded(
+                fields.actor(), fields.value("merchant", Merchant::parse), fields.value("item", ContentId::parse),
+                fields.coins("price"), fields.truth("bought"), fields.truth("stowed"),
+            )
+        },
+        "itemUsed" to { fields -> DndEvent.ItemUsed(fields.actor(), fields.value("item", ContentId::parse)) },
+        "rested" to { fields ->
+            DndEvent.Rested(fields.actor(), fields.value("rest", ::rest), fields.whole("maxHp"), fields.spent("spent"))
+        },
+        "restFinished" to { fields -> DndEvent.RestFinished(fields.value("rest", ::rest), fields.whole("hours")) },
+        "surpriseSet" to { fields -> DndEvent.SurpriseSet(fields.value("caught", ::side)) },
+        "goldSpent" to { fields -> DndEvent.GoldSpent(fields.coins("gold")) },
+        "characterChosen" to { fields ->
+            DndEvent.CharacterChosen(
+                fields.actor(), fields.record("build", builds::read), fields.list("inventory", Item.value(ContentId::parse)),
+                fields.whole("hp"), fields.valueOrNull("pregen", actors::pregen),
+            )
+        },
+        "characterAdvanced" to { fields ->
+            DndEvent.CharacterAdvanced(fields.actor(), fields.record("entry", builds::levelEntry), fields.whole("hp"))
+        },
+        "xpAwarded" to { fields -> DndEvent.XpAwarded(fields.whole("amount")) },
+        "inspirationGranted" to { fields -> DndEvent.InspirationGranted(fields.actor()) },
+        "inspirationSpent" to { fields -> DndEvent.InspirationSpent(fields.actor()) },
+        "combatStarted" to { fields ->
+            DndEvent.CombatStarted(
+                fields.value("encounter", Encounter::Id),
+                fields.list("monsters", Item.record(actors::read)),
+                fields.list("order", Item.value(::ActorId)),
+                fields.record("placement") { it.placement() },
+                fields.record("terrain") { it.terrain() },
+                fields.record("options") { it.options() },
+                fields.recordOrNull("loot") { it.loot() },
+                fields.partyShare("partyShare"),
+                fields.recordOrNull("picture") { it.picture() },
+            )
+        },
+        "squaresSeen" to { fields -> DndEvent.SquaresSeen(fields.value("picture", ::pictureId), fields.squares("cells").toSet()) },
+        "damageShareLowered" to { fields ->
+            DndEvent.DamageShareLowered(requireNotNull(fields.partyShare("share")) { "A share lowered to none" })
+        },
+        "moved" to { fields ->
+            DndEvent.Moved(fields.actor(), fields.record("to") { it.square() }, fields.whole("feet"))
+        },
+        "weaponThrown" to { fields ->
+            DndEvent.WeaponThrown(fields.value("by", ::ActorId), fields.value("item", ContentId::parse), fields.record("at") { it.square() })
+        },
+        "itemPickedUp" to { fields -> DndEvent.ItemPickedUp(fields.actor(), fields.whole("place")) },
+        "combatEnded" to { _ -> DndEvent.CombatEnded },
+        "turnAdvanced" to { _ -> DndEvent.TurnAdvanced },
+        "initiativeSwapped" to { fields -> DndEvent.InitiativeSwapped(fields.actor(), fields.value("ally", ::ActorId)) },
+        "rollReported" to { fields ->
+            DndEvent.RollReported(
+                fields.actor(), D20Face.of(fields.whole("natural")), fields.whole("total"),
+                fields.record("against") { it.oneOf(AGAINST) },
+            )
+        },
+    )
+
+    // An event about one actor, which it names first.
+    private fun kinded(name: String, actor: ActorId, vararg fields: Pair<String, Stored?>) =
+        Kinded(name, fieldsOf("actor" to actor.value.stored, *fields).fields)
+
+    private fun Fields.actor(): ActorId = value("actor", ::ActorId)
+}
+
+private fun rest(name: String): Rest? = named(Rest.entries, name)
+
+private val DndEvent.RollReported.Against.stored: Stored.Record
+    get() = when (this) {
+        is DndEvent.RollReported.Against.Check -> tagged("check", "dc" to dc.value.stored, "made" to made?.stored)
+        is DndEvent.RollReported.Against.Save -> tagged("save", "ability" to ability.name.stored, "dc" to dc.value.stored)
+        is DndEvent.RollReported.Against.Attack -> tagged(
+            "attack",
+            "target" to target.value.stored,
+            "armorClass" to armorClass.stored,
+            "outcome" to when (val outcome = outcome) {
+                AttackOutcome.Miss -> tagged("miss")
+                is AttackOutcome.Hit -> tagged("hit", "critical" to outcome.critical.stored)
+            },
+            "action" to action?.stored,
+        )
+    }
+
+private val DndEvent.RollReported.Against.Check.Made.stored: Stored.Record
+    get() = when (this) {
+        is DndEvent.RollReported.Against.Check.Made.WithSkill -> tagged("withSkill", "skill" to skill.name.stored)
+        is DndEvent.RollReported.Against.Check.Made.OfAbility -> tagged("ofAbility", "ability" to ability.name.stored)
+        is DndEvent.RollReported.Against.Check.Made.ToEscape -> tagged("toEscape", "skill" to skill.name.stored)
+        is DndEvent.RollReported.Against.Check.Made.ToStudy ->
+            tagged("toStudy", "skill" to skill.name.stored, "foe" to foe.value.stored)
+    }
+
+private val MADE: Map<String, (Fields) -> DndEvent.RollReported.Against.Check.Made> = mapOf(
+    "withSkill" to { fields -> DndEvent.RollReported.Against.Check.Made.WithSkill(fields.value("skill", ::skill)) },
+    "ofAbility" to { fields -> DndEvent.RollReported.Against.Check.Made.OfAbility(fields.value("ability", ::ability)) },
+    "toEscape" to { fields -> DndEvent.RollReported.Against.Check.Made.ToEscape(fields.value("skill", ::skill)) },
+    "toStudy" to { fields ->
+        DndEvent.RollReported.Against.Check.Made.ToStudy(fields.value("skill", ::skill), fields.value("foe", ::ActorId))
+    },
+)
+
+private val AGAINST: Map<String, (Fields) -> DndEvent.RollReported.Against> = mapOf(
+    "check" to { fields -> DndEvent.RollReported.Against.Check(fields.dc("dc"), fields.recordOrNull("made") { it.oneOf(MADE) }) },
+    "save" to { fields -> DndEvent.RollReported.Against.Save(fields.value("ability", ::ability), fields.dc("dc")) },
+    "attack" to { fields ->
+        DndEvent.RollReported.Against.Attack(
+            fields.value("target", ::ActorId),
+            fields.whole("armorClass"),
+            fields.record("outcome") { it.oneOf(OUTCOMES) },
+            fields.recordOrNull("action") { it.knownAction() },
+        )
+    },
+)
+
+private val OUTCOMES: Map<String, (Fields) -> AttackOutcome> = mapOf(
+    "miss" to { _ -> AttackOutcome.Miss },
+    "hit" to { fields -> AttackOutcome.Hit(fields.truth("critical")) },
+)

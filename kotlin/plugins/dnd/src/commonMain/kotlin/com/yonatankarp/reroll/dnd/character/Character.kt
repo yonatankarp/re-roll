@@ -3,11 +3,14 @@ package com.yonatankarp.reroll.dnd.character
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.action.Attack
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.equipment.Shield
 import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.equipment.armorClass
 import com.yonatankarp.reroll.dnd.feature.Passive
+import com.yonatankarp.reroll.dnd.formula.Numbers
+import com.yonatankarp.reroll.dnd.formula.ScalingKey
 import com.yonatankarp.reroll.dnd.spellcasting.CantripTier
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -62,9 +65,10 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
                 is Passive.ArmorClassInArmor -> passive.bonus
                 Passive.ProficiencyToInitiative, is Passive.CriticalRange, Passive.SavageAttacker,
                 Passive.TwoWeaponFighting,
-                is Passive.InspirationAfterRest, Passive.InitiativeAdvantage, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
+                is Passive.InspirationAfterRest, Passive.InitiativeAdvantage, Passive.InitiativeSwap, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
                 is Passive.SneakAttack, is Passive.BonusTactics, Passive.JumpsByDexterity, Passive.ClimbSpeed,
-                is Passive.SlotRecovery, Passive.PotentCantrip, is Passive.CheckBonus, Passive.MartialTraining, is Passive.SlotHealing, is Passive.PreparedSpells,
+                is Passive.SlotRecovery, Passive.PotentCantrip,
+                is Passive.CantripRider, is Passive.CheckBonus, Passive.MartialTraining, is Passive.SlotHealing, is Passive.PreparedSpells,
                 is Passive.ArmorTraining,
                 is Passive.Darkvision, is Passive.Resistance, is Passive.SpeedBonus, Passive.HitPointPerLevel,
                 -> 0
@@ -89,10 +93,32 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
     /** The spells it knows, in the order answered, which it can cast unless it wears armour it isn't trained with. */
     val spells: List<Spell> = if (untrainedArmor) emptyList() else build.spells
 
+    /** What its formulas read: its abilities, proficiency, spell save DC, class levels and scaling numbers. */
+    val numbers: Numbers = object : Numbers {
+        override val abilities = build.abilities
+        override val proficiency = build.proficiency
+        override val spellSaveDc = this@Character.spellSaveDc
+
+        override fun classLevel(characterClass: ContentId): Int = build.classLevels[CharacterClass.Id(characterClass)]?.value ?: 0
+
+        override fun scaling(key: ScalingKey): Int? = build.scaling[key]
+    }
+
+    /**
+     * Each cantrip rider its features give, in the order given, with the cantrip it rides: of the cantrips it knows that
+     * make a spell attack, the one whose dice come to most at its tier over all its beams, the first known of equals.
+     */
+    private val riders: List<Pair<Passive.CantripRider, Spell.Id>> = run {
+        val tier = CantripTier.at(build.level)
+        val cantrip = spells.filter { it.isCantrip && it.resolves is Spell.Resolution.Attack }
+            .maxByOrNull { it.averageDamageAt(tier) }
+        build.passives.filterIsInstance<Passive.CantripRider>().mapNotNull { rider -> cantrip?.let { rider to it.id } }
+    }
+
     /**
      * Each weapon to hand once, in the order carried, each throw right after its weapon, then the Unarmed Strike, then
      * each spell it can cast that makes a spell attack, in the order answered. A weapon is swung in both hands unless a
-     * shield is held; a cantrip deals the damage of its tier at the character's level.
+     * shield is held; a cantrip deals the damage of its tier at the character's level, with what its riders add.
      */
     val actions: List<KnownAction> = buildList {
         val wielded = equipped.mapNotNull { item ->
@@ -116,8 +142,13 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
         for (spell in spells) {
             when (spell.resolves) {
                 is Spell.Resolution.Attack -> {
-                    val range = Attack.Range(spell.range, normal = null)
-                    val cast = Attack(spellAttackBonusFor(spell), listOf(spell.damageAt(tier)), range)
+                    val ridden = riders.filter { (_, cantrip) -> cantrip == spell.id }.map { it.first }
+                    val further = ridden.mapNotNull { it.range }.sumOf { it.evaluate(numbers) }.takeIf { spell.range > TOUCH } ?: 0
+                    val range = Attack.Range(spell.range + further, normal = null)
+                    val damage = ridden.mapNotNull { it.damage }.fold(spell.damageAt(tier)) { dealt, more ->
+                        Damage(dealt.amount.adding(more), dealt.type)
+                    }
+                    val cast = Attack(spellAttackBonusFor(spell), listOf(damage), range)
                     val cost = if (spell.isCantrip) KnownAction.Cost.Action else KnownAction.Cost.ActionAndSpellSlot
                     add(KnownAction(KnownAction.Id.Cast(spell.id), cast, cost))
                 }
@@ -157,3 +188,6 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
 }
 
 private const val SPELL_SAVE_BASE = 8
+
+/** The feet of a touch, which no rider stretches. */
+private const val TOUCH = 5

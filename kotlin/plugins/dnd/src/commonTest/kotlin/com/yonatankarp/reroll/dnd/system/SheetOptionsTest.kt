@@ -151,13 +151,13 @@ class SheetOptionsTest {
     }
 
     @Test
-    fun `an expertise may be swapped for any other skill the hero is proficient in`() {
+    fun `an expertise may be swapped for any other skill the hero is proficient in and not yet expert in`() {
         // Given
         val expected = listOf(
-            "pick:expertise=acrobatics|stealth", "pick:expertise=insight|stealth", "pick:expertise=perception|stealth",
-            "pick:expertise=persuasion|stealth", "pick:expertise=sleightOfHand|stealth",
-            "pick:expertise=stealth|acrobatics", "pick:expertise=stealth|insight", "pick:expertise=stealth|perception",
-            "pick:expertise=stealth|persuasion", "pick:expertise=stealth|sleightOfHand",
+            "pick:expertise=insight|acrobatics", "pick:expertise=perception|acrobatics",
+            "pick:expertise=persuasion|acrobatics", "pick:expertise=sleightOfHand|acrobatics",
+            "pick:expertise=stealth|insight", "pick:expertise=stealth|perception", "pick:expertise=stealth|persuasion",
+            "pick:expertise=stealth|sleightOfHand",
         )
 
         // When
@@ -192,9 +192,9 @@ class SheetOptionsTest {
     }
 
     @Test
-    fun `a ready rogue's review offers 96 options in all`() {
+    fun `a ready rogue's review offers 94 options in all`() {
         // Given
-        val expected = 96
+        val expected = 94
 
         // When
         val actual = readyRogue.size

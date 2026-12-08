@@ -119,7 +119,7 @@ class DivineOrderTest {
         // Given: the human's Heroic Inspiration first, Alert's Initiative last
         val cleric = aClericBuildAnswering(THAUMATURGE, PROTECTOR)
         val expected = listOf(Passive.InspirationAfterRest(Rest.Long)) + PROTECTOR.passives + THAUMATURGE.passives +
-            Passive.ProficiencyToInitiative
+            Passive.ProficiencyToInitiative + Passive.InitiativeSwap
 
         // When
         val actual = cleric.passives
@@ -133,7 +133,7 @@ class DivineOrderTest {
         // Given
         val cleric = aClericBuildAnswering(THAUMATURGE)
         val expected = listOf(Passive.InspirationAfterRest(Rest.Long)) + THAUMATURGE.passives +
-            Passive.ProficiencyToInitiative
+            Passive.ProficiencyToInitiative + Passive.InitiativeSwap
 
         // When
         val actual = cleric.passives

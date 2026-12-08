@@ -77,19 +77,19 @@ fun DndState.castingOffered(key: String): List<Option> =
 data class Played(val events: List<Occurrence<DndEvent>>, val state: DndState, val asked: DndResume? = null)
 
 /**
- * [first] run in this state on dice showing [faces] in turn, then every frame it gives, depth first, until nothing is
- * left to run or a decision is asked.
+ * [first] run in this state by [rules] on dice showing [faces] in turn, then every frame it gives, depth first, until
+ * nothing is left to run or a decision is asked.
  */
-fun DndState.played(first: DndFrame, vararg faces: Int): Played {
+fun DndState.played(first: DndFrame, vararg faces: Int, rules: DndSystem = ARENA_RULES): Played {
     val dice = ScriptedDice(faces.toList())
     val events = mutableListOf<Occurrence<DndEvent>>()
     var state = this
     val stack = ArrayDeque(listOf(first))
     while (stack.isNotEmpty()) {
-        val result = ARENA_RULES.runFrame(stack.removeFirst(), state, dice)
+        val result = rules.runFrame(stack.removeFirst(), state, dice)
         events += result.events
         state = result.events.filterIsInstance<Occurrence.Own<DndEvent>>().fold(state) { folded, it ->
-            ARENA_RULES.applyEvent(folded, it.event)
+            rules.applyEvent(folded, it.event)
         }
         val frames = result.next.map {
             when (it) {

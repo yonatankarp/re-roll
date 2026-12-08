@@ -54,6 +54,12 @@ sealed interface Passive {
     /** Initiative rolled with Advantage, as Remarkable Athlete gives. */
     data object InitiativeAdvantage : Passive
 
+    /**
+     * Right after Initiative is rolled, the player may swap Initiative with a willing ally, as Alert's Initiative
+     * Swap.
+     */
+    data object InitiativeSwap : Passive
+
     /** Checks with [skill] rolled with Advantage, as Remarkable Athlete's Athletics. */
     data class AdvantageOnChecks(val skill: Skill) : Passive
 
@@ -89,6 +95,16 @@ sealed interface Passive {
 
     /** A cantrip's spell attack that misses still deals half its damage, as the Evoker's Potent Cantrip. */
     data object PotentCantrip : Passive
+
+    /**
+     * What it adds to its known cantrip that makes a spell attack and whose dice come to most over all its beams, the
+     * first known of equals: [damage] to its first damage, and [range] feet to a range beyond a touch.
+     */
+    class CantripRider(val damage: Formula?, val range: Formula?) : Passive {
+        init {
+            require(damage != null || range != null) { "A cantrip rider adds damage, range, or both" }
+        }
+    }
 
     /** [bonus] added to checks with [skill], as Thaumaturge's Wisdom modifier, at least 1, on Arcana and Religion. */
     class CheckBonus(val skill: Skill, val bonus: Formula) : Passive

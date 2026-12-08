@@ -42,11 +42,13 @@ internal fun Actor.featureUses(state: DndState, rulebook: Rulebook): List<TurnCh
     }
 
 /** The feature [this] creature uses in [use], and the way of using it [use] takes. */
-internal fun Actor.activationOf(use: TurnChoice.UseFeature): Pair<Feature, Feature.Activation> {
-    val feature = checkNotNull(build?.features?.find { it.id == use.feature }) { "${id.value} has no ${use.feature}" }
-    val activation = checkNotNull(feature.activations.getOrNull(use.activation)) {
-        "${use.feature} has no way of being used at ${use.activation}"
-    }
+internal fun Actor.activationOf(use: TurnChoice.UseFeature): Pair<Feature, Feature.Activation> =
+    activationOf(use.feature, use.activation)
+
+/** [this] creature's feature [id], and its way of being used at [index]. */
+internal fun Actor.activationOf(id: Feature.Id, index: Int): Pair<Feature, Feature.Activation> {
+    val feature = checkNotNull(build?.features?.find { it.id == id }) { "${this.id.value} has no $id" }
+    val activation = checkNotNull(feature.activations.getOrNull(index)) { "$id has no way of being used at $index" }
     return feature to activation
 }
 
@@ -61,7 +63,7 @@ internal fun featureUsed(
     dice: Dice,
 ): List<Occurrence<DndEvent>> {
     val user = state.actors.getValue(use.user)
-    val (feature, activation) = user.activationOf(use)
+    val (_, activation) = user.activationOf(use)
     val paid = user.paidFor(activation)
     val target = when (val aim = use.aim) {
         TurnChoice.UseFeature.Aim.Itself -> user
@@ -83,7 +85,7 @@ internal fun featureUsed(
         Feature.Activation.Effect.ExtraAction ->
             listOf(DndEvent.ActionRegained(user.id), DndEvent.OncePerTurnUsed(user.id, SURGED)).map { Occurrence.Own(it) }
         Feature.Activation.Effect.SteadyAim -> {
-            val source = ActiveEffect.Source.of("feature:${feature.id}:${use.activation}")
+            val source = use.source
             listOf(Modifier.AdvantageOnItsNextAttack, Modifier.CannotMove).map { modifier ->
                 Occurrence.Own(
                     DndEvent.EffectAdded(
@@ -93,9 +95,58 @@ internal fun featureUsed(
                 )
             }
         }
+        is Feature.Activation.Effect.Lasting -> state.lastingFrom(user, target, use, effect, rulebook)
     }
     return paid + done
 }
+
+/**
+ * What [effect], from [user]'s [use], leaves on [target]: each change in its order, until the effect is ended or, in a
+ * fight, until [user]'s turn comes round ten rounds on for each of its minutes; one the user extends turn by turn lasts
+ * until the end of the user's next turn. Then the end of the user's Concentration when the effect ends it and the user
+ * holds one. A bonus to damage or to a save DC is worked out from the user now; a change to the spells of the class that
+ * grants the feature is left out for a feature no class grants.
+ */
+private fun DndState.lastingFrom(
+    user: Actor,
+    target: Actor,
+    use: TurnChoice.UseFeature,
+    effect: Feature.Activation.Effect.Lasting,
+    rulebook: Rulebook,
+): List<Occurrence<DndEvent>> {
+    val source = use.source
+    val runsOut = combat?.let { ActiveEffect.RunsOut(user.id, it.round + ROUNDS_A_MINUTE * effect.minutes) }
+    val numbers = user.numbers(rulebook)
+    val lasts = if (effect.extended) ActiveEffect.Lasts.UntilCastersNextTurnEnds else ActiveEffect.Lasts.UntilEnded
+    val granting = user.build?.classGranting(use.feature)
+    val added = effect.changes.mapNotNull { change ->
+        val modifier = when (change) {
+            is Feature.Activation.Effect.Lasting.Change.Resistance -> Modifier.Resists(change.type)
+            is Feature.Activation.Effect.Lasting.Change.DamageBonus -> Modifier.DamageBonus(change.ability, change.bonus.evaluate(numbers))
+            is Feature.Activation.Effect.Lasting.Change.AdvantageOnChecks -> Modifier.AdvantageOnChecksWith(change.ability)
+            is Feature.Activation.Effect.Lasting.Change.AdvantageOnSaves -> Modifier.AdvantageOnSavesWith(change.ability)
+            Feature.Activation.Effect.Lasting.Change.NoSpells -> Modifier.NoSpells
+            Feature.Activation.Effect.Lasting.Change.AdvantageOnSpellAttacks ->
+                granting?.let(Modifier::AdvantageOnSpellAttacksOf) ?: return@mapNotNull null
+            is Feature.Activation.Effect.Lasting.Change.SpellSaveDcBonus ->
+                granting?.let { Modifier.SpellSaveDcBonusFor(it, change.bonus.evaluate(numbers)) } ?: return@mapNotNull null
+        }
+        DndEvent.EffectAdded(
+            target.id,
+            ActiveEffect(source, user.id, ActiveEffect.What.Changes(modifier), lasts, runsOut, extendable = effect.extended),
+        )
+    }
+    val unconcentrated = DndEvent.ConcentrationEnded(user.id).takeIf { effect.endsConcentration && user.concentratingOn != null }
+    return (added + listOfNotNull(unconcentrated)).map { Occurrence.Own(it) }
+}
+
+/** What the effects a use of a feature leaves came from: the feature's way of being used. */
+internal val TurnChoice.UseFeature.source: ActiveEffect.Source
+    get() = featureSource(feature, activation)
+
+/** What the effects [feature] leaves when used in its way at [activation] came from. */
+internal fun featureSource(feature: Feature.Id, activation: Int): ActiveEffect.Source =
+    ActiveEffect.Source.of("feature:$feature:$activation")
 
 /** What [this] creature pays to use a feature in its way of being used [activation]: the part of its turn, a use, and its hiding. */
 private fun Actor.paidFor(activation: Feature.Activation): List<Occurrence<DndEvent>> {
@@ -127,7 +178,7 @@ internal fun featureUsedOn(
     val heal = when (val effect = activation.effect) {
         is Feature.Activation.Effect.SharedHeal -> effect
         is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SaveDamage, Feature.Activation.Effect.ExtraAction,
-        Feature.Activation.Effect.SteadyAim,
+        Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting,
         -> error("${frame.feature} works on one creature")
     }
     val paid = user.paidFor(activation)
@@ -185,7 +236,9 @@ private fun Actor.canUse(activation: Feature.Activation, state: DndState, rulebo
         Feature.Activation.Cost.Free -> true
     }
     val effectAllows = when (activation.effect) {
-        is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SaveDamage, is Feature.Activation.Effect.SharedHeal -> true
+        is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SaveDamage, is Feature.Activation.Effect.SharedHeal,
+        is Feature.Activation.Effect.Lasting,
+        -> true
         Feature.Activation.Effect.ExtraAction -> !budget.action && SURGED !in usedThisTurn
         Feature.Activation.Effect.SteadyAim -> state.combat?.moved(id) == 0
     }

@@ -99,7 +99,7 @@ class MageArmorCastTest {
     fun `the warded wizard has armor class 15`() {
         // Given
         val fight = theWizardBesideTheGoblin(aWizard(1).copy(effects = listOf(mageArmorFrom())))
-        val expected = listOf(reported(GOBLIN, 5, 9, PLAYER, 15, A_MISS))
+        val expected = listOf(reported(GOBLIN, SCIMITAR, 5, 9, PLAYER, 15, A_MISS))
 
         // When
         val actual = fight.scimitarAt(PLAYER)
@@ -113,7 +113,7 @@ class MageArmorCastTest {
         // Given
         val fighter = aCompanion(pregen = SRD_FIGHTER, effects = listOf(mageArmorFrom()))
         val fight = theWizardBesideTheGoblin(aWizard(1), fighter to Square(5, 7))
-        val expected = listOf(reported(GOBLIN, 5, 9, ALLY, 19, A_MISS))
+        val expected = listOf(reported(GOBLIN, SCIMITAR, 5, 9, ALLY, 19, A_MISS))
 
         // When
         val actual = fight.scimitarAt(ALLY)
@@ -127,7 +127,7 @@ class MageArmorCastTest {
         // Given
         val rogue = aCompanion(pregen = SRD_ROGUE, effects = listOf(mageArmorFrom()))
         val fight = theWizardBesideTheGoblin(aWizard(1), rogue to Square(5, 7))
-        val expected = listOf(reported(GOBLIN, 5, 9, ALLY, 14, A_MISS))
+        val expected = listOf(reported(GOBLIN, SCIMITAR, 5, 9, ALLY, 14, A_MISS))
 
         // When
         val actual = fight.scimitarAt(ALLY)

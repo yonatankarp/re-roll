@@ -46,7 +46,7 @@ class ReadyHeroTest {
             mapOf(Dexterity to 2, Constitution to 1),
             mapOf(
                 "skills" to listOf("acrobatics", "perception", "insight", "persuasion"),
-                "expertise" to listOf("stealth", "stealth"),
+                "expertise" to listOf("stealth", "acrobatics"),
                 "weapon-mastery" to listOf("srd52:item/rapier", "srd52:item/light-crossbow"),
             ),
         )

@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
@@ -28,7 +29,9 @@ private fun doneActing(actor: ActorId) =
 private fun spentItsAction(actor: ActorId) = Occurrence.Own(DndEvent.BudgetSpent(actor, Actor.Budget.Part.Action))
 
 private fun medicine(by: ActorId, natural: Int, total: Int) =
-    Occurrence.Own(DndEvent.RollReported(by, face(natural), total, DndEvent.RollReported.Against.Check(MEDICINE_DC)))
+    Occurrence.Own(DndEvent.RollReported(by, face(natural), total, DndEvent.RollReported.Against.Check(MEDICINE_DC, WITH_MEDICINE)))
+
+private val WITH_MEDICINE = DndEvent.RollReported.Against.Check.Made.WithSkill(Skill.Medicine)
 
 private fun DndState.taking(actor: ActorId, choice: TurnChoice, vararg faces: Int) =
     TACTIC_RULES.runFrame(DndFrame.TakeAction(actor, choice), this, ScriptedDice(faces.toList())).let { it.events to it.next }

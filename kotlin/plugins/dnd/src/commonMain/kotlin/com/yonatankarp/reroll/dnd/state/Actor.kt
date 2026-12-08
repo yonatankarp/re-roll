@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.state
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
+import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.feature.Feature
@@ -39,6 +40,8 @@ class Actor(
     val monster: Monster.Id?,
     /** The spell it is concentrating on, the source of the effects it keeps up: null when it concentrates on none. */
     val concentratingOn: ActiveEffect.Source? = null,
+    /** The pregen whose character it plays: null for a hero built on the sheet and for a creature with no build. */
+    val pregen: Pregen.Id? = null,
 ) {
     val effects: List<ActiveEffect> = effects.toList()
 
@@ -64,9 +67,10 @@ class Actor(
         build: CharacterBuild? = this.build,
         heroicInspiration: Boolean = this.heroicInspiration,
         concentratingOn: ActiveEffect.Source? = this.concentratingOn,
+        pregen: Pregen.Id? = this.pregen,
     ) = Actor(
         id, side, hp, tempHp, deathSaves, effects, exhaustion, budget, usedThisTurn, spent, inventory, build,
-        heroicInspiration, monster, concentratingOn,
+        heroicInspiration, monster, concentratingOn, pregen,
     )
 
     enum class Side { Party, Enemy }
@@ -202,7 +206,8 @@ class Actor(
 
     /** How much of each resource it has spent: more than none of each listed. */
     class Spent(counts: Map<Resource, Int>) {
-        private val counts: Map<Resource, Int> = counts.toMap()
+        /** How much of each resource listed it has spent. */
+        val counts: Map<Resource, Int> = counts.toMap()
 
         init {
             require(this.counts.values.all { it > 0 }) { "A resource listed as spent is spent at least once" }
@@ -325,18 +330,18 @@ class Actor(
         other.exhaustion == exhaustion && other.budget == budget && other.usedThisTurn == usedThisTurn &&
         other.spent == spent && other.inventory == inventory && other.build == build &&
         other.heroicInspiration == heroicInspiration && other.monster == monster &&
-        other.concentratingOn == concentratingOn
+        other.concentratingOn == concentratingOn && other.pregen == pregen
 
     override fun hashCode(): Int = listOf(
         id, side, hp, tempHp, deathSaves, effects, exhaustion, budget, usedThisTurn, spent, inventory, build,
-        heroicInspiration, monster, concentratingOn,
+        heroicInspiration, monster, concentratingOn, pregen,
     ).hashCode()
 
     override fun toString(): String =
         "Actor(id=$id, side=$side, hp=$hp, tempHp=$tempHp, deathSaves=$deathSaves, effects=$effects, " +
             "exhaustion=${exhaustion.levels}, budget=$budget, usedThisTurn=$usedThisTurn, spent=$spent, " +
             "inventory=$inventory, build=$build, heroicInspiration=$heroicInspiration, monster=$monster, " +
-            "concentratingOn=$concentratingOn)"
+            "concentratingOn=$concentratingOn, pregen=$pregen)"
 
     /** A dying party member with three successes and fewer than three failures: no more Death Saving Throws. */
     val isStable: Boolean get() =

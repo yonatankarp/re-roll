@@ -1,0 +1,108 @@
+package com.yonatankarp.reroll.dnd.yaml
+
+import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Attack.OnHit
+import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Afflicts
+
+/** How a spell does what it does once cast, as the rules play it, before whom it reaches is put with it. */
+internal sealed interface SpellResolved {
+    /** A spell attack roll: [damage] on a hit, what a hit leaves, and half on a miss when it [halvesOnAMiss]. */
+    class Attack(val damage: DiceDamage, val onHit: OnHit?, val halvesOnAMiss: Boolean) : SpellResolved
+
+    /** A save of [ability] against the spell save DC, whose failure deals [damage]. */
+    class SaveDamage(val ability: Ability, val damage: DiceDamage) : SpellResolved
+
+    /** A save of [ability] against the spell save DC, whose failure [afflicts]. */
+    class SaveAffliction(val ability: Ability, val afflicts: Afflicts) : SpellResolved
+
+    /** No roll: it [gives] each creature it strikes something. */
+    class Automatic(val gives: Gift) : SpellResolved
+}
+
+private val HALF = mapOf("half" to true)
+
+/**
+ * A spell's resolution, by its `kind`: a spell attack, a save against the spell save DC, or effects landing without a
+ * roll. What a hit, a failed or a successful save leaves besides, a miss's effects, and the creatures that save
+ * otherwise are told and left off, and the spell plays without them; any other piece is told, and it does not play.
+ */
+internal val SPELL_RESOLUTION: Reads<SpellResolved> = kinded(
+    mapOf(
+        "attack" to { attack() },
+        "save" to { save() },
+        "automatic" to { automatic() },
+    ),
+    KnownKinds.resolutions,
+)
+
+private fun Keys.attack(): SpellResolved? {
+    val spellAttack = required("attack", SPELL_ATTACK)
+    val damage = required("damage", every(DICE_DAMAGE))
+    val onHit = optional("onHit", Values.list(ON_HIT)).orEmpty()
+    notPlayed("onMiss")
+    val halves = optional("missDamage", Values.oneOf(HALF)) ?: false
+    val other = tells {
+        notPlayed("onHitSave", "onHitOncePerTurn", "drain", "burst", "natural20", "breaksConcentration", "vs", "sworn", "leap")
+    }
+    if (damage != null && damage.size != 1) tellAt("damage", "damage")
+    if (onHit.size > 1) tellAt("onHit", "onHit")
+    val dealt = damage?.singleOrNull()
+    return if (spellAttack != null && dealt != null && onHit.size <= 1 && !other) {
+        SpellResolved.Attack(dealt, onHit.singleOrNull(), halves)
+    } else {
+        null
+    }
+}
+
+// A spell attack roll, made with the caster's spellcasting ability and Proficiency Bonus.
+private val SPELL_ATTACK: Reads<Unit> = Keys.map {
+    val spell = required("type", Values.oneOf(mapOf("spell" to Unit), setOf("weapon")))
+    val other = tells {
+        notPlayed("ability", "flatBonus", "proficient", "itemBonus", "normalRange")
+        notPlayedWhenTrue("bypassCover", "unarmed", "finesse", "shadowAdvantage")
+    }
+    spell?.takeIf { !other }
+}
+
+private fun Keys.save(): SpellResolved? {
+    val ability = required("ability", Values.oneOf(Words.abilities))
+    val dc = required("dc", Values.checked(FORMULA))
+    val damage = if (has("damage")) required("damage", every(DICE_DAMAGE)) else emptyList()
+    val noneOnSuccess = optional("onSuccessDamage", Values.oneOf(mapOf("none" to Unit), setOf("half", "full")))
+    notPlayed("edges", "onSuccess")
+    val other = tells {
+        // The rules play a save against the caster's spell save DC only.
+        if (dc != null && !AmountShapes.formulaOfTermAlone(dc, "spellSaveDc")) notPlayed("dc")
+        notPlayedWhenTrue("advantage", "willing", "heard")
+        notPlayed("hpAtMost", "slayAtMost", "chosen", "damageWithin", "burst", "fissure")
+    }
+    // With no damage, the failure's conditions are what it does; with damage, what a failure leaves besides is told.
+    val afflicts = if (damage?.isEmpty() == true) afflicts() else null.also { notPlayed("onFail") }
+    val nothingOnSuccess = noneOnSuccess != null || !has("onSuccessDamage")
+    return when {
+        ability == null || dc == null || damage == null || !nothingOnSuccess || other -> null
+        damage.size == 1 -> SpellResolved.SaveDamage(ability, damage.single())
+        damage.isEmpty() -> afflicts?.let { SpellResolved.SaveAffliction(ability, it) }
+        else -> tellAt("damage", "damage")
+    }
+}
+
+// The conditions a failed save gives, when it deals no damage.
+private fun Keys.afflicts(): Afflicts? {
+    val onFail = if (has("onFail")) required("onFail", every(AFFLICTION)) else emptyList()
+    if (onFail != null && onFail.isEmpty()) tellAt("onFail", "onFail")
+    return onFail?.let { afflictionOf(it) }
+}
+
+private fun Keys.automatic(): SpellResolved? {
+    val damage = if (has("damage")) required("damage", every(DEALT)) else emptyList()
+    val parts = if (has("effects")) required("effects", every(PART)) else emptyList()
+    val other = tells { notPlayed("burst") }
+    val gift = when {
+        damage == null || parts == null || other -> null
+        damage.isEmpty() -> giftOf(parts) ?: tellAt("effects", "effects")
+        damage.size == 1 && parts.isEmpty() -> Gift.Darts(damage.single())
+        else -> tellAt("damage", "damage")
+    }
+    return gift?.let(SpellResolved::Automatic)
+}

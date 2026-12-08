@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.run.turn
 
+import com.yonatankarp.reroll.fixtures.d6.D6System
 import com.yonatankarp.reroll.kernel.dice.RngState
 import com.yonatankarp.reroll.run.fixtures.ALERT
 import com.yonatankarp.reroll.run.fixtures.COME_TO_THE_GATE
@@ -29,7 +30,6 @@ import com.yonatankarp.reroll.run.state.Game
 import com.yonatankarp.reroll.run.state.GameState
 import com.yonatankarp.reroll.run.state.Happened
 import com.yonatankarp.reroll.run.state.RunEvent
-import com.yonatankarp.reroll.testing.d6.D6System
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

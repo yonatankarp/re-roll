@@ -23,7 +23,7 @@ class CharacterChosenFrameTest {
     fun `choosing the fighter gives the player its build and gear at its full 12 hit points`() {
         // Given
         val gear = listOf("longsword", "shortbow", "chain-mail", "shield").map(::srdItem)
-        val chosen = DndEvent.CharacterChosen(ActorId.PLAYER, SRD_FIGHTER.build, gear, 12)
+        val chosen = DndEvent.CharacterChosen(ActorId.PLAYER, SRD_FIGHTER.build, gear, 12, SRD_FIGHTER.id)
         val expected = Ran(listOf(Occurrence.Own(chosen)), emptyList())
 
         // When
@@ -37,7 +37,7 @@ class CharacterChosenFrameTest {
     fun `choosing the wizard starts it at its full 8 hit points`() {
         // Given
         val gear = listOf("dagger", "shortbow").map(::srdItem)
-        val chosen = DndEvent.CharacterChosen(ActorId.PLAYER, SRD_WIZARD.build, gear, 8)
+        val chosen = DndEvent.CharacterChosen(ActorId.PLAYER, SRD_WIZARD.build, gear, 8, SRD_WIZARD.id)
         val expected = Ran(listOf(Occurrence.Own(chosen)), emptyList())
 
         // When
@@ -53,6 +53,7 @@ class CharacterChosenFrameTest {
         val gear = listOf("shortsword", "shortbow", "leather-armor", "thieves-tools").map(::srdItem)
         val expected = aPlayerWithNoCharacter().copy(
             build = SRD_ROGUE.build,
+            pregen = SRD_ROGUE.id,
             hp = 10,
             inventory = Actor.Inventory(gear, emptyList()),
         )

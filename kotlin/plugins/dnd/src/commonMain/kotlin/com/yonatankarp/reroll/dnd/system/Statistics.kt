@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.formula.Numbers
 import com.yonatankarp.reroll.dnd.formula.ScalingKey
 import com.yonatankarp.reroll.dnd.monster.Monster
+import com.yonatankarp.reroll.dnd.spellcasting.CantripTier
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.Modifier
@@ -48,14 +49,14 @@ internal fun Actor.statBlock(rulebook: Rulebook): Monster {
 }
 
 /** The actions it knows: its character's with its gear at hand, or its stat block's. */
-internal fun Actor.knownActions(rulebook: Rulebook): List<KnownAction> =
+fun Actor.knownActions(rulebook: Rulebook): List<KnownAction> =
     character(rulebook)?.actions ?: statBlock(rulebook).stats().actions
 
 /**
  * Its Armor Class: its character's in its gear at hand, or its stat block's; for a character wearing no armour, the
  * better of that and each base its effects give it, as Mage Armor's. Then what its effects raise it by.
  */
-internal fun Actor.armorClass(rulebook: Rulebook): Int {
+fun Actor.armorClass(rulebook: Rulebook): Int {
     val character = character(rulebook)
     val own = character?.armorClass ?: statBlock(rulebook).stats().armorClass
     val modifiers = effects.mapNotNull { it.modifier }
@@ -71,9 +72,10 @@ internal val Actor.criticalFrom: D20Face
             is Passive.CriticalRange -> passive.from
             is Passive.ArmorClassInArmor, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
             Passive.TwoWeaponFighting,
-            is Passive.InspirationAfterRest, Passive.InitiativeAdvantage, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
+            is Passive.InspirationAfterRest, Passive.InitiativeAdvantage, Passive.InitiativeSwap, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
             is Passive.SneakAttack, is Passive.BonusTactics, Passive.JumpsByDexterity, Passive.ClimbSpeed,
-            is Passive.SlotRecovery, Passive.PotentCantrip, is Passive.CheckBonus, Passive.MartialTraining, is Passive.SlotHealing, is Passive.PreparedSpells,
+            is Passive.SlotRecovery, Passive.PotentCantrip,
+            is Passive.CantripRider, is Passive.CheckBonus, Passive.MartialTraining, is Passive.SlotHealing, is Passive.PreparedSpells,
             is Passive.ArmorTraining,
             is Passive.Darkvision, is Passive.Resistance, is Passive.SpeedBonus, Passive.HitPointPerLevel,
             -> null
@@ -87,7 +89,7 @@ internal fun Actor.spellModifier(rulebook: Rulebook): Int = character(rulebook)?
  * Its maximum Hit Points: its character's, or its stat block's, raised by what its effects add, once for each source
  * however many such effects that source leaves.
  */
-internal fun Actor.maxHp(rulebook: Rulebook): Int {
+fun Actor.maxHp(rulebook: Rulebook): Int {
     val own = build?.maxHp ?: statBlock(rulebook).stats().maxHp
     val raised = effects.filter { it.modifier?.maxHpBonus != null }.distinctBy { it.source }
         .sumOf { it.modifier?.maxHpBonus ?: 0 }
@@ -96,43 +98,36 @@ internal fun Actor.maxHp(rulebook: Rulebook): Int {
 
 /**
  * How it takes damage: a stat block's printed defences, or the Resistances a character's features give, as a dwarf's
- * to Poison, and Resistance to everything while Petrified.
+ * to Poison, with the Resistances its effects give, as Rage's, and Resistance to everything while Petrified.
  */
 internal fun Actor.damageResponse(rulebook: Rulebook): DamageResponse {
     val own = build?.let { character ->
         DamageResponse.None.resisting(character.passives.mapNotNull { it.resisted }.toSet())
     } ?: statBlock(rulebook).damageResponse
-    return if (has(Condition.Petrified)) own.resistingAll() else own
+    val affected = own.resisting(effects.mapNotNull { it.modifier?.resisted }.toSet())
+    return if (has(Condition.Petrified)) affected.resistingAll() else affected
 }
 
 /** What its damage formulas read: its stat block's numbers, or its character's. */
-internal fun Actor.numbers(rulebook: Rulebook): Numbers {
-    val character = character(rulebook) ?: return statBlock(rulebook).stats()
-    val build = checkNotNull(build)
-    return object : Numbers {
-        override val abilities = build.abilities
-        override val proficiency = build.proficiency
-        override val spellSaveDc = character.spellSaveDc
-
-        override fun classLevel(characterClass: ContentId): Int =
-            build.classLevels[CharacterClass.Id(characterClass)]?.value ?: 0
-
-        override fun scaling(key: ScalingKey): Int? = build.scaling[key]
-    }
-}
+fun Actor.numbers(rulebook: Rulebook): Numbers = character(rulebook)?.numbers ?: statBlock(rulebook).stats()
 
 /**
  * The attacks one choice of [action] makes: a stat block's Multiattack routine for it, or its Multiattack's count of
- * it; a character's one attack (Extra Attack is not played yet).
+ * it; a character's one attack (Extra Attack is not played yet), or a spell attack's every beam at its tier, all at the
+ * one target.
  */
 internal fun Actor.routineOf(action: KnownAction.Id, rulebook: Rulebook): List<KnownAction.Id> {
-    if (build != null) return listOf(action)
+    if (build != null) return List(beamsOf(action)) { action }
     val stats = statBlock(rulebook).stats()
     return stats.routines?.get(action) ?: List(stats.multiattack) { action }
 }
 
+/** How many beams a character's [action] makes: a spell attack's at the character's tier, else one. */
+internal fun Actor.beamsOf(action: KnownAction.Id): Int =
+    build?.let { built -> spellOf(action)?.beamsAt(CantripTier.at(built.level)) } ?: 1
+
 /** The spells it can cast, in the order its character knows them: none for a stat block. */
-internal fun Actor.spells(rulebook: Rulebook): List<Spell> = character(rulebook)?.spells.orEmpty()
+fun Actor.spells(rulebook: Rulebook): List<Spell> = character(rulebook)?.spells.orEmpty()
 
 /** The Armor Class this modifier sets as a base; null for any other modifier. */
 private val Modifier.armorClassBase: Int?
@@ -140,7 +135,8 @@ private val Modifier.armorClassBase: Int?
         is Modifier.ArmorClassBase -> base
         is Modifier.Adds, is Modifier.ArmorClassBonus, is Modifier.MaxHpBonus, is Modifier.DamageAtTurnEnd,
         Modifier.NoHealing, Modifier.OpenToTheNextAttack, Modifier.AdvantageOnChecks, Modifier.AdvantageOnItsNextAttack,
-        Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove,
+        Modifier.NoOpportunityAttacks, Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove, is Modifier.Resists, is Modifier.Marked,
+        is Modifier.DamageBonus, is Modifier.AdvantageOnChecksWith, is Modifier.AdvantageOnSavesWith, Modifier.NoSpells, is Modifier.AdvantageOnSpellAttacksOf, is Modifier.SpellSaveDcBonusFor,
         -> null
     }
 
@@ -150,7 +146,8 @@ private val Modifier.armorClassBonus: Int
         is Modifier.ArmorClassBonus -> bonus
         is Modifier.Adds, is Modifier.ArmorClassBase, is Modifier.MaxHpBonus, is Modifier.DamageAtTurnEnd,
         Modifier.NoHealing, Modifier.OpenToTheNextAttack, Modifier.AdvantageOnChecks, Modifier.AdvantageOnItsNextAttack,
-        Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove,
+        Modifier.NoOpportunityAttacks, Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove, is Modifier.Resists, is Modifier.Marked,
+        is Modifier.DamageBonus, is Modifier.AdvantageOnChecksWith, is Modifier.AdvantageOnSavesWith, Modifier.NoSpells, is Modifier.AdvantageOnSpellAttacksOf, is Modifier.SpellSaveDcBonusFor,
         -> 0
     }
 
@@ -160,7 +157,20 @@ private val Modifier.maxHpBonus: Int?
         is Modifier.MaxHpBonus -> bonus
         is Modifier.Adds, is Modifier.ArmorClassBase, is Modifier.ArmorClassBonus, is Modifier.DamageAtTurnEnd,
         Modifier.NoHealing, Modifier.OpenToTheNextAttack, Modifier.AdvantageOnChecks, Modifier.AdvantageOnItsNextAttack,
-        Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove,
+        Modifier.NoOpportunityAttacks, Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove, is Modifier.Resists, is Modifier.Marked,
+        is Modifier.DamageBonus, is Modifier.AdvantageOnChecksWith, is Modifier.AdvantageOnSavesWith, Modifier.NoSpells, is Modifier.AdvantageOnSpellAttacksOf, is Modifier.SpellSaveDcBonusFor,
+        -> null
+    }
+
+/** The damage type this modifier resists; null for any other modifier. */
+private val Modifier.resisted: DamageType?
+    get() = when (this) {
+        is Modifier.Resists -> type
+        is Modifier.Adds, is Modifier.ArmorClassBase, is Modifier.ArmorClassBonus, is Modifier.MaxHpBonus,
+        is Modifier.DamageAtTurnEnd, is Modifier.DamageBonus, is Modifier.Marked, is Modifier.AdvantageOnChecksWith,
+        is Modifier.AdvantageOnSavesWith, Modifier.NoSpells, is Modifier.AdvantageOnSpellAttacksOf, is Modifier.SpellSaveDcBonusFor, Modifier.NoHealing, Modifier.OpenToTheNextAttack,
+        Modifier.AdvantageOnChecks, Modifier.AdvantageOnItsNextAttack, Modifier.DisadvantageOnItsNextAttack,
+        Modifier.Slowed, Modifier.CannotMove, Modifier.NoOpportunityAttacks,
         -> null
     }
 
@@ -172,7 +182,7 @@ private val Passive.resisted: DamageType?
         is Passive.SpeedBonus, is Passive.AdvantageOnChecks, is Passive.RescuedCheck, is Passive.SneakAttack,
         is Passive.BonusTactics, is Passive.SlotRecovery, is Passive.CheckBonus, is Passive.SlotHealing,
         is Passive.PreparedSpells, is Passive.ArmorTraining, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
-        Passive.TwoWeaponFighting, Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.JumpsByDexterity,
-        Passive.ClimbSpeed, Passive.PotentCantrip, Passive.MartialTraining,
+        Passive.TwoWeaponFighting, Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.InitiativeSwap, Passive.JumpsByDexterity,
+        Passive.ClimbSpeed, Passive.PotentCantrip, is Passive.CantripRider, Passive.MartialTraining,
         -> null
     }

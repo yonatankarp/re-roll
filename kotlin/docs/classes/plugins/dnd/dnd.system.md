@@ -15,8 +15,7 @@ classDiagram
         +squares: List#lt;AimArea.Aim#gt;
     }
     class `AimArea.Aim` {
-        <<data>>
-        +catches: String
+        +caught: List#lt;ActorId#gt;
         +square: Square
     }
     class `AreaAim` {
@@ -55,7 +54,9 @@ classDiagram
     }
     class `ChooseCharacter` {
         +answered(answer: Option.Id) DndFrame
+        +classes: List#lt;CharacterClass#gt;
         +options: List#lt;Option#gt;
+        +pregens: List#lt;Pregen#gt;
     }
     class `DndEffect` {
         <<sealed interface>>
@@ -265,6 +266,9 @@ classDiagram
     class `DndFrame.GearWhileResting` {
         <<data object>>
     }
+    class `DndFrame.KeepPlace` {
+        <<data object>>
+    }
     class `DndFrame.KeepTheMiss` {
         <<data>>
         +attacker: ActorId
@@ -328,6 +332,11 @@ classDiagram
         +item: ContentId
         +step: DndFrame.ChoosingGear
     }
+    class `DndFrame.SwapInitiative` {
+        <<data>>
+        +actor: ActorId
+        +ally: ActorId
+    }
     class `DndFrame.TakeAction` {
         <<data>>
         +actor: ActorId
@@ -364,15 +373,18 @@ classDiagram
         <<sealed interface>>
     }
     class `DndSystem` {
+        +DEFINITION: SystemDefinition$
         +applyEffect(effect: DndEffect, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
         +applyEvent(state: DndState, event: DndEvent) DndState
         +createRun(setup: RunSetup) DndState
         #decideCheck(asked: DndCheck, state: DndState, dice: Dice) CheckResult#lt;DndEvent, DndFrame, DndResume#gt;
         +decidePolicy(decision: Decision#lt;DndFrame, DndResume#gt;, state: DndState, dice: Dice) Option.Id
         +holds(predicate: DndPredicate, state: DndState) Boolean
+        ~isTactical(decision: Decision#lt;DndFrame, DndResume#gt;) Boolean
         +nextDecision(state: DndState) Decision#lt;DndFrame, DndResume#gt;?
         +runFrame(frame: DndFrame, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
         +startEncounter(encounter: DndEncounter, options: Encounter.Options, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
+        +tactical(decision: Decision#lt;DndFrame, DndResume#gt;, state: DndState, dice: Dice) Option.Id?
     }
     class `Draft` {
         <<data>>
@@ -409,6 +421,12 @@ classDiagram
         +item: ContentId
         +name: String
         +option: Option
+    }
+    class `InitiativeSwap` {
+        +actor: ActorId
+        +allies: List#lt;ActorId#gt;
+        +answered(answer: Option.Id) DndFrame
+        +options: List#lt;Option#gt;
     }
     class `Judge` {
         +attackWorth(actor: Actor, actionId: KnownAction.Id, target: Actor, slot: Spell.Level?) Double
@@ -471,6 +489,7 @@ classDiagram
         +candidates: List#lt;PickTargets.Candidate#gt;
         +count: Int
         +darts: Boolean
+        +offered: List#lt;PickTargets.Offered#gt;
         +options: List#lt;Option#gt;
         +picked: List#lt;ActorId#gt;
         +picking: Picking
@@ -479,6 +498,24 @@ classDiagram
         <<data>>
         +hp: Int
         +id: ActorId
+    }
+    class `PickTargets.Offered` {
+        <<sealed interface>>
+    }
+    class `PickTargets.Offered.Add` {
+        <<data>>
+        +aimed: Int
+        +candidate: PickTargets.Candidate
+    }
+    class `PickTargets.Offered.Back` {
+        <<data object>>
+    }
+    class `PickTargets.Offered.Done` {
+        <<data object>>
+    }
+    class `PickTargets.Offered.TakeBack` {
+        <<data>>
+        +candidate: PickTargets.Candidate
     }
     class `Picking` {
         <<sealed interface>>
@@ -522,18 +559,24 @@ classDiagram
     class `Rulebook` {
         +armor(item: ContentId) Armor?
         ~armour: Map#lt;ContentId, Armor#gt;
-        ~backgrounds: List#lt;Background#gt;
-        ~classes: List#lt;CharacterClass#gt;
+        +background(id: ContentId) Background?
+        +backgrounds: List#lt;Background#gt;
+        +characterClass(id: CharacterClass.Id) CharacterClass?
+        +classes: List#lt;CharacterClass#gt;
+        +everyBackground: List#lt;Background#gt;
+        +everyClass: List#lt;CharacterClass#gt;
+        +everySpecies: List#lt;Species#gt;
         +isGear(item: ContentId) Boolean
         +item(item: ContentId) Item?
         ~makesHeroes: Boolean
         +monster(monster: Monster.Id) Monster?
-        +of(pregens: List#lt;Pregen#gt;, armour: Map#lt;ContentId, Armor#gt;, weapons: Map#lt;ContentId, Weapon#gt;, shields: Map#lt;ContentId, Shield#gt;, monsters: Map#lt;Monster.Id, Monster#gt;, items: Map#lt;ContentId, Item#gt;, classes: List#lt;CharacterClass#gt;, species: List#lt;Species#gt;, backgrounds: List#lt;Background#gt;)$ Rulebook.Result
+        +of(pregens: List#lt;Pregen#gt;, armour: Map#lt;ContentId, Armor#gt;, weapons: Map#lt;ContentId, Weapon#gt;, shields: Map#lt;ContentId, Shield#gt;, monsters: Map#lt;Monster.Id, Monster#gt;, items: Map#lt;ContentId, Item#gt;, classes: List#lt;CharacterClass#gt;, species: List#lt;Species#gt;, backgrounds: List#lt;Background#gt;, everyClass: List#lt;CharacterClass#gt;, everySpecies: List#lt;Species#gt;, everyBackground: List#lt;Background#gt;)$ Rulebook.Result
         +pregens: List#lt;Pregen#gt;
         +sensesOf(actor: Actor) Senses
         +shield(item: ContentId) Shield?
         ~shields: Map#lt;ContentId, Shield#gt;
-        ~species: List#lt;Species#gt;
+        +species(id: ContentId) Species?
+        +species: List#lt;Species#gt;
         +weapon(item: ContentId) Weapon?
         ~weapons: Map#lt;ContentId, Weapon#gt;
     }
@@ -770,6 +813,14 @@ classDiagram
         +present: Boolean
         +source: ActiveEffect.Source
     }
+    class `TurnChoice.Extend` {
+        <<data>>
+        +activation: Int
+        +feature: Feature.Id
+        +name: String
+        +option: Option
+        +user: ActorId
+    }
     class `TurnChoice.Flee` {
         <<data>>
         +attacks: Int
@@ -980,6 +1031,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.FinishRest`
     `DndFrame` <|.. `DndFrame.FinishTurn`
     `DndFrame` <|.. `DndFrame.GearWhileResting`
+    `DndFrame` <|.. `DndFrame.KeepPlace`
     `DndFrame` <|.. `DndFrame.KeepTheMiss`
     `DndFrame` <|.. `DndFrame.LeaveShop`
     `DndFrame` <|.. `DndFrame.MasteryHit`
@@ -993,6 +1045,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.StartSheet`
     `DndFrame` <|.. `DndFrame.Stay`
     `DndFrame` <|.. `DndFrame.Stow`
+    `DndFrame` <|.. `DndFrame.SwapInitiative`
     `DndFrame` <|.. `DndFrame.TakeAction`
     `DndFrame` <|.. `DndFrame.ThrowWeapon`
     `DndFrame` <|.. `DndFrame.TurnEndDamage`
@@ -1002,6 +1055,7 @@ classDiagram
     `DndResume` <|.. `AimArea`
     `DndResume` <|.. `ChooseCharacter`
     `DndResume` <|.. `GearChoice`
+    `DndResume` <|.. `InitiativeSwap`
     `DndResume` <|.. `LevelChoice`
     `DndResume` <|.. `MakeHero`
     `DndResume` <|.. `MissedAttack`
@@ -1013,6 +1067,10 @@ classDiagram
     `GameSystem` <|-- `DndSystem` : GameSystem#lt;DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume#gt;
     `GearChoice.Change` <|.. `GearChoice.Change.Equip`
     `GearChoice.Change` <|.. `GearChoice.Change.Stow`
+    `PickTargets.Offered` <|.. `PickTargets.Offered.Add`
+    `PickTargets.Offered` <|.. `PickTargets.Offered.Back`
+    `PickTargets.Offered` <|.. `PickTargets.Offered.Done`
+    `PickTargets.Offered` <|.. `PickTargets.Offered.TakeBack`
     `Picking` <|.. `Picking.OfFeature`
     `Picking` <|.. `Picking.OfSpell`
     `Resume` <|.. `DndResume` : Resume#lt;DndFrame#gt;
@@ -1053,6 +1111,7 @@ classDiagram
     `TurnChoice` <|.. `TurnChoice.Dodge`
     `TurnChoice` <|.. `TurnChoice.Drink`
     `TurnChoice` <|.. `TurnChoice.Escape`
+    `TurnChoice` <|.. `TurnChoice.Extend`
     `TurnChoice` <|.. `TurnChoice.Flee`
     `TurnChoice` <|.. `TurnChoice.Grapple`
     `TurnChoice` <|.. `TurnChoice.HelpAttack`
@@ -1090,7 +1149,10 @@ classDiagram
     `MakeHero` --> `Sheet` : sheet
     `MasteryPlayed` --> `DndFrame` : next
     `MoveTo` --> `Walk` : walks
+    `PickTargets.Offered.Add` --> `PickTargets.Candidate` : candidate
+    `PickTargets.Offered.TakeBack` --> `PickTargets.Candidate` : candidate
     `PickTargets` *-- `PickTargets.Candidate` : candidates
+    `PickTargets` *-- `PickTargets.Offered` : offered
     `PickTargets` --> `Picking` : picking
     `Rulebook.Result.Built` --> `Rulebook` : rulebook
     `Rulebook.Result.Refused` --> `Rulebook.Finding` : findings

@@ -155,7 +155,7 @@ class ShieldOfFaithTest {
     fun `the warded ally's armor class is 13, so a goblin's 11 misses`() {
         // Given
         val fight = anArena(theFaithfulCleric() to Square(5, 5), anAlly().copy(effects = listOf(WARD)) to Square(6, 5), aGoblin() to Square(6, 4))
-        val expected = listOf(reported(GOBLIN, 7, 11, ALLY, 13, A_MISS))
+        val expected = listOf(reported(GOBLIN, SCIMITAR, 7, 11, ALLY, 13, A_MISS))
 
         // When
         val actual = attacked(fight, GOBLIN, SCIMITAR, ALLY, 7).events

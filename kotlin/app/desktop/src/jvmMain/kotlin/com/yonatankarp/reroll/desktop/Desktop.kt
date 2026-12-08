@@ -1,0 +1,55 @@
+package com.yonatankarp.reroll.desktop
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import com.yonatankarp.reroll.application.port.output.SeedSource
+import com.yonatankarp.reroll.application.usecase.AnswerDecisionService
+import com.yonatankarp.reroll.application.usecase.AutosaveService
+import com.yonatankarp.reroll.application.usecase.DeleteSaveService
+import com.yonatankarp.reroll.application.usecase.ListAdventuresService
+import com.yonatankarp.reroll.application.usecase.ListSavesService
+import com.yonatankarp.reroll.application.usecase.LoadRunService
+import com.yonatankarp.reroll.application.usecase.ReadPictureService
+import com.yonatankarp.reroll.application.usecase.RestartRunService
+import com.yonatankarp.reroll.application.usecase.SaveRunService
+import com.yonatankarp.reroll.application.usecase.SettingsForService
+import com.yonatankarp.reroll.application.usecase.StartRunService
+import com.yonatankarp.reroll.headless.D6_PACKS
+import com.yonatankarp.reroll.headless.d6Adventures
+import com.yonatankarp.reroll.json.store.FileSaveStore
+import com.yonatankarp.reroll.ui.ReRoll
+import com.yonatankarp.reroll.ui.table.RunCases
+import com.yonatankarp.reroll.yaml.art.FilePictureSource
+import java.nio.file.Path
+
+/**
+ * The game's screens over the adventures in the d6 packs of [storage], their pictures read from it, each run started
+ * from the next of [seeds] and saved as files in [saves]; the title the window wears is sent to [onTitle], and
+ * whether closing the window now would lose where a run stands to [onUnkept].
+ */
+@Composable
+fun Desktop(storage: Path, seeds: SeedSource, saves: Path, onTitle: (String?) -> Unit = {}, onUnkept: (Boolean) -> Unit = {}) {
+    val content = remember(storage) { d6Adventures(storage, listOf(D6_PACKS)) }
+    val store = remember(saves) { FileSaveStore(saves) }
+    val runs = remember(storage, content, seeds, store) {
+        val starts = StartRunService(content, seeds)
+        RunCases(
+            startRun = starts,
+            loadRun = LoadRunService(content, store),
+            answerDecision = AnswerDecisionService,
+            autosave = AutosaveService(store),
+            saveRun = SaveRunService(store),
+            restartRun = RestartRunService(starts),
+            readPicture = ReadPictureService(FilePictureSource(storage)),
+        )
+    }
+    ReRoll(
+        remember(content) { ListAdventuresService(content) },
+        remember(content) { SettingsForService(content) },
+        remember(content, store) { ListSavesService(content, store) },
+        remember(store) { DeleteSaveService(store) },
+        runs,
+        onTitle = onTitle,
+        onUnkept = onUnkept,
+    )
+}

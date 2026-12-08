@@ -13,22 +13,32 @@ import com.yonatankarp.reroll.story.scene.Story
 
 /**
  * Where an adventure's story stands. It changes only by [apply]ing what happened, which gives a new state. Two
- * stories that stand in the same place with the same things behind them are equal.
+ * stories that stand in the same place with the same things behind them are equal. Each part can be read whole, so a
+ * story can be written down and built again as it stood: a scene is visited once or more, a clock shows 1 or more
+ * once it has moved, and the party never owes a resource.
  */
 @ConsistentCopyVisibility
 data class StoryState private constructor(
     val scene: Scene.Id?,
-    private val visits: Map<Scene.Id, Int>,
-    private val flags: Map<FlagId, Boolean>,
-    private val clocks: Map<Clock.Id, Int>,
-    private val attitudes: Map<Npc.Id, Int>,
-    private val resources: Map<ResourceId, Int>,
-    private val revealed: Set<Secret.Id>,
-    private val fired: Set<Beat.Id>,
+    val visits: Map<Scene.Id, Int>,
+    val flags: Map<FlagId, Boolean>,
+    val clocks: Map<Clock.Id, Int>,
+    val attitudes: Map<Npc.Id, Int>,
+    val resources: Map<ResourceId, Int>,
+    val revealed: Set<Secret.Id>,
+    val fired: Set<Beat.Id>,
     /** How the last encounter to end ended. Null while none has. */
     val lastEncounter: Encounter.Outcome?,
     val ended: EndReason?,
 ) : Story {
+    init {
+        for ((scene, times) in visits) require(times >= 1) { "Scene $scene can't have been visited $times times" }
+        for ((clock, value) in clocks) require(value >= 1) { "Clock $clock can't stand at $value" }
+        for ((resource, value) in resources) {
+            require(value >= 0) { "The party can't owe: resource $resource can't be at $value" }
+        }
+    }
+
     /** The story before anything has happened in it. */
     internal constructor(attitudes: Map<Npc.Id, Int>, resources: Map<ResourceId, Int>) :
         this(null, emptyMap(), emptyMap(), emptyMap(), attitudes, resources, emptySet(), emptySet(), null, null)
@@ -69,4 +79,23 @@ data class StoryState private constructor(
 
     /** The story after an encounter ended. It is the one thing of the rule system's that the story keeps. */
     fun apply(event: NarrativeEvent.EncounterEnded): StoryState = copy(lastEncounter = event.outcome)
+
+    companion object {
+        /** The story standing as these parts say, each kept as it is now whatever becomes of what was given. */
+        operator fun invoke(
+            scene: Scene.Id?,
+            visits: Map<Scene.Id, Int>,
+            flags: Map<FlagId, Boolean>,
+            clocks: Map<Clock.Id, Int>,
+            attitudes: Map<Npc.Id, Int>,
+            resources: Map<ResourceId, Int>,
+            revealed: Set<Secret.Id>,
+            fired: Set<Beat.Id>,
+            lastEncounter: Encounter.Outcome?,
+            ended: EndReason?,
+        ): StoryState = StoryState(
+            scene, visits.toMap(), flags.toMap(), clocks.toMap(), attitudes.toMap(), resources.toMap(), revealed.toSet(),
+            fired.toSet(), lastEncounter, ended,
+        )
+    }
 }

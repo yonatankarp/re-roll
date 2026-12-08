@@ -94,7 +94,7 @@ class OriginBuildTest {
             listOf(
                 level(
                     ROGUE, skills(Intimidation), skills(Persuasion), skills(Perception), skills(SleightOfHand),
-                    expertise(Insight), expertise(Persuasion), weaponMastery("rapier"), weaponMastery("light-crossbow"),
+                    expertise(Insight), expertise(Intimidation), weaponMastery("rapier"), weaponMastery("light-crossbow"),
                     skills(Survival), feats(MAGIC_INITIATE_WIZARD),
                 ),
             ),
@@ -138,7 +138,7 @@ class OriginBuildTest {
             listOf(
                 level(
                     ROGUE, skills(Stealth), skills(Perception), skills(Athletics), skills(SleightOfHand),
-                    expertise(SleightOfHand), expertise(Insight), weaponMastery("light-crossbow"),
+                    expertise(SleightOfHand), expertise(Athletics), weaponMastery("light-crossbow"),
                     weaponMastery("rapier"), lineage(DROW), skills(Survival), spellAbility(Wisdom), skills(Nature),
                     skills(Persuasion), skills(Intimidation),
                 ),
@@ -183,7 +183,7 @@ class OriginBuildTest {
             listOf(
                 level(
                     ROGUE, skills(SleightOfHand), skills(Stealth), skills(Acrobatics), skills(Persuasion),
-                    expertise(Acrobatics), expertise(Persuasion), weaponMastery("rapier"),
+                    expertise(Acrobatics), expertise(SleightOfHand), weaponMastery("rapier"),
                     weaponMastery("light-crossbow"), lineage(CHTHONIC_LEGACY), spellAbility(Wisdom),
                 ),
             ),

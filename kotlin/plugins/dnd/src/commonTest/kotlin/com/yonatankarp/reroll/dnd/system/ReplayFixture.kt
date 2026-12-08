@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.character.Pregen
+import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -11,19 +13,28 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 
 // The shipped fights played to their end, as the engine plays them, with the cleric or the fighter pregen.
 
-private val FIGHTS = mapOf("roadside" to ROADSIDE_FIGHT, "rearguard" to REARGUARD_FIGHT)
+/** What a replay is played on: the [rules], the shipped fights by their names and the pregens by their names. */
+class PlayedOn(val rules: DndSystem, val fights: Map<String, DndEncounter>, val pregens: Map<String, Pregen>)
 
-private val PREGENS = mapOf("cleric" to SRD_CLERIC, "fighter" to SRD_FIGHTER, "rogue" to SRD_ROGUE)
+/** The rules the replays were scripted on, with the shipped fights and the pregens they are tested with. */
+val THE_FIXTURES = PlayedOn(
+    THE_RULES,
+    mapOf("roadside" to ROADSIDE_FIGHT, "rearguard" to REARGUARD_FIGHT),
+    mapOf("cleric" to SRD_CLERIC, "fighter" to SRD_FIGHTER, "rogue" to SRD_ROGUE),
+)
 
-/** [replay]'s run at its difficulty once its fight has begun on start-0, at the share of damage the fight was weighed at. */
-fun aFightBegun(replay: Replay): DndState {
-    val run = THE_RULES.createRun(setup(mapOf(DIFFICULTY to Option.Id(replay.difficulty))))
+/**
+ * [replay]'s run at its difficulty once its fight has begun on start-0, at the share of damage the fight was weighed at,
+ * played [on] the fixtures unless told otherwise.
+ */
+fun aFightBegun(replay: Replay, on: PlayedOn = THE_FIXTURES): DndState {
+    val run = on.rules.createRun(setup(mapOf(DIFFICULTY to Option.Id(replay.difficulty))))
     val chosen = run.after(
-        THE_RULES.runFrame(
-            requireNotNull(THE_RULES.nextDecision(run)).answered(optionFor(PREGENS.getValue(replay.pregen))), run, noDice(),
+        on.rules.runFrame(
+            requireNotNull(on.rules.nextDecision(run)).answered(optionFor(on.pregens.getValue(replay.pregen))), run, noDice(),
         ).events,
     )
-    return chosen.fighting(FIGHTS.getValue(replay.encounter), "start-0")
+    return chosen.fighting(on.fights.getValue(replay.encounter), "start-0", on.rules)
 }
 
 /** The script's answer: the first attack at a foe on offer, else a Death Saving Throw, else the end of the turn. */
@@ -66,17 +77,18 @@ enum class Playing {
  * the script or, as [playing] says, by the rules' policy, and where the policy plays the log also writes each answer
  * ("> who: answer", with "(asked)" for a decision a frame asked) and each move.
  */
-fun replayed(replay: Replay, playing: Playing): List<String> = replayedRun(replay, playing).first
+fun replayed(replay: Replay, playing: Playing, on: PlayedOn = THE_FIXTURES): List<String> =
+    replayedRun(replay, playing, on).first
 
-/** [replay] played as [replayed] plays it: its log, and the run once the play stops. */
-fun replayedRun(replay: Replay, playing: Playing): Pair<List<String>, DndState> {
-    var state = aFightBegun(replay)
+/** [replay] played as [replayed] plays it, [on] the fixtures unless told otherwise: its log, and the run once it stops. */
+fun replayedRun(replay: Replay, playing: Playing, on: PlayedOn = THE_FIXTURES): Pair<List<String>, DndState> {
+    var state = aFightBegun(replay, on)
     val dice = seeded(replay.seed)
     val log = mutableListOf<String>()
     val frames = ArrayDeque<DndFrame>()
     fun answer(decision: Decision<DndFrame, DndResume>, asked: Boolean): DndFrame {
         val chosen = if (playing.byPolicy(decision.actor)) {
-            THE_RULES.decidePolicy(decision, state, noDice())
+            on.rules.decidePolicy(decision, state, noDice())
         } else {
             state.scripted(decision)
         }
@@ -85,9 +97,9 @@ fun replayedRun(replay: Replay, playing: Playing): Pair<List<String>, DndState> 
     }
     repeat(MOST_STEPS) {
         if (frames.isEmpty()) {
-            frames.addFirst(answer(THE_RULES.nextDecision(state) ?: return log to state, asked = false))
+            frames.addFirst(answer(on.rules.nextDecision(state) ?: return log to state, asked = false))
         }
-        val result = THE_RULES.runFrame(frames.removeFirst(), state, dice)
+        val result = on.rules.runFrame(frames.removeFirst(), state, dice)
         log += result.events.mapNotNull { written(it) ?: moved(it).takeIf { playing.logsAnswers } }
         state = state.after(result.events)
         if (result.events.contains(Occurrence.Told(NarrativeEvent.PartyDefeated))) return log to state
@@ -132,12 +144,13 @@ private fun written(occurrence: Occurrence<DndEvent>): String? = when (occurrenc
         is DndEvent.Healed -> "healed ${event.actor.value} ${event.amount}"
         is DndEvent.DeathSaveRolled -> "death save ${event.actor.value} ${event.counts}"
         DndEvent.TurnAdvanced -> "turn passes"
+        is DndEvent.InitiativeSwapped -> "swapped ${event.actor.value} ${event.ally.value}"
         DndEvent.CombatEnded -> "fight over"
         is DndEvent.TreasureFound -> "treasure"
         is DndEvent.BudgetSpent -> "spent ${event.actor.value} ${event.part.name.replaceFirstChar(Char::lowercase)}"
         is DndEvent.OncePerTurnUsed -> "once ${event.actor.value} ${event.mark}"
         is DndEvent.DamageShareLowered -> "share ${event.share.fraction}"
-        is DndEvent.TempHpGained, is DndEvent.Stabilized, is DndEvent.EffectAdded, is DndEvent.EffectEnded,
+        is DndEvent.TempHpGained, is DndEvent.Stabilized, is DndEvent.EffectAdded, is DndEvent.EffectEnded, is DndEvent.EffectExtended,
         is DndEvent.ConditionRemoved, is DndEvent.ExhaustionChanged, is DndEvent.ExhaustedToDeath,
         is DndEvent.ActionRegained, is DndEvent.ReactionRegained, is DndEvent.ResourceSpent,
         is DndEvent.ResourceRestored, is DndEvent.GearChanged, is DndEvent.GoldSpent, is DndEvent.CharacterChosen,

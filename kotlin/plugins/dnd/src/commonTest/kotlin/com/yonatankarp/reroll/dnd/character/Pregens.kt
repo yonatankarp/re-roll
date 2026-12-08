@@ -83,6 +83,42 @@ fun fighterPregenWith(subclass: Subclass, fighterLevels: Int, rogueLevels: Int =
         (2..fighterLevels).map { if (it == 3) level(FIGHTER, subclass(subclass)) else level(FIGHTER) },
 )
 
+/**
+ * The fighter pregen's scores, species and background on a level 1 Barbarian, with Athletics and Intimidation, mastering
+ * the longsword and the handaxe.
+ */
+fun barbarianFromTheFighter() = buildOf(
+    abilityScores(15, 13, 14, 8, 12, 10), SOLDIER, mapOf(Strength to 2, Constitution to 1),
+    listOf(level(BARBARIAN, skills(Athletics, Intimidation), weaponMastery("longsword", "handaxe"))),
+)
+
+/**
+ * The wizard pregen made a level 1 sorcerer: the same scores, species and background, Arcana and Insight, Fire Bolt and
+ * Ray of Frost, and Magic Missile.
+ */
+fun sorcererFromTheWizard() = buildOf(
+    wizardScores, SAGE, wizardIncrease,
+    listOf(level(SORCERER, skills(Arcana, Insight), spells(FIRE_BOLT, RAY_OF_FROST), spells(MAGIC_MISSILE))),
+)
+
+/** The same sorcerer knowing [cantrip] (Ray of Frost) beside Fire Bolt, and Sleep beside Magic Missile. */
+fun sorcererKnowingSleep(cantrip: Spell = RAY_OF_FROST) = buildOf(
+    wizardScores, SAGE, wizardIncrease,
+    listOf(level(SORCERER, skills(Arcana, Insight), spells(FIRE_BOLT, cantrip), spells(MAGIC_MISSILE, SLEEP))),
+)
+
+/** That sorcerer having learned Ray of Frost as a wizard, at a second level taken in that class, not as a sorcerer. */
+fun sorcererThenWizard() = buildOf(
+    wizardScores, SAGE, wizardIncrease,
+    listOf(
+        level(SORCERER, skills(Arcana, Insight), spells(FIRE_BOLT), spells(MAGIC_MISSILE)),
+        level(WIZARD, spells(RAY_OF_FROST)),
+    ),
+)
+
+/** The wizard pregen's first level, then a level taken in the Sorcerer, learning Fire Bolt as a sorcerer. */
+fun wizardThenSorcerer() = buildOf(wizardScores, SAGE, wizardIncrease, listOf(wizardFirstLevel, level(SORCERER, spells(FIRE_BOLT))))
+
 /** The rogue pregen at level 1, taking Two-Weapon Fighting besides. */
 fun roguePregenFightingWithTwoWeapons() = buildOf(
     abilityScores(8, 15, 13, 12, 14, 10), CRIMINAL, mapOf(Dexterity to 2, Constitution to 1),
@@ -164,9 +200,12 @@ val wizardIncrease = mapOf(Intelligence to 2, Constitution to 1)
 /** The levelled spells the wizard pregen knows at level 1, in the order it answers them. */
 val WIZARD_LEVELLED = listOf(MAGIC_MISSILE, SHIELD, SLEEP, MAGE_ARMOR)
 
-/** The wizard pregen's first level, knowing the [levelled] spells (Magic Missile, Shield, Sleep and Mage Armor). */
-fun wizardFirstLevelKnowing(levelled: List<Spell> = WIZARD_LEVELLED) = level(
-    WIZARD, skills(Investigation, Insight), spells(FIRE_BOLT, RAY_OF_FROST), spells(*levelled.toTypedArray()), skills(Perception),
+/**
+ * The wizard pregen's first level, knowing the [levelled] spells (Magic Missile, Shield, Sleep and Mage Armor) and the
+ * [cantrips] (Fire Bolt and Ray of Frost).
+ */
+fun wizardFirstLevelKnowing(levelled: List<Spell> = WIZARD_LEVELLED, cantrips: List<Spell> = listOf(FIRE_BOLT, RAY_OF_FROST)) = level(
+    WIZARD, skills(Investigation, Insight), spells(*cantrips.toTypedArray()), spells(*levelled.toTypedArray()), skills(Perception),
     feats(ALERT),
 )
 

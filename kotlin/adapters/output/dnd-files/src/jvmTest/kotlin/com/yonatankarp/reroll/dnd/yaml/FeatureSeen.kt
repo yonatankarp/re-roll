@@ -1,0 +1,80 @@
+package com.yonatankarp.reroll.dnd.yaml
+
+import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.feature.Passive
+import com.yonatankarp.reroll.dnd.formula.Amount
+
+/**
+ * What a feature does, as far as a creature can tell: its name, what each passive gives, its uses, each activation's
+ * cost, pool, label, reach and effect, and its variants, every number worked out for ACreature and every amount as its
+ * doubled average, so a feature read from a file is compared with one the rules are tested with.
+ */
+data class FeatureSeen(
+    val name: String,
+    val passives: List<Any>,
+    val uses: Any?,
+    val activations: List<ActivationSeen>,
+    val variants: List<Pair<String, List<Any>>>,
+)
+
+/** What [feature] does, as [FeatureSeen] sees it. */
+fun seen(feature: Feature): FeatureSeen = FeatureSeen(
+    feature.name,
+    feature.passives.map(::seen),
+    feature.uses?.let(::seen),
+    feature.activations.map(::seen),
+    feature.variants.map { it.name to it.passives.map(::seen) },
+)
+
+/** What [entry] does, as [FeatureSeen] sees it. */
+fun seen(entry: FeatureEntry): FeatureSeen = FeatureSeen(
+    entry.name,
+    entry.passives.map(::seen),
+    entry.uses?.let(::seen),
+    entry.activations.map(::seen),
+    entry.variants.values.map { it.name to it.passives.map(::seen) },
+)
+
+/** What [passive] gives, its numbers worked out for ACreature. */
+fun seen(passive: Passive): Any = when (passive) {
+    is Passive.SneakAttack -> "sneak attack" to Amount(passive.dice, null).doubledAverage(ACreature)
+    is Passive.BonusTactics -> passive.tactics
+    is Passive.SlotRecovery -> passive.pool to passive.budget.evaluate(ACreature)
+    is Passive.CheckBonus -> passive.skill to passive.bonus.evaluate(ACreature)
+    is Passive.SlotHealing -> "slot healing" to passive.bonus.evaluate(ACreature)
+    is Passive.PreparedSpells -> passive.spells.map { it.id.toString() }
+    is Passive.ArmorTraining -> passive.types
+    is Passive.CantripRider -> "cantrip rider" to (passive.damage?.evaluate(ACreature) to passive.range?.evaluate(ACreature))
+    is Passive.ArmorClassInArmor, Passive.ProficiencyToInitiative, Passive.SavageAttacker, is Passive.InspirationAfterRest,
+    is Passive.CriticalRange, Passive.TwoWeaponFighting, is Passive.Darkvision, is Passive.Resistance, is Passive.SpeedBonus,
+    Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.InitiativeSwap, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
+    Passive.JumpsByDexterity, Passive.ClimbSpeed, Passive.PotentCantrip, Passive.MartialTraining,
+    -> passive
+}
+
+private fun seen(uses: Feature.Uses): Any = Triple(uses.pool, uses.most(ACreature), uses.recharges)
+
+/** What an activation costs, spends, is labelled, reaches and does. */
+data class ActivationSeen(val cost: Any, val spends: Any?, val label: String?, val reaches: Any, val effect: Any)
+
+private fun seen(activation: Feature.Activation): ActivationSeen =
+    ActivationSeen(activation.cost, activation.spends, activation.label, activation.reaches, seen(activation.effect))
+
+private fun seen(effect: Feature.Activation.Effect): Any = when (effect) {
+    is Feature.Activation.Effect.Heal -> "heal" to effect.amount.doubledAverage(ACreature)
+    is Feature.Activation.Effect.SharedHeal -> "shared heal" to effect.amount.doubledAverage(ACreature)
+    is Feature.Activation.Effect.SaveDamage ->
+        listOf(effect.ability, effect.damage.amount.doubledAverage(ACreature), effect.damage.type)
+    Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim -> effect
+    is Feature.Activation.Effect.Lasting ->
+        listOf(effect.minutes, effect.endsConcentration, effect.extended, effect.changes.map(::seen))
+}
+
+private fun seen(change: Feature.Activation.Effect.Lasting.Change): Any = when (change) {
+    is Feature.Activation.Effect.Lasting.Change.DamageBonus -> "damage bonus" to (change.ability to change.bonus.evaluate(ACreature))
+    is Feature.Activation.Effect.Lasting.Change.SpellSaveDcBonus -> "spell save dc bonus" to change.bonus.evaluate(ACreature)
+    is Feature.Activation.Effect.Lasting.Change.Resistance, is Feature.Activation.Effect.Lasting.Change.AdvantageOnChecks,
+    is Feature.Activation.Effect.Lasting.Change.AdvantageOnSaves, Feature.Activation.Effect.Lasting.Change.NoSpells,
+    Feature.Activation.Effect.Lasting.Change.AdvantageOnSpellAttacks,
+    -> change
+}

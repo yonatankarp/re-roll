@@ -8,6 +8,7 @@ The classes of `com.yonatankarp.reroll.dnd.monster`, in `plugins/dnd`. Generated
 classDiagram
     class `Monster` {
         value Id(id: ContentId)
+        +actions: List#lt;Monster.Action#gt;
         +advantageDamage: DiceExpression?
         +bonusTactics: Set#lt;Tactic#gt;
         +creatureType: Monster.CreatureType

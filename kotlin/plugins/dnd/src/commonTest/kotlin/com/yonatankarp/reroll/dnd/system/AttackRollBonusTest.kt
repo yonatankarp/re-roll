@@ -28,7 +28,7 @@ class AttackRollBonusTest {
     fun `two levels of exhaustion take 4 off the fighter's attack, which still hits on a 14`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER, exhaustion = 2) to Square(5, 5), aGoblin() to Square(5, 4))
-        val expected = Attacked(listOf(reported(PLAYER, 14, 15, GOBLIN, 15, A_HIT)), listOf(14))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 14, 15, GOBLIN, 15, A_HIT)), listOf(14))
 
         // When
         val actual = attacked(fight, PLAYER, LONGSWORD, GOBLIN, 14)
@@ -41,7 +41,7 @@ class AttackRollBonusTest {
     fun `two levels of exhaustion leave the fighter's 13 short`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER, exhaustion = 2) to Square(5, 5), aGoblin() to Square(5, 4))
-        val expected = Attacked(listOf(reported(PLAYER, 13, 14, GOBLIN, 15, A_MISS)), listOf(13))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 13, 14, GOBLIN, 15, A_MISS)), listOf(13))
 
         // When
         val actual = attacked(fight, PLAYER, LONGSWORD, GOBLIN, 13)
@@ -54,7 +54,7 @@ class AttackRollBonusTest {
     fun `exhaustion takes 2 off a stat block's printed bonus too`() {
         // Given
         val fight = anArena(aGoblin(exhaustion = 1) to Square(5, 4), thePlayer(SRD_ROGUE) to Square(5, 5))
-        val expected = Attacked(listOf(reported(GOBLIN, 11, 13, PLAYER, 14, A_MISS)), listOf(11))
+        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 11, 13, PLAYER, 14, A_MISS)), listOf(11))
 
         // When
         val actual = attacked(fight, GOBLIN, SCIMITAR, PLAYER, 11)
@@ -67,7 +67,7 @@ class AttackRollBonusTest {
     fun `an exhausted goblin still hits the rogue on a 12`() {
         // Given
         val fight = anArena(aGoblin(exhaustion = 1) to Square(5, 4), thePlayer(SRD_ROGUE) to Square(5, 5))
-        val expected = Attacked(listOf(reported(GOBLIN, 12, 14, PLAYER, 14, A_HIT)), listOf(12))
+        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 12, 14, PLAYER, 14, A_HIT)), listOf(12))
 
         // When
         val actual = attacked(fight, GOBLIN, SCIMITAR, PLAYER, 12)
@@ -80,7 +80,7 @@ class AttackRollBonusTest {
     fun `the champion's 19 hits whatever the armor class, as a critical hit`() {
         // Given
         val fight = anArena(thePlayer(THE_CHAMPION) to Square(5, 5), aGoblin(statBlock = IRONCLAD_ID) to Square(5, 4))
-        val expected = Attacked(listOf(reported(PLAYER, 19, 24, GOBLIN, 30, A_CRITICAL_HIT)), listOf(19))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 19, 24, GOBLIN, 30, A_CRITICAL_HIT)), listOf(19))
 
         // When
         val actual = attacked(fight, PLAYER, LONGSWORD, GOBLIN, 19)
@@ -93,7 +93,7 @@ class AttackRollBonusTest {
     fun `the champion's 18 short of the armor class misses`() {
         // Given
         val fight = anArena(thePlayer(THE_CHAMPION) to Square(5, 5), aGoblin(statBlock = IRONCLAD_ID) to Square(5, 4))
-        val expected = Attacked(listOf(reported(PLAYER, 18, 23, GOBLIN, 30, A_MISS)), listOf(18))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 18, 23, GOBLIN, 30, A_MISS)), listOf(18))
 
         // When
         val actual = attacked(fight, PLAYER, LONGSWORD, GOBLIN, 18)
@@ -106,7 +106,7 @@ class AttackRollBonusTest {
     fun `the champion's 19 that would hit anyway is a critical hit`() {
         // Given
         val fight = anArena(thePlayer(THE_CHAMPION) to Square(5, 5), aGoblin() to Square(5, 4))
-        val expected = Attacked(listOf(reported(PLAYER, 19, 24, GOBLIN, 15, A_CRITICAL_HIT)), listOf(19))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 19, 24, GOBLIN, 15, A_CRITICAL_HIT)), listOf(19))
 
         // When
         val actual = attacked(fight, PLAYER, LONGSWORD, GOBLIN, 19)
@@ -119,7 +119,7 @@ class AttackRollBonusTest {
     fun `the champion's shot lands a 19 as a critical hit too`() {
         // Given
         val fight = anArena(thePlayer(THE_CHAMPION) to Square(5, 10), aGoblin() to Square(5, 4))
-        val expected = Attacked(listOf(reported(PLAYER, 19, 22, GOBLIN, 15, A_CRITICAL_HIT)), listOf(19))
+        val expected = Attacked(listOf(reported(PLAYER, SHORTBOW, 19, 22, GOBLIN, 15, A_CRITICAL_HIT)), listOf(19))
 
         // When
         val actual = attacked(fight, PLAYER, SHORTBOW, GOBLIN, 19)
@@ -132,7 +132,7 @@ class AttackRollBonusTest {
     fun `the champion's unarmed strike lands a 19 as a critical hit too`() {
         // Given
         val fight = anArena(thePlayer(THE_CHAMPION) to Square(5, 5), aGoblin(statBlock = IRONCLAD_ID) to Square(5, 4))
-        val expected = Attacked(listOf(reported(PLAYER, 19, 24, GOBLIN, 30, A_CRITICAL_HIT)), listOf(19))
+        val expected = Attacked(listOf(reported(PLAYER, UNARMED_STRIKE, 19, 24, GOBLIN, 30, A_CRITICAL_HIT)), listOf(19))
 
         // When
         val actual = attacked(fight, PLAYER, UNARMED_STRIKE, GOBLIN, 19)
@@ -146,7 +146,7 @@ class AttackRollBonusTest {
         // Given
         val poisoned = thePlayer(THE_CHAMPION, effects = listOf(given(Condition.Poisoned, by = GOBLIN)))
         val fight = anArena(poisoned to Square(5, 5), aGoblin() to Square(5, 4))
-        val expected = Attacked(listOf(reported(PLAYER, 19, 24, GOBLIN, 15, A_CRITICAL_HIT)), listOf(19, 20))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 19, 24, GOBLIN, 15, A_CRITICAL_HIT)), listOf(19, 20))
 
         // When
         val actual = attacked(fight, PLAYER, LONGSWORD, GOBLIN, 19, 20)
@@ -159,7 +159,7 @@ class AttackRollBonusTest {
     fun `a fighter before its subclass lands a 19 as a plain hit`() {
         // Given
         val fight = anArena(thePlayer(A_FIGHTER_AT_LEVEL_2) to Square(5, 5), aGoblin() to Square(5, 4))
-        val expected = Attacked(listOf(reported(PLAYER, 19, 24, GOBLIN, 15, A_HIT)), listOf(19))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 19, 24, GOBLIN, 15, A_HIT)), listOf(19))
 
         // When
         val actual = attacked(fight, PLAYER, LONGSWORD, GOBLIN, 19)

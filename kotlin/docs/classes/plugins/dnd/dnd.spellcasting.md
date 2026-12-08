@@ -15,9 +15,18 @@ classDiagram
         +at(level: Level)$ CantripTier
         +upgrades: Int
     }
+    class `ListedSpell` {
+        <<sealed interface>>
+        +acts: Boolean
+        +id: Spell.Id
+        +level: Spell.Level
+    }
     class `Spell` {
         value Id(id: ContentId)
         value Level(value: Int)
+        +acts: Boolean
+        +averageDamageAt(tier: CantripTier) Double
+        +beamsAt(tier: CantripTier) Int
         +castingTime: Spell.CastingTime
         +concentration: Int?
         +damageAt(tier: CantripTier) Damage
@@ -41,11 +50,14 @@ classDiagram
         <<sealed interface>>
     }
     class `Spell.Resolution.Attack` {
+        ~average(times: Int) Double
+        +beams: Int
         ~damage(times: Int, more: Function1#lt;Spell.Resolution.Attack, DiceExpression?#gt;) Damage
         +halvesOnAMiss: Boolean
         ~laterDamage(levelsAbove: Int) Spell.Resolution.Attack.OnHit.DamageAtItsTurnEnd?
+        +moreBeams: Int
         +onHit: Spell.Resolution.Attack.OnHit?
-        ~upcast: DiceExpression?
+        +upcast: DiceExpression?
         ~upgrade: DiceExpression?
     }
     class `Spell.Resolution.Attack.OnHit` {
@@ -56,6 +68,12 @@ classDiagram
         +dice: DiceExpression
         +type: DamageType
     }
+    class `Spell.Resolution.Attack.OnHit.NoHealing` {
+        <<data object>>
+    }
+    class `Spell.Resolution.Attack.OnHit.NoOpportunityAttacks` {
+        <<data object>>
+    }
     class `Spell.Resolution.Attack.OnHit.OpenToTheNextAttack` {
         <<data object>>
     }
@@ -64,6 +82,7 @@ classDiagram
         +cure: Spell.Resolution.Automatic.Cure?
         +damage: Damage?
         +healing: Spell.Resolution.Automatic.Healing?
+        +mark: Spell.Resolution.Automatic.Mark?
         +moreTargets: Int
         +side: Spell.Side
         +targets: Spell.Targets
@@ -77,6 +96,12 @@ classDiagram
     }
     class `Spell.Resolution.Automatic.Healing` {
         +diceAbove(levelsAbove: Int) DiceExpression
+        +upcast: DiceExpression
+    }
+    class `Spell.Resolution.Automatic.Mark` {
+        <<data>>
+        +dice: DiceExpression
+        +type: DamageType
     }
     class `Spell.Resolution.Automatic.Toughness` {
         <<data>>
@@ -107,9 +132,11 @@ classDiagram
         <<sealed interface>>
     }
     class `Spell.Resolution.Save.OnFail.Afflicts` {
-        <<data>>
-        +condition: Condition
-        +worse: Condition
+        +conditions: List#lt;Condition#gt;
+        +endsOnDamage: Boolean
+        +savesOnDamage: Boolean
+        +shaken: Boolean
+        +worse: Condition?
     }
     class `Spell.Resolution.Save.OnFail.Damages` {
         ~dice: DiceExpression
@@ -146,7 +173,17 @@ classDiagram
         +level: Level
         +slots: SpellSlots
     }
+    class `StorySpell` {
+        <<data>>
+        +acts: Boolean
+        +id: Spell.Id
+        +level: Spell.Level
+    }
+    `ListedSpell` <|.. `Spell`
+    `ListedSpell` <|.. `StorySpell`
     `Spell.Resolution.Attack.OnHit` <|.. `Spell.Resolution.Attack.OnHit.DamageAtItsTurnEnd`
+    `Spell.Resolution.Attack.OnHit` <|.. `Spell.Resolution.Attack.OnHit.NoHealing`
+    `Spell.Resolution.Attack.OnHit` <|.. `Spell.Resolution.Attack.OnHit.NoOpportunityAttacks`
     `Spell.Resolution.Attack.OnHit` <|.. `Spell.Resolution.Attack.OnHit.OpenToTheNextAttack`
     `Spell.Resolution.Automatic.Ward` <|.. `Spell.Resolution.Automatic.Ward.BaseArmorClass`
     `Spell.Resolution.Automatic.Ward` <|.. `Spell.Resolution.Automatic.Ward.HeldArmorClass`
@@ -158,9 +195,11 @@ classDiagram
     `Spell.Resolution` <|.. `Spell.Resolution.Save`
     `Spell.Targets` <|.. `Spell.Targets.Creatures`
     `Spell.Targets` <|.. `Spell.Targets.Darts`
+    `ListedSpell` ..> `Spell` : id, level
     `Spell.Resolution.Attack` *-- `Spell.Resolution.Attack.OnHit` : onHit
     `Spell.Resolution.Automatic` *-- `Spell.Resolution.Automatic.Cure` : cure
     `Spell.Resolution.Automatic` *-- `Spell.Resolution.Automatic.Healing` : healing
+    `Spell.Resolution.Automatic` *-- `Spell.Resolution.Automatic.Mark` : mark
     `Spell.Resolution.Automatic` *-- `Spell.Resolution.Automatic.Toughness` : toughness
     `Spell.Resolution.Automatic` *-- `Spell.Resolution.Automatic.Ward` : ward
     `Spell.Resolution.Automatic` --> `Spell.Side` : side
@@ -169,4 +208,5 @@ classDiagram
     `SpellSlots.Caster` --> `SpellSlots` : slots
     `Spell` *-- `Spell.CastingTime` : castingTime
     `Spell` *-- `Spell.Resolution` : resolves
+    `StorySpell` ..> `Spell` : id, level
 ```

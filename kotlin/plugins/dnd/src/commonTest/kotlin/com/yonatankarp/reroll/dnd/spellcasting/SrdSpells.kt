@@ -12,10 +12,10 @@ import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Automatic
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 // The spells of plugins/rules/srd52/spells/core.yaml that the cleric and wizard pregens know through level 3 and that
-// play: the spell attacks (level, damage on a hit, a cantrip's dice added at each tier, range, a levelled spell's dice
+// play, the touch cantrips Chill Touch and Shocking Grasp, and the warlock's Eldritch Blast and Poison Spray: the spell attacks (level, damage on a hit, a cantrip's dice added at each tier, range, a levelled spell's dice
 // added for each level of a higher slot, what a hit leaves and what a miss deals), Sacred Flame, Magic Missile, Bless,
-// Cure Wounds and Healing Word, Sleep, Shield and Mage Armor; the Life Domain's Aid and Lesser Restoration, and Shield
-// of Faith, which a cleric may learn.
+// Cure Wounds and Healing Word, Sleep, Hideous Laughter, Shield and Mage Armor; the Life Domain's Aid and Lesser Restoration, and Shield
+// of Faith, which a cleric may learn; and the ranger's Hunter's Mark.
 
 fun spellId(name: String) = Spell.Id(requireNotNull(ContentId.parse("srd52:spell/$name")))
 
@@ -51,6 +51,25 @@ val FIRE_BOLT = spellAttack(
 val RAY_OF_FROST = spellAttack(
     spellId("ray-of-frost"), Spell.Level.of(0), DiceExpression.of("1d8"), DamageType.Cold, DiceExpression.of("1d8"),
     range = 60,
+)
+/** A cantrip, a touch: 1d10 Necrotic, 1d10 more at each tier, and the target regains no Hit Points until the caster's next turn ends. */
+val CHILL_TOUCH = spellAttack(
+    spellId("chill-touch"), Spell.Level.of(0), DiceExpression.of("1d10"), DamageType.Necrotic, DiceExpression.of("1d10"),
+    range = 5, onHit = Spell.Resolution.Attack.OnHit.NoHealing,
+)
+/** A cantrip, a touch: 1d8 Lightning, 1d8 more at each tier, and the target makes no Opportunity Attacks until its turn. */
+val SHOCKING_GRASP = spellAttack(
+    spellId("shocking-grasp"), Spell.Level.of(0), DiceExpression.of("1d8"), DamageType.Lightning, DiceExpression.of("1d8"),
+    range = 5, onHit = Spell.Resolution.Attack.OnHit.NoOpportunityAttacks,
+)
+/** A cantrip, 120 feet: one beam of 1d10 Force, one beam more at each tier, each its own attack roll. */
+val ELDRITCH_BLAST = Spell(
+    spellId("eldritch-blast"), Spell.Level.of(0), 120,
+    Spell.Resolution.Attack(DiceExpression.of("1d10"), DamageType.Force, null, beams = 1, moreBeams = 1),
+)
+/** A cantrip, 30 feet: 1d12 Poison, 1d12 more at each tier. */
+val POISON_SPRAY = spellAttack(
+    spellId("poison-spray"), Spell.Level.of(0), DiceExpression.of("1d12"), DamageType.Poison, DiceExpression.of("1d12"), range = 30,
 )
 /** Level 1, 120 feet: 4d6 Radiant, 1d6 more for each higher slot level, and the next attack at the target has Advantage. */
 val GUIDING_BOLT = spellAttack(
@@ -141,8 +160,23 @@ val SLEEP = Spell(
     spellId("sleep"), Spell.Level.of(1), 60,
     Spell.Resolution.Save(
         Ability.Wisdom,
-        Spell.Resolution.Save.OnFail.Afflicts(Condition.Incapacitated, Condition.Unconscious),
+        Spell.Resolution.Save.OnFail.Afflicts(
+            listOf(Condition.Incapacitated), Condition.Unconscious, endsOnDamage = true, shaken = true,
+        ),
         Spell.Resolution.Save.Sphere(5),
+    ),
+    concentration = 1,
+)
+
+/**
+ * Level 1, 30 feet: a foe makes a Wisdom save or is Prone and Incapacitated while its caster concentrates, a minute at
+ * most, saving again at the end of each of its turns and, with Advantage, when damage hurts it.
+ */
+val HIDEOUS_LAUGHTER = Spell(
+    spellId("hideous-laughter"), Spell.Level.of(1), 30,
+    Spell.Resolution.Save(
+        Ability.Wisdom,
+        Spell.Resolution.Save.OnFail.Afflicts(listOf(Condition.Prone, Condition.Incapacitated), savesOnDamage = true),
     ),
     concentration = 1,
 )
@@ -191,4 +225,18 @@ val SHIELD_OF_FAITH = Spell(
     Automatic(Spell.Side.Allies, Spell.Targets.Creatures(1), null, emptyList(), ward = Automatic.Ward.HeldArmorClass(2)),
     Spell.CastingTime.BonusAction,
     concentration = 10,
+)
+
+/**
+ * Level 1, a Bonus Action, 90 feet: one foe is marked while its caster keeps Concentration, an hour at most, and each
+ * hit its caster lands on it deals 1d6 Force more.
+ */
+val HUNTERS_MARK = Spell(
+    spellId("hunter-s-mark"), Spell.Level.of(1), 90,
+    Automatic(
+        Spell.Side.Foes, Spell.Targets.Creatures(1), null, emptyList(),
+        mark = Automatic.Mark(DiceExpression.of("1d6"), DamageType.Force),
+    ),
+    Spell.CastingTime.BonusAction,
+    concentration = 60,
 )

@@ -1,0 +1,153 @@
+package com.yonatankarp.reroll.dnd.yaml
+
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Automatic
+import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save
+
+/** A spell's upcast and cantrip growth, each step marked once something it adds to takes it. */
+internal class Steps(private val upcast: Step?, private val cantrip: Step?) {
+    private val taken = mutableListOf<Step>()
+
+    /** The dice each level of a higher slot adds, taken, for a levelled spell. */
+    fun upcastDice(level: Spell.Level): DiceExpression? = dice(upcast.takeUnless { level.isCantrip })
+
+    /** The targets each level of a higher slot adds, taken, for a levelled spell; none when it adds none. */
+    fun upcastTargets(level: Spell.Level): Int = when (val step = upcast.takeUnless { level.isCantrip }) {
+        is Step.AddTargets -> step.count.also { taken += step }
+        is Step.AddDice, null -> 0
+    }
+
+    /** The beams a cantrip's spell attack adds each time it grows, taken; none when it adds none. */
+    fun cantripTargets(level: Spell.Level): Int = when (val step = cantrip.takeIf { level.isCantrip }) {
+        is Step.AddTargets -> step.count.also { taken += step }
+        is Step.AddDice, null -> 0
+    }
+
+    /** The dice a cantrip adds each time it grows, taken. */
+    fun cantripDice(level: Spell.Level): DiceExpression? = dice(cantrip.takeIf { level.isCantrip })
+
+    /** Each step written and taken by nothing, as a spell that does not play takes none, told at its place as what it adds. */
+    fun tellUntaken(keys: Keys) {
+        upcast?.takeIf { it !in taken }?.let { keys.tellAt("upcast.perSlotLevel", it.word) }
+        cantrip?.takeIf { it !in taken }?.let { keys.tellAt("cantrip.perTier", it.word) }
+    }
+
+    private fun dice(step: Step?): DiceExpression? = when (step) {
+        is Step.AddDice -> step.dice.also { taken += step }
+        is Step.AddTargets, null -> null
+    }
+}
+
+/**
+ * The spell [cast] makes, put together with its [level], how long it [lasts] and its [steps], when they fit as the
+ * rules play a spell: a spell attack of one or more beams or a save at one foe, a save in a sphere, darts at a foe,
+ * or a gift to creatures of a side or the caster. A levelled spell spends a slot and a cantrip none; healing grows by its own dice with each
+ * higher slot; a spell is held with Concentration exactly when what it leaves lasts. Whatever does not fit is told, and
+ * no spell is made. A step nothing takes is left for its reader to tell.
+ */
+internal fun Keys.spellOf(id: Spell.Id, level: Spell.Level, lasts: Lasts, cast: Cast, steps: Steps): Spell? {
+    val slotted = cast.slot != level.isCantrip
+    if (!slotted) tellAt("activation.cost", "slot")
+    val resolves = resolutionOf(cast, level, steps)
+    val minutes = when (lasts) {
+        is Lasts.Concentration -> lasts.minutes
+        Lasts.Instant, Lasts.Minutes, is Lasts.Until, Lasts.Described -> null
+    }
+    val held = minutes?.let { wholeMinutes(it) ?: tellAt("duration.minutes", "minutes") }
+    val fits = resolves != null && (minutes == null || held != null) && ((held != null) == lingers(resolves))
+    if (resolves != null && (minutes == null || held != null) && !fits) tellAt("duration", "duration")
+    val feet = when (val aim = cast.aim) {
+        Aim.Itself -> TOUCH
+        is Aim.Creatures -> aim.feet
+        is Aim.Area -> aim.feet
+    }
+    return if (resolves != null && fits && slotted) Spell(id, level, feet, resolves, cast.time, held) else null
+}
+
+private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spell.Resolution? {
+    val oneFoe = when (val aim = cast.aim) {
+        is Aim.Creatures -> aim.count == 1 && aim.side == Spell.Side.Foes
+        Aim.Itself, is Aim.Area -> false
+    }
+    val sphere = when (val aim = cast.aim) {
+        is Aim.Area -> Save.Sphere(aim.radius)
+        Aim.Itself, is Aim.Creatures -> null
+    }
+    val darted = cast.darts != null
+    return when (val resolved = cast.resolved) {
+        // Darts of a spell attack are its beams, each its own attack roll, and only they grow with a cantrip's tier.
+        is SpellResolved.Attack -> if (oneFoe) {
+            Spell.Resolution.Attack(
+                resolved.damage.dice, resolved.damage.type, steps.cantripDice(level), steps.upcastDice(level), resolved.onHit,
+                resolved.halvesOnAMiss, cast.darts ?: 1, if (cast.darts != null) steps.cantripTargets(level) else 0,
+            )
+        } else {
+            misaimed(darted)
+        }
+        is SpellResolved.SaveDamage -> if ((oneFoe || sphere != null) && !darted) {
+            Save(resolved.ability, Save.OnFail.Damages(resolved.damage.dice, resolved.damage.type, steps.cantripDice(level)), sphere)
+        } else {
+            misaimed(darted)
+        }
+        is SpellResolved.SaveAffliction -> if ((oneFoe || sphere != null) && !darted) {
+            Save(resolved.ability, resolved.afflicts, sphere)
+        } else {
+            misaimed(darted)
+        }
+        is SpellResolved.Automatic -> automaticOf(resolved.gives, cast, oneFoe, level, steps)
+    }
+}
+
+private fun Keys.automaticOf(gift: Gift, cast: Cast, oneFoe: Boolean, level: Spell.Level, steps: Steps): Automatic? {
+    val reaches = when (val aim = cast.aim) {
+        Aim.Itself -> Spell.Side.Allies to 1
+        is Aim.Creatures -> aim.side to aim.count
+        is Aim.Area -> null
+    }
+    val darts = cast.darts
+    return when (gift) {
+        is Gift.Darts -> if (oneFoe && darts != null) {
+            Automatic(Spell.Side.Foes, Spell.Targets.Darts(darts), gift.damage, emptyList(), steps.upcastTargets(level))
+        } else {
+            misaimed(darts == null)
+        }
+        is Gift.Bonuses, is Gift.Heals, is Gift.Wards, is Gift.Toughens, is Gift.Cures, is Gift.Marks -> if (reaches != null && darts == null) {
+            given(gift, reaches.first, Spell.Targets.Creatures(reaches.second), level, steps)
+        } else {
+            misaimed(darts != null)
+        }
+    }
+}
+
+private fun Keys.given(gift: Gift, side: Spell.Side, targets: Spell.Targets, level: Spell.Level, steps: Steps): Automatic? =
+    when (gift) {
+        is Gift.Heals -> {
+            // Healing grows by its own dice with each higher slot.
+            val more = steps.upcastDice(level)?.takeIf { it.die == gift.dice.die }
+            more?.let { Automatic(side, targets, null, emptyList(), steps.upcastTargets(level), healing = Automatic.Healing(gift.dice, it)) }
+                ?: tellAt("upcast", "upcast")
+        }
+        is Gift.Bonuses -> Automatic(side, targets, null, gift.bonuses, steps.upcastTargets(level))
+        is Gift.Wards -> Automatic(side, targets, null, emptyList(), steps.upcastTargets(level), ward = gift.ward)
+        is Gift.Toughens -> Automatic(side, targets, null, emptyList(), steps.upcastTargets(level), toughness = gift.toughness)
+        is Gift.Cures -> Automatic(side, targets, null, emptyList(), steps.upcastTargets(level), cure = gift.cure)
+        is Gift.Marks -> Automatic(side, targets, null, emptyList(), steps.upcastTargets(level), mark = gift.mark)
+        is Gift.Darts -> null
+    }
+
+// Nothing, with the darts told where they are the piece that does not fit, else whom it reaches.
+private fun Keys.misaimed(byDarts: Boolean): Nothing? =
+    if (byDarts) tellAt("activation.projectiles", "projectiles") else tellAt("activation.targeting", "targeting")
+
+// Whether what a spell leaves on the creatures it strikes lasts: a condition from a failed save, bonuses, or a ward held.
+private fun lingers(resolves: Spell.Resolution): Boolean = when (resolves) {
+    is Spell.Resolution.Attack -> false
+    is Save -> when (resolves.onFail) {
+        is Save.OnFail.Afflicts -> true
+        is Save.OnFail.Damages -> false
+    }
+    is Automatic -> resolves.bonuses.isNotEmpty() || resolves.ward is Automatic.Ward.HeldArmorClass || resolves.mark != null
+}
+
+private fun wholeMinutes(minutes: Double): Int? = minutes.takeIf { it % 1.0 == 0.0 && it >= 1 && it <= Int.MAX_VALUE }?.toInt()

@@ -11,6 +11,9 @@ import com.yonatankarp.reroll.dnd.character.FIGHTER
 import com.yonatankarp.reroll.dnd.character.OriginPick
 import com.yonatankarp.reroll.dnd.character.Pick
 import com.yonatankarp.reroll.dnd.character.SOLDIER
+import com.yonatankarp.reroll.dnd.character.TAKING_ELDRITCH_MIND
+import com.yonatankarp.reroll.dnd.character.TAKING_GAZE_OF_TWO_MINDS_TOLD
+import com.yonatankarp.reroll.dnd.character.WARLOCK
 import com.yonatankarp.reroll.dnd.character.buildOf
 import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
@@ -92,6 +95,20 @@ class RecommendedPickTest {
 
         // When
         val actual = THE_RULEBOOK_WITH_COMPANIONS.recommended(ahead, FIGHTER)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a new hero starts on an invocation whose content plays more than it tells`() {
+        // Given
+        val offered = listOf(TAKING_GAZE_OF_TWO_MINDS_TOLD, TAKING_ELDRITCH_MIND).map(Pick::Invocation)
+        val ahead = PickAhead(Level.of(1), CharacterClass.Choice.Invocations(1, emptyList()), 0, offered, buildOf().built())
+        val expected = Pick.Invocation(TAKING_ELDRITCH_MIND)
+
+        // When
+        val actual = THE_RULEBOOK_WITH_COMPANIONS.recommended(ahead, WARLOCK)
 
         // Then
         assertEquals(expected, actual)

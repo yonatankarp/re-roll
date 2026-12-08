@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.dice.Edge
@@ -30,7 +31,8 @@ private fun aBlessedClericHitByAGoblin(cleric: Actor = aCleric(1), round: Int = 
 
 private val THE_HIT = DndFrame.ApplyHit(GOBLIN, GOBLIN_SHORTBOW, PLAYER, critical = false, edge = Edge.None)
 
-private fun theClericTaking(damage: Int): Occurrence<DndEvent> = Occurrence.Own(DndEvent.Damaged(PLAYER, damage, false, false))
+private fun theClericTaking(damage: Int): Occurrence<DndEvent> =
+    Occurrence.Own(DndEvent.Damaged(PLAYER, damage, false, false, DamageType.Piercing))
 
 private fun theClericSaving(natural: Int, total: Int): Occurrence<DndEvent> =
     Occurrence.Own(aSave(PLAYER, Ability.Constitution, 10, natural, total))

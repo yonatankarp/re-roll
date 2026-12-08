@@ -9,6 +9,9 @@ class Amount(private val rolled: Rolled?, private val bonus: Formula?) {
         require(rolled != null || bonus != null) { "An amount rolls dice, adds a bonus, or both" }
     }
 
+    /** The same dice with [more] added to its bonus. */
+    fun adding(more: Formula): Amount = Amount(rolled, bonus?.plus(more) ?: more)
+
     /** The dice rolled and the bonus added. [times] multiplies the dice, as a critical hit does, never the bonus. */
     fun roll(numbers: Numbers, dice: Dice, times: Int): Int {
         require(times >= 1) { "Dice are rolled at least once over, not $times times" }
@@ -22,16 +25,22 @@ class Amount(private val rolled: Rolled?, private val bonus: Formula?) {
     fun doubledAverage(numbers: Numbers): Int =
         (rolled?.doubledAverage(numbers) ?: 0) + 2 * (bonus?.evaluate(numbers) ?: 0)
 
+    /** The dice it rolls for the creature with [numbers]: none when it rolls none, as when its scaling number counts none. */
+    fun diceFor(numbers: Numbers): DiceExpression? = rolled?.diceFor(numbers)
+
+    /** The bonus it adds for the creature with [numbers]: 0 when it adds none. */
+    fun bonusFor(numbers: Numbers): Int = bonus?.evaluate(numbers) ?: 0
+
     /** The dice an amount rolls; with [countFrom], as many dice as that scaling number says, when the creature has it. */
     class Rolled(private val expression: DiceExpression, private val countFrom: ScalingKey?) {
-        internal fun roll(numbers: Numbers, dice: Dice, times: Int): Int {
-            val count = countFrom?.let(numbers::scaling) ?: expression.count
-            return if (count < 1) 0 else DiceExpression(count, expression.die).roll(dice, times)
-        }
+        internal fun roll(numbers: Numbers, dice: Dice, times: Int): Int = diceFor(numbers)?.roll(dice, times) ?: 0
 
-        internal fun doubledAverage(numbers: Numbers): Int {
+        internal fun doubledAverage(numbers: Numbers): Int = diceFor(numbers)?.let { it.count * (it.die.sides + 1) } ?: 0
+
+        /** The dice rolled for the creature with [numbers]; none when its scaling number counts fewer than one. */
+        internal fun diceFor(numbers: Numbers): DiceExpression? {
             val count = countFrom?.let(numbers::scaling) ?: expression.count
-            return if (count < 1) 0 else count * (expression.die.sides + 1)
+            return if (count < 1) null else DiceExpression(count, expression.die)
         }
     }
 }

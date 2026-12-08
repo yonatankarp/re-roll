@@ -1,5 +1,8 @@
 package com.yonatankarp.reroll.story.fixtures
 
+import com.yonatankarp.reroll.fixtures.d6.D6Check
+import com.yonatankarp.reroll.fixtures.d6.D6Encounter
+import com.yonatankarp.reroll.fixtures.d6.Risk
 import com.yonatankarp.reroll.kernel.check.Outcomes
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.dice.RngState
@@ -15,9 +18,6 @@ import com.yonatankarp.reroll.story.scene.Npc
 import com.yonatankarp.reroll.story.scene.Scene
 import com.yonatankarp.reroll.story.scene.StoryEffect
 import com.yonatankarp.reroll.story.scene.Variant
-import com.yonatankarp.reroll.testing.d6.D6Check
-import com.yonatankarp.reroll.testing.d6.D6Encounter
-import com.yonatankarp.reroll.testing.d6.Risk
 
 /** A foe of the base rules, as content names it. */
 internal fun foe(name: String): ContentId = requireNotNull(ContentId.parse("d6-base:foe/$name"))

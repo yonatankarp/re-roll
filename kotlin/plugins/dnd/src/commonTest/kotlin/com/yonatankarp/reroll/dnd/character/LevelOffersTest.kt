@@ -1,6 +1,8 @@
 package com.yonatankarp.reroll.dnd.character
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.ACID_ARROW
@@ -14,7 +16,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // What a level's choice offers the character going up to it: the class's subclasses, the spells of its list it can
-// cast and doesn't know, or the studies it knows and isn't expert in.
+// cast and doesn't know, or the skills it knows and isn't expert in, its expertise at the same level counted.
 class LevelOffersTest {
     @Test
     fun `a subclass choice offers the class's subclasses in the content's order`() {
@@ -116,6 +118,48 @@ class LevelOffersTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a rogue's second expertise leaves out its first, offered last`() {
+        // Given
+        val expected = listOf(
+            Skill.Acrobatics, Skill.Deception, Skill.Investigation, Skill.Perception, Skill.SleightOfHand,
+        ).map(Pick::Expertise)
+
+        // When
+        val actual = aCriminalRogueExpertIn(Skill.Stealth).offered(ROGUE_EXPERTISE, ROGUE, Level.of(1), NO_WEAPONS)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rogue's second expertise leaves out its first, offered in the middle`() {
+        // Given
+        val expected = listOf(
+            Skill.Acrobatics, Skill.Deception, Skill.Investigation, Skill.SleightOfHand, Skill.Stealth,
+        ).map(Pick::Expertise)
+
+        // When
+        val actual = aCriminalRogueExpertIn(Skill.Perception).offered(ROGUE_EXPERTISE, ROGUE, Level.of(1), NO_WEAPONS)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rogue's second expertise leaves out its first, offered first`() {
+        // Given
+        val expected = listOf(
+            Skill.Deception, Skill.Investigation, Skill.Perception, Skill.SleightOfHand, Skill.Stealth,
+        ).map(Pick::Expertise)
+
+        // When
+        val actual = aCriminalRogueExpertIn(Skill.Acrobatics).offered(ROGUE_EXPERTISE, ROGUE, Level.of(1), NO_WEAPONS)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
 
 /** The build as it goes up a level in [characterClass], nothing answered there yet. */
@@ -126,3 +170,20 @@ private val NO_WEAPONS = emptyMap<ContentId, Weapon>()
 
 private fun CharacterBuild.LevelEntry.with(answer: CharacterBuild.Answer) =
     CharacterBuild.LevelEntry(characterClass, answers + answer)
+
+/** The rogue's first level Expertise choice. */
+private val ROGUE_EXPERTISE = ROGUE.choicesAt(Level.of(1)).filterIsInstance<CharacterClass.Choice.Expertise>().single()
+
+/**
+ * A criminal rogue making its first level, its four skills taken and its first expertise in [skill]: proficient in
+ * Acrobatics, Deception, Investigation, Perception, Sleight of Hand and Stealth.
+ */
+private fun aCriminalRogueExpertIn(skill: Skill) = buildOf(
+    abilityScores(8, 15, 14, 10, 13, 12), CRIMINAL, mapOf(Ability.Dexterity to 2, Ability.Constitution to 1),
+    listOf(
+        level(
+            ROGUE, skills(Skill.Perception), skills(Skill.Acrobatics), skills(Skill.Deception),
+            skills(Skill.Investigation), expertise(skill),
+        ),
+    ),
+).built()

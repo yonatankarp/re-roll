@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
@@ -94,7 +95,7 @@ class PotentCantripWhichMissesTest {
     fun `an inspired evoker whose reroll misses again deals half`() {
         // Given
         val fight = facingAGoblin(anEvoker(inspired = true))
-        val expected = listOf(DndEvent.Damaged(GOBLIN, 3, critical = false, massive = false))
+        val expected = listOf(DndEvent.Damaged(GOBLIN, 3, critical = false, massive = false, type = DamageType.Fire))
 
         // When
         val actual = fight.played(DndFrame.Reroll(PLAYER, CAST_FIRE_BOLT, GOBLIN), 3, 7).events

@@ -1,0 +1,192 @@
+package com.yonatankarp.reroll.yaml.plugin
+
+/** What is wrong with one value of a plugin's file, in the words its author is told. */
+sealed interface Problem {
+    val message: String
+
+    /**
+     * Whether a value with this problem is no value of the kind asked for at all, rather than one that breaks a rule
+     * about such values. Where a value may be read more than one way, a way it stops is passed over.
+     */
+    val stops: Boolean
+
+    data class WrongShape(val expected: Shape, val received: Shape) : Problem {
+        init {
+            require(expected != received) { "A value of the shape expected is of the right shape" }
+        }
+
+        override val message: String get() = "Invalid input: expected ${expected.word}, received ${received.word}"
+        override val stops: Boolean get() = true
+    }
+
+    /** A key that must be written, whatever its value. */
+    data object Missing : Problem {
+        override val message: String get() = "Invalid input: expected nonoptional, received undefined"
+        override val stops: Boolean get() = true
+    }
+
+    /** A map from names to values that is not a map. */
+    data class NotRecord(val received: Shape) : Problem {
+        init {
+            require(received != Shape.Map) { "A map is a record" }
+        }
+
+        override val message: String get() = "Invalid input: expected record, received ${received.word}"
+        override val stops: Boolean get() = true
+    }
+
+    /** A number that is not whole. */
+    data object NotWhole : Problem {
+        override val message: String get() = "Invalid input: expected int, received number"
+        override val stops: Boolean get() = true
+    }
+
+    /** A whole number above the largest a whole number can be here. */
+    data object AboveWhole : Problem {
+        override val message: String get() = "Too big: expected int to be <=${Int.MAX_VALUE}"
+        override val stops: Boolean get() = false
+    }
+
+    /** A whole number below the smallest a whole number can be here. */
+    data object BelowWhole : Problem {
+        override val message: String get() = "Too small: expected int to be >=${Int.MIN_VALUE}"
+        override val stops: Boolean get() = false
+    }
+
+    data class TooSmall(val least: Int) : Problem {
+        override val message: String get() = "Too small: expected number to be >=$least"
+        override val stops: Boolean get() = false
+    }
+
+    data object NotPositive : Problem {
+        override val message: String get() = "Too small: expected number to be >0"
+        override val stops: Boolean get() = false
+    }
+
+    data class TooBig(val most: Int) : Problem {
+        override val message: String get() = "Too big: expected number to be <=$most"
+        override val stops: Boolean get() = false
+    }
+
+    /** Text of nothing but spaces where there must be words. */
+    data object Blank : Problem {
+        override val message: String get() = "must not be blank"
+        override val stops: Boolean get() = false
+    }
+
+    data class TooShort(val least: Int) : Problem {
+        override val message: String get() = "Too small: expected string to have >=$least characters"
+        override val stops: Boolean get() = false
+    }
+
+    data class TooFew(val least: Int) : Problem {
+        override val message: String get() = "Too small: expected array to have >=$least items"
+        override val stops: Boolean get() = false
+    }
+
+    data object NotPluginId : Problem {
+        override val message: String get() = "Invalid string: must match pattern /^[a-z0-9][a-z0-9.-]*$/"
+        override val stops: Boolean get() = false
+    }
+
+    /** Text that is no content id. */
+    data object NotContentId : Problem {
+        override val message: String get() = "must look like plugin:kind/name"
+        override val stops: Boolean get() = false
+    }
+
+    /** Text that is no adventure's own name for one of its things. */
+    data object NotSlug : Problem {
+        override val message: String get() = "must be lowercase words with dashes"
+        override val stops: Boolean get() = false
+    }
+
+    /** A choice's id that is a number, which would read as the choice's place. */
+    data object ChoicePlace : Problem {
+        override val message: String get() = "must not be a number, which would read as a choice's place"
+        override val stops: Boolean get() = false
+    }
+
+    /** A picture's path that does not lead inside the plugin's `assets/`. */
+    data object OutsideAssets : Problem {
+        override val message: String get() = "must be a relative path inside assets/"
+        override val stops: Boolean get() = false
+    }
+
+    data object DotSegments : Problem {
+        override val message: String get() = "must not contain . or .. segments"
+        override val stops: Boolean get() = false
+    }
+
+    /** A condition on a number with neither end of it. */
+    data object NeedsBound : Problem {
+        override val message: String get() = "needs atLeast or atMost"
+        override val stops: Boolean get() = false
+    }
+
+    /** A party whose companions are fewer than its places but the player's. */
+    data object FewerCompanions : Problem {
+        override val message: String get() = "names fewer companions than the party needs"
+        override val stops: Boolean get() = false
+    }
+
+    data object NotVersion : Problem {
+        override val message: String get() = "must be x.y.z"
+        override val stops: Boolean get() = false
+    }
+
+    data object NotCaretRange : Problem {
+        override val message: String get() = "must be a caret range such as ^1"
+        override val stops: Boolean get() = false
+    }
+
+    data object NotSystemRequirement : Problem {
+        override val message: String get() = "must look like system-id@^1"
+        override val stops: Boolean get() = false
+    }
+
+    /** A value that is none of [options]. */
+    data class NotOneOf(val options: List<String>) : Problem {
+        override val message: String
+            get() = "Invalid option: expected one of ${options.joinToString("|") { "\"$it\"" }}"
+        override val stops: Boolean get() = true
+    }
+
+    /** A map whose `kind` is none of [kinds], which say what else it holds. */
+    data class NoSuchKind(val kinds: List<String>) : Problem {
+        override val message: String
+            get() = "Invalid discriminator value. Expected ${kinds.joinToString(" | ") { "'$it'" }}"
+        override val stops: Boolean get() = true
+    }
+
+    /** A value that can be read none of the ways it may be, or more than one. */
+    data object InvalidInput : Problem {
+        override val message: String get() = "Invalid input"
+        override val stops: Boolean get() = true
+    }
+
+    /** A key of a map from names to values that is no name. */
+    data object InvalidKey : Problem {
+        override val message: String get() = "Invalid key in record"
+        override val stops: Boolean get() = true
+    }
+
+    /** Keys a map may not have, in the order written: one or more, kept as they were handed over. */
+    class UnknownKeys(keys: List<String>) : Problem {
+        val keys: List<String> = keys.toList()
+
+        init {
+            require(this.keys.isNotEmpty()) { "A map has a key it may not have, or nothing is wrong with its keys" }
+        }
+
+        override val message: String
+            get() = "Unrecognized key${if (keys.size > 1) "s" else ""}: ${keys.joinToString(", ") { "\"$it\"" }}"
+        override val stops: Boolean get() = false
+
+        override fun equals(other: Any?): Boolean = other is UnknownKeys && other.keys == keys
+
+        override fun hashCode(): Int = keys.hashCode()
+
+        override fun toString(): String = "UnknownKeys($keys)"
+    }
+}

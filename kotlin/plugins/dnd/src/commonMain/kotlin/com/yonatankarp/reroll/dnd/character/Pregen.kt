@@ -23,6 +23,9 @@ class Pregen(val id: Id, val name: String, val build: CharacterBuild, equipment:
 
     @JvmInline
     value class Id(private val id: ContentId) {
+        /** The content entry it names. */
+        val content: ContentId get() = id
+
         override fun toString(): String = id.toString()
     }
 }

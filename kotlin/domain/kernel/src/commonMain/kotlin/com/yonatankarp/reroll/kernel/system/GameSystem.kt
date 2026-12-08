@@ -62,6 +62,13 @@ abstract class GameSystem<
     /** The answer the system gives for an actor the player doesn't control. Only its own decisions reach it. */
     abstract fun decidePolicy(decision: Decision<OwnFrame, OwnResume>, state: State, dice: Dice): Option.Id
 
+    /**
+     * The answer the system's own tactics would give to its [decision] in [state], for a player who asks it to play
+     * sensibly in their place, drawing on [dice] that are the asker's and never the run's; null where its tactics have
+     * nothing to say, and for every decision of a system that has none.
+     */
+    open fun tactical(decision: Decision<OwnFrame, OwnResume>, state: State, dice: Dice): Option.Id? = null
+
     /** The decision the system is waiting on by its own rules, like whose turn it is. Null when it waits on none. */
     open fun nextDecision(state: State): Decision<OwnFrame, OwnResume>? = null
 }

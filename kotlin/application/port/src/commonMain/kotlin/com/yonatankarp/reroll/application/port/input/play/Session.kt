@@ -1,0 +1,113 @@
+package com.yonatankarp.reroll.application.port.input.play
+
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
+import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Lead
+import com.yonatankarp.reroll.application.port.input.shown.Line
+import com.yonatankarp.reroll.application.port.input.shown.Sheet
+import com.yonatankarp.reroll.kernel.decision.Decision
+import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.dice.Dice
+import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.run.start.Seed
+import com.yonatankarp.reroll.run.turn.Input
+import com.yonatankarp.reroll.story.scene.Scene
+import com.yonatankarp.reroll.story.state.EndReason
+
+/**
+ * A run being played, as whoever plays it sees it: where the story stands, what was told on the way there, and the
+ * decision it waits on. Answering gives the next session and leaves this one as it is. Two sessions of the same
+ * table that stand in the same place, got there the same way, are equal.
+ */
+interface Session {
+    /** The adventure the run is of. */
+    val adventure: PluginId
+
+    /** What the run was started from. */
+    val seed: Seed
+
+    /** What the player put in, in order: the start, then each answer. */
+    val inputs: List<Input>
+
+    /** The decision the run waits on, the player's to answer; none once the story has ended. */
+    val pending: Decision<*, *>?
+
+    /** How the story ended, or none while it goes on. */
+    val ended: EndReason?
+
+    /** What the scene the story stands in reads as now, or none before it has come to one. */
+    val scene: String?
+
+    /** The scene the story stands in, or none before it has come to one. */
+    val standsIn: Scene.Id?
+
+    /** Every scene the run has entered, once each. */
+    val visited: Set<Scene.Id>
+
+    /** Every scene of the adventure, in the order the adventure lists them. */
+    val scenes: List<Scene.Id>
+
+    /** The text of each scene the last input led into, in order, as each read the moment it was entered. */
+    val told: List<String>
+
+    /**
+     * Every line the last input told, in the order it happened: each scene it led into, as [told] has it, and the
+     * rule system's words for what happened on the way. None once the run is taken up again from a save.
+     */
+    val lines: List<Line>
+
+    /**
+     * Every line told since the run began, in the order it happened: the start's, then each answer's, as [lines] gave
+     * them. A run taken up again from its save, or played again, tells its whole story again, so it outlives a load.
+     */
+    val story: List<Line>
+
+    /**
+     * The clues the party has found since the run began, those of one secret together as one lead: the lead with the
+     * newest clue first, and in each the newest clue first. A clue found twice is there twice.
+     */
+    val leads: List<Lead>
+
+    /** The options of the decision waited on, gathered under the rule system's headings; none once the story has ended. */
+    val choices: List<ChoiceGroup>
+
+    /** The player's sheet first, then the rest of the party's, as the rule system shows them. */
+    val party: List<Sheet>
+
+    /** Whether the player's hero is dead, for the title of a defeat. */
+    val playerDied: Boolean
+
+    /**
+     * The scene's choices that surely end the adventure while another carries it on, for the player to be asked
+     * before taking one: each comes to an ending with no die rolled on the way. None while every choice would end it,
+     * or none would, and none for the rule system's decisions.
+     */
+    val endsEarly: Set<Option.Id>
+
+    /** The title of the ending the story came to, or none while it goes on or when it ended otherwise. */
+    val ending: String?
+
+    /** The painting of the scene the story stands in, or none when it shows none. */
+    val picture: PicturePath?
+
+    /**
+     * The title of the scene the story stands in, its own or else its name read as words, for a caption or a window's
+     * title; none before it has come to one.
+     */
+    val sceneTitle: String?
+
+    /** The decision waiting answered with [option]: the session it carries the run on to, or why it was refused. */
+    fun answer(option: Option.Id): Answered
+
+    /**
+     * The answer the rule system's tactics suggest to the decision waiting, drawing on [dice], which are the asker's;
+     * null where they suggest none. The session and its run stay as they were.
+     */
+    fun suggested(dice: Dice): Option.Id?
+
+    /** The session its seed and inputs play to when played again from the start, or the answer refused on the way. */
+    fun replayed(): Replayed
+
+    /** The run as it stands, written to be taken up again: what happened in it, so it is never rolled again. */
+    fun saved(): SavedText
+}

@@ -11,10 +11,12 @@ classDiagram
         value Source(name: String)
         +caster: ActorId
         +endsOnDamage: Boolean
+        +extendable: Boolean
         +lasts: ActiveEffect.Lasts
         +modifier: Modifier?
         +repeats: ActiveEffect.RepeatedSave?
         +runsOut: ActiveEffect.RunsOut?
+        +savesOnDamage: Boolean
         +shaken: Boolean
         +source: ActiveEffect.Source
         +what: ActiveEffect.What
@@ -31,7 +33,7 @@ classDiagram
         <<data>>
         +ability: Ability
         +dc: Dc
-        +worse: Condition
+        +worse: Condition?
     }
     class `ActiveEffect.RunsOut` {
         <<data>>
@@ -79,6 +81,7 @@ classDiagram
         +isStable: Boolean
         +isUnconscious: Boolean
         +monster: Monster.Id?
+        +pregen: Pregen.Id?
         +side: Actor.Side
         +spent: Actor.Spent
         +tempHp: Int
@@ -133,6 +136,7 @@ classDiagram
     class `Actor.Spent` {
         +Nothing: Actor.Spent$
         ~afterRest(rest: Rest, uses: List#lt;Feature.Uses#gt;) Actor.Spent
+        +counts: Map#lt;Actor.Resource, Int#gt;
         +get(resource: Actor.Resource) Int
         ~plus(resource: Actor.Resource, amount: Int) Actor.Spent
         ~restored(resource: Actor.Resource, restoring: DndEvent.ResourceRestored.Restoring) Actor.Spent
@@ -168,6 +172,7 @@ classDiagram
         ~landed(item: ContentId, at: Square, by: ActorId) Combat
         +loot: DndEncounter.Loot?
         +moved(actor: ActorId) Int
+        +moved: Map#lt;ActorId, Int#gt;
         ~movedTo(actor: ActorId, square: Square, feet: Int) Combat
         +options: Encounter.Options
         +order: List#lt;ActorId#gt;
@@ -177,6 +182,7 @@ classDiagram
         +placement: Placement
         +round: Int
         ~sharing(share: PartyShare?) Combat
+        ~swapped(one: ActorId, other: ActorId) Combat
         +terrain: Terrain
     }
     class `Combat.Dropped` {
@@ -196,6 +202,7 @@ classDiagram
         <<data>>
         +actor: ActorId
         +part: Actor.Budget.Part
+        +spell: Spell.Id?
     }
     class `DndEvent.CharacterAdvanced` {
         <<data>>
@@ -208,6 +215,7 @@ classDiagram
         +build: CharacterBuild
         +hp: Int
         +inventory: List#lt;ContentId#gt;
+        +pregen: Pregen.Id?
     }
     class `DndEvent.CombatEnded` {
         <<data object>>
@@ -247,6 +255,7 @@ classDiagram
         +amount: Int
         +critical: Boolean
         +massive: Boolean
+        +type: DamageType?
     }
     class `DndEvent.DeathSaveRolled` {
         <<data>>
@@ -263,6 +272,11 @@ classDiagram
         <<data>>
         +actor: ActorId
         +caster: ActorId?
+        +source: ActiveEffect.Source
+    }
+    class `DndEvent.EffectExtended` {
+        <<data>>
+        +actor: ActorId
         +source: ActiveEffect.Source
     }
     class `DndEvent.ExhaustedToDeath` {
@@ -286,6 +300,11 @@ classDiagram
         <<data>>
         +actor: ActorId
         +amount: Int
+    }
+    class `DndEvent.InitiativeSwapped` {
+        <<data>>
+        +actor: ActorId
+        +ally: ActorId
     }
     class `DndEvent.InspirationGranted` {
         <<data>>
@@ -368,6 +387,7 @@ classDiagram
     }
     class `DndEvent.RollReported.Against.Attack` {
         <<data>>
+        +action: KnownAction.Id?
         +armorClass: Int
         +outcome: AttackOutcome
         +target: ActorId
@@ -375,6 +395,27 @@ classDiagram
     class `DndEvent.RollReported.Against.Check` {
         <<data>>
         +dc: Dc
+        +made: DndEvent.RollReported.Against.Check.Made?
+    }
+    class `DndEvent.RollReported.Against.Check.Made` {
+        <<sealed interface>>
+    }
+    class `DndEvent.RollReported.Against.Check.Made.OfAbility` {
+        <<data>>
+        +ability: Ability
+    }
+    class `DndEvent.RollReported.Against.Check.Made.ToEscape` {
+        <<data>>
+        +skill: Skill
+    }
+    class `DndEvent.RollReported.Against.Check.Made.ToStudy` {
+        <<data>>
+        +foe: ActorId
+        +skill: Skill
+    }
+    class `DndEvent.RollReported.Against.Check.Made.WithSkill` {
+        <<data>>
+        +skill: Skill
     }
     class `DndEvent.RollReported.Against.Save` {
         <<data>>
@@ -453,8 +494,20 @@ classDiagram
     class `Modifier.AdvantageOnChecks` {
         <<data object>>
     }
+    class `Modifier.AdvantageOnChecksWith` {
+        <<data>>
+        +ability: Ability
+    }
     class `Modifier.AdvantageOnItsNextAttack` {
         <<data object>>
+    }
+    class `Modifier.AdvantageOnSavesWith` {
+        <<data>>
+        +ability: Ability
+    }
+    class `Modifier.AdvantageOnSpellAttacksOf` {
+        <<data>>
+        +characterClass: CharacterClass.Id
     }
     class `Modifier.ArmorClassBase` {
         <<data>>
@@ -472,8 +525,18 @@ classDiagram
         +dice: DiceExpression
         +type: DamageType
     }
+    class `Modifier.DamageBonus` {
+        <<data>>
+        +ability: Ability
+        +bonus: Int
+    }
     class `Modifier.DisadvantageOnItsNextAttack` {
         <<data object>>
+    }
+    class `Modifier.Marked` {
+        <<data>>
+        +dice: DiceExpression
+        +type: DamageType
     }
     class `Modifier.MaxHpBonus` {
         <<data>>
@@ -482,11 +545,26 @@ classDiagram
     class `Modifier.NoHealing` {
         <<data object>>
     }
+    class `Modifier.NoOpportunityAttacks` {
+        <<data object>>
+    }
+    class `Modifier.NoSpells` {
+        <<data object>>
+    }
     class `Modifier.OpenToTheNextAttack` {
         <<data object>>
     }
+    class `Modifier.Resists` {
+        <<data>>
+        +type: DamageType
+    }
     class `Modifier.Slowed` {
         <<data object>>
+    }
+    class `Modifier.SpellSaveDcBonusFor` {
+        <<data>>
+        +bonus: Int
+        +characterClass: CharacterClass.Id
     }
     `ActiveEffect.What` <|.. `ActiveEffect.What.Changes`
     `ActiveEffect.What` <|.. `ActiveEffect.What.Has`
@@ -500,6 +578,10 @@ classDiagram
     `AttackOutcome` <|.. `AttackOutcome.Miss`
     `DndEvent.ResourceRestored.Restoring` <|.. `DndEvent.ResourceRestored.Restoring.All`
     `DndEvent.ResourceRestored.Restoring` <|.. `DndEvent.ResourceRestored.Restoring.Uses`
+    `DndEvent.RollReported.Against.Check.Made` <|.. `DndEvent.RollReported.Against.Check.Made.OfAbility`
+    `DndEvent.RollReported.Against.Check.Made` <|.. `DndEvent.RollReported.Against.Check.Made.ToEscape`
+    `DndEvent.RollReported.Against.Check.Made` <|.. `DndEvent.RollReported.Against.Check.Made.ToStudy`
+    `DndEvent.RollReported.Against.Check.Made` <|.. `DndEvent.RollReported.Against.Check.Made.WithSkill`
     `DndEvent.RollReported.Against` <|.. `DndEvent.RollReported.Against.Attack`
     `DndEvent.RollReported.Against` <|.. `DndEvent.RollReported.Against.Check`
     `DndEvent.RollReported.Against` <|.. `DndEvent.RollReported.Against.Save`
@@ -513,6 +595,7 @@ classDiagram
     `DndEvent.ToActor` <|.. `DndEvent.DeathSaveRolled`
     `DndEvent.ToActor` <|.. `DndEvent.EffectAdded`
     `DndEvent.ToActor` <|.. `DndEvent.EffectEnded`
+    `DndEvent.ToActor` <|.. `DndEvent.EffectExtended`
     `DndEvent.ToActor` <|.. `DndEvent.ExhaustedToDeath`
     `DndEvent.ToActor` <|.. `DndEvent.ExhaustionChanged`
     `DndEvent.ToActor` <|.. `DndEvent.GearChanged`
@@ -534,6 +617,7 @@ classDiagram
     `DndEvent` <|.. `DndEvent.ConcentrationEnded`
     `DndEvent` <|.. `DndEvent.DamageShareLowered`
     `DndEvent` <|.. `DndEvent.GoldSpent`
+    `DndEvent` <|.. `DndEvent.InitiativeSwapped`
     `DndEvent` <|.. `DndEvent.ItemPickedUp`
     `DndEvent` <|.. `DndEvent.Moved`
     `DndEvent` <|.. `DndEvent.RestFinished`
@@ -545,17 +629,26 @@ classDiagram
     `DndEvent` <|.. `DndEvent.WeaponThrown`
     `DndEvent` <|.. `DndEvent.XpAwarded`
     `Modifier` <|.. `Modifier.Adds`
+    `Modifier` <|.. `Modifier.AdvantageOnChecksWith`
     `Modifier` <|.. `Modifier.AdvantageOnChecks`
     `Modifier` <|.. `Modifier.AdvantageOnItsNextAttack`
+    `Modifier` <|.. `Modifier.AdvantageOnSavesWith`
+    `Modifier` <|.. `Modifier.AdvantageOnSpellAttacksOf`
     `Modifier` <|.. `Modifier.ArmorClassBase`
     `Modifier` <|.. `Modifier.ArmorClassBonus`
     `Modifier` <|.. `Modifier.CannotMove`
     `Modifier` <|.. `Modifier.DamageAtTurnEnd`
+    `Modifier` <|.. `Modifier.DamageBonus`
     `Modifier` <|.. `Modifier.DisadvantageOnItsNextAttack`
+    `Modifier` <|.. `Modifier.Marked`
     `Modifier` <|.. `Modifier.MaxHpBonus`
     `Modifier` <|.. `Modifier.NoHealing`
+    `Modifier` <|.. `Modifier.NoOpportunityAttacks`
+    `Modifier` <|.. `Modifier.NoSpells`
     `Modifier` <|.. `Modifier.OpenToTheNextAttack`
+    `Modifier` <|.. `Modifier.Resists`
     `Modifier` <|.. `Modifier.Slowed`
+    `Modifier` <|.. `Modifier.SpellSaveDcBonusFor`
     `SystemEvent` <|.. `DndEvent`
     `SystemState` <|.. `DndState`
     `ActiveEffect.What.Changes` --> `Modifier` : modifier
@@ -579,12 +672,14 @@ classDiagram
     `DndEvent.ConcentrationStarted` ..> `ActiveEffect` : source
     `DndEvent.EffectAdded` --> `ActiveEffect` : effect
     `DndEvent.EffectEnded` ..> `ActiveEffect` : source
+    `DndEvent.EffectExtended` ..> `ActiveEffect` : source
     `DndEvent.OncePerTurnUsed` --> `Actor.TurnMark` : mark
     `DndEvent.ResourceRestored` *-- `DndEvent.ResourceRestored.Restoring` : restoring
     `DndEvent.ResourceRestored` --> `Actor.Resource` : resource
     `DndEvent.ResourceSpent` --> `Actor.Resource` : resource
     `DndEvent.Rested` --> `Actor.Spent` : spent
     `DndEvent.RollReported.Against.Attack` --> `AttackOutcome` : outcome
+    `DndEvent.RollReported.Against.Check` *-- `DndEvent.RollReported.Against.Check.Made` : made
     `DndEvent.RollReported` *-- `DndEvent.RollReported.Against` : against
     `DndEvent.SurpriseSet` --> `Actor.Side` : caught
     `DndState` --> `Actor.Side` : surprise

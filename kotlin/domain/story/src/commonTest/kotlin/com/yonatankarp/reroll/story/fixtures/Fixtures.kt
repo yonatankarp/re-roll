@@ -1,5 +1,9 @@
 package com.yonatankarp.reroll.story.fixtures
 
+import com.yonatankarp.reroll.fixtures.d6.D6Check
+import com.yonatankarp.reroll.fixtures.d6.D6Encounter
+import com.yonatankarp.reroll.fixtures.d6.D6System
+import com.yonatankarp.reroll.fixtures.d6.Risk
 import com.yonatankarp.reroll.kernel.check.Check
 import com.yonatankarp.reroll.kernel.check.Outcomes
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -36,10 +40,6 @@ import com.yonatankarp.reroll.story.scene.StoryEffect
 import com.yonatankarp.reroll.story.scene.Variant
 import com.yonatankarp.reroll.story.state.StoryEvent
 import com.yonatankarp.reroll.story.state.StoryState
-import com.yonatankarp.reroll.testing.d6.D6Check
-import com.yonatankarp.reroll.testing.d6.D6Encounter
-import com.yonatankarp.reroll.testing.d6.D6System
-import com.yonatankarp.reroll.testing.d6.Risk
 
 internal fun slug(text: String): Slug = requireNotNull(Slug.parse(text)) { "Not a slug: $text" }
 

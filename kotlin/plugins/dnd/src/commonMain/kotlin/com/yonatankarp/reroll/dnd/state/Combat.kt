@@ -41,8 +41,8 @@ class Combat(
     /** A weapon [by] threw, lying on [at] until someone picks it up or the fight ends. */
     data class Dropped(val item: ContentId, val at: Square, val by: ActorId)
 
-    /** Feet moved, by creature: one not listed has moved none. */
-    private val moved: Map<ActorId, Int> = moved.filterValues { it != 0 }
+    /** Feet moved this turn of its own, by creature: one not listed has moved none. */
+    val moved: Map<ActorId, Int> = moved.filterValues { it != 0 }
 
     init {
         require(index in this.order.indices) { "Turn $index is not one of the ${this.order.size} in the order" }
@@ -91,6 +91,22 @@ class Combat(
     internal fun pickedUp(place: Int) = Combat(
         encounter, order, index, round, placement, terrain, options, loot, calmRounds, moved, partyShare,
         dropped.filterIndexed { at, _ -> at != place }, picture,
+    )
+
+    /**
+     * The same fight with [one] and [other] trading places in the order; the turn stays at its place in the order, so
+     * it is the other's turn now when it was one's.
+     */
+    internal fun swapped(one: ActorId, other: ActorId) = Combat(
+        encounter,
+        order.map {
+            when (it) {
+                one -> other
+                other -> one
+                else -> it
+            }
+        },
+        index, round, placement, terrain, options, loot, calmRounds, moved, partyShare, dropped, picture,
     )
 
     override fun equals(other: Any?): Boolean = other is Combat && other.encounter == encounter &&

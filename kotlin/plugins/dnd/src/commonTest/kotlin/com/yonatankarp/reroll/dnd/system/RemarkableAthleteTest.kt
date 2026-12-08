@@ -49,7 +49,7 @@ class RemarkableAthleteTest {
     @Test
     fun `the champion's athletics check keeps the higher of two d20s, the higher rolled second`() {
         // Given
-        val expected = Made(SUCCESS, listOf(rolled(natural = 15, total = 20, dc = 13)), emptyList())
+        val expected = Made(SUCCESS, listOf(rolled(ATHLETICS_TO_FORCE_THE_DOOR, natural = 15, total = 20)), emptyList())
 
         // When
         val actual = made(theFighter(), ATHLETICS_TO_FORCE_THE_DOOR, 3, 15)
@@ -61,7 +61,7 @@ class RemarkableAthleteTest {
     @Test
     fun `the champion's athletics check keeps the higher of two d20s, the higher rolled first`() {
         // Given
-        val expected = Made(SUCCESS, listOf(rolled(natural = 15, total = 20, dc = 13)), emptyList())
+        val expected = Made(SUCCESS, listOf(rolled(ATHLETICS_TO_FORCE_THE_DOOR, natural = 15, total = 20)), emptyList())
 
         // When
         val actual = made(theFighter(), ATHLETICS_TO_FORCE_THE_DOOR, 15, 3)
@@ -73,7 +73,7 @@ class RemarkableAthleteTest {
     @Test
     fun `a poisoned champion's athletics check rolls one d20, its advantage cancelled`() {
         // Given: the 3 fails, and Tactical Mind's d10 of 1 still leaves it short
-        val expected = Made(FAILURE, listOf(rolled(natural = 3, total = 9, dc = 13), GM_OPPORTUNITY), emptyList())
+        val expected = Made(FAILURE, listOf(rolled(ATHLETICS_TO_FORCE_THE_DOOR, natural = 3, total = 9), GM_OPPORTUNITY), emptyList())
 
         // When
         val actual = made(theFighter(A_LEVEL_THREE_FIGHTER, Condition.Poisoned), ATHLETICS_TO_FORCE_THE_DOOR, 3, 1)
@@ -86,7 +86,7 @@ class RemarkableAthleteTest {
     fun `the champion's acrobatics check has no advantage`() {
         // Given
         val acrobatics = DndCheck.OfSkill(Skill.Acrobatics, Dc.of(13))
-        val expected = Made(FAILURE, listOf(rolled(natural = 3, total = 5, dc = 13), GM_OPPORTUNITY), emptyList())
+        val expected = Made(FAILURE, listOf(rolled(acrobatics, natural = 3, total = 5), GM_OPPORTUNITY), emptyList())
 
         // When
         val actual = made(theFighter(), acrobatics, 3, 1)
@@ -99,7 +99,7 @@ class RemarkableAthleteTest {
     fun `the champion's plain strength check has no advantage`() {
         // Given
         val strength = DndCheck.OfAbility(Ability.Strength, Dc.of(13))
-        val expected = Made(FAILURE, listOf(rolled(natural = 3, total = 7, dc = 13), GM_OPPORTUNITY), emptyList())
+        val expected = Made(FAILURE, listOf(rolled(strength, natural = 3, total = 7), GM_OPPORTUNITY), emptyList())
 
         // When
         val actual = made(theFighter(), strength, 3, 1)
@@ -111,7 +111,7 @@ class RemarkableAthleteTest {
     @Test
     fun `a level two fighter's athletics check has no advantage`() {
         // Given
-        val expected = Made(FAILURE, listOf(rolled(natural = 3, total = 9, dc = 13), GM_OPPORTUNITY), emptyList())
+        val expected = Made(FAILURE, listOf(rolled(ATHLETICS_TO_FORCE_THE_DOOR, natural = 3, total = 9), GM_OPPORTUNITY), emptyList())
 
         // When
         val actual = made(theFighter(A_LEVEL_TWO_FIGHTER), ATHLETICS_TO_FORCE_THE_DOOR, 3, 1)
@@ -163,7 +163,7 @@ class RemarkableAthleteTest {
         val fight = anArena(held to Square(5, 5), aGoblin() to Square(5, 4))
         val escaping = TurnChoice.Escape(GOBLIN, ActiveEffect.Source.of("tactic:grapple"), Dc.of(9), present = true)
         val dice = ScriptedDice(listOf(3, 4, 9))
-        val expected = rolled(natural = 4, total = 9, dc = 9) to listOf(9)
+        val expected = rolled(ESCAPED_WITH_ATHLETICS, natural = 4, total = 9, dc = 9) to listOf(9)
 
         // When
         val actual = TACTIC_RULES.runFrame(DndFrame.TakeAction(PLAYER, escaping), fight, dice).events[1] to dice.left

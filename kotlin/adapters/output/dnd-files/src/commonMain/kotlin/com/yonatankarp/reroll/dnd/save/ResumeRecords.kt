@@ -1,0 +1,261 @@
+package com.yonatankarp.reroll.dnd.save
+
+import com.yonatankarp.reroll.dnd.character.CharacterClass
+import com.yonatankarp.reroll.dnd.grid.ground.Terrain
+import com.yonatankarp.reroll.dnd.progression.Level
+import com.yonatankarp.reroll.dnd.system.AimArea
+import com.yonatankarp.reroll.dnd.system.ChooseCharacter
+import com.yonatankarp.reroll.dnd.system.DndResume
+import com.yonatankarp.reroll.dnd.system.GearChoice
+import com.yonatankarp.reroll.dnd.system.LevelChoice
+import com.yonatankarp.reroll.dnd.system.MakeHero
+import com.yonatankarp.reroll.dnd.system.InitiativeSwap
+import com.yonatankarp.reroll.dnd.system.MissedAttack
+import com.yonatankarp.reroll.dnd.system.MoveTo
+import com.yonatankarp.reroll.dnd.system.PickTargets
+import com.yonatankarp.reroll.dnd.system.Picking
+import com.yonatankarp.reroll.dnd.system.Rulebook
+import com.yonatankarp.reroll.dnd.system.ShopChoice
+import com.yonatankarp.reroll.dnd.system.ShortRestChoice
+import com.yonatankarp.reroll.dnd.system.TurnOf
+import com.yonatankarp.reroll.dnd.system.Walk
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.save.record.Fields
+import com.yonatankarp.reroll.save.record.Fields.Item
+import com.yonatankarp.reroll.save.record.Stored
+import com.yonatankarp.reroll.save.system.Kinded
+
+/**
+ * What one of the D&D rules' decisions asks about, as a save holds it: each under its own name, with what was on offer.
+ * Pregens and classes are named by id and found again in the [rulebook]; a level's answers and picks are written by
+ * [builds], a sheet by [sheets], a turn's choices by [TurnChoiceRecords] and the steps gear and shops return to by [frames].
+ */
+internal class ResumeRecords(
+    private val rulebook: Rulebook,
+    private val builds: BuildRecords,
+    private val sheets: SheetRecords,
+    private val frames: FrameRecords,
+) {
+    fun write(resume: DndResume): Kinded = when (resume) {
+        is GearChoice -> kinded(
+            "gearChoice",
+            "step" to frames.choosingGear(resume.step),
+            "changes" to objects(resume.changes) { change ->
+                when (change) {
+                    is GearChoice.Change.Equip -> tagged("equip", "item" to change.item.toString().stored, "name" to change.name.stored)
+                    is GearChoice.Change.Stow -> tagged("stow", "item" to change.item.toString().stored, "name" to change.name.stored)
+                }
+            },
+        )
+        is ShortRestChoice -> kinded("shortRestChoice", "die" to resume.die?.name?.stored, "gear" to resume.gear.stored)
+        is ChooseCharacter -> kinded(
+            "chooseCharacter",
+            "pregens" to texts(resume.pregens.map { it.id }),
+            "classes" to texts(resume.classes.map { it.id }),
+        )
+        is LevelChoice -> kinded(
+            "levelChoice",
+            "actor" to resume.actor.stored,
+            "answered" to objects(resume.answered, builds::write),
+            "level" to resume.level.value.stored,
+            "choice" to write(resume.choice),
+            "picks" to objects(resume.picks, builds::write),
+            "nth" to resume.nth.stored,
+        )
+        is AimArea -> kinded(
+            "aimArea",
+            "actor" to resume.actor.stored,
+            "spell" to resume.spell.toString().stored,
+            "slot" to resume.slot?.stored,
+            "squares" to objects(resume.squares) {
+                fieldsOf("square" to it.square.stored, "caught" to texts(it.caught.map(ActorId::value)))
+            },
+        )
+        is TurnOf -> kinded("turnOf", "actor" to resume.actor.stored, "choices" to objects(resume.choices, TurnChoiceRecords::write))
+        is MakeHero -> kinded("makeHero", "sheet" to sheets.write(resume.sheet), "changes" to objects(resume.changes, sheets::write))
+        is ShopChoice -> kinded(
+            "shopChoice",
+            "step" to frames.shopStep(resume.step),
+            "buys" to objects(resume.buys) { it.stored },
+            "sells" to objects(resume.sells) { it.stored },
+        )
+        is MoveTo -> kinded(
+            "moveTo",
+            "actor" to resume.actor.stored,
+            "walks" to objects(resume.walks) { walk ->
+                fieldsOf(
+                    "square" to walk.reach.square.stored,
+                    "feet" to walk.reach.feet.stored,
+                    "path" to squares(walk.reach.path),
+                    "dragged" to objects(walk.dragged) { it.stored },
+                )
+            },
+        )
+        is PickTargets -> kinded(
+            "pickTargets",
+            "actor" to resume.actor.stored,
+            "picking" to when (val picking = resume.picking) {
+                is Picking.OfSpell -> tagged("ofSpell", "spell" to picking.spell.toString().stored, "slot" to picking.slot?.stored)
+                is Picking.OfFeature -> tagged(
+                    "ofFeature", "feature" to picking.feature.toString().stored, "activation" to picking.activation.stored,
+                    "name" to picking.name.stored,
+                )
+            },
+            "candidates" to objects(resume.candidates) { fieldsOf("id" to it.id.stored, "hp" to it.hp.stored) },
+            "count" to resume.count.stored,
+            "darts" to resume.darts.stored,
+            "picked" to texts(resume.picked.map { it.value }),
+        )
+        is MissedAttack -> kinded(
+            "missedAttack",
+            "attacker" to resume.attacker.stored,
+            "action" to resume.action.stored,
+            "target" to resume.target.stored,
+            "withoutModifier" to resume.withoutModifier.stored,
+            "slot" to resume.slot?.stored,
+        )
+        is InitiativeSwap -> kinded(
+            "initiativeSwap",
+            "actor" to resume.actor.stored,
+            "allies" to texts(resume.allies.map { it.value }),
+        )
+    }
+
+    fun read(name: String, fields: Fields): DndResume? = readers[name]?.invoke(fields)
+
+    private val readers: Map<String, (Fields) -> DndResume> = mapOf(
+        "gearChoice" to { fields ->
+            GearChoice(
+                with(frames) { fields.record("step") { it.choosingGear() } },
+                fields.list("changes", Item.record { it.oneOf(GEAR_CHANGES) }),
+            )
+        },
+        "shortRestChoice" to { fields ->
+            ShortRestChoice(fields.valueOrNull("die") { named(CharacterClass.HitDie.entries, it) }, fields.truth("gear"))
+        },
+        "chooseCharacter" to { fields ->
+            ChooseCharacter(
+                fields.list("pregens", Item.value { text -> rulebook.pregens.find { it.id.toString() == text } }),
+                fields.list("classes", Item.value(builds::characterClass)),
+            )
+        },
+        "levelChoice" to { fields ->
+            LevelChoice(
+                fields.actor("actor"),
+                fields.list("answered", Item.record(builds::answer)),
+                Level.of(fields.whole("level")),
+                fields.record("choice") { it.oneOf(choices) },
+                fields.list("picks", Item.record(builds::pick)),
+                fields.whole("nth"),
+            )
+        },
+        "aimArea" to { fields ->
+            AimArea(
+                fields.actor("actor"),
+                fields.value("spell", ::spellId),
+                fields.slot(),
+                fields.list("squares", Item.record { it.aim() }),
+            )
+        },
+        "turnOf" to { fields -> TurnOf(fields.actor("actor"), fields.list("choices", Item.record(TurnChoiceRecords::read))) },
+        "makeHero" to { fields -> MakeHero(fields.record("sheet", sheets::sheet), fields.list("changes", Item.record(sheets::change))) },
+        "shopChoice" to { fields ->
+            ShopChoice(
+                with(frames) { fields.record("step") { it.shopStep() } },
+                fields.list("buys", Item.record { it.offer() }),
+                fields.list("sells", Item.record { it.offer() }),
+            )
+        },
+        "moveTo" to { fields ->
+            MoveTo(
+                fields.actor("actor"),
+                fields.list("walks", Item.record { walk ->
+                    val reach = Terrain.Reach.parse(walk.record("square") { it.square() }, walk.whole("feet"), walk.squares("path"))
+                    Walk(requireNotNull(reach) { "A walk that costs less than nothing" }, walk.list("dragged", Item.record { it.dragged() }))
+                }),
+            )
+        },
+        "pickTargets" to { fields ->
+            PickTargets(
+                fields.actor("actor"),
+                fields.record("picking") { it.oneOf(PICKINGS) },
+                fields.list("candidates", Item.record { PickTargets.Candidate(it.actor("id"), it.whole("hp")) }),
+                fields.whole("count"),
+                fields.truth("darts"),
+                fields.picked(),
+            )
+        },
+        "missedAttack" to { fields ->
+            MissedAttack(
+                fields.actor("attacker"),
+                fields.record("action") { it.knownAction() },
+                fields.actor("target"),
+                fields.truth("withoutModifier"),
+                fields.slot(),
+            )
+        },
+        "initiativeSwap" to { fields -> InitiativeSwap(fields.actor("actor"), fields.list("allies", Item.value(::ActorId))) },
+    )
+
+    private fun write(choice: CharacterClass.Choice): Stored.Record = when (choice) {
+        CharacterClass.Choice.Subclass -> tagged("subclass")
+        is CharacterClass.Choice.Cantrips -> tagged("cantrips", "count" to choice.count.stored)
+        is CharacterClass.Choice.Spells -> tagged("spells", "count" to choice.count.stored)
+        is CharacterClass.Choice.Skills -> tagged("skills", "count" to choice.count.stored, "from" to names(choice.from))
+        is CharacterClass.Choice.Expertise -> tagged("expertise", "count" to choice.count.stored, "from" to names(choice.from))
+        is CharacterClass.Choice.WeaponMastery ->
+            tagged("weaponMastery", "count" to choice.count.stored, "melee" to choice.melee.takeIf { it }?.stored)
+        is CharacterClass.Choice.FightingStyle -> tagged("fightingStyle", "feats" to texts(choice.feats.map { it.id }))
+        is CharacterClass.Choice.Variant -> tagged("variant", "feature" to choice.feature.id.toString().stored)
+        is CharacterClass.Choice.Invocations ->
+            tagged("invocations", "count" to choice.count.stored, "from" to texts(choice.from.map { it.feature.id }))
+        is CharacterClass.Choice.SpellsFrom ->
+            tagged("spellsFrom", "id" to choice.id.stored, "count" to choice.count.stored, "from" to texts(choice.from.map { it.id }))
+    }
+
+    private val choices: Map<String, (Fields) -> CharacterClass.Choice> = mapOf(
+        "subclass" to { _ -> CharacterClass.Choice.Subclass },
+        "cantrips" to { fields -> CharacterClass.Choice.Cantrips(fields.whole("count")) },
+        "spells" to { fields -> CharacterClass.Choice.Spells(fields.whole("count")) },
+        "skills" to { fields -> CharacterClass.Choice.Skills(fields.whole("count"), fields.list("from", Item.value(::skill))) },
+        "expertise" to { fields -> CharacterClass.Choice.Expertise(fields.whole("count"), fields.list("from", Item.value(::skill))) },
+        "weaponMastery" to { fields ->
+            CharacterClass.Choice.WeaponMastery(fields.whole("count"), fields.truthOrNull("melee") ?: false)
+        },
+        "fightingStyle" to { fields -> CharacterClass.Choice.FightingStyle(fields.list("feats", Item.value(builds.picked::feat))) },
+        "variant" to { fields -> fields.value("feature", builds.picked::varied) },
+        "invocations" to { fields ->
+            CharacterClass.Choice.Invocations(fields.whole("count"), fields.list("from", Item.value(builds.picked::invocation)))
+        },
+        "spellsFrom" to { fields ->
+            CharacterClass.Choice.SpellsFrom(
+                fields.text("id"), fields.whole("count"), fields.list("from", Item.value(builds.picked::spell)),
+            )
+        },
+    )
+
+    private fun kinded(name: String, vararg fields: Pair<String, Stored?>) =
+        Kinded(name, fieldsOf(*fields).fields)
+}
+
+private val ShopChoice.Offer.stored: Stored.Record
+    get() = fieldsOf("item" to item.toString().stored, "name" to name.stored, "price" to price.stored)
+
+private fun Fields.offer(): ShopChoice.Offer = ShopChoice.Offer(value("item", ContentId::parse), value("name") { it }, coins("price"))
+
+private val GEAR_CHANGES: Map<String, (Fields) -> GearChoice.Change> = mapOf(
+    "equip" to { fields -> GearChoice.Change.Equip(fields.value("item", ContentId::parse), fields.value("name") { it }) },
+    "stow" to { fields -> GearChoice.Change.Stow(fields.value("item", ContentId::parse), fields.value("name") { it }) },
+)
+
+private val PICKINGS: Map<String, (Fields) -> Picking> = mapOf(
+    "ofSpell" to { fields -> Picking.OfSpell(fields.value("spell", ::spellId), fields.slot()) },
+    "ofFeature" to { fields ->
+        Picking.OfFeature(fields.value("feature", ::featureId), fields.whole("activation"), fields.value("name") { it })
+    },
+)
+
+/** A square to aim an area at, and whom it catches there; a save from before they were kept names none. */
+private fun Fields.aim(): AimArea.Aim =
+    AimArea.Aim(record("square") { it.square() }, listOrNull("caught", Item.value(::ActorId)).orEmpty())

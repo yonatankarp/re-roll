@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.story.adventure
 
+import com.yonatankarp.reroll.fixtures.d6.D6Check
+import com.yonatankarp.reroll.fixtures.d6.D6Encounter
 import com.yonatankarp.reroll.story.finding.Duplicate
 import com.yonatankarp.reroll.story.finding.Finding
 import com.yonatankarp.reroll.story.finding.NoReachableEnding
@@ -35,8 +37,6 @@ import com.yonatankarp.reroll.story.scene.EncounterOutcomes
 import com.yonatankarp.reroll.story.scene.Faction
 import com.yonatankarp.reroll.story.scene.Scene
 import com.yonatankarp.reroll.story.scene.Variant
-import com.yonatankarp.reroll.testing.d6.D6Check
-import com.yonatankarp.reroll.testing.d6.D6Encounter
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

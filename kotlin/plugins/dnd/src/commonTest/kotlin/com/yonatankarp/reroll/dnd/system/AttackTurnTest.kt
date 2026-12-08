@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.health.Wounds
@@ -84,9 +85,9 @@ class AttackTurnTest {
             ActiveEffect.Lasts.UntilCastersNextTurn,
         )
         val expected = listOf(
-            SPENT, reported(PLAYER, 12, 17, GOBLIN, 15, A_HIT),
+            SPENT, reported(PLAYER, LONGSWORD, 12, 17, GOBLIN, 15, A_HIT),
             Occurrence.Own(DndEvent.OncePerTurnUsed(PLAYER, Actor.TurnMark.of("savage-attacker"))),
-            Occurrence.Own(DndEvent.Damaged(GOBLIN, 8, critical = false, massive = false)),
+            Occurrence.Own(DndEvent.Damaged(GOBLIN, 8, critical = false, massive = false, type = DamageType.Slashing)),
             Occurrence.Own(DndEvent.EffectAdded(GOBLIN, sapped)),
         )
 
@@ -103,8 +104,8 @@ class AttackTurnTest {
         val fight = anArena(aGoblin() to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 5))
         val expected = listOf(
             Occurrence.Own(DndEvent.BudgetSpent(GOBLIN, Actor.Budget.Part.Action)),
-            reported(GOBLIN, 16, 20, PLAYER, 19, A_HIT),
-            Occurrence.Own(DndEvent.Damaged(PLAYER, 6, critical = false, massive = false)),
+            reported(GOBLIN, SCIMITAR, 16, 20, PLAYER, 19, A_HIT),
+            Occurrence.Own(DndEvent.Damaged(PLAYER, 6, critical = false, massive = false, type = DamageType.Slashing)),
         )
 
         // When
@@ -119,8 +120,8 @@ class AttackTurnTest {
         // Given
         val fight = anArena(thePlayer(SRD_WIZARD) to Square(5, 10), aGoblin() to Square(5, 4))
         val expected = listOf(
-            SPENT, reported(PLAYER, 12, 17, GOBLIN, 15, A_HIT),
-            Occurrence.Own(DndEvent.Damaged(GOBLIN, 7, critical = false, massive = false)),
+            SPENT, reported(PLAYER, CAST_FIRE_BOLT, 12, 17, GOBLIN, 15, A_HIT),
+            Occurrence.Own(DndEvent.Damaged(GOBLIN, 7, critical = false, massive = false, type = DamageType.Fire)),
         )
 
         // When

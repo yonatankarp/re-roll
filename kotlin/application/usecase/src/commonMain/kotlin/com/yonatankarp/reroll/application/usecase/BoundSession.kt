@@ -1,0 +1,159 @@
+package com.yonatankarp.reroll.application.usecase
+
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
+import com.yonatankarp.reroll.application.port.input.play.Answered
+import com.yonatankarp.reroll.application.port.input.play.Replayed
+import com.yonatankarp.reroll.application.port.input.play.SavedText
+import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Lead
+import com.yonatankarp.reroll.application.port.input.shown.Line
+import com.yonatankarp.reroll.application.port.input.shown.Sheet
+import com.yonatankarp.reroll.kernel.check.Check
+import com.yonatankarp.reroll.kernel.decision.Decision
+import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.decision.Resume
+import com.yonatankarp.reroll.kernel.dice.Dice
+import com.yonatankarp.reroll.kernel.encounter.Encounter
+import com.yonatankarp.reroll.kernel.event.SystemEvent
+import com.yonatankarp.reroll.kernel.frame.SystemFrame
+import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.kernel.system.SystemEffect
+import com.yonatankarp.reroll.kernel.system.SystemPredicate
+import com.yonatankarp.reroll.kernel.system.SystemState
+import com.yonatankarp.reroll.run.log.LogEntry
+import com.yonatankarp.reroll.run.log.clues
+import com.yonatankarp.reroll.run.log.Replayed as PlayedAgain
+import com.yonatankarp.reroll.run.log.fold
+import com.yonatankarp.reroll.run.log.replay
+import com.yonatankarp.reroll.run.log.save
+import com.yonatankarp.reroll.run.log.told
+import com.yonatankarp.reroll.run.start.Seed
+import com.yonatankarp.reroll.run.state.Game
+import com.yonatankarp.reroll.run.state.GameState
+import com.yonatankarp.reroll.run.turn.Input
+import com.yonatankarp.reroll.run.turn.Pending
+import com.yonatankarp.reroll.run.turn.Step
+import com.yonatankarp.reroll.run.turn.endsForCertain
+import com.yonatankarp.reroll.run.turn.pending
+import com.yonatankarp.reroll.run.turn.sceneText
+import com.yonatankarp.reroll.run.turn.step
+import com.yonatankarp.reroll.story.scene.Scene
+import com.yonatankarp.reroll.story.state.EndReason
+
+/**
+ * A session at [table], typed by its classes: the [log] of what the player put in with what each brought about, the
+ * [state] the run stands at, the decision [waiting] there, and the [lines] the last input told. Only its table and
+ * itself make one, each from a run as it was played or taken up again from its save, so its parts always agree. No
+ * list it is handed is copied: each is made for it, or is the log a save already keeps as its own. What the rule
+ * system shows of it is asked of the table's view as it is read.
+ */
+@ConsistentCopyVisibility
+internal data class BoundSession<
+    S : SystemState,
+    C : Check,
+    N : Encounter,
+    F : SystemFrame,
+    E : SystemEffect,
+    P : SystemPredicate,
+    V : SystemEvent,
+    R : Resume<F>,
+    > internal constructor(
+    private val table: BoundTable<S, C, N, F, E, P, V, R>,
+    override val seed: Seed,
+    private val log: List<LogEntry<S, F, R, E, V>>,
+    private val state: GameState<S, F, R, E>,
+    private val waiting: Pending<F, R>?,
+    override val lines: List<Line>,
+) : Session {
+    private val game: Game<S, C, N, F, E, P, V, R> get() = table.game
+
+    override val adventure: PluginId get() = table.adventure
+
+    override val inputs: List<Input> get() = log.map { it.input }
+
+    override val pending: Decision<*, *>?
+        get() = when (waiting) {
+            null -> null
+            is Pending.OfStory -> waiting.decision
+            is Pending.OfSystem -> waiting.decision
+        }
+
+    override val ended: EndReason? get() = state.story.ended
+
+    override val scene: String? get() = game.sceneText(state)
+
+    override val standsIn: Scene.Id? get() = state.story.scene
+
+    override val visited: Set<Scene.Id> get() = state.story.visits.keys
+
+    override val scenes: List<Scene.Id> get() = game.sceneIds
+
+    override val told: List<String> get() = lines.filter { it.kind == Line.Kind.Scene }.map { it.text }
+
+    // shortcut: the whole log is told again at each read, which a long run makes slow, so it is read off the thread
+    // that draws; keep it on the session as it grows if a long campaign shows it.
+    override val story: List<Line> get() = table.lines(game.told(null, log.flatMap { it.events }))
+
+    override val leads: List<Lead>
+        get() = log.flatMapIndexed { step, entry -> entry.clues.map { it.secret to Lead.Clue(it.text, step) } }
+            .asReversed()
+            .groupBy({ it.first }, { it.second })
+            .values
+            .map { Lead(it) }
+
+    override val choices: List<ChoiceGroup> get() = waiting?.let { table.view.choices(it, state.system) }.orEmpty()
+
+    override val party: List<Sheet> get() = table.view.party(state.system)
+
+    override val playerDied: Boolean get() = table.view.playerDied(state.system)
+
+    // Tried among the choices as drawn: when every one would end the adventure, there is nothing to warn of.
+    override val endsEarly: Set<Option.Id>
+        get() {
+            val decision = pending ?: return emptySet()
+            val offered = choices.flatMap { group -> group.choices.map { it.option } }
+            val ending = offered.filter { game.endsForCertain(state, Input.Answer(decision.id, it)) }
+            return if (ending.size < offered.size) ending.toSet() else emptySet()
+        }
+
+    override val ending: String?
+        get() = state.story.scene?.takeIf { ended == EndReason.Ending }?.let(table.presentation::title)
+
+    override val picture: PicturePath? get() = state.story.scene?.let(table.presentation::picture)
+
+    override val sceneTitle: String? get() = state.story.scene?.let(table.presentation::title)
+
+    override fun answer(option: Option.Id): Answered {
+        val decision = pending ?: return Answered.Refused(Step.Refused.NothingWaiting)
+        val answer = Input.Answer(decision.id, option)
+        return when (val step = game.step(state, answer)) {
+            is Step.Taken -> Answered.Next(
+                BoundSession(
+                    table, seed, log + LogEntry(answer, step.turn.events), step.turn.state, step.turn.pending,
+                    table.lines(game.told(state, step.turn.events)),
+                ),
+            )
+            is Step.Refused -> Answered.Refused(step)
+        }
+    }
+
+    // A scene's choice is the story's, so only the system's own decisions get a suggestion.
+    override fun suggested(dice: Dice): Option.Id? = when (waiting) {
+        is Pending.OfSystem -> table.tactics?.tactical(waiting.decision, state.system, dice)
+        is Pending.OfStory, null -> null
+    }
+
+    // A session's inputs begin with its one start, so a replay of them holds at least that.
+    override fun replayed(): Replayed = when (val replay = game.replay(seed, inputs)) {
+        is PlayedAgain.Played -> Replayed.Again(
+            BoundSession(
+                table, seed, replay.log, replay.state, game.pending(replay.state),
+                table.lines(game.told(game.fold(replay.log.dropLast(1)), replay.log.last().events)),
+            ),
+        )
+        is PlayedAgain.Refused -> Replayed.Refused(replay.reason)
+    }
+
+    override fun saved(): SavedText = table.saves.write(game.save(adventure, seed, log))
+}

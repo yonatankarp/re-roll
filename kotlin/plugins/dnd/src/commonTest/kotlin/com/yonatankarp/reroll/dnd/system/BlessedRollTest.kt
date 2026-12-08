@@ -27,7 +27,7 @@ class BlessedRollTest {
     fun `a blessed attack roll adds the d4 rolled after the d20`() {
         // Given
         val fight = theBlessedFighter(*blessedBy(ALLY).toTypedArray())
-        val expected = Attacked(listOf(reported(PLAYER, 10, 18, GOBLIN, 15, A_HIT)), listOf(10, 3))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 10, 18, GOBLIN, 15, A_HIT)), listOf(10, 3))
 
         // When
         val actual = attacked(fight, PLAYER, LONGSWORD, GOBLIN, 10, 3)
@@ -40,7 +40,7 @@ class BlessedRollTest {
     fun `with advantage the d4 is rolled after both d20s`() {
         // Given
         val fight = theBlessedFighter(*blessedBy(ALLY).toTypedArray(), goblin = listOf(given(Condition.Prone, by = PLAYER)))
-        val expected = Attacked(listOf(reported(PLAYER, 9, 16, GOBLIN, 15, A_HIT)), listOf(4, 9, 2))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 9, 16, GOBLIN, 15, A_HIT)), listOf(4, 9, 2))
 
         // When
         val actual = attacked(fight, PLAYER, LONGSWORD, GOBLIN, 4, 9, 2)
@@ -53,7 +53,7 @@ class BlessedRollTest {
     fun `blessed by two casters the fighter still adds one d4`() {
         // Given
         val fight = theBlessedFighter(*(blessedBy(ALLY) + blessedBy(CLERIC_2)).toTypedArray())
-        val expected = Attacked(listOf(reported(PLAYER, 10, 18, GOBLIN, 15, A_HIT)), listOf(10, 3))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 10, 18, GOBLIN, 15, A_HIT)), listOf(10, 3))
 
         // When
         val actual = attacked(fight, PLAYER, LONGSWORD, GOBLIN, 10, 3, 4)
@@ -67,7 +67,7 @@ class BlessedRollTest {
         // Given
         val fromAnotherSource = blessedBy(CLERIC_2).map { it.copy(source = ActiveEffect.Source.of("test:other-bless")) }
         val fight = theBlessedFighter(*(blessedBy(ALLY) + fromAnotherSource).toTypedArray())
-        val expected = Attacked(listOf(reported(PLAYER, 10, 22, GOBLIN, 15, A_HIT)), listOf(10, 3, 4))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 10, 22, GOBLIN, 15, A_HIT)), listOf(10, 3, 4))
 
         // When
         val actual = attacked(fight, PLAYER, LONGSWORD, GOBLIN, 10, 3, 4)
@@ -119,7 +119,7 @@ class BlessedRollTest {
     fun `a bonus to saving throws alone adds nothing to an attack roll`() {
         // Given
         val fight = theBlessedFighter(blessedBy(ALLY).last())
-        val expected = Attacked(listOf(reported(PLAYER, 10, 15, GOBLIN, 15, A_HIT)), listOf(10))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 10, 15, GOBLIN, 15, A_HIT)), listOf(10))
 
         // When
         val actual = attacked(fight, PLAYER, LONGSWORD, GOBLIN, 10, 3)

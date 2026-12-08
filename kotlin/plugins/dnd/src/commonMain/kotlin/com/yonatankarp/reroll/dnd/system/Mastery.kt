@@ -132,6 +132,7 @@ internal fun DndState.masteryMiss(
     action: KnownAction.Id,
     target: ActorId,
     rulebook: Rulebook,
+    dice: Dice,
 ): List<Occurrence<DndEvent>> {
     if (combat == null) return emptyList()
     val missing = actors[attacker] ?: return emptyList()
@@ -140,7 +141,7 @@ internal fun DndState.masteryMiss(
     val amount = missing.weaponModifier(action, rulebook)
     if (amount <= 0) return emptyList()
     val type = missing.knownActions(rulebook).single { it.id == action }.attack.damage.first().type
-    return dealt(target, mapOf(type to amount), critical = false, rulebook)
+    return dealt(target, mapOf(type to amount), critical = false, rulebook, dice)
 }
 
 /** The modifier of the ability [this] character uses its weapon for [action] with; 0 for an action with no weapon. */

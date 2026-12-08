@@ -24,7 +24,7 @@ class AttackRollHitTest {
     @Test
     fun `the goblin's scimitar hits the fighter at exactly its armor class of 19`() {
         // Given
-        val expected = Attacked(listOf(reported(GOBLIN, 15, 19, PLAYER, 19, A_HIT)), listOf(15))
+        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 15, 19, PLAYER, 19, A_HIT)), listOf(15))
 
         // When
         val actual = attacked(theGoblinBeside(SRD_FIGHTER), GOBLIN, SCIMITAR, PLAYER, 15)
@@ -36,7 +36,7 @@ class AttackRollHitTest {
     @Test
     fun `the goblin's scimitar one short of the fighter's armor class misses`() {
         // Given
-        val expected = Attacked(listOf(reported(GOBLIN, 14, 18, PLAYER, 19, A_MISS)), listOf(14))
+        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 14, 18, PLAYER, 19, A_MISS)), listOf(14))
 
         // When
         val actual = attacked(theGoblinBeside(SRD_FIGHTER), GOBLIN, SCIMITAR, PLAYER, 14)
@@ -48,7 +48,7 @@ class AttackRollHitTest {
     @Test
     fun `the goblin's scimitar hits the rogue in leather at 14`() {
         // Given
-        val expected = Attacked(listOf(reported(GOBLIN, 10, 14, PLAYER, 14, A_HIT)), listOf(10))
+        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 10, 14, PLAYER, 14, A_HIT)), listOf(10))
 
         // When
         val actual = attacked(theGoblinBeside(SRD_ROGUE), GOBLIN, SCIMITAR, PLAYER, 10)
@@ -60,7 +60,7 @@ class AttackRollHitTest {
     @Test
     fun `the goblin's scimitar misses the cleric in scale mail with a shield at 15`() {
         // Given
-        val expected = Attacked(listOf(reported(GOBLIN, 11, 15, PLAYER, 16, A_MISS)), listOf(11))
+        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 11, 15, PLAYER, 16, A_MISS)), listOf(11))
 
         // When
         val actual = attacked(theGoblinBeside(SRD_CLERIC), GOBLIN, SCIMITAR, PLAYER, 11)
@@ -72,7 +72,7 @@ class AttackRollHitTest {
     @Test
     fun `the goblin's scimitar hits the cleric at 16`() {
         // Given
-        val expected = Attacked(listOf(reported(GOBLIN, 12, 16, PLAYER, 16, A_HIT)), listOf(12))
+        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 12, 16, PLAYER, 16, A_HIT)), listOf(12))
 
         // When
         val actual = attacked(theGoblinBeside(SRD_CLERIC), GOBLIN, SCIMITAR, PLAYER, 12)
@@ -84,7 +84,7 @@ class AttackRollHitTest {
     @Test
     fun `the goblin's scimitar misses the unarmoured wizard one short of 12`() {
         // Given
-        val expected = Attacked(listOf(reported(GOBLIN, 7, 11, PLAYER, 12, A_MISS)), listOf(7))
+        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 7, 11, PLAYER, 12, A_MISS)), listOf(7))
 
         // When
         val actual = attacked(theGoblinBeside(SRD_WIZARD), GOBLIN, SCIMITAR, PLAYER, 7)
@@ -96,7 +96,7 @@ class AttackRollHitTest {
     @Test
     fun `the fighter's longsword hits the goblin at exactly 15`() {
         // Given
-        val expected = Attacked(listOf(reported(PLAYER, 10, 15, GOBLIN, 15, A_HIT)), listOf(10))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 10, 15, GOBLIN, 15, A_HIT)), listOf(10))
 
         // When
         val actual = attacked(beside(SRD_FIGHTER), PLAYER, LONGSWORD, GOBLIN, 10)
@@ -108,7 +108,7 @@ class AttackRollHitTest {
     @Test
     fun `the fighter's longsword one short of the goblin's armor class misses`() {
         // Given
-        val expected = Attacked(listOf(reported(PLAYER, 9, 14, GOBLIN, 15, A_MISS)), listOf(9))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 9, 14, GOBLIN, 15, A_MISS)), listOf(9))
 
         // When
         val actual = attacked(beside(SRD_FIGHTER), PLAYER, LONGSWORD, GOBLIN, 9)
@@ -120,7 +120,7 @@ class AttackRollHitTest {
     @Test
     fun `the rogue's shortsword hits with its dexterity`() {
         // Given
-        val expected = Attacked(listOf(reported(PLAYER, 10, 15, GOBLIN, 15, A_HIT)), listOf(10))
+        val expected = Attacked(listOf(reported(PLAYER, SHORTSWORD, 10, 15, GOBLIN, 15, A_HIT)), listOf(10))
 
         // When
         val actual = attacked(beside(SRD_ROGUE), PLAYER, SHORTSWORD, GOBLIN, 10)
@@ -132,7 +132,7 @@ class AttackRollHitTest {
     @Test
     fun `the cleric's mace adds 3 and hits on a 12`() {
         // Given
-        val expected = Attacked(listOf(reported(PLAYER, 12, 15, GOBLIN, 15, A_HIT)), listOf(12))
+        val expected = Attacked(listOf(reported(PLAYER, MACE, 12, 15, GOBLIN, 15, A_HIT)), listOf(12))
 
         // When
         val actual = attacked(beside(SRD_CLERIC), PLAYER, MACE, GOBLIN, 12)
@@ -144,7 +144,7 @@ class AttackRollHitTest {
     @Test
     fun `the cleric's mace misses on an 11`() {
         // Given
-        val expected = Attacked(listOf(reported(PLAYER, 11, 14, GOBLIN, 15, A_MISS)), listOf(11))
+        val expected = Attacked(listOf(reported(PLAYER, MACE, 11, 14, GOBLIN, 15, A_MISS)), listOf(11))
 
         // When
         val actual = attacked(beside(SRD_CLERIC), PLAYER, MACE, GOBLIN, 11)
@@ -156,7 +156,7 @@ class AttackRollHitTest {
     @Test
     fun `the wizard's dagger adds 4 and hits on an 11`() {
         // Given
-        val expected = Attacked(listOf(reported(PLAYER, 11, 15, GOBLIN, 15, A_HIT)), listOf(11))
+        val expected = Attacked(listOf(reported(PLAYER, DAGGER, 11, 15, GOBLIN, 15, A_HIT)), listOf(11))
 
         // When
         val actual = attacked(beside(SRD_WIZARD), PLAYER, DAGGER, GOBLIN, 11)
@@ -169,7 +169,7 @@ class AttackRollHitTest {
     fun `the wizard's fire bolt hits from 30 feet with its spell attack bonus`() {
         // Given
         val fight = anArena(thePlayer(SRD_WIZARD) to Square(5, 10), aGoblin() to Square(5, 4))
-        val expected = Attacked(listOf(reported(PLAYER, 10, 15, GOBLIN, 15, A_HIT)), listOf(10))
+        val expected = Attacked(listOf(reported(PLAYER, CAST_FIRE_BOLT, 10, 15, GOBLIN, 15, A_HIT)), listOf(10))
 
         // When
         val actual = attacked(fight, PLAYER, CAST_FIRE_BOLT, GOBLIN, 10)
@@ -182,7 +182,7 @@ class AttackRollHitTest {
     fun `the wizard's dagger thrown from 20 feet misses on a 10`() {
         // Given
         val fight = anArena(thePlayer(SRD_WIZARD) to Square(5, 8), aGoblin() to Square(5, 4))
-        val expected = Attacked(listOf(reported(PLAYER, 10, 14, GOBLIN, 15, A_MISS)), listOf(10))
+        val expected = Attacked(listOf(reported(PLAYER, THROWN_DAGGER, 10, 14, GOBLIN, 15, A_MISS)), listOf(10))
 
         // When
         val actual = attacked(fight, PLAYER, THROWN_DAGGER, GOBLIN, 10)
@@ -195,7 +195,7 @@ class AttackRollHitTest {
     fun `a natural 1 misses whatever the total`() {
         // Given
         val fight = anArena(theAvatar() to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 5))
-        val expected = Attacked(listOf(reported(AVATAR, 1, 31, PLAYER, 19, A_MISS)), listOf(1))
+        val expected = Attacked(listOf(reported(AVATAR, REAPING_SCYTHE, 1, 31, PLAYER, 19, A_MISS)), listOf(1))
 
         // When
         val actual = attacked(fight, AVATAR, REAPING_SCYTHE, PLAYER, 1)
@@ -208,7 +208,7 @@ class AttackRollHitTest {
     fun `a natural 2 hits when the total reaches the armor class`() {
         // Given
         val fight = anArena(theAvatar() to Square(5, 4), thePlayer(SRD_FIGHTER) to Square(5, 5))
-        val expected = Attacked(listOf(reported(AVATAR, 2, 32, PLAYER, 19, A_HIT)), listOf(2))
+        val expected = Attacked(listOf(reported(AVATAR, REAPING_SCYTHE, 2, 32, PLAYER, 19, A_HIT)), listOf(2))
 
         // When
         val actual = attacked(fight, AVATAR, REAPING_SCYTHE, PLAYER, 2)
@@ -221,7 +221,7 @@ class AttackRollHitTest {
     fun `a natural 20 hits whatever the armor class, as a critical hit`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin(statBlock = IRONCLAD_ID) to Square(5, 4))
-        val expected = Attacked(listOf(reported(PLAYER, 20, 25, GOBLIN, 30, A_CRITICAL_HIT)), listOf(20))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 20, 25, GOBLIN, 30, A_CRITICAL_HIT)), listOf(20))
 
         // When
         val actual = attacked(fight, PLAYER, LONGSWORD, GOBLIN, 20)
@@ -234,7 +234,7 @@ class AttackRollHitTest {
     fun `a natural 19 short of the armor class misses`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin(statBlock = IRONCLAD_ID) to Square(5, 4))
-        val expected = Attacked(listOf(reported(PLAYER, 19, 24, GOBLIN, 30, A_MISS)), listOf(19))
+        val expected = Attacked(listOf(reported(PLAYER, LONGSWORD, 19, 24, GOBLIN, 30, A_MISS)), listOf(19))
 
         // When
         val actual = attacked(fight, PLAYER, LONGSWORD, GOBLIN, 19)
@@ -246,7 +246,7 @@ class AttackRollHitTest {
     @Test
     fun `a natural 20 that would hit anyway is a critical hit`() {
         // Given
-        val expected = Attacked(listOf(reported(GOBLIN, 20, 24, PLAYER, 19, A_CRITICAL_HIT)), listOf(20))
+        val expected = Attacked(listOf(reported(GOBLIN, SCIMITAR, 20, 24, PLAYER, 19, A_CRITICAL_HIT)), listOf(20))
 
         // When
         val actual = attacked(theGoblinBeside(SRD_FIGHTER), GOBLIN, SCIMITAR, PLAYER, 20)

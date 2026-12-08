@@ -52,6 +52,10 @@ classDiagram
         <<data object>>
         +said: String
     }
+    class `Step.Refused.Unplayable` {
+        <<data>>
+        +said: String
+    }
     class `Step.Taken`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect, out V : SystemEvent~ {
         +turn: Turn#lt;S, F, R, E, V#gt;
     }
@@ -74,6 +78,7 @@ classDiagram
     `Step.Refused` <|.. `Step.Refused.AnotherWaiting`
     `Step.Refused` <|.. `Step.Refused.NotOffered`
     `Step.Refused` <|.. `Step.Refused.NothingWaiting`
+    `Step.Refused` <|.. `Step.Refused.Unplayable`
     `Step` <|.. `Step.Refused` : Step#lt;Nothing, Nothing, Nothing, Nothing, Nothing#gt;
     `Step` <|.. `Step.Taken` : Step#lt;S, F, R, E, V#gt;
     `Step.Taken` --> `Turn` : turn

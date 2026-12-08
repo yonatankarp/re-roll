@@ -31,9 +31,9 @@ private val GM_OPPORTUNITY = Occurrence.Told(NarrativeEvent.GmOpportunity)
 
 private fun DndState.longswordAtTheGoblin(vararg faces: Int) = attacked(this, PLAYER, LONGSWORD, GOBLIN, *faces)
 
-private val A_HAMPERED_MISS = Attacked(listOf(reported(PLAYER, 3, 8, GOBLIN, 15, A_MISS)), listOf(15, 3))
+private val A_HAMPERED_MISS = Attacked(listOf(reported(PLAYER, LONGSWORD, 3, 8, GOBLIN, 15, A_MISS)), listOf(15, 3))
 
-private val A_PLAIN_HIT = Attacked(listOf(reported(PLAYER, 10, 15, GOBLIN, 15, A_HIT)), listOf(10))
+private val A_PLAIN_HIT = Attacked(listOf(reported(PLAYER, LONGSWORD, 10, 15, GOBLIN, 15, A_HIT)), listOf(10))
 
 class FrightenedInSightTest {
     @Test
@@ -158,7 +158,7 @@ class FrightenedInSightTest {
             aGoblin() to Square(9, 5),
         )
         val expected =
-            Checked(FAILURE, listOf(rolled(natural = 3, total = 6, dc = 12), GM_OPPORTUNITY), listOf(d20(15), d20(3)))
+            Checked(FAILURE, listOf(rolled(PERCEPTION_TO_SPOT_THE_AMBUSH, natural = 3, total = 6), GM_OPPORTUNITY), listOf(d20(15), d20(3)))
 
         // When
         val actual = checkedOn(fight, PERCEPTION_TO_SPOT_THE_AMBUSH, 15, 3)
@@ -175,7 +175,7 @@ class FrightenedInSightTest {
             aGoblin() to Square(9, 5),
             terrain = A_WALL_DOWN_COLUMN_8,
         )
-        val expected = Checked(SUCCESS, listOf(rolled(natural = 15, total = 18, dc = 12)), listOf(d20(15)))
+        val expected = Checked(SUCCESS, listOf(rolled(PERCEPTION_TO_SPOT_THE_AMBUSH, natural = 15, total = 18)), listOf(d20(15)))
 
         // When
         val actual = checkedOn(fight, PERCEPTION_TO_SPOT_THE_AMBUSH, 15)

@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.run.fixtures
 
+import com.yonatankarp.reroll.fixtures.d6.GainLuck
 import com.yonatankarp.reroll.kernel.check.Outcomes
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.system.SystemEffect
@@ -15,7 +16,6 @@ import com.yonatankarp.reroll.story.scene.Secret
 import com.yonatankarp.reroll.story.scene.StoryEffect
 import com.yonatankarp.reroll.story.state.EndReason
 import com.yonatankarp.reroll.story.state.StoryEvent
-import com.yonatankarp.reroll.testing.d6.GainLuck
 
 // What an adventure of the run's tests says happens, what a story waits on, and what happens to a story, each by the
 // slugs the adventure writes.

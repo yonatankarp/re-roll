@@ -1,0 +1,106 @@
+# `application.usecase`
+
+The classes of `com.yonatankarp.reroll.application.usecase`, in `application/usecase`. Generated from the compiled classes by `./gradlew :tools:architecture:generate`, and checked by
+`./gradlew check`; do not edit. How to read it:
+[architecture.md, section 5](../../../architecture.md#5-level-4-classes).
+
+```mermaid
+classDiagram
+    class `AnswerDecisionService` {
+        <<object>>
+        +invoke(session: Session, option: Option.Id) Answered
+    }
+    class `AutosaveService` {
+        +invoke(session: Session) Saved
+    }
+    class `BoundSession`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
+        <<data>>
+        +adventure: PluginId
+        +answer(option: Option.Id) Answered
+        +choices: List#lt;ChoiceGroup#gt;
+        +ended: EndReason?
+        +ending: String?
+        +endsEarly: Set#lt;Option.Id#gt;
+        +inputs: List#lt;Input#gt;
+        +leads: List#lt;Lead#gt;
+        +lines: List#lt;Line#gt;
+        +party: List#lt;Sheet#gt;
+        +pending: Decision#lt;*, *#gt;?
+        +picture: PicturePath?
+        +playerDied: Boolean
+        +replayed() Replayed
+        +saved() SavedText
+        +scene: String?
+        +sceneTitle: String?
+        +scenes: List#lt;Scene.Id#gt;
+        +seed: Seed
+        +standsIn: Scene.Id?
+        +story: List#lt;Line#gt;
+        +suggested(dice: Dice) Option.Id?
+        +told: List#lt;String#gt;
+        +visited: Set#lt;Scene.Id#gt;
+    }
+    class `BoundTable`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
+        ~adventure: PluginId
+        ~game: Game#lt;S, C, N, F, E, P, V, R#gt;
+        ~lines(tellings: List#lt;Telling#lt;S, V#gt;#gt;) List#lt;Line#gt;
+        +load(text: SavedText) Loaded
+        ~presentation: Presentation
+        ~saves: SaveFormat#lt;S, F, R, E, V#gt;
+        +settings: List#lt;SystemSetting#gt;
+        +start(seed: Seed, settings: Map#lt;SystemSetting.Id, Option.Id#gt;) Session
+        ~tactics: GameSystem#lt;S, C, N, F, E, P, V, R#gt;?
+        ~view: SystemView#lt;S, F, R, V#gt;
+    }
+    class `DeleteSaveService` {
+        +invoke(name: SaveName) Deleted
+    }
+    class `ListAdventuresService` {
+        +invoke() List#lt;AdventureCard#gt;
+    }
+    class `ListSavesService` {
+        +invoke() List#lt;ListedSave#gt;
+    }
+    class `LoadRunService` {
+        +invoke(name: SaveName) Restored
+    }
+    class `ReadPictureService` {
+        +invoke(path: PicturePath) Picture
+    }
+    class `ReplayRunService` {
+        <<object>>
+        +invoke(session: Session) Replayed
+    }
+    class `RestartRunService` {
+        +invoke(session: Session) Started
+    }
+    class `SaveRunService` {
+        +invoke(session: Session, name: String) Saved
+    }
+    class `SettingsForService` {
+        +invoke(adventure: PluginId) Offered
+    }
+    class `StartRunService` {
+        +invoke(adventure: PluginId, settings: Map#lt;SystemSetting.Id, Option.Id#gt;) Started
+    }
+    class `SuggestAnswerService` {
+        <<object>>
+        +invoke(session: Session, dice: Dice) Option.Id?
+    }
+    `AnswerDecision` <|.. `AnswerDecisionService`
+    `Autosave` <|.. `AutosaveService`
+    `DeleteSave` <|.. `DeleteSaveService`
+    `ListAdventures` <|.. `ListAdventuresService`
+    `ListSaves` <|.. `ListSavesService`
+    `LoadRun` <|.. `LoadRunService`
+    `ReadPicture` <|.. `ReadPictureService`
+    `ReplayRun` <|.. `ReplayRunService`
+    `RestartRun` <|.. `RestartRunService`
+    `SaveRun` <|.. `SaveRunService`
+    `Session` <|.. `BoundSession`
+    `SettingsFor` <|.. `SettingsForService`
+    `StartRun` <|.. `StartRunService`
+    `SuggestAnswer` <|.. `SuggestAnswerService`
+    `Table` <|.. `BoundTable`
+    `BoundSession` --> `BoundTable` : table
+```

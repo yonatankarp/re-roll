@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
@@ -122,7 +123,7 @@ class HitHandedOnTest {
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin(hp = 3) to Square(5, 4))
         val expected = listOf(
             Occurrence.Own(DndEvent.BudgetSpent(PLAYER, com.yonatankarp.reroll.dnd.state.Actor.Budget.Part.Action)),
-            reported(PLAYER, 12, 17, GOBLIN, 15, A_HIT), savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 6),
+            reported(PLAYER, LONGSWORD, 12, 17, GOBLIN, 15, A_HIT), savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 6, DamageType.Slashing),
             defeated(GOBLIN), Occurrence.Told(NarrativeEvent.EncounterEnded(A_FIGHT, Encounter.Outcome.Victory)),
             Occurrence.Own(DndEvent.CombatEnded),
         )

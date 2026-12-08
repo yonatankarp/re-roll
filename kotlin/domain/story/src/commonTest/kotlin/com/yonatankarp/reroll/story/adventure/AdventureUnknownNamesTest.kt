@@ -1,5 +1,8 @@
 package com.yonatankarp.reroll.story.adventure
 
+import com.yonatankarp.reroll.fixtures.d6.D6Check
+import com.yonatankarp.reroll.fixtures.d6.GainLuck
+import com.yonatankarp.reroll.fixtures.d6.HasLuck
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.story.finding.Finding
 import com.yonatankarp.reroll.story.finding.ReferenceOrigin.InBeat
@@ -39,9 +42,6 @@ import com.yonatankarp.reroll.story.party.Party
 import com.yonatankarp.reroll.story.scene.Choice
 import com.yonatankarp.reroll.story.scene.Condition
 import com.yonatankarp.reroll.story.scene.Scene
-import com.yonatankarp.reroll.testing.d6.D6Check
-import com.yonatankarp.reroll.testing.d6.GainLuck
-import com.yonatankarp.reroll.testing.d6.HasLuck
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

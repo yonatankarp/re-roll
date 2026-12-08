@@ -57,12 +57,25 @@ class DndDefinitionTest {
     }
 
     @Test
-    fun `the rules read no content folder yet`() {
+    fun `each content folder the rules read holds the kind its entries ids carry`() {
         // Given
-        val expected = emptySet<String>()
+        val expected = mapOf(
+            "classes" to "class",
+            "subclasses" to "subclass",
+            "species" to "species",
+            "backgrounds" to "background",
+            "feats" to "feat",
+            "features" to "feature",
+            "spells" to "spell",
+            "equipment" to "item",
+            "monsters" to "monster",
+            "pregens" to "pregen",
+            "conditions" to "condition",
+            "companions" to "companion",
+        )
 
         // When
-        val actual = THE_RULES.definition.contentKinds.keys
+        val actual = THE_RULES.definition.contentKinds.mapValues { (_, kind) -> kind.idPrefix }
 
         // Then
         assertEquals(expected, actual)

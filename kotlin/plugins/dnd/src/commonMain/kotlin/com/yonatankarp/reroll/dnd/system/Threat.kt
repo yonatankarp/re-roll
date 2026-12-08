@@ -56,7 +56,7 @@ private fun featureDamage(
     is Feature.Activation.Effect.SaveDamage ->
         foes.sumOf { likelySaveDamage(user, it, effect.ability, effect.damage, SavedDamage.Half, rulebook, reckoning) } / foes.size
     is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SharedHeal, Feature.Activation.Effect.ExtraAction,
-    Feature.Activation.Effect.SteadyAim,
+    Feature.Activation.Effect.SteadyAim, is Feature.Activation.Effect.Lasting,
     -> 0.0
 }
 
@@ -72,7 +72,7 @@ private fun castDamage(caster: Actor, spell: Spell, foes: List<Actor>, rulebook:
             is Spell.Resolution.Save.OnFail.Damages -> {
                 val damage = caster.saveDamageOf(spell)
                 val onSuccess = caster.savedDamageOf(spell)
-                foes.sumOf { likelySaveDamage(caster, it, resolves.ability, damage, onSuccess, rulebook, reckoning) } / foes.size
+                foes.sumOf { likelySaveDamage(caster, it, resolves.ability, damage, onSuccess, rulebook, reckoning, spell.id) } / foes.size
             }
             is Spell.Resolution.Save.OnFail.Afflicts -> 0.0
         }
@@ -102,11 +102,12 @@ internal fun likelySaveDamage(
     onSuccess: SavedDamage,
     rulebook: Rulebook,
     reckoning: Reckoning = Reckoning.Likely,
+    spell: Spell.Id? = null,
 ): Double {
     val numbers = caster.numbers(rulebook)
     val saved = when (reckoning) {
         Reckoning.Sure -> 0.0
-        Reckoning.Likely, Reckoning.Free -> target.saveChance(ability, numbers.spellSaveDc, rulebook)
+        Reckoning.Likely, Reckoning.Free -> target.saveChance(ability, caster.spellSaveDc(spell, rulebook), rulebook)
     }
     val dealt = target.damageResponse(rulebook).takenOnAverage(damage.amount.doubledAverage(numbers) / 2.0, damage.type)
     return (1 - saved) * dealt + saved * onSuccess.keptOnAverage(dealt)
@@ -152,7 +153,8 @@ internal enum class Reckoning {
  * The damage [attacker]'s [action] is likely to deal [target]: the chance it hits, on a d20 with the likely edge (every
  * time when the [reckoning] is sure), times the average of each part of its damage as the target takes it, with a
  * twentieth more for Critical Hits. A stat block's extra dice on a roll with Advantage, and Sneak Attack's dice where
- * the hit would deal them, are added as they are, past the target's defences.
+ * the hit would deal them, are added as they are, past the target's defences, and so is what the attacker's effects add
+ * to its damage ([damageBonus]). Each mark the attacker left on the target adds its average as the target takes it.
  */
 internal fun DndState.likelyDamage(
     attacker: Actor,
@@ -162,7 +164,7 @@ internal fun DndState.likelyDamage(
     reckoning: Reckoning = Reckoning.Likely,
 ): Double {
     val attack = action.attack
-    val edge = likelyEdge(attacker, target, attack, rulebook)
+    val edge = likelyEdge(attacker, target, action, rulebook)
     val hit = when (reckoning) {
         Reckoning.Sure -> 1.0
         Reckoning.Likely, Reckoning.Free -> hitChance(attacker, target, action, rulebook)
@@ -176,7 +178,9 @@ internal fun DndState.likelyDamage(
         ?.takeIf { edge == Edge.Advantage }
         ?.let { it.count * (it.die.sides + 1) / 2.0 } ?: 0.0
     val sneak = sneakAttack(attacker, action.id, target, edge, rulebook)?.dice?.doubledAverage(numbers)?.div(2.0) ?: 0.0
-    return hit * ((dealt + extra + sneak) * CRITICAL_WEIGHT)
+    val bonus = attacker.damageBonus(action.id, rulebook)
+    val marks = target.marksBy(attacker.id).sumOf { response.takenOnAverage(it.dice.average, it.type) }
+    return hit * ((dealt + marks + extra + sneak + bonus) * CRITICAL_WEIGHT)
 }
 
 /**
@@ -187,7 +191,7 @@ internal fun DndState.hitChance(attacker: Actor, target: Actor, action: KnownAct
     val bonus = action.attack.bonus - EXHAUSTION_PENALTY * attacker.exhaustion.levels
     val need = target.armorClass(rulebook) - bonus
     val once = ((D20_PLUS_ONE - need) / D20_FACES).coerceIn(LEAST_CHANCE, MOST_CHANCE)
-    return when (likelyEdge(attacker, target, action.attack, rulebook)) {
+    return when (likelyEdge(attacker, target, action, rulebook)) {
         Edge.None -> once
         Edge.Advantage -> 1 - (1 - once) * (1 - once)
         Edge.Disadvantage -> once * once

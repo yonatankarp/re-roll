@@ -10,6 +10,7 @@ import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.kernel.system.SystemState
 import com.yonatankarp.reroll.run.log.LogEntry
+import com.yonatankarp.reroll.run.log.Replayed
 import com.yonatankarp.reroll.run.log.Resumption
 import com.yonatankarp.reroll.run.log.Save
 import com.yonatankarp.reroll.run.start.Seed
@@ -100,3 +101,11 @@ internal fun <
         }
     }
 }
+
+/** The run played again to the end of its inputs, or none when an answer among them was refused. */
+internal val <S : SystemState, F : SystemFrame, R : Resume<F>, E : SystemEffect, V : SystemEvent> Replayed<S, F, R, E, V>.played:
+    Replayed.Played<S, F, R, E, V>?
+    get() = when (this) {
+        is Replayed.Played -> this
+        is Replayed.Refused -> null
+    }

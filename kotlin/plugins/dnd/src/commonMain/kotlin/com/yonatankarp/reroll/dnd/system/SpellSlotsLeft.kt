@@ -5,21 +5,26 @@ import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
 
 // Which spell slots a caster has left to cast a levelled spell with.
 
-/** Whether [this] creature has what [action] spends besides its action: a slot for a levelled spell. */
+/**
+ * Whether [this] creature has what [action] spends besides its action: a slot for a levelled spell; and for a spell,
+ * whether it can cast one at all ([canCast]).
+ */
 internal fun Actor.canAfford(action: KnownAction): Boolean = when (action.cost) {
-    KnownAction.Cost.Action -> true
+    KnownAction.Cost.Action -> spellOf(action.id)?.let(::canCast) ?: true
     KnownAction.Cost.ActionAndSpellSlot -> spellOf(action.id)?.let(::canCast) ?: false
 }
 
 /**
  * Whether [this] creature has what casting [spell] spends besides its action: for a levelled spell a slot, and no slot
- * spent yet this turn, as only one spell slot is spent a turn.
+ * spent yet this turn, as only one spell slot is spent a turn. Nothing is cast while an effect bars it from spells, as
+ * Rage does.
  */
-internal fun Actor.canCast(spell: Spell): Boolean =
-    spell.isCantrip || (slotToSpend(spell) != null && SLOT_SPENT !in usedThisTurn)
+internal fun Actor.canCast(spell: Spell): Boolean = effects.none { it.modifier == Modifier.NoSpells } &&
+    (spell.isCantrip || (slotToSpend(spell) != null && SLOT_SPENT !in usedThisTurn))
 
 /**
  * Whether [this] creature can cast [spell] now, on its turn: with the part of its turn the spell's casting time spends,

@@ -1,0 +1,13 @@
+package com.yonatankarp.reroll.application.port.output
+
+import com.yonatankarp.reroll.application.port.input.content.AdventureCard
+import com.yonatankarp.reroll.kernel.plugin.PluginId
+
+/** Where the adventures there are to play, and the rules each is played under, are read from. */
+interface ContentSource {
+    /** Every adventure there is to play, each once, by its card, in no particular order. */
+    fun adventures(): List<AdventureCard>
+
+    /** The [adventure], set out ready to play, or why it cannot be. */
+    fun open(adventure: PluginId): Opened
+}

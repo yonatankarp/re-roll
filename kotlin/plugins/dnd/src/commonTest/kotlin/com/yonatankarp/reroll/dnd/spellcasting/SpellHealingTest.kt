@@ -91,7 +91,7 @@ class SpellHealingTest {
     fun `creatures given both bonuses and healing cannot be built`() {
         // Given
         val blessing = RollBonus(RollBonus.Roll.AttackRolls, DiceExpression.of("1d4"))
-        val expected = "A spell that strikes creatures without darts gives them one of bonuses, healing, a ward, toughness or a cure, and deals no damage"
+        val expected = "A spell that strikes creatures without darts gives them one of bonuses, healing, a ward, toughness, a cure or a mark, and deals no damage"
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> {

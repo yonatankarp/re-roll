@@ -1,0 +1,42 @@
+package com.yonatankarp.reroll.bot.fixtures
+
+import com.yonatankarp.reroll.application.port.input.content.StartRun
+import com.yonatankarp.reroll.application.port.input.play.AnswerDecision
+import com.yonatankarp.reroll.application.port.input.play.ReplayRun
+import com.yonatankarp.reroll.application.port.input.play.SuggestAnswer
+import com.yonatankarp.reroll.bot.BotCommandLine
+import com.yonatankarp.reroll.story.state.EndReason
+
+/** What a command line wrote, each line to [out] or to [err], and the [code] it exited with. */
+internal data class Ran(val out: List<String>, val err: List<String>, val code: Int)
+
+/**
+ * The command line run with [args] over the adventures [trails], listed in their order, opened by [opens], with
+ * [tactics] to suggest answers.
+ */
+internal fun ranWith(
+    vararg args: String,
+    trails: Map<String, Trail>,
+    opens: (String) -> StartRun = { OpensTrails(trails, SeedsAfter(it)) },
+    answers: AnswerDecision = Answering,
+    replays: ReplayRun = ReplaysTheSame,
+    tactics: SuggestAnswer = Suggesting(emptyMap()),
+): Ran {
+    val out = mutableListOf<String>()
+    val err = mutableListOf<String>()
+    val code = BotCommandLine(Shelf(trails.keys.toList()), opens, answers, replays, tactics).run(args.toList(), out::add, err::add)
+    return Ran(out, err, code)
+}
+
+/** A start whose one choice, `0`, leads to a scene where the story comes to a dead end, before an `end` no way reaches. */
+internal fun aDeadEnd(): Trail = Trail(
+    listOf(
+        "start" to Place.Fork(listOf("0" to "stuck")),
+        "stuck" to Place.End(EndReason.DeadEnd),
+        "end" to Place.End(EndReason.Ending),
+    ),
+)
+
+/** What the command line tells of a run of a dead end from [seed] that failed. */
+internal fun deadEndFailure(seed: String): String =
+    "  $seed: deadEnd at scene stuck\n    Inputs: [{\"kind\":\"start\"},{\"kind\":\"answer\",\"decisionId\":\"scene:start\",\"optionId\":\"0\"}]"

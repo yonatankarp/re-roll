@@ -150,7 +150,7 @@ class SteadyAimTest {
         // Given: 4 and 12 on the two d20s, 12 kept, plus 5 against the goblin's Armor Class of 15
         val expected = Attacked(
             listOf(
-                reported(PLAYER, 12, 17, GOBLIN, 15, AttackOutcome.Hit(critical = false)),
+                reported(PLAYER, SHORTBOW, 12, 17, GOBLIN, 15, AttackOutcome.Hit(critical = false)),
                 Occurrence.Own(DndEvent.EffectEnded(PLAYER, AIMED_SOURCE, null)),
             ),
             listOf(4, 12),

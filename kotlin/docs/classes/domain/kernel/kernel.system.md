@@ -19,6 +19,7 @@ classDiagram
         +resolveCheck(asked: AnyCheck, state: State, dice: Dice) CheckResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
         +runFrame(frame: OwnFrame, state: State, dice: Dice)* SystemResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
         +startEncounter(encounter: AnyEncounter, options: Encounter.Options, state: State, dice: Dice)* SystemResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
+        +tactical(decision: Decision#lt;OwnFrame, OwnResume#gt;, state: State, dice: Dice) Option.Id?
     }
     class `RunSetup` {
         +dice: Dice
@@ -56,7 +57,10 @@ classDiagram
     }
     class `SystemSetting` {
         value Id(value: String)
+        +default: Option.Id
         +id: SystemSetting.Id
+        +label: String
+        +options: List#lt;Option#gt;
         +resolve(chosen: Option.Id?) Option.Id
     }
     class `SystemState` {

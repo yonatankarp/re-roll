@@ -61,7 +61,7 @@ internal fun DndState.attackRoll(
     val advantage = aimed.openingsSpent().isNotEmpty() || attacking.nextAttackHas(Modifier.AdvantageOnItsNextAttack) ||
         !sees(aimed, squareOf(attacking), rulebook) || unseenInvisible(attacking, aimed, rulebook) ||
         blindedTo(aimed, attacking, rulebook) || HELPLESS.any(aimed::has) || aimed.isUnconscious ||
-        (aimed.has(Condition.Prone) && close)
+        (aimed.has(Condition.Prone) && close) || (action is KnownAction.Id.Cast && attacking.favoured(action.spell))
     val disadvantage = crowded || longRange || (aimed.has(Condition.Prone) && !close) ||
         attacking.grappledAwayFrom(aimed) || HAMPERING.any(attacking::has) || attacking.frightenedInSight(this) ||
         !sees(attacking, squareOf(aimed), rulebook) || blindedTo(attacking, aimed, rulebook) ||
@@ -79,7 +79,7 @@ internal fun DndState.attackRoll(
     } else {
         AttackOutcome.Miss
     }
-    val against = DndEvent.RollReported.Against.Attack(aimed.id, armorClass, outcome)
+    val against = DndEvent.RollReported.Against.Attack(aimed.id, armorClass, outcome, action)
     val spent = attacking.nextAttackSpent() + aimed.openingsSpent() + attacking.givenAway()
     return AttackRolled(DndEvent.RollReported(attacker, natural, total, against), aimed.id, edge, spent)
 }

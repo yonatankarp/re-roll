@@ -7,6 +7,10 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 /** Where a fight begins: its grid and each creature's square on it. */
 class Placement internal constructor(val grid: GridSize, val positions: Map<ActorId, Square>) {
     companion object {
+        /** [grid] with each creature on its square of [positions], or none when a square lies off the grid. */
+        fun parse(grid: GridSize, positions: Map<ActorId, Square>): Placement? =
+            if (positions.values.all { it in grid }) Placement(grid, positions.toMap()) else null
+
         /**
          * Puts each creature on the start square listed for it, and one whose square is [taken] or that has none
          * listed on the open square nearest the last one listed. A creature the grid has no room left for gets no

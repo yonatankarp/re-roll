@@ -4,7 +4,7 @@ import kotlin.jvm.JvmInline
 
 /** Experience Points a character has earned: never fewer than none. */
 @JvmInline
-value class Xp private constructor(private val value: Int) {
+value class Xp private constructor(val value: Int) {
     /** The level these points have reached. */
     val level: Level get() = Level.of(NEEDED.count { value >= it })
 

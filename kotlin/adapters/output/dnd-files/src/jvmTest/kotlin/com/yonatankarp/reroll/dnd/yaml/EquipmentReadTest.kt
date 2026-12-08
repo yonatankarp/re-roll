@@ -1,0 +1,106 @@
+package com.yonatankarp.reroll.dnd.yaml
+
+import com.yonatankarp.reroll.dnd.equipment.SrdEquipment
+import com.yonatankarp.reroll.dnd.system.SrdItems
+import com.yonatankarp.reroll.dnd.treasure.Coins
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// The SRD's items as the rules are tested on them, compared with what is read of its files.
+class EquipmentReadTest {
+    @Test
+    fun `every weapon the srd ships is the weapon the rules are tested with`() {
+        // Given
+        val expected = SrdEquipment.weapons.mapValues { (_, weapon) -> weapon.seen() }
+
+        // When
+        val actual = expected.keys.associateWith { name ->
+            shipped<EquipmentEntry>("srd52:item/$name").gear.wielded()?.seen()
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `every armour the srd ships is the armour the rules are tested with`() {
+        // Given
+        val expected = mapOf(
+            "chain-mail" to SrdEquipment.chainMail, "leather-armor" to SrdEquipment.leatherArmor,
+            "scale-mail" to SrdEquipment.scaleMail, "breastplate" to SrdEquipment.breastplate,
+            "chain-shirt" to SrdEquipment.chainShirt, "half-plate-armor" to SrdEquipment.halfPlateArmor,
+            "hide-armor" to SrdEquipment.hideArmor, "padded-armor" to SrdEquipment.paddedArmor,
+            "plate-armor" to SrdEquipment.plateArmor, "ring-mail" to SrdEquipment.ringMail,
+            "splint-armor" to SrdEquipment.splintArmor, "studded-leather-armor" to SrdEquipment.studdedLeatherArmor,
+        ).mapValues { (_, armor) -> armor.seen() }
+
+        // When
+        val actual = expected.keys.associateWith { name -> shipped<EquipmentEntry>("srd52:item/$name").gear.worn()?.seen() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the shield adds the bonus the rules are tested with`() {
+        // Given
+        val expected = SrdEquipment.shield.bonus
+
+        // When
+        val actual = shipped<EquipmentEntry>("srd52:item/shield").gear.held()?.bonus
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `every item a merchant sees in the rules tests has the name and cost the srd ships`() {
+        // Given
+        val expected = SrdItems.catalogue.map { (id, item) -> Triple(id, item.name, item.cost) }
+
+        // When
+        val actual = SrdItems.catalogue.keys.map { id ->
+            val item = shipped<EquipmentEntry>(id.toString()).item
+            Triple(id, item.name, item.cost)
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a potion of healing heals as the rules are tested with`() {
+        // Given
+        val expected = SrdItems.potionHealing.doubledAverage(ACreature)
+
+        // When
+        val actual = shipped<EquipmentEntry>("srd52:item/potion-of-healing").item.healing?.doubledAverage(ACreature)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an item without a price has no cost`() {
+        // Given
+        val expected: Coins? = null
+
+        // When
+        val actual = shipped<EquipmentEntry>("srd52:item/ring-of-protection").item.cost
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `gear that is no armour weapon or shield is not worn or wielded`() {
+        // Given
+        val expected: EquipmentEntry.Gear? = null
+
+        // When
+        val actual = shipped<EquipmentEntry>("srd52:item/thieves-tools").gear
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

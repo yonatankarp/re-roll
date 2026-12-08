@@ -1,0 +1,92 @@
+package com.yonatankarp.reroll.ui.fixtures
+
+/** What the shelf is headed. */
+const val CHOOSE_AN_ADVENTURE = "Choose an adventure"
+
+/** What an empty shelf says. */
+const val NO_ADVENTURES = "There are no adventures to play yet."
+
+/** The bar's text size buttons, by what they show. */
+const val SMALLER = "A−"
+const val LARGER = "A+"
+
+/** The bar's button that opens About, and the drawer's own title. */
+const val ABOUT = "About"
+
+/** A word of the fonts' credit in About. */
+const val SOLBERA = "Solbera"
+
+/** The game's name, on the bar. */
+const val RE_ROLL = "Re-roll"
+
+/** A drawer's button that puts it away. */
+const val CLOSE = "Close"
+
+/** What the filter is called, read out and written in it while it is empty. */
+const val FILTER = "Filter adventures"
+
+/** The setup's way back to the shelf, by what it says, and by what it is read out as. */
+const val BACK = "Back"
+
+/** The setup's button that begins the run. */
+const val BEGIN = "Begin the adventure"
+
+/** What the setup or the game screen of an adventure that cannot be opened says. */
+const val CANNOT_BE_PLAYED = "This adventure couldn't be opened."
+
+/** What the game screen of a save that cannot be taken up again says. */
+const val CANNOT_BE_LOADED = "This save couldn't be opened. It may be damaged, or from an older version of the adventure."
+
+/** The button an error's details are folded under. */
+const val DETAILS = "Details"
+
+/** What the old road's files are found to lack when the tests' shelf cannot open it. */
+const val NO_ATTIC = "[$THE_OLD_ROAD] scenes.yaml: unknown scene \"attic\""
+
+/** The game screen's button that opens the party's sheets, and the drawer's own title. */
+const val PARTY = "Party"
+
+/** The game screen's button that saves the run. */
+const val SAVE = "Save"
+
+/** The game screen's button that asks whether to start the adventure again. */
+const val RESTART = "Restart"
+
+/** The ending's button that starts the adventure again. */
+const val PLAY_AGAIN = "Play again"
+
+/** The way back to the shelf once a run has ended, or cannot be played. */
+const val BACK_TO_THE_MENU = "Back to the menu"
+
+/** The answer to prefer when asked whether to end the adventure early, or to leave it. */
+const val KEEP_PLAYING = "Keep playing"
+
+/** The answer that takes a choice that ends the adventure early. */
+const val END_HERE = "End the adventure here"
+
+/** The answer that leaves a run under way for the shelf. */
+const val LEAVE = "Leave the adventure"
+
+/** The question's answer that starts the adventure again. */
+const val START_AGAIN = "Start again"
+
+/** The shelf's button that takes up the newest save that plays on. */
+const val CONTINUE = "Continue"
+
+/** The title of the saved games. */
+const val LOAD_A_GAME = "Load a game"
+
+/** The saves' question's answer that throws a save away, and each save's button that asks it. */
+const val DELETE = "Delete"
+
+/** The saves' question's answer that keeps the save. */
+const val KEEP_IT = "Keep it"
+
+/** The game screen's button that opens the journal, and the drawer's own title. */
+const val JOURNAL = "Journal"
+
+/** The journal's tab of the story told since the run began. */
+const val STORY = "Story"
+
+/** The journal's tab of the leads found. */
+const val LEADS = "Leads"

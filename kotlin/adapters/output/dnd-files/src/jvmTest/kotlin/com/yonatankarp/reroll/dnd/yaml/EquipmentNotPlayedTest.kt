@@ -1,0 +1,91 @@
+package com.yonatankarp.reroll.dnd.yaml
+
+import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// What the rules do not play of an item is told at its place, in the order read, and the rest of the item still plays.
+class EquipmentNotPlayedTest {
+    private val file = "equipment/e.yaml"
+
+    @Test
+    fun `a weapons heavy property and its weight are not played yet`() {
+        // Given
+        val expected = listOf(NotPlayedYet("weightLb", "weightLb"), NotPlayedYet("properties.1", "heavy"))
+
+        // When
+        val actual = shipped<EquipmentEntry>("srd52:item/longbow").notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a weapon with a property not played yet keeps the properties it plays`() {
+        // Given
+        val expected = setOf(
+            com.yonatankarp.reroll.dnd.equipment.Weapon.Property.Ammunition,
+            com.yonatankarp.reroll.dnd.equipment.Weapon.Property.TwoHanded,
+        )
+
+        // When
+        val actual = shipped<EquipmentEntry>("srd52:item/longbow").gear.wielded()?.properties
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a magic rings rarity attunement and bonuses are not played yet`() {
+        // Given
+        val expected = listOf("category", "rarity", "attunement", "bonuses").map { NotPlayedYet(it, it) }
+
+        // When
+        val actual = shipped<EquipmentEntry>("srd52:item/ring-of-protection").notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an item with nothing the rules do not play tells nothing`() {
+        // Given
+        val expected = emptyList<NotPlayedYet>()
+
+        // When
+        val actual = readOf<EquipmentEntry>(
+            file, "a:item/x",
+            "{ id: 'a:item/x', name: X, costCp: 5, type: shield, bonus: 2 }",
+        ).notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the pieces a gear item does not play are told in the order read whatever order they are written in`() {
+        // Given
+        val expected = listOf("weightLb", "category", "activation", "uses").map { NotPlayedYet(it, it) }
+
+        // When
+        val actual = readOf<EquipmentEntry>(
+            file, "a:item/x",
+            "{ uses: 2, activation: { cost: [action] }, category: adventuring, id: 'a:item/x', name: X, weightLb: 1, type: gear }",
+        ).notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an empty activation does nothing and is not told`() {
+        // Given
+        val expected = emptyList<NotPlayedYet>()
+
+        // When
+        val actual = readOf<EquipmentEntry>(file, "a:item/x", "{ id: 'a:item/x', name: X, type: gear, activation: {} }").notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

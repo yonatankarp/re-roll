@@ -1,0 +1,110 @@
+package com.yonatankarp.reroll.dnd.yaml
+
+import com.yonatankarp.reroll.dnd.character.Invocation
+import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.feature.Passive
+import com.yonatankarp.reroll.dnd.progression.Level
+import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.yaml.plugin.Decoded
+import com.yonatankarp.reroll.yaml.plugin.Flaw
+import com.yonatankarp.reroll.yaml.plugin.Problem
+import com.yonatankarp.reroll.yaml.plugin.Shape
+import com.yonatankarp.reroll.yaml.plugin.Yaml
+
+private val AUTOMATION = mapOf("full" to false, "partial" to false, "text" to true)
+
+/**
+ * A feature read from its file: its name, its rules text, whether its content only tells what it does, its passives, the
+ * uses its one resource counts, its activations, the variants printed in it by their ids and what each asks once picked,
+ * whether it follows another feature's pick, the spells it always gives by level, what a character needs to take it
+ * as a class's option, and the spells taking it asks for. Several resources and every other thing a feature may do (its spells cast
+ * without a slot, its table, its familiar, and more) are not played yet.
+ */
+internal fun readFeature(item: Yaml): Decoded<FeatureEntry> = Keys.entry(item) {
+    val (id, replaces) = base()
+    val name = required("name", Values.words)
+    val text = required("text", Values.words)
+    val tells = required("automation", Values.oneOf(AUTOMATION))
+    val written = optional("passives", PASSIVES).orEmpty()
+    val used = optional("activations", Values.list(ACTIVATION)).orEmpty()
+    val activations = used.mapNotNull {
+        when (it) {
+            is UsedFeature.OnTurn -> it.activation
+            UsedFeature.SwapsInitiative -> null
+        }
+    }
+    // Swapping Initiative is something the feature lets its bearer do whenever a fight starts.
+    val passives = written + listOfNotNull(Passive.InitiativeSwap.takeIf { UsedFeature.SwapsInitiative in used })
+    val uses = when (val resources = written("resources")) {
+        is Yaml.Sequence -> if (resources.items.size > 1) null.also { notPlayed("resources") } else optional("resources", ONE_RESOURCE)
+        null, is Yaml.Mapping, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> optional("resources", ONE_RESOURCE)
+    }
+    val spells = optional("spells", SPELLS_BY_LEVEL).orEmpty()
+    val variants = optional("variants", Values.list(VARIANT)).orEmpty()
+    val prerequisite = optional("prerequisite", PREREQUISITE) ?: Invocation.Prerequisite.NONE
+    val asks = optional("choices", Values.list(FEATURE_CHOICE)).orEmpty()
+    val follows = optional("follows", Values.contentId) != null
+    notPlayed(
+        "table", "fromLevel", "perTier", "classTiers", "items", "whileActive", "spellAbility", "widens", "freeCastsFrom",
+        "spellsBySlot", "preparedWith", "retype", "redice", "addsTo", "freeCast", "castsOnly", "swapCantrip", "hitType",
+        "upcast", "overrides", "variantPicks", "variantSwap", "familiar", "companion",
+    )
+    if (id != null && name != null && text != null && tells != null) {
+        val variantAsks = variants.associate { (variantId, read) -> variantId to read.asks }
+        FeatureEntry(
+            id, replaces, name, passives, uses, activations, variants.associate { (variantId, read) -> variantId to read.variant },
+            spells, follows, text, tells, prerequisite, asks, variantAsks,
+        )
+    } else {
+        null
+    }
+}
+
+// The one resource of a feature, as its uses: an empty list holds none.
+private val ONE_RESOURCE: Reads<Feature.Uses> = { value, at, found -> Values.list(USES)(value, at, found)?.singleOrNull() }
+
+// One of the options printed in a feature, by its id: the variant, and what picking it asks.
+private class ReadVariant(val variant: Feature.Variant, val asks: List<SpellChoice>)
+
+/**
+ * One of the options printed in a feature, as Divine Order's Protector or Primal Order's Magician: its name, what it
+ * does all the time and what picking it asks.
+ */
+private val VARIANT: Reads<Pair<String, ReadVariant>> = Keys.map {
+    val id = required("id", Values.words)
+    val name = required("name", Values.words)
+    val passives = optional("passives", PASSIVES).orEmpty()
+    val asks = optional("choices", Values.list(FEATURE_CHOICE)).orEmpty()
+    notPlayed("activations", "resources", "spells", "replaces")
+    if (id != null && name != null) id to ReadVariant(Feature.Variant(name, passives), asks) else null
+}
+
+private val CANTRIP_NEEDED = mapOf(
+    "damage" to Invocation.Prerequisite.Cantrip.Damage,
+    "attack" to Invocation.Prerequisite.Cantrip.Attack,
+)
+
+/** What a character needs to take a feature as a class's option: a class level, other features, a kind of cantrip. */
+private val PREREQUISITE: Reads<Invocation.Prerequisite> = Keys.map {
+    val level = optional("level", Values.whole(least = 1, most = 20))?.let(Level::of)
+    val features = optional("features", Values.list(Values.contentId)).orEmpty().map(Feature::Id)
+    val cantrip = optional("cantrip", Values.oneOf(CANTRIP_NEEDED))
+    Invocation.Prerequisite(level, features.toSet(), cantrip)
+}
+
+/** The spells a feature always gives, from each level written as a key, by id, in the order written. */
+private val SPELLS_BY_LEVEL: Reads<Map<Level, List<ContentId>>> = { value, at, found ->
+    when (value) {
+        is Yaml.Mapping -> {
+            val before = found.flaws.size
+            val spells = value.entries.mapNotNull { (key, ids) ->
+                val level = key.toIntOrNull()?.let(Level::parse) ?: null.also { found.flaws += Flaw("$at.$key", Problem.InvalidKey) }
+                val read = Values.list(Values.contentId)(ids, "$at.$key", found)
+                if (level != null && read != null) level to read else null
+            }
+            spells.toMap().takeIf { found.flaws.size == before }
+        }
+        null, is Yaml.Sequence, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing ->
+            null.also { found.flaws += Flaw(at, Problem.NotRecord(value?.shape ?: Shape.Absent)) }
+    }
+}

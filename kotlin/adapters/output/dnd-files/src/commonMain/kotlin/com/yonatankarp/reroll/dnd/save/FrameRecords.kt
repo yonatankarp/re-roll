@@ -1,0 +1,288 @@
+package com.yonatankarp.reroll.dnd.save
+
+import com.yonatankarp.reroll.dnd.dice.Edge
+import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
+import com.yonatankarp.reroll.dnd.system.DndFrame
+import com.yonatankarp.reroll.dnd.system.Rulebook
+import com.yonatankarp.reroll.dnd.system.Walk
+import com.yonatankarp.reroll.save.record.Fields
+import com.yonatankarp.reroll.save.record.Fields.Item
+import com.yonatankarp.reroll.save.system.Kinded
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.save.record.Stored
+
+/**
+ * The steps the D&D rules run themselves, as a save holds them: each under its own name. A pregen is named by its id
+ * and found again among the [rulebook]'s; a sheet and a turn's choice are written by [sheets] and [choices], and a level's
+ * answers by [builds].
+ */
+internal class FrameRecords(
+    private val rulebook: Rulebook,
+    private val builds: BuildRecords,
+    private val sheets: SheetRecords,
+    private val choices: TurnChoiceRecords,
+) {
+    fun write(frame: DndFrame): Kinded = when (frame) {
+        is DndFrame.CharacterChosen -> kinded("characterChosen", "pregen" to frame.pregen.id.toString().stored)
+        is DndFrame.StartSheet -> kinded("startSheet", "ready" to frame.ready?.id?.toString()?.stored)
+        is DndFrame.ChangeSheet ->
+            kinded("changeSheet", "sheet" to sheets.write(frame.sheet), "change" to sheets.write(frame.change))
+        is DndFrame.TakeAction -> kinded("takeAction", "actor" to frame.actor.stored, "choice" to choices.write(frame.choice))
+        is DndFrame.Move -> kinded("move", "actor" to frame.actor.stored, "to" to frame.to.stored)
+        is DndFrame.FinishMove -> kinded(
+            "finishMove", "actor" to frame.actor.stored, "to" to frame.to.stored, "feet" to frame.feet.stored,
+            "dragged" to objects(frame.dragged) { it.stored },
+        )
+        is DndFrame.Escape -> kinded("escape", "actor" to frame.actor.stored)
+        is DndFrame.Stay -> kinded("stay", "actor" to frame.actor.stored)
+        is DndFrame.AttackRoll -> kinded(
+            "attackRoll", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "target" to frame.target.stored,
+            "withoutModifier" to frame.withoutModifier.stored, "slot" to frame.slot?.stored,
+        )
+        is DndFrame.ApplyHit -> kinded(
+            "applyHit", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "target" to frame.target.stored,
+            "critical" to frame.critical.stored, "edge" to frame.edge.name.stored,
+            "withoutModifier" to frame.withoutModifier.stored, "slot" to frame.slot?.stored,
+        )
+        is DndFrame.ThrowWeapon -> kinded(
+            "throwWeapon", "thrower" to frame.thrower.stored, "weapon" to frame.weapon.toString().stored,
+            "target" to frame.target.stored,
+        )
+        is DndFrame.Reroll -> kinded(
+            "reroll", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "target" to frame.target.stored,
+            "withoutModifier" to frame.withoutModifier.stored, "slot" to frame.slot?.stored,
+        )
+        is DndFrame.KeepTheMiss -> kinded("keepTheMiss", "attacker" to frame.attacker.stored, "target" to frame.target.stored)
+        is DndFrame.ApplyMiss -> kinded(
+            "applyMiss", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "target" to frame.target.stored,
+            "slot" to frame.slot?.stored,
+        )
+        is DndFrame.MasteryMiss -> kinded(
+            "masteryMiss", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "target" to frame.target.stored,
+        )
+        is DndFrame.MasteryHit -> kinded(
+            "masteryHit", "attacker" to frame.attacker.stored, "action" to frame.action.stored, "target" to frame.target.stored,
+            "dealt" to frame.dealt.stored,
+        )
+        is DndFrame.ChooseTargets -> kinded("chooseTargets", *spellPicked(frame.actor, frame.spell, frame.slot, frame.picked))
+        is DndFrame.CastAt -> kinded("castAt", *spellPicked(frame.actor, frame.spell, frame.slot, frame.picked))
+        is DndFrame.ChooseFeatureTargets ->
+            kinded("chooseFeatureTargets", *featurePicked(frame.actor, frame.feature, frame.activation, frame.picked))
+        is DndFrame.UseFeatureOn ->
+            kinded("useFeatureOn", *featurePicked(frame.actor, frame.feature, frame.activation, frame.picked))
+        is DndFrame.AimingArea -> kinded(
+            "aimingArea", "actor" to frame.actor.stored, "spell" to frame.spell.toString().stored, "slot" to frame.slot?.stored,
+        )
+        is DndFrame.CastInArea -> kinded(
+            "castInArea", "actor" to frame.actor.stored, "spell" to frame.spell.toString().stored, "slot" to frame.slot?.stored,
+            "square" to frame.square.stored,
+        )
+        is DndFrame.Dart -> kinded(
+            "dart", "caster" to frame.caster.stored, "spell" to frame.spell.toString().stored,
+            "aimed" to when (val aimed = frame.aimed) {
+                is DndFrame.Dart.Aimed.At -> tagged("at", "target" to aimed.target.stored)
+                DndFrame.Dart.Aimed.LowestHitPoints -> tagged("lowestHitPoints")
+            },
+        )
+        is DndFrame.ConcentrationSave -> kinded("concentrationSave", "actor" to frame.actor.stored, "dc" to frame.dc.value.stored)
+        DndFrame.ChooseSomethingElse -> kinded("chooseSomethingElse")
+        is DndFrame.AfterAction -> kinded("afterAction", "actor" to frame.actor.stored)
+        DndFrame.EndTurn -> kinded("endTurn")
+        is DndFrame.SwapInitiative -> kinded("swapInitiative", "actor" to frame.actor.stored, "ally" to frame.ally.stored)
+        DndFrame.KeepPlace -> kinded("keepPlace")
+        is DndFrame.TurnEndDamage ->
+            kinded("turnEndDamage", "actor" to frame.actor.stored, "source" to frame.source.toString().stored)
+        DndFrame.FinishTurn -> kinded("finishTurn")
+        DndFrame.CheckCombatEnd -> kinded("checkCombatEnd")
+        is DndFrame.GearStep -> kinded("gearStep", *gearStepFields(frame))
+        is DndFrame.GearAtRest -> kinded("gearAtRest", "step" to frame.step.stored)
+        is DndFrame.Equip -> kinded("equip", "item" to frame.item.toString().stored, "step" to choosingGear(frame.step))
+        is DndFrame.Stow -> kinded("stow", "item" to frame.item.toString().stored, "step" to choosingGear(frame.step))
+        DndFrame.CarryOn -> kinded("carryOn")
+        is DndFrame.ShopStep -> kinded("shopStep", *shopStepFields(frame))
+        is DndFrame.Buy -> kinded("buy", "item" to frame.item.toString().stored, "step" to fieldsOf(*shopStepFields(frame.step)))
+        is DndFrame.Sell -> kinded("sell", "item" to frame.item.toString().stored, "step" to fieldsOf(*shopStepFields(frame.step)))
+        DndFrame.LeaveShop -> kinded("leaveShop")
+        DndFrame.ShortRestStep -> kinded("shortRestStep")
+        DndFrame.SpendHitDie -> kinded("spendHitDie")
+        DndFrame.GearWhileResting -> kinded("gearWhileResting")
+        DndFrame.CompanionsSpend -> kinded("companionsSpend")
+        is DndFrame.FinishRest -> kinded("finishRest", "rest" to frame.rest.name.stored)
+        DndFrame.AdvanceParty -> kinded("advanceParty")
+        is DndFrame.BuildStep ->
+            kinded("buildStep", "actor" to frame.actor.stored, "answered" to objects(frame.answered, builds::write))
+    }
+
+    fun read(name: String, fields: Fields): DndFrame? = readers[name]?.invoke(fields)
+
+    private val readers: Map<String, (Fields) -> DndFrame> = mapOf(
+        "characterChosen" to { fields ->
+            DndFrame.CharacterChosen(fields.value("pregen") { text -> rulebook.pregens.find { it.id.toString() == text } })
+        },
+        "startSheet" to { fields -> DndFrame.StartSheet(fields.valueOrNull("ready", builds::characterClass)) },
+        "changeSheet" to { fields ->
+            DndFrame.ChangeSheet(fields.record("sheet", sheets::sheet), fields.record("change", sheets::change))
+        },
+        "takeAction" to { fields -> DndFrame.TakeAction(fields.actor("actor"), fields.record("choice", choices::read)) },
+        "move" to { fields -> DndFrame.Move(fields.actor("actor"), fields.record("to") { it.square() }) },
+        "finishMove" to { fields ->
+            DndFrame.FinishMove(
+                fields.actor("actor"), fields.record("to") { it.square() }, fields.whole("feet"),
+                fields.list("dragged", Item.record { it.dragged() }),
+            )
+        },
+        "escape" to { fields -> DndFrame.Escape(fields.actor("actor")) },
+        "stay" to { fields -> DndFrame.Stay(fields.actor("actor")) },
+        "attackRoll" to { fields ->
+            DndFrame.AttackRoll(
+                fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("target"),
+                fields.truth("withoutModifier"), fields.slot(),
+            )
+        },
+        "applyHit" to { fields ->
+            DndFrame.ApplyHit(
+                fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("target"),
+                fields.truth("critical"), fields.value("edge") { named(Edge.entries, it) }, fields.truth("withoutModifier"),
+                fields.slot(),
+            )
+        },
+        "throwWeapon" to { fields ->
+            DndFrame.ThrowWeapon(fields.actor("thrower"), fields.value("weapon", ContentId::parse), fields.actor("target"))
+        },
+        "reroll" to { fields ->
+            DndFrame.Reroll(
+                fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("target"),
+                fields.truth("withoutModifier"), fields.slot(),
+            )
+        },
+        "keepTheMiss" to { fields -> DndFrame.KeepTheMiss(fields.actor("attacker"), fields.actor("target")) },
+        "applyMiss" to { fields ->
+            DndFrame.ApplyMiss(
+                fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("target"), fields.slot(),
+            )
+        },
+        "masteryMiss" to { fields ->
+            DndFrame.MasteryMiss(fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("target"))
+        },
+        "masteryHit" to { fields ->
+            DndFrame.MasteryHit(
+                fields.actor("attacker"), fields.record("action") { it.knownAction() }, fields.actor("target"),
+                fields.whole("dealt"),
+            )
+        },
+        "chooseTargets" to { fields ->
+            DndFrame.ChooseTargets(fields.actor("actor"), fields.value("spell", ::spellId), fields.slot(), fields.picked())
+        },
+        "castAt" to { fields ->
+            DndFrame.CastAt(fields.actor("actor"), fields.value("spell", ::spellId), fields.slot(), fields.picked())
+        },
+        "chooseFeatureTargets" to { fields ->
+            DndFrame.ChooseFeatureTargets(
+                fields.actor("actor"), fields.value("feature", ::featureId), fields.whole("activation"), fields.picked(),
+            )
+        },
+        "useFeatureOn" to { fields ->
+            DndFrame.UseFeatureOn(
+                fields.actor("actor"), fields.value("feature", ::featureId), fields.whole("activation"), fields.picked(),
+            )
+        },
+        "aimingArea" to { fields -> DndFrame.AimingArea(fields.actor("actor"), fields.value("spell", ::spellId), fields.slot()) },
+        "castInArea" to { fields ->
+            DndFrame.CastInArea(
+                fields.actor("actor"), fields.value("spell", ::spellId), fields.slot(), fields.record("square") { it.square() },
+            )
+        },
+        "dart" to { fields ->
+            DndFrame.Dart(fields.actor("caster"), fields.value("spell", ::spellId), fields.record("aimed") { it.oneOf(AIMED) })
+        },
+        "concentrationSave" to { fields -> DndFrame.ConcentrationSave(fields.actor("actor"), fields.dc("dc")) },
+        "chooseSomethingElse" to { _ -> DndFrame.ChooseSomethingElse },
+        "afterAction" to { fields -> DndFrame.AfterAction(fields.actor("actor")) },
+        "endTurn" to { _ -> DndFrame.EndTurn },
+        "swapInitiative" to { fields -> DndFrame.SwapInitiative(fields.actor("actor"), fields.actor("ally")) },
+        "keepPlace" to { _ -> DndFrame.KeepPlace },
+        "turnEndDamage" to { fields ->
+            DndFrame.TurnEndDamage(fields.actor("actor"), fields.value("source", ActiveEffect.Source::parse))
+        },
+        "finishTurn" to { _ -> DndFrame.FinishTurn },
+        "checkCombatEnd" to { _ -> DndFrame.CheckCombatEnd },
+        "gearStep" to { fields -> fields.gearStep() },
+        "gearAtRest" to { fields -> DndFrame.GearAtRest(fields.whole("step")) },
+        "equip" to { fields -> DndFrame.Equip(fields.value("item", ContentId::parse), fields.record("step") { it.choosingGear() }) },
+        "stow" to { fields -> DndFrame.Stow(fields.value("item", ContentId::parse), fields.record("step") { it.choosingGear() }) },
+        "carryOn" to { _ -> DndFrame.CarryOn },
+        "shopStep" to { fields -> fields.shopStep() },
+        "buy" to { fields -> DndFrame.Buy(fields.value("item", ContentId::parse), fields.record("step") { it.shopStep() }) },
+        "sell" to { fields -> DndFrame.Sell(fields.value("item", ContentId::parse), fields.record("step") { it.shopStep() }) },
+        "leaveShop" to { _ -> DndFrame.LeaveShop },
+        "shortRestStep" to { _ -> DndFrame.ShortRestStep },
+        "spendHitDie" to { _ -> DndFrame.SpendHitDie },
+        "gearWhileResting" to { _ -> DndFrame.GearWhileResting },
+        "companionsSpend" to { _ -> DndFrame.CompanionsSpend },
+        "finishRest" to { fields -> DndFrame.FinishRest(fields.value("rest") { named(Rest.entries, it) }) },
+        "advanceParty" to { _ -> DndFrame.AdvanceParty },
+        "buildStep" to { fields -> DndFrame.BuildStep(fields.actor("actor"), fields.list("answered", Item.record(builds::answer))) },
+    )
+
+    /** A step the gear is chosen at, as a frame of its own or as the step a change to the gear returns to. */
+    fun choosingGear(step: DndFrame.ChoosingGear): Stored.Record = when (step) {
+        is DndFrame.GearStep -> tagged("gearStep", *gearStepFields(step))
+        is DndFrame.GearAtRest -> tagged("gearAtRest", "step" to step.step.stored)
+    }
+
+    fun Fields.choosingGear(): DndFrame.ChoosingGear = oneOf(CHOOSING_GEAR)
+
+    fun shopStep(step: DndFrame.ShopStep): Stored.Record = fieldsOf(*shopStepFields(step))
+
+    fun Fields.shopStep(): DndFrame.ShopStep = DndFrame.ShopStep(whole("step"), record("shop") { it.shop() })
+
+    private fun kinded(name: String, vararg fields: Pair<String, Stored?>) = Kinded(name, fieldsOf(*fields).fields)
+
+    private fun spellPicked(actor: ActorId, spell: Spell.Id, slot: Spell.Level?, picked: List<ActorId>) = arrayOf(
+        "actor" to actor.stored, "spell" to spell.toString().stored, "slot" to slot?.stored, "picked" to texts(picked.map { it.value }),
+    )
+
+    private fun featurePicked(actor: ActorId, feature: Feature.Id, activation: Int, picked: List<ActorId>) = arrayOf(
+        "actor" to actor.stored, "feature" to feature.toString().stored, "activation" to activation.stored,
+        "picked" to texts(picked.map { it.value }),
+    )
+
+    private fun gearStepFields(step: DndFrame.GearStep) =
+        arrayOf("step" to step.step.stored, "gold" to step.gold.stored, "items" to texts(step.items))
+
+    private fun shopStepFields(step: DndFrame.ShopStep) = arrayOf("step" to step.step.stored, "shop" to step.shop.stored)
+
+    private fun Fields.gearStep() = DndFrame.GearStep(whole("step"), coins("gold"), list("items", Item.value(ContentId::parse)))
+
+    private val CHOOSING_GEAR: Map<String, (Fields) -> DndFrame.ChoosingGear> = mapOf(
+        "gearStep" to { fields -> fields.gearStep() },
+        "gearAtRest" to { fields -> DndFrame.GearAtRest(fields.whole("step")) },
+    )
+}
+
+internal val ActorId.stored get() = value.stored
+
+internal fun Fields.actor(key: String): ActorId = value(key, ::ActorId)
+
+/** The ids of the creatures picked, in the list under "picked". */
+internal fun Fields.picked(): List<ActorId> = list("picked", Item.value(::ActorId))
+
+internal val Spell.Level.stored get() = value.stored
+
+/** The spell slot's level under "slot", or none. */
+internal fun Fields.slot(): Spell.Level? = wholeOrNull("slot")?.let(Spell.Level::of)
+
+internal fun featureId(text: String): Feature.Id? = ContentId.parse(text)?.let(Feature::Id)
+
+internal val Walk.Dragged.stored: Stored.Record get() = fieldsOf("actor" to actor.stored, "to" to to.stored)
+
+internal fun Fields.dragged(): Walk.Dragged = Walk.Dragged(actor("actor"), record("to") { it.square() })
+
+private val AIMED: Map<String, (Fields) -> DndFrame.Dart.Aimed> = mapOf(
+    "at" to { fields -> DndFrame.Dart.Aimed.At(fields.actor("target")) },
+    "lowestHitPoints" to { _ -> DndFrame.Dart.Aimed.LowestHitPoints },
+)

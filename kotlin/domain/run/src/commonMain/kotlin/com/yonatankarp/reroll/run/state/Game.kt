@@ -10,8 +10,10 @@ import com.yonatankarp.reroll.kernel.frame.SystemFrame
 import com.yonatankarp.reroll.kernel.system.GameSystem
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
+import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.kernel.system.SystemState
 import com.yonatankarp.reroll.story.adventure.Adventure
+import com.yonatankarp.reroll.story.scene.Scene
 
 /**
  * A run of one [adventure] played under one rule [system], whose own classes every part of the run is typed by: the
@@ -30,6 +32,12 @@ class Game<
     internal val system: GameSystem<S, C, N, F, E, P, V, R>,
     internal val adventure: Adventure<E, P, C, N>,
 ) {
+    /** What the player chooses as a run starts, in the order the system asks. */
+    val settings: List<SystemSetting> get() = system.definition.settings
+
+    /** The id of each scene of the adventure, in the order it lists them. */
+    val sceneIds: List<Scene.Id> get() = adventure.sceneIds
+
     /**
      * Where the run stands once [happened] has. The only way a run changes. The system folds its own events; of
      * what it tells, the story keeps how an encounter ended, and the rest changes nothing.

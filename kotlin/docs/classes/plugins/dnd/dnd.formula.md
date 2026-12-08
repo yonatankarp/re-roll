@@ -7,15 +7,20 @@ The classes of `com.yonatankarp.reroll.dnd.formula`, in `plugins/dnd`. Generated
 ```mermaid
 classDiagram
     class `Amount` {
+        +adding(more: Formula) Amount
+        +bonusFor(numbers: Numbers) Int
+        +diceFor(numbers: Numbers) DiceExpression?
         +doubledAverage(numbers: Numbers) Int
         +roll(numbers: Numbers, dice: Dice, times: Int) Int
     }
     class `Amount.Rolled` {
+        ~diceFor(numbers: Numbers) DiceExpression?
         ~doubledAverage(numbers: Numbers) Int
         ~roll(numbers: Numbers, dice: Dice, times: Int) Int
     }
     class `Formula` {
         +evaluate(numbers: Numbers) Int
+        +plus(other: Formula) Formula
     }
     class `Formula.Term` {
         <<sealed interface>>

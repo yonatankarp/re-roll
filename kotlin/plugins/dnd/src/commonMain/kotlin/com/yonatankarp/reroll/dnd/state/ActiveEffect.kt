@@ -10,8 +10,12 @@ import kotlin.jvm.JvmInline
 /**
  * An effect on a creature: what gave it ([source]), who did ([caster]), [what] it does, and how long it [lasts]: at most
  * until it [runsOut], ended by any damage the creature takes when it [endsOnDamage], by another creature's action when it
- * can be [shaken] off, and by the creature's own save at the end of each of its turns when it [repeats] one. A source
- * may leave several effects, and two casters may leave effects from the same source; they end together by their source.
+ * can be [shaken] off, and by the creature's own save at the end of each of its turns when it [repeats] one, which damage
+ * that hurts it gives it again, with Advantage, when it [savesOnDamage]. One its
+ * caster keeps [extendable] turn by turn, as Rage, lasts until the end of the caster's next turn and is extended by an
+ * attack roll the caster makes against a foe, a save it forces on one, or a Bonus Action it spends on it; it ends early
+ * when the caster is Incapacitated or down. A source may leave several effects, and two casters may leave effects from
+ * the same source; they end together by their source.
  */
 data class ActiveEffect(
     val source: Source,
@@ -22,7 +26,13 @@ data class ActiveEffect(
     val endsOnDamage: Boolean = false,
     val shaken: Boolean = false,
     val repeats: RepeatedSave? = null,
+    val extendable: Boolean = false,
+    val savesOnDamage: Boolean = false,
 ) {
+    init {
+        require(!savesOnDamage || repeats != null) { "Damage gives a creature its save again only against an effect it saves against" }
+    }
+
     /** What it changes about the creature, when it [What.Changes] it. */
     val modifier: Modifier?
         get() = when (what) {
@@ -38,10 +48,11 @@ data class ActiveEffect(
     }
 
     /**
-     * A saving throw of [ability] against [dc] the creature makes at the end of each of its turns: a success ends the
-     * source's effects on it, a failure leaves it [worse] instead, with no more saves.
+     * A saving throw of [ability] against [dc] the creature makes at the end of each of its turns, one for each source
+     * and caster: a success ends the source's effects on it; a failure leaves them, or leaves it [worse] instead, with
+     * no more saves.
      */
-    data class RepeatedSave(val ability: Ability, val dc: Dc, val worse: Condition)
+    data class RepeatedSave(val ability: Ability, val dc: Dc, val worse: Condition? = null)
 
     /** What an effect came from, as a spell, a feature or an action. */
     @JvmInline

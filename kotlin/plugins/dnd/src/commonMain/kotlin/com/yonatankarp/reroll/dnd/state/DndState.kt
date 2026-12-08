@@ -71,6 +71,7 @@ class DndState(
         is DndEvent.DamageShareLowered -> copy(combat = combat?.sharing(event.share))
         is DndEvent.CombatEnded -> ended()
         is DndEvent.TurnAdvanced -> combat?.let(::advanced) ?: this
+        is DndEvent.InitiativeSwapped -> copy(combat = combat?.swapped(event.actor, event.ally))
         is DndEvent.Moved -> copy(combat = combat?.movedTo(event.actor, event.to, event.feet))
         is DndEvent.WeaponThrown -> copy(
             actors = actors.values.map { if (it.id == event.by) it.without(event.item) else it },
@@ -211,6 +212,12 @@ class DndState(
                     it.source == event.source && (event.caster == null || it.caster == event.caster)
                 },
             )
+            is DndEvent.EffectExtended -> actor.copy(
+                effects = actor.effects.map {
+                    val extended = it.source == event.source && it.caster == actor.id && it.extendable
+                    if (extended) it.copy(lasts = ActiveEffect.Lasts.UntilCastersNextTurnEnds) else it
+                },
+            )
             is DndEvent.ConcentrationStarted -> actor.copy(concentratingOn = event.source)
             is DndEvent.ConditionRemoved ->
                 actor.copy(effects = actor.effects.filterNot { it.what == ActiveEffect.What.Has(event.condition) })
@@ -234,6 +241,7 @@ class DndState(
             )
             is DndEvent.CharacterChosen -> actor.copy(
                 build = event.build,
+                pregen = event.pregen,
                 hp = event.hp,
                 inventory = Actor.Inventory(event.inventory, actor.inventory.stowed),
             )

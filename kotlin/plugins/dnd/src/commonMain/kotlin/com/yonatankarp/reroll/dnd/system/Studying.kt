@@ -25,11 +25,18 @@ internal fun Actor.studying(state: DndState, rulebook: Rulebook): List<TurnChoic
 }
 
 /**
- * [studier] studies a foe with its action: a check with [skill] against DC 15. What it learns changes nothing the rules
+ * [studier] studies [foe] with its action: a check with [skill] against DC 15. What it learns changes nothing the rules
  * read, so only the roll is reported.
  */
-internal fun DndState.studied(studier: ActorId, skill: Skill, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
-    val rolled = checkedInAFight(actors.getValue(studier), DndCheck.OfSkill(skill, STUDY_DC), rulebook, dice)
+internal fun DndState.studied(
+    studier: ActorId,
+    foe: ActorId,
+    skill: Skill,
+    rulebook: Rulebook,
+    dice: Dice,
+): List<Occurrence<DndEvent>> {
+    val made = DndEvent.RollReported.Against.Check.Made.ToStudy(skill, foe)
+    val rolled = checkedInAFight(actors.getValue(studier), DndCheck.OfSkill(skill, STUDY_DC), rulebook, dice, made)
     return listOf(Occurrence.Own(DndEvent.BudgetSpent(studier, Actor.Budget.Part.Action))) + rolled.events
 }
 

@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
@@ -31,7 +32,8 @@ private fun DndState.calling(vararg faces: Int) = ARENA_RULES.runFrame(THE_FLAME
 private fun theGoblinSaving(natural: Int, total: Int, dc: Int = 13): Occurrence<DndEvent> =
     Occurrence.Own(aSave(GOBLIN, Ability.Dexterity, dc, natural, total))
 
-private fun theGoblinTaking(damage: Int): Occurrence<DndEvent> = Occurrence.Own(DndEvent.Damaged(GOBLIN, damage, false, false))
+private fun theGoblinTaking(damage: Int): Occurrence<DndEvent> =
+    Occurrence.Own(DndEvent.Damaged(GOBLIN, damage, false, false, DamageType.Radiant))
 
 class SacredFlameTest {
     @Test

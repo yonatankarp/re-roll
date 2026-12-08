@@ -1,0 +1,54 @@
+package com.yonatankarp.reroll.dnd.yaml
+
+import com.yonatankarp.reroll.dnd.shop.Merchant
+import com.yonatankarp.reroll.dnd.shop.Shop
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.system.DndEffect
+import com.yonatankarp.reroll.yaml.plugin.Decoded
+import com.yonatankarp.reroll.yaml.plugin.Yaml
+
+// The effects a story may ask of D&D that the rules do not play yet.
+private val UNPLAYED = setOf(
+    "castBetween", "changeGear", "coat", "contagion", "environment", "grantOption", "pickItemSkill", "replicate",
+    "replicateMenu", "sceneDamage", "storeSpell", "study", "swap",
+).map { "$DND:$it" }.toSet()
+
+private val SIDES = mapOf("party" to Actor.Side.Party, "enemies" to Actor.Side.Enemy)
+
+/**
+ * The D&D effect called [name], with [args] as written, or null when D&D has no such effect. Each is a map of its own
+ * keys and no other; gold is written in gold pieces.
+ */
+internal fun readStoryEffect(name: String, args: Yaml): Decoded<DndEffect>? = when (name) {
+    "$DND:grantInspiration" -> storyPart(args, Keys.map { DndEffect.GrantInspiration })
+    "$DND:treasure" -> storyPart(args, treasure)
+    "$DND:spendGold" -> storyPart(args, Keys.map { required("gold", Gold.whole(least = 1))?.let(DndEffect::SpendGold) })
+    "$DND:shop" -> storyPart(args, shop)
+    "$DND:shortRest" -> storyPart(args, Keys.map { DndEffect.ShortRest })
+    "$DND:longRest" -> storyPart(args, Keys.map { DndEffect.LongRest })
+    "$DND:surprise" -> storyPart(args, Keys.map { required("side", Values.oneOf(SIDES))?.let(DndEffect::Surprise) })
+    "$DND:awardXp" -> storyPart(args, Keys.map { required("amount", Values.whole(least = 1))?.let(DndEffect::AwardXp) })
+    "$DND:levelUp" -> storyPart(args, Keys.map { DndEffect.LevelUp })
+    "$DND:drink" -> storyPart(args, Keys.map { required("item", Values.contentId)?.let(DndEffect::Drink) })
+    in UNPLAYED -> notPlayedPart(name)
+    else -> null
+}
+
+// A merchant's wares: its name, the stock, one item or more, and a discount of 0 to 100 percent, none unless written.
+private val shop: Reads<DndEffect.VisitShop> = Keys.map {
+    val merchant = required("merchant", Values.words)?.let(Merchant::of)
+    val stock = required("stock", Values.list(stock, atLeastOne = true))
+    val discount = optional("discount", Values.whole(least = 0, most = WHOLE)) ?: 0.takeUnless { has("discount") }
+    if (merchant != null && stock != null && discount != null) DndEffect.VisitShop(Shop(merchant, stock, discount)) else null
+}
+
+// One item on sale: at its own cost unless a price in gold pieces is written, and so many of it, without end unless written.
+private val stock: Reads<Shop.Stock> = Keys.map {
+    val item = required("item", Values.contentId)
+    val price = optional("price", Gold.price)
+    val quantity = optional("quantity", Values.whole(least = 1))
+    val wellWritten = (price != null || !has("price")) && (quantity != null || !has("quantity"))
+    item?.takeIf { wellWritten }?.let { Shop.Stock(it, price, quantity) }
+}
+
+private const val WHOLE = 100
