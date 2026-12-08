@@ -29,14 +29,19 @@ classDiagram
     class `Page` {
         <<data>>
         +STORY_KEPT: Int$
+        +answers: Set#lt;Option.Id#gt;
+        +card: Card?
         +choices: List#lt;ChoiceGroup#gt;
         +closing: Closing?
+        +creation: Creation?
         +endsEarly: Set#lt;Option.Id#gt;
         +leads: List#lt;Lead#gt;
+        +levelUp: Creation?
         +lines: List#lt;Line#gt;
         +numbered: List#lt;ChoiceGroup.Choice#gt;
         +of(session: Session)$ Page
         +party: List#lt;Sheet#gt;
+        +shop: Shop?
         +story: List#lt;Line#gt;
         +title: String?
     }
@@ -44,13 +49,16 @@ classDiagram
         +choose(choice: ChoiceGroup.Choice) Unit
         +close() Unit
         +endHere() Unit
+        +give(option: Option.Id) Unit
         +leave() Unit
         #onCleared() Unit
+        +openDetails(choice: Creation.Choice) Unit
         +playAgain() Unit
         +restart() Unit
         +save() Unit
         +screen: StateFlow#lt;PlayScreen#gt;
         +showTab(tab: PlayScreen.JournalTab) Unit
+        +showWares(tab: ShopTab) Unit
         +startAgain() Unit
         +toggleJournal() Unit
         +toggleParty() Unit
@@ -60,10 +68,13 @@ classDiagram
         +choose(choice: ChoiceGroup.Choice)* Unit
         +close()* Unit
         +endHere()* Unit
+        +give(option: Option.Id)* Unit
+        +openDetails(choice: Creation.Choice)* Unit
         +playAgain()* Unit
         +restart()* Unit
         +save()* Unit
         +showTab(tab: PlayScreen.JournalTab)* Unit
+        +showWares(tab: ShopTab)* Unit
         +startAgain()* Unit
         +toggleJournal()* Unit
         +toggleParty()* Unit
@@ -84,6 +95,7 @@ classDiagram
         +run: PlayScreen.Run
         +tab: PlayScreen.JournalTab
         +underWay: Boolean
+        +wares: ShopTab
     }
     class `PlayScreen.JournalTab` {
         <<enum>>
@@ -107,6 +119,10 @@ classDiagram
     }
     class `PlayScreen.Open` {
         <<sealed interface>>
+    }
+    class `PlayScreen.Open.Details` {
+        <<data>>
+        +choice: Creation.Choice
     }
     class `PlayScreen.Open.EndingEarly` {
         <<data>>
@@ -154,6 +170,7 @@ classDiagram
     `PlayScreen.Note` <|.. `PlayScreen.Note.AutosaveFailed`
     `PlayScreen.Note` <|.. `PlayScreen.Note.NotSaved`
     `PlayScreen.Note` <|.. `PlayScreen.Note.Saved`
+    `PlayScreen.Open` <|.. `PlayScreen.Open.Details`
     `PlayScreen.Open` <|.. `PlayScreen.Open.EndingEarly`
     `PlayScreen.Open` <|.. `PlayScreen.Open.Journal`
     `PlayScreen.Open` <|.. `PlayScreen.Open.Leaving`

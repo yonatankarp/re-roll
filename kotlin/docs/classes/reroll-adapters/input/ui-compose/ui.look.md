@@ -58,6 +58,7 @@ classDiagram
         +banner: Dp
         +capGap: Dp
         +cardLift: Dp
+        +coin: Dp
         +column: Dp
         +coverHeight: Dp
         +coverWidth: Dp
@@ -72,6 +73,7 @@ classDiagram
         +page: Dp
         +readingRoom: TextUnit
         +ring: Dp
+        +rise: Dp
         +rule: Dp
         +sceneHeight: Dp
         +sceneWidth: Dp

@@ -23,6 +23,7 @@ import com.yonatankarp.reroll.ui.fixtures.CARRYING_ON
 import com.yonatankarp.reroll.ui.fixtures.CARRY_ON
 import com.yonatankarp.reroll.ui.fixtures.SentUp
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTamsStall
+import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheCamp
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheFind
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheLevel
 import com.yonatankarp.reroll.ui.fixtures.boundsOf
@@ -168,6 +169,45 @@ class PlayMomentsTest {
         // When
         onNodeWithContentDescription("Buy Dagger for 2 gp").performClick()
         screen = screenAt(aWalkAtTamsStall("shop-after-buying"))
+        waitForIdle()
+        val actual = onNode(isFocused()).fetchSemanticsNode().config[SemanticsProperties.ContentDescription]
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a ware pressed on a stall still coming in is not given`() = inADesktopWindow {
+        // Given
+        var screen by mutableStateOf(screenAt(aWalkAtTheCamp()))
+        showing { screen }
+        waitForIdle()
+        mainClock.autoAdvance = false
+        val expected = emptyList<Option.Id>()
+
+        // When
+        screen = screenAt(aWalkAtTamsStall())
+        mainClock.advanceTimeByFrame()
+        onNodeWithContentDescription("Buy Shield for 10 gp").performClick()
+        mainClock.advanceTimeByFrame()
+        val actual = given
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the keyboard goes back to a pick's details button as its drawer is put away`() = inADesktopWindow {
+        // Given
+        val walk = aWalkAtTheLevel("level-up-spell")
+        val burningHands = requireNotNull(walk.creation).choices.first { it.label == "Burning Hands" }
+        var screen by mutableStateOf(screenAt(walk, open = PlayScreen.Open.Details(burningHands)))
+        showing { screen }
+        waitForIdle()
+        val expected = listOf("Details of Burning Hands")
+
+        // When
+        screen = screenAt(walk)
         waitForIdle()
         val actual = onNode(isFocused()).fetchSemanticsNode().config[SemanticsProperties.ContentDescription]
 
