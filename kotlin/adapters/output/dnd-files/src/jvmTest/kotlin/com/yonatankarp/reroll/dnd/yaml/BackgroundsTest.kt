@@ -1,0 +1,153 @@
+package com.yonatankarp.reroll.dnd.yaml
+
+import com.yonatankarp.reroll.dnd.character.ACOLYTE
+import com.yonatankarp.reroll.dnd.character.CRIMINAL
+import com.yonatankarp.reroll.dnd.character.SAGE
+import com.yonatankarp.reroll.dnd.character.SOLDIER
+import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// A background is read as the rules are tested with it: its abilities, skills and feat; its tool is kept by name.
+class BackgroundsTest {
+    private val file = "backgrounds/b.yaml"
+
+    @Test
+    fun `every background the srd ships gives the abilities skills and feat the rules are tested with`() {
+        // Given
+        val expected = listOf(SOLDIER, CRIMINAL, ACOLYTE, SAGE).map { Triple(it.abilities, it.skills, it.feat?.id.toString()) }
+
+        // When
+        val actual = listOf("soldier", "criminal", "acolyte", "sage").map { name ->
+            val background = shipped<BackgroundEntry>("srd52:background/$name")
+            Triple(background.abilities.toSet(), background.skills.toSet(), background.feat.toString())
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a backgrounds tool is kept by its name`() {
+        // Given
+        val expected = "Gaming Set"
+
+        // When
+        val actual = shipped<BackgroundEntry>("srd52:background/soldier").tool
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a background whose increase goes to any ability is not played yet`() {
+        // Given
+        val expected = listOf(NotPlayedYet("abilities", "abilities"))
+
+        // When
+        val actual = readOf<BackgroundEntry>(
+            file, "a:background/x",
+            "{ id: 'a:background/x', name: X, abilities: [str, dex, con, int, wis, cha], skills: [] }",
+        ).notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the choices an older background asks and a feat of a category instead are not played yet`() {
+        // Given
+        val expected = listOf(NotPlayedYet("choices", "choices"), NotPlayedYet("featOr", "featOr"))
+
+        // When
+        val actual = readOf<BackgroundEntry>(
+            file, "a:background/x",
+            "{ featOr: darkGift, id: 'a:background/x', name: X, abilities: [str, dex, con], skills: [], choices: [{ kind: tools }] }",
+        ).notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a background of other than three or six abilities is refused`() {
+        // Given
+        val expected = listOf("0.abilities: Invalid input", "1.abilities: Invalid input")
+
+        // When
+        val actual = toldOf(
+            file,
+            "{ id: 'a:background/x', name: X, abilities: [str, dex], skills: [] }",
+            "{ id: 'a:background/y', name: Y, abilities: [str, dex, con, int], skills: [] }",
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a background that lists an ability twice is refused`() {
+        // Given
+        val expected = listOf("0.abilities: Invalid input")
+
+        // When
+        val actual = toldOf(file, "{ id: 'a:background/x', name: X, abilities: [str, dex, str], skills: [] }")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a background of more than two skills is refused`() {
+        // Given
+        val expected = listOf("0.skills: Invalid input")
+
+        // When
+        val actual = toldOf(file, "{ id: 'a:background/x', name: X, abilities: [str, dex, con], skills: [arcana, history, stealth] }")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a background without its abilities and skills is told both`() {
+        // Given
+        val expected = listOf(
+            "0.abilities: Invalid input: expected array, received undefined",
+            "0.skills: Invalid input: expected array, received undefined",
+        )
+
+        // When
+        val actual = toldOf(file, "{ id: 'a:background/x', name: X }")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an ability nobody knows is told once and not again as a count of abilities`() {
+        // Given
+        val expected = listOf("0.abilities.2: Invalid option: expected one of \"str\"|\"dex\"|\"con\"|\"int\"|\"wis\"|\"cha\"")
+
+        // When
+        val actual = toldOf(file, "{ id: 'a:background/x', name: X, abilities: [str, dex, might], skills: [] }")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an empty list of choices asks nothing and is not told`() {
+        // Given
+        val expected = emptyList<NotPlayedYet>()
+
+        // When
+        val actual = readOf<BackgroundEntry>(
+            file, "a:background/x",
+            "{ id: 'a:background/x', name: X, abilities: [str, dex, con], skills: [], choices: [] }",
+        ).notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

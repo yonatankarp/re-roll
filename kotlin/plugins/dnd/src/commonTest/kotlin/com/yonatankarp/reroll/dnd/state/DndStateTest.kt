@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.state
 
+import com.yonatankarp.reroll.dnd.dice.face
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -54,7 +55,7 @@ class DndStateTest {
         val expected = aFoeWithEverythingToLose()
 
         // When
-        val actual = state.apply(DndEvent.DeathSaveRolled(HERO, 15, 15)).actors.getValue(FOE)
+        val actual = state.apply(DndEvent.DeathSaveRolled(HERO, face(15), 15)).actors.getValue(FOE)
 
         // Then
         assertEquals(expected, actual)
@@ -81,7 +82,7 @@ class DndStateTest {
         val expected = "Unknown actor nobody"
 
         // When
-        val actual = assertFailsWith<IllegalStateException> {
+        val actual = assertFailsWith<IllegalArgumentException> {
             state.apply(damaged(ActorId("nobody"), 1))
         }.message
 

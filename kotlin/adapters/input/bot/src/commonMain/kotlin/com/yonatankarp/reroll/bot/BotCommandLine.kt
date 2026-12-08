@@ -4,6 +4,9 @@ import com.yonatankarp.reroll.application.port.input.content.ListAdventures
 import com.yonatankarp.reroll.application.port.input.content.StartRun
 import com.yonatankarp.reroll.application.port.input.play.AnswerDecision
 import com.yonatankarp.reroll.application.port.input.play.ReplayRun
+import com.yonatankarp.reroll.application.port.input.play.SuggestAnswer
+import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.run.turn.Input
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -21,11 +24,22 @@ private const val TOLD = 5
 /** The option that names the seeds' prefix. */
 private const val PREFIX = "--seed-prefix="
 
+/** The option that has every run played with its rule system's tactics. */
+private const val SMART = "--smart"
+
+/** The option that names the difficulty every run starts at. */
+private const val DIFFICULTY = "--difficulty="
+
+/** The setting a difficulty is chosen for. */
+private val DIFFICULTY_SETTING = SystemSetting.Id("difficulty")
+
 /**
- * The random bot's command line, `[runs] [adventure] [--seed-prefix=<prefix>]`: [runs] runs of every adventure
- * [listAdventures] lists, in the order it lists them (by title), or of the one named, each adventure's runs from
- * seeds numbered after the prefix from 0 (`bot` when none is named, or an empty one), each started by the [StartRun]
- * that [startRun] gives for that prefix, answered through [answerDecision] and played again through [replayRun]. Of
+ * The bot's command line, `[runs] [adventure] [--seed-prefix=<prefix>] [--difficulty=<option>] [--smart]`: [runs] runs
+ * of every adventure [listAdventures] lists, in the order it lists them (by title), or of the one named, each
+ * adventure's runs from seeds numbered after the prefix from 0 (`bot` when none is named, or an empty one), each
+ * started at the difficulty named (none chosen when none is named, or a blank one) by the [StartRun] that [startRun]
+ * gives for that prefix, answered through [answerDecision], with [suggestAnswer]'s tactics where they suggest an
+ * answer under `--smart`, and played again through [replayRun]. Of
  * each adventure it tells how many runs stopped in each scene, the defeats, the scenes no run entered and the
  * failures, and the first five failures with their seed and inputs on the error stream.
  */
@@ -34,6 +48,7 @@ class BotCommandLine(
     private val startRun: (prefix: String) -> StartRun,
     private val answerDecision: AnswerDecision,
     private val replayRun: ReplayRun,
+    private val suggestAnswer: SuggestAnswer,
 ) {
     /**
      * Plays as [args] ask, writing each line of the reports to [out] and each failure and refusal to [err]. Gives the
@@ -42,15 +57,17 @@ class BotCommandLine(
      */
     fun run(args: List<String>, out: (String) -> Unit, err: (String) -> Unit): Int {
         val (flags, words) = args.partition { it.startsWith("--") }
-        flags.firstOrNull { !it.startsWith(PREFIX) }?.let { flag ->
+        flags.firstOrNull { !it.startsWith(PREFIX) && !it.startsWith(DIFFICULTY) && it != SMART }?.let { flag ->
             err(refusal(flag))
             return 2
         }
         val runs = words.getOrNull(0)?.let { runsWritten(it) ?: return refusedRuns(it, err) } ?: RUNS
         val prefix = flags.firstOrNull { it.startsWith(PREFIX) }?.removePrefix(PREFIX)?.ifEmpty { null } ?: "bot"
+        val settings = flags.firstOrNull { it.startsWith(DIFFICULTY) }?.removePrefix(DIFFICULTY)?.ifBlank { null }
+            ?.let { mapOf(DIFFICULTY_SETTING to Option.Id(it)) }.orEmpty()
         var code = 0
         for (adventure in listAdventures().map { it.id }.filter { words.size < 2 || it.value == words[1] }) {
-            val bot = RandomBot(startRun(prefix), answerDecision, replayRun, LIMIT)
+            val bot = RandomBot(startRun(prefix), answerDecision, replayRun, LIMIT, settings, suggestAnswer.takeIf { SMART in flags })
             code = when (val tested = bot.test(adventure, runs)) {
                 is Tested.Reported -> told(adventure.value, runs, tested.report, out, err)
                 is Tested.Refused -> 1.also { tested.issues.forEach { err(it.toString()) } }
@@ -102,13 +119,16 @@ private val RADIXES = mapOf('x' to 16, 'o' to 8, 'b' to 2)
 /** What is dropped around the runs written, beside every space separator. */
 private const val LINE_ENDS_AND_SPACES = "\t\n\u000B\u000C\r\u2028\u2029\uFEFF"
 
-/** Why the command line refuses [flag]: an option only the D&D bot plays (its tactics, rests, endings, difficulty and their check), or none it knows. */
-private fun refusal(flag: String): String =
-    if (flag in listOf("--smart", "--rests", "--avoid-endings", "--check") || flag.startsWith("--difficulty=")) {
-        "$flag is not played yet: it is the D&D bot's"
-    } else {
-        "Unknown option $flag"
-    }
+/**
+ * Why the command line refuses [flag]: an option of the D&D bot it cannot play yet, with what it waits on, or none it
+ * knows.
+ */
+private fun refusal(flag: String): String = when (flag) {
+    "--rests" -> "--rests is not played yet: no scene offers a rest"
+    "--avoid-endings" -> "--avoid-endings is not played yet: no session tells which choices end the adventure as the dice fall"
+    "--check" -> "--check is not played yet: no defeat bands are set"
+    else -> "Unknown option $flag"
+}
 
 /** What went wrong with a run that failed, in the words its report gives. */
 private val Outcome.problem: String
@@ -123,10 +143,15 @@ private val Outcome.problem: String
         is Outcome.Broke -> said
     }
 
-/** An input as the report writes it: the bot's start, which chooses no setting, or an answer to a decision. */
+/** An input as the report writes it: the bot's start, with the settings it chose if any, or an answer to a decision. */
 private val Input.json: JsonObject
     get() = when (this) {
-        is Input.Start -> JsonObject(mapOf("kind" to JsonPrimitive("start")))
+        is Input.Start -> JsonObject(
+            mapOf("kind" to JsonPrimitive("start")) +
+                settings.takeIf { it.isNotEmpty() }?.let { chosen ->
+                    mapOf("settings" to JsonObject(chosen.entries.associate { (setting, option) -> setting.value to JsonPrimitive(option.value) }))
+                }.orEmpty(),
+        )
         is Input.Answer -> JsonObject(
             mapOf("kind" to JsonPrimitive("answer"), "decisionId" to JsonPrimitive(decision), "optionId" to JsonPrimitive(option.value)),
         )

@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.ability.Ability.Constitution
 import com.yonatankarp.reroll.dnd.ability.Ability.Dexterity
 import com.yonatankarp.reroll.dnd.ability.Ability.Strength
 import com.yonatankarp.reroll.dnd.ability.AbilityScores
+import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.ability.Skill.Acrobatics
 import com.yonatankarp.reroll.dnd.ability.Skill.Deception
 import com.yonatankarp.reroll.dnd.ability.Skill.Insight
@@ -19,7 +20,13 @@ import com.yonatankarp.reroll.dnd.equipment.Shield
 import com.yonatankarp.reroll.dnd.equipment.SrdEquipment
 import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
+import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.feature.ORIGIN_FEATS
+import com.yonatankarp.reroll.dnd.feature.OriginChoice
+import com.yonatankarp.reroll.dnd.feature.Passive
+import com.yonatankarp.reroll.dnd.feature.featureId
 import com.yonatankarp.reroll.dnd.formula.FakeNumbers
+import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.dice.RngState
@@ -28,9 +35,24 @@ import com.yonatankarp.reroll.kernel.dice.SeededDice
 // The SRD pregens as they play: a Human (speed 30, from plugins/rules/srd52/species/core.yaml) with
 // the pregen's gear on and to hand. The rogue's thieves' tools are left out: nothing here reads them.
 
-val HUMAN = Species(30)
+/**
+ * A human: 30 feet of speed, its traits, of which only Resourceful's Heroic Inspiration plays, and as one is made, a
+ * skill of Skillful and an origin feat of Versatile.
+ */
+val HUMAN = Species(
+    srdSpecies("human"),
+    30,
+    listOf(
+        Feature(featureId("human-traits"), "Human Traits", listOf(Passive.InspirationAfterRest(Rest.Long)), null, emptyList()),
+    ),
+    listOf(OriginChoice.Skills("skillful", 1, Skill.entries), OriginChoice.Feat("versatile", ORIGIN_FEATS)),
+)
 
 fun srdItem(name: String) = requireNotNull(ContentId.parse("srd52:item/$name"))
+
+fun srdSpecies(name: String) = requireNotNull(ContentId.parse("srd52:species/$name"))
+
+fun srdBackground(name: String) = requireNotNull(ContentId.parse("srd52:background/$name"))
 
 fun wielded(name: String, weapon: Weapon) = Equipped.Wielded(srdItem(name), weapon)
 
@@ -54,15 +76,15 @@ val FIGHTER_GEAR = listOf(longsword, shortbow, worn(SrdEquipment.chainMail), hel
 val ROGUE_GEAR = listOf(shortsword, shortbow, worn(SrdEquipment.leatherArmor))
 
 fun theFighter(level: Int = 1, gear: List<Equipped> = FIGHTER_GEAR) =
-    Character(fighterPregen(level).built(), HUMAN, gear)
+    Character(fighterPregen(level).built(), gear)
 
-fun theRogue(level: Int = 1, gear: List<Equipped> = ROGUE_GEAR) = Character(roguePregen(level).built(), HUMAN, gear)
+fun theRogue(level: Int = 1, gear: List<Equipped> = ROGUE_GEAR) = Character(roguePregen(level).built(), gear)
 
 fun theCleric(level: Int = 1, gear: List<Equipped> = CLERIC_GEAR) =
-    Character(clericPregen(level).built(), HUMAN, gear)
+    Character(clericPregen(level).built(), gear)
 
 fun theWizard(level: Int = 1, gear: List<Equipped> = WIZARD_GEAR) =
-    Character(wizardPregen(level).built(), HUMAN, gear)
+    Character(wizardPregen(level).built(), gear)
 
 /** The fighter pregen answering [spell] at its level, though no class of its casts. */
 fun theFighterKnowing(spell: Spell) = Character(
@@ -70,21 +92,20 @@ fun theFighterKnowing(spell: Spell) = Character(
         abilityScores(15, 13, 14, 8, 12, 10), SOLDIER, mapOf(Strength to 2, Constitution to 1),
         listOf(level(FIGHTER, skills(Perception, Survival), feats(DEFENSE), skills(Insight), spells(spell))),
     ).built(),
-    HUMAN,
     FIGHTER_GEAR,
 )
 
 /** The wizard pregen's scores with the given levels. */
 fun aWizardWith(levels: List<CharacterBuild.LevelEntry>) =
-    Character(buildOf(wizardScores, SAGE, wizardIncrease, levels).built(), HUMAN, WIZARD_GEAR)
+    Character(buildOf(wizardScores, SAGE, wizardIncrease, levels).built(), WIZARD_GEAR)
 
 /** The fighter pregen with another base Strength score, before the background's +2. */
 fun theFighterWithStrength(strength: Int, gear: List<Equipped>, species: Species = HUMAN) = Character(
     buildOf(
         abilityScores(strength, 13, 14, 8, 12, 10), SOLDIER, mapOf(Strength to 2, Constitution to 1),
         listOf(level(FIGHTER, skills(Perception, Survival), feats(DEFENSE), skills(Insight))),
+        species,
     ).built(),
-    species,
     gear,
 )
 
@@ -95,7 +116,6 @@ fun theFighterWithRogueLevels(rogueLevels: Int, gear: List<Equipped>) = Characte
         listOf(level(FIGHTER, skills(Perception, Survival), feats(DEFENSE), skills(Insight))) +
             levels(ROGUE, rogueLevels),
     ).built(),
-    HUMAN,
     gear,
 )
 
@@ -113,7 +133,6 @@ fun theRogueWithAFighterLevel(gear: List<Equipped>) = Character(
             level(FIGHTER),
         ),
     ).built(),
-    HUMAN,
     gear,
 )
 

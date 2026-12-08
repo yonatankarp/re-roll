@@ -61,8 +61,10 @@ class GameSystemEventsTest {
         val system = WatchedSystem()
         val tellings = listOf(
             NarrativeEvent.ActorDefeated(ActorId("rat")),
+            NarrativeEvent.ActorDowned(ActorId("player")),
             NarrativeEvent.EncounterStarted(Encounter.Id("rats")),
             NarrativeEvent.GmOpportunity,
+            NarrativeEvent.LevelGained(ActorId("player")),
         )
         val expected = tellings.associateWith { aRunOnTheFerry() }
 

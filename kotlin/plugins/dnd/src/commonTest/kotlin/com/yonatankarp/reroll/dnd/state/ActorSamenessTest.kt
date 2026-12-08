@@ -1,6 +1,8 @@
 package com.yonatankarp.reroll.dnd.state
 
+import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -257,6 +259,18 @@ class ActorSamenessTest {
 
         // When
         val actual = hero(inventory = carrying(listOf(DAGGER, DAGGER), stowed = listOf(DAGGER, DAGGER)))
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `two creatures chosen as different pregens are not the same`() {
+        // Given
+        val expected = hero().copy(pregen = Pregen.Id(requireNotNull(ContentId.parse("srd52:pregen/fighter"))))
+
+        // When
+        val actual = hero().copy(pregen = Pregen.Id(requireNotNull(ContentId.parse("srd52:pregen/rogue"))))
 
         // Then
         assertNotEquals(expected, actual)

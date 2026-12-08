@@ -2,7 +2,9 @@ package com.yonatankarp.reroll.dnd.monster
 
 import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.action.Attack
+import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.damage.Damage
+import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.formula.Amount
@@ -14,67 +16,120 @@ fun printed(dice: String?, bonus: Int?, type: DamageType) = Damage(
     type,
 )
 
-/** A printed action: its name and the attack it makes. */
-fun action(name: String, bonus: Int, vararg damage: Damage) = Monster.Action(name, Attack(bonus, damage.toList()))
+/** A printed action: its name and the attack it makes, reaching [range] feet with no long range. */
+fun action(name: String, bonus: Int, range: Int, vararg damage: Damage) =
+    Monster.Action(name, Attack(bonus, damage.toList(), Attack.Range(range, normal = null)))
+
+/** Immunity to [types] of damage, and no other defence. */
+private fun immuneTo(vararg types: DamageType) =
+    DamageResponse(emptyList(), emptySet(), emptySet(), types.toSet(), emptySet())
 
 // The stat blocks of the shipped srd52 and goblin-ambush YAML (CC-BY) that D8 plays, transcribed by hand: the numbers,
-// the attacks and the Multiattack (passives, speeds, size, type and the rest arrive with the slices that read them).
+// the attacks with their reach or range, the Multiattack, Initiative, walking speed, damage immunities, the goblin
+// warrior's 1d4 more with Advantage and its Nimble Escape's Disengage and Hide, the xorn's Charge as a Bonus Action Dash,
+// the creature type (other passives, speeds, size and the rest arrive with the slices that read them).
 // A printed text is kept from its actions on, where the Multiattack sentence is; a stat block without that sentence
 // keeps none.
 object SrdMonsters {
-    val goblinWarrior = Monster(
+    val goblinWarrior = goblinWarriorPrinting(null)
+
+    /** A goblin warrior with [text] printed, as one made up with senses. */
+    fun goblinWarriorPrinting(text: String?) = Monster(
         15, 10, abilityScores(8, 15, 10, 10, 8, 8), 2, 1,
         listOf(
-            action("Scimitar", 4, printed("1d6", 2, DamageType.Slashing)),
-            action("Shortbow", 4, printed("1d6", 2, DamageType.Piercing)),
+            action("Scimitar", 4, 5, printed("1d6", 2, DamageType.Slashing)),
+            action("Shortbow", 4, 80, printed("1d6", 2, DamageType.Piercing)),
         ),
-        null,
+        text,
+        initiative = 2,
+        speed = 30,
+        damageResponse = DamageResponse.None,
+        advantageDamage = DiceExpression.of("1d4"),
+        bonusTactics = setOf(Tactic.Disengage, Tactic.Hide),
+        creatureType = Monster.CreatureType.Fey,
     )
     val goblinChief = Monster(
         15, 15, abilityScores(10, 15, 10, 10, 8, 10), 2, 1,
-        listOf(action("Scimitar", 4, printed("1d6", 2, DamageType.Slashing))),
+        listOf(action("Scimitar", 4, 5, printed("1d6", 2, DamageType.Slashing))),
         null,
+        initiative = 2,
+        speed = 30,
+        damageResponse = DamageResponse.None,
+        advantageDamage = null,
+        bonusTactics = emptySet(),
+        creatureType = Monster.CreatureType.Fey,
     )
     val commoner = Monster(
         10, 4, abilityScores(10, 10, 10, 10, 10, 10), 2, 1,
-        listOf(action("Club", 2, printed("1d4", null, DamageType.Bludgeoning))),
+        listOf(action("Club", 2, 5, printed("1d4", null, DamageType.Bludgeoning))),
         null,
+        initiative = 0,
+        speed = 30,
+        damageResponse = DamageResponse.None,
+        advantageDamage = null,
+        bonusTactics = emptySet(),
+        creatureType = Monster.CreatureType.Humanoid,
     )
-    val giantFly = Monster(11, 19, abilityScores(14, 13, 13, 2, 10, 3), 2, 1, emptyList(), null)
+    val giantFly =
+        Monster(11, 19, abilityScores(14, 13, 13, 2, 10, 3), 2, 1, emptyList(), null, initiative = 1, speed = 30, damageResponse = DamageResponse.None, advantageDamage = null, bonusTactics = emptySet(), creatureType = Monster.CreatureType.Beast)
     val apparatusOfTheCrab = Monster(
         20, 200, abilityScores(10, 10, 10, 10, 10, 10), 0, 2,
-        listOf(action("Claw", 8, printed("2d6", null, DamageType.Bludgeoning))),
+        listOf(action("Claw", 8, 5, printed("2d6", null, DamageType.Bludgeoning))),
         null,
+        initiative = 0,
+        speed = 30,
+        damageResponse = immuneTo(DamageType.Poison, DamageType.Psychic),
+        advantageDamage = null,
+        bonusTactics = emptySet(),
+        creatureType = Monster.CreatureType.Construct,
     )
     val avatarOfDeath = Monster(
         20, 50, abilityScores(16, 16, 16, 16, 16, 16), 3, 2,
         listOf(
             action(
-                "Reaping Scythe", 30, printed("1d8", 3, DamageType.Slashing), printed("1d8", null, DamageType.Necrotic),
+                "Reaping Scythe", 30, 5, printed("1d8", 3, DamageType.Slashing), printed("1d8", null, DamageType.Necrotic),
             ),
         ),
         null,
+        initiative = 3,
+        speed = 60,
+        damageResponse = immuneTo(DamageType.Necrotic, DamageType.Poison),
+        advantageDamage = null,
+        bonusTactics = emptySet(),
+        creatureType = Monster.CreatureType.Undead,
     )
     val xorn = Monster(
         19, 84, abilityScores(17, 10, 22, 11, 10, 11), 3, 4,
         listOf(
-            action("Bite", 6, printed("4d6", 3, DamageType.Piercing)),
-            action("Claw", 6, printed("1d10", 3, DamageType.Slashing)),
+            action("Bite", 6, 5, printed("4d6", 3, DamageType.Piercing)),
+            action("Claw", 6, 5, printed("1d10", 3, DamageType.Slashing)),
         ),
         "Actions Multiattack. The xorn makes one Bite attack and three Claw attacks. Bite. Melee Attack Roll: +6, " +
             "reach 5 ft. Hit: 17 (4d6 + 3) Piercing damage. Claw. Melee Attack Roll: +6, reach 5 ft. Hit: 8 " +
             "(1d10 + 3) Slashing damage.\nBonus Actions Charge. The xorn moves up to its Speed or Burrow Speed " +
             "straight toward an enemy it can sense.",
+        initiative = 0,
+        speed = 20,
+        damageResponse = immuneTo(DamageType.Poison),
+        advantageDamage = null,
+        bonusTactics = setOf(Tactic.Dash),
+        creatureType = Monster.CreatureType.Elemental,
     )
     val guardCaptain = Monster(
         18, 75, abilityScores(18, 14, 16, 12, 14, 13), 2, 2,
         listOf(
-            action("Javelin", 6, printed("3d6", 4, DamageType.Piercing)),
-            action("Javelin (ranged)", 6, printed("3d6", 4, DamageType.Piercing)),
-            action("Longsword", 6, printed("2d10", 4, DamageType.Slashing)),
+            action("Javelin", 6, 5, printed("3d6", 4, DamageType.Piercing)),
+            action("Javelin (ranged)", 6, 30, printed("3d6", 4, DamageType.Piercing)),
+            action("Longsword", 6, 5, printed("2d10", 4, DamageType.Slashing)),
         ),
         "Actions Multiattack. The guard makes two attacks, using Javelin or Longsword in any combination. " +
             "Javelin. Melee or Ranged Attack Roll: +6, reach 5 ft. or range 30/120 ft. Hit: 14 (3d6 + 4) Piercing " +
             "damage. Longsword. Melee Attack Roll: +6, reach 5 ft. Hit: 15 (2d10 + 4) Slashing damage.",
+        initiative = 4,
+        speed = 30,
+        damageResponse = DamageResponse.None,
+        advantageDamage = null,
+        bonusTactics = emptySet(),
+        creatureType = Monster.CreatureType.Humanoid,
     )
 }

@@ -58,6 +58,7 @@ fun aWeapon(
     Weapon.BaseDamage.Rolled(DiceExpression.of(dice), type),
     properties.toSet(),
     range,
+    null,
 )
 
 /** A bow the rules do not list, reaching [normal] feet and [long] at a stretch. */

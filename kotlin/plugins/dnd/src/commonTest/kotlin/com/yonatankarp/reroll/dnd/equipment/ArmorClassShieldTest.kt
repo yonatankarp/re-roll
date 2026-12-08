@@ -138,7 +138,7 @@ class ArmorClassShieldTest {
     @Test
     fun `a shield adds to armour that lets in no dexterity bonus`() {
         // Given
-        val stiff = Armor(Armor.Type.Medium, 12, Armor.Dexterity.AddedUpTo(0))
+        val stiff = Armor(Armor.Type.Medium, 12, Armor.Dexterity.AddedUpTo(0), hampersStealth = false)
         val buckler = Shield(1)
         val table = listOf(8 to 12, 14 to 13, 18 to 13)
         val expected = table.map { (_, armorClass) -> armorClass }

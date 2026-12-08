@@ -112,7 +112,7 @@ flowchart TB
 | Headless game and bot | built: the bot (slice 30, `adapters/input/bot`: `RandomBot`) and its command line (slice 31, `BotCommandLine`), wired for d6 by `app/headless` with its `NumberedSeeds`, whose `main` is `./gradlew :app:headless:bot`; a harness that never ships. Milestone A reached (slice 31) | [30][p30], [31][p31] |
 | Black-box runner | built (slice 31): a JVM test of `app/headless` that plays each d6 case through `adapters/input/blackbox`'s `BlackBox` and compares every screen; D30 runs the D&D `goblin-ambush` ones (milestone B), the whole corpus gates deleting the old game | [blackbox.md][bb], [31][p31] |
 | Black-box cases | recorded from the old game, `kotlin/testing/blackbox/cases/`; data only, no module | [blackbox.md][bb] |
-| Game core | `domain/kernel`, `domain/story`, `fixtures/system-d6` and `domain/run` built (a run's state, the fold, the opening, settling, answering, the system's own turns, the log, replay and resume), and the application's playing (`application/port` and `application/usecase`, slice 22: `Table`, `Session`, `ContentSource`, `SeedSource`, `ListAdventures`, `StartRun`, `AnswerDecision`, `ReplayRun`) and saves (slice 23: `SaveFormat`, `SaveStore`, `SaveRun`, `LoadRun`); `plugins/dnd` built, D1 to D12 (on `main` since `5765cab`, #235) | section 3 |
+| Game core | `domain/kernel`, `domain/story`, `fixtures/system-d6` and `domain/run` built (a run's state, the fold, the opening, settling, answering, the system's own turns, the log, replay and resume), and the application's playing (`application/port` and `application/usecase`, slice 22: `Table`, `Session`, `ContentSource`, `SeedSource`, `ListAdventures`, `StartRun`, `AnswerDecision`, `ReplayRun`, and D30's `SuggestAnswer`, the rule system's tactics asked with the asker's dice through the kernel's open `GameSystem.tactical`, never logged) and saves (slice 23: `SaveFormat`, `SaveStore`, `SaveRun`, `LoadRun`); `plugins/dnd` built, D1 to D12 (on `main` since `5765cab`, #235) and D13 to D26b, D27, D28a and D28b on `claude/kotlin-dnd-rules` | section 3 |
 | Content folders | scanned for plugins and their manifests read (slice 24, `adapters/output/content-yaml`), each run's content entries read through the rule system's `SystemFiles` (slice 25), and each adventure plugin's story files read into its adventure through the system's `StoryFiles` (slice 26a); a run of an adventure opened, `YamlContentSource` implementing `ContentSource` (slice 26b); d6's own `SystemFiles` and `StoryFiles`, `D6Files` (slice 27), with which the d6 fixture packs open and play; what a system does not play yet told as `NotPlayedYet`, and a run's entries listed by precedence and handed to its table (slice 33) | [24][p24] to [27][p27], [33][p33]; where tests read the d6 packs from: [#244](https://github.com/yonatankarp/re-roll/issues/244) |
 | Releases on GitHub | built (U6, `adapters/output/github-releases`): `GitHubReleases`, the application's `ReleaseSource`, reading the newest release's `latest.json` once its signature, `latest.json.sig`, is the release key's, and downloading an installer, given only once its SHA-256 and size are the ones listed | [U6 in detail][u6] |
 | Save store | built (slice 28, `adapters/output/save-json`): `FileSaveStore`, a folder for each adventure and a file for each save, written as JSON by `JsonSaveFormat`, the encoding of what a save stores in `adapters/output/save` (slice 32), with its card beside it (U3) | [28][p28], [32][p32] |
@@ -142,7 +142,8 @@ flowchart BT
         bot["adapters/input/bot<br/>module · built<br/>the random bot, a driver of use cases: plays runs at random, replays each, reports; its command line"]
         bbx["adapters/input/blackbox<br/>module · built<br/>the black box, a driver of use cases: plays a case's commands, gives each screen"]
         ui["adapters/input/ui-compose<br/>module · built in part<br/>the Compose UI, a driver of use cases: the look, the frame, the menu's shelf, the setup and the game screen"]
-        dndfiles["adapters/output/dnd-files<br/>module · planned, D&D track<br/>D&D entries and adventure parts from YAML, and D&D stored in a save"]
+        dndfiles["adapters/output/dnd-files<br/>module · built in part, D&D track<br/>D&D entries and adventure parts from YAML, the rulebook from them, and D&D stored in a save"]
+        dndview["adapters/output/dnd-view<br/>module · built in part, D&D track<br/>what D&D shows of its runs: a line for each event, the options in words, the party's sheets, the hero's death"]
     end
     subgraph layer_plugins["Plugins (rule systems)"]
         dnd["plugins/dnd<br/>module · built<br/>the D&D 5.5e rule system"]
@@ -201,9 +202,12 @@ flowchart BT
     d6files --> port
     d6files -.->|"tests only"| json
     d6files -.->|"tests only"| bot
-    dndfiles -.-> dnd
-    dndfiles -.-> yaml
-    dndfiles -.-> save
+    dndfiles --> dnd
+    dndfiles --> yaml
+    dndfiles --> save
+    dndfiles -.->|"tests only"| json
+    dndview --> dnd
+    dndview --> port
     bbx --> port
     bbx --> run
     bbx --> story
@@ -231,14 +235,13 @@ flowchart BT
     releases --> kernel
 
     classDef planned stroke-dasharray: 5 5
-    class dndfiles planned
 ```
 
-The sixty-one solid arrows are the built module edges (section 3.7), `plugins/dnd`'s among them. No
+The sixty-four solid arrows are the built module edges (section 3.7), `plugins/dnd`'s among them. No
 adapter has an arrow to `application/usecase`: only the composition root depends on it, so the compiler keeps the
 adapters to the ports. The dashed `tests only` arrows are test
-dependencies in `domain/story`'s, `domain/run`'s, `application/usecase`'s, `adapters/output/content-yaml`'s and
-`fixtures/system-d6-files`' build files (the last plays the d6 packs at the application's `BoundTable`, saves and
+dependencies in `domain/story`'s, `domain/run`'s, `application/usecase`'s, `adapters/output/content-yaml`'s,
+`adapters/output/dnd-files`' (its golden save written as JSON) and `fixtures/system-d6-files`' build files (the last plays the d6 packs at the application's `BoundTable`, saves and
 loads them through its `SaveRun` and `LoadRun`, and has the random bot play them, its runs compared with those
 recorded, and saves them as JSON; its main code reads no type of the application, which reaches it only through the
 adapters' `api`, and no JSON), not
@@ -251,7 +254,7 @@ the driving ports and the kernel types they name.
 | Module | Status | Plan |
 |---|---|---|
 | `domain/kernel`, `domain/story`, `fixtures/system-d6` | built at `e226e90` | slices 1 to 15, [sections 15 to 21](engine-slices.md#15-slice-9-in-detail) |
-| `plugins/dnd` | built at `e83597d`, D1 to D12, on `main` since `5765cab` (#235); does not implement `GameSystem` yet | [D&D slices][dslices]; `DndSystem` is D13 ([phase 3][dphase3]) |
+| `plugins/dnd` | built on `claude/kotlin-dnd-rules`, D1 to D26b, D27, D28a and D28b; not on `main`; `DndSystem` implements `GameSystem` (D13) | [D&D slices][dslices]; [phase 3][dphase3] |
 | `domain/run` | built: `run.state` (slice 16), `run.start` (slice 17), `run.turn`: settling (slice 18), answering and the start (slice 19), the system's own turns (slice 20), and `run.log` (slice 21); `api` on `domain/story` | [16][p16] to [21][p21] |
 | `application/port`, `application/usecase` | built in part: playing (slice 22) and saves (slice 23). `application/port` holds `application.port.input` (`play`, `content`, `save`, and `shown`, the views a session carries: U7) and `application.port.output`, `api` on `domain/run`; `application/usecase` holds `application.usecase`, `api` on `application/port`, and the tests of both. Two modules since slice 30's validator round, so that no adapter can depend on the use cases: the adapters depend on `application/port`, and only `app/` modules on `application/usecase`. `Session`'s `standsIn`, `visited` and `scenes` (slice 30) are built, for the bot's report, and its `lines`, `choices`, `party` and `playerDied` (U7), filled through the driven port `SystemView`, and its `endsEarly`, `ending` and `picture` (U2) and `sceneTitle` (U2b), the last three through the driven port's `Presentation`; `application.port.input.picture` (U2) holds `ReadPicture`, `PicturePath` and `Picture`, named by both `play` and `content`; `application.port.input.update` (U6) holds `CheckForUpdate` and `InstallUpdate` with what they give, and the driven ports `ReleaseSource` and `ThisMachine` sit in `application.port.output`; the session layer (Later) is not | [22][p22], [23][p23], [31][p31], [U7][u7] |
 | `adapters/output/content-yaml` | built: `yaml.plugin` (slice 24), the scan of plugin roots and the manifests read from YAML, with snakeyaml-engine-kmp; `yaml.content` (slice 25), a run's content entries read through the rule system's `SystemFiles` into the kernel's `Library`; `yaml.adventure` (slice 26a), an adventure's story files read into its parts, the system's own read through its `StoryFiles`, and put together by the story's `Adventure.of`; `yaml.run` (slice 26b), `YamlContentSource`, the application's `ContentSource`: a run's plugins chosen, a refused choice told, and each adventure that opens set out once at the table its wiring makes, handed all the content of its run and free to refuse it; JVM file access. Slice 33: `Decoded.Read`'s `NotPlayedYet` pieces of entries and of story parts whose rest plays as written, told in `Content.Read.notPlayed`, refusing nothing (a story part the system cannot play at all is refused, and the system's rulebook builder leaves unplayed entries out or refuses the run), and `Content.Read.entries`, by the run's precedence (a manifest's `precedence:` kept, `SystemFiles.rank`). U1: `yaml.adventure`'s cards, read laxly from each `adventure.yaml`, and `yaml.art`, the covers the plugins' `assets/index.json` tag and `FilePictureSource`, the application's `PictureSource`, which reads no file outside the content folder. U2: each scene's title and art kept beside its story as a `Presentation` (`Content.Read.presentations`), handed to the table. It depends on `domain/kernel`, `domain/story` and `application/port` | [24][p24], [25][p25], [26][p26], [33][p33] |
@@ -261,8 +264,9 @@ the driving ports and the kernel types they name.
 | `adapters/input/bot` | built (slice 30): `bot`, `RandomBot`, which plays runs through the application's `StartRun`, `AnswerDecision` and `ReplayRun` and reports them (`Report`, `BotRun`, `Outcome`, `Tested`); `api` on `application/port`; of the application it reads the driving ports alone, and of the domain beside them the kernel's dice for its own. Its `NumberedSeeds` moved to `app/headless` in slice 30's validator round | [30][p30] |
 | `fixtures/system-d6-files` | built: `fixtures.d6.yaml` (slice 27), `D6Files`, d6's `SystemFiles` and `StoryFiles`; `fixtures.d6.save` (slice 28, which took slice 29 whole; on the save adapter's records since slice 32), `D6Records`, d6's `SystemRecords`; `fixtures.d6.view` (U7), `D6View`, d6's `SystemView`, which has no words, sheets or deaths and lists each decision's options plainly; `api` on `fixtures/system-d6`, `adapters/output/content-yaml`, `adapters/output/save` and `application/port`, and `adapters/output/save-json` in its tests only | [27][p27], [28][p28], [U7][u7] |
 | `adapters/input/blackbox` | built (slice 31): `blackbox`, `BlackBox`, which plays a black-box case's `Command`s through the application's `StartRun`, `AnswerDecision`, `SaveRun` and `LoadRun` and gives each as `Played`: the `Screen` with the `Refusal` met, `Stopped`, or `Owed` (listing and deleting saves, the session layer's); `api` on `application/port` | [31][p31] |
-| `app/headless` | built (slice 31): `headless`, the composition root. `installed` is the one generic line that binds a system's eight types (a `YamlContentSource` whose tables are `BoundTable`s with a `JsonSaveFormat` and the system's `SystemView`), `d6Adventures` installs d6 through it, `blackBox` and `botCommandLine` hand the use cases to the drivers, and `main` runs the bot's command line (`./gradlew :app:headless:bot`). Its jvmTest is the black-box runner. It wires d6, a test rule system, so it is a harness that never ships; `app/desktop` reads its `d6Adventures` until D&D plays (U2's shortcut) | [31][p31] |
-| `adapters/output/dnd-files` | planned, the D&D track's: D&D's file and save adapter, `DndFiles` (D&D's `SystemFiles` and `StoryFiles`, D29) and `DndRecords` (D&D's `SystemRecords`) beside it, as d6's `D6Files` and `D6Records` sit in `fixtures/system-d6-files`. It depends on `plugins/dnd`, `adapters/output/content-yaml` and `adapters/output/save`, never on `save-json`; no module under `plugins/` depends on an adapter, so `plugins/dnd` stays on the kernel alone ([32][p32]) | [D&D 5.2][dyaml], [32][p32] |
+| `app/headless` | built (slice 31): `headless`, the composition root. `installed` is the one generic line that binds a system's eight types (a `YamlContentSource` whose tables are `BoundTable`s with a `JsonSaveFormat` and the system's `SystemView`), each run's system, records and view made by a function of the content it read (`Bound`: ready, or refused with issues), so a system put together from its content, as D&D's, is made anew for each run (D30), `d6Adventures` installs d6 through it with the same three for every run, `dndAdventures` installs D&D through it, each run's rulebook assembled from the run's entries (`dnd-files`' `assembled`, refused through its `issues`) and given to `DndSystem`, `DndRecords` and `DndView`, whose `ContentWords` are the run's library's names and heroes (`LibraryWords`) (D30a), `blackBox` and `botCommandLine` hand the use cases to the drivers, and `main` runs the bot's command line (`./gradlew :app:headless:bot`). Its jvmTest is the black-box runner. It wires d6, a test rule system, so it is a harness that never ships; `app/desktop` reads its `d6Adventures` until D&D plays (U2's shortcut) | [31][p31] |
+| `adapters/output/dnd-files` | built in part, the D&D track's: `DndRecords` built (D29c, package `dnd.save`), `DndFiles` built (D29b1a to D29b1d and D29b3, package `dnd.yaml`: classes, subclasses, backgrounds, equipment, features, feats, species, spells, monsters and pregens read into `DndEntry`s, each piece the rules do not play told through `Decoded.Read`, conditions and companions kept by id and told whole as not played; an adventure's effects, predicates, checks and encounters read into D&D's own, a piece the rules do not play told where leaving it off changes nothing the rules work out, and refused at its place where it would, as a part they cannot play at all is); the `Rulebook` put together from a run's entries (D29b2a, package `dnd.rulebook`: `assembled`, giving `Assembled.Built` or `Assembled.Refused` with typed findings, and their `issues` for the table callback D30 wires); D&D's file and save adapter, `DndFiles` (D&D's `SystemFiles` and `StoryFiles`, D29) and `DndRecords` (D&D's `SystemRecords`) beside it, as d6's `D6Files` and `D6Records` sit in `fixtures/system-d6-files`. It depends on `plugins/dnd`, `adapters/output/content-yaml` and `adapters/output/save`, never on `save-json`; no module under `plugins/` depends on an adapter, so `plugins/dnd` stays on the kernel alone ([32][p32]) | [D&D 5.2][dyaml], [32][p32] |
+| `adapters/output/dnd-view` | built in part (D29d1), the D&D track's: `dnd.view`, `DndView`, D&D's `SystemView`, made for a run from its `Rulebook` and the `ContentWords` (`dnd.view.words`) its content names entries and pregens' heroes in, since the rules name nothing: `dnd.view.line`, the line for each shared and D&D event, from the state before it, a foe the party does not see left out; `dnd.view.choice`, each decision's options in words from the typed choices it offers, a full turn in a fight grouped under headings; `dnd.view.sheet`, the party's sheets; and whether the hero died. The small print of each option, and the words of the decisions not yet worded, are owed (D29d2). It depends on `plugins/dnd` and `application/port` only; the composition root (D30) builds it beside the `Rulebook` for each run | [D&D plan][dnd] |
 | `adapters/input/ui-compose` | built in part (U0): `ui.look`, the book's theme over Material 3 (`Palette`, `Sizes`, `Faces` with the Solbera fonts as Compose resources, `bookType`, `BookTheme` with the ripple off, `BookButton` and its `ButtonLook`, `Heading`, `Subheading`, `paper`); `ui.frame`, `Frame` with the leather `TopBar` and its `TextSize`, the screens' `Route`s for the navigation library, the `WidthClass` read from `material3-adaptive`, `Drawer`, `Confirmation` and `About`; `ui.shelf`, the menu's shelf and the setup of a run (U1: `ShelfScreen`, `ShelfHolder`, `Shelf`, `ShelfRoute`, `SetupScreen`, `SetupHolder`, `Setup`, `SetupRoute`); `ui.table`, the game screen (U2: `PlayScreen`, `PlayHolder`, `Play`, `PlayRoute`, `Page`, `Closing`, `Painting`, `ChoiceList`, `NumberKeys`; U3: Save, the autosave after each answer and what came of it, Restart, a run loaded through `Opening.Load`); `ui.saves`, the saved games (U3: `SavesScreen`, `SavesHolder`, `Saves`, `SavesRoute`, `SaveEntry`), and Continue on the shelf (`ShelfScreen.Continuing`); `ui.update`, an update offered over the shelf (U6: `UpdateCases`, `UpdateScreen`, `UpdateHolder`, `UpdateOffer`, `UpdateRoute`); `ui`, `ReRoll`. All of it in `commonMain`, for the JVM and, compiled as a check, Android. `api` on `application/port`; Compose, the navigation library and kotlinx-serialization (its routes, in `ui.frame` alone) are its own | [UI plan][ui], [U0][u0] |
 | `app/desktop` | built (U2): `desktop`, the window (`main`, 1280 by 800, titled Re-roll, asking before it closes over a run not kept, U3) and `Desktop`, the UI's use cases wired over the d6 packs, `FilePictureSource` and `FileSaveStore` in `savesFolder` (U3), each run from `RandomSeeds`; `./gradlew :app:desktop:run`. U6: its installers (Compose's packaging, the d6 packs bundled as its resources) and `updatesOf`, the update use cases over `GitHubReleases` and `ThisComputer`, the application's `ThisMachine`, for an installed copy whose launcher tells its version and a build with the release key. It reads `app/headless`'s `d6Adventures`, a shortcut until D&D plays, so for now it too depends on a fixture through it; the only module with desktop code | [UI plan][ui], [U2][u2] |
 
@@ -333,6 +337,26 @@ flowchart BT
             package_yaml_run --> package_yaml_art
             package_yaml_run --> package_yaml_content
             package_yaml_run --> package_yaml_plugin
+        end
+        subgraph module_adapters_output_dnd_files["The D&D rule system's files and saves — adapters/output/dnd-files"]
+            package_dnd_rulebook["rulebook"]
+            package_dnd_save["save"]
+            package_dnd_yaml["yaml"]
+            package_dnd_rulebook --> package_dnd_yaml
+        end
+        subgraph module_adapters_output_dnd_view["What the D&D rule system shows of its runs — adapters/output/dnd-view"]
+            package_dnd_view["view"]
+            package_dnd_view_choice["view.choice"]
+            package_dnd_view_line["view.line"]
+            package_dnd_view_sheet["view.sheet"]
+            package_dnd_view_words["view.words"]
+            package_dnd_view --> package_dnd_view_choice
+            package_dnd_view --> package_dnd_view_line
+            package_dnd_view --> package_dnd_view_sheet
+            package_dnd_view --> package_dnd_view_words
+            package_dnd_view_choice --> package_dnd_view_words
+            package_dnd_view_line --> package_dnd_view_words
+            package_dnd_view_sheet --> package_dnd_view_words
         end
         subgraph module_adapters_output_github_releases["The game's releases on GitHub, for updates — adapters/output/github-releases"]
             package_github_release["release"]
@@ -472,51 +496,138 @@ flowchart BT
             package_dnd_ability["ability"]
             package_dnd_action["action"]
             package_dnd_character["character"]
+            package_dnd_check["check"]
             package_dnd_condition["condition"]
             package_dnd_creature["creature"]
             package_dnd_damage["damage"]
             package_dnd_dice["dice"]
             package_dnd_difficulty["difficulty"]
+            package_dnd_encounter["encounter"]
             package_dnd_equipment["equipment"]
             package_dnd_feature["feature"]
+            package_dnd_fog["fog"]
             package_dnd_formula["formula"]
             package_dnd_grid["grid"]
+            package_dnd_grid_area["grid.area"]
+            package_dnd_grid_battlemap["grid.battlemap"]
+            package_dnd_grid_ground["grid.ground"]
             package_dnd_health["health"]
             package_dnd_monster["monster"]
             package_dnd_progression["progression"]
+            package_dnd_rest["rest"]
+            package_dnd_shop["shop"]
+            package_dnd_sight["sight"]
             package_dnd_spellcasting["spellcasting"]
             package_dnd_state["state"]
+            package_dnd_system["system"]
             package_dnd_treasure["treasure"]
             package_dnd_action --> package_dnd_damage
             package_dnd_action --> package_dnd_spellcasting
             package_dnd_character --> package_dnd_ability
             package_dnd_character --> package_dnd_action
+            package_dnd_character --> package_dnd_damage
             package_dnd_character --> package_dnd_dice
             package_dnd_character --> package_dnd_equipment
             package_dnd_character --> package_dnd_feature
+            package_dnd_character --> package_dnd_formula
             package_dnd_character --> package_dnd_progression
             package_dnd_character --> package_dnd_spellcasting
+            package_dnd_check --> package_dnd_ability
             package_dnd_creature --> package_dnd_ability
             package_dnd_creature --> package_dnd_action
             package_dnd_creature --> package_dnd_formula
+            package_dnd_creature --> package_dnd_grid_ground
             package_dnd_damage --> package_dnd_formula
+            package_dnd_encounter --> package_dnd_grid_battlemap
+            package_dnd_encounter --> package_dnd_treasure
             package_dnd_equipment --> package_dnd_ability
             package_dnd_equipment --> package_dnd_damage
             package_dnd_equipment --> package_dnd_dice
             package_dnd_equipment --> package_dnd_formula
+            package_dnd_equipment --> package_dnd_treasure
+            package_dnd_feature --> package_dnd_ability
+            package_dnd_feature --> package_dnd_action
+            package_dnd_feature --> package_dnd_damage
+            package_dnd_feature --> package_dnd_dice
+            package_dnd_feature --> package_dnd_equipment
+            package_dnd_feature --> package_dnd_formula
+            package_dnd_feature --> package_dnd_rest
+            package_dnd_feature --> package_dnd_spellcasting
+            package_dnd_fog --> package_dnd_grid
+            package_dnd_fog --> package_dnd_grid_ground
+            package_dnd_fog --> package_dnd_sight
+            package_dnd_fog --> package_dnd_state
             package_dnd_formula --> package_dnd_ability
             package_dnd_formula --> package_dnd_dice
+            package_dnd_grid_area --> package_dnd_grid
+            package_dnd_grid_battlemap --> package_dnd_grid
+            package_dnd_grid_battlemap --> package_dnd_grid_ground
+            package_dnd_grid_ground --> package_dnd_grid
+            package_dnd_health --> package_dnd_dice
             package_dnd_monster --> package_dnd_ability
             package_dnd_monster --> package_dnd_action
             package_dnd_monster --> package_dnd_creature
+            package_dnd_monster --> package_dnd_damage
+            package_dnd_monster --> package_dnd_dice
+            package_dnd_shop --> package_dnd_equipment
+            package_dnd_shop --> package_dnd_treasure
+            package_dnd_sight --> package_dnd_condition
+            package_dnd_sight --> package_dnd_creature
+            package_dnd_sight --> package_dnd_grid
+            package_dnd_sight --> package_dnd_grid_ground
+            package_dnd_sight --> package_dnd_state
+            package_dnd_spellcasting --> package_dnd_ability
+            package_dnd_spellcasting --> package_dnd_condition
             package_dnd_spellcasting --> package_dnd_damage
             package_dnd_spellcasting --> package_dnd_dice
             package_dnd_spellcasting --> package_dnd_formula
             package_dnd_spellcasting --> package_dnd_progression
+            package_dnd_state --> package_dnd_ability
+            package_dnd_state --> package_dnd_action
+            package_dnd_state --> package_dnd_character
+            package_dnd_state --> package_dnd_check
             package_dnd_state --> package_dnd_condition
+            package_dnd_state --> package_dnd_damage
             package_dnd_state --> package_dnd_dice
+            package_dnd_state --> package_dnd_difficulty
+            package_dnd_state --> package_dnd_encounter
+            package_dnd_state --> package_dnd_feature
+            package_dnd_state --> package_dnd_grid
+            package_dnd_state --> package_dnd_grid_battlemap
+            package_dnd_state --> package_dnd_grid_ground
             package_dnd_state --> package_dnd_health
+            package_dnd_state --> package_dnd_monster
+            package_dnd_state --> package_dnd_progression
+            package_dnd_state --> package_dnd_rest
+            package_dnd_state --> package_dnd_shop
+            package_dnd_state --> package_dnd_spellcasting
             package_dnd_state --> package_dnd_treasure
+            package_dnd_system --> package_dnd_ability
+            package_dnd_system --> package_dnd_action
+            package_dnd_system --> package_dnd_character
+            package_dnd_system --> package_dnd_check
+            package_dnd_system --> package_dnd_condition
+            package_dnd_system --> package_dnd_creature
+            package_dnd_system --> package_dnd_damage
+            package_dnd_system --> package_dnd_dice
+            package_dnd_system --> package_dnd_difficulty
+            package_dnd_system --> package_dnd_encounter
+            package_dnd_system --> package_dnd_equipment
+            package_dnd_system --> package_dnd_feature
+            package_dnd_system --> package_dnd_fog
+            package_dnd_system --> package_dnd_formula
+            package_dnd_system --> package_dnd_grid
+            package_dnd_system --> package_dnd_grid_battlemap
+            package_dnd_system --> package_dnd_grid_ground
+            package_dnd_system --> package_dnd_health
+            package_dnd_system --> package_dnd_monster
+            package_dnd_system --> package_dnd_progression
+            package_dnd_system --> package_dnd_rest
+            package_dnd_system --> package_dnd_shop
+            package_dnd_system --> package_dnd_sight
+            package_dnd_system --> package_dnd_spellcasting
+            package_dnd_system --> package_dnd_state
+            package_dnd_system --> package_dnd_treasure
         end
     end
     module_adapters_input_blackbox --> module_application_port
@@ -533,6 +644,15 @@ flowchart BT
     module_adapters_output_content_yaml --> module_application_port
     module_adapters_output_content_yaml --> module_domain_kernel
     module_adapters_output_content_yaml --> module_domain_story
+    module_adapters_output_dnd_files --> module_adapters_output_content_yaml
+    module_adapters_output_dnd_files --> module_adapters_output_save
+    module_adapters_output_dnd_files --> module_domain_kernel
+    module_adapters_output_dnd_files --> module_domain_story
+    module_adapters_output_dnd_files --> module_plugins_dnd
+    module_adapters_output_dnd_view --> module_application_port
+    module_adapters_output_dnd_view --> module_domain_kernel
+    module_adapters_output_dnd_view --> module_domain_run
+    module_adapters_output_dnd_view --> module_plugins_dnd
     module_adapters_output_github_releases --> module_application_port
     module_adapters_output_github_releases --> module_domain_kernel
     module_adapters_output_save --> module_application_port
@@ -555,14 +675,18 @@ flowchart BT
     module_app_headless --> module_adapters_input_blackbox
     module_app_headless --> module_adapters_input_bot
     module_app_headless --> module_adapters_output_content_yaml
+    module_app_headless --> module_adapters_output_dnd_files
+    module_app_headless --> module_adapters_output_dnd_view
     module_app_headless --> module_adapters_output_save
     module_app_headless --> module_adapters_output_save_json
     module_app_headless --> module_application_port
     module_app_headless --> module_application_usecase
     module_app_headless --> module_domain_kernel
     module_app_headless --> module_domain_run
+    module_app_headless --> module_domain_story
     module_app_headless --> module_fixtures_system_d6
     module_app_headless --> module_fixtures_system_d6_files
+    module_app_headless --> module_plugins_dnd
     module_application_port --> module_domain_kernel
     module_application_port --> module_domain_run
     module_application_port --> module_domain_story
@@ -706,28 +830,38 @@ Two packages, neither reading the other. `fixtures.d6.yaml`: `D6Files`, the one 
 (slice 28, slice 32): `D6Records`, d6's `SystemRecords`. It imports `fixtures.d6`, `save.record`, `save.system`,
 `kernel.actor`, `kernel.content`, `kernel.encounter` and `kernel.plugin`, and no JSON.
 
-### 3.5 `plugins/dnd`: packages (built, `e83597d`)
+### 3.5 `plugins/dnd`: packages (built on `claude/kotlin-dnd-rules`, D19c, D21a, D21c, D21d, D22, D23, D24a and D28a)
 
 ```mermaid
 flowchart BT
     dnd_ability["dnd.ability<br/>package · built<br/>abilities, scores, skills"]
-    dnd_dice["dnd.dice<br/>package · built<br/>dice expressions, the d20 roll, advantage"]
+    dnd_dice["dnd.dice<br/>package · built<br/>dice expressions, the d20 roll and its faces, advantage"]
     dnd_formula["dnd.formula<br/>package · built<br/>formulas and amounts"]
     dnd_damage["dnd.damage<br/>package · built<br/>damage, its types, what a creature does with it"]
     dnd_progression["dnd.progression<br/>package · built<br/>level and XP"]
     dnd_spellcasting["dnd.spellcasting<br/>package · built<br/>spells, slots, cantrip tiers"]
     dnd_action["dnd.action<br/>package · built<br/>attacks and known actions"]
-    dnd_equipment["dnd.equipment<br/>package · built<br/>weapons, armour, shields, Armor Class"]
-    dnd_feature["dnd.feature<br/>package · built<br/>features, feats, passives"]
-    dnd_character["dnd.character<br/>package · built<br/>classes, species, backgrounds, a build"]
-    dnd_creature["dnd.creature<br/>package · built<br/>a creature's statistics"]
+    dnd_equipment["dnd.equipment<br/>package · built<br/>weapons, armour, shields, Armor Class, items"]
+    dnd_feature["dnd.feature<br/>package · built<br/>features, feats, passives, uses"]
+    dnd_character["dnd.character<br/>package · built<br/>classes, subclasses, species, backgrounds, a build"]
+    dnd_creature["dnd.creature<br/>package · built<br/>a creature's statistics and senses"]
     dnd_monster["dnd.monster<br/>package · built<br/>monsters and multiattack"]
-    dnd_grid["dnd.grid<br/>package · built<br/>squares, the battlemap, cover, areas"]
+    dnd_grid["dnd.grid<br/>package · built<br/>squares, the grid's size, directions"]
+    dnd_grid_ground["dnd.grid.ground<br/>package · built<br/>walls, terrain, reach, cover, light, the long jump"]
+    dnd_grid_area["dnd.grid.area<br/>package · built<br/>areas of effect"]
+    dnd_grid_battlemap["dnd.grid.battlemap<br/>package · built<br/>the battle map, its picture, placement"]
+    dnd_sight["dnd.sight<br/>package · built<br/>what stands between creatures, light, who sees whom; SensesOf"]
+    dnd_fog["dnd.fog<br/>package · built<br/>the fog of war: what the party sees, the foes it knows of"]
     dnd_condition["dnd.condition<br/>package · built<br/>conditions"]
     dnd_health["dnd.health<br/>package · built<br/>wounds and death saves"]
     dnd_treasure["dnd.treasure<br/>package · built<br/>coins"]
+    dnd_shop["dnd.shop<br/>package · built<br/>a merchant's stock and prices"]
+    dnd_rest["dnd.rest<br/>package · built<br/>short and long rests"]
     dnd_difficulty["dnd.difficulty<br/>package · built<br/>the difficulty setting"]
-    dnd_state["dnd.state<br/>package · built<br/>DndState, actors, DndEvent, active effects"]
+    dnd_check["dnd.check<br/>package · built<br/>a scene's check and its DC"]
+    dnd_encounter["dnd.encounter<br/>package · built<br/>an adventure's fight: its monsters, map and loot"]
+    dnd_state["dnd.state<br/>package · built<br/>DndState, actors, DndEvent, active effects, attack outcomes"]
+    dnd_system["dnd.system<br/>package · built<br/>DndSystem, its Rulebook, frames, effects, predicates, attacks and hits, treasure, potions, shops, rests"]
 
     dnd_action --> dnd_damage
     dnd_action --> dnd_spellcasting
@@ -736,45 +870,122 @@ flowchart BT
     dnd_character --> dnd_dice
     dnd_character --> dnd_equipment
     dnd_character --> dnd_feature
+    dnd_character --> dnd_formula
     dnd_character --> dnd_progression
     dnd_character --> dnd_spellcasting
+    dnd_check --> dnd_ability
+    dnd_encounter --> dnd_grid_battlemap
+    dnd_encounter --> dnd_treasure
     dnd_creature --> dnd_ability
     dnd_creature --> dnd_action
     dnd_creature --> dnd_formula
+    dnd_creature --> dnd_grid_ground
     dnd_damage --> dnd_formula
     dnd_equipment --> dnd_ability
     dnd_equipment --> dnd_damage
     dnd_equipment --> dnd_dice
     dnd_equipment --> dnd_formula
+    dnd_equipment --> dnd_treasure
+    dnd_feature --> dnd_ability
+    dnd_feature --> dnd_action
+    dnd_feature --> dnd_dice
+    dnd_feature --> dnd_equipment
+    dnd_feature --> dnd_formula
+    dnd_feature --> dnd_rest
+    dnd_feature --> dnd_spellcasting
     dnd_formula --> dnd_ability
     dnd_formula --> dnd_dice
+    dnd_fog --> dnd_grid
+    dnd_fog --> dnd_grid_ground
+    dnd_fog --> dnd_sight
+    dnd_fog --> dnd_state
+    dnd_grid_area --> dnd_grid
+    dnd_grid_battlemap --> dnd_grid
+    dnd_grid_battlemap --> dnd_grid_ground
+    dnd_grid_ground --> dnd_grid
+    dnd_health --> dnd_dice
     dnd_monster --> dnd_ability
     dnd_monster --> dnd_action
     dnd_monster --> dnd_creature
+    dnd_monster --> dnd_damage
+    dnd_monster --> dnd_dice
+    dnd_shop --> dnd_equipment
+    dnd_shop --> dnd_treasure
+    dnd_sight --> dnd_condition
+    dnd_sight --> dnd_creature
+    dnd_sight --> dnd_grid
+    dnd_sight --> dnd_grid_ground
+    dnd_sight --> dnd_state
+    dnd_spellcasting --> dnd_ability
+    dnd_spellcasting --> dnd_condition
     dnd_spellcasting --> dnd_damage
     dnd_spellcasting --> dnd_dice
     dnd_spellcasting --> dnd_formula
     dnd_spellcasting --> dnd_progression
+    dnd_state --> dnd_ability
+    dnd_state --> dnd_action
+    dnd_state --> dnd_character
+    dnd_state --> dnd_check
     dnd_state --> dnd_condition
     dnd_state --> dnd_dice
+    dnd_state --> dnd_difficulty
+    dnd_state --> dnd_encounter
+    dnd_state --> dnd_feature
+    dnd_state --> dnd_grid
+    dnd_state --> dnd_grid_battlemap
+    dnd_state --> dnd_grid_ground
     dnd_state --> dnd_health
+    dnd_state --> dnd_monster
+    dnd_state --> dnd_rest
+    dnd_state --> dnd_shop
     dnd_state --> dnd_treasure
+    dnd_system --> dnd_ability
+    dnd_system --> dnd_action
+    dnd_system --> dnd_character
+    dnd_system --> dnd_check
+    dnd_system --> dnd_condition
+    dnd_system --> dnd_creature
+    dnd_system --> dnd_damage
+    dnd_system --> dnd_dice
+    dnd_system --> dnd_difficulty
+    dnd_system --> dnd_encounter
+    dnd_system --> dnd_equipment
+    dnd_system --> dnd_feature
+    dnd_system --> dnd_formula
+    dnd_system --> dnd_fog
+    dnd_system --> dnd_grid
+    dnd_system --> dnd_grid_battlemap
+    dnd_system --> dnd_grid_ground
+    dnd_system --> dnd_health
+    dnd_system --> dnd_monster
+    dnd_system --> dnd_rest
+    dnd_system --> dnd_shop
+    dnd_system --> dnd_sight
+    dnd_system --> dnd_spellcasting
+    dnd_system --> dnd_state
+    dnd_system --> dnd_treasure
 ```
 
-What each D&D package imports from the kernel (built, `e83597d`); packages not listed import nothing from it:
+What each D&D package imports from the kernel (built, D19c, D22 and D23); packages not listed import nothing from it:
 
 | Package | Kernel packages it imports |
 |---|---|
-| `dnd.action`, `dnd.character`, `dnd.creature`, `dnd.feature`, `dnd.spellcasting` | `kernel.content` |
+| `dnd.action`, `dnd.character`, `dnd.creature`, `dnd.feature`, `dnd.monster`, `dnd.spellcasting` | `kernel.content` |
 | `dnd.dice` | `kernel.dice` |
 | `dnd.formula` | `kernel.content`, `kernel.dice` |
-| `dnd.grid` | `kernel.actor` |
-| `dnd.state` | `kernel.actor`, `kernel.content`, `kernel.event`, `kernel.system` |
+| `dnd.fog`, `dnd.grid.battlemap`, `dnd.sight` | `kernel.actor` |
+| `dnd.check` | `kernel.check` |
+| `dnd.encounter` | `kernel.content`, `kernel.encounter` |
+| `dnd.shop` | `kernel.content` |
+| `dnd.state` | `kernel.actor`, `kernel.content`, `kernel.encounter`, `kernel.event`, `kernel.system` |
+| `dnd.system` | `kernel.actor`, `kernel.check`, `kernel.content`, `kernel.decision`, `kernel.dice`, `kernel.encounter`, `kernel.event`, `kernel.frame`, `kernel.plugin`, `kernel.system`, `kernel.version` |
 
-`DndState` implements `SystemState` and `DndEvent` implements `SystemEvent`; nothing in the module implements
-`GameSystem` yet. The D&D plan's package list ([section 3][dslices]: `ability`, `dice`, `damage`, `grid`, `content`,
-`character`, `creature`, `state`, `combat`, `system`) is a target: `content`, `combat` and `system` do not exist yet,
-and eleven packages that it does not list do.
+`DndSystem` in `dnd.system` implements `GameSystem`, binding all eight of its own: `DndState`, `DndCheck`,
+`DndEncounter`, `DndFrame`, `DndEffect`, `DndPredicate`, `DndEvent` and `DndResume`. It is built for one run from that
+run's `Rulebook` (the S4 shape of the [D&D plan][dslices]). The plan's package list (`ability`, `dice`, `damage`,
+`grid`, `content`, `character`, `creature`, `state`, `combat`, `system`) is a target: `content` and `combat` do not
+exist yet (a fight in progress is `Combat` in `dnd.state`, part of the state aggregate), and seventeen packages and
+three subpackages of `grid` that it does not list do.
 
 ### 3.6 `domain/run`, `application/port` and `application/usecase`: packages (built, slices 22 and 23), and the planned packages
 
@@ -969,7 +1180,7 @@ repeat it. Each package's line names the packages it refers to; the last line na
 
 <!-- generated: baseline -->
 ```text
-modules: adapters/input/blackbox, adapters/input/bot, adapters/input/ui-compose, adapters/output/content-yaml, adapters/output/github-releases, adapters/output/save, adapters/output/save-json, app/desktop, app/headless, application/port, application/usecase, domain/kernel, domain/run, domain/story, fixtures/system-d6, fixtures/system-d6-files, plugins/dnd
+modules: adapters/input/blackbox, adapters/input/bot, adapters/input/ui-compose, adapters/output/content-yaml, adapters/output/dnd-files, adapters/output/dnd-view, adapters/output/github-releases, adapters/output/save, adapters/output/save-json, app/desktop, app/headless, application/port, application/usecase, domain/kernel, domain/run, domain/story, fixtures/system-d6, fixtures/system-d6-files, plugins/dnd
 module: adapters/input/blackbox -> application/port
 module: adapters/input/blackbox -> domain/kernel
 module: adapters/input/blackbox -> domain/run
@@ -984,6 +1195,15 @@ module: adapters/input/ui-compose -> domain/story
 module: adapters/output/content-yaml -> application/port
 module: adapters/output/content-yaml -> domain/kernel
 module: adapters/output/content-yaml -> domain/story
+module: adapters/output/dnd-files -> adapters/output/content-yaml
+module: adapters/output/dnd-files -> adapters/output/save
+module: adapters/output/dnd-files -> domain/kernel
+module: adapters/output/dnd-files -> domain/story
+module: adapters/output/dnd-files -> plugins/dnd
+module: adapters/output/dnd-view -> application/port
+module: adapters/output/dnd-view -> domain/kernel
+module: adapters/output/dnd-view -> domain/run
+module: adapters/output/dnd-view -> plugins/dnd
 module: adapters/output/github-releases -> application/port
 module: adapters/output/github-releases -> domain/kernel
 module: adapters/output/save -> application/port
@@ -1006,14 +1226,18 @@ module: app/desktop -> domain/run
 module: app/headless -> adapters/input/blackbox
 module: app/headless -> adapters/input/bot
 module: app/headless -> adapters/output/content-yaml
+module: app/headless -> adapters/output/dnd-files
+module: app/headless -> adapters/output/dnd-view
 module: app/headless -> adapters/output/save
 module: app/headless -> adapters/output/save-json
 module: app/headless -> application/port
 module: app/headless -> application/usecase
 module: app/headless -> domain/kernel
 module: app/headless -> domain/run
+module: app/headless -> domain/story
 module: app/headless -> fixtures/system-d6
 module: app/headless -> fixtures/system-d6-files
+module: app/headless -> plugins/dnd
 module: application/port -> domain/kernel
 module: application/port -> domain/run
 module: application/port -> domain/story
@@ -1035,7 +1259,8 @@ module: plugins/dnd -> domain/kernel
 application.port.input.content -> application.port.input.picture, application.port.input.play, kernel.content,
                                   kernel.decision, kernel.plugin, kernel.system
 application.port.input.play -> application.port.input.picture, application.port.input.shown, kernel.decision,
-                               kernel.plugin, kernel.system, run.log, run.start, run.turn, story.scene, story.state
+                               kernel.dice, kernel.plugin, kernel.system, run.log, run.start, run.turn, story.scene,
+                               story.state
 application.port.input.save -> application.port.input.content, application.port.input.picture,
                                application.port.input.play, kernel.content, kernel.plugin
 application.port.input.shown -> kernel.actor, kernel.decision
@@ -1046,30 +1271,67 @@ application.port.output -> application.port.input.content, application.port.inpu
                            kernel.version, run.log, run.start, run.turn, story.scene
 application.usecase -> application.port.input.content, application.port.input.picture, application.port.input.play,
                        application.port.input.save, application.port.input.shown, application.port.input.update,
-                       application.port.output, kernel.check, kernel.decision, kernel.encounter, kernel.event,
-                       kernel.frame, kernel.plugin, kernel.system, run.log, run.start, run.state, run.turn, story.scene,
-                       story.state
+                       application.port.output, kernel.check, kernel.decision, kernel.dice, kernel.encounter,
+                       kernel.event, kernel.frame, kernel.plugin, kernel.system, run.log, run.start, run.state, run.turn,
+                       story.adventure, story.scene, story.state
 blackbox -> application.port.input.content, application.port.input.play, application.port.input.save,
             application.port.input.shown, kernel.actor, kernel.decision, kernel.plugin, kernel.system, run.start,
             story.state
-bot -> application.port.input.content, application.port.input.play, kernel.content, kernel.dice, kernel.plugin,
-       run.start, run.turn, story.scene, story.state
+bot -> application.port.input.content, application.port.input.play, kernel.content, kernel.decision, kernel.dice,
+       kernel.plugin, kernel.system, run.start, run.turn, story.scene, story.state
 desktop -> application.port.input.update, application.port.output, application.usecase, github.release, headless,
            json.store, kernel.version, run.start, ui, ui.frame, ui.look, ui.table, ui.update, yaml.art
 dnd.action -> dnd.damage, dnd.spellcasting, kernel.content
-dnd.character -> dnd.ability, dnd.action, dnd.dice, dnd.equipment, dnd.feature, dnd.progression, dnd.spellcasting,
-                 kernel.content
-dnd.creature -> dnd.ability, dnd.action, dnd.formula, kernel.content
+dnd.character -> dnd.ability, dnd.action, dnd.damage, dnd.dice, dnd.equipment, dnd.feature, dnd.formula, dnd.progression,
+                 dnd.spellcasting, kernel.content
+dnd.check -> dnd.ability, kernel.check
+dnd.creature -> dnd.ability, dnd.action, dnd.formula, dnd.grid.ground, kernel.content
 dnd.damage -> dnd.formula
 dnd.dice -> kernel.dice
-dnd.equipment -> dnd.ability, dnd.damage, dnd.dice, dnd.formula
-dnd.feature -> kernel.content
+dnd.encounter -> dnd.grid.battlemap, dnd.treasure, kernel.content, kernel.encounter
+dnd.equipment -> dnd.ability, dnd.damage, dnd.dice, dnd.formula, dnd.treasure
+dnd.feature -> dnd.ability, dnd.action, dnd.damage, dnd.dice, dnd.equipment, dnd.formula, dnd.rest, dnd.spellcasting,
+               kernel.content
+dnd.fog -> dnd.grid, dnd.grid.ground, dnd.sight, dnd.state, kernel.actor
 dnd.formula -> dnd.ability, dnd.dice, kernel.content, kernel.dice
-dnd.grid -> kernel.actor
-dnd.monster -> dnd.ability, dnd.action, dnd.creature
-dnd.spellcasting -> dnd.damage, dnd.dice, dnd.formula, dnd.progression, kernel.content
-dnd.state -> dnd.condition, dnd.dice, dnd.health, dnd.treasure, kernel.actor, kernel.content, kernel.event,
-             kernel.system
+dnd.grid.area -> dnd.grid
+dnd.grid.battlemap -> dnd.grid, dnd.grid.ground, kernel.actor
+dnd.grid.ground -> dnd.grid
+dnd.health -> dnd.dice
+dnd.monster -> dnd.ability, dnd.action, dnd.creature, dnd.damage, dnd.dice, kernel.content
+dnd.rulebook -> dnd.ability, dnd.character, dnd.check, dnd.encounter, dnd.equipment, dnd.feature, dnd.formula,
+                dnd.monster, dnd.progression, dnd.spellcasting, dnd.system, dnd.yaml, kernel.content, kernel.plugin,
+                story.adventure
+dnd.save -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.damage, dnd.dice, dnd.difficulty,
+            dnd.encounter, dnd.feature, dnd.grid, dnd.grid.battlemap, dnd.grid.ground, dnd.health, dnd.monster,
+            dnd.progression, dnd.rest, dnd.shop, dnd.spellcasting, dnd.state, dnd.system, dnd.treasure, kernel.actor,
+            kernel.content, kernel.encounter, kernel.plugin, save.record, save.system
+dnd.shop -> dnd.equipment, dnd.treasure, kernel.content
+dnd.sight -> dnd.condition, dnd.creature, dnd.grid, dnd.grid.ground, dnd.state, kernel.actor
+dnd.spellcasting -> dnd.ability, dnd.condition, dnd.damage, dnd.dice, dnd.formula, dnd.progression, kernel.content
+dnd.state -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.damage, dnd.dice, dnd.difficulty,
+             dnd.encounter, dnd.feature, dnd.grid, dnd.grid.battlemap, dnd.grid.ground, dnd.health, dnd.monster,
+             dnd.progression, dnd.rest, dnd.shop, dnd.spellcasting, dnd.treasure, kernel.actor, kernel.content,
+             kernel.encounter, kernel.event, kernel.system
+dnd.system -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.creature, dnd.damage, dnd.dice,
+              dnd.difficulty, dnd.encounter, dnd.equipment, dnd.feature, dnd.fog, dnd.formula, dnd.grid,
+              dnd.grid.battlemap, dnd.grid.ground, dnd.health, dnd.monster, dnd.progression, dnd.rest, dnd.shop,
+              dnd.sight, dnd.spellcasting, dnd.state, dnd.treasure, kernel.actor, kernel.check, kernel.content,
+              kernel.decision, kernel.dice, kernel.encounter, kernel.event, kernel.frame, kernel.plugin, kernel.system,
+              kernel.version
+dnd.view -> application.port.input.shown, application.port.output, dnd.state, dnd.system, dnd.view.choice, dnd.view.line,
+            dnd.view.sheet, dnd.view.words, kernel.actor, kernel.event, run.turn
+dnd.view.choice -> application.port.input.shown, dnd.ability, dnd.action, dnd.character, dnd.damage, dnd.dice,
+                   dnd.feature, dnd.formula, dnd.spellcasting, dnd.state, dnd.system, dnd.view.words, kernel.actor,
+                   kernel.decision, run.turn
+dnd.view.line -> dnd.state, dnd.system, dnd.view.words, kernel.actor, kernel.encounter, kernel.event
+dnd.view.sheet -> application.port.input.shown, dnd.character, dnd.state, dnd.system, dnd.view.words, kernel.actor
+dnd.view.words -> dnd.ability, dnd.action, dnd.character, dnd.condition, dnd.damage, dnd.fog, dnd.state, dnd.system,
+                  dnd.treasure, kernel.actor, kernel.content
+dnd.yaml -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.damage, dnd.dice, dnd.encounter,
+            dnd.equipment, dnd.feature, dnd.formula, dnd.grid, dnd.grid.battlemap, dnd.monster, dnd.progression,
+            dnd.rest, dnd.shop, dnd.spellcasting, dnd.state, dnd.system, dnd.treasure, kernel.content, kernel.encounter,
+            kernel.plugin, yaml.adventure, yaml.content, yaml.plugin
 fixtures.d6 -> kernel.actor, kernel.check, kernel.content, kernel.decision, kernel.dice, kernel.encounter, kernel.event,
                kernel.frame, kernel.plugin, kernel.system, kernel.version
 fixtures.d6.save -> fixtures.d6, kernel.actor, kernel.content, kernel.encounter, kernel.plugin, save.record, save.system
@@ -1077,10 +1339,11 @@ fixtures.d6.view -> application.port.input.shown, application.port.output, fixtu
                     run.turn
 fixtures.d6.yaml -> fixtures.d6, kernel.content, kernel.encounter, yaml.adventure, yaml.content, yaml.plugin
 github.release -> application.port.input.update, application.port.output, kernel.version
-headless -> application.port.output, application.usecase, blackbox, bot, fixtures.d6, fixtures.d6.save, fixtures.d6.view,
+headless -> application.port.output, application.usecase, blackbox, bot, dnd.character, dnd.rulebook, dnd.save,
+            dnd.system, dnd.view, dnd.view.words, dnd.yaml, fixtures.d6, fixtures.d6.save, fixtures.d6.view,
             fixtures.d6.yaml, json.save, json.store, kernel.check, kernel.content, kernel.decision, kernel.encounter,
-            kernel.event, kernel.frame, kernel.system, run.start, run.state, save.system, yaml.adventure, yaml.content,
-            yaml.run
+            kernel.event, kernel.frame, kernel.library, kernel.plugin, kernel.system, run.start, save.system,
+            story.adventure, yaml.adventure, yaml.content, yaml.run
 json.save -> application.port.input.play, application.port.output, kernel.decision, kernel.event, kernel.frame,
              kernel.system, run.log, save.record, save.run, save.system
 json.store -> application.port.input.picture, application.port.input.play, application.port.input.save,
@@ -1138,8 +1401,8 @@ yaml.plugin -> kernel.content, kernel.plugin, kernel.version
 yaml.run -> application.port.input.content, application.port.input.play, application.port.output, kernel.check,
             kernel.content, kernel.encounter, kernel.plugin, kernel.selection, kernel.system, story.adventure,
             yaml.adventure, yaml.art, yaml.content, yaml.plugin
-application.port.input.picture, dnd.ability, dnd.condition, dnd.difficulty, dnd.health, dnd.progression, dnd.treasure,
-kernel.actor, kernel.dice, kernel.frame, kernel.version, ui.look -> (none)
+application.port.input.picture, dnd.ability, dnd.condition, dnd.difficulty, dnd.grid, dnd.progression, dnd.rest,
+dnd.treasure, kernel.actor, kernel.dice, kernel.frame, kernel.version, ui.look -> (none)
 ```
 <!-- end generated: baseline -->
 
@@ -1279,14 +1542,14 @@ Driven side:
 | `PictureSource` (`read`) | driven port, `port.output` | `FilePictureSource` in `adapters/output/content-yaml` (built, U1): a picture's bytes at a `PicturePath` under the content folder, or `Missing` for a file that is not there, is a folder, or lies outside the folder through a link | built | [U1][u1] |
 | `SeedSource` | driven port, `port.output` | `NumberedSeeds` in `app/headless` (built, 30; moved from `adapters/input/bot` in its validator round): `<prefix>-0`, `<prefix>-1`, …, handed to `StartRunService` by the composition root, a fresh one for each adventure the bot plays; a random one is Later | built | [22][p22], [30][p30], [Later][s145] |
 | `SaveFormat` (typed) | driven port, `port.output`, held by the `BoundTable` | `JsonSaveFormat` in `adapters/output/save-json` (built, 28; JSON only since 32), encoding the records `StoredSaves` lays out with the rule system's `SystemRecords`; reading gives the save or the `SaveFlaw` that leaves the text unreadable | built | [23][p23], [28][p28] |
-| `SystemView` (typed: `line`, `choices`, `party`, `playerDied`) | driven port, `port.output`, held by the `BoundTable` | `D6View` in `fixtures/system-d6-files` (built, U7), which shows nothing of d6's own; D&D's `DndView` in `adapters/output/dnd-view`, owed by the D&D track. What it gives is plain data of `port.input.shown`, which `Session` carries to the UI and the black box | built | [U7][u7] |
+| `SystemView` (typed: `line`, `choices`, `party`, `playerDied`) | driven port, `port.output`, held by the `BoundTable` | `D6View` in `fixtures/system-d6-files` (built, U7), which shows nothing of d6's own; D&D's `DndView` in `adapters/output/dnd-view` (built in part, D29d1). What it gives is plain data of `port.input.shown`, which `Session` carries to the UI and the black box | built | [U7][u7] |
 | `SaveStore` | driven port, `port.output` | `FileSaveStore` in `adapters/output/save-json` (built, 28, JVM): a folder for each adventure, a file for each save, replaced whole, its card beside it in a `.card` file, listed and deleted (U3) | built | [23][p23], [28][p28] |
 | `ReleaseSource` (`latest`, `download`) | driven port, `port.output` | `GitHubReleases` in `adapters/output/github-releases` (built, U6): the newest release's `latest.json`, `Latest.Found` only once its Ed25519 signature is the release key's, else `Latest.Failed`; an installer's bytes `Downloaded.Signed` only when their SHA-256 and size are the ones listed, else `Tampered` or `Failed` | built | [U6 in detail][u6] |
 | `ThisMachine` (`version`, `platform`, `handOver`) | driven port, `port.output` | `ThisComputer` in `app/desktop` (built, U6): the version the launcher tells, the `Platform` from the system's name and processor (a DEB where `dpkg` is), and an update's installer handed over written to a new owner-only folder, named for its version (the next launch sweeping what earlier ones left), and opened with `open`, `msiexec /i` or `xdg-open` | built | [U6 in detail][u6] |
 | `GameSystem` | plugin port (kernel seam) | `D6System` (built); `DndSystem` (D13) | built | [14.2][s142], [D&D 2][dseam] |
 | `Rules` | the story's port to the rule system | `SystemRules` (internal to `run.turn`) | built | [18][p18] |
 | `SystemFiles` (`entry(folder, item)`) | typed seam of the YAML adapter, `yaml.content`; the folders and the kind of id each holds are `SystemDefinition.contentKinds` | `D6Files` (built, 27); D&D's `DndFiles` in `adapters/output/dnd-files` (D29); the adapter tests' `CardFiles`, `D6Entries` | built (25) | [25][p25], [27][p27], [D&D 5.2][dyaml] |
-| `StoryFiles` (`effect(name, args)`, `predicate(name, args)`, `check`, `encounter`) | typed seam of the YAML adapter, `yaml.adventure`: a system's own parts of an adventure | `D6Files` (built, 27); D&D's `DndFiles` in `adapters/output/dnd-files` (D29); the adapter tests' `D6Story`, which records what it is asked | built (26a) | [26][p26], [27][p27] |
+| `StoryFiles` (`effect(name, args)`, `predicate(name, args)`, `check`, `encounter`) | typed seam of the YAML adapter, `yaml.adventure`: a system's own parts of an adventure | `D6Files` (built, 27); D&D's `DndFiles` in `adapters/output/dnd-files` (built, D29b3); the adapter tests' `D6Story`, which records what it is asked | built (26a) | [26][p26], [27][p27] |
 | `SystemRecords` (`writeState`, `readState`, and a write and a read of each of a system's frames, resumes, effects and events) | typed seam of the save adapter, `save.system`, shared by every save format: each of a system's things stored as a `Kinded` name and fields, which the save namespaces with the system's id, and read back from the `Fields` of the record it was stored as; it was `SystemJson` of `json.save` before slice 32 | `D6Records` (built, 28 and 32); the JSON adapter's tests' `BoutRecords`; D&D's `DndRecords` in `adapters/output/dnd-files`, beside its `DndFiles` | built (32) | [28][p28], [32][p32] |
 
 Changes to the seam are the plan's S1 to S12 ([14.2][s142]). S1, S2, S3 (the outcomes of an encounter), S5, S6 and
@@ -1302,13 +1565,14 @@ them:
 | Where | What | Status |
 |---|---|---|
 | `GameSystem` (kernel) | the seam, generic in all eight | built |
+| `DndSystem` (`plugins/dnd`) | the D&D rules bind all eight of their own | built (D13, the encounter D14a) |
 | `Adventure` (story) | generic in effect, predicate, check and encounter | built |
 | `Game<S, C, N, F, E, P, V, R>` (`domain/run`) | holds the system, a `GameSystem` in all eight, and the adventure, an `Adventure<E, P, C, N>`, so the adventure's four classes are the system's; every pure function of a run is a member or takes one: the fold, `apply`, is a member, the opening an extension in `run.start`, settling (with the policy's answers), `pending`, `step` and `start` extensions in `run.turn`, and a log's `fold`, `replay` and `resume` extensions in `run.log` | built, [16][p16] to [21][p21] |
 | `BoundTable`, `BoundSession` (`application.usecase`, in `application/usecase`) | the one generic pair in the application; they implement `Table` and `Session`, which have no type parameter. `BoundSession` is internal: only its table and itself make one. The table holds its saves' format, a `SaveFormat` in the system's state, frame, resume, effect and event, and its view, a `SystemView` in the system's state, frame, resume and event (U7) | built, [22][p22], [23][p23], [U7][u7] |
 | `SystemFiles`, `StoryFiles` (`adapters/output/content-yaml`), `SystemRecords` (`adapters/output/save`) | the typed seams of the adapters, implemented once per system: `SystemFiles<T>` is generic in the system's content entry, `StoryFiles<E, P, C, N>` in its effect, predicate, check and encounter, `SystemRecords<S, F, R, E, V>` in its state, frame, resume, effect and event | `SystemFiles` built, [25][p25]; `StoryFiles` built, [26][p26]; `SystemRecords` built, [32][p32] |
 | `StoredSaves<S, F, R, E, V>` (`adapters/output/save`), `JsonSaveFormat<S, F, R, E, V>` (`adapters/output/save-json`) | generic in the five classes a save holds, taken from the `SystemRecords` each is handed | built, [28][p28], [32][p32] |
 | `YamlContentSource<T, E, P, C, N>` (`adapters/output/content-yaml`) | generic in the system's content entry and its four adventure parts; handed a function from an adventure's id, its `Adventure<E, P, C, N>` and the run's `Content.Read<T, E, P, C, N>` to an `Opened`, so it reads no use case and builds no `Game` | built, [26][p26] (section 35), [33][p33] |
-| the composition root (`app/headless`, later `app/desktop`) | one line per installed system, where the concrete classes are known and the compiler infers all eight: `installed(storage, roots, system, files, story, records, view)`, the system's `YamlContentSource`, whose function builds `BoundTable(id, Game(system, adventure), JsonSaveFormat(records), view)`; d6's is `d6Adventures`, with `D6View` | built in `app/headless`, [31][p31]; `app/desktop` planned |
+| the composition root (`app/headless`, later `app/desktop`) | one line per installed system, where the concrete classes are known and the compiler infers all eight: `installed(storage, roots, definition, files, story) { id, adventure, content -> Bound.Ready(system, records, view) }`, the system's `YamlContentSource`, whose function builds `BoundTable(id, Game(system, adventure), JsonSaveFormat(records), view, presentation)` from what the run's content binds, or refuses the adventure for a `Bound.Refused`'s issues (D30); d6's is `d6Adventures`, with `D6View` | built in `app/headless`, [31][p31]; `app/desktop` planned |
 
 No cast anywhere: a `Table` is made by generic code that still knows the types. **The UI sees only `Session`.** What
 it shows of a system's state (a character sheet, the board) has to be a member of `Session` that the system fills
@@ -1347,11 +1611,13 @@ included, so a box can hold more than its members show: what a class holds is it
 | `domain/story` | [`story.adventure`](classes/domain/story/story.adventure.md), [`story.finding`](classes/domain/story/story.finding.md), [`story.frame`](classes/domain/story/story.frame.md), [`story.party`](classes/domain/story/story.party.md), [`story.scene`](classes/domain/story/story.scene.md), [`story.state`](classes/domain/story/story.state.md) |
 | `fixtures/system-d6` | [`fixtures.d6`](classes/fixtures/system-d6/fixtures.d6.md) |
 | `fixtures/system-d6-files` | [`fixtures.d6.save`](classes/fixtures/system-d6-files/fixtures.d6.save.md), [`fixtures.d6.view`](classes/fixtures/system-d6-files/fixtures.d6.view.md), [`fixtures.d6.yaml`](classes/fixtures/system-d6-files/fixtures.d6.yaml.md) |
-| `plugins/dnd` | [`dnd.ability`](classes/plugins/dnd/dnd.ability.md), [`dnd.action`](classes/plugins/dnd/dnd.action.md), [`dnd.character`](classes/plugins/dnd/dnd.character.md), [`dnd.condition`](classes/plugins/dnd/dnd.condition.md), [`dnd.creature`](classes/plugins/dnd/dnd.creature.md), [`dnd.damage`](classes/plugins/dnd/dnd.damage.md), [`dnd.dice`](classes/plugins/dnd/dnd.dice.md), [`dnd.difficulty`](classes/plugins/dnd/dnd.difficulty.md), [`dnd.equipment`](classes/plugins/dnd/dnd.equipment.md), [`dnd.feature`](classes/plugins/dnd/dnd.feature.md), [`dnd.formula`](classes/plugins/dnd/dnd.formula.md), [`dnd.grid`](classes/plugins/dnd/dnd.grid.md), [`dnd.health`](classes/plugins/dnd/dnd.health.md), [`dnd.monster`](classes/plugins/dnd/dnd.monster.md), [`dnd.progression`](classes/plugins/dnd/dnd.progression.md), [`dnd.spellcasting`](classes/plugins/dnd/dnd.spellcasting.md), [`dnd.state`](classes/plugins/dnd/dnd.state.md), [`dnd.treasure`](classes/plugins/dnd/dnd.treasure.md) |
+| `plugins/dnd` | [`dnd.ability`](classes/plugins/dnd/dnd.ability.md), [`dnd.action`](classes/plugins/dnd/dnd.action.md), [`dnd.character`](classes/plugins/dnd/dnd.character.md), [`dnd.check`](classes/plugins/dnd/dnd.check.md), [`dnd.condition`](classes/plugins/dnd/dnd.condition.md), [`dnd.creature`](classes/plugins/dnd/dnd.creature.md), [`dnd.damage`](classes/plugins/dnd/dnd.damage.md), [`dnd.dice`](classes/plugins/dnd/dnd.dice.md), [`dnd.difficulty`](classes/plugins/dnd/dnd.difficulty.md), [`dnd.encounter`](classes/plugins/dnd/dnd.encounter.md), [`dnd.equipment`](classes/plugins/dnd/dnd.equipment.md), [`dnd.feature`](classes/plugins/dnd/dnd.feature.md), [`dnd.fog`](classes/plugins/dnd/dnd.fog.md), [`dnd.formula`](classes/plugins/dnd/dnd.formula.md), [`dnd.grid`](classes/plugins/dnd/dnd.grid.md), [`dnd.grid.area`](classes/plugins/dnd/dnd.grid.area.md), [`dnd.grid.battlemap`](classes/plugins/dnd/dnd.grid.battlemap.md), [`dnd.grid.ground`](classes/plugins/dnd/dnd.grid.ground.md), [`dnd.health`](classes/plugins/dnd/dnd.health.md), [`dnd.monster`](classes/plugins/dnd/dnd.monster.md), [`dnd.progression`](classes/plugins/dnd/dnd.progression.md), [`dnd.rest`](classes/plugins/dnd/dnd.rest.md), [`dnd.shop`](classes/plugins/dnd/dnd.shop.md), [`dnd.sight`](classes/plugins/dnd/dnd.sight.md), [`dnd.spellcasting`](classes/plugins/dnd/dnd.spellcasting.md), [`dnd.state`](classes/plugins/dnd/dnd.state.md), [`dnd.system`](classes/plugins/dnd/dnd.system.md), [`dnd.treasure`](classes/plugins/dnd/dnd.treasure.md) |
 | `adapters/input/blackbox` | [`blackbox`](classes/adapters/input/blackbox/blackbox.md) |
 | `adapters/input/bot` | [`bot`](classes/adapters/input/bot/bot.md) |
 | `adapters/input/ui-compose` | [`ui`](classes/adapters/input/ui-compose/ui.md), [`ui.frame`](classes/adapters/input/ui-compose/ui.frame.md), [`ui.look`](classes/adapters/input/ui-compose/ui.look.md), [`ui.saves`](classes/adapters/input/ui-compose/ui.saves.md), [`ui.shelf`](classes/adapters/input/ui-compose/ui.shelf.md), [`ui.table`](classes/adapters/input/ui-compose/ui.table.md), [`ui.update`](classes/adapters/input/ui-compose/ui.update.md) |
 | `adapters/output/content-yaml` | [`yaml.adventure`](classes/adapters/output/content-yaml/yaml.adventure.md), [`yaml.art`](classes/adapters/output/content-yaml/yaml.art.md), [`yaml.content`](classes/adapters/output/content-yaml/yaml.content.md), [`yaml.plugin`](classes/adapters/output/content-yaml/yaml.plugin.md), [`yaml.run`](classes/adapters/output/content-yaml/yaml.run.md) |
+| `adapters/output/dnd-files` | [`dnd.rulebook`](classes/adapters/output/dnd-files/dnd.rulebook.md), [`dnd.save`](classes/adapters/output/dnd-files/dnd.save.md), [`dnd.yaml`](classes/adapters/output/dnd-files/dnd.yaml.md) |
+| `adapters/output/dnd-view` | [`dnd.view`](classes/adapters/output/dnd-view/dnd.view.md), [`dnd.view.choice`](classes/adapters/output/dnd-view/dnd.view.choice.md), [`dnd.view.line`](classes/adapters/output/dnd-view/dnd.view.line.md), [`dnd.view.sheet`](classes/adapters/output/dnd-view/dnd.view.sheet.md), [`dnd.view.words`](classes/adapters/output/dnd-view/dnd.view.words.md) |
 | `adapters/output/github-releases` | [`github.release`](classes/adapters/output/github-releases/github.release.md) |
 | `adapters/output/save` | [`save.record`](classes/adapters/output/save/save.record.md), [`save.run`](classes/adapters/output/save/save.run.md), [`save.system`](classes/adapters/output/save/save.system.md) |
 | `adapters/output/save-json` | [`json.save`](classes/adapters/output/save-json/json.save.md), [`json.store`](classes/adapters/output/save-json/json.store.md) |
@@ -1414,11 +1680,16 @@ classDiagram
         +resolveCheck(asked: AnyCheck, state: State, dice: Dice) CheckResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
         +runFrame(frame: OwnFrame, state: State, dice: Dice)* SystemResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
         +startEncounter(encounter: AnyEncounter, options: Encounter.Options, state: State, dice: Dice)* SystemResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
+        +tactical(decision: Decision#lt;OwnFrame, OwnResume#gt;, state: State, dice: Dice) Option.Id?
     }
     class `NarrativeEvent` {
         <<sealed interface>>
     }
     class `NarrativeEvent.ActorDefeated` {
+        <<data>>
+        +actor: ActorId
+    }
+    class `NarrativeEvent.ActorDowned` {
         <<data>>
         +actor: ActorId
     }
@@ -1433,6 +1704,10 @@ classDiagram
     }
     class `NarrativeEvent.GmOpportunity` {
         <<data object>>
+    }
+    class `NarrativeEvent.LevelGained` {
+        <<data>>
+        +actor: ActorId
     }
     class `NarrativeEvent.PartyDefeated` {
         <<data object>>
@@ -1508,9 +1783,11 @@ classDiagram
     }
     `Frame` <|.. `SystemFrame`
     `NarrativeEvent` <|.. `NarrativeEvent.ActorDefeated`
+    `NarrativeEvent` <|.. `NarrativeEvent.ActorDowned`
     `NarrativeEvent` <|.. `NarrativeEvent.EncounterEnded`
     `NarrativeEvent` <|.. `NarrativeEvent.EncounterStarted`
     `NarrativeEvent` <|.. `NarrativeEvent.GmOpportunity`
+    `NarrativeEvent` <|.. `NarrativeEvent.LevelGained`
     `NarrativeEvent` <|.. `NarrativeEvent.PartyDefeated`
     `Next` <|.. `Next.Ask` : Next#lt;F, R#gt;
     `Next` <|.. `Next.Run` : Next#lt;F, Nothing#gt;
@@ -2066,6 +2343,7 @@ classDiagram
         ~saves: SaveFormat#lt;S, F, R, E, V#gt;
         +settings: List#lt;SystemSetting#gt;
         +start(seed: Seed, settings: Map#lt;SystemSetting.Id, Option.Id#gt;) Session
+        ~tactics: GameSystem#lt;S, C, N, F, E, P, V, R#gt;?
         ~view: SystemView#lt;S, F, R, V#gt;
     }
     class `ChoiceGroup` {
@@ -2302,6 +2580,7 @@ classDiagram
         +seed: Seed
         +standsIn: Scene.Id?
         +story: List#lt;Line#gt;
+        +suggested(dice: Dice)* Option.Id?
         +told: List#lt;String#gt;
         +visited: Set#lt;Scene.Id#gt;
     }
@@ -2812,6 +3091,7 @@ classDiagram
         +seed: Seed
         +standsIn: Scene.Id?
         +story: List#lt;Line#gt;
+        +suggested(dice: Dice)* Option.Id?
         +told: List#lt;String#gt;
         +visited: Set#lt;Scene.Id#gt;
     }
@@ -2990,6 +3270,7 @@ classDiagram
         +seed: Seed
         +standsIn: Scene.Id?
         +story: List#lt;Line#gt;
+        +suggested(dice: Dice)* Option.Id?
         +told: List#lt;String#gt;
         +visited: Set#lt;Scene.Id#gt;
     }
@@ -3268,8 +3549,8 @@ only writer of D&D slices D13 to D28.
 
 | Track | Owns | Branch | Tracker |
 |---|---|---|---|
-| Engine, on this Mac | `domain/*`, `application`, `adapters/*` but `adapters/output/dnd-files`, `fixtures/*`, `testing/blackbox`, `app/*`; `adapters/input/ui-*` and `app/desktop` pass to the UI track when it starts | `claude/kotlin-rewrite` | [#236](https://github.com/yonatankarp/re-roll/issues/236) |
-| D&D | `plugins/dnd`, and `adapters/output/dnd-files`, D&D's file and save adapter. The other Mac alone writes slices D13 to D28 on `claude/kotlin-dnd-rules` and stops before D29 and D30, which need the engine's run loop; this Mac reviews and validates each of its slices, merges them into `claude/kotlin-dnd` and reconciles conflicts | `claude/kotlin-dnd-rules` (written), `claude/kotlin-dnd` (merged) | [#237](https://github.com/yonatankarp/re-roll/issues/237), which marks D13 to D28 claimed by the other Mac (section 7.2); [#238](https://github.com/yonatankarp/re-roll/issues/238) |
+| Engine, on this Mac | `domain/*`, `application`, `adapters/*` but `adapters/output/dnd-files` and `adapters/output/dnd-view`, `fixtures/*`, `testing/blackbox`, `app/*`; `adapters/input/ui-*` and `app/desktop` pass to the UI track when it starts | `claude/kotlin-rewrite` | [#236](https://github.com/yonatankarp/re-roll/issues/236) |
+| D&D | `plugins/dnd`, and `adapters/output/dnd-files`, D&D's file and save adapter, and `adapters/output/dnd-view`, what D&D shows of its runs (D29d). The other Mac alone writes slices D13 to D28 on `claude/kotlin-dnd-rules` and stops before D29 and D30, which need the engine's run loop; this Mac reviews and validates each of its slices, merges them into `claude/kotlin-dnd` and reconciles conflicts | `claude/kotlin-dnd-rules` (written), `claude/kotlin-dnd` (merged) | [#237](https://github.com/yonatankarp/re-roll/issues/237), which marks D13 to D28 claimed by the other Mac (section 7.2); [#238](https://github.com/yonatankarp/re-roll/issues/238) |
 | UI | `adapters/input/ui-*`, `app/desktop`; started with U0 on this Mac | `claude/kotlin-rewrite` | [#239](https://github.com/yonatankarp/re-roll/issues/239) |
 
 Settled by slice 32's validator round: the D&D file adapter ([D&D 5.2][dyaml]) is `adapters/output/dnd-files`, a
@@ -3288,7 +3569,7 @@ and `adapters/output/save`, never on `save-json`. A module under `plugins/` neve
 | `engine-slices.md` | the engine track | each session writes under its own slice's section |
 | `dnd-slices.md` | the D&D track | the same |
 | `kotlin/CLAUDE.md` | either track, with the owner's say for a new rule | its own commit, so a merge conflict is small |
-| `Session`, `BoundTable` and the composition root's `installed(...)` | the UI track for the members its screens read (U7 to U9), the D&D track for D&D's root line | claimed as 7.2 says before the change, and the change announced to the other track. U7's change (claimed by the U7 session, `claude/kotlin-u7`): `Session` gained `lines`, `choices`, `party` and `playerDied`, `told` being the scene lines of `lines`; `BoundTable` takes a `SystemView<S, F, R, V>` as its fourth argument; `installed(...)` takes the view as its last parameter ([U7][u7]) |
+| `Session`, `BoundTable` and the composition root's `installed(...)` | the UI track for the members its screens read (U7 to U9), the D&D track for D&D's root line | claimed as 7.2 says before the change, and the change announced to the other track. U7's change (claimed by the U7 session, `claude/kotlin-u7`): `Session` gained `lines`, `choices`, `party` and `playerDied`, `told` being the scene lines of `lines`; `BoundTable` takes a `SystemView<S, F, R, V>` as its fourth argument; `installed(...)` takes the view as its last parameter ([U7][u7]). D30 (D&D track): `installed(...)` takes the system's definition and a function of each run's content giving its system, records and view, or its refusal (`Bound`), since D&D's are built from the run's rulebook |
 | The shared narrative events (`kernel.event.NarrativeEvent`) and every exhaustive `when` over them | the engine track; the D&D track added `ActorDowned` and `LevelGained` with the owner's approval, in the slices that first emit them (D17a, D25) | both D&D branches (`claude/kotlin-dnd`, `claude/kotlin-dnd-rules`) add `ActorDowned` and `LevelGained`, and already give them their arms in `domain/run`'s `Game` and story's test `Fixtures.kt`. Merging the engine branch into either breaks the usecase tests' `Chronicle.kt`, which words every shared event and which neither branch has (the merge adds an arm for each), and `adapters/output/save`'s `save/run/ToldRecords.kt`, which stores every shared event: `claude/kotlin-dnd-rules` already stores both, so its side is kept; `claude/kotlin-dnd` has no such file yet and does not compile with it until `claude/kotlin-dnd-rules`' version arrives ([U7][u7]) |
 | This document | the track whose slice changes a module, package, port or edge | in the same commit as that change: the hand-drawn parts by hand, the `generated` regions and `docs/classes` by `./gradlew :tools:architecture:generate`; `./gradlew check` fails when those differ from the code |
 

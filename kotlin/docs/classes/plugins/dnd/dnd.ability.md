@@ -20,6 +20,21 @@ classDiagram
         +bestMental() Ability
         +get(ability: Ability) Ability.Score
     }
+    class `ScoreMethod` {
+        <<enum>>
+        Standard
+        PointBuy
+        +POINT_BUY_BUDGET: Int$
+        +STANDARD_ARRAY: List#lt;Int#gt;$
+        +allows(scores: AbilityScores)* Boolean
+        +pointsSpent(scores: AbilityScores)$ Int?
+    }
+    class `ScoreMethod.PointBuy` {
+        +allows(arg0: AbilityScores) Boolean
+    }
+    class `ScoreMethod.Standard` {
+        +allows(arg0: AbilityScores) Boolean
+    }
     class `Skill` {
         <<enum>>
         Acrobatics
@@ -42,6 +57,8 @@ classDiagram
         Survival
         +ability: Ability
     }
+    `ScoreMethod` <|-- `ScoreMethod.PointBuy`
+    `ScoreMethod` <|-- `ScoreMethod.Standard`
     `AbilityScores` ..> `Ability` : charisma, constitution, dexterity, intelligence, strength, wisdom
     `Skill` --> `Ability` : ability
 ```

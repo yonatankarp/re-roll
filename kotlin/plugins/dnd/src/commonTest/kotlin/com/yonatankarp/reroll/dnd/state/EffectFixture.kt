@@ -7,11 +7,21 @@ val ALLY = ActorId("ally")
 
 /** An effect that gives [condition], from Hold Person cast by the foe unless the test says otherwise. */
 fun conditionFrom(condition: Condition, source: String = "spell:hold-person", caster: ActorId = FOE) =
-    ActiveEffect(ActiveEffect.Source.of(source), caster, ActiveEffect.What.Has(condition))
+    ActiveEffect(
+        ActiveEffect.Source.of(source),
+        caster,
+        ActiveEffect.What.Has(condition),
+        ActiveEffect.Lasts.UntilEnded,
+    )
 
 /** Chill Touch's hold on healing, cast by the foe unless the test says otherwise. */
 fun noHealingFrom(source: String = "spell:chill-touch", caster: ActorId = FOE) =
-    ActiveEffect(ActiveEffect.Source.of(source), caster, ActiveEffect.What.Changes(Modifier.NoHealing))
+    ActiveEffect(
+        ActiveEffect.Source.of(source),
+        caster,
+        ActiveEffect.What.Changes(Modifier.NoHealing),
+        ActiveEffect.Lasts.UntilEnded,
+    )
 
 fun effectEnded(actor: ActorId, source: String, caster: ActorId? = null) =
     DndEvent.EffectEnded(actor, ActiveEffect.Source.of(source), caster)

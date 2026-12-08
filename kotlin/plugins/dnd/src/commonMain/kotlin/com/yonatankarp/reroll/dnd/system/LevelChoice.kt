@@ -1,0 +1,111 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.character.CharacterBuild
+import com.yonatankarp.reroll.dnd.character.CharacterClass
+import com.yonatankarp.reroll.dnd.character.Invocation
+import com.yonatankarp.reroll.dnd.character.Pick
+import com.yonatankarp.reroll.dnd.progression.Level
+import com.yonatankarp.reroll.dnd.spellcasting.ListedSpell
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.spellcasting.StorySpell
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Option
+
+/**
+ * What [actor] picks for [choice] as it goes up to [level] of its class, having [answered] the level's picks before
+ * it: one of [picks], each offered under its own id. It is the choice's pick [nth] from 0, of its count.
+ */
+class LevelChoice(
+    val actor: ActorId,
+    answered: List<CharacterBuild.Answer>,
+    val level: Level,
+    val choice: CharacterClass.Choice,
+    picks: List<Pick>,
+    val nth: Int = 0,
+) : DndResume {
+    val answered: List<CharacterBuild.Answer> = answered.toList()
+
+    val picks: List<Pick> = picks.toList()
+
+    init {
+        require(this.picks.isNotEmpty()) { "A level's choice offers something" }
+    }
+
+    /** The options, one for each pick, in the order offered. */
+    val options: List<Option> get() = picks.map { it.option }
+
+    /** Where the decision asking it is told apart from others: the actor, the level, the choice and the pick. */
+    val key: String get() = "dnd5.5e:build:${actor.value}:${level.value}:${choice.key}-$nth"
+
+    /** "Choose a spell.", or with more than one pick, which this is: "Choose a skill (2 of 4).". */
+    val prompt: String
+        get() = if (choice.count > 1) "Choose ${choice.what} (${nth + 1} of ${choice.count})." else "Choose ${choice.what}."
+
+    override fun answered(answer: Option.Id): DndFrame {
+        val pick = requireNotNull(picks.find { it.option.id == answer }) { "Not a pick on offer: $answer" }
+        return DndFrame.BuildStep(actor, answered + pick.answer)
+    }
+
+    override fun equals(other: Any?): Boolean = other is LevelChoice && other.actor == actor &&
+        other.answered == answered && other.level == level && other.choice == choice && other.picks == picks &&
+        other.nth == nth
+
+    override fun hashCode(): Int = listOf(actor, answered, level, choice, picks, nth).hashCode()
+
+    override fun toString(): String =
+        "LevelChoice(actor=$actor, answered=$answered, level=${level.value}, choice=$choice, picks=$picks, nth=$nth)"
+}
+
+internal val CharacterClass.Choice.key: String
+    get() = when (this) {
+        CharacterClass.Choice.Subclass -> "subclass"
+        is CharacterClass.Choice.Cantrips -> "cantrips"
+        is CharacterClass.Choice.Spells -> "spells"
+        is CharacterClass.Choice.Skills -> "skills"
+        is CharacterClass.Choice.Expertise -> "expertise"
+        is CharacterClass.Choice.WeaponMastery -> "weapon-mastery"
+        is CharacterClass.Choice.FightingStyle -> "fighting-style"
+        is CharacterClass.Choice.Variant -> "variant:${feature.id}"
+        is CharacterClass.Choice.Invocations -> "eldritch-invocations"
+        is CharacterClass.Choice.SpellsFrom -> id
+    }
+
+private val CharacterClass.Choice.what: String
+    get() = when (this) {
+        CharacterClass.Choice.Subclass -> "a subclass"
+        is CharacterClass.Choice.Cantrips -> "a cantrip"
+        is CharacterClass.Choice.Spells -> "a spell"
+        is CharacterClass.Choice.Skills, is CharacterClass.Choice.Expertise -> "a skill"
+        is CharacterClass.Choice.WeaponMastery -> "a weapon to master"
+        is CharacterClass.Choice.FightingStyle -> "a feat"
+        is CharacterClass.Choice.Variant -> "an option for ${feature.name}"
+        is CharacterClass.Choice.Invocations -> "an option"
+        is CharacterClass.Choice.SpellsFrom -> if (from.all { it.level.isCantrip }) "a cantrip" else "a spell"
+    }
+
+/** A subclass by its id and name, a spell by its id and level, marked when learned for the story only, a skill by its name, a weapon, a feat and an invocation by its feature's id and name, a variant by its own id and name, marked when it plays nothing. */
+internal val Pick.option: Option
+    get() = when (this) {
+        is Pick.Subclass -> Option(Option.Id(subclass.id.toString()), subclass.name)
+        is Pick.LearnedSpell -> Option(Option.Id(spell.id.toString()), spell.label)
+        is Pick.Proficiency -> skill.option
+        is Pick.Expertise -> skill.option
+        is Pick.Mastery -> Option(Option.Id(weapon.toString()), weapon.toString())
+        is Pick.FightingStyle -> Option(Option.Id(feat.id.toString()), feat.grant?.name ?: feat.id.toString())
+        is Pick.Variant -> Option(Option.Id(variant.id), variant.name)
+        is Pick.Invocation -> Option(Option.Id(invocation.feature.id.toString()), invocation.label)
+    }
+
+private val ListedSpell.label: String
+    get() {
+        val named = if (level.isCantrip) id.toString() else "$id (level ${level.value})"
+        return when (this) {
+            is Spell -> named
+            is StorySpell -> "$named (story only)"
+        }
+    }
+
+private val Skill.option: Option get() = Option(Option.Id(name.replaceFirstChar { it.lowercase() }), name)
+
+private val Invocation.label: String get() = if (plays) feature.name else "${feature.name} (story only)"

@@ -3,17 +3,20 @@ package com.yonatankarp.reroll.dnd.character
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.action.Attack
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.equipment.Shield
 import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.equipment.armorClass
 import com.yonatankarp.reroll.dnd.feature.Passive
-import com.yonatankarp.reroll.dnd.progression.Level
+import com.yonatankarp.reroll.dnd.formula.Numbers
+import com.yonatankarp.reroll.dnd.formula.ScalingKey
 import com.yonatankarp.reroll.dnd.spellcasting.CantripTier
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.kernel.content.ContentId
 
-/** A character as it plays: its build, its species, and what it has on and to hand, with the numbers they give. */
-class Character(private val build: CharacterBuild, private val species: Species, equipped: List<Equipped>) {
+/** A character as it plays: its build and what it has on and to hand, with the numbers they give. */
+class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
     private val armour: List<Armor> = equipped.mapNotNull { item ->
         when (item) {
             is Equipped.Worn -> item.armor
@@ -28,24 +31,21 @@ class Character(private val build: CharacterBuild, private val species: Species,
         }
     }.maxByOrNull { it.bonus }
 
-    /** What every class of the character trains it with, together. */
-    private val training = build.classes.map { it.armorTraining }.reduce { all, next -> all + next }
-
-    private val level = Level.of(build.classLevels.values.sumOf { it.value })
-
     /** The proficiency bonus at the character's level, all its classes counted. */
-    val proficiency: Int = level.proficiencyBonus
+    val proficiency: Int = build.proficiency
 
     /**
      * The ability of the casting class with the most levels, the first taken of equals. A character with no casting
-     * class who knows spells casts them with the best of Intelligence, Wisdom and Charisma; one who knows none has none.
+     * class who knows spells casts them with the ability chosen for its species' spells, or with none chosen, the best
+     * of Intelligence, Wisdom and Charisma; one who knows none has none.
      */
     val spellAbility: Ability? = build.classes.filter { it.spellcastingAbility != null }
         .sortedByDescending { build.classLevels.getValue(it.id).value }
         .firstOrNull()?.spellcastingAbility
-        ?: build.abilities.bestMental().takeIf { build.spells.isNotEmpty() }
+        ?: (build.originSpellAbility ?: build.abilities.bestMental()).takeIf { build.spells.isNotEmpty() }
 
-    private val spellModifier: Int = spellAbility?.let { build.abilities[it].modifier } ?: 0
+    /** The spellcasting ability's modifier, 0 with none. */
+    val spellModifier: Int = spellAbility?.let { build.abilities[it].modifier } ?: 0
 
     /** 8 plus the proficiency bonus and the spellcasting ability's modifier. */
     val spellSaveDc: Int = SPELL_SAVE_BASE + proficiency + spellModifier
@@ -58,26 +58,67 @@ class Character(private val build: CharacterBuild, private val species: Species,
      * shields from any class, and what features add while armour is worn.
      */
     val armorClass: Int = run {
-        val worn = armour.ifEmpty { listOf(null) }.maxOf { armorClass(build.abilities, it, shield, training) }
+        val worn =
+            armour.ifEmpty { listOf(null) }.maxOf { armorClass(build.abilities, it, shield, build.armorTraining) }
         val inArmor = if (armour.isEmpty()) 0 else build.passives.sumOf { passive ->
             when (passive) {
                 is Passive.ArmorClassInArmor -> passive.bonus
+                Passive.ProficiencyToInitiative, is Passive.CriticalRange, Passive.SavageAttacker,
+                Passive.TwoWeaponFighting,
+                is Passive.InspirationAfterRest, Passive.InitiativeAdvantage, Passive.InitiativeSwap, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
+                is Passive.SneakAttack, is Passive.BonusTactics, Passive.JumpsByDexterity, Passive.ClimbSpeed,
+                is Passive.SlotRecovery, Passive.PotentCantrip,
+                is Passive.CantripRider, is Passive.CheckBonus, Passive.MartialTraining, is Passive.SlotHealing, is Passive.PreparedSpells,
+                is Passive.ArmorTraining,
+                is Passive.Darkvision, is Passive.Resistance, is Passive.SpeedBonus, Passive.HitPointPerLevel,
+                -> 0
             }
         }
         worn + inArmor
     }
 
-    /** Whether any armour worn is of a type no class of the character trains it with. */
-    val untrainedArmor: Boolean = armour.any { !training.covers(it) }
+    /**
+     * Its Armor Class with [base] plus its Dexterity modifier in place of the 10 of no armour, and the shield's bonus as
+     * ever; null while it wears armour.
+     */
+    fun armorClassUnarmored(base: Int): Int? =
+        if (armour.isEmpty()) armorClass(build.abilities, null, shield, build.armorTraining, base) else null
+
+    /** Whether any armour worn is of a type neither its classes nor its features train it with. */
+    val untrainedArmor: Boolean = build.untrainedIn(armour)
 
     /** The species' speed, 10 feet less in armour the character is too weak for, and never below 0. */
-    val speed: Int =
-        maxOf(0, species.speed - if (armour.any { it.slows(build.abilities[Ability.Strength]) }) SLOWED else 0)
+    val speed: Int = build.speedIn(armour)
+
+    /** The spells it knows, in the order answered, which it can cast unless it wears armour it isn't trained with. */
+    val spells: List<Spell> = if (untrainedArmor) emptyList() else build.spells
+
+    /** What its formulas read: its abilities, proficiency, spell save DC, class levels and scaling numbers. */
+    val numbers: Numbers = object : Numbers {
+        override val abilities = build.abilities
+        override val proficiency = build.proficiency
+        override val spellSaveDc = this@Character.spellSaveDc
+
+        override fun classLevel(characterClass: ContentId): Int = build.classLevels[CharacterClass.Id(characterClass)]?.value ?: 0
+
+        override fun scaling(key: ScalingKey): Int? = build.scaling[key]
+    }
+
+    /**
+     * Each cantrip rider its features give, in the order given, with the cantrip it rides: of the cantrips it knows that
+     * make a spell attack, the one whose dice come to most at its tier over all its beams, the first known of equals.
+     */
+    private val riders: List<Pair<Passive.CantripRider, Spell.Id>> = run {
+        val tier = CantripTier.at(build.level)
+        val cantrip = spells.filter { it.isCantrip && it.resolves is Spell.Resolution.Attack }
+            .maxByOrNull { it.averageDamageAt(tier) }
+        build.passives.filterIsInstance<Passive.CantripRider>().mapNotNull { rider -> cantrip?.let { rider to it.id } }
+    }
 
     /**
      * Each weapon to hand once, in the order carried, each throw right after its weapon, then the Unarmed Strike, then
-     * each spell known in the order answered, unless the character wears armour it isn't trained with. A weapon is
-     * swung in both hands unless a shield is held; a cantrip deals the damage of its tier at the character's level.
+     * each spell it can cast that makes a spell attack, in the order answered. A weapon is swung in both hands unless a
+     * shield is held; a cantrip deals the damage of its tier at the character's level, with what its riders add.
      */
     val actions: List<KnownAction> = buildList {
         val wielded = equipped.mapNotNull { item ->
@@ -87,26 +128,52 @@ class Character(private val build: CharacterBuild, private val species: Species,
             }
         }.distinctBy { it.id }
         for (item in wielded) {
-            val proficient = build.classes.any { it.weaponTraining.covers(item.weapon) }
+            val proficient = Passive.MartialTraining in build.passives ||
+                build.classes.any { it.weaponTraining.covers(item.weapon) }
             val swing = item.weapon.attack(build.abilities, proficient, twoHanded = shield == null)
-            add(KnownAction(KnownAction.Id.Wielded(item.id), attackOf(swing)))
+            add(KnownAction(KnownAction.Id.Wielded(item.id), attackOf(swing), KnownAction.Cost.Action))
             item.weapon.thrown(build.abilities, proficient)?.let {
-                add(KnownAction(KnownAction.Id.Thrown(item.id), attackOf(it)))
+                add(KnownAction(KnownAction.Id.Thrown(item.id), attackOf(it), KnownAction.Cost.Action))
             }
         }
-        add(KnownAction(KnownAction.Id.UnarmedStrike, attackOf(Weapon.unarmedStrike(build.abilities))))
-        if (!untrainedArmor) {
-            val tier = CantripTier.at(level)
-            for (spell in build.spells) {
-                add(KnownAction(KnownAction.Id.Cast(spell.id), Attack(spellAttackBonus, listOf(spell.damageAt(tier)))))
+        val unarmed = attackOf(Weapon.unarmedStrike(build.abilities))
+        add(KnownAction(KnownAction.Id.UnarmedStrike, unarmed, KnownAction.Cost.Action))
+        val tier = CantripTier.at(build.level)
+        for (spell in spells) {
+            when (spell.resolves) {
+                is Spell.Resolution.Attack -> {
+                    val ridden = riders.filter { (_, cantrip) -> cantrip == spell.id }.map { it.first }
+                    val further = ridden.mapNotNull { it.range }.sumOf { it.evaluate(numbers) }.takeIf { spell.range > TOUCH } ?: 0
+                    val range = Attack.Range(spell.range + further, normal = null)
+                    val damage = ridden.mapNotNull { it.damage }.fold(spell.damageAt(tier)) { dealt, more ->
+                        Damage(dealt.amount.adding(more), dealt.type)
+                    }
+                    val cast = Attack(spellAttackBonusFor(spell), listOf(damage), range)
+                    val cost = if (spell.isCantrip) KnownAction.Cost.Action else KnownAction.Cost.ActionAndSpellSlot
+                    add(KnownAction(KnownAction.Id.Cast(spell.id), cast, cost))
+                }
+                is Spell.Resolution.Save, is Spell.Resolution.Automatic -> Unit
             }
         }
     }
 
-    /** A weapon's attack as an action: the proficiency bonus when proficient and the ability's modifier to hit. */
+    /**
+     * The attack bonus [spell] is cast with: a spell its species' traits or lineage give, with the ability chosen for
+     * them, though its class knows it too; any other with [spellAbility].
+     */
+    private fun spellAttackBonusFor(spell: Spell): Int {
+        val chosen = build.originSpellAbility?.takeIf { spell.id in build.originSpells } ?: return spellAttackBonus
+        return proficiency + build.abilities[chosen].modifier
+    }
+
+    /**
+     * A weapon's attack as an action: the proficiency bonus when proficient and the ability's modifier to hit, out to
+     * the weapon's reach or range.
+     */
     private fun attackOf(attack: Weapon.Attack) = Attack(
         (if (attack.proficient) proficiency else 0) + build.abilities[attack.ability].modifier,
         listOf(attack.damage),
+        Attack.Range(attack.range, attack.normalRange),
     )
 
     /** Something a character has on and to hand, not stowed. */
@@ -120,6 +187,7 @@ class Character(private val build: CharacterBuild, private val species: Species,
     }
 }
 
-private const val SLOWED = 10
-
 private const val SPELL_SAVE_BASE = 8
+
+/** The feet of a touch, which no rider stretches. */
+private const val TOUCH = 5

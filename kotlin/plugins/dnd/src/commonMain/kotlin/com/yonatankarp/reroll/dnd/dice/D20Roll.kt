@@ -3,7 +3,7 @@ package com.yonatankarp.reroll.dnd.dice
 import com.yonatankarp.reroll.kernel.dice.Dice
 
 /** A d20 as it was rolled: every die in the order it fell, and the one that counts. */
-class D20Roll internal constructor(val natural: Int, val rolls: List<Int>)
+class D20Roll internal constructor(val natural: D20Face, val rolls: List<D20Face>)
 
 /**
  * Rolls a d20: one die, or two with Advantage (the higher counts) or Disadvantage (the lower).
@@ -17,8 +17,8 @@ fun Dice.d20(edge: Edge, rerollOnes: Boolean, thirdDie: Boolean): D20Roll {
         Edge.Disadvantage -> 2
     }
     val rolls = List(count) {
-        val face = roll(Die.D20.sides)
-        if (face == 1 && rerollOnes) roll(Die.D20.sides) else face
+        val face = D20Face.of(roll(Die.D20.sides))
+        if (face == D20Face.ONE && rerollOnes) D20Face.of(roll(Die.D20.sides)) else face
     }
     val natural = when (edge) {
         Edge.None, Edge.Advantage -> rolls.max()
