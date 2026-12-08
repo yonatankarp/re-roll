@@ -6400,3 +6400,19 @@ A mutant killed before and alive after would mean a scenario is missing. None wa
   had are ported into it (two in `DownDeadAndStableTest`, a fuller other creature in `DndStateTest`), and D9a's class
   order is tested both ways. The same 80 mutants on each side and after: 73 killed on `4e741b0`, 71 on `a1a3e48`, 76
   after, the union. D10's section has the detail.
+
+## Round 9 fixes, taken by the engine Mac
+
+The review of `claude/kotlin-dnd-rules` at 4208ff5 (issue #237) left five must-fixes and some should-fixes. The other
+Mac was offline, so the owner approved the engine Mac taking them on `claude/kotlin-dnd-fixes`, cut from
+`claude/kotlin-dnd` at dc0155b. Each new test was seen to fail with its mutant planted and pass with it reverted.
+
+- **CI's heap.** CI's kotlin job ran out of memory compiling the desktop app and the Compose UI's tests (run
+  48015417430). `kotlin/gradle.properties` now gives the Gradle daemon 4 GB and the Kotlin daemon 3 GB; a command
+  line's `-Dorg.gradle.jvmargs` still overrides it.
+- **1. A bad ability increase in a saved sheet.** `sheetOf` checked the scores' method and the picks, not the
+  background's increase, so a sheet holding `"increase":{"Strength":9}` reached the build's refusal, which `built()`
+  turns into an exception, and reading the save threw. `sheetOf` now holds only an increase the background offers
+  (`Background.increases()`, the sheet's own offer), so the save reads as `SaveFlaw.Malformed` at the sheet.
+  `DamagedDndSaveTest`: "a sheet with an increase its background does not offer is malformed at the sheet". Mutant:
+  the check removed (the test throws `IllegalStateException`).

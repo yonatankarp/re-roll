@@ -119,7 +119,8 @@ internal fun Rulebook.completed(draft: Draft, method: ScoreMethod, at: Sheet.Sec
 /**
  * The sheet looking at [at], with scores set by [method], of [characterClass], [species] and [background], [base] scores
  * and the background's [increase], and the [picks] and [originPicks] taken for each choice, as the sheet completes
- * them; none when it would not hold them as given: scores the method does not allow, or a pick not on offer.
+ * them; none when it would not hold them as given: scores the method does not allow, an increase the background
+ * does not offer, or a pick not on offer.
  */
 fun Rulebook.sheetOf(
     at: Sheet.Section,
@@ -132,7 +133,7 @@ fun Rulebook.sheetOf(
     picks: Map<String, List<Pick>>,
     originPicks: Map<String, List<OriginPick>>,
 ): Sheet? {
-    if (!method.allows(base)) return null
+    if (!method.allows(base) || increase !in background.increases()) return null
     val sheet = completed(Draft(characterClass, species, background, base, increase, picks, originPicks), method, at)
     return sheet.takeIf { it.picks == picks && it.originPicks == originPicks }
 }

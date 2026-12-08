@@ -206,4 +206,18 @@ class DamagedDndSaveTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a sheet with an increase its background does not offer is malformed at the sheet`() {
+        // Given
+        val expected = unreadable(SaveFlaw.Malformed("$THE_EVENT.frame.sheet"))
+        val changed = theJsonOfTheOneIn(aSaveHolding(frames = listOf(DndFrame.ChangeSheet(A_HERO_BEING_MADE.sheet, SheetChange.Accept))))
+        val increase = Regex(""""increase":\{[^}]*\}""")
+
+        // When
+        val actual = dndJsonSaves.read(aSaveTextWith(changed.replace(increase, """"increase":{"Strength":9}""")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
