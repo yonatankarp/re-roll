@@ -1,6 +1,8 @@
 package com.yonatankarp.reroll.ui.fixtures
 
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Sheet
+import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.ui.table.PlayIntents
 import com.yonatankarp.reroll.ui.table.PlayScreen
 
@@ -16,6 +18,8 @@ class SentUp(
     private val onStartAgain: () -> Unit = {},
     private val onJournal: () -> Unit = {},
     private val onTab: (PlayScreen.JournalTab) -> Unit = {},
+    private val onSheet: (ActorId) -> Unit = {},
+    private val onAnswer: (Sheet.Answer) -> Unit = {},
 ) : PlayIntents {
     override fun choose(choice: ChoiceGroup.Choice) = onChoose(choice)
 
@@ -36,4 +40,8 @@ class SentUp(
     override fun startAgain() = onStartAgain()
 
     override fun close() = onClose()
+
+    override fun showSheet(actor: ActorId) = onSheet(actor)
+
+    override fun giveAnswer(answer: Sheet.Answer) = onAnswer(answer)
 }

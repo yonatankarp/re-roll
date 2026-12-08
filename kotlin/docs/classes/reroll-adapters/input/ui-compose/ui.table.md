@@ -28,6 +28,7 @@ classDiagram
     }
     class `Page` {
         <<data>>
+        +ROLLS_KEPT: Int$
         +STORY_KEPT: Int$
         +choices: List#lt;ChoiceGroup#gt;
         +closing: Closing?
@@ -36,7 +37,9 @@ classDiagram
         +lines: List#lt;Line#gt;
         +numbered: List#lt;ChoiceGroup.Choice#gt;
         +of(session: Session)$ Page
+        +offered: List#lt;Sheet.Answer#gt;
         +party: List#lt;Sheet#gt;
+        +rolls: List#lt;List#lt;Roll#gt;#gt;
         +story: List#lt;Line#gt;
         +title: String?
     }
@@ -44,12 +47,14 @@ classDiagram
         +choose(choice: ChoiceGroup.Choice) Unit
         +close() Unit
         +endHere() Unit
+        +giveAnswer(answer: Sheet.Answer) Unit
         +leave() Unit
         #onCleared() Unit
         +playAgain() Unit
         +restart() Unit
         +save() Unit
         +screen: StateFlow#lt;PlayScreen#gt;
+        +showSheet(actor: ActorId) Unit
         +showTab(tab: PlayScreen.JournalTab) Unit
         +startAgain() Unit
         +toggleJournal() Unit
@@ -60,9 +65,11 @@ classDiagram
         +choose(choice: ChoiceGroup.Choice)* Unit
         +close()* Unit
         +endHere()* Unit
+        +giveAnswer(answer: Sheet.Answer)* Unit
         +playAgain()* Unit
         +restart()* Unit
         +save()* Unit
+        +showSheet(actor: ActorId)* Unit
         +showTab(tab: PlayScreen.JournalTab)* Unit
         +startAgain()* Unit
         +toggleJournal()* Unit
@@ -82,12 +89,14 @@ classDiagram
         +picture: ImageBitmap?
         +refusal: String?
         +run: PlayScreen.Run
+        +sheet: ActorId?
         +tab: PlayScreen.JournalTab
         +underWay: Boolean
     }
     class `PlayScreen.JournalTab` {
         <<enum>>
         Story
+        Rolls
         Leads
         +label: String
     }

@@ -676,12 +676,12 @@ nothing, as today's d6 stub does.
 | `leads: List<Lead>` | the clues revealed so far, those of one secret together, the newest first, each with the step it was found at | story (`ClueRevealed`) | not compared (U4 in detail) | U4 ✓ |
 | `lines: List<Line>` | every line told since the last input: scenes and the system's events in words | story and `SystemView.line` (`describe`) | `log` | U7 |
 | `choices: List<ChoiceGroup>` | the pending decision's options grouped under headings, each with its small print | `SystemView.choices` (`optionGroups`) | `details` | U7 |
-| `party: List<Sheet>` | the player's sheet first, then the party's: summary and tags (U7); sections of rows, each row's answer drawn offered only where the decision offers it to the sheet's actor (U8a) | `SystemView.party` (`sheets`) | `party` | U7 (sections U8a ✓, drawn U8) |
+| `party: List<Sheet>` | the player's sheet first, then the party's: summary and tags (U7); sections of rows, each row's answer drawn offered only where the decision offers it to the sheet's actor (U8a) | `SystemView.party` (`sheets`) | `party` | U7 (sections U8a ✓, drawn U8b ✓) |
 | `playerDied: Boolean` | the hero is dead, for the defeat's title | `SystemView.playerDied` | `playerDied` | U7 |
 | `card: Card?` | a moment above the choices, such as treasure found | `SystemView.card` | `card` | U8a ✓ (drawn U8) |
 | `shop: Shop?` | a merchant in place of the choices | `SystemView.shop` | not in `blackbox/1` | U8a ✓ (drawn U8) |
 | `creation: Creation?` | a build step drawn as making a character | `SystemView.creation` | not in `blackbox/1` | U8a ✓ (drawn U8) |
-| `rolls: List<List<Roll>>` | each roll for the journal's Rolls tab, a list for each input | `SystemView.roll` | not in `blackbox/1` | U8a ✓ (drawn U8) |
+| `rolls: List<List<Roll>>` | each roll for the journal's Rolls tab, a list for each input | `SystemView.roll` | not in `blackbox/1` | U8a ✓ (drawn U8b ✓) |
 | `combat: Combat?` | the turn order and, for a board, its grid, tokens, walls, light and which squares answer which option | `SystemView.combat` | `combat` | U9 |
 | `cues: List<Cue>` | what the board animates since the last input: a walk, a roll, a hit | `SystemView.cue` | not compared (animation) | U9 |
 
@@ -2265,6 +2265,87 @@ reader (`12169f4`), U5's loose ends (`51cf7ef`), and the mutation round's test (
 - **Fix round** (validator, 2026-12-08): the reader's tests read whole values; `Creation.Layout` dropped (rule 5);
   this section says how to record the fixtures again; the rolls asked of the system's own events only; the rolls'
   count compared with the recorded inputs; the replay test's expected rolls written out.
+
+### U8b in detail
+
+Built on `claude/kotlin-u8-sheets`, beside U8c and U8d, in its own package, `ui.sheet`, with small hooks in
+`ui.table` and `ui.frame`.
+
+- **The sheet drawer** (`ui.sheet`: `SheetDrawer`, `SheetSection`, `ListedRow`), drawn from `Session.party`. The
+  Party button, and **Ctrl+I** (⌘I on a Mac, the old game's own key for the sheet, free beside Ctrl+J, Ctrl+S and the
+  text size's `=`, `-` and `0`), open it and put it away; it replaces U2's `PartyDrawer`. It is the same `Drawer` as
+  the journal (decision 10's A): on a desktop or tablet a narrow panel from the right below the heading row, leaving
+  the story undimmed; on a phone a sheet from the bottom, swiped down to close.
+  - **Tabs**: one for each of the party, the player first, when there is more than one, as the old game drew them.
+    Which one is shown is the game screen's state (`PlayScreen.sheet`), kept while the drawer is put away; a sheet no
+    longer in the party falls back to the player's. The tab shown takes the keyboard as the drawer opens.
+  - **The sheet**: its title, the line under it, its words (such as its conditions), then each section with rows, in
+    its layout: **boxes** as tiles, three to a row, each its label, value and note read out together; **marks** as a
+    dot, filled and read out as the section's mark (such as "proficient") when the row is marked, then its value,
+    label and note; a **list** as each row's label beside its value and its answer, the rows with more to them drawn
+    after the rest, as the old sheet did, each folded until pressed (read out as shown or hidden).
+  - **Answers**: a row's answer (stow, equip, attune, drink) is a button that gives its option through
+    `AnswerDecision` (`PlayIntents.giveAnswer`), taken only from the open drawer and only when the page shown offers
+    it, so a press meant for the page before is never given; the drawer stays open over the page the answer brings,
+    and the run is autosaved as after any answer. An answer not offered is drawn not pressable, read out as "Drink
+    Potion of Healing: Already at full health", with its hint shown under the row.
+  - **Keys in the drawer**: once a control in it has the keyboard, Ctrl+I puts it away, Ctrl+J opens the journal in its
+    place and Ctrl+S saves, as on the page; Ctrl+I in the journal opens the party's drawer in its place. The page takes
+    the keyboard back as the drawer is put away.
+- **The bar's figures** (`ui.frame`: `TopBar`): U2 did not show the party's HP, so the top bar now shows the figures
+  the player's sheet keeps in view (its `summary`, such as "HP 8/8  AC 12"), after the hero's name on a desktop or
+  tablet and the first figure alone on a phone, read out together, cut short before a button would be. `PlayRoute`
+  sends the player's sheet up (`onPlayer`) through `ReRoll` to `Frame`, as the window's title travels, and none once
+  the run is left.
+- **The journal's Rolls tab** (`ui.sheet`: `RollList`), between Story and Leads (`PlayScreen.JournalTab.Rolls`), from
+  `Session.rolls`: the newest answer's rolls first, each answer's in the order rolled, a gold rule between answers, and
+  an answer that rolled nothing left out; the newest 100 rolls only (`Page.ROLLS_KEPT`), cutting the oldest answer's
+  oldest rolls, as the old tab kept a recent history. A roll reads "Who · what · the arithmetic" and a ✓ or ✗, read out
+  as success or failure; damage has no mark. With none: "No rolls yet." Turning from Leads to Rolls counts the leads
+  as seen, as turning to Story does.
+
+Deliberate differences, with their reasons:
+
+- **The sheet's summary is not drawn in the drawer**: it is the bar's, as in the old game, whose sheet drew only its
+  sections; U2's drawer showed it because it had nothing else.
+- **The bar's figures do not open the sheet**: the old bar's figures were the sheet's button. The Party button and
+  Ctrl+I open it, and a second button in the bar would only duplicate them. The old bar's meter and its "Down" are not
+  drawn: the seam has no meter (U8a left it out, rule 5), and the status of a fallen hero comes from the fight (U9).
+- **A not-offered answer's hint is shown**, not only in a tooltip on hover: section 3 rules out anything shown only on
+  hover.
+- **The rolls' marks are drawn in ink**, the actor in the headings' red: the book's scheme has no green, and the ✓ and
+  ✗ say it alone. The old list's "Recent rolls, newest first" label is not given.
+- **A folded row is unfolded by the row's own state**, like a scroll and as the notice's Details are (U4): it opens
+  nothing over the screen and the game does not wait on it.
+- **Not ported**: the sheet's "Print or save as PDF" and "Fill official sheet" (U11), and pictures before a row's label
+  (none in the shipped content, U8a).
+
+Tests: `SheetHolderTest` (10: the drawer at the player's sheet, turning to a friend's, not while put away, opened
+again at the sheet last shown; a row's answer given, the drawer staying open over the page it brings, an answer not
+offered, one given while the drawer is put away and one no sheet of the page offers not given, a second press giving
+it once), `SheetDrawerTest` (15: the tabs, the player first, only the one shown selected, a tab sending up its sheet,
+the sheet turned to and the player's when it is gone, no tabs for a party of one, the words, a section with no rows not
+drawn, a tile read out whole, the marked rows read out as proficient and no other, the rows with more to them after the
+rest, folding and unfolding, an offered answer sent up, an answer not offered unavailable with its hint, the hint shown
+only for one not offered), `SheetKeysTest` (8: Ctrl+I and ⌘I, I alone, the keyboard taken to the sheet shown, Ctrl+I,
+Ctrl+J and Ctrl+S in the drawer, Ctrl+I in the journal, the page's number keys working again once it is put away),
+`JournalRollsTest` (7: the three tabs in order, the Rolls tab sent up, a roll's words and tick, the marks read out
+and none for damage, the newest answer first and each answer in order, none yet, and not "none yet" with rolls),
+`PageTest` (+4: the rolls' order and empty answers, the hundred kept with an answer cut and a run of exactly a
+hundred, the answers offered), `JournalHolderTest` (+1: the leads seen on turning to the rolls) and
+`PlayerFiguresTest` (6: the name and figures on a desktop, read out together, the first figure on a phone, none on the
+shelf, none once the run is left, every control of a phone's bar in the window at the largest text during a run);
+`PlayTest`'s party drawer test now checks the player's sheet. Expected values are the recorded fixtures' (Corin Vale's
+party in a fight and changing gear, Tobin at camp, the rolls from the start to the merchant), never the code's. The
+mutation pass planted 33 defects in the slice's code; 32 were caught, and the one that lived (a second press while an
+answer is worked on, refused twice over) showed a check the holder already makes, which was removed.
+
+Pictures (CI's baselines; references in `docs/ui-reference/`): `sheet-fight-desktop` and `sheet-fight-phone` (`11`),
+`sheet-gear-desktop` and `sheet-gear-phone` (`11`, reached through the game's routes, with the bar's figures),
+`sheet-camp-desktop` and `sheet-camp-phone` (`11`, Tobin's tab), `journal-rolls-desktop` and `journal-rolls-phone`
+(`12-journal-rolls`). Changed: every picture of a run drawn through the whole game with the old road's party (the bar
+now shows Ash's figures), the journal's (a Rolls tab between Story and Leads) and the party's drawer's (the sheet in
+place of the summary).
 
 ### U9. The board against recorded data
 

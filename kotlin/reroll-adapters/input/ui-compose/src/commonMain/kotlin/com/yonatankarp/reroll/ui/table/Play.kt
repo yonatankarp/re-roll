@@ -52,14 +52,16 @@ import com.yonatankarp.reroll.ui.look.ButtonLook
 import com.yonatankarp.reroll.ui.look.Heading
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
+import com.yonatankarp.reroll.ui.sheet.PARTY
+import com.yonatankarp.reroll.ui.sheet.SheetDrawer
 
 /**
  * The game screen, an open book: on a desktop the painting on the left page and the story on the right; on a tablet
  * or a phone one page, the painting across its top. The story's lines read down the page and the choices stay below
  * them in view, each pressed or picked by its number key; a choice that ends the adventure early is put to the player
  * first. Once the story has ended, its words, then Play again and the way back to the menu ([onMenu]). The party's
- * sheets open in a drawer, when there are any, and the journal in another, by its button or Ctrl+J (⌘J on a Mac), each
- * put away again by its own button; on a tablet or desktop a drawer opens below the title's row, whose buttons stay in
+ * sheets open in a drawer, when there are any, by their button or Ctrl+I (⌘I on a Mac), and the journal in another, by
+ * its button or Ctrl+J (⌘J), each put away again by its own button or keys and the other's keys opening it in its place; on a tablet or desktop a drawer opens below the title's row, whose buttons stay in
  * view and pressable. While the story goes on the run is saved by Save or Ctrl+S (⌘S on a Mac), what came of it, or of
  * an autosave that failed, said under the title, and started again by Restart, asked first, the question saying
  * whether the run stays in the saves; the questions of leaving and of starting again are asked over the page when the
@@ -90,6 +92,10 @@ fun Play(
             intents.toggleJournal()
             return@onPreviewKeyEvent true
         }
+        if (event.togglesTheSheets()) {
+            intents.toggleParty()
+            return@onPreviewKeyEvent true
+        }
         val choice = numbers.picked(event)?.let { page?.numbered?.getOrNull(it - 1) }
         choice?.let(pick)
         choice != null
@@ -103,10 +109,10 @@ fun Play(
     val leaf: @Composable ColumnScope.() -> Unit = {
         Leaf(screen, page, width, Modifier.turnedBy(turn), heading, pick, intents, onMenu)
     }
-    // The page takes the keyboard back as the journal, which took it, is put away.
+    // The page takes the keyboard back as a drawer, which may have taken it, is put away.
     Box(
         Modifier.fillMaxSize().onGloballyPositioned { screenTop = it.positionInRoot().y }.then(keys)
-            .holdsTheKeyboard(page to (screen.open == PlayScreen.Open.Journal)),
+            .holdsTheKeyboard(page to (screen.open == PlayScreen.Open.Journal || screen.open == PlayScreen.Open.Party)),
         contentAlignment = Alignment.TopCenter,
     ) {
         when (width) {
@@ -133,7 +139,12 @@ fun Play(
     }
     when (val open = screen.open) {
         null -> Unit
-        PlayScreen.Open.Party -> if (page != null) PartyDrawer(page.party, width, underTheHeading, onClose = intents::close)
+        PlayScreen.Open.Party -> if (page != null) {
+            SheetDrawer(
+                page.party, screen.sheet, width, underTheHeading, intents::showSheet, intents::giveAnswer, intents::close,
+                Modifier.onPreviewKeyEvent { event -> drawerKeys(event, intents) },
+            )
+        }
         PlayScreen.Open.Journal -> if (page != null) JournalDrawer(screen, page, width, underTheHeading, intents)
         PlayScreen.Open.Leaving -> Confirmation(
             "Leave this adventure? Where it stands isn't saved, so it can't be taken up again from here.",
@@ -172,7 +183,7 @@ private fun ColumnScope.Leaf(
     onMenu: () -> Unit,
 ) {
     val buttons: @Composable () -> Unit = {
-        if (page != null && page.party.isNotEmpty()) BookButton("Party", intents::toggleParty, description = "The party's sheets")
+        if (page != null && page.party.isNotEmpty()) BookButton(PARTY, intents::toggleParty, description = "The party's sheets")
         if (page != null) BookButton("Journal", intents::toggleJournal, description = "Journal: the story so far and the leads found")
         if (screen.underWay) {
             BookButton("Save", intents::save, description = "Save the game")
@@ -291,6 +302,21 @@ internal fun KeyEvent.savesTheRun(): Boolean = type == KeyEventType.KeyDown && k
 
 /** Whether this is Ctrl+J, or ⌘J on a Mac, pressed: the keys that open the journal or put it away. */
 internal fun KeyEvent.togglesTheJournal(): Boolean = type == KeyEventType.KeyDown && key == Key.J && (isCtrlPressed || isMetaPressed)
+
+/** Whether this is Ctrl+I, or ⌘I on a Mac, pressed: the keys that open the party's sheets or put them away. */
+internal fun KeyEvent.togglesTheSheets(): Boolean = type == KeyEventType.KeyDown && key == Key.I && (isCtrlPressed || isMetaPressed)
+
+// The party's drawer holds the keyboard once a control in it is pressed, so the page's keys for the drawers and saving
+// are read there too.
+private fun drawerKeys(event: KeyEvent, intents: PlayIntents): Boolean {
+    when {
+        event.togglesTheSheets() -> intents.toggleParty()
+        event.togglesTheJournal() -> intents.toggleJournal()
+        event.savesTheRun() -> intents.save()
+        else -> return false
+    }
+    return true
+}
 
 /** What the player is told of a save of theirs that failed; what the store said is under the notice's details. */
 internal const val NOT_SAVED = "Not saved."

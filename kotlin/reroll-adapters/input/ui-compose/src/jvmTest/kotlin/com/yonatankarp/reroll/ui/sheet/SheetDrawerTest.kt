@@ -1,0 +1,257 @@
+package com.yonatankarp.reroll.ui.sheet
+
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
+import com.yonatankarp.reroll.application.port.input.shown.Sheet
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.ui.fixtures.ASH
+import com.yonatankarp.reroll.ui.fixtures.STOW_THE_SHORTBOW
+import com.yonatankarp.reroll.ui.fixtures.THE_PARTY_CHANGING_GEAR
+import com.yonatankarp.reroll.ui.fixtures.THE_PARTY_IN_A_FIGHT
+import com.yonatankarp.reroll.ui.fixtures.aPlay
+import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
+import com.yonatankarp.reroll.ui.fixtures.answerOf
+import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
+import com.yonatankarp.reroll.ui.table.Page
+import com.yonatankarp.reroll.ui.table.PlayScreen
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// The party's sheets in their drawer over the old road, as the old game showed Corin Vale's party in the goblin
+// ambush's first fight and as it changed gear after it.
+@OptIn(ExperimentalTestApi::class)
+class SheetDrawerTest {
+    private fun theParty(party: List<Sheet>, sheet: ActorId? = null) =
+        theOldRoadOn(Page.of(aWalkOnTheOldRoad(party = party)), open = PlayScreen.Open.Party).copy(sheet = sheet)
+
+    private val tabs = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
+
+    @Test
+    fun `the party's sheets are tabs, the player's first`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theParty(THE_PARTY_IN_A_FIGHT)) }
+        val expected = listOf("Corin Vale", "Tobin", "Bram", "Oren")
+
+        // When
+        val actual = onAllNodes(tabs).fetchSemanticsNodes().map { it.config[SemanticsProperties.Text].single().text }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a friend's tab sends up the sheet to show`() = inADesktopWindow {
+        // Given
+        val shown = mutableListOf<ActorId>()
+        setContent { aPlay(theParty(THE_PARTY_IN_A_FIGHT), onSheet = { shown += it }) }
+        val expected = listOf(ActorId("companion-2"))
+
+        // When
+        onNode(tabs and hasText("Bram")).performClick()
+        val actual = shown
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `only the sheet shown is read out as selected`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theParty(THE_PARTY_IN_A_FIGHT, sheet = ActorId("companion-1"))) }
+        val expected = listOf(false, true, false, false)
+
+        // When
+        val actual = onAllNodes(tabs).fetchSemanticsNodes().map { it.config.getOrElse(SemanticsProperties.Selected) { false } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the drawer shows the sheet turned to`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theParty(THE_PARTY_IN_A_FIGHT, sheet = ActorId("companion-1"))) }
+        val expected = listOf("Tobin")
+
+        // When
+        val actual = onAllNodes(isHeading() and hasText("Tobin")).fetchSemanticsNodes().map { it.config[SemanticsProperties.Text].single().text }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the drawer shows the player's sheet when the sheet turned to is no longer in the party`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theParty(THE_PARTY_IN_A_FIGHT, sheet = ActorId("companion-9"))) }
+        val expected = 1
+
+        // When
+        val actual = onAllNodes(isHeading() and hasText("Corin Vale")).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a party of one has no tabs`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theParty(listOf(ASH))) }
+        val expected = 0
+
+        // When
+        val actual = onAllNodes(tabs).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the sheet's words, such as what it concentrates on, are shown under its title`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theParty(THE_PARTY_IN_A_FIGHT, sheet = ActorId("companion-1"))) }
+        val expected = 1
+
+        // When
+        val actual = onAllNodesWithText("concentrating on Bless · Bless").fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a section with no rows is not drawn`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theParty(THE_PARTY_IN_A_FIGHT)) }
+        val expected = listOf(1, 0)
+
+        // When
+        val actual = listOf("Spellcasting", "Rituals").map { onAllNodes(isHeading() and hasText(it)).fetchSemanticsNodes().size }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a tile reads its label, its value and its note together`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theParty(THE_PARTY_IN_A_FIGHT)) }
+        val expected = listOf("Hit Points", "8", "of 8")
+
+        // When
+        val actual = onNode(hasText("Hit Points")).fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `each marked row is read out as the section's mark, and no other`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theParty(THE_PARTY_IN_A_FIGHT)) }
+        val expected = listOf("Intelligence", "Wisdom", "Arcana", "History", "Insight", "Investigation", "Perception")
+
+        // When
+        val actual = onAllNodesWithContentDescription("proficient").fetchSemanticsNodes().map { node ->
+            node.config[SemanticsProperties.Text][1].text
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a row with more to it is drawn after the rows with none, each in the system's order`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theParty(THE_PARTY_CHANGING_GEAR)) }
+        val expected = listOf("Shortbow", "Scale Mail (can't use)", "Spell Scroll (Magic Missile)", "Potion of Healing", "Ring of Protection")
+
+        // When
+        val actual = expected.sortedBy { topOf(it) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `what more a row has is folded away until the row is pressed`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theParty(THE_PARTY_IN_A_FIGHT)) }
+        val more = "Reading it casts Magic Missile without a spell slot, and the scroll crumbles to dust."
+        val expected = listOf(0 to HIDDEN, 1 to SHOWN)
+
+        // When
+        val folded = onAllNodesWithText(more).fetchSemanticsNodes().size to stateOf("Spell Scroll (Magic Missile)")
+        onAllNodesWithText("Spell Scroll (Magic Missile)", substring = true).onFirst().performScrollTo().performClick()
+        val actual = listOf(folded, onAllNodesWithText(more).fetchSemanticsNodes().size to stateOf("Spell Scroll (Magic Missile)"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an answer a row offers sends it up when pressed`() = inADesktopWindow {
+        // Given
+        val given = mutableListOf<Sheet.Answer>()
+        setContent { aPlay(theParty(THE_PARTY_CHANGING_GEAR), onAnswer = { given += it }) }
+        val expected = listOf(answerOf(THE_PARTY_CHANGING_GEAR, STOW_THE_SHORTBOW))
+
+        // When
+        onNodeWithContentDescription("Stow Shortbow").performScrollTo().performClick()
+        val actual = given
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an answer a row shows but does not offer is read out as unavailable with its hint and sends nothing`() = inADesktopWindow {
+        // Given
+        val given = mutableListOf<Sheet.Answer>()
+        setContent { aPlay(theParty(THE_PARTY_CHANGING_GEAR), onAnswer = { given += it }) }
+        val drink = hasContentDescription("Drink Potion of Healing: Already at full health")
+        val expected = true to emptyList<Sheet.Answer>()
+
+        // When
+        onNode(drink).performScrollTo().performClick()
+        val actual = (SemanticsProperties.Disabled in onNode(drink).fetchSemanticsNode().config) to given
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the hint of an answer not offered is shown beside the row, and none of one offered`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theParty(THE_PARTY_CHANGING_GEAR)) }
+        val expected = listOf(1, 0)
+
+        // When
+        val actual = listOf("Already at full health", "Attune where the party can rest").map { onAllNodesWithText(it).fetchSemanticsNodes().size }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    /** What the first row whose label holds [label], the one in the sheet's equipment, says of what more it has: shown or hidden. */
+    private fun ComposeUiTest.stateOf(label: String): String =
+        onAllNodesWithText(label, substring = true).onFirst().fetchSemanticsNode().config[SemanticsProperties.StateDescription]
+
+    /** Where the first row whose label holds [label], the one in the sheet's equipment, starts. */
+    private fun ComposeUiTest.topOf(label: String): Dp = onAllNodesWithText(label, substring = true).onFirst().getUnclippedBoundsInRoot().top
+}

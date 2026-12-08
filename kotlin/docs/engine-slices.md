@@ -11443,6 +11443,10 @@ check of `DndView`.
   and all 10, planted again, are caught. With the rolls narrowed to the system's own events, d6 rolls at most once an
   answer, so the rolls reversed within an answer is no longer caught here; U10's check of `DndView` against
   `rolls.json`, whose answers roll up to six times, catches it.
+- **Owed to U10 (U8b).** Because the d6 test system rolls at most once for each answer, two defects of
+  `Session.rolls` cannot be caught in `usecase`: an answer's rolls reversed, and only the first roll of each answer
+  kept. U10 must compare a live `Session.rolls`, played through the goblin ambush to the moment recorded, with
+  `rolls.json`, not `DndView.roll` on its own events, to catch both.
 
 ### For the D&D track
 
