@@ -959,6 +959,19 @@ export function canAfford(
   ) {
     return false;
   }
+  // Nor a jump that's its action, as a Hezrou's Leap: taking it ends its moving, so it has no movement to pay with.
+  if (
+    limits.oneThing &&
+    onOwnTurn(action) &&
+    resolution.kind === "automatic" &&
+    resolution.effects.some(
+      (effect) =>
+        effect.kind === "teleport" &&
+        (effect.movement > 0 || effect.halfSpeed === true),
+    )
+  ) {
+    return false;
+  }
   // Haste's additional action takes only a weapon attack, or Dash, Disengage or Hide (actions.ts).
   if (
     hasteActing(actor) &&

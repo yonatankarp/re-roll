@@ -32,6 +32,7 @@ import {
 import { walkSpeed } from "../plugins/systems/dnd5.5e/core/tactics.ts";
 import {
   type Activation,
+  ActivationSchema,
   type LeafEffect,
   SpellSchema,
 } from "../plugins/systems/dnd5.5e/core/schemas.ts";
@@ -565,6 +566,35 @@ describe("curses and what outlasts a fight (#149)", () => {
       activation.cost.includes("action"),
     );
     expect(attack && canAfford(attack, moved, stats)).toBe(false);
+  });
+
+  it("won't let Abjure Foes' target take a Leap, whose movement taking it leaves it none of", async () => {
+    const content = await run();
+    const jump = (movement: number) => ({
+      id: `test:jump-${String(movement)}`,
+      name: movement > 0 ? "Leap" : "Teleport",
+      spellLevel: null,
+      activation: ActivationSchema.parse({
+        cost: ["bonusAction"],
+        targeting: { self: true },
+        resolution: {
+          kind: "automatic",
+          effects: [{ kind: "teleport", feet: 30, movement }],
+        },
+      }),
+    });
+    const awed = {
+      ...hero([]),
+      activeEffects: [
+        effect({ modifier: { kind: "actionLimit", oneThing: true } }),
+      ],
+    };
+    const stats = deriveStats(awed, content);
+    expect(canAfford(jump(10), awed, stats)).toBe(false);
+    expect(canAfford(jump(0), awed, stats)).toBe(true);
+    expect(canAfford(jump(10), hero([]), deriveStats(hero([]), content))).toBe(
+      true,
+    );
   });
 
   it("can't stand up out of Hideous Laughter's Prone", async () => {
