@@ -138,9 +138,16 @@ class Feature(
 
             /**
              * It is changed as each of [changes] says, in their order, for [minutes] of a fight, as Rage changes the
-             * barbarian; when it [endsConcentration], the user's Concentration ends too.
+             * barbarian; when it [endsConcentration], the user's Concentration ends too. One [extended] turn by turn,
+             * as Rage is, lasts only until the end of the user's next turn unless the user extends it, and ends early
+             * when the user is Incapacitated.
              */
-            class Lasting(changes: List<Change>, val minutes: Int, val endsConcentration: Boolean) : Effect {
+            class Lasting(
+                changes: List<Change>,
+                val minutes: Int,
+                val endsConcentration: Boolean,
+                val extended: Boolean,
+            ) : Effect {
                 val changes: List<Change> = changes.toList()
 
                 init {

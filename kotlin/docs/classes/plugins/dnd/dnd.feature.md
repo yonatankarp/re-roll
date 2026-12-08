@@ -48,6 +48,7 @@ classDiagram
     class `Feature.Activation.Effect.Lasting` {
         +changes: List#lt;Feature.Activation.Effect.Lasting.Change#gt;
         +endsConcentration: Boolean
+        +extended: Boolean
         +minutes: Int
     }
     class `Feature.Activation.Effect.Lasting.Change` {

@@ -54,6 +54,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
     fun worth(actor: Actor, choice: TurnChoice): Double? = when (choice) {
         is TurnChoice.Use -> attackWorth(actor, choice.action, state.actors.getValue(choice.target), choice.slot)
         is TurnChoice.UseFeature -> featureWorth(actor, choice)
+        is TurnChoice.Extend -> extendWorth(actor, choice)
         is TurnChoice.Drink -> drinkWorth(actor, choice)
         is TurnChoice.Cast -> castWorth(actor, choice)
         TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash,
@@ -329,6 +330,26 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
     private fun lastingWorth(actor: Actor, target: Actor, use: TurnChoice.UseFeature, effect: Feature.Activation.Effect.Lasting): Double {
         val held = target.effects.any { it.source == use.source && it.caster == actor.id }
         if (held || target.side != actor.side) return 0.0
+        return changesWorth(target, effect)
+    }
+
+    /**
+     * What [actor] extending what its feature left on it is worth: as much as its changes ([changesWorth]) when it has no
+     * attack to make this turn, and nothing while it has one, since the attack roll extends it as well.
+     */
+    private fun extendWorth(actor: Actor, extending: TurnChoice.Extend): Double {
+        if (actor.attacks(state, rulebook).isNotEmpty()) return 0.0
+        val (_, activation) = actor.activationOf(extending.feature, extending.activation)
+        return when (val effect = activation.effect) {
+            is Feature.Activation.Effect.Lasting -> changesWorth(actor, effect)
+            is Feature.Activation.Effect.Heal, is Feature.Activation.Effect.SharedHeal, is Feature.Activation.Effect.SaveDamage,
+            Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim,
+            -> 0.0
+        }
+    }
+
+    /** What [effect]'s changes are worth on [target], as [lastingWorth] weighs them. */
+    private fun changesWorth(target: Actor, effect: Feature.Activation.Effect.Lasting): Double {
         val own = threat(target)
         return effect.changes.sumOf { change ->
             when (change) {

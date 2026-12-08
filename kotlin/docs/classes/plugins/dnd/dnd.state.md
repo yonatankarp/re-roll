@@ -11,6 +11,7 @@ classDiagram
         value Source(name: String)
         +caster: ActorId
         +endsOnDamage: Boolean
+        +extendable: Boolean
         +lasts: ActiveEffect.Lasts
         +modifier: Modifier?
         +repeats: ActiveEffect.RepeatedSave?
@@ -270,6 +271,11 @@ classDiagram
         <<data>>
         +actor: ActorId
         +caster: ActorId?
+        +source: ActiveEffect.Source
+    }
+    class `DndEvent.EffectExtended` {
+        <<data>>
+        +actor: ActorId
         +source: ActiveEffect.Source
     }
     class `DndEvent.ExhaustedToDeath` {
@@ -574,6 +580,7 @@ classDiagram
     `DndEvent.ToActor` <|.. `DndEvent.DeathSaveRolled`
     `DndEvent.ToActor` <|.. `DndEvent.EffectAdded`
     `DndEvent.ToActor` <|.. `DndEvent.EffectEnded`
+    `DndEvent.ToActor` <|.. `DndEvent.EffectExtended`
     `DndEvent.ToActor` <|.. `DndEvent.ExhaustedToDeath`
     `DndEvent.ToActor` <|.. `DndEvent.ExhaustionChanged`
     `DndEvent.ToActor` <|.. `DndEvent.GearChanged`
@@ -647,6 +654,7 @@ classDiagram
     `DndEvent.ConcentrationStarted` ..> `ActiveEffect` : source
     `DndEvent.EffectAdded` --> `ActiveEffect` : effect
     `DndEvent.EffectEnded` ..> `ActiveEffect` : source
+    `DndEvent.EffectExtended` ..> `ActiveEffect` : source
     `DndEvent.OncePerTurnUsed` --> `Actor.TurnMark` : mark
     `DndEvent.ResourceRestored` *-- `DndEvent.ResourceRestored.Restoring` : restoring
     `DndEvent.ResourceRestored` --> `Actor.Resource` : resource

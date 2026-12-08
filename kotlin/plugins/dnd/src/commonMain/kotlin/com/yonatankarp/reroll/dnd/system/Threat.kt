@@ -153,7 +153,7 @@ internal enum class Reckoning {
  * time when the [reckoning] is sure), times the average of each part of its damage as the target takes it, with a
  * twentieth more for Critical Hits. A stat block's extra dice on a roll with Advantage, and Sneak Attack's dice where
  * the hit would deal them, are added as they are, past the target's defences, and so is what the attacker's effects add
- * to its damage ([likelyDamageBonus]).
+ * to its damage ([damageBonus]).
  */
 internal fun DndState.likelyDamage(
     attacker: Actor,
@@ -177,7 +177,7 @@ internal fun DndState.likelyDamage(
         ?.takeIf { edge == Edge.Advantage }
         ?.let { it.count * (it.die.sides + 1) / 2.0 } ?: 0.0
     val sneak = sneakAttack(attacker, action.id, target, edge, rulebook)?.dice?.doubledAverage(numbers)?.div(2.0) ?: 0.0
-    val bonus = attacker.likelyDamageBonus(action.id)
+    val bonus = attacker.damageBonus(action.id, rulebook)
     return hit * ((dealt + extra + sneak + bonus) * CRITICAL_WEIGHT)
 }
 

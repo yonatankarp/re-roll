@@ -27,6 +27,19 @@ private fun effectOnTheGoblin(source: String, what: ActiveEffect.What) =
 
 class EffectLinesTest {
     @Test
+    fun `a rage extended is told as kept up`() {
+        // Given
+        val event = DndEvent.EffectExtended(ActorId.PLAYER, ActiveEffect.Source.of("feature:srd52:feature/rage:0"))
+        val expected = "Hollis Brand keeps up Rage."
+
+        // When
+        val actual = told(event)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `each change rage leaves is told as being affected by rage`() {
         // Given
         val event = effectOnHollis("feature:srd52:feature/rage:0", ActiveEffect.What.Changes(Modifier.Resists(DamageType.Slashing)))

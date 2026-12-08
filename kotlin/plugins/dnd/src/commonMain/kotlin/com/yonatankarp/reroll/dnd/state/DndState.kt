@@ -212,6 +212,12 @@ class DndState(
                     it.source == event.source && (event.caster == null || it.caster == event.caster)
                 },
             )
+            is DndEvent.EffectExtended -> actor.copy(
+                effects = actor.effects.map {
+                    val extended = it.source == event.source && it.caster == actor.id && it.extendable
+                    if (extended) it.copy(lasts = ActiveEffect.Lasts.UntilCastersNextTurnEnds) else it
+                },
+            )
             is DndEvent.ConcentrationStarted -> actor.copy(concentratingOn = event.source)
             is DndEvent.ConditionRemoved ->
                 actor.copy(effects = actor.effects.filterNot { it.what == ActiveEffect.What.Has(event.condition) })

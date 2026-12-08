@@ -20,13 +20,6 @@ internal fun Actor.damageBonus(action: KnownAction.Id, rulebook: Rulebook): Int 
         .sumOf { it.bonus }
 }
 
-/**
- * What the party's judge counts [this] creature's effects adding to a hit with [action]: every bonus to damage on it,
- * whatever ability the attack is made with, on any attack but a spell.
- */
-internal fun Actor.likelyDamageBonus(action: KnownAction.Id): Int =
-    if (action.isSpell) 0 else effects.mapNotNull { it.modifier?.addedDamage }.sumOf { it.bonus }
-
 /** The ability [this] creature makes [action] with: its weapon's, Strength bare-handed; null for any other attack. */
 private fun Actor.attackAbility(action: KnownAction.Id, rulebook: Rulebook): Ability? {
     val build = build ?: return null

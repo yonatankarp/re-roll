@@ -65,7 +65,8 @@ private fun seen(effect: Feature.Activation.Effect): Any = when (effect) {
     is Feature.Activation.Effect.SaveDamage ->
         listOf(effect.ability, effect.damage.amount.doubledAverage(ACreature), effect.damage.type)
     Feature.Activation.Effect.ExtraAction, Feature.Activation.Effect.SteadyAim -> effect
-    is Feature.Activation.Effect.Lasting -> Triple(effect.minutes, effect.endsConcentration, effect.changes.map(::seen))
+    is Feature.Activation.Effect.Lasting ->
+        listOf(effect.minutes, effect.endsConcentration, effect.extended, effect.changes.map(::seen))
 }
 
 private fun seen(change: Feature.Activation.Effect.Lasting.Change): Any = when (change) {

@@ -183,6 +183,8 @@ class DndSystem(private val rulebook: Rulebook) :
                 events = drunkInFight(frame.choice, state, rulebook, dice),
                 next = listOf(Next.Run(DndFrame.CheckCombatEnd), Next.Run(DndFrame.AfterAction(frame.actor))),
             )
+            is TurnChoice.Extend ->
+                SystemResult(events = extended(frame.choice).map { Occurrence.Own(it) }, next = doneActing(frame.actor))
             is TurnChoice.UseFeature -> when (frame.choice.aim) {
                 is TurnChoice.UseFeature.Aim.Choose -> SystemResult(
                     next = listOf(Next.Run(DndFrame.ChooseFeatureTargets(frame.actor, frame.choice.feature, frame.choice.activation, emptyList()))),
@@ -329,10 +331,12 @@ class DndSystem(private val rulebook: Rulebook) :
             if (dealt.isEmpty()) SystemResult() else SystemResult(events = dealt, next = listOf(Next.Run(DndFrame.CheckCombatEnd)))
         }
         DndFrame.FinishTurn -> finishTurn(state, dice)
-        // Grapples that no longer hold end first, as the fight is looked at.
+        // Grapples that no longer hold end first, as the fight is looked at, then what an Incapacitated creature can
+        // no longer keep up.
         DndFrame.CheckCombatEnd -> {
             val over = fightOver(state, rulebook)
-            SystemResult(events = state.releasedGrapples().map { Occurrence.Own(it) } + over.events, next = over.next)
+            val ended = state.releasedGrapples() + state.droppedWhenIncapacitated()
+            SystemResult(events = ended.map { Occurrence.Own(it) } + over.events, next = over.next)
         }
         is DndFrame.ChoosingGear -> SystemResult(next = listOf(Next.Ask(gearStep(frame, state, rulebook))))
         is DndFrame.Equip -> equipped(frame, state, rulebook)
@@ -427,7 +431,7 @@ class DndSystem(private val rulebook: Rulebook) :
     /**
      * Until the player has a character, choosing one, a pregen or a hero the content makes, is all there is to do. In a fight, whoever's turn it is acts: a
      * dying creature rolls its Death Saving Throw, and any other may attack, drink a potion it has at hand while hurt,
-     * use a feature, move while it has somewhere to go, stand up or take a tactic, run from a fight the story lets the party run from
+     * use a feature or extend what one left, move while it has somewhere to go, stand up or take a tactic, run from a fight the story lets the party run from
      * (the player alone, and not while Incapacitated), or end its turn.
      */
     override fun nextDecision(state: DndState): Decision<DndFrame, DndResume>? {
@@ -458,7 +462,7 @@ class DndSystem(private val rulebook: Rulebook) :
             emptyList()
         } else {
             val attacks = actor.attacks(state, rulebook)
-            actor.withDrinks(attacks.filterNot { it.action.isSpell }, state, rulebook) +
+            actor.withDrinks(attacks.filterNot { it.action.isSpell }, state, rulebook) + actor.extensions() +
                 actor.spellChoices(attacks, state, rulebook) + actor.pickingUp(state) + moving +
                 actor.tactics(state, rulebook) + fleeing
         }
@@ -480,13 +484,14 @@ class DndSystem(private val rulebook: Rulebook) :
     /**
      * Whether [this] creature's turn goes on after what it did: while it is up and not Incapacitated, and has an action
      * left with something that costs one, a spell it can cast now, its Bonus Action left with a tactic it may take with it
-     * or a potion at hand, an off-hand attack to make, a feature it can use, or somewhere to move.
+     * or a potion at hand, an off-hand attack to make, a feature it can use or what one left to extend, or somewhere to
+     * move.
      */
     private fun Actor.keepsActing(state: DndState): Boolean {
         val canAct = budget.action && knownActions(rulebook).any(::canAfford) || spells(rulebook).any(::canCastNow)
         val canTakeTactic = budget.bonusAction && (bonusTactics(rulebook).isNotEmpty() || hasPotionAtHand(rulebook))
         val canAttackAgain = offHandAttacks(state, rulebook).isNotEmpty()
-        val canUseFeature = featureUses(state, rulebook).isNotEmpty()
+        val canUseFeature = featureUses(state, rulebook).isNotEmpty() || extensions().isNotEmpty()
         val canMove = squaresToMove(state, rulebook).isNotEmpty()
         return (canAct || canTakeTactic || canAttackAgain || canUseFeature || canMove) &&
             !isDown && !isIncapacitated
@@ -516,7 +521,8 @@ class DndSystem(private val rulebook: Rulebook) :
         val rolled = state.attackRoll(frame.attacker, frame.action, frame.target, rulebook, dice)
             ?: return SystemResult()
         val report = rolled.report
-        val reported = listOf(Occurrence.Own(report))
+        // An attack roll against a foe extends what the attacker keeps up turn by turn.
+        val reported = (listOf(report) + state.extendedBy(frame.attacker, rolled.target)).map { Occurrence.Own(it) }
         val against = when (val against = report.against) {
             is DndEvent.RollReported.Against.Attack -> against
             is DndEvent.RollReported.Against.Check, is DndEvent.RollReported.Against.Save ->

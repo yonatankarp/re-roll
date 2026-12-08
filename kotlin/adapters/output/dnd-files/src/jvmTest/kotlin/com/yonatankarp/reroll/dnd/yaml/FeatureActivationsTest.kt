@@ -201,7 +201,7 @@ class FeatureActivationsTest {
     fun `changes lasting the same minutes play together with concentration ended after them`() {
         // Given
         val expected = listOf(
-            Triple(10, true, listOf(Feature.Activation.Effect.Lasting.Change.Resistance(DamageType.Fire), "damage bonus" to (Ability.Strength to 3))),
+            listOf(10, true, false, listOf(Feature.Activation.Effect.Lasting.Change.Resistance(DamageType.Fire), "damage bonus" to (Ability.Strength to 3))),
         )
 
         // When
@@ -212,11 +212,39 @@ class FeatureActivationsTest {
     }
 
     @Test
+    fun `changes that spend a rage are extended turn by turn`() {
+        // Given
+        val expected = listOf(listOf(10, false, true, listOf(Feature.Activation.Effect.Lasting.Change.Resistance(DamageType.Fire))))
+
+        // When
+        val actual = seen(
+            activations("cost: [bonusAction, { resource: rage }], targeting: { self: true }, resolution: { kind: automatic, effects: [$resisting] }"),
+        ).activations.map { it.effect }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `changes that spend another pool are not extended`() {
+        // Given
+        val expected = listOf(listOf(10, false, false, listOf(Feature.Activation.Effect.Lasting.Change.Resistance(DamageType.Fire))))
+
+        // When
+        val actual = seen(
+            activations("cost: [bonusAction, { resource: sorcery }], targeting: { self: true }, resolution: { kind: automatic, effects: [$resisting] }"),
+        ).activations.map { it.effect }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `advantage on the checks and the saves of one ability and no spells last as written`() {
         // Given
         val expected = listOf(
-            Triple(
-                1, false,
+            listOf(
+                1, false, false,
                 listOf(
                     Feature.Activation.Effect.Lasting.Change.AdvantageOnChecks(Ability.Dexterity),
                     Feature.Activation.Effect.Lasting.Change.AdvantageOnSaves(Ability.Wisdom),

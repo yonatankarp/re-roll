@@ -99,7 +99,7 @@ val EVERY_EFFECT: List<ActiveEffect> = listOf(
 
 /**
  * An effect of each [Modifier] added since the first golden save, as Rage leaves them, then Shocking Grasp's bar on
- * Opportunity Attacks until the player's turn.
+ * Opportunity Attacks until the player's turn, then one extended turn by turn, as Rage leaves them now.
  */
 val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
     Modifier.Resists(DamageType.Slashing), Modifier.DamageBonus(Ability.Strength, 2),
@@ -112,6 +112,9 @@ val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
 } + ActiveEffect(
     ActiveEffect.Source.of("spell:srd52:spell/shocking-grasp"), THE_GOBLIN, ActiveEffect.What.Changes(Modifier.NoOpportunityAttacks),
     ActiveEffect.Lasts.UntilEnded, ActiveEffect.RunsOut(ActorId.PLAYER, 2),
+) + ActiveEffect(
+    ActiveEffect.Source.of("feature:srd52:feature/rage:0"), ActorId.PLAYER, ActiveEffect.What.Changes(Modifier.NoSpells),
+    ActiveEffect.Lasts.UntilCastersNextTurnEnds, ActiveEffect.RunsOut(ActorId.PLAYER, 102), extendable = true,
 )
 
 /**

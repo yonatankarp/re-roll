@@ -18,6 +18,7 @@ import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.SHIELD
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.AttackOutcome
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -128,8 +129,14 @@ val EVERY_EVENT_TOLD_SINCE: List<DndEvent> = listOf(
     ),
 )
 
-/** The events added since the first golden save: two creatures trading places in the Initiative order. */
-val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(DndEvent.InitiativeSwapped(PLAYER, THE_ROGUE))
+/**
+ * The events added since the first golden save: two creatures trading places in the Initiative order, and a Rage
+ * extended.
+ */
+val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
+    DndEvent.InitiativeSwapped(PLAYER, THE_ROGUE),
+    DndEvent.EffectExtended(PLAYER, ActiveEffect.Source.of("feature:srd52:feature/rage:0")),
+)
 
 /**
  * Every D&D event, in the order they are declared, then each with what it has kept since the first golden save, then

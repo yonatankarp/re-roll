@@ -42,11 +42,13 @@ internal fun Actor.featureUses(state: DndState, rulebook: Rulebook): List<TurnCh
     }
 
 /** The feature [this] creature uses in [use], and the way of using it [use] takes. */
-internal fun Actor.activationOf(use: TurnChoice.UseFeature): Pair<Feature, Feature.Activation> {
-    val feature = checkNotNull(build?.features?.find { it.id == use.feature }) { "${id.value} has no ${use.feature}" }
-    val activation = checkNotNull(feature.activations.getOrNull(use.activation)) {
-        "${use.feature} has no way of being used at ${use.activation}"
-    }
+internal fun Actor.activationOf(use: TurnChoice.UseFeature): Pair<Feature, Feature.Activation> =
+    activationOf(use.feature, use.activation)
+
+/** [this] creature's feature [id], and its way of being used at [index]. */
+internal fun Actor.activationOf(id: Feature.Id, index: Int): Pair<Feature, Feature.Activation> {
+    val feature = checkNotNull(build?.features?.find { it.id == id }) { "${this.id.value} has no $id" }
+    val activation = checkNotNull(feature.activations.getOrNull(index)) { "$id has no way of being used at $index" }
     return feature to activation
 }
 
@@ -100,8 +102,9 @@ internal fun featureUsed(
 
 /**
  * What [effect], from [user]'s [use], leaves on [target]: each change in its order, until the effect is ended or, in a
- * fight, until [user]'s turn comes round ten rounds on for each of its minutes; then the end of the user's Concentration
- * when the effect ends it and the user holds one. A bonus to damage is worked out from the user now.
+ * fight, until [user]'s turn comes round ten rounds on for each of its minutes; one the user extends turn by turn lasts
+ * until the end of the user's next turn. Then the end of the user's Concentration when the effect ends it and the user
+ * holds one. A bonus to damage is worked out from the user now.
  */
 private fun DndState.lastingFrom(
     user: Actor,
@@ -113,6 +116,7 @@ private fun DndState.lastingFrom(
     val source = use.source
     val runsOut = combat?.let { ActiveEffect.RunsOut(user.id, it.round + ROUNDS_A_MINUTE * effect.minutes) }
     val numbers = user.numbers(rulebook)
+    val lasts = if (effect.extended) ActiveEffect.Lasts.UntilCastersNextTurnEnds else ActiveEffect.Lasts.UntilEnded
     val added = effect.changes.map { change ->
         val modifier = when (change) {
             is Feature.Activation.Effect.Lasting.Change.Resistance -> Modifier.Resists(change.type)
@@ -123,7 +127,7 @@ private fun DndState.lastingFrom(
         }
         DndEvent.EffectAdded(
             target.id,
-            ActiveEffect(source, user.id, ActiveEffect.What.Changes(modifier), ActiveEffect.Lasts.UntilEnded, runsOut),
+            ActiveEffect(source, user.id, ActiveEffect.What.Changes(modifier), lasts, runsOut, extendable = effect.extended),
         )
     }
     val unconcentrated = DndEvent.ConcentrationEnded(user.id).takeIf { effect.endsConcentration && user.concentratingOn != null }
@@ -132,7 +136,11 @@ private fun DndState.lastingFrom(
 
 /** What the effects a use of a feature leaves came from: the feature's way of being used. */
 internal val TurnChoice.UseFeature.source: ActiveEffect.Source
-    get() = ActiveEffect.Source.of("feature:$feature:$activation")
+    get() = featureSource(feature, activation)
+
+/** What the effects [feature] leaves when used in its way at [activation] came from. */
+internal fun featureSource(feature: Feature.Id, activation: Int): ActiveEffect.Source =
+    ActiveEffect.Source.of("feature:$feature:$activation")
 
 /** What [this] creature pays to use a feature in its way of being used [activation]: the part of its turn, a use, and its hiding. */
 private fun Actor.paidFor(activation: Feature.Activation): List<Occurrence<DndEvent>> {

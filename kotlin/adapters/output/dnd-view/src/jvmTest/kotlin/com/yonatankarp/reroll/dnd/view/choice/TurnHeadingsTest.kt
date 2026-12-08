@@ -25,6 +25,7 @@ private val DRINK = TurnChoice.Drink(ActorId.PLAYER, srdItem("potion-of-healing"
 private val SECOND_WIND = TurnChoice.UseFeature(
     ActorId.PLAYER, Feature.Id(requireNotNull(ContentId.parse("srd52:feature/second-wind"))), 0, "Second Wind",
 )
+private val EXTENDING = TurnChoice.Extend(ActorId.PLAYER, SECOND_WIND.feature, 0, "Second Wind")
 private val DODGE = TurnChoice.Dodge(TurnChoice.Spending.Action)
 
 class TurnHeadingsTest {
@@ -35,12 +36,12 @@ class TurnHeadingsTest {
             "Attacks" to listOf("tactic:offhand|roadside:goblin-warrior-1|weapon:srd52:item/longsword", "weapon:srd52:item/longsword|roadside:goblin-warrior-1"),
             "Actions" to listOf("tactic:dodge"),
             "Items" to listOf("item:srd52:item/potion-of-healing|player"),
-            "Other" to listOf("pass", "move", "feature:srd52:feature/second-wind:0|player", "flee"),
+            "Other" to listOf("pass", "move", "feature:srd52:feature/second-wind:0|player", "extend:srd52:feature/second-wind:0|player", "flee"),
         )
 
         // When
         val actual = drawn(
-            TurnChoice.Pass, DRINK, TurnChoice.Move(30), OFF_HAND, SECOND_WIND, DODGE, SWING, TurnChoice.Flee(0),
+            TurnChoice.Pass, DRINK, TurnChoice.Move(30), OFF_HAND, SECOND_WIND, EXTENDING, DODGE, SWING, TurnChoice.Flee(0),
         ).headings()
 
         // Then

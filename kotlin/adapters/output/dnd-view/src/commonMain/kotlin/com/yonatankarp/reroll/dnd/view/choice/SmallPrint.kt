@@ -32,6 +32,7 @@ internal class SmallPrint(rulebook: Rulebook, private val words: ContentWords, p
         is TurnChoice.Use -> action(choice.action)
         is TurnChoice.Cast -> spells.find { it.id == choice.spell }?.let(::spell)
         is TurnChoice.UseFeature -> feature(choice)
+        is TurnChoice.Extend -> EXTEND
         is TurnChoice.Drink -> paragraphs(NO_ROLL, words.text(choice.potion))
         is TurnChoice.Dash -> choice.spending.only(DASH)
         is TurnChoice.Disengage -> choice.spending.only(DISENGAGE)
@@ -135,6 +136,7 @@ internal class SmallPrint(rulebook: Rulebook, private val words: ContentWords, p
 
     private companion object {
         const val NO_ROLL = "No roll needed."
+        const val EXTEND = "Spend your Bonus Action to keep it up until the end of your next turn."
         const val DASH = "Gain extra movement equal to your Speed for the rest of this turn."
         const val DISENGAGE = "Your movement doesn't provoke Opportunity Attacks for the rest of this turn."
         const val DODGE =

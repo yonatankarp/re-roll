@@ -57,8 +57,11 @@ fun aDexterousBarbarian(vararg effects: ActiveEffect): Actor = aBarbarian(*effec
 fun aGoblinBesideTheBarbarian(barbarian: Actor = aBarbarian(), goblin: Actor = aGoblin()): DndState =
     anArena(barbarian to Square(5, 5), goblin to Square(5, 4))
 
-/** What Rage leaves on the barbarian, each change in its order, running out as its turn comes round in [round]. */
-fun raged(round: Int): List<ActiveEffect> = listOf(
+/**
+ * What Rage leaves on the barbarian, each change in its order, lasting [lasts] (until the end of its next turn as it is
+ * taken), extended turn by turn, and running out as its turn comes round in [round].
+ */
+fun raged(round: Int, lasts: ActiveEffect.Lasts = ActiveEffect.Lasts.UntilCastersNextTurnEnds): List<ActiveEffect> = listOf(
     Modifier.Resists(DamageType.Bludgeoning),
     Modifier.Resists(DamageType.Piercing),
     Modifier.Resists(DamageType.Slashing),
@@ -68,8 +71,8 @@ fun raged(round: Int): List<ActiveEffect> = listOf(
     Modifier.NoSpells,
 ).map { modifier ->
     ActiveEffect(
-        RAGE_SOURCE, ActorId.PLAYER, ActiveEffect.What.Changes(modifier), ActiveEffect.Lasts.UntilEnded,
-        ActiveEffect.RunsOut(ActorId.PLAYER, round),
+        RAGE_SOURCE, ActorId.PLAYER, ActiveEffect.What.Changes(modifier), lasts, ActiveEffect.RunsOut(ActorId.PLAYER, round),
+        extendable = true,
     )
 }
 

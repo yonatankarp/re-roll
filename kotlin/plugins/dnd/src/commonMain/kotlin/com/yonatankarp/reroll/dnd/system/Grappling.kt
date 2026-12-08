@@ -76,17 +76,21 @@ internal fun Actor.grapplingAndShoving(state: DndState, rulebook: Rulebook): Lis
         }
 }
 
-/** [grappler]'s Grapple of [held]: a save against [dc] with the better of its Strength and Dexterity, or Grappled. */
+/**
+ * [grappler]'s Grapple of [held]: a save against [dc] with the better of its Strength and Dexterity, or Grappled. The save
+ * forced on a foe extends what the grappler keeps up turn by turn.
+ */
 internal fun DndState.grappled(grappler: ActorId, held: ActorId, dc: Dc, rulebook: Rulebook, dice: Dice): List<DndEvent> {
     val target = actors.getValue(held)
     val save = target.rollSave(target.betterSave(rulebook), dc, rulebook, dice)
     val effect = ActiveEffect(GRAPPLE_SOURCE, grappler, ActiveEffect.What.Has(Condition.Grappled), ActiveEffect.Lasts.UntilEnded)
-    return listOfNotNull(save.rolled) + if (save.saved) emptyList() else listOf(DndEvent.EffectAdded(held, effect))
+    val forced = listOfNotNull(save.rolled) + extendedBy(grappler, held)
+    return forced + if (save.saved) emptyList() else listOf(DndEvent.EffectAdded(held, effect))
 }
 
 /**
  * [shover]'s Shove of [shoved]: a save against [dc] with the better of its Strength and Dexterity, or Prone, or pushed 5
- * feet away, as [how] says.
+ * feet away, as [how] says. The save forced on a foe extends what the shover keeps up turn by turn.
  */
 internal fun DndState.shoved(
     shover: ActorId,
@@ -98,7 +102,8 @@ internal fun DndState.shoved(
 ): List<DndEvent> {
     val target = actors.getValue(shoved)
     val save = target.rollSave(target.betterSave(rulebook), dc, rulebook, dice)
-    if (save.saved) return listOfNotNull(save.rolled)
+    val forced = listOfNotNull(save.rolled) + extendedBy(shover, shoved)
+    if (save.saved) return forced
     val result = when (how) {
         TurnChoice.Shove.How.Prone -> listOf(
             DndEvent.EffectAdded(
@@ -110,7 +115,7 @@ internal fun DndState.shoved(
             listOfNotNull(pushedTo(from, target, SHOVE)?.let { DndEvent.Moved(shoved, it, 0) })
         }
     }
-    return listOfNotNull(save.rolled) + result
+    return forced + result
 }
 
 /**

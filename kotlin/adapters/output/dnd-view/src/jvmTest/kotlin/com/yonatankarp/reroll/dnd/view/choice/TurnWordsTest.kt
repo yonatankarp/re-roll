@@ -34,6 +34,19 @@ private val DARA_AT_THE_ROADSIDE = aRunAs(SRD_CLERIC).fighting(ROADSIDE_FIGHT, "
 
 class TurnWordsTest {
     @Test
+    fun `extending what a feature left names the feature`() {
+        // Given
+        val choice = TurnChoice.Extend(ActorId.PLAYER, SECOND_WIND, 0, "Second Wind")
+        val expected = "Extend Second Wind"
+
+        // When
+        val actual = wordsFor(choice)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `standing up says the movement it costs`() {
         // Given
         val choice = TurnChoice.StandUp(15)
