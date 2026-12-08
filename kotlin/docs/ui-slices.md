@@ -2220,8 +2220,10 @@ reader (`12169f4`), U5's loose ends (`51cf7ef`), and the mutation round's test (
     an option with the same id, so the fixtures' answers are options.
   - **Hidden options.** The old decisions hid two options from the list: a potion's Drink at full health, drawn on the
     sheet as not offered with its hint, and taking the suggested build before the review. Kotlin's `Option` has no
-    `hidden`, so the fixtures record every option of each decision and the row's `offered` and `hint` say how the sheet
-    draws it; whether the build's early accept is listed is U8's to settle.
+    `hidden`, so the fixtures record every option of each decision. **Open for U10**: in `camp` and
+    `camp-after-the-rest` the full-health Drink is among the decision's options yet recorded not offered, which the
+    session's rule would draw offered; `DndView`'s decision must leave a Drink that cannot heal out of its options (or
+    the seam gains a disabled answer). Whether the build's early accept is listed is U8's to settle.
 - **U5's loose ends**:
   - The bar's open drawer is kept across a resize while the bar keeps its buttons (`rememberSaveable` keyed on whether
     the bar is a phone's), so Sound open on a tablet stays open on a desktop; `SettingsTest` checks it and failed

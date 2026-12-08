@@ -63,7 +63,7 @@ class RecordedViewTest {
     }
 
     @Test
-    fun `the treasure found on the road reads as the game showed it`() {
+    fun `the treasure found on the road reads as recorded`() {
         // Given
         val expected = Card("Found", Card.Icon.Coin, listOf("12 gp", "Spell Scroll (Magic Missile)"), "Purse: 12 gp")
 

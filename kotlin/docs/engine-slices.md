@@ -11338,16 +11338,16 @@ The machine is handed the whole update, so the installer it writes is named for 
   reads is then the release key's too, so a newer version written over an old release is refused, and an old release's
   file replayed whole offers nothing, since `CheckForUpdate` offers only a newer one. A signature per installer would
   have been one more thing to check for no more safety, so it was dropped before any release used it.
-- **No serialization in the application**: `latest.json` is read in `adapters/output/github-releases`, the fifth
+- **No serialization in the application**: `latest.json` is read in `reroll-adapters/output/github-releases`, the fifth
   module the architecture check lets name a serialization library.
 
 ### Tests
 
-`CheckForUpdateTest` (8) and `InstallUpdateTest` (6) in `application/usecase`, over hand-written fakes of both ports
-(`ReleaseShelf`, `Computer`): a newer release offered, the same and an older one not, each platform its own installer,
-no installer or no platform up to date, a failed reading told, nothing downloaded by a check; a signed installer handed
-over with its bytes, a tampered one and a failed download refused and never handed over, a start that fails told, the
-installer chosen the one downloaded, the update handed over whole.
+`CheckForUpdateTest` (8) and `InstallUpdateTest` (6) in `reroll-application/usecase`, over hand-written fakes of both
+ports (`ReleaseShelf`, `Computer`): a newer release offered, the same and an older one not, each platform its own
+installer, no installer or no platform up to date, a failed reading told, nothing downloaded by a check; a signed
+installer handed over with its bytes, a tampered one and a failed download refused and never handed over, a start that
+fails told, the installer chosen the one downloaded, the update handed over whole.
 The mutation round planted 6 defects here (the version order without its patch, minor before major; the same version
 offered, an older one offered, any platform's installer offered; a tampered installer handed over); each was killed by
 the tests above and only by them.
@@ -11437,3 +11437,7 @@ check of `DndView`.
 - Every fake `Session` implements `card`, `shop`, `creation` and `rolls`.
 - `Session.party`'s answers are worked out by the session: a view gives each answer it could offer, with a hint where
   the row should stay shown when it cannot.
+- **Open**: the old game kept a potion's Drink at full health among the decision's options, hidden from the list, and
+  drew it not offered; `camp.json` and `camp-after-the-rest.json` record it so. The session draws offered whatever the
+  decision accepts for the sheet's actor, so `DndView`'s decision leaves a Drink that cannot heal out of its options,
+  or the seam gains a disabled answer; U10 settles which.
