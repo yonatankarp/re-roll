@@ -165,4 +165,31 @@ class ContentFindingsTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    // p's second card replaces itself, and its first and third replace each other, in files of their own. Nothing
+    // leads into either ring.
+    @Test
+    fun `each entry of a ring nothing leads into is told in its own file`() {
+        // Given
+        val storage = aStorage {
+            coinsPlugin("plugins/rules/p")
+            file(
+                "plugins/rules/p/cards/a.yaml",
+                "- { id: p:card/one, replaces: p:card/three, name: one }\n" +
+                    "- { id: p:card/two, replaces: p:card/two, name: two }\n",
+            )
+            file("plugins/rules/p/cards/b.yaml", "- { id: p:card/three, replaces: p:card/one, name: three }\n")
+        }
+        val expected = listOf(
+            issue("p", "plugins/rules/p/cards/a.yaml", "replacement cycle through \"p:card/one\""),
+            issue("p", "plugins/rules/p/cards/a.yaml", "replacement cycle through \"p:card/two\""),
+            issue("p", "plugins/rules/p/cards/b.yaml", "replacement cycle through \"p:card/three\""),
+        )
+
+        // When
+        val actual = storage.content("p").issues()
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

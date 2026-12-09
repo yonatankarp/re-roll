@@ -9,7 +9,7 @@ import com.yonatankarp.reroll.kernel.selection.Selection
 class Library<out T : ContentEntry> private constructor(private val playing: Map<ContentId, T>) {
     /**
      * The entry that plays for [id]: the one declared under it, or whatever replaced that one, however many times
-     * over. Null for an id nobody declared, and for one of entries that replace each other in a ring.
+     * over. Null for an id nobody declared.
      */
     fun entry(id: ContentId): T? = playing[id]
 
@@ -48,7 +48,8 @@ class Library<out T : ContentEntry> private constructor(private val playing: Map
 
         /**
          * [through] leads into entries that replace each other in a ring. It is a reference of [from], or [from]
-         * itself when what it would replace does; [from] is null for what [plugin] names outside its entries.
+         * itself when what it would replace does, or when it is one of a ring nothing leads into; [from] is null for
+         * what [plugin] names outside its entries.
          */
         data class ReplacementCycle(val plugin: PluginId, val through: ContentId, val from: ContentId?) : Finding
 
@@ -114,10 +115,20 @@ class Library<out T : ContentEntry> private constructor(private val playing: Map
                 }
             }
 
+            // The entries of the ring [id] is in, [id] last.
+            fun ringOf(id: ContentId) =
+                generateSequence(replacedBy.getValue(id)) { replacedBy.getValue(it) }.takeWhile { it != id } + id
+
+            // The entries of the rings something leads into, which are found where it does.
+            val ledInto = mutableSetOf<ContentId>()
+
             fun check(plugin: PluginId, reference: ContentId, from: ContentId?) {
                 val plays = playing(reference)
                 when {
-                    plays == null -> findings += Finding.ReplacementCycle(plugin, reference, from)
+                    plays == null -> {
+                        findings += Finding.ReplacementCycle(plugin, reference, from)
+                        ledInto += ringOf(reference)
+                    }
                     plays !in entries -> findings += Finding.UnknownReference(plugin, reference, from)
                     !plugin.requires(reference) -> findings += Finding.ReferenceUnrequired(plugin, reference, from)
                 }
@@ -130,11 +141,18 @@ class Library<out T : ContentEntry> private constructor(private val playing: Map
                 val replaced = entry.replaces
                 if (replaced != null && playing(replaced) == null) {
                     findings += Finding.ReplacementCycle(owner, entry.id, entry.id)
+                    ledInto += ringOf(replaced)
                 }
                 for (reference in entry.references) check(owner, reference, entry.id)
             }
             for (plugin in selected.order) {
                 for (reference in named[plugin.id].orEmpty()) check(plugin.id, reference, null)
+            }
+
+            // Nothing is replaced without a word: each entry of a ring nothing leads into is found in itself. An entry
+            // is replaced once at most, so no chain of replacements runs into a ring: what plays under no id is in one.
+            for (id in entries.keys) {
+                if (playing(id) == null && id !in ledInto) findings += Finding.ReplacementCycle(id.plugin, id, id)
             }
 
             if (findings.isNotEmpty()) return Result.Refused(findings.toList())
