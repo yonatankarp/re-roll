@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.creation.Making
+import com.yonatankarp.reroll.ui.moment.ShopTab
 import com.yonatankarp.reroll.ui.table.PlayIntents
 import com.yonatankarp.reroll.ui.table.PlayScreen
 
@@ -26,6 +27,7 @@ class SentUp(
     private val onDetails: (Creation.Choice) -> Unit = {},
     private val onSheet: (ActorId) -> Unit = {},
     private val onAnswer: (Sheet.Answer) -> Unit = {},
+    private val onWares: (ShopTab) -> Unit = {},
 ) : PlayIntents {
     override fun choose(choice: ChoiceGroup.Choice) = onChoose(choice)
 
@@ -52,7 +54,10 @@ class SentUp(
     override fun lookAt(making: Making) = onLook(making)
 
     override fun showDetails(choice: Creation.Choice) = onDetails(choice)
+
     override fun showSheet(actor: ActorId) = onSheet(actor)
 
     override fun giveAnswer(answer: Sheet.Answer) = onAnswer(answer)
+
+    override fun showWares(tab: ShopTab) = onWares(tab)
 }

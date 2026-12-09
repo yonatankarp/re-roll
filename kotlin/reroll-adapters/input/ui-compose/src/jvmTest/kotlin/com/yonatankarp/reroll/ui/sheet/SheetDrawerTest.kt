@@ -4,29 +4,34 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.getUnclippedBoundsInRoot
-import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.Dp
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.ui.fixtures.ASH
+import com.yonatankarp.reroll.ui.fixtures.CLOSE
 import com.yonatankarp.reroll.ui.fixtures.STOW_THE_SHORTBOW
 import com.yonatankarp.reroll.ui.fixtures.THE_PARTY_CHANGING_GEAR
 import com.yonatankarp.reroll.ui.fixtures.THE_PARTY_IN_A_FIGHT
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.answerOf
+import com.yonatankarp.reroll.ui.fixtures.focusedLabel
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
+import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.table.Page
 import com.yonatankarp.reroll.ui.table.PlayScreen
 import kotlin.test.Test
@@ -116,6 +121,36 @@ class SheetDrawerTest {
 
         // When
         val actual = onAllNodes(tabs).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a party of one gives the keyboard to the drawer's close as it opens`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theParty(listOf(ASH))) }
+        val expected = listOf(CLOSE)
+
+        // When
+        waitForIdle()
+        val actual = focusedLabel()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone the drawer is as wide as the window and stands at its foot`() = onAPhone {
+        // Given
+        setContent { aPlay(theParty(THE_PARTY_IN_A_FIGHT), width = WidthClass.Phone) }
+        waitForIdle()
+        val window = onAllNodes(isRoot()).onFirst().getUnclippedBoundsInRoot()
+        val expected = Triple(window.left, window.right, window.bottom)
+
+        // When
+        val drawer = onNode(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, PARTY)).getUnclippedBoundsInRoot()
+        val actual = Triple(drawer.left, drawer.right, drawer.bottom)
 
         // Then
         assertEquals(expected, actual)

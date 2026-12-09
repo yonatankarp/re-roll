@@ -5031,8 +5031,10 @@ still killed, one at a time in a clone.
   step before what plugins name. What would replace one of a ring lived until
   `an entry that would replace one of a ring is the only place the ring is found` was added, since every earlier test
   of it also referred into the ring. The validator's round added the two routes through a replaced entry, which
-  none of the first twelve touched and which lived: a replaced entry's references marking a ring led into (M19), and
-  what a replaced entry would replace doing so (M18), each letting a ring vanish without a word. They are killed by
+  none of the first twelve touched and which lived: a replaced entry's references marking a ring led into (M19), which
+  lets a ring vanish without a word, and what a replaced entry would replace doing so (M18), under which
+  `AlreadyReplaced` still names the ring's member, so only the findings for each of its entries are lost. They are
+  killed by
   `a replaced entry that refers into a ring does not lead into it` and
   `a replaced entry that would replace one of a ring does not lead into it` alone. The `mapNotNull` that builds a
   library now never drops an id, since a ring is always found; a plain `map` is an equivalent mutant, kept so a later

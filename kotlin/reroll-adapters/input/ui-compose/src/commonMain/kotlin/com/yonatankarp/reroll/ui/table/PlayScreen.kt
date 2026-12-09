@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.ui.creation.Making
 import com.yonatankarp.reroll.ui.frame.Notice
+import com.yonatankarp.reroll.ui.moment.ShopTab
 
 /**
  * What the game screen shows of a run of [adventure]: where the [run] stands, the scene's painting or else the
@@ -17,7 +18,8 @@ import com.yonatankarp.reroll.ui.frame.Notice
  * journal shows its [tab], the one last shown, and marks as new each clue found at or after the step [leadsSeen], the
  * run's inputs counted when its leads were last looked at, or when the run was begun or taken up. The party's drawer
  * shows the sheet of [sheet], the one last turned to, or the player's when none was or it is no longer in the party.
- * While a character is made, the player looks at the ways in as [making] says.
+ * While a character is made, the player looks at the ways in as [making] says. A merchant's stall shows the wares of
+ * its tab [wares], Buy as each stall opens.
  */
 data class PlayScreen(
     val adventure: AdventureCard,
@@ -31,6 +33,7 @@ data class PlayScreen(
     val leadsSeen: Int = 0,
     val making: Making = Making.AllWaysIn,
     val sheet: ActorId? = null,
+    val wares: ShopTab = ShopTab.Buy,
 ) {
     /** The page shown, once the run is under way or has ended. */
     val page: Page?

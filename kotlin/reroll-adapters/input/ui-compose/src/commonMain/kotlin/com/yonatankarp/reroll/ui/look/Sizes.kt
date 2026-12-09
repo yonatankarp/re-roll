@@ -88,4 +88,10 @@ object Sizes {
 
     /** How far a drawer stands off the page. */
     val drawerLift = 8.dp
+
+    /** A coin beside money: a treasure card's title, a shop's purse. */
+    val coin = 24.dp
+
+    /** How far a moment drawn above the choices, such as treasure found, rises as it comes in. */
+    val rise = 10.dp
 }

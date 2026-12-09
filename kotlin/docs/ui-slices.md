@@ -678,9 +678,9 @@ nothing, as today's d6 stub does.
 | `choices: List<ChoiceGroup>` | the pending decision's options grouped under headings, each with its small print | `SystemView.choices` (`optionGroups`) | `details` | U7 |
 | `party: List<Sheet>` | the player's sheet first, then the party's: summary and tags (U7); sections of rows, each row's answer drawn offered only where the decision offers it to the sheet's actor (U8a) | `SystemView.party` (`sheets`) | `party` | U7 (sections U8a ✓, drawn U8b ✓) |
 | `playerDied: Boolean` | the hero is dead, for the defeat's title | `SystemView.playerDied` | `playerDied` | U7 |
-| `card: Card?` | a moment above the choices, such as treasure found | `SystemView.card` | `card` | U8a ✓ (drawn U8) |
-| `shop: Shop?` | a merchant in place of the choices | `SystemView.shop` | not in `blackbox/1` | U8a ✓ (drawn U8) |
-| `creation: Creation?` | a build step drawn as making a character | `SystemView.creation` | not in `blackbox/1` | U8a ✓ (drawn U8c ✓) |
+| `card: Card?` | a moment above the choices, such as treasure found | `SystemView.card` | `card` | U8a ✓ (drawn U8d ✓) |
+| `shop: Shop?` | a merchant in place of the choices | `SystemView.shop` | not in `blackbox/1` | U8a ✓ (drawn U8d ✓) |
+| `creation: Creation?` | a build step drawn as making a character | `SystemView.creation` | not in `blackbox/1` | U8a ✓ (drawn U8c ✓; a level's choice U8d ✓) |
 | `rolls: List<List<Roll>>` | each roll for the journal's Rolls tab, a list for each input | `SystemView.roll` | not in `blackbox/1` | U8a ✓ (drawn U8b ✓) |
 | `combat: Combat?` | the turn order and, for a board, its grid, tokens, walls, light and which squares answer which option | `SystemView.combat` | `combat` | U9 |
 | `cues: List<Cue>` | what the board animates since the last input: a walk, a roll, a hit | `SystemView.cue` | not compared (animation) | U9 |
@@ -2486,6 +2486,129 @@ and the page turns as any page does. U8d reads the negation of the same rule.
   road's party beside a hero being made, and `pick` reading any creation; the fake session now has no party, `pick`
   acts only while a hero is made, and two more defects (`pick` on a level-up, the hero's numbers dropped) were caught.
 
+### U8d in detail
+
+Built on `claude/kotlin-u8-moments`: D&D's moments on the game screen, drawn from the session's `card`, `shop` and
+`creation` and from the recorded goblin ambush, in a package of their own, `ui.moment`, which `ui.table` draws and which
+never names `ui.table` (no cycle). No seam was changed. It was merged after U8b and U8c reached main; where U8c had
+built the same piece, U8c's was kept (below).
+
+- **The treasure card** (`MomentCard`), above the choices whenever the session has a card: its title in the heading
+  face with the coin beside it (`Coin`, drawn on a canvas in the bar's gold, edged in the card's border, since the
+  icon is `Card.Icon.Coin` and no picture comes with it), its lines with a gold hairline between them, and its footer
+  under a gold rule, on a panel with the accent's rule along its top. It is read out politely as it comes. It comes in
+  as the old card did, each time what it says changes (the card is a value, so a second find of the same things, its
+  purse in the footer, still comes in): it rises 10dp into place while fading in over 0.45s, its lines follow 0.25s
+  in and 140ms apart, each over 0.35s, and a glint sweeps across it once from 0.3s for 0.9s, in the scheme's `glow`.
+  The find's choice stays a numbered story choice below it, picked by its digit as before. The old game labelled the
+  find's one option, `done`, "Carry on"; the recordings of a find hold the card and the decision's options but not the
+  choices' labels, so the tests' fixture names it so (`CARRY_ON`).
+- **The stall** (`Stall`), in place of the choices: the merchant under a gold rule, "Your purse: …" with the coin, the
+  Buy and Sell tabs, the open tab's wares two to a row on the right page of a tablet's or desktop's book and one to a
+  row on a phone (U8c's `Grid` and `cardColumns`), each with its name, what it does, its note in italics and a button "Buy · 2 gp" read
+  out as "Buy Dagger for 2 gp", then Leave. A ware with no option keeps its button, drawn faded, read out as
+  unavailable and doing nothing, with its note ("Not enough gold"). A tab with nothing says so ("Nothing left to
+  buy.", "Nothing they'll buy."). The tabs are read out as tabs, the open one selected, and the arrow keys move between
+  them. The tab is the screen's state (`PlayScreen.wares`): Buy whenever a stall opens, kept across trades. After a
+  trade the keyboard's focus goes back to the ware traded, or to the first ware still to be traded once it cannot be,
+  or else to Leave, as the old stall kept it; the page's own taking of the keyboard as it turns is overtaken by it.
+- **A level's choice** (`LevelUp`), in place of the choices: the step's heading ("Level 2") under a gold rule, its
+  intro when it has one, and its picks as U8c's cards (`PickCard`, pressed rather than toggled), two to a row on the
+  right page and one on a phone, each its label and the line under it, pressed to take its option. A pick with more
+  to it (the spells) has Details under its card, which opens the whole of it in a drawer (`PickDetails`: the line, all
+  of the text, and "Choose Burning Hands"), U8c's `PlayScreen.Open.Details` opened by U8c's `showDetails`; putting it
+  away gives the keyboard back to the Details it was opened by (`PickCard` gained a `details` modifier for it). A
+  skill has nothing more, so no Details, as `51` shows.
+- **How a level's choice is told from making a hero.** Both are `Session.creation`. The old game drew a step as the
+  making of a hero when it had ways in or a hero card, and as plain picks otherwise. U8c's `Creation.makesAHero` is
+  that rule (doors or a hero), checked over every recorded step by `MakesAHeroTest`, so U8d's own `isLevelUp` and its
+  test were dropped in the merge. `steps` cannot tell them, as the ways in have none either. `Page.levelUp` is a
+  creation that makes no hero and `Page.making` one that does; in `Play` the level-up branch stands before
+  `CreationStep`'s. Until this merge U8c drew a level's picks as numbered story choices; they are now `LevelUp`'s
+  cards, which no digit picks (`NewLevelOnThePageTest`'s key test was turned round to say so).
+- **The game screen's hooks** (`ui.table`): `Page` carries `card` and `shop` beside U8c's `creation`; its `numbered`
+  is empty while a stall or a level's choice is drawn, so the digits pick nothing there (the old game picked by digit
+  only among a story's choices). One intent per act: a ware, Leave and a level's pick are each taken by `choose`, as
+  the page's choice that gives its option (`Page.choiceOf`), since the session's choices hold every option of the
+  decision waited on; U8d's own `give` was dropped in the merge, and U8c's `pick` stays the making of a hero's alone.
+  `choose` takes any choice the page offers (`Page.offers`), numbered or not, so it asks before a ware or a pick that
+  would end the adventure early as before a story choice. It takes nothing while anything is open over the page but a
+  pick's details, and then only that pick, which puts them away at once (U8c's rule for its own picks), so the drawer's
+  "Choose …" and the pick's own card beside it on a desktop both answer it. `showWares` sets the stall's tab, kept
+  while the stall stays and Buy again once it is left. The card's one answer is its numbered choice, as any story
+  choice.
+- **Rests and camp.** S10 is not built, so the session has no `rests`: what the fixtures give is ordinary choices. The
+  short rest is "Finish resting" and "Change gear", and the camp its four story choices and the party; each is drawn
+  as the game screen draws any choices, pictured below. `camp-after-the-rest` differs from `camp` only in the party's
+  sheets, the ring attuned; since U8b the bar keeps the player's figures in view, so its Armour class (12 before, 13
+  after) shows, and it is pictured too, with the camp's choices, which the recording after the rest does not hold.
+
+**Pictures** (from CI's Linux run, each beside its reference in `docs/ui-reference/`):
+
+Each is under `reroll-adapters/input/ui-compose/src/jvmTest/screenshots/`, at 1280 by 800 (`-desktop`) and 400 by 860
+(`-phone`). Each is taken in the whole game, begun from the shelf (`TheGame`), so the leather bar and the player's
+figures stand above the page as on every other picture of a run; the first round drew the game screen alone. The
+party beside each is the recorded run's, Corin Vale's, read from its camp, since the other moments' recordings hold
+none; the hand-made Ash of the old road's fixtures stood there at first, a hero the run never had.
+
+- `moment-treasure-desktop.png`, `moment-treasure-phone.png`: the treasure card. No reference shows a card; the
+  nearest is `49-after-level-up.webp`, whose page the card stood above.
+- `moment-spoils-desktop.png`, `moment-spoils-phone.png`: the spoils of a fight, several lines. As above.
+- `shop-desktop.png`, `shop-phone.png`: the stall's Buy tab, a ware it cannot sell drawn not pressable with its note:
+  `41-shop.webp`.
+- `shop-sell-desktop.png`, `shop-sell-phone.png`: the stall's Sell tab: `41-shop.webp`.
+- `level-up-skill-desktop.png`, `level-up-skill-phone.png`: a level's skill: `51-level-up-after-fight.webp`.
+- `level-up-spell-desktop.png`, `level-up-spell-phone.png`: a level's spell, each pick with Details:
+  `40-level-up.webp`.
+- `level-up-details-desktop.png`, `level-up-details-phone.png`: a spell's details in their drawer:
+  `40-level-up.webp`.
+- `short-rest-desktop.png`, `short-rest-phone.png`: the short rest's choices: `43-rest-in-progress.webp`.
+- `camp-desktop.png`, `camp-phone.png`: the camp's choices: `50-camp.webp` (its campfire dialog owed, below) and
+  `49-after-level-up.webp`.
+- `camp-after-the-rest-desktop.png`, `camp-after-the-rest-phone.png`: the camp once the ring is attuned, the bar's
+  AC 13 on a desktop (a phone's bar keeps only the first figure, so its picture matches `camp-phone`'s): `50-camp.webp`.
+- In `level-up-details-desktop.png` and `shop-sell-phone.png` the control pressed to get there (Details, Sell) keeps
+  its focus ring, as a press on the desktop gives it the keyboard.
+- `15-rest.webp` has no picture: the bar's Rest button is owed with `Session.rests` (S10).
+
+**Owed, since the `shown` types cannot carry it** (no seam change here):
+
+- **The decision's prompt.** "Choose a skill." and "Choose a spell." over a level's choice (`40`, `51`), and the rest's
+  "You rest with 20 of 20 HP and 2 Hit Dice left." (`43`), are the decision's prompt; the recordings do not hold it and
+  the game screen draws no prompt yet. The old game left it out where a card or a stall stood in for it.
+- **The campfire.** The bar's Rest button and the Make camp dialog with the short and long rests (`15`, `50`) need
+  `Session.rests` (S10); the recorded rests have no session member to reach the screen by.
+- **What a rest brought back.** The old camp's "Rested" summary compared each sheet before and after; the UI reckons
+  nothing, so it waits on the system's words for it (lines, or a card) with the rests.
+- **The "Level up!" callout** (`49`): a line of the system's that the old game set apart; drawing a kind of line
+  differently needs the line to say it is one.
+- **The card's and a trade's sound.** The old game rang a coin as a card came and on each trade; the game's own sounds
+  (`files/sounds`) have none, so neither is heard yet.
+- **U10's open item** stays U10's: the camp's full-health Drink, recorded not offered.
+
+**Differences from the old screens, and why**:
+
+- The stall's tabs, wares and Leave are drawn in the book's look (U2's cards and buttons) rather than as the old pill
+  tabs and grid of three; two to a row is what the right page has room for.
+- A pick's Details is a button of its own under its card, not a strip joined to it: Compose's book card is one press,
+  and a second press inside it would be a button within a button for a screen reader.
+- The card also comes in on the first page of a run taken up from a save, where the old game skipped it; the whole page
+  fades in there anyway.
+
+**Shared with U8c** since the merge: U8c's `Grid` (U8d's `SideBySide` dropped), `PickCard`, `PlayScreen.Open.Details`,
+`showDetails` and `makesAHero`. `PickDetails` stays apart from U8c's `ChoiceDetails`: it has a "Choose …" button, which
+a hero's details leave to the pick's card beside them; folding the two into one is left for whoever next changes
+either.
+
+**Tests** (83, after the merge and the validator's round): `MomentCardTest` 7 (the card's words, read out politely, the coin before the title, a hairline between lines, rising in, its lines in turn, the glint), `StallTest` 17 (the tabs read out as tabs, at least a fingertip, ringed when focused, the arrow taking the keyboard over, the ware's "Buy · 2 gp", a ware bought and sold, the potion not pressable with its note and giving nothing, the selected tab, a tab pressed and by arrow, Leave, the merchant and purse, an empty tab, the focus after the last dagger sold and after nothing is left), `LevelUpTest` 7 (with the picks never read out as toggles and a level's intro), `PickDetailsTest` 3, `PageMomentsTest` 7 (a choice under another label not offered, the digits beside a card, a stall and a level's choice, a ware's choice found by its option and none for an option no choice gives, a choice of another page not offered), `PlayMomentsHolderTest` 11 (nothing chosen while starting again is asked, a ware taken through `choose`, the potion never, nothing while the party's drawer is open, the tab kept and reset, a level's pick taken though unnumbered, the pick of the open details taken and the drawer put away before the answer comes, another pick refused), `PlayMomentsTest` 11 (on the game screen: Choose in details opened on a level still coming in not given, the card above its choice, the digit beside it and none at a stall, a ware and a pick given, the tab the screen holds, choosing from the drawer, a press during the page's fade not given, the focus after a trade and after the drawer is put away), and `MomentPicturesTest` 20 pictures. `IsLevelUpTest` went with `isLevelUp`; U8c's `NewLevelOnThePageTest` now says no digit picks a level's picks. The fakes are `StartsAt` and `AnswersInTurn`, and the moments' walks are in `fixtures/Moments.kt`, each now with the choices its decision gives and its painting, hung in the tests' `Gallery`; the shared `Walk` is unchanged, and `SentUp` takes `showWares`.
+
+**The mutation round**: 36 mutants planted one at a time over the branches added (the digits beside a stall and a level, the page's answers, `isLevelUp` each way, every guard of `give`, `showWares` and `openDetails`, the drawers replacing each other, the tab kept and reset, the card, the stall's tab and the details drawer drawn, the fade guard on `give`, the details passed down, the focus after a trade and its two fallbacks, the potion's button, the arrow keys, the selected tab, the empty tab, the card's live region, rise, lines in turn and glint, Details only where there is more, the focus given back, and Sell showing Buy's wares). All 36 were killed. The two that first did not compile were planted again in a form that did. The coin left out is caught only by the pictures. After the merge, 15 more over what it changed: the pick of the open details taken whatever it is, and none taken, the details left open as it is, `choose` back to the numbered choices only, the tab kept past the stall, a level's picks numbered, every creation a level's choice, `choiceOf` taking the first choice, the stall's and the level's presses bypassing the page's fade, `PickCard`'s `details` dropped, and the four below. 14 were killed. The fifteenth, the drawer's "Choose …" through the page's fade guard or not, was taken for equivalent and the guard was taken out; the validator showed it was not: a pick's Details can be pressed on a level still coming in, and its drawer's Choose touched before the page has, so the guard is back and `a pick chosen from details opened on a level still coming in is not given` holds it (killed when planted out again). The validator's own round left ten more alive, each with a test now, each killed when planted again: the Restarting arm of `choose` (`nothing is chosen while starting again is asked about`), the stall's tabs read out as buttons, the arrow key leaving the keyboard on the old tab, a level's picks read out as toggles, a level's intro dropped (a hand-built step with one, as no recording has it), the dot of "Buy · 2 gp" dropped, the tabs under a fingertip, no ring on a tab taking the keyboard (its pixels compared before and after), the card's coin dropped (the title stands a coin's width in from the lines) and no hairline between the card's lines (two gaps and a hairline apart). `Page.offers` matching on the option alone was tightened with `a choice giving a ware's option under another label is not offered`.
+
+**Folded into U8d, owed by earlier slices**:
+
+- U8b's validator's three mutants that only CI's pictures caught each have a bounds test now: the bar's figures placed against the name (`PlayerFiguresTest`: their right edge stands `Sizes.near` left of A−), no gold rule between answers in the Rolls tab (`JournalRollsTest`: two answers' rolls stand two gaps and one rule's width apart), and the sheet drawer drawn the desktop's way on a phone (`SheetDrawerTest`: on a phone it is the window's width and stands at its foot). Each was planted again and killed.
+- A party of one took no keyboard as its sheet drawer opened, since only a tab was asked for it. With no tabs the drawer's Close takes it now (`SheetDrawerTest`), killed when planted back.
+- #246's mutation note in `engine-slices.md` said M18 let a ring vanish without a word; under M18 `AlreadyReplaced` still names the ring's member, so only the findings for each of its entries are lost, and it says so now.
 
 ### U9. The board against recorded data
 

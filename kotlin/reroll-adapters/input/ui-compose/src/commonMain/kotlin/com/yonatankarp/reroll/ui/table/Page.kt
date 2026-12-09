@@ -1,12 +1,14 @@
 package com.yonatankarp.reroll.ui.table
 
 import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
+import com.yonatankarp.reroll.application.port.input.shown.Shop
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.creation.makesAHero
 
@@ -18,7 +20,9 @@ import com.yonatankarp.reroll.ui.creation.makesAHero
  * newest [ROLLS_KEPT] of them, those of each answer together and in the order they were made, the newest answer's first
  * and an answer that rolled nothing left out; and the step of making or growing a character the session shows
  * ([creation]). A step that makes a hero ([making]) is drawn in place of the choices, which it leaves empty, so no
- * number key picks one unseen; any other is read as the choices it lists.
+ * number key picks one unseen; any other is read as the choices it lists. A moment of the rule system's is drawn above
+ * the choices ([card]), and a merchant's stall ([shop]) or a level's choice ([levelUp]) in their place, each answer
+ * there one of the choices.
  */
 data class Page(
     val lines: List<Line>,
@@ -31,9 +35,23 @@ data class Page(
     val leads: List<Lead> = emptyList(),
     val creation: Creation? = null,
     val rolls: List<List<Roll>> = emptyList(),
+    val card: Card? = null,
+    val shop: Shop? = null,
 ) {
-    /** Every choice in the order drawn, so the first is numbered 1 whatever group it is in. */
-    val numbered: List<ChoiceGroup.Choice> get() = choices.flatMap { it.choices }
+    /** The level's choice drawn in place of the choices, if the step of [creation] makes no hero. */
+    val levelUp: Creation? get() = creation?.takeUnless { it.makesAHero }
+
+    /**
+     * Every choice in the order drawn, so the first is numbered 1 whatever group it is in; none while a stall or a
+     * level's choice is drawn in their place, so the number keys pick nothing there.
+     */
+    val numbered: List<ChoiceGroup.Choice> get() = if (shop != null || levelUp != null) emptyList() else choices.flatMap { it.choices }
+
+    /** Whether [choice] is one the page offers, numbered or drawn on a stall or a level's picks. */
+    fun offers(choice: ChoiceGroup.Choice): Boolean = choices.any { choice in it.choices }
+
+    /** The choice that gives [option], as a ware or a level's pick is pressed, if the page offers one. */
+    fun choiceOf(option: Option.Id): ChoiceGroup.Choice? = choices.firstNotNullOfOrNull { group -> group.choices.firstOrNull { it.option == option } }
 
     /** The step of making a hero, drawn in place of the choices, if the session shows one. */
     val making: Creation? get() = creation?.takeIf { it.makesAHero }
@@ -66,6 +84,8 @@ data class Page(
                 session.leads,
                 session.creation,
                 newestRolls(session.rolls),
+                session.card,
+                session.shop,
             )
         }
 

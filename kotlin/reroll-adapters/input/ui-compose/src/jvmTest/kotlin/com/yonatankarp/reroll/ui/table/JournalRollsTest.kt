@@ -17,6 +17,7 @@ import com.yonatankarp.reroll.ui.fixtures.aWalkIntoTheFight
 import com.yonatankarp.reroll.ui.fixtures.boundsOf
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
+import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.sheet.NO_ROLLS
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -98,6 +99,21 @@ class JournalRollsTest {
 
         // When
         val actual = expected.sortedBy { boundsOf(it).top }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `one gold rule stands between two answers' rolls`() = inADesktopWindow {
+        // Given: the answers of one roll each, the Perception check, then the throw of the dagger that missed, shown first.
+        val perception = THE_AMBUSH_ROLLS.first { answer -> answer.any { it.label == "Perception check" } }
+        val missed = THE_AMBUSH_ROLLS.first { answer -> answer.any { it.math == "8 + 8 = 16 vs AC 17" } }
+        setContent { aPlay(theRolls(listOf(perception, missed))) }
+        val expected = Sizes.apart + Sizes.line + Sizes.apart
+
+        // When
+        val actual = boundsOf("Perception check").top - boundsOf("8 + 8 = 16").bottom
 
         // Then
         assertEquals(expected, actual)

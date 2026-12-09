@@ -21,8 +21,8 @@ import com.yonatankarp.reroll.ui.table.Page
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// A hero's picks at a new level, which make no hero: read as the page's own choices, the goblin ambush's two of them
-// coming one after the other under the same heading.
+// A hero's picks at a new level, which make no hero: taken as the page's own choices, though drawn as cards with no
+// numbers, the goblin ambush's two of them coming one after the other under the same heading.
 @OptIn(ExperimentalTestApi::class)
 class NewLevelOnThePageTest {
     private fun theStep(at: String) = theOldRoadOn(Page.of(HeroInTheMaking(at)))
@@ -53,12 +53,12 @@ class NewLevelOnThePageTest {
     }
 
     @Test
-    fun `a new level's first pick is chosen by the 1 key`() = inADesktopWindow {
+    fun `no number key picks a new level's picks, which are drawn as cards with no numbers`() = inADesktopWindow {
         // Given
         val chosen = mutableListOf<Option.Id>()
         setContent { aPlay(theStep("level-up-skill"), onChoose = { chosen += it.option }) }
         waitForIdle()
-        val expected = listOf(Option.Id("arcana"))
+        val expected = emptyList<Option.Id>()
 
         // When
         onAllNodes(isRoot()).onFirst().performKeyInput { pressKey(Key.One) }

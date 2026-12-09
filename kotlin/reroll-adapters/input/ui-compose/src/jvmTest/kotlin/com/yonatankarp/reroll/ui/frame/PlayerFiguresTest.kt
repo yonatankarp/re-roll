@@ -2,9 +2,11 @@ package com.yonatankarp.reroll.ui.frame
 
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -12,6 +14,7 @@ import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.LARGER
 import com.yonatankarp.reroll.ui.fixtures.LEAVE
 import com.yonatankarp.reroll.ui.fixtures.PlatformBack
+import com.yonatankarp.reroll.ui.fixtures.SMALLER
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
 import com.yonatankarp.reroll.ui.fixtures.TheGame
@@ -21,6 +24,7 @@ import com.yonatankarp.reroll.ui.fixtures.inATabletWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.settled
 import com.yonatankarp.reroll.ui.fixtures.titleOf
+import com.yonatankarp.reroll.ui.look.Sizes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -39,6 +43,21 @@ class PlayerFiguresTest {
         // When
         ontoTheRoad()
         val actual = onAllNodesWithText("Ash  Hit points 9 of 12  Armour class 16").fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a desktop the figures end a gap before the text size's buttons, away from the name`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        val expected = Sizes.near
+
+        // When
+        ontoTheRoad()
+        val actual = onNodeWithText(SMALLER).getUnclippedBoundsInRoot().left -
+            onNodeWithContentDescription(ashsFigures).getUnclippedBoundsInRoot().right
 
         // Then
         assertEquals(expected, actual)

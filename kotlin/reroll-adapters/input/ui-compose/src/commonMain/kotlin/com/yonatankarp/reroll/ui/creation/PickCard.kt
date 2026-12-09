@@ -30,14 +30,22 @@ import com.yonatankarp.reroll.ui.look.Sizes
  * A pick drawn as a card: its label, the line under it and, when it is the one suggested, a Suggested badge. A pick
  * the character can have or not ([toggles]) is read out as checked while the character has it, and drawn as a chosen
  * card is, the darker parchment edged in the headings' red; any other, such as a ready hero, is a card to press. A pick
- * with more to it has a Details button under it, which calls [onDetails]; pressing the card calls [onPick].
+ * with more to it has a Details button under it, drawn with [details], which calls [onDetails]; pressing the card
+ * calls [onPick].
  */
 @Composable
-internal fun PickCard(choice: Creation.Choice, onPick: () -> Unit, onDetails: () -> Unit, modifier: Modifier = Modifier, toggles: Boolean = true) {
+internal fun PickCard(
+    choice: Creation.Choice,
+    onPick: () -> Unit,
+    onDetails: () -> Unit,
+    modifier: Modifier = Modifier,
+    toggles: Boolean = true,
+    details: Modifier = Modifier,
+) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Sizes.line)) {
         val face = Modifier.fillMaxWidth().weight(1f)
         if (toggles) Toggled(choice.selected, onPick, face) { Face(choice) } else BookCard(onPick, face) { Face(choice) }
-        if (choice.detail != null) BookButton(DETAILS, onDetails, Modifier.fillMaxWidth(), description = "$DETAILS of ${choice.label}")
+        if (choice.detail != null) BookButton(DETAILS, onDetails, details.fillMaxWidth(), description = "$DETAILS of ${choice.label}")
     }
 }
 

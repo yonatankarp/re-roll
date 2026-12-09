@@ -32,9 +32,9 @@ import com.yonatankarp.reroll.ui.look.Sizes
  * The party's sheets in a drawer: a tab for each, the player's first, when there is more than one, each turned to by
  * [onShow]; then the sheet of [shown], or the player's when none is or it is no longer in the party: its title, the line
  * under it, its words, such as its conditions, and each of its sections that has rows. A row's answer is given by
- * [onAnswer]. The tab shown takes the keyboard as the drawer opens, so a screen reader starts there. On a tablet or
- * desktop the drawer opens [top] below the top of the game screen; [modifier] is laid on all of it, so the keys pressed
- * in it can be read there.
+ * [onAnswer]. The tab shown takes the keyboard as the drawer opens, so a screen reader starts there, or with no tabs the
+ * drawer's Close. On a tablet or desktop the drawer opens [top] below the top of the game screen; [modifier] is laid on
+ * all of it, so the keys pressed in it can be read there.
  */
 @Composable
 fun SheetDrawer(
@@ -65,11 +65,13 @@ fun SheetDrawer(
                     )
                 }
             }
-            // Here, with the tabs, since on a phone the drawer's sheet is drawn apart from the page.
-            LaunchedEffect(Unit) { turnedTo.requestFocus() }
         }
+        // Here, with the tabs, since on a phone the drawer's sheet is drawn apart from the page.
+        LaunchedEffect(Unit) { turnedTo.requestFocus() }
     }
-    Drawer(PARTY, width, onClose, modifier, top = top, head = tabs) {
+    // With no tabs, the drawer's first control, its Close, takes the keyboard.
+    val alone = if (party.size > 1) Modifier else Modifier.focusRequester(turnedTo)
+    Drawer(PARTY, width, onClose, modifier.then(alone), top = top, head = tabs) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
             Heading(sheet.title)
             sheet.subtitle?.let { Text(it, style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic) }

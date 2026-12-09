@@ -23,6 +23,7 @@ import com.yonatankarp.reroll.ui.frame.CANT_LOAD
 import com.yonatankarp.reroll.ui.frame.CANT_OPEN
 import com.yonatankarp.reroll.ui.frame.Notice
 import com.yonatankarp.reroll.ui.frame.bitmap
+import com.yonatankarp.reroll.ui.moment.ShopTab
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -75,16 +76,26 @@ class PlayHolder(
     /**
      * Takes [choice]: answered at once, or, when it ends the adventure while another choice carries it on, put to the
      * player first. Nothing is taken while anything is open over the page (a question, the party's drawer) or the game
-     * works on an answer, whether the choice was pressed or picked by its key, and a choice the page shown does not
-     * offer, as one pressed on the page before, is never taken.
+     * works on an answer, whether the choice was pressed, picked by its key, or given by a ware or a level's pick, and
+     * a choice the page shown does not offer, as one pressed on the page before, is never taken. The one exception is a
+     * pick's details: while they are open, that pick alone is taken, which puts them away.
      */
     override fun choose(choice: ChoiceGroup.Choice) {
         val screen = shown.value
         val page = screen.page ?: return
+        val free = when (val open = screen.open) {
+            null -> true
+            is PlayScreen.Open.Details -> open.choice.option == choice.option
+            PlayScreen.Open.Party, PlayScreen.Open.Journal, PlayScreen.Open.Leaving, PlayScreen.Open.Restarting,
+            is PlayScreen.Open.EndingEarly -> false
+        }
         when {
-            working || choice !in page.numbered || screen.open != null -> Unit
+            working || !page.offers(choice) || !free -> Unit
             choice.option in page.endsEarly -> shown.update { it.copy(open = PlayScreen.Open.EndingEarly(choice)) }
-            else -> answer(choice.option)
+            else -> {
+                if (screen.open != null) shown.update { it.copy(open = null) }
+                answer(choice.option)
+            }
         }
     }
 
@@ -183,6 +194,10 @@ class PlayHolder(
         if (shown.value.open == null) shown.update { it.copy(open = PlayScreen.Open.Details(choice)) }
     }
 
+    override fun showWares(tab: ShopTab) {
+        if (shown.value.page?.shop != null) shown.update { it.copy(wares = tab) }
+    }
+
     override fun close() {
         shown.update { it.leavingLeads().copy(open = null) }
     }
@@ -271,12 +286,14 @@ class PlayHolder(
         painted = path
         accompanist?.follow(next, begun)
         // A question about a choice of the page before, or the details of a pick, is put away with it; the drawers and the
-        // questions of leaving and starting again stay. A character's making shows every way in again.
+        // questions of leaving and starting again stay. A character's making shows every way in again, and a stall
+        // keeps its tab while it stays open, Buy again once it is left.
         shown.update { screen ->
             screen.copy(
                 run = PlayScreen.Run.Playing(page), picture = picture, refusal = null, kept = kept, note = note,
                 open = screen.open.takeUnless { it is PlayScreen.Open.EndingEarly || it is PlayScreen.Open.Details },
                 making = Making.AllWaysIn,
+                wares = if (page.shop == null) ShopTab.Buy else screen.wares,
                 leadsSeen = if (begun) next.inputs.size else screen.leadsSeen,
             )
         }

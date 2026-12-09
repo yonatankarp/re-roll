@@ -30,18 +30,23 @@ classDiagram
         <<data>>
         +ROLLS_KEPT: Int$
         +STORY_KEPT: Int$
+        +card: Card?
+        +choiceOf(option: Option.Id) ChoiceGroup.Choice?
         +choices: List#lt;ChoiceGroup#gt;
         +closing: Closing?
         +creation: Creation?
         +endsEarly: Set#lt;Option.Id#gt;
         +leads: List#lt;Lead#gt;
+        +levelUp: Creation?
         +lines: List#lt;Line#gt;
         +making: Creation?
         +numbered: List#lt;ChoiceGroup.Choice#gt;
         +of(session: Session)$ Page
         +offered: List#lt;Sheet.Answer#gt;
+        +offers(choice: ChoiceGroup.Choice) Boolean
         +party: List#lt;Sheet#gt;
         +rolls: List#lt;List#lt;Roll#gt;#gt;
+        +shop: Shop?
         +story: List#lt;Line#gt;
         +title: String?
     }
@@ -61,6 +66,7 @@ classDiagram
         +showDetails(choice: Creation.Choice) Unit
         +showSheet(actor: ActorId) Unit
         +showTab(tab: PlayScreen.JournalTab) Unit
+        +showWares(tab: ShopTab) Unit
         +startAgain() Unit
         +toggleJournal() Unit
         +toggleParty() Unit
@@ -76,6 +82,7 @@ classDiagram
         +save()* Unit
         +showSheet(actor: ActorId)* Unit
         +showTab(tab: PlayScreen.JournalTab)* Unit
+        +showWares(tab: ShopTab)* Unit
         +startAgain()* Unit
         +toggleJournal()* Unit
         +toggleParty()* Unit
@@ -98,6 +105,7 @@ classDiagram
         +sheet: ActorId?
         +tab: PlayScreen.JournalTab
         +underWay: Boolean
+        +wares: ShopTab
     }
     class `PlayScreen.JournalTab` {
         <<enum>>

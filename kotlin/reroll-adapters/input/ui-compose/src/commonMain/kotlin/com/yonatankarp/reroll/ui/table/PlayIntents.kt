@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.ui.creation.CreationIntents
+import com.yonatankarp.reroll.ui.moment.ShopTab
 
 /** What the player does on the game screen, sent up from what it draws to whatever holds its state. */
 interface PlayIntents : CreationIntents {
@@ -39,6 +40,9 @@ interface PlayIntents : CreationIntents {
 
     /** Shows the sheet of [actor] in the party's drawer. */
     fun showSheet(actor: ActorId)
+
+    /** Shows the merchant's wares on [tab], to buy or to sell. */
+    fun showWares(tab: ShopTab)
 
     /** Gives [answer], a row's of a sheet, such as stowing the item it is, to the decision waited on. */
     fun giveAnswer(answer: Sheet.Answer)
