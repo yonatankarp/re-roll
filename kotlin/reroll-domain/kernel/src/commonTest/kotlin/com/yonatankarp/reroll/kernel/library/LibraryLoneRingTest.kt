@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.kernel.library
 
+import com.yonatankarp.reroll.kernel.library.Library.Finding.AlreadyReplaced
 import com.yonatankarp.reroll.kernel.library.Library.Finding.ReplacementCycle
 import com.yonatankarp.reroll.kernel.library.Library.Finding.UnknownReference
 import com.yonatankarp.reroll.kernel.selection.id
@@ -114,6 +115,53 @@ class LibraryLoneRingTest {
 
         // When
         val actual = libraryOf(mill, homebrew, theExpansion(), bestiary).findings()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The goblin and the wolf replace each other. The wolf rider refers to the goblin, but the bear replaces the wolf
+    // rider, so the rider never plays and nothing that plays leads into the ring.
+    @Test
+    fun `a replaced entry that refers into a ring does not lead into it`() {
+        // Given
+        val bestiary = aBestiary(
+            entry(GOBLIN, replaces = WOLF),
+            entry(WOLF, replaces = GOBLIN),
+            entry(WOLF_RIDER, refersTo = listOf(GOBLIN)),
+            entry(BEAR, replaces = WOLF_RIDER),
+        )
+        val expected = listOf(
+            ReplacementCycle(id(BESTIARY), content(GOBLIN), content(GOBLIN)),
+            ReplacementCycle(id(BESTIARY), content(WOLF), content(WOLF)),
+        )
+
+        // When
+        val actual = libraryOf(bestiary).findings()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The goblin and the wolf replace each other. The wolf rider would replace the wolf too, and cannot, but the bear
+    // replaces the wolf rider, so the rider never plays and nothing that plays leads into the ring.
+    @Test
+    fun `a replaced entry that would replace one of a ring does not lead into it`() {
+        // Given
+        val bestiary = aBestiary(
+            entry(GOBLIN, replaces = WOLF),
+            entry(WOLF, replaces = GOBLIN),
+            entry(WOLF_RIDER, replaces = WOLF),
+            entry(BEAR, replaces = WOLF_RIDER),
+        )
+        val expected = listOf(
+            AlreadyReplaced(id(BESTIARY), content(WOLF_RIDER), content(WOLF), content(GOBLIN)),
+            ReplacementCycle(id(BESTIARY), content(GOBLIN), content(GOBLIN)),
+            ReplacementCycle(id(BESTIARY), content(WOLF), content(WOLF)),
+        )
+
+        // When
+        val actual = libraryOf(bestiary).findings()
 
         // Then
         assertEquals(expected, actual)

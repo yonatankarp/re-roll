@@ -5015,21 +5015,28 @@ still killed, one at a time in a clone.
   from an entry and from what a pack names besides.
 - `LibraryRingTest` (10): `ReplacementCycle` where something leads into a ring, and only there
   (`an entry that would replace one of a ring is the only place the ring is found`, added with #246).
-- `LibraryLoneRingTest` (8, #246): rings nothing leads into, each entry found in itself after all else: an entry
+- `LibraryLoneRingTest` (10, #246): rings nothing leads into, each entry found in itself after all else: an entry
   that replaces itself, rings of two and three in the order listed, what a ring's entries refer to unchecked, the
-  pack that declares it, beside a chain that holds, beside a ring led into, and after what is referred to and named.
+  pack that declares it, beside a chain that holds, a replaced entry's reference into a ring and its would-be
+  replacement of one of a ring leading nowhere, since only an entry that plays leads into a ring, beside a ring led
+  into, and after what is referred to and named.
   Expected values hand-written (open question 6 of 14.7). Its first four were `LibraryRingTest`'s, which pinned the
   old silence.
 
-  Mutants of #246's change (`rings/mut.py` in the session's scratchpad, verdicts in `rings/verdicts.out`): **12, all
+  Mutants of #246's change (`rings/mut.py` in the session's scratchpad, verdicts in `rings/verdicts*.out`): **14, all
   killed**. Dropping the last step, finding every ring whether led into or not, not marking a ring led into by a
   reference, by what an entry would replace, or by what a plugin names, marking only the entry touched and not its
   whole ring (by a reference, and by what an entry would replace), a ring walked without the entry it starts from,
   `from` null, the plugin of the run's first pack, the ring's entries in its own order rather than as read, and the
   step before what plugins name. What would replace one of a ring lived until
   `an entry that would replace one of a ring is the only place the ring is found` was added, since every earlier test
-  of it also referred into the ring. The `mapNotNull` that builds a library now never drops an id, since a ring is
-  always found; a plain `map` is an equivalent mutant, kept so a later edit cannot build a library with a ring in it.
+  of it also referred into the ring. The validator's round added the two routes through a replaced entry, which
+  none of the first twelve touched and which lived: a replaced entry's references marking a ring led into (M19), and
+  what a replaced entry would replace doing so (M18), each letting a ring vanish without a word. They are killed by
+  `a replaced entry that refers into a ring does not lead into it` and
+  `a replaced entry that would replace one of a ring does not lead into it` alone. The `mapNotNull` that builds a
+  library now never drops an id, since a ring is always found; a plain `map` is an equivalent mutant, kept so a later
+  edit cannot build a library with a ring in it.
 - `LibraryReachTest` (5): the second and third requirement and what each requires.
 - `LibrarySeveralFindingsTest` (4): one of every finding at once, and the order of packs and of entries.
 
