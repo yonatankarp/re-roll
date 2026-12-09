@@ -106,3 +106,6 @@ const val STORY = "Story"
 
 /** The journal's tab of the leads found. */
 const val LEADS = "Leads"
+
+/** The journal's tab of the rolls made. */
+const val ROLLS = "Rolls"

@@ -1,20 +1,17 @@
 package com.yonatankarp.reroll.ui.fixtures
 
-import androidx.compose.ui.graphics.ImageBitmap
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.run.start.Seed
-import org.jetbrains.compose.resources.decodeToImageBitmap
-import java.nio.file.Path
-import kotlin.io.path.readBytes
 
 /** The goblin ambush's painting of the camp in the pines. */
-val CAMP_PAINTING: ImageBitmap = paintingOf("camp.webp")
+val CAMP_PAINTED = PicturePath.of("plugins/adventures/goblin-ambush/assets/camp.webp")
 
 /** The goblin ambush's painting of the fight on the road. */
-val FIGHT_PAINTING: ImageBitmap = paintingOf("fight.webp")
+val FIGHT_PAINTED = PicturePath.of("plugins/adventures/goblin-ambush/assets/fight.webp")
 
 const val THE_FIND_READS = "Under the last goblin's cloak is a pouch, heavier than it looks."
 const val THE_CAMP_READS = "The fire burns low under the pines. A peddler's mule dozes by its cart, and the road is quiet."
@@ -29,26 +26,41 @@ val CARRYING_ON = ChoiceGroup.Choice(Option.Id("done"), CARRY_ON, null)
 
 /** A walk standing where the treasure recorded as [recorded] is found, its one choice going on. */
 fun aWalkAtTheFind(recorded: String = "card-treasure"): Walk =
-    aWalkAt(THE_FIND_READS, listOf(ChoiceGroup(null, listOf(CARRYING_ON)))).copy(card = RecordedView.of(recorded).card)
+    aWalkAt(THE_FIND_READS, FIGHT_PAINTED, listOf(ChoiceGroup(null, listOf(CARRYING_ON)))).copy(card = RecordedView.of(recorded).card)
 
-/** A walk standing at Tam's stall as recorded as [recorded], the camp around it. */
-fun aWalkAtTamsStall(recorded: String = "shop"): Walk = aWalkAt(THE_CAMP_READS).copy(shop = RecordedView.of(recorded).shop)
+/**
+ * A walk standing at Tam's stall as recorded as [recorded], the camp around it. The decision's choices, which the
+ * recordings do not hold, are each ware that can be traded, as "Buy Dagger" or "Sell Shortbow", and "Leave".
+ */
+fun aWalkAtTamsStall(recorded: String = "shop"): Walk {
+    val shop = RecordedView.of(recorded).shop
+    val wares = shop.buy.mapNotNull { ware -> ware.option?.let { ChoiceGroup.Choice(it, "Buy ${ware.name}", null) } } +
+        shop.sell.mapNotNull { ware -> ware.option?.let { ChoiceGroup.Choice(it, "Sell ${ware.name}", null) } }
+    return aWalkAt(THE_CAMP_READS, CAMP_PAINTED, listOf(ChoiceGroup(null, wares + ChoiceGroup.Choice(shop.leave, "Leave", null)))).copy(shop = shop)
+}
 
-/** A walk standing at the level's choice recorded as [recorded], in the fight it was gained in. */
-fun aWalkAtTheLevel(recorded: String = "level-up-skill"): Walk = aWalkAt(THE_FIGHT_READS).copy(creation = RecordedView.of(recorded).creation)
+/**
+ * A walk standing at the level's choice recorded as [recorded], in the fight it was gained in. The decision's choices,
+ * which the recordings do not hold, are its picks under their labels.
+ */
+fun aWalkAtTheLevel(recorded: String = "level-up-skill"): Walk {
+    val creation = RecordedView.of(recorded).creation
+    val picks = creation.choices.map { ChoiceGroup.Choice(it.option, it.label, null) }
+    return aWalkAt(THE_FIGHT_READS, FIGHT_PAINTED, listOf(ChoiceGroup(null, picks))).copy(creation = creation)
+}
 
-/** A walk standing at the camp as recorded: its choices, and the party as it was then. */
-fun aWalkAtTheCamp(): Walk = RecordedView.of("camp").let { aWalkAt(THE_CAMP_READS, it.choices, it.party) }
+/**
+ * A walk standing at the camp with the party as recorded as [recorded]: its choices, which the recording after the
+ * rest does not hold, as the camp's were before it.
+ */
+fun aWalkAtTheCamp(recorded: String = "camp"): Walk =
+    aWalkAt(THE_CAMP_READS, CAMP_PAINTED, RecordedView.of("camp").choices, RecordedView.of(recorded).party)
 
 /** A walk standing in the short rest as recorded: its choices, finishing or changing gear; no party was recorded there. */
-fun aWalkInTheShortRest(): Walk = aWalkAt(THE_REST_READS, RecordedView.of("short-rest").choices)
+fun aWalkInTheShortRest(): Walk = aWalkAt(THE_REST_READS, CAMP_PAINTED, RecordedView.of("short-rest").choices)
 
-/** A walk of one stop, whose scene [reads] so, offering [choices], with [party] beside it. */
-private fun aWalkAt(reads: String, choices: List<ChoiceGroup> = emptyList(), party: List<Sheet> = listOf(ASH, WREN)): Walk =
-    Walk(mapOf(HERE to Stop(reads, listOf(Line(Line.Kind.Scene, reads)), choices)), Seed("1"), HERE, party)
+/** A walk of one stop, whose scene [reads] so under [painting], offering [choices], with [party] beside it. */
+private fun aWalkAt(reads: String, painting: PicturePath, choices: List<ChoiceGroup>, party: List<Sheet> = listOf(ASH, WREN)): Walk =
+    Walk(mapOf(HERE to Stop(reads, listOf(Line(Line.Kind.Scene, reads)), choices, picture = painting)), Seed("1"), HERE, party)
 
 private const val HERE = "here"
-
-private fun paintingOf(name: String): ImageBitmap =
-    Path.of(requireNotNull(System.getProperty("reroll.repository"))).resolve("plugins/adventures/goblin-ambush/assets/$name").readBytes()
-        .decodeToImageBitmap()

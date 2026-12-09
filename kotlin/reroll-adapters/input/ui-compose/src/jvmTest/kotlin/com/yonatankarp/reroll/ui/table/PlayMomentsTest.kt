@@ -41,13 +41,15 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class PlayMomentsTest {
     private val chosen = mutableListOf<ChoiceGroup.Choice>()
-    private val given = mutableListOf<Option.Id>()
+
+    // The answers given, each pressed as the choice that gives it.
+    private val given: List<Option.Id> get() = chosen.map(ChoiceGroup.Choice::option)
 
     private fun screenAt(walk: Session, wares: ShopTab = ShopTab.Buy, open: PlayScreen.Open? = null) =
         theOldRoadOn(Page.of(walk), open = open).copy(wares = wares)
 
     private fun ComposeUiTest.showing(screen: () -> PlayScreen) = setContent {
-        BookTheme { Play(screen(), WidthClass.Desktop, SentUp({ chosen += it }, {}, {}, {}, {}, onGive = { given += it }), onMenu = {}) }
+        BookTheme { Play(screen(), WidthClass.Desktop, SentUp(onChoose = { chosen += it }, onEndHere = {}, onPlayAgain = {}, onParty = {}, onClose = {}), onMenu = {}) }
     }
 
     private fun ComposeUiTest.pressOne() {
@@ -86,13 +88,13 @@ class PlayMomentsTest {
     @Test
     fun `the number keys pick nothing at a stall`() = inADesktopWindow {
         // Given
-        showing { screenAt(aWalkAtTamsStall().copy(stops = aWalkAtTheFind().stops)) }
+        showing { screenAt(aWalkAtTamsStall()) }
         waitForIdle()
-        val expected = emptyList<ChoiceGroup.Choice>() to emptyList<Option.Id>()
+        val expected = emptyList<Option.Id>()
 
         // When
         pressOne()
-        val actual = chosen to given
+        val actual = given
 
         // Then
         assertEquals(expected, actual)

@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.ui.table
 
 import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.fixtures.AnswersInTurn
@@ -19,7 +20,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // The game screen's holder at Tam's stall and at a level's choice: what is given as the answer, which tab of the
-// stall is shown, and a pick's details opened and put away.
+// stall is shown, and a pick chosen from its details.
 class PlayMomentsHolderTest {
     private val table = TestScope()
     private val worker = StandardTestDispatcher(table.testScheduler)
@@ -27,8 +28,10 @@ class PlayMomentsHolderTest {
     private fun aRunStandingAt(start: Session, answers: AnswersInTurn = AnswersInTurn()) =
         PlayHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(StartsAt(start), answers), table, worker).also { table.advanceUntilIdle() }
 
+    // A ware or a pick pressed is the page's choice that gives its option; one the page does not give is pressed as a
+    // choice of its own, as a press meant for another page would be.
     private fun PlayHolder.giving(option: String) {
-        give(Option.Id(option))
+        choose(page().choiceOf(Option.Id(option)) ?: ChoiceGroup.Choice(Option.Id(option), option, null))
         table.advanceUntilIdle()
     }
 
@@ -143,47 +146,34 @@ class PlayMomentsHolderTest {
     }
 
     @Test
-    fun `a pick's details open over the page`() {
+    fun `a level's pick pressed is given as the answer though no number picks it`() {
         // Given
-        val holder = aRunStandingAt(aWalkAtTheLevel("level-up-spell"))
-        val burningHands = holder.pick("Burning Hands")
-        val expected = PlayScreen.Open.Details(burningHands)
+        val answers = AnswersInTurn(aWalkAtTheCamp())
+        val holder = aRunStandingAt(aWalkAtTheLevel(), answers)
+        val expected = listOf(Option.Id("history"))
 
         // When
-        holder.openDetails(burningHands)
-        val actual = holder.screen.value.open
+        holder.giving("history")
+        val actual = answers.asked
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `the details of a pick the page does not offer are not opened`() {
-        // Given
-        val holder = aRunStandingAt(aWalkAtTheLevel("level-up-skill"))
-        val burningHands = requireNotNull(aWalkAtTheLevel("level-up-spell").creation).choices.first()
-        val expected: PlayScreen.Open? = null
-
-        // When
-        holder.openDetails(burningHands)
-        val actual = holder.screen.value.open
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a pick chosen from its details is given and its details are put away`() {
+    fun `a pick chosen from its details is given and puts them away before the answer comes`() {
         // Given
         val answers = AnswersInTurn(aWalkAtTheCamp())
         val holder = aRunStandingAt(aWalkAtTheLevel("level-up-spell"), answers)
         val burningHands = holder.pick("Burning Hands")
-        holder.openDetails(burningHands)
-        val expected: Pair<List<Option.Id>, PlayScreen.Open?> = listOf(burningHands.option) to null
+        holder.showDetails(burningHands)
+        val expected: Pair<PlayScreen.Open?, List<Option.Id>> = null to listOf(burningHands.option)
 
         // When
-        holder.giving(burningHands.option.value)
-        val actual = answers.asked to holder.screen.value.open
+        holder.choose(requireNotNull(holder.page().choiceOf(burningHands.option)))
+        val open = holder.screen.value.open
+        table.advanceUntilIdle()
+        val actual = open to answers.asked
 
         // Then
         assertEquals(expected, actual)
@@ -194,59 +184,12 @@ class PlayMomentsHolderTest {
         // Given
         val answers = AnswersInTurn(aWalkAtTheCamp())
         val holder = aRunStandingAt(aWalkAtTheLevel("level-up-spell"), answers)
-        holder.openDetails(holder.pick("Burning Hands"))
+        holder.showDetails(holder.pick("Burning Hands"))
         val expected = emptyList<Option.Id>()
 
         // When
         holder.giving(holder.pick("Charm Person").option.value)
         val actual = answers.asked
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `the party's drawer opens in place of a pick's details`() {
-        // Given
-        val holder = aRunStandingAt(aWalkAtTheLevel("level-up-spell"))
-        holder.openDetails(holder.pick("Burning Hands"))
-        val expected = PlayScreen.Open.Party
-
-        // When
-        holder.toggleParty()
-        val actual = holder.screen.value.open
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `the journal opens in place of a pick's details`() {
-        // Given
-        val holder = aRunStandingAt(aWalkAtTheLevel("level-up-spell"))
-        holder.openDetails(holder.pick("Burning Hands"))
-        val expected = PlayScreen.Open.Journal
-
-        // When
-        holder.toggleJournal()
-        val actual = holder.screen.value.open
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a pick's details open in place of the party's drawer but never over a question`() {
-        // Given
-        val holder = aRunStandingAt(aWalkAtTheLevel("level-up-spell"))
-        holder.toggleParty()
-        holder.openDetails(holder.pick("Burning Hands"))
-        holder.restart()
-        val expected = PlayScreen.Open.Restarting
-
-        // When
-        holder.openDetails(holder.pick("Charm Person"))
-        val actual = holder.screen.value.open
 
         // Then
         assertEquals(expected, actual)

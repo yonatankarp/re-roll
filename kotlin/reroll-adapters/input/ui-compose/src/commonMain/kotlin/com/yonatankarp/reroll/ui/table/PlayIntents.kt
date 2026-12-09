@@ -1,23 +1,15 @@
 package com.yonatankarp.reroll.ui.table
 
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
-import com.yonatankarp.reroll.application.port.input.shown.Creation
-import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.application.port.input.shown.Sheet
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.ui.creation.CreationIntents
 import com.yonatankarp.reroll.ui.moment.ShopTab
 
 /** What the player does on the game screen, sent up from what it draws to whatever holds its state. */
-interface PlayIntents {
+interface PlayIntents : CreationIntents {
     /** Takes [choice], by a press, a tap or its number key. */
     fun choose(choice: ChoiceGroup.Choice)
-
-    /** Gives [option], drawn on the page outside the numbered choices, as the answer: a ware traded, a stall left, a pick. */
-    fun give(option: Option.Id)
-
-    /** Shows the stall's wares under [tab]. */
-    fun showWares(tab: ShopTab)
-
-    /** Opens the whole of [choice], a pick of a character's step, in a drawer. */
-    fun openDetails(choice: Creation.Choice)
 
     /** Takes the choice asked about, ending the adventure there. */
     fun endHere()
@@ -25,7 +17,7 @@ interface PlayIntents {
     /** Starts the adventure again with the same settings, a new run from a new seed, once it has ended. */
     fun playAgain()
 
-    /** Opens the party's drawer, or puts it away when it is open, by the Party button. */
+    /** Opens the party's drawer, or puts it away when it is open, by the Party button or Ctrl+I (⌘I on a Mac). */
     fun toggleParty()
 
     /** Opens the journal, or puts it away when it is open, by the Journal button or Ctrl+J (⌘J on a Mac). */
@@ -45,4 +37,13 @@ interface PlayIntents {
 
     /** Puts away whatever is open over the page, taking nothing. */
     fun close()
+
+    /** Shows the sheet of [actor] in the party's drawer. */
+    fun showSheet(actor: ActorId)
+
+    /** Shows the merchant's wares on [tab], to buy or to sell. */
+    fun showWares(tab: ShopTab)
+
+    /** Gives [answer], a row's of a sheet, such as stowing the item it is, to the decision waited on. */
+    fun giveAnswer(answer: Sheet.Answer)
 }

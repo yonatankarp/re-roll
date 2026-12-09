@@ -1,15 +1,24 @@
 package com.yonatankarp.reroll.ui
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.runtime.remember
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performMouseInput
 import com.yonatankarp.reroll.application.port.input.play.Session
-import com.yonatankarp.reroll.ui.fixtures.CAMP_PAINTING
-import com.yonatankarp.reroll.ui.fixtures.FIGHT_PAINTING
-import com.yonatankarp.reroll.ui.fixtures.aPlay
+import com.yonatankarp.reroll.ui.fixtures.BEGIN
+import com.yonatankarp.reroll.ui.fixtures.JOURNAL
+import com.yonatankarp.reroll.ui.fixtures.StartsAt
+import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
+import com.yonatankarp.reroll.ui.fixtures.TheGame
+import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTamsStall
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheCamp
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheFind
@@ -18,106 +27,121 @@ import com.yonatankarp.reroll.ui.fixtures.aWalkInTheShortRest
 import com.yonatankarp.reroll.ui.fixtures.assertPicture
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
-import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
+import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.fixtures.window
-import com.yonatankarp.reroll.ui.frame.WidthClass
-import com.yonatankarp.reroll.ui.look.paper
-import com.yonatankarp.reroll.ui.moment.ShopTab
-import com.yonatankarp.reroll.ui.table.Page
-import com.yonatankarp.reroll.ui.table.PlayScreen
 import kotlin.test.Test
 
 /**
- * The goblin ambush's moments as the old game recorded them, as pictures at a desktop's 1280 by 800 and a phone's 400
- * by 860: the treasure cards of the first find and of the spoils, Tam's stall before the dagger is bought and its Sell
- * tab after, a skill and a spell gained at level 2 and the spell's details, the short rest and the camp. Each is
- * compared with its committed picture when CI verifies.
+ * The goblin ambush's moments as the old game recorded them, each begun from the shelf so the game is drawn whole, its
+ * leather bar and the player's figures above the page, as pictures at a desktop's 1280 by 800 and a phone's 400 by
+ * 860: the treasure cards of the first find and of the spoils, Tam's stall before the dagger is bought and its Sell tab
+ * after, a skill and a spell gained at level 2 and the spell's details, the short rest, and the camp before and after
+ * the ring is attuned. Each is compared with its committed picture when CI verifies.
  */
 @OptIn(ExperimentalTestApi::class)
 class MomentPicturesTest {
     @Test
-    fun `the first find on a desktop`() = inADesktopWindow { pictured("moment-treasure-desktop", aWalkAtTheFind(), FIGHT_PAINTING) }
+    fun `the first find on a desktop`() = inADesktopWindow { pictured("moment-treasure-desktop", aWalkAtTheFind()) }
 
     @Test
-    fun `the first find on a phone`() = onAPhone { pictured("moment-treasure-phone", aWalkAtTheFind(), FIGHT_PAINTING, WidthClass.Phone) }
+    fun `the first find on a phone`() = onAPhone { pictured("moment-treasure-phone", aWalkAtTheFind()) }
 
     @Test
-    fun `the spoils on a desktop`() = inADesktopWindow { pictured("moment-spoils-desktop", aWalkAtTheFind("card-spoils"), FIGHT_PAINTING) }
+    fun `the spoils on a desktop`() = inADesktopWindow { pictured("moment-spoils-desktop", aWalkAtTheFind("card-spoils")) }
 
     @Test
-    fun `the spoils on a phone`() = onAPhone { pictured("moment-spoils-phone", aWalkAtTheFind("card-spoils"), FIGHT_PAINTING, WidthClass.Phone) }
+    fun `the spoils on a phone`() = onAPhone { pictured("moment-spoils-phone", aWalkAtTheFind("card-spoils")) }
 
     @Test
-    fun `tam's stall on a desktop`() = inADesktopWindow { pictured("shop-desktop", aWalkAtTamsStall(), CAMP_PAINTING) }
+    fun `tam's stall on a desktop`() = inADesktopWindow { pictured("shop-desktop", aWalkAtTamsStall()) }
 
     @Test
-    fun `tam's stall on a phone`() = onAPhone { pictured("shop-phone", aWalkAtTamsStall(), CAMP_PAINTING, WidthClass.Phone) }
+    fun `tam's stall on a phone`() = onAPhone { pictured("shop-phone", aWalkAtTamsStall()) }
 
     @Test
     fun `what tam would buy once the dagger is bought on a desktop`() = inADesktopWindow {
-        pictured("shop-sell-desktop", aWalkAtTamsStall("shop-after-buying"), CAMP_PAINTING, wares = ShopTab.Sell)
+        pictured("shop-sell-desktop", aWalkAtTamsStall("shop-after-buying")) { press("Sell") }
     }
 
     @Test
     fun `what tam would buy once the dagger is bought on a phone`() = onAPhone {
-        pictured("shop-sell-phone", aWalkAtTamsStall("shop-after-buying"), CAMP_PAINTING, WidthClass.Phone, wares = ShopTab.Sell)
+        pictured("shop-sell-phone", aWalkAtTamsStall("shop-after-buying")) { press("Sell") }
     }
 
     @Test
-    fun `a skill gained at level 2 on a desktop`() = inADesktopWindow { pictured("level-up-skill-desktop", aWalkAtTheLevel(), FIGHT_PAINTING) }
+    fun `a skill gained at level 2 on a desktop`() = inADesktopWindow { pictured("level-up-skill-desktop", aWalkAtTheLevel()) }
 
     @Test
-    fun `a skill gained at level 2 on a phone`() = onAPhone { pictured("level-up-skill-phone", aWalkAtTheLevel(), FIGHT_PAINTING, WidthClass.Phone) }
+    fun `a skill gained at level 2 on a phone`() = onAPhone { pictured("level-up-skill-phone", aWalkAtTheLevel()) }
 
     @Test
-    fun `a spell gained at level 2 on a desktop`() = inADesktopWindow {
-        pictured("level-up-spell-desktop", aWalkAtTheLevel("level-up-spell"), FIGHT_PAINTING)
-    }
+    fun `a spell gained at level 2 on a desktop`() = inADesktopWindow { pictured("level-up-spell-desktop", aWalkAtTheLevel("level-up-spell")) }
 
     @Test
-    fun `a spell gained at level 2 on a phone`() = onAPhone {
-        pictured("level-up-spell-phone", aWalkAtTheLevel("level-up-spell"), FIGHT_PAINTING, WidthClass.Phone)
-    }
+    fun `a spell gained at level 2 on a phone`() = onAPhone { pictured("level-up-spell-phone", aWalkAtTheLevel("level-up-spell")) }
 
     @Test
     fun `a spell's details on a desktop`() = inADesktopWindow {
-        pictured("level-up-details-desktop", aWalkAtTheLevel("level-up-spell"), FIGHT_PAINTING, open = burningHands())
+        pictured("level-up-details-desktop", aWalkAtTheLevel("level-up-spell")) { readTheDetails() }
     }
 
     @Test
     fun `a spell's details on a phone`() = onAPhone {
-        pictured("level-up-details-phone", aWalkAtTheLevel("level-up-spell"), FIGHT_PAINTING, WidthClass.Phone, open = burningHands())
+        pictured("level-up-details-phone", aWalkAtTheLevel("level-up-spell")) { readTheDetails() }
     }
 
     @Test
-    fun `the short rest on a desktop`() = inADesktopWindow { pictured("short-rest-desktop", aWalkInTheShortRest(), CAMP_PAINTING) }
+    fun `the short rest on a desktop`() = inADesktopWindow { pictured("short-rest-desktop", aWalkInTheShortRest()) }
 
     @Test
-    fun `the short rest on a phone`() = onAPhone { pictured("short-rest-phone", aWalkInTheShortRest(), CAMP_PAINTING, WidthClass.Phone) }
+    fun `the short rest on a phone`() = onAPhone { pictured("short-rest-phone", aWalkInTheShortRest()) }
 
     @Test
-    fun `the camp on a desktop`() = inADesktopWindow { pictured("camp-desktop", aWalkAtTheCamp(), CAMP_PAINTING) }
+    fun `the camp on a desktop`() = inADesktopWindow { pictured("camp-desktop", aWalkAtTheCamp()) }
 
     @Test
-    fun `the camp on a phone`() = onAPhone { pictured("camp-phone", aWalkAtTheCamp(), CAMP_PAINTING, WidthClass.Phone) }
+    fun `the camp on a phone`() = onAPhone { pictured("camp-phone", aWalkAtTheCamp()) }
 
-    private fun burningHands() = PlayScreen.Open.Details(requireNotNull(aWalkAtTheLevel("level-up-spell").creation).choices.first())
+    @Test
+    fun `the camp after the rest the ring was attuned in on a desktop`() = inADesktopWindow {
+        pictured("camp-after-the-rest-desktop", aWalkAtTheCamp("camp-after-the-rest"))
+    }
 
-    private fun DesktopComposeUiTest.pictured(
-        expected: String,
-        walk: Session,
-        painting: ImageBitmap,
-        width: WidthClass = WidthClass.Desktop,
-        wares: ShopTab = ShopTab.Buy,
-        open: PlayScreen.Open? = null,
-    ) {
+    @Test
+    fun `the camp after the rest the ring was attuned in on a phone`() = onAPhone {
+        pictured("camp-after-the-rest-phone", aWalkAtTheCamp("camp-after-the-rest"))
+    }
+
+    private fun DesktopComposeUiTest.pictured(expected: String, walk: Session, there: ComposeUiTest.() -> Unit = {}) {
         // Given
-        setContent { Box(Modifier.fillMaxSize().paper()) { aPlay(theOldRoadOn(Page.of(walk), painting, open).copy(wares = wares), width) } }
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), starts = remember { StartsAt(walk) }) }
+        onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
+        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithText(BEGIN).performClick()
+        waitUntil { onAllNodesWithText(JOURNAL).fetchSemanticsNodes().isNotEmpty() }
+        there()
+        pointerAway()
 
         // When
         val actual = window()
 
         // Then
         assertPicture(expected, actual)
+    }
+
+    private fun ComposeUiTest.press(label: String) {
+        onNodeWithText(label).performClick()
+        waitForIdle()
+    }
+
+    private fun ComposeUiTest.readTheDetails() {
+        onNodeWithContentDescription("Details of Burning Hands").performClick()
+        waitUntil { onAllNodesWithText("Choose Burning Hands").fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    /** Takes the pointer off whatever it last pressed, so no control is drawn as hovered in the picture. */
+    private fun ComposeUiTest.pointerAway() {
+        onAllNodes(isRoot()).onFirst().performMouseInput { moveTo(Offset.Zero) }
+        waitForIdle()
     }
 }

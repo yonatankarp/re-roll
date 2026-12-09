@@ -27,7 +27,7 @@ class PageMomentsTest {
     @Test
     fun `a stall numbers none of the choices so the number keys pick nothing beside it`() {
         // Given
-        val walk = aWalkAtTamsStall().copy(stops = aWalkAtTheFind().stops)
+        val walk = aWalkAtTamsStall()
         val expected = emptyList<ChoiceGroup.Choice>()
 
         // When
@@ -38,44 +38,53 @@ class PageMomentsTest {
     }
 
     @Test
-    fun `a stall answers each ware that can be traded and its way out but not the potion the purse is short for`() {
+    fun `a ware pressed on a stall is the choice that gives its option`() {
         // Given
-        val walk = aWalkAtTamsStall()
-        val expected = setOf(
-            "buy:srd52:item/dagger", "buy:srd52:item/shortsword", "buy:srd52:item/shortbow", "buy:srd52:item/leather-armor",
-            "buy:srd52:item/shield", "sell:srd52:item/shortbow", "sell:srd52:item/potion-of-healing", "sell:srd52:item/scale-mail",
-            "leave",
-        ).map(Option::Id).toSet()
+        val dagger = Option.Id("buy:srd52:item/dagger")
+        val expected = ChoiceGroup.Choice(dagger, "Buy Dagger", null)
 
         // When
-        val actual = Page.of(walk).answers
+        val actual = Page.of(aWalkAtTamsStall()).choiceOf(dagger)
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a level's choice numbers none of the choices and answers each of its picks`() {
+    fun `an option the page's choices do not give is no choice`() {
         // Given
-        val walk = aWalkAtTheLevel().copy(stops = aWalkAtTheFind().stops)
-        val expected = emptyList<ChoiceGroup.Choice>() to listOf("arcana", "history", "investigation").map(Option::Id).toSet()
+        val potion = Option.Id("buy:srd52:item/potion-of-healing")
+        val expected: ChoiceGroup.Choice? = null
+
+        // When
+        val actual = Page.of(aWalkAtTamsStall()).choiceOf(potion)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a level's choice numbers none of its picks yet offers each`() {
+        // Given
+        val walk = aWalkAtTheLevel()
+        val picks = listOf("Arcana", "History", "Investigation")
+        val expected = emptyList<ChoiceGroup.Choice>() to picks.map { true }
 
         // When
         val page = Page.of(walk)
-        val actual = page.numbered to page.answers
+        val actual = page.numbered to picks.map { label -> page.offers(ChoiceGroup.Choice(Option.Id(label.lowercase()), label, null)) }
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a page with neither stall nor level's choice answers nothing outside its choices`() {
+    fun `a choice of another page is not offered on a stall`() {
         // Given
-        val walk = aWalkAtTheFind()
-        val expected = emptySet<Option.Id>()
+        val expected = false
 
         // When
-        val actual = Page.of(walk).answers
+        val actual = Page.of(aWalkAtTamsStall()).offers(CARRYING_ON)
 
         // Then
         assertEquals(expected, actual)

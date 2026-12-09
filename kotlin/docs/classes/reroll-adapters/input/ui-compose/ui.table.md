@@ -28,9 +28,10 @@ classDiagram
     }
     class `Page` {
         <<data>>
+        +ROLLS_KEPT: Int$
         +STORY_KEPT: Int$
-        +answers: Set#lt;Option.Id#gt;
         +card: Card?
+        +choiceOf(option: Option.Id) ChoiceGroup.Choice?
         +choices: List#lt;ChoiceGroup#gt;
         +closing: Closing?
         +creation: Creation?
@@ -38,9 +39,13 @@ classDiagram
         +leads: List#lt;Lead#gt;
         +levelUp: Creation?
         +lines: List#lt;Line#gt;
+        +making: Creation?
         +numbered: List#lt;ChoiceGroup.Choice#gt;
         +of(session: Session)$ Page
+        +offered: List#lt;Sheet.Answer#gt;
+        +offers(choice: ChoiceGroup.Choice) Boolean
         +party: List#lt;Sheet#gt;
+        +rolls: List#lt;List#lt;Roll#gt;#gt;
         +shop: Shop?
         +story: List#lt;Line#gt;
         +title: String?
@@ -49,14 +54,17 @@ classDiagram
         +choose(choice: ChoiceGroup.Choice) Unit
         +close() Unit
         +endHere() Unit
-        +give(option: Option.Id) Unit
+        +giveAnswer(answer: Sheet.Answer) Unit
         +leave() Unit
+        +lookAt(making: Making) Unit
         #onCleared() Unit
-        +openDetails(choice: Creation.Choice) Unit
+        +pick(option: Option.Id) Unit
         +playAgain() Unit
         +restart() Unit
         +save() Unit
         +screen: StateFlow#lt;PlayScreen#gt;
+        +showDetails(choice: Creation.Choice) Unit
+        +showSheet(actor: ActorId) Unit
         +showTab(tab: PlayScreen.JournalTab) Unit
         +showWares(tab: ShopTab) Unit
         +startAgain() Unit
@@ -68,11 +76,11 @@ classDiagram
         +choose(choice: ChoiceGroup.Choice)* Unit
         +close()* Unit
         +endHere()* Unit
-        +give(option: Option.Id)* Unit
-        +openDetails(choice: Creation.Choice)* Unit
+        +giveAnswer(answer: Sheet.Answer)* Unit
         +playAgain()* Unit
         +restart()* Unit
         +save()* Unit
+        +showSheet(actor: ActorId)* Unit
         +showTab(tab: PlayScreen.JournalTab)* Unit
         +showWares(tab: ShopTab)* Unit
         +startAgain()* Unit
@@ -86,6 +94,7 @@ classDiagram
         +isNew(clue: Lead.Clue) Boolean
         +kept: Boolean
         +leadsSeen: Int
+        +making: Making
         +newLeads: Boolean
         +note: PlayScreen.Note?
         +open: PlayScreen.Open?
@@ -93,6 +102,7 @@ classDiagram
         +picture: ImageBitmap?
         +refusal: String?
         +run: PlayScreen.Run
+        +sheet: ActorId?
         +tab: PlayScreen.JournalTab
         +underWay: Boolean
         +wares: ShopTab
@@ -100,6 +110,7 @@ classDiagram
     class `PlayScreen.JournalTab` {
         <<enum>>
         Story
+        Rolls
         Leads
         +label: String
     }
@@ -164,6 +175,7 @@ classDiagram
         +saveRun: SaveRun
         +startRun: StartRun
     }
+    `CreationIntents` <|.. `PlayIntents`
     `Opening` <|.. `Opening.Load`
     `Opening` <|.. `Opening.New`
     `PlayIntents` <|.. `PlayHolder`

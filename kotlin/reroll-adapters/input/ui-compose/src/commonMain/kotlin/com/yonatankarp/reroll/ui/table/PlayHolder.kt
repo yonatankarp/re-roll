@@ -12,9 +12,13 @@ import com.yonatankarp.reroll.application.port.input.save.Restored
 import com.yonatankarp.reroll.application.port.input.save.Saved
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Creation
+import com.yonatankarp.reroll.application.port.input.shown.Sheet
+import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.audio.Accompanist
+import com.yonatankarp.reroll.ui.creation.Making
+import com.yonatankarp.reroll.ui.creation.answers
 import com.yonatankarp.reroll.ui.frame.CANT_LOAD
 import com.yonatankarp.reroll.ui.frame.CANT_OPEN
 import com.yonatankarp.reroll.ui.frame.Notice
@@ -40,9 +44,11 @@ import kotlin.time.Clock
  * not asked, so a double press answers once; but a save, or a start again the player was asked about, pressed while
  * the game works on an answer waits for it and is done once it is, a later such press taking the place of an earlier
  * one. An autosave that fails is told until a save is kept. The journal's leads count as seen once they are put away,
- * by another tab or by closing the journal, so the clues found since are marked as new. Each session shown is followed
+ * by another tab or by closing the journal, so the clues found since are marked as new. An answer a sheet's row gives
+ * is taken like a choice, from the party's drawer while the page offers it. Each session shown is followed
  * by [accompanist], if the game is heard, told whether the run was just begun, and told when the run is left, as the
- * holder is cleared. It is a ViewModel, kept by its navigation entry, and its
+ * holder is cleared. A press while a character is made is answered as a choice is, and where the player looks among
+ * the ways in, and a pick's details, are kept until the next session is shown. It is a ViewModel, kept by its navigation entry, and its
  * fields beside the screen are only read and changed on the thread [scope] works on, as the screen is.
  */
 class PlayHolder(
@@ -70,49 +76,26 @@ class PlayHolder(
     /**
      * Takes [choice]: answered at once, or, when it ends the adventure while another choice carries it on, put to the
      * player first. Nothing is taken while anything is open over the page (a question, the party's drawer) or the game
-     * works on an answer, whether the choice was pressed or picked by its key, and a choice the page shown does not
-     * offer, as one pressed on the page before, is never taken.
+     * works on an answer, whether the choice was pressed, picked by its key, or given by a ware or a level's pick, and
+     * a choice the page shown does not offer, as one pressed on the page before, is never taken. The one exception is a
+     * pick's details: while they are open, that pick alone is taken, which puts them away.
      */
     override fun choose(choice: ChoiceGroup.Choice) {
         val screen = shown.value
         val page = screen.page ?: return
-        when {
-            working || choice !in page.numbered || screen.open != null -> Unit
-            choice.option in page.endsEarly -> shown.update { it.copy(open = PlayScreen.Open.EndingEarly(choice)) }
-            else -> answer(choice.option)
-        }
-    }
-
-    /**
-     * Gives [option] when the page shown draws it outside the numbered choices, as a ware, a stall's way out or a pick,
-     * and nothing is open over the page but, for a pick, its own details, which it puts away; never while the game works
-     * on an answer.
-     */
-    override fun give(option: Option.Id) {
-        val screen = shown.value
-        val page = screen.page ?: return
         val free = when (val open = screen.open) {
             null -> true
-            is PlayScreen.Open.Details -> open.choice.option == option
-            PlayScreen.Open.Party, PlayScreen.Open.Journal, PlayScreen.Open.Leaving, PlayScreen.Open.Restarting, is PlayScreen.Open.EndingEarly -> false
+            is PlayScreen.Open.Details -> open.choice.option == choice.option
+            PlayScreen.Open.Party, PlayScreen.Open.Journal, PlayScreen.Open.Leaving, PlayScreen.Open.Restarting,
+            is PlayScreen.Open.EndingEarly -> false
         }
-        if (working || !free || option !in page.answers) return
-        shown.update { it.copy(open = null) }
-        answer(option)
-    }
-
-    override fun showWares(tab: ShopTab) {
-        if (shown.value.page?.shop != null) shown.update { it.copy(wares = tab) }
-    }
-
-    // A pick's details open in place of a drawer, as one drawer at a time is open, never over a question.
-    override fun openDetails(choice: Creation.Choice) {
-        val screen = shown.value
-        if (choice !in screen.page?.levelUp?.choices.orEmpty()) return
-        when (screen.open) {
-            null, PlayScreen.Open.Party, PlayScreen.Open.Journal, is PlayScreen.Open.Details ->
-                shown.update { it.leavingLeads().copy(open = PlayScreen.Open.Details(choice)) }
-            PlayScreen.Open.Leaving, PlayScreen.Open.Restarting, is PlayScreen.Open.EndingEarly -> Unit
+        when {
+            working || !page.offers(choice) || !free -> Unit
+            choice.option in page.endsEarly -> shown.update { it.copy(open = PlayScreen.Open.EndingEarly(choice)) }
+            else -> {
+                if (screen.open != null) shown.update { it.copy(open = null) }
+                answer(choice.option)
+            }
         }
     }
 
@@ -183,8 +166,52 @@ class PlayHolder(
         afterAnswer { session?.let { restartFrom(it) } }
     }
 
+    // A press of the step of making a hero shown is given as a choice is, and only an answer that step draws, so one
+    // meant for the step before is never given; any other step's options are taken by [choose] alone, which asks before
+    // one that ends the adventure early. Nothing is given while anything is open over the page but a pick's details,
+    // and then only that pick, pressed on its own card beside them, which puts them away.
+    override fun pick(option: Option.Id) {
+        val screen = shown.value
+        val creation = screen.page?.making ?: return
+        val open = screen.open
+        val taken = when (open) {
+            null -> true
+            is PlayScreen.Open.Details -> open.choice.option == option
+            PlayScreen.Open.Party, PlayScreen.Open.Journal, PlayScreen.Open.Leaving, PlayScreen.Open.Restarting,
+            is PlayScreen.Open.EndingEarly -> false
+        }
+        if (!taken || option !in creation.answers) return
+        if (open != null) shown.update { it.copy(open = null) }
+        answer(option)
+    }
+
+    override fun lookAt(making: Making) {
+        shown.update { it.copy(making = making) }
+    }
+
+    // One drawer at a time is open, never over a question.
+    override fun showDetails(choice: Creation.Choice) {
+        if (shown.value.open == null) shown.update { it.copy(open = PlayScreen.Open.Details(choice)) }
+    }
+
+    override fun showWares(tab: ShopTab) {
+        if (shown.value.page?.shop != null) shown.update { it.copy(wares = tab) }
+    }
+
     override fun close() {
         shown.update { it.leavingLeads().copy(open = null) }
+    }
+
+    override fun showSheet(actor: ActorId) {
+        if (shown.value.open == PlayScreen.Open.Party) shown.update { it.copy(sheet = actor) }
+    }
+
+    // Taken only from the open drawer of the page shown, and only while the decision offers it, so a press meant for
+    // the page before is never given; the drawer stays open over the page the answer brings.
+    override fun giveAnswer(answer: Sheet.Answer) {
+        val screen = shown.value
+        val page = screen.page ?: return
+        if (screen.open == PlayScreen.Open.Party && answer in page.offered) answer(answer.option)
     }
 
     override fun onCleared() {
@@ -258,13 +285,15 @@ class PlayHolder(
         val picture = if (path == painted) shown.value.picture else path?.let { withContext(worker) { cases.readPicture.bitmap(it) } }
         painted = path
         accompanist?.follow(next, begun)
-        // A question about a choice of the page before is put away with it; the drawers and the questions of leaving and
-        // starting again stay. A stall just opened shows what is for sale.
+        // A question about a choice of the page before, or the details of a pick, is put away with it; the drawers and the
+        // questions of leaving and starting again stay. A character's making shows every way in again, and a stall
+        // keeps its tab while it stays open, Buy again once it is left.
         shown.update { screen ->
             screen.copy(
                 run = PlayScreen.Run.Playing(page), picture = picture, refusal = null, kept = kept, note = note,
-                open = screen.open.takeUnless { it is PlayScreen.Open.EndingEarly },
-                wares = if (screen.page?.shop == null) ShopTab.Buy else screen.wares,
+                open = screen.open.takeUnless { it is PlayScreen.Open.EndingEarly || it is PlayScreen.Open.Details },
+                making = Making.AllWaysIn,
+                wares = if (page.shop == null) ShopTab.Buy else screen.wares,
                 leadsSeen = if (begun) next.inputs.size else screen.leadsSeen,
             )
         }

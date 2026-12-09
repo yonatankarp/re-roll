@@ -35,6 +35,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontStyle
 import com.yonatankarp.reroll.application.port.input.shown.Shop
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.ui.creation.Grid
+import com.yonatankarp.reroll.ui.creation.cardColumns
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.BookButton
 import com.yonatankarp.reroll.ui.look.ButtonLook
@@ -83,7 +85,7 @@ fun Stall(shop: Shop, tab: ShopTab, width: WidthClass, onTab: (ShopTab) -> Unit,
         }
         Tabs(tab, onTab)
         if (wares.isEmpty()) Text(tab.none, style = MaterialTheme.typography.bodyLarge)
-        SideBySide(wares.withIndex().toList(), width) { (place, ware), modifier ->
+        Grid(wares.withIndex().toList(), width.cardColumns) { (place, ware), modifier ->
             Ware(ware, tab, buttons[place], modifier) { option ->
                 traded = ware.name
                 onAnswer(option)

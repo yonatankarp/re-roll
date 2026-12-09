@@ -78,6 +78,7 @@ classDiagram
         +sceneHeight: Dp
         +sceneWidth: Dp
         +sheetFoot: Dp
+        +stepperValue: Dp
         +tabletBanner: Dp
         +thumbHeight: Dp
         +thumbWidth: Dp
