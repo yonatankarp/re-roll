@@ -32,9 +32,11 @@ classDiagram
         +STORY_KEPT: Int$
         +choices: List#lt;ChoiceGroup#gt;
         +closing: Closing?
+        +creation: Creation?
         +endsEarly: Set#lt;Option.Id#gt;
         +leads: List#lt;Lead#gt;
         +lines: List#lt;Line#gt;
+        +making: Creation?
         +numbered: List#lt;ChoiceGroup.Choice#gt;
         +of(session: Session)$ Page
         +offered: List#lt;Sheet.Answer#gt;
@@ -49,11 +51,14 @@ classDiagram
         +endHere() Unit
         +giveAnswer(answer: Sheet.Answer) Unit
         +leave() Unit
+        +lookAt(making: Making) Unit
         #onCleared() Unit
+        +pick(option: Option.Id) Unit
         +playAgain() Unit
         +restart() Unit
         +save() Unit
         +screen: StateFlow#lt;PlayScreen#gt;
+        +showDetails(choice: Creation.Choice) Unit
         +showSheet(actor: ActorId) Unit
         +showTab(tab: PlayScreen.JournalTab) Unit
         +startAgain() Unit
@@ -82,6 +87,7 @@ classDiagram
         +isNew(clue: Lead.Clue) Boolean
         +kept: Boolean
         +leadsSeen: Int
+        +making: Making
         +newLeads: Boolean
         +note: PlayScreen.Note?
         +open: PlayScreen.Open?
@@ -116,6 +122,10 @@ classDiagram
     }
     class `PlayScreen.Open` {
         <<sealed interface>>
+    }
+    class `PlayScreen.Open.Details` {
+        <<data>>
+        +choice: Creation.Choice
     }
     class `PlayScreen.Open.EndingEarly` {
         <<data>>
@@ -157,12 +167,14 @@ classDiagram
         +saveRun: SaveRun
         +startRun: StartRun
     }
+    `CreationIntents` <|.. `PlayIntents`
     `Opening` <|.. `Opening.Load`
     `Opening` <|.. `Opening.New`
     `PlayIntents` <|.. `PlayHolder`
     `PlayScreen.Note` <|.. `PlayScreen.Note.AutosaveFailed`
     `PlayScreen.Note` <|.. `PlayScreen.Note.NotSaved`
     `PlayScreen.Note` <|.. `PlayScreen.Note.Saved`
+    `PlayScreen.Open` <|.. `PlayScreen.Open.Details`
     `PlayScreen.Open` <|.. `PlayScreen.Open.EndingEarly`
     `PlayScreen.Open` <|.. `PlayScreen.Open.Journal`
     `PlayScreen.Open` <|.. `PlayScreen.Open.Leaving`

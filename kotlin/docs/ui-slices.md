@@ -680,7 +680,7 @@ nothing, as today's d6 stub does.
 | `playerDied: Boolean` | the hero is dead, for the defeat's title | `SystemView.playerDied` | `playerDied` | U7 |
 | `card: Card?` | a moment above the choices, such as treasure found | `SystemView.card` | `card` | U8a ✓ (drawn U8) |
 | `shop: Shop?` | a merchant in place of the choices | `SystemView.shop` | not in `blackbox/1` | U8a ✓ (drawn U8) |
-| `creation: Creation?` | a build step drawn as making a character | `SystemView.creation` | not in `blackbox/1` | U8a ✓ (drawn U8) |
+| `creation: Creation?` | a build step drawn as making a character | `SystemView.creation` | not in `blackbox/1` | U8a ✓ (drawn U8c ✓) |
 | `rolls: List<List<Roll>>` | each roll for the journal's Rolls tab, a list for each input | `SystemView.roll` | not in `blackbox/1` | U8a ✓ (drawn U8b ✓) |
 | `combat: Combat?` | the turn order and, for a board, its grid, tokens, walls, light and which squares answer which option | `SystemView.combat` | `combat` | U9 |
 | `cues: List<Cue>` | what the board animates since the last input: a walk, a roll, a hit | `SystemView.cue` | not compared (animation) | U9 |
@@ -772,7 +772,7 @@ Recorded so the port is not a surprise; none of it is done before the desktop re
 
 Packages by what the player sees (rule 11): `look` (theme: colours, the Solbera fonts, shapes, the leather bar), `frame`
 (the window's top bar, notices, drawers, the navigation between screens), `shelf` (menu and setup), `table` (the game
-screen: scene, choices, confirmations, the ending), `making` (character creation), `sheet`, `journal`, `board`, `saves`,
+screen: scene, choices, confirmations, the ending), `creation` (character creation; planned as `making`, built as `creation` in U8c), `sheet`, `journal`, `board`, `saves`,
 `sound`. Each screen has a state (`data class …Screen`), a holder (`class …Holder`) that calls use cases off the UI
 thread and publishes the state as a `StateFlow`, and a composable that draws the state and sends events up.
 
@@ -2316,7 +2316,8 @@ Deliberate differences, with their reasons:
 - **The bar's figures are shortened on a phone and left out where they would be cut**: the old bar showed every
   figure and wrapped. A phone's bar has room for the first figure's value alone ("9 of 12", its label still read
   out), and at larger text sizes for none, since a figure cut mid-word misleads and the bar keeps one line and its
-  height; the sheet keeps every figure a press away. Which figures a narrow bar keeps is the owner's to settle.
+  height; the sheet keeps every figure a press away. Which figures a narrow bar keeps was the owner's to settle: on
+  2026-12-08 the owner chose (a), keep it as built, the phone's short "9 of 12".
 - **A not-offered answer's hint is shown**, not only in a tooltip on hover: section 3 rules out anything shown only on
   hover.
 - **The rolls' marks are drawn in ink**, the actor in the headings' red: the book's scheme has no green, and the ✓ and
@@ -2356,6 +2357,135 @@ Pictures (CI's baselines; references in `docs/ui-reference/`): `sheet-fight-desk
 (`12-journal-rolls`). Changed: every picture of a run drawn through the whole game with the old road's party (the bar
 now shows Ash's figures), the journal's (a Rolls tab between Story and Leads) and the party's drawer's (the sheet in
 place of the summary).
+
+### U8c in detail
+
+D&D's character creation, built on `claude/kotlin-u8-creation` beside U8b and U8d, drawn from the goblin ambush's
+recorded views (U8a). The screen is the game screen's: while `Session.creation` makes a hero, `Play` draws the step in
+place of the choices and `PlayHolder` answers its presses, so it has no route, state or holder of its own.
+
+A `Creation` makes a hero when it has doors or a hero card (`Creation.makesAHero`, in `ui.creation`), the old game's
+own rule for drawing the sheet. A level-up has neither, so it makes no hero; the rule holds over all ten recorded
+creation views. Until U8d draws it, a level-up is read as the page's ordinary choices with nothing hidden, numbered and keyed,
+and the page turns as any page does. U8d reads the negation of the same rule.
+
+- **The package** (`ui.creation`, which reads `ui.frame`, `ui.look`, the `shown` types and the kernel's option ids):
+  - `CreationStep`, the step drawn in place of the choices. While the step has doors, the ways in (`WaysIn`): every
+    door with its summary, a door that answers at once (Build it myself) giving its answer, any other opened. An opened
+    door shows its picks, the ready heroes as cards with their summaries, or its question with each answer as a card.
+    An answer leads to its heroes, headed "…: heroes for you", the best first. "All the ways in" and "Another answer"
+    go back. Without doors: the steps along the top (`StepsAlong`); the hero card; the heading and intro; the step's
+    own picks as cards; the first group, then the steppers, then the other groups (`PickGroup`, cards or chips, a
+    folded group behind a button); the summary rows; the review with a Change beside each row; and the way on, filled.
+  - `Making`, where the player looks among the ways in (every way in, a door opened, or a question answered), kept in
+    `PlayScreen.making` and shown afresh with each new session.
+  - `CreationIntents` (`pick`, `lookAt`, `showDetails`), which `PlayIntents` extends and `PlayHolder` answers.
+  - `HeroCard`: the hero's title over a gold rule, its subtitle, its numbers and abilities as tiles, its strengths.
+  - `ChoiceDetails`: a pick's summary and detail in the frame's `Drawer`, opened as `PlayScreen.Open.Details`.
+  - `PickCard` (a pick as a card, a Suggested badge on the recommended one, a Details button under one with a
+    detail), `StepperRows` (minus, value, plus; a sign with no answer drawn and read out as not pressable),
+    `Grid` (rows of equal cells), and `Creation.answers`, every answer the step draws and no other: with doors, a door
+    that answers at once, or else the picks behind its question's answers, or else its own picks; without, its steps,
+    picks, steppers, changes and the way on.
+- **The hooks in shared files**, each a line or two:
+  - `Page` carries `creation`, and `making`, the same step when it makes a hero. Only under a step that makes a hero
+    are `choices` left empty, so no number key takes an option unseen.
+  - `PlayScreen` gains `making` and `Open.Details`.
+  - `PlayHolder.pick` answers through the same path as a choice: autosave, the one-press-at-a-time rule and refusals
+    behave as for any choice. It acts only while a hero is made (`Page.making`) and gives an answer only when the step
+    shown draws it, so a press meant for the step before is never given. Any other step's options, a level-up's among
+    them, are taken by `choose` alone, which asks before a choice that ends the adventure early.
+  - **A pick's details** (`PlayScreen.Open.Details`), one set of rules, which U8d adopts in place of its own:
+    - They open only while nothing else is open over the page, so never over the journal or a question.
+    - The party's drawer and the journal open in their place.
+    - While they are open nothing is given but their own pick, pressed on its own card beside them on a desktop
+      (through `pick`); it is answered and the drawer is put away at once.
+    - The next session shown puts them away.
+    - The old sheet view's drawer (`08-creation-hero-details`) has only Close, so U8c's has no Choose button. The old
+      list layout's drawer, a level-up's, had "Choose <label>"; U8d draws it and gives it through `choose`, not `pick`,
+      which acts only while a hero is made.
+  - `Play` draws `CreationStep` in place of `ChoiceList`, the hero card on a desktop's left page in place of the
+    painting, and the details drawer. While a hero is made, the page turns, and takes the keyboard back, only as the
+    step's heading changes. A pick within a step therefore does not fade the page, and a keyboard player who pressed +
+    finds the focus still on it. Every other page, a level-up's among them, turns as it changes, since both recorded
+    level-ups are headed "Level 2" and come one after the other, and a press meant for the first must not land on the
+    second.
+  - The tests' `SentUp` and `aPlay` pass the new intents.
+- **The screens and their pictures** (`src/jvmTest/screenshots`, each at 1280 by 800 and 400 by 860, `-desktop` and
+  `-phone`; `CreationPicturesTest`):
+
+  | Picture | Reference | Drawn from |
+  |---|---|---|
+  | `creation-ways-in` | `05-creation-ways-in` | the `creation-ways-in` recording |
+  | `creation-question` | `06-creation-question` | the same recording, the question's door opened |
+  | `creation-answered` | none (the old game showed it; no reference was taken) | the same recording, With magic answered |
+  | `creation-ready-heroes` | `07-creation-ready-heroes` | the same recording, the ready heroes' door opened |
+  | `creation-hero-details` | `08-creation-hero-details` | the same recording, the Human Fighter's details open |
+  | `build-species` | `30-build-species` | `creation-species` |
+  | `build-class` | `31-build-class` | `creation-class` |
+  | `build-background` | `31-build-background` | `creation-background` |
+  | `build-abilities` | `31-build-abilities` | `creation-abilities` |
+  | `build-point-buy` | `32-build-point-buy` | no recording: `creation-abilities` changed by hand (`thePointBuySpent`: Point buy selected, the steppers titled "Point buy" with "0 of 27 points left. Scores run from 8 to 15.", no plus) |
+  | `build-skills` | `31-build-skills` | `creation-skills` |
+  | `build-name` | `31-build-name` | `creation-name` |
+  | `build-review` | `31-build-review` | `creation-review` |
+
+  The pictures without a recording of their own: the question, the answered question, the ready heroes and the details
+  are the ways-in recording with the screen's own state set; only the point buy needed `shown` values made by hand. The
+  summary rows have no recorded value (every recording's is empty) and are checked by a UI test with a row made by hand.
+  No step needs `Creation.Layout`: every recorded step is cards or chips.
+
+  No recorded step of making a hero, nor either level-up, holds a party, and the old game's references (05 to 08, 30
+  to 32) show no figures in the bar and no Party button. So the fake session making a hero has no party, and no picture
+  shows the bar's figures or a way into the party. What party `DndView` reports while a hero is made is open for U10,
+  which wires D&D's view to the game.
+- **Deliberate differences from the old game**:
+  - **The hero card on a desktop has the left page**, in place of the painting, as the map takes it in a fight (decision
+    7); the old game put it beside the step in one column. On a tablet or phone it is folded above the step, its title
+    and subtitle in view, and Show unfolds the rest.
+  - **The scene's words stay above the step.** The task named the step "in place of the story and choices", but the old
+    game showed the scene's line ("Choose your character.", "Make your hero.") above it, and `Session.creation` is
+    drawn in place of the choices; the lines are short, so the step keeps nearly all the room.
+  - **The name step offers the suggested name only**: its intro, the hero card and Next, with no field and no "Use this
+    name". Typed names wait for S8, as section 4.2's row says ("U8 ships suggested names only").
+  - **No Undo or Back**: `UndoAnswer` is on the Later list (4.2).
+  - **Taking the hero early is not drawn.** Every build step's decision lists `accept`, which the old game hid until the
+    review. The step draws only its own answers, `Page.choices` is empty under it, and `PlayHolder.pick` gives only an
+    answer the step shows, so it can be neither pressed nor keyed. This settles the question U8a left to U8.
+  - **The steps carry no numbers** ("1. Species" in the old game): the UI numbers nothing the view does not give. A step
+    done carries a tick and is read out "Done", the current one "Current step", one to come "To do".
+  - **A folded group's button shows its title alone**, without the old count of its picks, for the same reason.
+  - **Picks are read out as checked or not**, as the old `aria-pressed` was, on every group, since a group's note alone
+    says whether it takes one pick or several. A chosen pick is the book's chosen card, the darker parchment edged in
+    red, not a filled red chip. Ready heroes, doors and question answers are plain buttons. A chip the hero has already
+    is not given again, as in the old game; a card is.
+  - **Chips are small cards**, two to a row on a phone and on a desktop's right page, three on a tablet, each with its
+    summary and badge as a card has.
+  - **The details drawer has no "Choose" button**, as the old sheet view's had none; the pick is pressed on the page.
+  - **The ways in's top-level `choices`**, which repeat the doors' picks without their summaries, are not drawn, as the
+    old game drew the doors, and are not answered: a top-level choice behind no door is never given.
+- **Tests** (rule 9, hand-written fakes): `MakingHolderTest` (22) drives `PlayHolder` over `HeroInTheMaking`, a fake
+  session that stands at a recorded moment and walks on to the moment each answer names. `AnswersTest` (11) checks
+  `Creation.answers`, and `MakesAHeroTest` (2) the rule over the ten recordings. `WaysInTest` (13) and `BuildStepTest`
+  (19) press and read `CreationStep` at a desktop's and a phone's width. `MakingOnThePageTest` (14) covers the step on
+  the game screen: the hero on the left page, drawn once, its numbers and scores read, or folded on a tablet or phone; the number
+  keys; the details drawer; a press during the page's turn; and the focus kept on a plus pressed by the keyboard.
+  `NewLevelOnThePageTest` (5) covers a level-up read as the page's choices, its two "Level 2" steps one after the other
+  among them. `CreationPicturesTest` (26) makes the pictures, the pointer moved off what it pressed before each.
+- **The mutation round**: 41 defects planted, in the shared hooks and each branch of the package. 39 were caught. The
+  other 2 would not compile: dropping `Open.Details` from the drawers' exhaustive `when`s. The first pass left three of
+  `Creation.answers`' mutants alive, because the recordings hide them: the ways in repeat the doors' picks among their
+  own choices and the review's changes repeat its steps; and the one stepper tested had no minus. `AnswersTest` gained
+  steps built by hand that tell each apart, and those three, with a fourth for the question's picks, were caught.
+- **The fix round** (the validator's findings): a level-up drawn as making a hero, the page turn keyed on a heading two
+  level-ups share, `Creation.answers` letting through the ways in's top-level choices, and one set of rules for a
+  pick's details. 17 defects planted in what it changed, among them the validator's own (the fade's gate on a press
+  dropped, the door's answer dropped, the hero left off a tablet, its scores dropped, a second card on a desktop's
+  step). The first pass left one alive, a level-up drawn by `CreationStep` while its choices stayed listed, which a test
+  pressing a level-up's pick now tells apart; all 17 were caught. Its re-validation found the pictures showing the old
+  road's party beside a hero being made, and `pick` reading any creation; the fake session now has no party, `pick`
+  acts only while a hero is made, and two more defects (`pick` on a level-up, the hero's numbers dropped) were caught.
+
 
 ### U9. The board against recorded data
 

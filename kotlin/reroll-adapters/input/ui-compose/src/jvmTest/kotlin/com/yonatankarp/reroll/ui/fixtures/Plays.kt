@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.DpRect
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.BookTheme
 import com.yonatankarp.reroll.ui.table.Page
@@ -55,8 +56,14 @@ fun aPlay(
     onTab: (PlayScreen.JournalTab) -> Unit = {},
     onSheet: (ActorId) -> Unit = {},
     onAnswer: (Sheet.Answer) -> Unit = {},
+    onPick: (Option.Id) -> Unit = {},
 ) = BookTheme {
-    Play(screen, width, SentUp(onChoose, onEndHere, onPlayAgain, onParty, onClose, onSave, onRestart, onStartAgain, onJournal, onTab, onSheet, onAnswer), onMenu)
+    val intents = SentUp(
+        onChoose = onChoose, onEndHere = onEndHere, onPlayAgain = onPlayAgain, onParty = onParty, onClose = onClose,
+        onSave = onSave, onRestart = onRestart, onStartAgain = onStartAgain, onJournal = onJournal, onTab = onTab,
+        onSheet = onSheet, onAnswer = onAnswer, onPick = onPick,
+    )
+    Play(screen, width, intents, onMenu)
 }
 
 /** How many nodes carry [tag], looked for inside what merges them. */

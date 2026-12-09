@@ -42,6 +42,10 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.ui.creation.ChoiceDetails
+import com.yonatankarp.reroll.ui.creation.CreationStep
+import com.yonatankarp.reroll.ui.creation.HeroCard
 import com.yonatankarp.reroll.ui.frame.Confirmation
 import com.yonatankarp.reroll.ui.frame.Notice
 import com.yonatankarp.reroll.ui.frame.NoticeLine
@@ -65,7 +69,9 @@ import com.yonatankarp.reroll.ui.sheet.SheetDrawer
  * view and pressable. While the story goes on the run is saved by Save or Ctrl+S (⌘S on a Mac), what came of it, or of
  * an autosave that failed, said under the title, and started again by Restart, asked first, the question saying
  * whether the run stays in the saves; the questions of leaving and of starting again are asked over the page when the
- * screen has them open. What the player does is sent up to [intents], which decides what is taken.
+ * screen has them open. A step of making a hero is drawn in place of the choices, the hero being made on the
+ * left page of a desktop, and a pick's details in a drawer. What the player does is sent up to [intents], which decides
+ * what is taken.
  * The page takes the keyboard's focus as each page is shown, so the number keys work without a click, and takes no
  * pick, by key or by press, until it has come in, so a second press meant for the page before never lands on a choice
  * the player has not seen.
@@ -78,8 +84,12 @@ fun Play(
     onMenu: () -> Unit,
 ) {
     val page = screen.page
-    val turn = turnOf(page)
+    // A step of making a hero changes with each pick, so the page turns, and takes the keyboard back, only as the step
+    // does, and a player pressing + again finds the focus where they left it. Any other page turns as it changes.
+    val leaf = page?.making?.heading ?: page
+    val turn = turnOf(leaf)
     val pick: (ChoiceGroup.Choice) -> Unit = { if (turn.value == 1f) intents.choose(it) }
+    val give: (Option.Id) -> Unit = { if (turn.value == 1f) intents.pick(it) }
     // A question's dialog holds the keyboard, so the key that raised it is let go there, unseen: a new question, or
     // its putting away, starts the keys afresh.
     val numbers = remember(screen.open) { NumberKeys() }
@@ -106,21 +116,25 @@ fun Play(
     var headingBottom by remember { mutableFloatStateOf(0f) }
     val underTheHeading = with(LocalDensity.current) { (headingBottom - screenTop).coerceAtLeast(0f).toDp() }
     val heading = Modifier.onGloballyPositioned { headingBottom = it.positionInRoot().y + it.size.height }
-    val leaf: @Composable ColumnScope.() -> Unit = {
-        Leaf(screen, page, width, Modifier.turnedBy(turn), heading, pick, intents, onMenu)
+    val leafContent: @Composable ColumnScope.() -> Unit = {
+        Leaf(screen, page, width, Modifier.turnedBy(turn), heading, pick, give, intents, onMenu)
     }
     // The page takes the keyboard back as a drawer, which may have taken it, is put away.
     Box(
         Modifier.fillMaxSize().onGloballyPositioned { screenTop = it.positionInRoot().y }.then(keys)
-            .holdsTheKeyboard(page to (screen.open == PlayScreen.Open.Journal || screen.open == PlayScreen.Open.Party)),
+            .holdsTheKeyboard(leaf to (screen.open == PlayScreen.Open.Journal || screen.open == PlayScreen.Open.Party)),
         contentAlignment = Alignment.TopCenter,
     ) {
         when (width) {
             WidthClass.Desktop -> Row(Modifier.widthIn(max = Sizes.page).fillMaxHeight().padding(Sizes.margin)) {
-                // An ending's title heads the right page, so the painting's caption is the scene's only while it goes on.
-                LeftPage(screen, page?.takeIf { it.closing == null }?.title, Modifier.weight(1f).fillMaxHeight())
+                // An ending's title heads the right page, so the painting's caption is the scene's only while it goes on. A
+                // hero being made takes the left page while it is.
+                when (val hero = page?.making?.hero) {
+                    null -> LeftPage(screen, page?.takeIf { it.closing == null }?.title, Modifier.weight(1f).fillMaxHeight())
+                    else -> Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState())) { HeroCard(hero) }
+                }
                 VerticalDivider(Modifier.padding(horizontal = Sizes.margin), thickness = Sizes.rule, color = Palette.gold)
-                Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(Sizes.margin), content = leaf)
+                Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(Sizes.margin), content = leafContent)
             }
             WidthClass.Tablet, WidthClass.Phone -> BoxWithConstraints(Modifier.fillMaxSize()) {
                 // A short window keeps the page its room to read and choose in: the band gives up what the page needs,
@@ -131,7 +145,7 @@ fun Play(
                     Column(
                         Modifier.weight(1f).fillMaxWidth().padding(Sizes.margin),
                         verticalArrangement = Arrangement.spacedBy(Sizes.margin),
-                        content = leaf,
+                        content = leafContent,
                     )
                 }
             }
@@ -158,6 +172,7 @@ fun Play(
             },
             keep = "Keep playing", leave = "Start again", onKeep = intents::close, onLeave = intents::startAgain,
         )
+        is PlayScreen.Open.Details -> ChoiceDetails(open.choice, width, underTheHeading, onClose = intents::close)
         is PlayScreen.Open.EndingEarly -> Confirmation(
             "End the adventure here? “${open.choice.label}” ends this adventure. Other choices carry the story on.",
             keep = "Keep playing", leave = "End the adventure here", onKeep = intents::close, onLeave = intents::endHere,
@@ -169,7 +184,7 @@ fun Play(
  * The page the story is read on: the adventure's title with the page's buttons beside it, in a row [heading] is laid on,
  * or under it on a phone, wrapping there when they do not fit on one line, what came of the last save, the lines told,
  * then, kept in view below them, the refusal of the last answer and the choices, or how the story ended, these coming
- * in as [turning] has them.
+ * in as [turning] has them; in place of the choices, a step of making a hero, its presses given to [onPick].
  */
 @Composable
 private fun ColumnScope.Leaf(
@@ -179,6 +194,7 @@ private fun ColumnScope.Leaf(
     turning: Modifier,
     heading: Modifier,
     onChoose: (ChoiceGroup.Choice) -> Unit,
+    onPick: (Option.Id) -> Unit,
     intents: PlayIntents,
     onMenu: () -> Unit,
 ) {
@@ -230,7 +246,10 @@ private fun ColumnScope.Leaf(
                 choices = {
                     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
                         when (val closing = page.closing) {
-                            null -> ChoiceList(page.choices, page.endsEarly, onChoose)
+                            null -> when (val creation = page.making) {
+                                null -> ChoiceList(page.choices, page.endsEarly, onChoose)
+                                else -> CreationStep(creation, screen.making, width, onPick, intents::lookAt, intents::showDetails)
+                            }
                             else -> Ending(closing, intents::playAgain, onMenu)
                         }
                     }

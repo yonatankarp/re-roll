@@ -3,8 +3,10 @@ package com.yonatankarp.reroll.ui.table
 import androidx.compose.ui.graphics.ImageBitmap
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.ui.creation.Making
 import com.yonatankarp.reroll.ui.frame.Notice
 
 /**
@@ -15,6 +17,7 @@ import com.yonatankarp.reroll.ui.frame.Notice
  * journal shows its [tab], the one last shown, and marks as new each clue found at or after the step [leadsSeen], the
  * run's inputs counted when its leads were last looked at, or when the run was begun or taken up. The party's drawer
  * shows the sheet of [sheet], the one last turned to, or the player's when none was or it is no longer in the party.
+ * While a character is made, the player looks at the ways in as [making] says.
  */
 data class PlayScreen(
     val adventure: AdventureCard,
@@ -26,6 +29,7 @@ data class PlayScreen(
     val note: Note? = null,
     val tab: JournalTab = JournalTab.Story,
     val leadsSeen: Int = 0,
+    val making: Making = Making.AllWaysIn,
     val sheet: ActorId? = null,
 ) {
     /** The page shown, once the run is under way or has ended. */
@@ -41,7 +45,7 @@ data class PlayScreen(
     /** Whether a question is put to the player over the page, as against a drawer or nothing being open. */
     val asking: Boolean
         get() = when (open) {
-            null, Open.Party, Open.Journal -> false
+            null, Open.Party, Open.Journal, is Open.Details -> false
             Open.Leaving, Open.Restarting, is Open.EndingEarly -> true
         }
 
@@ -79,6 +83,14 @@ data class PlayScreen(
 
         /** The question whether to take [choice], which ends the adventure while another choice carries it on. */
         data class EndingEarly(val choice: ChoiceGroup.Choice) : Open
+
+        /**
+         * The details of [choice], a pick of making a hero, in their drawer. They open only while nothing else is open
+         * over the page, so never over the journal, the party's sheets or a question. While they are open, that pick
+         * alone is given, pressed on its own card beside them on a desktop, which answers it and puts them away; the
+         * next session shown puts them away too.
+         */
+        data class Details(val choice: Creation.Choice) : Open
     }
 
     /** A tab of the journal: the story told since the run began, the rolls made, or the leads found. */
