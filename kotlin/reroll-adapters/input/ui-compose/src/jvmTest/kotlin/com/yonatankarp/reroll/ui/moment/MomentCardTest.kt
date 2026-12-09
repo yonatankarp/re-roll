@@ -8,15 +8,16 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Dp
 import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.look.BookTheme
+import com.yonatankarp.reroll.ui.look.Sizes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -37,6 +38,32 @@ class MomentCardTest {
 
         // When
         val actual = said.associateWith { onAllNodesWithText(it).fetchSemanticsNodes().size }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the coin stands before the title`() = inADesktopWindow {
+        // Given
+        setContent { BookTheme { MomentCard(treasure) } }
+        val expected = true
+
+        // When
+        val actual = leftOf("Found") - leftOf(FIRST_LINE) >= Sizes.coin
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a gold hairline stands between the card's lines`() = inADesktopWindow {
+        // Given
+        setContent { BookTheme { MomentCard(treasure) } }
+        val expected = Sizes.near + Sizes.line + Sizes.near
+
+        // When
+        val actual = topOf(SECOND_LINE) - onNodeWithText(FIRST_LINE, useUnmergedTree = true).getBoundsInRoot().bottom
 
         // Then
         assertEquals(expected, actual)
@@ -110,6 +137,8 @@ class MomentCardTest {
         val drawn = onRoot().captureToImage()
         return IntArray(drawn.width * drawn.height).also { drawn.readPixels(it) }
     }
+
+    private fun ComposeUiTest.leftOf(text: String): Dp = onNodeWithText(text, useUnmergedTree = true).getBoundsInRoot().left
 
     private fun ComposeUiTest.topOf(text: String): Dp = onNodeWithText(text, useUnmergedTree = true).getBoundsInRoot().top
 

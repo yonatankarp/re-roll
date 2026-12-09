@@ -13,11 +13,11 @@ import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheLevel
 import com.yonatankarp.reroll.ui.fixtures.cardOf
 import com.yonatankarp.reroll.ui.fixtures.theRuns
 import com.yonatankarp.reroll.ui.moment.ShopTab
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 // The game screen's holder at Tam's stall and at a level's choice: what is given as the answer, which tab of the
 // stall is shown, and a pick chosen from its details.
@@ -79,6 +79,23 @@ class PlayMomentsHolderTest {
 
         // When
         holder.giving("leave")
+        val actual = answers.asked
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `nothing is chosen while starting again is asked about`() {
+        // Given
+        val answers = AnswersInTurn(aWalkAtTamsStall())
+        val holder = aRunStandingAt(aWalkAtTheCamp(), answers)
+        holder.restart()
+        val expected = emptyList<Option.Id>()
+
+        // When
+        holder.choose(holder.page().numbered.first { it.label == "Trade with Tam the peddler" })
+        table.advanceUntilIdle()
         val actual = answers.asked
 
         // Then

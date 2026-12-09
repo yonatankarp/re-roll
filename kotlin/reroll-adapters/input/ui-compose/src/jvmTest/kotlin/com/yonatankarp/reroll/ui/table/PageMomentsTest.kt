@@ -79,6 +79,18 @@ class PageMomentsTest {
     }
 
     @Test
+    fun `a choice giving a ware's option under another label is not offered`() {
+        // Given
+        val expected = false
+
+        // When
+        val actual = Page.of(aWalkAtTamsStall()).offers(ChoiceGroup.Choice(Option.Id("buy:srd52:item/dagger"), "Take the dagger", null))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a choice of another page is not offered on a stall`() {
         // Given
         val expected = false

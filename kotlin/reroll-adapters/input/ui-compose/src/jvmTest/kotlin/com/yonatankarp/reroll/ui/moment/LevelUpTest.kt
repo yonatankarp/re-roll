@@ -63,6 +63,37 @@ class LevelUpTest {
     }
 
     @Test
+    fun `a level's picks are pressed, never read out as checked or not`() = inADesktopWindow {
+        // Given
+        aLevel(aSkill)
+        val expected = false
+
+        // When
+        val actual = SemanticsProperties.ToggleableState in onNodeWithText("Arcana").fetchSemanticsNode().config
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a level's words under its heading are shown`() = inADesktopWindow {
+        // Given
+        val intro = "Pick one more skill your studies have taught you."
+        val withWords = Creation(
+            aSkill.steps, aSkill.heading, intro, aSkill.choices, aSkill.summary, aSkill.doors, aSkill.groups, aSkill.steppers, aSkill.hero,
+            aSkill.review, aSkill.next,
+        )
+        aLevel(withWords)
+        val expected = 1
+
+        // When
+        val actual = onAllNodesWithText(intro).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a pick with more to it opens its details by its own button`() = inADesktopWindow {
         // Given
         val opened = mutableListOf<Creation.Choice>()

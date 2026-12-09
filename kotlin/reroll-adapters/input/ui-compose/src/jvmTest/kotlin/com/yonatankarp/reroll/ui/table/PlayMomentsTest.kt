@@ -3,19 +3,25 @@ package com.yonatankarp.reroll.ui.table
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.unit.dp
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -199,6 +205,32 @@ class PlayMomentsTest {
     }
 
     @Test
+    fun `a pick chosen from details opened on a level still coming in is not given`() = inADesktopWindow {
+        // Given
+        val spell = aWalkAtTheLevel("level-up-spell")
+        val burningHands = requireNotNull(spell.creation).choices.first { it.label == "Burning Hands" }
+        var screen by mutableStateOf(screenAt(aWalkAtTheLevel()))
+        showing { screen }
+        waitForIdle()
+        mainClock.autoAdvance = false
+        val expected = emptyList<Option.Id>() to true
+
+        // When: the spell's page comes, its details are opened a frame later, and Choose is touched once it is in view.
+        screen = screenAt(spell)
+        val turned = mainClock.currentTime
+        mainClock.advanceTimeByFrame()
+        screen = screenAt(spell, open = PlayScreen.Open.Details(burningHands))
+        while (!inView(CHOOSE_BURNING_HANDS) && mainClock.currentTime - turned < TURN_MILLIS) mainClock.advanceTimeByFrame()
+        val stillComingIn = mainClock.currentTime - turned < TURN_MILLIS
+        onNodeWithText(CHOOSE_BURNING_HANDS).performTouchInput { click(Offset(TOUCHED_IN, height / 2f)) }
+        repeat(FRAMES_AFTER) { mainClock.advanceTimeByFrame() }
+        val actual = given to stillComingIn
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the keyboard goes back to a pick's details button as its drawer is put away`() = inADesktopWindow {
         // Given
         val walk = aWalkAtTheLevel("level-up-spell")
@@ -215,5 +247,23 @@ class PlayMomentsTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    // Whether the button reading [label] is laid out with room, its left edge inside the desktop's window.
+    private fun ComposeUiTest.inView(label: String): Boolean =
+        onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty() &&
+            onNodeWithText(label).getUnclippedBoundsInRoot().let { it.right > it.left && it.left < DESKTOP_WIDTH }
+
+    private companion object {
+        /** How far inside its left edge a button is touched, in pixels. */
+        const val TOUCHED_IN = 4f
+
+        /** Frames let pass after a press for whatever it sends up to arrive. */
+        const val FRAMES_AFTER = 5
+
+        const val CHOOSE_BURNING_HANDS = "Choose Burning Hands"
+
+        /** The desktop window's width. */
+        val DESKTOP_WIDTH = 1280.dp
     }
 }

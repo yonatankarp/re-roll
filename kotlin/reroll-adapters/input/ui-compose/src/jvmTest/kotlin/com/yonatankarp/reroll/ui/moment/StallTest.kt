@@ -4,9 +4,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -15,12 +19,16 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
 import com.yonatankarp.reroll.application.port.input.shown.Shop
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.fixtures.RecordedView
+import com.yonatankarp.reroll.ui.fixtures.focusedLabel
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.BookTheme
+import com.yonatankarp.reroll.ui.look.Sizes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -142,6 +150,80 @@ class StallTest {
     }
 
     @Test
+    fun `the stall's tabs are read out as tabs`() = inADesktopWindow {
+        // Given
+        aStall()
+        val expected = ShopTab.entries.associateWith { Role.Tab }
+
+        // When
+        val actual = ShopTab.entries.associateWith { onNodeWithText(it.label).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Role) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the arrow key takes the keyboard to the other tab`() = inADesktopWindow {
+        // Given
+        var tab by mutableStateOf(ShopTab.Buy)
+        setContent { BookTheme { Stall(tams, tab, WidthClass.Desktop, { tab = it }, {}) } }
+        onNodeWithText("Buy").requestFocus()
+        val expected = listOf("Sell")
+
+        // When
+        onNodeWithText("Buy").performKeyInput { pressKey(Key.DirectionRight) }
+        waitForIdle()
+        val actual = focusedLabel()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `each tab is at least a fingertip tall and wide`() = inADesktopWindow {
+        // Given
+        aStall()
+        val expected = ShopTab.entries.associateWith { true to true }
+
+        // When
+        val actual = ShopTab.entries.associateWith { tab ->
+            onNodeWithText(tab.label).getUnclippedBoundsInRoot().let { (it.height >= Sizes.fingertip) to (it.width >= Sizes.fingertip) }
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a tab taking the keyboard is ringed`() = inADesktopWindow {
+        // Given
+        aStall()
+        val unfocused = pixelsOf("Sell")
+        val expected = false
+
+        // When
+        onNodeWithText("Sell").requestFocus()
+        waitForIdle()
+        val actual = pixelsOf("Sell").contentEquals(unfocused)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a ware's button reads the trade and its price`() = inADesktopWindow {
+        // Given
+        aStall()
+        val expected = 1
+
+        // When
+        val actual = onAllNodesWithText("Buy · 2 gp").fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `leave gives the stall's way out`() = inADesktopWindow {
         // Given
         val given = mutableListOf<Option.Id>()
@@ -218,4 +300,10 @@ class StallTest {
 
     /** What the control with the keyboard's focus is read out as. */
     private fun ComposeUiTest.focusedDescription(): List<String> = onNode(isFocused()).fetchSemanticsNode().config[SemanticsProperties.ContentDescription]
+
+    /** The pixels of the control reading [label], as drawn this moment. */
+    private fun ComposeUiTest.pixelsOf(label: String): IntArray {
+        val drawn = onNodeWithText(label).captureToImage()
+        return IntArray(drawn.width * drawn.height).also { drawn.readPixels(it) }
+    }
 }

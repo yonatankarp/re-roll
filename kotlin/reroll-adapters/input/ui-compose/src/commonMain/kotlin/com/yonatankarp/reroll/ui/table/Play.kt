@@ -182,10 +182,8 @@ fun Play(
         )
         is PlayScreen.Open.Details -> when (page?.levelUp) {
             null -> ChoiceDetails(open.choice, width, underTheHeading, onClose = intents::close)
-            // The details are put away as the next page comes, so none is open over a page still coming in.
-            else -> PickDetails(
-                open.choice, width, underTheHeading, onPick = { option -> page.choiceOf(option)?.let(intents::choose) }, onClose = intents::close,
-            )
+            // A pick's details can be opened on a page still coming in, so its Choose waits for the page as a press on it does.
+            else -> PickDetails(open.choice, width, underTheHeading, onPick = { option -> page.choiceOf(option)?.let(pick) }, onClose = intents::close)
         }
         is PlayScreen.Open.EndingEarly -> Confirmation(
             "End the adventure here? “${open.choice.label}” ends this adventure. Other choices carry the story on.",

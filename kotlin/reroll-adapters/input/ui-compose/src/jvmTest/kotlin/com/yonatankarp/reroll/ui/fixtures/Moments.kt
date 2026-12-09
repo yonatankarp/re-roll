@@ -56,11 +56,19 @@ fun aWalkAtTheLevel(recorded: String = "level-up-skill"): Walk {
 fun aWalkAtTheCamp(recorded: String = "camp"): Walk =
     aWalkAt(THE_CAMP_READS, CAMP_PAINTED, RecordedView.of("camp").choices, RecordedView.of(recorded).party)
 
-/** A walk standing in the short rest as recorded: its choices, finishing or changing gear; no party was recorded there. */
+/** A walk standing in the short rest as recorded: its choices, finishing or changing gear, beside the run's party. */
 fun aWalkInTheShortRest(): Walk = aWalkAt(THE_REST_READS, CAMP_PAINTED, RecordedView.of("short-rest").choices)
 
-/** A walk of one stop, whose scene [reads] so under [painting], offering [choices], with [party] beside it. */
-private fun aWalkAt(reads: String, painting: PicturePath, choices: List<ChoiceGroup>, party: List<Sheet> = listOf(ASH, WREN)): Walk =
+/**
+ * A walk of one stop, whose scene [reads] so under [painting], offering [choices], with [party] beside it: by default
+ * the party of the recorded run at its camp, Corin Vale's, since the other moments' recordings do not hold one.
+ */
+private fun aWalkAt(
+    reads: String,
+    painting: PicturePath,
+    choices: List<ChoiceGroup>,
+    party: List<Sheet> = RecordedView.of("camp").party,
+): Walk =
     Walk(mapOf(HERE to Stop(reads, listOf(Line(Line.Kind.Scene, reads)), choices, picture = painting)), Seed("1"), HERE, party)
 
 private const val HERE = "here"
