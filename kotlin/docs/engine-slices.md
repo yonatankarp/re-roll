@@ -2763,7 +2763,7 @@ is `app/headless`'s jvmTest; `restart` played through `StartRun`, `saves` and `d
 | a `Library.Finding` of what an adventure names (`from` null) told with no file: no caller of 25 hands `named` (25) | 26a (built, 33: `AdventurePluginTest`) |
 | what every system's decoder needs of the adapter: zod's words for a number out of range, one not whole, a value not one of a list (`Problem` is sealed in the adapter), and a public way to make `Problem.UnknownKeys` (25) | the words: 26a (built, 33: `TooSmall`, `TooBig`, `NotPositive`, `NotWhole`, `AboveWhole`, `BelowWhole`, `NotOneOf`, `TooShort`, `TooFew`). `UnknownKeys`' public constructor: 27 (built, 36: public, of one key or more, its keys a copy; `UnknownKeysTest`). D29 asks for what D&D's kinds need beyond these. True and false: built in slice 25's validator round, `Yaml.TrueOrFalse(value)` (`ContentValuesTest`) |
 | `named` is keyed by the adventure's own plugin; what a required adventure names is held to that adventure's requirements, not the requested one's, and comes first, in load order (19, validator round) | 26a (built, 33: every adventure plugin of the run is read; `a required adventure is checked first and held to what it requires itself`) |
-| a ring of replacements nothing leads into loads and is found under no id (19, validator round) | open question 6 of 14.7 |
+| a ring of replacements nothing leads into loads and is found under no id (19, validator round) | decided (#246, the owner, 2026-12-09; open question 6 of 14.7): a deliberate difference, each entry of such a ring is found in itself, `ReplacementCycle(plugin, through = the entry, from = the entry)`, after all else `Library.of` finds, and told in that entry's file (`LibraryLoneRingTest`, `ContentFindingsTest`) |
 | what the system made comes before the story's own: its events before `StoryResult.events`, what it wants next above `StoryResult.frames`. Since 14 that is the type's contract and no line of the story (20) | 18 (built, 25: `worked` in `Settle.kt`; `SettleOrderTest`'s three paths) |
 | `StoryResult.made` has no reader in main code (20) | 18 (built, 25: `SystemRules` is the `Rules` whose `X` is `SystemResult<V, F, R>`; a check's is `SystemResult(result.events, result.next)`; `settle` reads it) |
 | the director's turn after a `GmOpportunity` is read off what the system made, not off the story's events (20) | 18 (built, 25) |
@@ -2925,6 +2925,15 @@ needs (precedence, the factory, S12); "E10" is 17; "E11" is 18 to 20; "E14" is 2
    difference. No shipped pack under `plugins/` or `tests/fixtures` can depend on the silence, since an entry that
    plays under no id cannot be reached; the cost is three oracle rows that become hand-written expectations. Until
    the owner decides, the port stays faithful.
+   **Decided** ([#246](https://github.com/yonatankarp/re-roll/issues/246), the owner, 2026-12-09: "we should not
+   override without telling somewhere"): reported, as a deliberate difference from the old engine, so that nothing is
+   replaced without a word. Narrower than the recommendation: only a ring *nothing leads into* gains a finding, one
+   `ReplacementCycle(plugin = the entry's, through = the entry, from = the entry)` for each of its entries, in the
+   order the entries are read, after every other finding of `Library.of`, since whether anything leads into a ring is
+   known only once every reference and name is checked. A ring something leads into was already reported where it
+   is led into, and stays reported there alone, so the old engine's rows for it keep pinning the port. The four tests
+   that pinned the silence (`LibraryRingTest`'s first four) moved to `LibraryLoneRingTest` with hand-written expected
+   values, which no oracle can give since the old engine is silent here. Section 19 has the rule (step 5).
 
 ## 15. Slice 9 in detail
 
@@ -4183,8 +4192,12 @@ order:
    each of its references as written: a ring, what plays for it not declared, or the plugin of the id written not
    required. A replaced entry's references are not followed.
 4. **What each plugin names besides**, plugin by plugin in `Selected.order` and as listed, held to the same three.
-5. `Built` when nothing was found, else `Refused`. In a built library an id finds the entry at the end of its
-   chain of replacements.
+5. **Each entry of a ring nothing leads into**, in the order read: a cycle through the entry itself, `from` the
+   entry (decided by the owner on open question 6 of 14.7, #246). A ring is led into when a reference of an entry
+   that plays, what such an entry would replace, or what a plugin names is one of its entries; such a ring is found
+   there only, by steps 3 and 4. This step comes last because only then is it known which rings were led into.
+6. `Built` when nothing was found, else `Refused`. In a built library an id finds the entry at the end of its
+   chain of replacements, and no entry is in a ring.
 
 The kernel's packages, derived from the imports after the change. `library` is new and nothing reads it:
 
@@ -4233,9 +4246,13 @@ library   -> content, plugin, selection
 - **A library is typed.** TS returns issues as text; here each is a finding with its parts, rendered by slices 25
   and 26.
 - **The kind half of `NotOwn` is the adapter's** (point 4).
-- Nothing else. Kept on purpose, each a row of the oracle: entries that replace each other in a ring load as long as
-  nothing leads into them, and are then found under no id, their own included; an entry that replaces itself is
-  such a ring; a reference is held to the plugin of the id written, not of what plays for it; a replaced entry's
+- **A ring of replacements nothing leads into is found** (step 5), an entry that replaces itself included, where the
+  old engine loads it and the ring's entries are then found under no id, their own included. Decided by the owner
+  (#246, 2026-12-09, open question 6 of 14.7) so that nothing is replaced without telling. Its tests' expected values
+  are hand-written, since the old engine is silent here. No pack under `plugins/` or `kotlin/testing/d6` has a ring:
+  the one `replaces` among them is `d6-override`'s chain of one.
+- Nothing else. Kept on purpose, each a row of the oracle: a ring something leads into is found only where it is
+  led into; a reference is held to the plugin of the id written, not of what plays for it; a replaced entry's
   references are never checked; a failed replacement does not stop a later one of the same entry.
 - Not checked against shipped content beyond `tests/fixtures`: `plugins/` holds D&D content, whose entries use
   `playsAs` and derived ids, which are the D&D track's (below). The four fixture packs load (`oracle-fixtures.ts`).
@@ -4996,7 +5013,30 @@ still killed, one at a time in a clone.
   `AlreadyReplaced`, each alone and by position, and which is asked before which.
 - `LibraryReferencesTest` (12) and `LibraryAdventureNamesTest` (9): `UnknownReference` and `ReferenceUnrequired`,
   from an entry and from what a pack names besides.
-- `LibraryRingTest` (13): rings nothing leads into, which are let be (the first four), and `ReplacementCycle`.
+- `LibraryRingTest` (10): `ReplacementCycle` where something leads into a ring, and only there
+  (`an entry that would replace one of a ring is the only place the ring is found`, added with #246).
+- `LibraryLoneRingTest` (10, #246): rings nothing leads into, each entry found in itself after all else: an entry
+  that replaces itself, rings of two and three in the order listed, what a ring's entries refer to unchecked, the
+  pack that declares it, beside a chain that holds, a replaced entry's reference into a ring and its would-be
+  replacement of one of a ring leading nowhere, since only an entry that plays leads into a ring, beside a ring led
+  into, and after what is referred to and named.
+  Expected values hand-written (open question 6 of 14.7). Its first four were `LibraryRingTest`'s, which pinned the
+  old silence.
+
+  Mutants of #246's change (`rings/mut.py` in the session's scratchpad, verdicts in `rings/verdicts*.out`): **14, all
+  killed**. Dropping the last step, finding every ring whether led into or not, not marking a ring led into by a
+  reference, by what an entry would replace, or by what a plugin names, marking only the entry touched and not its
+  whole ring (by a reference, and by what an entry would replace), a ring walked without the entry it starts from,
+  `from` null, the plugin of the run's first pack, the ring's entries in its own order rather than as read, and the
+  step before what plugins name. What would replace one of a ring lived until
+  `an entry that would replace one of a ring is the only place the ring is found` was added, since every earlier test
+  of it also referred into the ring. The validator's round added the two routes through a replaced entry, which
+  none of the first twelve touched and which lived: a replaced entry's references marking a ring led into (M19), and
+  what a replaced entry would replace doing so (M18), each letting a ring vanish without a word. They are killed by
+  `a replaced entry that refers into a ring does not lead into it` and
+  `a replaced entry that would replace one of a ring does not lead into it` alone. The `mapNotNull` that builds a
+  library now never drops an id, since a ring is always found; a plain `map` is an equivalent mutant, kept so a later
+  edit cannot build a library with a ring in it.
 - `LibraryReachTest` (5): the second and third requirement and what each requires.
 - `LibrarySeveralFindingsTest` (4): one of every finding at once, and the order of packs and of entries.
 

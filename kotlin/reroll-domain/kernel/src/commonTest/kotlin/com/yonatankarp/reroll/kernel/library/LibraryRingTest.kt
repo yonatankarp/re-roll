@@ -9,71 +9,9 @@ import com.yonatankarp.reroll.kernel.selection.id
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Entries that replace each other in a ring: none of them plays. A ring that nothing leads into is let be, and one
-// that something refers to, names or would replace is found there.
+// Entries that replace each other in a ring: none of them plays. A ring that something refers to, names or would
+// replace is found there, and only there.
 class LibraryRingTest {
-    @Test
-    fun `an entry that replaces itself plays under no id and is in nobodys way`() {
-        // Given
-        val wolf = entry(WOLF)
-        val bestiary = aBestiary(entry(GOBLIN, replaces = GOBLIN), wolf)
-        val expected = mapOf(GOBLIN to null, WOLF to wolf)
-
-        // When
-        val actual = libraryOf(bestiary).playing(GOBLIN, WOLF)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `two entries that replace each other play under no id and are in nobodys way`() {
-        // Given
-        val club = entry(CLUB)
-        val bestiary = aBestiary(entry(GOBLIN, replaces = WOLF), entry(WOLF, replaces = GOBLIN), club)
-        val expected = mapOf(GOBLIN to null, WOLF to null, CLUB to club)
-
-        // When
-        val actual = libraryOf(bestiary).playing(GOBLIN, WOLF, CLUB)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a ring of three that nothing leads into plays under no id`() {
-        // Given
-        val bestiary = aBestiary(
-            entry(GOBLIN, replaces = WOLF),
-            entry(WOLF, replaces = BEAR),
-            entry(BEAR, replaces = GOBLIN),
-        )
-        val expected = mapOf<String, Entry?>(GOBLIN to null, WOLF to null, BEAR to null)
-
-        // When
-        val actual = libraryOf(bestiary).playing(GOBLIN, WOLF, BEAR)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    // The goblin and the wolf each carry an item nobody declares. Each is replaced, by the other, so nobody looks.
-    @Test
-    fun `what the entries of a ring refer to is not held to anything`() {
-        // Given
-        val bestiary = aBestiary(
-            entry(GOBLIN, replaces = WOLF, refersTo = listOf(NO_ITEM)),
-            entry(WOLF, replaces = GOBLIN, refersTo = listOf(NO_ITEM)),
-        )
-        val expected = mapOf<String, Entry?>(GOBLIN to null, WOLF to null, NO_ITEM to null)
-
-        // When
-        val actual = libraryOf(bestiary).playing(GOBLIN, WOLF, NO_ITEM)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
     @Test
     fun `an entry cannot refer to one of two that replace each other`() {
         // Given
@@ -183,6 +121,28 @@ class LibraryRingTest {
             ReplacementCycle(id(BESTIARY), content(WOLF_RIDER), content(WOLF_RIDER)),
             UnknownReference(id(BESTIARY), content(NO_ITEM), content(WOLF_RIDER)),
             ReplacementCycle(id(BESTIARY), content(GOBLIN), content(WOLF_RIDER)),
+        )
+
+        // When
+        val actual = libraryOf(bestiary).findings()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The wolf rider would replace the wolf, which the goblin replaced first, in a ring with it, and refers to
+    // nothing. What it would replace is how it leads into the whole ring, so no entry of the ring is found in itself.
+    @Test
+    fun `an entry that would replace one of a ring is the only place the ring is found`() {
+        // Given
+        val bestiary = aBestiary(
+            entry(GOBLIN, replaces = WOLF),
+            entry(WOLF, replaces = GOBLIN),
+            entry(WOLF_RIDER, replaces = WOLF),
+        )
+        val expected = listOf(
+            AlreadyReplaced(id(BESTIARY), content(WOLF_RIDER), content(WOLF), content(GOBLIN)),
+            ReplacementCycle(id(BESTIARY), content(WOLF_RIDER), content(WOLF_RIDER)),
         )
 
         // When
