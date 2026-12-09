@@ -85,9 +85,10 @@ data class PlayScreen(
         data class EndingEarly(val choice: ChoiceGroup.Choice) : Open
 
         /**
-         * The details of [choice], a pick of making a character, in their drawer. They open only while nothing else is
-         * open over the page, so never over the journal or a question; that pick given from inside them answers it and
-         * puts them away, and the next session shown puts them away too.
+         * The details of [choice], a pick of making a hero, in their drawer. They open only while nothing else is open
+         * over the page, so never over the journal, the party's sheets or a question. While they are open, that pick
+         * alone is given, pressed on its own card beside them on a desktop, which answers it and puts them away; the
+         * next session shown puts them away too.
          */
         data class Details(val choice: Creation.Choice) : Open
     }

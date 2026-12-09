@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Line
+import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemSetting
@@ -31,14 +32,15 @@ val ACCEPT = Option.Id("accept")
  * A session of making a hero on the old road, standing at the moment of the goblin ambush recorded as [at]: it shows
  * that moment's step of making, or [creation] in its place, the scene saying to choose a character while there are ways
  * in and to make one after; its choices are the recorded decision's options, as a session lists them, each under the
- * label of the step's own pick for it where there is one, though a step of making a hero is drawn in their place. Answering an option [ways] names walks on to the moment it names, the walk along the road
- * one way further; any other is refused. The rest is the [walk]'s.
+ * label of the step's own pick for it where there is one, though a step of making a hero is drawn in their place.
+ * Answering an option [ways] names walks on to the moment it names, the walk along the road one way further; any other
+ * is refused. The rest is the [walk]'s, which has no party unless one is given, as no recorded step of making has.
  */
 data class HeroInTheMaking(
     val at: String,
     val ways: Map<Option.Id, String> = emptyMap(),
     override val creation: Creation = RecordedView.of(at).creation,
-    private val walk: Walk = aWalkOnTheOldRoad(),
+    private val walk: Walk = aWalkOnTheOldRoad(party = emptyList()),
 ) : Session by walk {
     override val scene: String get() = if (creation.doors.isEmpty()) MAKE_YOUR_HERO else CHOOSE_YOUR_CHARACTER
 
@@ -56,11 +58,19 @@ data class HeroInTheMaking(
             ?: Answered.Refused(Step.Refused.Unplayable("Not a way on from $at"))
 }
 
-/** Runs begun making a hero at the moment recorded as [at], or with [creation] in its place, each walking on by [ways]. */
-fun makingAHero(at: String, ways: Map<Option.Id, String> = emptyMap(), creation: Creation = RecordedView.of(at).creation): StartRun =
+/**
+ * Runs begun making a hero at the moment recorded as [at], or with [creation] in its place, each walking on by [ways],
+ * with no party beside it unless [party] is given, as no recorded step of making one has.
+ */
+fun makingAHero(
+    at: String,
+    ways: Map<Option.Id, String> = emptyMap(),
+    creation: Creation = RecordedView.of(at).creation,
+    party: List<Sheet> = emptyList(),
+): StartRun =
     object : StartRun {
         override fun invoke(adventure: PluginId, settings: Map<SystemSetting.Id, Option.Id>) =
-            Started.Playing(HeroInTheMaking(at, ways, creation))
+            Started.Playing(HeroInTheMaking(at, ways, creation, aWalkOnTheOldRoad(party = party)))
     }
 
 /** The way of setting the scores by spending points. */

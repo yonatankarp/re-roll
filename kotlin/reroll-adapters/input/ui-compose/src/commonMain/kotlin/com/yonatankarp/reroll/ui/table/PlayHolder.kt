@@ -155,12 +155,13 @@ class PlayHolder(
         afterAnswer { session?.let { restartFrom(it) } }
     }
 
-    // A press of the step shown is given as a choice is, and only an answer that step draws, so one meant for the step
-    // before is never given. Nothing is given while anything is open over the page but a pick's details, and from
-    // inside them only that pick, which puts them away.
+    // A press of the step of making a hero shown is given as a choice is, and only an answer that step draws, so one
+    // meant for the step before is never given; any other step's options are taken by [choose] alone, which asks before
+    // one that ends the adventure early. Nothing is given while anything is open over the page but a pick's details,
+    // and then only that pick, pressed on its own card beside them, which puts them away.
     override fun pick(option: Option.Id) {
         val screen = shown.value
-        val creation = screen.page?.creation ?: return
+        val creation = screen.page?.making ?: return
         val open = screen.open
         val taken = when (open) {
             null -> true

@@ -92,6 +92,19 @@ class MakingOnThePageTest {
     }
 
     @Test
+    fun `on a desktop the hero's hit points, armour, speed and initiative are read on its card`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theStep("creation-species")) }
+        val expected = listOf("HP", "12", "AC", "19", "Speed", "30 ft", "Initiative", "+2")
+
+        // When
+        val actual = expected.filter { onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `on a tablet the hero being made is folded above the step, its title in view`() = inATabletWindow {
         // Given
         setContent { aPlay(theStep("creation-species"), WidthClass.Tablet) }

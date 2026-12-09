@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.ui.creation
 import com.yonatankarp.reroll.application.port.input.content.StartRun
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.fixtures.ACCEPT
+import com.yonatankarp.reroll.ui.fixtures.ASH
 import com.yonatankarp.reroll.ui.fixtures.BUILD
 import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
@@ -195,6 +196,23 @@ class MakingHolderTest {
     }
 
     @Test
+    fun `a new level's pick pressed as a hero's is not given, since only the choices take it`() {
+        // Given
+        val answers = WatchedAnswers()
+        val arcana = Option.Id("arcana")
+        val holder = aHeroMadeFrom(makingAHero("level-up-skill", mapOf(arcana to "level-up-spell")), answers)
+        val expected = emptyList<Option.Id>()
+
+        // When
+        holder.pick(arcana)
+        table.advanceUntilIdle()
+        val actual = answers.asked.map { it.first }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a second press while the first is answered is not given`() {
         // Given
         val answers = WatchedAnswers()
@@ -334,7 +352,7 @@ class MakingHolderTest {
     @Test
     fun `the party's drawer opens in place of a pick's details`() {
         // Given
-        val holder = aHeroMadeFrom(makingAHero("creation-ways-in"))
+        val holder = aHeroMadeFrom(makingAHero("creation-ways-in", party = listOf(ASH)))
         holder.showDetails(theReadyHeroes.choices.first())
         val expected = PlayScreen.Open.Party
 

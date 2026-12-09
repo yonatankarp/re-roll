@@ -2392,17 +2392,18 @@ and the page turns as any page does. U8d reads the negation of the same rule.
     are `choices` left empty, so no number key takes an option unseen.
   - `PlayScreen` gains `making` and `Open.Details`.
   - `PlayHolder.pick` answers through the same path as a choice: autosave, the one-press-at-a-time rule and refusals
-    behave as for any choice. It gives an answer only when the step shown draws it, so a press meant for the step before
-    is never given.
+    behave as for any choice. It acts only while a hero is made (`Page.making`) and gives an answer only when the step
+    shown draws it, so a press meant for the step before is never given. Any other step's options, a level-up's among
+    them, are taken by `choose` alone, which asks before a choice that ends the adventure early.
   - **A pick's details** (`PlayScreen.Open.Details`), one set of rules, which U8d adopts in place of its own:
     - They open only while nothing else is open over the page, so never over the journal or a question.
     - The party's drawer and the journal open in their place.
-    - While they are open nothing is given but their own pick. Given from inside them (through `pick`), it is answered
-      and the drawer is put away at once.
+    - While they are open nothing is given but their own pick, pressed on its own card beside them on a desktop
+      (through `pick`); it is answered and the drawer is put away at once.
     - The next session shown puts them away.
     - The old sheet view's drawer (`08-creation-hero-details`) has only Close, so U8c's has no Choose button. The old
-      list layout's drawer, a level-up's, had "Choose <label>"; U8d draws it in its own drawer and gives it through
-      `pick`.
+      list layout's drawer, a level-up's, had "Choose <label>"; U8d draws it and gives it through `choose`, not `pick`,
+      which acts only while a hero is made.
   - `Play` draws `CreationStep` in place of `ChoiceList`, the hero card on a desktop's left page in place of the
     painting, and the details drawer. While a hero is made, the page turns, and takes the keyboard back, only as the
     step's heading changes. A pick within a step therefore does not fade the page, and a keyboard player who pressed +
@@ -2433,6 +2434,11 @@ and the page turns as any page does. U8d reads the negation of the same rule.
   are the ways-in recording with the screen's own state set; only the point buy needed `shown` values made by hand. The
   summary rows have no recorded value (every recording's is empty) and are checked by a UI test with a row made by hand.
   No step needs `Creation.Layout`: every recorded step is cards or chips.
+
+  No recorded step of making a hero, nor either level-up, holds a party, and the old game's references (05 to 08, 30
+  to 32) show no figures in the bar and no Party button. So the fake session making a hero has no party, and no picture
+  shows the bar's figures or a way into the party. What party `DndView` reports while a hero is made is open for U10,
+  which wires D&D's view to the game.
 - **Deliberate differences from the old game**:
   - **The hero card on a desktop has the left page**, in place of the painting, as the map takes it in a fight (decision
     7); the old game put it beside the step in one column. On a tablet or phone it is folded above the step, its title
@@ -2458,11 +2464,11 @@ and the page turns as any page does. U8d reads the negation of the same rule.
   - **The details drawer has no "Choose" button**, as the old sheet view's had none; the pick is pressed on the page.
   - **The ways in's top-level `choices`**, which repeat the doors' picks without their summaries, are not drawn, as the
     old game drew the doors, and are not answered: a top-level choice behind no door is never given.
-- **Tests** (rule 9, hand-written fakes): `MakingHolderTest` (21) drives `PlayHolder` over `HeroInTheMaking`, a fake
+- **Tests** (rule 9, hand-written fakes): `MakingHolderTest` (22) drives `PlayHolder` over `HeroInTheMaking`, a fake
   session that stands at a recorded moment and walks on to the moment each answer names. `AnswersTest` (11) checks
   `Creation.answers`, and `MakesAHeroTest` (2) the rule over the ten recordings. `WaysInTest` (13) and `BuildStepTest`
-  (19) press and read `CreationStep` at a desktop's and a phone's width. `MakingOnThePageTest` (13) covers the step on
-  the game screen: the hero on the left page, drawn once, its scores read, or folded on a tablet or phone; the number
+  (19) press and read `CreationStep` at a desktop's and a phone's width. `MakingOnThePageTest` (14) covers the step on
+  the game screen: the hero on the left page, drawn once, its numbers and scores read, or folded on a tablet or phone; the number
   keys; the details drawer; a press during the page's turn; and the focus kept on a plus pressed by the keyboard.
   `NewLevelOnThePageTest` (5) covers a level-up read as the page's choices, its two "Level 2" steps one after the other
   among them. `CreationPicturesTest` (26) makes the pictures, the pointer moved off what it pressed before each.
@@ -2476,7 +2482,9 @@ and the page turns as any page does. U8d reads the negation of the same rule.
   pick's details. 17 defects planted in what it changed, among them the validator's own (the fade's gate on a press
   dropped, the door's answer dropped, the hero left off a tablet, its scores dropped, a second card on a desktop's
   step). The first pass left one alive, a level-up drawn by `CreationStep` while its choices stayed listed, which a test
-  pressing a level-up's pick now tells apart; all 17 were caught.
+  pressing a level-up's pick now tells apart; all 17 were caught. Its re-validation found the pictures showing the old
+  road's party beside a hero being made, and `pick` reading any creation; the fake session now has no party, `pick`
+  acts only while a hero is made, and two more defects (`pick` on a level-up, the hero's numbers dropped) were caught.
 
 
 ### U9. The board against recorded data
