@@ -2564,7 +2564,9 @@ figures stand above the page as on every other picture of a run; the first round
 - `camp-desktop.png`, `camp-phone.png`: the camp's choices: `50-camp.webp` (its campfire dialog owed, below) and
   `49-after-level-up.webp`.
 - `camp-after-the-rest-desktop.png`, `camp-after-the-rest-phone.png`: the camp once the ring is attuned, the bar's
-  Armour class 13: `50-camp.webp`.
+  AC 13 on a desktop (a phone's bar keeps only the first figure, so its picture matches `camp-phone`'s): `50-camp.webp`.
+- In `level-up-details-desktop.png` and `shop-sell-phone.png` the control pressed to get there (Details, Sell) keeps
+  its focus ring, as a press on the desktop gives it the keyboard.
 - `15-rest.webp` has no picture: the bar's Rest button is owed with `Session.rests` (S10).
 
 **Owed, since the `shown` types cannot carry it** (no seam change here):
