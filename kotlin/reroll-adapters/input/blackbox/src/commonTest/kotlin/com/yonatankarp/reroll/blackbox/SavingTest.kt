@@ -145,17 +145,4 @@ class SavingTest {
         // Then
         assertEquals(expected, actual)
     }
-
-    @Test
-    fun `listing and deleting saves are owed to the session layer`() {
-        // Given
-        val commands = listOf(Command.ListSaves, Command.Delete("crossroads"))
-        val expected = commands.map { Played.Owed(it) }
-
-        // When
-        val actual = commands.map { aBlackBox(Opening(gate)).playedAfterAStart(it).last() }
-
-        // Then
-        assertEquals(expected, actual)
-    }
 }

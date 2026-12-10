@@ -132,6 +132,8 @@ classDiagram
         +suggested(dice: Dice)* Option.Id?
         +tally: List#lt;String#gt;
         +told: List#lt;String#gt;
+        +undoable: Boolean
+        +undone() Undone
         +visited: Set#lt;Scene.Id#gt;
     }
     class `SuggestAnswer` {
@@ -143,6 +145,27 @@ classDiagram
         +load(text: SavedText)* Loaded
         +settings: List#lt;SystemSetting#gt;
         +start(seed: Seed, settings: Map#lt;SystemSetting.Id, Option.Id#gt;)* Session
+    }
+    class `UndoAnswer` {
+        <<interface>>
+        +invoke(session: Session)* Undone
+    }
+    class `Undone` {
+        <<sealed interface>>
+    }
+    class `Undone.Back` {
+        <<data>>
+        +session: Session
+    }
+    class `Undone.Reason` {
+        <<enum>>
+        NothingToUndo
+        NotAllowed
+        +said: String
+    }
+    class `Undone.Refused` {
+        <<data>>
+        +reason: Undone.Reason
     }
     `Answered` <|.. `Answered.Next`
     `Answered` <|.. `Answered.Refused`
@@ -159,9 +182,13 @@ classDiagram
     `SaveFlaw` <|.. `SaveFlaw.NewerFormat`
     `SaveFlaw` <|.. `SaveFlaw.UnknownFormat`
     `SaveFlaw` <|.. `SaveFlaw.UnknownKind`
+    `Undone` <|.. `Undone.Back`
+    `Undone` <|.. `Undone.Refused`
     `Answered.Next` --> `Session` : session
     `Loaded.Finding.Unreadable` --> `SaveFlaw` : flaw
     `Loaded.Playing` --> `Session` : session
     `Loaded.Refused` --> `Loaded.Finding` : findings
     `Replayed.Again` --> `Session` : session
+    `Undone.Back` --> `Session` : session
+    `Undone.Refused` --> `Undone.Reason` : reason
 ```

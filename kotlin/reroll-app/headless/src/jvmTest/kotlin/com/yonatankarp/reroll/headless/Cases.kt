@@ -1,8 +1,10 @@
 package com.yonatankarp.reroll.headless
 
+import com.yonatankarp.reroll.application.port.input.save.SaveCard
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.blackbox.Command
+import com.yonatankarp.reroll.blackbox.KeptSave
 import com.yonatankarp.reroll.blackbox.Pick
 import com.yonatankarp.reroll.blackbox.Played
 import com.yonatankarp.reroll.blackbox.Refusal
@@ -34,7 +36,8 @@ internal data class Listed(val pack: String, val adventure: String, val name: St
 
 /**
  * A black-box case recorded from the old game: what it is, [listed] as its own file names it, and each step: the
- * command given and what it showed, its core screen and its refusal. The first step is the start.
+ * command given and what it showed, its core screen, its refusal and, for a listing, the saves. The first step is the
+ * start.
  */
 internal class Case(val listed: Listed, val steps: List<Pair<Command, Played.Shown>>) {
     val commands: List<Command> get() = steps.map { it.first }
@@ -53,7 +56,8 @@ internal class Case(val listed: Listed, val steps: List<Pair<Command, Played.Sho
             return Case(
                 Listed(case.at("pack").text(), case.at("adventure").text(), case.at("name").text(), case.at("milestone").text()),
                 case.at("steps").items().map { step ->
-                    step.at("command").command() to Played.Shown(step.at("screen").screen(), step.at("refused").refusal())
+                    step.at("command").command() to
+                        Played.Shown(step.at("screen").screen(), step.at("refused").refusal(), step.optional("saves")?.items()?.map { it.keptSave() })
                 },
             )
         }
@@ -110,6 +114,20 @@ private fun Any?.screen() = Screen(
     at("shown").at("endsEarly").items().map { Option.Id(it.text()) }.toSet(),
     at("shown").at("ending").textOrNull(),
 )
+
+private fun Any?.keptSave() = KeptSave(
+    when (val kind = at("kind").text()) {
+        "autosave" -> SaveCard.Kind.Autosave
+        "manual" -> SaveCard.Kind.Manual
+        else -> error("No kind of save: $kind")
+    },
+    at("name").textOrNull(), PluginId.of(at("adventure").text()), at("steps").whole(), at("ended").truth(),
+)
+
+private fun Any?.whole(): Int = when (this) {
+    is Int -> this
+    else -> error("Not a whole number: $this")
+}
 
 private fun String.kind(): Line.Kind = when (this) {
     "scene" -> Line.Kind.Scene

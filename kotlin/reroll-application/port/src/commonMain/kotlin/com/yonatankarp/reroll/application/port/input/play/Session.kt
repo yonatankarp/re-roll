@@ -144,6 +144,19 @@ interface Session {
      */
     val reading: SoundPath?
 
+    /**
+     * Whether the last answer can be taken back: the run has one, and either its settings forgive a choice, or both
+     * what it answered and what waits now are steps that can be gone back over, as making a character is. A session
+     * that keeps no answers to go back over takes none back.
+     */
+    val undoable: Boolean get() = false
+
+    /**
+     * The run as it stood before the last answer, its dice as they were, so the same answer rolls the same again, and
+     * telling again what the input before it told; or why the answer cannot be taken back.
+     */
+    fun undone(): Undone = Undone.Refused(Undone.Reason.NothingToUndo)
+
     /** The decision waiting answered with [option]: the session it carries the run on to, or why it was refused. */
     fun answer(option: Option.Id): Answered
 

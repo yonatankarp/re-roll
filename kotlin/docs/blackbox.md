@@ -57,8 +57,8 @@ The first step is always the start. Each later command is one of:
 | `{"save": "name"}` | save the run under a name | `SaveRun` (23) |
 | `{"load": "name"}` | load the save of that name for this adventure | `LoadRun` (23) |
 | `{"restart": "seed"}` | start this adventure afresh with the same settings and a new seed | `StartRun` (31: a start from the new seed with the first start's settings) |
-| `{"saves": true}` | list the saves | session layer (Later); the black box gives it as owed |
-| `{"delete": "name"}` | delete the save of that name | session layer (Later); the black box gives it as owed |
+| `{"saves": true}` | list the saves | `ListSaves` (U3), played by the session layer (`engine-slices.md` 52) |
+| `{"delete": "name"}` | delete the save of that name | `DeleteSave` (U3), played by the session layer (52) |
 
 A command the game will not take is a refusal. The step records its code and the screen as it now stands:
 
@@ -136,11 +136,12 @@ adventure, name or milestone than the corpus does, and a case file the corpus do
 1. Opens a fresh game with an empty save store, the case's pack as its only content (`kotlin/testing/d6` for `d6`,
    the Kotlin side's own copy of the packs since #244, open question 4 of 14.7; `../plugins` for `dnd`).
 2. Plays each step's command through the black-box adapter, which calls only use cases, and maps the session it gets
-   back to the screen of section 1.3. A command the adapter cannot play yet (`saves`, `delete`) is played as owed,
-   never as a screen, so a case that holds one cannot pass by accident.
+   back to the screen of section 1.3. As the old game kept a run while it was played, the adapter autosaves after
+   each start (a restart too) and each answer, never after a load, so a listing holds the run's autosave beside the
+   player's saves.
 3. Compares each step: the refusal code, the screen's core fields, and of `shown` the `log`, `details`, `party` and
    `playerDied`, which the black box fills from the session's `lines`, `choices`, `party` and `playerDied` (U7,
-   `engine-slices.md` section 42). From the gate on, also the rest of `shown` and `saves`.
+   `engine-slices.md` section 42), and a listing's `saves`. From the gate on, also the rest of `shown`.
 4. Tolerates only what `kotlin/testing/blackbox/differences.json` lists, as each entry says. Anything else fails the
    case at its first differing step. No entry there tolerates anything yet, so the runner compares every step whole.
 
@@ -152,14 +153,12 @@ The milestone a case is marked with says when it must pass:
 | B: D30 | every `dnd/goblin-ambush` case marked `B` | core and refusals |
 | gate: before deleting the old game (#240) | the whole corpus, and the book goldens (section 6) | everything |
 
-A case marked `gate` needs something Later in the plan: the session layer (`saves`, `delete`), rests and scene
-actions (S10), or the D&D haunted house. `restart` is played by a start from the new seed (slice 31), so the d6
-`restart` case passes in full. `saves-listing` is played whole: its first four steps pass; steps 5 to 7 (`saves`,
-`delete first`, `saves`) are owed to the session layer (`engine-slices.md` 14.5, Later); step 8, `load first`,
-differs only because `delete` is owed: the first save is still there and is taken up, where the old game refused it
-as `noSuchSave` and left the run where it stood; steps 9 and 10 pass. The session layer must make steps 5 to 8 pass:
-list the saves as recorded (an autosave and the player's own, each with its name, adventure, the steps played and
-whether it ended, no paths or times), and delete a save so that loading it is `noSuchSave`.
+A case marked `gate` needs something Later in the plan: rests and scene actions (S10), or the D&D haunted house.
+`restart` is played by a start from the new seed (slice 31), so the d6 `restart` case passes in full. The session
+layer (`engine-slices.md` 52) plays `saves` and `delete`, so the d6 `saves-listing` case passes whole, all ten steps:
+the two saves and the autosave listed (an autosave and the player's own, each with its name, adventure, the steps
+played and whether it ended, no paths or times), the first deleted so that loading it is `noSuchSave`, and the second
+taken up.
 
 **Milestone A is reached** (slice 31): all 17 d6 cases marked `A`, 11 of `goblin-ambush` and 6 of `haunted-house`,
 show every recorded core screen and refusal. Since U7 they also show every recorded `log`, `details`, `party` and
@@ -239,4 +238,4 @@ book-gated tests do.
 the plan section that records it (`engine-slices.md`; `dnd-slices.md` on `claude/kotlin-dnd`), with whether it is
 visible: `yes`, `no`, `notWithShippedContent` or `undetermined`. Differences that are only internal (typed findings,
 event names, save formats) are not listed. Neither are things the plan stages for later (rests before S10,
-companions before D26, the session layer): they are why a case is marked for a later milestone, not differences.
+companions before D26): they are why a case is marked for a later milestone, not differences.

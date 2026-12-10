@@ -215,10 +215,10 @@ internal fun Background.increases(): List<Map<Ability, Int>> =
     abilities.flatMap { first -> abilities.filter { it != first }.map { second -> mapOf(first to 2, second to 1) } } +
         listOf(abilities.associateWith { 1 })
 
-/** The decision the sheet waits on. */
+/** The decision the sheet waits on, a step that can be gone back over. */
 private fun Rulebook.asking(sheet: Sheet): Made {
     val asked = MakeHero(sheet, changes(sheet))
-    return SystemResult(next = listOf(Next.Ask(Decision(SHEET, ActorId.PLAYER, "Make your hero.", asked.options, asked))))
+    return SystemResult(next = listOf(Next.Ask(Decision(SHEET, ActorId.PLAYER, "Make your hero.", asked.options, asked, revisable = true))))
 }
 
 /** The player's character as the sheet makes it, with its starting gear and tools, at its maximum Hit Points. */

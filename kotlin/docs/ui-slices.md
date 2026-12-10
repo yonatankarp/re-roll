@@ -683,6 +683,7 @@ nothing, as today's d6 stub does.
 | `creation: Creation?` | a build step drawn as making a character | `SystemView.creation` | not in `blackbox/1` | U8a ✓ (drawn U8c ✓; a level's choice U8d ✓) |
 | `rolls: List<List<Roll>>` | each roll for the journal's Rolls tab, a list for each input | `SystemView.roll` | not in `blackbox/1` | U8a ✓ (drawn U8b ✓) |
 | `tally: List<String>` | what the ending counts, in words ("4 foes defeated", "1 level gained"), over everything the system said since the run began | `SystemView.tally` (none unless the system counts; D&D's beside `DndView` until U10a lands) | not in `blackbox/1` | U10b (tests; drawn by the restyle) |
+| `undoable: Boolean`, `undone(): Undone` | whether the last answer can be taken back, and the run as it stood before it | the session, from the log, the start's settings and `Decision.revisable` | not in `blackbox/1` | the session layer built it; no screen reads it yet |
 | `combat: Combat?` | the turn order and, for a board, its grid, tokens, walls, light and which squares answer which option | `SystemView.combat` | `combat` | U9 |
 | `cues: List<Cue>` | what the board animates since the last input: a walk, a roll, a hit | `SystemView.cue` | not compared (animation) | U9 |
 
@@ -700,7 +701,7 @@ Glossary terms (`SystemUi.terms`) are Later, with the library (U11).
 | `Autosave` | keep the run under its adventure's autosave after each answer | use case, new | U3 | built (U3) |
 | `RestartRun` | the same adventure and settings, a new seed | use case, new | U3 | built (U3) |
 | a save's card | hero, level, HP, scene, difficulty, kind and time, written with the save so the list needs no replay | `SaveRun` writes it, 28's format holds it | U3 | built (U3): kept in a card file beside the save, not in 28's format; d6 gives scene, painting and hero; level, HP and difficulty wait for `DndRecords` |
-| `UndoAnswer` | Story difficulty's "undo your last choice" | use case, new; `Decision.revisable` | after U8 | Later list: U8 ships without it ("U8a in detail") |
+| `UndoAnswer` | Story difficulty's "undo your last choice", and Back while making a hero | use case, new; `Decision.revisable`, `SystemSetting.forgiving`, `Session.undoable` and `undone()` | after U8 | built (the session layer, engine-slices 52); the window owes its button ("The session layer: what the UI owes") |
 | text answers (S8) | a typed character name | seam change, D26 | after U8 | Later (S8): U8 ships suggested names only ("U8a in detail") |
 | `ReadSound(path)` and the narration index | ambience, music, effects and recorded narration clips | use case over `PictureSource`'s sibling, `SoundSource` | U5 | none |
 
@@ -1484,6 +1485,26 @@ Pictures (CI's baselines): `shelf-saves-desktop`, `shelf-saves-phone`, `saves-de
 `play-unloaded-desktop`, and from the fix round `play-autosave-failed-desktop`; and the game screen's earlier pictures
 again, now with Save and Restart in the heading's row. The fix round changed `shelf-saves-desktop`,
 `shelf-saves-phone` (Continue) and `play-restart-desktop` (the question's words).
+
+### The session layer: what the UI owes
+
+The engine side of the session layer is built (`engine-slices.md` section 52) while `reroll-adapters/input/ui-compose`
+is rewritten by the restyle slice, so nothing here touched the UI. What the window still owes:
+
+- **Undo.** `RunCases` gains `undoAnswer: UndoAnswer`, and `Desktop` passes `UndoAnswerService` (one line beside
+  `AnswerDecisionService`). The game screen shows an Undo button, with Ctrl+Z (the old game's Z), only while
+  `Session.undoable`; a press calls `UndoAnswer`, shows the session it gives back, autosaves it as an answer is
+  autosaved, and says "Your last choice is undone." to a screen reader. A refusal (`Undone.Refused`) is told in its
+  `reason.said`, which cannot happen while the button is shown only when undoable.
+- **Back while making a hero.** The creation step draws Back (or Undo on the sheet once a hero is ready) while
+  `Session.undoable`, through the same `UndoAnswer`: D&D's choice of character and its sheet are revisable, so Back
+  walks the sheet's steps back to the choice of how to make a hero, under any difficulty.
+- **Deleting a save** on the saves screen asks first with the restyled confirmation of
+  `kotlin/docs/ui-mocks/screens/a-saves-delete.webp`, then calls `DeleteSave`, as U3's screen does today.
+- **The steps played** are on each save's card (`SaveCard.steps`, none on a card written before); the old load screen
+  showed them where a save had no time. Optional.
+- **The autosave at the start** stays U3's departure ("U3 in detail"): the old game also autosaved a run as it started,
+  which the black box now does; the window may add it with one call after a start, or keep the departure.
 
 ### U4. The journal, notices and errors
 

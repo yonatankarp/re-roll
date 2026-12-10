@@ -18,7 +18,7 @@ internal class WatchedCase(val case: Case, val played: List<Pair<Played, Session
 /** The screen this shows; none for a command owed or one that stopped the case. */
 internal fun Played.screenOrNull(): Screen? = when (this) {
     is Played.Shown -> screen
-    is Played.Owed, is Played.Stopped -> null
+    is Played.Stopped -> null
 }
 
 /** Every case the corpus lists, of both packs, each played once and watched. */
