@@ -127,12 +127,14 @@ classDiagram
         <<interface>>
         +card(pending: Pending#lt;F, R#gt;, state: S) Card?
         +choices(pending: Pending#lt;F, R#gt;, state: S)* List#lt;ChoiceGroup#gt;
+        +clue(text: String) String?
         +creation(pending: Pending#lt;F, R#gt;, state: S) Creation?
         +line(occurrence: Occurrence#lt;V#gt;, before: S)* String?
         +party(state: S)* List#lt;Sheet#gt;
         +playerDied(state: S)* Boolean
         +roll(event: V, before: S) Roll?
         +shop(pending: Pending#lt;F, R#gt;, state: S) Shop?
+        +tally(said: List#lt;Telling.Said#lt;S, V#gt;#gt;) List#lt;String#gt;
     }
     class `ThisMachine` {
         <<interface>>

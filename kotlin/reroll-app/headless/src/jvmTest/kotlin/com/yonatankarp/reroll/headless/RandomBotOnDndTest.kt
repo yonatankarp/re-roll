@@ -6,6 +6,8 @@ import com.yonatankarp.reroll.application.usecase.StartRunService
 import com.yonatankarp.reroll.bot.Outcome
 import com.yonatankarp.reroll.bot.RandomBot
 import com.yonatankarp.reroll.bot.Tested
+import com.yonatankarp.reroll.installed.DND_PLUGINS
+import com.yonatankarp.reroll.installed.dndAdventures
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import kotlin.test.Test
 import kotlin.test.assertEquals

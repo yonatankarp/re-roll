@@ -116,6 +116,13 @@ interface Session {
     /** The title of the ending the story came to, or none while it goes on or when it ended otherwise. */
     val ending: String?
 
+    /**
+     * What the run's moments since the run began add up to, in the rule system's words, for its ending: "2 foes
+     * defeated", "1 level gained", in the system's order. A run taken up again from its save counts them all again.
+     * None for a system that counts none, or before anything worth counting.
+     */
+    val tally: List<String> get() = emptyList()
+
     /** The painting of the scene the story stands in, or none when it shows none. */
     val picture: PicturePath?
 

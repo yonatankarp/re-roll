@@ -1,10 +1,15 @@
 package com.yonatankarp.reroll.application.fixtures
 
 import com.yonatankarp.reroll.application.port.output.Opened
+import com.yonatankarp.reroll.application.port.output.SystemView
 import com.yonatankarp.reroll.application.usecase.BoundTable
+import com.yonatankarp.reroll.fixtures.d6.ChooseCost
 import com.yonatankarp.reroll.fixtures.d6.D6Check
+import com.yonatankarp.reroll.fixtures.d6.D6Frame
+import com.yonatankarp.reroll.fixtures.d6.D6State
 import com.yonatankarp.reroll.fixtures.d6.D6System
 import com.yonatankarp.reroll.fixtures.d6.HasLuck
+import com.yonatankarp.reroll.fixtures.d6.LuckChanged
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.run.state.Game
@@ -93,9 +98,9 @@ internal val stablesAgain: Adventure<Nothing, HasLuck, D6Check, Nothing> = stabl
     scene("burnt", "Smoke rises over the stables."),
 )
 
-/** A shelf of the stables alone, set out under d6 and shown through the chronicle. */
-internal fun theStablesShelf() =
-    Shelf(STABLES to Opened.Ready(BoundTable(STABLES, Game(D6System, stables), D6Saves(), Chronicle, NOTHING_SHOWN)))
+/** A shelf of the stables alone, set out under d6 and shown through [view], the chronicle unless given. */
+internal fun theStablesShelf(view: SystemView<D6State, D6Frame, ChooseCost, LuckChanged> = Chronicle) =
+    Shelf(STABLES to Opened.Ready(BoundTable(STABLES, Game(D6System, stables), D6Saves(), view, NOTHING_SHOWN)))
 
 /** A shelf of the stables gone over again alone, set out under d6 and shown through the chronicle. */
 internal fun theStablesAgainShelf() =

@@ -22,7 +22,7 @@ import kotlin.math.roundToInt
 import java.awt.Desktop as Platform
 
 /**
- * The desktop game, in a window of 1280 by 800 that may be made as narrow as a phone, over the packs it was installed
+ * The desktop game, in a window of 1280 by 800 that may be made as narrow as a phone, over the adventures it was installed
  * with (Compose's resources folder, which ./gradlew :reroll-app:desktop:run fills too), its saves kept where the
  * system keeps the player's own data. The window is titled by the adventure and its scene during a run, and by the
  * game's name elsewhere. Closing the window, or quitting the game where the system has a way to (⌘Q on a Mac), asks
