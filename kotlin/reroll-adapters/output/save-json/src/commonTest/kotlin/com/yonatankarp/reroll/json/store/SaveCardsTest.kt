@@ -10,7 +10,7 @@ import kotlin.test.assertEquals
 // A save's card written as JSON and read back.
 class SaveCardsTest {
     private val theRing = SaveCard(
-        SaveCard.Kind.Autosave, NOON, "The Ring", PicturePath.of("plugins/adventures/the-ring/ring.webp"), "Ash · 9 of 12 Hit points", true,
+        SaveCard.Kind.Autosave, NOON, "The Ring", PicturePath.of("plugins/adventures/the-ring/ring.webp"), "Ash · 9 of 12 Hit points", true, 7,
     )
 
     @Test
@@ -93,11 +93,56 @@ class SaveCardsTest {
             """{"kind":"manual","savedAt":"2026-12-08T12:00:00Z","ended":false,"picture":"../ring.webp"}""",
             """{"kind":"manual","savedAt":"2026-12-08T12:00:00Z","ended":false,"hero":""}""",
             """{"kind":"manual","savedAt":"2026-12-08T12:00:00Z","ended":false,"hero":["Ash"]}""",
+            """{"kind":"manual","savedAt":"2026-12-08T12:00:00Z","ended":false,"steps":0}""",
+            """{"kind":"manual","savedAt":"2026-12-08T12:00:00Z","ended":false,"steps":-1}""",
+            """{"kind":"manual","savedAt":"2026-12-08T12:00:00Z","ended":false,"steps":2.5}""",
+            """{"kind":"manual","savedAt":"2026-12-08T12:00:00Z","ended":false,"steps":"2"}""",
+            """{"kind":"manual","savedAt":"2026-12-08T12:00:00Z","ended":false,"steps":true}""",
+            """{"kind":"manual","savedAt":"2026-12-08T12:00:00Z","ended":false,"steps":[2]}""",
         )
         val expected = texts.map { null }
 
         // When
         val actual = texts.map { SaveCards.read(it) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a card is written with the steps played after whether the story ended`() {
+        // Given
+        val expected = """{"kind":"autosave","savedAt":"2026-12-08T12:00:00Z","scene":"The Ring",""" +
+            """"picture":"plugins/adventures/the-ring/ring.webp","hero":"Ash · 9 of 12 Hit points","ended":true,"steps":7}"""
+
+        // When
+        val actual = SaveCards.write(theRing)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The fewest steps a save can hold is its start alone.
+    @Test
+    fun `a card of the start alone is read back with its one step`() {
+        // Given
+        val expected: SaveCard? = A_PLAYERS_CARD.copy(steps = 1)
+
+        // When
+        val actual = SaveCards.read("""{"kind":"manual","savedAt":"2026-12-08T12:00:00Z","ended":false,"steps":1}""")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // A card kept before the steps were counted on it still reads, with none counted.
+    @Test
+    fun `a card kept without its steps is read as counting none`() {
+        // Given
+        val expected: SaveCard? = A_PLAYERS_CARD
+
+        // When
+        val actual = SaveCards.read("""{"kind":"manual","savedAt":"2026-12-08T12:00:00Z","ended":false,"steps":null}""")
 
         // Then
         assertEquals(expected, actual)

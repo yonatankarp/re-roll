@@ -45,6 +45,8 @@ classDiagram
         +suggested(dice: Dice) Option.Id?
         +tally: List#lt;String#gt;
         +told: List#lt;String#gt;
+        +undoable: Boolean
+        +undone() Undone
         +visited: Set#lt;Scene.Id#gt;
     }
     class `BoundTable`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
@@ -104,6 +106,10 @@ classDiagram
         <<object>>
         +invoke(session: Session, dice: Dice) Option.Id?
     }
+    class `UndoAnswerService` {
+        <<object>>
+        +invoke(session: Session) Undone
+    }
     `AnswerDecision` <|.. `AnswerDecisionService`
     `Autosave` <|.. `AutosaveService`
     `CheckForUpdate` <|.. `CheckForUpdateService`
@@ -122,5 +128,6 @@ classDiagram
     `StartRun` <|.. `StartRunService`
     `SuggestAnswer` <|.. `SuggestAnswerService`
     `Table` <|.. `BoundTable`
+    `UndoAnswer` <|.. `UndoAnswerService`
     `BoundSession` --> `BoundTable` : table
 ```

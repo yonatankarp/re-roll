@@ -20,6 +20,7 @@ classDiagram
         +PICTURE: String
         +SAVED_AT: String
         +SCENE: String
+        +STEPS: String
         +read(text: String) SaveCard?
         +write(card: SaveCard) String
     }

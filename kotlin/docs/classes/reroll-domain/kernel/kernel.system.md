@@ -58,6 +58,8 @@ classDiagram
     class `SystemSetting` {
         value Id(value: String)
         +default: Option.Id
+        +forgives(chosen: Option.Id?) Boolean
+        +forgiving: Set#lt;Option.Id#gt;
         +id: SystemSetting.Id
         +label: String
         +options: List#lt;Option#gt;

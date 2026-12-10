@@ -133,4 +133,21 @@ class DecisionTest {
         assertEquals(expectedIds, actualIds)
         assertEquals(expectedAccepted, actualAccepted)
     }
+
+    // Most decisions are answered once and for all; only a system's steps of making something are gone back over.
+    @Test
+    fun `a decision is a step that can be gone back over only when asked as one`() {
+        // Given
+        val expected = listOf(false, true, false)
+
+        // When
+        val actual = listOf(
+            decision(),
+            Decision("d", ActorId.PLAYER, "Who goes first?", listOf(option("a")), Resume(::Picked), revisable = true),
+            Decision("d", ActorId.PLAYER, "Who goes first?", listOf(option("a")), Resume(::Picked), revisable = false),
+        ).map { it.revisable }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

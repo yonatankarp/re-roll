@@ -43,6 +43,14 @@ classDiagram
         +seed: String
         +settings: Map#lt;String, String#gt;
     }
+    class `KeptSave` {
+        <<data>>
+        +adventure: PluginId
+        +ended: Boolean
+        +kind: SaveCard.Kind
+        +name: String?
+        +steps: Int
+    }
     class `Pick` {
         <<sealed interface>>
     }
@@ -57,13 +65,10 @@ classDiagram
     class `Played` {
         <<sealed interface>>
     }
-    class `Played.Owed` {
-        <<data>>
-        +command: Command
-    }
     class `Played.Shown` {
         <<data>>
         +refused: Refusal?
+        +saves: List#lt;KeptSave#gt;?
         +screen: Screen
     }
     class `Played.Stopped` {
@@ -102,11 +107,10 @@ classDiagram
     `Command` <|.. `Command.Start`
     `Pick` <|.. `Pick.Place`
     `Pick` <|.. `Pick.Text`
-    `Played` <|.. `Played.Owed`
     `Played` <|.. `Played.Shown`
     `Played` <|.. `Played.Stopped`
     `Command.Choose` --> `Pick` : pick
-    `Played.Owed` --> `Command` : command
+    `Played.Shown` --> `KeptSave` : saves
     `Played.Shown` --> `Refusal` : refused
     `Played.Shown` --> `Screen` : screen
 ```

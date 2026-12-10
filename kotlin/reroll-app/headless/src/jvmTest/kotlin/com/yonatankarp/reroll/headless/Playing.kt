@@ -3,6 +3,9 @@ package com.yonatankarp.reroll.headless
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.output.ContentSource
 import com.yonatankarp.reroll.application.usecase.AnswerDecisionService
+import com.yonatankarp.reroll.application.usecase.AutosaveService
+import com.yonatankarp.reroll.application.usecase.DeleteSaveService
+import com.yonatankarp.reroll.application.usecase.ListSavesService
 import com.yonatankarp.reroll.application.usecase.LoadRunService
 import com.yonatankarp.reroll.application.usecase.SaveRunService
 import com.yonatankarp.reroll.application.usecase.StartRunService
@@ -45,6 +48,9 @@ internal fun Case.playedWatched(): List<Pair<Played, Session?>> {
         WatchedAnswers(AnswerDecisionService, watch),
         SaveRunService(store),
         WatchedLoads(LoadRunService(content, store), watch),
+        AutosaveService(store),
+        ListSavesService(content, store),
+        DeleteSaveService(store),
     )
     return commands.map { box.play(it) to watch.latest }
 }

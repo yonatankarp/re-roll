@@ -12,10 +12,11 @@ classDiagram
         +actor: ActorId
         +answered(answer: Option.Id) F
         +id: String
-        +invoke(id: String, actor: ActorId, prompt: String, options: List#lt;Option#gt;, resume: R)$ Decision#lt;F, R#gt;
+        +invoke(id: String, actor: ActorId, prompt: String, options: List#lt;Option#gt;, resume: R, revisable: Boolean)$ Decision#lt;F, R#gt;
         +options: List#lt;Option#gt;
         +prompt: String
         +resume: R
+        +revisable: Boolean
     }
     class `Next`~out F : Frame, out R : Resume#lt;F#gt;~ {
         <<sealed interface>>

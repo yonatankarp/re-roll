@@ -13,6 +13,7 @@ internal fun cardOf(session: Session, kind: SaveCard.Kind, savedAt: Instant): Sa
     session.picture,
     session.party.firstOrNull()?.let(::heroOf),
     session.ended != null,
+    session.inputs.size,
 )
 
 /**
