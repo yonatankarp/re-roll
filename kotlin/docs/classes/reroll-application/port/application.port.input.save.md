@@ -74,6 +74,7 @@ classDiagram
         +picture: PicturePath?
         +savedAt: Instant
         +scene: String?
+        +steps: Int?
     }
     class `SaveCard.Kind` {
         <<enum>>

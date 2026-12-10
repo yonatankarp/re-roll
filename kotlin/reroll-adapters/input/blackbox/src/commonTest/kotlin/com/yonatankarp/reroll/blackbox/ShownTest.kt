@@ -25,7 +25,6 @@ class ShownTest {
         get() = when (this) {
             is Played.Shown -> screen
             is Played.Stopped -> error("Stopped: $said")
-            is Played.Owed -> error("Owed: $command")
         }
 
     private fun playedAtTheWatch(vararg commands: Command): Screen =

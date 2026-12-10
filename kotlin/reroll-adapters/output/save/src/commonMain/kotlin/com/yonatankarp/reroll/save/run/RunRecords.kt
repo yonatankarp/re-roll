@@ -94,8 +94,9 @@ internal class RunRecords<S : SystemState, F : SystemFrame, R : Resume<F>, E : S
         }
     }
 
+    // Only a decision that can be gone back over says so, so a save of any other is written as it always was.
     private fun write(decision: Decision<F, R>): Stored.Record = Stored.Record(
-        mapOf(
+        listOfNotNull(
             "id" to Stored.Text(decision.id),
             "actor" to Stored.Text(decision.actor.value),
             "prompt" to Stored.Text(decision.prompt),
@@ -105,7 +106,8 @@ internal class RunRecords<S : SystemState, F : SystemFrame, R : Resume<F>, E : S
                 },
             ),
             "resume" to resumes.write(decision.resume),
-        ),
+            ("revisable" to Stored.Truth(true)).takeIf { decision.revisable },
+        ).toMap(),
     )
 
     private fun readDecision(fields: Fields): Decision<F, R> = Decision(
@@ -114,6 +116,7 @@ internal class RunRecords<S : SystemState, F : SystemFrame, R : Resume<F>, E : S
         fields.text("prompt"),
         fields.list("options", Item.record { option -> Option(option.value("id", Option::Id), option.text("label")) }),
         fields.record("resume") { resume -> resume.ofKind { kind -> resumes.read(kind, resume) } },
+        fields.truthOrNull("revisable") ?: false,
     )
 
     private fun write(roll: Dice.Roll): Stored.Record =
