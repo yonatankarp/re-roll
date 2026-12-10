@@ -65,7 +65,7 @@ internal fun readFeature(item: Yaml): Decoded<FeatureEntry> = Keys.entry(item) {
 private val ONE_RESOURCE: Reads<Feature.Uses> = { value, at, found -> Values.list(USES)(value, at, found)?.singleOrNull() }
 
 // One of the options printed in a feature, by its id: the variant, and what picking it asks.
-private class ReadVariant(val variant: Feature.Variant, val asks: List<SpellChoice>)
+private class ReadVariant(val variant: Feature.Variant, val asks: List<VariantChoice>)
 
 /**
  * One of the options printed in a feature, as Divine Order's Protector or Primal Order's Magician: its name, what it
@@ -75,7 +75,7 @@ private val VARIANT: Reads<Pair<String, ReadVariant>> = Keys.map {
     val id = required("id", Values.words)
     val name = required("name", Values.words)
     val passives = optional("passives", PASSIVES).orEmpty()
-    val asks = optional("choices", Values.list(FEATURE_CHOICE)).orEmpty()
+    val asks = optional("choices", Values.list(VARIANT_CHOICE)).orEmpty()
     notPlayed("activations", "resources", "spells", "replaces")
     if (id != null && name != null) id to ReadVariant(Feature.Variant(id, name, passives), asks) else null
 }

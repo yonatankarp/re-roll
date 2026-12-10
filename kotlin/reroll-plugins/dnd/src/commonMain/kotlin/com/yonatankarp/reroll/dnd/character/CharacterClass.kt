@@ -154,17 +154,25 @@ class CharacterClass(
             }
         }
 
-        /** A Fighting Style feat of [feats] the character hasn't taken yet. */
-        class FightingStyle(feats: List<Feat>) : Choice {
+        /**
+         * A Fighting Style feat of [feats] the character hasn't taken yet, told apart from the level's other choices by
+         * its [id]: the class's own Fighting Style's, or one a feature's variant asks for besides.
+         */
+        class FightingStyle(feats: List<Feat>, val id: String = ID) : Choice {
             val feats: List<Feat> = feats.toList()
 
             override val count: Int get() = 1
 
-            override fun equals(other: Any?): Boolean = other is FightingStyle && other.feats == feats
+            override fun equals(other: Any?): Boolean = other is FightingStyle && other.feats == feats && other.id == id
 
-            override fun hashCode(): Int = feats.hashCode()
+            override fun hashCode(): Int = listOf(feats, id).hashCode()
 
-            override fun toString(): String = "FightingStyle(${feats.map { it.id }})"
+            override fun toString(): String = "FightingStyle($id, ${feats.map { it.id }})"
+
+            companion object {
+                /** The id of the Fighting Style a class's level asks for. */
+                const val ID: String = "fighting-style"
+            }
         }
 
         /**

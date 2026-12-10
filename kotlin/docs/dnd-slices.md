@@ -6136,6 +6136,62 @@ D30j4, the rest of the first turn's class features (as built, 2026-12-08), each 
   mark of the weapon's type, two effects of one source, a foe resisting Force, the stored dice). Measured: parity 108,
   108, 109 (the free cast, 133 of the old 139 casts, is part 3b); defeats Story 0, Normal 2, Hard 8, no failures.
 
+D30m, a variant's Fighting Style feat (as built, 2026-12-10), a companion gap U10a's trace found. Oracle
+`<scratchpad>/vf/u8-trace.ts` (`u8a-ts.out`, the U8a trace driver with its `advanced` printout of each level-up's
+answers): seed `u8a` of the goblin ambush through camp.
+- The gap: the old game drew 8 dice as the companions reached level 2 (`done` at `found:5:0`) and this game 6. The
+  Paladin's and the Ranger's Fighting Style each have a `feat` variant whose own choice is a Fighting Style feat (`kind:
+  feat`, `category: fightingStyle`). The old game asks a variant's own choices after the level's, keyed
+  `<variant choice>:<variant>-<choice>`, and a feat choice among them as any feat choice. Here the feature's reader kept
+  only a variant's spell choices (`FEATURE_CHOICE` told `feat`), so `variantAsks` had nothing to ask for the variant,
+  the companions took no feat, and every draw after the paladin's moved.
+- Kinds under the shipped content's variants (`plugins/rules/srd52`): `spells` (Divine Order's Thaumaturge, Primal
+  Order's Magician, the Blessed Warrior's and the Druidic Warrior's cantrips) and `feat` (the Paladin's and the
+  Ranger's Fighting Style feat), nothing else. A variant's choices are now read by their own reader, `VARIANT_CHOICE`,
+  as a `VariantChoice`, in the order written: a `SpellChoice` as before, or `VariantChoice.FightingStyle` (its id) for a
+  feat of the category `fightingStyle`; a feat of another category (`origin`, `general`, `epicBoon`, `darkGift`) is
+  told and not asked, as no shipped variant asks one and the rules have no level choice of those feats. A feature's own
+  `choices` still tell `feat` (Lessons of the First Ones' origin feat, owed with D30i's list).
+- Asked: the rulebook makes the feat choice `CharacterClass.Choice.FightingStyle` of every Fighting Style feat the
+  rules play, in the content's order (Archery, Defense, Great Weapon Fighting, Two-Weapon Fighting), and
+  `FightingStyle` now has an id: the class's own is `fighting-style` as before, a variant's
+  `variant:<feature>:<variant>-<choice>`, so a hero's decision is the old game's
+  `dnd5.5e:build:<actor>:2:variant:srd52:feature/paladin-fighting-style:feat-fighting-style-0`. The player and the
+  companions walk the same picks (`nextPick`), so both ask it after the variant; a companion draws among all four, as
+  the old game preferred none of them (it prefers only Ability Score Improvement among feats).
+- Saves: a `fightingStyle` choice record gains an optional `id`, written only when it is not `fighting-style`, so
+  both golden saves are unchanged; a save finds the feats a variant asks for (`Picked`).
+- Proved: `DiceRolledOnDndTest` (`app/headless`) plays `u8a` from the wizard pregen through the fight, the level-up,
+  the hero's level-2 picks and the camp's shop, and every die each answer rolls is the old game's, input for input
+  (`10:9 1:0 4:2 10:8 5:1 10:6 1:0 4:2` at the level-up: the paladin's spell, variant and Great Weapon Fighting, the
+  cleric's spell, the ranger's Expertise, spell, variant and Great Weapon Fighting); the dice's state after the
+  level-up is the old game's too. The camp's short rest, its gear and attunement (the old inputs `#13` to `#17`) are
+  left out, as they wait on S10, and draw no dice in the old game. A second test reads both companions' Great Weapon
+  Fighting from the saved level-ups. `FeatureOptionsReadTest` (3), `ShippedClassesTest` (1), `LevelChoicePromptTest`
+  (2), `VariantFightingStyleSavedTest` (1), `ClassChoicesTest` (1, a variant's asks in the order written),
+  `LevelChoiceSamenessTest` (1), `PicksAskedAfterTest` (2: the feat asked after the variant through the walk the hero's
+  and the companions' picks share, and nothing after it). For the warriors: `FeatureOptionsReadTest` (2, the ability
+  read and a flaw for one that is none), `ShippedClassesTest` (2, each variant's asks with the warriors' two cantrips,
+  of the Cleric's and the Druid's cantrips).
+- The Blessed Warrior's and the Druidic Warrior's cantrips were not asked either: their choice names the ability the
+  cantrips are cast with (`ability: cha`, `ability: wis`), which the spell reader told, so it dropped the choice. The
+  old game asks two cantrips of the Cleric's or the Druid's list and keeps that ability on the answer for the spell's
+  attack and save DC. `ability` is now read (one of the six) and the cantrips asked. Deliberate difference: the rules
+  here cast every spell with the character's one spellcasting ability, the casting class's with the most levels, so the
+  named ability is not kept. In the content shipped it is the asking class's own (the Paladin's Charisma, the Ranger's
+  Wisdom), so a single-class hero casts as in the old game; a multiclass hero whose other class leads casts them with
+  that class's ability, as it casts every spell here. Marked `shortcut:` in the reader. No companion takes either
+  variant (each takes the first, `feat`), so their draws are unchanged.
+- Measured: 20 smart runs at Normal (`dndBot`, `vf/bot-*.out`) end alike before and after: 8 on the safe road, 12 at
+  the village, no defeats, no failures.
+- Mutation (`vf/mut/mutate2.py`, `mutants2.out`, `mutants3.out`): 13 and a control against the D&D rules', the D&D
+  files' and the headless game's tests: the feat told again under variants, the feat ask dropped, the variant's feat
+  asked under the class's key, the decision's key ignoring the id, the save dropping the id, the save always writing
+  it, a save not finding the feats only a variant asks for, a companion preferring the first style, a feat of any
+  category read as a Fighting Style, sameness ignoring the id, a variant's feat asked after its spells, a spell choice's
+  ability told again, and an ability read unchecked. All killed, sameness and the order after the tests added for them;
+  the control survived.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

@@ -8,4 +8,4 @@ import com.yonatankarp.reroll.kernel.content.ContentId
  * where none is written, cantrips when [most] is level 0, else of levels 1 to [most], those with the Ritual tag only
  * where [ritual] says so. Its [id] tells it apart from the feature's other choices.
  */
-class SpellChoice(val id: String, val count: Int, val most: Spell.Level, val list: ContentId?, val ritual: Boolean)
+class SpellChoice(override val id: String, val count: Int, val most: Spell.Level, val list: ContentId?, val ritual: Boolean) : VariantChoice

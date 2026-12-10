@@ -12,7 +12,8 @@ import kotlin.test.assertEquals
 class ClassChoicesTest {
     private val anyTwoSkills = CharacterClass.Choice.Skills(2, Skill.entries)
 
-    // Features with variants of their own, following another's pick, and two fighting styles, one with variants.
+    // Features with variants of their own, following another's pick, and three fighting styles, two with variants, one
+    // of those asking for a feat and a cantrip once its variants are picked.
     private val features = fileOf(
         "{ id: 'a:feature/own', name: Own, text: T, automation: full, variants: [{ id: one, name: One }, { id: two, name: Two }] }",
         "{ id: 'a:feature/following', name: Following, text: T, automation: full, " +
@@ -20,6 +21,11 @@ class ClassChoicesTest {
         "{ id: 'a:feature/c-fighting-style', name: Styled, text: T, automation: full, " +
             "variants: [{ id: one, name: One }, { id: two, name: Two }] }",
         "{ id: 'a:feature/d-fighting-style', name: Plain, text: T, automation: full }",
+        "{ id: 'a:feature/e-fighting-style', name: Asking, text: T, automation: full, variants: [" +
+            "{ id: feat, name: Feat, choices: [{ kind: feat, id: style, category: fightingStyle }, " +
+            "{ kind: spells, id: cantrip, count: 1, maxLevel: 0 }] }, " +
+            "{ id: warrior, name: Warrior, choices: [{ kind: spells, id: cantrips, count: 2, maxLevel: 0 }, " +
+            "{ kind: feat, id: late-style, category: fightingStyle }] }] }",
     )
 
     private fun asked(levels: String, level: Int = 1): List<CharacterClass.Choice> {
@@ -132,6 +138,35 @@ class ClassChoicesTest {
 
         // When
         val actual = asked("[{ level: 1, grants: ['a:feature/c-fighting-style', 'a:feature/d-fighting-style'] }]").map(::words)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `what a fighting style's variants ask is asked in the order written, its feat under the variant's key`() {
+        // Given
+        val styles = listOf("archery", "defense", "great-weapon-fighting", "two-weapon-fighting").map { "srd52:feat/$it" }
+        val asking = "variant:a:feature/e-fighting-style"
+        val expected = listOf(
+            "feat" to listOf("fighting style $asking:feat-style $styles", "spells $asking:feat-cantrip"),
+            "warrior" to listOf("spells $asking:warrior-cantrips", "fighting style $asking:warrior-late-style $styles"),
+        )
+
+        // When
+        val actual = asked("[{ level: 1, grants: ['a:feature/e-fighting-style'] }]")
+            .filterIsInstance<CharacterClass.Choice.Variant>().single().asks.map { (variant, asks) ->
+                variant.id to asks.map { choice ->
+                    when (choice) {
+                        is CharacterClass.Choice.FightingStyle -> "fighting style ${choice.id} ${choice.feats.map { it.id.toString() }}"
+                        is CharacterClass.Choice.SpellsFrom -> "spells ${choice.id}"
+                        is CharacterClass.Choice.Skills, is CharacterClass.Choice.Expertise, is CharacterClass.Choice.Cantrips,
+                        is CharacterClass.Choice.Spells, is CharacterClass.Choice.WeaponMastery, CharacterClass.Choice.Subclass,
+                        is CharacterClass.Choice.Invocations, is CharacterClass.Choice.Variant,
+                        -> choice.toString()
+                    }
+                }
+            }
 
         // Then
         assertEquals(expected, actual)

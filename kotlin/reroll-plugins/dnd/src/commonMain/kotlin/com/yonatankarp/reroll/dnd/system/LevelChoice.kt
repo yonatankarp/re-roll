@@ -65,7 +65,7 @@ internal val CharacterClass.Choice.key: String
         is CharacterClass.Choice.Skills -> "skills"
         is CharacterClass.Choice.Expertise -> "expertise"
         is CharacterClass.Choice.WeaponMastery -> "weapon-mastery"
-        is CharacterClass.Choice.FightingStyle -> "fighting-style"
+        is CharacterClass.Choice.FightingStyle -> id
         is CharacterClass.Choice.Variant -> "variant:${feature.id}"
         is CharacterClass.Choice.Invocations -> "eldritch-invocations"
         is CharacterClass.Choice.SpellsFrom -> id

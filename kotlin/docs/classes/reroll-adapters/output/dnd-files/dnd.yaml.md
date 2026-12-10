@@ -103,7 +103,6 @@ classDiagram
         +replaces: ContentId?
         +text: String?
         +tool: Boolean
-        +weight: Double?
     }
     class `EquipmentEntry.Gear` {
         <<sealed interface>>
@@ -122,12 +121,10 @@ classDiagram
         +grants: List#lt;ContentId#gt;
         +id: ContentId
         +name: String
-        +ownRules: Boolean
         +questions: List#lt;OriginQuestion#gt;
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
         +teachesSpells: Boolean
-        +text: String
     }
     class `FeatEntry.Category` {
         <<enum>>
@@ -139,7 +136,6 @@ classDiagram
     class `FeatureEntry` {
         +activations: List#lt;Feature.Activation#gt;
         +asks: List#lt;SpellChoice#gt;
-        +automation: FeatureEntry.Automation
         +follows: Boolean
         +id: ContentId
         +name: String
@@ -151,14 +147,8 @@ classDiagram
         +tells: Boolean
         +text: String
         +uses: Feature.Uses?
-        +variantAsks: Map#lt;String, List#lt;SpellChoice#gt;#gt;
+        +variantAsks: Map#lt;String, List#lt;VariantChoice#gt;#gt;
         +variants: Map#lt;String, Feature.Variant#gt;
-    }
-    class `FeatureEntry.Automation` {
-        <<enum>>
-        Full
-        Partial
-        Text
     }
     class `Found` {
         +flaws: List#lt;Flaw#gt;
@@ -231,8 +221,6 @@ classDiagram
         +tellWhole(piece: String) Nothing?
         +told: Int
         +written(key: String) Yaml?
-        +writtenNumber(key: String) Double?
-        +writtenText(key: String) String?
     }
     class `KnownKinds` {
         <<object>>
@@ -421,9 +409,7 @@ classDiagram
         +questions: List#lt;OriginQuestion#gt;
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
-        +size: String
         +speed: Int
-        +text: String
         +traits: List#lt;ContentId#gt;
     }
     class `SpellAmounts` {
@@ -441,16 +427,13 @@ classDiagram
     }
     class `SpellEntry` {
         +acts: Boolean
-        +castingTime: String
         +classes: List#lt;ContentId#gt;
         +id: ContentId
         +level: Spell.Level
         +name: String
-        +range: String
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
         +ritual: Boolean
-        +school: String
         +spell: Spell?
         +text: String
     }
@@ -526,6 +509,13 @@ classDiagram
         +trueOrFalse: Function3#lt;Yaml?, String, Found, Boolean?#gt;
         +whole(least: Int, most: Int?) Function3#lt;Yaml?, String, Found, Int?#gt;
         +words: Function3#lt;Yaml?, String, Found, String?#gt;
+    }
+    class `VariantChoice` {
+        <<sealed interface>>
+        +id: String
+    }
+    class `VariantChoice.FightingStyle` {
+        +id: String
     }
     class `Words` {
         <<object>>
@@ -613,14 +603,16 @@ classDiagram
     `SystemFiles` <|.. `DndFiles` : SystemFiles#lt;DndEntry#gt;
     `UsedFeature` <|.. `UsedFeature.OnTurn`
     `UsedFeature` <|.. `UsedFeature.SwapsInitiative`
+    `VariantChoice` <|.. `SpellChoice`
+    `VariantChoice` <|.. `VariantChoice.FightingStyle`
     `Cast` --> `Aim` : aim
     `Cast` --> `SpellResolved` : resolved
     `ClassEntry` *-- `ClassEntry.AtLevel` : levels
     `EquipmentEntry` *-- `EquipmentEntry.Gear` : gear
     `FeatEntry` *-- `FeatEntry.Category` : category
     `FeatEntry` --> `OriginQuestion` : questions
-    `FeatureEntry` *-- `FeatureEntry.Automation` : automation
-    `FeatureEntry` --> `SpellChoice` : asks, variantAsks
+    `FeatureEntry` --> `SpellChoice` : asks
+    `FeatureEntry` --> `VariantChoice` : variantAsks
     `Gold` --> `Found` : price
     `Keys` --> `Found` : found
     `Part.Lasting` --> `Given` : modifier
