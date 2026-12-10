@@ -108,6 +108,24 @@ class ToldTest {
         assertEquals(expected, actual)
     }
 
+    // From bot-3 talking the caretaker round reveals the buried letter, whose clue in the hallway is found before the
+    // story cuts to the cellar door.
+    @Test
+    fun `talking to the caretaker tells of the clue found and then of the door`() {
+        // Given
+        val turns = house.turnsOf("bot-3", "1")
+        val expected = listOf(
+            Telling.Clue("Fresh mortar dust on the caretaker's sleeves."),
+            Telling.Scene("The door is warm to the touch, and something knocks back."),
+        )
+
+        // When
+        val actual = house.told(turns[0].state, turns[1].events)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `what happened with no run before it cannot be told unless it starts one`() {
         // Given
@@ -123,7 +141,7 @@ class ToldTest {
 
     // Each row is one thing happening in the hallway of the house, told on its own.
     @Test
-    fun `of all that can happen only entering a scene and what the rule system says are told`() {
+    fun `of all that can happen only entering a scene finding a clue and what the rule system says are told`() {
         // Given
         val hallway = house.turnsOf("hallway").single().state
         val happenings = mapOf(
@@ -150,7 +168,7 @@ class ToldTest {
             "an attitude adjusted" to emptyList(),
             "a resource adjusted" to emptyList(),
             "a secret revealed" to emptyList(),
-            "a clue revealed" to emptyList(),
+            "a clue revealed" to listOf(Telling.Clue("Fresh mortar dust on the caretaker's sleeves.")),
             "a beat fired" to emptyList(),
             "a check resolved" to emptyList(),
             "the adventure ended" to emptyList(),

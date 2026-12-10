@@ -6,9 +6,10 @@ import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// What a D&D run's ending counts: the foes the party defeated and the levels the hero gained, in words.
-class TalliedViewTest {
-    private val tallied = TalliedView(ShowsNoWords)
+// What D&D's view shows beside its own: a clue found, and what a run's ending counts, the foes the party defeated and
+// the levels the hero gained, in words.
+class CompletedDndViewTest {
+    private val completed = CompletedDndView(ShowsNoWords)
 
     @Test
     fun `four foes defeated and one level gained are counted as the ending tells them`() {
@@ -21,7 +22,7 @@ class TalliedViewTest {
         val expected = listOf("4 foes defeated", "1 level gained")
 
         // When
-        val actual = tallied.tally(said)
+        val actual = completed.tally(said)
 
         // Then
         assertEquals(expected, actual)
@@ -36,7 +37,7 @@ class TalliedViewTest {
         val expected = listOf("1 foe defeated", "2 levels gained")
 
         // When
-        val actual = tallied.tally(said)
+        val actual = completed.tally(said)
 
         // Then
         assertEquals(expected, actual)
@@ -49,7 +50,7 @@ class TalliedViewTest {
         val expected = listOf("1 level gained")
 
         // When
-        val actual = tallied.tally(said)
+        val actual = completed.tally(said)
 
         // Then
         assertEquals(expected, actual)
@@ -62,7 +63,7 @@ class TalliedViewTest {
         val expected = emptyList<String>()
 
         // When
-        val actual = tallied.tally(said)
+        val actual = completed.tally(said)
 
         // Then
         assertEquals(expected, actual)
@@ -75,7 +76,7 @@ class TalliedViewTest {
         val expected = listOf("1 foe defeated")
 
         // When
-        val actual = tallied.tally(said)
+        val actual = completed.tally(said)
 
         // Then
         assertEquals(expected, actual)
@@ -88,7 +89,7 @@ class TalliedViewTest {
         val expected = emptyList<String>()
 
         // When
-        val actual = tallied.tally(said)
+        val actual = completed.tally(said)
 
         // Then
         assertEquals(expected, actual)
@@ -105,7 +106,19 @@ class TalliedViewTest {
         val expected = emptyList<String>()
 
         // When
-        val actual = tallied.tally(said)
+        val actual = completed.tally(said)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a clue found is told as it reads`() {
+        // Given
+        val expected = "Fresh mortar dust on the caretaker's sleeves."
+
+        // When
+        val actual = completed.clue("Fresh mortar dust on the caretaker's sleeves.")
 
         // Then
         assertEquals(expected, actual)

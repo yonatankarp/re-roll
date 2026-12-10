@@ -5,6 +5,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runDesktopComposeUiTest
@@ -17,7 +18,7 @@ import kotlin.test.assertEquals
 
 // Each shipped adventure opened from the shelf in a desktop window, through the game's real wiring over what the
 // installers carry: the D&D adventures read from the bundle, a run begun from a seed of its own, which opens on the
-// choice of a hero, with a ready hero of every class among the ways in.
+// choice of a hero, with a ready hero of every class among the ways in, and the haunted house played to its ending.
 @OptIn(ExperimentalTestApi::class)
 class PlayedOnTheDesktopTest {
     // Pictures of the runs are kept only when a folder is given for them, so the owner can see a real run.
@@ -36,14 +37,23 @@ class PlayedOnTheDesktopTest {
         assertEquals(expected, actual)
     }
 
+    // From bot-0 the wizard tries the cellar door, keeps moving past the footsteps above and forces the lock, and
+    // gets out onto the lane.
     @Test
-    fun `the house on mere lane opens from the shelf on the choice of a hero`() = runDesktopComposeUiTest(WIDTH, HEIGHT) {
+    fun `the house on mere lane is played from the shelf to its ending`() = runDesktopComposeUiTest(WIDTH, HEIGHT) {
         // Given
-        setContent { Desktop(bundled, OneSeed("desk-0"), Files.createTempDirectory("saves"), worker = DRAWING, speakers = { null }) }
+        setContent { Desktop(bundled, OneSeed("bot-0"), Files.createTempDirectory("saves"), worker = DRAWING, speakers = { null }) }
+        begun("The House on Mere Lane", "mere-lane")
         val expected = true
 
         // When
-        val actual = begun("The House on Mere Lane", "mere-lane")
+        listOf("Human Wizard", "Try the cellar door", "Keep moving", "Force the lock").forEach { choice ->
+            waitUntil(timeoutMillis = OPENING) { shows(choice) }
+            onAllNodesWithText(choice, substring = true, useUnmergedTree = true).onFirst().performClick()
+        }
+        waitUntil(timeoutMillis = OPENING) { shows(ENDING) }
+        keep("mere-lane-ending")
+        val actual = shows(ENDING)
 
         // Then
         assertEquals(expected, actual)
@@ -87,5 +97,8 @@ class PlayedOnTheDesktopTest {
 
         const val BEGIN = "Begin the adventure"
         const val READY_BARBARIAN = "Ready hero: Barbarian"
+
+        /** The haunted house's ending, as its last line tells it. */
+        const val ENDING = "Cold air and starlight hit you"
     }
 }

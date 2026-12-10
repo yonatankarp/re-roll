@@ -151,7 +151,7 @@ internal data class BoundSession<
         get() = table.view.tally(
             game.told(null, log.flatMap { it.events }).mapNotNull { telling ->
                 when (telling) {
-                    is Telling.Scene -> null
+                    is Telling.Scene, is Telling.Clue -> null
                     is Telling.Said -> telling
                 }
             },

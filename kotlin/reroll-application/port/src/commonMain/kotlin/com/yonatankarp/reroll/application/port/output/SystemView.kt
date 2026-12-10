@@ -18,7 +18,8 @@ import com.yonatankarp.reroll.run.turn.Pending
  * What one rule system, typed by its classes, shows of its runs, worked out by its own rules so whoever draws it
  * reckons nothing: the words for what happened, the decision's options gathered for the page, the party's sheets,
  * and what a decision is drawn as beside or in place of its options. A system that shows none of the last, rolls
- * nothing worth listing or counts no moments for an ending's tally, leaves those members as they are, answering none.
+ * nothing worth listing, tells no clue found or counts no moments for an ending's tally, leaves those members as they
+ * are, answering none.
  */
 interface SystemView<S : SystemState, F : SystemFrame, R : Resume<F>, V : SystemEvent> {
     /**
@@ -60,4 +61,7 @@ interface SystemView<S : SystemState, F : SystemFrame, R : Resume<F>, V : System
      * from everything the system [said], each read against its state just before. None for a system that counts none.
      */
     fun tally(said: List<Telling.Said<S, V>>): List<String> = emptyList()
+
+    /** The line a clue found is told in, read [text]; none for a system that tells none. */
+    fun clue(text: String): String? = null
 }

@@ -107,18 +107,25 @@ class BoundTable<
         }
     }
 
-    /** What [tellings] tell, a line each: each scene as it read, and what the system said in its view's words, if any. */
+    /**
+     * What [tellings] tell, a line each: each scene as it read, and each clue found and what the system said in its
+     * view's words, if any.
+     */
     internal fun lines(tellings: List<Telling<S, V>>): List<Line> = tellings.mapNotNull { telling ->
         when (telling) {
             is Telling.Scene -> Line(Line.Kind.Scene, telling.text)
+            is Telling.Clue -> view.clue(telling.text)?.let { Line(Line.Kind.Event, it) }
             is Telling.Said -> view.line(telling.occurrence, telling.before)?.let { Line(Line.Kind.Event, it) }
         }
     }
 
-    /** What the system said of its own in [tellings] that rolled dice, a roll each in its view's words; scenes and shared events roll nothing. */
+    /**
+     * What the system said of its own in [tellings] that rolled dice, a roll each in its view's words; scenes, clues
+     * and shared events roll nothing.
+     */
     internal fun rolls(tellings: List<Telling<S, V>>): List<Roll> = tellings.mapNotNull { telling ->
         when (telling) {
-            is Telling.Scene -> null
+            is Telling.Scene, is Telling.Clue -> null
             is Telling.Said -> when (val occurrence = telling.occurrence) {
                 is Occurrence.Told -> null
                 is Occurrence.Own -> view.roll(occurrence.event, telling.before)

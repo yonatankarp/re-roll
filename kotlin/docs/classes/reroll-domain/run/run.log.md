@@ -78,6 +78,10 @@ classDiagram
     class `Telling`~out S : SystemState, out V : SystemEvent~ {
         <<sealed interface>>
     }
+    class `Telling.Clue` {
+        <<data>>
+        +text: String
+    }
     class `Telling.Said`~out S : SystemState, out V : SystemEvent~ {
         <<data>>
         +before: S
@@ -98,6 +102,7 @@ classDiagram
     `Resumption.Finding` <|.. `Resumption.Finding.Unsettled`
     `Resumption` <|.. `Resumption.Refused` : Resumption#lt;Nothing, Nothing, Nothing, Nothing#gt;
     `Resumption` <|.. `Resumption.Resumed` : Resumption#lt;S, F, R, E#gt;
+    `Telling` <|.. `Telling.Clue` : Telling#lt;Nothing, Nothing#gt;
     `Telling` <|.. `Telling.Said` : Telling#lt;S, V#gt;
     `Telling` <|.. `Telling.Scene` : Telling#lt;Nothing, Nothing#gt;
     `Replayed.Played` --> `LogEntry` : log
