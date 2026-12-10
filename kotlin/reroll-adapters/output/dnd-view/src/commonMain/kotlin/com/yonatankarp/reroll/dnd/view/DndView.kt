@@ -38,7 +38,7 @@ class DndView(rulebook: Rulebook, words: ContentWords) : SystemView<DndState, Dn
     private val cards = Cards(names)
     private val stalls = Stalls(rulebook, names)
     private val rolls = Rolls(names)
-    private val creations = Creations(names, words)
+    private val creations = Creations(rulebook, names, words)
 
     override fun line(occurrence: Occurrence<DndEvent>, before: DndState): String? = lines.of(occurrence, before)
 

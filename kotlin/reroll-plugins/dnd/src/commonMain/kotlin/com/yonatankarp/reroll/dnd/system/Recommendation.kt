@@ -18,7 +18,20 @@ import com.yonatankarp.reroll.dnd.feature.OriginChoice
 private const val FIRST_CLASS = "fighter"
 
 /** The species a new hero of each class starts as, by name, to match the class's own pictures. Any species is as strong. */
-private val SPECIES_FOR = mapOf("cleric" to "elf", "fighter" to "dwarf", "rogue" to "elf", "wizard" to "human")
+private val SPECIES_FOR = mapOf(
+    "barbarian" to "goliath",
+    "bard" to "tiefling",
+    "cleric" to "elf",
+    "druid" to "orc",
+    "fighter" to "dwarf",
+    "monk" to "dragonborn",
+    "paladin" to "human",
+    "ranger" to "human",
+    "rogue" to "elf",
+    "sorcerer" to "elf",
+    "warlock" to "tiefling",
+    "wizard" to "human",
+)
 
 /** Spells a newcomer gets the most from, by name, best first. Any other follows in the order offered. */
 private val SPELL_ORDER = listOf(
@@ -66,7 +79,7 @@ internal fun Rulebook.firstClass(): CharacterClass =
     classes.firstOrNull { it.id.name == FIRST_CLASS } ?: classes.first()
 
 /** The species a hero of [characterClass] starts as: the one for its class, else the first in the content. */
-internal fun Rulebook.recommendedSpecies(characterClass: CharacterClass): Species =
+fun Rulebook.recommendedSpecies(characterClass: CharacterClass): Species =
     species.firstOrNull { it.id.name == SPECIES_FOR[characterClass.id.name] } ?: species.first()
 
 /** The standard array, highest first, placed by what [characterClass] needs most. */

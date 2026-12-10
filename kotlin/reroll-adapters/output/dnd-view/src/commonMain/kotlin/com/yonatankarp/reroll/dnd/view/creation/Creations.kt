@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.dnd.system.MakeHero
 import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.PickTargets
+import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.ShopChoice
 import com.yonatankarp.reroll.dnd.system.ShortRestChoice
 import com.yonatankarp.reroll.dnd.system.TurnOf
@@ -21,17 +22,19 @@ import com.yonatankarp.reroll.dnd.view.words.Names
 import com.yonatankarp.reroll.run.turn.Pending
 
 /**
- * A step of making or levelling up a character, drawn in place of its decision's options: a level's pick as its cards;
- * none for any other decision.
+ * A step of making or levelling up a character, drawn in place of its decision's options: the ways in before a hero is
+ * chosen, and a level's pick as its cards; none for any other decision.
  */
-internal class Creations(names: Names, words: ContentWords) {
+internal class Creations(rulebook: Rulebook, names: Names, words: ContentWords) {
     private val cards = PickCards(names, words)
+    private val waysIn = WaysIn(rulebook, names)
 
     fun of(pending: Pending<DndFrame, DndResume>, state: DndState): Creation? = when (pending) {
         is Pending.OfStory -> null
         is Pending.OfSystem -> when (val resume = pending.decision.resume) {
             is LevelChoice -> levelUp(resume)
-            is ChooseCharacter, is MakeHero -> null
+            is ChooseCharacter -> waysIn.of(resume, state)
+            is MakeHero -> null
             is GearChoice, is ShopChoice, is TurnOf, is MissedAttack, is InitiativeSwap, is MoveTo, is PickTargets,
             is ShortRestChoice, is AimArea,
             -> null

@@ -7,12 +7,12 @@ import kotlin.test.assertEquals
 // the live session shows there is what the recorded view shows, field by field.
 class RecordedMomentsTest {
     @Test
-    fun `the ways in are shown as recorded before anything is chosen`() {
-        // Given
-        val expected = recordedView("creation-ways-in").at("creation")
+    fun `the ways in are shown as recorded before anything is chosen, but for the ready heroes' names`() {
+        // Given: a ready hero goes by its species and class until heroes are named (S8)
+        val expected = withoutHeroNames(recordedView("creation-ways-in").at("creation"))
 
         // When
-        val actual = u8a.sessions.first().creation.recorded()
+        val actual = withoutHeroNames(u8a.sessions.first().creation.recorded())
 
         // Then
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
@@ -153,6 +153,18 @@ class RecordedMomentsTest {
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
     }
 
+    /** [creation] with each ready hero's name left out of the ways in, where a door or an answer offers it. */
+    private fun withoutHeroNames(creation: Any?): Any? = relabelled(creation, "doors") { door ->
+        val named = relabelled(door, "choices") { choice -> unnamed(choice) }
+        relabelled(named, "question") { question ->
+            relabelled(question, "answers") { answer -> relabelled(answer, "choices") { choice -> unnamed(choice) } }
+        }
+    }
+
+    /** A ready hero's card without its label, which names the hero; any other card as it is. */
+    private fun unnamed(choice: Any?): Any? =
+        if (choice.at("option").text().startsWith(READY)) relabelled(choice, "label") { null } else choice
+
     private fun spellPick() = u8a.first { it.pending?.id.orEmpty().endsWith(":spells-0") }
 
     private fun labels(creation: Any?): List<String> = creation.at("choices").items().map { it.at("label").text() }
@@ -176,6 +188,7 @@ class RecordedMomentsTest {
 
     private companion object {
         const val STORY_ONLY = " (story only)"
+        const val READY = "ready:"
 
         /** What the recorded sheets show in the fight that the rules here do not play yet. */
         val UNPLAYED_IN_A_FIGHT = listOf(
