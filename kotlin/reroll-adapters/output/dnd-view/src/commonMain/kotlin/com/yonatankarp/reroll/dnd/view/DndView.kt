@@ -15,6 +15,7 @@ import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.view.card.Cards
 import com.yonatankarp.reroll.dnd.view.choice.Choices
 import com.yonatankarp.reroll.dnd.view.creation.Creations
+import com.yonatankarp.reroll.dnd.view.ending.Tally
 import com.yonatankarp.reroll.dnd.view.line.Lines
 import com.yonatankarp.reroll.dnd.view.roll.Rolls
 import com.yonatankarp.reroll.dnd.view.sheet.Sheets
@@ -23,12 +24,14 @@ import com.yonatankarp.reroll.dnd.view.words.ContentWords
 import com.yonatankarp.reroll.dnd.view.words.Names
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.run.log.Telling
 import com.yonatankarp.reroll.run.turn.Pending
 
 /**
  * What a D&D run shows the player, worked out from its [rulebook] and named in the [words] of its content: a line for
  * each thing that happens, each decision's options in the words of what they do, the party's sheets, and whether the
- * hero died; treasure found as a card, a merchant's stall, and each roll of the dice for the journal.
+ * hero died; treasure found as a card, a merchant's stall, each roll of the dice for the journal, a clue found as it
+ * reads, and what the ending counts.
  */
 class DndView(rulebook: Rulebook, words: ContentWords) : SystemView<DndState, DndFrame, DndResume, DndEvent> {
     private val names = Names(rulebook, words)
@@ -57,4 +60,8 @@ class DndView(rulebook: Rulebook, words: ContentWords) : SystemView<DndState, Dn
         creations.of(pending, state)
 
     override fun roll(event: DndEvent, before: DndState): Roll? = rolls.of(event, before)
+
+    override fun tally(said: List<Telling.Said<DndState, DndEvent>>): List<String> = Tally.of(said)
+
+    override fun clue(text: String): String = text
 }

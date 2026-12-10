@@ -1,4 +1,4 @@
-package com.yonatankarp.reroll.installed
+package com.yonatankarp.reroll.dnd.view.ending
 
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent

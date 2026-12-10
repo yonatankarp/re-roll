@@ -5456,8 +5456,8 @@ Deviations:
   Bram's Bane, Oren's Jump, Longstrider and Hunter's Mark in the fight, and Corin's Burning Hands at the camp.
 - Rows not played here, left out of the comparisons by name (each an `Unplayed` entry, checked to name exactly its own
   recorded rows, so none hides more): Alert's Initiative Swap under Attacks and actions (the hero's, Bram's and
-  Oren's), Lay On Hands (listed twice, word for word, on Tobin's old sheet) and Oren's Giant Ancestry (Fire's Burn),
-  both D30j4's parts still to come, which D30j counts among the first turn's features; Hunter's Mark and its
+  Oren's), Lay On Hands (listed twice, word for word, on Tobin's old sheet; among the first turn's class features
+  still to come, D30j4), Oren's Giant Ancestry (Fire's Burn, a species trait, D44); Hunter's Mark and its
   concentration tag (D30j4 part 3b, the free cast); Powerful Build's carrying (D45); Read Spell Scroll, Attunement and
   the Ring of Protection (D36); Bram's Guidance under Companions' help (S10). The camp's Shortbow row stays, and only
   whether its Stow is offered is set aside, since the camp offers no change of gear here (S10).
@@ -5505,9 +5505,11 @@ for origin slots too (Skilled has three). The sheet's options shrink with it (a 
 
 Saves (the owner's waiver for the Kotlin app before its first release): a `makeHero` resume stores the sheet's whole
 list of changes, which this changes, and the every-kind fixtures' hero being made takes the last pick the sheet offers,
-now another. Both golden saves, `every-dnd-kind.json` and `every-dnd-kind-as-first-saved.json`, are written anew for
-it: the hero's picks in its frames and the resume's changes are all that differ (27 and 41 values). A save made before
-still loads; its resume keeps the changes it was offered then. `SPECIES_FOR` lists all twelve classes; the ways-in comparison confirms the ready Barbarian as a
+now another. No record's shape changes. Both golden saves, `every-dnd-kind.json` and
+`every-dnd-kind-as-first-saved.json`, are written anew for it, since the fixtures they are compared with build that
+hero from today's sheet; only values differ (27 and 41), the hero's picks in its frames and state and the resume's
+changes. The first golden save no longer holds the bytes first committed, so no test now reads a save written before
+this change; keeping it would need its hero being made frozen in the fixtures as the old sheet offered it. `SPECIES_FOR` lists all twelve classes; the ways-in comparison confirms the ready Barbarian as a
 Goliath and the Bard as a Tiefling, which settles U10b's black-box finding of both shown as Dragonborn. Plugin publics
 added for it: `made`, `recommendedPicks`, `firstClass`, `recommendedBackground`, `recommendedIncrease`,
 `Background.increases`, `Sheet.offers` and `originOffers`, `ArmorTraining.types`, `WeaponTraining.categories`.

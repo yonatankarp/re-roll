@@ -9,12 +9,14 @@ classDiagram
     class `DndView` {
         +card(pending: Pending#lt;DndFrame, DndResume#gt;, state: DndState) Card?
         +choices(pending: Pending#lt;DndFrame, DndResume#gt;, state: DndState) List#lt;ChoiceGroup#gt;
+        +clue(text: String) String
         +creation(pending: Pending#lt;DndFrame, DndResume#gt;, state: DndState) Creation?
         +line(occurrence: Occurrence#lt;DndEvent#gt;, before: DndState) String?
         +party(state: DndState) List#lt;Sheet#gt;
         +playerDied(state: DndState) Boolean
         +roll(event: DndEvent, before: DndState) Roll?
         +shop(pending: Pending#lt;DndFrame, DndResume#gt;, state: DndState) Shop?
+        +tally(said: List#lt;Telling.Said#lt;DndState, DndEvent#gt;#gt;) List#lt;String#gt;
     }
     `SystemView` <|.. `DndView` : SystemView#lt;DndState, DndFrame, DndResume, DndEvent#gt;
 ```

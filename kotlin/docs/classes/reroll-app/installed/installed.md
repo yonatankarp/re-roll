@@ -17,18 +17,6 @@ classDiagram
     class `Bound.Refused`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
         +issues: List#lt;Issue#gt;
     }
-    class `CompletedDndView` {
-        +card(pending: Pending#lt;DndFrame, DndResume#gt;, state: DndState) Card?
-        +choices(pending: Pending#lt;DndFrame, DndResume#gt;, state: DndState) List#lt;ChoiceGroup#gt;
-        +clue(text: String) String
-        +creation(pending: Pending#lt;DndFrame, DndResume#gt;, state: DndState) Creation?
-        +line(occurrence: Occurrence#lt;DndEvent#gt;, before: DndState) String?
-        +party(state: DndState) List#lt;Sheet#gt;
-        +playerDied(state: DndState) Boolean
-        +roll(event: DndEvent, before: DndState) Roll?
-        +shop(pending: Pending#lt;DndFrame, DndResume#gt;, state: DndState) Shop?
-        +tally(said: List#lt;Telling.Said#lt;DndState, DndEvent#gt;#gt;) List#lt;String#gt;
-    }
     class `LibraryWords` {
         +casting(entry: ContentId) ContentWords.Casting?
         +hero(pregen: Pregen.Id) String?
@@ -41,5 +29,4 @@ classDiagram
     `Bound` <|.. `Bound.Ready` : Bound#lt;S, C, N, F, E, P, V, R#gt;
     `Bound` <|.. `Bound.Refused` : Bound#lt;S, C, N, F, E, P, V, R#gt;
     `ContentWords` <|.. `LibraryWords`
-    `SystemView` <|.. `CompletedDndView` : SystemView#lt;DndState, DndFrame, DndResume, DndEvent#gt;
 ```

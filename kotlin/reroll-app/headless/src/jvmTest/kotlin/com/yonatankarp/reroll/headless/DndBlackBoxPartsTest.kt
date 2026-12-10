@@ -80,10 +80,12 @@ class DndBlackBoxPartsTest {
     //   do nothing here and are not offered.
     // - A feature's text (D29d's deliberate difference): the recorded small print of a feature is "No roll needed.",
     //   where here its rules text follows (random-normal-bot-2, map-move, save-load-in-combat, with Ready and Shove).
-    // - A Goliath's Cloud's Jaunt (the D&D track's, D30j4): offered on the recorded first turn, not played here
+    // - A Goliath's Cloud's Jaunt (the D&D track's, a species trait, D44): offered on the recorded first turn, not played here
     //   (random-normal-bot-2, with Ready).
-    // - A healing spell's higher slot (D29d's deliberate difference): "adds 2d8 damage" recorded, "adds 2d8 healing" here
-    //   (random-normal-bot-21, with Ready).
+    // - A healing spell's higher slot (D29d's deliberate difference, a fixed bug): "adds 2d8 damage" recorded, "adds 2d8
+    //   healing" here (random-normal-bot-21, with Ready and Bardic Inspiration).
+    // - Bardic Inspiration (the D&D track's): not played here, so not offered, and its "No roll needed." not shown with
+    //   it (random-normal-bot-21).
     // - After the log differs (random-hard-bot-45).
     @Test
     fun `every dnd case shows its recorded small print up to the step it waits at`() {
@@ -96,7 +98,7 @@ class DndBlackBoxPartsTest {
             "goblin-ambush/random-story-bot-1" to null,
             "goblin-ambush/random-normal-bot-2" to 5, // Ready, a feature's text, Cloud's Jaunt
             "goblin-ambush/random-hard-bot-45" to 4, // after the log differs
-            "goblin-ambush/random-normal-bot-21" to 3, // Ready, a healing spell's higher slot
+            "goblin-ambush/random-normal-bot-21" to 3, // Ready, a healing spell's higher slot, Bardic Inspiration
             "goblin-ambush/answer-forms" to null,
             "goblin-ambush/not-a-choice" to null,
             "goblin-ambush/map-move" to 5, // Ready and Shove, a feature's text

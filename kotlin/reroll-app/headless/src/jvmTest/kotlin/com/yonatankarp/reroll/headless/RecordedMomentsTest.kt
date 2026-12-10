@@ -236,8 +236,8 @@ class RecordedMomentsTest {
             Unplayed("Corin Vale", "Attacks and actions", "Alert"),
             Unplayed("Bram", "Attacks and actions", "Alert"),
             Unplayed("Oren", "Attacks and actions", "Alert"),
-            // Lay On Hands's uses and Giant Ancestry's Fire's Burn, which D30j counts among the first turn's features, are
-            // D30j4's parts still to come; the ranger's free Hunter's Mark is its part 3b.
+            // Lay On Hands's uses, among the first turn's class features still to come (D30j4); Giant Ancestry's Fire's
+            // Burn, a species trait (D44); the ranger's free Hunter's Mark (D30j4 part 3b).
             // The old sheet lists Lay On Hands twice, word for word.
             Unplayed("Tobin", "Attacks and actions", "Lay On Hands", rows = 2),
             Unplayed("Oren", "Attacks and actions", "Fire\u2019s Burn"),

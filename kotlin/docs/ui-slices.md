@@ -2704,24 +2704,23 @@ card, shop, creation, rolls and sheet sections on `claude/kotlin-u10-view`. U10b
   fake changes) and `BoundSession` hand it the whole log's tellings, so a loaded run counts from its start again. d6
   answers nothing, though its foes fall. D&D's count is the old ending's: each foe of the party defeated (a creature not
   on the party's side, or one the run no longer holds) and each level the hero gained, "N foe(s) defeated" and "N
-  level(s) gained", foes first, a count of none left out. **Where it lives**: `CompletedDndView` in `reroll-app/installed`
-  wraps `DndView` and adds the count, since `dnd-view` is U10a's while both run. It moves into `DndView` once U10a lands
-  (a `shortcut:` comment says so). The goblin ambushes the smart bot plays from `bot-0` at story and hard end with "4
+  level(s) gained", foes first, a count of none left out. **Where it lives**: `DndView` (`ending/Tally` in
+  `dnd-view`), moved there by U10a from `CompletedDndView` in `reroll-app/installed`, which wrapped `DndView` while
+  `dnd-view` was U10a's; the wrapper is gone. The goblin ambushes the smart bot plays from `bot-0` at story and hard end with "4
   foes defeated", "1 level gained", as the recorded game counted them: the expected values in `DndTallyTest` come from
   the old game's ending tally run over the recorded cases (the oracle, `u10b/oracle-tally.ts` in the session's
   scratch folder), which gave the same for smart-normal-bot-0's ending and "3 foes defeated", "1 level gained" for
   random-normal-bot-2's, none for random-normal-bot-21's defeat. D&D tells the party by its side, where the old game
   counted by the party's ids: they agree while the party's side holds the hero and the companions alone and no
-  creature changes sides, and a comment in `CompletedDndView` says when they would stop agreeing. **Drawing it** is owed to the restyle of
+  creature changes sides, and a comment in `Tally` says when they would stop agreeing. **Drawing it** is owed to the restyle of
   `ui-compose`; nothing on screen reads `tally` yet.
 - **Clues found are told** (found by the fix round's per-part comparison). The recorded D&D log tells a clue the party
   finds as a line of its own ("Fresh mortar dust on the caretaker's sleeves."), where the Kotlin session handed the
   view only the system's events. The seam is generic: `run`'s `told` now gives a `Telling.Clue` for each clue found, in
   the order it happened, and `SystemView.clue(text)` words it, none by default, so d6 tells none and its cases stay as
-  recorded. D&D tells it as it reads, in `CompletedDndView` beside the tally (`TalliedView` before, renamed for it),
-  until both move into `DndView`. Tests: `ToldTest` (a clue told, and the caretaker's before the door), `SessionCluesTest`
+  recorded. D&D tells it as it reads, in `DndView` since U10a (in `CompletedDndView` beside the tally before). Tests: `ToldTest` (a clue told, and the caretaker's before the door), `SessionCluesTest`
   (in the system's words before the scene it leads to, none from a system without words, kept in the story),
-  `CompletedDndViewTest`.
+  `EndingTest` in `dnd-view` (`CompletedDndViewTest` before).
 - **The `dnd` black-box cases.** All seventeen play to their last command. Each step's choice labels differ from the
   first screen, since the black box reads the raw options and the recorded game showed them in words (the engine
   proposal on #237, `session.choices`), so labels are not compared. `DndBlackBoxPartsTest` compares the log, the small
@@ -2745,7 +2744,7 @@ card, shop, creation, rolls and sheet sections on `claude/kotlin-u10-view`. U10b
   | goblin random-story-bot-1 | agrees | agrees | agrees | agrees |
   | goblin random-normal-bot-2 | 8, 8: companion tactics | 5: Ready, a feature's text, Cloud's Jaunt | 2: Unarmored Defense | agrees |
   | goblin random-hard-bot-45 | 4, 0: companion tactics | 4: after the log | 5: after the log | agrees |
-  | goblin random-normal-bot-21 | 3, 2: Favored Enemy | 3: Ready, a healing spell's higher slot | agrees | agrees |
+  | goblin random-normal-bot-21 | 3, 2: Favored Enemy | 3: Ready, a healing spell's higher slot, Bardic Inspiration | agrees | agrees |
   | goblin answer-forms | agrees | agrees | 1: Unarmored Defense | agrees |
   | goblin not-a-choice | agrees | agrees | 4: Unarmored Defense | agrees |
   | goblin map-move | 5, 14: companion tactics | 5: Ready and Shove, a feature's text | 1: Unarmored Defense | agrees |
@@ -2776,9 +2775,11 @@ card, shop, creation, rolls and sheet sections on `claude/kotlin-u10-view`. U10b
   - **A feature's text** (D29d's deliberate difference, a fixed bug, kept by U10a): the recorded small print of a
     feature such as Rage or Second Wind is "No roll needed.", since the old lookup never found the feature's text,
     where here its rules text follows.
-  - **A healing spell's higher slot** (D29d's deliberate difference): "adds 2d8 damage" recorded, "adds 2d8 healing"
-    here.
-  - **A Goliath's Cloud's Jaunt** (the D&D track's, D30j4): offered on the recorded first turn, not played here.
+  - **A healing spell's higher slot** (D29d's deliberate difference, a fixed bug, kept by U10a): "adds 2d8 damage"
+    recorded, "adds 2d8 healing" here.
+  - **Bardic Inspiration** (the D&D track's): not played here, so not offered; its recorded "No roll needed." goes
+    with the option, not with dnd-view's words.
+  - **A Goliath's Cloud's Jaunt** (the D&D track's, a species trait, D44): offered on the recorded first turn, not played here.
   - **Unarmored Defense** (the D&D track's, owed since D9a): a monk companion's Armor Class is 13 here, 15 recorded.
   - **S10**: the short rest's lines, and the rests' small print left out above.
   - The haunted house's clues are told now, so its cases' logs agree to their last step; the smart bot's agrees to its
