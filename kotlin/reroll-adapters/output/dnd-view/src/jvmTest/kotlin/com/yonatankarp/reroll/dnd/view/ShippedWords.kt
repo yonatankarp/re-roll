@@ -2,22 +2,33 @@ package com.yonatankarp.reroll.dnd.view
 
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.view.words.ContentWords
+import com.yonatankarp.reroll.dnd.view.words.InPlay
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 /**
- * Content that names its entries by [names], its pregens' heroes by [heroes] and gives its entries' rules [texts], each
- * by the entry's id.
+ * Content that names its entries by [names], its pregens' heroes by [heroes] and gives its entries' rules [texts], how
+ * much of each feature is in play ([inPlay]), each species' [sizes] and how each spell is cast ([castings]), each by the
+ * entry's id.
  */
 class WordsOf(
     private val names: Map<String, String>,
     private val heroes: Map<String, String>,
     private val texts: Map<String, String> = emptyMap(),
+    private val inPlay: Map<String, InPlay> = emptyMap(),
+    private val sizes: Map<String, String> = emptyMap(),
+    private val castings: Map<String, ContentWords.Casting> = emptyMap(),
 ) : ContentWords {
     override fun name(entry: ContentId): String? = names[entry.toString()]
 
     override fun hero(pregen: Pregen.Id): String? = heroes[pregen.content.toString()]
 
     override fun text(entry: ContentId): String? = texts[entry.toString()]
+
+    override fun inPlay(entry: ContentId): InPlay? = inPlay[entry.toString()]
+
+    override fun size(entry: ContentId): String? = sizes[entry.toString()]
+
+    override fun casting(entry: ContentId): ContentWords.Casting? = castings[entry.toString()]
 }
 
 /** The names the shipped SRD rules and the goblin ambush give the entries the tests read, as their files print them. */

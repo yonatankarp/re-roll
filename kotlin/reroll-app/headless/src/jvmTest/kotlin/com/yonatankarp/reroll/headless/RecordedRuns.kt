@@ -1,0 +1,94 @@
+package com.yonatankarp.reroll.headless
+
+import com.yonatankarp.reroll.application.port.input.content.Started
+import com.yonatankarp.reroll.application.port.input.play.Answered
+import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.application.usecase.StartRunService
+import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.plugin.PluginId
+import it.krzeminski.snakeyaml.engine.kmp.api.Load
+import kotlin.io.path.readText
+
+// The goblin ambush played under D&D from the seeds and with the inputs the views in testing/dnd-views were recorded
+// from, and those views as recorded.
+
+/** The view recorded at the moment [name] of the goblin ambush, its JSON read as the YAML it also is. */
+internal fun recordedView(name: String): Any? =
+    Load().loadOne(repository.resolve("kotlin/testing/dnd-views/goblin-ambush/$name.json").readText())
+
+/** A run of the goblin ambush: the session after its start and after each answer given, in turn. */
+internal class RecordedRun(val sessions: List<Session>) {
+    /** The first session that [chosen] picks. */
+    fun first(chosen: (Session) -> Boolean): Session = sessions.first(chosen)
+
+    /** The session waiting on a decision offering exactly [options]. */
+    fun offering(vararg options: String): Session =
+        first { it.pending?.options.orEmpty().map { option -> option.id.value }.toSet() == options.toSet() }
+
+    /** The session waiting on the first decision whose id starts with [prefix]. */
+    fun waitingOn(prefix: String): Session = first { it.pending?.id.orEmpty().startsWith(prefix) }
+
+    /** The session reached just after [option] was given. */
+    fun after(option: String): Session = sessions.zipWithNext().first { (before, after) ->
+        after.inputs.size > before.inputs.size && after.inputs.last().toString().contains(option)
+    }.second
+
+    val last: Session get() = sessions.last()
+}
+
+/**
+ * The run from seed `u8a`: the wizard pregen, the road, the find, the fight, answered with the first of its attacks,
+ * else passing, else the first option that neither moves nor flees, the spoils, the level's skill and spell, then the
+ * camp's trade with Tam, a dagger bought and the stall left. The rest at the camp and the gear changed in it, which
+ * the camp's own decision does not offer yet, are not given.
+ */
+internal val u8a: RecordedRun by lazy {
+    played(
+        "u8a",
+        listOf(
+            "srd52:pregen/wizard", "0", "done", "0", FIGHT, "done", "arcana", "srd52:spell/burning-hands", "2",
+            "buy:srd52:item/dagger", "leave",
+        ),
+    )
+}
+
+/** The run from seed `u8b`: a hero built on the sheet, an elf wizard, walked through each part of it to the review. */
+internal val u8b: RecordedRun by lazy {
+    played(
+        "u8b",
+        listOf("build", "species:srd52:species/elf", "next", "class:srd52:class/wizard", "next", "next", "next", "next", "next"),
+    )
+}
+
+private const val FIGHT = "the fight"
+
+private fun played(seed: String, inputs: List<String>): RecordedRun {
+    val start = when (val run = StartRunService(theDndAdventures(), OneSeed(seed))(PluginId.of("goblin-ambush"), emptyMap())) {
+        is Started.Playing -> run.session
+        is Started.Refused -> error("Refused: ${run.issues}")
+    }
+    val sessions = mutableListOf(start)
+    for (input in inputs) {
+        if (input == FIGHT) {
+            while (sessions.last().inAFight()) sessions += sessions.last().given(sessions.last().fightAnswer())
+        } else {
+            sessions += sessions.last().given(input)
+        }
+    }
+    return RecordedRun(sessions)
+}
+
+/** Whether the decision waited on is one of the fight's: any of the rule system's but a find's. */
+private fun Session.inAFight(): Boolean =
+    pending?.id.orEmpty().let { it.startsWith("dnd5.5e:") && !it.startsWith("dnd5.5e:found:") }
+
+private fun Session.fightAnswer(): String {
+    val attack = choices.firstOrNull { it.title == "Attacks" }?.choices?.firstOrNull()?.option?.value
+    val offered = pending?.options.orEmpty().map { it.id.value }
+    return attack ?: if ("pass" in offered) "pass" else offered.first { it != "move" && it != "flee" }
+}
+
+private fun Session.given(option: String): Session = when (val answered = answer(Option.Id(option))) {
+    is Answered.Next -> answered.session
+    is Answered.Refused -> error("$option refused at ${pending?.id}: ${answered.reason}")
+}

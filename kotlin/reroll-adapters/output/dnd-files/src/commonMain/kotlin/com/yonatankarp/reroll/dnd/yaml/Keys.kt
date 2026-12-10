@@ -77,6 +77,12 @@ internal class Keys(private val map: Yaml.Mapping, private val at: String, priva
     /** The value written for [key], as it is written, or null. */
     fun written(key: String): Yaml? = map[key]
 
+    /** The text written for [key], or null when it holds none, as when it is a list or not written. */
+    fun writtenText(key: String): String? = when (val value = map[key]) {
+        is Yaml.Text -> value.text
+        null, is Yaml.Mapping, is Yaml.Sequence, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> null
+    }
+
     /** Whether [key] is written at all. */
     fun has(key: String): Boolean = map[key] != null
 
