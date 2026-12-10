@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.headless
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 // The goblin ambush played from seed u8a, as its views were recorded, at each moment the run reaches as recorded: what
 // the live session shows there is what the recorded view shows, field by field.
@@ -137,6 +138,37 @@ class RecordedMomentsTest {
     }
 
     @Test
+    fun `the hero's shortbow at the camp is compared but for whether its stow is offered`() {
+        // Given
+        val recorded = recordedView("camp").at("party").items().take(1)
+        val shown = u8a.waitingOn("scene:camp").party.recorded().items().take(1)
+        val expected = listOf("Stow")
+
+        // When
+        val (_, comparedShown) = comparable(recorded, shown, UNPLAYED_AT_THE_CAMP + storyOnly(recorded, shown))
+        val actual = comparedShown.items().flatMap { it.at("sections").items() }.filter { it.at("title").text() == EQUIPMENT }
+            .flatMap { it.at("rows").items() }.filter { it.at("label").text() == SHORTBOW }.map { it.at("answer").at("label").text() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a row set aside that names no recorded row, or more rows than its own, is refused`() {
+        // Given
+        val recorded = recordedView("sheet-in-a-fight").at("party")
+        val unplayed = listOf(Unplayed("Oren", "Equipment", "A Rope Never Carried"), Unplayed(null, "Attacks and actions", "Alert"))
+        val expected = "Each set-aside row must name its own recorded rows: " +
+            "{Oren: Equipment: A Rope Never Carried=0, every sheet: Attacks and actions: Alert=3}"
+
+        // When
+        val actual = assertFailsWith<IllegalStateException> { comparable(recorded, recorded, unplayed) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `tam's stall is shown as recorded`() {
         // Given
         val expected = recordedView("shop").at("shop")
@@ -230,6 +262,9 @@ class RecordedMomentsTest {
             Unplayed(null, "Equipment", "Shortbow", offeredOnly = true),
             Unplayed(null, "Companions' help", "Bram: Guidance"),
         )
+
+        const val EQUIPMENT = "Equipment"
+        const val SHORTBOW = "Shortbow"
 
         /** The answer, counted from the start, at which the recorded run began its rest at the camp. */
         const val CAMP_REST_STARTS = 13

@@ -30,9 +30,13 @@ classDiagram
         +tally(said: List#lt;Telling.Said#lt;DndState, DndEvent#gt;#gt;) List#lt;String#gt;
     }
     class `LibraryWords` {
+        +casting(entry: ContentId) ContentWords.Casting?
         +hero(pregen: Pregen.Id) String?
+        +inPlay(entry: ContentId) InPlay?
         +name(entry: ContentId) String?
+        +size(entry: ContentId) String?
         +text(entry: ContentId) String?
+        +weight(entry: ContentId) Double?
     }
     `Bound` <|.. `Bound.Ready` : Bound#lt;S, C, N, F, E, P, V, R#gt;
     `Bound` <|.. `Bound.Refused` : Bound#lt;S, C, N, F, E, P, V, R#gt;

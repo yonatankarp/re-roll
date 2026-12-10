@@ -36,6 +36,19 @@ class ReadyHeroesTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a ready goliath barbarian's card shows its species' speed of 35 feet among the old game's numbers`() {
+        // Given
+        val expected = listOf("HP=14", "AC=17", "Speed=35 ft", "Initiative=+1")
+
+        // When
+        val actual = played("ready", listOf("ready:srd52:class/barbarian")).last.creation?.hero?.numbers.orEmpty()
+            .map { "${it.label}=${it.value}" }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     private companion object {
         val SET_ASIDE = setOf("Name", "Abilities", "Skills")
         const val PICKS = "Spells & picks="
