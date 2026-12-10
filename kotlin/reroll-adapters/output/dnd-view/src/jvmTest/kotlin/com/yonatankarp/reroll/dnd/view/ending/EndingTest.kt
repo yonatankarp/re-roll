@@ -1,15 +1,16 @@
-package com.yonatankarp.reroll.installed
+package com.yonatankarp.reroll.dnd.view.ending
 
+import com.yonatankarp.reroll.dnd.view.THE_VIEW
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// What D&D's view shows beside its own: a clue found, and what a run's ending counts, the foes the party defeated and
-// the levels the hero gained, in words.
-class CompletedDndViewTest {
-    private val completed = CompletedDndView(ShowsNoWords)
+// What D&D's view tells of a run's end and on the way to it: a clue found, and what the ending counts, the foes the
+// party defeated and the levels the hero gained, in words.
+class EndingTest {
+    private val view = THE_VIEW
 
     @Test
     fun `four foes defeated and one level gained are counted as the ending tells them`() {
@@ -22,7 +23,7 @@ class CompletedDndViewTest {
         val expected = listOf("4 foes defeated", "1 level gained")
 
         // When
-        val actual = completed.tally(said)
+        val actual = view.tally(said)
 
         // Then
         assertEquals(expected, actual)
@@ -37,7 +38,7 @@ class CompletedDndViewTest {
         val expected = listOf("1 foe defeated", "2 levels gained")
 
         // When
-        val actual = completed.tally(said)
+        val actual = view.tally(said)
 
         // Then
         assertEquals(expected, actual)
@@ -50,7 +51,7 @@ class CompletedDndViewTest {
         val expected = listOf("1 level gained")
 
         // When
-        val actual = completed.tally(said)
+        val actual = view.tally(said)
 
         // Then
         assertEquals(expected, actual)
@@ -63,7 +64,7 @@ class CompletedDndViewTest {
         val expected = emptyList<String>()
 
         // When
-        val actual = completed.tally(said)
+        val actual = view.tally(said)
 
         // Then
         assertEquals(expected, actual)
@@ -76,7 +77,7 @@ class CompletedDndViewTest {
         val expected = listOf("1 foe defeated")
 
         // When
-        val actual = completed.tally(said)
+        val actual = view.tally(said)
 
         // Then
         assertEquals(expected, actual)
@@ -89,7 +90,7 @@ class CompletedDndViewTest {
         val expected = emptyList<String>()
 
         // When
-        val actual = completed.tally(said)
+        val actual = view.tally(said)
 
         // Then
         assertEquals(expected, actual)
@@ -106,7 +107,7 @@ class CompletedDndViewTest {
         val expected = emptyList<String>()
 
         // When
-        val actual = completed.tally(said)
+        val actual = view.tally(said)
 
         // Then
         assertEquals(expected, actual)
@@ -118,7 +119,7 @@ class CompletedDndViewTest {
         val expected = "Fresh mortar dust on the caretaker's sleeves."
 
         // When
-        val actual = completed.clue("Fresh mortar dust on the caretaker's sleeves.")
+        val actual = view.clue("Fresh mortar dust on the caretaker's sleeves.")
 
         // Then
         assertEquals(expected, actual)

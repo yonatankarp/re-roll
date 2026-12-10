@@ -111,7 +111,7 @@ internal fun DndState.checkedInAFight(
  * a skill it has (twice it with expertise) and its features' bonuses, a monster's ability modifier, and 2 less for each
  * level of Exhaustion.
  */
-internal fun Actor.checkBonus(ability: Ability, skill: Skill?, rulebook: Rulebook): Int {
+fun Actor.checkBonus(ability: Ability, skill: Skill?, rulebook: Rulebook): Int {
     val build = build
     val bonus = if (build != null) checkBonus(build, ability, skill, rulebook) else statBlock(rulebook).stats().abilities[ability].modifier
     return bonus - EXHAUSTION_PENALTY * exhaustion.levels

@@ -10,7 +10,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
  * A feature as its file holds it: its [name], what it does all the time, the [uses] it counts, if any, the ways it can
  * be used on a turn and the variants a character picks one of, by their ids, each in the order written, the spells it
  * always gives from each level, by id, whether it [follows] another feature's pick, so asks for none of its own, its
- * rules [text], whether its content only [tells] what it does, what a character needs to take it as a class's option,
+ * rules [text], how much of it the rules play ([automation]), what a character needs to take it as a class's option,
  * what taking it [asks] besides, and what picking each variant asks, by the variant's id.
  */
 class FeatureEntry(
@@ -24,7 +24,7 @@ class FeatureEntry(
     spells: Map<Level, List<ContentId>>,
     val follows: Boolean,
     val text: String,
-    val tells: Boolean,
+    val automation: Automation,
     val prerequisite: Invocation.Prerequisite,
     asks: List<SpellChoice>,
     variantAsks: Map<String, List<VariantChoice>>,
@@ -42,4 +42,10 @@ class FeatureEntry(
     val spells: Map<Level, List<ContentId>> = spells.mapValues { (_, ids) -> ids.toList() }
 
     override val references: List<ContentId> get() = spells.values.flatten()
+
+    /** Whether its content only tells what it does, which the rules play none of. */
+    val tells: Boolean get() = automation == Automation.Text
+
+    /** How much of a feature the rules play, as its file says: all of it, some of it, or none, its text only. */
+    enum class Automation { Full, Partial, Text }
 }

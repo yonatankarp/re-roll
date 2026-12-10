@@ -19,6 +19,7 @@ import com.yonatankarp.reroll.dnd.view.HOLLIS_CHOSEN
 import com.yonatankarp.reroll.dnd.view.THE_ROADSIDE
 import com.yonatankarp.reroll.dnd.view.THE_VIEW
 import com.yonatankarp.reroll.dnd.view.anEffect
+import com.yonatankarp.reroll.dnd.view.atAGlance
 import com.yonatankarp.reroll.dnd.view.withHollis
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
@@ -41,7 +42,7 @@ class PartyTest {
         val expected = emptyList<Sheet>()
 
         // When
-        val actual = THE_VIEW.party(aNewRun())
+        val actual = THE_VIEW.party(aNewRun()).atAGlance()
 
         // Then
         assertEquals(expected, actual)
@@ -53,7 +54,7 @@ class PartyTest {
         val expected = listOf(hollis("12/12"))
 
         // When
-        val actual = THE_VIEW.party(HOLLIS_CHOSEN)
+        val actual = THE_VIEW.party(HOLLIS_CHOSEN).atAGlance()
 
         // Then
         assertEquals(expected, actual)
@@ -65,7 +66,7 @@ class PartyTest {
         val expected = listOf(hollis("0/12", listOf("dying")))
 
         // When
-        val actual = THE_VIEW.party(HOLLIS_CHOSEN.withHollis(hp = 0))
+        val actual = THE_VIEW.party(HOLLIS_CHOSEN.withHollis(hp = 0)).atAGlance()
 
         // Then
         assertEquals(expected, actual)
@@ -77,7 +78,7 @@ class PartyTest {
         val expected = listOf(hollis("0/12", listOf("stable")))
 
         // When
-        val actual = THE_VIEW.party(HOLLIS_CHOSEN.withHollis(hp = 0, successes = 3))
+        val actual = THE_VIEW.party(HOLLIS_CHOSEN.withHollis(hp = 0, successes = 3)).atAGlance()
 
         // Then
         assertEquals(expected, actual)
@@ -89,7 +90,7 @@ class PartyTest {
         val expected = listOf(hollis("0/12", listOf("dead")))
 
         // When
-        val actual = THE_VIEW.party(HOLLIS_CHOSEN.withHollis(hp = 0, failures = 3))
+        val actual = THE_VIEW.party(HOLLIS_CHOSEN.withHollis(hp = 0, failures = 3)).atAGlance()
 
         // Then
         assertEquals(expected, actual)
@@ -114,7 +115,7 @@ class PartyTest {
         )
 
         // When
-        val actual = THE_VIEW.party(marked)
+        val actual = THE_VIEW.party(marked).atAGlance()
 
         // Then
         assertEquals(expected, actual)
@@ -127,7 +128,7 @@ class PartyTest {
         val expected = listOf(hollis("12/12", subtitle = "Human Fighter 1 · Soldier · Level 1, 300 XP"))
 
         // When
-        val actual = THE_VIEW.party(earned)
+        val actual = THE_VIEW.party(earned).atAGlance()
 
         // Then
         assertEquals(expected, actual)

@@ -8,9 +8,26 @@ The classes of `com.yonatankarp.reroll.dnd.view.words`, in `reroll-adapters/outp
 classDiagram
     class `ContentWords` {
         <<interface>>
+        +casting(entry: ContentId)* ContentWords.Casting?
         +hero(pregen: Pregen.Id)* String?
+        +inPlay(entry: ContentId)* InPlay?
         +name(entry: ContentId)* String?
+        +size(entry: ContentId)* String?
         +text(entry: ContentId)* String?
+        +weight(entry: ContentId)* Double?
+    }
+    class `ContentWords.Casting` {
+        <<data>>
+        +range: String
+        +school: String
+        +time: String
+    }
+    class `InPlay` {
+        <<enum>>
+        Full
+        Partly
+        TextOnly
+        +words: String
     }
     class `Names` {
         +actionOf(actor: ActorId, id: KnownAction.Id, state: DndState) String

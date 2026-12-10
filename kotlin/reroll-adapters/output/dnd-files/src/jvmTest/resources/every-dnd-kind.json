@@ -913,11 +913,11 @@
                                     "picks": [
                                         {
                                             "is": "mastery",
-                                            "weapon": "srd52:item/battleaxe"
+                                            "weapon": "srd52:item/heavy-crossbow"
                                         },
                                         {
                                             "is": "mastery",
-                                            "weapon": "srd52:item/heavy-crossbow"
+                                            "weapon": "srd52:item/blowgun"
                                         },
                                         {
                                             "is": "mastery",
@@ -1012,11 +1012,11 @@
                                     "picks": [
                                         {
                                             "is": "mastery",
-                                            "weapon": "srd52:item/battleaxe"
+                                            "weapon": "srd52:item/heavy-crossbow"
                                         },
                                         {
                                             "is": "mastery",
-                                            "weapon": "srd52:item/heavy-crossbow"
+                                            "weapon": "srd52:item/blowgun"
                                         },
                                         {
                                             "is": "mastery",
@@ -1110,11 +1110,11 @@
                                     "picks": [
                                         {
                                             "is": "mastery",
-                                            "weapon": "srd52:item/battleaxe"
+                                            "weapon": "srd52:item/heavy-crossbow"
                                         },
                                         {
                                             "is": "mastery",
-                                            "weapon": "srd52:item/heavy-crossbow"
+                                            "weapon": "srd52:item/blowgun"
                                         },
                                         {
                                             "is": "mastery",
@@ -1209,11 +1209,11 @@
                                     "picks": [
                                         {
                                             "is": "mastery",
-                                            "weapon": "srd52:item/battleaxe"
+                                            "weapon": "srd52:item/heavy-crossbow"
                                         },
                                         {
                                             "is": "mastery",
-                                            "weapon": "srd52:item/heavy-crossbow"
+                                            "weapon": "srd52:item/blowgun"
                                         },
                                         {
                                             "is": "mastery",
@@ -1308,11 +1308,11 @@
                                     "picks": [
                                         {
                                             "is": "mastery",
-                                            "weapon": "srd52:item/battleaxe"
+                                            "weapon": "srd52:item/heavy-crossbow"
                                         },
                                         {
                                             "is": "mastery",
-                                            "weapon": "srd52:item/heavy-crossbow"
+                                            "weapon": "srd52:item/blowgun"
                                         },
                                         {
                                             "is": "mastery",
@@ -1407,11 +1407,11 @@
                                     "picks": [
                                         {
                                             "is": "mastery",
-                                            "weapon": "srd52:item/battleaxe"
+                                            "weapon": "srd52:item/heavy-crossbow"
                                         },
                                         {
                                             "is": "mastery",
-                                            "weapon": "srd52:item/heavy-crossbow"
+                                            "weapon": "srd52:item/blowgun"
                                         },
                                         {
                                             "is": "mastery",
@@ -1506,11 +1506,11 @@
                                     "picks": [
                                         {
                                             "is": "mastery",
-                                            "weapon": "srd52:item/battleaxe"
+                                            "weapon": "srd52:item/heavy-crossbow"
                                         },
                                         {
                                             "is": "mastery",
-                                            "weapon": "srd52:item/heavy-crossbow"
+                                            "weapon": "srd52:item/blowgun"
                                         },
                                         {
                                             "is": "mastery",
@@ -1605,11 +1605,11 @@
                                     "picks": [
                                         {
                                             "is": "mastery",
-                                            "weapon": "srd52:item/battleaxe"
+                                            "weapon": "srd52:item/heavy-crossbow"
                                         },
                                         {
                                             "is": "mastery",
-                                            "weapon": "srd52:item/heavy-crossbow"
+                                            "weapon": "srd52:item/blowgun"
                                         },
                                         {
                                             "is": "mastery",
@@ -1711,11 +1711,11 @@
                                     "picks": [
                                         {
                                             "is": "mastery",
-                                            "weapon": "srd52:item/battleaxe"
+                                            "weapon": "srd52:item/heavy-crossbow"
                                         },
                                         {
                                             "is": "mastery",
-                                            "weapon": "srd52:item/heavy-crossbow"
+                                            "weapon": "srd52:item/blowgun"
                                         },
                                         {
                                             "is": "mastery",
@@ -1813,11 +1813,11 @@
                                     "picks": [
                                         {
                                             "is": "mastery",
-                                            "weapon": "srd52:item/battleaxe"
+                                            "weapon": "srd52:item/heavy-crossbow"
                                         },
                                         {
                                             "is": "mastery",
-                                            "weapon": "srd52:item/heavy-crossbow"
+                                            "weapon": "srd52:item/blowgun"
                                         },
                                         {
                                             "is": "mastery",
@@ -1862,11 +1862,11 @@
                             "picks": [
                                 {
                                     "is": "proficiency",
-                                    "skill": "AnimalHandling"
+                                    "skill": "Perception"
                                 },
                                 {
                                     "is": "proficiency",
-                                    "skill": "Perception"
+                                    "skill": "AnimalHandling"
                                 }
                             ]
                         }
@@ -1922,11 +1922,11 @@
                                     "picks": [
                                         {
                                             "is": "mastery",
-                                            "weapon": "srd52:item/battleaxe"
+                                            "weapon": "srd52:item/heavy-crossbow"
                                         },
                                         {
                                             "is": "mastery",
-                                            "weapon": "srd52:item/heavy-crossbow"
+                                            "weapon": "srd52:item/blowgun"
                                         },
                                         {
                                             "is": "mastery",
@@ -3557,11 +3557,11 @@
                                             "picks": [
                                                 {
                                                     "is": "mastery",
-                                                    "weapon": "srd52:item/battleaxe"
+                                                    "weapon": "srd52:item/heavy-crossbow"
                                                 },
                                                 {
                                                     "is": "mastery",
-                                                    "weapon": "srd52:item/heavy-crossbow"
+                                                    "weapon": "srd52:item/blowgun"
                                                 },
                                                 {
                                                     "is": "mastery",
@@ -3906,77 +3906,7 @@
                                         "picks": [
                                             {
                                                 "is": "proficiency",
-                                                "skill": "AnimalHandling"
-                                            },
-                                            {
-                                                "is": "proficiency",
                                                 "skill": "Perception"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "skills",
-                                        "picks": [
-                                            {
-                                                "is": "proficiency",
-                                                "skill": "History"
-                                            },
-                                            {
-                                                "is": "proficiency",
-                                                "skill": "Perception"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "skills",
-                                        "picks": [
-                                            {
-                                                "is": "proficiency",
-                                                "skill": "Insight"
-                                            },
-                                            {
-                                                "is": "proficiency",
-                                                "skill": "Perception"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "skills",
-                                        "picks": [
-                                            {
-                                                "is": "proficiency",
-                                                "skill": "Persuasion"
-                                            },
-                                            {
-                                                "is": "proficiency",
-                                                "skill": "Perception"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "skills",
-                                        "picks": [
-                                            {
-                                                "is": "proficiency",
-                                                "skill": "Survival"
-                                            },
-                                            {
-                                                "is": "proficiency",
-                                                "skill": "Perception"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "skills",
-                                        "picks": [
-                                            {
-                                                "is": "proficiency",
-                                                "skill": "Acrobatics"
                                             },
                                             {
                                                 "is": "proficiency",
@@ -3990,7 +3920,7 @@
                                         "picks": [
                                             {
                                                 "is": "proficiency",
-                                                "skill": "Acrobatics"
+                                                "skill": "Perception"
                                             },
                                             {
                                                 "is": "proficiency",
@@ -4004,7 +3934,7 @@
                                         "picks": [
                                             {
                                                 "is": "proficiency",
-                                                "skill": "Acrobatics"
+                                                "skill": "Perception"
                                             },
                                             {
                                                 "is": "proficiency",
@@ -4018,7 +3948,7 @@
                                         "picks": [
                                             {
                                                 "is": "proficiency",
-                                                "skill": "Acrobatics"
+                                                "skill": "Perception"
                                             },
                                             {
                                                 "is": "proficiency",
@@ -4032,7 +3962,7 @@
                                         "picks": [
                                             {
                                                 "is": "proficiency",
-                                                "skill": "Acrobatics"
+                                                "skill": "Perception"
                                             },
                                             {
                                                 "is": "proficiency",
@@ -4060,634 +3990,18 @@
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
                                                 "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/club"
                                             },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/dagger"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/dart"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/flail"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/glaive"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/greataxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/greatclub"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/greatsword"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/halberd"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/hand-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/handaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/javelin"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/lance"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/light-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/light-hammer"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/longbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/longsword"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/mace"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/maul"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/morningstar"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/musket"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/pike"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/pistol"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/quarterstaff"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/rapier"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/scimitar"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/shortbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/shortsword"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/sickle"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/sling"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/spear"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/trident"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/war-pick"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/warhammer"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
                                             {
                                                 "is": "mastery",
                                                 "weapon": "srd52:item/battleaxe"
-                                            },
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "is": "choosePicks",
+                                        "slot": "weapon-mastery",
+                                        "picks": [
                                             {
                                                 "is": "mastery",
                                                 "weapon": "srd52:item/blowgun"
@@ -4695,24 +4009,10 @@
                                             {
                                                 "is": "mastery",
                                                 "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
                                             },
                                             {
                                                 "is": "mastery",
                                                 "weapon": "srd52:item/club"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
                                             }
                                         ]
                                     },
@@ -4720,643 +4020,13 @@
                                         "is": "choosePicks",
                                         "slot": "weapon-mastery",
                                         "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/dagger"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/dart"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/flail"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/glaive"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/greataxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/greatclub"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/greatsword"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/halberd"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/hand-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/handaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/javelin"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/lance"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/light-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/light-hammer"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/longbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/longsword"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/mace"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/maul"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/morningstar"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/musket"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/pike"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/pistol"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/quarterstaff"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/rapier"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/scimitar"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/shortbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/shortsword"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/sickle"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/sling"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/spear"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/trident"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/war-pick"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/warhammer"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/whip"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
                                             {
                                                 "is": "mastery",
                                                 "weapon": "srd52:item/blowgun"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/club"
-                                            }
-                                        ]
-                                    },
-                                    {
-                                        "is": "choosePicks",
-                                        "slot": "weapon-mastery",
-                                        "picks": [
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
-                                            },
-                                            {
-                                                "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",
@@ -5370,11 +4040,11 @@
                                         "picks": [
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
+                                                "weapon": "srd52:item/blowgun"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",
@@ -5388,11 +4058,11 @@
                                         "picks": [
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
+                                                "weapon": "srd52:item/blowgun"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",
@@ -5406,11 +4076,11 @@
                                         "picks": [
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
+                                                "weapon": "srd52:item/blowgun"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",
@@ -5424,11 +4094,11 @@
                                         "picks": [
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
+                                                "weapon": "srd52:item/blowgun"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",
@@ -5442,11 +4112,11 @@
                                         "picks": [
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
+                                                "weapon": "srd52:item/blowgun"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",
@@ -5460,11 +4130,11 @@
                                         "picks": [
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
+                                                "weapon": "srd52:item/blowgun"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",
@@ -5478,11 +4148,11 @@
                                         "picks": [
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
+                                                "weapon": "srd52:item/blowgun"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",
@@ -5496,11 +4166,11 @@
                                         "picks": [
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
+                                                "weapon": "srd52:item/blowgun"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",
@@ -5514,11 +4184,11 @@
                                         "picks": [
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
+                                                "weapon": "srd52:item/blowgun"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",
@@ -5532,11 +4202,11 @@
                                         "picks": [
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
+                                                "weapon": "srd52:item/blowgun"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",
@@ -5550,11 +4220,11 @@
                                         "picks": [
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
+                                                "weapon": "srd52:item/blowgun"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",
@@ -5568,11 +4238,11 @@
                                         "picks": [
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
+                                                "weapon": "srd52:item/blowgun"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",
@@ -5586,11 +4256,11 @@
                                         "picks": [
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
+                                                "weapon": "srd52:item/blowgun"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",
@@ -5604,11 +4274,11 @@
                                         "picks": [
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
+                                                "weapon": "srd52:item/blowgun"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",
@@ -5622,11 +4292,11 @@
                                         "picks": [
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
+                                                "weapon": "srd52:item/blowgun"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",
@@ -5640,11 +4310,11 @@
                                         "picks": [
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
+                                                "weapon": "srd52:item/blowgun"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",
@@ -5658,11 +4328,11 @@
                                         "picks": [
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
+                                                "weapon": "srd52:item/blowgun"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",
@@ -5676,11 +4346,11 @@
                                         "picks": [
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
+                                                "weapon": "srd52:item/blowgun"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",
@@ -5694,11 +4364,11 @@
                                         "picks": [
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
+                                                "weapon": "srd52:item/blowgun"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",
@@ -5712,11 +4382,11 @@
                                         "picks": [
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
+                                                "weapon": "srd52:item/blowgun"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",
@@ -5730,11 +4400,11 @@
                                         "picks": [
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
+                                                "weapon": "srd52:item/blowgun"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",
@@ -5748,11 +4418,11 @@
                                         "picks": [
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
+                                                "weapon": "srd52:item/blowgun"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",
@@ -5766,11 +4436,11 @@
                                         "picks": [
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
+                                                "weapon": "srd52:item/blowgun"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",
@@ -5784,11 +4454,11 @@
                                         "picks": [
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
+                                                "weapon": "srd52:item/blowgun"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",
@@ -5802,11 +4472,11 @@
                                         "picks": [
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
+                                                "weapon": "srd52:item/blowgun"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",
@@ -5820,11 +4490,11 @@
                                         "picks": [
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
+                                                "weapon": "srd52:item/blowgun"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",
@@ -5838,11 +4508,11 @@
                                         "picks": [
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
+                                                "weapon": "srd52:item/blowgun"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",
@@ -5856,11 +4526,11 @@
                                         "picks": [
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
+                                                "weapon": "srd52:item/blowgun"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",
@@ -5874,11 +4544,11 @@
                                         "picks": [
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
+                                                "weapon": "srd52:item/blowgun"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",
@@ -5892,11 +4562,11 @@
                                         "picks": [
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
+                                                "weapon": "srd52:item/blowgun"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",
@@ -5910,11 +4580,11 @@
                                         "picks": [
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
+                                                "weapon": "srd52:item/blowgun"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",
@@ -5928,11 +4598,11 @@
                                         "picks": [
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/battleaxe"
+                                                "weapon": "srd52:item/blowgun"
                                             },
                                             {
                                                 "is": "mastery",
-                                                "weapon": "srd52:item/heavy-crossbow"
+                                                "weapon": "srd52:item/whip"
                                             },
                                             {
                                                 "is": "mastery",

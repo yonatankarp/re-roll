@@ -37,10 +37,10 @@ class Sheet internal constructor(
     val originPicks: Map<String, List<OriginPick>> = originPicks.mapValues { (_, taken) -> taken.toList() }
 
     /** What each choice offered at its first pick, by its key: what each of its picks could be instead. */
-    internal val offers: Map<String, List<Pick>> = offers.mapValues { (_, offered) -> offered.toList() }
+    val offers: Map<String, List<Pick>> = offers.mapValues { (_, offered) -> offered.toList() }
 
     /** What each origin choice offered at its first pick, by its key. */
-    internal val originOffers: Map<String, List<OriginPick>> = originOffers.mapValues { (_, offered) -> offered.toList() }
+    val originOffers: Map<String, List<OriginPick>> = originOffers.mapValues { (_, offered) -> offered.toList() }
 
     /** The picks as the build takes them, one answer each, in the order asked. */
     internal val answers: List<CharacterBuild.Answer> = answers.toList()

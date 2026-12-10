@@ -34,7 +34,15 @@ classDiagram
         +title: String
     }
     class `SmallPrint` {
+        +action(id: KnownAction.Id) String?
+        +drink(potion: ContentId) String
+        +numbers(effect: Feature.Activation.Effect) String
         +of(choice: TurnChoice) String?
+        +spell(spell: Spell) String
+        +story(spell: ContentId) String
+        +summary(effect: Feature.Activation.Effect) String
+        +summary(id: KnownAction.Id) String
+        +summary(spell: Spell) String
     }
     class `TurnWords` {
         +of(choice: TurnChoice) String

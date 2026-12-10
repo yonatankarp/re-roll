@@ -25,12 +25,12 @@ class DndBlackBoxPartsTest {
     }
 
     // - Favored Enemy (the D&D track's, D30j's known gap): the recorded ranger casts Hunter's Mark with its free use
-    //   ("Sera uses favored enemy."), where here it spends a level 1 slot (bot-0) or attacks (smart-normal-bot-1).
-    // - The ready hero's species (the D&D track's): recommended a Dragonborn here where the recorded one is a Goliath or
-    //   a Tiefling.
+    //   ("Sera uses favored enemy."), where here it spends a level 1 slot (bot-0, random-normal-bot-21) or attacks
+    //   (smart-normal-bot-1).
     // - Companion tactics (the D&D track's): the recorded bard companion spends a level 1 slot where here it shoots its
-    //   Light Crossbow (random-hard-bot-45); the recorded barbarian companion shoots its Heavy Crossbow at the chief in
-    //   half cover (AC 17) where here it swings its Battleaxe (AC 15) (map-move, save-load-in-combat).
+    //   Light Crossbow (random-hard-bot-45); the recorded barbarian companion shoots its Heavy Crossbow at a foe in
+    //   half cover (AC 17) where here it swings its Battleaxe (AC 15) (map-move, save-load-in-combat,
+    //   random-normal-bot-2).
     // - S10: the short rest the recorded scene offers.
     // The haunted house's clues found are told, so its cases' logs agree to their last step.
     @Test
@@ -42,9 +42,9 @@ class DndBlackBoxPartsTest {
             "goblin-ambush/smart-hard-bot-0" to (6 to 10), // Favored Enemy
             "goblin-ambush/smart-normal-bot-1" to (6 to 0), // Favored Enemy
             "goblin-ambush/random-story-bot-1" to null,
-            "goblin-ambush/random-normal-bot-2" to (2 to 0), // the ready hero's species
+            "goblin-ambush/random-normal-bot-2" to (8 to 8), // companion tactics
             "goblin-ambush/random-hard-bot-45" to (4 to 0), // companion tactics
-            "goblin-ambush/random-normal-bot-21" to (2 to 0), // the ready hero's species
+            "goblin-ambush/random-normal-bot-21" to (3 to 2), // Favored Enemy
             "goblin-ambush/answer-forms" to null,
             "goblin-ambush/not-a-choice" to null,
             "goblin-ambush/map-move" to (5 to 14), // companion tactics
@@ -52,7 +52,7 @@ class DndBlackBoxPartsTest {
             "goblin-ambush/rest-and-sheet" to (2 to 0), // S10
             "haunted-house/smart-normal-bot-0" to null,
             "haunted-house/random-story-bot-1" to null,
-            "haunted-house/random-hard-bot-2" to (2 to 0), // the ready hero's species
+            "haunted-house/random-hard-bot-2" to null,
             "haunted-house/restart" to null,
         )
 
@@ -78,10 +78,14 @@ class DndBlackBoxPartsTest {
     // The rests offered aside (S10):
     // - Light and Ready (D32 and D31, the D&D track's): the recorded first turn offers Light and holding an attack, which
     //   do nothing here and are not offered.
-    // - A feature's small print (dnd-view's, U10a): the recorded small print of a feature is "No roll needed.", where
-    //   here its rules text follows (random-normal-bot-2, map-move, save-load-in-combat, with Ready and Shove).
-    // - The ready bard's spells (the D&D track's, with its species): Vicious Mockery and Starry Wisp recorded, Cure
-    //   Wounds and Healing Word here (random-normal-bot-21).
+    // - A feature's text (D29d's deliberate difference): the recorded small print of a feature is "No roll needed.",
+    //   where here its rules text follows (random-normal-bot-2, map-move, save-load-in-combat, with Ready and Shove).
+    // - A Goliath's Cloud's Jaunt (the D&D track's, a species trait, D44): offered on the recorded first turn, not played here
+    //   (random-normal-bot-2, with Ready).
+    // - A healing spell's higher slot (D29d's deliberate difference, a fixed bug): "adds 2d8 damage" recorded, "adds 2d8
+    //   healing" here (random-normal-bot-21, with Ready and Bardic Inspiration).
+    // - Bardic Inspiration (the D&D track's): not played here, so not offered, and its "No roll needed." not shown with
+    //   it (random-normal-bot-21).
     // - After the log differs (random-hard-bot-45).
     @Test
     fun `every dnd case shows its recorded small print up to the step it waits at`() {
@@ -92,13 +96,13 @@ class DndBlackBoxPartsTest {
             "goblin-ambush/smart-hard-bot-0" to 3, // Light and Ready
             "goblin-ambush/smart-normal-bot-1" to 4, // Light and Ready
             "goblin-ambush/random-story-bot-1" to null,
-            "goblin-ambush/random-normal-bot-2" to 5, // Ready, a feature's small print
+            "goblin-ambush/random-normal-bot-2" to 5, // Ready, a feature's text, Cloud's Jaunt
             "goblin-ambush/random-hard-bot-45" to 4, // after the log differs
-            "goblin-ambush/random-normal-bot-21" to 3, // the ready bard's spells
+            "goblin-ambush/random-normal-bot-21" to 3, // Ready, a healing spell's higher slot, Bardic Inspiration
             "goblin-ambush/answer-forms" to null,
             "goblin-ambush/not-a-choice" to null,
-            "goblin-ambush/map-move" to 5, // Ready and Shove, a feature's small print
-            "goblin-ambush/save-load-in-combat" to 5, // Ready and Shove, a feature's small print
+            "goblin-ambush/map-move" to 5, // Ready and Shove, a feature's text
+            "goblin-ambush/save-load-in-combat" to 5, // Ready and Shove, a feature's text
             "goblin-ambush/rest-and-sheet" to null,
             "haunted-house/smart-normal-bot-0" to null,
             "haunted-house/random-story-bot-1" to null,
@@ -114,7 +118,6 @@ class DndBlackBoxPartsTest {
     }
 
     // - Unarmored Defense (the D&D track's, owed since D9a): a monk companion's Armor Class is 13 here, 15 recorded.
-    // - The ready hero's species, on its sheet.
     // - Favored Enemy: the recorded ranger concentrating on Hunter's Mark (smart-normal-bot-1).
     // - After the log differs: Hit Points (smart-story-bot-0, smart-normal-bot-0), a level 2 wizard's Armor Class
     //   (smart-hard-bot-0), a companion stable or dying (random-hard-bot-45).
@@ -127,9 +130,9 @@ class DndBlackBoxPartsTest {
             "goblin-ambush/smart-hard-bot-0" to 17, // after the log differs
             "goblin-ambush/smart-normal-bot-1" to 6, // Favored Enemy
             "goblin-ambush/random-story-bot-1" to null,
-            "goblin-ambush/random-normal-bot-2" to 2, // the ready hero's species, Unarmored Defense
+            "goblin-ambush/random-normal-bot-2" to 2, // Unarmored Defense
             "goblin-ambush/random-hard-bot-45" to 5, // after the log differs
-            "goblin-ambush/random-normal-bot-21" to 2, // the ready hero's species
+            "goblin-ambush/random-normal-bot-21" to null,
             "goblin-ambush/answer-forms" to 1, // Unarmored Defense
             "goblin-ambush/not-a-choice" to 4, // Unarmored Defense
             "goblin-ambush/map-move" to 1, // Unarmored Defense
@@ -137,7 +140,7 @@ class DndBlackBoxPartsTest {
             "goblin-ambush/rest-and-sheet" to 1, // Unarmored Defense
             "haunted-house/smart-normal-bot-0" to null,
             "haunted-house/random-story-bot-1" to null,
-            "haunted-house/random-hard-bot-2" to 2, // the ready hero's species, Unarmored Defense
+            "haunted-house/random-hard-bot-2" to 2, // Unarmored Defense
             "haunted-house/restart" to 1, // Unarmored Defense
         )
 
@@ -148,8 +151,7 @@ class DndBlackBoxPartsTest {
         assertEquals(expected, actual)
     }
 
-    // Only the bard who differs from the recorded one in species and spells dies where the recorded hero did not, after
-    // its log and small print differ.
+    // Every hero dies, or lives, as recorded.
     @Test
     fun `every dnd case shows the heros recorded death up to the step it waits at`() {
         // Given
@@ -161,7 +163,7 @@ class DndBlackBoxPartsTest {
             "goblin-ambush/random-story-bot-1" to null,
             "goblin-ambush/random-normal-bot-2" to null,
             "goblin-ambush/random-hard-bot-45" to null,
-            "goblin-ambush/random-normal-bot-21" to 11, // after the log differs
+            "goblin-ambush/random-normal-bot-21" to null,
             "goblin-ambush/answer-forms" to null,
             "goblin-ambush/not-a-choice" to null,
             "goblin-ambush/map-move" to null,

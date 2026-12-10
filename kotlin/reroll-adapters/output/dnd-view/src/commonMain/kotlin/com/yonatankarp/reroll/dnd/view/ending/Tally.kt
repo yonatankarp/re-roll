@@ -1,33 +1,23 @@
-package com.yonatankarp.reroll.installed
+package com.yonatankarp.reroll.dnd.view.ending
 
-import com.yonatankarp.reroll.application.port.output.SystemView
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
-import com.yonatankarp.reroll.dnd.system.DndFrame
-import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.run.log.Telling
 
 /**
- * D&D's [view], shown as it shows its runs, with what it does not show yet beside it: a clue the party found, told as
- * it reads, and what an ending counts, each foe of the party defeated and each level the hero gained, a count of each
- * in words, foes first, one that never happened left out. A member of the party who falls is no foe defeated, and a
+ * What a D&D run's ending counts: each foe of the party defeated and each level the hero gained, a count of each in
+ * words, foes first, one that never happened left out. A member of the party who falls is no foe defeated, and a
  * companion's level is not the hero's.
  */
-// shortcut: the clue's line and the tally are here, beside D&D's view, while another slice fills that view's own
-// module; they move into the view once that slice has landed.
-internal class CompletedDndView(
-    private val view: SystemView<DndState, DndFrame, DndResume, DndEvent>,
-) : SystemView<DndState, DndFrame, DndResume, DndEvent> by view {
-    override fun tally(said: List<Telling.Said<DndState, DndEvent>>): List<String> {
+internal object Tally {
+    fun of(said: List<Telling.Said<DndState, DndEvent>>): List<String> {
         val moments = said.mapNotNull { it.moment() }
         return Moment.entries.mapNotNull { moment -> moments.count { it == moment }.takeIf { it > 0 }?.let(moment::counted) }
     }
-
-    override fun clue(text: String): String = text
 
     // The party is told by its side: in D&D's runs today the party's side holds the hero and the companions and no one
     // else, and no creature changes sides. A creature that joins the party's side mid-run (a summoned or charmed one)

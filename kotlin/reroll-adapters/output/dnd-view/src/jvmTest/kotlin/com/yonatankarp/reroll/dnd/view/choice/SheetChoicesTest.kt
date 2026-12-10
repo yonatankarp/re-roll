@@ -41,10 +41,10 @@ class SheetChoicesTest {
             "method:pointBuy" to "Buy the scores with points",
             "scores:str=14,dex=15,con=13,int=8,wis=12,cha=10" to "Scores: STR 14, DEX 15, CON 13, INT 8, WIS 12, CHA 10",
             "increase:str:2,con:1" to "+2 STR, +1 CON",
-            "pick:skills=animalHandling|perception" to "Take Animal Handling, Perception",
+            "pick:skills=perception|animalHandling" to "Take Perception, Animal Handling",
             "pick:fighting-style=srd52:feat/two-weapon-fighting" to "Take Two-Weapon Fighting",
-            "pick:weapon-mastery=srd52:item/club|srd52:item/heavy-crossbow|srd52:item/blowgun" to
-                "Take Club, Heavy Crossbow, Blowgun",
+            "pick:weapon-mastery=srd52:item/heavy-crossbow|srd52:item/blowgun|srd52:item/club" to
+                "Take Heavy Crossbow, Blowgun, Club",
         )
 
         // When
@@ -88,8 +88,8 @@ class SheetChoicesTest {
     fun `a cleric picks levelled spells with their levels and a way of its divine order by its id, shown by its name`() {
         // Given
         val expected = mapOf(
-            "pick:spells=srd52:spell/shield-of-faith|srd52:spell/healing-word|srd52:spell/guiding-bolt|srd52:spell/bless" to
-                "Take Shield of Faith (level 1), Healing Word (level 1), Guiding Bolt (level 1), Bless (level 1)",
+            "pick:spells=srd52:spell/healing-word|srd52:spell/guiding-bolt|srd52:spell/bless|srd52:spell/shield-of-faith" to
+                "Take Healing Word (level 1), Guiding Bolt (level 1), Bless (level 1), Shield of Faith (level 1)",
             "pick:variant:srd52:feature/divine-order=thaumaturge" to "Take Thaumaturge",
         )
 
