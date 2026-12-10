@@ -5511,9 +5511,9 @@ Saves (the owner's waiver for the Kotlin app before its first release): a `makeH
 list of changes, which this changes, and the every-kind fixtures' hero being made takes the last pick the sheet offers,
 now another. No record's shape changes. Both golden saves, `every-dnd-kind.json` and
 `every-dnd-kind-as-first-saved.json`, are written anew for it, since the fixtures they are compared with build that
-hero from today's sheet; only values differ (27 and 41), the hero's picks in its frames and state and the resume's
-changes. The first golden save no longer holds the bytes first committed, so no test now reads a save written before
-this change; keeping it would need its hero being made frozen in the fixtures as the old sheet offered it. `SPECIES_FOR` lists all twelve classes; the ways-in comparison confirms the ready Barbarian as a
+hero from today's sheet; only the sheet's values differ, the hero's picks in its frames and state and the resume's
+changes. The first golden save keeps its old shape: its two AimArea squares still hold `catches` (`"goblin"` and
+`""`), the last test of a resume's "names none" path, while today's save writes `caught`. `SPECIES_FOR` lists all twelve classes; the ways-in comparison confirms the ready Barbarian as a
 Goliath and the Bard as a Tiefling, which settles U10b's black-box finding of both shown as Dragonborn. Plugin publics
 added for it: `made`, `recommendedPicks`, `firstClass`, `recommendedBackground`, `recommendedIncrease`,
 `Background.increases`, `Sheet.offers` and `originOffers`, `ArmorTraining.types`, `WeaponTraining.categories`.

@@ -3012,14 +3012,14 @@
                                             "x": 4,
                                             "y": 4
                                         },
-                                        "caught": []
+                                        "catches": "goblin"
                                     },
                                     {
                                         "square": {
                                             "x": 5,
                                             "y": 4
                                         },
-                                        "caught": []
+                                        "catches": ""
                                     }
                                 ]
                             }
