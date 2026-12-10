@@ -20,6 +20,34 @@ class RecordedMomentsAwaitedTest {
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
     }
 
+    @Ignore // Waits on what the fight's sheets show that is not played here: Alert's swap and Lay On Hands as actions,
+    // Giant Ancestry, Hunter's Mark, Powerful Build, reading a scroll, and the spells the rules here learn for the story.
+    @Test
+    fun `the party's sheets on the hero's first turn of the fight are shown as recorded in every row`() {
+        // Given
+        val expected = recordedView("sheet-in-a-fight").at("party")
+
+        // When
+        val actual = namedAsRecorded(u8a.waitingOn("dnd5.5e:turn:player").party.recorded())
+
+        // Then
+        assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
+    }
+
+    @Ignore // Waits on attunement (D36) and on changing gear between a scene's choices (S10), besides Alert's swap and
+    // reading a scroll.
+    @Test
+    fun `the hero's own sheet at the camp is shown as recorded in every row`() {
+        // Given
+        val expected = recordedView("camp").at("party").items().first()
+
+        // When
+        val actual = u8a.waitingOn("scene:camp").party.recorded().items().first()
+
+        // Then
+        assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
+    }
+
     @Ignore // Waits on rests taken from a scene (S10): the camp's short rest is not among its decision's options.
     @Test
     fun `the short rest's choices are shown as recorded`() {

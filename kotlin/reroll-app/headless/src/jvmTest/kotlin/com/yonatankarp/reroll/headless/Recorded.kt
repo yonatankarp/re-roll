@@ -113,7 +113,8 @@ private val COMPANIONS = mapOf("companion-1" to "Tobin", "companion-2" to "Bram"
 
 /** [shown] with each companion's id put back to the name the recorded run called it, wherever it is written. */
 internal fun namedAsRecorded(shown: Any?): Any? = when (shown) {
-    is Map<*, *> -> shown.mapValues { (_, value) -> namedAsRecorded(value) }
+    // Whose a sheet is stays an id: only the words on it are named.
+    is Map<*, *> -> shown.mapValues { (key, value) -> if (key == "actor" && "sections" in shown) value else namedAsRecorded(value) }
     is List<*> -> shown.map(::namedAsRecorded)
     is String -> COMPANIONS.entries.fold(shown) { words, (id, name) -> words.replace(id, name) }
     else -> shown

@@ -83,6 +83,12 @@ internal class Keys(private val map: Yaml.Mapping, private val at: String, priva
         null, is Yaml.Mapping, is Yaml.Sequence, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> null
     }
 
+    /** The number written for [key], or null when it holds none. */
+    fun writtenNumber(key: String): Double? = when (val value = map[key]) {
+        is Yaml.Number -> value.value
+        null, is Yaml.Mapping, is Yaml.Sequence, is Yaml.Text, is Yaml.TrueOrFalse, Yaml.Nothing -> null
+    }
+
     /** Whether [key] is written at all. */
     fun has(key: String): Boolean = map[key] != null
 

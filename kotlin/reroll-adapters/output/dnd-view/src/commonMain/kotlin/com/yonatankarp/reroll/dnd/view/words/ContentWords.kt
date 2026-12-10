@@ -20,6 +20,9 @@ interface ContentWords {
     /** The size the species [entry] is written as, such as medium; null when it is no species. */
     fun size(entry: ContentId): String?
 
+    /** What the item [entry] weighs, in pounds; null when its content writes no weight, or it is no item. */
+    fun weight(entry: ContentId): Double?
+
     /** How the spell [entry] is cast, as its content writes it; null when it is no spell. */
     fun casting(entry: ContentId): Casting?
 

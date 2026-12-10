@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.dnd.yaml.hero
 import com.yonatankarp.reroll.dnd.yaml.name
 import com.yonatankarp.reroll.dnd.yaml.size
 import com.yonatankarp.reroll.dnd.yaml.text
+import com.yonatankarp.reroll.dnd.yaml.weight
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.library.Library
 
@@ -47,6 +48,8 @@ internal class LibraryWords(private val library: Library<DndEntry>) : ContentWor
             FeatureEntry.Automation.Partial -> InPlay.Partly
             FeatureEntry.Automation.Text -> InPlay.TextOnly
         }
+
+    override fun weight(entry: ContentId): Double? = library.entry(entry)?.weight
 
     override fun casting(entry: ContentId): ContentWords.Casting? =
         library.entry(entry)?.asSpell?.let { ContentWords.Casting(it.school, it.castingTime, it.range) }

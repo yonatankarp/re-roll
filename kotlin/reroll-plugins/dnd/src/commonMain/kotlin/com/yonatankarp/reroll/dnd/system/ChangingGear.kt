@@ -67,7 +67,7 @@ internal fun Actor.hasGearToPutOn(rulebook: Rulebook): Boolean =
  * the armour or a second of the shield it already has on, which would only change places with it; then, at rest,
  * putting what it has at hand in the pack. After a find, only what was [found] is offered, and only to be put on.
  */
-internal fun Actor.changes(rulebook: Rulebook, found: List<ContentId>?): List<GearChoice.Change> {
+fun Actor.changes(rulebook: Rulebook, found: List<ContentId>?): List<GearChoice.Change> {
     val training = build?.armorTraining
     val atHand = atHand()
     return inventory.items.distinct().filter { found == null || it in found }.flatMap { item ->

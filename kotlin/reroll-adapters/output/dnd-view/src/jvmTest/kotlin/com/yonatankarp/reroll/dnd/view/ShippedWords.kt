@@ -7,8 +7,8 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 
 /**
  * Content that names its entries by [names], its pregens' heroes by [heroes] and gives its entries' rules [texts], how
- * much of each feature is in play ([inPlay]), each species' [sizes] and how each spell is cast ([castings]), each by the
- * entry's id.
+ * much of each feature is in play ([inPlay]), each species' [sizes], how each spell is cast ([castings]) and each item's
+ * [weights], each by the entry's id.
  */
 class WordsOf(
     private val names: Map<String, String>,
@@ -17,6 +17,7 @@ class WordsOf(
     private val inPlay: Map<String, InPlay> = emptyMap(),
     private val sizes: Map<String, String> = emptyMap(),
     private val castings: Map<String, ContentWords.Casting> = emptyMap(),
+    private val weights: Map<String, Double> = emptyMap(),
 ) : ContentWords {
     override fun name(entry: ContentId): String? = names[entry.toString()]
 
@@ -27,6 +28,8 @@ class WordsOf(
     override fun inPlay(entry: ContentId): InPlay? = inPlay[entry.toString()]
 
     override fun size(entry: ContentId): String? = sizes[entry.toString()]
+
+    override fun weight(entry: ContentId): Double? = weights[entry.toString()]
 
     override fun casting(entry: ContentId): ContentWords.Casting? = castings[entry.toString()]
 }
