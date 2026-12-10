@@ -114,7 +114,10 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
         is StorySpell -> Sheet.Row(names.nameOf(spell.id.content), "", print.story(spell.id.content))
     }
 
-    /** What it can do on a turn but cast a spell: its weapons, drinking each potion at hand, its features' uses, then an Unarmed Strike. */
+    /**
+     * What it can do on a turn but cast a spell: its weapons, drinking each potion at hand, its features' uses, each by the
+     * way it is used where a feature has a name for it, "Channel Divinity (Divine Spark, Radiant)", then an Unarmed Strike.
+     */
     private fun actions(actor: Actor, build: CharacterBuild, print: SmallPrint, state: DndState): List<Sheet.Row> {
         val (unarmed, attacks) = actor.knownActions(rulebook).filterNot { it.id.isSpell }
             .partition { it.id == KnownAction.Id.UnarmedStrike }
@@ -122,7 +125,9 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
             Sheet.Row(names.actionOf(actor.id, known.id, state), print.summary(known.id), print.action(known.id))
         }
         val uses = build.features.flatMap { feature ->
-            feature.activations.map { Sheet.Row(feature.name, print.summary(it.effect), print.numbers(it.effect)) }
+            feature.activations.map { use ->
+                Sheet.Row(use.label?.let { "${feature.name} ($it)" } ?: feature.name, print.summary(use.effect), print.numbers(use.effect))
+            }
         }
         val drinks = actor.atHand().distinct().filter { rulebook.item(it)?.healing != null }.map { potion ->
             Sheet.Row("Drink ${names.nameOf(potion)}", "", print.drink(potion))
