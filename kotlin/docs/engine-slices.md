@@ -11574,9 +11574,11 @@ played, sorted by the text of its entry as the contract writes it (`{"kind":…,
 "ended":…}`, its texts quoted and escaped as JSON escapes a quote, a backslash and a control character), so by kind,
 then name, then adventure, then the steps' digits (10 before 9). A save with no card, or a card with no steps, or a
 damaged one, stops the listing with words of its own: the corpus has none, and the old game, which read the save
-itself for what its details lacked, has no counterpart here without replaying it. `delete` deletes the adventure's
-save of that name through `DeleteSave`: deleted, the run is shown as it stands; one the saves could not delete stops
-the command with what they said.
+itself for what its details lacked, has no counterpart here without replaying it. `delete` looks for the adventure's
+save of that name among those `ListSaves` gives, a damaged one too, and refuses one not there as `noSuchSave`, as the
+old recorder did (it looked the save up first and refused "There is no save"); one there it deletes through
+`DeleteSave`: deleted, the run is shown as it stands; one the saves could not delete stops the command with what they
+said.
 
 ### Decisions
 
@@ -11589,7 +11591,9 @@ the command with what they said.
   is visible in the corpus.
 - **A save of another adventure whose id begins with the played one's** was named in the old listing (its path began
   `saves/<adventure>-`); here a name is listed only for the played adventure's own folder. No case has one.
-- **Deleting a save that is not there** is `Gone` here; the old storage's remove would have thrown. No case has one.
+- **Deleting a save that is not there** is `Gone` through `DeleteSave`, which the window's saves screen calls only on
+  a save it lists; the black box looks first and refuses it as `noSuchSave`, as the old recorder did (the validator's
+  oracle, `voracle/del.out`). No case has one.
 - **Save format.** No break: `revisable` is written only when true, `steps` is an optional field of the card file,
   and every save written before reads and is taken up as it was. A save written before and waiting on D&D's sheet
   holds that sheet unmarked, as it was asked, so it is not gone back over from there (`UndoOnDndTest`); the sheet's
@@ -11613,16 +11617,18 @@ the command with what they said.
 - `adapters/output/save-json`: `RevisableDecisionTest` (6: written only when true, read back, false and missing read
   as false, words refused where they stand), `SaveCardsTest` (the steps written after `ended`, one step read, null
   read as none, six texts that are no card).
-- `application/usecase`: `UndoAnswerTest` (8) and `UndoAnswerForgivenTest` (7) over a new test system, heraldry at the
+- `application/usecase`: `UndoAnswerTest` (9) and `UndoAnswerForgivenTest` (7) over a new test system, heraldry at the
   lists (an oath sworn once and for all, a crest and a motto that can be gone back over, the heralds' mercy lenient or
-  strict): every edge of the two rules, the default and an unknown choice, the same die rolled again, walking back to
-  the start, after the ending, after a load, and the lines told again; `SaveCardTest` (the steps of a save and an
+  strict, and a pageant that never forgives, so one forgiving setting is enough): every edge of the two rules, the default and an unknown choice, the same die rolled again, walking back to
+  the start, after the ending, after a load, and the lines told again, each refusal's words; `SaveCardTest` (the steps of a save and an
   autosave).
-- `adapters/input/blackbox`: `ListingTest` (10), `DeletingTest` (3), `AutosavingTest` (6).
+- `adapters/input/blackbox`: `ListingTest` (10, a quote, a backslash and a control character among the names), `DeletingTest` (6: a save not
+  kept, or kept for another adventure, refused as `noSuchSave`; a damaged one deleted), `AutosavingTest` (6).
 - `app/headless`: `UndoOnDndTest` (10: the oracle's walks, the save loaded from files, and a save written before), `BlackBoxCorpusTest`'s
   `saves-listing` played whole.
 
-Mutation pass (one mutant at a time, each module's tests): 13 mutants, all killed: undo allowed at the start; the
+Mutation pass (one mutant at a time, each module's tests): 15 mutants, all killed (two added in the fix round: every
+setting made to forgive where one is enough, and a delete that does not look first): undo allowed at the start; the
 last answer's decision or the waiting one not checked for `revisable`; the forgiving rule alone; a forgiving setting
 read without its default; the card's steps one too many and a count of 0 read; `revisable` always written; a listed
 name kept for an autosave; the listing unsorted; no autosave in the black box; and D&D's choice of character, its

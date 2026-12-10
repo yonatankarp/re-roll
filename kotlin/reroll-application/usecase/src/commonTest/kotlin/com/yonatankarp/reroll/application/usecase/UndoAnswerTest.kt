@@ -122,4 +122,16 @@ class UndoAnswerTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `each refusal is told in the game's words`() {
+        // Given
+        val expected = listOf("There is no choice to undo.", "This difficulty doesn't allow undoing a choice.")
+
+        // When
+        val actual = listOf(Undone.Reason.NothingToUndo, Undone.Reason.NotAllowed).map { it.said }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

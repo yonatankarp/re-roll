@@ -132,9 +132,14 @@ class BlackBox(
         return Played.Shown(session.screen(emptyList()), null, saves.sortedBy { it.written() })
     }
 
-    private fun Playing.delete(name: String): Played = when (val deleted = deleteSave(SaveName(session.adventure, name))) {
-        Deleted.Gone -> taken(emptyList())
-        is Deleted.NotDeleted -> Played.Stopped(deleted.said)
+    // A save is looked for among those kept, damaged ones too, before it is deleted: one not there is refused.
+    private fun Playing.delete(name: String): Played {
+        val saved = SaveName(session.adventure, name)
+        if (listSaves().none { it.name == saved }) return refused(Refusal.NoSuchSave)
+        return when (val deleted = deleteSave(saved)) {
+            Deleted.Gone -> taken(emptyList())
+            is Deleted.NotDeleted -> Played.Stopped(deleted.said)
+        }
     }
 
     // A run the game keeps as it is played; one it could not keep plays on all the same.

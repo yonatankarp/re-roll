@@ -84,14 +84,15 @@ class ListingTest {
         assertEquals(expected, actual)
     }
 
-    // A quote is written after a backslash, which comes after the hash; a control character is written as a code.
+    // A quote and a backslash are written after a backslash, which comes after the hash, the quote before the backslash;
+    // a control character is written as a code.
     @Test
     fun `names are in the order of their names as written in quotes`() {
         // Given
-        val expected = listOf("a!", "a#b", "a\"b", "a\u0001")
+        val expected = listOf("a!", "a#b", "a\"b", "a\\!", "a\u0001")
 
         // When
-        val actual = namesListed(aKeptSave("a\u0001"), aKeptSave("a\"b"), aKeptSave("a#b"), aKeptSave("a!"))
+        val actual = namesListed(aKeptSave("a\u0001"), aKeptSave("a\\!"), aKeptSave("a\"b"), aKeptSave("a#b"), aKeptSave("a!"))
 
         // Then
         assertEquals(expected, actual)

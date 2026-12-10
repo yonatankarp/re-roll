@@ -30,6 +30,13 @@ private val THE_MERCY = SystemSetting(
     forgiving = setOf(Option.Id("lenient")),
 )
 
+/** How grand the heralds' pageant is, plain unless chosen: no pageant lets a knight take back a choice. */
+private val THE_PAGEANT = SystemSetting(
+    SystemSetting.Id("pageant"), "Pageant",
+    listOf(Option(Option.Id("grand"), "Grand"), Option(Option.Id("plain"), "Plain")),
+    Option.Id("plain"),
+)
+
 /**
  * What a knight is asked before the lists, in order: an oath, sworn once and for all, then a crest and a motto, steps
  * of making the knight's arms that can be gone back over.
@@ -63,7 +70,7 @@ internal data class Asked(val bearing: Bearing) : Resume<Bear> {
 internal object Heraldry : GameSystem<Arms, Nothing, Nothing, Bear, Nothing, Nothing, Borne, Asked>(
     SystemDefinition(
         PluginId.of("heraldry"), Version.of("1.0.0"), CaretRange.of("^1"),
-        Outcomes(listOf(Outcomes.Key("hailed")), emptyMap()), emptyMap(), listOf(THE_MERCY),
+        Outcomes(listOf(Outcomes.Key("hailed")), emptyMap()), emptyMap(), listOf(THE_MERCY, THE_PAGEANT),
     ),
 ) {
     override fun createRun(setup: RunSetup) = Arms(emptyList())
