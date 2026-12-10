@@ -557,7 +557,11 @@
                                     },
                                     "heroicInspiration": true,
                                     "concentratingOn": "bless",
-                                    "pregen": "srd52:pregen/cleric"
+                                    "pregen": "srd52:pregen/cleric",
+                                    "attuned": [
+                                        "srd52:item/ring-of-protection",
+                                        "srd52:item/cloak-of-protection"
+                                    ]
                                 },
                                 {
                                     "id": "ally",
@@ -2528,6 +2532,28 @@
                     "kind": "framePushed",
                     "frame": {
                         "kind": "dnd5.5e:keepPlace"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:attune",
+                        "item": "srd52:item/ring-of-protection",
+                        "step": {
+                            "is": "gearAtRest",
+                            "step": 1
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:unattune",
+                        "item": "srd52:item/ring-of-protection",
+                        "step": {
+                            "is": "gearAtRest",
+                            "step": 2
+                        }
                     }
                 },
                 {
@@ -5108,6 +5134,42 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-28",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:gearChoice",
+                                "step": {
+                                    "is": "gearAtRest",
+                                    "step": 1
+                                },
+                                "changes": [
+                                    {
+                                        "is": "attune",
+                                        "item": "srd52:item/ring-of-protection",
+                                        "name": "Ring of Protection"
+                                    },
+                                    {
+                                        "is": "unattune",
+                                        "item": "srd52:item/cloak-of-protection",
+                                        "name": "Cloak of Protection"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "applyEffects",
                         "effects": [
                             {
@@ -5234,6 +5296,38 @@
                             {
                                 "kind": "dnd5.5e:drink",
                                 "potion": "srd52:item/potion-of-healing"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "applyEffects",
+                        "effects": [
+                            {
+                                "kind": "dnd5.5e:changeGear",
+                                "change": {
+                                    "is": "attune",
+                                    "item": "srd52:item/ring-of-protection",
+                                    "name": "Ring of Protection"
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "applyEffects",
+                        "effects": [
+                            {
+                                "kind": "dnd5.5e:changeGear",
+                                "change": {
+                                    "is": "stow",
+                                    "item": "srd52:item/shield",
+                                    "name": "Shield"
+                                }
                             }
                         ]
                     }
@@ -5856,6 +5950,17 @@
                             "critical": true
                         }
                     }
+                },
+                {
+                    "kind": "dnd5.5e:gearChanged",
+                    "actor": "player",
+                    "stowed": [
+                        "srd52:item/shield"
+                    ],
+                    "attuned": [
+                        "srd52:item/ring-of-protection",
+                        "srd52:item/cloak-of-protection"
+                    ]
                 },
                 {
                     "kind": "dnd5.5e:characterAdvanced",

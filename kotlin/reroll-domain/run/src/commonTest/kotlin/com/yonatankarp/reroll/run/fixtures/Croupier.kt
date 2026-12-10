@@ -19,7 +19,9 @@ import com.yonatankarp.reroll.kernel.event.SystemEvent
 import com.yonatankarp.reroll.kernel.frame.SystemFrame
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.GameSystem
+import com.yonatankarp.reroll.kernel.system.RestOption
 import com.yonatankarp.reroll.kernel.system.RunSetup
+import com.yonatankarp.reroll.kernel.system.SceneAction
 import com.yonatankarp.reroll.kernel.system.SystemDefinition
 import com.yonatankarp.reroll.kernel.system.SystemResult
 import com.yonatankarp.reroll.kernel.system.SystemState
@@ -78,8 +80,9 @@ internal data class Asked(val predicate: HasLuck, val tally: Tally)
  * A rule system for the run's tests that plays d6's checks, encounters, effects and predicates by a script. Handed
  * an effect or an encounter it rolls one d6, and handed a check two, and it makes the call it was given for that:
  * [onEffect], [onCheck] (which comes out as [checksComeOut]) or [onStart]. A deal makes the call it holds. Luck is
- * what it has marked, and once it has marked [asksFrom] times it asks the player to cash in. It remembers all it was
- * handed.
+ * what it has marked, and once it has marked [asksFrom] times it asks the player to cash in. Between a scene's choices
+ * it offers its [restsOffered] and its [actionsOffered], and as a scene is entered it tells [onEntered]. It remembers
+ * all it was handed.
  */
 internal class Croupier(
     private val onEffect: Call = Call(),
@@ -87,6 +90,9 @@ internal class Croupier(
     private val onCheck: Call = Call(),
     private val checksComeOut: Outcomes.Key = Outcomes.Key("hit"),
     private val asksFrom: Int? = null,
+    private val restsOffered: List<RestOption<GainLuck>> = emptyList(),
+    private val actionsOffered: List<SceneAction<GainLuck>> = emptyList(),
+    private val onEntered: List<Marked> = emptyList(),
 ) : GameSystem<Tally, D6Check, D6Encounter, CroupierFrame, GainLuck, HasLuck, Marked, Raise>(
     SystemDefinition(
         PluginId.of("croupier"), Version.of("1.0.0"), CaretRange.of("^1"), D6System.definition.outcomes, emptyMap(),
@@ -152,4 +158,18 @@ internal class Croupier(
 
     override fun decidePolicy(decision: Decision<CroupierFrame, Raise>, state: Tally, dice: Dice): Option.Id =
         decision.options.first().id
+
+    override fun rests(state: Tally): List<RestOption<GainLuck>> = restsOffered
+
+    override fun sceneActions(state: Tally): List<SceneAction<GainLuck>> = actionsOffered
+
+    private val enteredWith = mutableListOf<Tally>()
+
+    /** The run's marks each time a scene was entered, in turn. */
+    val scenesEntered: List<Tally> get() = enteredWith.toList()
+
+    override fun sceneEntered(state: Tally): List<Marked> {
+        enteredWith += state
+        return onEntered
+    }
 }

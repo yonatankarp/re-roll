@@ -184,15 +184,24 @@ private val RESUMES_FIRST_SAVED: List<DndResume> = listOf(
     MissedAttack(PLAYER, KnownAction.Id.Cast(GUIDING_BOLT.id), THE_GOBLIN, withoutModifier = true, slot = FIRST_LEVEL),
 )
 
+/** Gear at rest offering to attune to one magic item and to end the attunement to another, asked since the first golden save. */
+private val ATTUNING = GearChoice(
+    DndFrame.GearAtRest(1),
+    listOf(
+        GearChoice.Change.Attune(srdItem("ring-of-protection"), "Ring of Protection"),
+        GearChoice.Change.Unattune(srdItem("cloak-of-protection"), "Cloak of Protection"),
+    ),
+)
+
 /** A turn offering to extend what a feature left, asked since the first golden save. */
 private val EXTENDING = TurnOf(PLAYER, listOf(TurnChoice.Extend(PLAYER, SECOND_WIND.id, 1, "Second Wind"), TurnChoice.Pass))
 
 /** Every question the rules ask, then those added since the first golden save, and every alternative one holds. */
 val EVERY_RESUME: List<DndResume> =
-    RESUMES_FIRST_SAVED + InitiativeSwap(PLAYER, listOf(THE_ROGUE, THE_GOBLIN)) + RESUMES_ASKED_SINCE + EXTENDING
+    RESUMES_FIRST_SAVED + InitiativeSwap(PLAYER, listOf(THE_ROGUE, THE_GOBLIN)) + RESUMES_ASKED_SINCE + EXTENDING + ATTUNING
 
-/** Every effect a story can make the rules do, and every alternative one holds. */
-val EVERY_EFFECT_OF_A_STORY: List<DndEffect> = listOf(
+/** Every effect a story could make the rules do when the first golden save was written. */
+val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(
     DndEffect.GrantInspiration,
     DndEffect.Treasure(Coins.of(1000), listOf(srdItem("rope")), Coins.of(15000)),
     DndEffect.SpendGold(Coins.of(500)),
@@ -203,6 +212,12 @@ val EVERY_EFFECT_OF_A_STORY: List<DndEffect> = listOf(
     DndEffect.AwardXp(150),
     DndEffect.LevelUp,
     DndEffect.Drink(srdItem("potion-of-healing")),
+)
+
+/** Every effect a story can make the rules do, then those added since the first golden save: a change of gear. */
+val EVERY_EFFECT_OF_A_STORY: List<DndEffect> = EVERY_EFFECT_AS_FIRST_SAVED + listOf(
+    DndEffect.ChangeGear(GearChoice.Change.Attune(srdItem("ring-of-protection"), "Ring of Protection")),
+    DndEffect.ChangeGear(GearChoice.Change.Stow(srdItem("shield"), "Shield")),
 )
 
 /** Every question as the first golden save held them, when an area's squares kept only words for whom they caught. */

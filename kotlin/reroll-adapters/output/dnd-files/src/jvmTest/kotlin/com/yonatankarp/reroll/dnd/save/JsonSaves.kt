@@ -22,7 +22,7 @@ val EVERY_KIND_AS_JSON: String = theResource("/every-dnd-kind.json")
  * Reaction's spell and the pregen chosen, a creature its pregen, and an aimed area's squares whom they caught.
  */
 val EVERY_KIND_AS_FIRST_SAVED: DndSave = aSaveHolding(
-    EVERY_STATE_AS_FIRST_SAVED, EVERY_FRAME_AS_FIRST_SAVED, EVERY_RESUME_AS_FIRST_SAVED, EVERY_EFFECT_OF_A_STORY, EVERY_EVENT_AS_FIRST_SAVED,
+    EVERY_STATE_AS_FIRST_SAVED, EVERY_FRAME_AS_FIRST_SAVED, EVERY_RESUME_AS_FIRST_SAVED, EVERY_EFFECT_AS_FIRST_SAVED, EVERY_EVENT_AS_FIRST_SAVED,
 )
 
 /** The first golden save, kept as it was committed. */
