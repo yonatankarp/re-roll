@@ -13,6 +13,10 @@ classDiagram
         Leather
         +border(scheme: Scheme) Color
         +border: Color
+        +borderWidth: Dp
+        +least: Dp
+        +lit(scheme: Scheme) Color
+        +lit: Color
         +pressed(scheme: Scheme) Color
         +pressed: Color
         +rest(scheme: Scheme) Color
@@ -30,57 +34,114 @@ classDiagram
         +read()$ Faces
         +title: FontFamily
     }
+    class `Glyph` {
+        <<enum>>
+        Check
+        Fleuron
+        +vector: ImageVector
+    }
     class `Scheme` {
         +Dark: Scheme$
         +Light: Scheme$
         +accent: Color
         +accentInk: Color
-        +accentPressed: Color
-        +age: Color
+        +band: Color
         +brass: Color
+        +brassDeep: Color
+        +cardEdge: Color
+        +cover: Color
+        +coverDeep: Color
         +edge: Color
+        +fill: Color
+        +fillEdge: Color
+        +fillPressed: Color
+        +focus: Color
+        +focusDark: Color
+        +gilt: Color
+        +giltDeep: Color
+        +giltLight: Color
         +glow: Color
         +gold: Color
+        +gutter: Color
         +ink: Color
+        +label: Color
         +leather: Color
-        +leatherGold: Color
+        +leatherDeep: Color
         +leatherInk: Color
         +leatherPressed: Color
+        +leatherRaised: Color
+        +leatherRing: Color
         +muted: Color
+        +pageCentre: Color
+        +pageDeep: Color
         +panel: Color
         +parchment: Color
-        +pressed: Color
-        +sheen: Color
+        +shade: Color
+        +stitch: Color
+        +success: Color
+        +table: Color
+        +tableLit: Color
+        +tooling: Color
+        +toolingLip: Color
+        +vellum: Color
+        +wash: Color
+        +wax: Color
+        +waxDeep: Color
+        +waxLight: Color
     }
     class `Sizes` {
         <<object>>
         +apart: Dp
         +banner: Dp
+        +bar: Dp
+        +bookFoot: Dp
+        +bookSide: Dp
+        +bookTop: Dp
+        +button: Dp
         +capGap: Dp
         +cardLift: Dp
+        +choice: Dp
         +coin: Dp
         +column: Dp
-        +coverHeight: Dp
-        +coverWidth: Dp
+        +control: Dp
+        +cover: Dp
         +drawer: Dp
-        +drawerLift: Dp
         +fingertip: Dp
+        +fleuronHeight: Dp
+        +fleuronWidth: Dp
+        +float: Dp
+        +giltEdge: Dp
+        +gutterFold: Dp
+        +gutterShade: Dp
+        +icon: Dp
         +leastBanner: Dp
+        +lift: Dp
         +line: Dp
         +margin: Dp
+        +medallion: Dp
+        +moulding: Dp
         +near: Dp
         +number: Dp
-        +page: Dp
+        +pagePad: Dp
+        +pageStack: Dp
+        +phoneBar: Dp
+        +phoneMargin: Dp
         +readingRoom: TextUnit
         +ring: Dp
+        +ringGap: Dp
         +rise: Dp
         +rule: Dp
         +sceneHeight: Dp
         +sceneWidth: Dp
+        +seal: Dp
         +sheetFoot: Dp
+        +smallMedallion: Dp
         +stepperValue: Dp
+        +stitch: Dp
+        +stitchGap: Dp
         +tabletBanner: Dp
-        +thumbHeight: Dp
         +thumbWidth: Dp
+        +tooling: Dp
+        +wide: Dp
     }
 ```

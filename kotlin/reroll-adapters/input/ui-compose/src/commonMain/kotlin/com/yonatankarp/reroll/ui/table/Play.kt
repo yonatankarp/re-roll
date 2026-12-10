@@ -7,17 +7,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -38,11 +37,14 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Creation
+import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.creation.ChoiceDetails
 import com.yonatankarp.reroll.ui.creation.CreationStep
@@ -54,7 +56,11 @@ import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.frame.holdsTheKeyboard
 import com.yonatankarp.reroll.ui.look.BookButton
 import com.yonatankarp.reroll.ui.look.ButtonLook
-import com.yonatankarp.reroll.ui.look.Heading
+import com.yonatankarp.reroll.ui.look.Book
+import com.yonatankarp.reroll.ui.look.Display
+import com.yonatankarp.reroll.ui.look.Divider
+import com.yonatankarp.reroll.ui.look.Glyph
+import com.yonatankarp.reroll.ui.look.Medallion
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.moment.LevelUp
@@ -134,22 +140,27 @@ fun Play(
         contentAlignment = Alignment.TopCenter,
     ) {
         when (width) {
-            WidthClass.Desktop -> Row(Modifier.widthIn(max = Sizes.page).fillMaxHeight().padding(Sizes.margin)) {
-                // An ending's title heads the right page, so the painting's caption is the scene's only while it goes on. A
-                // hero being made takes the left page while it is.
-                when (val hero = page?.making?.hero) {
-                    null -> LeftPage(screen, page?.takeIf { it.closing == null }?.title, Modifier.weight(1f).fillMaxHeight())
-                    else -> Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState())) { HeroCard(hero) }
-                }
-                VerticalDivider(Modifier.padding(horizontal = Sizes.margin), thickness = Sizes.rule, color = Palette.gold)
-                Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(Sizes.margin), content = leafContent)
-            }
+            WidthClass.Desktop -> Book(
+                // A hero being made takes the left page while it is; else the painting, with the party under it.
+                left = {
+                    when (val hero = page?.making?.hero) {
+                        null -> {
+                            LeftPage(screen, Modifier.weight(1f).fillMaxWidth())
+                            page?.party?.takeIf { it.isNotEmpty() }?.let { PartyRow(it, Modifier.padding(top = Sizes.wide)) }
+                        }
+                        else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { HeroCard(hero) }
+                    }
+                },
+                right = { Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Sizes.margin), content = leafContent) },
+            )
             WidthClass.Tablet, WidthClass.Phone -> BoxWithConstraints(Modifier.fillMaxSize()) {
                 // A short window keeps the page its room to read and choose in: the band gives up what the page needs,
                 // and is left out when too little of it is left to show.
                 val band = minOf(width.banner, maxHeight - with(LocalDensity.current) { Sizes.readingRoom.toDp() })
                 Column(Modifier.fillMaxSize()) {
-                    if (band >= Sizes.leastBanner) Painting(screen, Modifier.fillMaxWidth().height(band))
+                    if (band >= Sizes.leastBanner) {
+                        Painting(screen, Modifier.padding(start = Sizes.margin, top = Sizes.near, end = Sizes.margin).fillMaxWidth().height(band))
+                    }
                     Column(
                         Modifier.weight(1f).fillMaxWidth().padding(Sizes.margin),
                         verticalArrangement = Arrangement.spacedBy(Sizes.margin),
@@ -218,25 +229,41 @@ private fun ColumnScope.Leaf(
             BookButton("Restart", intents::restart, description = "Start the adventure again")
         }
     }
+    // On a desktop or a tablet the adventure's title runs at the head of the page, as a book's does, beside the page's
+    // buttons, and under them the page's own title: the scene's while the story goes on, the ending's once it has
+    // ended, over a fleuron on a desktop. A phone, short of room, heads its page with the page's title alone, or the
+    // adventure's where the page has none, its buttons under it.
+    val phone = width == WidthClass.Phone
+    val closing = page?.closing
+    val title = closing?.title ?: page?.title
+    val told = if (closing != null) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier
     when (width) {
         // At the largest text a phone's four buttons wrap rather than break their words.
         WidthClass.Phone -> {
-            Heading(screen.adventure.title)
+            Display(title ?: screen.adventure.title, phone, told)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalArrangement = Arrangement.spacedBy(Sizes.near)) { buttons() }
         }
-        WidthClass.Tablet, WidthClass.Desktop -> Row(
-            Modifier.fillMaxWidth().then(heading),
-            horizontalArrangement = Arrangement.spacedBy(Sizes.near),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Heading(screen.adventure.title, Modifier.weight(1f))
-            buttons()
+        WidthClass.Tablet, WidthClass.Desktop -> {
+            Row(
+                Modifier.fillMaxWidth().then(heading),
+                horizontalArrangement = Arrangement.spacedBy(Sizes.near),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RunningHead(screen.adventure.title, Modifier.weight(1f))
+                buttons()
+            }
+            title?.let {
+                Column {
+                    Display(it, phone, told)
+                    if (width == WidthClass.Desktop) Divider(Modifier.padding(top = Sizes.apart))
+                }
+            }
         }
     }
     // A save that failed is told at once, as an error, in plain words, with what the store said under its details.
     when (val note = screen.note) {
         null -> Unit
-        PlayScreen.Note.Saved -> SaveNote("✓ Saved")
+        PlayScreen.Note.Saved -> SaveNote("Saved")
         is PlayScreen.Note.NotSaved -> NoticeLine(Notice(NOT_SAVED, listOf(note.why)))
         is PlayScreen.Note.AutosaveFailed -> NoticeLine(Notice(AUTOSAVE_FAILED, listOf(note.why)))
     }
@@ -249,10 +276,10 @@ private fun ColumnScope.Leaf(
         is PlayScreen.Run.Playing -> if (page != null) {
             StoryAndChoices(
                 Modifier.weight(1f).fillMaxWidth().then(turning),
-                story = { StoryLines(page.lines, Modifier.verticalScroll(rememberScrollState())) },
+                story = { StoryLines(page.lines, phone, Modifier.verticalScroll(rememberScrollState())) },
                 refusal = {
                     screen.refusal?.let {
-                        Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Palette.accent, style = MaterialTheme.typography.bodyLarge)
+                        Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Palette.accent, style = MaterialTheme.typography.titleSmall)
                     }
                 },
                 choices = {
@@ -315,16 +342,49 @@ private fun StoryAndChoices(
     }
 }
 
-/** How the story ended, then Play again, the button to prefer, and the way back to the menu. */
+/**
+ * How the story ended, under the ending's title at the head of the page: the line that says more where there is one,
+ * what the run's moments added up to, then Play again, the button to prefer, and the way back to the menu.
+ */
 @Composable
 private fun Ending(closing: Closing, onPlayAgain: () -> Unit, onMenu: () -> Unit) {
     Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
-        Heading(closing.title)
-        closing.text?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+        closing.text?.let { Text(it, style = MaterialTheme.typography.displayLarge) }
+        closing.tally?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near)) {
+    Row(Modifier.padding(top = Sizes.near), horizontalArrangement = Arrangement.spacedBy(Sizes.margin)) {
         BookButton("Play again", onPlayAgain, look = ButtonLook.Filled)
         BookButton("Back to the menu", onMenu)
+    }
+}
+
+/** The adventure's title at the head of the page, in small capitals, as a book's running head. */
+@Composable
+private fun RunningHead(title: String, modifier: Modifier = Modifier) {
+    Text(title, modifier, style = MaterialTheme.typography.titleSmall, color = Palette.label)
+}
+
+/**
+ * Who travels, under the plate: each of the [party] as a medallion, with their name and the first figure their sheet
+ * keeps in view beside it, such as hit points; each read out as one, its figure by its label.
+ */
+@Composable
+private fun PartyRow(party: List<Sheet>, modifier: Modifier = Modifier) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Sizes.pagePad, Alignment.CenterHorizontally)) {
+        party.forEach { member ->
+            val figure = member.summary.firstOrNull()
+            Row(
+                Modifier.clearAndSetSemantics { contentDescription = listOfNotNull(member.title, figure?.let { "${it.label} ${it.value}" }).joinToString(", ") },
+                horizontalArrangement = Arrangement.spacedBy(Sizes.apart),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Medallion(member.title, Sizes.medallion)
+                Column {
+                    Text(member.title, style = MaterialTheme.typography.bodyMedium, color = Palette.ink)
+                    figure?.let { Text(it.value, style = MaterialTheme.typography.bodyMedium) }
+                }
+            }
+        }
     }
 }
 
@@ -372,8 +432,15 @@ internal const val NOT_SAVED = "Not saved."
 /** What the player is told of an autosave that failed; what the store said is under the notice's details. */
 internal const val AUTOSAVE_FAILED = "Autosave failed."
 
-/** What came of the player's save, told when the reader is next free. */
+/** What came of the player's save, told when the reader is next free: a check, then the words. */
 @Composable
 private fun SaveNote(said: String) {
-    Text(said, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Palette.accent, style = MaterialTheme.typography.bodyLarge)
+    Row(
+        Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+        horizontalArrangement = Arrangement.spacedBy(Sizes.near),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Glyph.Check.vector, null, Modifier.size(Sizes.icon), tint = Palette.success)
+        Text(said, style = MaterialTheme.typography.titleSmall)
+    }
 }

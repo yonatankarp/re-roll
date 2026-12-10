@@ -11,32 +11,43 @@ class ContrastTest {
 
     private fun writingIn(scheme: Scheme) = listOf(
         "ink on the page" to (scheme.ink to scheme.parchment),
+        "ink at the page's edge" to (scheme.ink to scheme.pageDeep),
         "ink on a panel" to (scheme.ink to scheme.panel),
-        "ink on a pressed panel" to (scheme.ink to scheme.pressed),
+        "ink on a slip" to (scheme.ink to scheme.vellum),
+        "ink on a pressed slip" to (scheme.ink to scheme.band),
         "a hint on the page" to (scheme.muted to scheme.parchment),
         "a hint on a panel" to (scheme.muted to scheme.panel),
+        "a hint on a slip" to (scheme.muted to scheme.vellum),
+        "a label on the page" to (scheme.label to scheme.parchment),
+        "a label on a panel" to (scheme.label to scheme.panel),
         "a heading on the page" to (scheme.accent to scheme.parchment),
         "a heading on a panel" to (scheme.accent to scheme.panel),
-        "a heading on a pressed panel" to (scheme.accent to scheme.pressed),
-        "a preferred button" to (scheme.accentInk to scheme.accent),
-        "a preferred button pressed" to (scheme.accentInk to scheme.accentPressed),
+        "a heading on a slip" to (scheme.accent to scheme.vellum),
+        "a heading on a pressed slip" to (scheme.accent to scheme.band),
+        "a plain button pressed" to (ButtonLook.Plain.text(scheme) to scheme.band),
+        "a preferred button" to (ButtonLook.Filled.text(scheme) to ButtonLook.Filled.rest(scheme)),
+        "a preferred button pressed" to (ButtonLook.Filled.text(scheme) to ButtonLook.Filled.pressed(scheme)),
+        "a seal's number" to (scheme.accentInk to scheme.wax),
+        "a seal's number where the wax is lit" to (scheme.accentInk to scheme.waxLight),
         "the bar" to (scheme.leatherInk to scheme.leather),
-        "the bar pressed" to (scheme.leatherInk to scheme.leatherPressed),
+        "a bar button" to (ButtonLook.Leather.text(scheme) to ButtonLook.Leather.rest(scheme)),
+        "a bar button pressed" to (ButtonLook.Leather.text(scheme) to ButtonLook.Leather.pressed(scheme)),
+        "the figures on the bar" to (scheme.leatherInk to scheme.leatherDeep),
     )
 
-    // What borders the ground is the ring, or, where the ring is drawn as a band inside it, the button around it.
+    // The ring is drawn outside its control, past a gap, so it is the ground around the control it must stand out from.
     private fun ringsIn(scheme: Scheme) = listOf(
-        "the preferred button's ring on its red" to contrast(ButtonLook.Filled.ring(scheme), ButtonLook.Filled.rest(scheme)),
-        "the preferred button or its ring on the page" to bordering(ButtonLook.Filled, scheme, scheme.parchment),
-        "the preferred button or its ring on a panel" to bordering(ButtonLook.Filled, scheme, scheme.panel),
-        "a plain button's ring on the button" to contrast(ButtonLook.Plain.ring(scheme), ButtonLook.Plain.rest(scheme)),
-        "a plain button's ring on the page" to contrast(ButtonLook.Plain.ring(scheme), scheme.parchment),
-        "a plain button's ring on a panel" to contrast(ButtonLook.Plain.ring(scheme), scheme.panel),
-        "a card's ring on a chosen card" to contrast(ButtonLook.Plain.ring(scheme), scheme.pressed),
-        "a chosen card's red edge on its card" to contrast(scheme.accent, scheme.pressed),
-        "a chosen card's red edge on the page" to contrast(scheme.accent, scheme.parchment),
-        "a bar button's ring on the button" to contrast(ButtonLook.Leather.ring(scheme), ButtonLook.Leather.rest(scheme)),
+        "the ring on the page" to contrast(ButtonLook.Plain.ring(scheme), scheme.parchment),
+        "the ring at the page's edge" to contrast(ButtonLook.Plain.ring(scheme), scheme.pageDeep),
+        "the ring on a panel" to contrast(ButtonLook.Plain.ring(scheme), scheme.panel),
+        "the preferred button's ring on the page" to contrast(ButtonLook.Filled.ring(scheme), scheme.parchment),
         "a bar button's ring on the bar" to contrast(ButtonLook.Leather.ring(scheme), scheme.leather),
+        "a preferred button on the page" to contrast(ButtonLook.Filled.rest(scheme), scheme.parchment),
+        "a plain button's edge on the page" to contrast(ButtonLook.Plain.border(scheme), scheme.parchment),
+        "a plain button's edge on a panel" to contrast(ButtonLook.Plain.border(scheme), scheme.panel),
+        "a chosen slip's edge on its slip" to contrast(scheme.accent, scheme.band),
+        "a chosen slip's edge on the page" to contrast(scheme.accent, scheme.parchment),
+        "the saved check on the page" to contrast(scheme.success, scheme.parchment),
     )
 
     @Test
@@ -54,7 +65,7 @@ class ContrastTest {
     }
 
     @Test
-    fun `every focus ring and chosen edge stands out from its control and the ground the control stands on at 3 to 1`() {
+    fun `every focus ring, control edge and chosen edge stands out from the ground it is drawn on at 3 to 1`() {
         // Given
         val expected = emptyList<String>()
 
@@ -66,10 +77,6 @@ class ContrastTest {
         // Then
         assertEquals(expected, actual)
     }
-
-    /** The better contrast with [ground] of [look]'s ring and of the button it is drawn on. */
-    private fun bordering(look: ButtonLook, scheme: Scheme, ground: Color): Float =
-        maxOf(contrast(look.ring(scheme), ground), contrast(look.rest(scheme), ground))
 
     /** WCAG's contrast ratio between two colours, from 1 (none) to 21 (black on white). */
     private fun contrast(text: Color, ground: Color): Float {

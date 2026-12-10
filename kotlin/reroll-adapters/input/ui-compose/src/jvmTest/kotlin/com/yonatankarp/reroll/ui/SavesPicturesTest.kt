@@ -82,7 +82,8 @@ class SavesPicturesTest {
     fun `the shelf offering the saves on a desktop`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE), chest = aChestOfSaves()) }
-        coversDrawn(2)
+        // Two cards' covers, and Continue's, its save's adventure's.
+        coversDrawn(3)
         waitUntil { shows(CONTINUE) }
         val expected = "shelf-saves-desktop"
 
@@ -97,7 +98,8 @@ class SavesPicturesTest {
     fun `the shelf offering the saves on a phone`() = onAPhone {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE), chest = aChestOfSaves()) }
-        coversDrawn(2)
+        // Two cards' covers, and Continue's, its save's adventure's.
+        coversDrawn(3)
         waitUntil { shows(CONTINUE) }
         val expected = "shelf-saves-phone"
 
@@ -181,7 +183,7 @@ class SavesPicturesTest {
 
         // When
         onAllNodesWithText(SAVE).onFirst().performClick()
-        waitUntil { shows("✓ Saved") }
+        waitUntil { shows("Saved") }
         val actual = window()
 
         // Then
@@ -197,7 +199,7 @@ class SavesPicturesTest {
 
         // When
         onAllNodesWithText(SAVE).onFirst().performClick()
-        waitUntil { shows("✓ Saved") }
+        waitUntil { shows("Saved") }
         val actual = window()
 
         // Then

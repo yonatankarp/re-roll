@@ -81,7 +81,7 @@ private fun folding(unfolded: Boolean, onFold: () -> Unit): Modifier {
     val shape = MaterialTheme.shapes.small
     return Modifier
         .heightIn(min = Sizes.fingertip)
-        .then(if (pressed) Modifier.background(Palette.pressed, shape) else Modifier)
+        .then(if (pressed) Modifier.background(Palette.band, shape) else Modifier)
         .then(if (focused) Modifier.border(BorderStroke(Sizes.ring, ButtonLook.Plain.ring(Palette)), shape) else Modifier)
         .clickable(presses, indication = null, role = Role.Button, onClick = onFold)
         .semantics { stateDescription = if (unfolded) SHOWN else HIDDEN }

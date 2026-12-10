@@ -24,20 +24,21 @@ import kotlin.math.ceil
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The left page of a desktop's open book, which holds the painting cut to fill it, or whole above the scene's title
-// where filling it would enlarge the painting past what stays sharp: about 507 by 768 dp with no bar above it.
+// The left page of a desktop's open book, which holds the painting in its plate, cut to fill it, or whole where filling
+// it would enlarge the painting past what stays sharp: about 480 by 526 dp inside its frame, with the party under it;
+// the scene's title heads the right page.
 @OptIn(ExperimentalTestApi::class)
 class LeftPageTest {
     @Test
-    fun `a painting filling the left page would enlarge past sharp is shown whole above the scene's title`() = inADesktopWindow {
+    fun `a painting filling the left page would enlarge past sharp is shown whole beside the scene's title`() = inADesktopWindow {
         // Given
         setContent { aPlay(theOldRoadAt("road", picture = ROAD_PAINTING)) }
         val expected = listOf(1, 0, 1)
 
         // When
         val whole = onNodeWithTag(WHOLE_PAINTING, useUnmergedTree = true).getUnclippedBoundsInRoot()
-        val captioned = if (whole.bottom <= boundsOf(THE_ROAD_TITLE).top) 1 else 0
-        val actual = listOf(tagged(WHOLE_PAINTING), tagged(PAINTING), captioned)
+        val beside = if (whole.right <= boundsOf(THE_ROAD_TITLE).left) 1 else 0
+        val actual = listOf(tagged(WHOLE_PAINTING), tagged(PAINTING), beside)
 
         // Then
         assertEquals(expected, actual)
@@ -70,7 +71,7 @@ class LeftPageTest {
     }
 
     @Test
-    fun `a tall painting shown whole fits the left page with the scene's title under it`() = inADesktopWindow {
+    fun `a tall painting shown whole fits the left page`() = inADesktopWindow {
         // Given
         setContent { aPlay(theOldRoadAt("road", picture = ImageBitmap(TALL_WIDTH, TALL_HEIGHT))) }
         val expected = listOf(true, true, true)
@@ -78,8 +79,7 @@ class LeftPageTest {
         // When
         val window = onAllNodes(isRoot()).onFirst().getUnclippedBoundsInRoot()
         val whole = onNodeWithTag(WHOLE_PAINTING, useUnmergedTree = true).getUnclippedBoundsInRoot()
-        val caption = boundsOf(THE_ROAD_TITLE)
-        val actual = listOf(whole.bottom <= caption.top, caption.bottom <= window.bottom, caption.bottom > caption.top)
+        val actual = listOf(whole.top >= window.top, whole.bottom <= window.bottom, whole.bottom > whole.top)
 
         // Then
         assertEquals(expected, actual)
@@ -125,11 +125,11 @@ class LeftPageTest {
         const val HALF_AGAIN = 1.5f
 
         /**
-         * A wide painting's sides: it would fill the page's height only enlarged nearly twice, though it is far wider
-         * than the page; turned on its side, it would fill the page enlarged little more than once.
+         * A wide painting's sides: it would fill the page's height only enlarged past half again, though it is far
+         * wider than the page; turned on its side, it would fill the page enlarged less than half again.
          */
         const val LONG_SIDE = 1400
-        const val SHORT_SIDE = 400
+        const val SHORT_SIDE = 330
 
         /** A tall painting's sides: filling the page would enlarge it to the page's width, past half again. */
         const val TALL_WIDTH = 300

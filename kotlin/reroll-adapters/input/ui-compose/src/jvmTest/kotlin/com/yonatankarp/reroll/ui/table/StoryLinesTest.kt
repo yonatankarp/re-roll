@@ -150,14 +150,14 @@ class StoryLinesTest {
     @Composable
     private fun twoScenes(first: String, second: String) = BookTheme {
         Column(Modifier.width(PAGE_WIDTH)) {
-            StoryLines(listOf(Line(Line.Kind.Scene, first)))
-            StoryLines(listOf(Line(Line.Kind.Scene, second)))
+            StoryLines(listOf(Line(Line.Kind.Scene, first)), phone = false)
+            StoryLines(listOf(Line(Line.Kind.Scene, second)), phone = false)
         }
     }
 
     /** One scene alone at the top of a page [PAGE_WIDTH] wide. */
     @Composable
-    private fun oneScene(text: String) = BookTheme { Column(Modifier.width(PAGE_WIDTH)) { StoryLines(listOf(Line(Line.Kind.Scene, text))) } }
+    private fun oneScene(text: String) = BookTheme { Column(Modifier.width(PAGE_WIDTH)) { StoryLines(listOf(Line(Line.Kind.Scene, text)), phone = false) } }
 
     /** Where, in the drawing of the scene opened by [text], its drop cap's ink ends and the lines beside it start. */
     private fun ComposeUiTest.openingOf(text: String): Opening {

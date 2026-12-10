@@ -23,17 +23,90 @@ object Sizes {
     /** The least a control measures either way: a fingertip. */
     val fingertip = 48.dp
 
-    /** The border of a card, a drawer or a button. */
+    /** The border of a card, a drawer or a button, and a hairline. */
     val line = 1.dp
 
     /** The gold rule under a section's heading. */
     val rule = 2.dp
 
-    /** The ring a control with the keyboard's focus wears, and the gold rule along the bar's lower edge. */
-    val ring = 3.dp
+    /** The ring a control with the keyboard's focus wears. */
+    val ring = 2.dp
 
-    /** The widest the page's column grows, centred in a wider window. */
-    val page = 1080.dp
+    /** The gap between a control and the ring it wears with the keyboard's focus. */
+    val ringGap = 2.dp
+
+    /** A secondary button's border. */
+    val control = 1.5.dp
+
+    /** Between a heading and a long thing under it, between groups of choices. */
+    val wide = 24.dp
+
+
+    /** A desktop page's margin inside the book, and the most of a shelf's spacing. */
+    val pagePad = 48.dp
+
+    /** A phone page's margin. */
+    val phoneMargin = 20.dp
+
+    /** How tall the leather bar is on a desktop or a tablet. */
+    val bar = 60.dp
+
+    /** How tall the leather bar is on a phone. */
+    val phoneBar = 52.dp
+
+    /** Where the bar's stitches run, above its gilt hairline, and the tooled line inside the book's cover. */
+    val tooling = 5.dp
+
+    /** A stitch along the bar, and the gap after it. */
+    val stitch = 5.dp
+    val stitchGap = 4.dp
+
+    /** The book on the table: in from the window's sides, below the bar and above the window's foot. */
+    val bookSide = 32.dp
+    val bookTop = 16.dp
+    val bookFoot = 18.dp
+
+    /** The book's leather cover around its pages. */
+    val cover = 12.dp
+
+    /** The gilt along a page's fore-edge, and the gilt of the page stack at its foot. */
+    val giltEdge = 2.dp
+    val pageStack = 3.dp
+
+    /** The page curving into the spine: its fold, then the shade that fades from it. */
+    val gutterFold = 10.dp
+    val gutterShade = 56.dp
+
+    /** A plate's gilt moulding around its painting. */
+    val moulding = 9.dp
+
+    /** A wax seal beside a choice. */
+    val seal = 32.dp
+
+    /** A medallion in the party row under the plate, and in the bar beside the hero's figures. */
+    val medallion = 40.dp
+    val smallMedallion = 32.dp
+
+    /** The ornament at the middle of a divider. */
+    val fleuronWidth = 48.dp
+    val fleuronHeight = 24.dp
+
+    /** The least height of a choice. */
+    val choice = 56.dp
+
+    /** The least width of a primary or secondary button. */
+    val button = 120.dp
+
+    /** An icon inline with a button's label or a line of text. */
+    val icon = 20.dp
+
+
+    /** How far a slip of vellum, something the player can pick, lifts off the page. */
+    val lift = 3.dp
+
+    /** How far a folio or a letter floats over the book. */
+    val float = 24.dp
+
 
     /** The reading column the menu shares with the story. */
     val column = 760.dp
@@ -41,17 +114,11 @@ object Sizes {
     /** How wide a drawer is beside the page. */
     val drawer = 360.dp
 
-    /** A cover's width on a card side by side, a book standing on the shelf. */
-    val coverWidth = 120.dp
 
-    /** A cover's height on a card side by side. */
-    val coverHeight = 180.dp
 
     /** A cover's width on a phone, where a card is a row. */
-    val thumbWidth = 80.dp
+    val thumbWidth = 96.dp
 
-    /** A cover's height on a phone. */
-    val thumbHeight = 120.dp
 
     /** The width of the scene's painting on a save's card. */
     val sceneWidth = 112.dp
@@ -66,10 +133,10 @@ object Sizes {
     val tabletBanner = 260.dp
 
     /**
-     * The room one page keeps below its painting in a short window, to read a few lines and see the first choice whole,
-     * growing with the text.
+     * The room one page keeps below its painting in a short window, to see its title, read a few lines and see the
+     * first choice whole, growing with the text.
      */
-    val readingRoom = 320.sp
+    val readingRoom = 400.sp
 
     /** The least of the painting across the top of one page worth showing; with less room it is left out. */
     val leastBanner = 96.dp
@@ -86,8 +153,6 @@ object Sizes {
     /** How far a card stands off the page. */
     val cardLift = 2.dp
 
-    /** How far a drawer stands off the page. */
-    val drawerLift = 8.dp
 
     /** A coin beside money: a treasure card's title, a shop's purse. */
     val coin = 24.dp

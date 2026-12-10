@@ -77,7 +77,7 @@ data class Page(
                 listOfNotNull(scene?.let { Line(Line.Kind.Scene, it) }) + session.lines,
                 if (session.creation?.makesAHero == true) emptyList() else session.choices,
                 session.endsEarly,
-                session.ended?.let { Closing.of(it, session.ending, session.playerDied) },
+                session.ended?.let { Closing.of(it, session.ending, session.playerDied, session.tally) },
                 session.party,
                 session.sceneTitle,
                 session.story.takeLast(STORY_KEPT),

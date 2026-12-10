@@ -40,6 +40,7 @@ import com.yonatankarp.reroll.ui.fixtures.TURNING_HOME
 import com.yonatankarp.reroll.ui.fixtures.TURN_HOME
 import com.yonatankarp.reroll.ui.fixtures.UP_THE_HILL
 import com.yonatankarp.reroll.ui.fixtures.aPlay
+import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.boundsOf
 import com.yonatankarp.reroll.ui.fixtures.cardOf
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
@@ -47,6 +48,7 @@ import com.yonatankarp.reroll.ui.fixtures.inATabletWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.tagged
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadAt
+import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.frame.Notice
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.Sizes
@@ -284,6 +286,33 @@ class PlayTest {
         // When
         val shown = expected.first.filter { onAllNodesWithText(it).fetchSemanticsNodes().size == 1 }
         val actual = shown to listOf("1").filter { onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an ending tells what the run counted`() = inADesktopWindow {
+        // Given
+        val counted = aWalkOnTheOldRoad(at = "safe-road").copy(tally = listOf("3 foes defeated", "1 level gained"))
+        setContent { aPlay(theOldRoadOn(Page.of(counted))) }
+        val expected = 1
+
+        // When
+        val actual = onAllNodesWithText("3 foes defeated · 1 level gained").fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an ending of a run that counted nothing tells no tally`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadAt("safe-road")) }
+        val expected = 0
+
+        // When
+        val actual = onAllNodesWithText(" · ", substring = true).fetchSemanticsNodes().size
 
         // Then
         assertEquals(expected, actual)

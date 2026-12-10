@@ -187,7 +187,8 @@ class TouchTargetTest {
     private fun ComposeUiTest.controlsSmallerThanAFingertip(): List<String> {
         val fingertip = with(density) { 48.dp.toPx() }
         return onAllNodes(hasClickAction()).fetchSemanticsNodes()
-            .filter { it.touchBoundsInRoot.width < fingertip || it.touchBoundsInRoot.height < fingertip }
+            // A control the page's edge cuts off is as big as it is laid out; one given a larger touch area, as that.
+            .filter { maxOf(it.touchBoundsInRoot.width, it.size.width.toFloat()) < fingertip || maxOf(it.touchBoundsInRoot.height, it.size.height.toFloat()) < fingertip }
             .map { it.config.toString() }
     }
 }

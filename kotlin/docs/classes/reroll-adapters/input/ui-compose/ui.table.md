@@ -8,7 +8,8 @@ The classes of `com.yonatankarp.reroll.ui.table`, in `reroll-adapters/input/ui-c
 classDiagram
     class `Closing` {
         <<data>>
-        +of(ended: EndReason, ending: String?, playerDied: Boolean)$ Closing
+        +of(ended: EndReason, ending: String?, playerDied: Boolean, tally: List#lt;String#gt;)$ Closing
+        +tally: String?
         +text: String?
         +title: String
     }

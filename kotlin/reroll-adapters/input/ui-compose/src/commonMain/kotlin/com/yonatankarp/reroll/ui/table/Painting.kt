@@ -26,16 +26,21 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntSize
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
-import com.yonatankarp.reroll.ui.look.Subheading
+import com.yonatankarp.reroll.ui.look.Plate
 
 /**
- * The scene's painting, or the adventure's cover, filling its place and cut to it; where there is neither, a leather
- * plate with the adventure's title, as a book's cover is. Neither is read out: the page's heading names the adventure.
- * Each painting comes in with the book's quiet turn.
+ * The scene's painting, or the adventure's cover, in its gilt plate, filling its place and cut to it; where there is
+ * neither, a leather plate with the adventure's title, as a book's cover is. Neither is read out: the page's heading
+ * names the adventure. Each painting comes in with the book's quiet turn.
  */
 @Composable
 fun Painting(screen: PlayScreen, modifier: Modifier = Modifier) {
-    val framed = modifier.clip(MaterialTheme.shapes.medium)
+    Plate(modifier) { Painted(screen, Modifier.fillMaxSize()) }
+}
+
+/** The painting itself, or the leather plate in its place, filling [modifier]. */
+@Composable
+private fun Painted(screen: PlayScreen, framed: Modifier) {
     when (val picture = screen.picture) {
         null -> Box(framed.testTag(PLATE).clearAndSetSemantics {}.background(Palette.leather).padding(Sizes.margin), contentAlignment = Alignment.Center) {
             Text(
@@ -50,39 +55,36 @@ fun Painting(screen: PlayScreen, modifier: Modifier = Modifier) {
 }
 
 /**
- * The left page of the open book: the painting cut to fill it, unless filling it would enlarge the painting past what
- * stays sharp on this screen ([fillsSharply]); then the painting whole at the top of the page, with the scene's [title]
- * under it as a plate's caption.
+ * The painting of the open book's left page, in its plate: cut to fill the room it has, unless filling it would
+ * enlarge the painting past what stays sharp on this screen ([fillsSharply]); then whole at the top of its room.
  */
 @Composable
-fun LeftPage(screen: PlayScreen, title: String?, modifier: Modifier = Modifier) {
-    BoxWithConstraints(modifier) {
+fun LeftPage(screen: PlayScreen, modifier: Modifier = Modifier) {
+    BoxWithConstraints(modifier, contentAlignment = Alignment.TopCenter) {
         val picture = screen.picture
-        val page = IntSize(constraints.maxWidth, constraints.maxHeight)
-        if (picture == null || fillsSharply(page, IntSize(picture.width, picture.height))) {
+        val frame = (Sizes.moulding + Sizes.line) * 2
+        val room = with(LocalDensity.current) { IntSize(constraints.maxWidth - frame.roundToPx(), constraints.maxHeight - frame.roundToPx()) }
+        if (picture == null || fillsSharply(room, IntSize(picture.width, picture.height))) {
             Painting(screen, Modifier.fillMaxSize())
         } else {
-            Whole(picture, title)
+            Whole(picture)
         }
     }
 }
 
 /**
- * The painting whole, as large as the page leaves it once its caption has its room, a tall one as well as a wide, and
- * never enlarged past [MOST_ENLARGED] either way, so it stays as sharp as a painting cut to fill the page.
+ * The painting whole in its plate, as large as its room, a tall one as well as a wide, and never enlarged past
+ * [MOST_ENLARGED] either way, so it stays as sharp as a painting cut to fill the page.
  */
 @Composable
-private fun Whole(picture: ImageBitmap, title: String?) {
+private fun Whole(picture: ImageBitmap) {
     val largest = with(LocalDensity.current) { DpSize((picture.width * MOST_ENLARGED).toDp(), (picture.height * MOST_ENLARGED).toDp()) }
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Sizes.margin), horizontalAlignment = Alignment.CenterHorizontally) {
+    Plate(Modifier.sizeIn(maxWidth = largest.width, maxHeight = largest.height).aspectRatio(picture.width.toFloat() / picture.height, matchHeightConstraintsFirst = picture.height > picture.width)) {
         Image(
             picture, null,
-            Modifier.weight(1f, fill = false).sizeIn(maxWidth = largest.width, maxHeight = largest.height)
-                .aspectRatio(picture.width.toFloat() / picture.height)
-                .clip(MaterialTheme.shapes.medium).testTag(WHOLE_PAINTING).clearAndSetSemantics {}.turnsIn(picture),
+            Modifier.fillMaxSize().testTag(WHOLE_PAINTING).clearAndSetSemantics {}.turnsIn(picture),
             contentScale = ContentScale.Fit,
         )
-        title?.let { Subheading(it, Modifier.turnsIn(it)) }
     }
 }
 

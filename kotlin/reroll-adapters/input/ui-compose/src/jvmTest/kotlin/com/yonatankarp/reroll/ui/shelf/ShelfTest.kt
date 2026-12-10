@@ -234,14 +234,14 @@ class ShelfTest {
     }
 
     @Test
-    fun `on a desktop three adventures share a row`() = inADesktopWindow {
+    fun `on a desktop two adventures share a row of the right page and a third starts the next`() = inADesktopWindow {
         // Given
         setContent { aShelf(aShelfHolding(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE), WidthClass.Desktop) }
         val expected = listOf(true, true)
 
         // When
         val (first, second, third) = listOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE).map { boundsOf(it) }
-        val actual = listOf(second.top == first.top, third.top == first.top)
+        val actual = listOf(second.top == first.top, third.top >= first.bottom)
 
         // Then
         assertEquals(expected, actual)
