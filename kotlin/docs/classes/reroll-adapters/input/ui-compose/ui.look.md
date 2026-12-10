@@ -14,6 +14,7 @@ classDiagram
         +border(scheme: Scheme) Color
         +border: Color
         +borderWidth: Dp
+        +inset: Dp
         +least: Dp
         +lit(scheme: Scheme) Color
         +lit: Color

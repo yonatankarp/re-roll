@@ -2856,7 +2856,8 @@ moves them), and the page keeps Party, Journal, Save and Restart beside its runn
   a tablet, and Continue and Load a game pinned at the foot in reach of a thumb.
 - **The game page** (`a-play`, `a-play-night`). The book again: the painting in its plate on the left page, cut to fill
   it or whole where filling would blur it, as before; the party under it, each a medallion with the name and the first
-  figure the sheet keeps in view, read out as one. The right page runs the adventure's title as its head beside the
+  figure the sheet keeps in view, read out as one, a party of four going on to a second line where one is too
+  narrow. The right page runs the adventure's title as its head beside the
   page's buttons, then the scene's title in Display over the fleuron, the story in Story type under its drop cap, what
   happened in small capitals, and the choices as slips, each with the wax seal of the number key that picks it (1 to
   9). The scene's title moved from the plate's caption to the right page's head, as the mock has it.
@@ -2883,7 +2884,9 @@ moves them), and the page keeps Party, Journal, Save and Restart beside its runn
   presses the Continue that can be pressed, since the left page is headed Continue too. `TouchTargetTest` measures a
   control the page's edge cuts off at its laid-out size. `PlaySavingTest` and `SavesPicturesTest` read "Saved", the
   check now drawn. `Sizes.readingRoom` grows from 320 to 400 so a short window's page keeps room for its title, and
-  `PageRoomTest` holds unchanged.
+  `PageRoomTest` holds unchanged. The bar's buttons keep their words 8dp in from their sides, not 16, so a phone's
+  bar holds the game's name whole at the largest text with the capitals' wider words; with that room a phone's bar
+  holds the figures one step up, so `PlayerFiguresTest` leaves them out at the largest text instead.
 - **New tests.** `ClosingTest`: an ending's counts one after another, a defeat's and a dead end's as an ending's, a
   single count alone, none when nothing was counted. `PlayTest`: an ending shows the tally, and none when nothing was
   counted. Pictures: `ending-tally-desktop` and `ending-tally-phone`.

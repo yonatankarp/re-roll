@@ -76,6 +76,13 @@ enum class ButtonLook {
             Plain, Leather -> Sizes.fingertip
         }
 
+    /** How far a button of this look keeps its words in from its sides: a bar's buttons closer, so a phone's bar holds the game's name whole. */
+    val inset: Dp
+        get() = when (this) {
+            Filled, Plain -> Sizes.margin
+            Leather -> Sizes.near
+        }
+
     /** This look's colour at rest where it is drawn. */
     val rest: Color @Composable @ReadOnlyComposable get() = rest(Palette)
 

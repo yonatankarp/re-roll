@@ -57,7 +57,7 @@ fun BookButton(
             contentColor = look.text.copy(alpha = faded),
         ),
         border = BorderStroke(look.borderWidth, (if (focused) look.lit else look.border).copy(alpha = faded)),
-        contentPadding = PaddingValues(horizontal = Sizes.margin, vertical = Sizes.near),
+        contentPadding = PaddingValues(horizontal = look.inset, vertical = Sizes.near),
         elevation = null,
         interactionSource = presses,
     ) {

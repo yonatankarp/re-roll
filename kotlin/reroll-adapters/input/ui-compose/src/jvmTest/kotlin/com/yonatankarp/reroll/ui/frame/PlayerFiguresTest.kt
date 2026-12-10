@@ -106,14 +106,14 @@ class PlayerFiguresTest {
     }
 
     @Test
-    fun `on a phone a step up in text size leaves the figures out rather than cut short`() = onAPhone {
+    fun `on a phone the largest text leaves the figures out rather than cut short`() = onAPhone {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         ontoTheRoad()
         val expected = 0
 
         // When
-        onNodeWithText(LARGER).performClick()
+        repeat(TextSize.Largest.ordinal) { onNodeWithText(LARGER).performClick() }
         settled()
         // The figures stay in the tree; left out, they are not placed in the bar.
         val actual = onAllNodesWithContentDescription("Hit points 9 of 12").fetchSemanticsNodes().count { it.layoutInfo.isPlaced }

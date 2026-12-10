@@ -366,11 +366,16 @@ private fun RunningHead(title: String, modifier: Modifier = Modifier) {
 
 /**
  * Who travels, under the plate: each of the [party] as a medallion, with their name and the first figure their sheet
- * keeps in view beside it, such as hit points; each read out as one, its figure by its label.
+ * keeps in view beside it, such as hit points, a party too large for one line going on to the next; each read out as
+ * one, its figure by its label.
  */
 @Composable
 private fun PartyRow(party: List<Sheet>, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Sizes.pagePad, Alignment.CenterHorizontally)) {
+    FlowRow(
+        modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(Sizes.wide, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(Sizes.near),
+    ) {
         party.forEach { member ->
             val figure = member.summary.firstOrNull()
             Row(
