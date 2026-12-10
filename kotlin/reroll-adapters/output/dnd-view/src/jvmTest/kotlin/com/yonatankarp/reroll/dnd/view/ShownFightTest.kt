@@ -73,7 +73,7 @@ class ShownFightTest {
         )
 
         // When
-        val actual = shown(ShownFight.RoadsideAsTheCleric).sheets.take(2)
+        val actual = shown(ShownFight.RoadsideAsTheCleric).sheets.take(2).map { it.atAGlance() }
 
         // Then
         assertEquals(expected, actual)
@@ -90,7 +90,7 @@ class ShownFightTest {
         )
 
         // When
-        val actual = shown(ShownFight.RoadsideAsTheCleric).sheets.last()
+        val actual = shown(ShownFight.RoadsideAsTheCleric).sheets.last().atAGlance()
 
         // Then
         assertEquals(expected, actual)
@@ -107,7 +107,7 @@ class ShownFightTest {
         )
 
         // When
-        val actual = shown(ShownFight.RearguardAsTheFighterOnHard).sheets.last()
+        val actual = shown(ShownFight.RearguardAsTheFighterOnHard).sheets.last().atAGlance()
 
         // Then
         assertEquals(expected, actual)

@@ -7,16 +7,19 @@ import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.armorClass
 import com.yonatankarp.reroll.dnd.system.maxHp
+import com.yonatankarp.reroll.dnd.view.words.ContentWords
 import com.yonatankarp.reroll.dnd.view.words.Names
 import com.yonatankarp.reroll.dnd.view.words.mark
 import com.yonatankarp.reroll.kernel.actor.ActorId
 
 /**
  * The party's sheets: the player's first, then each other member who plays a character, in the order they joined;
- * none until the player has a character. Each says who it is, what it is, its Hit Points and Armor Class, and how it
- * stands.
+ * none until the player has a character. Each says who it is, what it is, its Hit Points and Armor Class, how it
+ * stands, and its sections.
  */
-internal class Sheets(private val rulebook: Rulebook, private val names: Names) {
+internal class Sheets(private val rulebook: Rulebook, private val names: Names, words: ContentWords) {
+    private val sections = Sections(rulebook, names, words)
+
     fun of(state: DndState): List<Sheet> {
         val player = state.actors[ActorId.PLAYER]
         if (player?.build == null) return emptyList()
@@ -43,7 +46,7 @@ internal class Sheets(private val rulebook: Rulebook, private val names: Names) 
             Sheet.Row("HP", "${actor.hp}/${actor.maxHp(rulebook)}"),
             Sheet.Row("AC", "${actor.armorClass(rulebook)}"),
         )
-        return Sheet(actor.id, names.of(actor.id, state), subtitle, summary, tags(actor))
+        return Sheet(actor.id, names.of(actor.id, state), subtitle, summary, tags(actor), sections.of(actor, build, state))
     }
 
     /** How it stands: dying, stable or dead, its marks, its Exhaustion, its Concentration and the effects on it. */

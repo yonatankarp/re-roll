@@ -628,8 +628,8 @@ classDiagram
         +increase: Map#lt;Ability, Int#gt;
         ~lookingAt(section: Sheet.Section) Sheet
         +method: ScoreMethod
-        ~offers: Map#lt;String, List#lt;Pick#gt;#gt;
-        ~originOffers: Map#lt;String, List#lt;OriginPick#gt;#gt;
+        +offers: Map#lt;String, List#lt;Pick#gt;#gt;
+        +originOffers: Map#lt;String, List#lt;OriginPick#gt;#gt;
         +originPicks: Map#lt;String, List#lt;OriginPick#gt;#gt;
         +picks: Map#lt;String, List#lt;Pick#gt;#gt;
         +species: Species

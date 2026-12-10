@@ -314,7 +314,7 @@ class CharacterBuild private constructor(
         }
 
     /** Every spell answered, in the order answered, those learned for the story too. */
-    internal val learnedSpells: List<ListedSpell> = levels.flatMap { entry -> entry.answers.flatMap { it.spellsAnswered } }
+    val learnedSpells: List<ListedSpell> = levels.flatMap { entry -> entry.answers.flatMap { it.spellsAnswered } }
 
     /** The spells answered at the levels taken in [characterClass], which are that class's spells. */
     fun spellsAnsweredAt(characterClass: CharacterClass.Id): Set<Spell.Id> = levels
@@ -355,7 +355,7 @@ class CharacterBuild private constructor(
     val classes: List<CharacterClass> = levels.map { it.characterClass }.distinctBy { it.id }
 
     /** What every class of the character trains it with, and what its features do, together. */
-    internal val armorTraining: ArmorTraining
+    val armorTraining: ArmorTraining
         get() = (classes.map { it.armorTraining } + passives.mapNotNull { it.armourTrained }.map {
             ArmorTraining(it, shields = false)
         }).reduce { all, next -> all + next }

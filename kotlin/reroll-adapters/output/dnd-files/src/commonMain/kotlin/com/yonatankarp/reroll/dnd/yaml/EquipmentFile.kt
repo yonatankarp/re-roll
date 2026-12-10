@@ -23,13 +23,15 @@ private val WEAPON_RIDERS = arrayOf("hitSave", "hitEffects", "natural20", "break
  * An item read from its file, by its `type`: a weapon, armour, a shield, gear, a tool or a magic item. Every item has
  * a name and may have a cost in copper; a weapon's category, damage, properties, mastery and range, armour's type,
  * Armor Class, Dexterity, Strength and Stealth, and a shield's bonus make the gear it is, and a potion's healing is
- * what drinking it gives, and the rules text of gear, a tool or a magic item is kept to be read. Its weight, and what a
- * magic item's bonuses, curses, attunement, charges and activations do, are not played yet.
+ * what drinking it gives, and the rules text of gear, a tool or a magic item is kept to be read. Its weight is kept to be
+ * read. What a magic item's bonuses, curses, attunement, charges and activations do, are not played yet.
  */
 internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(item) {
     val (id, replaces) = base()
     val name = required("name", Values.words)
     val cost = optional("costCp", Values.whole(least = 0))?.let(Coins::of)
+    // Its weight is told as not played, and kept as written to be read.
+    val weight = writtenNumber("weightLb")
     notPlayed("weightLb")
     val type = required("type", Values.oneOf(TYPES))
     val healing = if (type == Type.Gear || type == Type.MagicItem) optional("healing", AMOUNT) else null
@@ -44,7 +46,7 @@ internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(ite
     }
     val playsAsGear = type == Type.Weapon || type == Type.Armor || type == Type.Shield
     if (id != null && name != null && type != null && (gear != null || !playsAsGear)) {
-        EquipmentEntry(id, replaces, Item(name, cost, healing), gear, tool = type == Type.Tool, text)
+        EquipmentEntry(id, replaces, Item(name, cost, healing), gear, tool = type == Type.Tool, text, weight)
     } else {
         null
     }

@@ -80,7 +80,7 @@ private fun cheaper(walked: List<Terrain.Reach>, climbed: List<Terrain.Reach>): 
  * Its walking speed: its character's in the armour it wears, or its stat block's, 5 feet less for each level of
  * Exhaustion, and never below 0.
  */
-internal fun Actor.walkingSpeed(rulebook: Rulebook): Int =
+fun Actor.walkingSpeed(rulebook: Rulebook): Int =
     maxOf(0, (build?.speedIn(armourWorn(rulebook)) ?: statBlock(rulebook).speed) - EXHAUSTED_BY * exhaustion.levels)
 
 /**

@@ -5,7 +5,7 @@ package com.yonatankarp.reroll.dnd.equipment
  * have one of those properties, as a Rogue's Finesse or Light ones.
  */
 class WeaponTraining(categories: Set<Weapon.Category>, martialOnlyWith: Set<Weapon.Property>?) {
-    private val categories: Set<Weapon.Category> = categories.toSet()
+    val categories: Set<Weapon.Category> = categories.toSet()
     private val martialOnlyWith: Set<Weapon.Property>? = martialOnlyWith?.toSet()
 
     init {

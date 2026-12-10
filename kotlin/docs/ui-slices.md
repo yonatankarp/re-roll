@@ -2636,6 +2636,31 @@ either.
 - **Owner gets**: **a build at parity with today's app** for the shipped adventures; the owner then plays their own
   book adventures with it, from the main checkout, as today.
 
+### U10a in detail
+
+U10 is split: U10a fills `DndView`'s live members from D&D's state and proves them against U8's recordings; U10b
+(`claude/kotlin-u10-window`) puts D&D in the window. U10a's rules side is recorded in `dnd-slices.md` (D29e), which
+owns `dnd-view`'s history.
+
+- **Built**: `card` (the treasure found, coins and items in the order found, and the purse), `shop` (every ware
+  stocked with its price and why it cannot be bought, Sold out, Not enough gold or N left; each thing to sell with
+  You have N; leaving), `roll` (checks, saves, attacks with a natural 1 or 20 told, Death Saving Throws, damage taken),
+  `creation` for the ways in (the pregens, a ready hero of each class, the question of how the player likes to play,
+  building one), for each part of the hero sheet and for a level's pick, and each sheet's sections (Combat, Equipment with each row's Equip, Stow or
+  Drink answer and its hint, Abilities, Saving throws, Skills, Senses, Attacks and actions, Spellcasting, Cantrips,
+  Spells, Features). `ui-compose` is untouched: it already draws these from the `shown` types.
+- **Compared** from live sessions in `reroll-app/headless` (`RecordedMomentsTest`), field by field: the ways in (but
+  ready heroes' names, S8), the treasure and spoils cards, the party's sheets on the hero's first turn and the hero's
+  sheet at camp (but the rows not played here, named), the level's skill and spell picks (story-only marks aside, and
+  every old story spell marked), the camp's choices, Tam's stall before and after buying, and the first 13 lists of
+  `rolls.json`.
+- **Waiting, as ignored tests naming the cause** (`RecordedMomentsAwaitedTest`, `RecordedHeroBuiltTest`): the
+  companions' camp sheets (the Fighting Style feat draw), `short-rest`, `sheet-changing-gear`, `camp-after-the-rest`
+  and the camp rest's rolls (S10, D36), and the companions' names (S8).
+- **The hero sheet** as a step of making a hero is `creation` for `MakeHero`: compared with the seven u8b files
+  (`RecordedHeroBuiltTest`), with what it shows otherwise set aside by name (D29e): the part's own way back, the hero's
+  name (S8), a pick's answer, the story fold, a tool's apostrophe and the review's spell ability.
+
 ### U10b in detail
 
 Built on `claude/kotlin-u10-window`: the shipped D&D adventures in the window, beside U10a, which fills `DndView`'s
@@ -2679,24 +2704,23 @@ card, shop, creation, rolls and sheet sections on `claude/kotlin-u10-view`. U10b
   fake changes) and `BoundSession` hand it the whole log's tellings, so a loaded run counts from its start again. d6
   answers nothing, though its foes fall. D&D's count is the old ending's: each foe of the party defeated (a creature not
   on the party's side, or one the run no longer holds) and each level the hero gained, "N foe(s) defeated" and "N
-  level(s) gained", foes first, a count of none left out. **Where it lives**: `CompletedDndView` in `reroll-app/installed`
-  wraps `DndView` and adds the count, since `dnd-view` is U10a's while both run. It moves into `DndView` once U10a lands
-  (a `shortcut:` comment says so). The goblin ambushes the smart bot plays from `bot-0` at story and hard end with "4
+  level(s) gained", foes first, a count of none left out. **Where it lives**: `DndView` (`ending/Tally` in
+  `dnd-view`), moved there by U10a from `CompletedDndView` in `reroll-app/installed`, which wrapped `DndView` while
+  `dnd-view` was U10a's; the wrapper is gone. The goblin ambushes the smart bot plays from `bot-0` at story and hard end with "4
   foes defeated", "1 level gained", as the recorded game counted them: the expected values in `DndTallyTest` come from
   the old game's ending tally run over the recorded cases (the oracle, `u10b/oracle-tally.ts` in the session's
   scratch folder), which gave the same for smart-normal-bot-0's ending and "3 foes defeated", "1 level gained" for
   random-normal-bot-2's, none for random-normal-bot-21's defeat. D&D tells the party by its side, where the old game
   counted by the party's ids: they agree while the party's side holds the hero and the companions alone and no
-  creature changes sides, and a comment in `CompletedDndView` says when they would stop agreeing. **Drawing it** was owed to the restyle of
+  creature changes sides, and a comment in `Tally` says when they would stop agreeing. **Drawing it** was owed to the restyle of
   `ui-compose`, and R1 draws it ("R1 in detail").
 - **Clues found are told** (found by the fix round's per-part comparison). The recorded D&D log tells a clue the party
   finds as a line of its own ("Fresh mortar dust on the caretaker's sleeves."), where the Kotlin session handed the
   view only the system's events. The seam is generic: `run`'s `told` now gives a `Telling.Clue` for each clue found, in
   the order it happened, and `SystemView.clue(text)` words it, none by default, so d6 tells none and its cases stay as
-  recorded. D&D tells it as it reads, in `CompletedDndView` beside the tally (`TalliedView` before, renamed for it),
-  until both move into `DndView`. Tests: `ToldTest` (a clue told, and the caretaker's before the door), `SessionCluesTest`
+  recorded. D&D tells it as it reads, in `DndView` since U10a (in `CompletedDndView` beside the tally before). Tests: `ToldTest` (a clue told, and the caretaker's before the door), `SessionCluesTest`
   (in the system's words before the scene it leads to, none from a system without words, kept in the story),
-  `CompletedDndViewTest`.
+  `EndingTest` in `dnd-view` (`CompletedDndViewTest` before).
 - **The `dnd` black-box cases.** All seventeen play to their last command. Each step's choice labels differ from the
   first screen, since the black box reads the raw options and the recorded game showed them in words (the engine
   proposal on #237, `session.choices`), so labels are not compared. `DndBlackBoxPartsTest` compares the log, the small
@@ -2718,17 +2742,17 @@ card, shop, creation, rolls and sheet sections on `claude/kotlin-u10-view`. U10b
   | goblin smart-hard-bot-0 | 6, 10: Favored Enemy | 3: Light and Ready | 17: after the log | agrees |
   | goblin smart-normal-bot-1 | 6, 0: Favored Enemy | 4: Light and Ready | 6: Favored Enemy | agrees |
   | goblin random-story-bot-1 | agrees | agrees | agrees | agrees |
-  | goblin random-normal-bot-2 | 2, 0: the ready hero's species | 5: Ready, a feature's small print | 2: species, Unarmored Defense | agrees |
+  | goblin random-normal-bot-2 | 8, 8: companion tactics | 5: Ready, a feature's text, Cloud's Jaunt | 2: Unarmored Defense | agrees |
   | goblin random-hard-bot-45 | 4, 0: companion tactics | 4: after the log | 5: after the log | agrees |
-  | goblin random-normal-bot-21 | 2, 0: the ready hero's species | 3: the ready bard's spells | 2: species | 11: after the log |
+  | goblin random-normal-bot-21 | 3, 2: Favored Enemy | 3: Ready, a healing spell's higher slot, Bardic Inspiration | agrees | agrees |
   | goblin answer-forms | agrees | agrees | 1: Unarmored Defense | agrees |
   | goblin not-a-choice | agrees | agrees | 4: Unarmored Defense | agrees |
-  | goblin map-move | 5, 14: companion tactics | 5: Ready and Shove, a feature's small print | 1: Unarmored Defense | agrees |
-  | goblin save-load-in-combat | 5, 14: companion tactics | 5: Ready and Shove, a feature's small print | 1: Unarmored Defense | agrees |
+  | goblin map-move | 5, 14: companion tactics | 5: Ready and Shove, a feature's text | 1: Unarmored Defense | agrees |
+  | goblin save-load-in-combat | 5, 14: companion tactics | 5: Ready and Shove, a feature's text | 1: Unarmored Defense | agrees |
   | goblin rest-and-sheet | 2, 0: S10 (the short rest) | agrees | 1: Unarmored Defense | agrees |
   | haunted smart-normal-bot-0 | agrees, to the ending | agrees | agrees | agrees |
   | haunted random-story-bot-1 | agrees | agrees | agrees | agrees |
-  | haunted random-hard-bot-2 | 2, 0: the ready hero's species | agrees | 2: species, Unarmored Defense | agrees |
+  | haunted random-hard-bot-2 | agrees | agrees | 2: Unarmored Defense | agrees |
   | haunted restart | agrees | agrees | 1: Unarmored Defense | agrees |
 
   After a part's first difference a run plays on dice and choices of its own, so what differs later ("after the log":
@@ -2738,18 +2762,24 @@ card, shop, creation, rolls and sheet sections on `claude/kotlin-u10-view`. U10b
   - **Favored Enemy** (the D&D track's): the recorded ranger companion casts Hunter's Mark with Favored Enemy's free
     use ("Sera uses favored enemy."), where here it spends a level 1 slot (bot-0) or attacks (smart-normal-bot-1). The
     free cast is D30j's part 3b.
-  - **The ready hero's species** (the D&D track's): a ready barbarian or bard is recommended a Dragonborn here where the
-    recorded one is a Goliath or a Tiefling; the ready bard's spells differ with it (Vicious Mockery and Starry Wisp
-    recorded, Cure Wounds and Healing Word here).
+  - **The ready hero's species**, settled by U10a (D29e): a ready barbarian or bard was recommended a Dragonborn here
+    where the recorded one is a Goliath or a Tiefling, and the bard's spells differed with it. With every class's
+    species suggested, the table above is as measured after U10a: random-normal-bot-2 and -21 and the haunted
+    random-hard-bot-2 now differ first where the rows say, and -21's bard dies as recorded.
   - **Companion tactics** (the D&D track's tactics): the recorded bard companion spends a level 1 slot where here it
     shoots its Light Crossbow (random-hard-bot-45, step 4); the recorded barbarian companion shoots its Heavy Crossbow
     at the chief in half cover (AC 17), where here it swings its Battleaxe at AC 15 (map-move and save-load-in-combat,
     step 5). Their cause in the tactics is not found yet.
   - **Light and Ready, and Shove** (D32 and D31, the D&D track's): the recorded first turn offers Light and holding an
     attack, and a fighter's turn a shove, which are not offered here.
-  - **A feature's small print** (dnd-view's, U10a's): the recorded small print of a feature such as Rage or Second
-    Wind is "No roll needed.", where here its rules text follows. This corrects the first round's "no case waits on
-    U10a or U9": this one waits on U10a.
+  - **A feature's text** (D29d's deliberate difference, a fixed bug, kept by U10a): the recorded small print of a
+    feature such as Rage or Second Wind is "No roll needed.", since the old lookup never found the feature's text,
+    where here its rules text follows.
+  - **A healing spell's higher slot** (D29d's deliberate difference, a fixed bug, kept by U10a): "adds 2d8 damage"
+    recorded, "adds 2d8 healing" here.
+  - **Bardic Inspiration** (the D&D track's): not played here, so not offered; its recorded "No roll needed." goes
+    with the option, not with dnd-view's words.
+  - **A Goliath's Cloud's Jaunt** (the D&D track's, a species trait, D44): offered on the recorded first turn, not played here.
   - **Unarmored Defense** (the D&D track's, owed since D9a): a monk companion's Armor Class is 13 here, 15 recorded.
   - **S10**: the short rest's lines, and the rests' small print left out above.
   - The haunted house's clues are told now, so its cases' logs agree to their last step; the smart bot's agrees to its

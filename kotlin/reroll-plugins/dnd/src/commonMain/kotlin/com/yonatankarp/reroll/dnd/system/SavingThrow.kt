@@ -48,7 +48,7 @@ internal fun Actor.rollSave(
  * What [this] creature adds to a saving throw of [ability]: the ability's modifier, the proficiency bonus with a save
  * its character is proficient in, and 2 less for each level of Exhaustion.
  */
-internal fun Actor.saveBonus(ability: Ability, rulebook: Rulebook): Int {
+fun Actor.saveBonus(ability: Ability, rulebook: Rulebook): Int {
     val build = build
     val bonus = if (build != null) {
         build.abilities[ability].modifier + if (ability in build.savingThrows) build.proficiency else 0

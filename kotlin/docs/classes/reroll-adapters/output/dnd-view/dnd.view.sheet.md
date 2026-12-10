@@ -6,7 +6,15 @@ The classes of `com.yonatankarp.reroll.dnd.view.sheet`, in `reroll-adapters/outp
 
 ```mermaid
 classDiagram
+    class `EquipmentRows` {
+        +of(actor: Actor, build: CharacterBuild, state: DndState) List#lt;Sheet.Row#gt;
+    }
+    class `Sections` {
+        +of(actor: Actor, build: CharacterBuild, state: DndState) List#lt;Sheet.Section#gt;
+    }
     class `Sheets` {
         +of(state: DndState) List#lt;Sheet#gt;
     }
+    `Sections` --> `EquipmentRows` : equipment
+    `Sheets` --> `Sections` : sections
 ```

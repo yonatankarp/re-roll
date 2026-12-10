@@ -154,8 +154,8 @@ fun Rulebook.sheetOf(
  * What the player may do on [sheet], in order: begin the adventure, and before the review look at the next part;
  * look at any other part; choose another species, class or background, in the content's order; switch how the scores
  * are set; swap two different standard scores, or with points raise or lower one by 1 as the budget allows; take
- * another of the background's increases; and for each pick, the class's then the origin's, take instead one its choice
- * offers that isn't picked.
+ * another of the background's increases; and for each pick, the class's then the origin's, take one its choice offers
+ * that isn't picked, the oldest taken giving way.
  */
 internal fun Rulebook.changes(sheet: Sheet): List<SheetChange> = buildList {
     sheet.at.next?.let { add(SheetChange.Next(it)) }
@@ -175,10 +175,9 @@ internal fun Rulebook.changes(sheet: Sheet): List<SheetChange> = buildList {
     }
 }
 
-/** [taken] with one of them, the first first, swapped for one of [offered] not taken, in the order offered. */
-private fun <P> swaps(taken: List<P>, offered: List<P>): List<List<P>> = taken.indices.flatMap { nth ->
-    offered.filter { it !in taken }.map { other -> taken.toMutableList().also { it[nth] = other } }
-}
+/** [taken] with the oldest dropped and one of [offered] not taken added last, for each in the order offered. */
+private fun <P> swaps(taken: List<P>, offered: List<P>): List<List<P>> =
+    offered.filter { it !in taken }.map { other -> taken.drop(1) + other }
 
 /**
  * The scores one step from [sheet]'s: the standard array's six are all different, so each pair of abilities swapped,
@@ -211,9 +210,13 @@ private fun AbilityScores.with(vararg changed: Pair<Ability, Int>): AbilityScore
 }
 
 /** The increases the background allows: +2 to one of its abilities and +1 to another, in its order, then +1 to each. */
-internal fun Background.increases(): List<Map<Ability, Int>> =
+fun Background.increases(): List<Map<Ability, Int>> =
     abilities.flatMap { first -> abilities.filter { it != first }.map { second -> mapOf(first to 2, second to 1) } } +
         listOf(abilities.associateWith { 1 })
+
+/** [sheet] with each pick the recommended one, the species, class, background and scores kept. */
+fun Rulebook.recommendedPicks(sheet: Sheet): Sheet =
+    completed(sheet.draft().copy(picks = emptyMap(), originPicks = emptyMap()), sheet.method, sheet.at)
 
 /** The decision the sheet waits on. */
 private fun Rulebook.asking(sheet: Sheet): Made {
@@ -222,7 +225,7 @@ private fun Rulebook.asking(sheet: Sheet): Made {
 }
 
 /** The player's character as the sheet makes it, with its starting gear and tools, at its maximum Hit Points. */
-private fun Rulebook.made(sheet: Sheet): DndEvent.CharacterChosen {
+fun Rulebook.made(sheet: Sheet): DndEvent.CharacterChosen {
     val build = built(sheet.base, sheet.species, sheet.background, sheet.increase, sheet.characterClass, sheet.answers)
     val kit = startingKit(sheet.characterClass, sheet.background, build.abilities)
     return DndEvent.CharacterChosen(ActorId.PLAYER, build, kit, build.maxHp)

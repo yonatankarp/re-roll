@@ -11,7 +11,8 @@ import com.yonatankarp.reroll.yaml.plugin.Problem
 import com.yonatankarp.reroll.yaml.plugin.Shape
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 
-private val AUTOMATION = mapOf("full" to false, "partial" to false, "text" to true)
+private val AUTOMATION =
+    mapOf("full" to FeatureEntry.Automation.Full, "partial" to FeatureEntry.Automation.Partial, "text" to FeatureEntry.Automation.Text)
 
 /**
  * A feature read from its file: its name, its rules text, whether its content only tells what it does, its passives, the
@@ -24,7 +25,7 @@ internal fun readFeature(item: Yaml): Decoded<FeatureEntry> = Keys.entry(item) {
     val (id, replaces) = base()
     val name = required("name", Values.words)
     val text = required("text", Values.words)
-    val tells = required("automation", Values.oneOf(AUTOMATION))
+    val automation = required("automation", Values.oneOf(AUTOMATION))
     val written = optional("passives", PASSIVES).orEmpty()
     val used = optional("activations", Values.list(ACTIVATION)).orEmpty()
     val activations = used.mapNotNull {
@@ -49,11 +50,11 @@ internal fun readFeature(item: Yaml): Decoded<FeatureEntry> = Keys.entry(item) {
         "spellsBySlot", "preparedWith", "retype", "redice", "addsTo", "freeCast", "castsOnly", "swapCantrip", "hitType",
         "upcast", "overrides", "variantPicks", "variantSwap", "familiar", "companion",
     )
-    if (id != null && name != null && text != null && tells != null) {
+    if (id != null && name != null && text != null && automation != null) {
         val variantAsks = variants.associate { (variantId, read) -> variantId to read.asks }
         FeatureEntry(
             id, replaces, name, passives, uses, activations, variants.associate { (variantId, read) -> variantId to read.variant },
-            spells, follows, text, tells, prerequisite, asks, variantAsks,
+            spells, follows, text, automation, prerequisite, asks, variantAsks,
         )
     } else {
         null

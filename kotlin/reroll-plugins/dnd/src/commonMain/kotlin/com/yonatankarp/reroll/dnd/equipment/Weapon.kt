@@ -15,7 +15,7 @@ import com.yonatankarp.reroll.dnd.formula.Formula
  */
 class Weapon(
     val category: Category,
-    private val baseDamage: BaseDamage,
+    val baseDamage: BaseDamage,
     properties: Set<Property>,
     private val range: Range?,
     val mastery: Mastery?,
@@ -79,7 +79,7 @@ class Weapon(
         /** What a hit deals on average before any modifier. */
         val average: Double
 
-        class Rolled(private val dice: DiceExpression, private val type: DamageType) : BaseDamage {
+        class Rolled(val dice: DiceExpression, val type: DamageType) : BaseDamage {
             override val average: Double get() = dice.count * (dice.die.sides + 1) / 2.0
 
             override fun dealt(ability: Ability, larger: Boolean): Damage {
@@ -88,7 +88,7 @@ class Weapon(
             }
         }
 
-        class Flat(private val points: Int, private val type: DamageType) : BaseDamage {
+        class Flat(val points: Int, val type: DamageType) : BaseDamage {
             init {
                 require(points >= 1) { "Flat damage is at least 1, not $points" }
             }

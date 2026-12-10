@@ -18,13 +18,39 @@ import com.yonatankarp.reroll.dnd.feature.OriginChoice
 private const val FIRST_CLASS = "fighter"
 
 /** The species a new hero of each class starts as, by name, to match the class's own pictures. Any species is as strong. */
-private val SPECIES_FOR = mapOf("cleric" to "elf", "fighter" to "dwarf", "rogue" to "elf", "wizard" to "human")
+private val SPECIES_FOR = mapOf(
+    "barbarian" to "goliath",
+    "bard" to "tiefling",
+    "cleric" to "elf",
+    "druid" to "orc",
+    "fighter" to "dwarf",
+    "monk" to "dragonborn",
+    "paladin" to "human",
+    "ranger" to "human",
+    "rogue" to "elf",
+    "sorcerer" to "elf",
+    "warlock" to "tiefling",
+    "wizard" to "human",
+)
 
 /** Spells a newcomer gets the most from, by name, best first. Any other follows in the order offered. */
 private val SPELL_ORDER = listOf(
     "fire-bolt",
+    "eldritch-blast",
     "sacred-flame",
+    "toll-the-dead",
+    "vicious-mockery",
+    "produce-flame",
+    "starry-wisp",
+    "sorcerous-burst",
     "ray-of-frost",
+    "shillelagh",
+    "guidance",
+    "mind-sliver",
+    "shocking-grasp",
+    "light",
+    "mage-hand",
+    "minor-illusion",
     "magic-missile",
     "cure-wounds",
     "healing-word",
@@ -32,12 +58,30 @@ private val SPELL_ORDER = listOf(
     "bless",
     "shield",
     "sleep",
+    "hex",
+    "hunters-mark",
+    "thunderwave",
+    "burning-hands",
+    "chromatic-orb",
+    "faerie-fire",
+    "entangle",
     "shield-of-faith",
     "mage-armor",
+    "dissonant-whispers",
+    "detect-magic",
 )
 
 /** Feats a newcomer gets the most from, by name, best first. Any other follows in the order offered. */
-private val FEAT_ORDER = listOf("defense", "alert", "skilled", "savage-attacker")
+private val FEAT_ORDER = listOf(
+    "defense",
+    "alert",
+    "tough",
+    "lucky",
+    "skilled",
+    "healer",
+    "savage-attacker",
+    "magic-initiate",
+)
 
 /** Skills a newcomer uses most, best first, after what the class needs most. */
 private val SKILL_ORDER = listOf(
@@ -62,11 +106,11 @@ private val SKILL_ORDER = listOf(
 )
 
 /** The class a hero built from nothing starts as: the fighter, else the first in the content. */
-internal fun Rulebook.firstClass(): CharacterClass =
+fun Rulebook.firstClass(): CharacterClass =
     classes.firstOrNull { it.id.name == FIRST_CLASS } ?: classes.first()
 
 /** The species a hero of [characterClass] starts as: the one for its class, else the first in the content. */
-internal fun Rulebook.recommendedSpecies(characterClass: CharacterClass): Species =
+fun Rulebook.recommendedSpecies(characterClass: CharacterClass): Species =
     species.firstOrNull { it.id.name == SPECIES_FOR[characterClass.id.name] } ?: species.first()
 
 /** The standard array, highest first, placed by what [characterClass] needs most. */
@@ -84,7 +128,7 @@ internal fun recommendedScores(characterClass: CharacterClass): AbilityScores {
 }
 
 /** [background]'s increase: +2 to the one of its abilities [characterClass] needs most, and +1 to the next. */
-internal fun recommendedIncrease(characterClass: CharacterClass, background: Background): Map<Ability, Int> {
+fun recommendedIncrease(characterClass: CharacterClass, background: Background): Map<Ability, Int> {
     val (best, next) = characterClass.priority.filter { it in background.abilities }
     return mapOf(best to 2, next to 1)
 }
@@ -94,7 +138,7 @@ internal fun recommendedIncrease(characterClass: CharacterClass, background: Bac
  * stand in its priority, and for a class that casts spells one whose feat teaches more, by 20. Only a background that
  * gives a feat is recommended; the first of equals; null when none does.
  */
-internal fun Rulebook.recommendedBackground(characterClass: CharacterClass): Background? {
+fun Rulebook.recommendedBackground(characterClass: CharacterClass): Background? {
     val priority = characterClass.priority
     fun worth(background: Background): Int {
         val spells = if (characterClass.spellcastingAbility != null && background.feat?.teachesSpells == true) 20 else 0
@@ -105,7 +149,8 @@ internal fun Rulebook.recommendedBackground(characterClass: CharacterClass): Bac
 
 /**
  * The pick a new hero starts on for what [ahead] offers, the first of equals: a weapon the class would start with
- * first, in the order it would take them; a spell or feat a newcomer gets the most from; a skill of an ability the
+ * first, in the order it would take them; a spell that plays in a fight before one only told of, then the one a newcomer
+ * gets the most from; a feat a newcomer gets the most from; a skill of an ability the
  * class needs more, then one a newcomer uses more; an invocation whose content plays more than it tells; anything else,
  * the first offered.
  */
@@ -114,7 +159,7 @@ internal fun Rulebook.recommended(ahead: PickAhead, characterClass: CharacterCla
     fun skill(skill: Skill) = characterClass.skillRank(skill)
     fun rank(pick: Pick): Int = when (pick) {
         is Pick.Mastery -> gear.indexOf(pick.weapon).takeIf { it >= 0 } ?: gear.size
-        is Pick.LearnedSpell -> SPELL_ORDER.rankOf(pick.spell.id.name)
+        is Pick.LearnedSpell -> (if (pick.spell.acts) 0 else SPELL_ORDER.size + 1) + SPELL_ORDER.rankOf(pick.spell.id.name)
         is Pick.FightingStyle -> FEAT_ORDER.rankOf(pick.feat.id.name)
         is Pick.Proficiency -> skill(pick.skill)
         is Pick.Expertise -> skill(pick.skill)

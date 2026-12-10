@@ -20,6 +20,8 @@ import com.yonatankarp.reroll.dnd.feature.DEFENSE
 import com.yonatankarp.reroll.dnd.feature.OriginChoice
 import com.yonatankarp.reroll.dnd.feature.TWO_WEAPON_FIGHTING
 import com.yonatankarp.reroll.dnd.progression.Level
+import com.yonatankarp.reroll.dnd.spellcasting.CHILL_TOUCH
+import com.yonatankarp.reroll.dnd.spellcasting.MAGE_HAND
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -106,6 +108,20 @@ class RecommendedPickTest {
         val offered = listOf(TAKING_GAZE_OF_TWO_MINDS_TOLD, TAKING_ELDRITCH_MIND).map(Pick::Invocation)
         val ahead = PickAhead(Level.of(1), CharacterClass.Choice.Invocations(1, emptyList()), 0, offered, buildOf().built())
         val expected = Pick.Invocation(TAKING_ELDRITCH_MIND)
+
+        // When
+        val actual = THE_RULEBOOK_WITH_COMPANIONS.recommended(ahead, WARLOCK)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cantrip that acts is recommended over one that only tells, even one a newcomer gets more from`() {
+        // Given
+        val offered = listOf(MAGE_HAND, CHILL_TOUCH).map(Pick::LearnedSpell)
+        val ahead = PickAhead(Level.of(1), CharacterClass.Choice.Cantrips(2), 0, offered, buildOf().built())
+        val expected = Pick.LearnedSpell(CHILL_TOUCH)
 
         // When
         val actual = THE_RULEBOOK_WITH_COMPANIONS.recommended(ahead, WARLOCK)

@@ -19,12 +19,23 @@ internal fun readFeat(item: Yaml): Decoded<FeatEntry> = Keys.entry(item) {
     val (id, replaces) = base()
     val name = required("name", Values.words)
     val category = required("category", Values.oneOf(CATEGORIES, setOf("darkGift", "dragonmark", "racial")))
-    required("text", Values.words)
+    val text = required("text", Values.words)
     val grants = optional("grants", Values.list(Values.contentId)).orEmpty()
     val teachesSpells = asksSpells(written("choices"))
     val questions = optional("choices", Values.list(ORIGIN_QUESTION)).orEmpty()
+    val ownRules = asks(written("choices")) || has("abilityIncrease")
     notPlayed("abilityIncrease", "requires", "prerequisite", "spellAbility")
-    if (id != null && name != null) FeatEntry(id, replaces, name, category, grants, questions, teachesSpells) else null
+    if (id != null && name != null && text != null) {
+        FeatEntry(id, replaces, name, category, grants, questions, teachesSpells, text, ownRules)
+    } else {
+        null
+    }
+}
+
+// Whether a list of choices asks anything.
+private fun asks(choices: Yaml?): Boolean = when (choices) {
+    is Yaml.Sequence -> choices.items.isNotEmpty()
+    null, is Yaml.Mapping, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> false
 }
 
 // Whether a list of choices holds one of spells.
