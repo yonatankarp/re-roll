@@ -5452,8 +5452,14 @@ Deviations:
 - Kotlin marks " (story only)" on every spell it does not cast (D30d), more than the old game did, and its story spells
   roll nothing and say nothing of a higher slot. The comparisons set aside each spell row whose shown detail rolls
   nothing where the recorded one differs; this hides any other difference on those rows.
+- The companions' camp sheets compare since D30m (a variant's Fighting Style feat) landed, set aside as their fight
+  sheets are (Alert, Lay On Hands twice, Oren's carrying), and for Paladin's Smite's free Divine Smite (D35), Turn
+  Undead (D41), Fire's Burn (D44) and the ranger's free Hunter's Mark (D30j4 part 3b). A feature used in more than one
+  way is listed under Attacks and actions by each way's name, "Channel Divinity (Divine Spark, Radiant)", as the old
+  sheet did; before, each row bore the feature's name alone.
 - The story-only set-aside is locked to the six rows it hides today (`RecordedMomentsTest`): Tobin's Divine Smite,
-  Bram's Bane, Oren's Jump, Longstrider and Hunter's Mark in the fight, and Corin's Burning Hands at the camp.
+  Bram's Bane, Oren's Jump, Longstrider and Hunter's Mark in the fight, and Corin's Burning Hands at the camp; and the
+  companions' five again at the camp.
 - Rows not played here, left out of the comparisons by name (each an `Unplayed` entry, checked to name exactly its own
   recorded rows, so none hides more): Alert's Initiative Swap under Attacks and actions (the hero's, Bram's and
   Oren's), Lay On Hands (listed twice, word for word, on Tobin's old sheet; among the first turn's class features
@@ -5468,8 +5474,6 @@ Deviations:
   goes with the plain capacity. Both belong to D45 (carrying and encumbrance).
 
 Blocked, each an ignored test naming its cause:
-- The companions' camp sheets: the Fighting Style variant's feat draw (`claude/kotlin-variant-feats`), which shifts u8a's
-  dice from input 10.
 - `short-rest`, `sheet-changing-gear`, `camp-after-the-rest` and the hero's camp sheet in full: S10 and D36.
 - `rolls.json`'s input count: the five camp inputs S10 owns; the first 13 lists are compared, the camp rest's left out.
 

@@ -7,19 +7,6 @@ import kotlin.test.assertEquals
 // The moments of the recorded goblin ambush the Kotlin game cannot reach as recorded yet, each with what it waits on.
 // Each is compared as the reachable moments are, so it runs as soon as what it waits on lands.
 class RecordedMomentsAwaitedTest {
-    @Ignore // Waits on the companions' Fighting Style feat drawn at their second level, which this run draws without.
-    @Test
-    fun `the companions' sheets at the camp are shown as recorded`() {
-        // Given
-        val expected = recordedView("camp").at("party").items().drop(1)
-
-        // When
-        val actual = u8a.waitingOn("scene:camp").party.recorded().items().drop(1)
-
-        // Then
-        assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
-    }
-
     @Ignore // Waits on what the fight's sheets show that is not played here: Alert's swap and Lay On Hands as actions,
     // Giant Ancestry, Hunter's Mark, Powerful Build, reading a scroll, and the spells the rules here learn for the story.
     @Test

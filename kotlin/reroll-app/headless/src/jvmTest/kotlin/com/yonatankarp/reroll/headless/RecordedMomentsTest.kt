@@ -57,19 +57,24 @@ class RecordedMomentsTest {
     }
 
     @Test
-    fun `the spells set aside as learned for the story only are the six the old game showed otherwise`() {
+    fun `the spells set aside as learned for the story only are the six the old game showed otherwise, the companions' again at the camp`() {
         // Given
         val fight = recordedView("sheet-in-a-fight").at("party")
         val camp = recordedView("camp").at("party").items().take(1)
+        val companions = recordedView("camp").at("party").items().drop(1)
         val expected = listOf(
             "Tobin: Spells: Divine Smite (1)", "Bram: Spells: Bane (1)", "Oren: Spells: Jump (1)", "Oren: Spells: Longstrider (1)",
             "Oren: Spells: Hunter\u2019s Mark (1)", "Corin Vale: Spells: Burning Hands (1)",
+            // The companions at the camp: the same five as in the fight.
+            "Tobin: Spells: Divine Smite (1)", "Bram: Spells: Bane (1)", "Oren: Spells: Jump (1)", "Oren: Spells: Longstrider (1)",
+            "Oren: Spells: Hunter\u2019s Mark (1)",
         )
 
         // When
         val actual = (
             storyOnly(fight, namedAsRecorded(u8a.waitingOn("dnd5.5e:turn:player").party.recorded())) +
-                storyOnly(camp, u8a.waitingOn("scene:camp").party.recorded().items().take(1))
+                storyOnly(camp, u8a.waitingOn("scene:camp").party.recorded().items().take(1)) +
+                storyOnly(companions, namedAsRecorded(u8a.waitingOn("scene:camp").party.recorded()).items().drop(1))
             ).map { it.toString() }
 
         // Then
@@ -132,6 +137,19 @@ class RecordedMomentsTest {
         // When
         val shown = u8a.waitingOn("scene:camp").party.recorded().items().take(1)
         val (expected, actual) = comparable(recorded, shown, UNPLAYED_AT_THE_CAMP + storyOnly(recorded, shown))
+
+        // Then
+        assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
+    }
+
+    @Test
+    fun `the companions' sheets at the camp are shown as recorded, but for what is not played here`() {
+        // Given
+        val recorded = recordedView("camp").at("party").items().drop(1)
+
+        // When
+        val shown = namedAsRecorded(u8a.waitingOn("scene:camp").party.recorded()).items().drop(1)
+        val (expected, actual) = comparable(recorded, shown, UNPLAYED_BY_THE_COMPANIONS_AT_THE_CAMP + storyOnly(recorded, shown))
 
         // Then
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
@@ -265,6 +283,20 @@ class RecordedMomentsTest {
 
         const val EQUIPMENT = "Equipment"
         const val SHORTBOW = "Shortbow"
+
+        /** What the companions' recorded sheets at the camp show that the rules here do not play yet. */
+        val UNPLAYED_BY_THE_COMPANIONS_AT_THE_CAMP = listOf(
+            Unplayed("Bram", "Attacks and actions", "Alert"),
+            Unplayed("Oren", "Attacks and actions", "Alert"),
+            Unplayed("Tobin", "Attacks and actions", "Lay On Hands", rows = 2),
+            Unplayed("Oren", "Equipment", "Carrying"),
+            // Paladin's Smite's free Divine Smite (D35), Turn Undead (D41), Fire's Burn (D44) and the ranger's free
+            // Hunter's Mark (D30j4 part 3b) are not played yet.
+            Unplayed("Tobin", "Spells", "Divine Smite (free) (1)"),
+            Unplayed("Bram", "Attacks and actions", "Channel Divinity (Turn Undead)"),
+            Unplayed("Oren", "Attacks and actions", "Fire\u2019s Burn"),
+            Unplayed("Oren", "Spells", "Hunter\u2019s Mark (free) (1)"),
+        )
 
         /** The answer, counted from the start, at which the recorded run began its rest at the camp. */
         const val CAMP_REST_STARTS = 13
