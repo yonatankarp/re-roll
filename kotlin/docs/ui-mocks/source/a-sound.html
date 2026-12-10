@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Settings: Sound and text</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* the a-play spread behind (composition copied from a-play) */
+.page--left{display:flex;flex-direction:column;gap:var(--s5)}
+.page--left .plate{flex:1;min-height:0}
+.page--left .plate img{object-position:42% 62%}
+.turns{display:grid;grid-template-columns:repeat(4,1fr);justify-items:center}
+.party{display:flex;justify-content:center;gap:var(--s7)}
+.party__who{display:flex;align-items:center;gap:var(--s3)}
+.party__who .t-meta{display:block}
+.party__who .t-meta + .t-meta{color:var(--muted)}
+.page--left .group-head{text-align:center}
+.page--right .t-display{text-box:trim-start cap alphabetic}
+.turns__who{display:flex;flex-direction:column;align-items:center;gap:var(--s2)}
+.turns__who .t-meta{color:var(--muted)}
+.turns__who.is-now .t-meta{color:var(--accent)}
+.page--right .outcome{margin-top:var(--s3)}
+.page--right .choices{margin-top:var(--s5)}
+
+.folio__head{align-items:center;gap:var(--s4);padding-top:var(--s3)}
+.folio__head .ribbons{align-self:flex-start;margin-top:calc(var(--s3) * -1)}
+.folio__body{display:flex;flex-direction:column}
+.group + .group{margin-top:var(--s6)}
+.group .group-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:var(--s1)}
+.group .group-head .t-meta{color:var(--ink);letter-spacing:0}
+.slider .icon{color:var(--accent)}
+.switches{margin-top:var(--s2)}
+.switches > *{border-top:var(--b-hair) solid var(--border)}
+.switches > *:last-child{border-bottom:var(--b-hair) solid var(--border)}
+.switch-row{border-radius:0;padding:var(--s1) 0}
+.switch-row.is-focus{border-radius:var(--r-s)}
+.switch-row > .icon{color:var(--accent)}
+.voice{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:var(--s4);padding:var(--s2) 0 var(--s3) calc(var(--icon) + var(--s4))}
+.voice .t-meta{color:var(--muted)}
+/* a select, disabled: the same dashed border as a disabled button */
+.select{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);height:var(--hit);padding:0 var(--s3) 0 var(--s4);min-width:calc(var(--btn-min) * 2);
+  border:var(--b-control) dashed var(--border);border-radius:var(--r-s);background:var(--disabled-fill);color:var(--muted);font-family:var(--f-book);font-size:var(--fs-body)}
+.select .icon{width:var(--icon-s);height:var(--icon-s)}
+.voice__label{display:block}
+.preview{margin-top:var(--s3);padding:var(--s3) var(--s4);border-radius:var(--r-s);background:var(--band)}
+.preview .t-label{display:block;margin-bottom:var(--s1)}
+.note{margin-top:var(--s2);color:var(--muted)}
+</style></head>
+<body class="desk">
+
+<header class="topbar" aria-label="Game">
+  <div class="topbar__lead">
+    <button class="vitals" aria-label="Ash: 14 of 20 Hit Points, Armor Class 16. Opens the party folio.">
+      <span class="medallion medallion--s" aria-hidden="true">A</span>
+      <span class="vitals__name">Ash</span>
+      <span class="hpbar" style="--hp-value:70%"><i></i></span>
+      <span>14 / 20</span>
+      <span class="vitals__ac"><svg class="icon"><use href="icons.svg#ac"/></svg>16</span>
+      
+    </button>
+  </div>
+  <div class="topbar__trail">
+    <button class="icon-btn" aria-label="Rest" title="Rest"><svg class="icon"><use href="icons.svg#rest"/></svg></button>
+    <button class="icon-btn" aria-label="Party" title="Party"><svg class="icon"><use href="icons.svg#party"/></svg></button>
+    <button class="icon-btn" aria-label="Journal" title="Journal"><svg class="icon"><use href="icons.svg#journal"/></svg></button>
+    <button class="icon-btn" aria-label="Save" title="Save"><svg class="icon"><use href="icons.svg#save"/></svg></button>
+    <button class="icon-btn" aria-label="Menu" title="Menu" aria-expanded="true"><svg class="icon"><use href="icons.svg#menu"/></svg></button>
+  </div>
+</header>
+
+<main class="book" inert>
+  <section class="page page--left" aria-label="Scene">
+    <figure class="plate"><img src="assets/camp.webp" alt="A campfire under the pines, with a lean-to beside it." style="object-position:55% 60%"></figure>
+    <div>
+    <h2 class="group-head">Party</h2>
+    <div class="party" role="list" aria-label="Party">
+      <div class="party__who" role="listitem" aria-label="Ash, 14 of 20 Hit Points"><span class="medallion" aria-hidden="true">A</span><span><span class="t-meta">Ash</span><span class="t-meta">14 / 20</span></span></div>
+      <div class="party__who" role="listitem" aria-label="Wren, 11 of 15 Hit Points"><span class="medallion" aria-hidden="true">W</span><span><span class="t-meta">Wren</span><span class="t-meta">11 / 15</span></span></div>
+    </div>
+    </div>
+  </section>
+  <section class="page page--right" aria-label="Story">
+    <h1 class="t-display">Camp in the Pines</h1>
+    <div class="divider" aria-hidden="true"><svg class="icon"><use href="icons.svg#ornament-fleuron"/></svg></div>
+    <p class="t-story">With the goblins scattered, you make camp in the pines and tend your wounds. A peddler’s mule is tethered by the fire.</p>
+    <div class="choices"><button class="choice"><span class="seal">1</span><span class="choice__text">Take an hour’s rest and move on</span></button><button class="choice"><span class="seal">2</span><span class="choice__text">Sleep through the night</span></button><button class="choice"><span class="seal">3</span><span class="choice__text">Trade with Tam the peddler</span></button><button class="choice"><span class="seal">4</span><span class="choice__text">Share road stories with Tam</span><span class="choice__meta">Persuasion</span></button></div>
+  </section>
+</main>
+
+<div class="scrim scrim--folio" aria-hidden="true"></div>
+<aside class="folio" role="dialog" aria-modal="false" aria-labelledby="folio-title">
+  <div class="folio__head">
+    <h2 class="t-title" id="folio-title">Settings</h2>
+    <div class="ribbons" role="tablist" aria-label="Settings"><button class="ribbon" role="tab" aria-selected="true">Sound &amp; text</button><button class="ribbon" role="tab" aria-selected="false">About</button></div>
+    <button class="icon-btn" aria-label="Close settings" title="Close (Esc)"><svg class="icon"><use href="icons.svg#close"/></svg></button>
+  </div>
+  <div class="folio__body" role="tabpanel" aria-label="Sound and text">
+    <section class="group" aria-labelledby="sound-head">
+      <h3 class="group-head" id="sound-head">Volume <span class="t-meta">68%</span></h3>
+      <div class="slider" role="slider" aria-label="Volume" aria-valuenow="68" aria-valuetext="68%">
+        <svg class="icon icon--s"><use href="icons.svg#volume"/></svg>
+        <span class="slider__track" style="--value:68%"><span class="slider__thumb"></span></span>
+        <svg class="icon"><use href="icons.svg#volume"/></svg>
+      </div>
+      <div class="switches">
+        <button class="switch-row" role="switch" aria-checked="true"><svg class="icon"><use href="icons.svg#ambience"/></svg><span class="switch-row__text">Ambience</span><span class="switch"><svg class="icon"><use href="icons.svg#check"/></svg></span></button>
+        <button class="switch-row" role="switch" aria-checked="true"><svg class="icon"><use href="icons.svg#music"/></svg><span class="switch-row__text">Music</span><span class="switch"><svg class="icon"><use href="icons.svg#check"/></svg></span></button>
+        <button class="switch-row" role="switch" aria-checked="true"><svg class="icon"><use href="icons.svg#effects"/></svg><span class="switch-row__text">Effects</span><span class="switch"><svg class="icon"><use href="icons.svg#check"/></svg></span></button>
+        <div>
+          <button class="switch-row is-focus" role="switch" aria-checked="false"><svg class="icon"><use href="icons.svg#narration"/></svg><span class="switch-row__text">Narration</span><span class="switch"><svg class="icon"><use href="icons.svg#check"/></svg></span></button>
+          <div class="voice">
+            <span><span class="voice__label">Narrator voice</span><span class="t-meta">Turn on narration to choose a voice</span></span>
+            <span class="select" role="combobox" aria-disabled="true" aria-label="Narrator voice: Heart, warm. Turn on narration to choose a voice">Heart, warm<svg class="icon"><use href="icons.svg#chevron-down"/></svg></span>
+          </div>
+        </div>
+      </div>
+      <p class="t-meta note">Scenes without a recording use a voice downloaded once (90 MB).</p>
+    </section>
+    <section class="group" aria-labelledby="text-head">
+      <h3 class="group-head" id="text-head">Text size <span class="t-meta">Medium, 100%</span></h3>
+      <div class="slider" role="slider" aria-label="Text size" aria-valuenow="2" aria-valuemin="1" aria-valuemax="5" aria-valuetext="Medium, 100%">
+        <svg class="icon icon--s"><use href="icons.svg#text-small"/></svg>
+        <span class="slider__track" style="--value:25%"><span class="slider__thumb"></span></span>
+        <svg class="icon icon--s"><use href="icons.svg#text-large"/></svg>
+      </div>
+      <div class="preview"><span class="t-label">Preview</span><p class="t-story">With the goblins scattered, you make camp in the pines and tend your wounds.</p></div>
+    </section>
+  </div>
+</aside>
+</body></html>
