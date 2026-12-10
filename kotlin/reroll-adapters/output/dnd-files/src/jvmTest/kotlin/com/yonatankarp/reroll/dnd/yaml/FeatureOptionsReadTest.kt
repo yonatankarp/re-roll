@@ -95,6 +95,31 @@ class FeatureOptionsReadTest {
     }
 
     @Test
+    fun `spells naming the ability they are cast with are asked and nothing is told`() {
+        // Given
+        val expected = listOf(listOf("cantrips", 2, 0, "a:class/c", false)) to emptyList<NotPlayedYet>()
+
+        // When
+        val actual = aFeatureWith("choices: [{ kind: spells, id: cantrips, count: 2, maxLevel: 0, list: 'a:class/c', ability: cha }]")
+            .let { feature -> feature.asks.map { it.seen } to feature.notPlayed }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `spells naming no ability there is are a flaw`() {
+        // Given
+        val expected = listOf("0.choices.0.ability: Invalid option: expected one of \"str\"|\"dex\"|\"con\"|\"int\"|\"wis\"|\"cha\"")
+
+        // When
+        val actual = toldOfAFeatureWith("choices: [{ kind: spells, id: cantrips, count: 2, maxLevel: 0, ability: luck }]")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `spells asked of one school are told and not asked`() {
         // Given
         val expected = emptyList<SpellChoice>() to listOf(NotPlayedYet("choices.0.schools", "schools"))

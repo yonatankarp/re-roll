@@ -76,33 +76,52 @@ class ShippedClassesTest {
     }
 
     // What each variant of [characterClass]'s Fighting Style asks at level 2, where it asks anything: a fighting style by
-    // its id and its feats' ids, spells by their id.
+    // its id and its feats' ids, spells by their id and how many.
     private fun fightingStyleAsks(characterClass: String) = goblinAmbushRulebook.everyClass
         .single { it.id.content.toString() == "srd52:class/$characterClass" }.choicesAt(Level.of(2))
         .filterIsInstance<CharacterClass.Choice.Variant>().single().asks.map { (variant, asks) ->
             variant.id to asks.map { choice ->
                 when (choice) {
-                    is CharacterClass.Choice.FightingStyle -> choice.id to choice.feats.map { it.id.toString() }
-                    is CharacterClass.Choice.SpellsFrom -> choice.id to emptyList()
+                    is CharacterClass.Choice.FightingStyle -> "${choice.id} of ${choice.feats.map { it.id.toString() }}"
+                    is CharacterClass.Choice.SpellsFrom -> "${choice.id}, ${choice.count} of them"
                     CharacterClass.Choice.Subclass, is CharacterClass.Choice.Cantrips, is CharacterClass.Choice.Spells,
                     is CharacterClass.Choice.Skills, is CharacterClass.Choice.Expertise,
                     is CharacterClass.Choice.WeaponMastery, is CharacterClass.Choice.Variant,
                     is CharacterClass.Choice.Invocations,
-                    -> choice.toString() to emptyList()
+                    -> choice.toString()
                 }
             }
         }
 
+    // The class of the goblin ambush's content named [name].
+    private fun shipped(name: String) = goblinAmbushRulebook.everyClass.single { it.id.content.toString() == "srd52:class/$name" }
+
     @Test
-    fun `the paladin's and ranger's fighting style feat variants ask for every fighting style feat printed`() {
+    fun `the paladin's and ranger's fighting style variants ask for every fighting style feat printed or two cantrips`() {
         // Given
         val styles = listOf("archery", "defense", "great-weapon-fighting", "two-weapon-fighting").map { "srd52:feat/$it" }
-        val expected = listOf("paladin", "ranger").map { characterClass ->
-            "feat" to listOf("variant:srd52:feature/$characterClass-fighting-style:feat-fighting-style" to styles)
+        val expected = listOf("paladin" to "blessed-warrior", "ranger" to "druidic-warrior").map { (characterClass, warrior) ->
+            val variant = "variant:srd52:feature/$characterClass-fighting-style"
+            listOf("feat" to listOf("$variant:feat-fighting-style of $styles"), warrior to listOf("$variant:$warrior-cantrips, 2 of them"))
         }
 
         // When
-        val actual = listOf("paladin", "ranger").map { fightingStyleAsks(it).single { (variant, _) -> variant == "feat" } }
+        val actual = listOf("paladin", "ranger").map(::fightingStyleAsks)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the blessed warrior's cantrips are the cleric's and the druidic warrior's the druid's`() {
+        // Given
+        val expected = listOf("cleric", "druid").map { name -> shipped(name).spellList.filter { it.level.isCantrip }.map { it.id } }
+
+        // When
+        val actual = listOf("paladin", "ranger").map { name ->
+            shipped(name).choicesAt(Level.of(2)).filterIsInstance<CharacterClass.Choice.Variant>().single().asks.values.flatten()
+                .filterIsInstance<CharacterClass.Choice.SpellsFrom>().single().from.map { it.id }
+        }
 
         // Then
         assertEquals(expected, actual)

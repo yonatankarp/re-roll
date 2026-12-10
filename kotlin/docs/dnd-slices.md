@@ -6069,20 +6069,28 @@ answers): seed `u8a` of the goblin ambush through camp.
   left out, as they wait on S10, and draw no dice in the old game. A second test reads both companions' Great Weapon
   Fighting from the saved level-ups. `FeatureOptionsReadTest` (3), `ShippedClassesTest` (1), `LevelChoicePromptTest`
   (2), `VariantFightingStyleSavedTest` (1), `ClassChoicesTest` (1, a variant's asks in the order written),
-  `LevelChoiceSamenessTest` (1).
-- Found, owed: the Blessed Warrior's and the Druidic Warrior's cantrips are not asked here, where the old game asks
-  them. Their choice names the ability they are cast with (`ability: cha`, `ability: wis`), which the spell reader
-  tells, and the old game keeps each such spell's ability on its answer for its attack and save DC, where the rules here
-  cast every spell with the character's one spellcasting ability. No companion takes either variant (each takes the
-  first), so only a hero choosing one sees it.
+  `LevelChoiceSamenessTest` (1), `PicksAskedAfterTest` (2: the feat asked after the variant through the walk the hero's
+  and the companions' picks share, and nothing after it). For the warriors: `FeatureOptionsReadTest` (2, the ability
+  read and a flaw for one that is none), `ShippedClassesTest` (2, each variant's asks with the warriors' two cantrips,
+  of the Cleric's and the Druid's cantrips).
+- The Blessed Warrior's and the Druidic Warrior's cantrips were not asked either: their choice names the ability the
+  cantrips are cast with (`ability: cha`, `ability: wis`), which the spell reader told, so it dropped the choice. The
+  old game asks two cantrips of the Cleric's or the Druid's list and keeps that ability on the answer for the spell's
+  attack and save DC. `ability` is now read (one of the six) and the cantrips asked. Deliberate difference: the rules
+  here cast every spell with the character's one spellcasting ability, the casting class's with the most levels, so the
+  named ability is not kept. In the content shipped it is the asking class's own (the Paladin's Charisma, the Ranger's
+  Wisdom), so a single-class hero casts as in the old game; a multiclass hero whose other class leads casts them with
+  that class's ability, as it casts every spell here. Marked `shortcut:` in the reader. No companion takes either
+  variant (each takes the first, `feat`), so their draws are unchanged.
 - Measured: 20 smart runs at Normal (`dndBot`, `vf/bot-*.out`) end alike before and after: 8 on the safe road, 12 at
   the village, no defeats, no failures.
-- Mutation (`vf/mut/mutate2.py`, `mutants2.out`): 11 and a control against the D&D rules', the D&D files' and the
-  headless game's tests: the feat told again under variants, the feat ask dropped, the variant's feat asked under the
-  class's key, the decision's key ignoring the id, the save dropping the id, the save always writing it, a save not
-  finding the feats only a variant asks for, a companion preferring the first style, a feat of any category read as a
-  Fighting Style, sameness ignoring the id, and a variant's feat asked after its spells. All killed, the last two after
-  the tests added for them; the control survived.
+- Mutation (`vf/mut/mutate2.py`, `mutants2.out`, `mutants3.out`): 13 and a control against the D&D rules', the D&D
+  files' and the headless game's tests: the feat told again under variants, the feat ask dropped, the variant's feat
+  asked under the class's key, the decision's key ignoring the id, the save dropping the id, the save always writing
+  it, a save not finding the feats only a variant asks for, a companion preferring the first style, a feat of any
+  category read as a Fighting Style, sameness ignoring the id, a variant's feat asked after its spells, a spell choice's
+  ability told again, and an ability read unchecked. All killed, sameness and the order after the tests added for them;
+  the control survived.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
