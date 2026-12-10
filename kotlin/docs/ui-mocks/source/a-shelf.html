@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Re-roll</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* page-local composition only */
+.page{display:flex;flex-direction:column}
+.page .t-display{text-box:trim-start cap alphabetic}
+
+/* left: the run in progress */
+.page--left .plate{flex:1;min-height:0}
+.page--left .plate img{object-position:50% 60%}
+.resume{margin-top:var(--s5)}
+.resume .t-title{text-box:trim-both cap alphabetic}
+.resume .t-body{margin-top:var(--s3)}
+.resume .t-meta{color:var(--muted)}
+.resume__actions{display:flex;gap:var(--s4);margin-top:var(--s5)}
+
+/* right: the covers, each a card the player picks */
+.cover{flex-direction:column;align-items:stretch;gap:0;padding:var(--s2);color:var(--ink)}
+.cover__art{display:block;aspect-ratio:5/6;border-radius:var(--b-hair);overflow:hidden;box-shadow:var(--sh-inner-edge)}
+.cover__art img{display:block;width:100%;height:100%;object-fit:cover}
+.cover__text{padding:var(--s4) var(--s2) var(--s2)}
+.cover .tile__name{display:block;color:var(--accent)}
+.cover .tile__meta{margin-top:var(--s2)}
+.page--right .hint{margin-top:auto;min-height:var(--hit)}
+/* the house painting's scan carries a dark edge top and bottom */
+.cover__art img.is-trim{scale:1.04}
+</style></head>
+<body class="desk">
+
+<header class="topbar" aria-label="Re-roll">
+  <div class="topbar__lead"><span class="logo">Re-roll</span></div>
+  <div class="topbar__trail">
+    <button class="icon-btn" aria-label="Menu" title="Menu"><svg class="icon"><use href="icons.svg#menu"/></svg></button>
+  </div>
+</header>
+
+<main class="book">
+  <section class="page page--left" aria-labelledby="continue">
+    <h1 class="t-display" id="continue">Continue</h1>
+    <div class="divider" aria-hidden="true"><svg class="icon"><use href="icons.svg#ornament-fleuron"/></svg></div>
+    <figure class="plate"><img src="assets/camp.webp" alt="A camp among pines, with a mule tethered by the fire."></figure>
+    <div class="resume">
+      <h2 class="t-title">Ambush on the Old Road</h2>
+      <p class="t-body">Ash, human fighter, level 2, 14/20 HP</p>
+      <p class="t-meta">Camp in the Pines, on Normal, autosaved just now</p>
+      <div class="resume__actions">
+        <button class="btn btn--primary is-focus">Continue</button>
+        <button class="btn btn--secondary" aria-label="Load a game, 3 saves">Load a game (3)</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="page page--right" aria-labelledby="choose">
+    <h1 class="t-display" id="choose">Choose an adventure</h1>
+    <div class="divider" aria-hidden="true"><svg class="icon"><use href="icons.svg#ornament-fleuron"/></svg></div>
+    <div class="tiles tiles--2 covers" role="list">
+      <button class="tile cover" role="listitem">
+        <span class="seal seal--s">1</span>
+        <span class="cover__art"><img src="assets/cover-goblin.webp" alt=""></span>
+        <span class="cover__text">
+          <span class="tile__name">Ambush on the Old Road</span>
+          <span class="tile__meta">Something is wrong on the old road through the pines. A short first adventure, with a fight, for a new character.</span>
+        </span>
+      </button>
+      <button class="tile cover" role="listitem">
+        <span class="seal seal--s">2</span>
+        <span class="cover__art"><img src="assets/cover-house.webp" alt="" class="is-trim" style="object-position:72% 50%"></span>
+        <span class="cover__text">
+          <span class="tile__name">The House on Mere Lane</span>
+          <span class="tile__meta">The house on Mere Lane has a caretaker, a cellar door and footsteps where there should be none. A short tale of dread and secrets.</span>
+        </span>
+      </button>
+    </div>
+    <p class="hint" aria-label="Arrow keys move between adventures; Return chooses; each adventure's number key chooses it directly"><span class="keycap"><svg class="icon"><use href="icons.svg#arrow-left"/></svg></span><span class="keycap"><svg class="icon"><use href="icons.svg#arrow-right"/></svg></span><span>move</span><span class="keycap"><svg class="icon"><use href="icons.svg#key-return"/></svg></span>choose</p>
+  </section>
+</main>
+</body></html>

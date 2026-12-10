@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Make camp</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* the a-play spread behind (composition copied from a-play) */
+.page--left{display:flex;flex-direction:column;gap:var(--s5)}
+.page--left .plate{flex:1;min-height:0}
+.page--left .plate img{object-position:42% 62%}
+.turns{display:grid;grid-template-columns:repeat(4,1fr);justify-items:center}
+.party{display:flex;justify-content:center;gap:var(--s7)}
+.party__who{display:flex;align-items:center;gap:var(--s3)}
+.party__who .t-meta{display:block}
+.party__who .t-meta + .t-meta{color:var(--muted)}
+.page--left .group-head{text-align:center}
+.page--right .t-display{text-box:trim-start cap alphabetic}
+.turns__who{display:flex;flex-direction:column;align-items:center;gap:var(--s2)}
+.turns__who .t-meta{color:var(--muted)}
+.turns__who.is-now .t-meta{color:var(--accent)}
+.page--right .outcome{margin-top:var(--s3)}
+.page--right .choices{margin-top:var(--s5)}
+
+/* the rest: the campfire on the dark, the letter under it */
+.letter-layer{align-content:center;gap:0}
+.camp{display:flex;flex-direction:column;align-items:center;width:var(--dialog-max)}
+.fire{position:relative;display:grid;place-items:center;width:calc(var(--s7) * 2);height:calc(var(--s7) * 2);color:var(--focus-dark);margin-bottom:var(--s2)}
+/* the one glow in the game (§3): firelight on the dark */
+.fire::before{content:"";position:absolute;inset:calc(var(--s7) * -1);border-radius:var(--r-round);background:radial-gradient(closest-side,var(--glow),var(--glow) 25%,transparent)}
+.fire .icon{position:relative;width:calc(var(--s7) + var(--s6));height:calc(var(--s7) + var(--s6));stroke-width:var(--stroke-l);filter:var(--sh-glint)}
+.letter{max-width:var(--dialog-max)}
+.letter .t-title{text-align:center}
+.rests{display:grid;grid-auto-rows:1fr;gap:var(--s3);margin-top:var(--s5)}
+.rest{position:relative;display:grid;grid-template-columns:var(--icon-l) 1fr;column-gap:var(--s4);padding:var(--s4) var(--s4) var(--s4) var(--s5);text-align:left;
+  border:var(--b-hair) solid var(--card-edge);border-radius:var(--r-s);background:linear-gradient(var(--vellum),var(--panel));box-shadow:var(--e1)}
+.rest.is-focus{box-shadow:var(--e1-hover),var(--e1-glow)}
+.rest .seal{position:absolute;top:calc(var(--s2) * -1);left:calc(var(--s2) * -1);box-shadow:var(--sh-wax),0 0 0 var(--b-selected) var(--panel)}
+.rest > .icon{color:var(--accent);margin-top:var(--s1)}
+.rest__name{display:flex;align-items:baseline;justify-content:space-between}
+.rest__name .t-meta{color:var(--muted)}
+.rest__who{list-style:none;margin-top:var(--s3);border-top:var(--b-hair) solid var(--border)}
+.rest__who li{padding:var(--s2) 0 0}
+.rest__who .t-meta{color:var(--ink)}
+.rest__who .t-meta span{color:var(--muted)}
+.letter__actions{align-items:center}
+.letter__actions .btn--secondary{gap:var(--s3)}
+.letter__actions .keycap{color:var(--muted)}
+</style></head>
+<body class="desk">
+
+<header class="topbar" aria-label="Game">
+  <div class="topbar__lead">
+    <button class="vitals" aria-label="Ash: 14 of 20 Hit Points, Armor Class 16. Opens the party folio.">
+      <span class="medallion medallion--s" aria-hidden="true">A</span>
+      <span class="vitals__name">Ash</span>
+      <span class="hpbar" style="--hp-value:70%"><i></i></span>
+      <span>14 / 20</span>
+      <span class="vitals__ac"><svg class="icon"><use href="icons.svg#ac"/></svg>16</span>
+      
+    </button>
+  </div>
+  <div class="topbar__trail">
+    <button class="icon-btn" aria-label="Rest" title="Rest" aria-expanded="true"><svg class="icon"><use href="icons.svg#rest"/></svg></button>
+    <button class="icon-btn" aria-label="Party" title="Party"><svg class="icon"><use href="icons.svg#party"/></svg></button>
+    <button class="icon-btn" aria-label="Journal" title="Journal"><svg class="icon"><use href="icons.svg#journal"/></svg></button>
+    <button class="icon-btn" aria-label="Save" title="Save"><svg class="icon"><use href="icons.svg#save"/></svg></button>
+    <button class="icon-btn" aria-label="Menu" title="Menu"><svg class="icon"><use href="icons.svg#menu"/></svg></button>
+  </div>
+</header>
+
+<main class="book" inert>
+  <section class="page page--left" aria-label="Scene">
+    <figure class="plate"><img src="assets/camp.webp" alt="A campfire under the pines, with a lean-to beside it." style="object-position:55% 60%"></figure>
+    <div>
+    <h2 class="group-head">Party</h2>
+    <div class="party" role="list" aria-label="Party">
+      <div class="party__who" role="listitem" aria-label="Ash, 14 of 20 Hit Points"><span class="medallion" aria-hidden="true">A</span><span><span class="t-meta">Ash</span><span class="t-meta">14 / 20</span></span></div>
+      <div class="party__who" role="listitem" aria-label="Wren, 11 of 15 Hit Points"><span class="medallion" aria-hidden="true">W</span><span><span class="t-meta">Wren</span><span class="t-meta">11 / 15</span></span></div>
+    </div>
+    </div>
+  </section>
+  <section class="page page--right" aria-label="Story">
+    <h1 class="t-display">Camp in the Pines</h1>
+    <div class="divider" aria-hidden="true"><svg class="icon"><use href="icons.svg#ornament-fleuron"/></svg></div>
+    <p class="t-story">With the goblins scattered, you make camp in the pines and tend your wounds. A peddler’s mule is tethered by the fire.</p>
+    <div class="choices"><button class="choice"><span class="seal">1</span><span class="choice__text">Take an hour’s rest and move on</span></button><button class="choice"><span class="seal">2</span><span class="choice__text">Sleep through the night</span></button><button class="choice"><span class="seal">3</span><span class="choice__text">Trade with Tam the peddler</span></button><button class="choice"><span class="seal">4</span><span class="choice__text">Share road stories with Tam</span><span class="choice__meta">Persuasion</span></button></div>
+  </section>
+</main>
+
+<div class="letter-layer">
+  <div class="camp">
+    <div class="fire" aria-hidden="true"><svg class="icon"><use href="icons.svg#rest"/></svg></div>
+    <div class="letter" role="dialog" aria-modal="true" aria-labelledby="lt">
+      <h2 class="t-title" id="lt">Make camp</h2>
+      <div class="rests" role="group" aria-label="Rests">
+        <button class="rest is-focus"><span class="seal">1</span><svg class="icon icon--l"><use href="icons.svg#short-rest"/></svg><span>
+        <span class="rest__name"><span class="t-heading">Short rest</span><span class="t-meta">1 hour</span></span>
+        <span class="t-body">Spend Hit Dice to heal</span>
+        <ul class="rest__who"><li><span class="t-meta">Ash, 14 of 20 HP <span>and 2 of 2 Hit Dice (d10)</span></span></li><li><span class="t-meta">Wren, 11 of 15 HP <span>and 2 of 2 Hit Dice (d8)</span></span></li></ul></span></button>
+        <button class="rest"><span class="seal">2</span><svg class="icon icon--l"><use href="icons.svg#long-rest"/></svg><span>
+        <span class="rest__name"><span class="t-heading">Long rest</span><span class="t-meta">8 hours</span></span>
+        <span class="t-body">Restore HP, Hit Dice and spell slots</span>
+        <ul class="rest__who"><li><span class="t-meta">Ash, back to 20 HP</span></li><li><span class="t-meta">Wren, back to 15 HP <span>and 3 of 3 spell slots</span></span></li></ul></span></button>
+      </div>
+      <div class="letter__actions">
+        <button class="btn btn--secondary" aria-keyshortcuts="Escape">Not now<span class="keycap" aria-hidden="true">Esc</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+</body></html>
