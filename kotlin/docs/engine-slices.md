@@ -11590,7 +11590,11 @@ the command with what they said.
 - **A save of another adventure whose id begins with the played one's** was named in the old listing (its path began
   `saves/<adventure>-`); here a name is listed only for the played adventure's own folder. No case has one.
 - **Deleting a save that is not there** is `Gone` here; the old storage's remove would have thrown. No case has one.
-- **Save format.** No break: `revisable` is written only when true, `steps` is an optional field of the card file.
+- **Save format.** No break: `revisable` is written only when true, `steps` is an optional field of the card file,
+  and every save written before reads and is taken up as it was. A save written before and waiting on D&D's sheet
+  holds that sheet unmarked, as it was asked, so it is not gone back over from there (`UndoOnDndTest`); the sheet's
+  next steps are marked, and Story undoes as before. Marking it on load would ask the rules again what the log
+  holds, which a log never does; nobody plays the Kotlin game yet (the owner's waiver, 2026-12-08).
 
 ### Black-box results
 
@@ -11615,7 +11619,7 @@ the command with what they said.
   the start, after the ending, after a load, and the lines told again; `SaveCardTest` (the steps of a save and an
   autosave).
 - `adapters/input/blackbox`: `ListingTest` (10), `DeletingTest` (3), `AutosavingTest` (6).
-- `app/headless`: `UndoOnDndTest` (9, the oracle's walks and the save loaded from files), `BlackBoxCorpusTest`'s
+- `app/headless`: `UndoOnDndTest` (10: the oracle's walks, the save loaded from files, and a save written before), `BlackBoxCorpusTest`'s
   `saves-listing` played whole.
 
 Mutation pass (one mutant at a time, each module's tests): 13 mutants, all killed: undo allowed at the start; the

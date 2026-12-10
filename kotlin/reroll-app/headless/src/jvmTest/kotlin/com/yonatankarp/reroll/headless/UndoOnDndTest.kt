@@ -2,9 +2,11 @@ package com.yonatankarp.reroll.headless
 
 import com.yonatankarp.reroll.application.port.input.content.Started
 import com.yonatankarp.reroll.application.port.input.play.Answered
+import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.play.Undone
 import com.yonatankarp.reroll.application.port.input.save.Restored
+import com.yonatankarp.reroll.application.port.input.save.SaveCard
 import com.yonatankarp.reroll.application.usecase.LoadRunService
 import com.yonatankarp.reroll.application.usecase.SaveRunService
 import com.yonatankarp.reroll.application.usecase.StartRunService
@@ -17,6 +19,7 @@ import com.yonatankarp.reroll.kernel.system.SystemSetting
 import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Instant
 
 // Taking back an answer in D&D's goblin ambush from the seed bot-0: under Story any answer, even the one that ends the
 // adventure; under Normal, the default, only while making a hero, between choosing how to make one and its sheet's
@@ -170,6 +173,29 @@ class UndoOnDndTest {
         // When
         SaveRunService(store)(anAmbush(null).answered("build", "next"), "mid")
         val loaded = when (val restored = LoadRunService(theDndAdventures(), store)(SaveName(GOBLIN_AMBUSH, "mid"))) {
+            is Restored.Playing -> restored.session
+            Restored.NoSuchSave, is Restored.NotRead, is Restored.Unplayable, is Restored.Refused -> error("Not taken up: $restored")
+        }
+        val actual = loaded.walked("undo")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // A save written before a step could be marked as one to go back over holds its waiting sheet unmarked, as it was
+    // asked: it is taken up as it stood, and its sheet is not gone back over, since what a log holds is never asked
+    // of the rules again.
+    @Test
+    fun `a hero half made saved before steps were marked is taken up but cannot go back from its sheet`() {
+        // Given
+        val store = FileSaveStore(Files.createTempDirectory("saves"))
+        val name = SaveName(GOBLIN_AMBUSH, "older")
+        val written = anAmbush(null).answered("build", "next").saved().text.replace(""","revisable":true""", "")
+        store.write(name, SavedText(written), SaveCard(SaveCard.Kind.Manual, Instant.parse("2026-12-08T12:00:00Z"), null, null, null, false))
+        val expected = listOf(Standing(false, SHEET), NOT_ALLOWED)
+
+        // When
+        val loaded = when (val restored = LoadRunService(theDndAdventures(), store)(name)) {
             is Restored.Playing -> restored.session
             Restored.NoSuchSave, is Restored.NotRead, is Restored.Unplayable, is Restored.Refused -> error("Not taken up: $restored")
         }
