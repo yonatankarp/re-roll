@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.headless
 
+import com.yonatankarp.reroll.installed.DND_PLUGINS
+import com.yonatankarp.reroll.installed.dndAdventures
 import java.nio.file.Path
 import kotlin.system.exitProcess
 

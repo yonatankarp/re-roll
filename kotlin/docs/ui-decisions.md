@@ -69,6 +69,9 @@ one will be.
 | 13 | The board and the actions in a fight | A today's grouped buttons · B the full action list, numbered · C an action bar under the map | **Decided: B** (owner, 2026-12-07) | U9 |
 | 14 | Packaging and signing | A the desktop installers, built on each OS · B a packaging service that cross-builds and updates | **Decided: A** (owner, 2026-12-07) | U6 |
 | 15 | Checking for desktop-only code | A an Android build from U0, compile only · B Android and iOS builds from U0 · C desktop only until the port | **Decided: A** (owner, 2026-12-07) | U0 |
+| 16 | The look | A the Player's Handbook look designed for Compose · B Material 3 with fantasy colours · C today's screens | **Decided: A**, rich as an app: leather, gilt, vellum and wax seals, the depth from material and light (owner, 2026-12-09). The standard is `ui-mocks/ART-DIRECTION.md` | U2 |
+| 17 | Fights | A the map on the book's left page (7B) · B a fold-out battle map across both pages | **Decided: B** on desktop, like a virtual tabletop with a turn tracker and the action list in a folio; the book folds it away when the fight ends (owner, 2026-12-09). Replaces 7B's map page for fights | U9 |
+| 18 | Number keys in grids of more than 9 | A arrows and Return only · B number keys only · C both | **Decided: C**: arrows and Return always work, and 1–9, 0, −, = are shortcuts shown on the seals (owner, 2026-12-09) | U2 |
 
 ## Decision 1. The UI toolkit
 

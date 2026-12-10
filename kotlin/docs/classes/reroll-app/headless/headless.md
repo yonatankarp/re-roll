@@ -6,31 +6,8 @@ The classes of `com.yonatankarp.reroll.headless`, in `reroll-app/headless`. Gene
 
 ```mermaid
 classDiagram
-    class `Bound`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
-        <<sealed interface>>
-    }
-    class `Bound.Ready`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
-        +records: SystemRecords#lt;S, F, R, E, V#gt;
-        +system: GameSystem#lt;S, C, N, F, E, P, V, R#gt;
-        +view: SystemView#lt;S, F, R, V#gt;
-    }
-    class `Bound.Refused`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
-        +issues: List#lt;Issue#gt;
-    }
-    class `LibraryWords` {
-        +casting(entry: ContentId) ContentWords.Casting?
-        +hero(pregen: Pregen.Id) String?
-        +inPlay(entry: ContentId) InPlay?
-        +name(entry: ContentId) String?
-        +size(entry: ContentId) String?
-        +text(entry: ContentId) String?
-        +weight(entry: ContentId) Double?
-    }
     class `NumberedSeeds` {
         +next() Seed
     }
-    `Bound` <|.. `Bound.Ready` : Bound#lt;S, C, N, F, E, P, V, R#gt;
-    `Bound` <|.. `Bound.Refused` : Bound#lt;S, C, N, F, E, P, V, R#gt;
-    `ContentWords` <|.. `LibraryWords`
     `SeedSource` <|.. `NumberedSeeds`
 ```

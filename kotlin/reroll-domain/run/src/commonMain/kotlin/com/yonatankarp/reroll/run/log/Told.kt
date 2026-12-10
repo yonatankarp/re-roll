@@ -16,8 +16,8 @@ import com.yonatankarp.reroll.story.state.StoryEvent
 
 /**
  * What the player is told while [events] happened, in the order they happened: the text of each scene they enter,
- * each as it reads the moment it is entered, so a scene's other texts see that visit and nothing after it; and each
- * thing the rule system said, with its state just before it, so its words can still name whatever it took away. The
+ * each as it reads the moment it is entered, so a scene's other texts see that visit and nothing after it; each clue
+ * the party found; and each thing the rule system said, with its state just before it, so its words can still name whatever it took away. The
  * events are folded on from [before], where the run stood before them; with none, they must begin with the run's
  * start.
  */
@@ -40,7 +40,8 @@ fun <
         now = apply(now, happened)
         when (happened) {
             is Happened.OfSystem -> Telling.Said(happened.occurrence, was.system)
-            is Happened.OfRun, is Happened.OfStory -> if (happened.entersScene()) sceneText(now)?.let { Telling.Scene(it) } else null
+            is Happened.OfRun, is Happened.OfStory -> happened.clue()?.let { Telling.Clue(it.text) }
+                ?: if (happened.entersScene()) sceneText(now)?.let { Telling.Scene(it) } else null
         }
     }
 }

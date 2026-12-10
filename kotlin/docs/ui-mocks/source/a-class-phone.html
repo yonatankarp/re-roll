@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Choose your class</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* page-local composition only */
+.phone-bar{justify-content:space-between;padding-right:var(--s2)}
+.phone-bar__step{display:flex;flex-direction:column;align-items:center;gap:var(--s1);color:var(--on-leather)}
+.phone-bar__step .t-event{line-height:1}
+.phone-bar__step .t-meta{color:var(--on-leather-muted);line-height:1}
+/* creation has no bottom bar: the page runs to the screen's foot, under the sheet */
+.phone-page{bottom:0}
+.folded{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:var(--hit);padding:var(--s2) var(--s1) var(--s3) 0;border-bottom:var(--b-hair) solid var(--border)}
+.folded__text{flex:1;display:flex;flex-direction:column}
+.folded__text .t-meta{color:var(--muted)}
+.folded .icon{color:var(--accent)}
+.step-head{display:flex;align-items:center;justify-content:space-between;margin:var(--s5) 0 var(--s4)}
+.step-head .t-title{text-box:trim-both cap alphabetic}
+.step-head .btn--text{margin-right:calc(var(--s3) * -1)}
+.phone-page .tiles{grid-template-columns:repeat(2,1fr);gap:var(--s3)}
+/* the class's details: a sheet sized to its content, over the grid, which stays live */
+.bottom-sheet{top:auto;padding-top:var(--s6);background:linear-gradient(var(--vellum),var(--panel))}
+.sheet-head{display:flex;align-items:center;gap:var(--s3);color:var(--accent)}
+.sheet-head .t-title{text-box:trim-both cap alphabetic}
+.bottom-sheet .t-body{margin-top:var(--s3)}
+.bottom-sheet .facts{margin-top:var(--s3)}
+.bottom-sheet .btn{width:100%;margin-top:var(--s5)}
+/* the home indicator sits on the light sheet here, so it takes ink */
+.home-indicator{background:var(--ink)}
+</style></head>
+<body class="phone">
+
+<div class="statusbar" aria-hidden="true">
+  <span>9:41</span>
+  <span class="statusbar__island"></span>
+  <span class="statusbar__glyphs">
+    <svg viewBox="0 0 18 12" width="18"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+    <svg viewBox="0 0 16 12" width="16"><path d="M8 2.4c2.4 0 4.6.9 6.2 2.5l1.3-1.3A10.7 10.7 0 0 0 8 .6 10.7 10.7 0 0 0 .5 3.6l1.3 1.3A8.8 8.8 0 0 1 8 2.4zm0 3.6c1.4 0 2.7.5 3.7 1.5L13 6.2A7 7 0 0 0 8 4.2a7 7 0 0 0-5 2l1.3 1.3C5.3 6.5 6.6 6 8 6zm0 3.6c-.5 0-1 .2-1.3.5L8 11.4l1.3-1.3c-.3-.3-.8-.5-1.3-.5z"/></svg>
+    <svg viewBox="0 0 27 12" width="27"><rect x=".5" y=".5" width="23" height="11" rx="3.5" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="2"/><path d="M25 4v4c.8-.3 1.3-1.1 1.3-2S25.8 4.3 25 4z" fill-opacity=".4"/></svg>
+  </span>
+</div>
+
+<header class="phone-bar" aria-label="Make your hero">
+  <button class="icon-btn" aria-label="Back to species" title="Back to species"><svg class="icon"><use href="icons.svg#back"/></svg></button>
+  <button class="phone-bar__step" aria-label="Step 2 of 7, Class. Shows every step."><span class="t-event">Class</span><span class="t-meta">Step 2 of 7</span></button>
+  <button class="icon-btn" aria-label="Menu" title="Menu"><svg class="icon"><use href="icons.svg#menu"/></svg></button>
+</header>
+
+<main class="phone-page">
+  <div class="phone-page__scroll">
+    <button class="folded" aria-expanded="false" aria-label="Bruni Ironhold, level 1 dwarf fighter, soldier. 13 Hit Points, Armor Class 17. Shows the full card.">
+      <span class="medallion" aria-hidden="true">B</span>
+      <span class="folded__text"><span class="t-heading">Bruni Ironhold</span><span class="t-meta">Dwarf fighter, 13 HP, AC 17</span></span>
+      <svg class="icon"><use href="icons.svg#chevron-down"/></svg>
+    </button>
+
+    <div class="step-head">
+      <h1 class="t-title">Choose your class</h1>
+      <button class="btn btn--text" aria-label="Undo the last choice" title="Undo the last choice"><svg class="icon icon--s"><use href="icons.svg#undo"/></svg>Undo</button>
+    </div>
+
+    <div class="tiles" role="radiogroup" aria-label="Class">
+      <button class="tile" role="radio" aria-checked="false"><span class="seal seal--s">1</span><svg class="icon icon--l"><use href="icons.svg#class-barbarian"/></svg><span class="tile__name">Barbarian</span></button>
+      <button class="tile" role="radio" aria-checked="false"><span class="seal seal--s">2</span><svg class="icon icon--l"><use href="icons.svg#class-bard"/></svg><span class="tile__name">Bard</span></button>
+      <button class="tile" role="radio" aria-checked="false"><span class="seal seal--s">3</span><svg class="icon icon--l"><use href="icons.svg#class-cleric"/></svg><span class="tile__name">Cleric</span></button>
+      <button class="tile" role="radio" aria-checked="false"><span class="seal seal--s">4</span><svg class="icon icon--l"><use href="icons.svg#class-druid"/></svg><span class="tile__name">Druid</span></button>
+      <button class="tile is-selected is-focus" role="radio" aria-checked="true" aria-label="Fighter, suggested"><span class="seal seal--s">5</span><svg class="icon icon--l"><use href="icons.svg#class-fighter"/></svg><span class="tile__name">Fighter</span><svg class="icon tile__check"><use href="icons.svg#check"/></svg></button>
+      <button class="tile" role="radio" aria-checked="false"><span class="seal seal--s">6</span><svg class="icon icon--l"><use href="icons.svg#class-monk"/></svg><span class="tile__name">Monk</span></button>
+      <button class="tile" role="radio" aria-checked="false"><span class="seal seal--s">7</span><svg class="icon icon--l"><use href="icons.svg#class-paladin"/></svg><span class="tile__name">Paladin</span></button>
+      <button class="tile" role="radio" aria-checked="false"><span class="seal seal--s">8</span><svg class="icon icon--l"><use href="icons.svg#class-ranger"/></svg><span class="tile__name">Ranger</span></button>
+      <button class="tile" role="radio" aria-checked="false"><span class="seal seal--s">9</span><svg class="icon icon--l"><use href="icons.svg#class-rogue"/></svg><span class="tile__name">Rogue</span></button>
+      <button class="tile" role="radio" aria-checked="false"><span class="seal seal--s">0</span><svg class="icon icon--l"><use href="icons.svg#class-sorcerer"/></svg><span class="tile__name">Sorcerer</span></button>
+      <button class="tile" role="radio" aria-checked="false"><span class="seal seal--s" aria-label="Minus key"><svg class="icon"><use href="icons.svg#minus"/></svg></span><svg class="icon icon--l"><use href="icons.svg#class-warlock"/></svg><span class="tile__name">Warlock</span></button>
+      <button class="tile" role="radio" aria-checked="false"><span class="seal seal--s" aria-label="Equals key"><svg class="icon"><use href="icons.svg#equals"/></svg></span><svg class="icon icon--l"><use href="icons.svg#class-wizard"/></svg><span class="tile__name">Wizard</span></button>
+    </div>
+  </div>
+</main>
+
+<section class="bottom-sheet" aria-label="Fighter" aria-live="polite">
+  <div class="sheet-head"><svg class="icon icon--l"><use href="icons.svg#class-fighter"/></svg><h2 class="t-title">Fighter</h2></div>
+  <p class="t-body">Tough, armored, and good with every weapon.</p>
+  <dl class="facts">
+    <dt>Hit Point Die</dt><dd>d10</dd>
+    <dt>Primary ability</dt><dd>Strength or Dexterity</dd>
+    <dt>Saving throws</dt><dd>Strength, Constitution</dd>
+  </dl>
+  <button class="btn btn--primary">Take the fighter</button>
+</section>
+<div class="home-indicator" aria-hidden="true"></div>
+</body></html>

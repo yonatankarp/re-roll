@@ -28,6 +28,7 @@ import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.kernel.system.SystemState
 import com.yonatankarp.reroll.run.log.LogEntry
+import com.yonatankarp.reroll.run.log.Telling
 import com.yonatankarp.reroll.run.log.clues
 import com.yonatankarp.reroll.run.log.Replayed as PlayedAgain
 import com.yonatankarp.reroll.run.log.fold
@@ -143,6 +144,18 @@ internal data class BoundSession<
 
     override val ending: String?
         get() = state.story.scene?.takeIf { ended == EndReason.Ending }?.let(table.presentation::title)
+
+    // shortcut: the whole log is told again at each read, as the story is; keep the tally on the session as it grows
+    // if a long campaign shows it.
+    override val tally: List<String>
+        get() = table.view.tally(
+            game.told(null, log.flatMap { it.events }).mapNotNull { telling ->
+                when (telling) {
+                    is Telling.Scene, is Telling.Clue -> null
+                    is Telling.Said -> telling
+                }
+            },
+        )
 
     override val picture: PicturePath? get() = state.story.scene?.let(table.presentation::picture)
 

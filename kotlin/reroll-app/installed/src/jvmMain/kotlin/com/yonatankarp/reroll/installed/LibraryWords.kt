@@ -1,4 +1,4 @@
-package com.yonatankarp.reroll.headless
+package com.yonatankarp.reroll.installed
 
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.view.words.ContentWords

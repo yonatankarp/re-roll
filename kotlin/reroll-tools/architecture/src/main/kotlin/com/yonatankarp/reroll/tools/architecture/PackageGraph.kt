@@ -19,6 +19,12 @@ private const val KERNEL = "reroll-domain/kernel"
 private const val SAVE_JSON = "reroll-adapters/output/save-json"
 
 /**
+ * The harness, the one composition root that wires a test rule system: what ships (every other module under
+ * `reroll-app/`) names neither it nor a test rule system (a module under `reroll-fixtures/`).
+ */
+private const val HARNESS = "reroll-app/headless"
+
+/**
  * The modules whose main code may name a serialization library, kotlinx-serialization or snakeyaml: the YAML content
  * adapter, the JSON save format, the bot's command line, which writes its report as JSON, the releases on GitHub,
  * whose latest.json lists a release's installers, and the Compose UI, whose navigation library knows each screen by a
@@ -55,7 +61,8 @@ private const val DRIVING_PORTS = "$ROOT.application.port.input"
  * of an adapter (a module under `reroll-adapters/`) that refers to a package of the application's use cases' module, a
  * package of a rule system (a module under `reroll-plugins/`) that refers to a package of any module but its own and the
  * [KERNEL], a package of any module but [SAVE_JSON] itself and a composition root (a module under `reroll-app/`) that refers
- * to a package of [SAVE_JSON], a package of a module outside [ENCODINGS] that names a serialization library, and so is
+ * to a package of [SAVE_JSON], a package of a composition root but the [HARNESS] that refers to a package of the
+ * [HARNESS] or of a test rule system (a module under `reroll-fixtures/`), a package of a module outside [ENCODINGS] that names a serialization library, and so is
  * a package of the [UI]:
  * - that names kotlinx-serialization outside [ROUTES];
  * - that refers to a package of ours other than its own, the [DRIVING_PORTS] and the packages they refer to;
@@ -116,6 +123,15 @@ class PackageGraph(sources: Map<String, List<String>>, desktop: Map<String, List
             .flatMap { (from, to) -> to.filter { moduleOf.getValue(it) == SAVE_JSON }.map { "$from -> $it" } }
         check(intoJson.isEmpty()) {
             "Only a composition root (a module under reroll-app/) may name the JSON save format: ${intoJson.joinToString("; ")}"
+        }
+        val intoTests = packageEdges
+            .filterKeys { moduleOf.getValue(it).startsWith("reroll-app/") && moduleOf.getValue(it) != HARNESS }
+            .flatMap { (from, to) ->
+                to.filter { moduleOf.getValue(it) == HARNESS || moduleOf.getValue(it).startsWith("reroll-fixtures/") }
+                    .map { "$from -> $it" }
+            }
+        check(intoTests.isEmpty()) {
+            "Only the harness ($HARNESS) may name itself or a test rule system: ${intoTests.joinToString("; ")}"
         }
         val serializing = named(codes.filterKeys { it !in ENCODINGS }.values.flatten(), serialization)
         check(serializing.isEmpty()) {

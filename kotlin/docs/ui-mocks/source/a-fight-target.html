@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Ambush on the Old Road: choose a target</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="fight.css">
+<style>
+/* page-local composition only */
+.board{height:calc(100% + var(--s2));top:calc(var(--s1) * -1);left:var(--pan-x)}
+.folio__section + .folio__section{margin-top:var(--s5)}
+.choices + .choices{margin-top:var(--s5)}
+.facts{row-gap:var(--s2)}
+</style></head>
+<body class="desk">
+
+<header class="topbar" aria-label="Game">
+  <div class="topbar__lead">
+    <button class="vitals" aria-label="Ash: 9 of 12 Hit Points, Armor Class 16. Opens the party folio.">
+      <span class="medallion medallion--s" aria-hidden="true">A</span>
+      <span class="vitals__name">Ash</span>
+      <span class="hpbar" style="--hp-value:75%"><i></i></span>
+      <span>9 / 12</span>
+      <span class="vitals__ac"><svg class="icon"><use href="icons.svg#ac"/></svg>16</span>
+    </button>
+  </div>
+  <div class="topbar__trail">
+    <button class="icon-btn" aria-label="Rest" aria-disabled="true" title="There's no resting in a fight."><svg class="icon"><use href="icons.svg#rest"/></svg></button>
+    <button class="icon-btn" aria-label="Party" title="Party"><svg class="icon"><use href="icons.svg#party"/></svg></button>
+    <button class="icon-btn" aria-label="Journal" title="Journal"><svg class="icon"><use href="icons.svg#journal"/></svg></button>
+    <button class="icon-btn" aria-label="Save" title="Save"><svg class="icon"><use href="icons.svg#save"/></svg></button>
+    <button class="icon-btn" aria-label="Menu" title="Menu"><svg class="icon"><use href="icons.svg#menu"/></svg></button>
+  </div>
+</header>
+
+<main class="book book--foldout">
+  <section class="sheet" aria-label="Battle map">
+    <div class="board" style="--pan-x:-7%" role="application" aria-label="Battle map, 16 by 11 squares. Drag the empty map or use two fingers to pan; the view follows the arrow-key cursor. Return acts.">
+      <img class="board__map" src="assets/road-map.webp" alt="A road through pines, with two dead horses in the middle, rocks and dead trees beside it.">
+      <svg class="overlay sight" viewBox="0 0 16 11" preserveAspectRatio="none" aria-hidden="true"><line x1="5.5" y1="4.5" x2="10.5" y2="7.5"/></svg>
+      <div class="at" style="--x:5;--y:4"><span class="token is-active" style="--hp-value:75%" aria-label="Ash, shooting"><span class="token__face">A</span></span><span class="tag tag--above">Ash</span></div>
+      <div class="at" style="--x:5;--y:5"><span class="token" style="--hp-value:55.6%" tabindex="0" aria-label="Wren, 5 of 9 Hit Points"><span class="token__face">W</span></span></div>
+      <div class="at" style="--x:10;--y:3"><span class="tag tag--left"><span class="seal seal--s">1</span><b>25%</b>to hit</span><span class="token token--foe is-target" style="--hp-value:60%" tabindex="0" aria-label="Goblin Warrior, 6 of 10 Hit Points, Prone. 25% to hit, with Disadvantage. Press 1."><span class="token__face" style="background-image:url(assets/goblin-warrior.webp)"></span><span class="condition condition--bad condition--icon token__badge" title="Prone"><svg class="icon"><use href="icons.svg#condition-prone"/></svg></span></span><span class="tag tag--below">Prone</span></div>
+      <div class="at" style="--x:10;--y:7"><span class="token token--foe is-target is-focus" style="--hp-value:100%" tabindex="0" aria-label="Goblin Chief, 15 of 15 Hit Points. Half cover. 40% to hit. Press 2."><span class="token__face" style="background-image:url(assets/goblin-chief.webp)"></span><span class="token__cover" title="Half cover: +2 to AC and Dexterity saves"><svg class="icon"><use href="icons.svg#ac"/></svg>+2</span></span><span class="tag tag--below"><span class="seal seal--s">2</span><b>40%</b>to hit</span></div>
+    </div>
+    <div class="sheet__light" aria-hidden="true"></div>
+
+    <div class="slip tracker" role="list" aria-label="Round 2, in turn order">
+      <div class="tracker__round" aria-hidden="true">Round<b>2</b></div>
+      <ol>
+        <li class="who is-now" aria-label="Ash’s turn, 9 of 12 Hit Points">
+          <span class="token" style="--hp-value:75%"><span class="token__face">A</span></span>
+          <span class="who__name">Ash</span><span class="who__hp">9 / 12</span>
+        </li>
+        <li class="who" aria-label="Goblin Warrior, 6 of 10 Hit Points, Prone">
+          <span class="token token--foe" style="--hp-value:60%"><span class="token__face" style="background-image:url(assets/goblin-warrior.webp)"></span></span>
+          <span class="who__name">Goblin Warrior</span><span class="who__hp">6 / 10 <span class="condition condition--bad"><svg class="icon"><use href="icons.svg#condition-prone"/></svg>Prone</span></span>
+        </li>
+        <li class="who" aria-label="Wren, 5 of 9 Hit Points">
+          <span class="token" style="--hp-value:55.6%"><span class="token__face">W</span></span>
+          <span class="who__name">Wren</span><span class="who__hp">5 / 9</span>
+        </li>
+        <li class="who" aria-label="Goblin Chief, 15 of 15 Hit Points">
+          <span class="token token--foe" style="--hp-value:100%"><span class="token__face" style="background-image:url(assets/goblin-chief.webp)"></span></span>
+          <span class="who__name">Goblin Chief</span><span class="who__hp">15 / 15</span>
+        </li>
+      </ol>
+    </div>
+
+    <section class="slip log" aria-label="Recent rolls">
+      <ol>
+        <li class="roll"><svg class="icon"><use href="icons.svg#d20"/></svg><span class="roll__who"><b>Goblin Warrior</b>Dexterity save</span><span class="roll__math">6 + 2 = 8 against DC 13</span><span class="roll__out roll__out--good"><svg class="icon"><use href="icons.svg#failure"/></svg>Failure</span></li>
+        <li class="roll"><svg class="icon"><use href="icons.svg#d8"/></svg><span class="roll__who"><b>Wren</b>Sacred Flame damage</span><span class="roll__math">4 radiant</span><span></span></li>
+      </ol>
+      <div class="log__more"><button class="btn btn--text">All rolls in the journal</button></div>
+    </section>
+
+    <div class="slip tools" role="toolbar" aria-label="Map">
+      <button class="icon-btn" aria-label="Zoom out" title="Zoom out"><svg class="icon"><use href="icons.svg#zoom-out"/></svg></button>
+      <button class="icon-btn" aria-label="Zoom in" title="Zoom in"><svg class="icon"><use href="icons.svg#zoom-in"/></svg></button>
+      <button class="icon-btn" aria-label="Fit the map" title="Fit the map"><svg class="icon"><use href="icons.svg#fit"/></svg></button>
+    </div>
+  </section>
+</main>
+
+<aside class="folio folio--fight" aria-label="Shortbow: choose a target">
+  <div class="folio__head">
+    <button class="icon-btn" aria-label="Back to Ash’s actions" title="Back (Esc)"><svg class="icon"><use href="icons.svg#back"/></svg></button>
+    <div class="folio__title"><h2 class="t-title">Shortbow</h2><p class="folio__sub">+4 to hit, 1d6 + 2 piercing, range 80 ft</p></div>
+  </div>
+  <div class="folio__body">
+    <section class="folio__section" aria-label="What’s left this turn">
+      <ul class="economy">
+        <li class="spend"><i class="pip"></i>Action</li>
+        <li class="spend"><i class="pip"></i>Bonus action</li>
+        <li class="spend"><i class="pip"></i>Reaction</li>
+      </ul>
+      <div class="movement">
+        <svg class="icon"><use href="icons.svg#speed"/></svg>
+        <span class="meter" style="--of:30;--left:30;--move:0" role="meter" aria-valuemin="0" aria-valuemax="30" aria-valuenow="30" aria-label="Movement left"><i></i><b></b></span>
+        <span class="movement__left">30 of 30 ft left</span>
+      </div>
+    </section>
+
+    <section class="folio__section" aria-label="Targets">
+      <h3 class="group-head">Choose a target</h3>
+      <div class="choices" role="group" aria-label="Targets in range">
+        <button class="choice"><span class="seal">1</span><span class="choice__text">Goblin Warrior<span class="choice__sub">Disadvantage: Prone</span></span><span class="choice__meta">25% to hit</span></button>
+        <button class="choice is-hover"><span class="seal">2</span><span class="choice__text">Goblin Chief<span class="choice__sub">Half cover: +2 to AC and Dexterity saves</span></span><span class="choice__meta">40% to hit</span></button>
+      </div>
+    </section>
+
+    <section class="folio__section" aria-label="The target in focus">
+      <h3 class="group-head">Goblin Chief</h3>
+      <dl class="facts">
+        <dt>Armor Class</dt><dd>17, with half cover</dd>
+        <dt>To hit</dt><dd>13 or higher on the d20</dd>
+      </dl>
+    </section>
+  </div>
+  <div class="folio__foot">
+    <span class="hint"><span class="keycap"><svg class="icon"><use href="icons.svg#arrow-left"/></svg></span><span class="keycap"><svg class="icon"><use href="icons.svg#arrow-right"/></svg></span> next target <span class="keycap"><svg class="icon"><use href="icons.svg#key-return"/></svg></span> shoot <span class="keycap">Esc</span> back</span>
+  </div>
+</aside>
+</body></html>

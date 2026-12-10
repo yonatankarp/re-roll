@@ -15,8 +15,6 @@ import com.yonatankarp.reroll.application.usecase.RestartRunService
 import com.yonatankarp.reroll.application.usecase.SaveRunService
 import com.yonatankarp.reroll.application.usecase.SettingsForService
 import com.yonatankarp.reroll.application.usecase.StartRunService
-import com.yonatankarp.reroll.headless.D6_PACKS
-import com.yonatankarp.reroll.headless.d6Adventures
 import com.yonatankarp.reroll.json.store.FileSaveStore
 import com.yonatankarp.reroll.ui.ReRoll
 import com.yonatankarp.reroll.ui.audio.Speaker
@@ -31,7 +29,7 @@ import java.nio.file.Path
 import kotlin.coroutines.CoroutineContext
 
 /**
- * The game's screens over the adventures in the d6 packs of [storage], their pictures and recordings read from it, each
+ * The game's screens over the adventures [storage] ships ([shippedAdventures]), their pictures and recordings read from it, each
  * run started from the next of [seeds] and saved as files in [saves]; the title the window wears is sent to [onTitle],
  * and whether closing the window now would lose where a run stands to [onUnkept]; each screen works on [worker], off
  * the thread that draws. The player's [preferences] are the frame's to start from, each change sent up
@@ -52,7 +50,7 @@ fun Desktop(
     updates: UpdateCases? = null,
     onHandedOver: () -> Unit = {},
 ) {
-    val content = remember(storage) { d6Adventures(storage, listOf(D6_PACKS)) }
+    val content = remember(storage) { shippedAdventures(storage) }
     val store = remember(saves) { FileSaveStore(saves) }
     val runs = remember(storage, content, seeds, store) {
         val starts = StartRunService(content, seeds)

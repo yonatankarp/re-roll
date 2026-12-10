@@ -682,6 +682,7 @@ nothing, as today's d6 stub does.
 | `shop: Shop?` | a merchant in place of the choices | `SystemView.shop` | not in `blackbox/1` | U8a ✓ (drawn U8d ✓) |
 | `creation: Creation?` | a build step drawn as making a character | `SystemView.creation` | not in `blackbox/1` | U8a ✓ (drawn U8c ✓; a level's choice U8d ✓) |
 | `rolls: List<List<Roll>>` | each roll for the journal's Rolls tab, a list for each input | `SystemView.roll` | not in `blackbox/1` | U8a ✓ (drawn U8b ✓) |
+| `tally: List<String>` | what the ending counts, in words ("4 foes defeated", "1 level gained"), over everything the system said since the run began | `SystemView.tally` (none unless the system counts; D&D's beside `DndView` until U10a lands) | not in `blackbox/1` | U10b (tests; drawn by the restyle) |
 | `combat: Combat?` | the turn order and, for a board, its grid, tokens, walls, light and which squares answer which option | `SystemView.combat` | `combat` | U9 |
 | `cues: List<Cue>` | what the board animates since the last input: a walk, a roll, a hit | `SystemView.cue` | not compared (animation) | U9 |
 
@@ -2659,6 +2660,137 @@ owns `dnd-view`'s history.
 - **The hero sheet** as a step of making a hero is `creation` for `MakeHero`: compared with the seven u8b files
   (`RecordedHeroBuiltTest`), with what it shows otherwise set aside by name (D29e): the part's own way back, the hero's
   name (S8), a pick's answer, the story fold, a tool's apostrophe and the review's spell ability.
+
+### U10b in detail
+
+Built on `claude/kotlin-u10-window`: the shipped D&D adventures in the window, beside U10a, which fills `DndView`'s
+card, shop, creation, rolls and sheet sections on `claude/kotlin-u10-view`. U10b left `dnd-view` and `ui-compose` alone.
+
+- **The D&D root line moved out of the harness.** `installed`, `Bound`, `dndAdventures` (with `DND_PLUGINS`) and
+  `LibraryWords` moved from `reroll-app/headless` into a new module, `reroll-app/installed`, which both composition roots
+  read. The desktop needed D&D's line, and the line lived beside `d6Adventures` in the harness, so reading it meant
+  depending on `reroll-fixtures/` through the harness. That was U2's shortcut, and it would have shipped a test rule
+  system in the installers. `reroll-app/installed` names no test rule system, so the desktop depends on it and on no
+  fixture. The harness keeps `d6Adventures`, the bots and the black box, and reads the line from there. A module of its
+  own, not a source set shared between the two roots, so the architecture check sees one owner and the compiler keeps
+  the fixtures out of the shipped game.
+- **The desktop plays the shipped adventures.** `Desktop` opens `shippedAdventures(storage)`, which is
+  `dndAdventures(storage, listOf(DND_PLUGINS))` over the content folder the installer bundles. Saves go through
+  `DndRecords` inside `JsonSaveFormat`, the view is `DndView`. Its tests play through the use cases over the bundled
+  folder (`ShippedAdventuresTest`): the shelf lists both adventures, a goblin ambush from `bot-0` gives the recorded
+  case's lines and pending decisions up to the first turn of the fight, a haunted house reaches its ending with the
+  recorded lines, and a run saved mid-fight through `FileSaveStore` loads back at the same decision. The expected values
+  are the recorded black-box cases'. `PlayedOnTheDesktopTest` opens the goblin ambush from the shelf in a Compose window
+  and begins it, and plays the haunted house from `bot-0` to its ending there (the wizard, the cellar door, past the
+  footsteps, the lock forced), by pressing what the page shows.
+- **Nothing that ships names the harness or a test rule system.** The architecture check refuses a composition root but
+  `reroll-app/headless` that refers to a package of the harness or of `reroll-fixtures/` (`PackageGraph`, with
+  `PackageGraphEdgesTest`), and `ShipsNoTestsTest` refuses d6's system or the harness on the desktop's classpath, which
+  a line in its build file alone would bring in (the validator planted that line and nothing failed before).
+- **Bundling.** The installers bundle `plugins/adventures` and `plugins/rules/srd52`, each under its own path, and
+  `THIRD_PARTY_NOTICES.md`; no d6 pack and never `plugins/systems` (the old game's code). `BundledContentTest` checks
+  the bundle holds exactly those, its manifests are the two adventures and the rules, and every file is byte-identical
+  to the repository's. Checked once in a real build: `packageDistributionForCurrentOS` made a 70 MB DMG, and the app it
+  packs holds 119 files (4.5 MB) under `Contents/app/resources`, identical to the repository's, no `systems`, no d6. The
+  DMG itself opens behind the game's licence agreement, which was not accepted on the owner's behalf, so the check read
+  the `.app` the same build packed into it.
+- **Licences of what ships.** The SRD 5.2 (CC BY 4.0) is named in `THIRD_PARTY_NOTICES.md` and attributed in
+  `srd52/plugin.yaml`. Every painting and icon in both adventures' `assets/` is listed file by file. Two gaps, left
+  for the owner: the adventures' manifests carry no licence field, and the recorded readings in each adventure's
+  `narration/af_heart/` (made with Kokoro-82M, whose model the notices name as downloaded on first use) are bundled but
+  not listed as bundled files.
+- **The ending's tally** (owed by U2b). `SystemView.tally(said)` takes everything the system said since the run began,
+  each with the state before it, and answers none unless the system counts; `Session.tally` (also none by default, so no
+  fake changes) and `BoundSession` hand it the whole log's tellings, so a loaded run counts from its start again. d6
+  answers nothing, though its foes fall. D&D's count is the old ending's: each foe of the party defeated (a creature not
+  on the party's side, or one the run no longer holds) and each level the hero gained, "N foe(s) defeated" and "N
+  level(s) gained", foes first, a count of none left out. **Where it lives**: `CompletedDndView` in `reroll-app/installed`
+  wraps `DndView` and adds the count, since `dnd-view` is U10a's while both run. It moves into `DndView` once U10a lands
+  (a `shortcut:` comment says so). The goblin ambushes the smart bot plays from `bot-0` at story and hard end with "4
+  foes defeated", "1 level gained", as the recorded game counted them: the expected values in `DndTallyTest` come from
+  the old game's ending tally run over the recorded cases (the oracle, `u10b/oracle-tally.ts` in the session's
+  scratch folder), which gave the same for smart-normal-bot-0's ending and "3 foes defeated", "1 level gained" for
+  random-normal-bot-2's, none for random-normal-bot-21's defeat. D&D tells the party by its side, where the old game
+  counted by the party's ids: they agree while the party's side holds the hero and the companions alone and no
+  creature changes sides, and a comment in `CompletedDndView` says when they would stop agreeing. **Drawing it** is owed to the restyle of
+  `ui-compose`; nothing on screen reads `tally` yet.
+- **Clues found are told** (found by the fix round's per-part comparison). The recorded D&D log tells a clue the party
+  finds as a line of its own ("Fresh mortar dust on the caretaker's sleeves."), where the Kotlin session handed the
+  view only the system's events. The seam is generic: `run`'s `told` now gives a `Telling.Clue` for each clue found, in
+  the order it happened, and `SystemView.clue(text)` words it, none by default, so d6 tells none and its cases stay as
+  recorded. D&D tells it as it reads, in `CompletedDndView` beside the tally (`TalliedView` before, renamed for it),
+  until both move into `DndView`. Tests: `ToldTest` (a clue told, and the caretaker's before the door), `SessionCluesTest`
+  (in the system's words before the scene it leads to, none from a system without words, kept in the story),
+  `CompletedDndViewTest`.
+- **The `dnd` black-box cases.** All seventeen play to their last command. Each step's choice labels differ from the
+  first screen, since the black box reads the raw options and the recorded game showed them in words (the engine
+  proposal on #237, `session.choices`), so labels are not compared. `DndBlackBoxPartsTest` compares the log, the small
+  print, the party and the hero's death each on its own, step by step (`Compared`), and pins the first step each
+  differs at, the log's with its first differing line. Two readings make the comparison reach past the first screens,
+  each on what is owed elsewhere:
+  - The party is titled here by its ids (`player`, `companion-1`), where the recorded sheets name the hero and the
+    companions. Each step's titles are read as the recorded ones of the same actors there, in the log and on the
+    sheets, and a test locks that the titles so read are those ids alone. The companions' names are the owed item
+    "companions by name" in the D&D plan (the run's party draws them and D&D does not keep them, and `ContentWords`
+    sees only the library, so `LibraryWords` cannot fill them); a ready hero's name is S8's, and its greeting is read
+    without the name.
+  - The recorded scenes' rests (S10) are left out of the recorded small print.
+
+  | Case | Log (step, line) | Small print | Party | Death |
+  |---|---|---|---|---|
+  | goblin smart-story-bot-0 | 6, 10: Favored Enemy | 3: Light and Ready | 16: after the log | agrees |
+  | goblin smart-normal-bot-0 | 6, 10: Favored Enemy | 3: Light and Ready | 12: after the log | agrees |
+  | goblin smart-hard-bot-0 | 6, 10: Favored Enemy | 3: Light and Ready | 17: after the log | agrees |
+  | goblin smart-normal-bot-1 | 6, 0: Favored Enemy | 4: Light and Ready | 6: Favored Enemy | agrees |
+  | goblin random-story-bot-1 | agrees | agrees | agrees | agrees |
+  | goblin random-normal-bot-2 | 2, 0: the ready hero's species | 5: Ready, a feature's small print | 2: species, Unarmored Defense | agrees |
+  | goblin random-hard-bot-45 | 4, 0: companion tactics | 4: after the log | 5: after the log | agrees |
+  | goblin random-normal-bot-21 | 2, 0: the ready hero's species | 3: the ready bard's spells | 2: species | 11: after the log |
+  | goblin answer-forms | agrees | agrees | 1: Unarmored Defense | agrees |
+  | goblin not-a-choice | agrees | agrees | 4: Unarmored Defense | agrees |
+  | goblin map-move | 5, 14: companion tactics | 5: Ready and Shove, a feature's small print | 1: Unarmored Defense | agrees |
+  | goblin save-load-in-combat | 5, 14: companion tactics | 5: Ready and Shove, a feature's small print | 1: Unarmored Defense | agrees |
+  | goblin rest-and-sheet | 2, 0: S10 (the short rest) | agrees | 1: Unarmored Defense | agrees |
+  | haunted smart-normal-bot-0 | agrees, to the ending | agrees | agrees | agrees |
+  | haunted random-story-bot-1 | agrees | agrees | agrees | agrees |
+  | haunted random-hard-bot-2 | 2, 0: the ready hero's species | agrees | 2: species, Unarmored Defense | agrees |
+  | haunted restart | agrees | agrees | 1: Unarmored Defense | agrees |
+
+  After a part's first difference a run plays on dice and choices of its own, so what differs later ("after the log":
+  Hit Points, a companion stable or dying, the bard's death, a level 2 wizard's Armor Class of 12 against 13, the
+  recorded death saves and ending of smart-normal-bot-0, the `b0` and `ab0` turns of random-normal-bot-2 and -21)
+  follows from it until shown otherwise. What each waits on:
+  - **Favored Enemy** (the D&D track's): the recorded ranger companion casts Hunter's Mark with Favored Enemy's free
+    use ("Sera uses favored enemy."), where here it spends a level 1 slot (bot-0) or attacks (smart-normal-bot-1). The
+    free cast is D30j's part 3b.
+  - **The ready hero's species** (the D&D track's): a ready barbarian or bard is recommended a Dragonborn here where the
+    recorded one is a Goliath or a Tiefling; the ready bard's spells differ with it (Vicious Mockery and Starry Wisp
+    recorded, Cure Wounds and Healing Word here).
+  - **Companion tactics** (the D&D track's tactics): the recorded bard companion spends a level 1 slot where here it
+    shoots its Light Crossbow (random-hard-bot-45, step 4); the recorded barbarian companion shoots its Heavy Crossbow
+    at the chief in half cover (AC 17), where here it swings its Battleaxe at AC 15 (map-move and save-load-in-combat,
+    step 5). Their cause in the tactics is not found yet.
+  - **Light and Ready, and Shove** (D32 and D31, the D&D track's): the recorded first turn offers Light and holding an
+    attack, and a fighter's turn a shove, which are not offered here.
+  - **A feature's small print** (dnd-view's, U10a's): the recorded small print of a feature such as Rage or Second
+    Wind is "No roll needed.", where here its rules text follows. This corrects the first round's "no case waits on
+    U10a or U9": this one waits on U10a.
+  - **Unarmored Defense** (the D&D track's, owed since D9a): a monk companion's Armor Class is 13 here, 15 recorded.
+  - **S10**: the short rest's lines, and the rests' small print left out above.
+  - The haunted house's clues are told now, so its cases' logs agree to their last step; the smart bot's agrees to its
+    ending, which a test locks.
+  - The D&D track's items above (Favored Enemy, the species, the companions' tactics and names, Unarmored Defense, Light,
+    Ready and Shove) are listed for #237 with each case and step in the report to the coordinator, which posts them.
+- **The bot, played for real** (`dndBot`, 20 runs, `--smart --difficulty=normal`): the goblin ambush ended 8 times on
+  the safe road and 12 in the village, no party defeat, no failure, every scene
+  visited; the haunted house ended 14 times in the escape and 6 with the doors sealed, no defeat, no failure, every
+  scene visited. No defeat in the 8 fights is under Normal's 15 to 45% band: a finding for the engine and the
+  difficulty settings (the fights are U9's), never for the content.
+- **Mutation pass** (each planted defect, then the tests): the tally counting a party member as a foe, counting a
+  companion's level, keeping a count of none, losing the singular, putting levels first, counting the system's own
+  events, the session counting only the last answer's events, and D&D's line without the wrapper: each
+  killed. Bundling all of `plugins` (with `systems`) or leaving out `srd52`: killed. Bundling `plugins/rules` whole
+  survived, since `srd52` is its only folder today (an equivalent mutant).
 
 ### U11. Library, store, content folder, printing
 
