@@ -4288,7 +4288,7 @@ Deviations (D26b as built, the one-sheet creation and point buy, in worktree re-
 - The sheet reaches D26a2's one-casting-ability difference from the player's own choice (`pick:tiefling-spellcasting=cha`
   for a tiefling wizard); the spell ability follow-up below plays it as the TS does.
 - `SPELL_ORDER` and `FEAT_ORDER` keep only the played names, in TS's order (a later slice adding a spell or feat adds
-  its name where TS lists it); `SPECIES_FOR` only the played classes'.
+  its name where TS lists it); `SPECIES_FOR` only the played classes'. Since D29e all three are the old game's in full.
 - Names: `name:` and the name step's text, `HERO_NAMES` and `heroName` are S8's (`Actor` has no name). Labels use
   content ids where TS uses names (class, species, background); the content adapter brings names.
 - Model added: `Species.id`, `Background.id` (options name them), `Feat.teachesSpells` (TS matches the slug
@@ -5466,8 +5466,27 @@ Blocked, each an ignored test naming its cause:
 - `short-rest`, `sheet-changing-gear`, `camp-after-the-rest` and the hero's camp sheet in full: S10 and D36.
 - `rolls.json`'s input count: the five camp inputs S10 owns; the first 13 lists are compared, the camp rest's left out.
 
-Not finished in U10a (not blocked): the hero sheet drawn as a step of making a hero (`MakeHero`'s steps, groups,
-steppers, hero card and review). `creation` answers none for it, and the seven u8b files stay ignored tests saying so.
+The hero sheet as a step of making a hero (`creation/HeroSheets`, `OriginGroups`, `PickGroups`, `Pitches`): the parts
+along the top, each part's cards or chips, the steppers, the hero card from the hero the sheet makes (`made`, folded into
+the run for its Armor Class and Speed), the review and the way on. All seven u8b parts compare (`RecordedHeroBuiltTest`),
+set aside as follows, and a pick's answer is checked to be one the sheet offers:
+- The part looked at offers no way to itself (as settled above); a chosen card or chip carries the change as it stands,
+  which the sheet does not offer (the UI's chips are not pressable when chosen).
+- The hero's title and the review's Name go by species and class until heroes are named (S8).
+- A pick takes the place of the first one taken, since the sheet offers each pick swapped in place, where the old sheet
+  dropped the oldest and added the new one last; the ids differ with it, and origin keys are the species' or feat's own
+  (`elf-lineage` for the old `species-elven-lineage`). More spells fold away for the story only (D30d). The test compares
+  picks without their answers and with the story fold merged back, unmarked.
+- A background's tool is named by its entry ("Calligrapher’s Supplies", as the hero card's gear), not the old file's
+  plain words.
+- The review's Skills list skills only: the old one counted an elf's spellcasting ability ("Wis") as a skill.
+
+Rules changed with it: `SPELL_ORDER` and `FEAT_ORDER` are now the old game's full orders, not only the names played when
+D26 landed, since the recommended cantrips and spells of the u8b wizard differed (Acid Splash and Mage Armor for Shocking
+Grasp and Thunderwave). `SPECIES_FOR` lists all twelve classes; the ways-in comparison confirms the ready Barbarian as a
+Goliath and the Bard as a Tiefling, which settles U10b's black-box finding of both shown as Dragonborn. Plugin publics
+added for it: `made`, `recommendedPicks`, `firstClass`, `recommendedBackground`, `recommendedIncrease`,
+`Background.increases`, `Sheet.offers` and `originOffers`, `ArmorTraining.types`, `WeaponTraining.categories`.
 
 **D30. Headless: the smart bot plays `goblin-ambush` under D&D. MILESTONE B.** Size S (if everything before holds).
 Depends: engine E9 to E16 (registry, run, turn loop, saves, YAML adapters, headless driver), the D&D content

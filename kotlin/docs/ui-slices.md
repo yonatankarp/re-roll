@@ -2645,7 +2645,7 @@ owns `dnd-view`'s history.
   stocked with its price and why it cannot be bought, Sold out, Not enough gold or N left; each thing to sell with
   You have N; leaving), `roll` (checks, saves, attacks with a natural 1 or 20 told, Death Saving Throws, damage taken),
   `creation` for the ways in (the pregens, a ready hero of each class, the question of how the player likes to play,
-  building one) and for a level's pick, and each sheet's sections (Combat, Equipment with each row's Equip, Stow or
+  building one), for each part of the hero sheet and for a level's pick, and each sheet's sections (Combat, Equipment with each row's Equip, Stow or
   Drink answer and its hint, Abilities, Saving throws, Skills, Senses, Attacks and actions, Spellcasting, Cantrips,
   Spells, Features). `ui-compose` is untouched: it already draws these from the `shown` types.
 - **Compared** from live sessions in `reroll-app/headless` (`RecordedMomentsTest`), field by field: the ways in (but
@@ -2655,8 +2655,10 @@ owns `dnd-view`'s history.
   `rolls.json`.
 - **Waiting, as ignored tests naming the cause** (`RecordedMomentsAwaitedTest`, `RecordedHeroBuiltTest`): the
   companions' camp sheets (the Fighting Style feat draw), `short-rest`, `sheet-changing-gear`, `camp-after-the-rest`
-  and the camp rest's rolls (S10, D36), the companions' names (S8), and the seven u8b hero-building files: drawing the
-  hero sheet as a step of making a hero is not built yet, so `creation` answers none for `MakeHero`.
+  and the camp rest's rolls (S10, D36), and the companions' names (S8).
+- **The hero sheet** as a step of making a hero is `creation` for `MakeHero`: compared with the seven u8b files
+  (`RecordedHeroBuiltTest`), with what it shows otherwise set aside by name (D29e): the part's own way back, the hero's
+  name (S8), a pick's answer, the story fold, a tool's apostrophe and the review's spell ability.
 
 ### U11. Library, store, content folder, printing
 

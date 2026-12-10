@@ -40,6 +40,7 @@ classDiagram
         +covers(armor: Armor) Boolean
         +plus(other: ArmorTraining) ArmorTraining
         +shields: Boolean
+        +types: Set#lt;Armor.Type#gt;
     }
     class `Item` {
         +cost: Coins?
@@ -116,6 +117,7 @@ classDiagram
         +long: Int
     }
     class `WeaponTraining` {
+        +categories: Set#lt;Weapon.Category#gt;
         +covers(weapon: Weapon) Boolean
     }
     `Armor.Dexterity` <|.. `Armor.Dexterity.AddedUpTo`
