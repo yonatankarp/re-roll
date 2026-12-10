@@ -3,24 +3,58 @@ package com.yonatankarp.reroll.headless
 /**
  * A row of a recorded sheet that the rules here do not play as the old game did, so it is left out of the comparison
  * on both sides: on the sheet titled [sheet], or on every sheet when null, the row [label] of [section], or its tag
- * [label] when [section] is null.
+ * [label] when [section] is null. With [offeredOnly], the row stays and only whether its answer is offered is left out.
+ * It names [rows] recorded rows, more than one only where the old sheet repeats a row word for word.
  */
-internal class Unplayed(val sheet: String?, val section: String?, val label: String)
+internal class Unplayed(
+    val sheet: String?,
+    val section: String?,
+    val label: String,
+    val offeredOnly: Boolean = false,
+    val rows: Int = 1,
+) {
+    override fun toString(): String = "${sheet ?: "every sheet"}: ${section ?: "tag"}: $label"
+}
 
-/** The party's sheets, [recorded] and [shown], each without the rows and tags [unplayed] names. */
-internal fun comparable(recorded: Any?, shown: Any?, unplayed: List<Unplayed>): Pair<Any?, Any?> =
-    without(recorded, unplayed) to without(shown, unplayed)
+/**
+ * The party's sheets, [recorded] and [shown], each without the rows and tags [unplayed] names, once each of them is
+ * checked to name exactly its own rows or tag of the recorded sheets, so none hides more.
+ */
+internal fun comparable(recorded: Any?, shown: Any?, unplayed: List<Unplayed>): Pair<Any?, Any?> {
+    val named = unplayed.associateWith { entry -> rowsOf(recorded).count { (title, heading, label) -> entry.names(title, heading, label) } }
+    val wrong = named.filter { (entry, count) -> count != entry.rows }
+    check(wrong.isEmpty()) { "Each set-aside row must name its own recorded rows: $wrong" }
+    return without(recorded, unplayed) to without(shown, unplayed)
+}
+
+/** Whether this entry names the row or tag [label] of the section [heading], a tag when null, on the sheet [title]. */
+private fun Unplayed.names(title: String, heading: String?, label: String): Boolean =
+    (sheet == null || sheet == title) && section == heading && this.label == label
+
+/** Every row and tag of the [party]'s sheets: its sheet's title, its section's, null for a tag, and its label. */
+private fun rowsOf(party: Any?): List<Triple<String, String?, String>> = party.items().flatMap { sheet ->
+    val title = sheet.at("title").text()
+    sheet.at("tags").items().map { Triple(title, null, it.text()) } + sheet.at("sections").items().flatMap { section ->
+        section.at("rows").items().map { Triple(title, section.at("title").text(), it.at("label").text()) }
+    }
+}
 
 private fun without(party: Any?, unplayed: List<Unplayed>): Any? = party.items().map { sheet ->
     val title = sheet.at("title").text()
-    val mine = unplayed.filter { it.sheet == null || it.sheet == title }
     replaced(replaced(sheet, "tags") { tags ->
-        tags.items().filterNot { tag -> mine.any { it.section == null && it.label == tag } }
+        tags.items().filterNot { tag -> unplayed.any { it.names(title, null, tag.text()) } }
     }, "sections") { sections ->
         sections.items().map { section ->
             val heading = section.at("title").text()
             replaced(section, "rows") { rows ->
-                rows.items().filterNot { row -> mine.any { it.section == heading && it.label == row.at("label").text() } }
+                rows.items().mapNotNull { row ->
+                    val entry = unplayed.firstOrNull { it.names(title, heading, row.at("label").text()) }
+                    when {
+                        entry == null -> row
+                        entry.offeredOnly -> replaced(row, "answer") { answer -> replaced(answer, "offered") { null } }
+                        else -> null
+                    }
+                }
             }
         }
     }

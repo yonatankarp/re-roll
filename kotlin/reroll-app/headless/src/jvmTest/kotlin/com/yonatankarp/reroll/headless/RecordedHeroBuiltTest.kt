@@ -6,8 +6,8 @@ import kotlin.test.assertEquals
 // A hero built on the sheet from seed u8b, an elf wizard, as its views were recorded: each part of the sheet the player
 // is walked through shows what the recorded view of it shows, field by field, but for what this sheet shows otherwise,
 // each set aside for its reason: the part looked at offers no way to itself; a hero goes by its species and class until
-// heroes are named (S8); a tool is named by its own entry; the review's skills are skills alone; and a pick here takes the
-// place of the first one taken, with more spells learned for the story only.
+// heroes are named (S8); a tool is named by its own entry; the review's skills are skills alone; the origin's picks are
+// keyed by the species and its feats; and more spells are learned for the story only.
 class RecordedHeroBuiltTest {
     private fun shownAfter(answers: Int) = comparable(u8b.sessions[answers].creation.recorded())
 
@@ -64,13 +64,31 @@ class RecordedHeroBuiltTest {
     @Test
     fun `the skills and spells part of the sheet is shown as recorded`() {
         // Given
-        val expected = picksAside(recordedAt("creation-skills"))
+        val actual = shownAfter(answers = 7)
+        val expected = asShownForTheStory(originKeyed(recordedAt("creation-skills")), actual)
 
         // When
-        val actual = picksAside(shownAfter(answers = 7))
 
         // Then
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
+    }
+
+    @Test
+    fun `the spells folded for the story only here that the old game played are the ones the rules here don't cast (D30d)`() {
+        // Given
+        val shown = shownAfter(answers = 7)
+        val expected = listOf(
+            "Acid Splash", "Dancing Lights", "Light", "Minor Illusion", "True Strike", "Burning Hands", "Charm Person", "Chromatic Orb", "Color Spray",
+            "Comprehend Languages", "Detect Magic", "Disguise Self", "Expeditious Retreat", "False Life", "Floating Disk",
+            "Fog Cloud", "Grease", "Ice Knife", "Identify", "Jump", "Longstrider", "Protection from Evil and Good",
+            "Silent Image", "Thunderwave", "Unseen Servant",
+        )
+
+        // When
+        val actual = foldedHere(originKeyed(recordedAt("creation-skills")), shown).flatten().map { it.at("label").text() }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test
@@ -137,28 +155,42 @@ class RecordedHeroBuiltTest {
         if (row.at("label").text() == SKILLS) relabelled(row, "value") { it.text().removeSuffix(SPELL_ABILITY) } else row
     }
 
-    /**
-     * [creation]'s picks without their answers, which here take the place of the first pick where the old game dropped
-     * the oldest, and with the spells folded for the story only back among the rest, unmarked, since more spells are
-     * learned for the story only here: each group's choices by label.
-     */
-    private fun picksAside(creation: Any?): Any? {
-        val groups = creation.at("groups").items()
-        val merged = groups.fold(emptyList<Any?>()) { kept, group ->
-            if (group.at("title").text() == STORY_GROUP) {
-                val last = kept.last()
-                kept.dropLast(1) + listOf(replaced(last, "choices", last.at("choices").items() + group.at("choices").items()))
-            } else {
-                kept + listOf(group)
+    /** The recorded [creation] with each origin pick answering under the slot it is keyed by here. */
+    private fun originKeyed(creation: Any?): Any? = relabelled(creation, "groups") { group ->
+        relabelled(group, "choices") { choice ->
+            relabelled(choice, "option") { option ->
+                ORIGIN_SLOTS.entries.fold(option.text()) { id, (recorded, here) -> id.replace("pick:$recorded=", "pick:$here=") }
             }
         }
-        val unmarked = merged.map { group ->
-            val choices = group.at("choices").items().map { choice ->
-                relabelled(relabelled(choice, "option") { null }, "label") { it.text().removeSuffix(STORY_ONLY) }
-            }.sortedBy { it.at("label").text() }
-            replaced(group, "choices", choices)
+    }
+
+    /**
+     * The recorded [creation] with each choice [shown] folds for the story only moved from its group to the story group
+     * after it, marked so, since more spells are learned for the story only here (D30d). They come first there, in their
+     * order, as the rules here offer the spells that act before those only told of.
+     */
+    private fun asShownForTheStory(creation: Any?, shown: Any?): Any? {
+        val groups = creation.at("groups").items()
+        val moved = foldedHere(creation, shown)
+        val kept = groups.mapIndexed { index, group ->
+            val choices = group.at("choices").items()
+            if (group.at("title").text() == STORY_GROUP) {
+                val marked = moved[index - 1].map { choice -> relabelled(choice, "label") { "${it.text()}$STORY_ONLY" } }
+                replaced(group, "choices", marked + choices)
+            } else {
+                replaced(group, "choices", choices - moved[index].toSet())
+            }
         }
-        return replaced(creation, "groups", unmarked)
+        return replaced(creation, "groups", kept)
+    }
+
+    /** For each group of the recorded [creation], the choices it shows to play that [shown] folds for the story only. */
+    private fun foldedHere(creation: Any?, shown: Any?): List<List<Any?>> {
+        val storyOnly = shown.at("groups").items().filter { it.at("title").text() == STORY_GROUP }
+            .flatMap { it.at("choices").items() }.map { it.at("option").text() }.toSet()
+        return creation.at("groups").items().map { group ->
+            group.at("choices").items().filter { it.at("option").text() in storyOnly && group.at("title").text() != STORY_GROUP }
+        }
     }
 
     private companion object {
@@ -169,5 +201,10 @@ class RecordedHeroBuiltTest {
         const val SPELL_ABILITY = ", Wis"
         const val STORY_GROUP = "More, for the story only"
         const val STORY_ONLY = " (story only)"
+
+        /** The old game's slot for each origin pick, by the slot it is keyed by here. */
+        val ORIGIN_SLOTS = mapOf(
+            "species-elven-lineage" to "elf-lineage", "species-keen-senses" to "elf-skills", "species-spellcasting" to "elf-spellcasting",
+        )
     }
 }

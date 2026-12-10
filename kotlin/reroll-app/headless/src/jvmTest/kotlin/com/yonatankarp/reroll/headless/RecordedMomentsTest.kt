@@ -56,6 +56,26 @@ class RecordedMomentsTest {
     }
 
     @Test
+    fun `the spells set aside as learned for the story only are the six the old game showed otherwise`() {
+        // Given
+        val fight = recordedView("sheet-in-a-fight").at("party")
+        val camp = recordedView("camp").at("party").items().take(1)
+        val expected = listOf(
+            "Tobin: Spells: Divine Smite (1)", "Bram: Spells: Bane (1)", "Oren: Spells: Jump (1)", "Oren: Spells: Longstrider (1)",
+            "Oren: Spells: Hunter\u2019s Mark (1)", "Corin Vale: Spells: Burning Hands (1)",
+        )
+
+        // When
+        val actual = (
+            storyOnly(fight, namedAsRecorded(u8a.waitingOn("dnd5.5e:turn:player").party.recorded())) +
+                storyOnly(camp, u8a.waitingOn("scene:camp").party.recorded().items().take(1))
+            ).map { it.toString() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the skill the new level asks for is shown as recorded`() {
         // Given
         val expected = recordedView("level-up-skill").at("creation")
@@ -181,14 +201,18 @@ class RecordedMomentsTest {
         /** What the recorded sheets show in the fight that the rules here do not play yet. */
         val UNPLAYED_IN_A_FIGHT = listOf(
             // Alert's swap of Initiative is asked as a fight starts, not used as an action.
-            Unplayed(null, "Attacks and actions", "Alert"),
-            // Lay On Hands's uses, Giant Ancestry's and a free Hunter's Mark are not played yet.
-            Unplayed(null, "Attacks and actions", "Lay On Hands"),
+            Unplayed("Corin Vale", "Attacks and actions", "Alert"),
+            Unplayed("Bram", "Attacks and actions", "Alert"),
+            Unplayed("Oren", "Attacks and actions", "Alert"),
+            // Lay On Hands's uses and Giant Ancestry's Fire's Burn, which D30j counts among the first turn's features, are
+            // D30j4's parts still to come; the ranger's free Hunter's Mark is its part 3b.
+            // The old sheet lists Lay On Hands twice, word for word.
+            Unplayed("Tobin", "Attacks and actions", "Lay On Hands", rows = 2),
             Unplayed("Oren", "Attacks and actions", "Fire\u2019s Burn"),
             Unplayed("Oren", "Attacks and actions", "Hunter\u2019s Mark"),
             Unplayed("Oren", "Spells", "Hunter\u2019s Mark (free) (1)"),
             Unplayed("Oren", null, "concentrating on Hunter\u2019s Mark"),
-            // Powerful Build, which carries as one size larger, is not played yet.
+            // Powerful Build, which carries as one size larger, is not played yet (D45).
             Unplayed("Oren", "Equipment", "Carrying"),
             // A magic item's activations, as reading a scroll, are not played yet.
             Unplayed(null, "Spells", "Read Spell Scroll (Magic Missile) (1)"),
@@ -201,8 +225,9 @@ class RecordedMomentsTest {
             // Attunement (D36).
             Unplayed(null, "Equipment", "Attunement"),
             Unplayed(null, "Equipment", "Ring of Protection"),
-            // Changing gear and the companions' spells between a scene's choices (S10): the camp offers neither here.
-            Unplayed(null, "Equipment", "Shortbow"),
+            // Changing gear and the companions' spells between a scene's choices (S10): the camp offers neither here, so
+            // the Shortbow's Stow is drawn but not offered.
+            Unplayed(null, "Equipment", "Shortbow", offeredOnly = true),
             Unplayed(null, "Companions' help", "Bram: Guidance"),
         )
 

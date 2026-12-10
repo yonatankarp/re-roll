@@ -126,21 +126,12 @@ class SheetOptionsTest {
     }
 
     @Test
-    fun `each skill may be swapped for one the class offers that isn't taken, the first skill first`() {
+    fun `a skill the class offers that isn't taken may be picked, the oldest skill taken giving way`() {
         // Given
         val expected = listOf(
-            "pick:skills=athletics|perception|insight|persuasion", "pick:skills=deception|perception|insight|persuasion",
-            "pick:skills=intimidation|perception|insight|persuasion",
-            "pick:skills=investigation|perception|insight|persuasion",
-            "pick:skills=acrobatics|athletics|insight|persuasion", "pick:skills=acrobatics|deception|insight|persuasion",
-            "pick:skills=acrobatics|intimidation|insight|persuasion",
-            "pick:skills=acrobatics|investigation|insight|persuasion",
-            "pick:skills=acrobatics|perception|athletics|persuasion", "pick:skills=acrobatics|perception|deception|persuasion",
-            "pick:skills=acrobatics|perception|intimidation|persuasion",
-            "pick:skills=acrobatics|perception|investigation|persuasion",
-            "pick:skills=acrobatics|perception|insight|athletics", "pick:skills=acrobatics|perception|insight|deception",
-            "pick:skills=acrobatics|perception|insight|intimidation",
-            "pick:skills=acrobatics|perception|insight|investigation",
+            "pick:skills=perception|insight|persuasion|athletics", "pick:skills=perception|insight|persuasion|deception",
+            "pick:skills=perception|insight|persuasion|intimidation",
+            "pick:skills=perception|insight|persuasion|investigation",
         )
 
         // When
@@ -151,13 +142,11 @@ class SheetOptionsTest {
     }
 
     @Test
-    fun `an expertise may be swapped for any other skill the hero is proficient in and not yet expert in`() {
+    fun `an expertise may be taken in any other skill the hero is proficient in, the oldest expertise giving way`() {
         // Given
         val expected = listOf(
-            "pick:expertise=insight|acrobatics", "pick:expertise=perception|acrobatics",
-            "pick:expertise=persuasion|acrobatics", "pick:expertise=sleightOfHand|acrobatics",
-            "pick:expertise=stealth|insight", "pick:expertise=stealth|perception", "pick:expertise=stealth|persuasion",
-            "pick:expertise=stealth|sleightOfHand",
+            "pick:expertise=acrobatics|insight", "pick:expertise=acrobatics|perception",
+            "pick:expertise=acrobatics|persuasion", "pick:expertise=acrobatics|sleightOfHand",
         )
 
         // When
@@ -182,7 +171,7 @@ class SheetOptionsTest {
     @Test
     fun `nothing else is offered after the picks`() {
         // Given
-        val expected = "pick:weapon-mastery=srd52:item/rapier|srd52:item/whip"
+        val expected = "pick:weapon-mastery=srd52:item/light-crossbow|srd52:item/whip"
 
         // When
         val actual = readyRogue.last()
@@ -192,9 +181,9 @@ class SheetOptionsTest {
     }
 
     @Test
-    fun `a ready rogue's review offers 94 options in all`() {
+    fun `a ready rogue's review offers 61 options in all`() {
         // Given
-        val expected = 94
+        val expected = 61
 
         // When
         val actual = readyRogue.size

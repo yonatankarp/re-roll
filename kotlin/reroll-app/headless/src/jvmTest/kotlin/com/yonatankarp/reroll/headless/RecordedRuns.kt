@@ -62,7 +62,8 @@ internal val u8b: RecordedRun by lazy {
 
 private const val FIGHT = "the fight"
 
-private fun played(seed: String, inputs: List<String>): RecordedRun {
+/** The goblin ambush started from [seed] and given each of [inputs] in turn, the fight answered as [u8a]'s is. */
+internal fun played(seed: String, inputs: List<String>): RecordedRun {
     val start = when (val run = StartRunService(theDndAdventures(), OneSeed(seed))(PluginId.of("goblin-ambush"), emptyMap())) {
         is Started.Playing -> run.session
         is Started.Refused -> error("Refused: ${run.issues}")

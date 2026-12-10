@@ -154,8 +154,8 @@ fun Rulebook.sheetOf(
  * What the player may do on [sheet], in order: begin the adventure, and before the review look at the next part;
  * look at any other part; choose another species, class or background, in the content's order; switch how the scores
  * are set; swap two different standard scores, or with points raise or lower one by 1 as the budget allows; take
- * another of the background's increases; and for each pick, the class's then the origin's, take instead one its choice
- * offers that isn't picked.
+ * another of the background's increases; and for each pick, the class's then the origin's, take one its choice offers
+ * that isn't picked, the oldest taken giving way.
  */
 internal fun Rulebook.changes(sheet: Sheet): List<SheetChange> = buildList {
     sheet.at.next?.let { add(SheetChange.Next(it)) }
@@ -175,10 +175,9 @@ internal fun Rulebook.changes(sheet: Sheet): List<SheetChange> = buildList {
     }
 }
 
-/** [taken] with one of them, the first first, swapped for one of [offered] not taken, in the order offered. */
-private fun <P> swaps(taken: List<P>, offered: List<P>): List<List<P>> = taken.indices.flatMap { nth ->
-    offered.filter { it !in taken }.map { other -> taken.toMutableList().also { it[nth] = other } }
-}
+/** [taken] with the oldest dropped and one of [offered] not taken added last, for each in the order offered. */
+private fun <P> swaps(taken: List<P>, offered: List<P>): List<List<P>> =
+    offered.filter { it !in taken }.map { other -> taken.drop(1) + other }
 
 /**
  * The scores one step from [sheet]'s: the standard array's six are all different, so each pair of abilities swapped,

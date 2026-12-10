@@ -2743,17 +2743,17 @@ card, shop, creation, rolls and sheet sections on `claude/kotlin-u10-view`. U10b
   | goblin smart-hard-bot-0 | 6, 10: Favored Enemy | 3: Light and Ready | 17: after the log | agrees |
   | goblin smart-normal-bot-1 | 6, 0: Favored Enemy | 4: Light and Ready | 6: Favored Enemy | agrees |
   | goblin random-story-bot-1 | agrees | agrees | agrees | agrees |
-  | goblin random-normal-bot-2 | 2, 0: the ready hero's species | 5: Ready, a feature's small print | 2: species, Unarmored Defense | agrees |
+  | goblin random-normal-bot-2 | 8, 8: companion tactics | 5: Ready, a feature's text, Cloud's Jaunt | 2: Unarmored Defense | agrees |
   | goblin random-hard-bot-45 | 4, 0: companion tactics | 4: after the log | 5: after the log | agrees |
-  | goblin random-normal-bot-21 | 2, 0: the ready hero's species | 3: the ready bard's spells | 2: species | 11: after the log |
+  | goblin random-normal-bot-21 | 3, 2: Favored Enemy | 3: Ready, a healing spell's higher slot | agrees | agrees |
   | goblin answer-forms | agrees | agrees | 1: Unarmored Defense | agrees |
   | goblin not-a-choice | agrees | agrees | 4: Unarmored Defense | agrees |
-  | goblin map-move | 5, 14: companion tactics | 5: Ready and Shove, a feature's small print | 1: Unarmored Defense | agrees |
-  | goblin save-load-in-combat | 5, 14: companion tactics | 5: Ready and Shove, a feature's small print | 1: Unarmored Defense | agrees |
+  | goblin map-move | 5, 14: companion tactics | 5: Ready and Shove, a feature's text | 1: Unarmored Defense | agrees |
+  | goblin save-load-in-combat | 5, 14: companion tactics | 5: Ready and Shove, a feature's text | 1: Unarmored Defense | agrees |
   | goblin rest-and-sheet | 2, 0: S10 (the short rest) | agrees | 1: Unarmored Defense | agrees |
   | haunted smart-normal-bot-0 | agrees, to the ending | agrees | agrees | agrees |
   | haunted random-story-bot-1 | agrees | agrees | agrees | agrees |
-  | haunted random-hard-bot-2 | 2, 0: the ready hero's species | agrees | 2: species, Unarmored Defense | agrees |
+  | haunted random-hard-bot-2 | agrees | agrees | 2: Unarmored Defense | agrees |
   | haunted restart | agrees | agrees | 1: Unarmored Defense | agrees |
 
   After a part's first difference a run plays on dice and choices of its own, so what differs later ("after the log":
@@ -2763,18 +2763,22 @@ card, shop, creation, rolls and sheet sections on `claude/kotlin-u10-view`. U10b
   - **Favored Enemy** (the D&D track's): the recorded ranger companion casts Hunter's Mark with Favored Enemy's free
     use ("Sera uses favored enemy."), where here it spends a level 1 slot (bot-0) or attacks (smart-normal-bot-1). The
     free cast is D30j's part 3b.
-  - **The ready hero's species** (the D&D track's): a ready barbarian or bard is recommended a Dragonborn here where the
-    recorded one is a Goliath or a Tiefling; the ready bard's spells differ with it (Vicious Mockery and Starry Wisp
-    recorded, Cure Wounds and Healing Word here).
+  - **The ready hero's species**, settled by U10a (D29e): a ready barbarian or bard was recommended a Dragonborn here
+    where the recorded one is a Goliath or a Tiefling, and the bard's spells differed with it. With every class's
+    species suggested, the table above is as measured after U10a: random-normal-bot-2 and -21 and the haunted
+    random-hard-bot-2 now differ first where the rows say, and -21's bard dies as recorded.
   - **Companion tactics** (the D&D track's tactics): the recorded bard companion spends a level 1 slot where here it
     shoots its Light Crossbow (random-hard-bot-45, step 4); the recorded barbarian companion shoots its Heavy Crossbow
     at the chief in half cover (AC 17), where here it swings its Battleaxe at AC 15 (map-move and save-load-in-combat,
     step 5). Their cause in the tactics is not found yet.
   - **Light and Ready, and Shove** (D32 and D31, the D&D track's): the recorded first turn offers Light and holding an
     attack, and a fighter's turn a shove, which are not offered here.
-  - **A feature's small print** (dnd-view's, U10a's): the recorded small print of a feature such as Rage or Second
-    Wind is "No roll needed.", where here its rules text follows. This corrects the first round's "no case waits on
-    U10a or U9": this one waits on U10a.
+  - **A feature's text** (D29d's deliberate difference, a fixed bug, kept by U10a): the recorded small print of a
+    feature such as Rage or Second Wind is "No roll needed.", since the old lookup never found the feature's text,
+    where here its rules text follows.
+  - **A healing spell's higher slot** (D29d's deliberate difference): "adds 2d8 damage" recorded, "adds 2d8 healing"
+    here.
+  - **A Goliath's Cloud's Jaunt** (the D&D track's, D30j4): offered on the recorded first turn, not played here.
   - **Unarmored Defense** (the D&D track's, owed since D9a): a monk companion's Armor Class is 13 here, 15 recorded.
   - **S10**: the short rest's lines, and the rests' small print left out above.
   - The haunted house's clues are told now, so its cases' logs agree to their last step; the smart bot's agrees to its

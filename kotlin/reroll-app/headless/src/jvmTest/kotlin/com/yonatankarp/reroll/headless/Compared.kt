@@ -57,7 +57,8 @@ internal class Compared(private val watched: WatchedCase) {
     }
 }
 
-private fun Sheet.read(title: String): List<Any?> = listOf(actor, title, subtitle, summary, tags, sections)
+/** What the recorded cases keep of a sheet, titled [title]: they keep no sections. */
+private fun Sheet.read(title: String): List<Any?> = listOf(actor, title, subtitle, summary, tags)
 
 /** The hero's sheet's title here. */
 private const val PLAYER = "player"

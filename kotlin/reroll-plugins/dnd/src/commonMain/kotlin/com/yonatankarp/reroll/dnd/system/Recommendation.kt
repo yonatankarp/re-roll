@@ -149,7 +149,8 @@ fun Rulebook.recommendedBackground(characterClass: CharacterClass): Background? 
 
 /**
  * The pick a new hero starts on for what [ahead] offers, the first of equals: a weapon the class would start with
- * first, in the order it would take them; a spell or feat a newcomer gets the most from; a skill of an ability the
+ * first, in the order it would take them; a spell that plays in a fight before one only told of, then the one a newcomer
+ * gets the most from; a feat a newcomer gets the most from; a skill of an ability the
  * class needs more, then one a newcomer uses more; an invocation whose content plays more than it tells; anything else,
  * the first offered.
  */
@@ -158,7 +159,7 @@ internal fun Rulebook.recommended(ahead: PickAhead, characterClass: CharacterCla
     fun skill(skill: Skill) = characterClass.skillRank(skill)
     fun rank(pick: Pick): Int = when (pick) {
         is Pick.Mastery -> gear.indexOf(pick.weapon).takeIf { it >= 0 } ?: gear.size
-        is Pick.LearnedSpell -> SPELL_ORDER.rankOf(pick.spell.id.name)
+        is Pick.LearnedSpell -> (if (pick.spell.acts) 0 else SPELL_ORDER.size + 1) + SPELL_ORDER.rankOf(pick.spell.id.name)
         is Pick.FightingStyle -> FEAT_ORDER.rankOf(pick.feat.id.name)
         is Pick.Proficiency -> skill(pick.skill)
         is Pick.Expertise -> skill(pick.skill)

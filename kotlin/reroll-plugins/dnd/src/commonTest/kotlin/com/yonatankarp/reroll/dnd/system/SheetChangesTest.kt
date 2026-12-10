@@ -125,24 +125,24 @@ class SheetChangesTest {
     }
 
     @Test
-    fun `a skill taken in place of another keeps the skills around it`() {
+    fun `a skill picked drops the oldest skill taken and comes after the rest`() {
         // Given
-        val expected = listOf("athletics", "perception", "insight", "persuasion")
+        val expected = listOf("perception", "insight", "persuasion", "athletics")
 
         // When
-        val actual = theSheetAfter(readyHero(ROGUE), "pick:skills=athletics|perception|insight|persuasion").hero.picks["skills"]
+        val actual = theSheetAfter(readyHero(ROGUE), "pick:skills=perception|insight|persuasion|athletics").hero.picks["skills"]
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a skill taken where it was an expertise's leaves the other expertise as it was`() {
+    fun `a skill made an expertise drops the oldest expertise and keeps the other`() {
         // Given
-        val expected = listOf("insight", "acrobatics")
+        val expected = listOf("acrobatics", "insight")
 
         // When
-        val actual = theSheetAfter(readyHero(ROGUE), "pick:expertise=insight|acrobatics").hero.picks["expertise"]
+        val actual = theSheetAfter(readyHero(ROGUE), "pick:expertise=acrobatics|insight").hero.picks["expertise"]
 
         // Then
         assertEquals(expected, actual)
@@ -152,15 +152,15 @@ class SheetChangesTest {
     fun `a pick changed keeps the picks changed before it`() {
         // Given
         val expected = mapOf(
-            "skills" to listOf("athletics", "perception", "insight", "persuasion"),
-            "expertise" to listOf("insight", "sleightOfHand"),
+            "skills" to listOf("perception", "insight", "persuasion", "athletics"),
+            "expertise" to listOf("sleightOfHand", "insight"),
             "weapon-mastery" to listOf("srd52:item/rapier", "srd52:item/light-crossbow"),
         )
 
         // When
         val actual = theSheetAfter(
-            readyHero(ROGUE), "pick:skills=athletics|perception|insight|persuasion",
-            "pick:expertise=insight|sleightOfHand",
+            readyHero(ROGUE), "pick:skills=perception|insight|persuasion|athletics",
+            "pick:expertise=sleightOfHand|insight",
         ).hero.picks
 
         // Then
@@ -172,7 +172,7 @@ class SheetChangesTest {
         // Given
         val changes = listOf(
             "species:${ORC.id}", "class:${WIZARD.id}", "background:${CRIMINAL.id}", "method:pointBuy",
-            "scores:str=14,dex=15,con=13,int=8,wis=12,cha=10", "increase:dex:2,str:1", "pick:skills=history|perception",
+            "scores:str=14,dex=15,con=13,int=8,wis=12,cha=10", "increase:dex:2,str:1", "pick:skills=perception|history",
         )
         val expected = changes.map { Sheet.Section.Species }
 

@@ -13,7 +13,7 @@ import com.yonatankarp.reroll.dnd.view.words.Names
 /**
  * The picks on the sheet's skills and spells: for each choice the class's first level asks, then each its species and
  * origin feats ask, every option it offered as a chip, those taken marked and the recommended ones recommended. A new
- * pick takes the place of the first one taken. Spells learned for the story only fold away below the rest.
+ * pick drops the oldest one taken. Spells learned for the story only fold away below the rest.
  */
 internal class PickGroups(private val rulebook: Rulebook, private val names: Names, words: ContentWords) {
     private val cards = PickCards(names, words)
@@ -69,9 +69,11 @@ internal class PickGroups(private val rulebook: Rulebook, private val names: Nam
     }
 }
 
-/** [taken] with [pick] in place of the first taken; as it is when [pick] is taken already. */
-private fun <P> swapped(taken: List<P>, pick: P): List<P> =
-    if (pick in taken || taken.isEmpty()) taken else listOf(pick) + taken.drop(1)
+/**
+ * [taken] with the oldest dropped and [pick] added last. For a pick taken already this is no change the sheet offers,
+ * and its chip is not pressed.
+ */
+private fun <P> swapped(taken: List<P>, pick: P): List<P> = taken.drop(1) + pick
 
 /** What a choice offering this pick asks for, as "a skill". */
 private val Pick.what: String

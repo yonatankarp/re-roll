@@ -5452,13 +5452,20 @@ Deviations:
 - Kotlin marks " (story only)" on every spell it does not cast (D30d), more than the old game did, and its story spells
   roll nothing and say nothing of a higher slot. The comparisons set aside each spell row whose shown detail rolls
   nothing where the recorded one differs; this hides any other difference on those rows.
-- Rows not played here, left out of the comparisons by name (each an `Unplayed` entry): Alert's Initiative Swap and Lay
-  On Hands under Attacks and actions, Oren's Giant Ancestry (Fire's Burn), Hunter's Mark and its concentration tag,
-  Powerful Build's carrying, Read Spell Scroll, Attunement and the Ring of Protection (D36), the camp's Shortbow stowing
-  and Bram's Guidance under Companions' help (S10).
+- The story-only set-aside is locked to the six rows it hides today (`RecordedMomentsTest`): Tobin's Divine Smite,
+  Bram's Bane, Oren's Jump, Longstrider and Hunter's Mark in the fight, and Corin's Burning Hands at the camp.
+- Rows not played here, left out of the comparisons by name (each an `Unplayed` entry, checked to name exactly its own
+  recorded rows, so none hides more): Alert's Initiative Swap under Attacks and actions (the hero's, Bram's and
+  Oren's), Lay On Hands (listed twice, word for word, on Tobin's old sheet) and Oren's Giant Ancestry (Fire's Burn),
+  both D30j4's parts still to come, which D30j counts among the first turn's features; Hunter's Mark and its
+  concentration tag (D30j4 part 3b, the free cast); Powerful Build's carrying (D45); Read Spell Scroll, Attunement and
+  the Ring of Protection (D36); Bram's Guidance under Companions' help (S10). The camp's Shortbow row stays, and only
+  whether its Stow is offered is set aside, since the camp offers no change of gear here (S10).
 - A weapon's summary leaves out the properties not played (Heavy, Loading); gear and tools have an empty summary (no
   category is modelled); a subclass, mastery or variant pick card has no detail.
-- The stall knows no party discount; carrying ignores the Bag of Holding and Powerful Build.
+- The stall knows no party discount. Carrying ignores the Bag of Holding and Powerful Build: Oren's recorded row,
+  "72 of 240 lb", counts Powerful Build, which this capacity does not, and the "Over capacity: Speed 5 feet" note
+  goes with the plain capacity. Both belong to D45 (carrying and encumbrance).
 
 Blocked, each an ignored test naming its cause:
 - The companions' camp sheets: the Fighting Style variant's feat draw (`claude/kotlin-variant-feats`), which shifts u8a's
@@ -5473,17 +5480,34 @@ set aside as follows, and a pick's answer is checked to be one the sheet offers:
 - The part looked at offers no way to itself (as settled above); a chosen card or chip carries the change as it stands,
   which the sheet does not offer (the UI's chips are not pressable when chosen).
 - The hero's title and the review's Name go by species and class until heroes are named (S8).
-- A pick takes the place of the first one taken, since the sheet offers each pick swapped in place, where the old sheet
-  dropped the oldest and added the new one last; the ids differ with it, and origin keys are the species' or feat's own
-  (`elf-lineage` for the old `species-elven-lineage`). More spells fold away for the story only (D30d). The test compares
-  picks without their answers and with the story fold merged back, unmarked.
+- Origin picks are keyed by the species' or feat's own slot (`elf-lineage` for the old `species-elven-lineage`,
+  `elf-skills` for `species-keen-senses`, `elf-spellcasting` for `species-spellcasting`); the test maps the recorded
+  keys and compares every pick's answer, class and origin, by id and in order.
+- More spells fold away for the story only (D30d): the test moves the recorded choices folded here into the story
+  group after their own, first there, as the rules offer the spells that act before those only told of
+  (`actingFirst`), and locks which they are (five of the u8b wizard's cantrips and twenty of its spells).
 - A background's tool is named by its entry ("Calligrapher’s Supplies", as the hero card's gear), not the old file's
   plain words.
-- The review's Skills list skills only: the old one counted an elf's spellcasting ability ("Wis") as a skill.
+- The review's Skills list skills only: the old one counted an elf's spellcasting ability ("Wis") as a skill, a
+  class's variant chosen (the Cleric's Protector, the Druid's Magician) and each Expertise again (the Rogue's "Stealth,
+  Stealth"). The variants stay out of "Spells & picks" too, as in the old review. `ReadyHeroesTest` compares every
+  other row of each class's ready hero with the old game's.
 
 Rules changed with it: `SPELL_ORDER` and `FEAT_ORDER` are now the old game's full orders, not only the names played when
 D26 landed, since the recommended cantrips and spells of the u8b wizard differed (Acid Splash and Mage Armor for Shocking
-Grasp and Thunderwave). `SPECIES_FOR` lists all twelve classes; the ways-in comparison confirms the ready Barbarian as a
+Grasp and Thunderwave). A recommended spell is one that acts first, then by `SPELL_ORDER`, as the old game ranked them:
+a ready Warlock learned Mage Hand, which is only told of, for Minor Illusion. `ReadyHeroesTest` checks all twelve
+classes' spells and picks against the old game's. A pick on the sheet now drops the oldest one taken and comes last,
+as the old sheet did (`swaps` in `SheetMaking`, and every chip's answer in `PickGroups`, a taken one's too), where a
+new pick took the place of the first one taken, so after the first press only one pick could ever change; this holds
+for origin slots too (Skilled has three). The sheet's options shrink with it (a ready rogue's review offers 61, not
+94).
+
+Saves (the owner's waiver for the Kotlin app before its first release): a `makeHero` resume stores the sheet's whole
+list of changes, which this changes, and the every-kind fixtures' hero being made takes the last pick the sheet offers,
+now another. Both golden saves, `every-dnd-kind.json` and `every-dnd-kind-as-first-saved.json`, are written anew for
+it: the hero's picks in its frames and the resume's changes are all that differ (27 and 41 values). A save made before
+still loads; its resume keeps the changes it was offered then. `SPECIES_FOR` lists all twelve classes; the ways-in comparison confirms the ready Barbarian as a
 Goliath and the Bard as a Tiefling, which settles U10b's black-box finding of both shown as Dragonborn. Plugin publics
 added for it: `made`, `recommendedPicks`, `firstClass`, `recommendedBackground`, `recommendedIncrease`,
 `Background.increases`, `Sheet.offers` and `originOffers`, `ArmorTraining.types`, `WeaponTraining.categories`.
