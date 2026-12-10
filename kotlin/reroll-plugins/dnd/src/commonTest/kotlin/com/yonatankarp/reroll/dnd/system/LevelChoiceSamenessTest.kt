@@ -8,6 +8,8 @@ import com.yonatankarp.reroll.dnd.character.Pick
 import com.yonatankarp.reroll.dnd.character.expertise
 import com.yonatankarp.reroll.dnd.character.spells
 import com.yonatankarp.reroll.dnd.character.subclass
+import com.yonatankarp.reroll.dnd.feature.DEFENSE
+import com.yonatankarp.reroll.dnd.feature.TWO_WEAPON_FIGHTING
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
 import com.yonatankarp.reroll.dnd.spellcasting.SLEEP
@@ -69,6 +71,25 @@ class LevelChoiceSamenessTest {
 
         // When
         val actual = DndFrame.BuildStep(ActorId.PLAYER, listOf(subclass(A_KEEN_SUBCLASS)))
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fighting style asked under another key is not the same`() {
+        // Given
+        val styles = listOf(DEFENSE, TWO_WEAPON_FIGHTING)
+        val expected = LevelChoice(
+            ActorId.PLAYER, emptyList(), Level.of(2), CharacterClass.Choice.FightingStyle(styles), styles.map(Pick::FightingStyle),
+        )
+
+        // When
+        val actual = LevelChoice(
+            ActorId.PLAYER, emptyList(), Level.of(2),
+            CharacterClass.Choice.FightingStyle(styles, "variant:srd52:feature/paladin-fighting-style:feat-fighting-style"),
+            styles.map(Pick::FightingStyle),
+        )
 
         // Then
         assertNotEquals(expected, actual)
