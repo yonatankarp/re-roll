@@ -21,6 +21,7 @@ the same commit (`kotlin/CLAUDE.md`, "How a slice is done").
 [s143]: engine-slices.md#143-the-slices
 [s144]: engine-slices.md#144-where-each-owed-note-went
 [s145]: engine-slices.md#145-later-after-milestone-a-one-line-each
+[s52]: engine-slices.md#52-s10-rests-scene-actions-and-sceneentered-in-detail
 [s147]: engine-slices.md#147-open-questions-for-the-owner
 [p16]: engine-slices.md#16-runstate-the-game-its-state-its-events-the-fold
 [p17]: engine-slices.md#17-runstart-the-opening-of-a-run
@@ -3708,9 +3709,10 @@ What the steps rest on:
   ([23][p23]); opening a run from content folders, `YamlContentSource` ([26][p26], 26b); the JSON format and the file
   store, `JsonSaveFormat` with a system's `SystemRecords` (`SystemJson` before [32][p32]) and `FileSaveStore` ([28][p28]); the random bot, `RandomBot`,
   which answers with an option its own dice draw and compares `ReplayRun`'s session with its own ([30][p30]).
-- **Later, and not in this picture:** asking in the middle of a step (S11), and the system's `sceneEntered` hook,
-  whose events come after the story's own on entering a scene, the reverse of `made` coming first (S10; [14.4][s144],
-  [Later][s145]).
+- **Built since this picture (S10, [section 52][s52]):** the rule system's rests and scene actions offered between a
+  scene's choices (`RestOption`, `SceneAction`), and its `sceneEntered` hook, whose events `settle` records after the
+  story's own on entering a scene (`StoryResult.follows`), the reverse of `made` coming first.
+- **Later, and not in this picture:** asking in the middle of a step (S11) ([Later][s145]).
 
 ## 7. Ownership and parallel work
 

@@ -2083,7 +2083,7 @@ methods touch typed values. What it costs:
 | S7 | `Decision.policy`. The old engine's settling answers a player's decision marked `policy: true` by the policy, as one for another actor; D&D marks the player's decisions so while the player's side is under control in combat (`controlledChoice`, `plugins/systems/dnd5.5e/core/actions/options.ts`). Until S7 such a decision stops the run as any player's does (slice 18's validator round); slice 20 answers by the policy only a decision for another actor, and adds no `policy` flag, which nothing would read (section 27) | later (D41) | no |
 | S8 | typed text answers | later (D26) | no |
 | S9 | `RunSetup` with settings and party members | 9 (kernel, built), 17 (run resolves and fills them, built) | yes (D13) |
-| S10 | rests, scene actions, `sceneEntered` | later (D22, D23) | no |
+| S10 | rests, scene actions, `sceneEntered` | built (section 52) | no |
 | S11 | asking in the middle of a step | later (D31) | no |
 | S12 | precedence hook | 33 (built, section 41): `SystemFiles.rank(plugin)`, the adapter's seam, not the kernel's | no |
 
@@ -2677,7 +2677,7 @@ is `app/headless`'s jvmTest; `restart` played through `StartRun`, `saves` and `d
 | `Decision.revisable`, `SystemSetting.undo`/`variant` (2) | Later (session layer) |
 | `Decision.policy` (2) | Later (S7) |
 | `tactical` (2) | Later (the smart bot) |
-| rests, scene actions, `sceneEntered`, scene `rest`, `restTaken` (2, 6, 7, 9, 11, 13) | Later (S10) |
+| rests, scene actions, `sceneEntered`, scene `rest`, `restTaken` (2, 6, 7, 9, 11, 13) | S10 (built, 52) |
 | `playsAs`, `reprint`, `library`, `derive`, `lore`, `keys`, `setting` (2, 6) | `playsAs`: 27's validator round (built, 36: the content reader puts an entry that plays as another aside until every plugin is read, fills it from that entry and tells the three refusals; `PlaysAsTest`). The rest: D&D plan (D29, D36) |
 | `precedence`, `edition` hooks (2) | `precedence`: 33 (built, 41, `SystemFiles.rank`); `edition`: Later |
 | `world.ts` (2) | Later |
@@ -2768,7 +2768,7 @@ is `app/headless`'s jvmTest; `restart` played through `StartRun`, `saves` and `d
 | `StoryResult.made` has no reader in main code (20) | 18 (built, 25: `SystemRules` is the `Rules` whose `X` is `SystemResult<V, F, R>`; a check's is `SystemResult(result.events, result.next)`; `settle` reads it) |
 | the director's turn after a `GmOpportunity` is read off what the system made, not off the story's events (20) | 18 (built, 25) |
 | the tests' `Logged` (the story's event or a system's occurrence, in one stream) repeats slice 16's `Happened` (20) | stays in the story's test sources: `domain/run` is above `domain/story` |
-| on entering a scene TS gives the story's `sceneEntered` first and then the system's events from its `sceneEntered` hook (`engine/story/runtime.ts` 606-618), and the D&D system implements the hook (`plugins/systems/dnd5.5e/core/index.ts`). `StoryResult.made` with "whatever it holds comes first" cannot express that path (20, validator round) | Later (S10; D22, D23): either the hook stays out of `StoryResult.made` (`settle` asks the system once it has the entry) or the contract of `StoryResult` is amended. TS calls the hook with the system's state as it is before the frame's events are folded |
+| on entering a scene TS gives the story's `sceneEntered` first and then the system's events from its `sceneEntered` hook (`engine/story/runtime.ts` 606-618), and the D&D system implements the hook (`plugins/systems/dnd5.5e/core/index.ts`). `StoryResult.made` with "whatever it holds comes first" cannot express that path (20, validator round) | S10 (built, 52): the hook stays out of `StoryResult.made`; `EnterScene` gives `StoryResult.follows`, the system's events from its state before the frame's events fold, and `settle` records them after the story's own. D&D's hook itself (a dead member's hours) is D43 |
 | `settle` keeps "the system's first" on each path, with a test that fails when the two are swapped (20, validator round) | 18 (built, 25: `SettleOrderTest`: a check, an effect, the start of an encounter; the swaps `story-before-system` and `system-next-under-story` die by them) |
 | the director's frame after a GM opportunity (20, validator round) | 18 (built, 25: `an opening for the game master gives the director a turn once all that follows is done`; on a d6 round's miss in the goblin traces) |
 | the `Rules` adapter hands the step's dice (20, validator round) | 18 (built, 25: `each system effect rolls once on the play dice and the roll is recorded`) |
@@ -2845,9 +2845,7 @@ Could not place, because each waits on something no slice here brings:
 - **Saves that must keep loading**: a locked-kinds fixture, golden saves, migrations, "The save is damaged".
 - **Asking in the middle of a step** (S11, old slice 17). D31. With it, the policy's answer to such a question: a
   typed question and a seam member of its own (section 17, validator round).
-- **Rests, scene actions, `sceneEntered`** (S10, old slice 18). D22, D23. The hook's events follow the story's own
-  `sceneEntered` in TS, the reverse of `StoryResult.made`'s order: S10 keeps the hook out of `made` or amends the
-  contract (14.4; section 20, validator round).
+- ~~**Rests, scene actions, `sceneEntered`**~~ (S10): built, section 52. The hook stays out of `made`: `StoryResult.follows`.
 - **`Decision.policy`** (S7). D41. **Typed text answers** (S8). D26.
 - **The bot's `smart`, `rests`, `avoidEndings`** (`tactical`, `wouldEnd`) and the defeat bands. Milestone B (D30).
 - **Playing in text**: the screen of `headless.ts`, `play.ts`, a random `SeedSource`.
@@ -2878,7 +2876,7 @@ Could not place, because each waits on something no slice here brings:
 | 15 | save-json | 28, 29; locked kinds: Later |
 | 16 | app/headless: bot, milestone A | 30, 31 |
 | 17 | asking mid-step | Later (S11) |
-| 18 | rests, scene actions, `sceneEntered` | Later (S10) |
+| 18 | rests, scene actions, `sceneEntered` | S10 (built, 52) |
 | 19 to 26 | the D&D outline | `dnd-slices.md`. Old 21's `Decision.text`: Later (S8). Old 23's `startEncounter` options: 9. Old 26: D30 |
 
 The D&D plan writes old numbers as `E9` to `E16`: its "E9" (registry) is 12, 13 and the three Later items D29
@@ -11501,3 +11499,78 @@ check of `DndView`.
   drew it not offered; `camp.json` and `camp-after-the-rest.json` record it so. The session draws offered whatever the
   decision accepts for the sheet's actor, so `DndView`'s decision leaves a Drink that cannot heal out of its options,
   or the seam gains a disabled answer; U10 settles which.
+
+## 52. S10, rests, scene actions and `sceneEntered`, in detail
+
+What a rule system offers between a scene's choices, and what it tells of a scene entered. Built on
+`claude/kotlin-rests`. The D&D half (the rests, the camp's gear, attunement) is in `dnd-slices.md`'s "S10 in
+detail"; what the UI owes is in `ui-slices.md`'s "S10".
+
+### The seam
+
+```kotlin
+// kernel.system
+class RestOption<out E : SystemEffect>(val option: Option, val effect: E, val detail: String? = null)
+    // offered as "rest:<id>" (RestOption.PREFIX, offered); an id with no whitespace
+class SceneAction<out E : SystemEffect>(val option: Option, val effect: E, val needsRest: Boolean = false)
+    // an id with a ':', the action's kind then its subject ("stow:<item>")
+abstract class GameSystem<…> {
+    open fun rests(state: S): List<RestOption<E>> = emptyList()
+    open fun sceneActions(state: S): List<SceneAction<E>> = emptyList()
+    open fun sceneEntered(state: S): List<V> = emptyList()
+}
+```
+
+Each member is open and answers none, so d6 and the house rules change nothing.
+
+### The story
+
+- `Scene.rest` (true unless a scene's YAML says `rest: false`), `StoryEvent.RestTaken`, and `StoryState.restedIn`, the
+  `Visit(scene, number)` the party last rested in. `Rules` gains `rests()`, `sceneActions()` and `entered()`, and
+  `StoryResult` gains `follows`.
+- A scene's decision offers its open choices, then the system's rests (`restsIn`: none where the scene leaves no time
+  to rest, none once the party has rested this visit, so resting again passes no time for free), then its actions
+  (`actionsIn`: one that `needsRest` only where the scene allows a rest). A scene with no open choice is a dead end,
+  whatever rests and actions the system offers. `Offer.Asked` and the run's `Pending.OfStory` carry which options are
+  rests and which are actions, so nothing reads them off an id's prefix but the answer itself.
+- Answering a rest records `RestTaken` and hands the system the rest's effect. Answering an action hands the system its
+  effect, records nothing of the story's and asks the same decision again, so it can be taken again. A rest the scene
+  does not offer is refused as not offered.
+- **`sceneEntered`** (14.4's open row): the hook stays out of `StoryResult.made`. `EnterScene` gives its events with
+  `follows = rules.entered()`, the system's events from the state as it is before the frame's events fold, and
+  `settle` records them right after the story's own (`Settle.worked`): the story's `SceneEntered`, then the system's.
+  `made` keeps "whatever it holds comes first" on every other path. D&D implements no hook yet (a dead member's hours
+  and the scene's hour, D43 and D42), so nothing in the shipped game fills it; the run's `Croupier` proves the order.
+- `Told` and `Clues` read `RestTaken` as telling nothing and finding no clue.
+
+### The application and the drivers
+
+- `Session.rests`, the scene's rests as the view shows them (each with its small print), and `Session.actions`, the
+  ids of the options a sheet answers. Both default to empty so every fake `Session` compiles. `Session.choices` leaves
+  both out. A decision of the rule system's own has neither.
+- The bot draws only among a scene's choices, never a rest or an action, so a run without `--rests` draws as before;
+  with `--rests` it takes the last rest offered (the Long Rest where both are). `--rests` is no longer refused.
+- The black box reads a choice's small print from the choices and the rests.
+
+### Saves
+
+New and optional, each locked in the save tests: the story state's `restedIn` (`{scene, visit}`), the story event
+`restTaken`; and D&D's (`dnd-slices.md`): an actor's `attuned` (written only when it holds something),
+`gearChanged`'s `attuned`, the frames `dnd5.5e:attune` and `dnd5.5e:unattune`, the gear changes `attune` and
+`unattune`, and the effect `dnd5.5e:changeGear`. The first golden JSON reads as it did.
+
+### Tests and the mutation pass
+
+- run: `BetweenChoicesTest` (8, over the `Inn`: a hall with choices, an attic with `rest: false`, a dead-end cellar,
+  the street); story's and save's tests for `restedIn` and `RestTaken`; usecase: `SessionBetweenChoicesTest` (4, over
+  `Resting`, d6 with a nap and a charm); bot: `RestingTest` (2), and `CommandLineArgumentsTest` no longer expects
+  `--rests` refused; content-yaml reads `rest`.
+- The mutation pass planted 15 defects, all killed: a rest every visit; a rest where the scene allows none;
+  `needsRest` ignored; no `RestTaken`; the system's entered events before the story's; the session's choices keeping
+  rests and actions; the bot taking the first rest; a D&D rest in a fight; a fourth attunement; a drink at full
+  health; gear changes not one an item; attuning offered where no rest is; an unattuned item's bonus; `attuned` not
+  saved; a rest's small print on a choice that is no rest.
+
+### Deviations
+
+None in the engine. The D&D side's are in `dnd-slices.md` (S10).

@@ -2570,7 +2570,7 @@ none; the hand-made Ash of the old road's fixtures stood there at first, a hero 
   AC 13 on a desktop (a phone's bar keeps only the first figure, so its picture matches `camp-phone`'s): `50-camp.webp`.
 - In `level-up-details-desktop.png` and `shop-sell-phone.png` the control pressed to get there (Details, Sell) keeps
   its focus ring, as a press on the desktop gives it the keyboard.
-- `15-rest.webp` has no picture: the bar's Rest button is owed with `Session.rests` (S10).
+- `15-rest.webp` has no picture: the bar's Rest button is owed; `Session.rests` is built since S10 (below, "S10").
 
 **Owed, since the `shown` types cannot carry it** (no seam change here):
 
@@ -2796,6 +2796,35 @@ card, shop, creation, rolls and sheet sections on `claude/kotlin-u10-view`. U10b
   events, the session counting only the last answer's events, and D&D's line without the wrapper: each
   killed. Bundling all of `plugins` (with `systems`) or leaving out `srd52`: killed. Bundling `plugins/rules` whole
   survived, since `srd52` is its only folder today (an equivalent mutant).
+
+### S10. What the UI owes for rests and the camp's gear
+
+The engine and D&D sides of S10 are built (`engine-slices.md` section 52, `dnd-slices.md` "S10 in D&D"); the UI was
+not touched. What it now has, and what it owes:
+
+- **What the session gives.** `Session.rests`: the scene's rests, each a `ChoiceGroup.Choice` whose label is the
+  rest's ("Short rest (1 hour)", "Long rest (wait 3 hours, then 8)") and whose detail is its small print ("Spend Hit
+  Dice to heal", "Restore HP, Hit Dice and spell slots"); empty where none is offered (in a fight, in a scene that
+  leaves no time to rest, once rested this visit). `Session.actions`: the ids of the options a sheet's row answers
+  (`equip:`, `stow:`, `attune:`, `unattune:`, `drink:`). `Session.choices` leaves both out, so the option list shows
+  the story's choices alone. Every fake `Session` compiles unchanged (both default to empty). Each is answered as any
+  option, through `AnswerDecision`.
+- **The bar's Rest button and the Make camp dialog** (`ui-mocks/screens/a-rest.webp`): the button opens the dialog
+  only while `Session.rests` holds something, dimmed otherwise, as the old campfire was; each rest a numbered card with
+  its label and small print, and Not now (Esc). The short rest's own questions ("You rest with 14 of 20 HP and 2 Hit
+  Dice left.", spend a die, change gear, finish) are ordinary decisions the game screen draws as it does today.
+- **Owed by the seam, not drawable from it yet** (a `Session`/`SystemView` change with the UI slice that draws the
+  dialog): the hours apart from the name (the mock's "1 hour" at the card's right; the UI must not cut the label), each
+  member's preview lines ("Ash, 14 of 20 HP and 2 of 2 Hit Dice (d10)", "Wren, back to 15 HP and 3 of 3 spell slots"),
+  and an icon for each rest. D&D can give all three from its state; the shown type for them is the UI slice's to add.
+- **The sheet's gear answers.** A row's answer (`Sheet.Answer`) is now offered between a scene's choices, since the
+  decision offers the scene's actions: Equip, Stow, Drink (only while hurt), Attune and End attunement (only where the
+  party can rest; hinted "Attune where the party can rest", or "Already attuned to 3 items"). The sheet's Equipment
+  gains an Attunement row "N of 3" and an attunable item's row says "Attuned" or "Not attuned". `SheetDrawer` draws
+  them with no change; its screenshots of a camp sheet change once a fixture is recorded with them.
+- **What a rest brought back** stays owed: the system's words for it (lines, or a card) come with the dialog's slice.
+- The recorded fixtures `short-rest`, `sheet-changing-gear` and `camp-after-the-rest` now match a live session (the
+  headless `RecordedMomentsTest`), so the UI's rest screens can be tested against them.
 
 ### U11. Library, store, content folder, printing
 
