@@ -11618,6 +11618,12 @@ the command with what they said.
 - `app/headless`: `UndoOnDndTest` (9, the oracle's walks and the save loaded from files), `BlackBoxCorpusTest`'s
   `saves-listing` played whole.
 
+Mutation pass (one mutant at a time, each module's tests): 13 mutants, all killed: undo allowed at the start; the
+last answer's decision or the waiting one not checked for `revisable`; the forgiving rule alone; a forgiving setting
+read without its default; the card's steps one too many and a count of 0 read; `revisable` always written; a listed
+name kept for an autosave; the listing unsorted; no autosave in the black box; and D&D's choice of character, its
+sheet and Story each left unmarked.
+
 ### For the D&D track
 
 - A D&D decision that is a step of making something, to be gone back over, is asked `revisable = true`; a forgiving
