@@ -2175,7 +2175,7 @@ app had no updates.
   from the old app for `goblin-ambush`, as test fixtures.
 - **Split** (2026-12-08): U8a, the seam the screens share, built first and alone; then the screens, none of them
   editing the port. Creation ships with suggested names only and no undo, and the camp's rests wait on S10 ("U8a in
-  detail").
+  detail"; S10's engine side is built since, "S10" below).
 - **Before**: `05` to `08`, `11`, `12-journal-rolls`, `15`, `30` to `32`, `40`, `41`, `43`, `49`, `50`, `51`.
 - **Owner's question**: none beyond decision 10.
 
@@ -2599,7 +2599,7 @@ none; the hand-made Ash of the old road's fixtures stood there at first, a hero 
   "You rest with 20 of 20 HP and 2 Hit Dice left." (`43`), are the decision's prompt; the recordings do not hold it and
   the game screen draws no prompt yet. The old game left it out where a card or a stall stood in for it.
 - **The campfire.** The bar's Rest button and the Make camp dialog with the short and long rests (`15`, `50`) need
-  `Session.rests` (S10); the recorded rests have no session member to reach the screen by.
+  `Session.rests`, built since S10 ("S10" below); the dialog itself is owed there.
 - **What a rest brought back.** The old camp's "Rested" summary compared each sheet before and after; the UI reckons
   nothing, so it waits on the system's words for it (lines, or a card) with the rests.
 - **The "Level up!" callout** (`49`): a line of the system's that the old game set apart; drawing a kind of line
@@ -2677,7 +2677,7 @@ owns `dnd-view`'s history.
   `rolls.json`.
 - **Waiting, as ignored tests naming the cause** (`RecordedMomentsAwaitedTest`, `RecordedHeroBuiltTest`): the
   companions' camp sheets (the Fighting Style feat draw), `short-rest`, `sheet-changing-gear`, `camp-after-the-rest`
-  and the camp rest's rolls (S10, D36), and the companions' names (S8).
+  and the camp rest's rolls (turned on with S10), and the companions' names (S8).
 - **The hero sheet** as a step of making a hero is `creation` for `MakeHero`: compared with the seven u8b files
   (`RecordedHeroBuiltTest`), with what it shows otherwise set aside by name (D29e): the part's own way back, the hero's
   name (S8), a pick's answer, the story fold, a tool's apostrophe and the review's spell ability.
@@ -2754,7 +2754,7 @@ card, shop, creation, rolls and sheet sections on `claude/kotlin-u10-view`. U10b
     "companions by name" in the D&D plan (the run's party draws them and D&D does not keep them, and `ContentWords`
     sees only the library, so `LibraryWords` cannot fill them); a ready hero's name is S8's, and its greeting is read
     without the name.
-  - The recorded scenes' rests (S10) are left out of the recorded small print.
+  - The recorded scenes' rests were left out of the recorded small print until S10, which compares them.
 
   | Case | Log (step, line) | Small print | Party | Death |
   |---|---|---|---|---|
@@ -2770,7 +2770,7 @@ card, shop, creation, rolls and sheet sections on `claude/kotlin-u10-view`. U10b
   | goblin not-a-choice | agrees | agrees | 4: Unarmored Defense | agrees |
   | goblin map-move | 5, 14: companion tactics | 5: Ready and Shove, a feature's text | 1: Unarmored Defense | agrees |
   | goblin save-load-in-combat | 5, 14: companion tactics | 5: Ready and Shove, a feature's text | 1: Unarmored Defense | agrees |
-  | goblin rest-and-sheet | 2, 0: S10 (the short rest) | agrees | 1: Unarmored Defense | agrees |
+  | goblin rest-and-sheet | agrees (since S10) | agrees | 1: Unarmored Defense | agrees |
   | haunted smart-normal-bot-0 | agrees, to the ending | agrees | agrees | agrees |
   | haunted random-story-bot-1 | agrees | agrees | agrees | agrees |
   | haunted random-hard-bot-2 | agrees | agrees | 2: Unarmored Defense | agrees |
@@ -2802,7 +2802,7 @@ card, shop, creation, rolls and sheet sections on `claude/kotlin-u10-view`. U10b
     with the option, not with dnd-view's words.
   - **A Goliath's Cloud's Jaunt** (the D&D track's, a species trait, D44): offered on the recorded first turn, not played here.
   - **Unarmored Defense** (the D&D track's, owed since D9a): a monk companion's Armor Class is 13 here, 15 recorded.
-  - **S10**: the short rest's lines, and the rests' small print left out above.
+  - ~~**S10**: the short rest's lines, and the rests' small print left out above~~: both agree since S10.
   - The haunted house's clues are told now, so its cases' logs agree to their last step; the smart bot's agrees to its
     ending, which a test locks.
   - The D&D track's items above (Favored Enemy, the species, the companions' tactics and names, Unarmored Defense, Light,

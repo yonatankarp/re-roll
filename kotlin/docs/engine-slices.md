@@ -9294,7 +9294,7 @@ How a run is played, as the old bot plays it:
    the adapter would be the same code twice. Recorded here and in `architecture.md` 3.6 as the one exception.
 3. **Picking**: the old bot draws among the options left after three filters: `rest:` options (it never rests
    unless asked), the scene's actions from the sheet, and hidden options of a tactical decision. None can occur in
-   Kotlin yet: the story has no rests or scene actions (S10, D22, D23) and `Option` no `hidden` (14.5), and d6 has
+   Kotlin yet: the story has no rests or scene actions (S10, D22, D23; built since, section 53) and `Option` no `hidden` (14.5), and d6 has
    none. They change the count handed to `below`, so they are draw-order behaviour: the D&D notes below carry them.
 4. **The old "has no options" error** cannot happen: a `Decision` holds at least one option.
 5. **Seeds.** `NumberedSeeds` is handed to `StartRunService` by whoever wires the bot (31), which must give each
@@ -9421,7 +9421,7 @@ above compare), and the test fixtures.
   (`rest:`), the scene's actions on a scene's decision (the sheet's potions and gear), and a tactical decision's
   hidden options. Each changes the count handed to `below`, so each is draw-order behaviour, and the session must say
   which options they are, typed, not by an id's prefix (`Option.hidden`, rests and scene actions are 14.5's, S10,
-  D22, D23). With `--rests` the bot takes the last rest offered, before any draw.
+  D22, D23; S10 built them in section 53, as `Session.rests` and `Session.actions`). With `--rests` the bot takes the last rest offered, before any draw.
 - **`--avoid-endings`** drops the choices that `wouldEnd` says surely end the adventure while another is left, on a
   scene's decision visited at most 20 times; trying a choice sees the dice the real one would. It needs the
   `wouldEnd` reading the UI's `endsEarly` member brings (14.4).
@@ -11448,7 +11448,7 @@ loaded or replayed run lists the same rolls as the one played.
   compiler keeps the shared ones out.
 - **A creation has no layout.** The old game drew a step's choices as a list only when none had a summary or picture,
   and every recorded step is cards; the screen slice adds the layout back with its first reader (rule 5).
-- **Not modelled** (rule 5, no reader): pictures and looks (shipped content has none), rests (S10 is not built),
+- **Not modelled** (rule 5, no reader): pictures and looks (shipped content has none), rests (S10 was not built; built since, section 53, as `Session.rests`),
   typed names and undo (S8 and D26, Later), a ware's item, a sheet's pinned rows and meter, glossary terms.
 
 ### Oracle
@@ -11606,7 +11606,7 @@ said.
 - Every d6 case of milestone A and the `restart` case still pass; every D&D case compares as before
   (`DndBlackBoxCorpusTest`), autosaving after each answer (its time 5.3 s before, 7.6 s after, on this Mac).
 - No case holds an undo: `blackbox/1` has no command for it. The D&D gate cases wait on what they waited on (rests and
-  scene actions, S10; the haunted house), none on the session layer.
+  scene actions, S10, built in section 53; the haunted house), none on the session layer.
 
 ### Tests
 
@@ -11698,11 +11698,13 @@ New and optional, each locked in the save tests: the story state's `restedIn` (`
 
 ### Tests and the mutation pass
 
-- run: `BetweenChoicesTest` (8, over the `Inn`: a hall with choices, an attic with `rest: false`, a dead-end cellar,
+- kernel: `BetweenChoicesOfferTest` (5: a rest offered under `rest:`, a rest's id of more than one word refused, a
+  tab or a line break too, an action's id with no colon refused). run: `BetweenChoicesTest` (8, over the `Inn`: a hall with choices, an attic with `rest: false`, a dead-end cellar,
   the street); story's and save's tests for `restedIn` and `RestTaken`; usecase: `SessionBetweenChoicesTest` (4, over
   `Resting`, d6 with a nap and a charm); bot: `RestingTest` (2), and `CommandLineArgumentsTest` no longer expects
   `--rests` refused; content-yaml reads `rest`.
-- The mutation pass planted 15 defects, all killed: a rest every visit; a rest where the scene allows none;
+- The mutation pass planted 19 defects, all killed: a rest's id of any kind, or refused only for a space; an action's
+  id with no colon; a rest offered without `rest:`; a rest every visit; a rest where the scene allows none;
   `needsRest` ignored; no `RestTaken`; the system's entered events before the story's; the session's choices keeping
   rests and actions; the bot taking the first rest; a D&D rest in a fight; a fourth attunement; a drink at full
   health; gear changes not one an item; attuning offered where no rest is; an unattuned item's bonus; `attuned` not

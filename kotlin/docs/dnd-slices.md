@@ -5487,7 +5487,8 @@ Settled:
 - Drink at full health: outside a fight, drinking is a scene's effect (S10) and never offered as `drink:<potion>`, and
   `Actor.drinks` leaves out a creature at full health. So the player's potion row always carries the `drink:` answer,
   hinted "Already at full health" at full Hit Points and "Drink between choices, or on your turn in a fight" otherwise,
-  and the session draws it offered only when the decision offers it, which today it never does; a companion's potion
+  and the session draws it offered only when the decision offers it, which since S10 is between a scene's choices while
+  the hero is hurt; a companion's potion
   carries no answer (`DrinkRowTest`).
 - The party while a hero is made: none, as `Sheets.of` gives no sheet without a build.
 
@@ -5512,7 +5513,9 @@ Deviations:
   still to come, D30j4), Oren's Giant Ancestry (Fire's Burn, a species trait, D44); Hunter's Mark and its
   concentration tag (D30j4 part 3b, the free cast); Powerful Build's carrying (D45); Read Spell Scroll, Attunement and
   the Ring of Protection (D36); Bram's Guidance under Companions' help (S10). The camp's Shortbow row stays, and only
-  whether its Stow is offered is set aside, since the camp offers no change of gear here (S10).
+  whether its Stow is offered is set aside, since the camp offers no change of gear here (S10). Since S10 the camp's
+  sheets compare with the gear's answers, Attunement and the ring, and only Alert, the scroll and Guidance (D43) are
+  left out there ("S10 in D&D").
 - A weapon's summary leaves out the properties not played (Heavy, Loading); gear and tools have an empty summary (no
   category is modelled); a subclass, mastery or variant pick card has no detail.
 - The stall knows no party discount. Carrying ignores the Bag of Holding and Powerful Build: Oren's recorded row,
@@ -5750,7 +5753,7 @@ The counts below were measured at 2345dcc8, before D30d; the party line after it
 - Card and combat: every D&D screen records `shown.card` and `shown.combat`, which `Screen` lacks (U8, U9). Not read.
 - Rests and sheet actions in scenes: built with S10, their small print compared (`DndBlackBoxPartsTest`). Before it, the recorded scene offers `rest:short`, `rest:long`, `stow:…`,
   `drink:…`, `attune:…` and rituals (`cast:<actor>:spell:…`); none is offered here, so their small print ("Spend Hit
-  Dice to heal", "Restore HP, Hit Dice and spell slots", an item's text) has nothing to word. Owed with S10. The old
+  Dice to heal", "Restore HP, Hit Dice and spell slots", an item's text) has nothing to word. The rituals are D43's. The old
   screen also listed a gear decision's sheet actions a second time after its options.
 - Small print owed, which the view could word from what exists (not built here, coordinator's decision): a
   shop's price (recorded label `Buy Dagger`, small print `2 gp`; here the price is in the label), a skill's ability at
@@ -6216,7 +6219,7 @@ answers): seed `u8a` of the goblin ambush through camp.
   (`10:9 1:0 4:2 10:8 5:1 10:6 1:0 4:2` at the level-up: the paladin's spell, variant and Great Weapon Fighting, the
   cleric's spell, the ranger's Expertise, spell, variant and Great Weapon Fighting); the dice's state after the
   level-up is the old game's too. The camp's short rest, its gear and attunement (the old inputs `#13` to `#17`) are
-  left out, as they wait on S10, and draw no dice in the old game. A second test reads both companions' Great Weapon
+  left out, as they wait on S10, and draw no dice in the old game (since S10 they are played and compared: "S10 in D&D"). A second test reads both companions' Great Weapon
   Fighting from the saved level-ups. `FeatureOptionsReadTest` (3), `ShippedClassesTest` (1), `LevelChoicePromptTest`
   (2), `VariantFightingStyleSavedTest` (1), `ClassChoicesTest` (1, a variant's asks in the order written),
   `LevelChoiceSamenessTest` (1), `PicksAskedAfterTest` (2: the feat asked after the variant through the walk the hero's
@@ -6299,7 +6302,7 @@ with the a/b splits) of pure rules and state.
 **Must wait for kernel seam changes (engine track edits the kernel; small):**
 - D13 onward: S1 (state in handlers), S4 (content at construction), S5 (own events), S9 (party roles, settings).
 - D14: S2 (`EncounterOptions`), S3 (encounter outcomes, `PartyDefeated`). D17: `ActorDowned`. D25: `LevelGained`.
-- D20: S6 (typed decision for policy). D22/D23: S10 (scene hooks) for the sheet actions and rests offer; their
+- D20: S6 (typed decision for policy). D22/D23: S10 (scene hooks, built) for the sheet actions and rests offer; their
   effects and frames do not need it.
 - D31: S11 (`ask`). D41: S7.
 

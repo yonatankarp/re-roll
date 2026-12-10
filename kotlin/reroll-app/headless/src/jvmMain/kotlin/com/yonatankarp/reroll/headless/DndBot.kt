@@ -7,7 +7,7 @@ import kotlin.system.exitProcess
 
 /**
  * The bot over the D&D adventures the game ships, run from the repository's folder:
- * `[runs] [adventure] [--seed-prefix=<prefix>] [--difficulty=<option>] [--smart]`.
+ * `[runs] [adventure] [--seed-prefix=<prefix>] [--difficulty=<option>] [--smart] [--rests]`.
  */
 fun main(args: Array<String>) {
     val content = dndAdventures(Path.of("").toAbsolutePath(), listOf(DND_PLUGINS))

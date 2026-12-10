@@ -5,10 +5,10 @@ import it.krzeminski.snakeyaml.engine.kmp.api.Load
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The goblin ambush under D&D taken through the camp's rests, from seeds the old game was played with the same answers
-// to: the hurt wizard of s10f spends its Hit Dice in a short rest taken from the camp, then takes the camp's own hour's
+// The goblin ambush under D&D taken through the camp's rests, from seeds recorded with these
+// answers: the hurt wizard of s10f spends its Hit Dice in a short rest taken from the camp, then takes the camp's own hour's
 // rest; played again, it sleeps through a long rest taken from the camp instead. Every die, decision and event is the
-// one the old game played, but for the familiars it found in the rest, which are not played here (D37), and the potion
+// one recorded, but for the familiars it found in the rest, which are not played here (D37), and the potion
 // it never offers at full health (dnd-slices.md, U10's settled "Drink at full health").
 class RestedOnDndTest {
     private val hurt by lazy {
@@ -34,7 +34,7 @@ class RestedOnDndTest {
     }
 
     @Test
-    fun `every die of the run through the camp's short rest is the one the old game rolled, its hit dice among them`() {
+    fun `every die of the run through the camp's short rest is the one recorded, its hit dice among them`() {
         // Given
         val expected = listOf(
             "", "", "20:12", "", "20:8 20:13 20:12 20:0 20:19 20:11", "20:0 / 20:3 / 20:11 / 20:18 / 6:4", "20:16 / 4:3",
@@ -75,7 +75,7 @@ class RestedOnDndTest {
     }
 
     @Test
-    fun `finishing the short rest spends the companions' hit dice then rests every member as the old game did`() {
+    fun `finishing the short rest spends the companions' hit dice then rests every member as recorded`() {
         // Given
         val rested = "dnd5.5e:rested"
         val expected = listOf("dnd5.5e:resourceSpent", "dnd5.5e:healed", "dnd5.5e:resourceSpent", "dnd5.5e:healed", rested, rested, rested, rested,
@@ -89,8 +89,8 @@ class RestedOnDndTest {
     }
 
     @Test
-    fun `a long rest taken from the camp is taken at once and tells what the old game told`() {
-        // Given: a companion is called by its id until the characters keep their names (S8), where the old game called
+    fun `a long rest taken from the camp is taken at once and tells what was recorded`() {
+        // Given: a companion is called by its id until the characters keep their names (S8), where the recording called
         // them Sera, Bram and Oren
         val rested = "dnd5.5e:rested"
         val inspired = "dnd5.5e:inspirationGranted"
@@ -140,7 +140,7 @@ class RestedOnDndTest {
         /** The answer that takes the long rest. */
         const val SLEPT = 14
 
-        /** What the engine writes of its own as it runs, which the old game's trace leaves out. */
+        /** What the engine writes of its own as it runs, which the recorded trace leaves out. */
         val ENGINE_KINDS = setOf("diceRolled", "framePushed", "framePopped")
     }
 }

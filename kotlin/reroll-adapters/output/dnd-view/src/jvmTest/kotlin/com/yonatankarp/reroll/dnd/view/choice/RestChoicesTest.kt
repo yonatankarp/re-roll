@@ -12,7 +12,7 @@ import com.yonatankarp.reroll.story.frame.StoryFrame
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// A scene's rests among its options, each with what it does in small print, as the old game showed it; its choices
+// A scene's rests among its options, each with what it does in small print, as recorded; its choices
 // and what the sheet lets the player do keep none.
 
 private val SHORT = Option(Option.Id("rest:short"), "Short rest (1 hour)")
