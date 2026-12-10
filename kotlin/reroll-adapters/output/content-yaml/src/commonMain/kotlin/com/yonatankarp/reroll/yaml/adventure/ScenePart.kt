@@ -12,6 +12,7 @@ internal class ScenePart<out E : SystemEffect, out P : SystemPredicate, out C : 
     val text: String,
     val textVariants: List<Scene.TextVariant<P>>,
     val choices: List<ChoicePart<E, P, C>>,
+    val rest: Boolean,
 ) {
     /** The scene, each check read by [check]; null when one of them reads as none. */
     fun <K : Check> scene(check: (C?) -> K?): Scene<E, P, K>? = Scene(
@@ -27,5 +28,6 @@ internal class ScenePart<out E : SystemEffect, out P : SystemPredicate, out C : 
                 }
             }
         },
+        rest,
     )
 }

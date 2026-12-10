@@ -114,14 +114,14 @@ class BlackBox(
 }
 
 /**
- * What this session shows, having told [told] since the command before: of its choices, only the small print of
- * those that have some.
+ * What this session shows, having told [told] since the command before: of its choices and its rests, only the small
+ * print of those that have some.
  */
 private fun Session.screen(told: List<Line>): Screen = Screen(
     scene, told.filter { it.kind == Line.Kind.Scene }.map { it.text }, pending?.id, pending?.actor, pending?.prompt,
     pending?.options.orEmpty(), ended,
     told,
-    choices.flatMap { it.choices }.mapNotNull { choice -> choice.detail?.let { choice.option to it } }.toMap(),
+    (choices.flatMap { it.choices } + rests).mapNotNull { choice -> choice.detail?.let { choice.option to it } }.toMap(),
     party,
     playerDied,
     endsEarly,

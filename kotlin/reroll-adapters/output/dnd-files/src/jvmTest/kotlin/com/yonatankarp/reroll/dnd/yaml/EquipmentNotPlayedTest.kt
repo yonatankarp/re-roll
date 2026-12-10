@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -36,12 +37,42 @@ class EquipmentNotPlayedTest {
     }
 
     @Test
-    fun `a magic rings rarity attunement and bonuses are not played yet`() {
+    fun `a magic rings category and rarity are not played yet while its attunement and bonuses are`() {
         // Given
-        val expected = listOf("category", "rarity", "attunement", "bonuses").map { NotPlayedYet(it, it) }
+        val expected = listOf("category", "rarity").map { NotPlayedYet(it, it) }
 
         // When
         val actual = shipped<EquipmentEntry>("srd52:item/ring-of-protection").notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a magic items bonus to anything but armor class and saves is told at its place and left out`() {
+        // Given
+        val expected = Pair(listOf(NotPlayedYet("bonuses.0.to", "attack")), listOf(Item.Bonus(Item.Bonus.To.SavingThrows, 2)))
+
+        // When
+        val actual = readOf<EquipmentEntry>(
+            file, "a:item/x",
+            "{ id: 'a:item/x', name: X, type: magicItem, text: Shines., bonuses: [{ to: attack, amount: 1 }, { to: savingThrows, amount: 2 }] }",
+        ).let { it.notPlayed to it.item.bonuses }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a magic items bonus only with some weapons is told and left out`() {
+        // Given
+        val expected = Pair(listOf(NotPlayedYet("bonuses.0.weapons", "weapons")), emptyList<Item.Bonus>())
+
+        // When
+        val actual = readOf<EquipmentEntry>(
+            file, "a:item/x",
+            "{ id: 'a:item/x', name: X, type: magicItem, text: Shines., bonuses: [{ to: ac, amount: 1, weapons: [longbow] }] }",
+        ).let { it.notPlayed to it.item.bonuses }
 
         // Then
         assertEquals(expected, actual)

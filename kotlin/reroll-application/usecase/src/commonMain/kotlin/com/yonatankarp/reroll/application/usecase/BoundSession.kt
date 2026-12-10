@@ -109,7 +109,32 @@ internal data class BoundSession<
             .values
             .map { Lead(it) }
 
-    override val choices: List<ChoiceGroup> get() = waiting?.let { table.view.choices(it, state.system) }.orEmpty()
+    override val choices: List<ChoiceGroup>
+        get() = shown().mapNotNull { group ->
+            group.choices.filter { it.option !in apart }.takeIf { it.isNotEmpty() }?.let { ChoiceGroup(group.title, it) }
+        }
+
+    override val rests: List<ChoiceGroup.Choice>
+        get() = when (waiting) {
+            is Pending.OfStory -> shown().flatMap { it.choices }.filter { it.option in waiting.rests }
+            is Pending.OfSystem, null -> emptyList()
+        }
+
+    override val actions: Set<Option.Id>
+        get() = when (waiting) {
+            is Pending.OfStory -> waiting.actions
+            is Pending.OfSystem, null -> emptySet()
+        }
+
+    /** The options of the decision waited on as the rule system shows them, the scene's rests and actions among them. */
+    private fun shown(): List<ChoiceGroup> = waiting?.let { table.view.choices(it, state.system) }.orEmpty()
+
+    /** The scene's options drawn apart from its choices: its rests and its actions. */
+    private val apart: Set<Option.Id>
+        get() = when (waiting) {
+            is Pending.OfStory -> waiting.rests + waiting.actions
+            is Pending.OfSystem, null -> emptySet()
+        }
 
     override val party: List<Sheet> get() = table.view.party(state.system).map { it.answering(pending) }
 

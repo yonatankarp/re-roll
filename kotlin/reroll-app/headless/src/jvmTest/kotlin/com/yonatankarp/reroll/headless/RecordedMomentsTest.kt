@@ -156,19 +156,79 @@ class RecordedMomentsTest {
     }
 
     @Test
-    fun `the hero's shortbow at the camp is compared but for whether its stow is offered`() {
+    fun `the short rest's choices are shown as recorded`() {
         // Given
-        val recorded = recordedView("camp").at("party").items().take(1)
-        val shown = u8a.waitingOn("scene:camp").party.recorded().items().take(1)
-        val expected = listOf("Stow")
+        val expected = recordedView("short-rest").at("choices")
 
         // When
-        val (_, comparedShown) = comparable(recorded, shown, UNPLAYED_AT_THE_CAMP + storyOnly(recorded, shown))
-        val actual = comparedShown.items().flatMap { it.at("sections").items() }.filter { it.at("title").text() == EQUIPMENT }
-            .flatMap { it.at("rows").items() }.filter { it.at("label").text() == SHORTBOW }.map { it.at("answer").at("label").text() }
+        val actual = u8a.waitingOn("dnd5.5e:shortRest").choices.recordedGroups()
+
+        // Then
+        assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
+    }
+
+    @Test
+    fun `the run lists the rolls of as many answers as were recorded`() {
+        // Given
+        val expected = recordedView("rolls").at("rolls").items().size
+
+        // When
+        val actual = u8a.last.rolls.size
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the hero's own sheet while the gear is changed is shown as recorded, but for what is not played here`() {
+        // Given
+        val recorded = recordedView("sheet-changing-gear").at("party").items().take(1)
+
+        // When
+        val shown = u8a.waitingOn("dnd5.5e:gear").party.recorded().items().take(1)
+        val (expected, actual) = comparable(recorded, shown, UNPLAYED_AT_THE_CAMP + storyOnly(recorded, shown))
+
+        // Then
+        assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
+    }
+
+    @Test
+    fun `the companions' sheets while the gear is changed are shown as recorded, but for what is not played here`() {
+        // Given
+        val recorded = recordedView("sheet-changing-gear").at("party").items().drop(1)
+
+        // When
+        val shown = namedAsRecorded(u8a.waitingOn("dnd5.5e:gear").party.recorded()).items().drop(1)
+        val (expected, actual) = comparable(recorded, shown, UNPLAYED_BY_THE_COMPANIONS_AT_THE_CAMP + storyOnly(recorded, shown))
+
+        // Then
+        assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
+    }
+
+    @Test
+    fun `the hero's own sheet at the camp after the rest is shown as recorded, but for what is not played here`() {
+        // Given
+        val recorded = recordedView("camp-after-the-rest").at("party").items().take(1)
+
+        // When
+        val shown = u8a.after("finish").party.recorded().items().take(1)
+        val (expected, actual) = comparable(recorded, shown, UNPLAYED_AT_THE_CAMP + storyOnly(recorded, shown))
+
+        // Then
+        assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
+    }
+
+    @Test
+    fun `the companions' sheets at the camp after the rest are shown as recorded, but for what is not played here`() {
+        // Given
+        val recorded = recordedView("camp-after-the-rest").at("party").items().drop(1)
+
+        // When
+        val shown = namedAsRecorded(u8a.after("finish").party.recorded()).items().drop(1)
+        val (expected, actual) = comparable(recorded, shown, UNPLAYED_BY_THE_COMPANIONS_AT_THE_CAMP + storyOnly(recorded, shown))
+
+        // Then
+        assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
     }
 
     @Test
@@ -212,9 +272,8 @@ class RecordedMomentsTest {
 
     @Test
     fun `every roll of the run is listed under the answer it came in, in the order rolled, as recorded`() {
-        // Given: the recorded run rested at the camp before trading, five answers that roll nothing and are not given
-        val recorded = recordedView("rolls").at("rolls").items()
-        val expected = recorded.take(CAMP_REST_STARTS) + recorded.drop(CAMP_REST_STARTS + CAMP_REST_ANSWERS)
+        // Given
+        val expected = recordedView("rolls").at("rolls").items()
 
         // When
         val actual = namedAsRecorded(u8a.last.rolls.recordedRolls())
@@ -272,17 +331,9 @@ class RecordedMomentsTest {
         val UNPLAYED_AT_THE_CAMP = listOf(
             Unplayed(null, "Attacks and actions", "Alert"),
             Unplayed(null, "Spells", "Read Spell Scroll (Magic Missile) (1)"),
-            // Attunement (D36).
-            Unplayed(null, "Equipment", "Attunement"),
-            Unplayed(null, "Equipment", "Ring of Protection"),
-            // Changing gear and the companions' spells between a scene's choices (S10): the camp offers neither here, so
-            // the Shortbow's Stow is drawn but not offered.
-            Unplayed(null, "Equipment", "Shortbow", offeredOnly = true),
+            // The companions' spells cast between a scene's choices (D43).
             Unplayed(null, "Companions' help", "Bram: Guidance"),
         )
-
-        const val EQUIPMENT = "Equipment"
-        const val SHORTBOW = "Shortbow"
 
         /** What the companions' recorded sheets at the camp show that the rules here do not play yet. */
         val UNPLAYED_BY_THE_COMPANIONS_AT_THE_CAMP = listOf(
@@ -297,11 +348,5 @@ class RecordedMomentsTest {
             Unplayed("Oren", "Attacks and actions", "Fire\u2019s Burn"),
             Unplayed("Oren", "Spells", "Hunter\u2019s Mark (free) (1)"),
         )
-
-        /** The answer, counted from the start, at which the recorded run began its rest at the camp. */
-        const val CAMP_REST_STARTS = 13
-
-        /** The answers the recorded run gave during that rest: the rest, the gear, the ring, done, and finishing. */
-        const val CAMP_REST_ANSWERS = 5
     }
 }

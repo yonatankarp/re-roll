@@ -25,7 +25,7 @@ import com.yonatankarp.reroll.story.state.StoryState
 
 /** The story's part of a save: where it stands, what happened to it, its frames and effects, the system's [effects] among them. */
 internal class StoryRecords<E : SystemEffect>(private val effects: OwnKinds<E>) {
-    // A scene, an encounter's end or an ending not yet come is left out.
+    // A scene, an encounter's end, an ending not yet come or a rest not yet taken is left out.
     fun write(state: StoryState): Stored.Record = Stored.Record(
         buildMap {
             state.scene?.let { put("scene", Stored.Text(it.toString())) }
@@ -38,6 +38,9 @@ internal class StoryRecords<E : SystemEffect>(private val effects: OwnKinds<E>) 
             put("fired", Stored.Listed(state.fired.map { Stored.Text(it.toString()) }))
             state.lastEncounter?.let { put("lastEncounter", Stored.Text(it.word)) }
             state.ended?.let { put("ended", Stored.Text(it.word)) }
+            state.restedIn?.let {
+                put("restedIn", Stored.Record(mapOf("scene" to text(it.scene), "visit" to Stored.Whole(it.number))))
+            }
         },
     )
 
@@ -52,6 +55,7 @@ internal class StoryRecords<E : SystemEffect>(private val effects: OwnKinds<E>) 
         fired = fields.list("fired", Item.value(::beat)).toSet(),
         lastEncounter = fields.valueOrNull("lastEncounter", ::outcome),
         ended = fields.valueOrNull("ended", ::reason),
+        restedIn = fields.recordOrNull("restedIn") { StoryState.Visit(it.value("scene", ::scene), it.whole("visit")) },
     )
 
     fun write(event: StoryEvent): Stored.Record = when (event) {
@@ -66,6 +70,7 @@ internal class StoryRecords<E : SystemEffect>(private val effects: OwnKinds<E>) 
         is StoryEvent.BeatFired -> kind("beatFired", "beat" to text(event.beat))
         is StoryEvent.CheckResolved -> kind("checkResolved", "outcome" to text(event.outcome))
         is StoryEvent.AdventureEnded -> kind("adventureEnded", "reason" to Stored.Text(event.reason.word))
+        StoryEvent.RestTaken -> kind("restTaken")
     }
 
     /** The story event of [kind], or none when the kind is not one. */
@@ -80,6 +85,7 @@ internal class StoryRecords<E : SystemEffect>(private val effects: OwnKinds<E>) 
         "beatFired" -> StoryEvent.BeatFired(fields.value("beat", ::beat))
         "checkResolved" -> StoryEvent.CheckResolved(fields.value("outcome", Outcomes::Key))
         "adventureEnded" -> StoryEvent.AdventureEnded(fields.value("reason", ::reason))
+        "restTaken" -> StoryEvent.RestTaken
         else -> null
     }
 

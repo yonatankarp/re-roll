@@ -73,7 +73,7 @@ fun <
                     return@repeat
                 }
                 when (val offered = adventure.offer(now.story, rules)) {
-                    is StoryDecision.Asked -> return Turn(now, happened, Pending.OfStory(offered.decision))
+                    is StoryDecision.Asked -> return Turn(now, happened, offered.pending)
                     StoryDecision.Ending -> record(listOf(ended(EndReason.Ending)))
                     StoryDecision.DeadEnd -> record(listOf(ended(EndReason.DeadEnd)))
                 }
@@ -90,7 +90,8 @@ private fun ended(reason: EndReason) = Happened.OfStory(StoryEvent.AdventureEnde
 
 /**
  * What a piece of work that took the frame on top records, in order: the frame taken off, the play dice when they
- * rolled, what the rule system says happened, then the story's own events; the director's turn when the system gave
+ * rolled, what the rule system says happened, then the story's own events, then what the system says followed from
+ * them, as passing into another scene; the director's turn when the system gave
  * the game master an opening, to come once the rest is done; then what comes next, what the system wants before
  * what the story does, pushed last first so the first listed runs first; and the adventure's end in defeat when the
  * system told of the party's, which stops the run with whatever is still stacked.
@@ -100,6 +101,7 @@ private fun <S : SystemState, F : SystemFrame, R : Resume<F>, E : SystemEffect, 
     result: StoryResult<E, SystemResult<V, F, R>>,
 ): List<Happened<S, F, R, E, V>> {
     val told = result.made?.events.orEmpty()
+    val followed = result.follows?.events.orEmpty()
     val director = listOf(Stacked.Story(StoryFrame.Director))
         .filter { told.contains(Occurrence.Told(NarrativeEvent.GmOpportunity)) }
     val next = result.made?.next.orEmpty().map(::waitingOn) + result.frames.map { Stacked.Story(it) }
@@ -109,6 +111,7 @@ private fun <S : SystemState, F : SystemFrame, R : Resume<F>, E : SystemEffect, 
         listOfNotNull(dice.takeIf { it.rolls.isNotEmpty() }?.let(::rolled)) +
         told.map { Happened.OfSystem(it) } +
         result.events.map { Happened.OfStory(it) } +
+        followed.map { Happened.OfSystem(it) } +
         (director + next.reversed()).map { Happened.OfRun(RunEvent.FramePushed(it)) } +
         defeat
 }

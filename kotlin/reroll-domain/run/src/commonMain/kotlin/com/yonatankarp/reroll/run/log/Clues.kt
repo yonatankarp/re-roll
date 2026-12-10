@@ -13,7 +13,7 @@ internal fun Happened<*, *, *, *, *>.clue(): StoryEvent.ClueRevealed? = when (th
         is StoryEvent.ClueRevealed -> event
         is StoryEvent.SceneEntered, is StoryEvent.FlagSet, is StoryEvent.ClockAdvanced, is StoryEvent.AttitudeAdjusted,
         is StoryEvent.ResourceAdjusted, is StoryEvent.SecretRevealed, is StoryEvent.BeatFired,
-        is StoryEvent.CheckResolved, is StoryEvent.AdventureEnded,
+        is StoryEvent.CheckResolved, is StoryEvent.AdventureEnded, is StoryEvent.RestTaken,
         -> null
     }
     is Happened.OfRun, is Happened.OfSystem -> null

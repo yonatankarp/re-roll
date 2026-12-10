@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
@@ -46,7 +47,7 @@ internal fun Actor.rollSave(
 
 /**
  * What [this] creature adds to a saving throw of [ability]: the ability's modifier, the proficiency bonus with a save
- * its character is proficient in, and 2 less for each level of Exhaustion.
+ * its character is proficient in, 2 less for each level of Exhaustion, and what its magic items add to saves.
  */
 fun Actor.saveBonus(ability: Ability, rulebook: Rulebook): Int {
     val build = build
@@ -55,7 +56,7 @@ fun Actor.saveBonus(ability: Ability, rulebook: Rulebook): Int {
     } else {
         statBlock(rulebook).stats().abilities[ability].modifier
     }
-    return bonus - EXHAUSTION_PENALTY * exhaustion.levels
+    return bonus - EXHAUSTION_PENALTY * exhaustion.levels + itemBonus(Item.Bonus.To.SavingThrows, rulebook)
 }
 
 private const val EXHAUSTION_PENALTY = 2

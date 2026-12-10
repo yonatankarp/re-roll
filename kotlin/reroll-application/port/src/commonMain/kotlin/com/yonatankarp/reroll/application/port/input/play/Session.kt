@@ -74,8 +74,23 @@ interface Session {
      */
     val leads: List<Lead>
 
-    /** The options of the decision waited on, gathered under the rule system's headings; none once the story has ended. */
+    /**
+     * The options of the decision waited on, gathered under the rule system's headings, but for the scene's [rests] and
+     * its [actions]; none once the story has ended.
+     */
     val choices: List<ChoiceGroup>
+
+    /**
+     * The rests the scene waited on offers apart from its choices, each with its small print, in the order offered, for
+     * the player to take at a campfire; none for the rule system's decisions, or where the scene leaves no time to rest.
+     */
+    val rests: List<ChoiceGroup.Choice> get() = emptyList()
+
+    /**
+     * The options of the scene waited on that the player takes from a row of a sheet rather than among its choices,
+     * such as changing gear or drinking a potion; none for the rule system's decisions.
+     */
+    val actions: Set<Option.Id> get() = emptySet()
 
     /**
      * The player's sheet first, then the rest of the party's, as the rule system shows them. A row keeps its answer

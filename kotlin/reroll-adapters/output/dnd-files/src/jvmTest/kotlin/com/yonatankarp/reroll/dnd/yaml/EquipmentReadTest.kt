@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.equipment.SrdEquipment
 import com.yonatankarp.reroll.dnd.system.SrdItems
 import com.yonatankarp.reroll.dnd.treasure.Coins
@@ -87,6 +88,30 @@ class EquipmentReadTest {
 
         // When
         val actual = shipped<EquipmentEntry>("srd52:item/ring-of-protection").item.cost
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the ring of protection needs attunement and adds one to armor class and saves`() {
+        // Given
+        val expected = Pair(true, listOf(Item.Bonus(Item.Bonus.To.ArmorClass, 1), Item.Bonus(Item.Bonus.To.SavingThrows, 1)))
+
+        // When
+        val actual = shipped<EquipmentEntry>("srd52:item/ring-of-protection").item.let { it.attunement to it.bonuses }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an item that says nothing of attunement needs none and adds nothing`() {
+        // Given
+        val expected = Pair(false, emptyList<Item.Bonus>())
+
+        // When
+        val actual = shipped<EquipmentEntry>("srd52:item/potion-of-healing").item.let { it.attunement to it.bonuses }
 
         // Then
         assertEquals(expected, actual)

@@ -7,17 +7,21 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 
 /**
- * What the policy changes of its gear: puts on the first item that raises the character's Armor Class, or keeps it and
- * raises what its best weapon deals on a hit, on average; otherwise nothing more. It never takes off what it wears.
+ * What the policy changes of its gear: attunes to a magic item, or puts on the first item that raises the character's
+ * Armor Class, or keeps it and raises what its best weapon deals on a hit, on average; otherwise nothing more. It never takes off what it wears.
  */
 internal fun gearPolicy(choice: GearChoice, state: DndState, rulebook: Rulebook): Option.Id {
     val better = choice.changes.firstOrNull { state.actors.getValue(ActorId.PLAYER).isBetterFor(it, rulebook) }
     return better?.option?.id ?: choice.options.last().id
 }
 
-/** Whether [change] raises the Armor Class, or keeps it and raises the best weapon's hit; taking off never does. */
+/**
+ * Whether [change] raises the Armor Class, or keeps it and raises the best weapon's hit; attuning to a magic item always
+ * does, and taking off or ending attunement never does.
+ */
 internal fun Actor.isBetterFor(change: GearChoice.Change, rulebook: Rulebook): Boolean = when (change) {
-    is GearChoice.Change.Stow -> false
+    is GearChoice.Change.Stow, is GearChoice.Change.Unattune -> false
+    is GearChoice.Change.Attune -> true
     is GearChoice.Change.Equip -> {
         val after = copy(inventory = Actor.Inventory(inventory.items, stowedAfterEquipping(change.item, rulebook)))
         val armorClassAfter = after.armorClass(rulebook)

@@ -39,6 +39,8 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
         "monster" to actor.monster?.toString()?.stored,
         "concentratingOn" to actor.concentratingOn?.toString()?.stored,
         "pregen" to actor.pregen?.toString()?.stored,
+        // Written only once it is attuned to something, so a save from before attunement played reads the same.
+        "attuned" to texts(actor.attuned).takeIf { actor.attuned.isNotEmpty() },
     )
 
     fun read(fields: Fields): Actor = Actor(
@@ -58,6 +60,7 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
         fields.valueOrNull("monster") { text -> ContentId.parse(text)?.let(Monster::Id)?.takeIf { rulebook.monster(it) != null } },
         fields.valueOrNull("concentratingOn", ActiveEffect.Source::parse),
         fields.valueOrNull("pregen", ::pregen),
+        fields.listOrNull("attuned", Item.value(ContentId::parse)).orEmpty(),
     )
 
     /** The pregen [text] names, which the rulebook must hold. */

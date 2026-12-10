@@ -4,9 +4,12 @@ import com.yonatankarp.reroll.kernel.check.Check
 import com.yonatankarp.reroll.kernel.decision.Resume
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.encounter.Encounter
+import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.kernel.event.SystemEvent
 import com.yonatankarp.reroll.kernel.frame.SystemFrame
 import com.yonatankarp.reroll.kernel.system.GameSystem
+import com.yonatankarp.reroll.kernel.system.RestOption
+import com.yonatankarp.reroll.kernel.system.SceneAction
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.kernel.system.SystemResult
@@ -44,4 +47,11 @@ internal class SystemRules<
 
     override fun start(encounter: N, options: Encounter.Options): SystemResult<V, F, R> =
         system.startEncounter(encounter, options, state, dice)
+
+    override fun rests(): List<RestOption<E>> = system.rests(state)
+
+    override fun sceneActions(): List<SceneAction<E>> = system.sceneActions(state)
+
+    // What passing into another scene does gives only events of the system's own.
+    override fun entered(): SystemResult<V, F, R> = SystemResult(system.sceneEntered(state).map { Occurrence.Own(it) })
 }

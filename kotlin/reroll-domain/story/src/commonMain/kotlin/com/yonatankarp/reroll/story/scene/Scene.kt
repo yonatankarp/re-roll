@@ -5,11 +5,13 @@ import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import kotlin.jvm.JvmInline
 
+/** A place in the story, read as [text], with its [choices]; one the party may rest in ([rest]) offers the rule system's rests. */
 class Scene<out E : SystemEffect, out P : SystemPredicate, out C : Check>(
     val id: Id,
     private val text: String,
     textVariants: List<TextVariant<P>>,
     choices: List<Choice<E, P, C>>,
+    val rest: Boolean = true,
 ) {
     internal val textVariants: List<TextVariant<P>> = textVariants.toList()
     val choices: List<Choice<E, P, C>> = choices.toList()

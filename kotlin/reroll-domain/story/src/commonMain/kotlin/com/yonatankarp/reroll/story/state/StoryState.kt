@@ -30,6 +30,8 @@ data class StoryState private constructor(
     /** How the last encounter to end ended. Null while none has. */
     val lastEncounter: Encounter.Outcome?,
     val ended: EndReason?,
+    /** The visit to a scene the party last rested in. Null while it has rested nowhere. */
+    val restedIn: Visit?,
 ) : Story {
     init {
         for ((scene, times) in visits) require(times >= 1) { "Scene $scene can't have been visited $times times" }
@@ -41,7 +43,7 @@ data class StoryState private constructor(
 
     /** The story before anything has happened in it. */
     internal constructor(attitudes: Map<Npc.Id, Int>, resources: Map<ResourceId, Int>) :
-        this(null, emptyMap(), emptyMap(), emptyMap(), attitudes, resources, emptySet(), emptySet(), null, null)
+        this(null, emptyMap(), emptyMap(), emptyMap(), attitudes, resources, emptySet(), emptySet(), null, null, null)
 
     override fun visits(scene: Scene.Id): Int = visits[scene] ?: 0
 
@@ -56,6 +58,9 @@ data class StoryState private constructor(
     fun revealed(secret: Secret.Id): Boolean = secret in revealed
 
     fun fired(beat: Beat.Id): Boolean = beat in fired
+
+    /** The visit to the scene the story stands in, or none before it has come to one. */
+    val visit: Visit? get() = scene?.let { Visit(it, visits(it)) }
 
     /**
      * The story after [event]. It never refuses one: an event is what happened, and the state knows no adventure
@@ -75,6 +80,7 @@ data class StoryState private constructor(
         // How a check came out is for the player to read too: what it led to comes in events of its own.
         is StoryEvent.CheckResolved -> this
         is StoryEvent.AdventureEnded -> copy(ended = event.reason)
+        is StoryEvent.RestTaken -> copy(restedIn = visit)
     }
 
     /** The story after an encounter ended. It is the one thing of the rule system's that the story keeps. */
@@ -93,9 +99,17 @@ data class StoryState private constructor(
             fired: Set<Beat.Id>,
             lastEncounter: Encounter.Outcome?,
             ended: EndReason?,
+            restedIn: Visit? = null,
         ): StoryState = StoryState(
             scene, visits.toMap(), flags.toMap(), clocks.toMap(), attitudes.toMap(), resources.toMap(), revealed.toSet(),
-            fired.toSet(), lastEncounter, ended,
+            fired.toSet(), lastEncounter, ended, restedIn,
         )
+    }
+
+    /** The [number]th visit to [scene], counted from 1. */
+    data class Visit(val scene: Scene.Id, val number: Int) {
+        init {
+            require(number >= 1) { "A visit to scene $scene is counted from 1, not $number" }
+        }
     }
 }

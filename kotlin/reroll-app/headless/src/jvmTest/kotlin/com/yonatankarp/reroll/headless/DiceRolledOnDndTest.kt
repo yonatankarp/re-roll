@@ -12,11 +12,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // For the start and each answer in turn, the events a save of this session writes of each [kind].
-private fun Session.eventsOf(kind: String): List<List<Any?>> =
+internal fun Session.eventsOf(kind: String): List<List<Any?>> =
     Load().loadOne(saved().text).at("log").items().map { entry -> entry.at("events").items().filter { it.at("kind") == kind } }
 
 /** For the start and each answer in turn, the dice rolled as a save of this session writes them: `below:value` a die, `/` between rolls. */
-private fun Session.diceRolled(): List<String> = eventsOf("diceRolled").map { events ->
+internal fun Session.dndDiceRolled(): List<String> = eventsOf("diceRolled").map { events ->
     events.joinToString(" / ") { event -> event.at("rolls").items().joinToString(" ") { "${it.at("below")}:${it.at("value")}" } }
 }
 
@@ -26,7 +26,7 @@ private fun Session.featsTaken(): List<Pair<Any?, List<Any?>>> = eventsOf("dnd5.
 }
 
 // The goblin ambush under D&D from the seed u8a, wired as the headless game wires it: the wizard pregen through its
-// first fight, its companions' and its own picks for level 2, and the camp's shop. Every die each answer rolls, seen in
+// first fight, its companions' and its own picks for level 2, the camp's short rest and the camp's shop. Every die each answer rolls, seen in
 // what the run would save, is the one recorded for the same seed and answers, the companions' level-up picks among them.
 class DiceRolledOnDndTest {
     // Each answer in turn, and the dice it rolls as recorded.
@@ -45,17 +45,26 @@ class DiceRolledOnDndTest {
         "done" to "10:9 1:0 4:2 10:8 5:1 10:6 1:0 4:2",
         "arcana" to "",
         "srd52:spell/burning-hands" to "",
+        // The camp's short rest, at full health: the gear changed in it, the ring attuned, and the rest finished.
+        "rest:short" to "",
+        "gear" to "",
+        "attune:srd52:item/ring-of-protection" to "",
+        "done" to "",
+        "finish" to "",
         "2" to "",
         "buy:srd52:item/dagger" to "",
         "leave" to "",
     )
 
-    private fun played(): Session {
+    private fun played(): Session = sessions().last()
+
+    // The session after the start and after each answer in turn.
+    private fun sessions(): List<Session> {
         val start = when (val started = StartRunService(theDndAdventures(), OneSeed("u8a"))(PluginId.of("goblin-ambush"), emptyMap())) {
             is Started.Playing -> started.session
             is Started.Refused -> error("Refused: ${started.issues}")
         }
-        return recorded.fold(start) { session, (option, _) ->
+        return recorded.runningFold(start) { session, (option, _) ->
             when (val answered = AnswerDecisionService(session, Option.Id(option))) {
                 is Answered.Next -> answered.session
                 is Answered.Refused -> error("Refused $option at ${session.pending?.id}: ${answered.reason.said}")
@@ -69,7 +78,7 @@ class DiceRolledOnDndTest {
         val expected = listOf("") + recorded.map { (_, dice) -> dice }
 
         // When
-        val actual = played().diceRolled()
+        val actual = played().dndDiceRolled()
 
         // Then
         assertEquals(expected, actual)
@@ -88,5 +97,53 @@ class DiceRolledOnDndTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the camp's rest asks what was recorded, answer by answer, and offers what was recorded`() {
+        // Given: the old camp also kept the Potion of Healing's Drink among its options, hidden at full health, which
+        // is never offered here (dnd-slices.md, U10's settled "Drink at full health")
+        val expected = listOf(
+            "scene:camp" to listOf("0", "1", "2", "4", "rest:short", "rest:long", "stow:srd52:item/shortbow",
+                "attune:srd52:item/ring-of-protection"),
+            "dnd5.5e:shortRest:2" to listOf("finish", "gear"),
+            "dnd5.5e:gear:5:0" to listOf("stow:srd52:item/shortbow", "attune:srd52:item/ring-of-protection", "done"),
+            "dnd5.5e:gear:5:1" to listOf("stow:srd52:item/shortbow", "unattune:srd52:item/ring-of-protection", "done"),
+            "dnd5.5e:shortRest:2" to listOf("finish", "gear"),
+            "scene:camp" to listOf("0", "1", "2", "4", "stow:srd52:item/shortbow", "unattune:srd52:item/ring-of-protection"),
+        )
+
+        // When
+        val actual = sessions().drop(CAMP).take(expected.size).map { session ->
+            session.pending?.id.orEmpty() to session.pending?.options.orEmpty().map { it.id.value }
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the camp's rest writes the events recorded, answer by answer`() {
+        // Given
+        val rested = "dnd5.5e:rested"
+        val expected = listOf(
+            listOf("restTaken"), emptyList(), listOf("dnd5.5e:gearChanged"), emptyList(),
+            listOf(rested, rested, rested, rested, "dnd5.5e:restFinished"),
+        )
+
+        // When
+        val actual = Load().loadOne(played().saved().text).at("log").items().drop(CAMP + 1).take(expected.size)
+            .map { entry -> entry.at("events").items().map { it.at("kind") }.filter { it !in ENGINE_KINDS } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    private companion object {
+        /** How many answers are given before the camp's own decision is first waited on. */
+        const val CAMP = 12
+
+        /** What the engine writes of its own as it runs, which the recorded trace leaves out. */
+        val ENGINE_KINDS = setOf("diceRolled", "framePushed", "framePopped")
     }
 }

@@ -42,8 +42,12 @@ class Actor(
     val concentratingOn: ActiveEffect.Source? = null,
     /** The pregen whose character it plays: null for a hero built on the sheet and for a creature with no build. */
     val pregen: Pregen.Id? = null,
+    attuned: List<ContentId> = emptyList(),
 ) {
     val effects: List<ActiveEffect> = effects.toList()
+
+    /** The magic items it is attuned to, in the order it attuned to them. */
+    val attuned: List<ContentId> = attuned.toList()
 
     /** What it has done this turn that it may do only once a turn, in the order it did it, each time it did it. */
     val usedThisTurn: List<TurnMark> = usedThisTurn.toList()
@@ -68,9 +72,10 @@ class Actor(
         heroicInspiration: Boolean = this.heroicInspiration,
         concentratingOn: ActiveEffect.Source? = this.concentratingOn,
         pregen: Pregen.Id? = this.pregen,
+        attuned: List<ContentId> = this.attuned,
     ) = Actor(
         id, side, hp, tempHp, deathSaves, effects, exhaustion, budget, usedThisTurn, spent, inventory, build,
-        heroicInspiration, monster, concentratingOn, pregen,
+        heroicInspiration, monster, concentratingOn, pregen, attuned,
     )
 
     enum class Side { Party, Enemy }

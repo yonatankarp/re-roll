@@ -35,12 +35,7 @@ internal class AskedWords(private val names: Names, private val state: DndState)
 
     fun of(resume: GearChoice): Map<Option.Id, String> = worded(
         resume.options,
-        resume.changes.map { change ->
-            when (change) {
-                is GearChoice.Change.Equip -> "Equip ${change.name}"
-                is GearChoice.Change.Stow -> "Stow ${change.name}"
-            }
-        } + when (resume.step) {
+        resume.changes.map { it.option.label } + when (resume.step) {
             is DndFrame.GearStep -> "Carry on"
             is DndFrame.GearAtRest -> "Done"
         },

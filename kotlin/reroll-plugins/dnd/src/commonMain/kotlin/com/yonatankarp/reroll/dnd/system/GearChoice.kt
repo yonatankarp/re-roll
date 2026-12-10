@@ -23,6 +23,8 @@ class GearChoice(val step: DndFrame.ChoosingGear, changes: List<Change>) : DndRe
         return when (chosen) {
             is Change.Equip -> DndFrame.Equip(chosen.item, step)
             is Change.Stow -> DndFrame.Stow(chosen.item, step)
+            is Change.Attune -> DndFrame.Attune(chosen.item, step)
+            is Change.Unattune -> DndFrame.Unattune(chosen.item, step)
         }
     }
 
@@ -38,14 +40,31 @@ class GearChoice(val step: DndFrame.ChoosingGear, changes: List<Change>) : DndRe
         val name: String
         val option: Option
 
+        /** Whether it takes the time of a rest, as attuning to a magic item or ending that does. */
+        val takesARest: Boolean
+
         /** Taking it from the pack and putting it on. */
         data class Equip(override val item: ContentId, override val name: String) : Change {
             override val option: Option get() = Option(Option.Id("equip:$item"), "Equip $name")
+            override val takesARest: Boolean get() = false
         }
 
         /** Putting it, from what is at hand, in the pack. */
         data class Stow(override val item: ContentId, override val name: String) : Change {
             override val option: Option get() = Option(Option.Id("stow:$item"), "Stow $name")
+            override val takesARest: Boolean get() = false
+        }
+
+        /** Attuning to the magic item, so its magic works for the character. */
+        data class Attune(override val item: ContentId, override val name: String) : Change {
+            override val option: Option get() = Option(Option.Id("attune:$item"), "Attune to $name")
+            override val takesARest: Boolean get() = true
+        }
+
+        /** Ending the character's attunement to the magic item. */
+        data class Unattune(override val item: ContentId, override val name: String) : Change {
+            override val option: Option get() = Option(Option.Id("unattune:$item"), "End attunement to $name")
+            override val takesARest: Boolean get() = true
         }
     }
 

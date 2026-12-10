@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.equipment.Armor
+import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.formula.Numbers
 import com.yonatankarp.reroll.dnd.formula.ScalingKey
@@ -63,8 +64,16 @@ fun Actor.armorClass(rulebook: Rulebook): Int {
     val modifiers = effects.mapNotNull { it.modifier }
     val bases = modifiers.mapNotNull { it.armorClassBase }.mapNotNull { character?.armorClassUnarmored(it) }
     val raised = modifiers.sumOf { it.armorClassBonus }
-    return (bases + own).max() + raised
+    return (bases + own).max() + raised + itemBonus(Item.Bonus.To.ArmorClass, rulebook)
 }
+
+/**
+ * What the magic items this creature has at hand add [to] its numbers: each item once, however many it carries, and
+ * one that needs attunement only while it is attuned to it.
+ */
+internal fun Actor.itemBonus(to: Item.Bonus.To, rulebook: Rulebook): Int =
+    atHand().distinct().filter { rulebook.item(it)?.attunement != true || it in attuned }
+        .sumOf { rulebook.item(it)?.bonusTo(to) ?: 0 }
 
 /** The lowest d20 its attack rolls land as Critical Hits on: a 20, or less with a feature such as Improved Critical. */
 internal val Actor.criticalFrom: D20Face

@@ -61,7 +61,12 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             "treasureFound", event.actor, "gold" to event.gold.stored, "items" to texts(event.items),
             "stowed" to texts(event.stowed),
         )
-        is DndEvent.GearChanged -> kinded("gearChanged", event.actor, "stowed" to texts(event.stowed))
+        is DndEvent.GearChanged -> kinded(
+            "gearChanged",
+            event.actor,
+            "stowed" to texts(event.stowed),
+            "attuned" to texts(event.attuned).takeIf { event.attuned.isNotEmpty() },
+        )
         is DndEvent.Traded -> kinded(
             "traded", event.actor, "merchant" to event.merchant.toString().stored, "item" to event.item.toString().stored,
             "price" to event.price.stored, "bought" to event.bought.stored, "stowed" to event.stowed.stored,
@@ -182,7 +187,13 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
                 fields.list("stowed", Item.value(ContentId::parse)),
             )
         },
-        "gearChanged" to { fields -> DndEvent.GearChanged(fields.actor(), fields.list("stowed", Item.value(ContentId::parse))) },
+        "gearChanged" to { fields ->
+            DndEvent.GearChanged(
+                fields.actor(),
+                fields.list("stowed", Item.value(ContentId::parse)),
+                fields.listOrNull("attuned", Item.value(ContentId::parse)).orEmpty(),
+            )
+        },
         "traded" to { fields ->
             DndEvent.Traded(
                 fields.actor(), fields.value("merchant", Merchant::parse), fields.value("item", ContentId::parse),

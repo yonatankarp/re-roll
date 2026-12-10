@@ -53,7 +53,7 @@ private fun <
     > Game<S, C, N, F, E, P, V, R>.offered(state: GameState<S, F, R, E>): Pending<F, R>? {
     val rules = SystemRules(system, state.system, SeededDice(state.dice))
     return when (val offered = adventure.offer(state.story, rules)) {
-        is StoryDecision.Asked -> Pending.OfStory(offered.decision)
+        is StoryDecision.Asked -> offered.pending
         StoryDecision.Ending, StoryDecision.DeadEnd -> null
     }
 }

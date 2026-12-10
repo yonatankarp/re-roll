@@ -38,7 +38,7 @@ class GearAtRestTest {
         val expected = Question(
             "dnd5.5e:gear:7:0",
             PLAYER,
-            "Change your gear.",
+            "Change your gear. You are attuned to 0 of 3 items.",
             THE_FIGHTERS_STOWING + equip(SrdItems.scaleMail, "Scale Mail") + equip(SrdItems.dagger, "Dagger") + DONE,
         )
 
@@ -52,7 +52,7 @@ class GearAtRestTest {
     @Test
     fun `the fighter as chosen can only stow`() {
         // Given
-        val expected = Question("dnd5.5e:gear:4:0", PLAYER, "Change your gear.", THE_FIGHTERS_STOWING + DONE)
+        val expected = Question("dnd5.5e:gear:4:0", PLAYER, "Change your gear. You are attuned to 0 of 3 items.", THE_FIGHTERS_STOWING + DONE)
 
         // When
         val actual = aRunAs(SRD_FIGHTER).gearAtRestAsked().question()
