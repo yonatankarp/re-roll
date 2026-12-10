@@ -682,6 +682,7 @@ nothing, as today's d6 stub does.
 | `shop: Shop?` | a merchant in place of the choices | `SystemView.shop` | not in `blackbox/1` | U8a ✓ (drawn U8d ✓) |
 | `creation: Creation?` | a build step drawn as making a character | `SystemView.creation` | not in `blackbox/1` | U8a ✓ (drawn U8c ✓; a level's choice U8d ✓) |
 | `rolls: List<List<Roll>>` | each roll for the journal's Rolls tab, a list for each input | `SystemView.roll` | not in `blackbox/1` | U8a ✓ (drawn U8b ✓) |
+| `tally: List<String>` | what the ending counts, in words ("4 foes defeated", "1 level gained"), over everything the system said since the run began | `SystemView.tally` (none unless the system counts; D&D's beside `DndView` until U10a lands) | not in `blackbox/1` | U10b (tests; drawn by the restyle) |
 | `combat: Combat?` | the turn order and, for a board, its grid, tokens, walls, light and which squares answer which option | `SystemView.combat` | `combat` | U9 |
 | `cues: List<Cue>` | what the board animates since the last input: a walk, a roll, a hit | `SystemView.cue` | not compared (animation) | U9 |
 
@@ -2685,32 +2686,38 @@ card, shop, creation, rolls and sheet sections on `claude/kotlin-u10-view`. U10b
 
   | Case | First step that differs | What it waits on |
   |---|---|---|
-  | goblin-ambush smart-story-bot-0, smart-normal-bot-0, smart-hard-bot-0 | 1 | S10 (rests and sheet actions), the party's names |
-  | goblin-ambush smart-normal-bot-1 | 2 | S8 (a ready hero's name) |
-  | goblin-ambush random-story-bot-1, random-normal-bot-2, random-hard-bot-45, random-normal-bot-21 | 2 | S8 |
+  | goblin-ambush smart-story-bot-0, smart-normal-bot-0, smart-hard-bot-0 | 1 | S10, the party's names |
+  | goblin-ambush smart-normal-bot-1 | 2 | S10, the party's names, S8 |
+  | goblin-ambush random-story-bot-1, random-normal-bot-2, random-hard-bot-45, random-normal-bot-21 | 2 | S10, the party's names, S8 |
   | goblin-ambush answer-forms, map-move, save-load-in-combat, rest-and-sheet | 1 | S10, the party's names |
-  | goblin-ambush not-a-choice | 4 | S10 |
-  | haunted-house smart-normal-bot-0 | 1 | S10 (its log matches to the ending) |
-  | haunted-house random-story-bot-1, random-hard-bot-2 | 2 | S8 |
-  | haunted-house restart | 1 | S10 |
+  | goblin-ambush not-a-choice | 4 | S10, the party's names |
+  | haunted-house smart-normal-bot-0 | 1 | S10, the party's names (its log matches to the ending) |
+  | haunted-house random-story-bot-1, random-hard-bot-2 | 2 | S10, the party's names, S8 |
+  | haunted-house restart | 1 | S10, the party's names; also the monk's Armor Class |
+
+  Each case's first difference holds S10's small print and the companions' names; the cases that differ at step 2
+  first accept a ready hero, and S8's name differs there too.
 
   - **S10**: the old scene offers a short and a long rest, whose small print the recorded screen holds ("Spend Hit
     Dice to heal").
   - **The party's names**: the companions are titled by their ids (`companion-1`) where the recorded sheets name them
-    ("Sera"), an engine seam proposed on #237, not U10a's or U9's.
+    ("Sera"). The names are not content: the run's party draws them and hands them to the run's setup, which D&D does
+    not keep, and `ContentWords` sees only the library, so `LibraryWords` cannot fill them. It is the owed item
+    "companions by name" in the D&D plan (`dnd-slices.md`), an engine or D&D state change the coordinator decides on
+    #237, not U10a's or U9's.
   - **S8**: a ready hero accepted is played as "the Elf Rogue", unnamed, where the recorded one has a name.
   - No case's first difference waits on U10a or U9.
   - Found on the way, the D&D track's: a monk companion's Armor Class is 13 where the recorded one's is 15 (Unarmored
     Defense, owed since D9a), and a ready barbarian or bard is recommended a Dragonborn where the recorded one is a
     Goliath or a Tiefling. Further on, Favored Enemy's Hunter's Mark line differs (D30j's known gap).
 - **The bot, played for real** (`dndBot`, 20 runs, `--smart --difficulty=normal`): the goblin ambush ended 8 times on
-  the safe road and 12 in the village (turning back before the fight), no party defeat, no failure, every scene
+  the safe road and 12 in the village, no party defeat, no failure, every scene
   visited; the haunted house ended 14 times in the escape and 6 with the doors sealed, no defeat, no failure, every
   scene visited. No defeat in the 8 fights is under Normal's 15 to 45% band: a finding for the engine and the
   difficulty settings (the fights are U9's), never for the content.
 - **Mutation pass** (each planted defect, then the tests): the tally counting a party member as a foe, counting a
   companion's level, keeping a count of none, losing the singular, putting levels first, counting the system's own
-  events, the session counting only the last answer's events, and the desktop's line without `TalliedView`: each
+  events, the session counting only the last answer's events, and D&D's line without `TalliedView`: each
   killed. Bundling all of `plugins` (with `systems`) or leaving out `srd52`: killed. Bundling `plugins/rules` whole
   survived, since `srd52` is its only folder today (an equivalent mutant).
 

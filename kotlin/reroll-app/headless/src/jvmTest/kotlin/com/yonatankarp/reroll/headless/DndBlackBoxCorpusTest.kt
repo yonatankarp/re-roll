@@ -70,9 +70,9 @@ class DndBlackBoxCorpusTest {
     // - Rests and sheet actions in a scene (S10): the old scene offers a short and a long rest, whose small print the
     //   recorded screen holds ("Spend Hit Dice to heal"). This is the first difference of every case.
     // - The party's names (an engine seam owed on #237): the companions are titled by their ids ("companion-1") where
-    //   the recorded sheets name them ("Sera"), on the same step.
+    //   the recorded sheets name them ("Sera"), on the same step, in every case.
     // - A ready hero's name (S8, typed and suggested names): a ready hero accepted is played as "the Elf Rogue" where
-    //   the recorded one is named ("Sylas Quickstep"), so those cases differ on the step after the choice of hero.
+    //   the recorded one is named ("Sylas Quickstep"), on the same step, in the cases that differ at step 2.
     // - Also found there, the D&D track's: a monk companion's Armor Class is 13 where the recorded one's is 15 (Unarmored
     //   Defense, owed since D9a), and a ready barbarian or bard is recommended a Dragonborn where the recorded one is a
     //   Goliath or a Tiefling.
