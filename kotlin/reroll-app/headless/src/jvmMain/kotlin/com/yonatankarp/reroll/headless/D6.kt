@@ -5,6 +5,8 @@ import com.yonatankarp.reroll.fixtures.d6.D6System
 import com.yonatankarp.reroll.fixtures.d6.save.D6Records
 import com.yonatankarp.reroll.fixtures.d6.view.D6View
 import com.yonatankarp.reroll.fixtures.d6.yaml.D6Files
+import com.yonatankarp.reroll.installed.Bound
+import com.yonatankarp.reroll.installed.installed
 import java.nio.file.Path
 
 /** Where the d6 packs are, under the repository: their rules and their adventures. */

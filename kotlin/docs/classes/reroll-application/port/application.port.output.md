@@ -133,6 +133,7 @@ classDiagram
         +playerDied(state: S)* Boolean
         +roll(event: V, before: S) Roll?
         +shop(pending: Pending#lt;F, R#gt;, state: S) Shop?
+        +tally(said: List#lt;Telling.Said#lt;S, V#gt;#gt;) List#lt;String#gt;
     }
     class `ThisMachine` {
         <<interface>>

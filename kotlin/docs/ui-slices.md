@@ -2635,6 +2635,85 @@ either.
 - **Owner gets**: **a build at parity with today's app** for the shipped adventures; the owner then plays their own
   book adventures with it, from the main checkout, as today.
 
+### U10b in detail
+
+Built on `claude/kotlin-u10-window`: the shipped D&D adventures in the window, beside U10a, which fills `DndView`'s
+card, shop, creation, rolls and sheet sections on `claude/kotlin-u10-view`. U10b left `dnd-view` and `ui-compose` alone.
+
+- **The D&D root line moved out of the harness.** `installed`, `Bound`, `dndAdventures` (with `DND_PLUGINS`) and
+  `LibraryWords` moved from `reroll-app/headless` into a new module, `reroll-app/installed`, which both composition roots
+  read. The desktop needed D&D's line, and the line lived beside `d6Adventures` in the harness, so reading it meant
+  depending on `reroll-fixtures/` through the harness. That was U2's shortcut, and it would have shipped a test rule
+  system in the installers. `reroll-app/installed` names no test rule system, so the desktop depends on it and on no
+  fixture. The harness keeps `d6Adventures`, the bots and the black box, and reads the line from there. A module of its
+  own, not a source set shared between the two roots, so the architecture check sees one owner and the compiler keeps
+  the fixtures out of the shipped game.
+- **The desktop plays the shipped adventures.** `Desktop` opens `shippedAdventures(storage)`, which is
+  `dndAdventures(storage, listOf(DND_PLUGINS))` over the content folder the installer bundles. Saves go through
+  `DndRecords` inside `JsonSaveFormat`, the view is `DndView`. Its tests play through the use cases over the bundled
+  folder (`ShippedAdventuresTest`): the shelf lists both adventures, a goblin ambush from `bot-0` gives the recorded
+  case's lines and pending decisions up to the first turn of the fight, a haunted house reaches its ending with the
+  recorded lines, and a run saved mid-fight through `FileSaveStore` loads back at the same decision. The expected values
+  are the recorded black-box cases'. `PlayedOnTheDesktopTest` opens each adventure from the shelf in a Compose window and
+  begins it, waiting for the first ready hero.
+- **Bundling.** The installers bundle `plugins/adventures` and `plugins/rules/srd52`, each under its own path, and
+  `THIRD_PARTY_NOTICES.md`; no d6 pack and never `plugins/systems` (the old game's code). `BundledContentTest` checks
+  the bundle holds exactly those, its manifests are the two adventures and the rules, and every file is byte-identical
+  to the repository's. Checked once in a real build: `packageDistributionForCurrentOS` made a 70 MB DMG, and the app it
+  packs holds 119 files (4.5 MB) under `Contents/app/resources`, identical to the repository's, no `systems`, no d6. The
+  DMG itself opens behind the game's licence agreement, which was not accepted on the owner's behalf, so the check read
+  the `.app` the same build packed into it.
+- **Licences of what ships.** The SRD 5.2 (CC BY 4.0) is named in `THIRD_PARTY_NOTICES.md` and attributed in
+  `srd52/plugin.yaml`. Every painting and icon in both adventures' `assets/` is listed file by file. Two gaps, left
+  for the owner: the adventures' manifests carry no licence field, and the recorded readings in each adventure's
+  `narration/af_heart/` (made with Kokoro-82M, whose model the notices name as downloaded on first use) are bundled but
+  not listed as bundled files.
+- **The ending's tally** (owed by U2b). `SystemView.tally(said)` takes everything the system said since the run began,
+  each with the state before it, and answers none unless the system counts; `Session.tally` (also none by default, so no
+  fake changes) and `BoundSession` hand it the whole log's tellings, so a loaded run counts from its start again. d6
+  answers nothing, though its foes fall. D&D's count is the old ending's: each foe of the party defeated (a creature not
+  on the party's side, or one the run no longer holds) and each level the hero gained, "N foe(s) defeated" and "N
+  level(s) gained", foes first, a count of none left out. **Where it lives**: `TalliedView` in `reroll-app/installed`
+  wraps `DndView` and adds the count, since `dnd-view` is U10a's while both run. It moves into `DndView` once U10a lands
+  (a `shortcut:` comment says so). The goblin ambushes the smart bot plays from `bot-0` at story and hard end with "4
+  foes defeated", "1 level gained", as the recorded game counted them. **Drawing it** is owed to the restyle of
+  `ui-compose`; nothing on screen reads `tally` yet.
+- **The `dnd` black-box cases.** All seventeen play to their last command. Each step's choice labels differ from the
+  first screen, since the black box reads the raw options and the recorded game showed them in words (the engine
+  proposal on #237, `session.choices`), so labels are not compared. The log, small print, party and death are compared,
+  and each case matches on every step before the one listed, which the test locks:
+
+  | Case | First step that differs | What it waits on |
+  |---|---|---|
+  | goblin-ambush smart-story-bot-0, smart-normal-bot-0, smart-hard-bot-0 | 1 | S10 (rests and sheet actions), the party's names |
+  | goblin-ambush smart-normal-bot-1 | 2 | S8 (a ready hero's name) |
+  | goblin-ambush random-story-bot-1, random-normal-bot-2, random-hard-bot-45, random-normal-bot-21 | 2 | S8 |
+  | goblin-ambush answer-forms, map-move, save-load-in-combat, rest-and-sheet | 1 | S10, the party's names |
+  | goblin-ambush not-a-choice | 4 | S10 |
+  | haunted-house smart-normal-bot-0 | 1 | S10 (its log matches to the ending) |
+  | haunted-house random-story-bot-1, random-hard-bot-2 | 2 | S8 |
+  | haunted-house restart | 1 | S10 |
+
+  - **S10**: the old scene offers a short and a long rest, whose small print the recorded screen holds ("Spend Hit
+    Dice to heal").
+  - **The party's names**: the companions are titled by their ids (`companion-1`) where the recorded sheets name them
+    ("Sera"), an engine seam proposed on #237, not U10a's or U9's.
+  - **S8**: a ready hero accepted is played as "the Elf Rogue", unnamed, where the recorded one has a name.
+  - No case's first difference waits on U10a or U9.
+  - Found on the way, the D&D track's: a monk companion's Armor Class is 13 where the recorded one's is 15 (Unarmored
+    Defense, owed since D9a), and a ready barbarian or bard is recommended a Dragonborn where the recorded one is a
+    Goliath or a Tiefling. Further on, Favored Enemy's Hunter's Mark line differs (D30j's known gap).
+- **The bot, played for real** (`dndBot`, 20 runs, `--smart --difficulty=normal`): the goblin ambush ended 8 times on
+  the safe road and 12 in the village (turning back before the fight), no party defeat, no failure, every scene
+  visited; the haunted house ended 14 times in the escape and 6 with the doors sealed, no defeat, no failure, every
+  scene visited. No defeat in the 8 fights is under Normal's 15 to 45% band: a finding for the engine and the
+  difficulty settings (the fights are U9's), never for the content.
+- **Mutation pass** (each planted defect, then the tests): the tally counting a party member as a foe, counting a
+  companion's level, keeping a count of none, losing the singular, putting levels first, counting the system's own
+  events, the session counting only the last answer's events, and the desktop's line without `TalliedView`: each
+  killed. Bundling all of `plugins` (with `systems`) or leaving out `srd52`: killed. Bundling `plugins/rules` whole
+  survived, since `srd52` is its only folder today (an equivalent mutant).
+
 ### U11. Library, store, content folder, printing
 
 - **Scope**: the books' library and glossary links in scene text; Open content folder and Install from a zip; the

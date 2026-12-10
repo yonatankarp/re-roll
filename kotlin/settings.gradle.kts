@@ -174,14 +174,20 @@
 //                     SystemRecords, so its runs are saved and loaded in any format. Tests only; never shipped.
 //                     Depends on reroll-fixtures/system-d6, reroll-adapters/output/content-yaml and reroll-adapters/output/save; its tests
 //                     save as JSON through reroll-adapters/output/save-json.
+//   reroll-app/installed
+//                     The rule systems the game is installed with, wired once for every composition root: installed
+//                     binds a rule system's eight types once, into a YamlContentSource whose tables are BoundTables
+//                     with a JsonSaveFormat and the system's view, each run's system, records and view made from the
+//                     content it read (Bound); dndAdventures installs D&D over the shipped plugins. It names no test
+//                     rule system, so the desktop game depends on it and never on the fixtures. Depends on
+//                     reroll-application/usecase, the YAML and save adapters, save-json, dnd-files and dnd-view.
 //   reroll-app/headless
-//                     The composition root for milestone A: installed binds a rule system's eight types once, into a
-//                     YamlContentSource whose tables are BoundTables with a JsonSaveFormat; d6Adventures installs d6;
-//                     the bot's command line and the black box are handed the use cases, the bot's runs their seeds
-//                     from NumberedSeeds (bot-0, bot-1, ...); main runs the bot
-//                     (./gradlew :reroll-app:headless:bot). Its tests are the black-box runner over the d6 cases. It wires
-//                     d6, so it is a harness and never ships. Depends on reroll-application/usecase, the file adapters and
-//                     the save adapter, both drivers and reroll-fixtures/system-d6-files.
+//                     The composition root for milestone A: d6Adventures installs d6 through reroll-app/installed's
+//                     installed; the bot's command line and the black box are handed the use cases, the bot's runs
+//                     their seeds from NumberedSeeds (bot-0, bot-1, ...); main runs the bot
+//                     (./gradlew :reroll-app:headless:bot), and dndBot the bot over D&D. Its tests are the black-box
+//                     runner over the d6 and D&D cases. It wires d6, so it is a harness and never ships. Depends on
+//                     reroll-app/installed, both drivers and reroll-fixtures/system-d6-files.
 //   reroll-adapters/input/ui-compose
 //                     Driving adapter: the Compose Multiplatform UI, all of it shared code in commonMain, built for the
 //                     desktop (JVM) and compiled for Android as a check that nothing desktop-only creeps in.
@@ -211,14 +217,14 @@
 //                     Depends on reroll-application/port; kotlinx-serialization is its own, for the routes, and its
 //                     desktop code on third-party/concentus.
 //   reroll-app/desktop
-//                     The composition root of the desktop game: a window of 1280 by 800 holding the UI, over the d6
-//                     packs (wired as reroll-app/headless wires them, until D&D plays) and their pictures, each run from a
+//                     The composition root of the desktop game: a window of 1280 by 800 holding the UI, over the D&D
+//                     adventures it ships (reroll-app/installed's dndAdventures) and their pictures, each run from a
 //                     RandomSeeds seed, its saves kept as JSON files in the system's folder for an app's data, the
 //                     player's preferences in a file beside them, and the sounds played on the desktop's speakers.
 //                     Its installers are Compose's packaging (U6); an installed copy built with the release key looks
 //                     for a newer release through GitHubReleases and ThisComputer, the application's ThisMachine.
 //                     ./gradlew :reroll-app:desktop:run plays it. Depends on the UI, reroll-application/usecase, the YAML adapter,
-//                     the JSON save adapter, the releases adapter and reroll-app/headless.
+//                     the JSON save adapter, the releases adapter and reroll-app/installed, never on the fixtures.
 // "Only an adventure can set precedence" is Later, with precedence: the YAML adapter reads a manifest's precedence and
 // drops it.
 // Outside the hexagon:
@@ -261,6 +267,7 @@ include(":reroll-adapters:input:ui-compose")
 include(":reroll-plugins:dnd")
 include(":reroll-fixtures:system-d6")
 include(":reroll-fixtures:system-d6-files")
+include(":reroll-app:installed")
 include(":reroll-app:headless")
 include(":reroll-app:desktop")
 include(":reroll-tools:architecture")

@@ -7,6 +7,8 @@ import com.yonatankarp.reroll.application.usecase.SuggestAnswerService
 import com.yonatankarp.reroll.bot.RandomBot
 import com.yonatankarp.reroll.bot.Report
 import com.yonatankarp.reroll.bot.Tested
+import com.yonatankarp.reroll.installed.DND_PLUGINS
+import com.yonatankarp.reroll.installed.dndAdventures
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemSetting

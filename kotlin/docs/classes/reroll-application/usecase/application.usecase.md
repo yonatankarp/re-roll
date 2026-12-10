@@ -43,6 +43,7 @@ classDiagram
         +standsIn: Scene.Id?
         +story: List#lt;Line#gt;
         +suggested(dice: Dice) Option.Id?
+        +tally: List#lt;String#gt;
         +told: List#lt;String#gt;
         +visited: Set#lt;Scene.Id#gt;
     }

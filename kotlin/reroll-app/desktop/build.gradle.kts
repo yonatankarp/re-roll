@@ -19,9 +19,8 @@ kotlin {
             implementation(project(":reroll-adapters:output:save-json"))
             // The game's releases on GitHub, which an installed game looks for an update in.
             implementation(project(":reroll-adapters:output:github-releases"))
-            // shortcut: the d6 packs are the only adventures that play yet, so their wiring is borrowed from the
-            // harness; the game that ships installs its own rule system here once D&D plays.
-            implementation(project(":reroll-app:headless"))
+            // The rule systems the game is installed with, D&D's among them; never the harness or its fixtures.
+            implementation(project(":reroll-app:installed"))
             implementation(compose.desktop.currentOs)
             implementation(libs.compose.runtime)
             implementation(libs.compose.ui)
@@ -35,22 +34,24 @@ kotlin {
     }
 }
 
-// The repository, whose kotlin/testing/d6 holds the d6 packs the game plays.
+// The repository, whose plugins holds the D&D adventures and rules the game plays.
 val repository: File = rootDir.parentFile
 
-// The d6 packs the game ships with, copied where the installers take their resources from, under the same folders, so
-// the installed game and ./gradlew :reroll-app:desktop:run read them alike, and beside them the notices of the
-// third-party work the game is built from, whose licences ask to be carried with it (Concentus's among them). Only
-// these: nothing else of the repository is ever bundled.
+// The content the game ships with: every adventure plugin and the SRD rules they play, never plugins/systems (the old
+// game's code). Each is a folder of the repository's plugins, read where it stands when tests run.
+val shipped = listOf("plugins/adventures", "plugins/rules/srd52")
+
+// The shipped content copied where the installers take their resources from, under the same folders, so the installed
+// game and ./gradlew :reroll-app:desktop:run read them alike, and beside them the notices of the third-party work the
+// game is built from, whose licences ask to be carried with it (Concentus's and the SRD's among them). Only these:
+// nothing else of the repository is ever bundled.
 val packs = tasks.register<Sync>("packs") {
-    listOf("rules", "adventures").forEach { root ->
-        from(repository.resolve("kotlin/testing/d6/$root")) { into("common/kotlin/testing/d6/$root") }
-    }
+    shipped.forEach { folder -> from(repository.resolve(folder)) { into("common/$folder") } }
     from(repository.resolve("THIRD_PARTY_NOTICES.md")) { into("common") }
     into(layout.buildDirectory.dir("packs"))
 }
 
-// The desktop game over the d6 packs: ./gradlew :reroll-app:desktop:run from this folder, or installed from what
+// The desktop game over the shipped D&D adventures: ./gradlew :reroll-app:desktop:run from this folder, or installed from what
 // ./gradlew :reroll-app:desktop:packageDistributionForCurrentOS builds for this system (a DMG on macOS, an MSI on Windows,
 // a DEB and an RPM on Linux). Each is unsigned: the release notes say how to open one.
 compose.desktop {
@@ -100,7 +101,7 @@ compose.desktop {
 tasks.withType<Test> {
     useJUnitPlatform()
     systemProperty("reroll.repository", repository.path)
-    inputs.dir(repository.resolve("kotlin/testing/d6"))
+    shipped.forEach { inputs.dir(repository.resolve(it)) }
     // What the installers bundle, so a test can see the notices go with the game.
     inputs.files(packs)
     systemProperty("reroll.bundled", packs.get().destinationDir.path)

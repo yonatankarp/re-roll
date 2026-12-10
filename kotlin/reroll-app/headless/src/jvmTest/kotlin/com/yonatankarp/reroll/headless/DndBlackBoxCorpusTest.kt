@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.headless
 
+import com.yonatankarp.reroll.blackbox.Played
 import com.yonatankarp.reroll.run.turn.Input
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -63,6 +64,54 @@ class DndBlackBoxCorpusTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    // Each case shows the recorded log, small print, party and hero's death on every step before the one listed, and
+    // another there, for what it waits on:
+    // - Rests and sheet actions in a scene (S10): the old scene offers a short and a long rest, whose small print the
+    //   recorded screen holds ("Spend Hit Dice to heal"). This is the first difference of every case.
+    // - The party's names (an engine seam owed on #237): the companions are titled by their ids ("companion-1") where
+    //   the recorded sheets name them ("Sera"), on the same step.
+    // - A ready hero's name (S8, typed and suggested names): a ready hero accepted is played as "the Elf Rogue" where
+    //   the recorded one is named ("Sylas Quickstep"), so those cases differ on the step after the choice of hero.
+    // - Also found there, the D&D track's: a monk companion's Armor Class is 13 where the recorded one's is 15 (Unarmored
+    //   Defense, owed since D9a), and a ready barbarian or bard is recommended a Dragonborn where the recorded one is a
+    //   Goliath or a Tiefling.
+    @Test
+    fun `every dnd case shows its recorded log small print party and death up to the step it waits at`() {
+        // Given
+        val expected = mapOf(
+            "goblin-ambush/smart-story-bot-0" to 1,
+            "goblin-ambush/smart-normal-bot-0" to 1,
+            "goblin-ambush/smart-hard-bot-0" to 1,
+            "goblin-ambush/smart-normal-bot-1" to 2,
+            "goblin-ambush/random-story-bot-1" to 2,
+            "goblin-ambush/random-normal-bot-2" to 2,
+            "goblin-ambush/random-hard-bot-45" to 2,
+            "goblin-ambush/random-normal-bot-21" to 2,
+            "goblin-ambush/answer-forms" to 1,
+            "goblin-ambush/not-a-choice" to 4,
+            "goblin-ambush/map-move" to 1,
+            "goblin-ambush/save-load-in-combat" to 1,
+            "goblin-ambush/rest-and-sheet" to 1,
+            "haunted-house/smart-normal-bot-0" to 1,
+            "haunted-house/random-story-bot-1" to 2,
+            "haunted-house/random-hard-bot-2" to 2,
+            "haunted-house/restart" to 1,
+        )
+
+        // When
+        val actual = watchedCases.filter { it.case.listed.pack == "dnd" }.associate { watched ->
+            "${watched.case.listed.adventure}/${watched.case.listed.name}" to watched.case.shown.indices.firstOrNull { step ->
+                watched.case.shown[step].drawnAround() != watched.played[step].first.drawnAround()
+            }
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    /** What the rule system draws around the screen this shows, as the d6 cases compare it; none for no screen. */
+    private fun Played.drawnAround(): List<Any>? = screenOrNull()?.let { listOf(it.log, it.details, it.party, it.playerDied) }
 
     /** The choice a case picks by [place] at [step]. */
     private class Picked(val watched: WatchedCase, val step: Int, val place: Double) {
