@@ -1,4 +1,4 @@
-package com.yonatankarp.reroll.headless
+package com.yonatankarp.reroll.installed
 
 import com.yonatankarp.reroll.application.port.output.SystemView
 import com.yonatankarp.reroll.kernel.check.Check

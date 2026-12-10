@@ -7,7 +7,8 @@ import com.yonatankarp.reroll.story.state.StoryEvent
 val LogEntry<*, *, *, *, *>.clues: List<StoryEvent.ClueRevealed>
     get() = events.mapNotNull { it.clue() }
 
-private fun Happened<*, *, *, *, *>.clue(): StoryEvent.ClueRevealed? = when (this) {
+/** The clue this found, if it found one. */
+internal fun Happened<*, *, *, *, *>.clue(): StoryEvent.ClueRevealed? = when (this) {
     is Happened.OfStory -> when (event) {
         is StoryEvent.ClueRevealed -> event
         is StoryEvent.SceneEntered, is StoryEvent.FlagSet, is StoryEvent.ClockAdvanced, is StoryEvent.AttitudeAdjusted,

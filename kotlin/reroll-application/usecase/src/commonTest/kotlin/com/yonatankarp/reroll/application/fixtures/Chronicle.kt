@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.run.log.Telling
 import com.yonatankarp.reroll.run.turn.Pending
 
 /**
@@ -21,7 +22,8 @@ import com.yonatankarp.reroll.run.turn.Pending
  * level gained). It lists a story's options plainly and gathers the cost of winning through under a heading, with the
  * luck there is to spend; it shows the hero's luck on a sheet, marked unlucky below none, and the hero dead then, and
  * after the hero's sheet the hound's, which never changes. Each change of luck is a roll in the journal, read from the
- * luck had before: a success when luck is gained, a failure when it is spent.
+ * luck had before: a success when luck is gained, a failure when it is spent. Its tally counts the foes that fell,
+ * those that fell while the hero was unlucky apart.
  */
 internal object Chronicle : SystemView<D6State, D6Frame, ChooseCost, LuckChanged> {
     override fun line(occurrence: Occurrence<LuckChanged>, before: D6State): String? = when (occurrence) {
@@ -62,6 +64,25 @@ internal object Chronicle : SystemView<D6State, D6Frame, ChooseCost, LuckChanged
         val had = before.luckOf(event.actor)
         val outcome = if (event.by > 0) Roll.Outcome.Success else Roll.Outcome.Failure
         return Roll(event.actor.value, "Luck", "$had to ${had + event.by}", outcome)
+    }
+
+    // Counted against the luck had before each foe fell, so a fall while unlucky is told apart.
+    override fun tally(said: List<Telling.Said<D6State, LuckChanged>>): List<String> {
+        val falls = said.mapNotNull { telling ->
+            when (val occurrence = telling.occurrence) {
+                is Occurrence.Own -> null
+                is Occurrence.Told -> when (occurrence.event) {
+                    is NarrativeEvent.ActorDefeated -> telling.before.luckOf(ActorId.PLAYER) < 0
+                    is NarrativeEvent.EncounterStarted, is NarrativeEvent.EncounterEnded, NarrativeEvent.PartyDefeated,
+                    NarrativeEvent.GmOpportunity, is NarrativeEvent.ActorDowned, is NarrativeEvent.LevelGained,
+                    -> null
+                }
+            }
+        }
+        return listOfNotNull(
+            falls.count { !it }.takeIf { it > 0 }?.let { "$it fell" },
+            falls.count { it }.takeIf { it > 0 }?.let { "$it fell to an unlucky hero" },
+        )
     }
 
     private fun D6State.luckOf(actor: ActorId): Long = luck[actor] ?: 0L

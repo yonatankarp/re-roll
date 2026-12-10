@@ -95,4 +95,16 @@ class D6ViewTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `d6 counts nothing for an ending though the goblin and the chief fell`() {
+        // Given
+        val expected = emptyList<String>()
+
+        // When
+        val actual = anAmbush("0", "takeTime", "spendLuck").tally
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

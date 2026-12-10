@@ -3,6 +3,8 @@ package com.yonatankarp.reroll.headless
 import com.yonatankarp.reroll.application.port.output.Opened
 import com.yonatankarp.reroll.fixtures.d6.D6System
 import com.yonatankarp.reroll.fixtures.d6.yaml.D6Files
+import com.yonatankarp.reroll.installed.Bound
+import com.yonatankarp.reroll.installed.installed
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import kotlin.test.Test

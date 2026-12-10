@@ -5,10 +5,10 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runDesktopComposeUiTest
-import com.yonatankarp.reroll.headless.NumberedSeeds
 import java.nio.file.Files
 import java.nio.file.Path
 import javax.imageio.ImageIO
@@ -16,73 +16,64 @@ import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Each d6 adventure played from the shelf to its end in a desktop window, through the game's real wiring: the d6 packs
-// read from their files, each run from a numbered seed, every answer the first choice offered.
+// Each shipped adventure opened from the shelf in a desktop window, through the game's real wiring over what the
+// installers carry: the D&D adventures read from the bundle, a run begun from a seed of its own, which opens on the
+// choice of a hero, with a ready hero of every class among the ways in, and the haunted house played to its ending.
 @OptIn(ExperimentalTestApi::class)
 class PlayedOnTheDesktopTest {
-    private val repository: Path = Path.of(requireNotNull(System.getProperty("reroll.repository")) { "No repository" })
-
     // Pictures of the runs are kept only when a folder is given for them, so the owner can see a real run.
     private val shots: Path? = System.getProperty("reroll.shots")?.let(Path::of)
 
     @Test
-    fun `the old road plays from the shelf to its end`() = runDesktopComposeUiTest(WIDTH, HEIGHT) {
+    fun `the old road opens from the shelf on the choice of a hero`() = runDesktopComposeUiTest(WIDTH, HEIGHT) {
         // Given
-        setContent { Desktop(repository, NumberedSeeds("desk"), Files.createTempDirectory("saves"), worker = DRAWING, speakers = { null }) }
+        setContent { Desktop(bundled, OneSeed("desk-0"), Files.createTempDirectory("saves"), worker = DRAWING, speakers = { null }) }
         val expected = true
 
         // When
-        val actual = playedToTheEnd("Ambush on the Old Road", "old-road")
+        val actual = begun("Ambush on the Old Road", "old-road")
 
         // Then
         assertEquals(expected, actual)
     }
 
+    // From bot-0 the wizard tries the cellar door, keeps moving past the footsteps above and forces the lock, and
+    // gets out onto the lane.
     @Test
-    fun `the house on mere lane plays from the shelf to its end`() = runDesktopComposeUiTest(WIDTH, HEIGHT) {
+    fun `the house on mere lane is played from the shelf to its ending`() = runDesktopComposeUiTest(WIDTH, HEIGHT) {
         // Given
-        setContent { Desktop(repository, NumberedSeeds("desk"), Files.createTempDirectory("saves"), worker = DRAWING, speakers = { null }) }
+        setContent { Desktop(bundled, OneSeed("bot-0"), Files.createTempDirectory("saves"), worker = DRAWING, speakers = { null }) }
+        begun("The House on Mere Lane", "mere-lane")
         val expected = true
 
         // When
-        val actual = playedToTheEnd("The House on Mere Lane", "mere-lane")
+        listOf("Human Wizard", "Try the cellar door", "Keep moving", "Force the lock").forEach { choice ->
+            waitUntil(timeoutMillis = OPENING) { shows(choice) }
+            onAllNodesWithText(choice, substring = true, useUnmergedTree = true).onFirst().performClick()
+        }
+        waitUntil(timeoutMillis = OPENING) { shows(ENDING) }
+        keep("mere-lane-ending")
+        val actual = shows(ENDING)
 
         // Then
         assertEquals(expected, actual)
     }
 
     /**
-     * Opens [adventure] from the shelf, begins it, and answers the first choice offered until the story ends, ending
-     * the adventure early when asked; whether it came to its end within a long run's answers. Pictures are kept as
-     * [name] at the start, at the next page with choices, and at the end.
+     * Opens [adventure] from the shelf and begins it; whether the choice of a hero then shows a ready barbarian. A
+     * picture is kept as [name] once it does.
      */
-    private fun DesktopComposeUiTest.playedToTheEnd(adventure: String, name: String): Boolean {
+    private fun DesktopComposeUiTest.begun(adventure: String, name: String): Boolean {
         waitUntil { shows(adventure) }
         onNodeWithText(adventure).performClick()
         waitUntil { shows(BEGIN) }
         onNodeWithText(BEGIN).performClick()
-        waitUntil { shows("1") }
-        keep("$name-start")
-        var middleKept = false
-        repeat(LONGEST_RUN) {
-            if (shows(PLAY_AGAIN)) {
-                keep("$name-end")
-                return true
-            }
-            if (!middleKept && it > 0 && shows("1")) {
-                keep("$name-middle")
-                middleKept = true
-            }
-            if (shows(END_HERE)) onNodeWithText(END_HERE).performClick() else firstChoice().performClick()
-            waitForIdle()
-            waitUntil { shows("1") || shows(PLAY_AGAIN) || shows(END_HERE) }
-        }
-        return false
+        waitUntil(timeoutMillis = OPENING) { shows(READY_BARBARIAN) }
+        keep("$name-hero")
+        return shows(READY_BARBARIAN)
     }
 
-    private fun ComposeUiTest.firstChoice() = onAllNodesWithText("1", useUnmergedTree = true)[0]
-
-    private fun ComposeUiTest.shows(text: String): Boolean = onAllNodesWithText(text, substring = text.length > 1, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+    private fun ComposeUiTest.shows(text: String): Boolean = onAllNodesWithText(text, substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
 
     private fun DesktopComposeUiTest.keep(name: String) {
         val folder = shots ?: return
@@ -101,11 +92,13 @@ class PlayedOnTheDesktopTest {
          */
         val DRAWING = EmptyCoroutineContext
 
-        /** More answers than any d6 adventure asks for, so a run that never ends fails rather than hangs. */
-        const val LONGEST_RUN = 200
+        /** How long a run may take to open: D&D's rules are put together from the content it reads first. */
+        const val OPENING = 30_000L
 
         const val BEGIN = "Begin the adventure"
-        const val PLAY_AGAIN = "Play again"
-        const val END_HERE = "End the adventure here"
+        const val READY_BARBARIAN = "Ready hero: Barbarian"
+
+        /** The haunted house's ending, as its last line tells it. */
+        const val ENDING = "Cold air and starlight hit you"
     }
 }

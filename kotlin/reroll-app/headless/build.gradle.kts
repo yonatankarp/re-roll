@@ -9,6 +9,8 @@ kotlin {
         // The composition root: the one place that names use cases, adapters and a rule system together. It wires d6,
         // the test rule system, so this program is a harness for the engine and never ships.
         jvmMain.dependencies {
+            // The generic line and D&D's, as the game that ships wires them.
+            implementation(project(":reroll-app:installed"))
             implementation(project(":reroll-application:usecase"))
             implementation(project(":reroll-adapters:output:content-yaml"))
             implementation(project(":reroll-adapters:output:save"))
@@ -16,12 +18,12 @@ kotlin {
             implementation(project(":reroll-adapters:input:bot"))
             implementation(project(":reroll-adapters:input:blackbox"))
             implementation(project(":reroll-fixtures:system-d6-files"))
-            // D&D, read from its files, saved through its records and shown through its view.
-            implementation(project(":reroll-adapters:output:dnd-files"))
-            implementation(project(":reroll-adapters:output:dnd-view"))
         }
         jvmTest.dependencies {
             implementation(kotlin("test"))
+            // D&D's own types, which the tests of its runs read.
+            implementation(project(":reroll-adapters:output:dnd-files"))
+            implementation(project(":reroll-adapters:output:dnd-view"))
             // The black-box cases are JSON, which the YAML reader reads as it is.
             implementation(libs.snakeyaml.engine.kmp)
         }
