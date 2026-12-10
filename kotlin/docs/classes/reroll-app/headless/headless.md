@@ -18,9 +18,13 @@ classDiagram
         +issues: List#lt;Issue#gt;
     }
     class `LibraryWords` {
+        +casting(entry: ContentId) ContentWords.Casting?
         +hero(pregen: Pregen.Id) String?
+        +inPlay(entry: ContentId) InPlay?
         +name(entry: ContentId) String?
+        +size(entry: ContentId) String?
         +text(entry: ContentId) String?
+        +weight(entry: ContentId) Double?
     }
     class `NumberedSeeds` {
         +next() Seed

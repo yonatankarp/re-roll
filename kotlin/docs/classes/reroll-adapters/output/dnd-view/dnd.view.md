@@ -7,10 +7,14 @@ The classes of `com.yonatankarp.reroll.dnd.view`, in `reroll-adapters/output/dnd
 ```mermaid
 classDiagram
     class `DndView` {
+        +card(pending: Pending#lt;DndFrame, DndResume#gt;, state: DndState) Card?
         +choices(pending: Pending#lt;DndFrame, DndResume#gt;, state: DndState) List#lt;ChoiceGroup#gt;
+        +creation(pending: Pending#lt;DndFrame, DndResume#gt;, state: DndState) Creation?
         +line(occurrence: Occurrence#lt;DndEvent#gt;, before: DndState) String?
         +party(state: DndState) List#lt;Sheet#gt;
         +playerDied(state: DndState) Boolean
+        +roll(event: DndEvent, before: DndState) Roll?
+        +shop(pending: Pending#lt;DndFrame, DndResume#gt;, state: DndState) Shop?
     }
     `SystemView` <|.. `DndView` : SystemView#lt;DndState, DndFrame, DndResume, DndEvent#gt;
 ```

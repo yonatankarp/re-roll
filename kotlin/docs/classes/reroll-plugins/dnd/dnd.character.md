@@ -43,7 +43,7 @@ classDiagram
     class `CharacterBuild` {
         +abilities: AbilityScores
         ~answeredSpells: List#lt;Spell#gt;
-        ~armorTraining: ArmorTraining
+        +armorTraining: ArmorTraining
         +background: Background
         +backgroundIncrease: Map#lt;Ability, Int#gt;
         +base: AbilityScores
@@ -56,7 +56,7 @@ classDiagram
         +hitDice: List#lt;CharacterClass.HitDie#gt;
         +initiative: Int
         ~lastClass: CharacterClass
-        ~learnedSpells: List#lt;ListedSpell#gt;
+        +learnedSpells: List#lt;ListedSpell#gt;
         +level: Level
         +levels: List#lt;CharacterBuild.LevelEntry#gt;
         +masteredWeapons: Set#lt;ContentId#gt;
@@ -172,6 +172,7 @@ classDiagram
         +id: CharacterClass.Id
         +levels: Map#lt;Level, SpellSlots#gt;
         +pactMagic: Boolean
+        +primaryAbilities: List#lt;Ability#gt;
         +priority: List#lt;Ability#gt;
         +savingThrows: Set#lt;Ability#gt;
         +scalingAt(level: Level) Map#lt;ScalingKey, Int#gt;

@@ -5414,6 +5414,61 @@ Owed by later slices (from D29d1):
 - D30: build `DndView(rulebook, words)` in the table callback, `ContentWords` answered from the run's content; the
   pregen's `hero` is read (`PregenFile` tells it as not played today). Check the D&D black-box cases' option order.
 
+**D29e (U10a). DndView's live moments: the treasure card, the stall, the rolls, a level's picks, the ways in and each
+sheet's sections.** Done on `claude/kotlin-u10-view`, for U10 (`ui-slices.md`, "U10a in detail"). `DndView` now answers
+`card` (`card/Cards`), `shop` (`shop/Stalls`), `roll` (`roll/Rolls`), `creation` for the ways in (`creation/WaysIn`) and a
+level's choice (`creation/Creations`, `creation/PickCards`), and each sheet's `sections` (`sheet/Sections`,
+`sheet/EquipmentRows`). Proved against the recorded `testing/dnd-views/goblin-ambush` views from live sessions of seeds
+u8a and u8b (`RecordedMomentsTest`, `RecordedHeroBuiltTest`, `RecordedMomentsAwaitedTest` in `reroll-app/headless`).
+
+Model and words added:
+- `ContentWords` gained `inPlay` (`words/InPlay`: In play, Partly in play, Text only), `size`, `weight` and `casting`
+  (school, casting time, range); `LibraryWords` answers them from the run's library. A feat is in play as its granted
+  features are: in full when each is, partly when any plays or it asks choices or raises a score of its own
+  (`FeatEntry.ownRules`), else text only.
+- dnd-files reads, beside what it already told as not played: a feature's `automation`, a species' `size` and text, a
+  feat's text and `ownRules`, a spell's `school`, `castingTime` and `range`, an item's `weightLb` (`writtenText`,
+  `writtenNumber`). The not-played findings are unchanged (`EntryFactsTest`).
+- Plugin publics the view reads: `Weapon.baseDamage` (`BaseDamage.Rolled`, `Flat`), `Armor.base` and `dexterity`
+  (`AddedUpTo.max`), `spellModifier`, `atHand`, `Actor.spellAbility`, `saveBonus`, `checkBonus`, `walkingSpeed`,
+  `changes` (changing gear), `SpellSlots.counts`, `CharacterBuild.armorTraining` and `learnedSpells`,
+  `CharacterClass.primaryAbilities`, `recommendedSpecies`. `SPECIES_FOR` now lists every class's suggested species (a
+  ready hero of a class not played before shows the species its pictures do).
+
+Settled:
+- Step-back answers: `MakeHero` offers `at:<section>` for every part but the one looked at, so a step's own `at:` is not
+  offered (the old sheet offered it and did nothing).
+- Drink at full health: outside a fight, drinking is a scene's effect (S10) and never offered as `drink:<potion>`, and
+  `Actor.drinks` leaves out a creature at full health. So the player's potion row always carries the `drink:` answer,
+  hinted "Already at full health" at full Hit Points and "Drink between choices, or on your turn in a fight" otherwise,
+  and the session draws it offered only when the decision offers it, which today it never does; a companion's potion
+  carries no answer (`DrinkRowTest`).
+- The party while a hero is made: none, as `Sheets.of` gives no sheet without a build.
+
+Deviations:
+- A companion shows as `companion-N` in sheets and rolls until actors carry names (S8). The recorded comparisons map
+  companion-1 to 3 to Tobin, Bram and Oren; an ignored test waits for S8.
+- A ready hero is labelled by species and class: hero names are S8's. Its comparison leaves the label out.
+- Kotlin marks " (story only)" on every spell it does not cast (D30d), more than the old game did, and its story spells
+  roll nothing and say nothing of a higher slot. The comparisons set aside each spell row whose shown detail rolls
+  nothing where the recorded one differs; this hides any other difference on those rows.
+- Rows not played here, left out of the comparisons by name (each an `Unplayed` entry): Alert's Initiative Swap and Lay
+  On Hands under Attacks and actions, Oren's Giant Ancestry (Fire's Burn), Hunter's Mark and its concentration tag,
+  Powerful Build's carrying, Read Spell Scroll, Attunement and the Ring of Protection (D36), the camp's Shortbow stowing
+  and Bram's Guidance under Companions' help (S10).
+- A weapon's summary leaves out the properties not played (Heavy, Loading); gear and tools have an empty summary (no
+  category is modelled); a subclass, mastery or variant pick card has no detail.
+- The stall knows no party discount; carrying ignores the Bag of Holding and Powerful Build.
+
+Blocked, each an ignored test naming its cause:
+- The companions' camp sheets: the Fighting Style variant's feat draw (`claude/kotlin-variant-feats`), which shifts u8a's
+  dice from input 10.
+- `short-rest`, `sheet-changing-gear`, `camp-after-the-rest` and the hero's camp sheet in full: S10 and D36.
+- `rolls.json`'s input count: the five camp inputs S10 owns; the first 13 lists are compared, the camp rest's left out.
+
+Not finished in U10a (not blocked): the hero sheet drawn as a step of making a hero (`MakeHero`'s steps, groups,
+steppers, hero card and review). `creation` answers none for it, and the seven u8b files stay ignored tests saying so.
+
 **D30. Headless: the smart bot plays `goblin-ambush` under D&D. MILESTONE B.** Size S (if everything before holds).
 Depends: engine E9 to E16 (registry, run, turn loop, saves, YAML adapters, headless driver), the D&D content
 adapter (section 5), D13 to D28.

@@ -2635,6 +2635,29 @@ either.
 - **Owner gets**: **a build at parity with today's app** for the shipped adventures; the owner then plays their own
   book adventures with it, from the main checkout, as today.
 
+### U10a in detail
+
+U10 is split: U10a fills `DndView`'s live members from D&D's state and proves them against U8's recordings; U10b
+(`claude/kotlin-u10-window`) puts D&D in the window. U10a's rules side is recorded in `dnd-slices.md` (D29e), which
+owns `dnd-view`'s history.
+
+- **Built**: `card` (the treasure found, coins and items in the order found, and the purse), `shop` (every ware
+  stocked with its price and why it cannot be bought, Sold out, Not enough gold or N left; each thing to sell with
+  You have N; leaving), `roll` (checks, saves, attacks with a natural 1 or 20 told, Death Saving Throws, damage taken),
+  `creation` for the ways in (the pregens, a ready hero of each class, the question of how the player likes to play,
+  building one) and for a level's pick, and each sheet's sections (Combat, Equipment with each row's Equip, Stow or
+  Drink answer and its hint, Abilities, Saving throws, Skills, Senses, Attacks and actions, Spellcasting, Cantrips,
+  Spells, Features). `ui-compose` is untouched: it already draws these from the `shown` types.
+- **Compared** from live sessions in `reroll-app/headless` (`RecordedMomentsTest`), field by field: the ways in (but
+  ready heroes' names, S8), the treasure and spoils cards, the party's sheets on the hero's first turn and the hero's
+  sheet at camp (but the rows not played here, named), the level's skill and spell picks (story-only marks aside, and
+  every old story spell marked), the camp's choices, Tam's stall before and after buying, and the first 13 lists of
+  `rolls.json`.
+- **Waiting, as ignored tests naming the cause** (`RecordedMomentsAwaitedTest`, `RecordedHeroBuiltTest`): the
+  companions' camp sheets (the Fighting Style feat draw), `short-rest`, `sheet-changing-gear`, `camp-after-the-rest`
+  and the camp rest's rolls (S10, D36), the companions' names (S8), and the seven u8b hero-building files: drawing the
+  hero sheet as a step of making a hero is not built yet, so `creation` answers none for `MakeHero`.
+
 ### U11. Library, store, content folder, printing
 
 - **Scope**: the books' library and glossary links in scene text; Open content folder and Install from a zip; the

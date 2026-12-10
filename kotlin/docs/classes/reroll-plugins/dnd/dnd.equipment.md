@@ -8,6 +8,8 @@ The classes of `com.yonatankarp.reroll.dnd.equipment`, in `reroll-plugins/dnd`. 
 classDiagram
     class `Armor` {
         +armorClass(dexterityModifier: Int) Int
+        +base: Int
+        +dexterity: Armor.Dexterity
         +hampersStealth: Boolean
         +slows(strength: Ability.Score) Boolean
         +type: Armor.Type
@@ -22,6 +24,7 @@ classDiagram
     }
     class `Armor.Dexterity.AddedUpTo` {
         +allowed(modifier: Int) Int
+        +max: Int
     }
     class `Armor.Dexterity.Ignored` {
         <<object>>
@@ -51,6 +54,7 @@ classDiagram
         +abilityFor(abilities: AbilityScores) Ability
         +attack(abilities: AbilityScores, proficient: Boolean, twoHanded: Boolean) Weapon.Attack
         +averageDamage: Double
+        +baseDamage: Weapon.BaseDamage
         +category: Weapon.Category
         +mastery: Weapon.Mastery?
         +properties: Set#lt;Weapon.Property#gt;
@@ -72,10 +76,14 @@ classDiagram
     class `Weapon.BaseDamage.Flat` {
         +average: Double
         +dealt(ability: Ability, larger: Boolean) Damage
+        +points: Int
+        +type: DamageType
     }
     class `Weapon.BaseDamage.Rolled` {
         +average: Double
         +dealt(ability: Ability, larger: Boolean) Damage
+        +dice: DiceExpression
+        +type: DamageType
     }
     class `Weapon.Category` {
         <<enum>>
