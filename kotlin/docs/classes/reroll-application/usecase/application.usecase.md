@@ -15,6 +15,7 @@ classDiagram
     }
     class `BoundSession`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
         <<data>>
+        +actions: Set#lt;Option.Id#gt;
         +adventure: PluginId
         +ambience: Ambience
         +answer(option: Option.Id) Answered
@@ -33,6 +34,7 @@ classDiagram
         +playerDied: Boolean
         +reading: SoundPath?
         +replayed() Replayed
+        +rests: List#lt;ChoiceGroup.Choice#gt;
         +rolls: List#lt;List#lt;Roll#gt;#gt;
         +saved() SavedText
         +scene: String?
@@ -45,6 +47,8 @@ classDiagram
         +suggested(dice: Dice) Option.Id?
         +tally: List#lt;String#gt;
         +told: List#lt;String#gt;
+        +undoable: Boolean
+        +undone() Undone
         +visited: Set#lt;Scene.Id#gt;
     }
     class `BoundTable`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
@@ -104,6 +108,10 @@ classDiagram
         <<object>>
         +invoke(session: Session, dice: Dice) Option.Id?
     }
+    class `UndoAnswerService` {
+        <<object>>
+        +invoke(session: Session) Undone
+    }
     `AnswerDecision` <|.. `AnswerDecisionService`
     `Autosave` <|.. `AutosaveService`
     `CheckForUpdate` <|.. `CheckForUpdateService`
@@ -122,5 +130,6 @@ classDiagram
     `StartRun` <|.. `StartRunService`
     `SuggestAnswer` <|.. `SuggestAnswerService`
     `Table` <|.. `BoundTable`
+    `UndoAnswer` <|.. `UndoAnswerService`
     `BoundSession` --> `BoundTable` : table
 ```

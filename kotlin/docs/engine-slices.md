@@ -2083,7 +2083,7 @@ methods touch typed values. What it costs:
 | S7 | `Decision.policy`. The old engine's settling answers a player's decision marked `policy: true` by the policy, as one for another actor; D&D marks the player's decisions so while the player's side is under control in combat (`controlledChoice`, `plugins/systems/dnd5.5e/core/actions/options.ts`). Until S7 such a decision stops the run as any player's does (slice 18's validator round); slice 20 answers by the policy only a decision for another actor, and adds no `policy` flag, which nothing would read (section 27) | later (D41) | no |
 | S8 | typed text answers | later (D26) | no |
 | S9 | `RunSetup` with settings and party members | 9 (kernel, built), 17 (run resolves and fills them, built) | yes (D13) |
-| S10 | rests, scene actions, `sceneEntered` | built (section 52) | no |
+| S10 | rests, scene actions, `sceneEntered` | built (section 53) | no |
 | S11 | asking in the middle of a step | later (D31) | no |
 | S12 | precedence hook | 33 (built, section 41): `SystemFiles.rank(plugin)`, the adapter's seam, not the kernel's | no |
 
@@ -2677,7 +2677,7 @@ is `app/headless`'s jvmTest; `restart` played through `StartRun`, `saves` and `d
 | `Decision.revisable`, `SystemSetting.undo`/`variant` (2) | Later (session layer) |
 | `Decision.policy` (2) | Later (S7) |
 | `tactical` (2) | Later (the smart bot) |
-| rests, scene actions, `sceneEntered`, scene `rest`, `restTaken` (2, 6, 7, 9, 11, 13) | S10 (built, 52) |
+| rests, scene actions, `sceneEntered`, scene `rest`, `restTaken` (2, 6, 7, 9, 11, 13) | S10 (built, 53) |
 | `playsAs`, `reprint`, `library`, `derive`, `lore`, `keys`, `setting` (2, 6) | `playsAs`: 27's validator round (built, 36: the content reader puts an entry that plays as another aside until every plugin is read, fills it from that entry and tells the three refusals; `PlaysAsTest`). The rest: D&D plan (D29, D36) |
 | `precedence`, `edition` hooks (2) | `precedence`: 33 (built, 41, `SystemFiles.rank`); `edition`: Later |
 | `world.ts` (2) | Later |
@@ -2768,7 +2768,7 @@ is `app/headless`'s jvmTest; `restart` played through `StartRun`, `saves` and `d
 | `StoryResult.made` has no reader in main code (20) | 18 (built, 25: `SystemRules` is the `Rules` whose `X` is `SystemResult<V, F, R>`; a check's is `SystemResult(result.events, result.next)`; `settle` reads it) |
 | the director's turn after a `GmOpportunity` is read off what the system made, not off the story's events (20) | 18 (built, 25) |
 | the tests' `Logged` (the story's event or a system's occurrence, in one stream) repeats slice 16's `Happened` (20) | stays in the story's test sources: `domain/run` is above `domain/story` |
-| on entering a scene TS gives the story's `sceneEntered` first and then the system's events from its `sceneEntered` hook (`engine/story/runtime.ts` 606-618), and the D&D system implements the hook (`plugins/systems/dnd5.5e/core/index.ts`). `StoryResult.made` with "whatever it holds comes first" cannot express that path (20, validator round) | S10 (built, 52): the hook stays out of `StoryResult.made`; `EnterScene` gives `StoryResult.follows`, the system's events from its state before the frame's events fold, and `settle` records them after the story's own. D&D's hook itself (a dead member's hours) is D43 |
+| on entering a scene TS gives the story's `sceneEntered` first and then the system's events from its `sceneEntered` hook (`engine/story/runtime.ts` 606-618), and the D&D system implements the hook (`plugins/systems/dnd5.5e/core/index.ts`). `StoryResult.made` with "whatever it holds comes first" cannot express that path (20, validator round) | S10 (built, 53): the hook stays out of `StoryResult.made`; `EnterScene` gives `StoryResult.follows`, the system's events from its state before the frame's events fold, and `settle` records them after the story's own. D&D's hook itself (a dead member's hours) is D43 |
 | `settle` keeps "the system's first" on each path, with a test that fails when the two are swapped (20, validator round) | 18 (built, 25: `SettleOrderTest`: a check, an effect, the start of an encounter; the swaps `story-before-system` and `system-next-under-story` die by them) |
 | the director's frame after a GM opportunity (20, validator round) | 18 (built, 25: `an opening for the game master gives the director a turn once all that follows is done`; on a d6 round's miss in the goblin traces) |
 | the `Rules` adapter hands the step's dice (20, validator round) | 18 (built, 25: `each system effect rolls once on the play dice and the roll is recorded`) |
@@ -2805,7 +2805,7 @@ is `app/headless`'s jvmTest; `restart` played through `StartRun`, `saves` and `d
 | `wouldEnd`'s second caller: the old shell asks the player to confirm a choice that surely ends the adventure (`wouldEnd(…, true)`) (26, validator round) | the UI (decided in 22, section 29): it feeds the black-box screen's `shown.endsEarly`, which is the UI layer's, not the core screen milestone A compares. The smart bot's use stays milestone B (D30). The UI calls only use cases, and neither `Session` nor `Table` gives it the `Game` `wouldEnd` needs, so the UI slice adds a `Session` member that names the choices that surely end the adventure, and the domain's reading behind it, since `wouldEnd` is not ported yet (section 26, decision 7; slice 22's validator round) |
 | a typed text answer: `Input.Answer`'s option is an `Option.Id`, so text is refused as no option until S8 gives it a path of its own (26, validator round) | Later (S8, D26) |
 | a saved log holding a blank answer, whose `Input.Answer` or `Option.Id` cannot be built (26, validator round) | 21 (built, 28): a domain `Save` cannot hold one, since neither can be built blank (`InputTest`); 28 (built, 37) turns the failed construction into a finding of an unreadable save, `Malformed` at the answer's option or at the input (`DamagedLogTest`) |
-| the black-box driving adapter: speaks the contract of `blackbox.md` (commands in, observable screens out) and calls only use cases, beside the bot (black-box suite) | 31 (built, 39): `BlackBox` in `adapters/input/blackbox`, beside the bot, through `StartRun`, `AnswerDecision`, `SaveRun` and `LoadRun` alone: a number by place, a text by id then by label without case and the spaces around it, `choose`, an `act` of several ids, the three refusal codes, `save`, `load`, `restart`; `saves` and `delete` are `Played.Owed` to the session layer (14.5). 22 (built, 29) gave the screen's core fields through `Session`, 23 (built, 30) the saves |
+| the black-box driving adapter: speaks the contract of `blackbox.md` (commands in, observable screens out) and calls only use cases, beside the bot (black-box suite) | 31 (built, 39): `BlackBox` in `adapters/input/blackbox`, beside the bot, through `StartRun`, `AnswerDecision`, `SaveRun` and `LoadRun` alone: a number by place, a text by id then by label without case and the spaces around it, `choose`, an `act` of several ids, the three refusal codes, `save`, `load`, `restart`; `saves` and `delete` were `Played.Owed` to the session layer (14.5) until it built them (section 52), through `ListSaves`, `DeleteSave` and `Autosave`. 22 (built, 29) gave the screen's core fields through `Session`, 23 (built, 30) the saves |
 | the black-box runner: replays each recorded case through that adapter and compares each screen, tolerating only `kotlin/testing/blackbox/differences.json` (black-box suite) | 31 (built, 39): `BlackBoxCorpusTest` in `app/headless`, every d6 case `A` passes on every screen (milestone A), `restart` whole, `saves-listing` whole but where `saves` and `delete` are owed (the validator round); `differences.json` tolerates nothing, so every step is compared whole. D30 (milestone B: `goblin-ambush`); the whole corpus and the book goldens before the old game is deleted (#240) |
 | another adventure's save refused (14.3, slice 21) | 23 (built, 30): `LoadRun` opens the adventure the save's name gives, and `Table.load` refuses a save whose header names another as `AnotherAdventure(saved, playing)`, without folding it; `Save.Header` gained `adventure` for it. The domain's `Game` knows no adventure id, so the table holds it |
 | `Save.Header.seed` (14.3, slice 21) | 23 (built, 30): a loaded session's `seed` is the header's, and `replayed` plays it again from there (`LoadRunPlayOnTest`) |
@@ -2845,17 +2845,16 @@ Could not place, because each waits on something no slice here brings:
 - **Saves that must keep loading**: a locked-kinds fixture, golden saves, migrations, "The save is damaged".
 - **Asking in the middle of a step** (S11, old slice 17). D31. With it, the policy's answer to such a question: a
   typed question and a seam member of its own (section 17, validator round).
-- ~~**Rests, scene actions, `sceneEntered`**~~ (S10): built, section 52. The hook stays out of `made`: `StoryResult.follows`.
+- ~~**Rests, scene actions, `sceneEntered`**~~ (S10): built, section 53. The hook stays out of `made`: `StoryResult.follows`.
 - **`Decision.policy`** (S7). D41. **Typed text answers** (S8). D26.
 - **The bot's `smart`, `rests`, `avoidEndings`** (`tactical`, `wouldEnd`) and the defeat bands. Milestone B (D30).
 - **Playing in text**: the screen of `headless.ts`, `play.ts`, a random `SeedSource`.
-- **The session layer**: undo, autosave, `ListSaves`, `DeleteSave`, `SettingsFor` (`restart` is played through
-  `StartRun` since slice 31). The d6 gate case `saves-listing` is what it must make pass: played whole today, its
-  steps 5 to 7 (`saves`, `delete first`, `saves`) are `Played.Owed`, and step 8, `load first`, takes up the first save
-  where the old game refused it as `noSuchSave` with the run left where it stood, only because `delete` is owed; steps
-  9 and 10 pass. The session layer lists the saves as the old game did (an autosave and the player's own, each with
-  its name, adventure, the steps played and whether it ended, no paths or times) and deletes a save so that loading it
-  is `noSuchSave` (section 39, validator round).
+- **The session layer**: built (section 52). `ListSaves`, `DeleteSave` and `Autosave` were U3's (section 46), and
+  `SettingsFor` U1's (section 43), which is all the old `settingsFor` was: the system's settings for the setup screen,
+  not UI preferences. Section 52 adds undo (`UndoAnswer`, `Session.undoable` and `undone()`, `Decision.revisable`,
+  `SystemSetting.forgiving`), the steps played on a save's card, and the black box's `saves` and `delete`, so the d6
+  gate case `saves-listing` passes whole. What the window still owes is in `ui-slices.md` ("The session layer: what
+  the UI owes").
 - **What only the UI reads**: `Distribution`, adventure `title`, `blurb`, `levels`, scene `art` with "missing
   asset", `ambience`, NPC names, clock labels, faction names, secrets' truths, `Option.hidden`, the companions in
   the game state.
@@ -2876,7 +2875,7 @@ Could not place, because each waits on something no slice here brings:
 | 15 | save-json | 28, 29; locked kinds: Later |
 | 16 | app/headless: bot, milestone A | 30, 31 |
 | 17 | asking mid-step | Later (S11) |
-| 18 | rests, scene actions, `sceneEntered` | S10 (built, 52) |
+| 18 | rests, scene actions, `sceneEntered` | S10 (built, 53) |
 | 19 to 26 | the D&D outline | `dnd-slices.md`. Old 21's `Decision.text`: Later (S8). Old 23's `startEncounter` options: 9. Old 26: D30 |
 
 The D&D plan writes old numbers as `E9` to `E16`: its "E9" (registry) is 12, 13 and the three Later items D29
@@ -9676,7 +9675,7 @@ run by hand: `./gradlew :reroll-app:headless:bot --args="40 goblin-ambush --seed
 
 | Slice | What |
 |---|---|
-| Later (session layer, 14.5) | `saves` and `delete`, `Played.Owed` today: the gate cases `saves-listing` and the D&D ones. |
+| Later (session layer, 14.5) | `saves` and `delete`, `Played.Owed` then: built in section 52, and `saves-listing` passes whole. |
 | D30 | The D&D `goblin-ambush` cases (milestone B) through the same runner, with D&D installed by `installed` and its seams; the bot's `--smart`, `--rests`, `--avoid-endings`, `--difficulty` and `--check`. |
 | the UI (`app/desktop`) | A composition root of its own, `installed` with D&D's seams, no fixture; whether the tables' map is synchronized. |
 
@@ -11500,7 +11499,145 @@ check of `DndView`.
   decision accepts for the sheet's actor, so `DndView`'s decision leaves a Drink that cannot heal out of its options,
   or the seam gains a disabled answer; U10 settles which.
 
-## 52. S10, rests, scene actions and `sceneEntered`, in detail
+## 52. The session layer, in detail
+
+What was left of the old session (`createGame` in the old shell) once U1 and U3 had built `SettingsFor`, `ListSaves`,
+`DeleteSave` and `Autosave`: taking back an answer, the steps a save's card counts, and the black box's `saves` and
+`delete`, so the d6 gate case `saves-listing` passes whole. Built on `claude/kotlin-session-layer`.
+
+### What the oracle showed
+
+- **Autosave.** The old session wrote a run's own autosave, `<adventure>-<seed>-autosave`, after its start, after each
+  answer and after an undo, never after a load or a save, and a failed one only warned. U3 built it (section 46) with
+  one departure the UI keeps: the window autosaves after each answer, not at the start. The black box now autosaves as
+  the old session did, after each start (a restart too) and each answer (each id of an `act`), and an autosave that
+  fails leaves the run playing; the corpus cannot tell the start's apart, since no case lists the saves before its
+  first answer.
+- **Listing.** The old `listSaves` gave every save of every adventure, each with its kind (an autosave when its file
+  ends `-<seed>-autosave`), adventure, steps (the log's length: the start and each answer) and whether it ended, read
+  from the save's details or else from the save itself; the black box's recorder listed them with the name only for a
+  manual save of the adventure played and sorted by each entry's JSON text. The steps were missing here: a card
+  (section 46) now counts them (`SaveCard.steps`, optional: a card written before has none).
+- **Deleting.** The old `deleteSave` removed the file and its records, so loading it again was "There is no save",
+  `noSuchSave`. `DeleteSave` was already so (section 46).
+- **`settingsFor`** returned the system's settings, opening the adventure early only to be quicker: U1's
+  `SettingsFor`. Nothing to add.
+- **Undo** (the old session's `undo`, `canTakeBack` and `undoAllowed`). Refused with "There is no choice to undo."
+  while only the start is logged, and with "This difficulty doesn't allow undoing a choice." unless one of two holds:
+  the run's start, its settings resolved with their defaults, chose an option marked `undo` (D&D's Story); or both the
+  decision waiting now and the one the last answer answered are `revisable` (D&D marks its choice of character, its
+  sheet, and the old step-by-step builder's steps while no character exists). It tells the log again without its last
+  entry, so the dice stand where they did and the same answer rolls the same again; it does not look at whether the
+  story ended, so under Story the answer that ended it is taken back too. After a load the whole log is there, so undo
+  works as before it. `oracle/undo.ts` and `oracle/undo-load.ts` (scratchpad of this slice) played the shipped goblin
+  ambush from `bot-0` through the old session: ten walks and a save made inside the sheet, loaded and taken back
+  (`undo.out`, `undo-load.out`); `UndoOnDndTest` writes each out.
+
+### The API
+
+```kotlin
+// kernel.decision
+data class Decision<F, R>(…, val revisable: Boolean)        // invoke(…, revisable = false)
+// kernel.system
+class SystemSetting(id, label, options, default, forgiving: Set<Option.Id> = emptySet()) {
+    fun forgives(chosen: Option.Id?): Boolean                 // resolve(chosen) in forgiving
+}
+// application.port.input.play
+interface UndoAnswer { operator fun invoke(session: Session): Undone }
+sealed interface Undone {
+    data class Back(val session: Session) : Undone
+    data class Refused(val reason: Reason) : Undone
+    enum class Reason(val said: String) { NothingToUndo, NotAllowed }
+}
+interface Session { val undoable: Boolean; fun undone(): Undone }   // defaults: false, NothingToUndo
+// application.port.input.save
+data class SaveCard(…, val steps: Int? = null)               // the start and each answer; none on an older card
+// adapters/input/blackbox
+class BlackBox(startRun, answerDecision, saveRun, loadRun, autosave, listSaves, deleteSave)
+data class KeptSave(kind, name: String?, adventure, steps, ended)
+data class Played.Shown(screen, refused, saves: List<KeptSave>? = null)  // Played.Owed is gone
+```
+
+`UndoAnswerService` is an object, as `AnswerDecisionService` is: the session knows its run. `BoundSession.undone()`
+folds the log without its last entry and tells the lines of the entry now last, as `replayed()` does, so a session
+answered and taken back equals the session it was before. The save adapter writes a waiting decision's `revisable`
+only when true and reads it as false when it is missing or false, so every save before this slice, and every golden
+save, is written byte for byte as it was. D&D's Story is forgiving, and its choice of character and its sheet are
+revisable; the old step-by-step builder (the hidden `create` option) is not played in Kotlin, so nothing else is
+marked. `SaveCards` writes `steps` after `ended` and reads a card without it as counting none; a count below 1, not
+whole or not a number makes the card unreadable.
+
+The black box lists through `ListSaves`: each save as a `KeptSave`, the name only for a manual save of the adventure
+played, sorted by the text of its entry as the contract writes it (`{"kind":…,"name":…,"adventure":…,"steps":…,
+"ended":…}`, its texts quoted and escaped as JSON escapes a quote, a backslash and a control character), so by kind,
+then name, then adventure, then the steps' digits (10 before 9). A save with no card, or a card with no steps, or a
+damaged one, stops the listing with words of its own: the corpus has none, and the old game, which read the save
+itself for what its details lacked, has no counterpart here without replaying it. `delete` looks for the adventure's
+save of that name among those `ListSaves` gives, a damaged one too, and refuses one not there as `noSuchSave`, as the
+old recorder did (it looked the save up first and refused "There is no save"); one there it deletes through
+`DeleteSave`: deleted, the run is shown as it stands; one the saves could not delete stops the command with what they
+said.
+
+### Decisions
+
+- **`Session.undoable` and `undone()` have defaults** (false, and `NothingToUndo`), as `tally` has, because the UI's
+  test fakes implement `Session` and `reroll-adapters/input/ui-compose` is being rewritten by the restyle slice and was
+  not to be touched here. A session that keeps no log to go back over takes nothing back. Once the restyle lands, the
+  defaults can go and each fake say what it means.
+- **`steps` is optional on the card**, so a card written before this slice still reads, with its time, scene and hero.
+- **The black box autosaves at the start** as the old session did; the window does not (U3's departure, kept). Neither
+  is visible in the corpus.
+- **A save of another adventure whose id begins with the played one's** was named in the old listing (its path began
+  `saves/<adventure>-`); here a name is listed only for the played adventure's own folder. No case has one.
+- **Deleting a save that is not there** is `Gone` through `DeleteSave`, which the window's saves screen calls only on
+  a save it lists; the black box looks first and refuses it as `noSuchSave`, as the old recorder did (the validator's
+  oracle, `voracle/del.out`). No case has one.
+- **Save format.** No break: `revisable` is written only when true, `steps` is an optional field of the card file,
+  and every save written before reads and is taken up as it was. A save written before and waiting on D&D's sheet
+  holds that sheet unmarked, as it was asked, so it is not gone back over from there (`UndoOnDndTest`); the sheet's
+  next steps are marked, and Story undoes as before. Marking it on load would ask the rules again what the log
+  holds, which a log never does; nobody plays the Kotlin game yet (the owner's waiver, 2026-12-08).
+
+### Black-box results
+
+- d6 `goblin-ambush/saves-listing` (gate) passes whole, all ten steps: the two saves and the autosave listed after
+  the answer (steps 1, 2 and 2), the first deleted, the list again, the first refused as `noSuchSave`, the second
+  taken up and played to its ending. `BlackBoxCorpusTest` compares it as recorded.
+- Every d6 case of milestone A and the `restart` case still pass; every D&D case compares as before
+  (`DndBlackBoxCorpusTest`), autosaving after each answer (its time 5.3 s before, 7.6 s after, on this Mac).
+- No case holds an undo: `blackbox/1` has no command for it. The D&D gate cases wait on what they waited on (rests and
+  scene actions, S10; the haunted house), none on the session layer.
+
+### Tests
+
+- `kernel`: `SystemSettingTest` (forgiving options resolved over the default, refused when not an option, copied),
+  `DecisionTest` (revisable only when asked), `DecisionEqualityTest` (a revisable decision differs).
+- `adapters/output/save-json`: `RevisableDecisionTest` (6: written only when true, read back, false and missing read
+  as false, words refused where they stand), `SaveCardsTest` (the steps written after `ended`, one step read, null
+  read as none, six texts that are no card).
+- `application/usecase`: `UndoAnswerTest` (9) and `UndoAnswerForgivenTest` (7) over a new test system, heraldry at the
+  lists (an oath sworn once and for all, a crest and a motto that can be gone back over, the heralds' mercy lenient or
+  strict, and a pageant that never forgives, so one forgiving setting is enough): every edge of the two rules, the default and an unknown choice, the same die rolled again, walking back to
+  the start, after the ending, after a load, and the lines told again, each refusal's words; `SaveCardTest` (the steps of a save and an
+  autosave).
+- `adapters/input/blackbox`: `ListingTest` (10, a quote, a backslash and a control character among the names), `DeletingTest` (6: a save not
+  kept, or kept for another adventure, refused as `noSuchSave`; a damaged one deleted), `AutosavingTest` (6).
+- `app/headless`: `UndoOnDndTest` (10: the oracle's walks, the save loaded from files, and a save written before), `BlackBoxCorpusTest`'s
+  `saves-listing` played whole.
+
+Mutation pass (one mutant at a time, each module's tests): 15 mutants, all killed (two added in the fix round: every
+setting made to forgive where one is enough, and a delete that does not look first): undo allowed at the start; the
+last answer's decision or the waiting one not checked for `revisable`; the forgiving rule alone; a forgiving setting
+read without its default; the card's steps one too many and a count of 0 read; `revisable` always written; a listed
+name kept for an autosave; the listing unsorted; no autosave in the black box; and D&D's choice of character, its
+sheet and Story each left unmarked.
+
+### For the D&D track
+
+- A D&D decision that is a step of making something, to be gone back over, is asked `revisable = true`; a forgiving
+  setting option names itself in `forgiving`.
+
+## 53. S10, rests, scene actions and `sceneEntered`, in detail
 
 What a rule system offers between a scene's choices, and what it tells of a scene entered. Built on
 `claude/kotlin-rests`. The D&D half (the rests, the camp's gear, attunement) is in `dnd-slices.md`'s "S10 in

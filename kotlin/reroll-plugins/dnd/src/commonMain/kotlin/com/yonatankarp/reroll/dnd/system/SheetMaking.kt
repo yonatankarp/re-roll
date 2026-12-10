@@ -218,10 +218,10 @@ fun Background.increases(): List<Map<Ability, Int>> =
 fun Rulebook.recommendedPicks(sheet: Sheet): Sheet =
     completed(sheet.draft().copy(picks = emptyMap(), originPicks = emptyMap()), sheet.method, sheet.at)
 
-/** The decision the sheet waits on. */
+/** The decision the sheet waits on, a step that can be gone back over. */
 private fun Rulebook.asking(sheet: Sheet): Made {
     val asked = MakeHero(sheet, changes(sheet))
-    return SystemResult(next = listOf(Next.Ask(Decision(SHEET, ActorId.PLAYER, "Make your hero.", asked.options, asked))))
+    return SystemResult(next = listOf(Next.Ask(Decision(SHEET, ActorId.PLAYER, "Make your hero.", asked.options, asked, revisable = true))))
 }
 
 /** The player's character as the sheet makes it, with its starting gear and tools, at its maximum Hit Points. */

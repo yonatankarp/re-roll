@@ -14,7 +14,8 @@ private fun whoGoesFirst(
     prompt: String = "Who goes first?",
     options: List<Option> = listOf(FIRST, LAST),
     resume: Turn = Turn(1),
-) = Decision(id, actor, prompt, options, resume)
+    revisable: Boolean = false,
+) = Decision(id, actor, prompt, options, resume, revisable)
 
 class DecisionEqualityTest {
     // Built twice from equal parts: a run waiting on one waits on the same as a run waiting on the other.
@@ -41,6 +42,7 @@ class DecisionEqualityTest {
             "the options the other way round" to whoGoesFirst(options = listOf(LAST, FIRST)),
             "an option fewer" to whoGoesFirst(options = listOf(FIRST)),
             "another round to settle" to whoGoesFirst(resume = Turn(2)),
+            "a step that can be gone back over" to whoGoesFirst(revisable = true),
         )
         val expected = others.mapValues { false }
 

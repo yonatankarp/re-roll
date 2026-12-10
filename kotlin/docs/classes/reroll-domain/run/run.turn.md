@@ -24,7 +24,9 @@ classDiagram
     }
     class `Pending.OfStory` {
         <<data>>
+        +actions: Set#lt;Option.Id#gt;
         +decision: Decision#lt;StoryFrame.ResolveChoice, Resume#lt;StoryFrame.ResolveChoice#gt;#gt;
+        +rests: Set#lt;Option.Id#gt;
     }
     class `Pending.OfSystem`~out F : SystemFrame, out R : Resume#lt;F#gt;~ {
         <<data>>
@@ -61,8 +63,11 @@ classDiagram
     }
     class `SystemRules`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
         +apply(effect: E) SystemResult#lt;V, F, R#gt;
+        +entered() SystemResult#lt;V, F, R#gt;
         +holds(predicate: P) Boolean
         +resolve(check: C, dice: Dice) Rules.Resolved#lt;SystemResult#lt;V, F, R#gt;#gt;
+        +rests() List#lt;RestOption#lt;E#gt;#gt;
+        +sceneActions() List#lt;SceneAction#lt;E#gt;#gt;
         +start(encounter: N, options: Encounter.Options) SystemResult#lt;V, F, R#gt;
     }
     class `Turn`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect, out V : SystemEvent~ {

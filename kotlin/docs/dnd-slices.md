@@ -3536,7 +3536,7 @@ Owed by later slices (from D23):
   `hasGearToChange`.
 
 **S10 in D&D: the rests offered, the camp's gear, and the smallest attunement.** Built on `claude/kotlin-rests` with the
-engine's S10 (`engine-slices.md`, section 52). Oracle: the old game's traces of seed `u8a` through the camp (the short
+engine's S10 (`engine-slices.md`, section 53). Oracle: the old game's traces of seed `u8a` through the camp (the short
 rest, the gear, attuning the Ring of Protection, done, finish), seed `s10f` (a short rest spending Hit Dice) and `s10f`
 with `rest:long`.
 - `DndSystem.rests` (`restsBetweenChoices`): none in a fight; otherwise "Short rest (1 hour)", small print "Spend Hit

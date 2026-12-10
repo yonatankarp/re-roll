@@ -452,7 +452,8 @@ class DndSystem(private val rulebook: Rulebook) :
         val player = state.actors[ActorId.PLAYER] ?: return null
         if (player.build == null) {
             val choice = ChooseCharacter(rulebook.pregens, if (rulebook.makesHeroes) rulebook.classes else emptyList())
-            return Decision(CHOOSE_CHARACTER, ActorId.PLAYER, "Choose your character.", choice.options, choice)
+            // A step that can be gone back over, so going back from making a hero returns here.
+            return Decision(CHOOSE_CHARACTER, ActorId.PLAYER, "Choose your character.", choice.options, choice, revisable = true)
         }
         val combat = state.combat ?: return null
         val actor = state.actors.getValue(combat.current)
@@ -659,6 +660,7 @@ class DndSystem(private val rulebook: Rulebook) :
             "Difficulty",
             Difficulty.entries.map { DIFFICULTY_OPTIONS.getValue(it) },
             DIFFICULTY_OPTIONS.getValue(Difficulty.Normal).id,
+            forgiving = setOf(DIFFICULTY_OPTIONS.getValue(Difficulty.Story).id),
         )
 
         /** What D&D is: its id and version, the SDK it plays, its outcomes, the kinds of content it reads and its settings. */

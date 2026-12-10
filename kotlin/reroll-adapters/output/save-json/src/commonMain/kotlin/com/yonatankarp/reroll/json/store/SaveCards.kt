@@ -13,7 +13,7 @@ import kotlin.time.Instant
 
 /**
  * A save's card written as a JSON object and read back: who kept it, when, the scene's title and painting, the hero
- * and whether the story had ended. What it does not show is left out; a field it does not know is passed over, so a
+ * whether the story had ended and the steps played. What it does not show is left out; a field it does not know is passed over, so a
  * card written later with more on it is still read.
  */
 internal object SaveCards {
@@ -25,6 +25,7 @@ internal object SaveCards {
             card.picture?.let { PICTURE to JsonPrimitive(it.value) },
             card.hero?.let { HERO to JsonPrimitive(it) },
             ENDED to JsonPrimitive(card.ended),
+            card.steps?.let { STEPS to JsonPrimitive(it) },
         ).toMap(),
     ).toString()
 
@@ -45,7 +46,11 @@ internal object SaveCards {
         val scene = fields.optional(SCENE) { it.takeIf(String::isNotBlank) } ?: return null
         val picture = fields.optional(PICTURE, PicturePath::parse) ?: return null
         val hero = fields.optional(HERO) { it.takeIf(String::isNotBlank) } ?: return null
-        return SaveCard(kind, savedAt, scene.value, picture.value, hero.value, ended)
+        val steps = when (fields[STEPS]) {
+            null, JsonNull -> null
+            else -> fields[STEPS].bare()?.toIntOrNull()?.takeIf { it >= 1 } ?: return null
+        }
+        return SaveCard(kind, savedAt, scene.value, picture.value, hero.value, ended, steps)
     }
 
     private fun kindOf(kind: SaveCard.Kind): String = when (kind) {
@@ -83,4 +88,5 @@ internal object SaveCards {
     const val PICTURE = "picture"
     const val HERO = "hero"
     const val ENDED = "ended"
+    const val STEPS = "steps"
 }

@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.application.port.input.play.Answered
 import com.yonatankarp.reroll.application.port.input.play.Replayed
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.application.port.input.play.Undone
 import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Creation
@@ -79,12 +80,7 @@ internal data class BoundSession<
 
     override val inputs: List<Input> get() = log.map { it.input }
 
-    override val pending: Decision<*, *>?
-        get() = when (waiting) {
-            null -> null
-            is Pending.OfStory -> waiting.decision
-            is Pending.OfSystem -> waiting.decision
-        }
+    override val pending: Decision<*, *>? get() = waiting.decision
 
     override val ended: EndReason? get() = state.story.ended
 
@@ -204,6 +200,31 @@ internal data class BoundSession<
         }
     }
 
+    override val undoable: Boolean get() = log.size > 1 && (forgiven || goneBackOver)
+
+    /** Whether the run started with a forgiving option for one of the system's settings, its default where none was chosen. */
+    private val forgiven: Boolean
+        get() = when (val start = log.first().input) {
+            is Input.Start -> game.settings.any { it.forgives(start.settings[it.id]) }
+            is Input.Answer -> false
+        }
+
+    /** Whether the decision waiting now, and the one the last answer answered, are both steps to go back over. */
+    private val goneBackOver: Boolean
+        get() = waiting.decision?.revisable == true &&
+            game.fold(log.dropLast(1))?.let { game.pending(it).decision?.revisable } == true
+
+    // The log told again without its last entry, so the dice stand where they stood and the same answer rolls the same.
+    override fun undone(): Undone {
+        if (log.size < 2) return Undone.Refused(Undone.Reason.NothingToUndo)
+        if (!undoable) return Undone.Refused(Undone.Reason.NotAllowed)
+        val kept = log.dropLast(1)
+        val state = checkNotNull(game.fold(kept)) { "A session's log begins with its start" }
+        return Undone.Back(
+            BoundSession(table, seed, kept, state, game.pending(state), table.lines(game.told(game.fold(kept.dropLast(1)), kept.last().events))),
+        )
+    }
+
     // A scene's choice is the story's, so only the system's own decisions get a suggestion.
     override fun suggested(dice: Dice): Option.Id? = when (waiting) {
         is Pending.OfSystem -> table.tactics?.tactical(waiting.decision, state.system, dice)
@@ -223,3 +244,11 @@ internal data class BoundSession<
 
     override fun saved(): SavedText = table.saves.write(game.save(adventure, seed, log))
 }
+
+/** The decision this waits on, none when nothing is waited on. */
+private val Pending<*, *>?.decision: Decision<*, *>?
+    get() = when (this) {
+        null -> null
+        is Pending.OfStory -> decision
+        is Pending.OfSystem -> decision
+    }

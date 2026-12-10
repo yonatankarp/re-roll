@@ -1,6 +1,5 @@
 package com.yonatankarp.reroll.headless
 
-import com.yonatankarp.reroll.blackbox.Played
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -60,14 +59,13 @@ class BlackBoxCorpusTest {
         assertEquals(expected, actual)
     }
 
-    // Steps 5 to 7 list the saves, delete the first and list them again, which the session layer owes. The first save
-    // is still there, so step 8 takes it up where the old game found none: the run where it was saved, as step 2
-    // showed it. Steps 9 and 10 are as recorded.
+    // Two saves, the list with the autosave beside them, the first deleted and the list again, then the first refused
+    // as gone and the second taken up.
     @Test
-    fun `a goblin ambush saved twice shows the recorded screens but where listing and deleting saves are owed`() {
+    fun `a goblin ambush saved twice lists deletes and loads its saves as recorded`() {
         // Given
         val case = Case.of("d6", "goblin-ambush", "saves-listing")
-        val expected = case.shown.take(4) + case.commands.subList(4, 7).map(Played::Owed) + case.shown[1] + case.shown.drop(8)
+        val expected = case.shown
 
         // When
         val actual = case.played()

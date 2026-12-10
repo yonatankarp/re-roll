@@ -17,9 +17,19 @@ classDiagram
         +holds(predicate: Predicate, state: State)* Boolean
         +nextDecision(state: State) Decision#lt;OwnFrame, OwnResume#gt;?
         +resolveCheck(asked: AnyCheck, state: State, dice: Dice) CheckResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
+        +rests(state: State) List#lt;RestOption#lt;Effect#gt;#gt;
         +runFrame(frame: OwnFrame, state: State, dice: Dice)* SystemResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
+        +sceneActions(state: State) List#lt;SceneAction#lt;Effect#gt;#gt;
+        +sceneEntered(state: State) List#lt;OwnEvent#gt;
         +startEncounter(encounter: AnyEncounter, options: Encounter.Options, state: State, dice: Dice)* SystemResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
         +tactical(decision: Decision#lt;OwnFrame, OwnResume#gt;, state: State, dice: Dice) Option.Id?
+    }
+    class `RestOption`~out E : SystemEffect~ {
+        +PREFIX: String$
+        +detail: String?
+        +effect: E
+        +offered: Option
+        +option: Option
     }
     class `RunSetup` {
         +dice: Dice
@@ -36,6 +46,11 @@ classDiagram
         <<enum>>
         Player
         Companion
+    }
+    class `SceneAction`~out E : SystemEffect~ {
+        +effect: E
+        +needsRest: Boolean
+        +option: Option
     }
     class `SystemDefinition` {
         +contentKinds: Map#lt;String, ContentKind#gt;
@@ -58,6 +73,8 @@ classDiagram
     class `SystemSetting` {
         value Id(value: String)
         +default: Option.Id
+        +forgives(chosen: Option.Id?) Boolean
+        +forgiving: Set#lt;Option.Id#gt;
         +id: SystemSetting.Id
         +label: String
         +options: List#lt;Option#gt;

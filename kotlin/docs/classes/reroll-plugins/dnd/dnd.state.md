@@ -61,6 +61,7 @@ classDiagram
     }
     class `Actor` {
         value Exhaustion(levels: Int)
+        +attuned: List#lt;ContentId#gt;
         +budget: Actor.Budget
         +build: CharacterBuild?
         +cannotHeal: Boolean
@@ -290,6 +291,7 @@ classDiagram
     }
     class `DndEvent.GearChanged` {
         +actor: ActorId
+        +attuned: List#lt;ContentId#gt;
         +stowed: List#lt;ContentId#gt;
     }
     class `DndEvent.GoldSpent` {

@@ -214,4 +214,41 @@ class SaveCardTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    // As the saves list counts them: the start is a step, then each answer.
+    @Test
+    fun `a save of a run just started counts its start as its one step`() {
+        // Given
+        val expected = 1
+
+        // When
+        val actual = savedCardOf(onTheRoad)?.steps
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save counts the start and each answer as the steps played`() {
+        // Given
+        val expected = 2
+
+        // When
+        val actual = savedCardOf(onTheRoad.answering("1"))?.steps
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an autosave counts the steps played as a save does`() {
+        // Given
+        val expected = 2
+
+        // When
+        val actual = autosavedCardOf(onTheRoad.answering("1"))?.steps
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
