@@ -39,7 +39,7 @@ class CharacterClass(
     primaryAbilities: List<Ability>,
     tools: List<ContentId>,
 ) {
-    private val primaryAbilities: List<Ability> = primaryAbilities.toList()
+    val primaryAbilities: List<Ability> = primaryAbilities.toList()
 
     /** The tools, by their content, a character of the class starts with, as a Rogue's Thieves' Tools. */
     val tools: List<ContentId> = tools.toList()

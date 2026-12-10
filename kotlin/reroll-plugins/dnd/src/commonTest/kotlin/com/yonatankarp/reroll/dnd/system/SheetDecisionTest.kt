@@ -100,7 +100,7 @@ class SheetDecisionTest {
             Option(Option.Id("method:pointBuy"), "Buy the scores with points"),
             Option(Option.Id("scores:str=15,dex=8,con=14,int=10,wis=13,cha=12"), "Scores: STR 15, DEX 8, CON 14, INT 10, WIS 13, CHA 12"),
             Option(Option.Id("increase:dex:2,int:1"), "+2 DEX, +1 INT"),
-            Option(Option.Id("pick:skills=athletics|perception|insight|persuasion"), "Take Athletics, Perception, Insight, Persuasion"),
+            Option(Option.Id("pick:skills=perception|insight|persuasion|athletics"), "Take Perception, Insight, Persuasion, Athletics"),
         )
         val shown = expected.map { it.id }
 
@@ -134,7 +134,7 @@ class SheetDecisionTest {
         val expected = theSheetAfter(readyHero(ROGUE))
 
         // When
-        val actual = theSheetAfter(readyHero(ROGUE), "pick:expertise=insight|acrobatics")
+        val actual = theSheetAfter(readyHero(ROGUE), "pick:expertise=acrobatics|insight")
 
         // Then
         assertNotEquals(expected, actual)

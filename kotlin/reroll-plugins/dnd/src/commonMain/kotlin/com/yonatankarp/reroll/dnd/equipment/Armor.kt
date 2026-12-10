@@ -9,8 +9,8 @@ import com.yonatankarp.reroll.dnd.ability.Ability
  */
 class Armor(
     val type: Type,
-    private val base: Int,
-    private val dexterity: Dexterity,
+    val base: Int,
+    val dexterity: Dexterity,
     val hampersStealth: Boolean,
     private val strength: Ability.Score? = null,
 ) {
@@ -41,7 +41,7 @@ class Armor(
         }
 
         /** All of it up to [max], as medium armour's +2; a penalty in full. */
-        class AddedUpTo(private val max: Int) : Dexterity {
+        class AddedUpTo(val max: Int) : Dexterity {
             init {
                 require(max >= 0) { "Armour lets in a Dexterity modifier of at least 0, not $max" }
             }

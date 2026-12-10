@@ -1,0 +1,210 @@
+package com.yonatankarp.reroll.headless
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// A hero built on the sheet from seed u8b, an elf wizard, as its views were recorded: each part of the sheet the player
+// is walked through shows what the recorded view of it shows, field by field, but for what this sheet shows otherwise,
+// each set aside for its reason: the part looked at offers no way to itself; a hero goes by its species and class until
+// heroes are named (S8); a tool is named by its own entry; the review's skills are skills alone; the origin's picks are
+// keyed by the species and its feats; and more spells are learned for the story only.
+class RecordedHeroBuiltTest {
+    private fun shownAfter(answers: Int) = comparable(u8b.sessions[answers].creation.recorded())
+
+    private fun recordedAt(name: String) = comparable(corrected(recordedView(name).at("creation")))
+
+    @Test
+    fun `the species part of the sheet is shown as recorded as the building begins`() {
+        // Given
+        val expected = recordedAt("creation-species")
+
+        // When
+        val actual = shownAfter(answers = 1)
+
+        // Then
+        assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
+    }
+
+    @Test
+    fun `the class part of the sheet is shown as recorded once the elf is chosen`() {
+        // Given
+        val expected = recordedAt("creation-class")
+
+        // When
+        val actual = shownAfter(answers = 3)
+
+        // Then
+        assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
+    }
+
+    @Test
+    fun `the background part of the sheet is shown as recorded`() {
+        // Given
+        val expected = recordedAt("creation-background")
+
+        // When
+        val actual = shownAfter(answers = 5)
+
+        // Then
+        assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
+    }
+
+    @Test
+    fun `the abilities part of the sheet is shown as recorded`() {
+        // Given
+        val expected = recordedAt("creation-abilities")
+
+        // When
+        val actual = shownAfter(answers = 6)
+
+        // Then
+        assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
+    }
+
+    @Test
+    fun `the skills and spells part of the sheet is shown as recorded`() {
+        // Given
+        val actual = shownAfter(answers = 7)
+        val expected = asShownForTheStory(originKeyed(recordedAt("creation-skills")), actual)
+
+        // When
+
+        // Then
+        assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
+    }
+
+    @Test
+    fun `the spells folded for the story only here that the old game played are the ones the rules here don't cast (D30d)`() {
+        // Given
+        val shown = shownAfter(answers = 7)
+        val expected = listOf(
+            "Acid Splash", "Dancing Lights", "Light", "Minor Illusion", "True Strike", "Burning Hands", "Charm Person", "Chromatic Orb", "Color Spray",
+            "Comprehend Languages", "Detect Magic", "Disguise Self", "Expeditious Retreat", "False Life", "Floating Disk",
+            "Fog Cloud", "Grease", "Ice Knife", "Identify", "Jump", "Longstrider", "Protection from Evil and Good",
+            "Silent Image", "Thunderwave", "Unseen Servant",
+        )
+
+        // When
+        val actual = foldedHere(originKeyed(recordedAt("creation-skills")), shown).flatten().map { it.at("label").text() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the name part of the sheet is shown as recorded`() {
+        // Given
+        val expected = recordedAt("creation-name")
+
+        // When
+        val actual = shownAfter(answers = 8)
+
+        // Then
+        assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
+    }
+
+    @Test
+    fun `the review of the sheet is shown as recorded`() {
+        // Given
+        val expected = recordedAt("creation-review")
+
+        // When
+        val actual = shownAfter(answers = 9)
+
+        // Then
+        assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
+    }
+
+    @Test
+    fun `every pick not taken answers with a change the sheet offers`() {
+        // Given
+        val skills = u8b.sessions[7]
+        val expected = emptyList<String>()
+
+        // When
+        val actual = skills.creation?.groups.orEmpty().flatMap { it.choices }.filterNot { it.selected }
+            .map { it.option }.filterNot { option -> skills.pending?.options.orEmpty().any { it.id == option } }
+            .map { it.value }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    /** [creation] without what the sheet shows otherwise than recorded on both sides: its own part's way back and the hero's name. */
+    private fun comparable(creation: Any?): Any? {
+        // The part looked at offers no way to itself.
+        val steps = relabelled(creation, "steps") { step ->
+            if (step.at("status").text() == CURRENT) relabelled(step, "answer") { null } else step
+        }
+        // A hero goes by its species and class until heroes are named (S8).
+        val unnamed = relabelled(relabelled(steps, "hero") { hero -> relabelled(hero, "title") { null } }, "review") { row ->
+            if (row.at("label").text() == NAME) relabelled(row, "value") { null } else row
+        }
+        // A tool is named by its own entry, with the entry's curly apostrophe.
+        return relabelled(unnamed, "groups") { group ->
+            relabelled(group, "choices") { choice ->
+                relabelled(choice, "detail") { detail ->
+                    detail?.text()?.lines()?.joinToString("\n") { if (it.startsWith(TOOL)) it.replace('\u2019', '\'') else it }
+                }
+            }
+        }
+    }
+
+    /** The recorded [creation] as the rules here would show it: the review's skills without the spell ability it counted as one. */
+    private fun corrected(creation: Any?): Any? = relabelled(creation, "review") { row ->
+        if (row.at("label").text() == SKILLS) relabelled(row, "value") { it.text().removeSuffix(SPELL_ABILITY) } else row
+    }
+
+    /** The recorded [creation] with each origin pick answering under the slot it is keyed by here. */
+    private fun originKeyed(creation: Any?): Any? = relabelled(creation, "groups") { group ->
+        relabelled(group, "choices") { choice ->
+            relabelled(choice, "option") { option ->
+                ORIGIN_SLOTS.entries.fold(option.text()) { id, (recorded, here) -> id.replace("pick:$recorded=", "pick:$here=") }
+            }
+        }
+    }
+
+    /**
+     * The recorded [creation] with each choice [shown] folds for the story only moved from its group to the story group
+     * after it, marked so, since more spells are learned for the story only here (D30d). They come first there, in their
+     * order, as the rules here offer the spells that act before those only told of.
+     */
+    private fun asShownForTheStory(creation: Any?, shown: Any?): Any? {
+        val groups = creation.at("groups").items()
+        val moved = foldedHere(creation, shown)
+        val kept = groups.mapIndexed { index, group ->
+            val choices = group.at("choices").items()
+            if (group.at("title").text() == STORY_GROUP) {
+                val marked = moved[index - 1].map { choice -> relabelled(choice, "label") { "${it.text()}$STORY_ONLY" } }
+                replaced(group, "choices", marked + choices)
+            } else {
+                replaced(group, "choices", choices - moved[index].toSet())
+            }
+        }
+        return replaced(creation, "groups", kept)
+    }
+
+    /** For each group of the recorded [creation], the choices it shows to play that [shown] folds for the story only. */
+    private fun foldedHere(creation: Any?, shown: Any?): List<List<Any?>> {
+        val storyOnly = shown.at("groups").items().filter { it.at("title").text() == STORY_GROUP }
+            .flatMap { it.at("choices").items() }.map { it.at("option").text() }.toSet()
+        return creation.at("groups").items().map { group ->
+            group.at("choices").items().filter { it.at("option").text() in storyOnly && group.at("title").text() != STORY_GROUP }
+        }
+    }
+
+    private companion object {
+        const val CURRENT = "Current"
+        const val NAME = "Name"
+        const val SKILLS = "Skills"
+        const val TOOL = "Tool: "
+        const val SPELL_ABILITY = ", Wis"
+        const val STORY_GROUP = "More, for the story only"
+        const val STORY_ONLY = " (story only)"
+
+        /** The old game's slot for each origin pick, by the slot it is keyed by here. */
+        val ORIGIN_SLOTS = mapOf(
+            "species-elven-lineage" to "elf-lineage", "species-keen-senses" to "elf-skills", "species-spellcasting" to "elf-spellcasting",
+        )
+    }
+}

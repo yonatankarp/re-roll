@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.view
 
+import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -62,3 +63,9 @@ fun DndState.withHollis(
     )
     return DndState(actors.values.map { if (it.id == ActorId.PLAYER) changed else it }, gold, difficulty, combat)
 }
+
+/** [this] sheet as it is seen at a glance: its titles, the figures kept in view and its tags, without its sections. */
+fun Sheet.atAGlance(): Sheet = Sheet(actor, title, subtitle, summary, tags)
+
+/** [this] party's sheets each as seen at a glance. */
+fun List<Sheet>.atAGlance(): List<Sheet> = map { it.atAGlance() }

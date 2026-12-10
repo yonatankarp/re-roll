@@ -4288,7 +4288,7 @@ Deviations (D26b as built, the one-sheet creation and point buy, in worktree re-
 - The sheet reaches D26a2's one-casting-ability difference from the player's own choice (`pick:tiefling-spellcasting=cha`
   for a tiefling wizard); the spell ability follow-up below plays it as the TS does.
 - `SPELL_ORDER` and `FEAT_ORDER` keep only the played names, in TS's order (a later slice adding a spell or feat adds
-  its name where TS lists it); `SPECIES_FOR` only the played classes'.
+  its name where TS lists it); `SPECIES_FOR` only the played classes'. Since D29e all three are the old game's in full.
 - Names: `name:` and the name step's text, `HERO_NAMES` and `heroName` are S8's (`Actor` has no name). Labels use
   content ids where TS uses names (class, species, background); the content adapter brings names.
 - Model added: `Species.id`, `Background.id` (options name them), `Feat.teachesSpells` (TS matches the slug
@@ -5413,6 +5413,110 @@ Owed by later slices (from D29d1):
   once a feature first turns a death save's d20 into another.
 - D30: build `DndView(rulebook, words)` in the table callback, `ContentWords` answered from the run's content; the
   pregen's `hero` is read (`PregenFile` tells it as not played today). Check the D&D black-box cases' option order.
+
+**D29e (U10a). DndView's live moments: the treasure card, the stall, the rolls, a level's picks, the ways in and each
+sheet's sections.** Done on `claude/kotlin-u10-view`, for U10 (`ui-slices.md`, "U10a in detail"). `DndView` now answers
+`card` (`card/Cards`), `shop` (`shop/Stalls`), `roll` (`roll/Rolls`), `creation` for the ways in (`creation/WaysIn`) and a
+level's choice (`creation/Creations`, `creation/PickCards`), and each sheet's `sections` (`sheet/Sections`,
+`sheet/EquipmentRows`). Proved against the recorded `testing/dnd-views/goblin-ambush` views from live sessions of seeds
+u8a and u8b (`RecordedMomentsTest`, `RecordedHeroBuiltTest`, `RecordedMomentsAwaitedTest` in `reroll-app/headless`).
+
+Model and words added:
+- `ContentWords` gained `inPlay` (`words/InPlay`: In play, Partly in play, Text only), `size`, `weight` and `casting`
+  (school, casting time, range); `LibraryWords` answers them from the run's library. A feat is in play as its granted
+  features are: in full when each is, partly when any plays or it asks choices or raises a score of its own
+  (`FeatEntry.ownRules`), else text only.
+- dnd-files reads, beside what it already told as not played: a feature's `automation`, a species' `size` and text, a
+  feat's text and `ownRules`, a spell's `school`, `castingTime` and `range`, an item's `weightLb` (`writtenText`,
+  `writtenNumber`). The not-played findings are unchanged (`EntryFactsTest`).
+- Plugin publics the view reads: `Weapon.baseDamage` (`BaseDamage.Rolled`, `Flat`), `Armor.base` and `dexterity`
+  (`AddedUpTo.max`), `spellModifier`, `atHand`, `Actor.spellAbility`, `saveBonus`, `checkBonus`, `walkingSpeed`,
+  `changes` (changing gear), `SpellSlots.counts`, `CharacterBuild.armorTraining` and `learnedSpells`,
+  `CharacterClass.primaryAbilities`, `recommendedSpecies`. `SPECIES_FOR` now lists every class's suggested species (a
+  ready hero of a class not played before shows the species its pictures do).
+
+Settled:
+- Step-back answers: `MakeHero` offers `at:<section>` for every part but the one looked at, so a step's own `at:` is not
+  offered (the old sheet offered it and did nothing).
+- Drink at full health: outside a fight, drinking is a scene's effect (S10) and never offered as `drink:<potion>`, and
+  `Actor.drinks` leaves out a creature at full health. So the player's potion row always carries the `drink:` answer,
+  hinted "Already at full health" at full Hit Points and "Drink between choices, or on your turn in a fight" otherwise,
+  and the session draws it offered only when the decision offers it, which today it never does; a companion's potion
+  carries no answer (`DrinkRowTest`).
+- The party while a hero is made: none, as `Sheets.of` gives no sheet without a build.
+
+Deviations:
+- A companion shows as `companion-N` in sheets and rolls until actors carry names (S8). The recorded comparisons map
+  companion-1 to 3 to Tobin, Bram and Oren; an ignored test waits for S8.
+- A ready hero is labelled by species and class: hero names are S8's. Its comparison leaves the label out.
+- Kotlin marks " (story only)" on every spell it does not cast (D30d), more than the old game did, and its story spells
+  roll nothing and say nothing of a higher slot. The comparisons set aside each spell row whose shown detail rolls
+  nothing where the recorded one differs; this hides any other difference on those rows.
+- The companions' camp sheets compare since D30m (a variant's Fighting Style feat) landed, set aside as their fight
+  sheets are (Alert, Lay On Hands twice, Oren's carrying), and for Paladin's Smite's free Divine Smite (D35), Turn
+  Undead (D41), Fire's Burn (D44) and the ranger's free Hunter's Mark (D30j4 part 3b). A feature used in more than one
+  way is listed under Attacks and actions by each way's name, "Channel Divinity (Divine Spark, Radiant)", as the old
+  sheet did; before, each row bore the feature's name alone.
+- The story-only set-aside is locked to the six rows it hides today (`RecordedMomentsTest`): Tobin's Divine Smite,
+  Bram's Bane, Oren's Jump, Longstrider and Hunter's Mark in the fight, and Corin's Burning Hands at the camp; and the
+  companions' five again at the camp.
+- Rows not played here, left out of the comparisons by name (each an `Unplayed` entry, checked to name exactly its own
+  recorded rows, so none hides more): Alert's Initiative Swap under Attacks and actions (the hero's, Bram's and
+  Oren's), Lay On Hands (listed twice, word for word, on Tobin's old sheet; among the first turn's class features
+  still to come, D30j4), Oren's Giant Ancestry (Fire's Burn, a species trait, D44); Hunter's Mark and its
+  concentration tag (D30j4 part 3b, the free cast); Powerful Build's carrying (D45); Read Spell Scroll, Attunement and
+  the Ring of Protection (D36); Bram's Guidance under Companions' help (S10). The camp's Shortbow row stays, and only
+  whether its Stow is offered is set aside, since the camp offers no change of gear here (S10).
+- A weapon's summary leaves out the properties not played (Heavy, Loading); gear and tools have an empty summary (no
+  category is modelled); a subclass, mastery or variant pick card has no detail.
+- The stall knows no party discount. Carrying ignores the Bag of Holding and Powerful Build: Oren's recorded row,
+  "72 of 240 lb", counts Powerful Build, which this capacity does not, and the "Over capacity: Speed 5 feet" note
+  goes with the plain capacity. Both belong to D45 (carrying and encumbrance).
+
+Blocked, each an ignored test naming its cause:
+- `short-rest`, `sheet-changing-gear`, `camp-after-the-rest` and the hero's camp sheet in full: S10 and D36.
+- `rolls.json`'s input count: the five camp inputs S10 owns; the first 13 lists are compared, the camp rest's left out.
+
+The hero sheet as a step of making a hero (`creation/HeroSheets`, `OriginGroups`, `PickGroups`, `Pitches`): the parts
+along the top, each part's cards or chips, the steppers, the hero card from the hero the sheet makes (`made`, folded into
+the run for its Armor Class and Speed), the review and the way on. All seven u8b parts compare (`RecordedHeroBuiltTest`),
+set aside as follows, and a pick's answer is checked to be one the sheet offers:
+- The part looked at offers no way to itself (as settled above); a chosen card or chip carries the change as it stands,
+  which the sheet does not offer (the UI's chips are not pressable when chosen).
+- The hero's title and the review's Name go by species and class until heroes are named (S8).
+- Origin picks are keyed by the species' or feat's own slot (`elf-lineage` for the old `species-elven-lineage`,
+  `elf-skills` for `species-keen-senses`, `elf-spellcasting` for `species-spellcasting`); the test maps the recorded
+  keys and compares every pick's answer, class and origin, by id and in order.
+- More spells fold away for the story only (D30d): the test moves the recorded choices folded here into the story
+  group after their own, first there, as the rules offer the spells that act before those only told of
+  (`actingFirst`), and locks which they are (five of the u8b wizard's cantrips and twenty of its spells).
+- A background's tool is named by its entry ("Calligrapher’s Supplies", as the hero card's gear), not the old file's
+  plain words.
+- The review's Skills list skills only: the old one counted an elf's spellcasting ability ("Wis") as a skill, a
+  class's variant chosen (the Cleric's Protector, the Druid's Magician) and each Expertise again (the Rogue's "Stealth,
+  Stealth"). The variants stay out of "Spells & picks" too, as in the old review. `ReadyHeroesTest` compares every
+  other row of each class's ready hero with the old game's.
+
+Rules changed with it: `SPELL_ORDER` and `FEAT_ORDER` are now the old game's full orders, not only the names played when
+D26 landed, since the recommended cantrips and spells of the u8b wizard differed (Acid Splash and Mage Armor for Shocking
+Grasp and Thunderwave). A recommended spell is one that acts first, then by `SPELL_ORDER`, as the old game ranked them:
+a ready Warlock learned Mage Hand, which is only told of, for Minor Illusion. `ReadyHeroesTest` checks all twelve
+classes' spells and picks against the old game's. A pick on the sheet now drops the oldest one taken and comes last,
+as the old sheet did (`swaps` in `SheetMaking`, and every chip's answer in `PickGroups`, a taken one's too), where a
+new pick took the place of the first one taken, so after the first press only one pick could ever change; this holds
+for origin slots too (Skilled has three). The sheet's options shrink with it (a ready rogue's review offers 61, not
+94).
+
+Saves (the owner's waiver for the Kotlin app before its first release): a `makeHero` resume stores the sheet's whole
+list of changes, which this changes, and the every-kind fixtures' hero being made takes the last pick the sheet offers,
+now another. No record's shape changes. Both golden saves, `every-dnd-kind.json` and
+`every-dnd-kind-as-first-saved.json`, are written anew for it, since the fixtures they are compared with build that
+hero from today's sheet; only the sheet's values differ, the hero's picks in its frames and state and the resume's
+changes. The first golden save keeps its old shape: its two AimArea squares still hold `catches` (`"goblin"` and
+`""`), the last test of a resume's "names none" path, while today's save writes `caught`. `SPECIES_FOR` lists all twelve classes; the ways-in comparison confirms the ready Barbarian as a
+Goliath and the Bard as a Tiefling, which settles U10b's black-box finding of both shown as Dragonborn. Plugin publics
+added for it: `made`, `recommendedPicks`, `firstClass`, `recommendedBackground`, `recommendedIncrease`,
+`Background.increases`, `Sheet.offers` and `originOffers`, `ArmorTraining.types`, `WeaponTraining.categories`.
 
 **D30. Headless: the smart bot plays `goblin-ambush` under D&D. MILESTONE B.** Size S (if everything before holds).
 Depends: engine E9 to E16 (registry, run, turn loop, saves, YAML adapters, headless driver), the D&D content

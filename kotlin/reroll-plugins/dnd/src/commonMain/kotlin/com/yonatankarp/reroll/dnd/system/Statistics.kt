@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.Character
 import com.yonatankarp.reroll.dnd.character.CharacterClass
@@ -21,7 +22,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 // A creature's numbers in play: a character's from its build and the gear at hand, a monster's from its stat block.
 
 /** What this creature has at hand: what it carries, less one copy for each item stowed. */
-internal fun Actor.atHand(): List<ContentId> {
+fun Actor.atHand(): List<ContentId> {
     val atHand = inventory.items.toMutableList()
     inventory.stowed.forEach { atHand.remove(it) }
     return atHand
@@ -83,7 +84,10 @@ internal val Actor.criticalFrom: D20Face
     }.fold(D20Face.TWENTY) { lowest, from -> minOf(lowest, from) }
 
 /** [this] creature's spellcasting ability modifier: 0 for one without a character, or with no spellcasting ability. */
-internal fun Actor.spellModifier(rulebook: Rulebook): Int = character(rulebook)?.spellModifier ?: 0
+fun Actor.spellModifier(rulebook: Rulebook): Int = character(rulebook)?.spellModifier ?: 0
+
+/** [this] creature's spellcasting ability: null for one without a character, or with no spells to cast. */
+fun Actor.spellAbility(rulebook: Rulebook): Ability? = character(rulebook)?.spellAbility
 
 /**
  * Its maximum Hit Points: its character's, or its stat block's, raised by what its effects add, once for each source

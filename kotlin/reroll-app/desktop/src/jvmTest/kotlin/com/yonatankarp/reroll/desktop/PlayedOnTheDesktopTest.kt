@@ -60,15 +60,17 @@ class PlayedOnTheDesktopTest {
     }
 
     /**
-     * Opens [adventure] from the shelf and begins it; whether the choice of a hero then shows a ready barbarian. A
-     * picture is kept as [name] once it does.
+     * Opens [adventure] from the shelf, begins it and goes in by the ready heroes; whether a ready barbarian is then
+     * among them. A picture is kept as [name] once it is.
      */
     private fun DesktopComposeUiTest.begun(adventure: String, name: String): Boolean {
         waitUntil { shows(adventure) }
         onNodeWithText(adventure).performClick()
         waitUntil { shows(BEGIN) }
         onNodeWithText(BEGIN).performClick()
-        waitUntil(timeoutMillis = OPENING) { shows(READY_BARBARIAN) }
+        waitUntil(timeoutMillis = OPENING) { shows(READY_HEROES) }
+        onNodeWithText(READY_HEROES).performClick()
+        waitUntil { shows(READY_BARBARIAN) }
         keep("$name-hero")
         return shows(READY_BARBARIAN)
     }
@@ -96,7 +98,8 @@ class PlayedOnTheDesktopTest {
         const val OPENING = 30_000L
 
         const val BEGIN = "Begin the adventure"
-        const val READY_BARBARIAN = "Ready hero: Barbarian"
+        const val READY_HEROES = "Pick a ready hero"
+        const val READY_BARBARIAN = "Goliath Barbarian"
 
         /** The haunted house's ending, as its last line tells it. */
         const val ENDING = "Cold air and starlight hit you"

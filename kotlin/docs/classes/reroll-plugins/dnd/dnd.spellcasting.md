@@ -163,6 +163,7 @@ classDiagram
     class `SpellSlots` {
         +None: SpellSlots$
         +countLeft(spent: Function1#lt;Spell.Level, Int#gt;) Int
+        +counts: List#lt;Int#gt;
         +isEmpty: Boolean
         +levelsLeft(spent: Function1#lt;Spell.Level, Int#gt;) List#lt;Spell.Level#gt;
         +multiclass(casters: List#lt;SpellSlots.Caster#gt;)$ SpellSlots?

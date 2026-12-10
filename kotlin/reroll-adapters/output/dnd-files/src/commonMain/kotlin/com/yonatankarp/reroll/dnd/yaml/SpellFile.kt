@@ -17,19 +17,21 @@ private val LEVEL: Reads<Spell.Level> = { value, at, found ->
 /**
  * A spell read from its file: its name, its level, the classes that learn it, its rules text, and the spell the rules cast in a fight,
  * made of its activation, its upcast, its cantrip growth and its Concentration, and whether it has the Ritual tag.
- * Its school, its components, casting it as a ritual and every other thing a spell may do (an action while it lasts, its use between fights, a companion it gives, and
+ * Its school, casting time and range are kept to be read. Its components, casting it as a ritual and every other thing a spell may do (an action while it lasts, its use between fights, a companion it gives, and
  * more) are told. A spell that does nothing the rules play in a fight is read with no spell, and what it does told.
  */
 internal fun readSpell(item: Yaml): Decoded<SpellEntry> = Keys.entry(item) {
     val (id, replaces) = base()
     val name = required("name", Values.words)
     val level = required("level", LEVEL)
+    // The school is told as not played, and kept as written to be read.
     required("school", Values.oneOf(emptyMap<String, Unit>(), SCHOOLS))
+    val school = writtenText("school")
     val classes = required("classes", Values.list(Values.contentId))
-    required("castingTime", Values.words)
+    val castingTime = required("castingTime", Values.words)
     val ritual = optional("ritual", Values.trueOrFalse) == true
     if (ritual) tellAt("ritual", "ritual")
-    required("range", Values.words)
+    val range = required("range", Values.words)
     required("components", Values.words)
     notPlayed("components")
     val lasts = required("duration", LASTS)
@@ -51,8 +53,12 @@ internal fun readSpell(item: Yaml): Decoded<SpellEntry> = Keys.entry(item) {
         null
     }
     steps.tellUntaken(this)
-    if (id != null && name != null && level != null && classes != null && text != null) {
-        SpellEntry(id, replaces, name, level, classes, spell, text, acts(written("activation")), ritual)
+    if (id != null && name != null && level != null && classes != null && text != null && school != null &&
+        castingTime != null && range != null
+    ) {
+        SpellEntry(
+            id, replaces, name, level, classes, spell, text, acts(written("activation")), ritual, school, castingTime, range,
+        )
     } else {
         null
     }

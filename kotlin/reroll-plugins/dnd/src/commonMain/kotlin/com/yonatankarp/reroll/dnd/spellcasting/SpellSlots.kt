@@ -3,7 +3,7 @@ package com.yonatankarp.reroll.dnd.spellcasting
 import com.yonatankarp.reroll.dnd.progression.Level
 
 /** How many spell slots a caster has of each spell level, from level 1 up: at most nine levels, none negative. */
-class SpellSlots private constructor(private val counts: List<Int>) {
+class SpellSlots private constructor(val counts: List<Int>) {
     val isEmpty: Boolean get() = counts.isEmpty()
 
     /** The spell levels with a slot still left once [spent] of each level are spent, lowest first. */
