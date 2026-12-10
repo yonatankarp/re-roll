@@ -174,18 +174,6 @@ class RecordedMomentsTest {
         relabelled(choice, "label") { it.text().removeSuffix(STORY_ONLY) }
     }
 
-    /** [map] with the value under [key] put through [change], each item of it when it is a list. */
-    private fun relabelled(map: Any?, key: String, change: (Any?) -> Any?): Any? = when (map) {
-        is Map<*, *> -> map.mapValues { (name, value) ->
-            when {
-                name != key -> value
-                value is List<*> -> value.map(change)
-                else -> change(value)
-            }
-        }
-        else -> map
-    }
-
     private companion object {
         const val STORY_ONLY = " (story only)"
         const val READY = "ready:"

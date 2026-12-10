@@ -11,7 +11,6 @@ import com.yonatankarp.reroll.dnd.system.recommendedSpecies
 import com.yonatankarp.reroll.dnd.view.choice.AskedWords
 import com.yonatankarp.reroll.dnd.view.words.Names
 import com.yonatankarp.reroll.dnd.view.words.short
-import com.yonatankarp.reroll.dnd.view.words.words
 import com.yonatankarp.reroll.kernel.decision.Option
 
 /**
@@ -63,8 +62,7 @@ internal class WaysIn(private val rulebook: Rulebook, private val names: Names) 
     private fun ready(option: Option.Id, characterClass: CharacterClass): Creation.Choice {
         val species = names.nameOf(rulebook.recommendedSpecies(characterClass).id)
         val className = names.nameOf(characterClass.id.content)
-        val pitch = PITCHES[characterClass.id.content.name] ?: "Relies on ${characterClass.primaryAbilities.joinToString(" or ") { it.words }}."
-        return card(option, "$species $className", "$species $className. $pitch", null)
+        return card(option, "$species $className", "$species $className. ${pitchOf(characterClass)}", null)
     }
 
     private fun card(option: Option.Id, label: String, summary: String?, detail: String?) =
@@ -79,22 +77,6 @@ internal class WaysIn(private val rulebook: Rulebook, private val names: Names) 
     private class Style(val label: String, val summary: String, val classes: List<String>)
 
     private companion object {
-        /** One line on how each class plays, for newcomers. */
-        val PITCHES = mapOf(
-            "barbarian" to "Shrugs off blows and hits back twice as hard.",
-            "bard" to "Cheers friends on, talks foes down, and knows a spell for it.",
-            "cleric" to "Heals the party and smites whatever threatens it.",
-            "druid" to "Calls on nature's magic, and heals in a pinch.",
-            "fighter" to "Tough, armored, and good with every weapon.",
-            "monk" to "Quick fists and quicker feet.",
-            "paladin" to "A holy knight who guards friends and smites foes.",
-            "ranger" to "Strikes from afar and never loses a trail.",
-            "rogue" to "Sneaks, picks locks, and strikes where it hurts.",
-            "sorcerer" to "Born with magic, and blasts foes with it.",
-            "warlock" to "Bargained for power, and hurls it from afar.",
-            "wizard" to "Studied a spell for every problem.",
-        )
-
         val STYLES = listOf(
             Style("Up close", "In the thick of the fight.", listOf("fighter", "barbarian", "paladin")),
             Style("From afar", "Out of reach, with bow or blast.", listOf("ranger", "warlock", "fighter")),

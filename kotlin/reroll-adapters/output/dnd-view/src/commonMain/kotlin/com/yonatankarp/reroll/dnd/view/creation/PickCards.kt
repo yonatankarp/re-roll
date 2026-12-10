@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.view.creation
 
 import com.yonatankarp.reroll.application.port.input.shown.Creation
+import com.yonatankarp.reroll.dnd.character.OriginPick
 import com.yonatankarp.reroll.dnd.character.Pick
 import com.yonatankarp.reroll.dnd.spellcasting.ListedSpell
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
@@ -26,6 +27,14 @@ internal class PickCards(private val names: Names, private val words: ContentWor
         is Pick.Subclass -> card(option, pick.subclass.name, null, null)
         is Pick.Mastery -> card(option, names.nameOf(pick.weapon), null, null)
         is Pick.Variant -> card(option, pick.variant.name, null, null)
+    }
+
+    /** An origin's pick as a card: a skill with its ability, a lineage or a feat with how much is in play, an ability by its name. */
+    fun of(option: Option.Id, pick: OriginPick): Creation.Choice = when (pick) {
+        is OriginPick.Proficiency -> card(option, pick.skill.words, pick.skill.ability.words, null)
+        is OriginPick.Lineage -> entry(option, pick.lineage.id.content)
+        is OriginPick.OriginFeat -> entry(option, pick.feat.id.content)
+        is OriginPick.SpellAbility -> card(option, pick.ability.words, null, null)
     }
 
     /** A spell by its name, marked when learned for the story only: "Level 1 evocation · Action · Self", or "Evocation cantrip · …". */

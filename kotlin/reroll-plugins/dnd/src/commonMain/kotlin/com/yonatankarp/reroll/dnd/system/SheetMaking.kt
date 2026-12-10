@@ -211,9 +211,13 @@ private fun AbilityScores.with(vararg changed: Pair<Ability, Int>): AbilityScore
 }
 
 /** The increases the background allows: +2 to one of its abilities and +1 to another, in its order, then +1 to each. */
-internal fun Background.increases(): List<Map<Ability, Int>> =
+fun Background.increases(): List<Map<Ability, Int>> =
     abilities.flatMap { first -> abilities.filter { it != first }.map { second -> mapOf(first to 2, second to 1) } } +
         listOf(abilities.associateWith { 1 })
+
+/** [sheet] with each pick the recommended one, the species, class, background and scores kept. */
+fun Rulebook.recommendedPicks(sheet: Sheet): Sheet =
+    completed(sheet.draft().copy(picks = emptyMap(), originPicks = emptyMap()), sheet.method, sheet.at)
 
 /** The decision the sheet waits on. */
 private fun Rulebook.asking(sheet: Sheet): Made {
@@ -222,7 +226,7 @@ private fun Rulebook.asking(sheet: Sheet): Made {
 }
 
 /** The player's character as the sheet makes it, with its starting gear and tools, at its maximum Hit Points. */
-private fun Rulebook.made(sheet: Sheet): DndEvent.CharacterChosen {
+fun Rulebook.made(sheet: Sheet): DndEvent.CharacterChosen {
     val build = built(sheet.base, sheet.species, sheet.background, sheet.increase, sheet.characterClass, sheet.answers)
     val kit = startingKit(sheet.characterClass, sheet.background, build.abilities)
     return DndEvent.CharacterChosen(ActorId.PLAYER, build, kit, build.maxHp)

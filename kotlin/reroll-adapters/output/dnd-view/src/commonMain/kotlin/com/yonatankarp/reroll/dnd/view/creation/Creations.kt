@@ -23,18 +23,19 @@ import com.yonatankarp.reroll.run.turn.Pending
 
 /**
  * A step of making or levelling up a character, drawn in place of its decision's options: the ways in before a hero is
- * chosen, and a level's pick as its cards; none for any other decision.
+ * chosen, the hero sheet as each of its parts, and a level's pick as its cards; none for any other decision.
  */
 internal class Creations(rulebook: Rulebook, names: Names, words: ContentWords) {
     private val cards = PickCards(names, words)
     private val waysIn = WaysIn(rulebook, names)
+    private val heroSheets = HeroSheets(rulebook, names, words)
 
     fun of(pending: Pending<DndFrame, DndResume>, state: DndState): Creation? = when (pending) {
         is Pending.OfStory -> null
         is Pending.OfSystem -> when (val resume = pending.decision.resume) {
             is LevelChoice -> levelUp(resume)
             is ChooseCharacter -> waysIn.of(resume, state)
-            is MakeHero -> null
+            is MakeHero -> heroSheets.of(resume, state)
             is GearChoice, is ShopChoice, is TurnOf, is MissedAttack, is InitiativeSwap, is MoveTo, is PickTargets,
             is ShortRestChoice, is AimArea,
             -> null

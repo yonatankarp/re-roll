@@ -119,3 +119,21 @@ internal fun namedAsRecorded(shown: Any?): Any? = when (shown) {
     is String -> COMPANIONS.entries.fold(shown) { words, (id, name) -> words.replace(id, name) }
     else -> shown
 }
+
+/** [map] with the value under [key] put through [change], each item of it when it is a list. */
+internal fun relabelled(map: Any?, key: String, change: (Any?) -> Any?): Any? = when (map) {
+    is Map<*, *> -> map.mapValues { (name, value) ->
+        when {
+            name != key -> value
+            value is List<*> -> value.map(change)
+            else -> change(value)
+        }
+    }
+    else -> map
+}
+
+/** [map] with [value] under [key] in place of what it held. */
+internal fun replaced(map: Any?, key: String, value: Any?): Any? = when (map) {
+    is Map<*, *> -> map.entries.associate { it.key to it.value } + (key to value)
+    else -> map
+}

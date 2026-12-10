@@ -36,8 +36,21 @@ private val SPECIES_FOR = mapOf(
 /** Spells a newcomer gets the most from, by name, best first. Any other follows in the order offered. */
 private val SPELL_ORDER = listOf(
     "fire-bolt",
+    "eldritch-blast",
     "sacred-flame",
+    "toll-the-dead",
+    "vicious-mockery",
+    "produce-flame",
+    "starry-wisp",
+    "sorcerous-burst",
     "ray-of-frost",
+    "shillelagh",
+    "guidance",
+    "mind-sliver",
+    "shocking-grasp",
+    "light",
+    "mage-hand",
+    "minor-illusion",
     "magic-missile",
     "cure-wounds",
     "healing-word",
@@ -45,12 +58,30 @@ private val SPELL_ORDER = listOf(
     "bless",
     "shield",
     "sleep",
+    "hex",
+    "hunters-mark",
+    "thunderwave",
+    "burning-hands",
+    "chromatic-orb",
+    "faerie-fire",
+    "entangle",
     "shield-of-faith",
     "mage-armor",
+    "dissonant-whispers",
+    "detect-magic",
 )
 
 /** Feats a newcomer gets the most from, by name, best first. Any other follows in the order offered. */
-private val FEAT_ORDER = listOf("defense", "alert", "skilled", "savage-attacker")
+private val FEAT_ORDER = listOf(
+    "defense",
+    "alert",
+    "tough",
+    "lucky",
+    "skilled",
+    "healer",
+    "savage-attacker",
+    "magic-initiate",
+)
 
 /** Skills a newcomer uses most, best first, after what the class needs most. */
 private val SKILL_ORDER = listOf(
@@ -75,7 +106,7 @@ private val SKILL_ORDER = listOf(
 )
 
 /** The class a hero built from nothing starts as: the fighter, else the first in the content. */
-internal fun Rulebook.firstClass(): CharacterClass =
+fun Rulebook.firstClass(): CharacterClass =
     classes.firstOrNull { it.id.name == FIRST_CLASS } ?: classes.first()
 
 /** The species a hero of [characterClass] starts as: the one for its class, else the first in the content. */
@@ -97,7 +128,7 @@ internal fun recommendedScores(characterClass: CharacterClass): AbilityScores {
 }
 
 /** [background]'s increase: +2 to the one of its abilities [characterClass] needs most, and +1 to the next. */
-internal fun recommendedIncrease(characterClass: CharacterClass, background: Background): Map<Ability, Int> {
+fun recommendedIncrease(characterClass: CharacterClass, background: Background): Map<Ability, Int> {
     val (best, next) = characterClass.priority.filter { it in background.abilities }
     return mapOf(best to 2, next to 1)
 }
@@ -107,7 +138,7 @@ internal fun recommendedIncrease(characterClass: CharacterClass, background: Bac
  * stand in its priority, and for a class that casts spells one whose feat teaches more, by 20. Only a background that
  * gives a feat is recommended; the first of equals; null when none does.
  */
-internal fun Rulebook.recommendedBackground(characterClass: CharacterClass): Background? {
+fun Rulebook.recommendedBackground(characterClass: CharacterClass): Background? {
     val priority = characterClass.priority
     fun worth(background: Background): Int {
         val spells = if (characterClass.spellcastingAbility != null && background.feat?.teachesSpells == true) 20 else 0
