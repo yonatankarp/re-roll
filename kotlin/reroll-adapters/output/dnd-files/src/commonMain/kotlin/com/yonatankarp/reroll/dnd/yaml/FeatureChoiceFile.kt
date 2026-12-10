@@ -2,15 +2,30 @@ package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 
+private val UNPLAYED_KINDS = setOf("subclass", "skills", "weaponMastery", "weapons", "tools", "spellAbility", "option", "variant")
+
 /**
- * What a feature or one of its variants asks once picked, by its `kind`: spells, as a [SpellChoice]. Picks changed after a rest
- * are not played, but the spells are still asked. Every other kind of choice, and spells chosen any other way, are told
- * and not asked.
+ * What a feature asks once taken, by its `kind`: spells, as a [SpellChoice]. Picks changed after a rest are not played,
+ * but the spells are still asked. Every other kind of choice, and spells chosen any other way, are told and not asked.
  */
-internal val FEATURE_CHOICE: Reads<SpellChoice> = kinded(
-    mapOf("spells" to { spellChoice() }),
-    setOf("subclass", "feat", "skills", "weaponMastery", "weapons", "tools", "spellAbility", "option", "variant"),
+internal val FEATURE_CHOICE: Reads<SpellChoice> = kinded(mapOf("spells" to { spellChoice() }), UNPLAYED_KINDS + "feat")
+
+/**
+ * What one of a feature's variants asks once picked, by its `kind`: spells, as a feature's are, or a Fighting Style feat.
+ * A feat of any other category, and every other kind of choice, are told and not asked.
+ */
+internal val VARIANT_CHOICE: Reads<VariantChoice> = kinded(
+    mapOf("spells" to { spellChoice() }, "feat" to { fightingStyle() }),
+    UNPLAYED_KINDS,
 )
+
+private val FEAT_CATEGORY = mapOf("fightingStyle" to Unit)
+
+private fun Keys.fightingStyle(): VariantChoice.FightingStyle? {
+    val id = required("id", Values.text)
+    val category = required("category", Values.oneOf(FEAT_CATEGORY, setOf("origin", "general", "epicBoon", "darkGift")))
+    return if (id != null && category != null) VariantChoice.FightingStyle(id) else null
+}
 
 private fun Keys.spellChoice(): SpellChoice? {
     val id = required("id", Values.text)

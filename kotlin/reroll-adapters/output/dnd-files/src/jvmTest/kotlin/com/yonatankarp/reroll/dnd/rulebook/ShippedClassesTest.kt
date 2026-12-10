@@ -75,6 +75,39 @@ class ShippedClassesTest {
         assertEquals(expected, actual)
     }
 
+    // What each variant of [characterClass]'s Fighting Style asks at level 2, where it asks anything: a fighting style by
+    // its id and its feats' ids, spells by their id.
+    private fun fightingStyleAsks(characterClass: String) = goblinAmbushRulebook.everyClass
+        .single { it.id.content.toString() == "srd52:class/$characterClass" }.choicesAt(Level.of(2))
+        .filterIsInstance<CharacterClass.Choice.Variant>().single().asks.map { (variant, asks) ->
+            variant.id to asks.map { choice ->
+                when (choice) {
+                    is CharacterClass.Choice.FightingStyle -> choice.id to choice.feats.map { it.id.toString() }
+                    is CharacterClass.Choice.SpellsFrom -> choice.id to emptyList()
+                    CharacterClass.Choice.Subclass, is CharacterClass.Choice.Cantrips, is CharacterClass.Choice.Spells,
+                    is CharacterClass.Choice.Skills, is CharacterClass.Choice.Expertise,
+                    is CharacterClass.Choice.WeaponMastery, is CharacterClass.Choice.Variant,
+                    is CharacterClass.Choice.Invocations,
+                    -> choice.toString() to emptyList()
+                }
+            }
+        }
+
+    @Test
+    fun `the paladin's and ranger's fighting style feat variants ask for every fighting style feat printed`() {
+        // Given
+        val styles = listOf("archery", "defense", "great-weapon-fighting", "two-weapon-fighting").map { "srd52:feat/$it" }
+        val expected = listOf("paladin", "ranger").map { characterClass ->
+            "feat" to listOf("variant:srd52:feature/$characterClass-fighting-style:feat-fighting-style" to styles)
+        }
+
+        // When
+        val actual = listOf("paladin", "ranger").map { fightingStyleAsks(it).single { (variant, _) -> variant == "feat" } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `each class grants at its first three levels every feature the rules are tested with it granting`() {
         // Given

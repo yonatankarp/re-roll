@@ -27,11 +27,11 @@ class FeatureEntry(
     val tells: Boolean,
     val prerequisite: Invocation.Prerequisite,
     asks: List<SpellChoice>,
-    variantAsks: Map<String, List<SpellChoice>>,
+    variantAsks: Map<String, List<VariantChoice>>,
 ) : DndEntry {
     val asks: List<SpellChoice> = asks.toList()
 
-    val variantAsks: Map<String, List<SpellChoice>> = variantAsks.mapValues { (_, choices) -> choices.toList() }
+    val variantAsks: Map<String, List<VariantChoice>> = variantAsks.mapValues { (_, choices) -> choices.toList() }
 
     val passives: List<Passive> = passives.toList()
 

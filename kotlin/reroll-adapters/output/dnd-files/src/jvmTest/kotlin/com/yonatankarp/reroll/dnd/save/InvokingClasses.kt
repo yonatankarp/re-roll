@@ -9,8 +9,13 @@ import com.yonatankarp.reroll.dnd.character.TAKING_ELDRITCH_MIND
 import com.yonatankarp.reroll.dnd.character.TAKING_PACT_OF_THE_TOME
 import com.yonatankarp.reroll.dnd.character.WIZARD
 import com.yonatankarp.reroll.dnd.character.characterClass
+import com.yonatankarp.reroll.dnd.feature.DEFENSE
+import com.yonatankarp.reroll.dnd.feature.Feat
+import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.MAGICIAN
 import com.yonatankarp.reroll.dnd.feature.PRIMAL_ORDER
+import com.yonatankarp.reroll.dnd.feature.featId
+import com.yonatankarp.reroll.dnd.feature.featureId
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.system.EVERY_SRD_SPECIES
 import com.yonatankarp.reroll.dnd.system.Rulebook
@@ -22,10 +27,30 @@ val TWO_INVOCATIONS = CharacterClass.Choice.Invocations(1, listOf(TAKING_ELDRITC
 /** Primal Order, the Magician asking its cantrip. */
 val PRIMAL_ORDER_ASKING = CharacterClass.Choice.Variant(PRIMAL_ORDER, mapOf(MAGICIAN to listOf(MAGICIAN_CANTRIP)))
 
-/** A class whose first level asks for an invocation and Primal Order, what a save names of either found in it. */
+/** Archery, a Fighting Style feat here offered only where a variant asks for one. */
+val ARCHERY = Feat(featId("archery"), Feature(featureId("archery"), "Archery", emptyList(), null, emptyList()))
+
+/** The Fighting Style feat, of Archery and Defense, that the feat variant of a paladin's Fighting Style asks for. */
+val A_VARIANTS_FIGHTING_STYLE = CharacterClass.Choice.FightingStyle(
+    listOf(ARCHERY, DEFENSE),
+    "variant:srd52:feature/paladin-fighting-style:feat-fighting-style",
+)
+
+private val FIGHTING_STYLE_FEAT = Feature.Variant("feat", "Fighting Style feat", emptyList())
+
+/** A paladin's Fighting Style, its feat variant asking for a Fighting Style feat. */
+val FIGHTING_STYLE_ASKING = CharacterClass.Choice.Variant(
+    Feature(featureId("paladin-fighting-style"), "Fighting Style", emptyList(), null, emptyList(), listOf(FIGHTING_STYLE_FEAT)),
+    mapOf(FIGHTING_STYLE_FEAT to listOf(A_VARIANTS_FIGHTING_STYLE)),
+)
+
+/**
+ * A class whose first level asks for an invocation, Primal Order and a Fighting Style with variants, what a save names
+ * of any of them found in it.
+ */
 val AN_INVOKING_DRUID: CharacterClass = characterClass(
     "srd52:class/invoking-druid",
-    choices = mapOf(Level.of(1) to listOf(TWO_INVOCATIONS, PRIMAL_ORDER_ASKING)),
+    choices = mapOf(Level.of(1) to listOf(TWO_INVOCATIONS, PRIMAL_ORDER_ASKING, FIGHTING_STYLE_ASKING)),
 )
 
 /** The SRD's four classes and the invoking druid, every species, and the SRD's backgrounds. */

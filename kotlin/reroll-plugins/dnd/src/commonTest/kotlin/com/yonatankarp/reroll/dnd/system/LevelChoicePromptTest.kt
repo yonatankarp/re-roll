@@ -177,6 +177,33 @@ class LevelChoicePromptTest {
     }
 
     @Test
+    fun `a class's fighting style is told apart by its own key`() {
+        // Given
+        val expected = "dnd5.5e:build:player:2:fighting-style-0"
+        val styles = listOf(DEFENSE, TWO_WEAPON_FIGHTING)
+
+        // When
+        val actual = askedAt(CharacterClass.Choice.FightingStyle(styles), styles.map(Pick::FightingStyle)).key
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fighting style a variant asks for is told apart by its variant's key`() {
+        // Given
+        val expected = "dnd5.5e:build:player:2:variant:srd52:feature/paladin-fighting-style:feat-fighting-style-0"
+        val styles = listOf(DEFENSE, TWO_WEAPON_FIGHTING)
+        val asked = CharacterClass.Choice.FightingStyle(styles, "variant:srd52:feature/paladin-fighting-style:feat-fighting-style")
+
+        // When
+        val actual = askedAt(asked, styles.map(Pick::FightingStyle)).key
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the book of shadows' cantrips are asked for as cantrips`() {
         // Given
         val expected = "Choose a cantrip (1 of 3)."
