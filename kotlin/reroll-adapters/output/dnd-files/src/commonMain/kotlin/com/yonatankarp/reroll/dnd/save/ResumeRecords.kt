@@ -206,7 +206,11 @@ internal class ResumeRecords(
         is CharacterClass.Choice.Expertise -> tagged("expertise", "count" to choice.count.stored, "from" to names(choice.from))
         is CharacterClass.Choice.WeaponMastery ->
             tagged("weaponMastery", "count" to choice.count.stored, "melee" to choice.melee.takeIf { it }?.stored)
-        is CharacterClass.Choice.FightingStyle -> tagged("fightingStyle", "feats" to texts(choice.feats.map { it.id }))
+        is CharacterClass.Choice.FightingStyle -> tagged(
+            "fightingStyle",
+            "feats" to texts(choice.feats.map { it.id }),
+            "id" to choice.id.takeIf { it != CharacterClass.Choice.FightingStyle.ID }?.stored,
+        )
         is CharacterClass.Choice.Variant -> tagged("variant", "feature" to choice.feature.id.toString().stored)
         is CharacterClass.Choice.Invocations ->
             tagged("invocations", "count" to choice.count.stored, "from" to texts(choice.from.map { it.feature.id }))
@@ -223,7 +227,12 @@ internal class ResumeRecords(
         "weaponMastery" to { fields ->
             CharacterClass.Choice.WeaponMastery(fields.whole("count"), fields.truthOrNull("melee") ?: false)
         },
-        "fightingStyle" to { fields -> CharacterClass.Choice.FightingStyle(fields.list("feats", Item.value(builds.picked::feat))) },
+        "fightingStyle" to { fields ->
+            CharacterClass.Choice.FightingStyle(
+                fields.list("feats", Item.value(builds.picked::feat)),
+                fields.textOrNull("id") ?: CharacterClass.Choice.FightingStyle.ID,
+            )
+        },
         "variant" to { fields -> fields.value("feature", builds.picked::varied) },
         "invocations" to { fields ->
             CharacterClass.Choice.Invocations(fields.whole("count"), fields.list("from", Item.value(builds.picked::invocation)))

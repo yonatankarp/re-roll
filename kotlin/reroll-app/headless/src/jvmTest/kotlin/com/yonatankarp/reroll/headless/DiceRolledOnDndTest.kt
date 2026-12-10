@@ -1,0 +1,92 @@
+package com.yonatankarp.reroll.headless
+
+import com.yonatankarp.reroll.application.port.input.content.Started
+import com.yonatankarp.reroll.application.port.input.play.Answered
+import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.application.usecase.AnswerDecisionService
+import com.yonatankarp.reroll.application.usecase.StartRunService
+import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.plugin.PluginId
+import it.krzeminski.snakeyaml.engine.kmp.api.Load
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// For the start and each answer in turn, the events a save of this session writes of each [kind].
+private fun Session.eventsOf(kind: String): List<List<Any?>> =
+    Load().loadOne(saved().text).at("log").items().map { entry -> entry.at("events").items().filter { it.at("kind") == kind } }
+
+/** For the start and each answer in turn, the dice rolled as a save of this session writes them: `below:value` a die, `/` between rolls. */
+private fun Session.diceRolled(): List<String> = eventsOf("diceRolled").map { events ->
+    events.joinToString(" / ") { event -> event.at("rolls").items().joinToString(" ") { "${it.at("below")}:${it.at("value")}" } }
+}
+
+/** The feats each character advanced in this session took, by its actor, in the order advanced. */
+private fun Session.featsTaken(): List<Pair<Any?, List<Any?>>> = eventsOf("dnd5.5e:characterAdvanced").flatten().map { event ->
+    event.at("actor") to event.at("entry").at("answers").items().filter { it.at("is") == "feats" }.flatMap { it.at("feats").items() }
+}
+
+// The goblin ambush under D&D from the seed u8a, wired as the headless game wires it: the wizard pregen through its
+// first fight, its companions' and its own picks for level 2, and the camp's shop. Every die each answer rolls, seen in
+// what the run would save, is the one recorded for the same seed and answers, the companions' level-up picks among them.
+class DiceRolledOnDndTest {
+    // Each answer in turn, and the dice it rolls as recorded.
+    private val recorded = listOf(
+        "srd52:pregen/wizard" to "",
+        "0" to "20:10",
+        "done" to "",
+        "0" to "20:0 20:18 20:17 20:1 20:4 20:3",
+        "decline" to "20:18 / 6:2 6:4 6:3 6:0 / 20:4 / 20:11",
+        "throw:srd52:item/dagger|rearguard:chief-1" to "20:13 20:7 4:3",
+        "reroll" to "20:19 20:12 4:1 / 4:1",
+        "pass" to "20:0 4:0 / 20:13 4:0 / 8:5 8:0 / 20:9 / 20:3 20:10 / 20:3",
+        "weapon:srd52:item/shortbow|rearguard:chief-1" to "20:11 4:1 / 6:0",
+        // A paladin's spell, its Fighting Style's variant and that variant's feat; a cleric's spell; a ranger's
+        // Expertise, spell, variant and feat.
+        "done" to "10:9 1:0 4:2 10:8 5:1 10:6 1:0 4:2",
+        "arcana" to "",
+        "srd52:spell/burning-hands" to "",
+        "2" to "",
+        "buy:srd52:item/dagger" to "",
+        "leave" to "",
+    )
+
+    private fun played(): Session {
+        val start = when (val started = StartRunService(theDndAdventures(), OneSeed("u8a"))(PluginId.of("goblin-ambush"), emptyMap())) {
+            is Started.Playing -> started.session
+            is Started.Refused -> error("Refused: ${started.issues}")
+        }
+        return recorded.fold(start) { session, (option, _) ->
+            when (val answered = AnswerDecisionService(session, Option.Id(option))) {
+                is Answered.Next -> answered.session
+                is Answered.Refused -> error("Refused $option at ${session.pending?.id}: ${answered.reason.said}")
+            }
+        }
+    }
+
+    @Test
+    fun `every die the run rolls answer by answer is the one recorded for the seed`() {
+        // Given
+        val expected = listOf("") + recorded.map { (_, dice) -> dice }
+
+        // When
+        val actual = played().diceRolled()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the paladin and ranger companions take the fighting style feat their variant asks for as they reach level 2`() {
+        // Given
+        val style = "srd52:feat/great-weapon-fighting"
+        val expected = listOf(
+            "companion-1" to listOf(style), "companion-2" to emptyList(), "companion-3" to listOf(style), "player" to emptyList(),
+        )
+
+        // When
+        val actual = played().featsTaken()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

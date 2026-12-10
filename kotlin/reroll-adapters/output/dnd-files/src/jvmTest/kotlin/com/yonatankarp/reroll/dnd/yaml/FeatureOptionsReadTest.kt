@@ -9,6 +9,12 @@ import kotlin.test.assertEquals
 class FeatureOptionsReadTest {
     private val SpellChoice.seen get() = listOf(id, count, most.value, list?.toString(), ritual)
 
+    private val VariantChoice.seen
+        get() = when (this) {
+            is SpellChoice -> seen
+            is VariantChoice.FightingStyle -> listOf("fighting style", id)
+        }
+
     @Test
     fun `a prerequisite is read as a class level, features taken and a kind of cantrip known`() {
         // Given
@@ -89,6 +95,31 @@ class FeatureOptionsReadTest {
     }
 
     @Test
+    fun `spells naming the ability they are cast with are asked and nothing is told`() {
+        // Given
+        val expected = listOf(listOf("cantrips", 2, 0, "a:class/c", false)) to emptyList<NotPlayedYet>()
+
+        // When
+        val actual = aFeatureWith("choices: [{ kind: spells, id: cantrips, count: 2, maxLevel: 0, list: 'a:class/c', ability: cha }]")
+            .let { feature -> feature.asks.map { it.seen } to feature.notPlayed }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `spells naming no ability there is are a flaw`() {
+        // Given
+        val expected = listOf("0.choices.0.ability: Invalid option: expected one of \"str\"|\"dex\"|\"con\"|\"int\"|\"wis\"|\"cha\"")
+
+        // When
+        val actual = toldOfAFeatureWith("choices: [{ kind: spells, id: cantrips, count: 2, maxLevel: 0, ability: luck }]")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `spells asked of one school are told and not asked`() {
         // Given
         val expected = emptyList<SpellChoice>() to listOf(NotPlayedYet("choices.0.schools", "schools"))
@@ -123,6 +154,53 @@ class FeatureOptionsReadTest {
             "variants: [{ id: one, name: One, choices: [{ kind: spells, id: cantrip, count: 1, maxLevel: 0, list: 'a:class/c' }] }, " +
                 "{ id: two, name: Two }]",
         ).variantAsks.mapValues { (_, asks) -> asks.map { it.seen } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fighting style feat a variant asks for is read by its id, in the order written among its spells`() {
+        // Given
+        val expected = mapOf(
+            "feat" to listOf(listOf("fighting style", "style"), listOf("cantrip", 1, 0, null, false)),
+            "warrior" to listOf(listOf("cantrips", 2, 0, "a:class/c", false), listOf("fighting style", "late-style")),
+        )
+
+        // When
+        val actual = aFeatureWith(
+            "variants: [{ id: feat, name: Feat, choices: [{ kind: feat, id: style, category: fightingStyle }, " +
+                "{ kind: spells, id: cantrip, count: 1, maxLevel: 0 }] }, " +
+                "{ id: warrior, name: Warrior, choices: [{ kind: spells, id: cantrips, count: 2, maxLevel: 0, list: 'a:class/c' }, " +
+                "{ kind: feat, id: late-style, category: fightingStyle }] }]",
+        ).variantAsks.mapValues { (_, asks) -> asks.map { it.seen } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a feat of another category a variant asks for is told and not asked`() {
+        // Given
+        val expected = mapOf("one" to emptyList<List<Any?>>()) to listOf(NotPlayedYet("variants.0.choices.0.category", "general"))
+
+        // When
+        val actual = aFeatureWith("variants: [{ id: one, name: One, choices: [{ kind: feat, id: boon, category: general }] }]")
+            .let { feature -> feature.variantAsks.mapValues { (_, asks) -> asks.map { it.seen } } to feature.notPlayed }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a feat a variant asks for without its category is a flaw`() {
+        // Given
+        val expected = listOf(
+            "0.variants.0.choices.0.category: Invalid option: expected one of \"fightingStyle\"|\"origin\"|\"general\"|\"epicBoon\"|\"darkGift\"",
+        )
+
+        // When
+        val actual = toldOfAFeatureWith("variants: [{ id: one, name: One, choices: [{ kind: feat, id: style }] }]")
 
         // Then
         assertEquals(expected, actual)

@@ -13,8 +13,9 @@ import com.yonatankarp.reroll.dnd.system.Rulebook
 /**
  * Everything a character's answers can pick in every class, species and background of the [rulebook], offered or not,
  * found by the id a save names it by: the classes' spells, those learned for the story too, and those the invocations
- * and variants ask for, subclasses, Fighting Styles, features with variants and invocations, the species' lineages
- * and origin feats, and the backgrounds' feats. The first of each id is the one found.
+ * and variants ask for, subclasses, Fighting Styles, the classes' and those variants ask for, features with variants
+ * and invocations, the species' lineages and origin feats, and the backgrounds' feats. The first of each id is the one
+ * found.
  */
 internal class Picked(rulebook: Rulebook) {
     private val choices: List<CharacterClass.Choice> =
@@ -62,7 +63,7 @@ internal class Picked(rulebook: Rulebook) {
             is OriginChoice.Feat -> choice.feats
             is OriginChoice.Skills, is OriginChoice.Lineage, is OriginChoice.SpellAbility -> emptyList()
         }
-    } + choices.flatMap { choice ->
+    } + (choices + thenAsked).flatMap { choice ->
         when (choice) {
             is CharacterClass.Choice.FightingStyle -> choice.feats
             CharacterClass.Choice.Subclass, is CharacterClass.Choice.Cantrips, is CharacterClass.Choice.Spells,

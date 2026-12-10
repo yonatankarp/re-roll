@@ -147,7 +147,7 @@ classDiagram
         +tells: Boolean
         +text: String
         +uses: Feature.Uses?
-        +variantAsks: Map#lt;String, List#lt;SpellChoice#gt;#gt;
+        +variantAsks: Map#lt;String, List#lt;VariantChoice#gt;#gt;
         +variants: Map#lt;String, Feature.Variant#gt;
     }
     class `Found` {
@@ -510,6 +510,13 @@ classDiagram
         +whole(least: Int, most: Int?) Function3#lt;Yaml?, String, Found, Int?#gt;
         +words: Function3#lt;Yaml?, String, Found, String?#gt;
     }
+    class `VariantChoice` {
+        <<sealed interface>>
+        +id: String
+    }
+    class `VariantChoice.FightingStyle` {
+        +id: String
+    }
     class `Words` {
         <<object>>
         +abilities: Map#lt;String, Ability#gt;
@@ -596,13 +603,16 @@ classDiagram
     `SystemFiles` <|.. `DndFiles` : SystemFiles#lt;DndEntry#gt;
     `UsedFeature` <|.. `UsedFeature.OnTurn`
     `UsedFeature` <|.. `UsedFeature.SwapsInitiative`
+    `VariantChoice` <|.. `SpellChoice`
+    `VariantChoice` <|.. `VariantChoice.FightingStyle`
     `Cast` --> `Aim` : aim
     `Cast` --> `SpellResolved` : resolved
     `ClassEntry` *-- `ClassEntry.AtLevel` : levels
     `EquipmentEntry` *-- `EquipmentEntry.Gear` : gear
     `FeatEntry` *-- `FeatEntry.Category` : category
     `FeatEntry` --> `OriginQuestion` : questions
-    `FeatureEntry` --> `SpellChoice` : asks, variantAsks
+    `FeatureEntry` --> `SpellChoice` : asks
+    `FeatureEntry` --> `VariantChoice` : variantAsks
     `Gold` --> `Found` : price
     `Keys` --> `Found` : found
     `Part.Lasting` --> `Given` : modifier

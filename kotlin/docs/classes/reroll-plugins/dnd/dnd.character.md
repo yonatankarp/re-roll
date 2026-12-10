@@ -194,8 +194,10 @@ classDiagram
         +from: List#lt;Skill#gt;
     }
     class `CharacterClass.Choice.FightingStyle` {
+        +ID: String$
         +count: Int
         +feats: List#lt;Feat#gt;
+        +id: String
     }
     class `CharacterClass.Choice.Invocations` {
         +count: Int

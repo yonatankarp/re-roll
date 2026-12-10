@@ -11,6 +11,7 @@ import com.yonatankarp.reroll.dnd.yaml.FeatEntry
 import com.yonatankarp.reroll.dnd.yaml.FeatureEntry
 import com.yonatankarp.reroll.dnd.yaml.SpellChoice
 import com.yonatankarp.reroll.dnd.yaml.SpellEntry
+import com.yonatankarp.reroll.dnd.yaml.VariantChoice
 
 private val WEAPON_MASTERY = ScalingKey.of("weaponMastery")
 private val CANTRIPS = ScalingKey.of("cantrips")
@@ -21,7 +22,7 @@ private val PREPARED_SPELLS = ScalingKey.of("preparedSpells")
  * ask besides, each unless the level states a choice of the same id, in this order: any two skills at the first level,
  * its subclass, a Fighting Style feat, the weapons it masters more of, the Eldritch Invocations it takes more of, the
  * cantrips and the spells it learns more of, the spells only once it has a slot, and which variant of each feature
- * granted there that has some and follows no other's pick, with what picking each asks.
+ * granted there that has some and follows no other's pick, with what picking each asks: spells, or a Fighting Style feat.
  */
 internal fun choicesOf(entry: ClassEntry, level: ClassEntry.AtLevel, shelf: Shelf, feats: Feats): List<CharacterClass.Choice> {
     val before = entry.levels.find { it.level.value == level.level.value - 1 }?.scaling.orEmpty()
@@ -33,7 +34,7 @@ internal fun choicesOf(entry: ClassEntry, level: ClassEntry.AtLevel, shelf: Shel
             when {
                 grant.name.endsWith("subclass") -> add("subclass" to CharacterClass.Choice.Subclass)
                 grant.name.endsWith("fighting-style") && !styled ->
-                    add("fighting-style" to CharacterClass.Choice.FightingStyle(feats.ofCategory(FeatEntry.Category.FightingStyle)))
+                    add(CharacterClass.Choice.FightingStyle.ID to CharacterClass.Choice.FightingStyle(feats.ofCategory(FeatEntry.Category.FightingStyle)))
             }
         }
         if (gained(WEAPON_MASTERY) > 0) add("weapon-mastery" to CharacterClass.Choice.WeaponMastery(gained(WEAPON_MASTERY)))
@@ -50,7 +51,7 @@ internal fun choicesOf(entry: ClassEntry, level: ClassEntry.AtLevel, shelf: Shel
             val feature = shelf.features[grant] ?: continue
             if (feature.variants.isNotEmpty() && !feature.follows) {
                 val made = shelf.feature(grant, entry.id) ?: continue
-                add("variant:$grant" to CharacterClass.Choice.Variant(made, shelf.variantAsks(feature, "variant:$grant")))
+                add("variant:$grant" to CharacterClass.Choice.Variant(made, shelf.variantAsks(feature, "variant:$grant", feats)))
             }
         }
     }
@@ -83,10 +84,20 @@ private fun Shelf.invocationsOf(entry: ClassEntry): List<Invocation> {
         }
 }
 
-// What picking each of [read]'s variants asks, where it asks anything, each choice told apart by [key] and its ids.
-private fun Shelf.variantAsks(read: FeatureEntry, key: String): Map<Feature.Variant, List<CharacterClass.Choice>> =
+// What picking each of [read]'s variants asks, where it asks anything, in the order written, each choice told apart by
+// [key] and its ids: spells, or a Fighting Style feat of those [feats] the rules play.
+private fun Shelf.variantAsks(read: FeatureEntry, key: String, feats: Feats): Map<Feature.Variant, List<CharacterClass.Choice>> =
     read.variants.mapNotNull { (id, variant) ->
-        read.variantAsks[id]?.takeIf { it.isNotEmpty() }?.let { asks -> variant to asks.map { spellsFrom(it, "$key:$id-${it.id}") } }
+        read.variantAsks[id]?.takeIf { it.isNotEmpty() }?.let { asks ->
+            variant to asks.map { ask ->
+                val asked = "$key:$id-${ask.id}"
+                when (ask) {
+                    is SpellChoice -> spellsFrom(ask, asked)
+                    is VariantChoice.FightingStyle ->
+                        CharacterClass.Choice.FightingStyle(feats.ofCategory(FeatEntry.Category.FightingStyle), asked)
+                }
+            }
+        }
     }.toMap()
 
 /**
