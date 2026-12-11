@@ -6,7 +6,6 @@ import com.yonatankarp.reroll.application.port.output.Downloaded
 import com.yonatankarp.reroll.application.port.output.Latest
 import com.yonatankarp.reroll.kernel.version.Version
 import org.junit.jupiter.api.Timeout
-import java.net.ServerSocket
 import java.net.URI
 import java.security.MessageDigest
 import java.time.Duration
@@ -140,7 +139,8 @@ class GitHubReleasesTest {
     @Test
     fun `a releases page that cannot be reached is a failed reading`() {
         // Given
-        val nowhere = ServerSocket(0).use { URI.create("http://127.0.0.1:${it.localPort}/latest/latest.json") }
+        // Port 0 is never listened on, so nothing answers there, whatever else runs on the machine.
+        val nowhere = URI.create("http://127.0.0.1:0/latest/latest.json")
         val expected = true
 
         // When

@@ -9,6 +9,7 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Timeout
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 import kotlin.test.Test
@@ -80,23 +81,32 @@ class PreferencesKeeperTest {
         // Given
         val file = WrittenPreferences(holdingTheFirst = true)
         val keeper = PreferencesKeeper(starting, file::write, CoroutineScope(Dispatchers.IO))
-        val expected = true to listOf(louder.copy(window = starting.window), quieter.copy(window = starting.window))
+        val written = listOf(louder.copy(window = starting.window), quieter.copy(window = starting.window))
+        val expected = listOf(true, true, false, false, written)
 
         // When
         keeper.chosen(louder)
         val begun = file.firstBegun.await(WAITED_AT_MOST, TimeUnit.SECONDS)
         keeper.chosen(quieter)
-        val leaving = thread { keeper.quit {} }
-        // Long enough for a quit that did not wait to have written already.
-        Thread.sleep(QUIT_UNDER_WAY)
+        val left = CountDownLatch(1)
+        val leaving = thread { keeper.quit { left.countDown() } }
+        // The quit is seen waiting on the write under way, not given a moment and hoped to have tried.
+        waitedFor { leaving.state == Thread.State.BLOCKED || !leaving.isAlive }
+        val waited = leaving.state == Thread.State.BLOCKED
+        val leftWhileHeld = left.count == 0L
         file.letGo()
-        leaving.join()
-        val actual = begun to file.written.toList()
+        leaving.join(TimeUnit.SECONDS.toMillis(WAITED_AT_MOST))
+        val actual = listOf(begun, waited, leftWhileHeld, leaving.isAlive, file.written.toList())
 
         // Then
         assertEquals(expected, actual)
     }
 }
 
+/** Waits until [seen] comes true, looking every millisecond, for [WAITED_AT_MOST] seconds at most. */
+private fun waitedFor(seen: () -> Boolean) {
+    val until = System.nanoTime() + TimeUnit.SECONDS.toNanos(WAITED_AT_MOST)
+    while (!seen() && System.nanoTime() < until) Thread.sleep(1)
+}
+
 private const val WAITED_AT_MOST = 5L
-private const val QUIT_UNDER_WAY = 200L
