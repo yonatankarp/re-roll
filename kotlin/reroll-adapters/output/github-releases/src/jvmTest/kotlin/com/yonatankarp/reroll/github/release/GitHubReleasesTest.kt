@@ -6,7 +6,6 @@ import com.yonatankarp.reroll.application.port.output.Downloaded
 import com.yonatankarp.reroll.application.port.output.Latest
 import com.yonatankarp.reroll.kernel.version.Version
 import org.junit.jupiter.api.Timeout
-import java.net.ServerSocket
 import java.net.URI
 import java.security.MessageDigest
 import java.time.Duration
@@ -140,7 +139,8 @@ class GitHubReleasesTest {
     @Test
     fun `a releases page that cannot be reached is a failed reading`() {
         // Given
-        val nowhere = ServerSocket(0).use { URI.create("http://127.0.0.1:${it.localPort}/latest/latest.json") }
+        // Port 0 is never listened on, so nothing answers there, whatever else runs on the machine.
+        val nowhere = URI.create("http://127.0.0.1:0/latest/latest.json")
         val expected = true
 
         // When
@@ -400,6 +400,6 @@ private const val INSTALLER_SIZE = 100_000
 private const val LISTING_LIMIT = 64 * 1024
 private const val COULD_NOT_READ = "latest.json couldn't be read: "
 private const val WITHIN_SECONDS = 20L
-// Short, so a line that goes wrong is given up quickly, yet long enough for a busy machine's first request.
-private val IDLE: Duration = Duration.ofSeconds(2)
-private val LONGEST: Duration = Duration.ofSeconds(5)
+// Short, so a line that goes wrong is given up quickly, yet long enough for a busy Windows runner's first request, which once took over 2 seconds.
+private val IDLE: Duration = Duration.ofSeconds(5)
+private val LONGEST: Duration = Duration.ofSeconds(10)

@@ -2854,8 +2854,16 @@ Could not place, because each waits on something no slice here brings:
 - ~~**Rests, scene actions, `sceneEntered`**~~ (S10): built, section 53. The hook stays out of `made`: `StoryResult.follows`.
 - **`Decision.policy`** (S7). D41. ~~**Typed text answers**~~ (S8): built, section 54.
 - **The bot's `smart`, `rests`, `avoidEndings`** (`tactical`, `wouldEnd`) and the defeat bands. `--smart` is built
-  (`SuggestAnswer`, section 48) and `--rests` too (S10, section 53). `--avoid-endings` and `--check` (the defeat
-  bands) are still refused, each saying what it waits on. Milestone B (D30).
+  (`SuggestAnswer`, section 48) and `--rests` too (S10, section 53), and `--check` (gap T1): `DefeatBand`, handed to
+  `BotCommandLine` by the composition root (`DND_DEFEAT_BANDS` for `dndBot`, none for the d6 `bot`, which still refuses
+  it), the old bands unchanged (goblin-ambush story 0-10, normal 0-15, hard 0-25; haunted-house 0-5 at each), each
+  played in their order with the tactics from seeds `bot-0` on, the line `ok  `/`FAIL` as the old one, exit 1 when a
+  band is missed or a run fails. Two deliberate differences: an adventure named that has no band is refused (exit 2)
+  where the old line played nothing and passed, and a banded adventure not listed is told and fails (exit 1) where the
+  old one threw; and the rate is printed rounded half up from the exact fraction, where the old line rounded the
+  binary double, so at run counts where the rate ends in exactly five hundredths (3 of 2000 runs) the old line could
+  print a tenth lower. The verdict compares the exact counts, never the printed rate. `--avoid-endings` is still
+  refused, saying what it waits on. Milestone B (D30).
 - **Playing in text**: the screen of `headless.ts`, `play.ts`, a random `SeedSource`.
 - **The session layer**: built (section 52). `ListSaves`, `DeleteSave` and `Autosave` were U3's (section 46), and
   `SettingsFor` U1's (section 43), which is all the old `settingsFor` was: the system's settings for the setup screen,
@@ -11908,8 +11916,13 @@ Each was checked against the old game (`engine/shell/session.ts` and `engine/run
    run as one text, so a save made where the autosave stands copies nothing), it is copied with its card to the run's
    earlier autosave, `<seed>-earlier-autosave`, unless that already holds the same text. A run has one earlier
    autosave at most: taking up a save again writes the newest autosave a load would have written over in its place.
-   Taking up the run's own autosave copies nothing, and neither does taking up its earlier one, which would otherwise
-   write over itself. The run's own autosave is never thrown away on a load, so a copy that is not kept, or is kept
+   Taking up the run's own autosave copies nothing. Taking up its earlier one first copied nothing either, so playing on
+   from it wrote the run's own autosave, and whatever was played past the save taken up before, over (found in R3b,
+   `ui-slices.md`); now it swaps the two, each with its card: the run's own autosave is written to the earlier one
+   first, then the earlier one, taken up, to the run's own, so the next autosave writes over the one taken up and never
+   over the other. Where the first write is refused nothing is swapped, and where the second is, the run taken up is
+   still the session's and its next autosave keeps it (`LoadRunAutosaveTest`). Taking up the earlier autosave again,
+   which now holds the run's own as it was, swaps them back. The run's own autosave is never thrown away on a load, so a copy that is not kept, or is kept
    without its card (`FileSaveStore.write` says `Kept` when only the card could not be written), loses nothing then;
    the next autosave writes over the run's own as it always did. `AutosaveService` prunes runs, not files: a run's
    autosave and its earlier one stay or go together, ranked by the newer card's time, and the autosaves of the five
@@ -11922,7 +11935,9 @@ Each was checked against the old game (`engine/shell/session.ts` and `engine/run
    What the player can still lose: a second retry from an earlier save writes over the earlier autosave the first
    retry kept, so of the ways played on past a save only the newest one written over and the run's own autosave stay;
    an autosave with no card, or one that cannot be read, is not copied and is written over (a shortcut in the code);
-   a copy that cannot be written leaves only the run's own autosave, which the next answer writes over; and a seed
+   a copy that cannot be written leaves only the run's own autosave, which the next answer writes over; a swap whose
+   second write is refused keeps the earlier autosave taken up only in the session, on disk once its next autosave
+   is, so leaving before answering loses it (R3b); and a seed
    ending in `-earlier` shares its own autosave's name with the earlier autosave of the seed before it (a shortcut in
    the code; the game's seeds, eight hexadecimal digits, never do). **Departures (rule 7):** the old game wrote over
    the autosave, and kept five autosave files where Kotlin keeps the autosaves of five runs.

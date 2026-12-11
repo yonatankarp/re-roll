@@ -41,6 +41,7 @@ classDiagram
         <<data>>
         +adventure: AdventureCard
         +card: SaveCard?
+        +earlierAutosave: Boolean
         +name: SaveName
     }
     class `LoadRun` {

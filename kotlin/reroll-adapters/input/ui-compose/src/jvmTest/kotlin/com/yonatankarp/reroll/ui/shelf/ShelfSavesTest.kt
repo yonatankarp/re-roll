@@ -37,7 +37,7 @@ class ShelfSavesTest {
     private fun ShelfHolder.listed(): ShelfScreen.Listed {
         table.advanceUntilIdle()
         return when (val screen = screen.value) {
-            ShelfScreen.Listing -> error("The shelf is not listed")
+            ShelfScreen.Listing, is ShelfScreen.Failed -> error("The shelf is not listed")
             is ShelfScreen.Listed -> screen
         }
     }
@@ -101,6 +101,22 @@ class ShelfSavesTest {
             keep(aWalkOnTheOldRoad(at = "safe-road"), "ended", ended = true)
         }
         val expected = SaveName(oldRoad, "newer")
+
+        // When
+        val actual = aShelfOver(chest).apply { showSaves() }.listed().continuing?.save?.name
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a runs earlier autosave is never the one to continue though it is the newest`() {
+        // Given
+        val chest = Chest().apply {
+            keep(aWalkOnTheOldRoad(), "4f2a-autosave", SaveCard.Kind.Autosave)
+            keepAsTheEarlierAutosave(aWalkOnTheOldRoad(at = "fight"), "4f2a-earlier-autosave")
+        }
+        val expected = SaveName(oldRoad, "4f2a-autosave")
 
         // When
         val actual = aShelfOver(chest).apply { showSaves() }.listed().continuing?.save?.name

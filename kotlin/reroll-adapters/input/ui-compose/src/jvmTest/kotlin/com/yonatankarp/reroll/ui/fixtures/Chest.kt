@@ -23,7 +23,8 @@ val NOON: Instant = Instant.parse("2026-12-08T12:00:00Z")
  * card of the scene it was kept in, each a minute after the one before from noon; every save refused for [refusal]
  * while one is given, which a test may change as the disk fills or is mended. They are
  * listed newest first, with [alsoListed] after them, loaded as the session kept, and thrown away through
- * [deleteSave], or refused for [undeletable] when one is given. It keeps every name the player saved
+ * [deleteSave], or refused for [undeletable] when one is given; listing or deleting throws while [unlistable] or
+ * [undeletableDisk] is given. It keeps every name the player saved
  * under, every session autosaved, every name loaded and every name thrown away, in order.
  */
 class Chest(
@@ -31,6 +32,12 @@ class Chest(
     private val alsoListed: List<ListedSave> = emptyList(),
     private val undeletable: String? = null,
 ) : SaveRun, Autosave, LoadRun, ListSaves {
+    /** What listing the saves throws while it is given, as a disk that cannot be read would. */
+    var unlistable: String? = null
+
+    /** What throwing a save away throws while it is given, as a disk taken out would. */
+    var undeletableDisk: String? = null
+
     private val kept = linkedMapOf<SaveName, Pair<Session, SaveCard>>()
     val saved = mutableListOf<String>()
     val autosaved = mutableListOf<Session>()
@@ -39,12 +46,21 @@ class Chest(
     var listed = 0
         private set
 
+    /** The names kept as runs' earlier autosaves. */
+    private val earlier = mutableSetOf<SaveName>()
+
     /**
      * [session] kept under [name] as the kind of save [kind] is, naming [hero], and [ended] or not, as though saved
      * before the test began.
      */
     fun keep(session: Session, name: String, kind: SaveCard.Kind = SaveCard.Kind.Manual, ended: Boolean = false, hero: String? = null) {
         kept[SaveName(session.adventure, name)] = session to cardOf(session, kind).copy(ended = ended, hero = hero)
+    }
+
+    /** [session] kept under [name] as its run's earlier autosave, as though put aside before the test began. */
+    fun keepAsTheEarlierAutosave(session: Session, name: String) {
+        keep(session, name, SaveCard.Kind.Autosave)
+        earlier += SaveName(session.adventure, name)
     }
 
     override fun invoke(session: Session, name: String): Saved {
@@ -64,12 +80,14 @@ class Chest(
 
     override fun invoke(): List<ListedSave> {
         listed++
-        return kept.entries.reversed().map { (name, kept) -> ListedSave.Kept(name, cardOf(name.adventure.value), kept.second) } + alsoListed
+        unlistable?.let { throw IllegalStateException(it) }
+        return kept.entries.reversed().map { (name, kept) -> ListedSave.Kept(name, cardOf(name.adventure.value), kept.second, name in earlier) } + alsoListed
     }
 
     /** Throwing away what is kept here, or refusing to for [undeletable] when one is given. */
     val deleteSave: DeleteSave = object : DeleteSave {
         override fun invoke(name: SaveName): Deleted {
+            undeletableDisk?.let { throw IllegalStateException(it) }
             if (undeletable != null) return Deleted.NotDeleted(undeletable)
             deleted += name
             kept -= name

@@ -5,12 +5,14 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.yonatankarp.reroll.ui.fixtures.CANNOT_BE_PLAYED
 import com.yonatankarp.reroll.ui.fixtures.DETAILS
 import com.yonatankarp.reroll.ui.fixtures.NO_ATTIC
+import com.yonatankarp.reroll.ui.fixtures.TRY_AGAIN
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.look.BookTheme
 import kotlin.test.Test
@@ -125,5 +127,18 @@ class NoticeLineTest {
 
     private companion object {
         const val NO_CELLAR = "[the-old-road] scenes.yaml: unknown scene \"cellar\""
+    }
+
+    @Test
+    fun `try again stands under the words and above details`() = inADesktopWindow {
+        // Given
+        setContent { BookTheme { NoticeLine(noAttic, onRetry = {}) } }
+        val expected = listOf(CANNOT_BE_PLAYED, TRY_AGAIN, DETAILS)
+
+        // When
+        val actual = expected.sortedBy { onNodeWithText(it).getUnclippedBoundsInRoot().top.value }
+
+        // Then
+        assertEquals(expected, actual)
     }
 }

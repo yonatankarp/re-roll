@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.yonatankarp.reroll.application.port.input.update.Checked
 import com.yonatankarp.reroll.application.port.input.update.Installed
 import com.yonatankarp.reroll.ui.frame.Notice
+import com.yonatankarp.reroll.ui.frame.told
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -85,15 +86,6 @@ class UpdateHolder(
             UpdateScreen.Quiet, is UpdateScreen.Installing, UpdateScreen.HandedOver -> Unit
         }
     }
-}
-
-// What a use case throws, past what it tells, is told as [failed], so it never ends the game; a cancel still cancels.
-private inline fun <T> told(failed: (String) -> T, work: () -> T): T = try {
-    work()
-} catch (cancelled: CancellationException) {
-    throw cancelled
-} catch (thrown: Exception) {
-    failed(thrown.message ?: thrown.toString())
 }
 
 /** The words for an update that was not installed. */

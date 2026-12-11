@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.desktop
 
 import com.yonatankarp.reroll.ui.preferences.Preferences
 import java.io.IOException
+import java.nio.file.AccessDeniedException
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.NoSuchFileException
@@ -53,11 +54,7 @@ class PreferencesFile(private val path: Path) {
             // Once moved, the file beside it is gone; one left by a write that failed is taken away.
             try {
                 written.writeText(preferences.written())
-                try {
-                    Files.move(written, path, ATOMIC_MOVE, REPLACE_EXISTING)
-                } catch (_: AtomicMoveNotSupportedException) {
-                    Files.move(written, path, REPLACE_EXISTING)
-                }
+                movedIntoPlace(written)
             } finally {
                 Files.deleteIfExists(written)
             }
@@ -65,6 +62,33 @@ class PreferencesFile(private val path: Path) {
             Unit
         }
     }
+
+    /**
+     * Moves [written] into the preferences' place, tried again a while a moment apart: Windows refuses to replace a
+     * file another has open, even only to read it, until it is closed.
+     */
+    private fun movedIntoPlace(written: Path) {
+        repeat(MOVE_TRIES - 1) {
+            try {
+                return moved(written)
+            } catch (_: AccessDeniedException) {
+                Thread.sleep(MOVE_APART_MS)
+            }
+        }
+        moved(written)
+    }
+
+    private fun moved(written: Path) {
+        try {
+            Files.move(written, path, ATOMIC_MOVE, REPLACE_EXISTING)
+        } catch (_: AtomicMoveNotSupportedException) {
+            Files.move(written, path, REPLACE_EXISTING)
+        }
+    }
 }
 
 private const val READ_TRIES = 5
+
+/** A second at most, so a quit waits no longer than that on a file held open. */
+private const val MOVE_TRIES = 100
+private const val MOVE_APART_MS = 10L

@@ -10,7 +10,8 @@ import kotlin.system.exitProcess
 /**
  * The bot over the D&D adventures, run from the repository's folder: those the game ships and those of the books beside
  * them, or those of the roots `RE_ROLL_ROOTS` names instead, separated by commas:
- * `[runs] [adventure] [--seed-prefix=<prefix>] [--difficulty=<option>] [--smart] [--rests]`.
+ * `[runs] [adventure] [--seed-prefix=<prefix>] [--difficulty=<option>] [--smart] [--rests] [--check]`, `--check` holding
+ * the shipped adventures to [DND_DEFEAT_BANDS].
  */
 fun main(args: Array<String>) {
     exitProcess(dndBot(Path.of("").toAbsolutePath(), System.getenv("RE_ROLL_ROOTS"), args.toList(), ::println, System.err::println))
@@ -31,6 +32,6 @@ internal fun dndBot(storage: Path, written: String?, args: List<String>, out: (S
         return 2
     }
     val outside = rootsOutside(storage, roots).onEach { err(outsideNotice(it)) }
-    val code = botCommandLine(content).run(args, out, err)
+    val code = botCommandLine(content, DND_DEFEAT_BANDS).run(args, out, err)
     return if (outside.isEmpty()) code else maxOf(code, 1)
 }
