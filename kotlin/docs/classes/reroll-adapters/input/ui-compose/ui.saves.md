@@ -45,6 +45,7 @@ classDiagram
     }
     class `SavesScreen.Failed` {
         <<data>>
+        +attempt: Int
         +notice: Notice
     }
     class `SavesScreen.Listed` {

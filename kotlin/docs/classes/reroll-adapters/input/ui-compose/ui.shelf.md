@@ -31,6 +31,7 @@ classDiagram
     }
     class `SetupScreen.Offer.Failed` {
         <<data>>
+        +attempt: Int
         +notice: Notice
     }
     class `SetupScreen.Offer.Opening` {
@@ -63,6 +64,7 @@ classDiagram
     }
     class `ShelfScreen.Failed` {
         <<data>>
+        +attempt: Int
         +notice: Notice
     }
     class `ShelfScreen.Listed` {
