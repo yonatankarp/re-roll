@@ -31,7 +31,7 @@ import com.yonatankarp.reroll.ui.look.paper
 import com.yonatankarp.reroll.ui.table.PAINTING
 import com.yonatankarp.reroll.ui.table.Page
 import com.yonatankarp.reroll.ui.table.PlayScreen
-import com.yonatankarp.reroll.ui.table.WHOLE_PAINTING
+import com.yonatankarp.reroll.ui.table.SHARP_PAINTING
 import kotlin.test.Test
 
 /**
@@ -142,7 +142,7 @@ class JournalPicturesTest {
         onNodeWithText(BEGIN).performClick()
         waitUntil {
             onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().isNotEmpty() &&
-                listOf(PAINTING, WHOLE_PAINTING).any { onAllNodesWithTag(it, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+                listOf(PAINTING, SHARP_PAINTING).any { onAllNodesWithTag(it, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         }
         onNodeWithText("Take the hill path", substring = true).performClick()
         waitUntil { onAllNodesWithText(THE_AMBUSH_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }

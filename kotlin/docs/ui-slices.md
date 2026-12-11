@@ -682,7 +682,7 @@ nothing, as today's d6 stub does.
 | `shop: Shop?` | a merchant in place of the choices | `SystemView.shop` | not in `blackbox/1` | U8a ✓ (drawn U8d ✓) |
 | `creation: Creation?` | a build step drawn as making a character | `SystemView.creation` | not in `blackbox/1` | U8a ✓ (drawn U8c ✓; a level's choice U8d ✓) |
 | `rolls: List<List<Roll>>` | each roll for the journal's Rolls tab, a list for each input | `SystemView.roll` | not in `blackbox/1` | U8a ✓ (drawn U8b ✓) |
-| `tally: List<String>` | what the ending counts, in words ("4 foes defeated", "1 level gained"), over everything the system said since the run began | `SystemView.tally` (none unless the system counts; D&D's beside `DndView` until U10a lands) | not in `blackbox/1` | U10b (tests; drawn by the restyle) |
+| `tally: List<String>` | what the ending counts, in words ("4 foes defeated", "1 level gained"), over everything the system said since the run began | `SystemView.tally` (none unless the system counts; D&D's beside `DndView` until U10a lands) | not in `blackbox/1` | U10b (tests); drawn by R1 |
 | `undoable: Boolean`, `undone(): Undone` | whether the last answer can be taken back, and the run as it stood before it | the session, from the log, the start's settings and `Decision.revisable` | not in `blackbox/1` | the session layer built it; no screen reads it yet |
 | `combat: Combat?` | the turn order and, for a board, its grid, tokens, walls, light and which squares answer which option | `SystemView.combat` | `combat` | U9 |
 | `cues: List<Cue>` | what the board animates since the last input: a walk, a roll, a hit | `SystemView.cue` | not compared (animation) | U9 |
@@ -2734,8 +2734,8 @@ card, shop, creation, rolls and sheet sections on `claude/kotlin-u10-view`. U10b
   scratch folder), which gave the same for smart-normal-bot-0's ending and "3 foes defeated", "1 level gained" for
   random-normal-bot-2's, none for random-normal-bot-21's defeat. D&D tells the party by its side, where the old game
   counted by the party's ids: they agree while the party's side holds the hero and the companions alone and no
-  creature changes sides, and a comment in `Tally` says when they would stop agreeing. **Drawing it** is owed to the restyle of
-  `ui-compose`; nothing on screen reads `tally` yet.
+  creature changes sides, and a comment in `Tally` says when they would stop agreeing. **Drawing it** was owed to the restyle of
+  `ui-compose`, and R1 draws it ("R1 in detail").
 - **Clues found are told** (found by the fix round's per-part comparison). The recorded D&D log tells a clue the party
   finds as a line of its own ("Fresh mortar dust on the caretaker's sleeves."), where the Kotlin session handed the
   view only the system's events. The seam is generic: `run`'s `told` now gives a `Telling.Clue` for each clue found, in
@@ -2890,6 +2890,184 @@ touched. What it now has, and what it owes:
   comparison green; what is left for deleting the old app (#240) listed.
 - **Owner gets**: the whole before and after set in one page.
 
+### The restyle: option A (decisions 16 to 18)
+
+The owner approved the look of `ui-mocks/` (decision 16, 2026-12-09): the Player's Handbook designed for Compose, with
+leather, gilt, vellum and wax seals, its depth coming from material and light. `ui-mocks/ART-DIRECTION.md` is the
+standard and `ui-mocks/FACTS.md` the facts every screen agrees with. Today's screens (U0 to U8d) do what they must, but
+in U0's look. The restyle redraws them in slices, each building the mocks it names. It keeps every intent, every
+accessible name, the keyboard and touch rules (48dp targets, focus rings) and each screen's state and holder. Where a
+mock moves a control or changes how a screen behaves, the slice that builds it says so and changes the tests that pin
+the old behaviour in the same commit. Fights and the map are U9's, built straight in the new look (decision 17), so no
+R slice touches them.
+
+| Slice | Mocks it builds | Composables it changes |
+|---|---|---|
+| **R1** The tokens, the theme, the shared parts, the shelf, the game page and the ending | `a-shelf`, `a-shelf-phone`, `a-play`, `a-play-night`, `a-play-phone`, `a-play-phone-scrolled`, `a-ending` (with the tally) | `look` (`Scheme`, `bookType`, `BookTheme`, `Sizes`, `ButtonLook`, `BookButton`, `BookCard`, `Heading`, `Subheading`, `paper`, and new `Book`, `Seal`, `Divider`, `Plate`, `Medallion`, `Glyph`, `focusRing`), `frame` (`TopBar`, `Drawer` as a folio, `Confirmation` as a letter), `shelf` (`Shelf`), `table` (`Play`, `ChoiceList`, `StoryLines`, `Painting`, `LeftPage`, `Page`, `Closing`) |
+| **R2** Setup, saves and the update | `a-setup`, `a-saves`, `a-saves-delete`, `a-update` | `shelf` (`Setup`), `saves` (`Saves`), `update` (`UpdateOffer`); tiles with corner seals (§5.3), the switch rows (§5.7), save rows as picture tiles (§5.18), a destructive button (§5.1) |
+| **R3** The bar's three states and the phone's bottom bar | the bars of every mock (§5.14) | `frame` (`Frame`, `TopBar`), `table` (`Play`): A−, A+, Sound and About behind Menu; Party, Journal and Save on the game bar; Rest; the vitals pill with its medallion; the phone's Story, Party, Journal and More. It moves controls and changes the keyboard's order, so it waits on the owner's word (below) |
+| **R4** The drawers and letters | `a-sheet`, `a-journal`, `a-journal-rolls`, `a-sound`, `a-rest`, `a-confirm`, `a-shop` | `sheet` (`SheetDrawer`, `SheetSection`, `ListedRow`, `RollList`), `table` (`JournalDrawer`), `frame` (`SoundPanel`, `About`), `moment` (`Stall`, `ShopTab`, `MomentCard`); ribbon tabs (§5.9), the stat strip's cartouches and shields (§5.5), sliders and switches (§5.7, §5.8), the roll row (§5.17) |
+| **R5** Making a hero and levelling up | `a-ways-in`, `a-question`, `a-ready-heroes`, `a-species`, `a-class`, `a-class-phone`, `a-abilities`, `a-skills`, `a-review`, `a-level-up` | `creation` (`CreationStep`, `WaysIn`, `PickCard`, `PickGroup`, `StepperRows`, `HeroCard`, `StepsAlong`, `ChoiceDetails`), `moment` (`LevelUp`, `PickDetails`); the step track in the bar (§5.14), tiles with the selected foil (§5.3), steppers (§5.6), inline details (§5.3) |
+| U9 | `a-fight`, `a-fight-target`, `a-death-saves`, `a-fight-phone` | built in the new look from the start |
+
+**Owner's questions** (each to be answered before the slice that needs it):
+
+- **R1: a painting that cannot fill the page sharply** (decision 7). R1's fix round cuts it to as much of the page as
+  it fills sharply, as ART-DIRECTION §3 has it, where decision 7 showed it whole. Showing it whole again is one branch
+  of `LeftPage`. The recommendation is the cut, so the page never ends in bare paper.
+
+- **R3: the bar.** The mocks put A−, A+, Sound and About behind one Menu, and Party, Journal and Save on the game's bar
+  in place of the page's buttons. That changes the keyboard's order (`FocusTest` pins today's) and where a player
+  finds each control. The recommendation is to take the mocks as drawn.
+- **R3: Rest on the bar.** The mocks give the bar a Rest button, enabled at camp and disabled in a fight. The seam has
+  no rest of its own: the game rests through a scene's choices. Either the seam grows one (`Session` saying which
+  choice rests and why none can), or the bar has no Rest and resting stays a choice. The recommendation is the
+  second until the D&D track offers a rest decision.
+- **The phone's page.** §6.4 has one page that scrolls whole, so the painting goes away and the choices come into
+  reach. U2b chose the opposite: the choices stay in view and the lines scroll above them, so a fight's actions are
+  never below the fold (`on a phone every choice of a fight is in view with nothing scrolled`). R1 keeps U2b's,
+  restyled, and the scrolled mock is the same page. The recommendation is to keep U2b's for fights (U9 draws them on
+  the map anyway) and decide for story scenes with R3.
+- **Number keys past nine** (decision 18, C). Number keys pick 1 to 9 today, so R1 draws seals on those only. 0, −
+  and = for the tenth to twelfth, and the arrows and Return moving between choices and tiles, are new keys that come
+  with R2, where the setup's tiles first need them, and on the shelf's covers with them.
+
+### R1 in detail
+
+R1 builds option A's tokens, theme and shared parts, and draws the shelf, the game page and the ending with them.
+Every intent, accessible name, Tab stop and keyboard path stays as it was; the bar keeps A−, A+, Sound and About (R3
+moves them), and the page keeps Party, Journal, Save and Restart beside its running head.
+
+- **Tokens** (`look`). `Scheme` holds ART-DIRECTION §2.1 and §2.2 exactly, by day and by night: the page and its lit
+  centre, its deep edge and the gutter, panel, vellum and band, ink, muted and label, the accent and the fill with its
+  pressed and lit edges, the wash a plain button presses to, success, the edges, the two focus colours, gilt, brass,
+  wax, leather and the cover's, the table and the shade. The old `pressed`, `accentPressed`, `leatherGold`, `age` and
+  `sheen` are gone, their readers moved to `band` and `gold`. `bookType` sets §2.3's roles: Display (Nodesto, 40/44,
+  32/36 on a phone), Title 28/32, Heading 20/24, Story 19/30 (17/26 on a phone), Body 17/24, Event and Meta, Label and
+  the button's caps at 15 with 0.06em. `Sizes` adds §2.4's spacing, the bar's 60 (52 on a phone), the book's margins,
+  the moulding, seal, medallion, fleuron and choice heights, the shadows' 3 and 24. Shapes are 4dp, pills round.
+- **Parts.** `BookButton` is a pill: Filled (the fill, its lit edge on focus), Plain (a 1.5dp label-coloured outline,
+  the wash when pressed) and Leather. `focusRing` draws §2.7's 2dp ring 2dp outside any control, ink on paper and the
+  light gold on leather, so it shows on every ground (`ContrastTest` checks it against the page, its deep edge, a
+  panel and the leather). `BookCard` is a slip of vellum lifted 3dp, flat when pressed, its edge the accent when
+  chosen. `Book` is the open book on its table: the cover, the tooled line, two lit pages, the gutter's fold and the
+  gilt fore-edge. `Plate` is a painting's gilt moulding, `Seal` a number key's wax, `Divider` the fleuron rule,
+  `Medallion` a party member's initial in brass, `Glyph` the two drawn icons R1 needs (the check and the fleuron),
+  ported from `ui-mocks/source/icons.svg` as vectors. `Display` heads a page; `Heading` and `Subheading` stay.
+- **Frame.** The bar is leather with a stitched seam and a gilt hairline, the player's figures in a sunk pill after
+  the hero's medallion (the medallion on a desktop only: a tablet's bar has no room for it beside its buttons). A
+  drawer is a folio, its title in Title type; a question is a letter on the panel, Keep filled and the other plain.
+- **The shelf** (`a-shelf`, `a-shelf-phone`). On a desktop, the open book: with a save to continue, its adventure's
+  cover in a plate on the left page under Continue, the adventure's title, where the story stands, how long ago it was
+  kept, then Continue and Load a game (n); the adventures on the right under Choose an adventure, two to a row, each a
+  slip with its cover over its title, levels and blurb. With no save, the left page heads the shelf and holds the
+  filter, and the right page the cards (a design call: a blank left page read as missing). On a tablet or a phone,
+  one page: the plate across it, the resume lines, then the adventures, one a row on a phone with a small cover, two on
+  a tablet, and Continue and Load a game pinned at the foot in reach of a thumb.
+- **The game page** (`a-play`, `a-play-night`). The book again: the painting in its plate on the left page, cut to fill
+  it or whole where filling would blur it, as before (the fix round cuts it short instead); the party under it, each a medallion with the name and the first
+  figure the sheet keeps in view, read out as one, a party of four going on to a second line where one is too
+  narrow. The right page runs the adventure's title as its head beside the
+  page's buttons, then the scene's title in Display over the fleuron, the story in Story type under its drop cap, what
+  happened in small capitals, and the choices as slips, each with the wax seal of the number key that picks it (1 to
+  9). The scene's title moved from the plate's caption to the right page's head, as the mock has it.
+- **The phone's page** (`a-play-phone`). U2b's page kept, restyled: the painting's band in its plate, the page's title
+  in Display, the buttons under it, the lines scrolling above the choices, which stay in view. `a-play-phone-scrolled`
+  is the same page: §6.4's one scroll waits on the owner (the questions above).
+- **The ending** (`a-ending`). The ending's title takes the page's Display, then the line under it where there is one,
+  then the tally, the session's counts joined with " · " (the old game's separator), on any end, an ending, a defeat
+  or a dead end, and none when nothing was counted; then Play again (filled) and Back to the menu. `Closing` carries
+  the joined tally; `Page.of` hands it `Session.tally`.
+- **What the seam does not give**, drawn as the seam gives it: the bar's hit-point bar (the sheet gives "9 of 12" as
+  words, so the pill shows the words, no bar, U8's sheet would have to give the numbers); Continue's hero line and its
+  difficulty ("Ash, human fighter, level 2", "on Normal": the save's card gives where and when; the plate shows the
+  adventure's cover, the save's painting needing the shelf to read it, which R2 can add with the saves' tiles); Rest
+  on the bar (no rest of its own in the seam, the owner's question); a choice's small print stays under its label
+  rather than trailing it; seals past the ninth choice (no keys yet, decision 18 C, with R2).
+- **Left out**: the paper's fibre (an SVG filter in the mocks; a bitmap or a shader would be the Compose way, and the
+  lit gradient carries the page without it), the focus ring's glow halo, and the drop cap's three-line rule (every
+  scene keeps its cap). None is needed for a screen to read; each can come with R4's materials pass.
+- **Tests changed with the look.** `ContrastTest` rebuilt from §2.1 and §2.2's pairs, the ring drawn outside its
+  control checked against the grounds around it. `LeftPageTest`: the scene's title is beside the painting now, not
+  under it, and the page's room is about 480 by 526; the wide painting's short side is 330 so it still fills one way
+  and not the other. `ShelfTest`: a desktop's shelf has two adventures to a row of its right page. `SavesNavigationTest`
+  presses the Continue that can be pressed, since the left page is headed Continue too. `TouchTargetTest` measured a
+  control the page's edge cuts off at its laid-out size (the fix round undoes it). `PlaySavingTest` and `SavesPicturesTest` read "Saved", the
+  check now drawn. `Sizes.readingRoom` grows from 320 to 400 so a short window's page keeps room for its title, and
+  `PageRoomTest` holds unchanged. The bar's buttons keep their words 8dp in from their sides, not 16, so a phone's
+  bar holds the game's name whole at the largest text with the capitals' wider words; with that room a phone's bar
+  holds the figures one step up, so `PlayerFiguresTest` leaves them out at the largest text instead.
+- **New tests.** `ClosingTest`: an ending's counts one after another, a defeat's and a dead end's as an ending's, a
+  single count alone, none when nothing was counted. `PlayTest`: an ending shows the tally, and none when nothing was
+  counted. Pictures: `ending-tally-desktop` and `ending-tally-phone`.
+- **Mutation pass** (each planted, then `ClosingTest` and `PlayTest` run): the separator a comma (4 failed), a tally of
+  nothing drawn as an empty line (6), a dead end's tally dropped (1), `Page.of` not handing the tally on (1), the
+  ending not drawing it (1). Each was caught.
+- **ART-DIRECTION's checklist (§10)**, screen by screen. Shelf (desktop, phone): one Display per page, tokens only,
+  every target 48dp or more (`TouchTargetTest`), the ring on every control, the pinned strip on the phone; the shelf's
+  corner seals wait for R2's keys. Game page (day, night): Display, Divider, Story and Event roles in order, the seals on
+  1 to 9 only, contrast checked by day and by night (`ContrastTest`), the gilt plate's moulding at 9dp, the party read
+  as one each. Phone: the page in reach, the choices in view (`PlayTest`), the bar at the largest text no taller than a
+  desktop's (`TopBarTest`). Ending: one Display, the tally in Meta, Play again the one filled button. Letter and folio:
+  the panel, Keep filled. Not met: the bar's three states (R3) and the phone's bottom bar (R3).
+
+- **Fix round** (validator, on e0af96a):
+  - **The desktop shelf turns its pages.** The right page's cards ran past its margin and were cut mid-page (its
+    scroll's viewport ended inside the page's 48dp padding). They now go a page at a time, by spreads, as a book's
+    do: as many whole rows as the right page holds, then Previous, "Page n of m" (told as it changes) and Next at its
+    foot. Page Down and Page Up turn them too, from anywhere in the book (a card, the filter, the buttons). A button
+    keeps the keyboard's focus as it turns, and Next keeps it on the last page, where it does nothing (the carousel
+    pattern, ART-DIRECTION §6.3: focus stays on the control used), so a second Enter never picks a card; only Page
+    Down or Page Up turning the page from under the card that held it hands the focus to the new page's first card.
+    A shelf whose cards
+    fit has one page and no buttons. A row too tall for the page beside the buttons draws its covers smaller, so no
+    card is ever cut; every row is measured, unseen and unread, to count the pages, and only the open page's are
+    drawn. Phones and tablets keep their one scrolling page. `spreads` and `Paging` (`ui.shelf`) are the logic,
+    `SpreadsTest` their table and edges; `ShelfPagesTest` checks at 1280 by 800, with and without Continue, and in a
+    window where two rows would fit only without the buttons, that every card and all drawn on it lie inside the
+    right page's margin, above its buttons, its words never cut short, and that Next, Previous, Page Down and Page Up
+    turn. The shelf has no number keys yet (its corner seals are R2's), so none had to work across pages; R2 numbers
+    the cards across them.
+  - **`TouchTargetTest` measures what can be touched again.** A control is as big as the part of it not cut off,
+    except inside a part of the screen that scrolls, where it can be scrolled to whole and is measured as it is laid
+    out: so a control an edge that does not scroll cuts short fails. Three tests pin the rule on a button cut in half,
+    across or down its length by a box that clips (reported) and by a list that scrolls (not reported), and a touch
+    area stops at the edges of what holds the control. Planted: the laid-out size for every control (each way), the
+    touch area reaching past its holder, no list exempted: each caught.
+  - **The left page never ends in bare paper.** Where filling the page would enlarge the painting past 1.5 times, it
+    was shown whole, a wide painting leaving bare paper between its plate and the party. It is now cut to as much of
+    the page as it fills sharply (`sharpRoom`, no more than 1.5 times either way): the old road's painting at one pixel
+    to a dp stands 480 by 501 where whole it stood 480 by 268. Decision 7's sharpness rule holds; its "whole" fallback
+    gives way to ART-DIRECTION §3's ("fills the page down to what sits beneath it, cropped, never stretched"), which the
+    owner approved later. On a dense screen a small painting still cannot fill the page sharply, and leaves paper below
+    it: the old road's at two pixels to a dp is 895 by 501 of a page 960 by 1052. `SharpRoomTest` replaces
+    `FillsSharplyTest`, and `LeftPageTest` checks the cut painting beside the title, taller than whole, enlarged no
+    more than half again either way.
+  - **What a screen reader is told is pinned** (`PlayReadAloudTest`): each of the party read as one with its figure by
+    its label, Save read as "Save the game", "Saved" and the ending's title and lines told when the reader is free, and
+    seals on the first nine of ten choices only.
+  - **Tokens.** `leatherPressed` is gone: a pressed bar button sinks to `leather`. `shade` is elevation 1's deepest
+    layer by day (#4A321A at 25%) and elevation 2's middle one by night (black at 35%). `ContrastTest` adds muted and
+    label on `pageDeep`. `Confirmation` no longer sets a tonal elevation, which its panel colour never showed.
+  - **The ending's pictures** count what D&D counts, foes defeated and a level gained.
+  - **Mutation pass** over the fix, each planted alone: the exact fit refused, a tall row not given a page of its own,
+    turning past the first or the last page, the open page left past the last when there are fewer, every turn counted,
+    Page Down and Page Up swapped, no room kept for the buttons, rows measured as tall as they like, covers never
+    standing smaller, no focus after a turn, the measured rows read out, only the first page drawn, the sharp height or
+    width uncapped, the party read by name alone, the ending's title or lines not told, Save unnamed, "Saved" not told,
+    seals on ten or on eight: each caught.
+- **Second fix round** (validator, on 0d28ae3):
+  - **Next and Previous keep the keyboard's focus.** A turn moved it to the new page's first card, so Enter on Next
+    twice started the adventure on that card. Now only Page Down or Page Up from a card moves it (`Paging.cardsGone`,
+    the row holding the focus kept in `Paging.focusedRow`). `ShelfPagesTest`: Enter on Next twice turns two pages,
+    keeps the focus on Next and picks nothing; on the last page Next keeps the focus and is read out as not pressable.
+  - **Pinned:** "Page n of m" told when the reader is free (`ShelfPagesTest`); a painting cut short of the page fills
+    its plate to every edge, cropped (`LeftPageTest`, a painting all of one colour looked at by each edge); every
+    control of a sheet in the party's drawer a fingertip either way, its folding rows among them (`TouchTargetTest`).
+  - **Mutation pass**, each planted alone: every turn moving the focus (the old way), a key turn moving it with no card
+    focused, a button's turn moving a card's focus, the keys not marked as keys, no focus after a key turn, the page's
+    label not told, the painting fitted rather than cropped, a folding row under a fingertip: each caught.
+
 ## 7. Ownership and parallel work
 
 - **This Mac** runs the engine slices 26 to 31 and the U slices in the order of the diagram: U0 now; 28 beside 26
@@ -2957,6 +3135,7 @@ screens with a critique: `kotlin/docs/ui-reference/`.
 - [ ] U10 D&D in the window — parity with today's app (needs D13–D30, D29's file adapter, `DndRecords`, `dnd-view`, the D&D root)
 - [ ] U11 Library, store, content folder, printing
 - [ ] U12 Parity sweep and the black-box gate
+- [ ] R1 to R5 The restyle to option A (decisions 16 to 18): R1 built ("R1 in detail"), R2 to R5 planned
 
 Owed by other tracks: slice 26 keeps the keys only the UI reads (title, blurb, art, ambience, scene titles); slice 28's
 format holds a save's card, and runs beside 26 so the first playable build comes right after 29; the D&D track owes

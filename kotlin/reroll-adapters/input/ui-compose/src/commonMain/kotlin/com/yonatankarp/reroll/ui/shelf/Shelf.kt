@@ -5,21 +5,39 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
@@ -29,26 +47,33 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.input.save.ListedSave
 import com.yonatankarp.reroll.ui.frame.WidthClass
+import com.yonatankarp.reroll.ui.frame.WidthClass.Desktop
+import com.yonatankarp.reroll.ui.look.Book
 import com.yonatankarp.reroll.ui.look.BookButton
 import com.yonatankarp.reroll.ui.look.BookCard
+import com.yonatankarp.reroll.ui.look.ButtonLook
+import com.yonatankarp.reroll.ui.look.Display
+import com.yonatankarp.reroll.ui.look.Divider
 import com.yonatankarp.reroll.ui.look.Heading
 import com.yonatankarp.reroll.ui.look.Palette
+import com.yonatankarp.reroll.ui.look.Plate
 import com.yonatankarp.reroll.ui.look.Sizes
+import com.yonatankarp.reroll.ui.look.paper
 
 /** The tag of a cover drawn on a card, for the tests that look for it. */
 const val COVER = "cover"
 
 /**
- * The menu's shelf: once there are saves, Continue, the newest that plays on ([onContinue]), with its adventure, who
- * and where, and how long ago it was kept, and the way to every saved game ([onSaves]); then the adventures there are,
- * one card each, with its cover, title, levels and blurb; past a handful of them, a filter by title ([onFilter]) above
- * them. Picking a card sends it up ([onPick]). On a phone the cards stand in one column of rows with a small cover;
- * wider, side by side with a larger one, two to a row on a tablet and three on a desktop, whose shelf takes the page's
- * width.
+ * The menu's shelf: once there are saves, Continue, the newest that plays on ([onContinue]), under its adventure's
+ * cover, with its adventure, who and where, and how long ago it was kept, and the way to every saved game ([onSaves]);
+ * then the adventures there are, one card each, with its cover, title, levels and blurb; past a handful of them, a
+ * filter by title ([onFilter]) above them. Picking a card sends it up ([onPick]). On a desktop the shelf is the open
+ * book, Continue on the left page and the adventures on the right, two to a row and a page of them at a time; on a tablet or a phone one page that
+ * scrolls, Continue at its top and its buttons pinned at its foot, in reach of a thumb, the cards two to a row on a
+ * tablet and on a phone one above the other, each a row with a small cover.
  */
 @Composable
 fun Shelf(
@@ -59,55 +84,139 @@ fun Shelf(
     onContinue: (ListedSave.Kept) -> Unit,
     onSaves: () -> Unit,
 ) {
-    val widest = if (width == WidthClass.Desktop) Sizes.page else Sizes.column
-    Box(Modifier.fillMaxWidth().padding(Sizes.margin), contentAlignment = Alignment.TopCenter) {
-        Column(Modifier.widthIn(max = widest).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Sizes.margin)) {
-            Heading("Choose an adventure")
-            when (screen) {
-                ShelfScreen.Listing -> Unit
-                is ShelfScreen.Listed -> {
-                    if (screen.saves.isNotEmpty()) Kept(screen, onContinue, onSaves)
-                    Listed(screen, width, onFilter, onPick)
-                }
+    val listed = when (screen) {
+        ShelfScreen.Listing -> null
+        is ShelfScreen.Listed -> screen
+    }
+    when (width) {
+        // With no save kept, the left page heads the shelf and holds its filter, and the right page the cards.
+        WidthClass.Desktop -> {
+            val paging = remember(listed?.shown) { Paging() }
+            // Page Down and Page Up turn the cards' pages from anywhere in the book: a card, the filter or the buttons.
+            val turning = Modifier.onPreviewKeyEvent { event -> event.turnsBy()?.let { paging.turn(it, byKey = true) } != null }
+            when (val kept = listed?.takeIf { it.saves.isNotEmpty() }) {
+                null -> Book(
+                    left = {
+                        Choosing(phone = false)
+                        listed?.let { Finding(it, onFilter) }
+                    },
+                    right = { listed?.takeIf { it.shown.isNotEmpty() }?.let { PagedCards(it, paging, onPick, Modifier.weight(1f)) } },
+                    modifier = turning,
+                )
+                else -> Book(
+                    left = { Kept(kept, onContinue, onSaves) },
+                    right = {
+                        Choosing(phone = false)
+                        Finding(kept, onFilter)
+                        if (kept.shown.isNotEmpty()) PagedCards(kept, paging, onPick, Modifier.weight(1f).padding(top = if (kept.filterable) Sizes.margin else 0.dp))
+                    },
+                    modifier = turning,
+                )
             }
         }
+        WidthClass.Tablet, WidthClass.Phone -> Box(Modifier.fillMaxSize().paper()) {
+            val kept = listed?.takeIf { it.saves.isNotEmpty() }
+            Column(Modifier.fillMaxSize()) {
+                Column(
+                    Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Sizes.phoneMargin, vertical = Sizes.margin),
+                    verticalArrangement = Arrangement.spacedBy(Sizes.apart),
+                ) {
+                    kept?.continuing?.let { latest ->
+                        Plate(Modifier.fillMaxWidth().aspectRatio(WIDE)) { Cover(latest.save.adventure.title, kept.covers[latest.save.adventure.id]) }
+                        Resume(latest)
+                    }
+                    Choosing(phone = true, Modifier.padding(top = if (kept?.continuing != null) Sizes.wide else Sizes.near / 2))
+                    listed?.let { Listed(it, width, onFilter, onPick) }
+                }
+                kept?.let { Pinned(it, onContinue, onSaves) }
+            }
+        }
+    }
+}
+
+/** The heading the adventures stand under, with its divider. */
+@Composable
+private fun Choosing(phone: Boolean, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        Display("Choose an adventure", phone)
+        Divider(Modifier.padding(top = Sizes.apart, bottom = Sizes.margin))
     }
 }
 
 /**
- * Continue, when a save plays on: a card naming the adventure, who the save shows and where its story stands, and how
- * long ago it was kept, read out in that order after "Continue"; then the way to every saved game, counted.
+ * The left page once a save is kept: Continue, when a save plays on, under its adventure's cover, naming the
+ * adventure, who the save shows and where its story stands, and how long ago it was kept; then Continue itself, the
+ * button to prefer, and the way to every saved game, counted.
  */
 @Composable
-private fun Kept(screen: ShelfScreen.Listed, onContinue: (ListedSave.Kept) -> Unit, onSaves: () -> Unit) {
-    screen.continuing?.let { latest ->
-        BookCard({ onContinue(latest.save) }, Modifier.widthIn(max = Sizes.column).fillMaxWidth()) {
-            Column(Modifier.padding(Sizes.apart), verticalArrangement = Arrangement.spacedBy(Sizes.near / 2)) {
-                Text("Continue", style = MaterialTheme.typography.labelLarge, color = Palette.accent)
-                Text(latest.save.adventure.title, style = MaterialTheme.typography.titleMedium)
-                latest.where?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                Text(latest.kept, style = MaterialTheme.typography.labelMedium, color = Palette.muted)
-            }
-        }
+private fun ColumnScope.Kept(screen: ShelfScreen.Listed, onContinue: (ListedSave.Kept) -> Unit, onSaves: () -> Unit) {
+    val latest = screen.continuing
+    if (latest != null) {
+        Display(CONTINUE, phone = false)
+        Divider(Modifier.padding(top = Sizes.apart, bottom = Sizes.margin))
+        Plate(Modifier.weight(1f).fillMaxWidth()) { Cover(latest.save.adventure.title, screen.covers[latest.save.adventure.id]) }
+        Resume(latest, Modifier.padding(top = Sizes.wide))
     }
-    BookButton("Load a game (${screen.saves.size})", onSaves)
+    Row(Modifier.padding(top = Sizes.wide), horizontalArrangement = Arrangement.spacedBy(Sizes.margin)) {
+        latest?.let { BookButton(CONTINUE, { onContinue(it.save) }, look = ButtonLook.Filled) }
+        BookButton("Load a game (${screen.saves.size})", onSaves)
+    }
 }
 
+/** What Continue takes up: the save's adventure, who it shows and where its story stands, and how long ago it was kept. */
 @Composable
-private fun Listed(screen: ShelfScreen.Listed, width: WidthClass, onFilter: (String) -> Unit, onPick: (AdventureCard) -> Unit) {
-    if (screen.adventures.isEmpty()) {
-        Text("There are no adventures to play yet.", style = MaterialTheme.typography.bodyLarge)
-        return
+private fun Resume(latest: ShelfScreen.Continuing, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Sizes.near / 2)) {
+        Heading(latest.save.adventure.title)
+        latest.where?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+        Text(latest.kept, style = MaterialTheme.typography.bodyMedium)
     }
-    if (screen.filterable) Filter(screen.filter, onFilter)
-    if (screen.shown.isEmpty()) {
-        Text(
-            "No adventure's title has “${screen.wanted}” in it. Try a shorter word.",
-            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    } else {
-        Cards(screen, width, onPick)
+}
+
+/** The phone's pinned strip: Continue, filling it, and the way to every saved game, at the page's foot. */
+@Composable
+private fun Pinned(screen: ShelfScreen.Listed, onContinue: (ListedSave.Kept) -> Unit, onSaves: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().shadow(Sizes.lift).paper().padding(horizontal = Sizes.phoneMargin, vertical = Sizes.margin),
+        horizontalArrangement = Arrangement.spacedBy(Sizes.apart),
+    ) {
+        screen.continuing?.let { BookButton(CONTINUE, { onContinue(it.save) }, Modifier.weight(1f), look = ButtonLook.Filled) }
+        BookButton("Load a game (${screen.saves.size})", onSaves)
+    }
+}
+
+/** What the shelf finds, its filter and the cards it matches. */
+@Composable
+private fun Listed(
+    screen: ShelfScreen.Listed,
+    width: WidthClass,
+    onFilter: (String) -> Unit,
+    onPick: (AdventureCard) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(Sizes.margin)) {
+        Finding(screen, onFilter)
+        if (screen.shown.isNotEmpty()) Cards(screen, width, onPick)
+    }
+}
+
+/**
+ * Where there are no adventures, words saying so; past a handful of them, the filter by title, and, where it matches
+ * none, words saying so.
+ */
+@Composable
+private fun Finding(screen: ShelfScreen.Listed, onFilter: (String) -> Unit) {
+    when {
+        screen.adventures.isEmpty() -> Text("There are no adventures to play yet.", style = MaterialTheme.typography.bodyLarge)
+        else -> {
+            if (screen.filterable) Filter(screen.filter, onFilter)
+            if (screen.shown.isEmpty()) {
+                Text(
+                    "No adventure's title has “${screen.wanted}” in it. Try a shorter word.",
+                    Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        }
     }
 }
 
@@ -124,7 +233,7 @@ private fun Filter(filter: String, onFilter: (String) -> Unit) {
         colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = Palette.panel,
             unfocusedContainerColor = Palette.panel,
-            focusedBorderColor = Palette.accent,
+            focusedBorderColor = Palette.focus,
             unfocusedBorderColor = Palette.edge,
             cursorColor = Palette.ink,
             focusedPlaceholderColor = Palette.muted,
@@ -133,59 +242,182 @@ private fun Filter(filter: String, onFilter: (String) -> Unit) {
     )
 }
 
+/** The adventures' cards, row by row: one to a row on a phone, two on a tablet. */
 @Composable
 private fun Cards(screen: ShelfScreen.Listed, width: WidthClass, onPick: (AdventureCard) -> Unit) {
-    val columns = when (width) {
-        WidthClass.Phone -> 1
-        WidthClass.Tablet -> 2
-        WidthClass.Desktop -> 3
+    val columns = width.columns
+    Column(verticalArrangement = Arrangement.spacedBy(Sizes.margin)) {
+        screen.shown.chunked(columns).forEach { CardRow(it, columns, screen, width, onPick) }
     }
-    LazyVerticalGrid(
-        GridCells.Fixed(columns),
-        horizontalArrangement = Arrangement.spacedBy(Sizes.margin),
-        verticalArrangement = Arrangement.spacedBy(Sizes.margin),
-    ) {
-        items(screen.shown, key = { it.id.value }) { adventure ->
-            Card(adventure, screen.covers[adventure.id], width, onPick)
+}
+
+/** One row of cards, [columns] wide, the last one's empty places left empty, [first] on its first card. */
+@Composable
+private fun CardRow(
+    row: List<AdventureCard>,
+    columns: Int,
+    screen: ShelfScreen.Listed,
+    width: WidthClass,
+    onPick: (AdventureCard) -> Unit,
+    first: Modifier = Modifier,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Sizes.margin)) {
+        row.forEachIndexed { place, adventure ->
+            Card(adventure, screen.covers[adventure.id], width, onPick, Modifier.weight(1f).then(if (place == 0) first else Modifier))
+        }
+        repeat(columns - row.size) { Box(Modifier.weight(1f)) }
+    }
+}
+
+/**
+ * The desktop's right page of cards, two to a row, a page at a time: as many whole rows as the page holds, the rest on
+ * the pages after it, which the buttons at the page's foot turn to, as Page Down and Page Up do; with the page it is on
+ * and how many there are said between them. Where every row fits, there is one page and no buttons. A button keeps
+ * the keyboard's focus as it turns, and keeps it on the last page, where Next does nothing; Page Down or Page Up
+ * turning the page from under a card hands the focus to the new page's first card.
+ */
+@Composable
+private fun PagedCards(screen: ShelfScreen.Listed, paging: Paging, onPick: (AdventureCard) -> Unit, modifier: Modifier) {
+    val rows = screen.shown.chunked(Desktop.columns)
+    val firstCard = remember { FocusRequester() }
+    LaunchedEffect(paging, paging.cardsGone) {
+        if (paging.cardsGone > 0) {
+            // The turned page's cards are laid out in the frame after the turn.
+            withFrameNanos {}
+            firstCard.requestFocus()
+        }
+    }
+    SubcomposeLayout(modifier) { constraints ->
+        val loose = constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity)
+        val gap = Sizes.margin.roundToPx()
+        // The buttons, and every row, are measured to count the pages, unseen and unread, the rows without their
+        // covers, which take the same room drawn or not, and each in the room the page leaves beside the buttons, so a
+        // row too tall for it stands smaller: only the open page's rows are drawn, then the buttons, in the order the
+        // keyboard steps through them.
+        val turnHeight = subcompose(TURN_MEASURED) { Box(Modifier.clearAndSetSemantics {}) { Turn(paging) } }.maxOf { it.measure(loose).height }
+        val rowRoom = loose.copy(maxHeight = (constraints.maxHeight - turnHeight - gap).coerceAtLeast(0))
+        val bare = screen.copy(covers = emptyMap())
+        val heights = rows.mapIndexed { index, row ->
+            subcompose(Measured(index)) { Box(Modifier.clearAndSetSemantics {}) { CardRow(row, Desktop.columns, bare, Desktop, onPick) } }
+                .maxOf { it.measure(rowRoom).height }
+        }
+        val pages = spreads(heights, rowRoom.maxHeight, gap)
+        paging.counted(pages.size)
+        val open = pages.getOrElse(paging.open) { IntRange.EMPTY }.mapIndexed { place, index ->
+            val first = if (place == 0) Modifier.focusRequester(firstCard) else Modifier
+            subcompose(Drawn(index)) {
+                // Focus leaving one row for another may be told after it arrives, so a row only lets go of its own.
+                Box(Modifier.onFocusChanged { if (it.hasFocus) paging.focusedRow = index else if (paging.focusedRow == index) paging.focusedRow = null }) {
+                    CardRow(rows[index], Desktop.columns, screen, Desktop, onPick, first)
+                }
+            }.map { it.measure(rowRoom) } to heights[index]
+        }
+        val turn = if (pages.size > 1) subcompose(TURN) { Turn(paging) }.map { it.measure(loose) } else emptyList()
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            var y = 0
+            open.forEach { (row, height) ->
+                row.forEach { it.placeRelative(0, y) }
+                y += height + gap
+            }
+            turn.forEach { it.placeRelative(0, constraints.maxHeight - turnHeight) }
         }
     }
 }
 
+/** A row of cards' slot when it is measured, unseen, to count the pages, and when it is drawn on the open page. */
+private data class Measured(val row: Int)
+private data class Drawn(val row: Int)
+
+/** The buttons that turn the cards' pages, the page open and how many there are between them, said when it changes. */
 @Composable
-private fun Card(adventure: AdventureCard, cover: ImageBitmap?, width: WidthClass, onPick: (AdventureCard) -> Unit) {
-    val (coverWidth, coverHeight) = when (width) {
-        WidthClass.Phone -> Sizes.thumbWidth to Sizes.thumbHeight
-        WidthClass.Tablet, WidthClass.Desktop -> Sizes.coverWidth to Sizes.coverHeight
+private fun Turn(paging: Paging) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) { BookButton("Previous", { paging.turn(-1) }, enabled = paging.open > 0, description = "Previous page") }
+        Text(
+            "Page ${paging.open + 1} of ${paging.count}",
+            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            style = MaterialTheme.typography.labelMedium,
+        )
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+            BookButton("Next", { paging.turn(1) }, enabled = paging.open < paging.count - 1, description = "Next page")
+        }
     }
-    BookCard({ onPick(adventure) }, Modifier.fillMaxWidth()) {
-        Row(horizontalArrangement = Arrangement.spacedBy(Sizes.apart)) {
-            Cover(adventure.title, cover, coverWidth, coverHeight)
-            Column(
-                Modifier.padding(vertical = Sizes.apart).padding(end = Sizes.apart),
-                verticalArrangement = Arrangement.spacedBy(Sizes.near),
-            ) {
-                Text(adventure.title, style = MaterialTheme.typography.titleMedium)
-                adventure.levels?.let { Text("Levels $it", style = MaterialTheme.typography.labelMedium) }
-                adventure.blurb?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+}
+
+/** How many pages Page Down (forward) or Page Up (back) turns, or null for any other key. */
+internal fun KeyEvent.turnsBy(): Int? = when {
+    type != KeyEventType.KeyDown -> null
+    key == Key.PageDown -> 1
+    key == Key.PageUp -> -1
+    else -> null
+}
+
+/** How many cards share a row at this width. */
+private val WidthClass.columns: Int
+    get() = when (this) {
+        WidthClass.Phone -> 1
+        WidthClass.Tablet, WidthClass.Desktop -> 2
+    }
+
+/** An adventure's card: its cover over its words, or on a phone beside them. */
+@Composable
+private fun Card(adventure: AdventureCard, cover: ImageBitmap?, width: WidthClass, onPick: (AdventureCard) -> Unit, modifier: Modifier) {
+    BookCard({ onPick(adventure) }, modifier) {
+        when (width) {
+            WidthClass.Phone -> Row(Modifier.padding(Sizes.near), horizontalArrangement = Arrangement.spacedBy(Sizes.margin)) {
+                Box(Modifier.width(Sizes.thumbWidth).aspectRatio(THUMB).clip(MaterialTheme.shapes.small)) { Cover(adventure.title, cover) }
+                Words(adventure, Modifier.padding(top = Sizes.near, end = Sizes.near))
+            }
+            WidthClass.Tablet -> Column(Modifier.padding(Sizes.near)) {
+                Box(Modifier.fillMaxWidth().aspectRatio(PORTRAIT).clip(MaterialTheme.shapes.small)) { Cover(adventure.title, cover) }
+                Words(adventure, Modifier.padding(start = Sizes.near, top = Sizes.margin, end = Sizes.near, bottom = Sizes.near))
+            }
+            // A desktop's page has a height: where a row of cards would stand taller than the page leaves it, its
+            // covers stand smaller, so a row is always drawn whole.
+            WidthClass.Desktop -> Column(Modifier.padding(Sizes.near), horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.weight(1f, fill = false).fillMaxWidth().aspectRatio(PORTRAIT).clip(MaterialTheme.shapes.small)) { Cover(adventure.title, cover) }
+                Words(adventure, Modifier.fillMaxWidth().padding(start = Sizes.near, top = Sizes.margin, end = Sizes.near, bottom = Sizes.near))
             }
         }
     }
 }
 
+/** An adventure's title, its levels when it names them, and its blurb. */
+@Composable
+private fun Words(adventure: AdventureCard, modifier: Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
+        Text(adventure.title, style = MaterialTheme.typography.titleMedium)
+        adventure.levels?.let { Text("Levels $it", style = MaterialTheme.typography.labelMedium) }
+        adventure.blurb?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+    }
+}
+
 /**
- * An adventure's cover, or where it has none or it is not read yet, a leather plate with its [title] on it. The card's
- * title names the adventure, so neither is read out.
+ * An adventure's cover, filling its place, or where it has none or it is not read yet, a leather plate with its
+ * [title] on it. The title beside it names the adventure, so neither is read out.
  */
 @Composable
-private fun Cover(title: String, cover: ImageBitmap?, width: Dp, height: Dp) {
+private fun Cover(title: String, cover: ImageBitmap?) {
     if (cover != null) {
-        Image(cover, null, Modifier.size(width, height).testTag(COVER), contentScale = ContentScale.Crop)
+        Image(cover, null, Modifier.fillMaxSize().testTag(COVER), contentScale = ContentScale.Crop)
     } else {
         Box(
-            Modifier.size(width, height).clearAndSetSemantics {}.background(Palette.leather).padding(Sizes.near),
+            Modifier.fillMaxSize().clearAndSetSemantics {}.background(Palette.leather).padding(Sizes.near),
             contentAlignment = Alignment.Center,
         ) {
             Text(title, style = MaterialTheme.typography.labelMedium, color = Palette.leatherInk, textAlign = TextAlign.Center)
         }
     }
 }
+
+/** What Continue says, as its heading and its button. */
+private const val CONTINUE = "Continue"
+
+/** The slots the buttons that turn the pages are measured in, unseen, and drawn in. */
+private const val TURN_MEASURED = "turn measured"
+private const val TURN = "turn"
+
+/** A cover's shape on a card standing up, five wide to six tall; a phone's small cover, four to five; and a plate across a phone, sixteen to nine. */
+private const val PORTRAIT = 5f / 6f
+private const val THUMB = 4f / 5f
+private const val WIDE = 16f / 9f

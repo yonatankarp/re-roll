@@ -11,7 +11,7 @@ import com.yonatankarp.reroll.ui.look.Sizes
 /** A gold coin, drawn beside money: a disc of the bar's gold edged in the card's border. It says nothing to a screen reader. */
 @Composable
 fun Coin(modifier: Modifier = Modifier) {
-    val gold = Palette.leatherGold
+    val gold = Palette.gold
     val edge = Palette.edge
     Canvas(modifier.size(Sizes.coin)) {
         val rim = Sizes.rule.toPx()

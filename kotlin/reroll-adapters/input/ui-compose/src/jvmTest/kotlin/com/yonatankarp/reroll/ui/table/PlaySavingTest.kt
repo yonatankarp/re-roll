@@ -132,7 +132,7 @@ class PlaySavingTest {
         val expected = true
 
         // When
-        val actual = shows("✓ Saved")
+        val actual = shows("Saved")
 
         // Then
         assertEquals(expected, actual)

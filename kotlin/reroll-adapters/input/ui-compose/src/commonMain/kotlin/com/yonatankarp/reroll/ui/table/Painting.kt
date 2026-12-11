@@ -6,10 +6,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,16 +25,21 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntSize
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
-import com.yonatankarp.reroll.ui.look.Subheading
+import com.yonatankarp.reroll.ui.look.Plate
 
 /**
- * The scene's painting, or the adventure's cover, filling its place and cut to it; where there is neither, a leather
- * plate with the adventure's title, as a book's cover is. Neither is read out: the page's heading names the adventure.
- * Each painting comes in with the book's quiet turn.
+ * The scene's painting, or the adventure's cover, in its gilt plate, filling its place and cut to it; where there is
+ * neither, a leather plate with the adventure's title, as a book's cover is. Neither is read out: the page's heading
+ * names the adventure. Each painting comes in with the book's quiet turn.
  */
 @Composable
 fun Painting(screen: PlayScreen, modifier: Modifier = Modifier) {
-    val framed = modifier.clip(MaterialTheme.shapes.medium)
+    Plate(modifier) { Painted(screen, Modifier.fillMaxSize()) }
+}
+
+/** The painting itself, or the leather plate in its place, filling [modifier]. */
+@Composable
+private fun Painted(screen: PlayScreen, framed: Modifier) {
     when (val picture = screen.picture) {
         null -> Box(framed.testTag(PLATE).clearAndSetSemantics {}.background(Palette.leather).padding(Sizes.margin), contentAlignment = Alignment.Center) {
             Text(
@@ -50,57 +54,51 @@ fun Painting(screen: PlayScreen, modifier: Modifier = Modifier) {
 }
 
 /**
- * The left page of the open book: the painting cut to fill it, unless filling it would enlarge the painting past what
- * stays sharp on this screen ([fillsSharply]); then the painting whole at the top of the page, with the scene's [title]
- * under it as a plate's caption.
+ * The painting of the open book's left page, in its plate: cut to fill the room it has, as far as it stays sharp on
+ * this screen ([sharpRoom]); where filling the room would enlarge it past that, cut to as much of the room as it fills
+ * sharply, at the top of its room, so the page holds as much of the painting as it can and as little bare paper.
  */
 @Composable
-fun LeftPage(screen: PlayScreen, title: String?, modifier: Modifier = Modifier) {
-    BoxWithConstraints(modifier) {
+fun LeftPage(screen: PlayScreen, modifier: Modifier = Modifier) {
+    BoxWithConstraints(modifier, contentAlignment = Alignment.TopCenter) {
         val picture = screen.picture
-        val page = IntSize(constraints.maxWidth, constraints.maxHeight)
-        if (picture == null || fillsSharply(page, IntSize(picture.width, picture.height))) {
+        val density = LocalDensity.current
+        val frame = with(density) { ((Sizes.moulding + Sizes.line) * 2).roundToPx() }
+        val room = IntSize(constraints.maxWidth - frame, constraints.maxHeight - frame)
+        val sharp = picture?.let { sharpRoom(room, IntSize(it.width, it.height)) } ?: room
+        if (picture == null || sharp == room) {
             Painting(screen, Modifier.fillMaxSize())
         } else {
-            Whole(picture, title)
+            val plate = with(density) { DpSize((sharp.width + frame).toDp(), (sharp.height + frame).toDp()) }
+            Plate(Modifier.size(plate)) {
+                Image(
+                    picture, null,
+                    Modifier.fillMaxSize().testTag(SHARP_PAINTING).clearAndSetSemantics {}.turnsIn(picture),
+                    contentScale = ContentScale.Crop,
+                )
+            }
         }
     }
 }
 
 /**
- * The painting whole, as large as the page leaves it once its caption has its room, a tall one as well as a wide, and
- * never enlarged past [MOST_ENLARGED] either way, so it stays as sharp as a painting cut to fill the page.
+ * How much of a [page] of pixels a painting of [picture]'s pixels fills while it is enlarged no more than
+ * [MOST_ENLARGED] either way, so it stays sharp: the whole page where it can, or less of it either way where it
+ * cannot. Both are in the screen's own pixels, so a denser screen enlarges the same painting more.
  */
-@Composable
-private fun Whole(picture: ImageBitmap, title: String?) {
-    val largest = with(LocalDensity.current) { DpSize((picture.width * MOST_ENLARGED).toDp(), (picture.height * MOST_ENLARGED).toDp()) }
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Sizes.margin), horizontalAlignment = Alignment.CenterHorizontally) {
-        Image(
-            picture, null,
-            Modifier.weight(1f, fill = false).sizeIn(maxWidth = largest.width, maxHeight = largest.height)
-                .aspectRatio(picture.width.toFloat() / picture.height)
-                .clip(MaterialTheme.shapes.medium).testTag(WHOLE_PAINTING).clearAndSetSemantics {}.turnsIn(picture),
-            contentScale = ContentScale.Fit,
-        )
-        title?.let { Subheading(it, Modifier.turnsIn(it)) }
-    }
-}
+internal fun sharpRoom(page: IntSize, picture: IntSize): IntSize = IntSize(
+    minOf(page.width, (picture.width * MOST_ENLARGED).toInt()),
+    minOf(page.height, (picture.height * MOST_ENLARGED).toInt()),
+)
 
-/**
- * Whether a painting of [picture]'s pixels, cut to fill a [page] of pixels, is enlarged no more than [MOST_ENLARGED]
- * either way, so it stays sharp. Both are in the screen's own pixels, so a denser screen enlarges the same painting more.
- */
-internal fun fillsSharply(page: IntSize, picture: IntSize): Boolean =
-    maxOf(page.width.toFloat() / picture.width, page.height.toFloat() / picture.height) <= MOST_ENLARGED
-
-/** The most a painting is enlarged to fill the page before it is shown whole instead, and the most it is enlarged whole. */
+/** The most a painting is enlarged to fill its room on the page. */
 private const val MOST_ENLARGED = 1.5f
 
 /** The tag the painting is found by in tests. */
 const val PAINTING = "painting"
 
-/** The tag the painting shown whole across the top of the left page is found by in tests. */
-const val WHOLE_PAINTING = "whole painting"
+/** The tag the painting cut short of the left page, where filling it would blur, is found by in tests. */
+const val SHARP_PAINTING = "sharp painting"
 
 /** The tag the leather plate shown in place of a painting is found by in tests. */
 const val PLATE = "plate"

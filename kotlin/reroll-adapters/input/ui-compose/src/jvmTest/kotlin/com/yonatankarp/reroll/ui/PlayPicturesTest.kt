@@ -28,7 +28,7 @@ import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.fixtures.window
 import com.yonatankarp.reroll.ui.table.PAINTING
-import com.yonatankarp.reroll.ui.table.WHOLE_PAINTING
+import com.yonatankarp.reroll.ui.table.SHARP_PAINTING
 import kotlin.test.Test
 
 /**
@@ -348,7 +348,7 @@ class PlayPicturesTest {
     private fun ComposeUiTest.shows(text: String): Boolean =
         onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
 
-    private fun ComposeUiTest.painted(): Boolean = listOf(PAINTING, WHOLE_PAINTING).any {
+    private fun ComposeUiTest.painted(): Boolean = listOf(PAINTING, SHARP_PAINTING).any {
         onAllNodesWithTag(it, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
     }
 

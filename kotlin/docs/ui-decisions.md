@@ -256,6 +256,11 @@ the page rather than blurred across it (U2b's fix round). The caption is the sce
 ending the right page's heading already names it, so the left page has none. The owner judged from the comparison
 shots in U2's scratch folder (`u2-shots/decision7/`: the crop and the whole painting on the road and in the fight).
 
+*R1's fix round (2026-12-11), waiting on the owner's word:* the fallback no longer shows the painting whole. Past
+1.5 times it is cut to as much of the page as it fills within that limit (`sharpRoom`), as option A's ART-DIRECTION §3
+has it, so the left page does not end in bare paper; the sharpness rule stands. `ui-slices.md`, R1's fix round, has
+the numbers and the owner's question.
+
 - **What it means for the shipped paintings.** Most are 1200 by 672; the desktop's left page at 1280 by 800 is about
   507 by 700dp, so the height decides: enlarged 1.04 times at one pixel to a dp (cropped), 1.56 at one and a half
   (a 150% Windows screen: whole) and 2.08 at two (a Retina Mac: whole). On a dense screen almost every painting is
