@@ -68,12 +68,69 @@ class LineSpeakerTest {
         val unplugged = ShortLine()
         var opened = 0
         lateinit var speaker: LineSpeaker
-        speaker = LineSpeaker(unplugged, reopen = { opened += 1; null }, rest = { speaker.close() })
+        speaker = LineSpeaker(
+            unplugged,
+            reopen = {
+                opened += 1
+                null
+            },
+            rest = { speaker.close() },
+        )
         val expected = 0
 
         // When
         speaker.feed { frames -> FloatArray(frames * 2) }
         val actual = opened
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a line opened as the speakers close is let go unfed`() {
+        // Given
+        val unplugged = ShortLine()
+        val pluggedIn = WholeLine(blocks = 1) {}
+        lateinit var speaker: LineSpeaker
+        speaker = LineSpeaker(
+            unplugged,
+            reopen = {
+                speaker.close()
+                pluggedIn
+            },
+            rest = {},
+        )
+        val expected = listOf(1, 0)
+
+        // When
+        speaker.feed { frames -> FloatArray(frames * 2) }
+        val actual = listOf(pluggedIn.released, pluggedIn.given)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a system that throws while asked for a line is asked again after the next rest`() {
+        // Given
+        val unplugged = ShortLine()
+        lateinit var speaker: LineSpeaker
+        val pluggedIn = WholeLine(blocks = 1) { speaker.close() }
+        var asked = 0
+        speaker = LineSpeaker(
+            unplugged,
+            reopen = {
+                asked += 1
+                if (asked == 1) throw IllegalStateException("The device is changing")
+                pluggedIn
+            },
+            rest = {},
+        )
+        val expected = listOf(2, 1)
+
+        // When
+        speaker.feed { frames -> FloatArray(frames * 2) }
+        val actual = listOf(asked, pluggedIn.given)
 
         // Then
         assertEquals(expected, actual)

@@ -36,6 +36,7 @@ import java.awt.Desktop as Platform
  */
 fun main() {
     // A checkout named by reroll.content is read in place of what was installed, its books beside its plugins.
+    // shortcut: with neither property set (a jar run by hand) the working folder is read and the shelf comes up empty unsaid; tell it once the window has a notice for launch problems.
     val storage = Path.of(System.getProperty("reroll.content") ?: System.getProperty("compose.application.resources.dir") ?: "").toAbsolutePath()
     // A root that is a link outside the storage is never read; told where the game was started from, the window has no notice for it yet.
     rootsOutside(storage, CONTENT_ROOTS).forEach { System.err.println(outsideNotice(it)) }

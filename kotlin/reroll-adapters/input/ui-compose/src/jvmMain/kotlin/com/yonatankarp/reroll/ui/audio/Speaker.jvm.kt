@@ -59,8 +59,15 @@ internal class LineSpeaker(
             line?.let { play(it, fill) }
             if (!open) return
             rest()
-            line = if (open) reopen() else return
+            line = if (open) opened() else return
         }
+    }
+
+    // A system that fails while its devices change gives no line this time, and is asked again after the next rest.
+    private fun opened(): SoundLine? = try {
+        reopen()
+    } catch (_: RuntimeException) {
+        null
     }
 
     private fun play(line: SoundLine, fill: (frames: Int) -> FloatArray) {
