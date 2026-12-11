@@ -23,6 +23,8 @@ import com.yonatankarp.reroll.ui.fixtures.coversDrawn
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.window
+import com.yonatankarp.reroll.ui.frame.TextSize
+import com.yonatankarp.reroll.ui.preferences.Preferences
 import com.yonatankarp.reroll.ui.update.UpdateCases
 import java.util.concurrent.CountDownLatch
 import kotlin.test.AfterTest
@@ -43,9 +45,18 @@ class UpdatePicturesTest {
 
     private fun ComposeUiTest.shows(text: String): Boolean = onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
 
-    private fun ComposeUiTest.anUpdateOffered(installs: WatchedInstalls = WatchedInstalls(answering = fetching)) {
+    private fun ComposeUiTest.anUpdateOffered(
+        installs: WatchedInstalls = WatchedInstalls(answering = fetching),
+        preferences: Preferences = Preferences(),
+        dark: Boolean = false,
+    ) {
         setContent {
-            TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE), updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2)), installs))
+            TheGame(
+                aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE),
+                preferences = preferences,
+                updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2)), installs),
+                dark = dark,
+            )
         }
         coversDrawn(2)
         waitUntil { shows(UPDATE_OFFERED) }
@@ -132,6 +143,32 @@ class UpdatePicturesTest {
 
         // When
         installing(then = "The update couldn't be installed.")
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `an update offered in the night scheme on a desktop`() = inADesktopWindow {
+        // Given
+        anUpdateOffered(dark = true)
+        val expected = "update-offered-dark-desktop"
+
+        // When
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `an update offered on a phone at the largest text`() = onAPhone {
+        // Given
+        anUpdateOffered(preferences = Preferences(textSize = TextSize.Largest))
+        val expected = "update-offered-phone-largest-text"
+
+        // When
         val actual = window()
 
         // Then
