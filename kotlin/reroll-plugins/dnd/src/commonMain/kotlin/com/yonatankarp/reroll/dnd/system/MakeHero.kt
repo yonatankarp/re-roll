@@ -9,8 +9,15 @@ class MakeHero(val sheet: Sheet, changes: List<SheetChange>) : DndResume {
     /** The options, one for each change, in the order given. */
     val options: List<Option> get() = changes.map { it.option }
 
+    /**
+     * The change offered under [answer]; else, typed, the name after "name:" when it is one a hero can have; else the
+     * sheet asked again as it stands, since typed text names no other change.
+     */
     override fun answered(answer: Option.Id): DndFrame {
-        val change = requireNotNull(changes.find { it.option.id == answer }) { "Not a change on offer: $answer" }
+        val change = changes.find { it.option.id == answer }
+            ?: answer.value.removePrefix(SheetChange.Name.PREFIX).takeIf { it != answer.value && SheetChange.Name.TYPED.takes(it) }
+                ?.let(SheetChange::Name)
+            ?: SheetChange.Look(sheet.at)
         return DndFrame.ChangeSheet(sheet, change)
     }
 

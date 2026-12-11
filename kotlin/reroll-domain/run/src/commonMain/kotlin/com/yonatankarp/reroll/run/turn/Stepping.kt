@@ -51,7 +51,7 @@ fun <
 
 private fun refusal(decision: Decision<Frame, *>, answer: Input.Answer): Step.Refused? = when {
     decision.id != answer.decision -> Step.Refused.AnotherWaiting(decision.id, answer.decision)
-    !decision.accepts(answer.option) -> Step.Refused.NotOffered(answer.option)
+    !decision.takes(answer.option) -> Step.Refused.NotOffered(answer.option)
     else -> null
 }
 

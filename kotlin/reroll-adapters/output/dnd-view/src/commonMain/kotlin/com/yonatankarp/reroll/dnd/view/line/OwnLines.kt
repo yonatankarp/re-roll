@@ -57,11 +57,12 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
 
     /**
      * A character named for what it is reads "the Human Fighter"; one with its own name says what it is. Its name is
-     * the hero of the pregen chosen, or, in a save from before that was kept, of the pregen its build is.
+     * the one it is chosen under, or, in a save from before names were kept, the hero of the pregen chosen, or, from
+     * before that was kept, of the pregen its build is.
      */
     private fun chosen(event: DndEvent.CharacterChosen): String {
         val kind = names.kindOf(event.build)
-        val hero = event.pregen?.let(names::heroOf) ?: names.heroOf(event.build) ?: kind
+        val hero = event.name ?: event.pregen?.let(names::heroOf) ?: names.heroOf(event.build) ?: kind
         if (hero == kind) return "You are playing the $hero."
         val article = if (kind.first().uppercaseChar() in VOWELS) "an" else "a"
         return "You are playing $hero, $article $kind."

@@ -33,6 +33,22 @@ private val SPECIES_FOR = mapOf(
     "wizard" to "human",
 )
 
+/** The name a new hero of each class goes by until the player gives it one, by the class's name. */
+private val HERO_NAMES = mapOf(
+    "barbarian" to "Grenna Stormhide",
+    "bard" to "Velis Ashsong",
+    "cleric" to "Aelar Dawnward",
+    "druid" to "Mogra Thornroot",
+    "fighter" to "Bruni Ironhold",
+    "monk" to "Kesh Emberpalm",
+    "paladin" to "Tamsin Hale",
+    "ranger" to "Wren Ashby",
+    "rogue" to "Sylas Quickstep",
+    "sorcerer" to "Nym Starfire",
+    "warlock" to "Kallista Vex",
+    "wizard" to "Edric Quill",
+)
+
 /** Spells a newcomer gets the most from, by name, best first. Any other follows in the order offered. */
 private val SPELL_ORDER = listOf(
     "fire-bolt",
@@ -112,6 +128,9 @@ fun Rulebook.firstClass(): CharacterClass =
 /** The species a hero of [characterClass] starts as: the one for its class, else the first in the content. */
 fun Rulebook.recommendedSpecies(characterClass: CharacterClass): Species =
     species.firstOrNull { it.id.name == SPECIES_FOR[characterClass.id.name] } ?: species.first()
+
+/** The name a new hero of this class goes by until the player gives it one; null for a class that suggests none. */
+val CharacterClass.heroName: String? get() = HERO_NAMES[id.name]
 
 /** The standard array, highest first, placed by what [characterClass] needs most. */
 internal fun recommendedScores(characterClass: CharacterClass): AbilityScores {

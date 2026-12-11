@@ -105,21 +105,6 @@ internal fun differences(expected: Any?, actual: Any?, path: String = ""): List<
     else -> listOf("$path: recorded <$expected>, shown <$actual>")
 }
 
-/**
- * The names the recorded run's party drew its companions under, by the id each plays under here, where a companion has
- * no name of its own until names are typed and kept (S8).
- */
-private val COMPANIONS = mapOf("companion-1" to "Tobin", "companion-2" to "Bram", "companion-3" to "Oren")
-
-/** [shown] with each companion's id put back to the name the recorded run called it, wherever it is written. */
-internal fun namedAsRecorded(shown: Any?): Any? = when (shown) {
-    // Whose a sheet is stays an id: only the words on it are named.
-    is Map<*, *> -> shown.mapValues { (key, value) -> if (key == "actor" && "sections" in shown) value else namedAsRecorded(value) }
-    is List<*> -> shown.map(::namedAsRecorded)
-    is String -> COMPANIONS.entries.fold(shown) { words, (id, name) -> words.replace(id, name) }
-    else -> shown
-}
-
 /** [map] with the value under [key] put through [change], each item of it when it is a list. */
 internal fun relabelled(map: Any?, key: String, change: (Any?) -> Any?): Any? = when (map) {
     is Map<*, *> -> map.mapValues { (name, value) ->

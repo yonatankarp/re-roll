@@ -15,6 +15,7 @@ import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Next
+import com.yonatankarp.reroll.kernel.decision.TextAnswer
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.kernel.system.SystemResult
 
@@ -24,6 +25,9 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 private typealias Made = SystemResult<DndEvent, DndFrame, DndResume>
 
 private const val SHEET = "dnd5.5e:build:player:sheet"
+
+/** What the player may type as a change to the sheet, as "name:" and the name. */
+private val CHANGE = TextAnswer("Change", 300)
 
 /** The sheet a new hero starts on: a ready hero of [ready]'s class at the review, or one built from nothing. */
 internal fun Rulebook.startedSheet(ready: CharacterClass?): Made {
@@ -78,6 +82,7 @@ internal fun Rulebook.sheetChanged(sheet: Sheet, change: SheetChange): Made = wh
         val draft = sheet.draft().copy(originPicks = sheet.originPicks + (change.slot to change.picks))
         asking(completed(draft, sheet.method, sheet.at))
     }
+    is SheetChange.Name -> asking(completed(sheet.draft().copy(name = change.name), sheet.method, sheet.at))
 }
 
 /**
@@ -125,14 +130,15 @@ internal fun Rulebook.completed(draft: Draft, method: ScoreMethod, at: Sheet.Sec
     }
     return Sheet(
         at, method, characterClass, species, background, base, increase, picks, originPicks, offers, originOffers, answers,
+        draft.name,
     )
 }
 
 /**
  * The sheet looking at [at], with scores set by [method], of [characterClass], [species] and [background], [base] scores
- * and the background's [increase], and the [picks] and [originPicks] taken for each choice, as the sheet completes
- * them; none when it would not hold them as given: scores the method does not allow, an increase the background
- * does not offer, or a pick not on offer.
+ * and the background's [increase], the [picks] and [originPicks] taken for each choice, and the [name] typed, as the
+ * sheet completes them; none when it would not hold them as given: scores the method does not allow, an increase the
+ * background does not offer, a pick not on offer, or a name the player could not have given.
  */
 fun Rulebook.sheetOf(
     at: Sheet.Section,
@@ -144,9 +150,11 @@ fun Rulebook.sheetOf(
     increase: Map<Ability, Int>,
     picks: Map<String, List<Pick>>,
     originPicks: Map<String, List<OriginPick>>,
+    name: String? = null,
 ): Sheet? {
     if (!method.allows(base) || increase !in background.increases()) return null
-    val sheet = completed(Draft(characterClass, species, background, base, increase, picks, originPicks), method, at)
+    if (name != null && !SheetChange.Name.TYPED.takes(name)) return null
+    val sheet = completed(Draft(characterClass, species, background, base, increase, picks, originPicks, name), method, at)
     return sheet.takeIf { it.picks == picks && it.originPicks == originPicks }
 }
 
@@ -218,17 +226,21 @@ fun Background.increases(): List<Map<Ability, Int>> =
 fun Rulebook.recommendedPicks(sheet: Sheet): Sheet =
     completed(sheet.draft().copy(picks = emptyMap(), originPicks = emptyMap()), sheet.method, sheet.at)
 
-/** The decision the sheet waits on, a step that can be gone back over. */
+/** The decision the sheet waits on, a step that can be gone back over, whose changes may also be typed. */
 private fun Rulebook.asking(sheet: Sheet): Made {
     val asked = MakeHero(sheet, changes(sheet))
-    return SystemResult(next = listOf(Next.Ask(Decision(SHEET, ActorId.PLAYER, "Make your hero.", asked.options, asked, revisable = true))))
+    val decision = Decision(SHEET, ActorId.PLAYER, "Make your hero.", asked.options, asked, revisable = true, text = CHANGE)
+    return SystemResult(next = listOf(Next.Ask(decision)))
 }
 
-/** The player's character as the sheet makes it, with its starting gear and tools, at its maximum Hit Points. */
+/**
+ * The player's character as the sheet makes it, with its starting gear and tools, at its maximum Hit Points, under the
+ * name typed, else the one its class suggests.
+ */
 fun Rulebook.made(sheet: Sheet): DndEvent.CharacterChosen {
     val build = built(sheet.base, sheet.species, sheet.background, sheet.increase, sheet.characterClass, sheet.answers)
     val kit = startingKit(sheet.characterClass, sheet.background, build.abilities)
-    return DndEvent.CharacterChosen(ActorId.PLAYER, build, kit, build.maxHp)
+    return DndEvent.CharacterChosen(ActorId.PLAYER, build, kit, build.maxHp, name = sheet.name ?: sheet.characterClass.heroName)
 }
 
 /** A first-level character of [characterClass] with [answered] given for its picks. */

@@ -80,7 +80,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         is DndEvent.GoldSpent -> Kinded("goldSpent", fieldsOf("gold" to event.gold.stored).fields)
         is DndEvent.CharacterChosen -> kinded(
             "characterChosen", event.actor, "build" to builds.write(event.build), "inventory" to texts(event.inventory),
-            "hp" to event.hp.stored, "pregen" to event.pregen?.toString()?.stored,
+            "hp" to event.hp.stored, "pregen" to event.pregen?.toString()?.stored, "name" to event.name?.stored,
         )
         is DndEvent.CharacterAdvanced ->
             kinded("characterAdvanced", event.actor, "entry" to builds.write(event.entry), "hp" to event.hp.stored)
@@ -210,7 +210,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         "characterChosen" to { fields ->
             DndEvent.CharacterChosen(
                 fields.actor(), fields.record("build", builds::read), fields.list("inventory", Item.value(ContentId::parse)),
-                fields.whole("hp"), fields.valueOrNull("pregen", actors::pregen),
+                fields.whole("hp"), fields.valueOrNull("pregen", actors::pregen), fields.valueOrNull("name", actors::name),
             )
         },
         "characterAdvanced" to { fields ->

@@ -149,7 +149,7 @@ fun rolled(made: DndEvent.RollReported.Against.Check.Made, natural: Int, total: 
 fun d20(face: Int) = Dice.Roll(20, face - 1)
 
 /** The player as a run starts: in the party with no character, 1 Hit Point, a whole turn and nothing else. */
-fun aPlayerWithNoCharacter(id: ActorId = ActorId.PLAYER) = Actor(
+fun aPlayerWithNoCharacter(id: ActorId = ActorId.PLAYER, name: String = THE_PLAYER.name) = Actor(
     id = id,
     side = Actor.Side.Party,
     hp = 1,
@@ -164,6 +164,7 @@ fun aPlayerWithNoCharacter(id: ActorId = ActorId.PLAYER) = Actor(
     build = null,
     heroicInspiration = false,
     monster = null,
+    name = name,
 )
 
 /** A check with Athletics to escape a grapple, as the log keeps it. */

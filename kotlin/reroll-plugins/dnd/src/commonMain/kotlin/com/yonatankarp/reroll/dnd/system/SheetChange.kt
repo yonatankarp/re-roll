@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.character.OriginPick
 import com.yonatankarp.reroll.dnd.character.Pick
 import com.yonatankarp.reroll.dnd.character.Species
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.decision.TextAnswer
 
 /** Something the player does on the sheet, each offered under its own option. */
 sealed interface SheetChange {
@@ -75,6 +76,23 @@ sealed interface SheetChange {
                 Option.Id("pick:$slot=" + picks.joinToString("|") { it.option.id.value }),
                 "Take " + picks.joinToString(", ") { it.option.label },
             )
+    }
+
+    /** Call the hero [name], typed by the player: never offered, its option is the text typed to make it. */
+    data class Name(val name: String) : SheetChange {
+        init {
+            require(TYPED.takes(name)) { "Not a name a hero can have: \"$name\"" }
+        }
+
+        override val option: Option get() = Option(Option.Id("$PREFIX$name"), name)
+
+        companion object {
+            /** What a typed change names the hero by: these first, then the name. */
+            const val PREFIX = "name:"
+
+            /** A hero's name: up to 40 characters, trimmed, printable. */
+            val TYPED = TextAnswer("Name", 40)
+        }
     }
 
     /** Answer the origin choice keyed [slot] with [picks], in order; the sheet fills any it can't take. */

@@ -15,8 +15,9 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 internal class Names(private val rulebook: Rulebook, private val words: ContentWords) {
     /**
      * What [id] is called at [state]: a monster by its stat block's name, numbered when more than one of it is in the
-     * run, in the order they joined; a character by the hero of the pregen it was chosen as, or, in a save from before
-     * that was kept, of the pregen its build is; anyone else by its id.
+     * run, in the order they joined; a character by the name it goes by, or, in a save from before names were kept, by
+     * the hero of the pregen it was chosen as or, from before that was kept, of the pregen its build is; anyone else by
+     * its id.
      */
     fun of(id: ActorId, state: DndState): String {
         val actor = state.actors[id] ?: return id.value
@@ -25,12 +26,12 @@ internal class Names(private val rulebook: Rulebook, private val words: ContentW
             val same = state.actors.values.filter { it.monster == monster }
             return if (same.size > 1) "$name ${same.indexOf(actor) + 1}" else name
         }
-        return actor.pregen?.let(::heroOf) ?: actor.build?.let(::heroOf) ?: id.value
+        return actor.name ?: actor.pregen?.let(::heroOf) ?: actor.build?.let(::heroOf) ?: id.value
     }
 
     /** The hero who plays [pregen], or the pregen's own name when it names none; null when the run has no such pregen. */
     fun heroOf(pregen: Pregen.Id): String? =
-        rulebook.pregens.find { it.id == pregen }?.let { words.hero(it.id) ?: it.name }
+        rulebook.pregens.find { it.id == pregen }?.let { it.hero ?: it.name }
 
     /** Whether [id] is a foe the party does not see now. */
     fun unseen(id: ActorId, state: DndState): Boolean = state.unseenFoe(id, rulebook)

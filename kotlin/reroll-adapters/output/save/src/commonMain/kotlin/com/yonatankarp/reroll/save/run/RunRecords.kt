@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.decision.Resume
+import com.yonatankarp.reroll.kernel.decision.TextAnswer
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.dice.RngState
 import com.yonatankarp.reroll.kernel.event.Occurrence
@@ -94,7 +95,8 @@ internal class RunRecords<S : SystemState, F : SystemFrame, R : Resume<F>, E : S
         }
     }
 
-    // Only a decision that can be gone back over says so, so a save of any other is written as it always was.
+    // Only a decision that can be gone back over says so, and only one that takes typed text says how much, so a save
+    // of any other is written as it always was.
     private fun write(decision: Decision<F, R>): Stored.Record = Stored.Record(
         listOfNotNull(
             "id" to Stored.Text(decision.id),
@@ -107,6 +109,9 @@ internal class RunRecords<S : SystemState, F : SystemFrame, R : Resume<F>, E : S
             ),
             "resume" to resumes.write(decision.resume),
             ("revisable" to Stored.Truth(true)).takeIf { decision.revisable },
+            decision.text?.let { text ->
+                "text" to Stored.Record(mapOf("label" to Stored.Text(text.label), "maxLength" to Stored.Whole(text.maxLength)))
+            },
         ).toMap(),
     )
 
@@ -117,6 +122,7 @@ internal class RunRecords<S : SystemState, F : SystemFrame, R : Resume<F>, E : S
         fields.list("options", Item.record { option -> Option(option.value("id", Option::Id), option.text("label")) }),
         fields.record("resume") { resume -> resume.ofKind { kind -> resumes.read(kind, resume) } },
         fields.truthOrNull("revisable") ?: false,
+        fields.recordOrNull("text") { text -> TextAnswer(text.text("label"), text.whole("maxLength")) },
     )
 
     private fun write(roll: Dice.Roll): Stored.Record =

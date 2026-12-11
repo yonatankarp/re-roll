@@ -12,8 +12,9 @@ import com.yonatankarp.reroll.save.record.Stored
 
 /**
  * A hero's sheet as a save holds it: the part looked at, how its scores are set, its class, species and background by
- * id, its scores and increase, and each choice's picks by the choice's key. It is read back as the [rulebook] completes
- * such a sheet, so a sheet the rules would not hold as written is refused. What is picked is written by [builds].
+ * id, its scores and increase, each choice's picks by the choice's key, and the name typed, if any. It is read back
+ * as the [rulebook] completes such a sheet, so a sheet the rules would not hold as written is refused. What is picked
+ * is written by [builds].
  */
 internal class SheetRecords(private val rulebook: Rulebook, private val builds: BuildRecords) {
     fun write(sheet: Sheet): Stored.Record = fieldsOf(
@@ -30,6 +31,7 @@ internal class SheetRecords(private val rulebook: Rulebook, private val builds: 
         "originPicks" to objects(sheet.originPicks.entries) { (slot, picks) ->
             fieldsOf("slot" to slot.stored, "picks" to objects(picks, builds::write))
         },
+        "name" to sheet.name?.stored,
     )
 
     fun sheet(fields: Fields): Sheet = requireNotNull(
@@ -43,6 +45,7 @@ internal class SheetRecords(private val rulebook: Rulebook, private val builds: 
             fields.map("increase", ::ability, Item.whole),
             fields.list("picks", Item.record { it.value("slot") { slot -> slot } to it.list("picks", Item.record(builds::pick)) }).toMap(),
             fields.list("originPicks", Item.record { it.value("slot") { slot -> slot } to it.list("picks", Item.record(builds::originPick)) }).toMap(),
+            fields.textOrNull("name"),
         ),
     ) { "A sheet the rules would not hold as written" }
 
@@ -60,6 +63,7 @@ internal class SheetRecords(private val rulebook: Rulebook, private val builds: 
             tagged("choosePicks", "slot" to change.slot.stored, "picks" to objects(change.picks, builds::write))
         is SheetChange.ChooseOriginPicks ->
             tagged("chooseOriginPicks", "slot" to change.slot.stored, "picks" to objects(change.picks, builds::write))
+        is SheetChange.Name -> tagged("name", "name" to change.name.stored)
     }
 
     fun change(fields: Fields): SheetChange = fields.oneOf(changes)
@@ -80,6 +84,7 @@ internal class SheetRecords(private val rulebook: Rulebook, private val builds: 
         "chooseOriginPicks" to { fields ->
             SheetChange.ChooseOriginPicks(fields.value("slot") { it }, fields.list("picks", Item.record(builds::originPick)))
         },
+        "name" to { fields -> SheetChange.Name(fields.value("name") { it.takeIf(SheetChange.Name.TYPED::takes) }) },
     )
 
     private fun species(text: String) = ContentId.parse(text)?.let(rulebook::species)

@@ -217,7 +217,8 @@ sealed interface DndEvent : SystemEvent {
     /**
      * The [actor] now plays the character of [build], at [hp] Hit Points, carrying [inventory] in place of what it
      * carried. What it had stowed stays stowed. The [pregen] it is, when it is one; null for a hero built on the sheet,
-     * and in a save from before the pregen was kept.
+     * and in a save from before the pregen was kept. The [name] it goes by from now on; null for a hero whose class
+     * gives it no name of its own, and in a save from before names were kept.
      */
     class CharacterChosen(
         override val actor: ActorId,
@@ -225,6 +226,7 @@ sealed interface DndEvent : SystemEvent {
         inventory: List<ContentId>,
         val hp: Int,
         val pregen: Pregen.Id? = null,
+        val name: String? = null,
     ) : ToActor {
         val inventory: List<ContentId> = inventory.toList()
 
@@ -233,12 +235,13 @@ sealed interface DndEvent : SystemEvent {
         }
 
         override fun equals(other: Any?): Boolean = other is CharacterChosen && other.actor == actor &&
-            other.build == build && other.inventory == inventory && other.hp == hp && other.pregen == pregen
+            other.build == build && other.inventory == inventory && other.hp == hp && other.pregen == pregen &&
+            other.name == name
 
-        override fun hashCode(): Int = listOf(actor, build, inventory, hp, pregen).hashCode()
+        override fun hashCode(): Int = listOf(actor, build, inventory, hp, pregen, name).hashCode()
 
         override fun toString(): String =
-            "CharacterChosen(actor=$actor, build=$build, inventory=$inventory, hp=$hp, pregen=$pregen)"
+            "CharacterChosen(actor=$actor, build=$build, inventory=$inventory, hp=$hp, pregen=$pregen, name=$name)"
     }
 
     /** The [actor] went up a level, taking [entry], and now has [hp] Hit Points: what it had and what the level added. */

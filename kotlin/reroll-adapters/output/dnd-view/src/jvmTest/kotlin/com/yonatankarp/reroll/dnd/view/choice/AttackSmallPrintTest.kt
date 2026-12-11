@@ -6,7 +6,6 @@ import com.yonatankarp.reroll.dnd.system.ROADSIDE_GOBLIN_2
 import com.yonatankarp.reroll.dnd.system.SRD_RULEBOOK
 import com.yonatankarp.reroll.dnd.system.TurnChoice
 import com.yonatankarp.reroll.dnd.view.DndView
-import com.yonatankarp.reroll.dnd.view.SHIPPED_HEROES
 import com.yonatankarp.reroll.dnd.view.SHIPPED_NAMES
 import com.yonatankarp.reroll.dnd.view.WordsOf
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -34,7 +33,7 @@ class AttackSmallPrintTest {
         // Given
         val choice = TurnChoice.Use(KnownAction.Id.Wielded(srdItem("longsword")), ROADSIDE_GOBLIN_2, UNHURT_GOBLIN)
         val text = "A blade that sings."
-        val view = DndView(SRD_RULEBOOK, WordsOf(SHIPPED_NAMES, SHIPPED_HEROES, mapOf("srd52:item/longsword" to text)))
+        val view = DndView(SRD_RULEBOOK, WordsOf(SHIPPED_NAMES, mapOf("srd52:item/longsword" to text)))
         val expected = "+5 to hit, 1d8+3 slashing damage on a hit.\n\n$text"
 
         // When
