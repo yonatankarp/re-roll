@@ -190,7 +190,7 @@ internal class ResumeRecords(
                 fields.slot(),
             )
         },
-        "initiativeSwap" to { fields -> InitiativeSwap(fields.actor("actor"), fields.list("allies", Item.value(::ActorId))) },
+        "initiativeSwap" to { fields -> InitiativeSwap(fields.actor("actor"), fields.list("allies", Item.value(::storedActorId))) },
     )
 
     private fun write(choice: CharacterClass.Choice): Stored.Record = when (choice) {
@@ -276,4 +276,4 @@ private val PICKINGS: Map<String, (Fields) -> Picking> = mapOf(
 
 /** A square to aim an area at, and whom it catches there; a save from before they were kept names none. */
 private fun Fields.aim(): AimArea.Aim =
-    AimArea.Aim(record("square") { it.square() }, listOrNull("caught", Item.value(::ActorId)).orEmpty())
+    AimArea.Aim(record("square") { it.square() }, listOrNull("caught", Item.value(::storedActorId)).orEmpty())

@@ -8,7 +8,6 @@ import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.save.record.Fields
 import com.yonatankarp.reroll.save.record.Fields.Item
-import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.save.record.Stored
@@ -75,7 +74,7 @@ private val Combat.stored: Stored.Record
 
 private fun Fields.combat(): Combat = Combat(
     value("encounter", Encounter::Id),
-    list("order", Item.value(::ActorId)),
+    list("order", Item.value(::storedActorId)),
     whole("index"),
     whole("round"),
     record("placement") { it.placement() },
@@ -83,10 +82,10 @@ private fun Fields.combat(): Combat = Combat(
     record("options") { it.options() },
     recordOrNull("loot") { it.loot() },
     whole("calmRounds"),
-    map("moved", ::ActorId, Item.whole),
+    map("moved", ::storedActorId, Item.whole),
     partyShare("partyShare"),
     list("dropped", Item.record {
-        Combat.Dropped(it.value("item", ContentId::parse), it.record("at") { at -> at.square() }, it.value("by", ::ActorId))
+        Combat.Dropped(it.value("item", ContentId::parse), it.record("at") { at -> at.square() }, it.value("by", ::storedActorId))
     }),
     recordOrNull("picture") { it.picture() },
 )
