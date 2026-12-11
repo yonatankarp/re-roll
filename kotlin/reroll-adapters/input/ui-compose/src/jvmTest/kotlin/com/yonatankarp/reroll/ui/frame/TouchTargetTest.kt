@@ -1,5 +1,16 @@
 package com.yonatankarp.reroll.ui.frame
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
@@ -10,6 +21,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import com.yonatankarp.reroll.ui.fixtures.TheGame
+import com.yonatankarp.reroll.ui.look.BookButton
+import com.yonatankarp.reroll.ui.look.BookTheme
 import com.yonatankarp.reroll.ui.fixtures.ABOUT
 import com.yonatankarp.reroll.ui.fixtures.SETTINGS
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
@@ -170,6 +183,57 @@ class TouchTargetTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a button an edge that does not scroll cuts in half across is smaller than a fingertip`() = inADesktopWindow {
+        // Given
+        // The button is laid out at its full height, and the box shows only its top half.
+        setContent {
+            BookTheme {
+                Box(Modifier.height(HALF_A_FINGERTIP).clipToBounds()) { BookButton(CUT, {}, Modifier.wrapContentHeight(Alignment.Top, unbounded = true)) }
+            }
+        }
+        val expected = 1
+
+        // When
+        val actual = controlsSmallerThanAFingertip().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a button an edge that does not scroll cuts in half down its length is smaller than a fingertip`() = inADesktopWindow {
+        // Given
+        // The button is laid out at its full width, and the box shows only its left half.
+        setContent {
+            BookTheme {
+                Box(Modifier.width(HALF_A_FINGERTIP).clipToBounds()) { BookButton(CUT, {}, Modifier.wrapContentWidth(Alignment.Start, unbounded = true)) }
+            }
+        }
+        val expected = 1
+
+        // When
+        val actual = controlsSmallerThanAFingertip().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a button a scrolling list cuts in half is as big as it is laid out`() = inADesktopWindow {
+        // Given
+        setContent {
+            BookTheme { Column(Modifier.height(HALF_A_FINGERTIP).verticalScroll(rememberScrollState())) { BookButton(CUT, {}) } }
+        }
+        val expected = emptyList<String>()
+
+        // When
+        val actual = controlsSmallerThanAFingertip()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     /** Begins a run on the old road from the shelf. */
     private fun ComposeUiTest.ontoTheRoad() {
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
@@ -189,12 +253,14 @@ class TouchTargetTest {
     private fun ComposeUiTest.controlsSmallerThanAFingertip(): List<String> {
         val fingertip = with(density) { 48.dp.toPx() }
         return onAllNodes(hasClickAction()).fetchSemanticsNodes()
-            // A control a scrolling list cuts off is scrolled to whole, so it is as big as it is laid out; any other is
-            // as big as what of it can be touched, an edge that does not scroll cutting it short.
+            // A control a scrolling list cuts off can be scrolled to whole, so it is measured as it is laid out; any other
+            // is as big as what of it can be touched, an edge that does not scroll cutting it short.
             .filter { node ->
                 val scrolled = generateSequence(node.parent) { it.parent }.any { it.scrolls() }
-                val wide = if (scrolled) maxOf(node.touchBoundsInRoot.width, node.size.width.toFloat()) else node.touchBoundsInRoot.width
-                val tall = if (scrolled) maxOf(node.touchBoundsInRoot.height, node.size.height.toFloat()) else node.touchBoundsInRoot.height
+                // A touch lands on a control only inside what holds it, so its touch area stops at its holder's edges.
+                val touched = node.parent?.let { node.touchBoundsInRoot.intersect(it.boundsInRoot) } ?: node.touchBoundsInRoot
+                val wide = if (scrolled) maxOf(touched.width, node.size.width.toFloat()) else touched.width
+                val tall = if (scrolled) maxOf(touched.height, node.size.height.toFloat()) else touched.height
                 wide < fingertip || tall < fingertip
             }
             .map { it.config.toString() }
@@ -203,4 +269,9 @@ class TouchTargetTest {
     /** Whether this part of the screen scrolls, up and down or across. */
     private fun SemanticsNode.scrolls(): Boolean =
         SemanticsProperties.VerticalScrollAxisRange in config || SemanticsProperties.HorizontalScrollAxisRange in config
+
+    private companion object {
+        const val CUT = "Cut"
+        val HALF_A_FINGERTIP = 24.dp
+    }
 }

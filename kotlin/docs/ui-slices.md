@@ -2971,8 +2971,11 @@ moves them), and the page keeps Party, Journal, Save and Restart beside its runn
     turn. The shelf has no number keys yet (its corner seals are R2's), so none had to work across pages; R2 numbers
     the cards across them.
   - **`TouchTargetTest` measures what can be touched again.** A control is as big as the part of it not cut off,
-    except inside a part of the screen that scrolls, where it is scrolled to whole: so a control an edge that does not
-    scroll cuts short fails.
+    except inside a part of the screen that scrolls, where it can be scrolled to whole and is measured as it is laid
+    out: so a control an edge that does not scroll cuts short fails. Three tests pin the rule on a button cut in half,
+    across or down its length by a box that clips (reported) and by a list that scrolls (not reported), and a touch
+    area stops at the edges of what holds the control. Planted: the laid-out size for every control (each way), the
+    touch area reaching past its holder, no list exempted: each caught.
   - **The left page never ends in bare paper.** Where filling the page would enlarge the painting past 1.5 times, it
     was shown whole, a wide painting leaving bare paper between its plate and the party. It is now cut to as much of
     the page as it fills sharply (`sharpRoom`, no more than 1.5 times either way): the old road's painting at one pixel
