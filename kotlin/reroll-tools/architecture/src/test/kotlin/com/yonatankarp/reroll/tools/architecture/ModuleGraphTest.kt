@@ -16,7 +16,7 @@ class ModuleGraphTest {
         )
 
         // When
-        val actual = moduleEdges(written)
+        val actual = moduleLists(written)
 
         // Then
         assertEquals(expected, actual)

@@ -4,7 +4,7 @@ package com.yonatankarp.reroll.tools.architecture
  * Which modules each module's main code depends on, and which of those edges are refused.
  *
  * [edges] are each module's project dependencies of main code, by module (`reroll-domain/kernel`), as Gradle's own
- * model holds them: the architecture module's `moduleEdges` task writes them, and [moduleEdges] reads what it wrote.
+ * model holds them: the architecture module's `moduleEdges` task writes them, and [moduleLists] reads what it wrote.
  *
  * [violations] lists each rule the edges break, all of them at once: an edge out of its module's layer to a layer
  * further out (see [INWARD]), a rule system's edge to any module but the [KERNEL], a driving adapter's edge to any
@@ -35,14 +35,6 @@ class ModuleGraph(val edges: Map<String, Set<String>>) {
     /** Each edge [refused] refuses, as `from -> to`. */
     private fun edges(refused: (from: String, to: String) -> Boolean): List<String> =
         edges.flatMap { (from, targets) -> targets.filter { refused(from, it) }.map { "$from -> $it" } }.sorted()
-}
-
-/**
- * The edges in the `moduleEdges` task's [text]: a line for each module, `module=dependency,dependency`, the list empty
- * when it depends on none.
- */
-fun moduleEdges(text: String): Map<String, Set<String>> = text.lines().filter { it.isNotBlank() }.associate { line ->
-    line.substringBefore('=') to line.substringAfter('=').split(',').filter { it.isNotEmpty() }.toSet()
 }
 
 private const val PORTS = "reroll-application/port"

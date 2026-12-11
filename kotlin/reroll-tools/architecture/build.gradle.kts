@@ -28,37 +28,51 @@ tasks.register<JavaExec>("generate") {
     args(rootDir.path, modules)
 }
 
-// Each described module's project dependencies of main code, from Gradle's own model rather than the build file's text,
-// so a dependency added in any form (project(…), findProject(…), a variable) is seen. Main code is what a main
-// compilation compiles and runs against: each Kotlin Multiplatform target's "main" compilation, or else the main source
-// set of a Java or Kotlin/JVM module. Their classpaths' declared dependencies are read, those of the configurations they
-// extend included, without resolving anything; a module with neither fails the build rather than reading as no edges.
+// Each described module's main code as Gradle's own model holds it, rather than as the build file's text: what each Kotlin
+// Multiplatform target's "main" compilation, or else a Java module's main source set, compiles and runs against. Read
+// are the project dependencies declared on those classpaths, those of the configurations they extend included, however
+// they are spelled (project(…), findProject(…), a variable), without resolving anything, and the Kotlin or Java source
+// directories compiled. A dependency added another way (withDependencies, a dependency substitution, files() or a task
+// output of another module) is not seen; review holds those. A module with no main code to read fails the build rather
+// than reading as nothing.
+// shortcut: no module has a runtime-only project dependency, so no test shows the runtime classpaths are read; give the
+// rules test a known edge of one when a module first has it.
 val moduleOfPath = rootProject.allprojects.associate { it.path to it.projectDir.relativeTo(rootDir).invariantSeparatorsPath }
-val mainEdges = provider {
+val mainCode = provider {
     described.associate { module ->
-        val classpaths = module.extensions.findByType<KotlinMultiplatformExtension>()?.targets.orEmpty()
+        val compilations = module.extensions.findByType<KotlinMultiplatformExtension>()?.targets.orEmpty()
             .flatMap { it.compilations }
             .filter { it.name == KotlinCompilation.MAIN_COMPILATION_NAME }
-            .flatMap { listOfNotNull(it.compileDependencyConfigurationName, it.runtimeDependencyConfigurationName) }
-            .ifEmpty {
-                val main = module.extensions.findByType<JavaPluginExtension>()?.sourceSets?.findByName("main")
-                    ?: throw GradleException("${module.path} has no main Kotlin compilation or Java source set to read")
-                listOf(main.compileClasspathConfigurationName, main.runtimeClasspathConfigurationName)
-            }
-        moduleOfPath.getValue(module.path) to classpaths.flatMap { name ->
+        val java = module.extensions.findByType<JavaPluginExtension>()?.sourceSets?.findByName("main")
+        val (classpaths, sources) = when {
+            compilations.isNotEmpty() -> compilations.flatMap {
+                listOfNotNull(it.compileDependencyConfigurationName, it.runtimeDependencyConfigurationName)
+            } to compilations.flatMap { compilation -> compilation.allKotlinSourceSets.flatMap { it.kotlin.srcDirs } }
+            java != null -> listOf(java.compileClasspathConfigurationName, java.runtimeClasspathConfigurationName) to
+                java.java.srcDirs
+            else -> throw GradleException("${module.path} has no main Kotlin compilation or Java source set to read")
+        }
+        val edges = classpaths.flatMap { name ->
             module.configurations.getByName(name).allDependencies.withType<ProjectDependency>().map { moduleOfPath.getValue(it.path) }
-        }.toSortedSet()
+        }
+        moduleOfPath.getValue(module.path) to listOf(
+            edges.toSortedSet(),
+            sources.map { it.normalize().relativeTo(rootDir).invariantSeparatorsPath }.toSortedSet(),
+        )
     }.toSortedMap()
 }
 val edgesFile = layout.buildDirectory.file("architecture/module-edges.txt")
+val sourcesFile = layout.buildDirectory.file("architecture/main-sources.txt")
 val moduleEdges = tasks.register("moduleEdges") {
-    description = "Writes each module's project dependencies of main code, as Gradle's model holds them, for the rules test."
-    inputs.property("edges", mainEdges.map { it.toString() })
-    outputs.file(edgesFile)
-    val edges = mainEdges
-    val file = edgesFile
+    description = "Writes each module's project dependencies and source directories of main code, as Gradle's model holds them, for the rules test."
+    inputs.property("main code", mainCode.map { it.toString() })
+    outputs.files(edgesFile, sourcesFile)
+    val main = mainCode
+    val files = listOf(edgesFile, sourcesFile)
     doLast {
-        file.get().asFile.writeText(edges.get().entries.joinToString("") { (module, to) -> "$module=${to.joinToString(",")}\n" })
+        files.forEachIndexed { index, file ->
+            file.get().asFile.writeText(main.get().entries.joinToString("") { (module, read) -> "$module=${read[index].joinToString(",")}\n" })
+        }
     }
 }
 
@@ -67,6 +81,7 @@ tasks.test {
     systemProperty("architecture.root", rootDir.path)
     systemProperty("architecture.modules", modules)
     systemProperty("architecture.edges", edgesFile.get().asFile.path)
+    systemProperty("architecture.sources", sourcesFile.get().asFile.path)
     inputs.files(moduleEdges)
     // The drift and rules tests read these, so a hand edit to a page or an import that changes no class reruns them.
     inputs.dir(docs)
