@@ -17,3 +17,18 @@ internal const val CANT_OPEN = "This adventure couldn't be opened."
 
 /** The words for a save that cannot be taken up again. */
 internal const val CANT_LOAD = "This save couldn't be opened. It may be damaged, or from an older version of the adventure."
+
+/** The heading of a menu that cannot be read. */
+internal const val MENU_UNREAD = "The menu couldn't be opened"
+
+/** The words for a menu whose adventures or saves cannot be read. */
+internal const val CANT_READ_MENU = "The game couldn't read its adventures or saves. Try again, or restart the game."
+
+/** The words for anything else the game could not do. */
+internal const val SOMETHING_WRONG = "That didn't work. Try again; Details says what went wrong."
+
+/** What a screen waiting on the game says while the game reads what it shows. */
+internal const val ONE_MOMENT = "One moment…"
+
+/** What the setup says while its adventure is opened. */
+internal const val OPENING = "Opening the book…"

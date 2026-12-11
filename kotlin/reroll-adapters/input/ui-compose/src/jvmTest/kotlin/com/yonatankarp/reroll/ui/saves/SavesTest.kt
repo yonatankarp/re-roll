@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.ui.saves
 
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -131,6 +132,20 @@ class SavesTest {
         // When
         onNodeWithContentDescription("$DELETE ${torn.label}").performClick()
         val actual = asked
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `while a save is thrown away neither load nor delete can be pressed`() = inADesktopWindow {
+        // Given
+        setContent { theSaves(both.copy(busy = true)) }
+        val expected = true to true
+
+        // When
+        val actual = (SemanticsProperties.Disabled in onNodeWithText(LOAD_THIS_GAME).fetchSemanticsNode().config) to
+            (SemanticsProperties.Disabled in onNodeWithContentDescription("$DELETE ${ashOnTheRoad.label}").fetchSemanticsNode().config)
 
         // Then
         assertEquals(expected, actual)

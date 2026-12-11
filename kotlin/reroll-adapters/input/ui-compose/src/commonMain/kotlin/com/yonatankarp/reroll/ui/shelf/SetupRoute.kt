@@ -29,5 +29,5 @@ fun SetupRoute(
     val scope = holderScope()
     val holder = viewModel { SetupHolder(adventure, settingsFor, readPicture, scope(), worker) }
     val screen by holder.screen.collectAsState()
-    Setup(screen, LocalWidthClass.current, holder::choose, onBegin, onBack)
+    Setup(screen, LocalWidthClass.current, holder::choose, onBegin, onBack, holder::retry)
 }

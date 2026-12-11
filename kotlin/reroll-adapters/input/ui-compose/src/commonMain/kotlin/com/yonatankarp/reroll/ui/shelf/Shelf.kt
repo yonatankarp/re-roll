@@ -4,13 +4,16 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -20,6 +23,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -44,12 +48,21 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.input.save.ListedSave
+import com.yonatankarp.reroll.ui.frame.MENU_UNREAD
+import com.yonatankarp.reroll.ui.frame.Notice
+import com.yonatankarp.reroll.ui.frame.NoticeLine
 import com.yonatankarp.reroll.ui.frame.NumberKeys
+import com.yonatankarp.reroll.ui.frame.ONE_MOMENT
+import com.yonatankarp.reroll.ui.frame.TRY_AGAIN
+import com.yonatankarp.reroll.ui.frame.Waiting
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.frame.WidthClass.Desktop
 import com.yonatankarp.reroll.ui.frame.holdsTheKeyboard
@@ -79,7 +92,8 @@ const val COVER = "cover"
  * filter by title ([onFilter]) above them. Picking a card sends it up ([onPick]). On a desktop the shelf is the open
  * book, Continue on the left page and the adventures on the right, two to a row and a page of them at a time; on a tablet or a phone one page that
  * scrolls, Continue at its top and its buttons pinned at its foot, in reach of a thumb, the cards two to a row on a
- * tablet and on a phone one above the other, each a row with a small cover.
+ * tablet and on a phone one above the other, each a row with a small cover. While the adventures are listed it says
+ * so; where they or the saves cannot be read, it says that, with Try again ([onRetry]).
  */
 @Composable
 fun Shelf(
@@ -89,10 +103,12 @@ fun Shelf(
     onPick: (AdventureCard) -> Unit,
     onContinue: (ListedSave.Kept) -> Unit,
     onSaves: () -> Unit,
+    onRetry: () -> Unit = {},
 ) {
     val listed = when (screen) {
         ShelfScreen.Listing -> null
         is ShelfScreen.Listed -> screen
+        is ShelfScreen.Failed -> return Unread(screen, width, onRetry)
     }
     val paging = remember(listed?.shown) { Paging() }
     // A card's number key picks it while it is drawn: on a desktop, only the open page's cards are.
@@ -112,7 +128,7 @@ fun Shelf(
                 null -> Book(
                     left = {
                         Choosing(phone = false)
-                        listed?.let { Finding(it, onFilter) }
+                        listed?.let { Finding(it, onFilter) } ?: Waiting(ONE_MOMENT)
                     },
                     right = {
                         listed?.takeIf { it.shown.isNotEmpty() }?.let {
@@ -148,10 +164,33 @@ fun Shelf(
                         Resume(latest)
                     }
                     Choosing(phone = true, Modifier.padding(top = if (kept?.continuing != null) Sizes.wide else Sizes.near / 2))
-                    listed?.let { Listed(it, width, onFilter, onPick) }
+                    listed?.let { Listed(it, width, onFilter, onPick) } ?: Waiting(ONE_MOMENT)
                 }
                 kept?.let { PinnedButtons(it, onContinue, onSaves) }
             }
+        }
+    }
+}
+
+/**
+ * A shelf whose adventures or saves could not be read: saying so under its heading, with Try again ([onRetry]) and
+ * what went wrong folded under Details; on a desktop on the open book's right page, where the adventures stand, on a
+ * tablet or a phone on its one page, Try again pinned at its foot.
+ */
+@Composable
+private fun Unread(failed: ShelfScreen.Failed, width: WidthClass, onRetry: () -> Unit) {
+    val told = @Composable { phone: Boolean ->
+        Display(MENU_UNREAD, phone)
+        Divider(Modifier.padding(top = Sizes.apart, bottom = Sizes.margin))
+        key(failed.attempt) { NoticeLine(failed.notice, onRetry = onRetry.takeIf { !phone }) }
+    }
+    when (width) {
+        WidthClass.Desktop -> Book(left = {}, right = { told(false) })
+        WidthClass.Tablet, WidthClass.Phone -> Column(Modifier.fillMaxSize().paper()) {
+            Column(
+                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Sizes.phoneMargin, vertical = Sizes.margin),
+            ) { told(true) }
+            Pinned { BookButton(TRY_AGAIN, onRetry, Modifier.weight(1f), look = ButtonLook.Filled) }
         }
     }
 }
@@ -274,7 +313,10 @@ private fun Cards(screen: ShelfScreen.Listed, width: WidthClass, onPick: (Advent
 
 /**
  * One row of cards, [columns] wide, after the [before] cards of the rows above it, each with the seal of its number,
- * the last row's empty places left empty, [first] on its first card.
+ * the last row's empty places left empty, [first] on its first card. Where a row holds more than one card, its covers
+ * stand over their words: every card of the row then has the same cover, as tall as the card's width allows and no
+ * taller than the row's room leaves beside the tallest words, and the same room for its words, so their covers, their
+ * titles and their feet stand level.
  */
 @Composable
 private fun CardRow(
@@ -286,13 +328,39 @@ private fun CardRow(
     onPick: (AdventureCard) -> Unit,
     first: Modifier = Modifier,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(Sizes.margin)) {
-        row.forEachIndexed { place, adventure ->
-            Card(adventure, before + place + 1, screen.covers[adventure.id], width, onPick, Modifier.weight(1f).then(if (place == 0) first else Modifier))
+    val card = @Composable { place: Int, adventure: AdventureCard, modifier: Modifier, cover: DpSize, words: Dp ->
+        Card(adventure, before + place + 1, screen.covers[adventure.id], width, onPick, modifier.then(if (place == 0) first else Modifier), cover, words)
+    }
+    if (columns == 1) {
+        Row { row.forEachIndexed { place, adventure -> card(place, adventure, Modifier.weight(1f), DpSize.Zero, 0.dp) } }
+        return
+    }
+    SubcomposeLayout { constraints ->
+        val gap = Sizes.margin.roundToPx()
+        val inset = Sizes.near.roundToPx()
+        val cardWidth = ((constraints.maxWidth - gap * (columns - 1)) / columns).coerceAtLeast(0)
+        val inner = (cardWidth - 2 * inset).coerceAtLeast(0)
+        // Each card's words are measured unseen and unread, at the width they are drawn at, for the tallest of them.
+        val words = row.mapIndexed { place, adventure ->
+            subcompose(WordsMeasured(place)) { Box(Modifier.clearAndSetSemantics {}) { Words(adventure, Modifier.wordsOnACard()) } }
+                .maxOf { it.measure(Constraints(maxWidth = inner)).height }
+        }.maxOrNull() ?: 0
+        val room = if (constraints.hasBoundedHeight) constraints.maxHeight - 2 * inset - words else Constraints.Infinity
+        val coverHeight = minOf((inner / PORTRAIT).toInt(), room).coerceAtLeast(0)
+        val cover = DpSize((coverHeight * PORTRAIT).toInt().toDp(), coverHeight.toDp())
+        val cards = row.mapIndexed { place, adventure ->
+            subcompose(CardDrawn(place)) { card(place, adventure, Modifier, cover, words.toDp()) }.map { it.measure(Constraints.fixedWidth(cardWidth)) }
         }
-        repeat(columns - row.size) { Box(Modifier.weight(1f)) }
+        val height = cards.flatten().maxOfOrNull { it.height } ?: 0
+        layout(constraints.maxWidth, height) {
+            cards.forEachIndexed { place, drawn -> drawn.forEach { it.placeRelative(place * (cardWidth + gap), 0) } }
+        }
     }
 }
+
+/** A card's words' slot when they are measured, unseen, for the tallest in their row, and a card's when it is drawn. */
+private data class WordsMeasured(val place: Int)
+private data class CardDrawn(val place: Int)
 
 /**
  * The desktop's right page of cards, two to a row, a page at a time: as many whole rows as the page holds, the rest on
@@ -397,29 +465,41 @@ private val WidthClass.columns: Int
         WidthClass.Tablet, WidthClass.Desktop -> 2
     }
 
-/** An adventure's card: its cover over its words, or on a phone beside them, the seal of its [number] on its corner. */
+/**
+ * An adventure's card: on a phone its small cover beside its words; on a tablet or a desktop its cover, of the size its
+ * row gives ([coverSize]), over its words, given at least the room its row's tallest words take ([wordsHeight]); the
+ * seal of its [number] on its corner.
+ */
 @Composable
-private fun Card(adventure: AdventureCard, number: Int, cover: ImageBitmap?, width: WidthClass, onPick: (AdventureCard) -> Unit, modifier: Modifier) {
+private fun Card(
+    adventure: AdventureCard,
+    number: Int,
+    cover: ImageBitmap?,
+    width: WidthClass,
+    onPick: (AdventureCard) -> Unit,
+    modifier: Modifier,
+    coverSize: DpSize,
+    wordsHeight: Dp,
+) {
     BookCard({ onPick(adventure) }, modifier, number = number) {
         when (width) {
             WidthClass.Phone -> Row(Modifier.padding(Sizes.near), horizontalArrangement = Arrangement.spacedBy(Sizes.margin)) {
                 Box(Modifier.width(Sizes.thumbWidth).aspectRatio(THUMB).clip(MaterialTheme.shapes.small)) { Cover(adventure.title, cover) }
                 Words(adventure, Modifier.padding(top = Sizes.near, end = Sizes.near))
             }
-            WidthClass.Tablet -> Column(Modifier.padding(Sizes.near)) {
-                Box(Modifier.fillMaxWidth().aspectRatio(PORTRAIT).clip(MaterialTheme.shapes.small)) { Cover(adventure.title, cover) }
-                Words(adventure, Modifier.padding(start = Sizes.near, top = Sizes.margin, end = Sizes.near, bottom = Sizes.near))
-            }
             // A desktop's page has a height: where a row of cards would stand taller than the page leaves it, its
             // covers stand smaller, so a row is always drawn whole.
-            WidthClass.Desktop -> Column(Modifier.padding(Sizes.near), horizontalAlignment = Alignment.CenterHorizontally) {
-                // No fillMaxWidth: a fixed width would make the cover keep its full height and spill over the words.
-                Box(Modifier.weight(1f, fill = false).aspectRatio(PORTRAIT).clip(MaterialTheme.shapes.small)) { Cover(adventure.title, cover) }
-                Words(adventure, Modifier.fillMaxWidth().padding(start = Sizes.near, top = Sizes.margin, end = Sizes.near, bottom = Sizes.near))
+            WidthClass.Tablet, WidthClass.Desktop -> Column(Modifier.padding(Sizes.near), horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.size(coverSize).clip(MaterialTheme.shapes.small)) { Cover(adventure.title, cover) }
+                Words(adventure, Modifier.heightIn(min = wordsHeight).wordsOnACard())
             }
         }
     }
 }
+
+/** Where a card's words stand under its cover: across the card, in from its sides and its foot, apart from the cover. */
+private fun Modifier.wordsOnACard(): Modifier =
+    fillMaxWidth().padding(start = Sizes.near, top = Sizes.margin, end = Sizes.near, bottom = Sizes.near)
 
 /** An adventure's title, its levels when it names them, and its blurb. */
 @Composable
@@ -433,18 +513,20 @@ private fun Words(adventure: AdventureCard, modifier: Modifier) {
 
 /**
  * An adventure's cover, filling its place, or where it has none or it is not read yet, a leather plate with its
- * [title] on it. The title beside it names the adventure, so neither is read out.
+ * [title] on it, set smaller where its longest word would not fit across the plate, so no word is broken. The title
+ * beside it names the adventure, so neither is read out.
  */
 @Composable
 internal fun Cover(title: String, cover: ImageBitmap?) {
     if (cover != null) {
         Image(cover, null, Modifier.fillMaxSize().testTag(COVER), contentScale = ContentScale.Crop)
     } else {
-        Box(
+        BoxWithConstraints(
             Modifier.fillMaxSize().clearAndSetSemantics {}.background(Palette.leather).padding(Sizes.near),
             contentAlignment = Alignment.Center,
         ) {
-            Text(title, style = MaterialTheme.typography.labelMedium, color = Palette.leatherInk, textAlign = TextAlign.Center)
+            val style = rememberTextMeasurer().fitting(title, MaterialTheme.typography.labelMedium, constraints.maxWidth)
+            Text(title, style = style, color = Palette.leatherInk, textAlign = TextAlign.Center)
         }
     }
 }

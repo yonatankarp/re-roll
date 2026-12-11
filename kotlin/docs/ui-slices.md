@@ -1132,8 +1132,9 @@ two more alive, the filter matching the blurb and the plate read out, now killed
 retakes them):
 
 - On a tablet, cards in one row can differ in height, and a card taller than its cover shows a strip of panel under
-  the cover.
+  the cover. Taken by R3b: a row's cards share one cover size and one room for their words.
 - On a phone the leather plate's title can break inside a word ("Lighthouse" split across lines) in its 80dp width.
+  Taken by R3b: the title is set smaller until its longest word fits.
 
 ### U2. The game screen: a d6 adventure in a window
 
@@ -3261,8 +3262,95 @@ twelve, the arrows, and the shelf's covers numbered.
 - **Owed, taken and left.** R2 took: deleting a save with the restyled letter (the session layer's list), seals past
   nine with the arrows and Return (decision 18 C), and Continue's painting (R1's "what the seam does not give"). Left:
   U1's cards of uneven height in a tablet's row and the phone's leather plate breaking a title inside a word (both
-  U1's owed list; R2 did not change the tablet's or the phone's shelf cards), and `SaveCard.steps` on a save's row
-  (optional, the session layer's list).
+  U1's owed list; R2 did not change the tablet's or the phone's shelf cards; both taken by R3b), and `SaveCard.steps`
+  on a save's row (optional, the session layer's list).
+
+### R3b in detail
+
+R3b makes the screens before a run survive failures (gaps A7 and A8, audit T7), levels the shelf's rows, labels a
+run's earlier autosave, and stops taking it up from losing the run's own. The play page's own failures are R3a's.
+
+- **Failures told, with Try again.** `ShelfHolder`, `SetupHolder` and `SavesHolder` catch what a use case throws
+  (`frame/told`, which lets a cancellation through) and show a `Notice`, the plain words with what was thrown folded
+  under Details, as an assertive live region, with Try again (`NoticeLine`'s `onRetry`), filled, under the words and
+  above Details, now a text button; on a tablet's or a phone's page Try again is pinned at its foot instead
+  (`PinnedTryAgainTest`). Each failed state counts its tries (`attempt`) and its notice is drawn under that key, so a
+  try that fails again is announced again. On a desktop the shelf's failure stands on the right page. The shelf failed
+  (`ShelfScreen.Failed`) when listing the adventures or the saves throws: "The menu couldn't be opened", "The game
+  couldn't read its adventures or saves. Try again, or restart the game.", Try again listing both afresh. The setup
+  failed (`SetupScreen.Offer.Failed`) when asking for the settings throws: "This adventure couldn't be opened.", the
+  old game's words for an act of opening that failed, Try again opening it again; an adventure refused for its files is still
+  `Refused`, with no Try again, since trying again would read the same files. The saved games failed
+  (`SavesScreen.Failed`) when listing them throws: "That didn't work. Try again; Details says what went wrong.";
+  deleting one that throws is told on the screen as "… couldn't be deleted." with what was thrown.
+- **Busy, never dropped.** While the shelf lists, it says "One moment…", and the setup "Opening the book…", each a
+  polite live region (`frame/Waiting`). While a save is deleted (`SavesScreen.Listed.busy`) Delete and Load this game
+  are not pressable, Return on a row loads nothing, and no other delete is asked about. Begin and Load this game pressed twice begin or load the
+  run once with no guard of their own (`OnePressTest`; `ui-decisions.md`, "Calls made building R3b"); that a run is
+  being opened is for the play page to say (R3a).
+- **What the old game showed.** Its menu read the adventures and the saves together and, failing, showed the words
+  above with Details and Try again; its acts (opening, loading, deleting) made the page inert, showed a busy overlay
+  after 300 ms ("Opening the book…" for opening and loading, "One moment…" otherwise) and on a failure the act's own
+  words or "That didn't work. Try again; Details says what went wrong." with Details. Its saved games showed blank
+  cards while they were listed. It had no earlier autosave: a save was labelled "Autosave" or "Saved".
+  **Departures (rule 7):** the words show at once rather than after 300 ms (`ui-decisions.md`, "Calls made building
+  R3b"); a failure is told on the screen it happened on, which Kotlin has already navigated to, rather than over the
+  one before; the saved games say "One moment…" rather than drawing blank cards; a delete that throws says which
+  save "couldn't be deleted." rather than "That didn't work."; and a run's earlier autosave is labelled "Earlier
+  autosave"; Try again stands before Details, not after it.
+- **For R3a.** `NoticeLine(notice, modifier, onRetry)`, `told(failed, work)` and `Waiting(words, modifier)` keep their
+  signatures; `NoticeLine` now draws Try again before Details and Details as a text button, which changed the
+  update's refusal, the play page's notes and the saves' refusal as drawn. A screen that pins Try again on a phone
+  hands `NoticeLine` no `onRetry` there.
+- **Rows level.** On a desktop and a tablet each row of the shelf's cards is measured before it is drawn
+  (`CardRow`): every card's words are measured unseen at the card's width, and every card takes the tallest words'
+  room and the one cover size that leaves, so each card in a row has the same top, foot, cover top, cover height,
+  cover inset and title top (`ShelfRowsTest`, beside Continue on a desktop, and on a tablet). A cover no longer
+  leaves a strip of panel under it.
+- **A plate's title.** Where a card has no cover, the leather plate sets its title a tenth smaller at a time, down
+  to half its size, until the longest word fits (`Fitting.kt`), so "Lighthouse" is never broken (`FittingTest`, at
+  every text size). The test measures the fitting itself: the plate reads its title once to the screen reader and
+  hides its own text, so the plate's layout is held by the picture `shelf-plate-phone-largest-text`.
+- **A run's earlier autosave.** `ListSaves` tells it (`ListedSave.Kept.earlierAutosave`); the saved games label it
+  "Earlier autosave", and the shelf's Continue never picks it, though it is the newest (`ShelfSavesTest`).
+  Taking it up swapped nothing before: playing on wrote the run's own autosave, the furthest the run had been
+  played, over. `LoadRun` now swaps the two, each with its card: the run's own goes to the earlier one first, then
+  the one taken up to the run's own (`LoadRunAutosaveTest`; `engine-slices.md`, section 55, T5).
+- **New tests.** `ShelfFailuresTest`, `SetupFailuresTest`, `SavesFailuresTest` (the holders failing, trying again,
+  a second press while listing, a delete that throws, busy while deleting), `FailedScreensTest` (each failure told
+  assertively and mended by Try again, the refused setup with none, "One moment…" told politely), `OnePressTest`
+  (Begin and Load this game pressed twice), `ShelfRowsTest`, `FittingTest`; `SetupTest` ("Opening the book…" told
+  politely), `SavesTest` (nothing pressable while busy), `SavesKeysTest` (Return loading nothing while busy), `SavesHolderTest` and `ListSavesTest` (the earlier
+  autosave), `ShelfSavesTest` (Continue passing it over), `LoadRunAutosaveTest` (the swap, playing on from it, and
+  a swap whose first write is refused), `TouchTargetTest` (a failed shelf, setup and saved games on a phone).
+  Pictures: `shelf-failed-*`, `setup-failed-*`, `saves-failed-*`, `saves-earlier-autosave-desktop`,
+  `shelf-plate-phone-largest-text`, new; retaken from CI for the level rows or the waiting words: `shelf-desktop`,
+  `shelf-tablet`, `shelf-dark-desktop`, `shelf-filter-desktop`, `shelf-saves-desktop`, `shelf-listing-desktop`,
+  `shelf-listing-phone`, `drawer-desktop`, `sound-desktop` and the four `update-*-desktop` pictures over the shelf.
+  On the tablet's shelf Mere Lane's cover has a dark band along its top and foot; it is in the picture's own
+  pixels, not the card's.
+- **Mutation pass**, each planted alone and the tests named run: taking up the earlier autosave copying nothing, its
+  second write made whatever the first did, only its first half, the cards crossed; the earlier flag never set, or
+  set on every autosave; the label ignoring it; Continue picking it; each holder's Try again guard dropped; the
+  shelf's failure losing what was thrown; the saves' busy guard dropped, and Load this game pressable while busy;
+  the notice's live region dropped, Try again never drawn, the waiting words' live region dropped; Return on a row loading while busy; a row's words
+  given the shortest card's room; the plate's title never set smaller: each caught. Three lived and were killed by
+  new tests: adventures listed after the saves failed turning the shelf back to listing (`ShelfFailuresTest`, the
+  saves failing on a thread of their own while the adventures are held), the setup's Try again pressed twice
+  opening it twice (`SetupFailuresTest`), and a save that could not be deleted leaving the screen busy
+  (`SavesFailuresTest`). The navigation guard on Begin and Load this game lived and was taken out (above).
+- **Fix round (validator).** On a phone Try again is pinned at the page's foot, not drawn near its top; in
+  `NoticeLine` Try again comes before Details, now a text button; the shelf's failure moved to the desktop's right
+  page; a try that fails again is announced again (`attempt`); a plate's title is never set below half its size (the
+  last step clamped). New tests: `PinnedTryAgainTest`, `ToldTest` (a cancel is never told as a failure), each
+  holder's try that fails again, `NoticeLineTest`'s order, `FittingTest`'s smallest size, and `ShelfRowsTest`'s
+  margin between cards and a blurb that takes a second line at the card's words' width but not at the whole card's
+  (`SLATE_ROOFS`). Mutants, each planted alone: Try again inline on a phone on each screen, the old order, each
+  holder's attempt not counted, the cancel told, the clamp dropped, the gap dropped, the words measured at the whole
+  card's width: each caught, the last only by the new blurb.
+- **Left to R3a** (the play page, `PlayHolder`): starting or loading a run that throws in `begin()`, an answer, a
+  save, a restart or an autosave that throws, and `Run.Opening`, which draws nothing where the old game said
+  "Opening the book…".
 
 ## 7. Ownership and parallel work
 

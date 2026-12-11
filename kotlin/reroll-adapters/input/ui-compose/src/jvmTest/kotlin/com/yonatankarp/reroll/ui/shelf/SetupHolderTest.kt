@@ -205,7 +205,7 @@ class SetupHolderTest {
     /** The option chosen for each setting, none before the settings are offered. */
     private val SetupScreen.chosen: Map<SystemSetting.Id, Option.Id>
         get() = when (val offer = offer) {
-            SetupScreen.Offer.Opening, is SetupScreen.Offer.Refused -> emptyMap()
+            SetupScreen.Offer.Opening, is SetupScreen.Offer.Refused, is SetupScreen.Offer.Failed -> emptyMap()
             is SetupScreen.Offer.Settings -> offer.chosen
         }
 

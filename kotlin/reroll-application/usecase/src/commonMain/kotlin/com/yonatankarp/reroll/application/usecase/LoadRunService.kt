@@ -4,7 +4,9 @@ import com.yonatankarp.reroll.application.port.input.play.Loaded
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.save.LoadRun
 import com.yonatankarp.reroll.application.port.input.save.Restored
+import com.yonatankarp.reroll.application.port.input.save.SaveCard
 import com.yonatankarp.reroll.application.port.input.save.SaveName
+import com.yonatankarp.reroll.application.port.input.save.Saved
 import com.yonatankarp.reroll.application.port.output.ContentSource
 import com.yonatankarp.reroll.application.port.output.Opened
 import com.yonatankarp.reroll.application.port.output.SaveStore
@@ -15,7 +17,8 @@ import com.yonatankarp.reroll.run.start.Seed
  * autosave plays on from where it was kept, and the run's next autosave would write over the one kept, which may stand
  * further on: so that autosave, when it holds another run than the save, is first copied with its card to the run's
  * earlier autosave. A run keeps one earlier autosave at most, the newest of those a load would have written over, so
- * taking up a save again and again piles up nothing; taking up the earlier autosave itself copies nothing over it.
+ * taking up a save again and again piles up nothing. Taking up the earlier autosave itself swaps the two, each with its
+ * card, so the one taken up is the run's own and the next autosave writes over it, never over the other.
  */
 class LoadRunService(private val content: ContentSource, private val saves: SaveStore) : LoadRun {
     override operator fun invoke(name: SaveName): Restored {
@@ -40,17 +43,25 @@ class LoadRunService(private val content: ContentSource, private val saves: Save
     private fun keepAsideTheAutosaveOf(taken: SaveName, seed: Seed, text: SavedText) {
         val own = autosaveOf(taken.adventure, seed)
         val earlier = earlierAutosaveOf(taken.adventure, seed)
-        if (taken == earlier) return
         val listed = saves.list()
-        val card = listed.firstNotNullOfOrNull { save ->
-            when (save) {
-                is SaveStore.Listed.Carded -> save.card.takeIf { save.name == own }
-                is SaveStore.Listed.Bare, is SaveStore.Listed.Unreadable -> null
-            }
-        } ?: return
+        val card = listed.cardOf(own) ?: return
         val kept = textUnder(own)?.takeIf { it != text } ?: return
+        if (taken == earlier) {
+            // The own autosave goes aside first: should putting the one taken up in its place fail, the run taken up
+            // is still the session's, and its next autosave keeps it.
+            val takenCard = listed.cardOf(earlier) ?: return
+            if (saves.write(earlier, kept, card) == Saved.Kept) saves.write(own, text, takenCard)
+            return
+        }
         if (listed.any { it.name == earlier } && textUnder(earlier) == kept) return
         saves.write(earlier, kept, card)
+    }
+
+    private fun List<SaveStore.Listed>.cardOf(name: SaveName): SaveCard? = firstNotNullOfOrNull { save ->
+        when (save) {
+            is SaveStore.Listed.Carded -> save.card.takeIf { save.name == name }
+            is SaveStore.Listed.Bare, is SaveStore.Listed.Unreadable -> null
+        }
     }
 
     private fun textUnder(name: SaveName): SavedText? = when (val read = saves.read(name)) {
