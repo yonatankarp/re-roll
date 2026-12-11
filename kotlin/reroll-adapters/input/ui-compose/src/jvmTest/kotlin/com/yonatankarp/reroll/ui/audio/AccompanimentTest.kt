@@ -187,8 +187,9 @@ class AccompanimentTest {
         val expected = false
 
         // When
-        accompaniment.follow(road.walkedTo("fight"), begun = false)
-        accompaniment.leave()
+        val fight = road.walkedTo("fight")
+        accompaniment.follow(fight, begun = false)
+        accompaniment.leave(fight)
         val actual = heard()
 
         // Then
@@ -324,12 +325,31 @@ class AccompanimentTest {
     fun `a run left falls silent at once`() {
         // Given
         val accompaniment = anAccompaniment(nothing.copy(ambience = true, music = true, narration = true))
-        accompaniment.follow(aRecordedWalk(), begun = true)
+        val road = aRecordedWalk()
+        accompaniment.follow(road, begun = true)
         heard()
         val expected = false
 
         // When
-        accompaniment.leave()
+        accompaniment.leave(road)
+        val actual = heard()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run let go after another is loaded over it leaves the loaded run heard`() {
+        // Given
+        val accompaniment = anAccompaniment(nothing.copy(ambience = true, music = true, narration = true))
+        val left = aRecordedWalk()
+        accompaniment.follow(left, begun = true)
+        accompaniment.follow(aRecordedWalk(), begun = true)
+        heard()
+        val expected = true
+
+        // When
+        accompaniment.leave(left)
         val actual = heard()
 
         // Then

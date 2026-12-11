@@ -10,6 +10,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.yonatankarp.reroll.application.port.input.content.ListAdventures
 import com.yonatankarp.reroll.application.port.input.content.SettingsFor
+import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.save.DeleteSave
 import com.yonatankarp.reroll.application.port.input.save.ListSaves
 import com.yonatankarp.reroll.ui.audio.Speaker
@@ -36,7 +37,9 @@ import kotlin.time.Clock
  * The game's screens in the book's look, driven through the use cases given: the shelf of [listAdventures] first, its
  * covers read through the [runs]' pictures, with the way to the saves [listSaves] lists, to continue the newest or
  * load or throw away ([deleteSave]) any; then the setup of the adventure picked, with the settings [settingsFor]
- * offers; then its run, played through [runs]. A run's way back leads to the shelf, as the saves' does. A save's
+ * offers; then its run, played through [runs]. A run's way back leads to the shelf, as the saves' does when opened
+ * from it. The saves are also opened from a run, its own autosave marked current, and then Back returns to the run as
+ * it was left, while a save loaded from there takes the run's place, as one loaded from the shelf does. A save's
  * time is told by [clock] in [zone], and the player's saves are named by it. The title a window would wear, the
  * adventure and its scene during a run, none elsewhere, is sent up ([onTitle]), and whether closing it now would lose
  * where a run stands ([onUnkept]); the top bar is the game's while a run is played. An installed game is offered a newer release over the shelf, never during a run,
@@ -72,6 +75,9 @@ fun ReRoll(
     }
     // The bar a run being played gives the frame.
     var game by remember { mutableStateOf<GameBar?>(null) }
+    // Whether the saves were opened from a run, and the run they were opened from, as the game gave it last.
+    var fromARun by remember { mutableStateOf(false) }
+    var playing by remember { mutableStateOf<Session?>(null) }
     val accompanist = accompanied(speakers, runs.readSound, kept.sound, worker)
     BookTheme(dark) {
         Frame(
@@ -80,12 +86,21 @@ fun ReRoll(
             kept.sound, onSound = { change(kept.copy(sound = it)) },
             game,
         ) { navigation ->
+            val toTheSaves = { run: Session? ->
+                fromARun = true
+                playing = run
+                navigation.navigate(Route.Saves) { launchSingleTop = true }
+            }
             composable<Route.Shelf> {
                 ShelfRoute(
                     listAdventures, runs.readPicture, listSaves, clock, zone, worker,
                     onPick = { navigation.navigate(Route.Setup.of(it)) { launchSingleTop = true } },
                     onContinue = { navigation.navigate(Route.Load.of(it.adventure, it.name)) { launchSingleTop = true } },
-                    onSaves = { navigation.navigate(Route.Saves) { launchSingleTop = true } },
+                    onSaves = {
+                        fromARun = false
+                        playing = null
+                        navigation.navigate(Route.Saves) { launchSingleTop = true }
+                    },
                 )
                 updates?.let { UpdateRoute(it, worker, onHandedOver) }
             }
@@ -94,6 +109,8 @@ fun ReRoll(
                     listSaves, deleteSave, runs.readPicture, clock, zone, worker,
                     onLoad = { navigation.navigate(Route.Load.of(it.adventure, it.name)) { popUpTo<Route.Shelf>() } },
                     onBack = { navigation.navigateUp() },
+                    playing = playing,
+                    fromARun = fromARun,
                 )
             }
             composable<Route.Setup> { entry ->
@@ -106,13 +123,13 @@ fun ReRoll(
             }
             composable<Route.Play> { entry ->
                 val play = entry.toRoute<Route.Play>()
-                PlayRoute(play.card, Opening.New(play.chosen), runs, accompanist, clock, worker, onTitle, onUnkept, { game = it }) {
+                PlayRoute(play.card, Opening.New(play.chosen), runs, accompanist, clock, worker, onTitle, onUnkept, { game = it }, toTheSaves) {
                     navigation.popBackStack<Route.Shelf>(inclusive = false)
                 }
             }
             composable<Route.Load> { entry ->
                 val load = entry.toRoute<Route.Load>()
-                PlayRoute(load.card, Opening.Load(load.name), runs, accompanist, clock, worker, onTitle, onUnkept, { game = it }) {
+                PlayRoute(load.card, Opening.Load(load.name), runs, accompanist, clock, worker, onTitle, onUnkept, { game = it }, toTheSaves) {
                     navigation.popBackStack<Route.Shelf>(inclusive = false)
                 }
             }
