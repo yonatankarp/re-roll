@@ -11702,8 +11702,8 @@ New and optional, each locked in the save tests: the story state's `restedIn` (`
   tab or a line break too, an action's id with no colon refused). run: `BetweenChoicesTest` (8, over the `Inn`: a hall with choices, an attic with `rest: false`, a dead-end cellar,
   the street); story's and save's tests for `restedIn` and `RestTaken`; usecase: `SessionBetweenChoicesTest` (4, over
   `Resting`, d6 with a nap and a charm); bot: `RestingTest` (2), and `CommandLineArgumentsTest` no longer expects
-  `--rests` refused; content-yaml reads `rest`.
-- The mutation pass planted 19 defects, all killed: a rest's id of any kind, or refused only for a space; an action's
+  `--rests` refused; content-yaml: `SceneRestTest` (a scene's `rest`, said, unsaid and false).
+- The mutation pass planted 20 defects, all killed: a scene's `rest` not read; a rest's id of any kind, or refused only for a space; an action's
   id with no colon; a rest offered without `rest:`; a rest every visit; a rest where the scene allows none;
   `needsRest` ignored; no `RestTaken`; the system's entered events before the story's; the session's choices keeping
   rests and actions; the bot taking the first rest; a D&D rest in a fight; a fourth attunement; a drink at full
