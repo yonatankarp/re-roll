@@ -256,10 +256,10 @@ the page rather than blurred across it (U2b's fix round). The caption is the sce
 ending the right page's heading already names it, so the left page has none. The owner judged from the comparison
 shots in U2's scratch folder (`u2-shots/decision7/`: the crop and the whole painting on the road and in the fight).
 
-*R1's fix round (2026-12-11), waiting on the owner's word:* the fallback no longer shows the painting whole. Past
+*R1's fix round (2026-12-11), approved by the owner on 2026-12-11 (relayed by the coordinator):* the fallback no longer shows the painting whole. Past
 1.5 times it is cut to as much of the page as it fills within that limit (`sharpRoom`), as option A's ART-DIRECTION §3
 has it, so the left page does not end in bare paper; the sharpness rule stands. `ui-slices.md`, R1's fix round, has
-the numbers and the owner's question.
+the numbers.
 
 - **What it means for the shipped paintings.** Most are 1200 by 672; the desktop's left page at 1280 by 800 is about
   507 by 700dp, so the height decides: enlarged 1.04 times at one pixel to a dp (cropped), 1.56 at one and a half
@@ -652,10 +652,11 @@ app is made or shipped, and no phone is needed.
 **Recommended: A.** It is cheap insurance against the likeliest slips and leaves the engine alone. B's iOS check
 becomes the mobile port's first step.
 
-## Calls made building R2, for the owner to revisit
+## Calls made building R2, approved by the owner
 
 R2 (`ui-slices.md`, "R2 in detail") drew the setup, the saved games and the update in option A's look. Where a mock
-or ART-DIRECTION left a choice, it took these; each is a small change to undo.
+or ART-DIRECTION left a choice, it took these; the owner approved them all on 2026-12-11 (relayed by the coordinator),
+the parts left out to stay out until the engine gives what they show.
 
 - **A save is selected, then loaded.** The mock's left page shows one save at a time with Load and Delete, so a press
   on a row selects it and Return or Load this game loads it, where U3 loaded on the press. Number keys select.

@@ -2913,10 +2913,6 @@ R slice touches them.
 
 **Owner's questions** (each to be answered before the slice that needs it):
 
-- **R1: a painting that cannot fill the page sharply** (decision 7). R1's fix round cuts it to as much of the page as
-  it fills sharply, as ART-DIRECTION §3 has it, where decision 7 showed it whole. Showing it whole again is one branch
-  of `LeftPage`. The recommendation is the cut, so the page never ends in bare paper.
-
 - **R3: the bar.** The mocks put A−, A+, Sound and About behind one Menu, and Party, Journal and Save on the game's bar
   in place of the page's buttons. That changes the keyboard's order (`FocusTest` pins today's) and where a player
   finds each control. The recommendation is to take the mocks as drawn.
