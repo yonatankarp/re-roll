@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.application.usecase
 
+import com.yonatankarp.reroll.application.fixtures.ChestWithABadPlace
 import com.yonatankarp.reroll.application.fixtures.CrampedChest
 import com.yonatankarp.reroll.application.fixtures.HAUNTED_HOUSE
 import com.yonatankarp.reroll.application.fixtures.Keeping
@@ -17,7 +18,8 @@ import kotlin.time.Duration.Companion.minutes
 
 // The house from bot-3, saved by the player in the hallway and autosaved past the cellar door a minute later, then
 // taken up again: the autosave further on is kept as the run's earlier one, so playing on from the hallway never
-// writes over it.
+// writes over it; and taking up that earlier one again swaps the two, so playing on from it never writes over the
+// other.
 class LoadRunAutosaveTest {
     private val keeping = Keeping()
     private val inTheHallway = keeping.aRunOf(HAUNTED_HOUSE, "bot-3")
@@ -111,15 +113,45 @@ class LoadRunAutosaveTest {
     }
 
     @Test
-    fun `taking up the earlier autosave and leaving loses nothing`() {
+    fun `taking up the earlier autosave makes it the runs own and keeps the own one aside with their cards`() {
         // Given
         val upstairs = loadRun(theHallway).session.answering("1")
         autosave(upstairs)
-        val expected = keeping.saveOf(pastTheDoor) to keeping.saveOf(upstairs)
+        val expected = keptUnder(theEarlierAutosave) to keptUnder(theAutosave)
 
         // When
         loadRun(theEarlierAutosave)
-        val actual = keptUnder(theEarlierAutosave)?.first to keptUnder(theAutosave)?.first
+        val actual = keptUnder(theAutosave) to keptUnder(theEarlierAutosave)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `playing on from the earlier autosave leaves the run played on from the hallway as it was`() {
+        // Given
+        val upstairs = loadRun(theHallway).session.answering("1")
+        autosave(upstairs)
+        val expected = keeping.saveOf(upstairs)
+
+        // When
+        autosave(loadRun(theEarlierAutosave).session.answering("0"))
+        val actual = keptUnder(theEarlierAutosave)?.first
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `taking up the earlier autosave where the runs own cannot be put aside leaves both where they are`() {
+        // Given
+        val upstairs = loadRun(theHallway).session.answering("1")
+        autosave(upstairs)
+        val expected = keptUnder(theAutosave) to keptUnder(theEarlierAutosave)
+
+        // When
+        LoadRunService(keeping.shelf, ChestWithABadPlace(keeping.chest, theEarlierAutosave))(theEarlierAutosave)
+        val actual = keptUnder(theAutosave) to keptUnder(theEarlierAutosave)
 
         // Then
         assertEquals(expected, actual)

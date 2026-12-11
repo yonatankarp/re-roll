@@ -11,6 +11,8 @@ import com.yonatankarp.reroll.application.port.input.save.ListSaves
 import com.yonatankarp.reroll.application.port.input.save.ListedSave
 import com.yonatankarp.reroll.application.port.input.save.SaveCard
 import com.yonatankarp.reroll.ui.frame.Notice
+import com.yonatankarp.reroll.ui.frame.SOMETHING_WRONG
+import com.yonatankarp.reroll.ui.frame.told
 import com.yonatankarp.reroll.ui.frame.bitmap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -29,8 +31,9 @@ import kotlin.time.Instant
  * Holds the saves screen's [screen]: [SavesScreen.Listing] at first, then the saves [listSaves] gives, shelved by
  * adventure, each told by when it was kept as [clock] and [zone] have it, the first selected, and once they are shown,
  * their scenes' paintings, read through [readPicture]; a save thrown away through [deleteSave] once the player has
- * said so, the saves listed again and the one that takes its place selected; each in [scope], on [worker], off the
- * thread that draws.
+ * said so, the saves listed again and the one that takes its place selected, no other asked about meanwhile; each in
+ * [scope], on [worker], off the thread that draws. Where listing the saves throws, the screen has failed, until the
+ * player tries again ([retry]); where deleting one throws, it is told as not deleted.
  */
 class SavesHolder(
     private val listSaves: ListSaves,
@@ -49,6 +52,13 @@ class SavesHolder(
         viewModelScope.launch { list() }
     }
 
+    /** Lists the saves afresh once listing them has failed; a second press while they are listed does nothing. */
+    fun retry() {
+        if (shown.value !is SavesScreen.Failed) return
+        shown.value = SavesScreen.Listing
+        viewModelScope.launch { list() }
+    }
+
     /** Selects [save], to load or delete. */
     fun select(save: SaveEntry) {
         listed { it.copy(selected = save.name) }
@@ -56,7 +66,7 @@ class SavesHolder(
 
     /** Asks whether to throw [save] away. */
     fun askToDelete(save: SaveEntry) {
-        listed { it.copy(deleting = save, refusal = null) }
+        listed { if (it.busy) it else it.copy(deleting = save, refusal = null) }
     }
 
     /** Keeps the save asked about. */
@@ -67,18 +77,19 @@ class SavesHolder(
     /** Throws away the save asked about, then lists the saves again, or tells why it could not be. */
     fun delete() {
         val screen = when (val now = shown.value) {
-            SavesScreen.Listing -> null
+            SavesScreen.Listing, is SavesScreen.Failed -> null
             is SavesScreen.Listed -> now
         } ?: return
         val save = screen.deleting ?: return
-        keep()
+        listed { it.copy(deleting = null, busy = true) }
         viewModelScope.launch {
-            when (val deleted = withContext(worker) { deleteSave(save.name) }) {
+            when (val deleted = told({ said -> Deleted.NotDeleted(said) }) { withContext(worker) { deleteSave(save.name) } }) {
                 Deleted.Gone -> {
                     list(place = screen.saves.indexOf(save))
                     listed { it.copy(deleted = save) }
                 }
-                is Deleted.NotDeleted -> listed { it.copy(refusal = Notice("${save.label} couldn't be deleted.", listOf(deleted.said))) }
+                is Deleted.NotDeleted ->
+                    listed { it.copy(refusal = Notice("${save.label} couldn't be deleted.", listOf(deleted.said)), busy = false) }
             }
         }
     }
@@ -86,10 +97,13 @@ class SavesHolder(
     /** Lists the saves, the one selected kept selected, or where it is gone, the one now at its [place], or the first. */
     private suspend fun list(place: Int = 0) {
         val now = clock.now()
-        val saves = withContext(worker) { listSaves() }.map { entryOf(it, now) }.groupBy { it.name.adventure }.values.flatten()
+        val listedSaves = told({ said -> shown.value = SavesScreen.Failed(Notice(SOMETHING_WRONG, listOf(said))); return }) {
+            withContext(worker) { listSaves() }
+        }
+        val saves = listedSaves.map { entryOf(it, now) }.groupBy { it.name.adventure }.values.flatten()
         val before = shown.value
         val (pictures, selected) = when (before) {
-            SavesScreen.Listing -> emptyMap<PicturePath, ImageBitmap>() to null
+            SavesScreen.Listing, is SavesScreen.Failed -> emptyMap<PicturePath, ImageBitmap>() to null
             is SavesScreen.Listed -> before.pictures to before.selected
         }
         val kept = selected?.takeIf { name -> saves.any { it.name == name } }
@@ -111,7 +125,7 @@ class SavesHolder(
             val ago = card?.let { agoOf(it.savedAt, now) }
             val date = card?.let { dateOf(it.savedAt, zone) }
             val who = when (card?.kind) {
-                SaveCard.Kind.Autosave -> "Autosave"
+                SaveCard.Kind.Autosave -> if (save.earlierAutosave) "Earlier autosave" else "Autosave"
                 SaveCard.Kind.Manual, null -> "Saved"
             }
             SaveEntry.Loadable(
@@ -130,7 +144,7 @@ class SavesHolder(
     private fun listed(change: (SavesScreen.Listed) -> SavesScreen.Listed) {
         shown.update { screen ->
             when (screen) {
-                SavesScreen.Listing -> screen
+                SavesScreen.Listing, is SavesScreen.Failed -> screen
                 is SavesScreen.Listed -> change(screen)
             }
         }

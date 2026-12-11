@@ -50,6 +50,8 @@ import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.ui.frame.ESC
 import com.yonatankarp.reroll.ui.frame.Letter
 import com.yonatankarp.reroll.ui.frame.NoticeLine
+import com.yonatankarp.reroll.ui.frame.ONE_MOMENT
+import com.yonatankarp.reroll.ui.frame.Waiting
 import com.yonatankarp.reroll.ui.frame.NumberKeys
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.frame.holdsTheKeyboard
@@ -79,7 +81,9 @@ const val SAVE_PAINTING = "save painting"
  * unless the player says to delete it ([onKeep], [onConfirmDelete]); kept, the focus goes back to Delete, and deleted,
  * to the save that takes its place, or with none left, to Back ([onBack]). A save whose card cannot be read can only be
  * deleted. On a desktop the open book: the save selected on the left page, the list on the right with Back and the
- * keys at its foot; on a tablet or a phone one page, Back at its top, and Load and Delete pinned at its foot.
+ * keys at its foot; on a tablet or a phone one page, Back at its top, and Load and Delete pinned at its foot. While a
+ * save is thrown away, Load and Delete cannot be pressed; where the saves cannot be listed, the list says so, with Try
+ * again ([onRetry]).
  */
 @Composable
 fun Saves(
@@ -91,11 +95,13 @@ fun Saves(
     onKeep: () -> Unit,
     onConfirmDelete: () -> Unit,
     onBack: () -> Unit,
+    onRetry: () -> Unit = {},
 ) {
     val listed = when (screen) {
-        SavesScreen.Listing -> null
+        SavesScreen.Listing, is SavesScreen.Failed -> null
         is SavesScreen.Listed -> screen
     }
+    val busy = listed?.busy == true
     val selected = listed?.let { it.saves.firstOrNull { save -> save.name == it.selected } }
     val rows = remember { mutableMapOf<SaveName, FocusRequester>() }
     val backButton = remember { FocusRequester() }
@@ -123,7 +129,11 @@ fun Saves(
         save != null
     }.holdsTheKeyboard(listed != null, fromTheTop = true)
     val list = @Composable { modifier: Modifier ->
-        listed?.let { SaveList(it, onSelect, onLoad, rows, modifier) }
+        when (screen) {
+            SavesScreen.Listing -> Waiting(ONE_MOMENT, modifier)
+            is SavesScreen.Failed -> NoticeLine(screen.notice, modifier, onRetry)
+            is SavesScreen.Listed -> SaveList(screen, onSelect, onLoad, rows, modifier)
+        }
     }
     val back = @Composable {
         BookButton("Back", onBack, Modifier.focusRequester(backButton), look = ButtonLook.Text, description = "Back to the menu", glyph = Glyph.Back)
@@ -131,12 +141,12 @@ fun Saves(
     val delete = @Composable { save: SaveEntry, modifier: Modifier ->
         BookButton(
             "Delete", { asked = save.name; onDelete(save) }, modifier,
-            look = ButtonLook.Destructive, description = "Delete ${save.label}", glyph = Glyph.Trash,
+            look = ButtonLook.Destructive, enabled = !busy, description = "Delete ${save.label}", glyph = Glyph.Trash,
         )
     }
     val load = @Composable { save: SaveEntry, modifier: Modifier ->
         when (save) {
-            is SaveEntry.Loadable -> BookButton(LOAD, { onLoad(save) }, modifier, look = ButtonLook.Filled)
+            is SaveEntry.Loadable -> BookButton(LOAD, { onLoad(save) }, modifier, look = ButtonLook.Filled, enabled = !busy)
             // A damaged save cannot be opened, as the words beside it say.
             is SaveEntry.Damaged -> BookButton(LOAD, {}, modifier, look = ButtonLook.Filled, enabled = false)
         }

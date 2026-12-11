@@ -21,5 +21,8 @@ data class SetupScreen(val adventure: AdventureCard, val cover: ImageBitmap? = n
 
         /** The adventure cannot be played, for what [notice] tells the player. */
         data class Refused(val notice: Notice) : Offer
+
+        /** Opening the adventure failed, for what [notice] tells the player, who may try again. */
+        data class Failed(val notice: Notice) : Offer
     }
 }

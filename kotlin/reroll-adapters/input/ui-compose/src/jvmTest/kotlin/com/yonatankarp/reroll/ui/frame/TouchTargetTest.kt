@@ -25,8 +25,10 @@ import androidx.compose.ui.unit.dp
 import com.yonatankarp.reroll.application.port.input.update.Checked
 import com.yonatankarp.reroll.ui.fixtures.ABOUT
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
+import com.yonatankarp.reroll.ui.fixtures.BrokenListing
 import com.yonatankarp.reroll.ui.fixtures.Chest
 import com.yonatankarp.reroll.ui.fixtures.DELETE
+import com.yonatankarp.reroll.ui.fixtures.DISK_UNREADABLE
 import com.yonatankarp.reroll.ui.fixtures.KEEP_IT
 import com.yonatankarp.reroll.ui.fixtures.LOAD_A_GAME
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
@@ -45,6 +47,7 @@ import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.THE_ORCHARD
 import com.yonatankarp.reroll.ui.fixtures.THE_PARTY_IN_A_FIGHT
 import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
+import com.yonatankarp.reroll.ui.fixtures.TRY_AGAIN
 import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.UPDATE_OFFERED
 import com.yonatankarp.reroll.ui.fixtures.WatchedInstalls
@@ -73,6 +76,38 @@ class TouchTargetTest {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         settled()
+        val expected = emptyList<String>()
+
+        // When
+        val actual = controlsSmallerThanAFingertip()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `every control of a shelf that cannot be read is a fingertip wide and tall on a phone`() = onAPhone {
+        // Given
+        setContent { TheGame(BrokenListing(DISK_UNREADABLE)) }
+        waitUntil { onAllNodesWithText(TRY_AGAIN).fetchSemanticsNodes().isNotEmpty() }
+        val expected = emptyList<String>()
+
+        // When
+        val actual = controlsSmallerThanAFingertip()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `every control of saved games that cannot be listed is a fingertip wide and tall on a phone`() = onAPhone {
+        // Given
+        val chest = Chest().apply { keep(aWalkOnTheOldRoad(), "kept") }
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), chest = chest) }
+        waitUntil { onAllNodesWithText(LOAD_A_GAME, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        chest.unlistable = DISK_UNREADABLE
+        onAllNodesWithText(LOAD_A_GAME, substring = true).onFirst().performClick()
+        waitUntil { onAllNodesWithText(TRY_AGAIN).fetchSemanticsNodes().isNotEmpty() }
         val expected = emptyList<String>()
 
         // When

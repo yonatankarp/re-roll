@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.input.save.ListedSave
 import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.ui.frame.Notice
 
 /** The most adventures the shelf shows with no filter: a handful. */
 private const val HANDFUL = 5
@@ -12,6 +13,9 @@ private const val HANDFUL = 5
 sealed interface ShelfScreen {
     /** The adventures are still being listed. */
     data object Listing : ShelfScreen
+
+    /** The adventures or the saves could not be read, for what [notice] tells the player, who may try again. */
+    data class Failed(val notice: Notice) : ShelfScreen
 
     /**
      * The [adventures] there are to play, in the order they were listed, none if there are none; the [covers] read so

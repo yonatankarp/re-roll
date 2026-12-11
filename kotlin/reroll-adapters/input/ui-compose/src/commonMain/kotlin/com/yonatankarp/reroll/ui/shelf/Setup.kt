@@ -28,6 +28,8 @@ import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.ui.frame.NoticeLine
 import com.yonatankarp.reroll.ui.frame.NumberKeys
+import com.yonatankarp.reroll.ui.frame.OPENING
+import com.yonatankarp.reroll.ui.frame.Waiting
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.frame.holdsTheKeyboard
 import com.yonatankarp.reroll.ui.frame.movedByArrows
@@ -49,7 +51,8 @@ import com.yonatankarp.reroll.ui.look.paper
  * system's settings, headed by its name, as tiles to choose one of ([onChoose]), the one chosen deep oxblood with a
  * check, each tile numbered across the settings with the wax seal of the key that chooses it; then Begin, which sends
  * up the options chosen ([onBegin]), and Back to the shelf ([onBack]). With no settings it shows the adventure, Begin
- * and Back. The arrows move between the tiles and Return chooses the one with the focus. On a desktop it is the open
+ * and Back; while the adventure opens, it says so, and where opening it fails, why, with Try again ([onRetry]). The
+ * arrows move between the tiles and Return chooses the one with the focus. On a desktop it is the open
  * book, the adventure on the left page and the settings on the right, Back, the keys and Begin at its foot; on a tablet
  * or a phone one page, Back at its top and Begin pinned at its foot, a setting's tiles one above the other on a phone
  * and side by side on a tablet.
@@ -61,11 +64,12 @@ fun Setup(
     onChoose: (SystemSetting.Id, Option.Id) -> Unit,
     onBegin: (Map<SystemSetting.Id, Option.Id>) -> Unit,
     onBack: () -> Unit,
+    onRetry: () -> Unit = {},
 ) {
     val offer = screen.offer
     val settings = when (offer) {
         is SetupScreen.Offer.Settings -> offer
-        SetupScreen.Offer.Opening, is SetupScreen.Offer.Refused -> null
+        SetupScreen.Offer.Opening, is SetupScreen.Offer.Refused, is SetupScreen.Offer.Failed -> null
     }
     val tiles = settings?.settings.orEmpty().flatMap { setting -> setting.options.map { setting.id to it.id } }
     val numbers = remember { NumberKeys() }
@@ -80,7 +84,7 @@ fun Setup(
             left = { Adventure(screen, phone = false) },
             right = {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Sizes.margin)) {
-                    Offered(offer, width, onChoose)
+                    Offered(offer, width, onChoose, onRetry)
                 }
                 Row(Modifier.padding(top = Sizes.margin), verticalAlignment = Alignment.CenterVertically) {
                     BookButton(BACK, onBack, look = ButtonLook.Text, description = BACK_SAID, glyph = Glyph.Back)
@@ -100,7 +104,7 @@ fun Setup(
             ) {
                 BookButton(BACK, onBack, look = ButtonLook.Text, description = BACK_SAID, glyph = Glyph.Back)
                 Adventure(screen, phone = true)
-                Offered(offer, width, onChoose)
+                Offered(offer, width, onChoose, onRetry)
             }
             begin?.let { Pinned { BookButton(BEGIN, it, Modifier.weight(1f), look = ButtonLook.Filled) } }
         }
@@ -119,12 +123,16 @@ private fun ColumnScope.Adventure(screen: SetupScreen, phone: Boolean) {
     }
 }
 
-/** What the player is offered: nothing while the adventure opens, why it cannot be played, or its settings' tiles, numbered across them. */
+/**
+ * What the player is offered: that the adventure is being opened, why it cannot be played, that opening it failed with
+ * Try again ([onRetry]), or its settings' tiles, numbered across them.
+ */
 @Composable
-private fun Offered(offer: SetupScreen.Offer, width: WidthClass, onChoose: (SystemSetting.Id, Option.Id) -> Unit) {
+private fun Offered(offer: SetupScreen.Offer, width: WidthClass, onChoose: (SystemSetting.Id, Option.Id) -> Unit, onRetry: () -> Unit) {
     when (offer) {
-        SetupScreen.Offer.Opening -> Unit
+        SetupScreen.Offer.Opening -> Waiting(OPENING)
         is SetupScreen.Offer.Refused -> NoticeLine(offer.notice)
+        is SetupScreen.Offer.Failed -> NoticeLine(offer.notice, onRetry = onRetry)
         is SetupScreen.Offer.Settings -> {
             var before = 0
             offer.settings.forEach { setting ->

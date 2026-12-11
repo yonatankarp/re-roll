@@ -6,7 +6,10 @@ import com.yonatankarp.reroll.application.port.input.content.ListAdventures
 import com.yonatankarp.reroll.application.port.input.picture.ReadPicture
 import com.yonatankarp.reroll.application.port.input.save.ListSaves
 import com.yonatankarp.reroll.application.port.input.save.ListedSave
+import com.yonatankarp.reroll.ui.frame.CANT_READ_MENU
+import com.yonatankarp.reroll.ui.frame.Notice
 import com.yonatankarp.reroll.ui.frame.bitmap
+import com.yonatankarp.reroll.ui.frame.told
 import com.yonatankarp.reroll.ui.saves.agoOf
 import com.yonatankarp.reroll.ui.saves.dateOf
 import kotlinx.coroutines.CoroutineScope
@@ -26,11 +29,12 @@ import kotlin.time.Instant
  * Holds the shelf's [screen]: [ShelfScreen.Listing] at first, then the adventures [listAdventures] gives, asked once,
  * and once they are shown, their covers, read through [readPicture], and the saves [listSaves] gives, asked again each
  * time the shelf is shown ([showSaves]), the newest that plays on told by when it was kept as [clock] and [zone] have
- * it, and its scene's painting then read; each in [scope], on [worker], off the thread that draws. A cover that is missing or is no picture leaves its card
- * without one.
+ * it, and its scene's painting then read; each in [scope], on [worker], off the thread that draws. A cover that is
+ * missing or is no picture leaves its card without one. Where listing the adventures or the saves throws, the shelf
+ * is [ShelfScreen.Failed], until the player tries again ([retry]), which lists both afresh.
  */
 class ShelfHolder(
-    listAdventures: ListAdventures,
+    private val listAdventures: ListAdventures,
     private val readPicture: ReadPicture,
     private val listSaves: ListSaves,
     scope: CoroutineScope,
@@ -45,25 +49,29 @@ class ShelfHolder(
     val screen: StateFlow<ShelfScreen> = shown.asStateFlow()
 
     init {
+        listTheAdventures()
+    }
+
+    private fun listTheAdventures() {
         viewModelScope.launch {
-            val adventures = withContext(worker) { listAdventures() }
-            shown.value = ShelfScreen.Listed(adventures, saves = saves, continuing = continuing)
+            val adventures = told({ said -> failed(said); return@launch }) { withContext(worker) { listAdventures() } }
+            shown.update { screen ->
+                when (screen) {
+                    ShelfScreen.Listing, is ShelfScreen.Listed -> ShelfScreen.Listed(adventures, saves = saves, continuing = continuing)
+                    is ShelfScreen.Failed -> screen
+                }
+            }
             val covers = withContext(worker) {
                 adventures.mapNotNull { card -> card.cover?.let { cover -> readPicture.bitmap(cover)?.let { card.id to it } } }.toMap()
             }
-            shown.update { screen ->
-                when (screen) {
-                    ShelfScreen.Listing -> screen
-                    is ShelfScreen.Listed -> screen.copy(covers = covers)
-                }
-            }
+            listed { it.copy(covers = covers) }
         }
     }
 
     /** Lists the saves again, as they are now, for the shelf being shown. */
     fun showSaves() {
         viewModelScope.launch {
-            saves = withContext(worker) { listSaves() }
+            saves = told({ said -> failed(said); return@launch }) { withContext(worker) { listSaves() } }
             continuing = continuingOf(saves, clock.now())
             showContinuing()
             val latest = continuing?.save ?: return@launch
@@ -74,29 +82,41 @@ class ShelfHolder(
         }
     }
 
+    /** Lists the adventures and the saves afresh once the shelf has failed; a second press while they are listed does nothing. */
+    fun retry() {
+        if (shown.value !is ShelfScreen.Failed) return
+        shown.value = ShelfScreen.Listing
+        listTheAdventures()
+        showSaves()
+    }
+
+    private fun failed(said: String) {
+        shown.value = ShelfScreen.Failed(Notice(CANT_READ_MENU, listOf(said)))
+    }
+
     private fun showContinuing() {
+        listed { it.copy(saves = saves, continuing = continuing) }
+    }
+
+    private fun listed(change: (ShelfScreen.Listed) -> ShelfScreen.Listed) {
         shown.update { screen ->
             when (screen) {
-                ShelfScreen.Listing -> screen
-                is ShelfScreen.Listed -> screen.copy(saves = saves, continuing = continuing)
+                ShelfScreen.Listing, is ShelfScreen.Failed -> screen
+                is ShelfScreen.Listed -> change(screen)
             }
         }
     }
 
     /** Shows only the adventures whose title holds [text]. */
     fun filter(text: String) {
-        shown.update { screen ->
-            when (screen) {
-                ShelfScreen.Listing -> screen
-                is ShelfScreen.Listed -> screen.copy(filter = text)
-            }
-        }
+        listed { it.copy(filter = text) }
     }
 
     // Who and where read as the save's card does, "Ash, Human fighter · 9 of 12 Hit points · The Ring".
     private fun continuingOf(saves: List<ListedSave>, now: Instant): ShelfScreen.Continuing? = saves.firstNotNullOfOrNull { save ->
         when (save) {
-            is ListedSave.Kept -> save.card?.takeIf { !it.ended }?.let { card ->
+            // A run's earlier autosave is taken up only by choosing it among the saves.
+            is ListedSave.Kept -> save.card?.takeIf { !it.ended && !save.earlierAutosave }?.let { card ->
                 ShelfScreen.Continuing(
                     save,
                     where = listOfNotNull(card.hero, card.scene).joinToString(" · ").ifEmpty { null },

@@ -112,3 +112,22 @@ const val LEADS = "Leads"
 
 /** The journal's tab of the rolls made. */
 const val ROLLS = "Rolls"
+
+/** The heading of a shelf whose adventures or saves cannot be read, and what it says. */
+const val MENU_UNREAD = "The menu couldn't be opened"
+const val CANNOT_READ_THE_MENU = "The game couldn't read its adventures or saves. Try again, or restart the game."
+
+/** What a screen says of anything else the game could not do. */
+const val THAT_DID_NOT_WORK = "That didn't work. Try again; Details says what went wrong."
+
+/** The button that tries again what failed. */
+const val TRY_AGAIN = "Try again"
+
+/** What the shelf and the saved games say while the game lists what they show. */
+const val ONE_MOMENT = "One moment…"
+
+/** What the setup says while its adventure is opened. */
+const val OPENING_THE_BOOK = "Opening the book…"
+
+/** What an unreadable disk says when the game reads from it. */
+const val DISK_UNREADABLE = "The disk could not be read"

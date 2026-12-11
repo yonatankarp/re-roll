@@ -90,10 +90,14 @@ fun ReRoll(
                 )
                 updates?.let { UpdateRoute(it, worker, onHandedOver) }
             }
-            composable<Route.Saves> {
+            // Begin and Load leave their screen for the run's, which the screen left behind may still be pressed during
+            // the fade: only the press on the screen in front is taken, so a run is begun or loaded once.
+            composable<Route.Saves> { entry ->
                 SavesRoute(
                     listSaves, deleteSave, runs.readPicture, clock, zone, worker,
-                    onLoad = { navigation.navigate(Route.Load.of(it.adventure, it.name)) { popUpTo<Route.Shelf>() } },
+                    onLoad = {
+                        if (navigation.currentBackStackEntry == entry) navigation.navigate(Route.Load.of(it.adventure, it.name)) { popUpTo<Route.Shelf>() }
+                    },
                     onBack = { navigation.navigateUp() },
                 )
             }
@@ -101,7 +105,9 @@ fun ReRoll(
                 val setup = entry.toRoute<Route.Setup>()
                 SetupRoute(
                     setup.card, settingsFor, runs.readPicture, worker,
-                    onBegin = { chosen -> navigation.navigate(Route.Play.of(setup, chosen)) { popUpTo<Route.Shelf>() } },
+                    onBegin = { chosen ->
+                        if (navigation.currentBackStackEntry == entry) navigation.navigate(Route.Play.of(setup, chosen)) { popUpTo<Route.Shelf>() }
+                    },
                     onBack = { navigation.navigateUp() },
                 )
             }

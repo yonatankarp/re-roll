@@ -17,6 +17,7 @@ classDiagram
     }
     class `SetupHolder` {
         +choose(setting: SystemSetting.Id, option: Option.Id) Unit
+        +retry() Unit
         +screen: StateFlow#lt;SetupScreen#gt;
     }
     class `SetupScreen` {
@@ -27,6 +28,10 @@ classDiagram
     }
     class `SetupScreen.Offer` {
         <<sealed interface>>
+    }
+    class `SetupScreen.Offer.Failed` {
+        <<data>>
+        +notice: Notice
     }
     class `SetupScreen.Offer.Opening` {
         <<data object>>
@@ -42,6 +47,7 @@ classDiagram
     }
     class `ShelfHolder` {
         +filter(text: String) Unit
+        +retry() Unit
         +screen: StateFlow#lt;ShelfScreen#gt;
         +showSaves() Unit
     }
@@ -54,6 +60,10 @@ classDiagram
         +painting: ImageBitmap?
         +save: ListedSave.Kept
         +where: String?
+    }
+    class `ShelfScreen.Failed` {
+        <<data>>
+        +notice: Notice
     }
     class `ShelfScreen.Listed` {
         <<data>>
@@ -69,9 +79,11 @@ classDiagram
     class `ShelfScreen.Listing` {
         <<data object>>
     }
+    `SetupScreen.Offer` <|.. `SetupScreen.Offer.Failed`
     `SetupScreen.Offer` <|.. `SetupScreen.Offer.Opening`
     `SetupScreen.Offer` <|.. `SetupScreen.Offer.Refused`
     `SetupScreen.Offer` <|.. `SetupScreen.Offer.Settings`
+    `ShelfScreen` <|.. `ShelfScreen.Failed`
     `ShelfScreen` <|.. `ShelfScreen.Listed`
     `ShelfScreen` <|.. `ShelfScreen.Listing`
     `SetupHolder` --> `SetupScreen` : screen, shown
