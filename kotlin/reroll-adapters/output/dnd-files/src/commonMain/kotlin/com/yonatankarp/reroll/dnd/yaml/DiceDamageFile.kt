@@ -18,7 +18,7 @@ internal class DiceDamage(val dice: DiceExpression, val type: DamageType)
 internal val DICE_DAMAGE: Reads<DiceDamage> = Keys.map {
     val dice = required("amount", DICE_ALONE)
     val type = required("type", Values.oneOf(Words.damageTypes))
-    val other = tells { notPlayed("types", "hurtDie", "vs", "except", "only", "rolledTypes", "tempHp", "shapeShifted") }
+    val other = tells { notPlayed(*KnownKeys.damage) }
     if (dice != null && type != null && !other) DiceDamage(dice, type) else null
 }
 

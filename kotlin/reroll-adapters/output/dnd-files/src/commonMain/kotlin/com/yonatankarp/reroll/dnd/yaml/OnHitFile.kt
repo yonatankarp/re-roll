@@ -32,8 +32,8 @@ private fun Keys.openToTheNextAttack(): ((Lasts) -> OnHit?)? {
     val against = required("on", Values.oneOf(mapOf("attacksAgainst" to Unit), setOf("attacks", "saves", "checks")))
     val once = optional("once", Values.trueOrFalse) == true
     val other = tells {
-        notPlayed("ability", "conditions", "skills", "with")
-        notPlayedWhenTrue("magical", "casterOnly", "spellAttacks", "halfMove")
+        notPlayed(*KnownKeys.advantage)
+        notPlayedWhenTrue(*KnownKeys.advantageWhenTrue.without("once"))
     }
     if (against != null && !once) tellWhole("advantage")
     return if (against != null && once && !other) untilItsNextTurnEnds(OnHit.OpenToTheNextAttack) else null
@@ -60,11 +60,8 @@ private fun Keys.noOpportunityAttacks(): ((Lasts) -> OnHit?)? {
     if (barred == false) refuse("noOpportunityAttacks", Problem.NotOneOf(listOf("true")))
     if (barred == null) tellWhole("actionLimit")
     val other = tells {
-        notPlayed("speed", "spellFailure", "speedMax")
-        notPlayedWhenTrue(
-            "oneAction", "noActions", "noReactions", "noDisengage", "noDash", "oneAttack", "noSpells", "noAttacks", "dodgeOnly",
-            "cantripsOnly", "oneThing",
-        )
+        notPlayed(*KnownKeys.actionLimit)
+        notPlayedWhenTrue(*KnownKeys.actionLimitWhenTrue.without("noOpportunityAttacks"))
     }
     return if (barred == true && !other) { lasts -> OnHit.NoOpportunityAttacks.takeIf { lasts == ITS_NEXT_TURN_START } } else null
 }

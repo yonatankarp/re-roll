@@ -29,7 +29,7 @@ internal val AMOUNT: Reads<Amount> = Keys.map {
     val dice = optional("dice", DICE)
     val countFrom = optional("diceCount", SCALING_KEY)
     val bonus = optional("bonus", FORMULA)
-    notPlayed("dieSize", "dieAtLeast", "reroll", "rerollOnes", "halfDice", "highest", "explode", "times")
+    notPlayed(*KnownKeys.rolled.without("dice", "diceCount"))
     val rolled = dice?.let { Amount.Rolled(it, countFrom) }
     when {
         countFrom != null && !has("dice") -> refuse("diceCount", Problem.InvalidInput)

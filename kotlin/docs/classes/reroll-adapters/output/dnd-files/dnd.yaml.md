@@ -208,6 +208,22 @@ classDiagram
         +price: Function3#lt;Yaml?, String, Found, Coins?#gt;
         +whole(least: Int) Function3#lt;Yaml?, String, Found, Coins?#gt;
     }
+    class `KnownKeys` {
+        <<object>>
+        +actionLimit: Array#lt;String#gt;
+        +actionLimitWhenTrue: Array#lt;String#gt;
+        +activation: Array#lt;String#gt;
+        +advantage: Array#lt;String#gt;
+        +advantageWhenTrue: Array#lt;String#gt;
+        +creatures: Array#lt;String#gt;
+        +creaturesWhenTrue: Array#lt;String#gt;
+        +damage: Array#lt;String#gt;
+        +extraDamage: Array#lt;String#gt;
+        +modifierEffect: Array#lt;String#gt;
+        +passiveModifier: Array#lt;String#gt;
+        +passiveModifierWhenTrue: Array#lt;String#gt;
+        +rolled: Array#lt;String#gt;
+    }
     class `KnownKinds` {
         <<object>>
         +choices: Set#lt;String#gt;

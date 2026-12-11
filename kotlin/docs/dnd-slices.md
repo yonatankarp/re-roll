@@ -5143,6 +5143,16 @@ told too short besides (`oneOrMore` in `D6Files`), and d6's whole numbers, alway
 kit's `BelowWhole`. The story files' reader (`yaml.adventure`'s `Read`) and the manifest reader keep their own, since
 they tell their authors more at once (every bound broken, a length beside a wrong shape) or stop at a bad `kind`, and
 the manifest reader's package is the one the kit reads.
+Then each list of kinds or keys several readers share is one set (pattern audit, Registry): a class's, a feature's and
+a variant's choices name `KnownKinds.choices`, and `KnownKeys` holds the keys of an activation, an amount's rolling, of
+damage, a targeting of creatures, the `advantage` and `actionLimit` modifiers, a `modifier` effect, a passive
+`modifier` and extra damage, each reader leaving out (`without`) those it reads itself, as a cast reads
+`projectiles` for its darts; a `bonusTactics` passive is read once (`tactics`) for characters and monsters. What each
+reader accepts, tells and refuses is as before, but for one order: a feature's choice of no kind the content knows
+lists the kinds with `feat` third rather than last, as a class's does. Left as they are, for the owner: a `bonus`
+modifier's keys, since a spell's (`armor`, `concentration`) and a passive's differ from an activation's, which refuses
+both; and an activation's `modifier` effect, whose duration is read its own way (`MINUTES`, `DURATION`) rather than
+as `modifierEffect` reads one (`LASTS`), so only its keys are shared.
 
 **D29c. DndRecords: D&D saved as records.** Size M.
 Scope: `DndRecords`, D&D's `SystemRecords` (engine slice 32), in `adapters/output/dnd-files` beside `DndFiles`

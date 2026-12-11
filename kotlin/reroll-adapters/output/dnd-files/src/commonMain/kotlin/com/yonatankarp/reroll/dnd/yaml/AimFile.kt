@@ -56,11 +56,8 @@ private val CREATURES: Reads<Aim> = Keys.map {
     val feet = required("range", SPELL_RANGE)
     val side = required("side", Values.oneOf(SIDES, setOf("any")))
     val other = tells {
-        notPlayed(
-            "creaturesBy", "creaturesPlus", "creatureTypes", "targetConditions", "diedWithin", "diedWithinRounds", "maxSize",
-            "afflicted",
-        )
-        notPlayedWhenTrue("dead", "dust", "bloodied", "swimmers", "downed", "reach")
+        notPlayed(*KnownKeys.creatures)
+        notPlayedWhenTrue(*KnownKeys.creaturesWhenTrue)
     }
     if (count != null && feet != null && side != null && !other) Aim.Creatures(count, side, feet) else null
 }

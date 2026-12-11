@@ -17,7 +17,7 @@ internal val CLASS_CHOICE: Reads<CharacterClass.Choice> = kinded(
         "skills" to { skills() },
         "weaponMastery" to { weaponMastery() },
     ),
-    setOf("subclass", "feat", "weapons", "tools", "spells", "spellAbility", "option", "variant"),
+    KnownKinds.choices,
 )
 
 private fun Keys.skills(): CharacterClass.Choice? {

@@ -14,20 +14,15 @@ internal val MONSTER_PASSIVE: Reads<MonsterTrait> = kinded(
     mapOf(
         "modifier" to {
             val trait = required("modifier", DAMAGE_MODIFIER)
-            notPlayedWhenTrue("bloodied", "concentrating")
-            notPlayed("armor", "while", "whileAspect")
+            notPlayedWhenTrue(*KnownKeys.passiveModifierWhenTrue)
+            notPlayed(*KnownKeys.passiveModifier)
             trait?.takeIf { allPlayed }
         },
         "absorb" to {
             required("damage", Values.list(Values.oneOf(Words.damageTypes), atLeastOne = true))
                 ?.let { MonsterTrait.Absorbs(it.toSet()) }
         },
-        "bonusTactics" to {
-            val tactics = required("tactics", Values.list(Values.oneOf(TACTICS, setOf("search", "study", "help")), atLeastOne = true))
-            notPlayedWhenTrue("half", "safe")
-            notPlayed("resource", "whileCondition")
-            tactics?.let { MonsterTrait.BonusTactics(it.toSet()) }?.takeIf { allPlayed }
-        },
+        "bonusTactics" to { tactics()?.let(MonsterTrait::BonusTactics) },
         "extraDamage" to { advantageDamage() },
     ),
     KnownKinds.passives,
@@ -50,10 +45,7 @@ private fun Keys.advantageDamage(): MonsterTrait? {
     optional("when", Values.oneOf(mapOf("advantage" to Unit), setOf("advantageOrAlly", "targetHurt", "always", "natural20")))
     notPlayed("with", "type", "types")
     notPlayedWhenTrue("oncePerTurn")
-    notPlayed(
-        "ownTurn", "firstRound", "while", "against", "only", "whileCondition", "whileAspect", "targetCondition",
-        "oneDieOf",
-    )
+    notPlayed(*KnownKeys.extraDamage)
     if (!has("dice") || !has("when")) tellWhole("extraDamage")
     return dice?.let(MonsterTrait::AdvantageDamage)?.takeIf { allPlayed }
 }

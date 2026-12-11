@@ -56,7 +56,7 @@ private fun Keys.save(): Resolved? {
 internal val DEALT: Reads<Damage> = Keys.map {
     val amount = required("amount", AMOUNT)
     val type = optional("type", Values.oneOf(Words.damageTypes))
-    notPlayed("types", "hurtDie", "vs", "except", "only", "rolledTypes", "tempHp", "shapeShifted")
+    notPlayed(*KnownKeys.damage)
     if (!has("type")) tellWhole("damage")
     if (amount != null && type != null && allPlayed) Damage(amount, type) else null
 }

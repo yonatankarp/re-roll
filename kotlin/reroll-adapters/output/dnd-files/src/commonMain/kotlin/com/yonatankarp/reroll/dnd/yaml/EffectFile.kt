@@ -72,7 +72,7 @@ private fun Keys.modifier(): Leaf? {
 private fun Keys.lasting(): Leaf? {
     val minutes = required("duration", MINUTES)
     val change = required("modifier", LASTING_CHANGE)
-    notPlayed(*MODIFIER_PIECES)
+    notPlayed(*KnownKeys.modifierEffect)
     return if (minutes != null && change != null && allPlayed) Leaf.Lasting(change, minutes) else null
 }
 
@@ -81,13 +81,6 @@ private val MINUTES: Reads<Int> = Keys.map {
     notPlayed("concentration", "until", "text")
     minutes?.takeIf { allPlayed }
 }
-
-// The pieces of a modifier effect beside its modifier and duration, none played yet.
-private val MODIFIER_PIECES = arrayOf(
-    "option", "hpAtMost", "hpAbove", "endsOnDamage", "endsOn", "saveOnDamage", "endSave", "immuneWith", "gone",
-    "repeatSave", "whileTempHp", "endsInLight", "untilIncapacitated", "casterIncapacitated", "studyEnds", "choose",
-    "pick",
-)
 
 // A modifier until this turn ends: Advantage on the next attack, or no moving.
 private fun Keys.untilTurnEnds(): Leaf? {
@@ -98,7 +91,7 @@ private fun Keys.untilTurnEnds(): Leaf? {
         is Yaml.Mapping -> required("duration", DURATION)
         is Yaml.Sequence, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> null.also { notPlayed("duration") }
     }
-    notPlayed(*MODIFIER_PIECES)
+    notPlayed(*KnownKeys.modifierEffect)
     return leaf?.takeIf { lasts != null && allPlayed }
 }
 
@@ -113,19 +106,16 @@ private val TURN_MODIFIER: Reads<Leaf> = kinded(
 private fun Keys.nextAttack(): Leaf? {
     required("on", Values.oneOf(mapOf("attacks" to Unit), setOf("saves", "checks", "attacksAgainst")))
     if (optional("once", Values.trueOrFalse) != true) tellWhole("advantage")
-    notPlayed("ability", "conditions", "skills", "with")
-    notPlayedWhenTrue("magical", "casterOnly", "spellAttacks", "halfMove")
+    notPlayed(*KnownKeys.advantage)
+    notPlayedWhenTrue(*KnownKeys.advantageWhenTrue.without("once"))
     return Leaf.NextAttackAdvantage.takeIf { allPlayed }
 }
 
 private fun Keys.noMoving(): Leaf? {
     optional("speed", Values.oneOf(mapOf("none" to Unit), setOf("half", "double")))
     if (!has("speed")) tellWhole("actionLimit")
-    notPlayedWhenTrue(
-        "oneAction", "noActions", "noReactions", "noOpportunityAttacks", "noDisengage", "noDash", "oneAttack", "noSpells",
-        "noAttacks", "dodgeOnly", "cantripsOnly", "oneThing",
-    )
-    notPlayed("spellFailure", "speedMax")
+    notPlayedWhenTrue(*KnownKeys.actionLimitWhenTrue)
+    notPlayed(*KnownKeys.actionLimit.without("speed"))
     return Leaf.NoMoving.takeIf { allPlayed }
 }
 
@@ -160,7 +150,7 @@ private fun Keys.damageBonus(): Feature.Activation.Effect.Lasting.Change? {
 // An amount that adds a bonus and rolls no dice.
 private val FLAT_AMOUNT: Reads<Formula> = Keys.map {
     val bonus = required("bonus", FORMULA)
-    notPlayed("dice", "diceCount", "dieSize", "dieAtLeast", "reroll", "rerollOnes", "halfDice", "highest", "explode", "times")
+    notPlayed(*KnownKeys.rolled)
     bonus?.takeIf { allPlayed }
 }
 
@@ -173,8 +163,8 @@ private fun Keys.advantageWith(): Feature.Activation.Effect.Lasting.Change? {
     val on = required("on", Values.oneOf(ADVANTAGE_ON, setOf("attacksAgainst")))
     val ability = optional("ability", Values.oneOf(Words.abilities))
     val spellAttacks = optional("spellAttacks", Values.trueOrFalse) == true
-    notPlayed("conditions", "skills", "with")
-    notPlayedWhenTrue("once", "magical", "casterOnly", "halfMove")
+    notPlayed(*KnownKeys.advantage.without("ability"))
+    notPlayedWhenTrue(*KnownKeys.advantageWhenTrue.without("spellAttacks"))
     when (on) {
         // Advantage on every check or save, or on spell attacks with one ability, is not played yet.
         Roll.Checks, Roll.Saves -> if (!has("ability") || spellAttacks) tellWhole("advantage")
@@ -201,10 +191,7 @@ private fun Keys.bonusTo(): Feature.Activation.Effect.Lasting.Change? {
 
 private fun Keys.noSpells(): Feature.Activation.Effect.Lasting.Change? {
     if (optional("noSpells", Values.trueOrFalse) != true) tellWhole("actionLimit")
-    notPlayedWhenTrue(
-        "oneAction", "noActions", "noReactions", "noOpportunityAttacks", "noDisengage", "noDash", "oneAttack", "noAttacks",
-        "dodgeOnly", "cantripsOnly", "oneThing",
-    )
-    notPlayed("speed", "spellFailure", "speedMax")
+    notPlayedWhenTrue(*KnownKeys.actionLimitWhenTrue.without("noSpells"))
+    notPlayed(*KnownKeys.actionLimit)
     return Feature.Activation.Effect.Lasting.Change.NoSpells.takeIf { allPlayed }
 }
