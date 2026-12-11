@@ -80,7 +80,8 @@ private const val DICE = "$ROOT.kernel.dice"
  * package of a module outside [ENCODINGS] that names a serialization library, a package of a driving adapter (a module
  * under [DRIVING_ADAPTERS]) that refers to a package of ours other than its own, the [DRIVING_PORTS] and the packages
  * they refer to, and for the [BOT] the kernel's [DICE], a package of the [DRIVING_PORTS] that refers to one of the
- * [DRIVEN_PORTS], main code that casts (`as`, `as?`) or forces a value non-null (`!!`), and a package of the [UI]:
+ * [DRIVEN_PORTS], main code that casts (`as`, but not the safe `as?`) or forces a value non-null (`!!`), and a
+ * package of the [UI]:
  * - that names kotlinx-serialization outside [ROUTES];
  * - whose shared or Android code names Java the shared code may not use, there being none of it on a phone: the
  *   desktop's windows and drawing (`java.awt`, `javax.swing`, `java.applet`, `javax.imageio`, `javax.print`, the
@@ -171,7 +172,7 @@ class PackageGraph(sources: Map<String, List<String>>, desktop: Map<String, List
         refuse("The driving ports may not name the driven ports, which name theirs: ", intoDrivenPorts)
         refuse("The UI's shared code may not name the desktop's Java: ", named(sources[UI].orEmpty().map(::code), desktopJava))
         refuse(
-            "Main code may not cast or force a value non-null (as, as?, !!): ",
+            "Main code may not cast or force a value non-null (as, !!): ",
             named(codes.values.flatten().map { it.replace(imports, "") }, cast),
         )
         violations = found
@@ -181,8 +182,9 @@ class PackageGraph(sources: Map<String, List<String>>, desktop: Map<String, List
 /** Whether this package is [name] or a package within it. */
 private fun String.within(name: String): Boolean = this == name || startsWith("$name.")
 
-// A cast, safe or not, and a non-null assertion. An import's alias is no cast, so imports are taken out first.
-private val cast = Regex("""!!|\bas\b\??""")
+// A hard cast and a non-null assertion. An import's alias is no cast, so imports are taken out first. A safe cast
+// (`as?`) is not refused: whether picking one variant of a sealed type may use it is still open in rule 3.
+private val cast = Regex("""!!|\bas\b(?!\?)""")
 
 private val imports = Regex("""^\s*import\s.*$""", RegexOption.MULTILINE)
 

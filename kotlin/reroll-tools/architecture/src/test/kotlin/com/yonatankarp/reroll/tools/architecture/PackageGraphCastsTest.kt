@@ -3,10 +3,10 @@ package com.yonatankarp.reroll.tools.architecture
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Main code holds no cast and no non-null assertion: generics, sealed types and nullable checks stand in for them.
+// Main code holds no hard cast and no non-null assertion: generics, sealed types and nullable checks stand in for them.
 class PackageGraphCastsTest {
     private companion object {
-        const val CASTS = "Main code may not cast or force a value non-null (as, as?, !!): "
+        const val CASTS = "Main code may not cast or force a value non-null (as, !!): "
     }
 
     @Test
@@ -22,11 +22,12 @@ class PackageGraphCastsTest {
         assertEquals(expected, actual)
     }
 
+    // Picking one variant of a sealed type with a safe cast is left to rule 3's wording, still being settled.
     @Test
-    fun `main code that casts safely is refused`() {
+    fun `main code that casts safely is not refused`() {
         // Given
         val tavern = mapOf("tavern" to listOf(aSourceFile("tavern", "val ale = drink as? Ale")))
-        val expected = listOf("$CASTS$ROOT.tavern -> as?")
+        val expected = emptyList<String>()
 
         // When
         val actual = PackageGraph(tavern).violations
