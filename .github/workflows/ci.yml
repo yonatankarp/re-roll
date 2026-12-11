@@ -81,11 +81,10 @@ jobs:
           # The UI's pictures are compared with those committed, which are made here on Linux only.
           - os: ubuntu-latest
             args: -Proborazzi.test.verify=true
-          # The UI's layout and timing tests run on Linux, blocking, and macOS, not blocking, like its screenshots.
-          # Windows sets the body faces' lines taller than the other systems do (their Windows ascent and descent, without
-          # USE_TYPO_METRICS), so PlayTest:558 (a phone's fight choices all in view) fails there; the rest of the suite passes.
+          # The UI's layout and timing tests run on every OS (blocking on Linux and Windows); its pictures are verified
+          # on Linux only. The bundled fonts set USE_TYPO_METRICS, so Windows sets their lines as the other systems do.
           - os: windows-latest
-            args: -x :reroll-adapters:input:ui-compose:compileAndroidMain -x :reroll-adapters:input:ui-compose:jvmTest
+            args: -x :reroll-adapters:input:ui-compose:compileAndroidMain
           - os: macos-latest
             args: -x :reroll-adapters:input:ui-compose:compileAndroidMain
     runs-on: ${{ matrix.os }}
