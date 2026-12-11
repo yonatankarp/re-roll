@@ -65,25 +65,46 @@ jobs:
       - run: npm run check-bundle
       - run: npm test
 
-  # The Kotlin rewrite (kotlin/). JVM code, and the Compose UI's Android compile check, so one OS is enough. The
-  # runner's Android SDK (ANDROID_HOME) is used; the Android Gradle plugin installs the platform it compiles against.
+  # The Kotlin rewrite (kotlin/). Saves, preferences and file paths behave differently per OS (device names,
+  # separators, atomic rename), so check runs on Linux and Windows, both blocking. macOS runs too but can't fail the
+  # run, since hosted arm64 runners are short and cancel jobs. The Compose UI's Android compile check and the
+  # screenshot comparison run on Linux only, with the runner's Android SDK (ANDROID_HOME); the Android Gradle plugin
+  # installs the platform it compiles against.
   kotlin:
     if: github.event_name != 'schedule'
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The UI's pictures are compared with those committed, which are made here on Linux only.
+          - os: ubuntu-latest
+            args: -Proborazzi.test.verify=true
+          - os: windows-latest
+            args: -x :reroll-adapters:input:ui-compose:compileAndroidMain
+          - os: macos-latest
+            args: -x :reroll-adapters:input:ui-compose:compileAndroidMain
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     timeout-minutes: 30
+    # gradlew.bat checks out with LF endings (.gitattributes), so Windows runs the sh script under Git Bash too.
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The committed gradle-wrapper.jar must be one Gradle published. Once, since it is the same file on every OS.
+      - if: runner.os == 'Linux'
+        uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 21
           cache: gradle
-      # The UI's pictures are compared with those committed, which are made here on Linux only.
-      - run: ./gradlew check -Proborazzi.test.verify=true
+      - run: ./gradlew check ${{ matrix.args }}
         working-directory: kotlin
       # What a failed comparison rendered: <name>_actual.png, to look at and commit as the picture <name>.png.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
+        if: failure() && runner.os == 'Linux'
         with:
           name: ui-screenshots
           path: kotlin/reroll-adapters/input/ui-compose/build/outputs/roborazzi/
