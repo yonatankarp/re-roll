@@ -9,6 +9,9 @@ import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.Problem
 import com.yonatankarp.reroll.yaml.plugin.Yaml
+import com.yonatankarp.reroll.yaml.system.Keys
+import com.yonatankarp.reroll.yaml.system.Reads
+import com.yonatankarp.reroll.yaml.system.Values
 
 private const val LEAST_RANGE = 5
 private const val HIGHEST_SCORE = 30
@@ -82,7 +85,7 @@ private fun Keys.weapon(): Weapon? {
 
 // A weapon's damage: either dice or a flat number, of one type.
 private val DAMAGE: Reads<Weapon.BaseDamage> = Keys.map {
-    val dice = optional("dice", Values.dice)
+    val dice = optional("dice", DICE)
     val flat = optional("flat", Values.whole(least = 1))
     val type = required("type", Values.oneOf(Words.damageTypes))
     when {

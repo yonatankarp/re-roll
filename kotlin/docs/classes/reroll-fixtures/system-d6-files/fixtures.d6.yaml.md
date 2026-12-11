@@ -14,21 +14,6 @@ classDiagram
         +entry(folder: String, item: Yaml) Decoded#lt;D6Entry#gt;
         +predicate(name: String, args: Yaml) Decoded#lt;HasLuck#gt;?
     }
-    class `Item` {
-        +notPlayed(key: String, reads: Function3#lt;Yaml?, String, List#lt;Flaw#gt;, T?#gt;) Unit
-        +optional(key: String, reads: Function3#lt;Yaml?, String, List#lt;Flaw#gt;, T?#gt;) T?
-        +read(value: Yaml, strict: Boolean, keys: Function1#lt;Item, T?#gt;)$ Decoded#lt;T#gt;
-        +refuse(key: String, problem: Problem) Nothing?
-        +required(key: String, reads: Function3#lt;Yaml?, String, List#lt;Flaw#gt;, T?#gt;) T?
-    }
-    class `Values` {
-        <<object>>
-        +contentId: Function3#lt;Yaml?, String, List#lt;Flaw#gt;, ContentId?#gt;
-        +list(item: Function3#lt;Yaml?, String, List#lt;Flaw#gt;, T?#gt;, atLeastOne: Boolean) Function3#lt;Yaml?, String, List#lt;Flaw#gt;, List#lt;T#gt;?#gt;
-        +oneOf(options: Map#lt;String, T#gt;) Function3#lt;Yaml?, String, List#lt;Flaw#gt;, T?#gt;
-        +text: Function3#lt;Yaml?, String, List#lt;Flaw#gt;, String?#gt;
-        +whole(least: Int, most: Int?) Function3#lt;Yaml?, String, List#lt;Flaw#gt;, Int?#gt;
-    }
     `StoryFiles` <|.. `D6Files` : StoryFiles#lt;GainLuck, HasLuck, D6Check, D6Encounter#gt;
     `SystemFiles` <|.. `D6Files` : SystemFiles#lt;D6Entry#gt;
 ```

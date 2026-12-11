@@ -2,6 +2,9 @@ package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.formula.Formula
+import com.yonatankarp.reroll.yaml.system.Keys
+import com.yonatankarp.reroll.yaml.system.Reads
+import com.yonatankarp.reroll.yaml.system.Values
 
 /**
  * A modifier a feature has all the time, by its `kind`, as the passives the rules play: Resistance to a damage type,
@@ -31,10 +34,8 @@ private val BONUS_TO = mapOf(
 )
 
 // The ways an amount rolls dice, none of which a check bonus plays.
-private val ROLLED = arrayOf("dice", "diceCount", "dieSize", "dieAtLeast", "reroll", "rerollOnes", "halfDice", "highest", "explode", "times")
-
 private val CHECK_BONUS: Reads<Formula> = Keys.map {
-    notPlayed(*ROLLED)
+    notPlayed(*KnownKeys.rolled)
     required("bonus", FORMULA)?.takeIf { allPlayed }
 }
 
@@ -73,8 +74,8 @@ private val ON_CHECKS = mapOf("checks" to Unit)
 private fun Keys.advantage(): List<Passive>? {
     val on = required("on", Values.oneOf(ON_CHECKS, setOf("attacks", "saves", "attacksAgainst")))
     val skills = optional("skills", Values.list(Values.oneOf(Words.skills), atLeastOne = true))
-    notPlayedWhenTrue("once", "magical", "casterOnly", "spellAttacks", "halfMove")
-    notPlayed("ability", "conditions", "with")
+    notPlayedWhenTrue(*KnownKeys.advantageWhenTrue)
+    notPlayed(*KnownKeys.advantage.without("skills"))
     // Advantage on every check, with no skill named, is not played.
     if (on != null && skills == null && !has("skills")) tellWhole("advantage")
     return skills?.map(Passive::AdvantageOnChecks)?.takeIf { on != null && allPlayed }

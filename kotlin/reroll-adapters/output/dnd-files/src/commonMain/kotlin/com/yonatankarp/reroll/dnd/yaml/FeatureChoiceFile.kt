@@ -1,14 +1,15 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
-
-private val UNPLAYED_KINDS = setOf("subclass", "skills", "weaponMastery", "weapons", "tools", "spellAbility", "option", "variant")
+import com.yonatankarp.reroll.yaml.system.Keys
+import com.yonatankarp.reroll.yaml.system.Reads
+import com.yonatankarp.reroll.yaml.system.Values
 
 /**
  * What a feature asks once taken, by its `kind`: spells, as a [SpellChoice]. Picks changed after a rest are not played,
  * but the spells are still asked, and they are cast with the character's spellcasting ability, whichever the choice names. Every other kind of choice, and spells chosen any other way, are told and not asked.
  */
-internal val FEATURE_CHOICE: Reads<SpellChoice> = kinded(mapOf("spells" to { spellChoice() }), UNPLAYED_KINDS + "feat")
+internal val FEATURE_CHOICE: Reads<SpellChoice> = kinded(mapOf("spells" to { spellChoice() }), KnownKinds.choices)
 
 /**
  * What one of a feature's variants asks once picked, by its `kind`: spells, as a feature's are, or a Fighting Style feat.
@@ -16,7 +17,7 @@ internal val FEATURE_CHOICE: Reads<SpellChoice> = kinded(mapOf("spells" to { spe
  */
 internal val VARIANT_CHOICE: Reads<VariantChoice> = kinded(
     mapOf("spells" to { spellChoice() }, "feat" to { fightingStyle() }),
-    UNPLAYED_KINDS,
+    KnownKinds.choices,
 )
 
 private val FEAT_CATEGORY = mapOf("fightingStyle" to Unit)
