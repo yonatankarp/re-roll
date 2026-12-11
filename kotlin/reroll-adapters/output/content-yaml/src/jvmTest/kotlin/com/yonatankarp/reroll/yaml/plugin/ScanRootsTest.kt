@@ -1,6 +1,8 @@
 package com.yonatankarp.reroll.yaml.plugin
 
 import com.yonatankarp.reroll.kernel.content.Issue
+import org.junit.jupiter.api.Assumptions.assumeTrue
+import java.nio.file.FileSystems
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -123,6 +125,8 @@ class ScanRootsTest {
     @Test
     fun `a root of nothing but spaces or a tab is the folder of that name`() {
         // Given
+        // Windows names no folder with only spaces and no file with a tab, so there it has no such root to scan.
+        assumeTrue("posix" in FileSystems.getDefault().supportedFileAttributeViews())
         val storage = aStorage { plugin(" /rules/q") }
         val roots = listOf(" ", "\t", "  ")
         val expected = listOf(listOf("q 1.0.0"), emptyList(), emptyList())
