@@ -1501,12 +1501,22 @@ Deliberate differences, with their reasons:
 - **A Save or a Start again pressed during an answer waits for it**: the old game made its page inert while it worked,
   so a press then did nothing (a slow step showed "One moment…"); here the press is kept and done once the answer is,
   since nothing on the page shows that the game is working.
+- **The current save** (gap E-U2): the old game marked the autosave of the run being played "Current" on its card,
+  and only when the saves were opened from that run, never from the main menu; a run's earlier autosave and the
+  player's own saves of it were never marked. `ListSaves` takes the run it is listed from (`playing`) and tells its own
+  autosave as `current`, matched by name (the run's adventure and seed), and the saves screen draws the mark under the
+  row's words, on its own line so it wraps on a phone and in large text, and reads it out in the row's label. Nothing
+  opens the saves from a run yet: `ReRoll` reaches them from the shelf only, so it passes no run, and the mark shows
+  once the game screen (`table`) offers a way to the saves. The black box does not record `current`: the old
+  recorder's listing never held it (only kind, name, adventure, steps and ended), so adding it would change
+  `blackbox/1`; `steps` was already recorded.
 
 Pictures (CI's baselines): `shelf-saves-desktop`, `shelf-saves-phone`, `saves-desktop`, `saves-phone`,
 `saves-delete-desktop`, `saves-empty-desktop`, `play-saved-desktop`, `play-saved-phone`, `play-restart-desktop`,
 `play-unloaded-desktop`, and from the fix round `play-autosave-failed-desktop`; and the game screen's earlier pictures
 again, now with Save and Restart in the heading's row. The fix round changed `shelf-saves-desktop`,
-`shelf-saves-phone` (Continue) and `play-restart-desktop` (the question's words).
+`shelf-saves-phone` (Continue) and `play-restart-desktop` (the question's words). The current save added
+`saves-current-desktop`, `saves-current-phone` and `saves-current-selected-phone-largest-text`.
 
 ### The session layer: what the UI owes
 

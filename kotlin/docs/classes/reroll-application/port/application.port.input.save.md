@@ -26,7 +26,7 @@ classDiagram
     }
     class `ListSaves` {
         <<interface>>
-        +invoke()* List#lt;ListedSave#gt;
+        +invoke(playing: Session?)* List#lt;ListedSave#gt;
     }
     class `ListedSave` {
         <<sealed interface>>
@@ -41,6 +41,7 @@ classDiagram
         <<data>>
         +adventure: AdventureCard
         +card: SaveCard?
+        +current: Boolean
         +earlierAutosave: Boolean
         +name: SaveName
     }

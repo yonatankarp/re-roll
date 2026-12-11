@@ -22,7 +22,7 @@ val NOON: Instant = Instant.parse("2026-12-08T12:00:00Z")
  * The tests' saves, kept in memory: each run saved, or autosaved under its seed's autosave, kept under its name with a
  * card of the scene it was kept in, each a minute after the one before from noon; every save refused for [refusal]
  * while one is given, which a test may change as the disk fills or is mended. They are
- * listed newest first, with [alsoListed] after them, loaded as the session kept, and thrown away through
+ * listed newest first, the autosave of the run being played told as current, with [alsoListed] after them, loaded as the session kept, and thrown away through
  * [deleteSave], or refused for [undeletable] when one is given; listing or deleting throws while [unlistable] or
  * [undeletableDisk] is given. It keeps every name the player saved
  * under, every session autosaved, every name loaded and every name thrown away, in order.
@@ -78,10 +78,13 @@ class Chest(
         return kept[name]?.let { (session) -> Restored.Playing(session) } ?: Restored.NoSuchSave
     }
 
-    override fun invoke(): List<ListedSave> {
+    override fun invoke(playing: Session?): List<ListedSave> {
         listed++
         unlistable?.let { throw IllegalStateException(it) }
-        return kept.entries.reversed().map { (name, kept) -> ListedSave.Kept(name, cardOf(name.adventure.value), kept.second, name in earlier) } + alsoListed
+        val current = playing?.let { SaveName(it.adventure, "${it.seed}-autosave") }
+        return kept.entries.reversed().map { (name, kept) ->
+            ListedSave.Kept(name, cardOf(name.adventure.value), kept.second, name in earlier, name == current)
+        } + alsoListed
     }
 
     /** Throwing away what is kept here, or refusing to for [undeletable] when one is given. */

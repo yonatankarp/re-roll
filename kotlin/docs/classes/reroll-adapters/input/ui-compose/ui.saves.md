@@ -23,6 +23,7 @@ classDiagram
         <<data>>
         +adventure: AdventureCard
         +adventureTitle: String?
+        +current: Boolean
         +date: String?
         +heading: String
         +kept: String

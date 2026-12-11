@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
+import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.picture.ReadPicture
 import com.yonatankarp.reroll.application.port.input.save.DeleteSave
 import com.yonatankarp.reroll.application.port.input.save.Deleted
@@ -29,7 +30,8 @@ import kotlin.time.Instant
 
 /**
  * Holds the saves screen's [screen]: [SavesScreen.Listing] at first, then the saves [listSaves] gives, shelved by
- * adventure, each told by when it was kept as [clock] and [zone] have it, the first selected, and once they are shown,
+ * adventure, the autosave of the run [playing] marked as current when the saves are opened from one, each told by
+ * when it was kept as [clock] and [zone] have it, the first selected, and once they are shown,
  * their scenes' paintings, read through [readPicture]; a save thrown away through [deleteSave] once the player has
  * said so, the saves listed again and the one that takes its place selected, no other asked about meanwhile; each in
  * [scope], on [worker], off the thread that draws. Where listing the saves throws, the screen has failed, until the
@@ -43,6 +45,7 @@ class SavesHolder(
     private val worker: CoroutineContext = Dispatchers.Default,
     private val clock: Clock = Clock.System,
     private val zone: TimeZone = TimeZone.currentSystemDefault(),
+    private val playing: Session? = null,
 ) : ViewModel(scope) {
     private val shown = MutableStateFlow<SavesScreen>(SavesScreen.Listing)
     private var attempts = 0
@@ -100,7 +103,7 @@ class SavesHolder(
     private suspend fun list(place: Int = 0) {
         val now = clock.now()
         val listedSaves = told({ said -> shown.value = SavesScreen.Failed(Notice(SOMETHING_WRONG, listOf(said)), attempts); return }) {
-            withContext(worker) { listSaves() }
+            withContext(worker) { listSaves(playing) }
         }
         val saves = listedSaves.map { entryOf(it, now) }.groupBy { it.name.adventure }.values.flatten()
         val before = shown.value
@@ -138,6 +141,7 @@ class SavesHolder(
                 kept = listOfNotNull(who, ago ?: date).joinToString(" · "),
                 date = date,
                 picture = card?.picture,
+                current = save.current,
             )
         }
         is ListedSave.Damaged -> SaveEntry.Damaged(save.name, "${save.name.adventure.value}, ${save.name.name}", save.said)

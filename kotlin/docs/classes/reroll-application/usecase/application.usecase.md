@@ -77,7 +77,7 @@ classDiagram
         +invoke() List#lt;AdventureCard#gt;
     }
     class `ListSavesService` {
-        +invoke() List#lt;ListedSave#gt;
+        +invoke(playing: Session?) List#lt;ListedSave#gt;
     }
     class `LoadRunService` {
         +invoke(name: SaveName) Restored

@@ -5,6 +5,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.yonatankarp.reroll.application.port.input.picture.ReadPicture
+import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.save.DeleteSave
 import com.yonatankarp.reroll.application.port.input.save.ListSaves
 import com.yonatankarp.reroll.ui.frame.LocalWidthClass
@@ -15,8 +16,9 @@ import kotlin.time.Clock
 
 /**
  * The saved games as the frame shows them: their holder over [listSaves], [deleteSave] and [readPicture], each save's
- * time told by [clock] in [zone], its work done on [worker], drawn at the frame's width class, sending up the save to load ([onLoad]) and the way
- * back to the menu ([onBack]).
+ * time told by [clock] in [zone], its work done on [worker], the autosave of the run [playing] marked when opened from
+ * one, drawn at the frame's width class, sending up the save to load ([onLoad]) and the way back to the menu
+ * ([onBack]).
  */
 @Composable
 fun SavesRoute(
@@ -28,9 +30,10 @@ fun SavesRoute(
     worker: CoroutineContext,
     onLoad: (SaveEntry.Loadable) -> Unit,
     onBack: () -> Unit,
+    playing: Session? = null,
 ) {
     val scope = holderScope()
-    val holder = viewModel { SavesHolder(listSaves, deleteSave, readPicture, scope(), worker, clock, zone) }
+    val holder = viewModel { SavesHolder(listSaves, deleteSave, readPicture, scope(), worker, clock, zone, playing) }
     val screen by holder.screen.collectAsState()
     Saves(screen, LocalWidthClass.current, holder::select, onLoad, holder::askToDelete, holder::keep, holder::delete, onBack, holder::retry)
 }
