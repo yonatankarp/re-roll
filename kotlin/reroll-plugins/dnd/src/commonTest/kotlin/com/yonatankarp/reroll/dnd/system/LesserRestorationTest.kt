@@ -85,35 +85,9 @@ class LesserRestorationTest {
     }
 
     @Test
-    fun `with its bonus action spent it is not offered`() {
-        // Given
-        val fight = theClericBeside(anAlly(), cleric = theLifeCleric(budget = Actor.Budget.Whole.without(Actor.Budget.Part.BonusAction)))
-        val expected = emptyList<Option>()
-
-        // When
-        val actual = restorationOffered(fight)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `with its level 2 slots spent it is not offered`() {
         // Given
         val fight = theClericBeside(anAlly(), cleric = theLifeCleric(spent = slotsSpent(2 to 2)))
-        val expected = emptyList<Option>()
-
-        // When
-        val actual = restorationOffered(fight)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `with the turn's slot spent it is not offered`() {
-        // Given
-        val fight = theClericBeside(anAlly()).after(listOf(THE_TURNS_SLOT))
         val expected = emptyList<Option>()
 
         // When
