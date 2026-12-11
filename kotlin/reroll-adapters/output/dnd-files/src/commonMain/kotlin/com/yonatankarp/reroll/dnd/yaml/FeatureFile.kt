@@ -10,6 +10,9 @@ import com.yonatankarp.reroll.yaml.plugin.Flaw
 import com.yonatankarp.reroll.yaml.plugin.Problem
 import com.yonatankarp.reroll.yaml.plugin.Shape
 import com.yonatankarp.reroll.yaml.plugin.Yaml
+import com.yonatankarp.reroll.yaml.system.Keys
+import com.yonatankarp.reroll.yaml.system.Reads
+import com.yonatankarp.reroll.yaml.system.Values
 
 private val AUTOMATION =
     mapOf("full" to FeatureEntry.Automation.Full, "partial" to FeatureEntry.Automation.Partial, "text" to FeatureEntry.Automation.Text)

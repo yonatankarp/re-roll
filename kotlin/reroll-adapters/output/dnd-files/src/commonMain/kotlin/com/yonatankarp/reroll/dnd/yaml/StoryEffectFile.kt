@@ -6,6 +6,9 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.system.DndEffect
 import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.Yaml
+import com.yonatankarp.reroll.yaml.system.Keys
+import com.yonatankarp.reroll.yaml.system.Reads
+import com.yonatankarp.reroll.yaml.system.Values
 
 // The effects a story may ask of D&D that the rules do not play yet.
 private val UNPLAYED = setOf(

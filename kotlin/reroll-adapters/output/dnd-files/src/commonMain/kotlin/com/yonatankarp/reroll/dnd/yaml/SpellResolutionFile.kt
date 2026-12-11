@@ -3,6 +3,9 @@ package com.yonatankarp.reroll.dnd.yaml
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Attack.OnHit
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Afflicts
+import com.yonatankarp.reroll.yaml.system.Keys
+import com.yonatankarp.reroll.yaml.system.Reads
+import com.yonatankarp.reroll.yaml.system.Values
 
 /** How a spell does what it does once cast, as the rules play it, before whom it reaches is put with it. */
 internal sealed interface SpellResolved {

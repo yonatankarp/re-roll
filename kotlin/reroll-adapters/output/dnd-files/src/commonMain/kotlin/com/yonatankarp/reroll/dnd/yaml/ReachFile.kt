@@ -3,6 +3,9 @@ package com.yonatankarp.reroll.dnd.yaml
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.yaml.plugin.Problem
 import com.yonatankarp.reroll.yaml.plugin.Yaml
+import com.yonatankarp.reroll.yaml.system.Keys
+import com.yonatankarp.reroll.yaml.system.Reads
+import com.yonatankarp.reroll.yaml.system.Values
 
 private val SIDES = mapOf("ally" to Side.Ally, "enemy" to Side.Foe)
 
@@ -47,11 +50,8 @@ private val CREATURES: Reads<Feature.Activation.Reach> = Keys.map {
     }
     val side = required("side", Values.oneOf(SIDES, setOf("any")))
     val bloodied = optional("bloodied", Values.trueOrFalse) == true
-    notPlayed(
-        "creaturesBy", "creaturesPlus", "creatureTypes", "targetConditions", "diedWithin", "diedWithinRounds", "maxSize",
-        "afflicted",
-    )
-    notPlayedWhenTrue("dead", "dust", "swimmers", "downed", "reach")
+    notPlayed(*KnownKeys.creatures)
+    notPlayedWhenTrue(*KnownKeys.creaturesWhenTrue.without("bloodied"))
     val reach = if (count != null && feet != null && side != null) reachOf(count, feet, side, bloodied) else null
     if (count != null && feet != null && side != null && reach == null) tellWhole("creatures")
     reach?.takeIf { allPlayed }
