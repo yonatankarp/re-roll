@@ -233,48 +233,18 @@ class FeatureActivationsTest {
     }
 
     @Test
-    fun `advantage on every attack is told`() {
+    fun `each lasting advantage or bonus the rules do not play is told`() {
         // Given
-        val expected = listOf("advantage")
+        val rows = mapOf(
+            "advantage on every attack is told" to ("{ kind: advantage, on: attacks }" to listOf("advantage")),
+            "advantage on spell attacks with one ability is told" to ("{ kind: advantage, on: attacks, spellAttacks: true, ability: int }" to listOf("advantage")),
+            "advantage on the checks of one ability for spell attacks is told" to ("{ kind: advantage, on: checks, ability: str, spellAttacks: true }" to listOf("advantage")),
+            "a bonus to anything but the spell save dc is told" to ("{ kind: bonus, to: ac, amount: { bonus: { base: 2 } } }" to listOf("ac")),
+        )
+        val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = activations(lastingSelf(lasting(1, "{ kind: advantage, on: attacks }"))).notPlayed.map { it.piece }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `advantage on spell attacks with one ability is told`() {
-        // Given
-        val expected = listOf("advantage")
-
-        // When
-        val actual = activations(lastingSelf(lasting(1, "{ kind: advantage, on: attacks, spellAttacks: true, ability: int }"))).notPlayed.map { it.piece }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `advantage on the checks of one ability for spell attacks is told`() {
-        // Given
-        val expected = listOf("advantage")
-
-        // When
-        val actual = activations(lastingSelf(lasting(1, "{ kind: advantage, on: checks, ability: str, spellAttacks: true }"))).notPlayed.map { it.piece }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a bonus to anything but the spell save dc is told`() {
-        // Given
-        val expected = listOf("ac")
-
-        // When
-        val actual = activations(lastingSelf(lasting(1, "{ kind: bonus, to: ac, amount: { bonus: { base: 2 } } }"))).notPlayed.map { it.piece }
+        val actual = rows.mapValues { (_, row) -> activations(lastingSelf(lasting(1, row.first))).notPlayed.map { it.piece } }
 
         // Then
         assertEquals(expected, actual)

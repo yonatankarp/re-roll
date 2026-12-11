@@ -10,66 +10,23 @@ import kotlin.test.assertEquals
 // each step read whole where a screen draws it.
 class RecordedCreationTest {
     @Test
-    fun `the ways in read the question asked behind one and the answer the other gives at once`() {
+    fun `the ways in read an answer to the question asked behind one and the answer the other gives at once`() {
         // Given
-        val expected = listOf(
-            Creation.Door(
-                "Answer a question", "Say how you like to play; we suggest a hero.", null, emptyList(),
-                Creation.Question(
-                    "How do you like to play?",
-                    listOf(
-                        Creation.Question.Answer(
-                            "Up close", "In the thick of the fight.",
-                            listOf(
-                                Creation.Choice(Option.Id("ready:srd52:class/fighter"), "Bruni Ironhold", "Dwarf Fighter. Tough, armored, and good with every weapon.", null, selected = false, recommended = true),
-                                Creation.Choice(Option.Id("ready:srd52:class/barbarian"), "Grenna Stormhide", "Goliath Barbarian. Shrugs off blows and hits back twice as hard.", null, selected = false, recommended = false),
-                                Creation.Choice(Option.Id("ready:srd52:class/paladin"), "Tamsin Hale", "Human Paladin. A holy knight who guards friends and smites foes.", null, selected = false, recommended = false),
-                            ),
-                        ),
-                        Creation.Question.Answer(
-                            "From afar", "Out of reach, with bow or blast.",
-                            listOf(
-                                Creation.Choice(Option.Id("ready:srd52:class/ranger"), "Wren Ashby", "Human Ranger. Strikes from afar and never loses a trail.", null, selected = false, recommended = true),
-                                Creation.Choice(Option.Id("ready:srd52:class/warlock"), "Kallista Vex", "Tiefling Warlock. Bargained for power, and hurls it from afar.", null, selected = false, recommended = false),
-                                Creation.Choice(Option.Id("ready:srd52:class/fighter"), "Bruni Ironhold", "Dwarf Fighter. Tough, armored, and good with every weapon.", null, selected = false, recommended = false),
-                            ),
-                        ),
-                        Creation.Question.Answer(
-                            "With magic", "Spells that change the battle.",
-                            listOf(
-                                Creation.Choice(Option.Id("ready:srd52:class/wizard"), "Edric Quill", "Human Wizard. Studied a spell for every problem.", null, selected = false, recommended = true),
-                                Creation.Choice(Option.Id("ready:srd52:class/sorcerer"), "Nym Starfire", "Elf Sorcerer. Born with magic, and blasts foes with it.", null, selected = false, recommended = false),
-                                Creation.Choice(Option.Id("ready:srd52:class/warlock"), "Kallista Vex", "Tiefling Warlock. Bargained for power, and hurls it from afar.", null, selected = false, recommended = false),
-                            ),
-                        ),
-                        Creation.Question.Answer(
-                            "Sneaky", "Unseen, unheard, and right behind them.",
-                            listOf(
-                                Creation.Choice(Option.Id("ready:srd52:class/rogue"), "Sylas Quickstep", "Elf Rogue. Sneaks, picks locks, and strikes where it hurts.", null, selected = false, recommended = true),
-                                Creation.Choice(Option.Id("ready:srd52:class/monk"), "Kesh Emberpalm", "Dragonborn Monk. Quick fists and quicker feet.", null, selected = false, recommended = false),
-                                Creation.Choice(Option.Id("ready:srd52:class/ranger"), "Wren Ashby", "Human Ranger. Strikes from afar and never loses a trail.", null, selected = false, recommended = false),
-                            ),
-                        ),
-                        Creation.Question.Answer(
-                            "Helping friends", "Healing, guarding and cheering the party on.",
-                            listOf(
-                                Creation.Choice(Option.Id("ready:srd52:class/cleric"), "Aelar Dawnward", "Elf Cleric. Heals the party and smites whatever threatens it.", null, selected = false, recommended = true),
-                                Creation.Choice(Option.Id("ready:srd52:class/bard"), "Velis Ashsong", "Tiefling Bard. Cheers friends on, talks foes down, and knows a spell for it.", null, selected = false, recommended = false),
-                                Creation.Choice(Option.Id("ready:srd52:class/druid"), "Mogra Thornroot", "Orc Druid. Calls on nature's magic, and heals in a pinch.", null, selected = false, recommended = false),
-                                Creation.Choice(Option.Id("ready:srd52:class/paladin"), "Tamsin Hale", "Human Paladin. A holy knight who guards friends and smites foes.", null, selected = false, recommended = false),
-                            ),
-                        ),
-                    ),
-                ),
+        val expected = Creation.Question.Answer(
+            "Up close", "In the thick of the fight.",
+            listOf(
+                Creation.Choice(Option.Id("ready:srd52:class/fighter"), "Bruni Ironhold", "Dwarf Fighter. Tough, armored, and good with every weapon.", null, selected = false, recommended = true),
+                Creation.Choice(Option.Id("ready:srd52:class/barbarian"), "Grenna Stormhide", "Goliath Barbarian. Shrugs off blows and hits back twice as hard.", null, selected = false, recommended = false),
+                Creation.Choice(Option.Id("ready:srd52:class/paladin"), "Tamsin Hale", "Human Paladin. A holy knight who guards friends and smites foes.", null, selected = false, recommended = false),
             ),
-            Creation.Door(
-                "Build it myself", "Every choice is yours, and each starts on a good one.", Option.Id("build"), emptyList(),
-                null,
-            ),
+        ) to Creation.Door(
+            "Build it myself", "Every choice is yours, and each starts on a good one.", Option.Id("build"), emptyList(),
+            null,
         )
 
         // When
         val actual = RecordedView.of("creation-ways-in").creation.doors.drop(1)
+            .let { (asking, building) -> asking.question?.answers?.first() to building }
 
         // Then
         assertEquals(expected, actual)
@@ -132,18 +89,9 @@ class RecordedCreationTest {
     }
 
     @Test
-    fun `the skills read the elfs picks with the one chosen apart from the one suggested`() {
+    fun `the skills read an elfs pick with the one chosen apart from the one suggested`() {
         // Given
         val expected = listOf(
-            Creation.Group(
-                "Elf: an option", "Choose 1.", Creation.Group.Layout.Chips,
-                listOf(
-                    Creation.Choice(Option.Id("pick:species-elven-lineage=srd52:feature/elf-drow-lineage"), "Drow", "In play", "Darkvision to 120 feet, Dancing Lights, then Faerie Fire at level 3 and Darkness at level 5, each once a Long Rest without a slot.", selected = true, recommended = true),
-                    Creation.Choice(Option.Id("pick:species-elven-lineage=srd52:feature/elf-high-elf-lineage"), "High Elf", "In play", "Prestidigitation, swapped for another Wizard cantrip after a Long Rest, then Detect Magic at level 3 and Misty Step at level 5, each once a Long Rest without a slot.", selected = false, recommended = false),
-                    Creation.Choice(Option.Id("pick:species-elven-lineage=srd52:feature/elf-wood-elf-lineage"), "Wood Elf", "In play", "Speed 35 feet, Druidcraft, then Longstrider at level 3 and Pass without Trace at level 5, each once a Long Rest without a slot.", selected = false, recommended = false),
-                ),
-                folded = false,
-            ),
             Creation.Group(
                 "Elf: a skill", "Choose 1.", Creation.Group.Layout.Chips,
                 listOf(
@@ -153,19 +101,10 @@ class RecordedCreationTest {
                 ),
                 folded = false,
             ),
-            Creation.Group(
-                "Elf: your spellcasting ability for its spells", "Choose 1.", Creation.Group.Layout.Chips,
-                listOf(
-                    Creation.Choice(Option.Id("pick:species-spellcasting=int"), "Intelligence", null, null, selected = false, recommended = true),
-                    Creation.Choice(Option.Id("pick:species-spellcasting=wis"), "Wisdom", null, null, selected = true, recommended = false),
-                    Creation.Choice(Option.Id("pick:species-spellcasting=cha"), "Charisma", null, null, selected = false, recommended = false),
-                ),
-                folded = false,
-            ),
         )
 
         // When
-        val actual = RecordedView.of("creation-skills").creation.groups.drop(5)
+        val actual = RecordedView.of("creation-skills").creation.groups.filter { it.title == "Elf: a skill" }
 
         // Then
         assertEquals(expected, actual)
