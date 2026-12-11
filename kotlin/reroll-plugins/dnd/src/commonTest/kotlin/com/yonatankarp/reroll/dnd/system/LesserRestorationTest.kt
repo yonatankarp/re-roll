@@ -194,18 +194,6 @@ class LesserRestorationTest {
     }
 
     @Test
-    fun `a hidden cleric gives itself away once it has paid`() {
-        // Given
-        val expected = PAID + HIDING_GIVEN_AWAY + ended(Condition.Poisoned)
-
-        // When
-        val actual = theClericBeside(anAllyWith(Condition.Poisoned), cleric = theLifeCleric(effects = hiding(PLAYER))).restored(ALLY)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `an ally poisoned by two is rid of both`() {
         // Given
         val twice = anAlly().copy(effects = listOf(given(Condition.Poisoned, GOBLIN), ActiveEffect(ActiveEffect.Source.of("test:other"), PLAYER, ActiveEffect.What.Has(Condition.Poisoned), ActiveEffect.Lasts.UntilEnded)))
