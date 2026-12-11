@@ -6,17 +6,19 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -54,9 +56,9 @@ import com.yonatankarp.reroll.ui.frame.Notice
 import com.yonatankarp.reroll.ui.frame.NoticeLine
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.frame.holdsTheKeyboard
+import com.yonatankarp.reroll.ui.look.Book
 import com.yonatankarp.reroll.ui.look.BookButton
 import com.yonatankarp.reroll.ui.look.ButtonLook
-import com.yonatankarp.reroll.ui.look.Book
 import com.yonatankarp.reroll.ui.look.Display
 import com.yonatankarp.reroll.ui.look.Divider
 import com.yonatankarp.reroll.ui.look.Glyph
@@ -254,14 +256,14 @@ private fun ColumnScope.Leaf(
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalArrangement = Arrangement.spacedBy(Sizes.near)) { buttons() }
         }
         WidthClass.Tablet, WidthClass.Desktop -> {
-            // The buttons go under the running head together when the head would otherwise break inside a word.
+            // The buttons go under the running head together when the head would not stand on one line beside them.
             FlowRow(
                 Modifier.fillMaxWidth().then(heading),
                 horizontalArrangement = Arrangement.spacedBy(Sizes.near, Alignment.End),
                 verticalArrangement = Arrangement.spacedBy(Sizes.near),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
-                RunningHead(screen.adventure.title, Modifier.weight(1f))
+                RunningHead(screen.adventure.title, Modifier.weight(1f).width(IntrinsicSize.Max))
                 Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near)) { buttons() }
             }
             title?.let {

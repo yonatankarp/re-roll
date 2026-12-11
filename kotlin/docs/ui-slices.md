@@ -1208,8 +1208,9 @@ scroll in the rest. On a tablet or a phone it is one page with the painting acro
   answer is autosaved), and goes straight to the shelf otherwise, after an answer or an ending. It shows whenever a
   page is shown, after Journal. `PlayRoute` holds the one choice between asking and leaving, which the back handler
   and the button both call (`PlayRouteTest`'s `menu …` tests, and `SavesNavigationTest`'s `back once an answer is kept …`). On a desktop or tablet the page's buttons go
-  under the running head, together and to the right, when the head would otherwise break inside a word, as at 1280 by
-  800 with all five.
+  under the running head, together and to the right, when the head would not stand on one line beside them, as at
+  1280 by 800 with four or five (the running head is one line, never wrapped beside the buttons, since the alignment
+  pass after C1: `PlayTest`'s `on a desktop the running head stands on one line above its buttons …`).
 - **Text size by keyboard** (decision 8): Ctrl, or ⌘, with `=` or `+`, `-` and `0`, in the frame, so it works on
   every screen once something in the window has the keyboard's focus.
 - **An adventure that cannot be played** says so in plain words, with Back to the menu.
@@ -1290,7 +1291,12 @@ its new test. The validator's probe of the race passes. No screenshot changes (C
   motion preference (decision 9) can turn it off. iOS is the port's.
 - **A two-line drop cap.** The scene's first letter in the title face stands two lines tall, the first two lines set
   beside it and the rest under it the page's full width, as the old page's `initial-letter: 2`. The split is measured
-  at the page's width, so it holds at every text size; the scene is read out as one text.
+  at the page's width, so it holds at every text size; the scene is read out as one text. A scene that takes fewer
+  lines beside the cap than the cap spans (one line, such as "Make your hero." or the fight's opening line) stands on
+  the cap's baseline instead, a raised initial, so its first word reads as one and the line does not hang at the cap's
+  top; the choice is the measured line count at the page's width, so it holds at the largest text and on a phone
+  (since the alignment pass after C1, the owner's report: `StoryLinesTest`'s `a scene of one line stands on its first
+  letter's baseline`, its phone twin at the largest text, and `a scene of two lines keeps its drop cap …`).
 - **The window.** It is titled by the adventure and the scene the story stands in (`Ambush on the Old Road — Ambush`),
   as the old game titled its page, and by the game's name elsewhere (`ReRoll`'s `onTitle`, set by `main`). It opens at
   1280 by 800 and may be made as narrow as 360, the old app's least width, so the phone layout can be tried in it,

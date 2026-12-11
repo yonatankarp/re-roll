@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -17,16 +18,17 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.text.TextLayoutResult
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.fixtures.A_GOBLIN_STRIKES
 import com.yonatankarp.reroll.ui.fixtures.BACK_TO_THE_MENU
-import com.yonatankarp.reroll.ui.fixtures.MENU
 import com.yonatankarp.reroll.ui.fixtures.CANNOT_BE_PLAYED
 import com.yonatankarp.reroll.ui.fixtures.END_HERE
 import com.yonatankarp.reroll.ui.fixtures.HELD_FAST
 import com.yonatankarp.reroll.ui.fixtures.KEEP_PLAYING
 import com.yonatankarp.reroll.ui.fixtures.LEAVE
+import com.yonatankarp.reroll.ui.fixtures.MENU
 import com.yonatankarp.reroll.ui.fixtures.NO_ATTIC
 import com.yonatankarp.reroll.ui.fixtures.PARTY
 import com.yonatankarp.reroll.ui.fixtures.PLAY_AGAIN
@@ -403,6 +405,21 @@ class PlayTest {
     }
 
     @Test
+    fun `on a desktop the running head stands on one line above its buttons rather than wrap beside them`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadAt("road", party = false)) }
+        val expected = 1
+
+        // When
+        val layouts = mutableListOf<TextLayoutResult>()
+        onNodeWithText(AMBUSH_ON_THE_OLD_ROAD).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        val actual = layouts.single().lineCount
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a run with no party has no party button`() = inADesktopWindow {
         // Given
         setContent { aPlay(theOldRoadAt("road", party = false)) }
@@ -500,5 +517,8 @@ class PlayTest {
 
     private companion object {
         const val RUN_FOR_IT_LABEL = "Run for it"
+
+        /** The running head of the old road's pages: its adventure's title. */
+        const val AMBUSH_ON_THE_OLD_ROAD = "Ambush on the Old Road"
     }
 }
