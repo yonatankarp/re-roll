@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.ui.saves
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +19,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -77,8 +79,8 @@ const val SAVE_PAINTING = "save painting"
 
 /**
  * The saved games, shelved under their adventures, each a row: the wax seal of its number key, its scene's painting,
- * the scene, and who it shows and when it was kept. Pressing a row, its number key, or moving the keyboard's focus to
- * it with the arrows selects it ([onSelect]); Return on it loads it. The save selected is laid out with its painting,
+ * the scene, and who it shows and when it was kept, the autosave of the run being played marked Current. Pressing a
+ * row, its number key, or moving the keyboard's focus to it with the arrows selects it ([onSelect]); Return on it loads it. The save selected is laid out with its painting,
  * its adventure and its words, with Load this game ([onLoad]) and Delete, which asks first ([onDelete]), the save kept
  * unless the player says to delete it ([onKeep], [onConfirmDelete]); kept, the focus goes back to Delete, and deleted,
  * to the save that takes its place, or with none left, to Back ([onBack]). A save whose card cannot be read can only be
@@ -319,8 +321,18 @@ private fun SaveRow(
             Column(verticalArrangement = Arrangement.spacedBy(Sizes.near / 2)) {
                 Text(title, style = MaterialTheme.typography.titleMedium, color = if (selected) Palette.foil else Color.Unspecified)
                 Text(words.joinToString(", "), style = MaterialTheme.typography.bodyMedium, color = if (selected) Palette.accentInk else Color.Unspecified)
+                // On its own line, so it never crowds the words on a phone or in large text.
+                if (save is SaveEntry.Loadable && save.current) CurrentMark(selected)
             }
         }
+    }
+}
+
+/** The mark on the autosave of the run being played, a wax-red pill, ringed in the page's colour on the selected row's leather. */
+@Composable
+private fun CurrentMark(selected: Boolean) {
+    Surface(shape = CircleShape, color = Palette.fill, border = BorderStroke(Sizes.line, if (selected) Palette.parchment else Palette.fillEdge)) {
+        Text(CURRENT, Modifier.padding(horizontal = Sizes.near), style = MaterialTheme.typography.labelMedium, color = Palette.accentInk)
     }
 }
 

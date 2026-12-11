@@ -1513,8 +1513,8 @@ ui.frame -> application.port.input.content, application.port.input.picture, appl
             application.port.input.shown, kernel.decision, kernel.plugin, kernel.system, ui.audio, ui.look
 ui.moment -> application.port.input.shown, kernel.decision, ui.creation, ui.frame, ui.look
 ui.preferences -> ui.audio, ui.frame
-ui.saves -> application.port.input.content, application.port.input.picture, application.port.input.save, ui.frame,
-            ui.look
+ui.saves -> application.port.input.content, application.port.input.picture, application.port.input.play,
+            application.port.input.save, ui.frame, ui.look
 ui.sheet -> application.port.input.shown, kernel.actor, ui.frame, ui.look
 ui.shelf -> application.port.input.content, application.port.input.picture, application.port.input.save, kernel.content,
             kernel.decision, kernel.plugin, kernel.system, ui.frame, ui.look, ui.saves

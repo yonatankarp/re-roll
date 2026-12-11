@@ -17,8 +17,9 @@ sealed interface SaveEntry {
     /**
      * A save that can be loaded, of the [adventure] it names: who it shows first ([heading]), the adventure's title
      * under it when the heading is the hero's ([adventureTitle]), the [scene] it was kept in, who kept it and when
-     * ([kept], such as "Autosave · 2 min. ago"), the date it was kept, in full ([date]), and the scene's painting
-     * ([picture]); whatever the save does not show is none.
+     * ([kept], such as "Autosave · 2 min. ago"), the date it was kept, in full ([date]), the scene's painting
+     * ([picture]), and whether it is the [current] one, the autosave of the run being played; whatever the save does
+     * not show is none.
      */
     data class Loadable(
         override val name: SaveName,
@@ -29,8 +30,9 @@ sealed interface SaveEntry {
         val kept: String,
         val date: String?,
         val picture: PicturePath?,
+        val current: Boolean = false,
     ) : SaveEntry {
-        override val label: String get() = listOfNotNull(heading, adventureTitle, kept).joinToString(", ")
+        override val label: String get() = listOfNotNull(heading, adventureTitle, kept, CURRENT.takeIf { current }).joinToString(", ")
 
         override val shelf: String get() = adventure.title
     }
@@ -40,3 +42,6 @@ sealed interface SaveEntry {
         override val shelf: String get() = name.adventure.value
     }
 }
+
+/** The mark on the autosave of the run being played. */
+internal const val CURRENT = "Current"
