@@ -263,4 +263,68 @@ class AutosaveTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a run kept after answer after answer lists the saves only the first time`() {
+        // Given
+        val pastTheDoor = inTheHallway.answering("0")
+        autosave(inTheHallway)
+        val expected = 1
+
+        // When
+        autosave(pastTheDoor)
+        val actual = keeping.chest.listed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run kept again once others have thrown its autosave away throws away the oldest of the others`() {
+        // Given
+        (1..6).forEach { autosave(keeping.aRunOf(HAUNTED_HOUSE, "run-$it")) }
+        val expected = setOf("run-1-autosave", "run-3-autosave", "run-4-autosave", "run-5-autosave", "run-6-autosave")
+
+        // When
+        autosave(keeping.aRunOf(HAUNTED_HOUSE, "run-1"))
+        val actual = keeping.chest.names.map { it.name }.toSet()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an old autosave the saves would not throw away is tried again at the next answer`() {
+        // Given
+        val others = (1..5).map { SaveStore.Listed.Carded(SaveName(HAUNTED_HOUSE, "run-$it-autosave"), anAutosaveCard) }
+        val stuck = RefusingChest(refused = Saved.Kept, listed = others)
+        val autosaveIntoStuck = AutosaveService(stuck, StoppedClock())
+        autosaveIntoStuck(inTheHallway)
+        val expected = 2
+
+        // When
+        autosaveIntoStuck(inTheHallway.answering("0"))
+        val actual = stuck.listings
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run kept again after another runs old autosave would not go lists the saves again`() {
+        // Given
+        val others = (1..5).map { SaveStore.Listed.Carded(SaveName(HAUNTED_HOUSE, "run-$it-autosave"), anAutosaveCard) }
+        val stuck = RefusingChest(refused = Saved.Kept, listed = others)
+        val autosaveIntoStuck = AutosaveService(stuck, StoppedClock())
+        autosaveIntoStuck(keeping.aRunOf(HAUNTED_HOUSE, "run-1"))
+        autosaveIntoStuck(keeping.aRunOf(HAUNTED_HOUSE, "run-6"))
+        val expected = 3
+
+        // When
+        autosaveIntoStuck(keeping.aRunOf(HAUNTED_HOUSE, "run-1"))
+        val actual = stuck.listings
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

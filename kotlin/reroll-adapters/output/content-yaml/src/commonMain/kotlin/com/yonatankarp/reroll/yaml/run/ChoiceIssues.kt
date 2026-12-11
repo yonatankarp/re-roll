@@ -12,7 +12,10 @@ import com.yonatankarp.reroll.yaml.plugin.Catalog
  * scan found wrong with the plugins that load, then what the SDK and the rule system refuse. A plugin installed
  * twice is told by the scan, which knows where its first copy is.
  */
-internal fun Selection.Refused.issues(catalog: Catalog): List<Issue> {
+internal fun Selection.Refused.issues(catalog: Catalog): List<Issue> = issues(catalog, findings)
+
+/** As above, telling only those of its [findings] given, in the same order. */
+internal fun Selection.Refused.issues(catalog: Catalog, findings: List<Finding>): List<Issue> {
     val (followed, rest) = findings.partition { it.isMetFollowingRequirements }
     val loaded = order.map { it.id }
     return followed.flatMap { it.issues(catalog) } + catalog.issuesOf(loaded) + rest.flatMap { it.issues(catalog) }
