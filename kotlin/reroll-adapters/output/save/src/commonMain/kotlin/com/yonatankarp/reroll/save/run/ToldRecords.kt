@@ -8,29 +8,42 @@ import com.yonatankarp.reroll.save.record.Stored
 
 /** What a rule system told, as a save stores it. */
 internal object ToldRecords {
+    private val told = KindTable<NarrativeEvent>()
+    private val actorDefeated = told.kind(
+        "actorDefeated",
+        { event: NarrativeEvent.ActorDefeated -> listOf("actor" to Stored.Text(event.actor.value)) },
+    ) { fields -> NarrativeEvent.ActorDefeated(fields.value("actor", ::ActorId)) }
+    private val actorDowned = told.kind(
+        "actorDowned",
+        { event: NarrativeEvent.ActorDowned -> listOf("actor" to Stored.Text(event.actor.value)) },
+    ) { fields -> NarrativeEvent.ActorDowned(fields.value("actor", ::ActorId)) }
+    private val encounterStarted = told.kind(
+        "encounterStarted",
+        { event: NarrativeEvent.EncounterStarted -> listOf("encounter" to Stored.Text(event.encounter.toString())) },
+    ) { fields -> NarrativeEvent.EncounterStarted(fields.value("encounter", Encounter::Id)) }
+    private val encounterEnded = told.kind(
+        "encounterEnded",
+        { event: NarrativeEvent.EncounterEnded ->
+            listOf("encounter" to Stored.Text(event.encounter.toString()), "outcome" to Stored.Text(event.outcome.word))
+        },
+    ) { fields -> NarrativeEvent.EncounterEnded(fields.value("encounter", Encounter::Id), fields.value("outcome", ::outcome)) }
+    private val gmOpportunity = told.kind("gmOpportunity") { NarrativeEvent.GmOpportunity }
+    private val levelGained = told.kind(
+        "levelGained",
+        { event: NarrativeEvent.LevelGained -> listOf("actor" to Stored.Text(event.actor.value)) },
+    ) { fields -> NarrativeEvent.LevelGained(fields.value("actor", ::ActorId)) }
+    private val partyDefeated = told.kind("partyDefeated") { NarrativeEvent.PartyDefeated }
+
     fun write(event: NarrativeEvent): Stored.Record = when (event) {
-        is NarrativeEvent.ActorDefeated -> kind("actorDefeated", "actor" to Stored.Text(event.actor.value))
-        is NarrativeEvent.ActorDowned -> kind("actorDowned", "actor" to Stored.Text(event.actor.value))
-        is NarrativeEvent.EncounterStarted -> kind("encounterStarted", "encounter" to Stored.Text(event.encounter.toString()))
-        is NarrativeEvent.EncounterEnded -> kind(
-            "encounterEnded",
-            "encounter" to Stored.Text(event.encounter.toString()),
-            "outcome" to Stored.Text(event.outcome.word),
-        )
-        NarrativeEvent.GmOpportunity -> kind("gmOpportunity")
-        is NarrativeEvent.LevelGained -> kind("levelGained", "actor" to Stored.Text(event.actor.value))
-        NarrativeEvent.PartyDefeated -> kind("partyDefeated")
+        is NarrativeEvent.ActorDefeated -> actorDefeated.write(event)
+        is NarrativeEvent.ActorDowned -> actorDowned.write(event)
+        is NarrativeEvent.EncounterStarted -> encounterStarted.write(event)
+        is NarrativeEvent.EncounterEnded -> encounterEnded.write(event)
+        NarrativeEvent.GmOpportunity -> gmOpportunity.write(NarrativeEvent.GmOpportunity)
+        is NarrativeEvent.LevelGained -> levelGained.write(event)
+        NarrativeEvent.PartyDefeated -> partyDefeated.write(NarrativeEvent.PartyDefeated)
     }
 
     /** What was told of [kind], or none when the kind is not one. */
-    fun read(kind: String, fields: Fields): NarrativeEvent? = when (kind) {
-        "actorDefeated" -> NarrativeEvent.ActorDefeated(fields.value("actor", ::ActorId))
-        "actorDowned" -> NarrativeEvent.ActorDowned(fields.value("actor", ::ActorId))
-        "encounterStarted" -> NarrativeEvent.EncounterStarted(fields.value("encounter", Encounter::Id))
-        "encounterEnded" -> NarrativeEvent.EncounterEnded(fields.value("encounter", Encounter::Id), fields.value("outcome", ::outcome))
-        "gmOpportunity" -> NarrativeEvent.GmOpportunity
-        "levelGained" -> NarrativeEvent.LevelGained(fields.value("actor", ::ActorId))
-        "partyDefeated" -> NarrativeEvent.PartyDefeated
-        else -> null
-    }
+    fun read(kind: String, fields: Fields): NarrativeEvent? = told.read(kind, fields)
 }

@@ -2052,10 +2052,16 @@ bundle them, so the plan keeps them in as few places as it can:
 4. One typed seam in each file adapter (`SystemFiles<…>` for YAML, `SystemJson<…>` for JSON), implemented once per
    rule system.
 5. One line per installed system in the composition root (`app/headless`), where the concrete classes are known and
-   Kotlin infers all eight: it pairs that system's YAML seam with a function from an adventure's id and its
+   Kotlin infers all eight, and the content entry `T`: it pairs that system's YAML seam with a function from an adventure's id and its
    `Adventure` to a `Table`, and the function builds the `Game` and the `BoundTable` with that system's JSON format
    (as built in 26b, section 35: the YAML adapter reads only the application's ports, so it never builds a
-   `BoundTable`, and a `Game` needs the `GameSystem`, which the adapter has no reason to hold).
+   `BoundTable`, and a `Game` needs the `GameSystem`, which the adapter has no reason to hold). Since then,
+   what that line pairs is one value per system, an `InstalledSystem<S, C, N, F, E, P, V, R, T>`
+   (`reroll-app/installed`): its definition, its YAML seams for content and for story parts, and `bound`, which
+   makes each run's system, records and view; `InstalledDnd` and the harness's `InstalledD6` implement it once each,
+   and `installed(storage, roots, system)` takes it, so a system's parts can no longer be passed out of step. The
+   drivers' use-case wiring stays written per driver (desktop, black box, bot): each builds a different set of use
+   cases over different seed sources, so one shared builder would hand each driver members it never reads.
 
 No cast anywhere: a `Table` is made by generic code that still knows the types, and from then on only its own
 methods touch typed values. What it costs:
@@ -11850,6 +11856,16 @@ save could be lost; T6, the content source opened from two threads; T9, the harn
   `EVERY_FRAME` now ends with a `ChooseOriginPicks` holding every origin pick, and `every-dnd-kind.json` gained 117
   lines, none changed or removed. Left out, as no save writes them: `Passive` and `Formula.Term`, the rulebook's
   content a hero's build and features hold, read again by id; and `Input`, which save-json's test covers.
+- **Each kind named once (`claude/kotlin-save-registry`).** The save's own kinds (`Input`, `RunEvent`, `Stacked.Waiting`,
+  `StoryEvent`, `StoryFrame`, `StoryEffect`, `NarrativeEvent`) were written by an exhaustive `when` and read through a
+  second `when` over the kind's name, so a kind written but missing or misspelled in the read switch compiled. Each family
+  is now a `KindTable` in `save/run`: a kind is made in it with its name, its fields and its reader together, the table
+  keeps the reader as the kind is made, and the write side's exhaustive `when` picks the kind to write with. A kind's
+  name is spelled once, and a kind the save can write has a reader by construction; a table refuses a name made twice
+  (`KindTableTest`), and only a table's kind can write a kind's record. A kind's field keys are still spelled in both its
+  write and its read lambda: `EveryKindSampledTest` with `EveryKindTest`'s golden write and read tests hold those, and
+  fail on a kind written but not read (mutants: a kind left out of its table, a name misspelled, two fields swapped,
+  each killed). The rule systems' own kinds (`OwnKinds`) are unchanged. Saves are byte for byte as before.
 - Not covered: the d6 fixture's kinds (`EveryD6Kind`), a test-only rule system.
 
 ### T5: ways a save could be lost

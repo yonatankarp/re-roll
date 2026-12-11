@@ -58,81 +58,143 @@ internal class StoryRecords<E : SystemEffect>(private val effects: OwnKinds<E>) 
         restedIn = fields.recordOrNull("restedIn") { StoryState.Visit(it.value("scene", ::scene), it.whole("visit")) },
     )
 
+    private val storyEvents = KindTable<StoryEvent>()
+    private val sceneEntered = storyEvents.kind(
+        "sceneEntered",
+        { event: StoryEvent.SceneEntered -> listOf("scene" to text(event.scene)) },
+    ) { fields -> StoryEvent.SceneEntered(fields.value("scene", ::scene)) }
+    private val flagSet = storyEvents.kind(
+        "flagSet",
+        { event: StoryEvent.FlagSet -> listOf("flag" to text(event.flag), "value" to Stored.Truth(event.value)) },
+    ) { fields -> StoryEvent.FlagSet(fields.value("flag", ::flag), fields.truth("value")) }
+    private val clockAdvanced = storyEvents.kind(
+        "clockAdvanced",
+        { event: StoryEvent.ClockAdvanced -> listOf("clock" to text(event.clock), "value" to Stored.Whole(event.value)) },
+    ) { fields -> StoryEvent.ClockAdvanced(fields.value("clock", ::clock), fields.whole("value")) }
+    private val attitudeAdjusted = storyEvents.kind(
+        "attitudeAdjusted",
+        { event: StoryEvent.AttitudeAdjusted -> listOf("npc" to text(event.npc), "value" to Stored.Whole(event.value)) },
+    ) { fields -> StoryEvent.AttitudeAdjusted(fields.value("npc", ::npc), fields.whole("value")) }
+    private val resourceAdjusted = storyEvents.kind(
+        "resourceAdjusted",
+        { event: StoryEvent.ResourceAdjusted -> listOf("resource" to text(event.resource), "value" to Stored.Whole(event.value)) },
+    ) { fields -> StoryEvent.ResourceAdjusted(fields.value("resource", ::resource), fields.whole("value")) }
+    private val secretRevealed = storyEvents.kind(
+        "secretRevealed",
+        { event: StoryEvent.SecretRevealed -> listOf("secret" to text(event.secret)) },
+    ) { fields -> StoryEvent.SecretRevealed(fields.value("secret", ::secret)) }
+    private val clueRevealed = storyEvents.kind(
+        "clueRevealed",
+        { event: StoryEvent.ClueRevealed -> listOf("secret" to text(event.secret), "text" to Stored.Text(event.text)) },
+    ) { fields -> StoryEvent.ClueRevealed(fields.value("secret", ::secret), fields.text("text")) }
+    private val beatFired = storyEvents.kind(
+        "beatFired",
+        { event: StoryEvent.BeatFired -> listOf("beat" to text(event.beat)) },
+    ) { fields -> StoryEvent.BeatFired(fields.value("beat", ::beat)) }
+    private val checkResolved = storyEvents.kind(
+        "checkResolved",
+        { event: StoryEvent.CheckResolved -> listOf("outcome" to text(event.outcome)) },
+    ) { fields -> StoryEvent.CheckResolved(fields.value("outcome", Outcomes::Key)) }
+    private val adventureEnded = storyEvents.kind(
+        "adventureEnded",
+        { event: StoryEvent.AdventureEnded -> listOf("reason" to Stored.Text(event.reason.word)) },
+    ) { fields -> StoryEvent.AdventureEnded(fields.value("reason", ::reason)) }
+    private val restTaken = storyEvents.kind("restTaken") { StoryEvent.RestTaken }
+
     fun write(event: StoryEvent): Stored.Record = when (event) {
-        is StoryEvent.SceneEntered -> kind("sceneEntered", "scene" to text(event.scene))
-        is StoryEvent.FlagSet -> kind("flagSet", "flag" to text(event.flag), "value" to Stored.Truth(event.value))
-        is StoryEvent.ClockAdvanced -> kind("clockAdvanced", "clock" to text(event.clock), "value" to Stored.Whole(event.value))
-        is StoryEvent.AttitudeAdjusted -> kind("attitudeAdjusted", "npc" to text(event.npc), "value" to Stored.Whole(event.value))
-        is StoryEvent.ResourceAdjusted ->
-            kind("resourceAdjusted", "resource" to text(event.resource), "value" to Stored.Whole(event.value))
-        is StoryEvent.SecretRevealed -> kind("secretRevealed", "secret" to text(event.secret))
-        is StoryEvent.ClueRevealed -> kind("clueRevealed", "secret" to text(event.secret), "text" to Stored.Text(event.text))
-        is StoryEvent.BeatFired -> kind("beatFired", "beat" to text(event.beat))
-        is StoryEvent.CheckResolved -> kind("checkResolved", "outcome" to text(event.outcome))
-        is StoryEvent.AdventureEnded -> kind("adventureEnded", "reason" to Stored.Text(event.reason.word))
-        StoryEvent.RestTaken -> kind("restTaken")
+        is StoryEvent.SceneEntered -> sceneEntered.write(event)
+        is StoryEvent.FlagSet -> flagSet.write(event)
+        is StoryEvent.ClockAdvanced -> clockAdvanced.write(event)
+        is StoryEvent.AttitudeAdjusted -> attitudeAdjusted.write(event)
+        is StoryEvent.ResourceAdjusted -> resourceAdjusted.write(event)
+        is StoryEvent.SecretRevealed -> secretRevealed.write(event)
+        is StoryEvent.ClueRevealed -> clueRevealed.write(event)
+        is StoryEvent.BeatFired -> beatFired.write(event)
+        is StoryEvent.CheckResolved -> checkResolved.write(event)
+        is StoryEvent.AdventureEnded -> adventureEnded.write(event)
+        StoryEvent.RestTaken -> restTaken.write(StoryEvent.RestTaken)
     }
 
     /** The story event of [kind], or none when the kind is not one. */
-    fun readEvent(kind: String, fields: Fields): StoryEvent? = when (kind) {
-        "sceneEntered" -> StoryEvent.SceneEntered(fields.value("scene", ::scene))
-        "flagSet" -> StoryEvent.FlagSet(fields.value("flag", ::flag), fields.truth("value"))
-        "clockAdvanced" -> StoryEvent.ClockAdvanced(fields.value("clock", ::clock), fields.whole("value"))
-        "attitudeAdjusted" -> StoryEvent.AttitudeAdjusted(fields.value("npc", ::npc), fields.whole("value"))
-        "resourceAdjusted" -> StoryEvent.ResourceAdjusted(fields.value("resource", ::resource), fields.whole("value"))
-        "secretRevealed" -> StoryEvent.SecretRevealed(fields.value("secret", ::secret))
-        "clueRevealed" -> StoryEvent.ClueRevealed(fields.value("secret", ::secret), fields.text("text"))
-        "beatFired" -> StoryEvent.BeatFired(fields.value("beat", ::beat))
-        "checkResolved" -> StoryEvent.CheckResolved(fields.value("outcome", Outcomes::Key))
-        "adventureEnded" -> StoryEvent.AdventureEnded(fields.value("reason", ::reason))
-        "restTaken" -> StoryEvent.RestTaken
-        else -> null
+    fun readEvent(kind: String, fields: Fields): StoryEvent? = storyEvents.read(kind, fields)
+
+    private val storyFrames = KindTable<StoryFrame<E>>()
+    private val applyEffects = storyFrames.kind(
+        "applyEffects",
+        { frame: StoryFrame.ApplyEffects<E> -> listOf("effects" to write(frame.effects.all)) },
+    ) { fields -> StoryFrame.ApplyEffects(Effects(fields.list("effects", Item.record(::readEffect)))) }
+    private val enterScene = storyFrames.kind(
+        "enterScene",
+        { frame: StoryFrame.EnterScene -> listOf("scene" to text(frame.scene)) },
+    ) { fields -> StoryFrame.EnterScene(fields.value("scene", ::scene)) }
+    private val director = storyFrames.kind("director") { StoryFrame.Director }
+    private val afterEncounter = storyFrames.kind(
+        "afterEncounter",
+        { frame: StoryFrame.AfterEncounter<E> -> listOf("encounter" to text(frame.encounter), "effects" to write(frame.effects)) },
+    ) { fields ->
+        StoryFrame.AfterEncounter(fields.value("encounter", Encounter::Id), fields.list("effects", Item.record(::readEffect)))
     }
+    private val resolveChoice = storyFrames.kind(
+        "resolveChoice",
+        { frame: StoryFrame.ResolveChoice -> listOf("scene" to text(frame.scene), "answer" to text(frame.answer)) },
+    ) { fields -> StoryFrame.ResolveChoice(fields.value("scene", ::scene), fields.value("answer", Option::Id)) }
 
     fun write(frame: StoryFrame<E>): Stored.Record = when (frame) {
-        is StoryFrame.ApplyEffects -> kind("applyEffects", "effects" to write(frame.effects.all))
-        is StoryFrame.EnterScene -> kind("enterScene", "scene" to text(frame.scene))
-        StoryFrame.Director -> kind("director")
-        is StoryFrame.AfterEncounter -> kind("afterEncounter", "encounter" to text(frame.encounter), "effects" to write(frame.effects))
-        is StoryFrame.ResolveChoice -> kind("resolveChoice", "scene" to text(frame.scene), "answer" to text(frame.answer))
+        is StoryFrame.ApplyEffects -> applyEffects.write(frame)
+        is StoryFrame.EnterScene -> enterScene.write(frame)
+        StoryFrame.Director -> director.write(StoryFrame.Director)
+        is StoryFrame.AfterEncounter -> afterEncounter.write(frame)
+        is StoryFrame.ResolveChoice -> resolveChoice.write(frame)
     }
 
     /** The story frame of [kind], or none when the kind is not one. */
-    fun readFrame(kind: String, fields: Fields): StoryFrame<E>? = when (kind) {
-        "applyEffects" -> StoryFrame.ApplyEffects(Effects(fields.list("effects", Item.record(::readEffect))))
-        "enterScene" -> StoryFrame.EnterScene(fields.value("scene", ::scene))
-        "director" -> StoryFrame.Director
-        "afterEncounter" ->
-            StoryFrame.AfterEncounter(fields.value("encounter", Encounter::Id), fields.list("effects", Item.record(::readEffect)))
-        "resolveChoice" -> StoryFrame.ResolveChoice(fields.value("scene", ::scene), fields.value("answer", Option::Id))
-        else -> null
-    }
+    fun readFrame(kind: String, fields: Fields): StoryFrame<E>? = storyFrames.read(kind, fields)
 
     private fun write(effects: List<StoryEffect<E>>) = Stored.Listed(effects.map(::write))
 
+    private val storyEffects = KindTable<StoryEffect<E>>()
+    private val setFlag = storyEffects.kind(
+        "setFlag",
+        { effect: StoryEffect.SetFlag -> listOf("flag" to text(effect.flag), "value" to Stored.Truth(effect.value)) },
+    ) { fields -> StoryEffect.SetFlag(fields.value("flag", ::flag), fields.truth("value")) }
+    private val goto = storyEffects.kind(
+        "goto",
+        { effect: StoryEffect.Goto -> listOf("scene" to text(effect.scene)) },
+    ) { fields -> StoryEffect.Goto(fields.value("scene", ::scene)) }
+    private val advanceClock = storyEffects.kind(
+        "advanceClock",
+        { effect: StoryEffect.AdvanceClock -> listOf("clock" to text(effect.clock), "by" to Stored.Whole(effect.by)) },
+    ) { fields -> StoryEffect.AdvanceClock(fields.value("clock", ::clock), fields.whole("by")) }
+    private val adjustAttitude = storyEffects.kind(
+        "adjustAttitude",
+        { effect: StoryEffect.AdjustAttitude -> listOf("npc" to text(effect.npc), "by" to Stored.Whole(effect.by)) },
+    ) { fields -> StoryEffect.AdjustAttitude(fields.value("npc", ::npc), fields.whole("by")) }
+    private val adjustResource = storyEffects.kind(
+        "adjustResource",
+        { effect: StoryEffect.AdjustResource -> listOf("resource" to text(effect.resource), "by" to Stored.Whole(effect.by)) },
+    ) { fields -> StoryEffect.AdjustResource(fields.value("resource", ::resource), fields.whole("by")) }
+    private val startEncounter = storyEffects.kind(
+        "startEncounter",
+        { effect: StoryEffect.StartEncounter -> listOf("encounter" to text(effect.encounter)) },
+    ) { fields -> StoryEffect.StartEncounter(fields.value("encounter", Encounter::Id)) }
+    private val reveal = storyEffects.kind(
+        "reveal",
+        { effect: StoryEffect.Reveal -> listOf("secret" to text(effect.secret)) },
+    ) { fields -> StoryEffect.Reveal(fields.value("secret", ::secret)) }
+
     private fun write(effect: StoryEffect<E>): Stored.Record = when (effect) {
-        is StoryEffect.SetFlag -> kind("setFlag", "flag" to text(effect.flag), "value" to Stored.Truth(effect.value))
-        is StoryEffect.Goto -> kind("goto", "scene" to text(effect.scene))
-        is StoryEffect.AdvanceClock -> kind("advanceClock", "clock" to text(effect.clock), "by" to Stored.Whole(effect.by))
-        is StoryEffect.AdjustAttitude -> kind("adjustAttitude", "npc" to text(effect.npc), "by" to Stored.Whole(effect.by))
-        is StoryEffect.AdjustResource ->
-            kind("adjustResource", "resource" to text(effect.resource), "by" to Stored.Whole(effect.by))
-        is StoryEffect.StartEncounter -> kind("startEncounter", "encounter" to text(effect.encounter))
-        is StoryEffect.Reveal -> kind("reveal", "secret" to text(effect.secret))
+        is StoryEffect.SetFlag -> setFlag.write(effect)
+        is StoryEffect.Goto -> goto.write(effect)
+        is StoryEffect.AdvanceClock -> advanceClock.write(effect)
+        is StoryEffect.AdjustAttitude -> adjustAttitude.write(effect)
+        is StoryEffect.AdjustResource -> adjustResource.write(effect)
+        is StoryEffect.StartEncounter -> startEncounter.write(effect)
+        is StoryEffect.Reveal -> reveal.write(effect)
         is StoryEffect.System -> effects.write(effect.effect)
     }
 
     private fun readEffect(fields: Fields): StoryEffect<E> = fields.ofKind { kind ->
-        when (kind) {
-            "setFlag" -> StoryEffect.SetFlag(fields.value("flag", ::flag), fields.truth("value"))
-            "goto" -> StoryEffect.Goto(fields.value("scene", ::scene))
-            "advanceClock" -> StoryEffect.AdvanceClock(fields.value("clock", ::clock), fields.whole("by"))
-            "adjustAttitude" -> StoryEffect.AdjustAttitude(fields.value("npc", ::npc), fields.whole("by"))
-            "adjustResource" -> StoryEffect.AdjustResource(fields.value("resource", ::resource), fields.whole("by"))
-            "startEncounter" -> StoryEffect.StartEncounter(fields.value("encounter", Encounter::Id))
-            "reveal" -> StoryEffect.Reveal(fields.value("secret", ::secret))
-            else -> effects.read(kind, fields)?.let { StoryEffect.System(it) }
-        }
+        storyEffects.read(kind, fields) ?: effects.read(kind, fields)?.let { StoryEffect.System(it) }
     }
 
     // An id as the save writes it: the text it is told by.

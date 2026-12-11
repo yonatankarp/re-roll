@@ -44,25 +44,32 @@ internal class RunRecords<S : SystemState, F : SystemFrame, R : Resume<F>, E : S
     }
 
     fun readHappened(fields: Fields): Happened<S, F, R, E, V> = fields.ofKind { kind ->
-        readRunEvent(kind, fields)?.let { Happened.OfRun(it) }
+        runEvents.read(kind, fields)?.let { Happened.OfRun(it) }
             ?: story.readEvent(kind, fields)?.let { Happened.OfStory(it) }
             ?: ToldRecords.read(kind, fields)?.let { Happened.OfSystem(Occurrence.Told(it)) }
             ?: events.read(kind, fields)?.let { Happened.OfSystem(Occurrence.Own(it)) }
     }
 
-    private fun write(event: RunEvent<S, F, R, E>): Stored.Record = when (event) {
-        is RunEvent.RunStarted -> kind("runStarted", "state" to write(event.state))
-        is RunEvent.DiceRolled -> kind("diceRolled", "rolls" to Stored.Listed(event.rolls.map(::write)), "dice" to write(event.dice))
-        is RunEvent.FramePushed -> kind("framePushed", "frame" to write(event.frame))
-        RunEvent.FramePopped -> kind("framePopped")
-    }
+    private val runEvents = KindTable<RunEvent<S, F, R, E>>()
+    private val runStarted = runEvents.kind(
+        "runStarted",
+        { event: RunEvent.RunStarted<S, F, R, E> -> listOf("state" to write(event.state)) },
+    ) { fields -> RunEvent.RunStarted(fields.record("state", ::readState)) }
+    private val diceRolled = runEvents.kind(
+        "diceRolled",
+        { event: RunEvent.DiceRolled -> listOf("rolls" to Stored.Listed(event.rolls.map(::write)), "dice" to write(event.dice)) },
+    ) { fields -> RunEvent.DiceRolled(fields.list("rolls", Item.record(::readRoll)), fields.record("dice", ::readDice)) }
+    private val framePushed = runEvents.kind(
+        "framePushed",
+        { event: RunEvent.FramePushed<F, R, E> -> listOf("frame" to write(event.frame)) },
+    ) { fields -> RunEvent.FramePushed(fields.record("frame", ::readStacked)) }
+    private val framePopped = runEvents.kind("framePopped") { RunEvent.FramePopped }
 
-    private fun readRunEvent(kind: String, fields: Fields): RunEvent<S, F, R, E>? = when (kind) {
-        "runStarted" -> RunEvent.RunStarted(fields.record("state", ::readState))
-        "diceRolled" -> RunEvent.DiceRolled(fields.list("rolls", Item.record(::readRoll)), fields.record("dice", ::readDice))
-        "framePushed" -> RunEvent.FramePushed(fields.record("frame", ::readStacked))
-        "framePopped" -> RunEvent.FramePopped
-        else -> null
+    private fun write(event: RunEvent<S, F, R, E>): Stored.Record = when (event) {
+        is RunEvent.RunStarted -> runStarted.write(event)
+        is RunEvent.DiceRolled -> diceRolled.write(event)
+        is RunEvent.FramePushed -> framePushed.write(event)
+        RunEvent.FramePopped -> framePopped.write(RunEvent.FramePopped)
     }
 
     private fun write(state: GameState<S, F, R, E>): Stored.Record = Stored.Record(
@@ -81,18 +88,22 @@ internal class RunRecords<S : SystemState, F : SystemFrame, R : Resume<F>, E : S
         fields.record("system", system::readState),
     )
 
+    private val stackedKinds = KindTable<Stacked<F, R, E>>()
+    private val waiting = stackedKinds.kind(
+        "waiting",
+        { stacked: Stacked.Waiting<F, R> -> listOf("decision" to write(stacked.decision)) },
+    ) { fields -> Stacked.Waiting(fields.record("decision", ::readDecision)) }
+
     private fun write(stacked: Stacked<F, R, E>): Stored.Record = when (stacked) {
         is Stacked.Story -> story.write(stacked.frame)
         is Stacked.System -> frames.write(stacked.frame)
-        is Stacked.Waiting -> kind("waiting", "decision" to write(stacked.decision))
+        is Stacked.Waiting -> waiting.write(stacked)
     }
 
     private fun readStacked(fields: Fields): Stacked<F, R, E> = fields.ofKind { kind ->
-        when (kind) {
-            "waiting" -> Stacked.Waiting(fields.record("decision", ::readDecision))
-            else -> story.readFrame(kind, fields)?.let { Stacked.Story(it) }
-                ?: frames.read(kind, fields)?.let { Stacked.System(it) }
-        }
+        stackedKinds.read(kind, fields)
+            ?: story.readFrame(kind, fields)?.let { Stacked.Story(it) }
+            ?: frames.read(kind, fields)?.let { Stacked.System(it) }
     }
 
     // Only a decision that can be gone back over says so, and only one that takes typed text says how much, so a save

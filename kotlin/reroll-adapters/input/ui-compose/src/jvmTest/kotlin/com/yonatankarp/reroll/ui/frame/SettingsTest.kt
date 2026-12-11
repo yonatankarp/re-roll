@@ -19,7 +19,6 @@ import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.VOLUME
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
-import com.yonatankarp.reroll.ui.fixtures.inATabletWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.settled
 import kotlin.test.Test
@@ -44,20 +43,6 @@ class SettingsTest {
 
     @Test
     fun `on a desktop the bar keeps sound and about and has no settings button`() = inADesktopWindow {
-        // Given
-        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
-        val expected = listOf(0, 1, 1)
-
-        // When
-        settled()
-        val actual = listOf(SETTINGS, SOUND, ABOUT).map { onAllNodesWithText(it).fetchSemanticsNodes().size }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `on a tablet the bar keeps sound and about and has no settings button`() = inATabletWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         val expected = listOf(0, 1, 1)

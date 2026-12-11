@@ -28,192 +28,31 @@ import kotlin.test.assertEquals
 // compared through what each does for ACreature.
 class FeaturesTest {
     @Test
-    fun `second wind heals with a bonus action for a use that rests give back`() {
+    fun `each shipped feature plays as the rules read it`() {
         // Given
-        val expected = seen(SECOND_WIND)
+        val rows = mapOf(
+            "second wind heals with a bonus action for a use that rests give back" to ("srd52:feature/second-wind" to seen(SECOND_WIND)),
+            "action surge gives one more action for a use, all back on either rest" to ("srd52:feature/action-surge" to seen(ACTION_SURGE)),
+            "tactical mind rescues a failed check with a use of second wind" to ("srd52:feature/tactical-mind" to seen(TACTICAL_MIND)),
+            "remarkable athlete gives advantage on initiative and on athletics checks" to ("srd52:feature/remarkable-athlete" to seen(REMARKABLE_ATHLETE)),
+            "improved critical lands a critical hit from a 19" to ("srd52:feature/improved-critical" to seen(IMPROVED_CRITICAL)),
+            "sneak attack adds its dice as many as the rogue's scaling number says" to ("srd52:feature/sneak-attack" to seen(SNEAK_ATTACK)),
+            "cunning action dashes disengages and hides with the bonus action" to ("srd52:feature/cunning-action" to seen(CUNNING_ACTION)),
+            "steady aim gives advantage and stands still before moving under the label its content writes" to ("srd52:feature/steady-aim" to seen(STEADY_AIM).let { it.copy(activations = it.activations.map { use -> use.copy(label = "Steady Aim") }) }),
+            "innate sorcery gives advantage on spell attacks and a higher spell save dc for a minute, two uses a long rest gives back" to ("srd52:feature/innate-sorcery" to seen(INNATE_SORCERY)),
+            "rage changes the barbarian for ten minutes with a bonus action for a use that rests give back" to ("srd52:feature/rage" to seen(RAGE)),
+            "second-story work climbs at its speed and jumps by dexterity" to ("srd52:feature/second-story-work" to seen(SECOND_STORY_WORK)),
+            "arcane recovery brings back slots up to half the wizard level for a use" to ("srd52:feature/arcane-recovery" to seen(ARCANE_RECOVERY)),
+            "potent cantrip deals half on a missed cantrip" to ("srd52:feature/potent-cantrip" to seen(POTENT_CANTRIP)),
+            "divine order offers protector and thaumaturge" to ("srd52:feature/divine-order" to seen(DIVINE_ORDER)),
+            "disciple of life heals two more and the slot's level" to ("srd52:feature/disciple-of-life" to seen(DISCIPLE_OF_LIFE)),
+            "preserve life shares out five times the cleric level among bloodied allies" to ("srd52:feature/preserve-life" to seen(PRESERVE_LIFE)),
+            "magic initiate's feature does nothing the rules play, as they are tested with" to ("srd52:feature/magic-initiate" to MAGIC_INITIATE_CLERIC.grant?.let(::seen)),
+        )
+        val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = seen(shipped<FeatureEntry>("srd52:feature/second-wind"))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `action surge gives one more action for a use, all back on either rest`() {
-        // Given
-        val expected = seen(ACTION_SURGE)
-
-        // When
-        val actual = seen(shipped<FeatureEntry>("srd52:feature/action-surge"))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `tactical mind rescues a failed check with a use of second wind`() {
-        // Given
-        val expected = seen(TACTICAL_MIND)
-
-        // When
-        val actual = seen(shipped<FeatureEntry>("srd52:feature/tactical-mind"))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `remarkable athlete gives advantage on initiative and on athletics checks`() {
-        // Given
-        val expected = seen(REMARKABLE_ATHLETE)
-
-        // When
-        val actual = seen(shipped<FeatureEntry>("srd52:feature/remarkable-athlete"))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `improved critical lands a critical hit from a 19`() {
-        // Given
-        val expected = seen(IMPROVED_CRITICAL)
-
-        // When
-        val actual = seen(shipped<FeatureEntry>("srd52:feature/improved-critical"))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `sneak attack adds its dice as many as the rogue's scaling number says`() {
-        // Given
-        val expected = seen(SNEAK_ATTACK)
-
-        // When
-        val actual = seen(shipped<FeatureEntry>("srd52:feature/sneak-attack"))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `cunning action dashes disengages and hides with the bonus action`() {
-        // Given
-        val expected = seen(CUNNING_ACTION)
-
-        // When
-        val actual = seen(shipped<FeatureEntry>("srd52:feature/cunning-action"))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `steady aim gives advantage and stands still before moving under the label its content writes`() {
-        // Given
-        val expected = seen(STEADY_AIM).let { it.copy(activations = it.activations.map { use -> use.copy(label = "Steady Aim") }) }
-
-        // When
-        val actual = seen(shipped<FeatureEntry>("srd52:feature/steady-aim"))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `innate sorcery gives advantage on spell attacks and a higher spell save dc for a minute, two uses a long rest gives back`() {
-        // Given
-        val expected = seen(INNATE_SORCERY)
-
-        // When
-        val actual = seen(shipped<FeatureEntry>("srd52:feature/innate-sorcery"))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `rage changes the barbarian for ten minutes with a bonus action for a use that rests give back`() {
-        // Given
-        val expected = seen(RAGE)
-
-        // When
-        val actual = seen(shipped<FeatureEntry>("srd52:feature/rage"))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `second-story work climbs at its speed and jumps by dexterity`() {
-        // Given
-        val expected = seen(SECOND_STORY_WORK)
-
-        // When
-        val actual = seen(shipped<FeatureEntry>("srd52:feature/second-story-work"))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `arcane recovery brings back slots up to half the wizard level for a use`() {
-        // Given
-        val expected = seen(ARCANE_RECOVERY)
-
-        // When
-        val actual = seen(shipped<FeatureEntry>("srd52:feature/arcane-recovery"))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `potent cantrip deals half on a missed cantrip`() {
-        // Given
-        val expected = seen(POTENT_CANTRIP)
-
-        // When
-        val actual = seen(shipped<FeatureEntry>("srd52:feature/potent-cantrip"))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `divine order offers protector and thaumaturge`() {
-        // Given
-        val expected = seen(DIVINE_ORDER)
-
-        // When
-        val actual = seen(shipped<FeatureEntry>("srd52:feature/divine-order"))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `disciple of life heals two more and the slot's level`() {
-        // Given
-        val expected = seen(DISCIPLE_OF_LIFE)
-
-        // When
-        val actual = seen(shipped<FeatureEntry>("srd52:feature/disciple-of-life"))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `preserve life shares out five times the cleric level among bloodied allies`() {
-        // Given
-        val expected = seen(PRESERVE_LIFE)
-
-        // When
-        val actual = seen(shipped<FeatureEntry>("srd52:feature/preserve-life"))
+        val actual = rows.mapValues { (_, row) -> seen(shipped<FeatureEntry>(row.first)) }
 
         // Then
         assertEquals(expected, actual)
@@ -256,18 +95,6 @@ class FeaturesTest {
 
         // When
         val actual = listOf(shipped<FeatureEntry>("srd52:feature/life-domain-spells").spells.getValue(Level.of(3)).map { it.toString() })
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `magic initiate's feature does nothing the rules play, as they are tested with`() {
-        // Given
-        val expected = MAGIC_INITIATE_CLERIC.grant?.let(::seen)
-
-        // When
-        val actual = seen(shipped<FeatureEntry>("srd52:feature/magic-initiate"))
 
         // Then
         assertEquals(expected, actual)

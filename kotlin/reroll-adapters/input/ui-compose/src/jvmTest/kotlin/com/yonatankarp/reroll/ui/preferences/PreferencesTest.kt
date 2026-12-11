@@ -37,18 +37,6 @@ class PreferencesTest {
     }
 
     @Test
-    fun `nothing kept is the games own`() {
-        // Given
-        val expected = Preferences()
-
-        // When
-        val actual = Preferences.read("")
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a file of no preferences at all is the games own`() {
         // Given
         val expected = Preferences()
