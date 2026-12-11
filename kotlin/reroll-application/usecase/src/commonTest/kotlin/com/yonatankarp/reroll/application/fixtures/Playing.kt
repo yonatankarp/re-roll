@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.play.Table
 import com.yonatankarp.reroll.application.port.output.ContentSource
 import com.yonatankarp.reroll.application.port.output.Opened
+import com.yonatankarp.reroll.application.port.output.PluginStamp
 import com.yonatankarp.reroll.application.port.output.SystemView
 import com.yonatankarp.reroll.application.usecase.AnswerDecisionService
 import com.yonatankarp.reroll.application.usecase.BoundTable
@@ -32,8 +33,12 @@ internal val HALL = PluginId.of("echoing-hall")
 /** Saves of runs under d6, kept in memory. */
 internal typealias D6Saves = KeptSaves<D6State, D6Frame, ChooseCost, GainLuck, LuckChanged>
 
-/** The lighthouse set out under d6, its runs saved in [saves] and shown through the chronicle. */
-internal fun theLighthouse(saves: D6Saves = D6Saves()) = BoundTable(LIGHTHOUSE, Game(D6System, lighthouse), saves, Chronicle, NOTHING_SHOWN)
+/**
+ * The lighthouse set out under d6 with [plugins], none unless given, its runs saved in [saves] and shown through the
+ * chronicle.
+ */
+internal fun theLighthouse(saves: D6Saves = D6Saves(), plugins: List<PluginStamp> = emptyList()) =
+    BoundTable(LIGHTHOUSE, Game(D6System, lighthouse), saves, Chronicle, NOTHING_SHOWN, plugins)
 
 /**
  * The goblin ambush set out under d6, its runs saved in [saves] and shown through [view], the chronicle unless given,

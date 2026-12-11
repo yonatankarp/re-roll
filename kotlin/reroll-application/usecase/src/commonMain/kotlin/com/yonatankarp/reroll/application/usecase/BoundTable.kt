@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.play.Table
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Roll
+import com.yonatankarp.reroll.application.port.output.PluginStamp
 import com.yonatankarp.reroll.application.port.output.Presentation
 import com.yonatankarp.reroll.application.port.output.SaveFormat
 import com.yonatankarp.reroll.application.port.output.SystemView
@@ -39,7 +40,8 @@ import com.yonatankarp.reroll.story.adventure.Adventure
  * on is. Its runs are saved in [saves] and shown through the system's [view], its scenes with the titles and
  * paintings of its [presentation]. The start is logged with the settings as chosen, so playing it again chooses them
  * again. Its [tactics] are the system the game is played under, asked what it would answer; a table set out from a
- * game alone has none and suggests nothing.
+ * game alone has none and suggests nothing. Its [plugins] are those it is played with, recorded in each save made at it,
+ * and held against those a save records when it is loaded.
  */
 class BoundTable<
     S : SystemState,
@@ -57,6 +59,7 @@ class BoundTable<
     internal val view: SystemView<S, F, R, V>,
     internal val presentation: Presentation,
     internal val tactics: GameSystem<S, C, N, F, E, P, V, R>?,
+    internal val plugins: List<PluginStamp>,
 ) : Table {
     constructor(
         adventure: PluginId,
@@ -64,7 +67,8 @@ class BoundTable<
         saves: SaveFormat<S, F, R, E, V>,
         view: SystemView<S, F, R, V>,
         presentation: Presentation,
-    ) : this(adventure, game, saves, view, presentation, null)
+        plugins: List<PluginStamp> = emptyList(),
+    ) : this(adventure, game, saves, view, presentation, null, plugins.toList())
 
     /** The table of [played] under [system], whose tactics it asks of the decisions the system waits on. */
     constructor(
@@ -74,7 +78,8 @@ class BoundTable<
         saves: SaveFormat<S, F, R, E, V>,
         view: SystemView<S, F, R, V>,
         presentation: Presentation,
-    ) : this(adventure, Game(system, played), saves, view, presentation, system)
+        plugins: List<PluginStamp> = emptyList(),
+    ) : this(adventure, Game(system, played), saves, view, presentation, system, plugins.toList())
 
     override val settings: List<SystemSetting> get() = game.settings
 
@@ -87,21 +92,28 @@ class BoundTable<
 
     /**
      * A save of another adventure is refused without being taken up, since its log is of scenes this one need not
-     * have. A run taken up again has told nothing yet.
+     * have, and so is one played with a plugin this table is not played with, for the first such plugin it records.
+     * A plugin whose fingerprint differs from the one recorded is told, and the run is taken up under it as it is
+     * now. A run taken up again has told nothing yet.
      */
     override fun load(text: SavedText): Loaded {
-        val save = when (val read = saves.read(text)) {
-            is SaveFormat.Read.Saved -> read.save
+        val read = when (val read = saves.read(text)) {
+            is SaveFormat.Read.Saved -> read
             is SaveFormat.Read.Unreadable -> return Loaded.Refused(listOf(Loaded.Finding.Unreadable(read.flaw)))
         }
+        val save = read.save
         if (save.header.adventure != adventure) {
             return Loaded.Refused(listOf(Loaded.Finding.AnotherAdventure(save.header.adventure, adventure)))
         }
+        val now = plugins.associate { it.plugin to it.fingerprint }
+        read.plugins.firstOrNull { it.plugin !in now }?.let { return Loaded.Refused(listOf(Loaded.Finding.MissingPlugin(it.plugin))) }
+        val changed = read.plugins.filter { now[it.plugin] != it.fingerprint }.map { Loaded.Changed(it.plugin) }.distinct()
         return when (val resumption = game.resume(save)) {
             is Resumption.Resumed -> Loaded.Playing(
                 BoundSession(
                     this, save.header.seed, save.log, resumption.state, game.pending(resumption.state), emptyList(),
                 ),
+                changed,
             )
             is Resumption.Refused -> Loaded.Refused(resumption.findings.map(Loaded.Finding::Unresumable))
         }

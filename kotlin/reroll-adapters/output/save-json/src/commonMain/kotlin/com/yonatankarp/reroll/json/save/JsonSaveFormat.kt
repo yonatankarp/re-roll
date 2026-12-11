@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.json.save
 
 import com.yonatankarp.reroll.application.port.input.play.SaveFlaw
 import com.yonatankarp.reroll.application.port.input.play.SavedText
+import com.yonatankarp.reroll.application.port.output.PluginStamp
 import com.yonatankarp.reroll.application.port.output.SaveFormat
 import com.yonatankarp.reroll.kernel.decision.Resume
 import com.yonatankarp.reroll.kernel.event.SystemEvent
@@ -29,8 +30,8 @@ class JsonSaveFormat<S : SystemState, F : SystemFrame, R : Resume<F>, E : System
 ) : SaveFormat<S, F, R, E, V> {
     private val saves = StoredSaves(system)
 
-    override fun write(save: Save<S, F, R, E, V>): SavedText =
-        SavedText(JsonObject(mapOf(FORMAT_VERSION to JsonPrimitive(VERSION)) + JsonValues.write(saves.write(save))).toString())
+    override fun write(save: Save<S, F, R, E, V>, plugins: List<PluginStamp>): SavedText =
+        SavedText(JsonObject(mapOf(FORMAT_VERSION to JsonPrimitive(VERSION)) + JsonValues.write(saves.write(save, plugins))).toString())
 
     override fun read(text: SavedText): SaveFormat.Read<S, F, R, E, V> {
         val json = try {

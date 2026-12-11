@@ -66,6 +66,7 @@ class LoadedTest {
             "The save answers a decision its run was not waiting on",
             "The save is damaged: what it holds cannot happen under the rules and the adventure as they are",
             "The save leaves its run before it settled",
+            "This save needs the plugin \"lanterns\", which isn't loaded",
         )
 
         // When
@@ -79,7 +80,20 @@ class LoadedTest {
             Loaded.Finding.Unresumable(Resumption.Finding.AnsweredUnasked),
             Loaded.Finding.Unresumable(Resumption.Finding.Damaged),
             Loaded.Finding.Unresumable(Resumption.Finding.Unsettled),
+            Loaded.Finding.MissingPlugin(PluginId.of("lanterns")),
         ).map { it.said }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a plugin changed since a save is told in plain words naming it`() {
+        // Given
+        val expected = "\"lighthouse\" has changed since this game was saved, so some of it may play differently now."
+
+        // When
+        val actual = Loaded.Changed(LIGHTHOUSE).said
 
         // Then
         assertEquals(expected, actual)

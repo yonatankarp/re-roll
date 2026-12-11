@@ -1494,8 +1494,8 @@ run.turn -> kernel.actor, kernel.check, kernel.decision, kernel.dice, kernel.enc
             kernel.system, run.start, run.state, story.frame, story.scene, story.state
 save.record -> application.port.input.play
 save.run -> application.port.input.play, application.port.output, kernel.actor, kernel.check, kernel.decision,
-            kernel.dice, kernel.encounter, kernel.event, kernel.frame, kernel.plugin, kernel.system, run.log, run.start,
-            run.state, run.turn, save.record, save.system, story.frame, story.scene, story.state
+            kernel.dice, kernel.encounter, kernel.event, kernel.frame, kernel.plugin, kernel.system, kernel.version,
+            run.log, run.start, run.state, run.turn, save.record, save.system, story.frame, story.scene, story.state
 save.system -> kernel.decision, kernel.event, kernel.frame, kernel.plugin, kernel.system, save.record
 story.adventure -> kernel.check, kernel.content, kernel.encounter, kernel.system, story.finding, story.party,
                    story.scene, story.state
@@ -2498,6 +2498,7 @@ classDiagram
         ~game: Game#lt;S, C, N, F, E, P, V, R#gt;
         ~lines(tellings: List#lt;Telling#lt;S, V#gt;#gt;) List#lt;Line#gt;
         +load(text: SavedText) Loaded
+        ~plugins: List#lt;PluginStamp#gt;
         ~presentation: Presentation
         ~rolls(tellings: List#lt;Telling#lt;S, V#gt;#gt;) List#lt;Roll#gt;
         ~saves: SaveFormat#lt;S, F, R, E, V#gt;
@@ -2550,6 +2551,11 @@ classDiagram
     class `Loaded` {
         <<sealed interface>>
     }
+    class `Loaded.Changed` {
+        <<data>>
+        +plugin: PluginId
+        +said: String
+    }
     class `Loaded.Finding` {
         <<sealed interface>>
         +said: String
@@ -2559,6 +2565,11 @@ classDiagram
         +playing: PluginId
         +said: String
         +saved: PluginId
+    }
+    class `Loaded.Finding.MissingPlugin` {
+        <<data>>
+        +plugin: PluginId
+        +said: String
     }
     class `Loaded.Finding.Unreadable` {
         <<data>>
@@ -2571,6 +2582,7 @@ classDiagram
         +said: String
     }
     class `Loaded.Playing` {
+        +changed: List#lt;Loaded.Changed#gt;
         +session: Session
     }
     class `Loaded.Refused` {
@@ -2623,6 +2635,7 @@ classDiagram
         +said: String
     }
     class `Restored.Playing` {
+        +changed: List#lt;Loaded.Changed#gt;
         +session: Session
     }
     class `Restored.Refused` {
@@ -2634,13 +2647,14 @@ classDiagram
     class `SaveFormat`~S : SystemState, F : SystemFrame, R : Resume#lt;F#gt;, E : SystemEffect, V : SystemEvent~ {
         <<interface>>
         +read(text: SavedText)* SaveFormat.Read#lt;S, F, R, E, V#gt;
-        +write(save: Save#lt;S, F, R, E, V#gt;)* SavedText
+        +write(save: Save#lt;S, F, R, E, V#gt;, plugins: List#lt;PluginStamp#gt;)* SavedText
     }
     class `SaveFormat.Read`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect, out V : SystemEvent~ {
         <<sealed interface>>
     }
     class `SaveFormat.Read.Saved`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect, out V : SystemEvent~ {
         <<data>>
+        +plugins: List#lt;PluginStamp#gt;
         +save: Save#lt;S, F, R, E, V#gt;
     }
     class `SaveFormat.Read.Unreadable` {
@@ -2838,6 +2852,7 @@ classDiagram
     `ListAdventures` <|.. `ListAdventuresService`
     `LoadRun` <|.. `LoadRunService`
     `Loaded.Finding` <|.. `Loaded.Finding.AnotherAdventure`
+    `Loaded.Finding` <|.. `Loaded.Finding.MissingPlugin`
     `Loaded.Finding` <|.. `Loaded.Finding.Unreadable`
     `Loaded.Finding` <|.. `Loaded.Finding.Unresumable`
     `Loaded` <|.. `Loaded.Playing`
@@ -2878,10 +2893,12 @@ classDiagram
     `ListAdventuresService` --> `ContentSource` : content
     `LoadRunService` --> `ContentSource` : content
     `LoadRunService` --> `SaveStore` : saves
+    `Loaded.Playing` --> `Loaded.Changed` : changed
     `Loaded.Playing` --> `Session` : session
     `Loaded.Refused` --> `Loaded.Finding` : findings
     `Opened.Ready` --> `Table` : table
     `Replayed.Again` --> `Session` : session
+    `Restored.Playing` --> `Loaded.Changed` : changed
     `Restored.Playing` --> `Session` : session
     `Restored.Refused` --> `Loaded.Finding` : findings
     `SaveRunService` --> `SaveStore` : saves
@@ -2969,7 +2986,7 @@ classDiagram
     }
     class `JsonSaveFormat`~S : SystemState, F : SystemFrame, R : Resume#lt;F#gt;, E : SystemEffect, V : SystemEvent~ {
         +read(text: SavedText) SaveFormat.Read#lt;S, F, R, E, V#gt;
-        +write(save: Save#lt;S, F, R, E, V#gt;) SavedText
+        +write(save: Save#lt;S, F, R, E, V#gt;, plugins: List#lt;PluginStamp#gt;) SavedText
     }
     class `Kinded` {
         <<data>>
@@ -3015,13 +3032,14 @@ classDiagram
     class `SaveFormat`~S : SystemState, F : SystemFrame, R : Resume#lt;F#gt;, E : SystemEffect, V : SystemEvent~ {
         <<interface>>
         +read(text: SavedText)* SaveFormat.Read#lt;S, F, R, E, V#gt;
-        +write(save: Save#lt;S, F, R, E, V#gt;)* SavedText
+        +write(save: Save#lt;S, F, R, E, V#gt;, plugins: List#lt;PluginStamp#gt;)* SavedText
     }
     class `SaveFormat.Read`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect, out V : SystemEvent~ {
         <<sealed interface>>
     }
     class `SaveFormat.Read.Saved`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect, out V : SystemEvent~ {
         <<data>>
+        +plugins: List#lt;PluginStamp#gt;
         +save: Save#lt;S, F, R, E, V#gt;
     }
     class `SaveFormat.Read.Unreadable` {
@@ -3113,7 +3131,7 @@ classDiagram
     }
     class `StoredSaves`~S : SystemState, F : SystemFrame, R : Resume#lt;F#gt;, E : SystemEffect, V : SystemEvent~ {
         +read(record: Stored.Record) SaveFormat.Read#lt;S, F, R, E, V#gt;
-        +write(save: Save#lt;S, F, R, E, V#gt;) Stored.Record
+        +write(save: Save#lt;S, F, R, E, V#gt;, plugins: List#lt;PluginStamp#gt;) Stored.Record
     }
     class `SystemRecords`~S : SystemState, F : SystemFrame, R : Resume#lt;F#gt;, E : SystemEffect, V : SystemEvent~ {
         <<interface>>
