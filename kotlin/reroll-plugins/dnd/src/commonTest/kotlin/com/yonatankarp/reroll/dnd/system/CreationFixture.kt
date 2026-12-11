@@ -30,6 +30,7 @@ import com.yonatankarp.reroll.dnd.feature.featureId
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.dice.SeededDice
 import com.yonatankarp.reroll.kernel.system.RunSetup
@@ -168,12 +169,14 @@ val EVERY_SRD_SPECIES = listOf(DRAGONBORN, DWARF, ELF, GNOME, GOLIATH, HALFLING,
 
 /**
  * The content with what companions are made from, alongside the SRD's pregens: [classes], [species] and [backgrounds],
- * the SRD's four unless the test says otherwise, and its weapons and armour.
+ * the SRD's four unless the test says otherwise, its weapons and armour, and [items], the SRD's gear and tools unless
+ * the test says otherwise.
  */
 fun aRulebookWithCompanions(
     classes: List<CharacterClass> = listOf(CLERIC, FIGHTER, ROGUE, WIZARD),
     species: List<Species> = listOf(HALFLING, ORC),
     backgrounds: List<Background> = listOf(ACOLYTE, CRIMINAL, SAGE, SOLDIER),
+    items: Map<ContentId, Item> = SRD_PRICES,
 ): Rulebook = when (
     val result = Rulebook.of(
         listOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD),
@@ -181,7 +184,7 @@ fun aRulebookWithCompanions(
         EVERY_SRD_WEAPON,
         SRD_SHIELDS,
         SRD_MONSTERS,
-        SRD_PRICES,
+        items,
         classes = classes,
         species = species,
         backgrounds = backgrounds,

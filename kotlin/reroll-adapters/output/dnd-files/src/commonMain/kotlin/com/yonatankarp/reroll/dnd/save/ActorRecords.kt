@@ -13,7 +13,7 @@ import com.yonatankarp.reroll.save.record.Stored
 
 /**
  * A creature in the run as a save holds it: everything the state keeps of it, the character it plays written by
- * [builds], and the monster it is by its id, which the [rulebook] must hold.
+ * [builds], and the monster it is and the items it carries by their ids, which the [rulebook] must hold.
  */
 internal class ActorRecords(private val builds: BuildRecords, private val rulebook: Rulebook) {
     fun write(actor: Actor): Stored.Record = fieldsOf(
@@ -53,18 +53,21 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
         fields.record("budget") { Actor.Budget(it.truth("action"), it.truth("bonusAction"), it.truth("reaction")) },
         fields.list("usedThisTurn", Item.record { it.turnMark() }),
         fields.spent("spent"),
-        fields.record("inventory") { Actor.Inventory(it.list("items", Item.value(ContentId::parse)), it.list("stowed", Item.value(ContentId::parse))) },
+        fields.record("inventory") { Actor.Inventory(it.list("items", Item.value(::item)), it.list("stowed", Item.value(::item))) },
         fields.recordOrNull("build", builds::read),
         fields.truth("heroicInspiration"),
         fields.valueOrNull("monster") { text -> ContentId.parse(text)?.let(Monster::Id)?.takeIf { rulebook.monster(it) != null } },
         fields.valueOrNull("concentratingOn", ::storedSource),
         fields.valueOrNull("pregen", ::pregen),
-        fields.listOrNull("attuned", Item.value(ContentId::parse)).orEmpty(),
+        fields.listOrNull("attuned", Item.value(::item)).orEmpty(),
         fields.valueOrNull("name", ::name),
     )
 
     /** A name [text] gives, which is never blank. */
     fun name(text: String): String? = text.takeIf(String::isNotBlank)
+
+    /** The item [text] names, which the rulebook must hold: the rules name each item a creature carries. */
+    fun item(text: String): ContentId? = ContentId.parse(text)?.takeIf { rulebook.item(it) != null }
 
     /** The pregen [text] names, which the rulebook must hold. */
     fun pregen(text: String): Pregen.Id? =
