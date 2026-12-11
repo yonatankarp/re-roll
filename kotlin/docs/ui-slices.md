@@ -2934,9 +2934,10 @@ touched. What it now has, and what it owes:
   with books present leaves them out); every root written read in its order, a missing one in the middle holding
   nothing. Planted: the variable ignored (2 fail), the default appended to the roots written (1), `books` left out of
   the default (1), only the first root written read (1), the roots written sorted (1, once the order test wrote them
-  unsorted). `DndBotRootsTest` (`reroll-app/headless`, 3, through `dndBot`, the bot's `main` without the process's
+  unsorted). `DndBotRootsTest` (`reroll-app/headless`, 4, through `dndBot`, the bot's `main` without the process's
   environment): books linked from outside are told and the run exits 1; no books tells nothing and passes; roots
-  written that leave the linked books out tell nothing and pass. Planted: the link left untold (1 fails), told but
+  written that leave the linked books out tell nothing and pass; a storage that is no folder (a `reroll.content` naming
+  none) tells nothing rather than throwing. Planted: the throw (1 fails), the link left untold (1 fails), told but
   passing (1), a missing root told (1), the roots written ignored (1). `CommandLineReportTest`'s refusal case now
   expects each issue after the adventure's id, one issue of another plugin among them. `BooksOnTheShelfTest` (`reroll-app/desktop`, 1): `shippedAdventures` lists a made-up adventure under
   `books` after one under `plugins`; planted, the desktop's roots back to `plugins` alone, it fails.

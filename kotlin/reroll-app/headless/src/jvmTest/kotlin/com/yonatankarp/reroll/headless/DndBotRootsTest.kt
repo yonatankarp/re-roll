@@ -1,7 +1,9 @@
 package com.yonatankarp.reroll.headless
 
 import com.yonatankarp.reroll.installed.BOOKS
+import com.yonatankarp.reroll.installed.CONTENT_ROOTS
 import com.yonatankarp.reroll.installed.DND_PLUGINS
+import com.yonatankarp.reroll.installed.rootsOutside
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
@@ -33,6 +35,19 @@ class DndBotRootsTest {
 
         // When
         val actual = storage.botRun(written = null)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a storage that is no folder tells nothing of its roots`() {
+        // Given
+        val storage = Files.createTempDirectory("storage").toRealPath().resolve("nowhere")
+        val expected = emptyList<String>()
+
+        // When
+        val actual = rootsOutside(storage, CONTENT_ROOTS)
 
         // Then
         assertEquals(expected, actual)
