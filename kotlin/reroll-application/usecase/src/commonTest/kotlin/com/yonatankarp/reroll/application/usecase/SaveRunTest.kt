@@ -28,6 +28,31 @@ class SaveRunTest {
     }
 
     @Test
+    fun `a name ending as the games autosaves do is not kept and nothing is written`() {
+        // Given
+        val expected = Saved.NotKept("A save's name cannot end in -autosave, as the game's own autosaves do") to emptySet<SaveName>()
+
+        // When
+        val actual = SaveRunService(keeping.chest)(pastTheDoor, "bot-3-autosave") to keeping.chest.names
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a name holding autosave elsewhere than at its end is kept`() {
+        // Given
+        val expected = setOf(SaveName(HAUNTED_HOUSE, "autosave-by-the-door"), SaveName(HAUNTED_HOUSE, "autosave"))
+
+        // When
+        listOf("autosave-by-the-door", "autosave").forEach { SaveRunService(keeping.chest)(pastTheDoor, it) }
+        val actual = keeping.chest.names
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `saving a run keeps it once`() {
         // Given
         val expected = 1
