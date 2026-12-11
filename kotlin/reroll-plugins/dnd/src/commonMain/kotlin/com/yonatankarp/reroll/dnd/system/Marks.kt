@@ -21,7 +21,7 @@ private val Modifier.mark: Modifier.Marked?
         is Modifier.AdvantageOnSavesWith, is Modifier.AdvantageOnSpellAttacksOf, is Modifier.SpellSaveDcBonusFor,
         Modifier.NoSpells, Modifier.NoHealing, Modifier.OpenToTheNextAttack, Modifier.AdvantageOnChecks,
         Modifier.AdvantageOnItsNextAttack, Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove,
-        Modifier.NoOpportunityAttacks,
+        Modifier.NoOpportunityAttacks, Modifier.Halted,
         -> null
     }
 

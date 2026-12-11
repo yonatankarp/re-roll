@@ -136,6 +136,19 @@ class EffectLinesTest {
     }
 
     @Test
+    fun `a goblin halted by a command is told as halted`() {
+        // Given
+        val event = effectOnTheGoblin("spell:srd52:spell/command", ActiveEffect.What.Changes(Modifier.Halted))
+        val expected = "Goblin Warrior 1 is halted."
+
+        // When
+        val actual = told(event)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a goblin knocked prone is told by its condition`() {
         // Given
         val event = effectOnTheGoblin("tactic:shove", ActiveEffect.What.Has(Condition.Prone))
@@ -231,6 +244,19 @@ class EffectLinesTest {
         // Given
         val event = DndEvent.EffectEnded(ActorId.PLAYER, ActiveEffect.Source.of("spell:srd52:spell/bless"), ActorId.PLAYER)
         val expected = "Bless ends on Hollis Brand."
+
+        // When
+        val actual = told(event)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a command's halt ending is told as the goblin no longer halted`() {
+        // Given
+        val event = DndEvent.HaltEnded(ROADSIDE_GOBLIN_1, ActorId.PLAYER)
+        val expected = "Goblin Warrior 1 is no longer halted."
 
         // When
         val actual = told(event)

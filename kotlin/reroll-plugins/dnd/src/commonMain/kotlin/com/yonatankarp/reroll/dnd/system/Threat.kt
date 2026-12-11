@@ -74,7 +74,7 @@ private fun castDamage(caster: Actor, spell: Spell, foes: List<Actor>, rulebook:
                 val onSuccess = caster.savedDamageOf(spell)
                 foes.sumOf { likelySaveDamage(caster, it, resolves.ability, damage, onSuccess, rulebook, reckoning, spell.id) } / foes.size
             }
-            is Spell.Resolution.Save.OnFail.Afflicts -> 0.0
+            is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded -> 0.0
         }
         is Spell.Resolution.Automatic -> {
             val damage = resolves.damage

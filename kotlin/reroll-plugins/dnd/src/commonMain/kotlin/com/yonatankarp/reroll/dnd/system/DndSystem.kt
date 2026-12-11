@@ -234,6 +234,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.Dart -> SystemResult(events = state.dartStruck(frame, rulebook, dice))
         is DndFrame.AimingArea -> SystemResult(next = listOf(Next.Ask(state.aimToChoose(frame, rulebook))))
         is DndFrame.CastInArea -> SystemResult(events = state.castInArea(frame, rulebook, dice), next = doneActing(frame.actor))
+        is DndFrame.GiveCommand -> SystemResult(events = state.commanded(frame))
         DndFrame.ChooseSomethingElse -> SystemResult()
         is DndFrame.ConcentrationSave -> SystemResult(events = state.concentrationSaved(frame, rulebook, dice))
         is DndFrame.Move -> {
@@ -419,6 +420,7 @@ class DndSystem(private val rulebook: Rulebook) :
             is InitiativeSwap -> asked.options.first().id
             is PickTargets -> state.pickPolicy(asked, rulebook)
             is AimArea -> state.aimPolicy(asked, rulebook)
+            is ChooseCommand -> asked.options.first().id
             is GearChoice -> gearPolicy(asked, state, rulebook)
             is ShopChoice -> ShopChoice.LEAVE.id
             is ShortRestChoice -> shortRestPolicy(asked, state, rulebook)
@@ -428,7 +430,8 @@ class DndSystem(private val rulebook: Rulebook) :
 
     /**
      * The policy's answer to [decision] where it plays well enough to stand in for the player, as a bot that plays
-     * sensibly asks it to: the turns and moves of a fight, where an attack goes, a missed attack, swapping Initiative, the hero's sheet,
+     * sensibly asks it to: the turns and moves of a fight, where an attack goes, the command a spell gives (the first
+     * offered), a missed attack, swapping Initiative, the hero's sheet,
      * going up a level, the gear after a find and a Short Rest. None for the choice of character, which the policy
      * never makes, nor a shop, where it would only ever leave: those stay the player's.
      */
@@ -438,8 +441,8 @@ class DndSystem(private val rulebook: Rulebook) :
     /** Whether [decision] is one the policy answers when asked for its tactics. */
     internal fun isTactical(decision: Decision<DndFrame, DndResume>): Boolean = when (decision.resume) {
         is ChooseCharacter, is ShopChoice -> false
-        is MakeHero, is TurnOf, is MoveTo, is MissedAttack, is InitiativeSwap, is PickTargets, is AimArea, is GearChoice, is ShortRestChoice,
-        is LevelChoice,
+        is MakeHero, is TurnOf, is MoveTo, is MissedAttack, is InitiativeSwap, is PickTargets, is AimArea, is ChooseCommand, is GearChoice,
+        is ShortRestChoice, is LevelChoice,
         -> true
     }
 
@@ -473,8 +476,8 @@ class DndSystem(private val rulebook: Rulebook) :
         } else {
             emptyList()
         }
-        // An Incapacitated creature can only end its turn.
-        val choices = if (actor.isIncapacitated) {
+        // An Incapacitated or halted creature can only end its turn.
+        val choices = if (actor.isIncapacitated || actor.isHalted) {
             emptyList()
         } else {
             val attacks = actor.attacks(state, rulebook)
@@ -520,9 +523,14 @@ class DndSystem(private val rulebook: Rulebook) :
     /** The part of its turn [actor] spends on an action. */
     private fun spentAction(actor: ActorId) = Occurrence.Own(DndEvent.BudgetSpent(actor, Actor.Budget.Part.Action))
 
-    /** A spell [cast] by [actor]: what it does now, its darts one by one, and then what follows any action. */
-    private fun casting(cast: SpellCast, actor: ActorId) =
-        SystemResult(events = cast.events, next = cast.darts.map { Next.Run(it) } + doneActing(actor))
+    /**
+     * A spell [cast] by [actor]: what it does now, its darts one by one, the commands it picks, and then what follows
+     * any action.
+     */
+    private fun casting(cast: SpellCast, actor: ActorId) = SystemResult(
+        events = cast.events,
+        next = cast.darts.map { Next.Run(it) } + cast.commands.map { Next.Ask(it) } + doneActing(actor),
+    )
 
     /** What follows [actor] doing what it chose with its action: whether the fight is over, then what is left to do. */
     private fun doneActing(actor: ActorId) =
@@ -634,12 +642,12 @@ class DndSystem(private val rulebook: Rulebook) :
     }
 
     /**
-     * The rest of a turn's end: the saves its creature makes again, then the turn passes on, and a fight with nothing
-     * done for long enough ends in a stand-off.
+     * The rest of a turn's end: the saves its creature makes again, the halts that end with it, then the turn passes
+     * on, and a fight with nothing done for long enough ends in a stand-off.
      */
     private fun finishTurn(state: DndState, dice: Dice): Result {
         val combat = state.combat ?: return SystemResult()
-        val saved = state.savedAgain(state.actors.getValue(combat.current), rulebook, dice).map { Occurrence.Own(it) }
+        val saved = (state.savedAgain(state.actors.getValue(combat.current), rulebook, dice) + state.haltsEnding()).map { Occurrence.Own(it) }
         val passed = Occurrence.Own(DndEvent.TurnAdvanced)
         val calm = state.apply(DndEvent.TurnAdvanced).combat?.calmRounds ?: 0
         if (calm < STAND_OFF_ROUNDS) return SystemResult(saved + passed)

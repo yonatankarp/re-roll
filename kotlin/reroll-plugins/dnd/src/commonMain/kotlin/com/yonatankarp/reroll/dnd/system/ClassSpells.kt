@@ -29,7 +29,7 @@ private val Modifier.favouredClass: CharacterClass.Id?
         is Modifier.DamageAtTurnEnd, is Modifier.Resists, is Modifier.Marked, is Modifier.DamageBonus, is Modifier.AdvantageOnChecksWith,
         is Modifier.AdvantageOnSavesWith, is Modifier.SpellSaveDcBonusFor, Modifier.NoSpells, Modifier.NoHealing,
         Modifier.OpenToTheNextAttack, Modifier.AdvantageOnChecks, Modifier.AdvantageOnItsNextAttack,
-        Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove, Modifier.NoOpportunityAttacks,
+        Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove, Modifier.Halted, Modifier.NoOpportunityAttacks,
         -> null
     }
 
@@ -41,6 +41,6 @@ private val Modifier.raisedDc: Modifier.SpellSaveDcBonusFor?
         is Modifier.DamageAtTurnEnd, is Modifier.Resists, is Modifier.Marked, is Modifier.DamageBonus, is Modifier.AdvantageOnChecksWith,
         is Modifier.AdvantageOnSavesWith, is Modifier.AdvantageOnSpellAttacksOf, Modifier.NoSpells, Modifier.NoHealing,
         Modifier.OpenToTheNextAttack, Modifier.AdvantageOnChecks, Modifier.AdvantageOnItsNextAttack,
-        Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove, Modifier.NoOpportunityAttacks,
+        Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove, Modifier.Halted, Modifier.NoOpportunityAttacks,
         -> null
     }

@@ -152,6 +152,10 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
                             val saved = target.saveChance(resolves.ability, actor.spellSaveDc(spell.id, rulebook), rulebook)
                             (1 - saved) * afflictedWorth(target, failed, saved)
                         }
+                        is Spell.Resolution.Save.OnFail.Commanded -> {
+                            val saved = target.saveChance(resolves.ability, actor.spellSaveDc(spell.id, rulebook), rulebook)
+                            (1 - saved) * commandWorth(actor, target, spell.id, failed.commands.first())
+                        }
                     }
                 }
                 TurnChoice.Cast.Aim.Area -> areaWorth(actor, cast.spell)
@@ -200,6 +204,25 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         val rounds = if (afflicts.endsOnDamage) 1.0 else minOf(horizon, 1 / maxOf(QUARTER, saved))
         return afflicts.conditions.filterNot(foe::has).sumOf { condition ->
             hampering(condition) * maxOf(threat(foe), QUARTER * meanFoeThreat) * (minOf(rounds, horizon) / horizon)
+        }
+    }
+
+    /**
+     * What [command], from [actor]'s [spell], takes from [foe]: halting, most of its round ([HALTED]) for the one turn
+     * it lasts of the fight's likely rounds, nothing where the actor's same spell already holds it; grovelling, that and
+     * Prone's share ([PRONE]) of its round or a quarter of an average foe's for half a round, nothing on a foe already
+     * Prone.
+     */
+    private fun commandWorth(actor: Actor, foe: Actor, spell: Spell.Id, command: Spell.Resolution.Save.OnFail.Commanded.Command): Double {
+        val source = ActiveEffect.Source.of(KnownAction.Id.Cast(spell).key)
+        val held = foe.effects.any { it.source == source && it.caster == actor.id }
+        val halted = if (held) 0.0 else HALTED * threat(foe) * (minOf(1.0, horizon) / horizon)
+        return when (command) {
+            Spell.Resolution.Save.OnFail.Commanded.Command.Halt -> halted
+            Spell.Resolution.Save.OnFail.Commanded.Command.Grovel -> {
+                val prone = if (foe.has(Condition.Prone)) 0.0 else PRONE * maxOf(threat(foe), QUARTER * meanFoeThreat) * (minOf(HALF, horizon) / horizon)
+                prone + halted
+            }
         }
     }
 
@@ -469,6 +492,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         const val BLESSED = 0.12
 const val MARKED = 0.6
         const val INCAPACITATED = 0.9
+        const val HALTED = 0.9
         const val PARALYZED = 1.2
         const val RESTRAINED = 0.45
         const val BLINDED = 0.4

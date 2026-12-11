@@ -39,6 +39,6 @@ private val Modifier.addedDamage: Modifier.DamageBonus?
         is Modifier.DamageAtTurnEnd, is Modifier.Resists, is Modifier.Marked, is Modifier.AdvantageOnChecksWith,
         is Modifier.AdvantageOnSavesWith, Modifier.NoSpells, is Modifier.AdvantageOnSpellAttacksOf, is Modifier.SpellSaveDcBonusFor, Modifier.NoHealing, Modifier.OpenToTheNextAttack,
         Modifier.AdvantageOnChecks, Modifier.AdvantageOnItsNextAttack, Modifier.DisadvantageOnItsNextAttack,
-        Modifier.Slowed, Modifier.CannotMove, Modifier.NoOpportunityAttacks,
+        Modifier.Slowed, Modifier.CannotMove, Modifier.Halted, Modifier.NoOpportunityAttacks,
         -> null
     }

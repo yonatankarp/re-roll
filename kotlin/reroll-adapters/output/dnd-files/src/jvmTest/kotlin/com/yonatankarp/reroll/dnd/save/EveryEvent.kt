@@ -131,12 +131,13 @@ val EVERY_EVENT_TOLD_SINCE: List<DndEvent> = listOf(
 )
 
 /**
- * The events added since the first golden save: two creatures trading places in the Initiative order, and a Rage
- * extended.
+ * The events added since the first golden save: two creatures trading places in the Initiative order, a Rage
+ * extended, and a command's halt ended.
  */
 val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     DndEvent.InitiativeSwapped(PLAYER, THE_ROGUE),
     DndEvent.EffectExtended(PLAYER, ActiveEffect.Source.of("feature:srd52:feature/rage:0")),
+    DndEvent.HaltEnded(PLAYER, THE_ROGUE),
 )
 
 /**

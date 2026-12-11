@@ -186,6 +186,14 @@ sealed interface DndFrame : SystemFrame {
     /** [actor] casts its [spell] with its area aimed at [square], with the higher [slot] chosen or else the lowest that will do. */
     data class CastInArea(val actor: ActorId, val spell: Spell.Id, val slot: Spell.Level?, val square: Square) : DndFrame
 
+    /** [caster]'s [spell] gives [target], which failed its save, the [command] picked. */
+    data class GiveCommand(
+        val caster: ActorId,
+        val spell: Spell.Id,
+        val target: ActorId,
+        val command: Spell.Resolution.Save.OnFail.Commanded.Command,
+    ) : DndFrame
+
     /** One dart of [caster]'s [spell] strikes where it is [aimed], dealing the spell's damage. */
     data class Dart(val caster: ActorId, val spell: Spell.Id, val aimed: Aimed) : DndFrame {
         /** Where a dart goes. */

@@ -96,6 +96,7 @@ private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spe
         } else {
             misaimed(darted)
         }
+        is SpellResolved.SaveCommand -> if (oneFoe && !darted) Save(resolved.ability, resolved.commanded) else misaimed(darted)
         is SpellResolved.Automatic -> automaticOf(resolved.gives, cast, oneFoe, level, steps)
     }
 }
@@ -146,7 +147,7 @@ private fun lingers(resolves: Spell.Resolution): Boolean = when (resolves) {
     is Spell.Resolution.Attack -> false
     is Save -> when (resolves.onFail) {
         is Save.OnFail.Afflicts -> true
-        is Save.OnFail.Damages -> false
+        is Save.OnFail.Damages, is Save.OnFail.Commanded -> false
     }
     is Automatic -> resolves.bonuses.isNotEmpty() || resolves.ward is Automatic.Ward.HeldArmorClass || resolves.mark != null
 }

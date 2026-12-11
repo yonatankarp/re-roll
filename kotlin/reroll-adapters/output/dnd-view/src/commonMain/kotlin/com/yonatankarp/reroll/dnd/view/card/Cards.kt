@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
+import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
@@ -34,7 +35,7 @@ internal class Cards(private val names: Names) {
                 is DndFrame.GearAtRest -> null
             }
             is ChooseCharacter, is LevelChoice, is MakeHero, is ShopChoice, is TurnOf, is MissedAttack,
-            is InitiativeSwap, is MoveTo, is PickTargets, is ShortRestChoice, is AimArea,
+            is InitiativeSwap, is ChooseCommand, is MoveTo, is PickTargets, is ShortRestChoice, is AimArea,
             -> null
         }
     }

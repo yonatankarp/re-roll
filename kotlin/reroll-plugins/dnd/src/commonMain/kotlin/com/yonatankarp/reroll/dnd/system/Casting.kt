@@ -139,8 +139,15 @@ internal fun DndState.pickDecision(pick: PickTargets): Decision<DndFrame, DndRes
     )
 }
 
-/** What casting a spell without an attack roll does: what happens now, and the darts still to strike. */
-internal class SpellCast(val events: List<Occurrence<DndEvent>>, val darts: List<DndFrame.Dart>)
+/**
+ * What casting a spell without an attack roll does: what happens now, the darts still to strike, and the commands its
+ * caster is asked to pick for the creatures that failed their saves.
+ */
+internal class SpellCast(
+    val events: List<Occurrence<DndEvent>>,
+    val darts: List<DndFrame.Dart>,
+    val commands: List<Decision<DndFrame, DndResume>> = emptyList(),
+)
 
 /**
  * [caster] casts its [spell], cast without an attack roll, with the [chosen] slot or else the lowest that will do,
@@ -197,6 +204,17 @@ internal fun DndState.cast(
                     emptyList(),
                 )
             }
+            is Spell.Resolution.Save.OnFail.Commanded -> {
+                val dc = Dc.of(casting.spellSaveDc(spell, rulebook))
+                val thrown = chosenTargets().map { target ->
+                    target to actors.getValue(target).rollSave(resolves.ability, dc, rulebook, dice, coverAgainst(casting, actors.getValue(target)))
+                }
+                SpellCast(
+                    paid + thrown.mapNotNull { (_, it) -> it.rolled }.map { Occurrence.Own(it) },
+                    emptyList(),
+                    thrown.filterNot { (_, it) -> it.saved }.map { (target, _) -> commandToChoose(casting.id, spell, target, failed) },
+                )
+            }
         }
         is Automatic -> when (resolves.targets) {
             is Spell.Targets.Darts ->
@@ -219,6 +237,35 @@ internal fun DndState.cast(
             }
         }
     }
+}
+
+/** [caster]'s choice of the command its [spell] gives [target], which failed its save. */
+private fun commandToChoose(
+    caster: ActorId,
+    spell: Spell.Id,
+    target: ActorId,
+    commanded: Spell.Resolution.Save.OnFail.Commanded,
+): Decision<DndFrame, DndResume> {
+    val choice = ChooseCommand(caster, spell, target, commanded.commands)
+    return Decision("dnd5.5e:option:${target.value}", caster, "Which effect on ${target.value}?", choice.options, choice)
+}
+
+/**
+ * What [frame]'s command leaves on its target: halting, it takes no action or Bonus Action and does not move until its
+ * next turn ends; grovelling, it falls Prone first, until it stands, then halts the same way.
+ */
+internal fun DndState.commanded(frame: DndFrame.GiveCommand): List<Occurrence<DndEvent>> {
+    val source = ActiveEffect.Source.of(KnownAction.Id.Cast(frame.spell).key)
+    val halted = ActiveEffect(
+        source, frame.caster, ActiveEffect.What.Changes(Modifier.Halted), ActiveEffect.Lasts.UntilEnded,
+        nextTurnOf(frame.target)?.copy(atItsTurnEnd = true),
+    )
+    val prone = ActiveEffect(source, frame.caster, ActiveEffect.What.Has(Condition.Prone), ActiveEffect.Lasts.UntilEnded)
+    val effects = when (frame.command) {
+        Spell.Resolution.Save.OnFail.Commanded.Command.Halt -> listOf(halted)
+        Spell.Resolution.Save.OnFail.Commanded.Command.Grovel -> listOf(prone, halted)
+    }
+    return effects.map { Occurrence.Own(DndEvent.EffectAdded(frame.target, it)) }
 }
 
 /** What [caster] pays to cast [spell]: the part of its turn the spell spends, the [slot], and its hiding given away. */
@@ -412,7 +459,7 @@ internal fun Actor.areaSpell(id: Spell.Id): AreaSpell {
     val sphere = checkNotNull(save.area) { "$id strikes one foe" }
     return when (val failed = save.onFail) {
         is Spell.Resolution.Save.OnFail.Afflicts -> AreaSpell(spell, save.ability, sphere, failed)
-        is Spell.Resolution.Save.OnFail.Damages -> error("$id deals damage to one foe")
+        is Spell.Resolution.Save.OnFail.Damages, is Spell.Resolution.Save.OnFail.Commanded -> error("$id strikes one foe")
     }
 }
 

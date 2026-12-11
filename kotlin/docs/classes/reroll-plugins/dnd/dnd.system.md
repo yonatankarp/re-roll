@@ -58,6 +58,14 @@ classDiagram
         +options: List#lt;Option#gt;
         +pregens: List#lt;Pregen#gt;
     }
+    class `ChooseCommand` {
+        +answered(answer: Option.Id) DndFrame
+        +caster: ActorId
+        +commands: List#lt;Spell.Resolution.Save.OnFail.Commanded.Command#gt;
+        +options: List#lt;Option#gt;
+        +spell: Spell.Id
+        +target: ActorId
+    }
     class `DndEffect` {
         <<sealed interface>>
     }
@@ -275,6 +283,13 @@ classDiagram
     }
     class `DndFrame.GearWhileResting` {
         <<data object>>
+    }
+    class `DndFrame.GiveCommand` {
+        <<data>>
+        +caster: ActorId
+        +command: Spell.Resolution.Save.OnFail.Commanded.Command
+        +spell: Spell.Id
+        +target: ActorId
     }
     class `DndFrame.KeepPlace` {
         <<data object>>
@@ -774,6 +789,7 @@ classDiagram
         +options: List#lt;Option#gt;
     }
     class `SpellCast` {
+        +commands: List#lt;Decision#lt;DndFrame, DndResume#gt;#gt;
         +darts: List#lt;DndFrame.Dart#gt;
         +events: List#lt;Occurrence#lt;DndEvent#gt;#gt;
     }
@@ -1076,6 +1092,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.FinishRest`
     `DndFrame` <|.. `DndFrame.FinishTurn`
     `DndFrame` <|.. `DndFrame.GearWhileResting`
+    `DndFrame` <|.. `DndFrame.GiveCommand`
     `DndFrame` <|.. `DndFrame.KeepPlace`
     `DndFrame` <|.. `DndFrame.KeepTheMiss`
     `DndFrame` <|.. `DndFrame.LeaveShop`
@@ -1100,6 +1117,7 @@ classDiagram
     `DndPredicate` <|.. `DndPredicate.HasInspiration`
     `DndResume` <|.. `AimArea`
     `DndResume` <|.. `ChooseCharacter`
+    `DndResume` <|.. `ChooseCommand`
     `DndResume` <|.. `GearChoice`
     `DndResume` <|.. `InitiativeSwap`
     `DndResume` <|.. `LevelChoice`
@@ -1214,6 +1232,8 @@ classDiagram
     `ShopChoice` *-- `ShopChoice.Offer` : buys, sells
     `ShopChoice` --> `DndFrame.ShopStep` : step
     `SpellCast` --> `DndFrame.Dart` : darts
+    `SpellCast` --> `DndFrame` : commands
+    `SpellCast` --> `DndResume` : commands
     `TurnChoice.Cast.Aim.At` --> `TurnChoice.Use.Looks` : looks
     `TurnChoice.Cast` *-- `TurnChoice.Cast.Aim` : aim
     `TurnChoice.Dash` --> `TurnChoice.Spending` : spending

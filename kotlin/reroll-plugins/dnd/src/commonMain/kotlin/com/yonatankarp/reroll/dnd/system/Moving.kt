@@ -97,6 +97,10 @@ internal fun Actor.walkSpeed(rulebook: Rulebook): Int {
 private val Actor.cannotMove: Boolean
     get() = effects.any { it.what == ActiveEffect.What.Changes(Modifier.CannotMove) }
 
+/** Whether a command halts it: on its turn it takes no action or Bonus Action and does not move. */
+internal val Actor.isHalted: Boolean
+    get() = effects.any { it.what == ActiveEffect.What.Changes(Modifier.Halted) }
+
 /**
  * Its Long Jump: its Strength score in feet after a 10-foot run-up, half that from standing; the higher of its Strength
  * and Dexterity scores with a feature that lets it jump by Dexterity, as Second-Story Work.
