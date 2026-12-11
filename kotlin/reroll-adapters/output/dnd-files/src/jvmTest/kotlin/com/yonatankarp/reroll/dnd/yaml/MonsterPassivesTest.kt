@@ -51,24 +51,17 @@ class MonsterPassivesTest {
     }
 
     @Test
-    fun `a modifier other than a damage defence is told by its kind`() {
+    fun `each passive of a monster the rules do not play is told by its kind`() {
         // Given
-        val expected = listOf(NotPlayedYet("passives.0.modifier", "advantage"))
+        val rows = mapOf(
+            "a modifier other than a damage defence is told by its kind" to ("passives: [{ kind: modifier, modifier: { kind: advantage, on: checks } }]" to listOf(NotPlayedYet("passives.0.modifier", "advantage"))),
+            "a condition immunity is told by its kind" to ("passives: [{ kind: conditionImmunity, condition: poisoned }]" to listOf(NotPlayedYet("passives.0", "conditionImmunity"))),
+            "extra dice on another occasion are told by it" to ("passives: [{ kind: extraDamage, dice: 1d4, when: always }]" to listOf(NotPlayedYet("passives.0.when", "always"))),
+        )
+        val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = aMonsterWith("passives: [{ kind: modifier, modifier: { kind: advantage, on: checks } }]").notPlayed
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a condition immunity is told by its kind`() {
-        // Given
-        val expected = listOf(NotPlayedYet("passives.0", "conditionImmunity"))
-
-        // When
-        val actual = aMonsterWith("passives: [{ kind: conditionImmunity, condition: poisoned }]").notPlayed
+        val actual = rows.mapValues { (_, row) -> aMonsterWith(row.first).notPlayed }
 
         // Then
         assertEquals(expected, actual)
@@ -121,18 +114,6 @@ class MonsterPassivesTest {
         // When
         val read = aMonsterWith("passives: [{ kind: extraDamage, dice: 1d4, when: advantage, oncePerTurn: true }]")
         val actual = read.notPlayed to read.monster?.advantageDamage
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `extra dice on another occasion are told by it`() {
-        // Given
-        val expected = listOf(NotPlayedYet("passives.0.when", "always"))
-
-        // When
-        val actual = aMonsterWith("passives: [{ kind: extraDamage, dice: 1d4, when: always }]").notPlayed
 
         // Then
         assertEquals(expected, actual)

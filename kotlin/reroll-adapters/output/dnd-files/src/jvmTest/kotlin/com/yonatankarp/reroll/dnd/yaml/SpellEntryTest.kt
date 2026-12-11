@@ -79,36 +79,17 @@ class SpellEntryTest {
     }
 
     @Test
-    fun `a spell with no activation is told whole and plays no spell`() {
+    fun `a spell the rules cannot play is told and plays no spell`() {
         // Given
-        val expected = listOf(NotPlayedYet("", "spell")) to null
+        val rows = mapOf(
+            "a spell with no activation is told whole and plays no spell" to ("level: 1, duration: instantaneous" to (listOf(NotPlayedYet("", "spell")) to null)),
+            "a spell of no use in a fight is told why and plays no spell" to ("outOfCombat: utility, level: 0, duration: instantaneous, activation: { cost: [action], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] } }" to (listOf(NotPlayedYet("outOfCombat", "utility")) to null)),
+            "a spell cast over several turns is told and plays no spell" to ("castRounds: 10, level: 0, duration: instantaneous, activation: { cost: [action], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] } }" to (listOf(NotPlayedYet("castRounds", "castRounds")) to null)),
+        )
+        val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = aSpellWith("level: 1, duration: instantaneous").let { it.notPlayed.drop(2) to it.spell }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a spell of no use in a fight is told why and plays no spell`() {
-        // Given
-        val expected = listOf(NotPlayedYet("outOfCombat", "utility")) to null
-
-        // When
-        val actual = aSpellWith("outOfCombat: utility, level: 0, duration: instantaneous, activation: { cost: [action], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] } }").let { it.notPlayed.drop(2) to it.spell }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a spell cast over several turns is told and plays no spell`() {
-        // Given
-        val expected = listOf(NotPlayedYet("castRounds", "castRounds")) to null
-
-        // When
-        val actual = aSpellWith("castRounds: 10, level: 0, duration: instantaneous, activation: { cost: [action], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] } }").let { it.notPlayed.drop(2) to it.spell }
+        val actual = rows.mapValues { (_, row) -> aSpellWith(row.first).let { it.notPlayed.drop(2) to it.spell } }
 
         // Then
         assertEquals(expected, actual)
