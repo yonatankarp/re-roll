@@ -1,0 +1,138 @@
+package com.yonatankarp.reroll.ui.frame
+
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import com.yonatankarp.reroll.ui.fixtures.APACHE_LICENCE
+import com.yonatankarp.reroll.ui.fixtures.PATIENCE
+import com.yonatankarp.reroll.ui.fixtures.SKIA
+import com.yonatankarp.reroll.ui.fixtures.SKIAS_COPYRIGHT
+import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
+import com.yonatankarp.reroll.ui.fixtures.TheGame
+import com.yonatankarp.reroll.ui.fixtures.aShelfOf
+import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.openTheMenu
+import com.yonatankarp.reroll.ui.fixtures.settled
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// About, in the bar's Menu: the credits the licences of what the game carries ask for in so many words, and the
+// licence texts the native code it draws with asks to be carried with it, each folded under its name.
+@OptIn(ExperimentalTestApi::class)
+class AboutTest {
+    @Test
+    fun `about gives each credit sentence the licences ask for and says the drop cap's font is modified`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        val expected = CREDITS
+
+        // When
+        openTheMenu()
+        settled()
+        val actual = CREDITS.filter { onAllNodesWithText(it, substring = true).fetchSemanticsNodes().size == 1 }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `each library's name in about opens the licence text it asks to be carried with the game`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        val expected = LICENCES.keys.toList()
+
+        // When
+        openTheMenu()
+        settled()
+        val actual = LICENCES.filter { (name, line) -> opens(name, line) }.keys.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a licence's text is folded away until its name is pressed`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        val expected = 0
+
+        // When
+        openTheMenu()
+        settled()
+        val actual = onAllNodesWithText(SKIAS_COPYRIGHT, substring = true).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a licence unfolded is read as shown on its name`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        val expected = SHOWN
+
+        // When
+        openTheMenu()
+        settled()
+        onNodeWithText(SKIA).performScrollTo().performClick()
+        settled()
+        val actual = onNodeWithText(SKIA).fetchSemanticsNode().config[SemanticsProperties.StateDescription]
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    /**
+     * Presses the licence's [name], tells whether a [line] of its text is then shown, and presses it again, folding it
+     * away so the next licence's text is the only one shown.
+     */
+    private fun ComposeUiTest.opens(name: String, line: String): Boolean {
+        onNodeWithText(name).performScrollTo().performClick()
+        val shown = runCatching {
+            waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(line, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        }.isSuccess
+        onNodeWithText(name).performScrollTo().performClick()
+        settled()
+        return shown
+    }
+
+    private companion object {
+        /**
+         * The sentences the licences ask the game to say: the font's change, by CC BY-SA, and FreeType's, the
+         * Independent JPEG Group's and the DNG SDK's credits.
+         */
+        val CREDITS = listOf(
+            "The game's copy of Nodesto Caps Condensed is modified: it sets one OS/2 flag, USE_TYPO_METRICS, so " +
+                "Windows places its baseline as other systems do.",
+            "Portions of this software are copyright © 1996-2026 The FreeType Project (https://freetype.org). All " +
+                "rights reserved.",
+            "This software is based in part on the work of the Independent JPEG Group.",
+            "This product includes DNG technology under license by Adobe Systems Incorporated.",
+        )
+
+        /** Each name About lists, and a line of the licence text it opens: a copyright holder's or the licence's title. */
+        val LICENCES = linkedMapOf(
+            SKIA to SKIAS_COPYRIGHT,
+            "ICU" to "Copyright © 2016-2025 Unicode, Inc.",
+            "HarfBuzz" to "Ebrahim Byagowi",
+            "FreeType" to "David Turner, Robert Wilhelm, and Werner Lemberg",
+            "libpng" to "Copyright (c) 1995-2026 The PNG Reference Library Authors.",
+            "zlib" to "Copyright (C) 1995-2022 Jean-loup Gailly and Mark Adler",
+            "libjpeg-turbo" to "Copyright (C)2009-2024 D. R. Commander.",
+            "libwebp" to "Copyright (c) 2010, Google Inc. All rights reserved.",
+            "Expat" to "Copyright (c) 1998-2000 Thai Open Source Software Center Ltd and Clark Cooper",
+            "Wuffs" to APACHE_TITLE,
+            "Piex" to APACHE_TITLE,
+            "DNG SDK" to "DNG SDK License Agreement",
+            "Spider Symbol, a font Skia embeds" to "Copyright (c) 2015, Google.",
+            APACHE_LICENCE to APACHE_TITLE,
+        )
+
+        /** The Apache License 2.0's own heading. */
+        const val APACHE_TITLE = "Version 2.0, January 2004"
+    }
+}

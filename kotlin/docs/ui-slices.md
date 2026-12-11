@@ -947,7 +947,16 @@ no drag handle (Material's took the keyboard's first step and could not be press
 narrow panel from the right, below the bar, as tall as what it holds, the page left in view and undimmed; and in both,
 back closes it before it reaches the screen. `Confirmation`: the question and two answers,
 the safe one filled; putting the question away answers the safe one. `About` holds the game's line and the fonts'
-credit.
+credit. Later it gained the sounds', Concentus's licence, and the native code inside skiko: the credit sentences
+FreeType, the Independent JPEG Group and the DNG SDK ask for, always shown, and each library's licence text folded under
+its name (Skia, ICU, HarfBuzz, FreeType, libpng, zlib, libjpeg-turbo, libwebp, Expat, Wuffs, Piex, the DNG SDK and the
+Spider Symbol font), then a line that the Java libraries are listed in `THIRD_PARTY_LIBRARIES.md` and the Apache
+License 2.0 folded under its name. The texts are copied unchanged from the files at the commits Skia pins into
+`composeResources/files/licences/` (its README lists each source), read as resources. Its `skiko-version.txt` is the one
+pin of the skiko they were reviewed for: the desktop's `notices` and `checkNotices` fail on any other, so a skiko update
+cannot pass `check` until the native list and these texts are reviewed. `AboutTest` opens each name and finds a line of
+its text, and finds each credit sentence; `AboutPicturesTest` draws Skia's unfolded on a desktop and on a phone at the
+largest text.
 
 **The shelf** (`ui.shelf`), decision 3's pattern: `ShelfScreen` is the one immutable state (`Listing`, then `Listed`
 with the adventures, possibly none), `ShelfHolder` asks `ListAdventures` once, on a worker off the drawing thread, and
