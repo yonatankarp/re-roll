@@ -15,6 +15,7 @@ import com.yonatankarp.reroll.kernel.event.SystemEvent
 import com.yonatankarp.reroll.kernel.frame.SystemFrame
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.GameSystem
+import com.yonatankarp.reroll.kernel.system.Refusal
 import com.yonatankarp.reroll.kernel.system.RunSetup
 import com.yonatankarp.reroll.kernel.system.SystemDefinition
 import com.yonatankarp.reroll.kernel.system.SystemEffect
@@ -44,7 +45,7 @@ internal data class Exchange(val encounter: Encounter.Id, val move: Move) : Syst
 /** The bell for the [encounter]'s bout, answered with a move. */
 internal data class Bell(val encounter: Encounter.Id) : Resume<Exchange> {
     override fun answered(answer: Option.Id): Exchange =
-        Exchange(encounter, requireNotNull(Move.entries.find { it.option == answer }) { "Not a move: $answer" })
+        Exchange(encounter, Move.entries.find { it.option == answer } ?: throw Refusal("Not a move: $answer"))
 }
 
 /** The player catches [by] breath. */

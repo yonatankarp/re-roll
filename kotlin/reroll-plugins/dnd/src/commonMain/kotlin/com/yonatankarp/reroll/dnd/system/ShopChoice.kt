@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.system.Refusal
 
 /** What the player does at the shop of [step]: buy one of [buys], sell one of [sells], or leave. */
 class ShopChoice(val step: DndFrame.ShopStep, buys: List<Offer>, sells: List<Offer>) : DndResume {
@@ -18,7 +19,7 @@ class ShopChoice(val step: DndFrame.ShopStep, buys: List<Offer>, sells: List<Off
     override fun answered(answer: Option.Id): DndFrame {
         if (answer == LEAVE.id) return DndFrame.LeaveShop
         buys.find { buying(it).id == answer }?.let { return DndFrame.Buy(it.item, step) }
-        val sale = requireNotNull(sells.find { selling(it).id == answer }) { "Not on offer: $answer" }
+        val sale = sells.find { selling(it).id == answer } ?: throw Refusal("Not on offer: $answer")
         return DndFrame.Sell(sale.item, step)
     }
 

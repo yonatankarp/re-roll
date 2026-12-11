@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.system.Refusal
 
 /**
  * Which creature [actor] adds to, or takes back from, those it picks for its spell or feature ([picking]): the
@@ -42,7 +43,7 @@ class PickTargets(
 
     /** Casting it at those picked, picking again with one more or one fewer (the last of it picked), or turning back. */
     override fun answered(answer: Option.Id): DndFrame {
-        require(options.any { it.id == answer }) { "Not a choice of target now: $answer" }
+        if (options.none { it.id == answer }) throw Refusal("Not a choice of target now: $answer")
         return when {
             answer == CAST -> picking.done(actor, picked)
             answer == BACK.id -> DndFrame.ChooseSomethingElse
