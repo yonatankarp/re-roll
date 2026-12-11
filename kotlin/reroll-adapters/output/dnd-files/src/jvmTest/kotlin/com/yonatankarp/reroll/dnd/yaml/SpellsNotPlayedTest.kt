@@ -23,10 +23,10 @@ class SpellsNotPlayedTest {
         val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = rows.mapValues { (_, row) -> shipped<SpellEntry>(row.first).let { it.notPlayed.drop(2) to it.spell } }
+        val actual = rows.eachRead { row -> shipped<SpellEntry>(row.first).let { it.notPlayed.drop(2) to it.spell } }
 
         // Then
-        assertEquals(expected, actual)
+        assertRows(expected, actual)
     }
 
     @Test

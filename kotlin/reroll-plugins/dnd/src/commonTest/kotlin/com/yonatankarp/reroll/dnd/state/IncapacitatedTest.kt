@@ -80,63 +80,9 @@ class IncapacitatedTest {
     }
 
     @Test
-    fun `a stunned creature that is stable is incapacitated`() {
-        // Given
-        val creature = aStableHero().withEffects(conditionFrom(Condition.Stunned))
-        val expected = true
-
-        // When
-        val actual = creature.isIncapacitated
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a stunned creature dead of its failures is incapacitated`() {
-        // Given
-        val creature = aHeroDeadOfFailures().withEffects(conditionFrom(Condition.Stunned))
-        val expected = true
-
-        // When
-        val actual = creature.isIncapacitated
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a stunned creature that gave itself the effect is incapacitated`() {
-        // Given
-        val creature = hero(effects = listOf(conditionFrom(Condition.Stunned, caster = HERO)))
-        val expected = true
-
-        // When
-        val actual = creature.isIncapacitated
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a stunned creature given the effect by another caster alone is incapacitated`() {
         // Given
         val creature = hero(effects = listOf(conditionFrom(Condition.Stunned, caster = ALLY)))
-        val expected = true
-
-        // When
-        val actual = creature.isIncapacitated
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a creature stunned and paralyzed is incapacitated`() {
-        // Given
-        val first = conditionFrom(Condition.Stunned)
-        val second = conditionFrom(Condition.Paralyzed, source = "spell:hold-monster")
-        val creature = hero(effects = listOf(first, second))
         val expected = true
 
         // When

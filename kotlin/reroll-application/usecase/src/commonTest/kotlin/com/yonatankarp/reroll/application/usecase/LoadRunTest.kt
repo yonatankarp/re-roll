@@ -124,14 +124,14 @@ class LoadRunTest {
     }
 
     @Test
-    fun `loading reads the store once`() {
+    fun `loading reads the store once and the save in its format once`() {
         // Given
         saveRun(keeping.aRunOf(LIGHTHOUSE, "bot-0"), "kept")
-        val expected = 1
+        val expected = 1 to 1
 
         // When
         loadRun(SaveName(LIGHTHOUSE, "kept"))
-        val actual = keeping.chest.read
+        val actual = keeping.chest.read to keeping.saves.read
 
         // Then
         assertEquals(expected, actual)
@@ -147,20 +147,6 @@ class LoadRunTest {
         // When
         loadRun(SaveName(LIGHTHOUSE, "kept"))
         val actual = keeping.shelf.opened
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `loading reads the save in its format once`() {
-        // Given
-        saveRun(keeping.aRunOf(LIGHTHOUSE, "bot-0"), "kept")
-        val expected = 1
-
-        // When
-        loadRun(SaveName(LIGHTHOUSE, "kept"))
-        val actual = keeping.saves.read
 
         // Then
         assertEquals(expected, actual)

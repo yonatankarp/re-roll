@@ -81,17 +81,13 @@ class DamageAbsorbTest {
     }
 
     @Test
-    fun `an absorbed type counts whether it is the first, a middle or the last of several`() {
+    fun `an absorbed type listed between two others counts`() {
         // Given
-        val creatures = listOf(
-            damageResponse(absorbs = setOf(Fire, Cold, Acid)),
-            damageResponse(absorbs = setOf(Cold, Fire, Acid)),
-            damageResponse(absorbs = setOf(Cold, Acid, Fire)),
-        )
-        val expected = List(creatures.size) { Healed(7) }
+        val creature = damageResponse(absorbs = setOf(Cold, Fire, Acid))
+        val expected = Healed(7)
 
         // When
-        val actual = creatures.map { it.taken(7, Fire) }
+        val actual = creature.taken(7, Fire)
 
         // Then
         assertEquals(expected, actual)

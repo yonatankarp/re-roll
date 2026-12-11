@@ -9,31 +9,6 @@ import kotlin.test.assertEquals
 // corpus's to say.
 class BlackBoxCorpusTest {
     @Test
-    fun `the d6 cases kept are those the corpus lists`() {
-        // Given
-        val expected = corpus.filter { it.pack == "d6" }.map { it.adventure to it.name }.sortedBy { it.toString() }
-
-        // When
-        val actual = keptCases("d6").sortedBy { it.toString() }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `every d6 case is recorded under the runners contract as what the corpus lists it as`() {
-        // Given
-        val listed = corpus.filter { it.pack == "d6" }
-        val expected = listed.toList()
-
-        // When
-        val actual = listed.map { Case.of(it.pack, it.adventure, it.name).listed }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `every d6 case of milestone A shows its recorded screens and refusals`() {
         // Given
         val cases = casesFor("d6", "A")

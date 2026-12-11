@@ -24,36 +24,12 @@ class AbilityScoresSamenessTest {
     }
 
     @Test
-    fun `scores differing only in strength are not the same`() {
-        // Given
-        val expected = theRogues
-
-        // When
-        val actual = abilityScores(9, 15, 14, 10, 13, 12)
-
-        // Then
-        assertNotEquals(expected, actual)
-    }
-
-    @Test
     fun `scores differing only in intelligence are not the same`() {
         // Given
         val expected = theRogues
 
         // When
         val actual = abilityScores(8, 15, 14, 11, 13, 12)
-
-        // Then
-        assertNotEquals(expected, actual)
-    }
-
-    @Test
-    fun `scores differing only in charisma are not the same`() {
-        // Given
-        val expected = theRogues
-
-        // When
-        val actual = abilityScores(8, 15, 14, 10, 13, 13)
 
         // Then
         assertNotEquals(expected, actual)

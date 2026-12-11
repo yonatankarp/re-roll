@@ -6081,7 +6081,10 @@ sealed interface Step<out S, out F, out R, out E, out V> {
   waiting on top, asking nothing; none under the system's own frame, asking nothing; with the story's frame on top,
   what `nextDecision` gives, or none; with nothing on top, what `nextDecision` gives, else what the scene offers
   (`Ending` and `DeadEnd` are none: only settling records the end). The scene is asked through a `SystemRules` over
-  the state's system and play dice, as settling asks it; asking rolls nothing.
+  the state's system and play dice, as settling asks it; asking rolls nothing. Since 2026-12-11 the order over the
+  stack's top is written once, in `Work.kt`'s internal `Game.work(state): Work<F, R, E>?` (none once ended;
+  `RunSystem(frame)`, `Decide(decision)`, `RunStory(frame)`, `AskScene`): `settle` does each piece it names and
+  `pending` only reads it, so the run can no longer say it waits on one thing while settling does another.
 - **`step(state, answer)`**: refused, in this order, when nothing waits (`NothingWaiting`), when the decision waiting
   has another id (`AnotherWaiting(waiting, answered)`), when the decision does not offer the option (`NotOffered`).
   Otherwise the answer's events are `FramePopped` when a `Stacked.Waiting` is on top, then `FramePushed` of the
