@@ -32,7 +32,8 @@ import kotlin.io.path.readText
  * Saves kept as files under [root]: a folder for each adventure, and in it a file for each save, named for the save's
  * name with every character but lower case letters, digits, `-` and `_` written as the `%xx` of its UTF-8 bytes, so no
  * two names share a file, even where file names are told apart neither by case nor by how an accent is written, and
- * none leads out of its folder. A name whose file name would pass what a file system holds is not kept. A save is
+ * none leads out of its folder; a name Windows keeps for a device (`con`, `nul`, `com1`) has its first letter so
+ * written too, so it is kept in a file and never handed to the device. A name whose file name would pass what a file system holds is not kept. A save is
  * replaced whole or not at all: its text is written beside it and flushed to the disk first, then moved over it in
  * one step. A folder or a save that a link leads out of the root is neither written nor read, listed nor deleted.
  *
@@ -170,12 +171,16 @@ class FileSaveStore(private val root: Path) : SaveStore {
         return listOfNotNull(failed.message, reason).joinToString(": ")
     }
 
-    // Every character of it is one byte, so its length is the bytes a file system counts.
-    private fun file(name: SaveName): String =
-        name.name.toByteArray(Charsets.UTF_8).joinToString("", postfix = SAVE) { byte ->
+    // Every character of it is one byte, so its length is the bytes a file system counts. A dot is always written as
+    // its %xx, so only a whole name can be one Windows keeps for a device, which then has its first letter so written.
+    private fun file(name: SaveName): String {
+        val written = name.name.toByteArray(Charsets.UTF_8).joinToString("") { byte ->
             val char = byte.toInt().toChar()
             if (char in 'a'..'z' || char in '0'..'9' || char == '-' || char == '_') "$char" else "%%%02x".format(byte)
         }
+        val unlikeADevice = if (DEVICE.matches(written)) "%%%02x".format(written[0].code) + written.drop(1) else written
+        return unlikeADevice + SAVE
+    }
 
     // The name a save's file was given, its `%xx` read back as bytes, or none when they are not UTF-8 or the file
     // name holds a `%` not followed by two hex digits.
@@ -206,5 +211,8 @@ class FileSaveStore(private val root: Path) : SaveStore {
         const val CARD = ".card"
         /** The longest file name the common file systems hold, in bytes. */
         const val LONGEST = 255
+
+        /** The names Windows keeps for its devices, with an extension or without. */
+        val DEVICE = Regex("con|prn|aux|nul|com[0-9]|lpt[0-9]")
     }
 }

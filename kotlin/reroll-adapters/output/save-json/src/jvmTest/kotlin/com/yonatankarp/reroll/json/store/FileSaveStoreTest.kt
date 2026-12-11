@@ -95,6 +95,40 @@ class FileSaveStoreTest {
         assertEquals(expected, actual)
     }
 
+    // Windows hands a file named for a device, whatever its extension, to the device: a save written there is lost.
+    @Test
+    fun `a save named as windows names a device is kept in a file named otherwise`() {
+        // Given
+        val names = listOf("con", "prn", "aux", "nul", "com1", "lpt9", "com", "nul-1", "conx")
+        val expected = listOf(
+            "%63on.json", "%70rn.json", "%61ux.json", "%6eul.json", "%63om1.json", "%6cpt9.json", "com.json", "nul-1.json",
+            "conx.json",
+        )
+
+        // When
+        val actual = names.map { name ->
+            saves.write(slot(name), SavedText(name), A_PLAYERS_CARD)
+            root.resolve("the-ring").listDirectoryEntries("*.json").single { Files.readString(it) == name }.name
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save named as windows names a device is read and listed under its name`() {
+        // Given
+        val names = listOf("con", "nul", "com1")
+        val expected = names.map { SaveStore.Read.Found(SavedText("saved as $it")) } to names.map { slot(it) }.toSet()
+
+        // When
+        names.forEach { saves.write(slot(it), SavedText("saved as $it"), A_PLAYERS_CARD) }
+        val actual = names.map { saves.read(slot(it)) } to saves.list().map { it.name }.toSet()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `nothing but its card is left beside a save once it is written`() {
         // Given

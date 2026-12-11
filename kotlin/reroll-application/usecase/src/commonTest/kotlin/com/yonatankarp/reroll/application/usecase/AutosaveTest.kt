@@ -6,7 +6,9 @@ import com.yonatankarp.reroll.application.fixtures.Keeping
 import com.yonatankarp.reroll.application.fixtures.NOON
 import com.yonatankarp.reroll.application.fixtures.RefusingChest
 import com.yonatankarp.reroll.application.fixtures.StoppedClock
+import com.yonatankarp.reroll.application.fixtures.aPlayersCard
 import com.yonatankarp.reroll.application.fixtures.answering
+import com.yonatankarp.reroll.application.port.input.save.SaveCard
 import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.application.port.input.save.Saved
 import com.yonatankarp.reroll.application.port.output.SaveStore
@@ -25,6 +27,7 @@ class AutosaveTest {
     private val keeping = Keeping()
     private val autosave = AutosaveService(keeping.chest, StoppedClock())
     private val inTheHallway = keeping.aRunOf(HAUNTED_HOUSE, "bot-3")
+    private val anAutosaveCard = aPlayersCard(NOON, SaveCard.Kind.Autosave)
 
     /** The run kept under [name], as its format reads it again. */
     private fun runUnder(name: SaveName): Save<D6State, D6Frame, ChooseCost, GainLuck, LuckChanged>? =
@@ -179,6 +182,36 @@ class AutosaveTest {
         // When
         AutosaveService(keeping.chest, StoppedClock(NOON + 6.minutes))(keeping.aRunOf(HAUNTED_HOUSE, "run-6"))
         val actual = SaveName(HAUNTED_HOUSE, "by the door") in keeping.chest.names
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save the player kept under a name ending as autosaves do is never thrown away`() {
+        // Given
+        keeping.keep(SaveName(HAUNTED_HOUSE, "run-0-autosave"), keeping.saveOf(inTheHallway))
+        (1..5).forEach { minute -> AutosaveService(keeping.chest, StoppedClock(NOON + minute.minutes))(keeping.aRunOf(HAUNTED_HOUSE, "run-$minute")) }
+        val expected = true
+
+        // When
+        AutosaveService(keeping.chest, StoppedClock(NOON + 6.minutes))(keeping.aRunOf(HAUNTED_HOUSE, "run-6"))
+        val actual = SaveName(HAUNTED_HOUSE, "run-0-autosave") in keeping.chest.names
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an autosave is thrown away by its card whatever it is named`() {
+        // Given
+        keeping.chest.write(SaveName(HAUNTED_HOUSE, "kept-by-the-game"), keeping.saves.write(keeping.saveOf(inTheHallway)), anAutosaveCard)
+        (1..4).forEach { minute -> AutosaveService(keeping.chest, StoppedClock(NOON + minute.minutes))(keeping.aRunOf(HAUNTED_HOUSE, "run-$minute")) }
+        val expected = false
+
+        // When
+        AutosaveService(keeping.chest, StoppedClock(NOON + 5.minutes))(keeping.aRunOf(HAUNTED_HOUSE, "run-5"))
+        val actual = SaveName(HAUNTED_HOUSE, "kept-by-the-game") in keeping.chest.names
 
         // Then
         assertEquals(expected, actual)
