@@ -60,6 +60,11 @@ The first step is always the start. Each later command is one of:
 | `{"saves": true}` | list the saves | `ListSaves` (U3), played by the session layer (`engine-slices.md` 52) |
 | `{"delete": "name"}` | delete the save of that name | `DeleteSave` (U3), played by the session layer (52) |
 
+A typed text answer (S8: a hero's name, `name:` and the text) has no command. The old recorder and its headless
+driver sent option ids only, and no case types one, so a string is always read as a choice on screen and text that
+is not one is `notAChoice`, as it was recorded. A case that types a name would need a command of the Kotlin game's own,
+with no recording to compare it against; none is added.
+
 A command the game will not take is a refusal. The step records its code and the screen as it now stands:
 
 | `refused` | When |

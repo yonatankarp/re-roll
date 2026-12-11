@@ -2081,7 +2081,7 @@ methods touch typed values. What it costs:
 | S5 | a system's own events: `OwnEvent`, `Occurrence`, `applyEvent(state, event: OwnEvent)` (section 16) | 10, built | yes (D13) |
 | S6 | typed decisions: `Decision<F, R>`, `Resume<F>`, `OwnResume`, `Next` (section 17) | 11, built | yes: its shape is fixed, before D14 defines `DndResume` |
 | S7 | `Decision.policy`. The old engine's settling answers a player's decision marked `policy: true` by the policy, as one for another actor; D&D marks the player's decisions so while the player's side is under control in combat (`controlledChoice`, `plugins/systems/dnd5.5e/core/actions/options.ts`). Until S7 such a decision stops the run as any player's does (slice 18's validator round); slice 20 answers by the policy only a decision for another actor, and adds no `policy` flag, which nothing would read (section 27) | later (D41) | no |
-| S8 | typed text answers | later (D26) | no |
+| S8 | typed text answers | built (section 54) | no |
 | S9 | `RunSetup` with settings and party members | 9 (kernel, built), 17 (run resolves and fills them, built) | yes (D13) |
 | S10 | rests, scene actions, `sceneEntered` | built (section 53) | no |
 | S11 | asking in the middle of a step | later (D31) | no |
@@ -2387,7 +2387,7 @@ built; `run.turn` imports `run.start`).
 - `Game.start(seed, settings): Turn` is the opening, settled.
 - TS: `pendingDecision`, `answerEvents`, `step` (`turn.ts` 156-195, 505-531).
 - Oracle: `tests/engine.test.ts` "input handling", and the traces of slice 18 carried through answers.
-- Not ported: `typedAnswer` (S8), the replay frame (S11).
+- Not ported: `typedAnswer` (S8, built since: section 54), the replay frame (S11).
 
 #### 20. run.turn: the system's own turns
 
@@ -2664,7 +2664,7 @@ is `app/headless`'s jvmTest; `restart` played through `StartRun`, `saves` and `d
 | `PartyDefeated` (2, 13) | built on its own branch for D14 to emit (kernel, and the fold, which it changes nothing in); 20 (built, 27: `Told(PartyDefeated)` then `AdventureEnded(Defeat)`, last of the piece; `PartyDefeatedTest`, `PartyDefeatedCasinoTest`) |
 | `ActorDowned`, `LevelGained` (2) | D17, D25 |
 | `ItemGained`, `ItemLost` (2) | never (S3) |
-| `Decision.text`, `TextAnswer` (2) | Later (S8) |
+| `Decision.text`, `TextAnswer` (2) | built (S8, section 54) |
 | `Option.hidden` (2) | Later (UI) |
 | `SystemSetting`, `RunSetup.settings`, `RunSetup.Member` (was `PartyMember`) (2) | 9, 17 (built, 24: the opening resolves the settings and fills the party) |
 | a system's `version` (2) | 12 (built: `SystemDefinition.version`, read by `Selection.of`) |
@@ -2803,7 +2803,7 @@ is `app/headless`'s jvmTest; `restart` played through `StartRun`, `saves` and `d
 | `Turn` has no equality; its tests compare its parts (25) | settled, 22 (29): a session keeps the turn's state, events and pending decision, never the turn, so `Turn` needs none |
 | the story never gives two frames in one result, so `settle` reversing them cannot be seen (25, mutation pass) | standing: a story frame that gives two adds the test |
 | `wouldEnd`'s second caller: the old shell asks the player to confirm a choice that surely ends the adventure (`wouldEnd(…, true)`) (26, validator round) | the UI (decided in 22, section 29): it feeds the black-box screen's `shown.endsEarly`, which is the UI layer's, not the core screen milestone A compares. The smart bot's use stays milestone B (D30). The UI calls only use cases, and neither `Session` nor `Table` gives it the `Game` `wouldEnd` needs, so the UI slice adds a `Session` member that names the choices that surely end the adventure, and the domain's reading behind it, since `wouldEnd` is not ported yet (section 26, decision 7; slice 22's validator round) |
-| a typed text answer: `Input.Answer`'s option is an `Option.Id`, so text is refused as no option until S8 gives it a path of its own (26, validator round) | Later (S8, D26) |
+| a typed text answer: `Input.Answer`'s option is an `Option.Id`, so text is refused as no option until S8 gives it a path of its own (26, validator round) | built (S8, section 54): the text travels as the answer's `Option.Id`, as the old engine sent it, and `Decision.takes` lets it through where the decision has a `text` |
 | a saved log holding a blank answer, whose `Input.Answer` or `Option.Id` cannot be built (26, validator round) | 21 (built, 28): a domain `Save` cannot hold one, since neither can be built blank (`InputTest`); 28 (built, 37) turns the failed construction into a finding of an unreadable save, `Malformed` at the answer's option or at the input (`DamagedLogTest`) |
 | the black-box driving adapter: speaks the contract of `blackbox.md` (commands in, observable screens out) and calls only use cases, beside the bot (black-box suite) | 31 (built, 39): `BlackBox` in `adapters/input/blackbox`, beside the bot, through `StartRun`, `AnswerDecision`, `SaveRun` and `LoadRun` alone: a number by place, a text by id then by label without case and the spaces around it, `choose`, an `act` of several ids, the three refusal codes, `save`, `load`, `restart`; `saves` and `delete` were `Played.Owed` to the session layer (14.5) until it built them (section 52), through `ListSaves`, `DeleteSave` and `Autosave`. 22 (built, 29) gave the screen's core fields through `Session`, 23 (built, 30) the saves |
 | the black-box runner: replays each recorded case through that adapter and compares each screen, tolerating only `kotlin/testing/blackbox/differences.json` (black-box suite) | 31 (built, 39): `BlackBoxCorpusTest` in `app/headless`, every d6 case `A` passes on every screen (milestone A), `restart` whole, `saves-listing` whole but where `saves` and `delete` are owed (the validator round); `differences.json` tolerates nothing, so every step is compared whole. D30 (milestone B: `goblin-ambush`); the whole corpus and the book goldens before the old game is deleted (#240) |
@@ -2846,7 +2846,7 @@ Could not place, because each waits on something no slice here brings:
 - **Asking in the middle of a step** (S11, old slice 17). D31. With it, the policy's answer to such a question: a
   typed question and a seam member of its own (section 17, validator round).
 - ~~**Rests, scene actions, `sceneEntered`**~~ (S10): built, section 53. The hook stays out of `made`: `StoryResult.follows`.
-- **`Decision.policy`** (S7). D41. **Typed text answers** (S8). D26.
+- **`Decision.policy`** (S7). D41. ~~**Typed text answers**~~ (S8): built, section 54.
 - **The bot's `smart`, `rests`, `avoidEndings`** (`tactical`, `wouldEnd`) and the defeat bands. Milestone B (D30).
 - **Playing in text**: the screen of `headless.ts`, `play.ts`, a random `SeedSource`.
 - **The session layer**: built (section 52). `ListSaves`, `DeleteSave` and `Autosave` were U3's (section 46), and
@@ -6114,7 +6114,8 @@ the three refusals in their order and the answer's events, and settles the open 
    decision that waited on top and the push of its frame. No event names the answer; the log keeps the input (21).
    The pop is decided by an exhaustive `when` over the top of the stack, not by comparing it to the decision.
 6. **`Input` moves to `run`** (section 0.3): `run.turn.Input`, with both cases.
-7. **`wouldEnd` and `typedAnswer`** are not ported: the first is the smart bot's (milestone B, D30), the second S8.
+7. **`wouldEnd` and `typedAnswer`** are not ported: the first is the smart bot's (milestone B, D30), the second S8
+   (built since, section 54).
 
 ### Deliberate differences from the old engine
 
@@ -11449,7 +11450,7 @@ loaded or replayed run lists the same rolls as the one played.
 - **A creation has no layout.** The old game drew a step's choices as a list only when none had a summary or picture,
   and every recorded step is cards; the screen slice adds the layout back with its first reader (rule 5).
 - **Not modelled** (rule 5, no reader): pictures and looks (shipped content has none), rests (S10 was not built; built since, section 53, as `Session.rests`),
-  typed names and undo (S8 and D26, Later), a ware's item, a sheet's pinned rows and meter, glossary terms.
+  typed names and undo (S8 and D26, Later; S8 built since, section 54, as `Creation.name`; undo, section 52), a ware's item, a sheet's pinned rows and meter, glossary terms.
 
 ### Oracle
 
@@ -11715,3 +11716,72 @@ New and optional, each locked in the save tests: the story state's `restedIn` (`
 ### Deviations
 
 None in the engine. The D&D side's are in `dnd-slices.md` (S10).
+
+## 54. S8, typed text answers, in detail
+
+A decision a player may answer by typing, and the hero's name typed on D&D's sheet. Built on `claude/kotlin-names`.
+The D&D half (the name, ready heroes', pregens' and companions' names) is in `dnd-slices.md`'s "S8 in D&D"; what the
+UI owes is in `ui-slices.md`'s "S8. What the UI owes for the hero's name".
+
+### What the old engine did (oracle `oracle-s8.ts`, run from the worktree)
+
+- `Decision.text?: {label, maxLength}`, and the text typed sent as the answer's `optionId`. `step` takes an answer
+  that is an option, else typed text the decision takes (`typedAnswer`): a `text` field, at least one character, at
+  most `maxLength` UTF-16 units, the text equal to itself trimmed, and no character of Unicode's class C (control,
+  format, private use, surrogate, unassigned). Anything else is refused as an unknown option.
+- Rows run (max 40 unless said): "Bob" taken, and refused where the decision has no `text`; "" refused; " Bob" and
+  "Bob " refused; "B ob" taken; 40 a's taken, 41 refused; "Bob\tX", "Bob\u200bX", "Bob\u00a0", "\u00a0Bob",
+  "Bob\uE000", "\uFEFFBob", "Bob\u2028", "Bob\nX", "Bob\u0085X", "Bob\u2003" and a lone surrogate refused; "Zoë"
+  and "Bob\u3000X" taken; an emoji refused under a maximum of 1 and taken under 2.
+
+### The seam
+
+```kotlin
+// kernel.decision
+data class TextAnswer(val label: String, val maxLength: Int) {   // a label, 1 character or more
+    fun takes(text: String): Boolean   // not empty, maxLength or fewer UTF-16 units, trimmed, no \p{C}
+}
+class Decision<…>(…, val text: TextAnswer?) {        // factory: text = null
+    fun accepts(answer: Option.Id): Boolean          // an option offered, as before
+    fun takes(answer: Option.Id): Boolean            // an option offered, or text it takes
+}
+```
+
+- The text travels as the answer's `Option.Id`, so `Input.Answer`, the log and the input records are unchanged.
+  `Decision.answered` and `Stepping` (`run.turn`) use `takes`; a refusal is `Step.Refused.NotOffered`, as before.
+  `accepts` stays for what counts offered options alone: the policy's check of its own answer, and a sheet row's
+  answer drawn offered (`Answering`).
+- Kotlin's `trim()` cuts characters JavaScript's does not and the other way round only among those class C refuses,
+  and Java's `\p{C}` matches by code point as JavaScript's `/\p{C}/u` does, so the rows above agree
+  (`TypedAnswerTest`).
+- `Creation.name` (`port/input/shown`): the name part's field, `Creation.Name(value, prefix, text)`, null elsewhere;
+  the factory defaults it, so every fake compiles.
+
+### Saves
+
+The decision's `text` is written as `"text": {"label", "maxLength"}` only where it is set, read back as absent
+otherwise, and a `maxLength` below 1 is a `SaveFlaw.Malformed` at the field (`TypedDecisionTest`). D&D's are in its
+plan. Nothing older changes.
+
+### The black box
+
+No command: the old recorder and its headless driver sent option ids only (`blackbox.md` 1.2).
+
+### Tests and the mutation pass
+
+- kernel `TypedAnswerTest` (9), run `StepTypedTest` (3), save-json `TypedDecisionTest` (4); D&D's `SheetNameTest` (10),
+  `HeroNameTest` (3), `PartyCompanionsTest` (+2), `CharacterChosenFrameTest` (+1), `CharacterLinesTest` (+2),
+  `ShippedRulebookTest` (+1); headless `HeroNamedTest` (2) and `RecordedHeroBuiltTest` (+2). `DndBlackBoxPartsTest`'s
+  titles test and `RecordedMomentsAwaitedTest`'s companions-in-the-rolls test are gone: the first locked the mapping
+  S8 removes, and the second is the every-roll comparison read without the mapping.
+- Mutants: 19 planted, 19 killed. `TextAnswer.takes` without the trim check (`TypedAnswerTest`'s table and two
+  more), without the class C check (the table), with `<` for `<=` (the table, and the character past the basic plane),
+  taking empty text (the table); `Stepping` refusing with `accepts` for `takes` (`StepTypedTest`); the decision's
+  `text` not read back from a save (`TypedDecisionTest`, 2). D&D's: the fold dropping the name
+  (`CharacterChosenFrameTest`); no hero names (`HeroNameTest`, `SheetNameTest`); `MakeHero` ignoring `name:` (6
+  `SheetNameTest`) or taking a name without it (`SheetNameTest`, `SheetDecisionTest`); a later change losing the name
+  (6); `createRun` leaving members nameless (`PartyCompanionsTest`, `CreateRunTest`); a pregen chosen under its label
+  (`CharacterChosenFrameTest`, 3); the sheet decision taking no text (9); an actor's, an event's and a sheet's name not
+  stored or read (`EveryKindSavedTest`, `DndSavedAsJsonTest`, and the saved-fight tests); the view ignoring
+  `Actor.name` (11, the recorded sheets, rolls and swap) or `CharacterChosen.name` (`CharacterLinesTest`,
+  `DndBlackBoxPartsTest`'s log).

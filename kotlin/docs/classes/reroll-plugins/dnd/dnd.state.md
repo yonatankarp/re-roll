@@ -82,6 +82,7 @@ classDiagram
         +isStable: Boolean
         +isUnconscious: Boolean
         +monster: Monster.Id?
+        +name: String?
         +pregen: Pregen.Id?
         +side: Actor.Side
         +spent: Actor.Spent
@@ -216,6 +217,7 @@ classDiagram
         +build: CharacterBuild
         +hp: Int
         +inventory: List#lt;ContentId#gt;
+        +name: String?
         +pregen: Pregen.Id?
     }
     class `DndEvent.CombatEnded` {
