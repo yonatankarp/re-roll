@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.save.record
 
 import com.yonatankarp.reroll.application.port.input.play.SaveFlaw
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.system.Refusal
 import com.yonatankarp.reroll.save.record.Stored.Listed
 import com.yonatankarp.reroll.save.record.Stored.Record
 import com.yonatankarp.reroll.save.record.Stored.Text
@@ -191,6 +192,18 @@ class FieldsTest {
 
         // When
         val actual = Fields.read(theCornerWith("breath", Whole(0))) { Bell(it.whole("breath")) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a corner the rules refuse while it is read is refused as malformed where it stands`() {
+        // Given
+        val expected = Fields.Read.Refused(SaveFlaw.Malformed("save"))
+
+        // When
+        val actual = Fields.read(theCorner) { fields -> fields.text("second").also { throw Refusal("No such second: $it") } }
 
         // Then
         assertEquals(expected, actual)

@@ -15,13 +15,13 @@ sealed interface Problem {
             require(expected != received) { "A value of the shape expected is of the right shape" }
         }
 
-        override val message: String get() = "Invalid input: expected ${expected.word}, received ${received.word}"
+        override val message: String get() = shapeWrong(expected, received)
         override val stops: Boolean get() = true
     }
 
     /** A key that must be written, whatever its value. */
     data object Missing : Problem {
-        override val message: String get() = "Invalid input: expected nonoptional, received undefined"
+        override val message: String get() = "missing, expected a value"
         override val stops: Boolean get() = true
     }
 
@@ -31,40 +31,40 @@ sealed interface Problem {
             require(received != Shape.Map) { "A map is a record" }
         }
 
-        override val message: String get() = "Invalid input: expected record, received ${received.word}"
+        override val message: String get() = shapeWrong(Shape.Map, received)
         override val stops: Boolean get() = true
     }
 
     /** A number that is not whole. */
     data object NotWhole : Problem {
-        override val message: String get() = "Invalid input: expected int, received number"
+        override val message: String get() = "must be a whole number"
         override val stops: Boolean get() = true
     }
 
     /** A whole number above the largest a whole number can be here. */
     data object AboveWhole : Problem {
-        override val message: String get() = "Too big: expected int to be <=${Int.MAX_VALUE}"
+        override val message: String get() = "must be at most ${Int.MAX_VALUE}"
         override val stops: Boolean get() = false
     }
 
     /** A whole number below the smallest a whole number can be here. */
     data object BelowWhole : Problem {
-        override val message: String get() = "Too small: expected int to be >=${Int.MIN_VALUE}"
+        override val message: String get() = "must be at least ${Int.MIN_VALUE}"
         override val stops: Boolean get() = false
     }
 
     data class TooSmall(val least: Int) : Problem {
-        override val message: String get() = "Too small: expected number to be >=$least"
+        override val message: String get() = "must be at least $least"
         override val stops: Boolean get() = false
     }
 
     data object NotPositive : Problem {
-        override val message: String get() = "Too small: expected number to be >0"
+        override val message: String get() = "must be more than 0"
         override val stops: Boolean get() = false
     }
 
     data class TooBig(val most: Int) : Problem {
-        override val message: String get() = "Too big: expected number to be <=$most"
+        override val message: String get() = "must be at most $most"
         override val stops: Boolean get() = false
     }
 
@@ -75,17 +75,17 @@ sealed interface Problem {
     }
 
     data class TooShort(val least: Int) : Problem {
-        override val message: String get() = "Too small: expected string to have >=$least characters"
+        override val message: String get() = "must be at least $least character${if (least == 1) "" else "s"} long"
         override val stops: Boolean get() = false
     }
 
     data class TooFew(val least: Int) : Problem {
-        override val message: String get() = "Too small: expected array to have >=$least items"
+        override val message: String get() = "must list at least $least item${if (least == 1) "" else "s"}"
         override val stops: Boolean get() = false
     }
 
     data object NotPluginId : Problem {
-        override val message: String get() = "Invalid string: must match pattern /^[a-z0-9][a-z0-9.-]*$/"
+        override val message: String get() = "must be lowercase letters, digits, dots and dashes, starting with a letter or digit"
         override val stops: Boolean get() = false
     }
 
@@ -148,26 +148,26 @@ sealed interface Problem {
     /** A value that is none of [options]. */
     data class NotOneOf(val options: List<String>) : Problem {
         override val message: String
-            get() = "Invalid option: expected one of ${options.joinToString("|") { "\"$it\"" }}"
+            get() = if (options.size == 1) "must be ${quoted(options)}" else "must be one of ${quoted(options)}"
         override val stops: Boolean get() = true
     }
 
     /** A map whose `kind` is none of [kinds], which say what else it holds. */
     data class NoSuchKind(val kinds: List<String>) : Problem {
         override val message: String
-            get() = "Invalid discriminator value. Expected ${kinds.joinToString(" | ") { "'$it'" }}"
+            get() = "must be one of ${quoted(kinds)}"
         override val stops: Boolean get() = true
     }
 
     /** A value that can be read none of the ways it may be, or more than one. */
     data object InvalidInput : Problem {
-        override val message: String get() = "Invalid input"
+        override val message: String get() = "not written in any way allowed here"
         override val stops: Boolean get() = true
     }
 
     /** A key of a map from names to values that is no name. */
     data object InvalidKey : Problem {
-        override val message: String get() = "Invalid key in record"
+        override val message: String get() = "not a key allowed here"
         override val stops: Boolean get() = true
     }
 
@@ -180,7 +180,7 @@ sealed interface Problem {
         }
 
         override val message: String
-            get() = "Unrecognized key${if (keys.size > 1) "s" else ""}: ${keys.joinToString(", ") { "\"$it\"" }}"
+            get() = "unknown key${if (keys.size > 1) "s" else ""} ${quoted(keys)}"
         override val stops: Boolean get() = false
 
         override fun equals(other: Any?): Boolean = other is UnknownKeys && other.keys == keys
@@ -190,3 +190,10 @@ sealed interface Problem {
         override fun toString(): String = "UnknownKeys($keys)"
     }
 }
+
+// A value of the shape [received] where one of the shape [expected] belongs, or none where one must be written.
+private fun shapeWrong(expected: Shape, received: Shape): String =
+    if (received == Shape.Absent) "missing, expected ${expected.word}" else "expected ${expected.word}, found ${received.word}"
+
+// Each of [words] in quotes, joined by commas.
+private fun quoted(words: List<String>): String = words.joinToString(", ") { "\"$it\"" }

@@ -41,8 +41,10 @@ fun StoryLines(lines: List<Line>, phone: Boolean, modifier: Modifier = Modifier)
 }
 
 /**
- * A scene's text, in [body], opened by a drop cap: its first letter ([capOf]) in the title face, two lines tall, and the first two lines set
- * beside it, the rest under them the page's full width. It is read out as the one text it is.
+ * A scene's text, in [body], opened by a drop cap: its first letter ([capOf]) in the title face, two lines tall, and the
+ * first two lines set beside it, the rest under them the page's full width. A scene that takes fewer lines beside the
+ * cap than it spans stands on the cap's baseline instead, a raised initial, so its first word reads as one and its line
+ * does not hang at the cap's top. It is read out as the one text it is.
  */
 @Composable
 private fun Opening(text: String, body: TextStyle) {
@@ -55,10 +57,11 @@ private fun Opening(text: String, body: TextStyle) {
         val capWidth = with(density) { measurer.measure(letter, cap).size.width.toDp() } + Sizes.capGap
         val beside = measurer.measure(after, body, constraints = Constraints(maxWidth = constraints.maxWidth - with(density) { capWidth.roundToPx() }))
         val split = if (beside.lineCount > CAP_LINES) beside.getLineEnd(CAP_LINES - 1) else after.length
+        val raised = beside.lineCount < CAP_LINES
         Column {
             Row {
-                Text(letter, Modifier.width(capWidth), style = cap)
-                Text(after.take(split), style = body)
+                Text(letter, Modifier.width(capWidth).then(if (raised) Modifier.alignByBaseline() else Modifier), style = cap)
+                Text(after.take(split), if (raised) Modifier.alignByBaseline() else Modifier, style = body)
             }
             if (split < after.length) Text(after.drop(split).trimStart(), style = body)
         }

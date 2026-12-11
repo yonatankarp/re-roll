@@ -8,7 +8,7 @@ class FeatureFlawsTest {
     @Test
     fun `a key no feature knows of is refused`() {
         // Given
-        val expected = listOf("0: Unrecognized key: \"glow\"")
+        val expected = listOf("0: unknown key \"glow\"")
 
         // When
         val actual = toldOfAFeatureWith("glow: true")
@@ -32,7 +32,7 @@ class FeatureFlawsTest {
     @Test
     fun `a key a played passive does not know of is refused`() {
         // Given
-        val expected = listOf("0.passives.0: Unrecognized key: \"glow\"")
+        val expected = listOf("0.passives.0: unknown key \"glow\"")
 
         // When
         val actual = toldOfAFeatureWith("passives: [{ kind: seesInDarkness, feet: 60, glow: true }]")

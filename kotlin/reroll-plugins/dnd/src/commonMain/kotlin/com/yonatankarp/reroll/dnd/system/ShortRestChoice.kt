@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.system.Refusal
 
 /**
  * What the player's character does next in a Short Rest: spend its next Hit Die, the [die] it is, when it may; finish
@@ -17,7 +18,7 @@ data class ShortRestChoice(val die: CharacterClass.HitDie?, val gear: Boolean) :
         answer == SPEND && die != null -> DndFrame.SpendHitDie
         answer == FINISH.id -> DndFrame.CompanionsSpend
         answer == CHANGE_GEAR.id && gear -> DndFrame.GearWhileResting
-        else -> throw IllegalArgumentException("Not a choice of a short rest: $answer")
+        else -> throw Refusal("Not a choice of a short rest: $answer")
     }
 
     internal companion object {

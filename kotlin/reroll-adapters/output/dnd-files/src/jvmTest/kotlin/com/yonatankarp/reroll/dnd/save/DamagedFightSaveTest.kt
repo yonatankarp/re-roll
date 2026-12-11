@@ -12,13 +12,21 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// D&D saves of a fight whose Initiative order is not everyone in it once: each is refused at the state, never read
+// D&D saves of a fight whose Initiative order is not everyone in it once, or that holds someone who is neither a
+// character nor a monster: each is refused at the state, never read
 // into a fight whose turns name someone who is not there.
 
 private const val THE_STATE = "save.log.0.events.0.state.system"
 
 /** The rearguard fight's order as a save of every kind of state writes it: the player, the goblin, then the ally. */
 private const val THE_ORDER = """"order":["player","rearguard:goblin-warrior-1","ally"]"""
+
+/** The rearguard goblin's stat block as a save of every kind of state writes it. */
+private const val THE_GOBLINS_STAT_BLOCK = """"monster":"srd52:monster/goblin-warrior""""
+
+/** A save of every kind of state whose rearguard goblin has no stat block: neither a character nor a monster. */
+private fun aFightWithAGoblinThatHasNoStatBlock() =
+    SavedText(dndJsonSaves.write(aSaveHolding(state = EVERY_STATE)).text.replace(THE_GOBLINS_STAT_BLOCK, """"monster":null"""))
 
 /** A save of every kind of state whose fight has [order] for its Initiative order, written as JSON. */
 private fun aFightSavedWithTheOrder(order: String) =
@@ -110,6 +118,18 @@ class DamagedFightSaveTest {
 
         // When
         val actual = dndJsonSaves.read(dndJsonSaves.write(aSaveHolding(state = aFightLeavingOutTheSlainGoblin())))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight holding a goblin with no stat block is malformed at the state`() {
+        // Given
+        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed(THE_STATE))
+
+        // When
+        val actual = dndJsonSaves.read(aFightWithAGoblinThatHasNoStatBlock())
 
         // Then
         assertEquals(expected, actual)

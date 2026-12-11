@@ -72,7 +72,7 @@ class BackgroundsTest {
     @Test
     fun `a background of other than three or six abilities is refused`() {
         // Given
-        val expected = listOf("0.abilities: Invalid input", "1.abilities: Invalid input")
+        val expected = listOf("0.abilities: not written in any way allowed here", "1.abilities: not written in any way allowed here")
 
         // When
         val actual = toldOf(
@@ -88,7 +88,7 @@ class BackgroundsTest {
     @Test
     fun `a background that lists an ability twice is refused`() {
         // Given
-        val expected = listOf("0.abilities: Invalid input")
+        val expected = listOf("0.abilities: not written in any way allowed here")
 
         // When
         val actual = toldOf(file, "{ id: 'a:background/x', name: X, abilities: [str, dex, str], skills: [] }")
@@ -100,7 +100,7 @@ class BackgroundsTest {
     @Test
     fun `a background of more than two skills is refused`() {
         // Given
-        val expected = listOf("0.skills: Invalid input")
+        val expected = listOf("0.skills: not written in any way allowed here")
 
         // When
         val actual = toldOf(file, "{ id: 'a:background/x', name: X, abilities: [str, dex, con], skills: [arcana, history, stealth] }")
@@ -113,8 +113,8 @@ class BackgroundsTest {
     fun `a background without its abilities and skills is told both`() {
         // Given
         val expected = listOf(
-            "0.abilities: Invalid input: expected array, received undefined",
-            "0.skills: Invalid input: expected array, received undefined",
+            "0.abilities: missing, expected a list",
+            "0.skills: missing, expected a list",
         )
 
         // When
@@ -127,7 +127,7 @@ class BackgroundsTest {
     @Test
     fun `an ability nobody knows is told once and not again as a count of abilities`() {
         // Given
-        val expected = listOf("0.abilities.2: Invalid option: expected one of \"str\"|\"dex\"|\"con\"|\"int\"|\"wis\"|\"cha\"")
+        val expected = listOf("0.abilities.2: must be one of \"str\", \"dex\", \"con\", \"int\", \"wis\", \"cha\"")
 
         // When
         val actual = toldOf(file, "{ id: 'a:background/x', name: X, abilities: [str, dex, might], skills: [] }")

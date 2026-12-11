@@ -8,7 +8,7 @@ class SpellFlawsTest {
     @Test
     fun `a level above nine is refused`() {
         // Given
-        val expected = listOf("0.level: Too big: expected number to be <=9")
+        val expected = listOf("0.level: must be at most 9")
 
         // When
         val actual = toldOfASpellWith("level: 10, duration: instantaneous, activation: { cost: [action], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] } }")
@@ -20,7 +20,7 @@ class SpellFlawsTest {
     @Test
     fun `a level of part of one is refused`() {
         // Given
-        val expected = listOf("0.level: Invalid input: expected int, received number")
+        val expected = listOf("0.level: must be a whole number")
 
         // When
         val actual = toldOfASpellWith("level: 1.5, duration: instantaneous, activation: { cost: [action], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] } }")
@@ -32,7 +32,7 @@ class SpellFlawsTest {
     @Test
     fun `a key no spell knows of is refused`() {
         // Given
-        val expected = listOf("0: Unrecognized key: \"glow\"")
+        val expected = listOf("0: unknown key \"glow\"")
 
         // When
         val actual = toldOfASpellWith("level: 0, duration: instantaneous, activation: { cost: [action], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] } }, glow: true")
@@ -44,7 +44,7 @@ class SpellFlawsTest {
     @Test
     fun `a spell with no classes is refused`() {
         // Given
-        val expected = listOf("0.classes: Invalid input: expected array, received undefined")
+        val expected = listOf("0.classes: missing, expected a list")
 
         // When
         val actual = toldOf("spells/s.yaml", "{ id: 'a:spell/x', name: X, school: evocation, castingTime: Action, range: 60 feet, components: V, text: T, automation: full, level: 0, duration: instantaneous, activation: { cost: [action], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] } } }")
@@ -56,7 +56,7 @@ class SpellFlawsTest {
     @Test
     fun `a duration that is no word the content knows is refused`() {
         // Given
-        val expected = listOf("0.duration: Invalid option: expected one of \"instantaneous\"")
+        val expected = listOf("0.duration: must be \"instantaneous\"")
 
         // When
         val actual = toldOfASpellWith("level: 0, duration: forever, activation: { cost: [action], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] } }")
@@ -68,7 +68,7 @@ class SpellFlawsTest {
     @Test
     fun `concentration written false is refused`() {
         // Given
-        val expected = listOf("0.duration.concentration: Invalid option: expected one of \"true\"")
+        val expected = listOf("0.duration.concentration: must be \"true\"")
 
         // When
         val actual = toldOfASpellWith("level: 0, duration: { concentration: false, minutes: 1 }, activation: { cost: [action], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] } }")
@@ -80,7 +80,7 @@ class SpellFlawsTest {
     @Test
     fun `a part of a cost nobody knows of is refused`() {
         // Given
-        val expected = listOf("0.activation.cost.0: Invalid option: expected one of \"action\"|\"bonusAction\"|\"reaction\"|\"slot\"")
+        val expected = listOf("0.activation.cost.0: must be one of \"action\", \"bonusAction\", \"reaction\", \"slot\"")
 
         // When
         val actual = toldOfASpellWith("level: 0, duration: instantaneous, activation: { cost: [ritual], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] } }")
@@ -92,7 +92,7 @@ class SpellFlawsTest {
     @Test
     fun `a range of a word nobody knows of is refused`() {
         // Given
-        val expected = listOf("0.activation.targeting.range: Invalid option: expected one of \"touch\"|\"self\"")
+        val expected = listOf("0.activation.targeting.range: must be one of \"touch\", \"self\"")
 
         // When
         val actual = toldOfASpellWith("level: 0, duration: instantaneous, activation: { cost: [action], targeting: { creatures: 1, range: far, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] } }")
@@ -105,8 +105,9 @@ class SpellFlawsTest {
     fun `damage of a type nobody knows of is refused`() {
         // Given
         val expected = listOf(
-            "0.activation.resolution.damage.0.type: Invalid option: expected one of " +
-                "\"acid\"|\"bludgeoning\"|\"cold\"|\"fire\"|\"force\"|\"lightning\"|\"necrotic\"|\"piercing\"|\"poison\"|\"psychic\"|\"radiant\"|\"slashing\"|\"thunder\"",
+            "0.activation.resolution.damage.0.type: must be one of " +
+                "\"acid\", \"bludgeoning\", \"cold\", \"fire\", \"force\", \"lightning\", \"necrotic\", " +
+                "\"piercing\", \"poison\", \"psychic\", \"radiant\", \"slashing\", \"thunder\"",
         )
 
         // When
@@ -134,7 +135,7 @@ class SpellFlawsTest {
     @Test
     fun `a cure that ends no condition is refused`() {
         // Given
-        val expected = listOf("0.activation.resolution.effects.0.conditions: Too small: expected array to have >=1 items")
+        val expected = listOf("0.activation.resolution.effects.0.conditions: must list at least 1 item")
 
         // When
         val actual = toldOfASpellWith(
@@ -149,7 +150,7 @@ class SpellFlawsTest {
     @Test
     fun `an upcast of nothing it knows is refused`() {
         // Given
-        val expected = listOf("0.upcast.perSlotLevel: Unrecognized key: \"addLuck\"")
+        val expected = listOf("0.upcast.perSlotLevel: unknown key \"addLuck\"")
 
         // When
         val actual = toldOfASpellWith("level: 0, duration: instantaneous, activation: { cost: [action], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] } }, upcast: { perSlotLevel: { addLuck: 1 } }")

@@ -6,6 +6,8 @@ import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.selection.Selection
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.plugin.mapping
+import com.yonatankarp.reroll.yaml.plugin.text
+import kotlin.math.abs
 
 /**
  * An item of a content file that plays as another entry, the one whose id is [playsAs]: it is read only once every
@@ -59,7 +61,8 @@ internal fun <T : ContentEntry> twinsRead(
             target == null -> listOf(Told.PlaysAsUnknown(twin.plugin, twin.file, entry, twin.playsAs))
             target.entry.id.plugin !in reach.getValue(twin.plugin) ->
                 listOf(Told.PlaysAsUnrequired(twin.plugin, twin.file, entry, target.entry.id))
-            target.entry.id.kind != kindOf(entry) -> listOf(Told.PlaysAsAnotherKind(twin.plugin, twin.file, entry))
+            target.entry.id.kind != twin.written["id"]?.text()?.let(::kindOf) ->
+                listOf(Told.PlaysAsAnotherKind(twin.plugin, twin.file, entry))
             else -> {
                 val filled = target.written.mapping()?.entries.orEmpty().filter { (key) -> key !in OWN }.toMap(LinkedHashMap())
                 filled += twin.written.entries
@@ -87,25 +90,50 @@ internal fun <T : ContentEntry> twinsRead(
     return read
 }
 
-// An id as an author reads it in what they are told: missing, it is undefined; a whole number has no point; a map is
-// an object, and a list its items, each as it reads, joined by commas.
+// An entry's id as its author reads it in what they are told: text as written, a number or true or false as it
+// reads, a number past counting as YAML writes it, and any other value, or empty text, said in words.
 private fun writtenAs(id: Yaml?): String = when (id) {
-    null -> "undefined"
-    is Yaml.Text -> id.text
-    is Yaml.Number -> if (id.value.isFinite() && id.value % 1.0 == 0.0) "${id.value.toLong()}" else "${id.value}"
+    null -> "an entry with no id"
+    is Yaml.Text -> id.text.ifEmpty { "an entry whose id is empty" }
+    is Yaml.Number -> if (id.value.isFinite()) asRead(id.value) else id.shape.word
     is Yaml.TrueOrFalse -> "${id.value}"
-    Yaml.Nothing -> "null"
-    is Yaml.Mapping -> "[object Object]"
-    is Yaml.Sequence -> id.items.joinToString(",") { item ->
-        when (item) {
-            Yaml.Nothing -> ""
-            is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, is Yaml.Mapping, is Yaml.Sequence -> writtenAs(item)
-        }
-    }
+    Yaml.Nothing -> "an entry whose id is empty"
+    is Yaml.Mapping -> "an entry whose id is a map"
+    is Yaml.Sequence -> "an entry whose id is a list"
 }
 
-// The kind an id is written with: what lies between its first colon and its first slash or, with no slash, its last
-// character, which is left out.
+// A finite number as it reads: the digits the platform gives back for it, written out in full from a millionth up to
+// below 10^21 (1e20 is 100000000000000000000, 0.000001 is 0.000001) and past those as digits times a power of ten
+// (1e-7, 1.5e+21); minus zero reads as 0.
+// shortcut: relies on the JVM's Double.toString since Java 19 (the fewest digits, but two for some numbers below the
+// smallest normal one, and an upper-case E), which holds while content-yaml builds only for the JVM; revisit if it
+// gains a JS or Native target.
+private fun asRead(number: Double): String {
+    val shortest = "${abs(number)}" // its digits, maybe with E and a power
+    val mantissa = shortest.substringBefore('E')
+    val whole = mantissa.substringBefore('.')
+    val allDigits = whole + mantissa.substringAfter('.', "")
+    val leading = allDigits.length - allDigits.trimStart('0').length
+    val digits = allDigits.trim('0')
+    if (digits.isEmpty()) return "0"
+    // The number is 0.<digits> times ten to the power point.
+    val point = whole.length + (shortest.substringAfter('E', "0").toInt()) - leading
+    val written = when {
+        point in digits.length..21 -> digits + "0".repeat(point - digits.length)
+        point in 1..21 -> digits.substring(0, point) + "." + digits.substring(point)
+        point in -5..0 -> "0." + "0".repeat(-point) + digits
+        else -> {
+            val power = point - 1
+            val sign = if (power < 0) "-" else "+"
+            val rest = if (digits.length > 1) "." + digits.substring(1) else ""
+            "${digits[0]}${rest}e$sign${abs(power)}"
+        }
+    }
+    return if (number < 0) "-$written" else written
+}
+
+// The kind an id written as text is written with: what lies between its first colon and its first slash or, with no
+// slash, its last character, which is left out. An id that is not text has no kind.
 private fun kindOf(id: String): String {
     val start = id.indexOf(':') + 1
     val end = id.indexOf('/').takeIf { it >= 0 } ?: (id.length - 1)

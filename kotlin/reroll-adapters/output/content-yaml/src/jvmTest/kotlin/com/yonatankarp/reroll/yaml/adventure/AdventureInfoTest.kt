@@ -20,16 +20,16 @@ class AdventureInfoTest {
         )
         val expected = inAdventure(
             "adventure.yaml",
-            "title: Too small: expected string to have >=1 characters",
-            "levels: Too small: expected string to have >=1 characters",
-            "startScene: Invalid input: expected string, received number",
-            "resources.Gold: Invalid key in record",
-            "resources.ok: Invalid input: expected int, received number",
-            "resources.fine: Too small: expected number to be >=0",
-            "party.size: Too big: expected number to be <=8",
-            "party.companions: Too small: expected array to have >=1 items",
+            "title: must be at least 1 character long",
+            "levels: must be at least 1 character long",
+            "startScene: expected text, found a number",
+            "resources.Gold: not a key allowed here",
+            "resources.ok: must be a whole number",
+            "resources.fine: must be at least 0",
+            "party.size: must be at most 8",
+            "party.companions: must list at least 1 item",
             "party: names fewer companions than the party needs",
-            "Unrecognized key: \"x\"",
+            "unknown key \"x\"",
         )
 
         // When
@@ -46,16 +46,16 @@ class AdventureInfoTest {
             "{ size: 6, companions: [{ name: A, pronouns: b }] }" to
                 listOf("party: names fewer companions than the party needs"),
             "{ size: 8, companions: [{ name: '', pronouns: p }], x: 1 }" to listOf(
-                "party.companions.0.name: Too small: expected string to have >=1 characters",
-                "party: Unrecognized key: \"x\"",
+                "party.companions.0.name: must be at least 1 character long",
+                "party: unknown key \"x\"",
                 "party: names fewer companions than the party needs",
             ),
             "{ size: 1.5, companions: [{ name: A, pronouns: b }] }" to
-                listOf("party.size: Invalid input: expected int, received number"),
-            "{ size: 0 }" to listOf("party.size: Too small: expected number to be >=1"),
-            "~" to listOf("party: Invalid input: expected object, received null"),
+                listOf("party.size: must be a whole number"),
+            "{ size: 0 }" to listOf("party.size: must be at least 1"),
+            "~" to listOf("party: expected a map, found null"),
             "{ size: 8.5, companions: [{ name: A, pronouns: b }] }" to
-                listOf("party.size: Invalid input: expected int, received number"),
+                listOf("party.size: must be a whole number"),
             "{ size: 7 }" to emptyList(),
             "{ size: 8 }" to listOf("party: names fewer companions than the party needs"),
             "{ companions: [{ name: A, pronouns: b }] }" to listOf("party: names fewer companions than the party needs"),
@@ -79,14 +79,14 @@ class AdventureInfoTest {
         val files = listOf("blurb: ''\nsetting: X\nresources: [1]\n$START", "- 1\n", "", "title: T\n", null)
         val expected = listOf(
             listOf(
-                "blurb: Too small: expected string to have >=1 characters",
+                "blurb: must be at least 1 character long",
                 "setting: must be lowercase words with dashes",
-                "resources: Invalid input: expected record, received array",
+                "resources: expected a map, found a list",
             ),
-            listOf("Invalid input: expected object, received array"),
-            listOf("Invalid input: expected object, received null"),
-            listOf("startScene: Invalid input: expected string, received undefined"),
-            listOf("Invalid input: expected object, received undefined"),
+            listOf("expected a map, found a list"),
+            listOf("expected a map, found null"),
+            listOf("startScene: missing, expected text"),
+            listOf("missing, expected a map"),
         ).map { inAdventure("adventure.yaml", *it.toTypedArray()) }
 
         // When
@@ -101,7 +101,7 @@ class AdventureInfoTest {
     fun `an adventure that does not say its title is told so`() {
         // Given
         val storage = anAdventureWith("adventure.yaml", "startScene: start\n")
-        val expected = inAdventure("adventure.yaml", "title: Invalid input: expected string, received undefined")
+        val expected = inAdventure("adventure.yaml", "title: missing, expected text")
 
         // When
         val actual = storage.read().issues()

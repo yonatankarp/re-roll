@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.system.Refusal
 
 /** What [actor] does with its turn, one of [choices]. */
 class TurnOf(val actor: ActorId, choices: List<TurnChoice>) : DndResume {
@@ -12,7 +13,7 @@ class TurnOf(val actor: ActorId, choices: List<TurnChoice>) : DndResume {
     }
 
     override fun answered(answer: Option.Id): DndFrame {
-        val choice = requireNotNull(choices.find { it.option.id == answer }) { "Not a choice this turn: $answer" }
+        val choice = choices.find { it.option.id == answer } ?: throw Refusal("Not a choice this turn: $answer")
         return DndFrame.TakeAction(actor, choice)
     }
 
