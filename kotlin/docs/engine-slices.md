@@ -12057,8 +12057,8 @@ Registered in `differences.json` as `plugin-author-words` (`notWithShippedConten
   broken finding's words the same, but the content reader's own wording of a broken item (section 56) and the world
   plugin, which the old check read and so found nothing. `<scratchpad>/oracle/lint.ts` (`lint.out`), the old
   `lintEntry` over `LintTest`'s seven entries, each the same.
-- **Tests**: content-yaml's `yaml.check` (25): `ArtIndexCheckTest` (8), `PictureCheckTest` (2), `CreditsCheckTest` (5),
-  `PluginsCheckTest` (10); dnd-files' `LintTest` (7); headless `CheckPackProgramTest` (5: nothing found passes, not
+- **Tests**: content-yaml's `yaml.check` (26): `ArtIndexCheckTest` (8), `PictureCheckTest` (2), `CreditsCheckTest` (5),
+  `PluginsCheckTest` (11, the validator's: a plugin the scan finds a fault in has neither pictures nor entries checked); dnd-files' `LintTest` (7); headless `CheckPackProgramTest` (5: nothing found passes, not
   played yet is told and passes, a broken plugin fails, books linked from outside fail and are not read, a root
   outside checks nothing, exit 2). Planted, each killed: the
   dedup dropped, world plugins untold, a world requirement told as missing, pieces untold, the rulebook's refusal
