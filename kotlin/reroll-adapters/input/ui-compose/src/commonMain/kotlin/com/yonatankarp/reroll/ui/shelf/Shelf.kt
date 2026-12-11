@@ -23,6 +23,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -60,6 +61,7 @@ import com.yonatankarp.reroll.ui.frame.Notice
 import com.yonatankarp.reroll.ui.frame.NoticeLine
 import com.yonatankarp.reroll.ui.frame.NumberKeys
 import com.yonatankarp.reroll.ui.frame.ONE_MOMENT
+import com.yonatankarp.reroll.ui.frame.TRY_AGAIN
 import com.yonatankarp.reroll.ui.frame.Waiting
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.frame.WidthClass.Desktop
@@ -106,7 +108,7 @@ fun Shelf(
     val listed = when (screen) {
         ShelfScreen.Listing -> null
         is ShelfScreen.Listed -> screen
-        is ShelfScreen.Failed -> return Unread(screen.notice, width, onRetry)
+        is ShelfScreen.Failed -> return Unread(screen, width, onRetry)
     }
     val paging = remember(listed?.shown) { Paging() }
     // A card's number key picks it while it is drawn: on a desktop, only the open page's cards are.
@@ -171,21 +173,25 @@ fun Shelf(
 }
 
 /**
- * A shelf whose adventures or saves could not be read: saying so under its heading, with what went wrong folded under
- * Details, and Try again ([onRetry]); on a desktop on the open book's left page, on a tablet or a phone on its one page.
+ * A shelf whose adventures or saves could not be read: saying so under its heading, with Try again ([onRetry]) and
+ * what went wrong folded under Details; on a desktop on the open book's right page, where the adventures stand, on a
+ * tablet or a phone on its one page, Try again pinned at its foot.
  */
 @Composable
-private fun Unread(notice: Notice, width: WidthClass, onRetry: () -> Unit) {
+private fun Unread(failed: ShelfScreen.Failed, width: WidthClass, onRetry: () -> Unit) {
     val told = @Composable { phone: Boolean ->
         Display(MENU_UNREAD, phone)
         Divider(Modifier.padding(top = Sizes.apart, bottom = Sizes.margin))
-        NoticeLine(notice, onRetry = onRetry)
+        key(failed.attempt) { NoticeLine(failed.notice, onRetry = onRetry.takeIf { !phone }) }
     }
     when (width) {
-        WidthClass.Desktop -> Book(left = { told(false) }, right = {})
-        WidthClass.Tablet, WidthClass.Phone -> Column(
-            Modifier.fillMaxSize().paper().verticalScroll(rememberScrollState()).padding(horizontal = Sizes.phoneMargin, vertical = Sizes.margin),
-        ) { told(true) }
+        WidthClass.Desktop -> Book(left = {}, right = { told(false) })
+        WidthClass.Tablet, WidthClass.Phone -> Column(Modifier.fillMaxSize().paper()) {
+            Column(
+                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Sizes.phoneMargin, vertical = Sizes.margin),
+            ) { told(true) }
+            Pinned { BookButton(TRY_AGAIN, onRetry, Modifier.weight(1f), look = ButtonLook.Filled) }
+        }
     }
 }
 

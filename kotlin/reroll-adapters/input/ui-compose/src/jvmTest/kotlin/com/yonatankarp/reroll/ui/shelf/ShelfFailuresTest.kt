@@ -137,6 +137,22 @@ class ShelfFailuresTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a try again that fails again is told as a failure of its own`() {
+        // Given
+        val holder = ShelfHolder(BrokenListing(DISK_UNREADABLE), theGallery(), Chest(), table, worker)
+        table.advanceUntilIdle()
+        val expected = unreadable.copy(attempt = 1)
+
+        // When
+        holder.retry()
+        table.advanceUntilIdle()
+        val actual = holder.screen.value
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     private companion object {
         /** How many times, and how many milliseconds apart, the saves' failure on its own thread is waited for. */
         const val TRIES = 500

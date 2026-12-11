@@ -13,7 +13,9 @@ import androidx.compose.ui.unit.DpRect
 import com.yonatankarp.reroll.ui.fixtures.Chest
 import com.yonatankarp.reroll.ui.fixtures.LOAD_A_GAME
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
+import com.yonatankarp.reroll.ui.fixtures.SLATE_ROOFS
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
+import com.yonatankarp.reroll.ui.fixtures.THE_ORCHARD
 import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
@@ -21,6 +23,7 @@ import com.yonatankarp.reroll.ui.fixtures.coversDrawn
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.inATabletWindow
 import com.yonatankarp.reroll.ui.fixtures.titleOf
+import com.yonatankarp.reroll.ui.look.Sizes
 import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -74,6 +77,36 @@ class ShelfRowsTest {
 
         // When
         val actual = howLevel()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `cards in one row stand a margin apart on a desktop`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(*row.toTypedArray())) }
+        coversDrawn(2)
+        val expected = Sizes.margin
+
+        // When
+        val (first, second) = row.map { onAllNodes(hasText(titleOf(it)) and hasClickAction()).onFirst().getUnclippedBoundsInRoot() }
+        val actual = second.left - first.right
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a blurb that takes a second line keeps its row level on a desktop`() = inADesktopWindow {
+        // Given
+        val roofs = listOf(SLATE_ROOFS, THE_ORCHARD)
+        setContent { TheGame(aShelfOf(*roofs.toTypedArray())) }
+        waitUntil { onAllNodes(hasText(titleOf(THE_ORCHARD)) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
+        val expected = 1
+
+        // When
+        val actual = roofs.map { onAllNodes(hasText(titleOf(it)) and hasClickAction()).onFirst().getUnclippedBoundsInRoot().bottom }.distinct().size
 
         // Then
         assertEquals(expected, actual)

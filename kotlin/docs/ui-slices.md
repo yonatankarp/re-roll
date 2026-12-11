@@ -3217,7 +3217,10 @@ run's earlier autosave, and stops taking it up from losing the run's own. The pl
 
 - **Failures told, with Try again.** `ShelfHolder`, `SetupHolder` and `SavesHolder` catch what a use case throws
   (`frame/told`, which lets a cancellation through) and show a `Notice`, the plain words with what was thrown folded
-  under Details, as an assertive live region, with Try again (`NoticeLine`'s `onRetry`). The shelf failed
+  under Details, as an assertive live region, with Try again (`NoticeLine`'s `onRetry`), filled, under the words and
+  above Details, now a text button; on a tablet's or a phone's page Try again is pinned at its foot instead
+  (`PinnedTryAgainTest`). Each failed state counts its tries (`attempt`) and its notice is drawn under that key, so a
+  try that fails again is announced again. On a desktop the shelf's failure stands on the right page. The shelf failed
   (`ShelfScreen.Failed`) when listing the adventures or the saves throws: "The menu couldn't be opened", "The game
   couldn't read its adventures or saves. Try again, or restart the game.", Try again listing both afresh. The setup
   failed (`SetupScreen.Offer.Failed`) when asking for the settings throws: "This adventure couldn't be opened.", the
@@ -3239,7 +3242,11 @@ run's earlier autosave, and stops taking it up from losing the run's own. The pl
   R3b"); a failure is told on the screen it happened on, which Kotlin has already navigated to, rather than over the
   one before; the saved games say "One moment…" rather than drawing blank cards; a delete that throws says which
   save "couldn't be deleted." rather than "That didn't work."; and a run's earlier autosave is labelled "Earlier
-  autosave".
+  autosave"; Try again stands before Details, not after it.
+- **For R3a.** `NoticeLine(notice, modifier, onRetry)`, `told(failed, work)` and `Waiting(words, modifier)` keep their
+  signatures; `NoticeLine` now draws Try again before Details and Details as a text button, which changed the
+  update's refusal, the play page's notes and the saves' refusal as drawn. A screen that pins Try again on a phone
+  hands `NoticeLine` no `onRetry` there.
 - **Rows level.** On a desktop and a tablet each row of the shelf's cards is measured before it is drawn
   (`CardRow`): every card's words are measured unseen at the card's width, and every card takes the tallest words'
   room and the one cover size that leaves, so each card in a row has the same top, foot, cover top, cover height,
@@ -3277,6 +3284,15 @@ run's earlier autosave, and stops taking it up from losing the run's own. The pl
   saves failing on a thread of their own while the adventures are held), the setup's Try again pressed twice
   opening it twice (`SetupFailuresTest`), and a save that could not be deleted leaving the screen busy
   (`SavesFailuresTest`). The navigation guard on Begin and Load this game lived and was taken out (above).
+- **Fix round (validator).** On a phone Try again is pinned at the page's foot, not drawn near its top; in
+  `NoticeLine` Try again comes before Details, now a text button; the shelf's failure moved to the desktop's right
+  page; a try that fails again is announced again (`attempt`); a plate's title is never set below half its size (the
+  last step clamped). New tests: `PinnedTryAgainTest`, `ToldTest` (a cancel is never told as a failure), each
+  holder's try that fails again, `NoticeLineTest`'s order, `FittingTest`'s smallest size, and `ShelfRowsTest`'s
+  margin between cards and a blurb that takes a second line at the card's words' width but not at the whole card's
+  (`SLATE_ROOFS`). Mutants, each planted alone: Try again inline on a phone on each screen, the old order, each
+  holder's attempt not counted, the cancel told, the clamp dropped, the gap dropped, the words measured at the whole
+  card's width: each caught, the last only by the new blurb.
 - **Left to R3a** (the play page, `PlayHolder`): starting or loading a run that throws in `begin()`, an answer, a
   save, a restart or an autosave that throws, and `Run.Opening`, which draws nothing where the old game said
   "Opening the book…".

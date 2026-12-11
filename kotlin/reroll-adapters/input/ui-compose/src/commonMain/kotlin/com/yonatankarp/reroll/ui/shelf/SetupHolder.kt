@@ -38,6 +38,8 @@ class SetupHolder(
 ) : ViewModel(scope) {
     private val shown = MutableStateFlow(SetupScreen(adventure))
 
+    private var attempts = 0
+
     val screen: StateFlow<SetupScreen> = shown.asStateFlow()
 
     init {
@@ -46,7 +48,7 @@ class SetupHolder(
 
     private fun open(readTheCover: Boolean) {
         viewModelScope.launch {
-            val offer = told({ said -> SetupScreen.Offer.Failed(Notice(CANT_OPEN, listOf(said))) }) {
+            val offer = told({ said -> SetupScreen.Offer.Failed(Notice(CANT_OPEN, listOf(said)), attempts) }) {
                 when (val offered = withContext(worker) { settingsFor(adventure.id) }) {
                     is Offered.Settings ->
                         SetupScreen.Offer.Settings(offered.settings, offered.settings.associate { it.id to it.default })
@@ -63,6 +65,7 @@ class SetupHolder(
     /** Opens the adventure again once opening it has failed; a second press while it opens does nothing. */
     fun retry() {
         if (shown.value.offer !is SetupScreen.Offer.Failed) return
+        attempts++
         shown.update { it.copy(offer = SetupScreen.Offer.Opening) }
         open(readTheCover = false)
     }

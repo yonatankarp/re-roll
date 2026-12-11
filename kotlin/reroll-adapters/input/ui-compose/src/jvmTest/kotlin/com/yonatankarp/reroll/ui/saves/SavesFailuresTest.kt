@@ -151,4 +151,20 @@ class SavesFailuresTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a try again that fails again is told as a failure of its own`() {
+        // Given
+        val holder = theSaves(aChestHolding("kept").apply { unlistable = DISK_UNREADABLE })
+        table.advanceUntilIdle()
+        val expected = SavesScreen.Failed(Notice(THAT_DID_NOT_WORK, listOf(DISK_UNREADABLE)), attempt = 1)
+
+        // When
+        holder.retry()
+        table.advanceUntilIdle()
+        val actual = holder.screen.value
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

@@ -14,8 +14,11 @@ sealed interface ShelfScreen {
     /** The adventures are still being listed. */
     data object Listing : ShelfScreen
 
-    /** The adventures or the saves could not be read, for what [notice] tells the player, who may try again. */
-    data class Failed(val notice: Notice) : ShelfScreen
+    /**
+     * The adventures or the saves could not be read, for what [notice] tells the player, who may try again;
+     * [attempt] counts the tries again before it, so a try that fails again is a new failure, told again.
+     */
+    data class Failed(val notice: Notice, val attempt: Int = 0) : ShelfScreen
 
     /**
      * The [adventures] there are to play, in the order they were listed, none if there are none; the [covers] read so

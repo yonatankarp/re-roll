@@ -45,6 +45,7 @@ class ShelfHolder(
     private val shown = MutableStateFlow<ShelfScreen>(ShelfScreen.Listing)
     private var saves: List<ListedSave> = emptyList()
     private var continuing: ShelfScreen.Continuing? = null
+    private var attempts = 0
 
     val screen: StateFlow<ShelfScreen> = shown.asStateFlow()
 
@@ -85,13 +86,14 @@ class ShelfHolder(
     /** Lists the adventures and the saves afresh once the shelf has failed; a second press while they are listed does nothing. */
     fun retry() {
         if (shown.value !is ShelfScreen.Failed) return
+        attempts++
         shown.value = ShelfScreen.Listing
         listTheAdventures()
         showSaves()
     }
 
     private fun failed(said: String) {
-        shown.value = ShelfScreen.Failed(Notice(CANT_READ_MENU, listOf(said)))
+        shown.value = ShelfScreen.Failed(Notice(CANT_READ_MENU, listOf(said)), attempts)
     }
 
     private fun showContinuing() {

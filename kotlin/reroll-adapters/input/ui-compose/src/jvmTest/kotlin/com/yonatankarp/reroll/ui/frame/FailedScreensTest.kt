@@ -29,6 +29,7 @@ import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.noSettingsFor
 import com.yonatankarp.reroll.ui.fixtures.titleOf
+import kotlinx.coroutines.Dispatchers
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -77,7 +78,8 @@ class FailedScreensTest {
     fun `the shelf says one moment while it lists when the reader is free`() = inADesktopWindow {
         HeldListing().use { listing ->
             // Given
-            setContent { TheGame(listing) }
+            // The listing is held on a thread of its own, so the screen is drawn while it waits.
+            setContent { TheGame(listing, worker = Dispatchers.Default) }
             val expected = LiveRegionMode.Polite
 
             // When

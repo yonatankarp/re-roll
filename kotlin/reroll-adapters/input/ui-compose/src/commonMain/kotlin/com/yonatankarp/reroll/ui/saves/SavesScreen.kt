@@ -10,8 +10,11 @@ sealed interface SavesScreen {
     /** The saves are still being listed. */
     data object Listing : SavesScreen
 
-    /** The saves could not be listed, for what [notice] tells the player, who may try again. */
-    data class Failed(val notice: Notice) : SavesScreen
+    /**
+     * The saves could not be listed, for what [notice] tells the player, who may try again;
+     * [attempt] counts the tries again before it, so a try that fails again is a new failure, told again.
+     */
+    data class Failed(val notice: Notice, val attempt: Int = 0) : SavesScreen
 
     /**
      * The [saves] kept, none if there are none, shelved by adventure: each adventure's saves together, newest first,

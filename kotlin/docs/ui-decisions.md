@@ -680,9 +680,17 @@ the parts left out to stay out until the engine gives what they show.
 R3b (`ui-slices.md`, "R3b in detail") made the screens before a run survive failures, levelled the shelf's rows and
 labelled a run's earlier autosave. Where the brief left a choice, it took these:
 
-- **Try again lives in `NoticeLine`.** A notice whose failure can be tried again is handed `onRetry`, and draws Try
-  again under its details; one that cannot (an adventure refused for its files) is handed none, so no screen draws a
-  button of its own beside a notice.
+- **Try again: under the words on a desktop, pinned on a phone.** A notice whose failure can be tried again is handed
+  `onRetry`, and draws Try again, filled, under its words, with Details below it as a text button and the details
+  unfolded under that; one that cannot (an adventure refused for its files) is handed none. On a tablet's or a phone's
+  one page, the failed shelf, setup and saved games hand `NoticeLine` no `onRetry` and pin Try again at the page's
+  foot instead (`Pinned`), where Begin, Continue and Load this game stand on the same screens (ART-DIRECTION §5.19,
+  the checklist's item 14). The old game put Try again last, after Details; the step to take comes first here.
+- **A try that fails again is told again.** Each failed state counts the tries before it (`attempt`), and the screen
+  draws its notice under that key, so a Try again that fails at once is a new failure, announced again, never the
+  same state set twice.
+- **The shelf's failure stands on the right page** on a desktop, where the adventures it could not read would
+  stand, as the setup's and the saved games' do.
 - **The old game's words, at once.** The shelf, the setup and the saved games say what the old game said when it
   could not read the adventures or saves, open the book or do what was asked. The words a screen says while it reads
   ("One moment…", "Opening the book…") show as soon as it starts, where the old game waited 300 ms before an overlay,

@@ -86,4 +86,20 @@ class SetupFailuresTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a try again that fails again is told as a failure of its own`() {
+        // Given
+        val holder = SetupHolder(cardOf(THE_OLD_ROAD), BrokenSettings(DISK_UNREADABLE), theGallery(), table, worker)
+        table.advanceUntilIdle()
+        val expected = SetupScreen.Offer.Failed(Notice(CANNOT_BE_PLAYED, listOf(DISK_UNREADABLE)), attempt = 1)
+
+        // When
+        holder.retry()
+        table.advanceUntilIdle()
+        val actual = holder.screen.value.offer
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

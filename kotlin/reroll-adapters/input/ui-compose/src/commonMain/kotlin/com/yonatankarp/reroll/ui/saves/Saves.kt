@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -50,9 +51,10 @@ import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.ui.frame.ESC
 import com.yonatankarp.reroll.ui.frame.Letter
 import com.yonatankarp.reroll.ui.frame.NoticeLine
-import com.yonatankarp.reroll.ui.frame.ONE_MOMENT
-import com.yonatankarp.reroll.ui.frame.Waiting
 import com.yonatankarp.reroll.ui.frame.NumberKeys
+import com.yonatankarp.reroll.ui.frame.ONE_MOMENT
+import com.yonatankarp.reroll.ui.frame.TRY_AGAIN
+import com.yonatankarp.reroll.ui.frame.Waiting
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.frame.holdsTheKeyboard
 import com.yonatankarp.reroll.ui.frame.movedByArrows
@@ -131,7 +133,8 @@ fun Saves(
     val list = @Composable { modifier: Modifier ->
         when (screen) {
             SavesScreen.Listing -> Waiting(ONE_MOMENT, modifier)
-            is SavesScreen.Failed -> NoticeLine(screen.notice, modifier, onRetry)
+            // A phone's page pins its Try again at its foot.
+            is SavesScreen.Failed -> key(screen.attempt) { NoticeLine(screen.notice, modifier, onRetry.takeIf { width == WidthClass.Desktop }) }
             // While a save is being deleted, Return on a row loads nothing, as Load this game is not pressable.
             is SavesScreen.Listed -> SaveList(screen, onSelect, { if (!screen.busy) onLoad(it) }, rows, modifier)
         }
@@ -183,6 +186,7 @@ fun Saves(
                     delete(save, Modifier)
                 }
             }
+            if (screen is SavesScreen.Failed) Pinned { BookButton(TRY_AGAIN, onRetry, Modifier.weight(1f), look = ButtonLook.Filled) }
         }
     }
     listed?.deleting?.let { deleting ->

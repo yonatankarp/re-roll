@@ -9,8 +9,12 @@ import androidx.compose.ui.text.TextStyle
  */
 internal fun TextMeasurer.fitting(title: String, style: TextStyle, room: Int): TextStyle {
     val widest = { set: TextStyle -> title.split(' ').maxOf { measure(it, set).size.width } }
+    val smallest = style.fontSize * SMALLEST
     var set = style
-    while (widest(set) > room && set.fontSize > style.fontSize * SMALLEST) set = set.copy(fontSize = set.fontSize * SHRINK)
+    while (widest(set) > room && set.fontSize > smallest) {
+        val smaller = set.fontSize * SHRINK
+        set = set.copy(fontSize = if (smaller < smallest) smallest else smaller)
+    }
     return set
 }
 

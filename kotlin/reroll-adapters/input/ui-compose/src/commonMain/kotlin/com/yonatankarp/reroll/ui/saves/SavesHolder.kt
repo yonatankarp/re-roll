@@ -45,6 +45,7 @@ class SavesHolder(
     private val zone: TimeZone = TimeZone.currentSystemDefault(),
 ) : ViewModel(scope) {
     private val shown = MutableStateFlow<SavesScreen>(SavesScreen.Listing)
+    private var attempts = 0
 
     val screen: StateFlow<SavesScreen> = shown.asStateFlow()
 
@@ -55,6 +56,7 @@ class SavesHolder(
     /** Lists the saves afresh once listing them has failed; a second press while they are listed does nothing. */
     fun retry() {
         if (shown.value !is SavesScreen.Failed) return
+        attempts++
         shown.value = SavesScreen.Listing
         viewModelScope.launch { list() }
     }
@@ -97,7 +99,7 @@ class SavesHolder(
     /** Lists the saves, the one selected kept selected, or where it is gone, the one now at its [place], or the first. */
     private suspend fun list(place: Int = 0) {
         val now = clock.now()
-        val listedSaves = told({ said -> shown.value = SavesScreen.Failed(Notice(SOMETHING_WRONG, listOf(said))); return }) {
+        val listedSaves = told({ said -> shown.value = SavesScreen.Failed(Notice(SOMETHING_WRONG, listOf(said)), attempts); return }) {
             withContext(worker) { listSaves() }
         }
         val saves = listedSaves.map { entryOf(it, now) }.groupBy { it.name.adventure }.values.flatten()

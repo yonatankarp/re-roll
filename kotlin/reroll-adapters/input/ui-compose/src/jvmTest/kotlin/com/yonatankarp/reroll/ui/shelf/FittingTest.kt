@@ -57,8 +57,32 @@ class FittingTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a title that fits no room is set at half its size and no smaller`() = onAPhone {
+        // Given
+        var set: TextStyle? = null
+        var given: TextStyle? = null
+
+        // When
+        setContent {
+            BookTheme {
+                given = MaterialTheme.typography.labelMedium
+                set = rememberTextMeasurer().fitting(title, MaterialTheme.typography.labelMedium, room = 1)
+            }
+        }
+        waitForIdle()
+        val expected = given!!.fontSize * HALF
+        val actual = set!!.fontSize
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     private companion object {
         /** A size's percent of the book's own. */
         const val PERCENT = 100f
+
+        /** Half a size. */
+        const val HALF = 0.5f
     }
 }

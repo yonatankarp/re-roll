@@ -20,9 +20,10 @@ import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
 
 /**
- * A [notice] told at once, as an error: its words, and its details folded away under a Details button, unfolded and
- * folded again by pressing it; then, where what failed can be tried again, Try again ([onRetry]). Whether the details
- * are unfolded is the line's own, like a scroll: nothing is open over the screen and the game is not waiting on it.
+ * A [notice] told at once, as an error: its words; then, where what failed can be tried again, Try again ([onRetry]),
+ * the step to take; and its details folded away under Details, unfolded and folded again by pressing it. A phone's
+ * screen pins its Try again at the page's foot itself and hands none here. Whether the details are unfolded is the
+ * line's own, like a scroll: nothing is open over the screen and the game is not waiting on it.
  */
 @Composable
 fun NoticeLine(notice: Notice, modifier: Modifier = Modifier, onRetry: (() -> Unit)? = null) {
@@ -34,15 +35,16 @@ fun NoticeLine(notice: Notice, modifier: Modifier = Modifier, onRetry: (() -> Un
             color = Palette.accent,
             style = MaterialTheme.typography.bodyLarge,
         )
+        onRetry?.let { BookButton(TRY_AGAIN, it, look = ButtonLook.Filled) }
         if (notice.details.isNotEmpty()) {
             BookButton(
                 DETAILS,
                 { unfolded = !unfolded },
                 Modifier.semantics { stateDescription = if (unfolded) SHOWN else HIDDEN },
+                look = ButtonLook.Text,
             )
             if (unfolded) Text(notice.details.joinToString("\n"), style = MaterialTheme.typography.bodyMedium)
         }
-        onRetry?.let { BookButton(TRY_AGAIN, it, look = ButtonLook.Filled) }
     }
 }
 
