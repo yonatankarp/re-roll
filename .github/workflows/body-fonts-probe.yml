@@ -1,0 +1,36 @@
+# shortcut: temporary probe of the body fonts on Windows, removed before the branch's final commit.
+name: body-fonts-probe
+on:
+  push:
+    branches: [claude/kotlin-body-fonts]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        fonts: [patched, original]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: matrix.fonts == 'original'
+        run: git fetch --depth=1 origin main && git checkout FETCH_HEAD -- kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/font/
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: ./gradlew :reroll-adapters:input:ui-compose:jvmTest --continue -i 2>&1 | grep -E "PROBE|FAILED|tests completed|Expected" ; exit ${PIPESTATUS[0]}
+        working-directory: kotlin
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: body-fonts-probe-${{ matrix.os }}-${{ matrix.fonts }}
+          path: kotlin/reroll-adapters/input/ui-compose/build/test-results/jvmTest/*.xml
