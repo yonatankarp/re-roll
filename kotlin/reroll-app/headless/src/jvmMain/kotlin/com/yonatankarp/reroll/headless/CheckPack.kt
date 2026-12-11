@@ -18,9 +18,9 @@ fun main() {
 
 /**
  * Checks the D&D plugins under [storage]'s content roots, or the roots [written] in their place, writing each finding
- * to [err] and the counts to [out], and gives the exit code: 0 when nothing was found, 1 when anything was, broken or
- * not played yet, or a root is a link leading outside the storage, and 2, checking nothing, when a root would read
- * outside the storage as written.
+ * to [err] and the counts to [out], and gives the exit code: 0 when nothing broken was found, what is not played yet
+ * told and counted but passing, 1 when anything broken was or a root is a link leading outside the storage, and 2,
+ * checking nothing, when a root would read outside the storage as written.
  */
 internal fun checkPack(storage: Path, written: String?, out: (String) -> Unit, err: (String) -> Unit): Int {
     val roots = contentRoots(written)
@@ -38,7 +38,7 @@ internal fun checkPack(storage: Path, written: String?, out: (String) -> Unit, e
     if (report.unread.isNotEmpty()) out("${report.unread.size} of them need a world plugin, so their content is not read")
     out("${broken.size} issues")
     out("${notPlayed.size} not played yet: ${countsOf(notPlayed).ifEmpty { "none" }}")
-    return if (report.findings.isEmpty() && outside.isEmpty()) 0 else 1
+    return if (broken.isEmpty() && outside.isEmpty()) 0 else 1
 }
 
 // How many of [found] there are of each kind of finding, most first.

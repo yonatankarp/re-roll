@@ -62,7 +62,7 @@ tasks.register<JavaExec>("dndBot") {
 
 // The D&D plugins checked, those the game ships and the books beside them: ./gradlew :reroll-app:headless:checkPack.
 tasks.register<JavaExec>("checkPack") {
-    description = "Checks the D&D plugins and the books beside them, exiting 1 on any finding."
+    description = "Checks the D&D plugins and the books beside them, exiting 1 on anything broken."
     group = "verification"
     val main = kotlin.jvm().compilations.getByName("main")
     classpath = main.output.allOutputs + main.runtimeDependencyFiles

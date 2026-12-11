@@ -195,4 +195,22 @@ class PluginsCheckTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a plugin the scan finds a fault in has neither its pictures nor its entries checked`() {
+        // Given
+        val storage = aStorage {
+            tale(private = true)
+            file("$TALE/notes.exe")
+            file("$TALE/assets/index.json", """[{ "file": "gone.webp" }]""")
+        }
+        val lint = { _: Yaml -> listOf("looked at") }
+        val expected = listOf(PackFinding.Scanned(Catalog.Finding.FileTypeNotAllowed("tale", "$TALE/notes.exe")))
+
+        // When
+        val actual = storage.checked(lint = lint).findings
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

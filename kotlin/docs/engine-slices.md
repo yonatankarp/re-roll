@@ -12038,28 +12038,29 @@ Registered in `differences.json` as `plugin-author-words` (`notWithShippedConten
   included, chapters naming a scene loaded, monster and items naming content loaded), scene art that is a picture,
   pictures an encounter names, and a shipped plugin's credits (each picture or sound credited, nothing credited that
   is not there, credits that cannot be read crediting nothing); the system's lint of each of the plugin's own entries;
-  exit 1 on any finding.
-- **Not played yet, told and failing the check**: each world plugin under a root's `worlds/` (the scan reads none);
+  exit 1 on anything broken.
+- **Not played yet, told and counted, passing the check**: each world plugin under a root's `worlds/` (the scan reads none);
   a plugin that requires one, in place of "missing plugin", and listed as not read, since its run cannot be chosen;
   each piece `Content.Read.notPlayed` holds; each content folder of a kind the content knows of and the Kotlin rules
   do not read (D&D's `UNPLAYED_FOLDERS` and the world kinds), left out of the run so the rest is checked, where the
   run of the content would be refused for "unknown content folder"; and each book's library, whose coverage is not
   checked, since it rests on the world plugins' lore and the library, neither read yet (U11).
 - **Differences, recorded**: library coverage, as above, is one finding per book, not a port of the matcher; the
-  exit code is 1 on any finding, not played yet included, so the check does not pass on content the game cannot
-  play yet; credits' flaws other than the bare file name are worded by us (the old ones were zod's); the pictures an
+  exit code is 1 on anything broken and 0 otherwise, what is not played yet told and counted by kind (validator
+  round: at first it failed on those too, so the shipped plugins could not pass and the check could not gate CI); credits' flaws other than the bare file name are worded by us (the old ones were zod's); the pictures an
   encounter names are found in its file as written, not in the encounter as the system parsed it; the rulebook of a
   rules plugin alone is not put together (D&D's needs an adventure), so a rules plugin is checked through the
   adventures that require it; the counts line adds "not played yet" by kind and the plugins not read.
-  The Kotlin check-pack is not in `ci.yml`: the shipped plugins hold pieces not played yet, so it exits 1 there.
+  CI's kotlin job runs the Kotlin check-pack over the shipped plugins (`RE_ROLL_ROOTS=plugins`), on each OS.
 - **Oracle**: `<scratchpad>/oracle/check-pack.ts` (`check-pack.out`), the old `checkPlugins` with the d6 test
   system over the layouts of `ArtIndexCheckTest`, `PictureCheckTest`, `CreditsCheckTest` and `PluginsCheckTest`; each
   broken finding's words the same, but the content reader's own wording of a broken item (section 56) and the world
   plugin, which the old check read and so found nothing. `<scratchpad>/oracle/lint.ts` (`lint.out`), the old
   `lintEntry` over `LintTest`'s seven entries, each the same.
 - **Tests**: content-yaml's `yaml.check` (25): `ArtIndexCheckTest` (8), `PictureCheckTest` (2), `CreditsCheckTest` (5),
-  `PluginsCheckTest` (10); dnd-files' `LintTest` (7); headless `CheckPackProgramTest` (4: nothing found passes, not
-  played yet fails, books linked from outside fail and are not read, a root outside checks nothing, exit 2). Planted, each killed: the
+  `PluginsCheckTest` (10); dnd-files' `LintTest` (7); headless `CheckPackProgramTest` (5: nothing found passes, not
+  played yet is told and passes, a broken plugin fails, books linked from outside fail and are not read, a root
+  outside checks nothing, exit 2). Planted, each killed: the
   dedup dropped, world plugins untold, a world requirement told as missing, pieces untold, the rulebook's refusal
   untold, art and lint unchecked, libraries untold, unplayed folders kept in the run, the unread list left empty,
   and each art and credits finding dropped one at a time, the licence check among them.
@@ -12068,4 +12069,5 @@ Registered in `differences.json` as `plugin-author-words` (`notWithShippedConten
   told), 38 of them not read for needing a world plugin, themselves or through a plugin they require (so 7 read
   whole: the 3 shipped and 4 of the books), 0 issues, 5498 not played yet (5268 pieces, 149 content
   folders of kinds not played, 31 libraries, 25 world plugins, 25 requirements of a world plugin), exit 1. Shipped plugins alone
-  (`RE_ROLL_ROOTS=plugins`): the old check 0 issues; this one 3 plugins, 0 issues, 5133 pieces not played yet, exit 1.
+  (`RE_ROLL_ROOTS=plugins`): the old check 0 issues; this one 3 plugins, 0 issues, 5133 pieces not played yet, exit 1
+  at first, exit 0 since the validator round (both runs, books included, now exit 0).

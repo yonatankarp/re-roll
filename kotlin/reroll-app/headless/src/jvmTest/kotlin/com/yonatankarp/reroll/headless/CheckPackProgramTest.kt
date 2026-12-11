@@ -10,8 +10,8 @@ import kotlin.io.path.writeText
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The check of the D&D plugins passes only when it finds nothing, broken or not played yet, and checks nothing when
-// a root would read outside the storage.
+// The check of the D&D plugins passes unless it finds something broken, telling and counting what is not played yet,
+// and checks nothing when a root would read outside the storage.
 class CheckPackProgramTest {
     @Test
     fun `a storage with nothing to find passes and says so`() {
@@ -27,7 +27,7 @@ class CheckPackProgramTest {
     }
 
     @Test
-    fun `content not played yet is told and does not pass`() {
+    fun `content not played yet is told and counted and passes`() {
         // Given
         val storage = aStorage().apply {
             resolve("$BOOKS/worlds/lore").createDirectories()
@@ -36,6 +36,26 @@ class CheckPackProgramTest {
         val expected = Checked(
             listOf("Checked 0 plugins: none", "0 issues", "1 not played yet: 1 world plugins"),
             listOf("[lore] $BOOKS/worlds/lore: world plugins are not played yet"),
+            0,
+        )
+
+        // When
+        val actual = storage.checkPack(written = null)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a broken plugin is told and does not pass`() {
+        // Given
+        val storage = aStorage().apply {
+            resolve("$DND_PLUGINS/rules/bad").createDirectories()
+            resolve("$DND_PLUGINS/rules/bad/plugin.yaml").writeText("id: bad\n")
+        }
+        val expected = Checked(
+            listOf("Checked 0 plugins: none", "1 issues", "0 not played yet: none"),
+            listOf("[bad] $DND_PLUGINS/rules/bad/plugin.yaml: kind: must be one of \"rules\", \"adventure\", \"world\""),
             1,
         )
 
