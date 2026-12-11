@@ -2,14 +2,14 @@ package com.yonatankarp.reroll.tools.architecture
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 
 // What the Compose UI's main code may name: the driving ports and what they name, its routes' serialization, and no
 // desktop Java.
 class PackageGraphUiTest {
     private companion object {
         const val UI = "reroll-adapters/input/ui-compose"
-        const val BEYOND_THE_PORTS = "The UI may name only its own packages, the application's driving ports and what they name: "
+        const val BEYOND_THE_PORTS = "A driving adapter may name only its own packages, the application's driving ports and what they name, " +
+            "and the bot the kernel's dice: "
         const val DESKTOP_JAVA = "The UI's shared code may not name the desktop's Java: "
     }
 
@@ -61,10 +61,10 @@ class PackageGraphUiTest {
         val expected = "$BEYOND_THE_PORTS$ROOT.ui.shelf -> $ROOT.run.state"
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+        val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(expected, actual)
+        assertEquals(listOf(expected), actual)
     }
 
     @Test
@@ -74,10 +74,10 @@ class PackageGraphUiTest {
         val expected = "$BEYOND_THE_PORTS$ROOT.ui.table -> $ROOT.run.state"
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+        val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(expected, actual)
+        assertEquals(listOf(expected), actual)
     }
 
     @Test
@@ -88,10 +88,10 @@ class PackageGraphUiTest {
         val expected = "$BEYOND_THE_PORTS$ROOT.ui.shelf -> $ROOT.application.port.output"
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+        val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(expected, actual)
+        assertEquals(listOf(expected), actual)
     }
 
     @Test
@@ -107,10 +107,10 @@ class PackageGraphUiTest {
             "$ROOT.ui.shelf -> kotlinx.serialization"
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+        val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(expected, actual)
+        assertEquals(listOf(expected), actual)
     }
 
     @Test
@@ -126,10 +126,10 @@ class PackageGraphUiTest {
         val expected = "$DESKTOP_JAVA$ROOT.ui.frame -> javax.swing; $ROOT.ui.look -> java.awt; $ROOT.ui.sound -> javax.sound"
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+        val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(expected, actual)
+        assertEquals(listOf(expected), actual)
     }
 
     @Test
@@ -139,10 +139,10 @@ class PackageGraphUiTest {
         val expected = "$DESKTOP_JAVA$ROOT.ui.look -> java.awt"
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+        val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(expected, actual)
+        assertEquals(listOf(expected), actual)
     }
 
     @Test
@@ -157,10 +157,10 @@ class PackageGraphUiTest {
         val expected = "$DESKTOP_JAVA$ROOT.ui.saves -> java.io.File; $ROOT.ui.sound -> java.util.prefs"
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+        val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(expected, actual)
+        assertEquals(listOf(expected), actual)
     }
 
     @Test
@@ -214,9 +214,9 @@ class PackageGraphUiTest {
         val expected = "$BEYOND_THE_PORTS$ROOT.ui.audio -> $ROOT.run.state"
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { PackageGraph(shared, desktop) }.message
+        val actual = PackageGraph(shared, desktop).violations
 
         // Then
-        assertEquals(expected, actual)
+        assertEquals(listOf(expected), actual)
     }
 }

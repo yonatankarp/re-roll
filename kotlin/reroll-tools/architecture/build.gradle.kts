@@ -29,7 +29,11 @@ tasks.test {
     useJUnitPlatform()
     systemProperty("architecture.root", rootDir.path)
     systemProperty("architecture.modules", modules)
-    // The drift test reads these, so a hand edit to a page or an import that changes no class reruns it.
+    // The drift and rules tests read these, so a hand edit to a page, an import that changes no class or a dependency
+    // in a build file reruns them.
     inputs.dir(docs)
-    described.forEach { inputs.dir(it.projectDir.resolve("src")) }
+    described.forEach {
+        inputs.dir(it.projectDir.resolve("src"))
+        inputs.file(it.buildFile)
+    }
 }

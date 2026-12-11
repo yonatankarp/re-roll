@@ -2,7 +2,6 @@ package com.yonatankarp.reroll.tools.architecture
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 
 // The edges refused between modules by their place: a rule system beyond the kernel, the JSON save format named
 // anywhere but a composition root, and the harness or a test rule system named by a composition root that ships.
@@ -47,10 +46,10 @@ class PackageGraphEdgesTest {
         val expected = "$BEYOND_THE_KERNEL$ROOT.tavern.menu -> $ROOT.story.scene"
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+        val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(expected, actual)
+        assertEquals(listOf(expected), actual)
     }
 
     @Test
@@ -60,10 +59,10 @@ class PackageGraphEdgesTest {
         val expected = "$BEYOND_THE_KERNEL$ROOT.tavern.menu -> $ROOT.application.port.output"
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+        val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(expected, actual)
+        assertEquals(listOf(expected), actual)
     }
 
     @Test
@@ -73,10 +72,10 @@ class PackageGraphEdgesTest {
         val expected = "$BEYOND_THE_KERNEL$ROOT.tavern.ledger -> $ROOT.save.record"
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+        val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(expected, actual)
+        assertEquals(listOf(expected), actual)
     }
 
     @Test
@@ -86,10 +85,10 @@ class PackageGraphEdgesTest {
         val expected = "$INTO_JSON$ROOT.tavern.files -> $ROOT.json.save"
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+        val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(expected, actual)
+        assertEquals(listOf(expected), actual)
     }
 
     @Test
@@ -99,10 +98,10 @@ class PackageGraphEdgesTest {
         val expected = "$INTO_JSON$ROOT.fixtures.tavern -> $ROOT.json.save"
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+        val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(expected, actual)
+        assertEquals(listOf(expected), actual)
     }
 
     @Test
@@ -128,10 +127,10 @@ class PackageGraphEdgesTest {
         val expected = "$INTO_TESTS$ROOT.tavern -> $ROOT.fixtures.dice"
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+        val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(expected, actual)
+        assertEquals(listOf(expected), actual)
     }
 
     @Test
@@ -144,10 +143,10 @@ class PackageGraphEdgesTest {
         val expected = "$INTO_TESTS$ROOT.tavern -> $ROOT.headless"
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+        val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(expected, actual)
+        assertEquals(listOf(expected), actual)
     }
 
     @Test

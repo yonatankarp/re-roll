@@ -58,10 +58,10 @@ class PackageGraphTest {
         val expected = "A cycle between packages: $ROOT.inn.cellar <-> $ROOT.inn.hall <-> $ROOT.inn.kitchen"
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { PackageGraph(inn) }.message
+        val actual = PackageGraph(inn).violations
 
         // Then
-        assertEquals(expected, actual)
+        assertEquals(listOf(expected), actual)
     }
 
     @Test
@@ -80,10 +80,10 @@ class PackageGraphTest {
         val expected = "A cycle between modules: town/inn <-> town/market"
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { PackageGraph(town) }.message
+        val actual = PackageGraph(town).violations
 
         // Then
-        assertEquals(expected, actual)
+        assertEquals(listOf(expected), actual)
     }
 
     @Test
@@ -114,11 +114,16 @@ class PackageGraphTest {
             ),
             "reroll-adapters/input/bard" to listOf(aSourceFile("bard.song", "val tap = $ROOT.application.usecase.Tap()")),
         )
-        val expected = "An adapter reads the application's use cases, where it may read only its ports: " +
-            "$ROOT.bard.song -> $ROOT.application.usecase; $ROOT.inn.cellar -> $ROOT.application.usecase"
+        // The driving adapter, held to the driving ports, breaks that rule too.
+        val expected = listOf(
+            "An adapter reads the application's use cases, where it may read only its ports: " +
+                "$ROOT.bard.song -> $ROOT.application.usecase; $ROOT.inn.cellar -> $ROOT.application.usecase",
+            "A driving adapter may name only its own packages, the application's driving ports and what they name, " +
+                "and the bot the kernel's dice: $ROOT.bard.song -> $ROOT.application.usecase",
+        )
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+        val actual = PackageGraph(game).violations
 
         // Then
         assertEquals(expected, actual)
@@ -140,10 +145,10 @@ class PackageGraphTest {
             "$ROOT.inn.yard -> $ROOT.application.usecase"
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+        val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(expected, actual)
+        assertEquals(listOf(expected), actual)
     }
 
     @Test
@@ -157,10 +162,10 @@ class PackageGraphTest {
             "$ROOT.inn.cellar -> $ROOT.application.usecase.tables"
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+        val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(expected, actual)
+        assertEquals(listOf(expected), actual)
     }
 
     @Test
@@ -203,10 +208,10 @@ class PackageGraphTest {
             "$ROOT.inn.cellar -> $ROOT.application.usecase"
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+        val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(expected, actual)
+        assertEquals(listOf(expected), actual)
     }
 
     @Test
@@ -222,10 +227,10 @@ class PackageGraphTest {
             "$ROOT.save.record -> kotlinx.serialization; $ROOT.save.run -> kotlinx.serialization"
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+        val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(expected, actual)
+        assertEquals(listOf(expected), actual)
     }
 
     @Test
@@ -238,10 +243,10 @@ class PackageGraphTest {
             "$ROOT.tavern.menu -> it.krzeminski.snakeyaml"
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+        val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(expected, actual)
+        assertEquals(listOf(expected), actual)
     }
 
     @Test

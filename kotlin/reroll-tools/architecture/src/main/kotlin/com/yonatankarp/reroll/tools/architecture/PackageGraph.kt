@@ -5,24 +5,24 @@ const val ROOT = "com.yonatankarp.reroll"
 
 /**
  * The module of the application's use cases, which no adapter depends on: an adapter reads the application's ports
- * alone. The build files keep the adapters off it; this check says so again of the code as written.
+ * alone. [ModuleGraph] keeps the adapters' build files off it; this check says so again of the code as written.
  */
-private const val USE_CASES = "reroll-application/usecase"
+internal const val USE_CASES = "reroll-application/usecase"
 
 /** The kernel, the one module a rule system (a module under `reroll-plugins/`) may name beside its own. */
-private const val KERNEL = "reroll-domain/kernel"
+internal const val KERNEL = "reroll-domain/kernel"
 
 /**
  * The JSON save format, which only a composition root (a module under `reroll-app/`) wires: an adapter or a rule system
  * stores through the save adapter's records, never through one encoding of them.
  */
-private const val SAVE_JSON = "reroll-adapters/output/save-json"
+internal const val SAVE_JSON = "reroll-adapters/output/save-json"
 
 /**
  * The harness, the one composition root that wires a test rule system: what ships (every other module under
  * `reroll-app/`) names neither it nor a test rule system (a module under `reroll-fixtures/`).
  */
-private const val HARNESS = "reroll-app/headless"
+internal const val HARNESS = "reroll-app/headless"
 
 /**
  * The modules whose main code may name a serialization library, kotlinx-serialization or snakeyaml: the YAML content
@@ -46,10 +46,22 @@ private const val UI = "reroll-adapters/input/ui-compose"
 private const val ROUTES = "$ROOT.ui.frame"
 
 /**
- * The application's driving ports. The UI may name these, the packages they name, and its own packages: nothing else
- * of the game, so neither a run's state nor a rule system.
+ * The application's driving ports. A driving adapter may name these, the packages they name, and its own packages:
+ * nothing else of the game, so neither a run's state nor a rule system.
  */
 private const val DRIVING_PORTS = "$ROOT.application.port.input"
+
+/** The application's driven ports, which name the driving ports' types and are never named by them. */
+private const val DRIVEN_PORTS = "$ROOT.application.port.output"
+
+/** The driving adapters: the bot, the black box and the UI, each held to the [DRIVING_PORTS]. */
+internal const val DRIVING_ADAPTERS = "reroll-adapters/input/"
+
+/** The random bot, the one driving adapter that may also name the kernel's [DICE], to draw its own answers. */
+private const val BOT = "reroll-adapters/input/bot"
+
+/** The kernel's dice. */
+private const val DICE = "$ROOT.kernel.dice"
 
 /**
  * Which packages each module's main sources declare, and which packages and modules they refer to.
@@ -57,15 +69,19 @@ private const val DRIVING_PORTS = "$ROOT.application.port.input"
  * [sources] are the texts of every main source file, by module. A file refers to a package of ours by naming it in
  * an import or in code, on one line or split across several; the longest declared package a name starts with is the
  * one meant. Comments are not read, nor what a text or a character in quotes holds, but for the code in a template.
- * Same-package references give no edge. A cycle between packages or between modules is refused, and so is a package
- * of an adapter (a module under `reroll-adapters/`) that refers to a package of the application's use cases' module, a
- * package of a rule system (a module under `reroll-plugins/`) that refers to a package of any module but its own and the
- * [KERNEL], a package of any module but [SAVE_JSON] itself and a composition root (a module under `reroll-app/`) that refers
- * to a package of [SAVE_JSON], a package of a composition root but the [HARNESS] that refers to a package of the
- * [HARNESS] or of a test rule system (a module under `reroll-fixtures/`), a package of a module outside [ENCODINGS] that names a serialization library, and so is
- * a package of the [UI]:
+ * Same-package references give no edge.
+ *
+ * [violations] lists each rule the sources break, all of them at once. A cycle between packages or between modules is
+ * refused, and so is a package of an adapter (a module under `reroll-adapters/`) that refers to a package of the
+ * application's use cases' module, a package of a rule system (a module under `reroll-plugins/`) that refers to a
+ * package of any module but its own and the [KERNEL], a package of any module but [SAVE_JSON] itself and a composition
+ * root (a module under `reroll-app/`) that refers to a package of [SAVE_JSON], a package of a composition root but the
+ * [HARNESS] that refers to a package of the [HARNESS] or of a test rule system (a module under `reroll-fixtures/`), a
+ * package of a module outside [ENCODINGS] that names a serialization library, a package of a driving adapter (a module
+ * under [DRIVING_ADAPTERS]) that refers to a package of ours other than its own, the [DRIVING_PORTS] and the packages
+ * they refer to, and for the [BOT] the kernel's [DICE], a package of the [DRIVING_PORTS] that refers to one of the
+ * [DRIVEN_PORTS], main code that casts (`as`, `as?`) or forces a value non-null (`!!`), and a package of the [UI]:
  * - that names kotlinx-serialization outside [ROUTES];
- * - that refers to a package of ours other than its own, the [DRIVING_PORTS] and the packages they refer to;
  * - whose shared or Android code names Java the shared code may not use, there being none of it on a phone: the
  *   desktop's windows and drawing (`java.awt`, `javax.swing`, `java.applet`, `javax.imageio`, `javax.print`, the
  *   `java.desktop` module), its sound (`javax.sound`), and the desktop's files and preferences (`java.io.File`,
@@ -79,6 +95,9 @@ class PackageGraph(sources: Map<String, List<String>>, desktop: Map<String, List
     val packagesOf: Map<String, Set<String>>
     val packageEdges: Map<String, Set<String>>
     val moduleEdges: Map<String, Set<String>>
+
+    /** Each rule the sources break, with the names that break it; none when they keep every rule. */
+    val violations: List<String>
 
     init {
         val every = (sources.keys + desktop.keys).associateWith { sources[it].orEmpty() + desktop[it].orEmpty() }
@@ -99,63 +118,73 @@ class PackageGraph(sources: Map<String, List<String>>, desktop: Map<String, List
             .groupBy({ moduleOf.getValue(it.key) }, { it.value.map(moduleOf::getValue) })
             .mapValues { (from, targets) -> targets.flatten().filter { it != from }.toSortedSet() }
             .toSortedMap()
+        val found = mutableListOf<String>()
+        fun refuse(rule: String, breaches: List<String>) {
+            if (breaches.isNotEmpty()) found += rule + breaches.joinToString("; ")
+        }
         for ((kind, edges) in listOf("packages" to packageEdges, "modules" to moduleEdges)) {
-            val cycles = cycles(edges)
-            check(cycles.isEmpty()) {
-                "A cycle between $kind: ${cycles.joinToString("; ") { it.joinToString(" <-> ") }}"
-            }
+            refuse("A cycle between $kind: ", cycles(edges).map { it.joinToString(" <-> ") })
         }
         val intoUseCases = packageEdges.filterKeys { moduleOf.getValue(it).startsWith("reroll-adapters/") }
             .flatMap { (from, to) -> to.filter { moduleOf.getValue(it) == USE_CASES }.map { "$from -> $it" } }
-        check(intoUseCases.isEmpty()) {
-            "An adapter reads the application's use cases, where it may read only its ports: ${intoUseCases.joinToString("; ")}"
-        }
+        refuse("An adapter reads the application's use cases, where it may read only its ports: ", intoUseCases)
         val beyondKernel = packageEdges.filterKeys { moduleOf.getValue(it).startsWith("reroll-plugins/") }
             .flatMap { (from, to) ->
                 to.filter { moduleOf.getValue(it) != moduleOf.getValue(from) && moduleOf.getValue(it) != KERNEL }
                     .map { "$from -> $it" }
             }
-        check(beyondKernel.isEmpty()) {
-            "A rule system may name only its own packages and the kernel's: ${beyondKernel.joinToString("; ")}"
-        }
+        refuse("A rule system may name only its own packages and the kernel's: ", beyondKernel)
         val intoJson = packageEdges
             .filterKeys { moduleOf.getValue(it) != SAVE_JSON && !moduleOf.getValue(it).startsWith("reroll-app/") }
             .flatMap { (from, to) -> to.filter { moduleOf.getValue(it) == SAVE_JSON }.map { "$from -> $it" } }
-        check(intoJson.isEmpty()) {
-            "Only a composition root (a module under reroll-app/) may name the JSON save format: ${intoJson.joinToString("; ")}"
-        }
+        refuse("Only a composition root (a module under reroll-app/) may name the JSON save format: ", intoJson)
         val intoTests = packageEdges
             .filterKeys { moduleOf.getValue(it).startsWith("reroll-app/") && moduleOf.getValue(it) != HARNESS }
             .flatMap { (from, to) ->
                 to.filter { moduleOf.getValue(it) == HARNESS || moduleOf.getValue(it).startsWith("reroll-fixtures/") }
                     .map { "$from -> $it" }
             }
-        check(intoTests.isEmpty()) {
-            "Only the harness ($HARNESS) may name itself or a test rule system: ${intoTests.joinToString("; ")}"
-        }
-        val serializing = named(codes.filterKeys { it !in ENCODINGS }.values.flatten(), serialization)
-        check(serializing.isEmpty()) {
-            "Only ${ENCODINGS.sorted()} may name a serialization library: ${serializing.joinToString("; ")}"
-        }
-        val ui = codes[UI].orEmpty()
-        val serializingUi = named(ui, serialization).filterNot { it.startsWith("$ROUTES ->") }
-        check(serializingUi.isEmpty()) {
-            "The UI may name a serialization library only in $ROUTES, where its routes are: ${serializingUi.joinToString("; ")}"
-        }
-        val drivingPorts = packageEdges.filterKeys { it == DRIVING_PORTS || it.startsWith("$DRIVING_PORTS.") }
-        val readable = packagesOf[UI].orEmpty() + drivingPorts.keys + drivingPorts.values.flatten()
-        val beyondPorts = packageEdges.filterKeys { moduleOf[it] == UI }
-            .flatMap { (from, to) -> (to - readable).map { "$from -> $it" } }
-        check(beyondPorts.isEmpty()) {
-            "The UI may name only its own packages, the application's driving ports and what they name: " +
-                beyondPorts.joinToString("; ")
-        }
-        val desktopOnly = named(sources[UI].orEmpty().map(::code), desktopJava)
-        check(desktopOnly.isEmpty()) {
-            "The UI's shared code may not name the desktop's Java: ${desktopOnly.joinToString("; ")}"
-        }
+        refuse("Only the harness ($HARNESS) may name itself or a test rule system: ", intoTests)
+        refuse(
+            "Only ${ENCODINGS.sorted()} may name a serialization library: ",
+            named(codes.filterKeys { it !in ENCODINGS }.values.flatten(), serialization),
+        )
+        refuse(
+            "The UI may name a serialization library only in $ROUTES, where its routes are: ",
+            named(codes[UI].orEmpty(), serialization).filterNot { it.startsWith("$ROUTES ->") },
+        )
+        val drivingPorts = packageEdges.filterKeys { it.within(DRIVING_PORTS) }
+        val readable = drivingPorts.keys + drivingPorts.values.flatten()
+        val beyondPorts = packageEdges.filterKeys { moduleOf.getValue(it).startsWith(DRIVING_ADAPTERS) }
+            .flatMap { (from, to) ->
+                val module = moduleOf.getValue(from)
+                val dice = if (module == BOT) setOf(DICE) else emptySet()
+                (to - packagesOf.getValue(module) - readable - dice).map { "$from -> $it" }
+            }
+        refuse(
+            "A driving adapter may name only its own packages, the application's driving ports and what they name, " +
+                "and the bot the kernel's dice: ",
+            beyondPorts,
+        )
+        val intoDrivenPorts = drivingPorts
+            .flatMap { (from, to) -> to.filter { it.within(DRIVEN_PORTS) }.map { "$from -> $it" } }
+        refuse("The driving ports may not name the driven ports, which name theirs: ", intoDrivenPorts)
+        refuse("The UI's shared code may not name the desktop's Java: ", named(sources[UI].orEmpty().map(::code), desktopJava))
+        refuse(
+            "Main code may not cast or force a value non-null (as, as?, !!): ",
+            named(codes.values.flatten().map { it.replace(imports, "") }, cast),
+        )
+        violations = found
     }
 }
+
+/** Whether this package is [name] or a package within it. */
+private fun String.within(name: String): Boolean = this == name || startsWith("$name.")
+
+// A cast, safe or not, and a non-null assertion. An import's alias is no cast, so imports are taken out first.
+private val cast = Regex("""!!|\bas\b\??""")
+
+private val imports = Regex("""^\s*import\s.*$""", RegexOption.MULTILINE)
 
 private val reference = Regex("""\b${Regex.escape(ROOT)}(?:\.\w+)+""")
 
