@@ -80,7 +80,7 @@ fun aPlay(
         onSheet = onSheet, onAnswer = onAnswer, onPick = onPick, onCamp = onCamp, onRest = onRest, onMenu = onToggleMenu,
         onMore = onMore, onUndo = onUndo,
     )
-    val bar = screen.bar(intents, onLeave)
+    val bar = screen.bar(intents, onLeave = onLeave)
     Bars(Modifier.paper(), width, bar, menuOpen = false, onMenu = {}, keys = { false }, menu = { MenuItems(bar, TextSize.Regular, {}, SoundSettings(), {}) }) {
         Play(screen, width, intents, onMenu)
     }

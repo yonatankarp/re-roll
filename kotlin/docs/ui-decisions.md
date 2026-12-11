@@ -684,7 +684,8 @@ them; where the mocks or ART-DIRECTION left a choice, it took these.
 
 - **One Menu on every width.** A−, A+, Sound and About moved behind the bar's Menu, on the shelf as in a run, so the
   phone's Settings and the desktop's Sound and About buttons are gone. During a run the Menu also holds Undo last
-  choice, Restart and Back to the menu, as the old game's game menu held Undo, Restart and Main menu. The drawer is
+  choice, Restart and Back to the menu, as the old game's game menu held Undo, Restart and Main menu; gap C2 put Load
+  a game first among them, as the old game's Load game came before Undo. The drawer is
   titled Menu; R4's `a-sound` folio with its tabs is still to come.
 - **The keyboard's order changed on purpose.** On the game screen the page holds the keyboard as each page comes, the
   first Tab reaches the first choice, and after the choices come the bar's vitals, Rest, Party, Journal, Save and Menu
@@ -704,7 +705,7 @@ them; where the mocks or ART-DIRECTION left a choice, it took these.
 - **The bar's drawers and the game's are one.** During a run what is open over the page, the bar's Menu and the phone's
   More among it, is the game screen's state, so opening one puts the other away (audit 08-F3). Off a run the Menu is the
   frame's own, put away as each screen is shown.
-- **The bar's keys are read in one place.** Ctrl or ⌘ with S, J, I and Z, and the text size's keys, are the frame's,
+- **The bar's keys are read in one place.** Ctrl or ⌘ with S, J, I, Z and L (the saves, gap C2), and the text size's keys, are the frame's,
   read after whatever holds the keyboard has had them, so a text field keeps its own Ctrl+Z; drawers drawn apart from
   the frame, a phone's sheets, read the same keys. The page keeps its number keys.
 - **The phone's bottom bar** has Story, Party, Journal and More; Map waits for U9's fights. More holds Rest and Save.

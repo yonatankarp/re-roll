@@ -24,6 +24,7 @@ classDiagram
         +intents: BarIntents
         +making: Boolean
         +onLeave: Function0#lt;Unit#gt;
+        +onSaves: Function0#lt;Unit#gt;
         +open: GameBar.Opened?
         +party: Boolean
         +player: Sheet?
