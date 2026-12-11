@@ -45,9 +45,9 @@ class ContentValuesTest {
             )
         }
         val expected = listOf(
-            issue("p", "plugins/rules/p/cards/a.yaml", "0.shiny: Invalid input: expected boolean, received string"),
-            issue("p", "plugins/rules/p/cards/a.yaml", "1.shiny: Invalid input: expected boolean, received number"),
-            issue("p", "plugins/rules/p/cards/a.yaml", "2.shiny: Invalid input: expected boolean, received string"),
+            issue("p", "plugins/rules/p/cards/a.yaml", "0.shiny: expected true or false, found text"),
+            issue("p", "plugins/rules/p/cards/a.yaml", "1.shiny: expected true or false, found a number"),
+            issue("p", "plugins/rules/p/cards/a.yaml", "2.shiny: expected true or false, found text"),
         )
 
         // When

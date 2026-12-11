@@ -24,6 +24,7 @@ classDiagram
         +startEncounter(encounter: AnyEncounter, options: Encounter.Options, state: State, dice: Dice)* SystemResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
         +tactical(decision: Decision#lt;OwnFrame, OwnResume#gt;, state: State, dice: Dice) Option.Id?
     }
+    class `Refusal`
     class `RestOption`~out E : SystemEffect~ {
         +PREFIX: String$
         +detail: String?

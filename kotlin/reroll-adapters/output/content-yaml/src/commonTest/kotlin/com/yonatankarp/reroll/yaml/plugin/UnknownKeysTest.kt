@@ -11,7 +11,7 @@ class UnknownKeysTest {
         // Given
         val written = mutableListOf("zeta", "alpha")
         val unknown = Problem.UnknownKeys(written)
-        val expected = "Unrecognized keys: \"zeta\", \"alpha\""
+        val expected = "unknown keys \"zeta\", \"alpha\""
 
         // When
         written.clear()

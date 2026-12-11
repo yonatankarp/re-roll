@@ -100,6 +100,32 @@ class DamagedDndSaveTest {
     }
 
     @Test
+    fun `a creature named with the bar its options are joined by is malformed at its name`() {
+        // Given
+        val expected = unreadable(SaveFlaw.Malformed("$THE_EVENT.actor"))
+
+        // When
+        val actual = dndJsonSaves.read(
+            aSaveTextWith("""{"kind":"dnd5.5e:damaged","actor":"goblin|2","amount":3,"critical":false,"massive":false}"""),
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an effect's source named with the bar its options are joined by is malformed at the source`() {
+        // Given
+        val expected = unreadable(SaveFlaw.Malformed("$THE_EVENT.source"))
+
+        // When
+        val actual = dndJsonSaves.read(aSaveTextWith("""{"kind":"dnd5.5e:effectExtended","actor":"player","source":"grapple|2"}"""))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `damage below none, which the rules refuse, is malformed at the event`() {
         // Given
         val expected = unreadable(SaveFlaw.Malformed(THE_EVENT))

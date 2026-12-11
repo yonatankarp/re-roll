@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.system.Refusal
 
 /** What the player's character changes of its gear at [step]: one of [changes], or nothing more. */
 class GearChoice(val step: DndFrame.ChoosingGear, changes: List<Change>) : DndResume {
@@ -19,7 +20,7 @@ class GearChoice(val step: DndFrame.ChoosingGear, changes: List<Change>) : DndRe
 
     override fun answered(answer: Option.Id): DndFrame {
         if (answer == done.id) return DndFrame.CarryOn
-        val chosen = requireNotNull(changes.find { it.option.id == answer }) { "Not gear on offer: $answer" }
+        val chosen = changes.find { it.option.id == answer } ?: throw Refusal("Not gear on offer: $answer")
         return when (chosen) {
             is Change.Equip -> DndFrame.Equip(chosen.item, step)
             is Change.Stow -> DndFrame.Stow(chosen.item, step)

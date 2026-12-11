@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.state.Actor.DeathSaves.Companion.MOST
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.system.Refusal
 import kotlin.jvm.JvmInline
 
 /**
@@ -225,7 +226,7 @@ class Actor(
         operator fun get(resource: Resource): Int = counts[resource] ?: 0
 
         internal fun plus(resource: Resource, amount: Int): Spent {
-            require(amount <= Int.MAX_VALUE - this[resource]) { "Can't spend past ${Int.MAX_VALUE} of $resource" }
+            if (amount > Int.MAX_VALUE - this[resource]) throw Refusal("Can't spend past ${Int.MAX_VALUE} of $resource")
             return Spent(counts + (resource to this[resource] + amount))
         }
 

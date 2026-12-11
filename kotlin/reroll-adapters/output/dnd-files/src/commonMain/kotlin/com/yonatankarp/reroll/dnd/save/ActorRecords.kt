@@ -5,11 +5,9 @@ import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
-import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.save.record.Fields
 import com.yonatankarp.reroll.save.record.Fields.Item
-import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.save.record.Stored
 
@@ -45,7 +43,7 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
     )
 
     fun read(fields: Fields): Actor = Actor(
-        fields.value("id", ::ActorId),
+        fields.value("id", ::storedActorId),
         fields.value("side", ::side),
         fields.whole("hp"),
         fields.whole("tempHp"),
@@ -59,7 +57,7 @@ internal class ActorRecords(private val builds: BuildRecords, private val rulebo
         fields.recordOrNull("build", builds::read),
         fields.truth("heroicInspiration"),
         fields.valueOrNull("monster") { text -> ContentId.parse(text)?.let(Monster::Id)?.takeIf { rulebook.monster(it) != null } },
-        fields.valueOrNull("concentratingOn", ActiveEffect.Source::parse),
+        fields.valueOrNull("concentratingOn", ::storedSource),
         fields.valueOrNull("pregen", ::pregen),
         fields.listOrNull("attuned", Item.value(ContentId::parse)).orEmpty(),
         fields.valueOrNull("name", ::name),

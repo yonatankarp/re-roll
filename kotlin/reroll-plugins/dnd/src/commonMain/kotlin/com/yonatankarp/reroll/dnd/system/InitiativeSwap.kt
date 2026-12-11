@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.system.Refusal
 
 /**
  * Right after Initiative is rolled, whether [actor] keeps its place in the order or swaps Initiative with one of the
@@ -15,7 +16,7 @@ class InitiativeSwap(val actor: ActorId, allies: List<ActorId>) : DndResume {
 
     override fun answered(answer: Option.Id): DndFrame {
         if (answer == KEEP.id) return DndFrame.KeepPlace
-        val ally = requireNotNull(allies.find { it.value == answer.value }) { "Not an ally to swap Initiative with: $answer" }
+        val ally = allies.find { it.value == answer.value } ?: throw Refusal("Not an ally to swap Initiative with: $answer")
         return DndFrame.SwapInitiative(actor, ally)
     }
 

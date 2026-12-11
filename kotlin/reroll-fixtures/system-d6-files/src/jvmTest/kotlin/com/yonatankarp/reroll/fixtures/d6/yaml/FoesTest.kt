@@ -13,14 +13,14 @@ class FoesTest {
         val storage = anAdventureWith(FOES, "3", "[a]", "x", "~", "true", "{}")
         val expected = inAdventure(
             FOES,
-            "0: Invalid input: expected object, received number",
-            "1: Invalid input: expected object, received array",
-            "2: Invalid input: expected object, received string",
-            "3: Invalid input: expected object, received null",
-            "4: Invalid input: expected object, received boolean",
-            "5.id: Invalid input: expected string, received undefined",
-            "5.name: Invalid input: expected string, received undefined",
-            "5.menace: Invalid input: expected number, received undefined",
+            "0: expected a map, found a number",
+            "1: expected a map, found a list",
+            "2: expected a map, found text",
+            "3: expected a map, found null",
+            "4: expected a map, found true or false",
+            "5.id: missing, expected text",
+            "5.name: missing, expected text",
+            "5.menace: missing, expected a number",
         )
 
         // When
@@ -41,24 +41,24 @@ class FoesTest {
         )
         val expected = inAdventure(
             FOES,
-            "0.id: Invalid input: expected string, received number",
-            "0.replaces: Invalid input: expected string, received null",
-            "0.playsAs: Invalid input: expected string, received number",
+            "0.id: expected text, found a number",
+            "0.replaces: expected text, found null",
+            "0.playsAs: expected text, found a number",
             "0.reprint: must look like plugin:kind/name",
-            "0.library.0: Invalid input: expected string, received number",
-            "0.library.2: Invalid input: expected string, received number",
-            "0.name: Invalid input: expected string, received number",
-            "0.menace: Invalid input: expected int, received number",
+            "0.library.0: expected text, found a number",
+            "0.library.2: expected text, found a number",
+            "0.name: expected text, found a number",
+            "0.menace: must be a whole number",
             "0.trick: must look like plugin:kind/name",
-            "0: Unrecognized keys: \"zeta\", \"alpha\"",
-            "1.id: Invalid input: expected string, received number",
-            "1.replaces: Invalid input: expected string, received null",
-            "1.playsAs: Invalid input: expected string, received number",
+            "0: unknown keys \"zeta\", \"alpha\"",
+            "1.id: expected text, found a number",
+            "1.replaces: expected text, found null",
+            "1.playsAs: expected text, found a number",
             "1.reprint: must look like plugin:kind/name",
-            "1.library.0: Invalid input: expected string, received number",
-            "1.library.2: Invalid input: expected string, received number",
-            "1.name: Invalid input: expected string, received number",
-            "1.menace: Invalid input: expected int, received number",
+            "1.library.0: expected text, found a number",
+            "1.library.2: expected text, found a number",
+            "1.name: expected text, found a number",
+            "1.menace: must be a whole number",
             "1.trick: must look like plugin:kind/name",
         )
 
@@ -75,19 +75,19 @@ class FoesTest {
     fun `a foes menace is a whole number from one to six`() {
         // Given
         val expected: List<Pair<String, List<String>>> = listOf(
-            "0" to listOf("0.menace: Too small: expected number to be >=1"),
-            "7" to listOf("0.menace: Too big: expected number to be <=6"),
-            "3000000000" to listOf("0.menace: Too big: expected number to be <=6"),
-            "2.5e9" to listOf("0.menace: Too big: expected number to be <=6"),
-            "-1" to listOf("0.menace: Too small: expected number to be >=1"),
-            "-3000000000" to listOf("0.menace: Too small: expected number to be >=1"),
-            "'2'" to listOf("0.menace: Invalid input: expected number, received string"),
-            ".nan" to listOf("0.menace: Invalid input: expected number, received NaN"),
-            ".inf" to listOf("0.menace: Invalid input: expected number, received Infinity"),
-            "-.inf" to listOf("0.menace: Invalid input: expected number, received -Infinity"),
-            "true" to listOf("0.menace: Invalid input: expected number, received boolean"),
-            "~" to listOf("0.menace: Invalid input: expected number, received null"),
-            "[]" to listOf("0.menace: Invalid input: expected number, received array"),
+            "0" to listOf("0.menace: must be at least 1"),
+            "7" to listOf("0.menace: must be at most 6"),
+            "3000000000" to listOf("0.menace: must be at most 6"),
+            "2.5e9" to listOf("0.menace: must be at most 6"),
+            "-1" to listOf("0.menace: must be at least 1"),
+            "-3000000000" to listOf("0.menace: must be at least 1"),
+            "'2'" to listOf("0.menace: expected a number, found text"),
+            ".nan" to listOf("0.menace: expected a number, found .nan"),
+            ".inf" to listOf("0.menace: expected a number, found .inf"),
+            "-.inf" to listOf("0.menace: expected a number, found -.inf"),
+            "true" to listOf("0.menace: expected a number, found true or false"),
+            "~" to listOf("0.menace: expected a number, found null"),
+            "[]" to listOf("0.menace: expected a number, found a list"),
             "1.0" to emptyList(),
             "1" to emptyList(),
             "6" to emptyList(),
@@ -96,14 +96,14 @@ class FoesTest {
             "+3" to emptyList(),
             "3." to emptyList(),
             "1e0" to emptyList(),
-            "0x7" to listOf("0.menace: Too big: expected number to be <=6"),
-            "0o0" to listOf("0.menace: Too small: expected number to be >=1"),
-            ".5" to listOf("0.menace: Invalid input: expected int, received number"),
-            "1_0" to listOf("0.menace: Invalid input: expected number, received string"),
-            "0b11" to listOf("0.menace: Invalid input: expected number, received string"),
-            "-0x3" to listOf("0.menace: Invalid input: expected number, received string"),
-            "0X3" to listOf("0.menace: Invalid input: expected number, received string"),
-            "0o8" to listOf("0.menace: Invalid input: expected number, received string"),
+            "0x7" to listOf("0.menace: must be at most 6"),
+            "0o0" to listOf("0.menace: must be at least 1"),
+            ".5" to listOf("0.menace: must be a whole number"),
+            "1_0" to listOf("0.menace: expected a number, found text"),
+            "0b11" to listOf("0.menace: expected a number, found text"),
+            "-0x3" to listOf("0.menace: expected a number, found text"),
+            "0X3" to listOf("0.menace: expected a number, found text"),
+            "0o8" to listOf("0.menace: expected a number, found text"),
         )
 
         // When
@@ -140,15 +140,15 @@ class FoesTest {
         )
         val expected = inAdventure(
             FOES,
-            "0.library: Invalid input: expected array, received string",
-            "3.library: Invalid input: expected array, received null",
-            "5.reprint: Invalid input: expected string, received number",
-            "7.trick: Invalid input: expected string, received null",
-            "8.trick: Invalid input: expected string, received array",
-            "9.replaces: Invalid input: expected string, received number",
+            "0.library: expected a list, found text",
+            "3.library: expected a list, found null",
+            "5.reprint: expected text, found a number",
+            "7.trick: expected text, found null",
+            "8.trick: expected text, found a list",
+            "9.replaces: expected text, found a number",
             "10.replaces: must look like plugin:kind/name",
-            "11.playsAs: Invalid input: expected string, received null",
-            "12.library: Invalid input: expected array, received string",
+            "11.playsAs: expected text, found null",
+            "12.library: expected a list, found text",
         )
 
         // When
@@ -170,8 +170,8 @@ class FoesTest {
         )
         val expected = inAdventure(
             FOES,
-            "2.name: Invalid input: expected string, received array",
-            "3.name: Invalid input: expected string, received null",
+            "2.name: expected text, found a list",
+            "3.name: expected text, found null",
         )
 
         // When
@@ -189,7 +189,7 @@ class FoesTest {
             "{ id: 'a:foe/u0', name: U, menace: 1, x: 1 }",
             "{ id: 'a:foe/u1', name: U, menace: 1, zeta: 1, alpha: 2, mid: 3 }",
         )
-        val expected = inAdventure(FOES, "0: Unrecognized key: \"x\"", "1: Unrecognized keys: \"zeta\", \"alpha\", \"mid\"")
+        val expected = inAdventure(FOES, "0: unknown key \"x\"", "1: unknown keys \"zeta\", \"alpha\", \"mid\"")
 
         // When
         val actual = storage.told()

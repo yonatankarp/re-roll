@@ -9,7 +9,7 @@ class StoryEffectFlawsTest {
     @Test
     fun `an effect of no keys is written with none`() {
         // Given
-        val expected = listOf("dnd5.5e:grantInspiration: Unrecognized key: \"a\"")
+        val expected = listOf("dnd5.5e:grantInspiration: unknown key \"a\"")
 
         // When
         val actual = doing("dnd5.5e:grantInspiration", "{ a: 1 }").told()
@@ -22,11 +22,11 @@ class StoryEffectFlawsTest {
     fun `treasure is told each bad amount and item, then its unknown keys`() {
         // Given
         val expected = listOf(
-            "dnd5.5e:treasure.gold: Too small: expected number to be >=0",
-            "dnd5.5e:treasure.items.0: Invalid input",
+            "dnd5.5e:treasure.gold: must be at least 0",
+            "dnd5.5e:treasure.items.0: not written in any way allowed here",
             "dnd5.5e:treasure.items.1: must look like plugin:kind/name",
-            "dnd5.5e:treasure.goldEach: Invalid input: expected int, received number",
-            "dnd5.5e:treasure: Unrecognized key: \"zeta\"",
+            "dnd5.5e:treasure.goldEach: must be a whole number",
+            "dnd5.5e:treasure: unknown key \"zeta\"",
         )
 
         // When
@@ -42,7 +42,7 @@ class StoryEffectFlawsTest {
     @Test
     fun `treasure holds no more gold pieces than coins can count`() {
         // Given
-        val expected = listOf("dnd5.5e:treasure.gold: Too big: expected number to be <=21474836")
+        val expected = listOf("dnd5.5e:treasure.gold: must be at most 21474836")
 
         // When
         val actual = doing("dnd5.5e:treasure", "{ gold: 21474837 }").told()
@@ -55,8 +55,8 @@ class StoryEffectFlawsTest {
     fun `gold spent is a whole number of 1 or more`() {
         // Given
         val expected = listOf(
-            "dnd5.5e:spendGold.gold: Too small: expected number to be >=1",
-            "dnd5.5e:spendGold.gold: Invalid input: expected number, received undefined",
+            "dnd5.5e:spendGold.gold: must be at least 1",
+            "dnd5.5e:spendGold.gold: missing, expected a number",
         )
 
         // When
@@ -70,9 +70,9 @@ class StoryEffectFlawsTest {
     fun `a shop has a merchant, something in stock and a discount of at most 100`() {
         // Given
         val expected = listOf(
-            "dnd5.5e:shop.merchant: Too small: expected string to have >=1 characters",
-            "dnd5.5e:shop.stock: Too small: expected array to have >=1 items",
-            "dnd5.5e:shop.discount: Too big: expected number to be <=100",
+            "dnd5.5e:shop.merchant: must be at least 1 character long",
+            "dnd5.5e:shop.stock: must list at least 1 item",
+            "dnd5.5e:shop.discount: must be at most 100",
         )
 
         // When
@@ -87,7 +87,7 @@ class StoryEffectFlawsTest {
         // Given
         val expected = listOf(
             "dnd5.5e:shop.merchant: must not be blank",
-            "dnd5.5e:shop.stock.0.quantity: Too small: expected number to be >=1",
+            "dnd5.5e:shop.stock.0.quantity: must be at least 1",
         )
 
         // When
@@ -101,8 +101,8 @@ class StoryEffectFlawsTest {
     fun `each item in stock is told its bad price and its unknown keys at its place`() {
         // Given
         val expected = listOf(
-            "dnd5.5e:shop.stock.1.price: Too small: expected number to be >=0",
-            "dnd5.5e:shop.stock.1: Unrecognized key: \"zeta\"",
+            "dnd5.5e:shop.stock.1.price: must be at least 0",
+            "dnd5.5e:shop.stock.1: unknown key \"zeta\"",
         )
 
         // When
@@ -121,7 +121,7 @@ class StoryEffectFlawsTest {
         // Given
         val expected = listOf(
             "dnd5.5e:shop.stock.0.item: must look like plugin:kind/name",
-            "dnd5.5e:shop.discount: Invalid input: expected int, received number",
+            "dnd5.5e:shop.discount: must be a whole number",
         )
 
         // When
@@ -134,7 +134,7 @@ class StoryEffectFlawsTest {
     @Test
     fun `a stock price is no more gold pieces than coins can count`() {
         // Given
-        val expected = listOf("dnd5.5e:shop.stock.0.price: Too big: expected number to be <=21474836")
+        val expected = listOf("dnd5.5e:shop.stock.0.price: must be at most 21474836")
 
         // When
         val actual = doing("dnd5.5e:shop", "{ merchant: Tam, stock: [{ item: 'srd52:item/dagger', price: 21474836.01 }] }").told()
@@ -146,7 +146,7 @@ class StoryEffectFlawsTest {
     @Test
     fun `the side caught unaware is the party or the enemies`() {
         // Given
-        val expected = listOf("dnd5.5e:surprise.side: Invalid option: expected one of \"party\"|\"enemies\"")
+        val expected = listOf("dnd5.5e:surprise.side: must be one of \"party\", \"enemies\"")
 
         // When
         val actual = doing("dnd5.5e:surprise", "{ side: enemy }").told()
@@ -158,7 +158,7 @@ class StoryEffectFlawsTest {
     @Test
     fun `an award is 1 experience point or more`() {
         // Given
-        val expected = listOf("dnd5.5e:awardXp.amount: Too small: expected number to be >=1")
+        val expected = listOf("dnd5.5e:awardXp.amount: must be at least 1")
 
         // When
         val actual = doing("dnd5.5e:awardXp", "{ amount: 0 }").told()
@@ -172,8 +172,8 @@ class StoryEffectFlawsTest {
         // Given
         val expected = listOf(
             "dnd5.5e:drink.item: must look like plugin:kind/name",
-            "dnd5.5e:drink: Unrecognized key: \"zeta\"",
-            "dnd5.5e:drink.item: Invalid input: expected string, received undefined",
+            "dnd5.5e:drink: unknown key \"zeta\"",
+            "dnd5.5e:drink.item: missing, expected text",
         )
 
         // When
@@ -189,8 +189,8 @@ class StoryEffectFlawsTest {
     fun `gold asked for is a whole number of 1 or more`() {
         // Given
         val expected = listOf(
-            "dnd5.5e:hasGold.atLeast: Too small: expected number to be >=1",
-            "dnd5.5e:hasGold.atLeast: Invalid input: expected int, received number",
+            "dnd5.5e:hasGold.atLeast: must be at least 1",
+            "dnd5.5e:hasGold.atLeast: must be a whole number",
         )
 
         // When
@@ -203,7 +203,7 @@ class StoryEffectFlawsTest {
     @Test
     fun `heroic inspiration is asked about with no keys`() {
         // Given
-        val expected = listOf("dnd5.5e:hasInspiration: Unrecognized key: \"a\"")
+        val expected = listOf("dnd5.5e:hasInspiration: unknown key \"a\"")
 
         // When
         val actual = asking("dnd5.5e:hasInspiration", "{ a: 1 }").told()
