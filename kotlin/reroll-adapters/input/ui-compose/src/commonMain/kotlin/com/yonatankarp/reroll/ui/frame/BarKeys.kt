@@ -9,16 +9,19 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 
 /**
- * The game's shortcuts, the bar's keys, sent to [intents]: Ctrl, or ⌘ on a Mac, with S saves, with J opens or puts away
- * the journal, with I the party's sheets, and with Z takes back the last choice. Whether [event] was one of them.
+ * The game's shortcuts, the bar's keys, sent to the [game]'s intents: Ctrl, or ⌘ on a Mac, with S saves, with J opens
+ * or puts away the journal, with I the party's sheets, with Z takes back the last choice, and with L opens the saved
+ * games. Whether [event] was one of them.
  */
-internal fun barKeys(event: KeyEvent, intents: BarIntents): Boolean {
+internal fun barKeys(event: KeyEvent, game: GameBar): Boolean {
     if (event.type != KeyEventType.KeyDown || !(event.isCtrlPressed || event.isMetaPressed)) return false
+    val intents = game.intents
     when (event.key) {
         Key.S -> intents.save()
         Key.J -> intents.toggleJournal()
         Key.I -> intents.toggleParty()
         Key.Z -> intents.undo()
+        Key.L -> game.onSaves()
         else -> return false
     }
     return true

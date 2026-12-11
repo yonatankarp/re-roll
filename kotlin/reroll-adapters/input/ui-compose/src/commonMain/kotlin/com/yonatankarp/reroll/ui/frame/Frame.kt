@@ -29,7 +29,7 @@ import com.yonatankarp.reroll.ui.look.paper
  * foot. The platform's back (a gesture, the Back button, Esc on desktop) goes back a screen. The frame reads the
  * window's [WidthClass] once and hands it to the screens ([LocalWidthClass]), and scales all text by the player's
  * [textSize]. The bar's Menu opens the game's other things: during a run, taking back the last choice, starting again
- * and leaving; then the text size a step down and up, what the player hears, [sound], and about the game. During a run
+ * and leaving, and the saved games; then the text size a step down and up, what the player hears, [sound], and about the game. During a run
  * what is open over the page is the game screen's, so its drawers and the Menu are never open together; elsewhere the
  * Menu is the frame's own, put away as each screen is shown. The keys work from the moment a screen is shown, in its
  * drawers too: Ctrl or ⌘ with `=` or `+` raises the text size, with `-` lowers it and with `0` sets it back to the
@@ -88,7 +88,7 @@ internal fun Bars(
     val menuShown = game?.open == GameBar.Opened.Menu || game == null && menuOpen
     val toggleMenu = { game?.intents?.toggleMenu() ?: onMenu(!menuOpen) }
     val close = { game?.intents?.close() ?: onMenu(false) }
-    val shortcuts = { event: KeyEvent -> keys(event) || game?.let { barKeys(event, it.intents) } == true }
+    val shortcuts = { event: KeyEvent -> keys(event) || game?.let { barKeys(event, it) } == true }
     CompositionLocalProvider(LocalShortcuts provides shortcuts) {
         Column(modifier.onKeyEvent(shortcuts).fillMaxSize()) {
             TopBar(width, game, menuShown, toggleMenu)

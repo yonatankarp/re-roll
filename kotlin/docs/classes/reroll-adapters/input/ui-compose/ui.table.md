@@ -70,6 +70,7 @@ classDiagram
         +showWares(tab: ShopTab) Unit
         +startAgain() Unit
         +takeRest(rest: ChoiceGroup.Choice) Unit
+        +toTheSaves() Session?
         +toggleJournal() Unit
         +toggleMenu() Unit
         +toggleMore() Unit

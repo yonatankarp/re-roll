@@ -22,21 +22,25 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.withKeyDown
 import com.yonatankarp.reroll.ui.fixtures.BACK
+import com.yonatankarp.reroll.ui.fixtures.BACK_TO_THE_MENU
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.CLOSE
 import com.yonatankarp.reroll.ui.fixtures.JOURNAL
 import com.yonatankarp.reroll.ui.fixtures.LARGER
+import com.yonatankarp.reroll.ui.fixtures.LOAD_A_GAME
 import com.yonatankarp.reroll.ui.fixtures.MENU
 import com.yonatankarp.reroll.ui.fixtures.OMENS
 import com.yonatankarp.reroll.ui.fixtures.PACE
 import com.yonatankarp.reroll.ui.fixtures.PARTY
 import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.REST
+import com.yonatankarp.reroll.ui.fixtures.RESTART
 import com.yonatankarp.reroll.ui.fixtures.SAVE_THE_GAME
 import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_READS
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
 import com.yonatankarp.reroll.ui.fixtures.TURNING_HOME
+import com.yonatankarp.reroll.ui.fixtures.UNDO
 import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.focusedLabel
@@ -194,6 +198,23 @@ class FocusTest {
         onNodeWithText(BEGIN).performClick()
         waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
         val expected = listOf(TAKE_THE_HILL, "2, $TURNING_HOME, $ENDS_HERE", ASHS_VITALS, REST, PARTY, JOURNAL, SAVE_THE_GAME, MENU)
+
+        // When
+        val actual = expected.map {
+            stepByKeyboard()
+            focusedLabel().joinToString()
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `with the menu open during a run the keyboard steps through the choices, then the menu's close, load a game, undo, restart and back to the menu`() = inADesktopWindow {
+        // Given
+        ontoTheOldRoad()
+        openTheMenu()
+        val expected = listOf(TAKE_THE_HILL, "2, $TURNING_HOME, $ENDS_HERE", CLOSE, LOAD_A_GAME, UNDO, RESTART, BACK_TO_THE_MENU)
 
         // When
         val actual = expected.map {
