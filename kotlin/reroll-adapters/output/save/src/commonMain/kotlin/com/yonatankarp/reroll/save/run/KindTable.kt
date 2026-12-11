@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.save.run
 
 import com.yonatankarp.reroll.save.record.Fields
+import com.yonatankarp.reroll.save.record.KIND
 import com.yonatankarp.reroll.save.record.Stored
 
 /**
@@ -16,7 +17,7 @@ internal class KindTable<T> {
         fields: (K) -> List<Pair<String, Stored>> = { emptyList() },
         read: (Fields) -> K,
     ): Kind<K> {
-        readers[name] = read
+        require(readers.put(name, read) == null) { "The save already has a kind named $name" }
         return Kind(name, fields)
     }
 
@@ -25,6 +26,7 @@ internal class KindTable<T> {
 
     /** A kind of the table, which writes one of its things as a record naming it. */
     class Kind<K>(private val name: String, private val fields: (K) -> List<Pair<String, Stored>>) {
-        fun write(thing: K): Stored.Record = kind(name, *fields(thing).toTypedArray())
+        fun write(thing: K): Stored.Record =
+            Stored.Record(mapOf(KIND to Stored.Text(name), *fields(thing).toTypedArray()))
     }
 }
