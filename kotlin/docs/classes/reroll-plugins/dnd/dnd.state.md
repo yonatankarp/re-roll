@@ -480,6 +480,7 @@ classDiagram
         +apply(event: DndEvent) DndState
         +combat: Combat?
         +difficulty: Difficulty
+        +fightsOnlyCharactersAndMonsters: Boolean
         +gold: Coins
         +ordersEveryoneInItsFight: Boolean
         +revealed: Map#lt;Picture.Id, Set#lt;Square#gt;#gt;

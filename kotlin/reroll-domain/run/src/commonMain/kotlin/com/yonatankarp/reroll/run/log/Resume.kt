@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.event.SystemEvent
 import com.yonatankarp.reroll.kernel.frame.SystemFrame
 import com.yonatankarp.reroll.kernel.system.SystemEffect
+import com.yonatankarp.reroll.kernel.system.Refusal
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.kernel.system.SystemState
 import com.yonatankarp.reroll.run.start.playDice
@@ -39,11 +40,11 @@ fun <
     val playing = system.definition.id
     val anotherSystem =
         if (save.header.system != playing) Resumption.Finding.AnotherSystem(save.header.system, playing) else null
-    // An argument the rules or the adventure refuse while the log is taken up, such as a scene they do not have,
-    // says the log holds what, as they are now, cannot have happened.
+    // A refusal by the rules or the adventure while the log is taken up, such as of a scene they do not have, says
+    // the log holds what, as they are now, cannot have happened. Anything else they throw is a bug, and escapes.
     return try {
         resume(save, anotherSystem)
-    } catch (_: IllegalArgumentException) {
+    } catch (_: Refusal) {
         Resumption.Refused(listOfNotNull(anotherSystem, Resumption.Finding.Damaged))
     }
 }

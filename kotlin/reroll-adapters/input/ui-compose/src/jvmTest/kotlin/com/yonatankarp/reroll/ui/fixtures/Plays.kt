@@ -48,6 +48,7 @@ fun aPlay(
     onClose: () -> Unit = {},
     onPlayAgain: () -> Unit = {},
     onMenu: () -> Unit = {},
+    onLeave: () -> Unit = {},
     onParty: () -> Unit = {},
     onSave: () -> Unit = {},
     onRestart: () -> Unit = {},
@@ -63,7 +64,7 @@ fun aPlay(
         onSave = onSave, onRestart = onRestart, onStartAgain = onStartAgain, onJournal = onJournal, onTab = onTab,
         onSheet = onSheet, onAnswer = onAnswer, onPick = onPick,
     )
-    Play(screen, width, intents, onMenu)
+    Play(screen, width, intents, onMenu, onLeave)
 }
 
 /** How many nodes carry [tag], looked for inside what merges them. */

@@ -49,7 +49,7 @@ class UnplayedKindsTest {
     @Test
     fun `an entry of a kind not played still needs its id`() {
         // Given
-        val expected = listOf("0.id: Invalid input: expected string, received undefined")
+        val expected = listOf("0.id: missing, expected text")
 
         // When
         val actual = toldOf("conditions/c.yaml", "{ name: X }")

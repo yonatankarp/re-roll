@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Assumptions.assumeTrue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-private const val NOTHING_READ = "Invalid input: expected object, received undefined"
+private const val NOTHING_READ = "missing, expected a map"
 
 // A manifest is read whatever is written in it: one that would run the reader out of memory or out of stack, or
 // cannot be opened, is told so, and every other plugin is read all the same.
@@ -46,12 +46,12 @@ class ScanReadTest {
             issue("bomb", "y/rules/bomb/plugin.yaml", NOTHING_READ),
             issue("deep", "y/rules/deep/plugin.yaml", "cannot read"),
             issue("deep", "y/rules/deep/plugin.yaml", NOTHING_READ),
-            issue("deep499", "y/rules/deep499/plugin.yaml", "edition: Invalid input: expected string, received array"),
+            issue("deep499", "y/rules/deep499/plugin.yaml", "edition: expected text, found a list"),
             issue("deep500", "y/rules/deep500/plugin.yaml", "cannot read"),
             issue("deep500", "y/rules/deep500/plugin.yaml", NOTHING_READ),
-            issue("fifty", "y/rules/fifty/plugin.yaml", "Unrecognized keys: \"a\", \"b\""),
-            issue("flat", "y/rules/flat/plugin.yaml", "edition: Invalid input: expected string, received array"),
-            issue("long", "y/rules/long/plugin.yaml", "edition: Invalid input: expected string, received array"),
+            issue("fifty", "y/rules/fifty/plugin.yaml", "unknown keys \"a\", \"b\""),
+            issue("flat", "y/rules/flat/plugin.yaml", "edition: expected text, found a list"),
+            issue("long", "y/rules/long/plugin.yaml", "edition: expected text, found a list"),
             issue("tagged", "y/rules/tagged/plugin.yaml", "manifest id \"abc\" must match its folder name"),
             issue("wide", "y/rules/wide/plugin.yaml", "cannot read"),
             issue("wide", "y/rules/wide/plugin.yaml", NOTHING_READ),
@@ -75,7 +75,7 @@ class ScanReadTest {
             file("y/rules/past/plugin.yaml", "id: past\n${manifest}edition: [&x x, ${repeated("*x", 10_001)}]\n")
         }
         val expected = listOf(
-            issue("most", "y/rules/most/plugin.yaml", "edition: Invalid input: expected string, received array"),
+            issue("most", "y/rules/most/plugin.yaml", "edition: expected text, found a list"),
             issue("past", "y/rules/past/plugin.yaml", "cannot read"),
             issue("past", "y/rules/past/plugin.yaml", NOTHING_READ),
         )
@@ -138,7 +138,7 @@ class ScanReadTest {
     fun `a manifest is read as UTF-8 after a byte order mark`() {
         // Given
         val storage = aStorage { file("y/rules/bom/plugin.yaml", "﻿id: bom\n${manifest}Ünknown: é\n") }
-        val expected = listOf(issue("bom", "y/rules/bom/plugin.yaml", "Unrecognized key: \"Ünknown\""))
+        val expected = listOf(issue("bom", "y/rules/bom/plugin.yaml", "unknown key \"Ünknown\""))
 
         // When
         val actual = storage.scan("y").issues()

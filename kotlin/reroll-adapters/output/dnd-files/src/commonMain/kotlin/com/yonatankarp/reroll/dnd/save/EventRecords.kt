@@ -6,7 +6,6 @@ import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.shop.Merchant
 import com.yonatankarp.reroll.dnd.state.Actor
-import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.AttackOutcome
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.save.record.Fields
@@ -144,13 +143,13 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         "stabilized" to { fields -> DndEvent.Stabilized(fields.actor()) },
         "effectAdded" to { fields -> DndEvent.EffectAdded(fields.actor(), fields.record("effect") { it.activeEffect() }) },
         "effectEnded" to { fields ->
-            DndEvent.EffectEnded(fields.actor(), fields.value("source", ActiveEffect.Source::parse), fields.valueOrNull("caster", ::ActorId))
+            DndEvent.EffectEnded(fields.actor(), fields.value("source", ::storedSource), fields.valueOrNull("caster", ::storedActorId))
         },
         "effectExtended" to { fields ->
-            DndEvent.EffectExtended(fields.actor(), fields.value("source", ActiveEffect.Source::parse))
+            DndEvent.EffectExtended(fields.actor(), fields.value("source", ::storedSource))
         },
         "concentrationStarted" to { fields ->
-            DndEvent.ConcentrationStarted(fields.actor(), fields.value("source", ActiveEffect.Source::parse))
+            DndEvent.ConcentrationStarted(fields.actor(), fields.value("source", ::storedSource))
         },
         "concentrationEnded" to { fields -> DndEvent.ConcentrationEnded(fields.actor()) },
         "conditionRemoved" to { fields ->
@@ -223,7 +222,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             DndEvent.CombatStarted(
                 fields.value("encounter", Encounter::Id),
                 fields.list("monsters", Item.record(actors::read)),
-                fields.list("order", Item.value(::ActorId)),
+                fields.list("order", Item.value(::storedActorId)),
                 fields.record("placement") { it.placement() },
                 fields.record("terrain") { it.terrain() },
                 fields.record("options") { it.options() },
@@ -240,12 +239,12 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             DndEvent.Moved(fields.actor(), fields.record("to") { it.square() }, fields.whole("feet"))
         },
         "weaponThrown" to { fields ->
-            DndEvent.WeaponThrown(fields.value("by", ::ActorId), fields.value("item", ContentId::parse), fields.record("at") { it.square() })
+            DndEvent.WeaponThrown(fields.value("by", ::storedActorId), fields.value("item", ContentId::parse), fields.record("at") { it.square() })
         },
         "itemPickedUp" to { fields -> DndEvent.ItemPickedUp(fields.actor(), fields.whole("place")) },
         "combatEnded" to { _ -> DndEvent.CombatEnded },
         "turnAdvanced" to { _ -> DndEvent.TurnAdvanced },
-        "initiativeSwapped" to { fields -> DndEvent.InitiativeSwapped(fields.actor(), fields.value("ally", ::ActorId)) },
+        "initiativeSwapped" to { fields -> DndEvent.InitiativeSwapped(fields.actor(), fields.value("ally", ::storedActorId)) },
         "rollReported" to { fields ->
             DndEvent.RollReported(
                 fields.actor(), D20Face.of(fields.whole("natural")), fields.whole("total"),
@@ -258,7 +257,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
     private fun kinded(name: String, actor: ActorId, vararg fields: Pair<String, Stored?>) =
         Kinded(name, fieldsOf("actor" to actor.value.stored, *fields).fields)
 
-    private fun Fields.actor(): ActorId = value("actor", ::ActorId)
+    private fun Fields.actor(): ActorId = value("actor", ::storedActorId)
 }
 
 private fun rest(name: String): Rest? = named(Rest.entries, name)
@@ -293,7 +292,7 @@ private val MADE: Map<String, (Fields) -> DndEvent.RollReported.Against.Check.Ma
     "ofAbility" to { fields -> DndEvent.RollReported.Against.Check.Made.OfAbility(fields.value("ability", ::ability)) },
     "toEscape" to { fields -> DndEvent.RollReported.Against.Check.Made.ToEscape(fields.value("skill", ::skill)) },
     "toStudy" to { fields ->
-        DndEvent.RollReported.Against.Check.Made.ToStudy(fields.value("skill", ::skill), fields.value("foe", ::ActorId))
+        DndEvent.RollReported.Against.Check.Made.ToStudy(fields.value("skill", ::skill), fields.value("foe", ::storedActorId))
     },
 )
 
@@ -302,7 +301,7 @@ private val AGAINST: Map<String, (Fields) -> DndEvent.RollReported.Against> = ma
     "save" to { fields -> DndEvent.RollReported.Against.Save(fields.value("ability", ::ability), fields.dc("dc")) },
     "attack" to { fields ->
         DndEvent.RollReported.Against.Attack(
-            fields.value("target", ::ActorId),
+            fields.value("target", ::storedActorId),
             fields.whole("armorClass"),
             fields.record("outcome") { it.oneOf(OUTCOMES) },
             fields.recordOrNull("action") { it.knownAction() },

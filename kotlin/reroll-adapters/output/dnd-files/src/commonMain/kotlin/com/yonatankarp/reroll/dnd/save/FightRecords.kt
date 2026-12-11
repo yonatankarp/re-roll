@@ -10,7 +10,6 @@ import com.yonatankarp.reroll.dnd.grid.ground.Walls
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.save.record.Fields
 import com.yonatankarp.reroll.save.record.Fields.Item
-import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.save.record.Stored
@@ -31,7 +30,7 @@ internal val Placement.stored: Stored.Record
 
 internal fun Fields.placement(): Placement {
     val grid = record("grid") { it.grid() }
-    val positions = list("positions", Item.record { it.value("actor", ::ActorId) to it.record("square") { square -> square.square() } })
+    val positions = list("positions", Item.record { it.value("actor", ::storedActorId) to it.record("square") { square -> square.square() } })
     return requireNotNull(Placement.parse(grid, positions.toMap())) { "A creature stands off the grid" }
 }
 

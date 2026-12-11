@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.kernel.check.Check
 import com.yonatankarp.reroll.kernel.check.Outcomes
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
+import com.yonatankarp.reroll.kernel.system.Refusal
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.story.finding.Duplicate
@@ -82,14 +83,12 @@ class Adventure<out E : SystemEffect, out P : SystemPredicate, out C : Check, ou
     /** The story of a run of this adventure, before anything has happened in it. */
     fun begin(): StoryState = StoryState(npcs.associate { it.id to it.attitude }, resources)
 
-    /** The scene [id] names, which must be one of the adventure's. */
-    fun scene(id: Scene.Id): Scene<E, P, C> =
-        requireNotNull(scenes.find { it.id == id }) { "Unknown scene $id" }
+    /** The scene [id] names, which must be one of the adventure's: a [Refusal] of one it does not have. */
+    fun scene(id: Scene.Id): Scene<E, P, C> = scenes.find { it.id == id } ?: throw Refusal("Unknown scene $id")
 
-    internal fun clock(id: Clock.Id): Clock<E> = requireNotNull(clocks.find { it.id == id }) { "Unknown clock $id" }
+    internal fun clock(id: Clock.Id): Clock<E> = clocks.find { it.id == id } ?: throw Refusal("Unknown clock $id")
 
-    internal fun secret(id: Secret.Id): Secret =
-        requireNotNull(secrets.find { it.id == id }) { "Unknown secret $id" }
+    internal fun secret(id: Secret.Id): Secret = secrets.find { it.id == id } ?: throw Refusal("Unknown secret $id")
 
     /** The encounter of that id with what the story has planned for its end, or null when the adventure has none. */
     internal fun encounter(id: Encounter.Id): EncounterOutcomes<E, N>? = encounters.find { it.encounter.id == id }

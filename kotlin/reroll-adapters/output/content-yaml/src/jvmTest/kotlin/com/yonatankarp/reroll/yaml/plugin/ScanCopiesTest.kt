@@ -3,7 +3,7 @@ package com.yonatankarp.reroll.yaml.plugin
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-private const val NOT_A_DISTRIBUTION = "Invalid option: expected one of \"shipped\"|\"private\""
+private const val NOT_A_DISTRIBUTION = "must be one of \"shipped\", \"private\""
 
 // A plugin counts as installed only once its manifest is read as a plugin of its folder; only then is a later
 // one of its id a copy. Copies are found across roots and across the kind folders of one root.
@@ -30,9 +30,9 @@ class ScanCopiesTest {
             issue("y", "main/adventures/y/plugin.yaml", "duplicate plugin id, also at main/rules/y"),
             issue("y", "extra/rules/y/plugin.yaml", "duplicate plugin id, also at main/rules/y"),
             issue("z", "extra/rules/z/plugin.yaml", "version: must be x.y.z"),
-            issue("z", "extra/rules/z/plugin.yaml", "sdk: Invalid input: expected string, received undefined"),
+            issue("z", "extra/rules/z/plugin.yaml", "sdk: missing, expected text"),
             issue("z", "extra/rules/z/plugin.yaml", "distribution: $NOT_A_DISTRIBUTION"),
-            issue("z", "extra/rules/z/plugin.yaml", "system: Invalid input: expected string, received undefined"),
+            issue("z", "extra/rules/z/plugin.yaml", "system: missing, expected text"),
             issue("x", "more/rules/x/plugin.yaml", "duplicate plugin id, also at extra/rules/x"),
         )
 

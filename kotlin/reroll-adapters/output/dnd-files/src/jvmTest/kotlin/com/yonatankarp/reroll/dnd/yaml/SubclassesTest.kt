@@ -81,8 +81,8 @@ class SubclassesTest {
     fun `a subclass without its class and levels is told both`() {
         // Given
         val expected = listOf(
-            "0.class: Invalid input: expected string, received undefined",
-            "0.levels: Invalid input: expected array, received undefined",
+            "0.class: missing, expected text",
+            "0.levels: missing, expected a list",
         )
 
         // When

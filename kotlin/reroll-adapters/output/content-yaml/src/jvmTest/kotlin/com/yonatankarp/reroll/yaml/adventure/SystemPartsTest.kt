@@ -44,7 +44,7 @@ class SystemPartsTest {
         val storage = anAdventureAskingTheSystem()
         val expected = inAdventure(
             "factions.yaml",
-            "d6:gainLuck.amount: Invalid input: expected number, received undefined",
+            "d6:gainLuck.amount: missing, expected a number",
             "unknown scene \"nope4\"",
         ) + inAdventure(
             "variants.yaml",
@@ -53,27 +53,27 @@ class SystemPartsTest {
         ) + inAdventure(
             "encounters.yaml",
             "unknown scene \"nope5\"",
-            "d6:gainLuck.amount: Invalid input: expected int, received number",
+            "d6:gainLuck.amount: must be a whole number",
         ) + inAdventure(
             "beats.yaml",
-            "d6:hasLuck.atLeast: Invalid input: expected number, received string",
-            "d6:hasLuck: Unrecognized key: \"y\"",
+            "d6:hasLuck.atLeast: expected a number, found text",
+            "d6:hasLuck: unknown key \"y\"",
         ) + inAdventure(
             "scenes.yaml",
             "system d6 has no predicate \"d6:nope\"",
             "unknown scene \"gone\"",
             "unknown scene \"gone2\"",
-            "d6:hasLuck.atLeast: Too small: expected number to be >=1",
+            "d6:hasLuck.atLeast: must be at least 1",
             "unknown clock \"c2\"",
             "system d6 has no story effect \"d6:nope\"",
             "unknown scene \"nope\"",
-            "d6:gainLuck.amount: Too small: expected number to be >=1",
-            "d6:gainLuck: Unrecognized key: \"x\"",
+            "d6:gainLuck.amount: must be at least 1",
+            "d6:gainLuck: unknown key \"x\"",
             "unknown scene \"nope2\"",
             "unknown scene \"gone3\"",
-            "start.check.risk: Invalid option: expected one of \"low\"|\"high\"",
-            "start.check: Unrecognized key: \"x\"",
-            "d6:gainLuck: Invalid input: expected object, received number",
+            "start.check.risk: must be one of \"low\", \"high\"",
+            "start.check: unknown key \"x\"",
+            "d6:gainLuck: expected a map, found a number",
             "unknown scene \"nope3\"",
         )
 
@@ -123,10 +123,10 @@ class SystemPartsTest {
         val story = D6Story()
         val expected = inAdventure(
             "scenes.yaml",
-            "0.text: Too small: expected string to have >=1 characters",
-            "1.choices.0: Unrecognized key: \"x\"",
-        ) + inAdventure("factions.yaml", "0.name: Too small: expected string to have >=1 characters") +
-            inAdventure("beats.yaml", "0.weight: Too small: expected number to be >0") +
+            "0.text: must be at least 1 character long",
+            "1.choices.0: unknown key \"x\"",
+        ) + inAdventure("factions.yaml", "0.name: must be at least 1 character long") +
+            inAdventure("beats.yaml", "0.weight: must be more than 0") +
             inAdventure("adventure.yaml", "unknown scene \"start\"") +
             inAdventure(
                 "scenes.yaml",

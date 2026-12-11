@@ -2,7 +2,6 @@ package com.yonatankarp.reroll.dnd.save
 
 import com.yonatankarp.reroll.dnd.health.Wounds
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
-import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.system.TurnChoice
 import com.yonatankarp.reroll.save.record.Fields
 import com.yonatankarp.reroll.kernel.content.ContentId
@@ -96,7 +95,7 @@ internal object TurnChoiceRecords {
         },
         "escape" to { fields ->
             TurnChoice.Escape(
-                fields.actor("grappler"), fields.value("source", ActiveEffect.Source::parse), fields.dc("dc"),
+                fields.actor("grappler"), fields.value("source", ::storedSource), fields.dc("dc"),
                 fields.truth("present"),
             )
         },

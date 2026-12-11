@@ -11,6 +11,7 @@ import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.spellcasting.StorySpell
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.system.Refusal
 
 /**
  * What [actor] picks for [choice] as it goes up to [level] of its class, having [answered] the level's picks before
@@ -43,7 +44,7 @@ class LevelChoice(
         get() = if (choice.count > 1) "Choose ${choice.what} (${nth + 1} of ${choice.count})." else "Choose ${choice.what}."
 
     override fun answered(answer: Option.Id): DndFrame {
-        val pick = requireNotNull(picks.find { it.option.id == answer }) { "Not a pick on offer: $answer" }
+        val pick = picks.find { it.option.id == answer } ?: throw Refusal("Not a pick on offer: $answer")
         return DndFrame.BuildStep(actor, answered + pick.answer)
     }
 

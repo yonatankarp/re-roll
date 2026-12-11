@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.system.Refusal
 
 /**
  * Where [actor] aims its [spell]'s area, cast with the higher [slot] chosen or else the lowest that will do: each of the
@@ -18,10 +19,9 @@ class AimArea(val actor: ActorId, val spell: Spell.Id, val slot: Spell.Level?, s
 
     /** Casting it at the square answered, or turning back. */
     override fun answered(answer: Option.Id): DndFrame {
-        require(options.any { it.id == answer }) { "Not a square to aim at now: $answer" }
         if (answer == BACK.id) return DndFrame.ChooseSomethingElse
-        val (x, y) = answer.value.split(",").map(String::toInt)
-        return DndFrame.CastInArea(actor, spell, slot, Square(x, y))
+        val aimed = squares.find { it.square.option == answer } ?: throw Refusal("Not a square to aim at now: $answer")
+        return DndFrame.CastInArea(actor, spell, slot, aimed.square)
     }
 
     /**

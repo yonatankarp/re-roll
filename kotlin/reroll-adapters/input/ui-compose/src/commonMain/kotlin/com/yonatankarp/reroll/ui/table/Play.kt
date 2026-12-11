@@ -6,17 +6,19 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -55,9 +57,9 @@ import com.yonatankarp.reroll.ui.frame.NoticeLine
 import com.yonatankarp.reroll.ui.frame.NumberKeys
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.frame.holdsTheKeyboard
+import com.yonatankarp.reroll.ui.look.Book
 import com.yonatankarp.reroll.ui.look.BookButton
 import com.yonatankarp.reroll.ui.look.ButtonLook
-import com.yonatankarp.reroll.ui.look.Book
 import com.yonatankarp.reroll.ui.look.Display
 import com.yonatankarp.reroll.ui.look.Divider
 import com.yonatankarp.reroll.ui.look.Glyph
@@ -81,7 +83,8 @@ import com.yonatankarp.reroll.ui.sheet.SheetDrawer
  * and the way back to the menu ([onMenu]). The party's sheets open in a drawer, when there are any, by their button or
  * Ctrl+I (⌘I on a Mac), and the journal in another, by its button or Ctrl+J (⌘J), each put away again by its own
  * button or keys and the other's keys opening it in its place; on a tablet or desktop a drawer opens below the title's
- * row, whose buttons stay in view and pressable. While the story goes on the run is saved by Save or Ctrl+S (⌘S on a Mac), what came of it, or of
+ * row, whose buttons stay in view and pressable. Menu, whenever a page is shown, sends [onLeave] up, the way the
+ * platform's back leaves. While the story goes on the run is saved by Save or Ctrl+S (⌘S on a Mac), what came of it, or of
  * an autosave that failed, said under the title, and started again by Restart, asked first, the question saying
  * whether the run stays in the saves; the questions of leaving and of starting again are asked over the page when the
  * screen has them open. A step of making a hero is drawn in place of the choices, the hero being made on the
@@ -97,6 +100,7 @@ fun Play(
     width: WidthClass,
     intents: PlayIntents,
     onMenu: () -> Unit,
+    onLeave: () -> Unit,
 ) {
     val page = screen.page
     // A step of making a hero changes with each pick, so the page turns, and takes the keyboard back, only as the step
@@ -132,7 +136,7 @@ fun Play(
     val underTheHeading = with(LocalDensity.current) { (headingBottom - screenTop).coerceAtLeast(0f).toDp() }
     val heading = Modifier.onGloballyPositioned { headingBottom = it.positionInRoot().y + it.size.height }
     val leafContent: @Composable ColumnScope.() -> Unit = {
-        Leaf(screen, page, width, Modifier.turnedBy(turn), heading, pick, give, intents, onMenu)
+        Leaf(screen, page, width, Modifier.turnedBy(turn), heading, pick, give, intents, onMenu, onLeave)
     }
     // The page takes the keyboard back as a drawer, which may have taken it, is put away.
     Box(
@@ -205,10 +209,16 @@ fun Play(
 }
 
 /**
- * The page the story is read on: the adventure's title with the page's buttons beside it, in a row [heading] is laid on,
- * or under it on a phone, wrapping there when they do not fit on one line, what came of the last save, the lines told,
- * then, kept in view below them, the refusal of the last answer and the choices, or how the story ended, these coming
- * in as [turning] has them; in place of the choices, a step of making a hero, its presses given to [onPick].
+ * The page the story is read on, from the top down.
+ *
+ * - The heading: on a desktop or tablet, the adventure's title with the page's buttons beside it, in the row [heading]
+ *   is laid on. The buttons move under the title, together, when the title would otherwise break inside a word. On a
+ *   phone, the page's title, with the buttons under it, wrapping when they do not fit on one line.
+ * - What came of the last save.
+ * - The lines told.
+ * - Kept in view below them: the refusal of the last answer, then the choices or how the story ended. These come in as
+ *   [turning] has them.
+ * - In place of the choices, a step of making a hero. Its presses go to [onPick].
  */
 @Composable
 private fun ColumnScope.Leaf(
@@ -221,10 +231,12 @@ private fun ColumnScope.Leaf(
     onPick: (Option.Id) -> Unit,
     intents: PlayIntents,
     onMenu: () -> Unit,
+    onLeave: () -> Unit,
 ) {
     val buttons: @Composable () -> Unit = {
         if (page != null && page.party.isNotEmpty()) BookButton(PARTY, intents::toggleParty, description = "The party's sheets")
         if (page != null) BookButton("Journal", intents::toggleJournal, description = "Journal: the story so far and the leads found")
+        if (page != null) BookButton("Menu", onLeave, description = "Leave for the menu")
         if (screen.underWay) {
             BookButton("Save", intents::save, description = "Save the game")
             BookButton("Restart", intents::restart, description = "Start the adventure again")
@@ -239,19 +251,24 @@ private fun ColumnScope.Leaf(
     val title = closing?.title ?: page?.title
     val told = if (closing != null) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier
     when (width) {
-        // At the largest text a phone's four buttons wrap rather than break their words.
+        // At the largest text a phone's five buttons wrap rather than break their words.
         WidthClass.Phone -> {
             Display(title ?: screen.adventure.title, phone, told)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalArrangement = Arrangement.spacedBy(Sizes.near)) { buttons() }
         }
         WidthClass.Tablet, WidthClass.Desktop -> {
-            Row(
+            // The buttons go under the running head together when the head would not stand on one line beside them.
+            FlowRow(
                 Modifier.fillMaxWidth().then(heading),
-                horizontalArrangement = Arrangement.spacedBy(Sizes.near),
-                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Sizes.near, Alignment.End),
+                verticalArrangement = Arrangement.spacedBy(Sizes.near),
+                itemVerticalAlignment = Alignment.CenterVertically,
             ) {
-                RunningHead(screen.adventure.title, Modifier.weight(1f))
-                buttons()
+                RunningHead(screen.adventure.title, Modifier.weight(1f).width(IntrinsicSize.Max))
+                // At the larger text sizes the buttons wrap among themselves rather than squeeze the last below a fingertip.
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Sizes.near, Alignment.End), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
+                    buttons()
+                }
             }
             title?.let {
                 Column {
