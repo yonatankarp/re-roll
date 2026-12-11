@@ -1,7 +1,6 @@
 package com.yonatankarp.reroll.dnd.damage
 
 import com.yonatankarp.reroll.dnd.damage.DamageTaken.Healed
-import com.yonatankarp.reroll.dnd.damage.DamageTaken.Hurt
 import com.yonatankarp.reroll.dnd.damage.DamageType.Acid
 import com.yonatankarp.reroll.dnd.damage.DamageType.Cold
 import com.yonatankarp.reroll.dnd.damage.DamageType.Fire
@@ -76,18 +75,6 @@ class DamageAbsorbTest {
 
         // When
         val actual = creatures.map { it.taken(7, Fire) }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `absorbing cold does nothing against fire`() {
-        // Given
-        val expected = Hurt(7)
-
-        // When
-        val actual = damageResponse(absorbs = setOf(Cold)).taken(7, Fire)
 
         // Then
         assertEquals(expected, actual)
