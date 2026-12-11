@@ -1209,8 +1209,11 @@ scroll in the rest. On a tablet or a phone it is one page with the painting acro
   page is shown, after Journal. `PlayRoute` holds the one choice between asking and leaving, which the back handler
   and the button both call (`PlayRouteTest`'s `menu …` tests, and `SavesNavigationTest`'s `back once an answer is kept …`). On a desktop or tablet the page's buttons go
   under the running head, together and to the right, when the head would not stand on one line beside them, as at
-  1280 by 800 with four or five (the running head is one line, never wrapped beside the buttons, since the alignment
-  pass after C1: `PlayTest`'s `on a desktop the running head stands on one line …`).
+  1280 by 800 with four or five. Since the alignment pass after C1 the running head never wraps beside the buttons (a
+  title too long for the page's width wraps on its own row), and at the larger text sizes the buttons wrap among
+  themselves, to the right, rather than squeeze the last below a fingertip (`PlayTest`'s `on a desktop the running head
+  stands on one line …`, `… a running head that shares its line with the buttons starts at the page's edge …` and the
+  two `… every button over the page keeps a fingertip's room …` at Huge and Largest).
 - **Text size by keyboard** (decision 8): Ctrl, or ⌘, with `=` or `+`, `-` and `0`, in the frame, so it works on
   every screen once something in the window has the keyboard's focus.
 - **An adventure that cannot be played** says so in plain words, with Back to the menu.

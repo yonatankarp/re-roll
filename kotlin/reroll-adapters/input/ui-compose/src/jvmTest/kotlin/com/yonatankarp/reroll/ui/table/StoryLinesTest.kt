@@ -32,7 +32,6 @@ import com.yonatankarp.reroll.ui.fixtures.theOldRoadAt
 import com.yonatankarp.reroll.ui.frame.TextSize
 import com.yonatankarp.reroll.ui.look.BookTheme
 import com.yonatankarp.reroll.ui.look.Sizes
-import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -159,13 +158,13 @@ class StoryLinesTest {
         // Given
         setContent { oneScene(ONE_LINE_READ) }
         settled()
-        val expected = true
+        val expected = 0f
 
         // When
-        val actual = baselinesOf(ONE_LINE_READ).agree()
+        val actual = footGapOf(ONE_LINE_READ)
 
         // Then
-        assertEquals(expected, actual)
+        assertEquals(expected, actual, SMOOTHING)
     }
 
     @Test
@@ -173,13 +172,13 @@ class StoryLinesTest {
         // Given
         setContent { oneScene(ONE_LINE_READ, phone = true, textSize = TextSize.Largest) }
         settled()
-        val expected = true
+        val expected = 0f
 
         // When
-        val actual = baselinesOf(ONE_LINE_READ).agree()
+        val actual = footGapOf(ONE_LINE_READ)
 
         // Then
-        assertEquals(expected, actual)
+        assertEquals(expected, actual, SMOOTHING)
     }
 
     @Composable
@@ -199,22 +198,17 @@ class StoryLinesTest {
         }
     }
 
-    /** Where, in the drawing of the scene opened by [text], the drop cap's ink and the ink of the line beside it end. */
-    private fun ComposeUiTest.baselinesOf(text: String): Baselines {
+    /**
+     * How many pixels the foot of the line beside the drop cap stands below the cap's own, in the drawing of the scene
+     * opened by [text]. For a cap and a line with nothing below the line, as [ONE_LINE_READ] has, each foot is where its
+     * baseline is drawn.
+     */
+    private fun ComposeUiTest.footGapOf(text: String): Float {
         val drawn = onNodeWithText(text).captureToImage().toPixelMap()
         val capEnds = (0 until drawn.width).last { x -> (0 until drawn.height).any { y -> drawn[x, y].isCapInk() } }
         val capFoot = (0 until drawn.height).last { y -> (0 until drawn.width).any { x -> drawn[x, y].isCapInk() } }
         val lineFoot = (0 until drawn.height).last { y -> (capEnds + 1 until drawn.width).any { x -> drawn[x, y].isTextInk() && !drawn[x, y].isCapInk() } }
-        return Baselines(capFoot, lineFoot)
-    }
-
-    /**
-     * The lowest row of a drop cap's ink and of the ink beside it, in pixels from the scene's top. For a cap and a line
-     * with nothing below the line, as [ONE_LINE_READ] has, each is where its baseline is drawn.
-     */
-    private data class Baselines(val capFoot: Int, val lineFoot: Int) {
-        /** Whether the two stand on one baseline, but for the edge a glyph's smoothing draws. */
-        fun agree(): Boolean = abs(capFoot - lineFoot) <= SMOOTHING
+        return (lineFoot - capFoot).toFloat()
     }
 
     /** Where, in the drawing of the scene opened by [text], its drop cap's ink ends and the lines beside it start. */
@@ -247,7 +241,7 @@ class StoryLinesTest {
         const val ONE_LINE_READ = "Make a hero."
 
         /** The pixels a glyph's smoothed edge may add below its baseline. */
-        const val SMOOTHING = 2
+        const val SMOOTHING = 2f
 
         /** A text size's percent as a share of the book's own. */
         const val PERCENT = 100f

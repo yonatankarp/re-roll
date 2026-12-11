@@ -264,7 +264,10 @@ private fun ColumnScope.Leaf(
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 RunningHead(screen.adventure.title, Modifier.weight(1f).width(IntrinsicSize.Max))
-                Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near)) { buttons() }
+                // At the larger text sizes the buttons wrap among themselves rather than squeeze the last below a fingertip.
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Sizes.near, Alignment.End), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
+                    buttons()
+                }
             }
             title?.let {
                 Column {
