@@ -1529,7 +1529,8 @@ there replaces the run as one loaded from the shelf does (`popUpTo<Route.Shelf>`
 the run would still be lost while the saves are open over it (`onUnkept` stays true until the run's entry is gone, not
 when its page leaves the screen), so closing the window there asks as it does from the run. Tests: `SavesFromARunTest`,
 `PlayUnkeptTest`, `FocusTest` (the Menu's order: Close, Load a game, Undo, Restart, Back to the menu). Pictures:
-`saves-from-a-run-desktop`, `saves-from-a-run-phone`, and `bar-menu-desktop`, `bar-menu-phone` changed.
+`saves-from-a-run-desktop`, `saves-from-a-run-phone`, and `bar-menu-desktop`, `bar-menu-phone` changed; the three
+`saves-current-*` pictures were taken again too, since their baselines predated R3a's one Menu on the bar.
 
 Owner's question left open: Back to the menu asks first over a run that is not kept ("Leave this adventure?"), a
 question the old game never put since it autosaved every run from its start, but loading another save over such a run
