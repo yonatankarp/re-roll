@@ -9,17 +9,21 @@ import com.yonatankarp.reroll.fixtures.d6.GainLuck
 import com.yonatankarp.reroll.fixtures.d6.HasLuck
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.yaml.adventure.D6Entries
 import com.yonatankarp.reroll.yaml.adventure.D6Entry
 import com.yonatankarp.reroll.yaml.adventure.D6Story
 import com.yonatankarp.reroll.yaml.plugin.Storage
 import com.yonatankarp.reroll.yaml.plugin.aStorage
 
+/** A d6 adventure, as it is handed to be set out. */
+internal typealias D6Adventure = Adventure<GainLuck, HasLuck, D6Check, D6Encounter>
+
 /** What d6 adventures are read from. */
 internal typealias D6Source = YamlContentSource<D6Entry, GainLuck, HasLuck, D6Check, D6Encounter>
 
 /** The adventures of d6 under [roots] of this storage, each set out by [tables]. */
-internal fun Storage.source(vararg roots: String, tables: Tables = Tables()): D6Source =
+internal fun Storage.source(vararg roots: String, tables: (PluginId, D6Adventure, D6Read) -> Opened = Tables()): D6Source =
     YamlContentSource(folder, roots.toList(), D6System.definition, D6Entries(), D6Story(), tables)
 
 /** A manifest written with the [version], the [sdk], the rule [system] and the ranges of what it [requires] as given. */
