@@ -52,8 +52,9 @@ fun About() {
 }
 
 /**
- * A licence's [name], pressed to unfold its text, read from [file] in the game's licences, and pressed again to fold
- * it, read out as shown or hidden. Whether it is unfolded is About's own, like a scroll.
+ * A licence's [name], pressed to unfold its text, read from [file] in the game's licences and shown flowing to the
+ * page's width, and pressed again to fold it, read out as shown or hidden. Whether it is unfolded is About's own,
+ * like a scroll.
  */
 @Composable
 private fun Licence(name: String, file: String) {
@@ -65,7 +66,7 @@ private fun Licence(name: String, file: String) {
         look = ButtonLook.Text,
     )
     if (unfolded) {
-        val text by produceState("", file) { value = Res.readBytes("files/licences/$file.txt").decodeToString() }
+        val text by produceState("", file) { value = flowing(Res.readBytes("files/licences/$file.txt").decodeToString()) }
         Text(text, style = MaterialTheme.typography.bodyMedium)
     }
 }
