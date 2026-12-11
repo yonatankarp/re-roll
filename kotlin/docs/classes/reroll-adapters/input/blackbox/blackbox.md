@@ -8,6 +8,7 @@ The classes of `com.yonatankarp.reroll.blackbox`, in `reroll-adapters/input/blac
 classDiagram
     class `BlackBox` {
         +play(command: Command) Played
+        +resume(adventure: PluginId, name: String, settings: Map#lt;String, String#gt;) Played
     }
     class `Command` {
         <<sealed interface>>
@@ -62,6 +63,9 @@ classDiagram
         <<data>>
         +text: String
     }
+    class `PlayCommandLine` {
+        +run(args: List#lt;String#gt;, input: Sequence#lt;String#gt;, write: Function1#lt;String, Unit#gt;, err: Function1#lt;String, Unit#gt;) Int
+    }
     class `Played` {
         <<sealed interface>>
     }
@@ -110,6 +114,7 @@ classDiagram
     `Played` <|.. `Played.Shown`
     `Played` <|.. `Played.Stopped`
     `Command.Choose` --> `Pick` : pick
+    `PlayCommandLine` --> `BlackBox` : blackBox
     `Played.Shown` --> `KeptSave` : saves
     `Played.Shown` --> `Refusal` : refused
     `Played.Shown` --> `Screen` : screen

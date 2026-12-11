@@ -12088,3 +12088,80 @@ Registered in `differences.json` as `plugin-author-words` (`notWithShippedConten
   folders of kinds not played, 31 libraries, 25 world plugins, 25 requirements of a world plugin), exit 1. Shipped plugins alone
   (`RE_ROLL_ROOTS=plugins`): the old check 0 issues; this one 3 plugins, 0 issues, 5133 pieces not played yet, exit 1
   at first, exit 0 since the validator round (both runs, books included, now exit 0).
+
+## 58. T18, `play` with no window and its `--script` lines, in detail
+
+The old game's `npm run play` played an adventure in a terminal: in words, or under `--script` as JSON lines an agent
+drives, one command in and one screen out. The Kotlin game had neither, and its black box spoke the contract only to
+the corpus runner in tests.
+
+### Built
+
+- `reroll-adapters/input/blackbox` speaks the contract as JSON in main code: `commandOf` reads a command (a number, a
+  text, or an object of one key: `start`, `choose`, `act`, `save`, `saves`, `load`, `delete`, `restart`), refusing
+  anything else with what is wrong with it; `Screen.json()` and `KeptSave.json()` write a screen and a listed save
+  as section 1.3 of `blackbox.md` has them. The corpus runner's reader of commands (`Cases.kt`) now uses `commandOf`,
+  so the corpus checks it over every recorded command. The black box's own writer of a save's sort key is replaced by
+  `KeptSave.json()`. The module joins the architecture check's encodings (kotlinx-serialization-json).
+- `PlayCommandLine`, the command line, over `ListAdventures` and a black box: `<adventure> [--seed=<seed>]
+  [--difficulty=<option>] [--saves=<folder>] [--script=<file>|-]`, or `<adventure> --load=<name>` to take up a save,
+  a run's autosave by `<seed>-autosave`; with no adventure it lists the adventures and how it is called. Every player action goes through the black box, so through decisions and events.
+- `reroll-app/headless`'s `play` wires it over the D&D adventures as `dndBot` does (`contentRoots`, `RE_ROLL_ROOTS`,
+  `rootsOutside`), saves in `saves` under `--saves` (the working folder when none), a seed of eight random
+  hexadecimal digits when none is named: `./gradlew -q --console=plain :reroll-app:headless:play --args="…"`.
+- The black box's screen names each option by the words the rule system draws it in, among the choices or the rests,
+  where it draws some, else by its own label; a label named picks by those words. d6 draws every option plainly, so no
+  d6 screen changed; D&D's now read as the recorded ones do ("Ready hero: Barbarian", "Swap with Sera",
+  "Throw Dagger: Goblin Warrior 1 (unhurt)" where the options' own labels held ids).
+
+### The wire format, compared
+
+The same script, seed and settings were played through the old `npm run play -- --script` and the new one, five D&D
+cases' commands (`goblin-ambush` `random-story-bot-1`, `smart-normal-bot-0`, `save-load-in-combat`, `not-a-choice`;
+`haunted-house` `smart-normal-bot-0`), each old screen mapped to the contract as the recorder maps it. The haunted
+house's game is the same at every step, to its ending. Kept the same: one line a step, the opening line at step 0
+echoing `{"start": {"adventure", "seed", "settings"?}}` with the seed played; `step` counting each non-blank line;
+the command echoed as written, a line that is not JSON as its text; a failed step written as
+`version, step, command, error, screen` with the screen as it now stands; a file script stopping at its first failure
+with exit 1, the input playing on and exiting 1 at its end; a start that fails written at step 0 with no screen, exit 1.
+
+Deliberate differences:
+
+| Old | Kotlin | Why |
+|---|---|---|
+| `version` 2 and the old shell's screen (`title`, each choice's `n`, `where`, `group`, `detail`, `sheet`; `lines`, `card`, `combat`, `warnings`, `problems`) | `version` `"blackbox/1"` and the contract's screen (section 1.3 of `blackbox.md`), without `card` and `combat` | The goldens hold the contract, which the recorder mapped the old screen into; one screen for both the runner and an agent. The black box's screen holds no card or turn order yet (the gate's) |
+| `result` for every command: the choice taken, a save's path, a load's or delete's save | `result` only for a listing (the contract's saves) and a restart (`{"seed"}`) | Paths and times are the old format's and nondeterministic (section 1.4); the choice taken repeats the command |
+| `load` and `delete` by a number in the list or a path; `--load=<n\|path>` at the start, no adventure named | by the save's name in this adventure, an autosave as `<seed>-autosave` (the seed the opening line or the words' first line gives); `<adventure> --load=<name>` at the start, its opening line `{"load": name}`, a save not there exit 1 at step 0; the words' listing is not numbered, so no number is mistaken for a name | The black box loads a save of the adventure it plays, by name, as the contract does. `--load` takes the save up through `BlackBox.resume`, with no run started first: a run started to load from would autosave, writing over the autosave of its seed or, with five runs' autosaves kept, throwing the oldest away, the one most likely asked for. After a manual save is taken up the words name it, not its seed, so its run's autosave is found by the seed it was started on |
+| errors in the old shell's words (a schema failure as the validator's JSON dump) | a refusal in plain words ("There is no choice 9 on screen", "\"x\" isn't one of the choices on screen"); a command not read says what is wrong with it | Only the shape is the wire format; the words were never compared |
+| text mode: group headings (`Campfire:`, `Character sheet:`); `save` with no name saves under the time; a save written as its path | no headings (the screen holds no groups); `save` with no name saves under the time, as before (a script's `save` needs a name, as before); "Saved as <name>." and the listing by name, kind, adventure and steps, an autosave as "(autosave)" | The screen is the contract's, which names no autosave |
+| unknown options ignored | refused, exit 2 | A name written wrong never plays as something else |
+
+Where the D&D cases still differ, the command line does not, and none of it is compared by the corpus runner's D&D
+parts (log, small print, party, death), so each is held here:
+
+- A step of making a hero (`dnd5.5e:build:player:sheet`) lists every option the decision offers, where the old
+  screen showed only "Begin the adventure": the black box's screen numbers every option of the decision, those the
+  view draws on the hero's sheet too, since a pick by place counts in that order. The black box's, not the rules';
+  filtering them needs the numbering to follow, so it waits on the gate's screen.
+- A turn's prompt names the actor's id ("Round 1: player's turn (8 HP).", recorded "Corin Vale's turn"). The words are
+  the rules plugin's (`DndSystem`'s turn decision), pinned by `AttackTurnTest` and `MovingTurnTest`: the D&D track's,
+  held for it.
+- The hero's ritual cast between scenes (`cast:player:spell:…`) is not offered: camp casting, D43 in `dnd-slices.md`.
+- `goblin-ambush` `smart-normal-bot-0` meets no death save at its step 13, so its script stops there. It follows from
+  the log differing at its step 6 (Favored Enemy, pinned in `DndBlackBoxPartsTest`): the dice go otherwise after.
+
+### Tests
+
+- `CommandJsonTest`: a number, a text and `choose`; a restart with a null seed; each refusal's words.
+- `PlayScriptTest` (through `play`, the real wiring, reading the input's lines): the haunted house's recorded game
+  played as a script shows every recorded screen to its ending, exit 0; the opening line echoes the start; a line
+  that is not JSON and a command of no known kind are refused with what was written, the screen as it stands and the
+  next step played, exit 1; a script file stops at its first refusal.
+- `PlayScriptOnD6Test`: every d6 case played as a script writes every recorded screen and listing, so the writer is
+  the contract's (a kind of line written otherwise fails it).
+- `PlayWordsTest`: in words, a hero picked by number and a door by its label, the text as the old game wrote it but
+  for the headings.
+- `PlayArgumentsTest` (validator's round): an unknown option refused, exit 2; a run that cannot start written at step
+  0 with no screen, exit 1; a script file that is not a list refused at step 1; a ready hero picked by the words the
+  view draws it in; a save taken up by `--load` showing the screen it was kept at, a run's autosave taken up though five
+  runs were played since (it fails when a run is started to load from), and one not there starting nothing, exit 1; a save kept in words with no name named by the time.
