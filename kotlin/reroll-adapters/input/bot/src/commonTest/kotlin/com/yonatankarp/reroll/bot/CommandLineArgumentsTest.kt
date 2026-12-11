@@ -100,12 +100,25 @@ class CommandLineArgumentsTest {
     }
 
     @Test
-    fun `an adventure named that is not listed plays nothing`() {
+    fun `an adventure named that is not listed is refused with the adventures there are and nothing is played`() {
         // Given
-        val expected = Ran(emptyList(), emptyList(), 0)
+        val trails = mapOf("pit" to aDeadEnd(), "crossroads" to aCrossroadsTo(EndReason.Ending))
+        val expected = Ran(emptyList(), listOf("No adventure is named crossroad; the adventures are pit, crossroads"), 2)
 
         // When
-        val actual = ranWith("2", "moors", trails = crossroads)
+        val actual = ranWith("2", "crossroad", trails = trails)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an adventure named where none is listed is refused saying there are none`() {
+        // Given
+        val expected = Ran(emptyList(), listOf("No adventure is named moors; the adventures are none"), 2)
+
+        // When
+        val actual = ranWith("2", "moors", trails = emptyMap())
 
         // Then
         assertEquals(expected, actual)

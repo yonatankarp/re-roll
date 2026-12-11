@@ -196,9 +196,13 @@ private val ATTUNING = GearChoice(
 /** A turn offering to extend what a feature left, asked since the first golden save. */
 private val EXTENDING = TurnOf(PLAYER, listOf(TurnChoice.Extend(PLAYER, SECOND_WIND.id, 1, "Second Wind"), TurnChoice.Pass))
 
-/** Every question the rules ask, then those added since the first golden save, and every alternative one holds. */
+/**
+ * Every question the rules ask, then those added since the first golden save, and every alternative one holds, every
+ * hit die and every look of a hurt foe among them.
+ */
 val EVERY_RESUME: List<DndResume> =
-    RESUMES_FIRST_SAVED + InitiativeSwap(PLAYER, listOf(THE_ROGUE, THE_GOBLIN)) + RESUMES_ASKED_SINCE + EXTENDING + ATTUNING
+    RESUMES_FIRST_SAVED + InitiativeSwap(PLAYER, listOf(THE_ROGUE, THE_GOBLIN)) + RESUMES_ASKED_SINCE + EXTENDING + ATTUNING +
+        EVERY_RESUME_OF_EVERY_NAME
 
 /** Every effect a story could make the rules do when the first golden save was written. */
 val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(
