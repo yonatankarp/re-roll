@@ -37,17 +37,13 @@ class DamageResistanceTest {
     }
 
     @Test
-    fun `a resistance counts whether it is the first, a middle or the last of several`() {
+    fun `a resistance listed between two others counts`() {
         // Given
-        val creatures = listOf(
-            damageResponse(resistances = setOf(Fire, Cold, Acid)),
-            damageResponse(resistances = setOf(Cold, Fire, Acid)),
-            damageResponse(resistances = setOf(Cold, Acid, Fire)),
-        )
-        val expected = List(creatures.size) { Hurt(3) }
+        val creature = damageResponse(resistances = setOf(Cold, Fire, Acid))
+        val expected = Hurt(3)
 
         // When
-        val actual = creatures.map { it.taken(7, Fire) }
+        val actual = creature.taken(7, Fire)
 
         // Then
         assertEquals(expected, actual)

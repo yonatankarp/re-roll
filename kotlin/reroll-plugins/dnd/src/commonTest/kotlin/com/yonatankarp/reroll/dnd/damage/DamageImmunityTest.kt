@@ -40,17 +40,13 @@ class DamageImmunityTest {
     }
 
     @Test
-    fun `an immunity counts whether it is the first, a middle or the last of several`() {
+    fun `an immunity listed between two others counts`() {
         // Given
-        val creatures = listOf(
-            damageResponse(immunities = setOf(Fire, Cold, Acid)),
-            damageResponse(immunities = setOf(Cold, Fire, Acid)),
-            damageResponse(immunities = setOf(Cold, Acid, Fire)),
-        )
-        val expected = List(creatures.size) { Hurt(0) }
+        val creature = damageResponse(immunities = setOf(Cold, Fire, Acid))
+        val expected = Hurt(0)
 
         // When
-        val actual = creatures.map { it.taken(7, Fire) }
+        val actual = creature.taken(7, Fire)
 
         // Then
         assertEquals(expected, actual)

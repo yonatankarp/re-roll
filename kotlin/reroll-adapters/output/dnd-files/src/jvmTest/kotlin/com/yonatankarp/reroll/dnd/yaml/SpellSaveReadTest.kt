@@ -22,10 +22,10 @@ class SpellSaveReadTest {
         val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = rows.mapValues { (_, row) -> aSpellCast(row.first).let { it.notPlayed.drop(2) to it.spell } }
+        val actual = rows.eachRead { row -> aSpellCast(row.first).let { it.notPlayed.drop(2) to it.spell } }
 
         // Then
-        assertEquals(expected, actual)
+        assertRows(expected, actual)
     }
 
     @Test
@@ -92,10 +92,10 @@ class SpellSaveReadTest {
         val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = rows.mapValues { (_, row) -> aSpellWith(row.first).let { it.notPlayed.drop(2) to it.spell } }
+        val actual = rows.eachRead { row -> aSpellWith(row.first).let { it.notPlayed.drop(2) to it.spell } }
 
         // Then
-        assertEquals(expected, actual)
+        assertRows(expected, actual)
     }
 
     @Test

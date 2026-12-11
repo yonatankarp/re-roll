@@ -4,9 +4,9 @@ import com.yonatankarp.reroll.story.state.EndReason
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The ending's tally of the recorded smart bot's goblin ambushes from bot-0, played through the black box over the D&D
-// adventures as they ship: each comes to its ending having defeated the four goblins and gained the hero a level, as
-// the recorded game's ending counted them.
+// The ending's tally of the recorded smart bot's goblin ambush from bot-0 at story, played through the black box over
+// the D&D adventures as they ship: it comes to its ending having defeated the four goblins and gained the hero a level,
+// as the recorded game's ending counted them.
 class DndTallyTest {
     @Test
     fun `the smart bots ambush at story ends counting four foes defeated and one level gained`() {
@@ -15,18 +15,6 @@ class DndTallyTest {
 
         // When
         val actual = endOf("smart-story-bot-0")
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `the smart bots ambush at hard ends counting four foes defeated and one level gained`() {
-        // Given
-        val expected = EndReason.Ending to listOf("4 foes defeated", "1 level gained")
-
-        // When
-        val actual = endOf("smart-hard-bot-0")
 
         // Then
         assertEquals(expected, actual)

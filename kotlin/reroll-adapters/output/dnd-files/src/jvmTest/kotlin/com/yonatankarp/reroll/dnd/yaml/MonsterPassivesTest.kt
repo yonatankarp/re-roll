@@ -61,10 +61,10 @@ class MonsterPassivesTest {
         val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = rows.mapValues { (_, row) -> aMonsterWith(row.first).notPlayed }
+        val actual = rows.eachRead { row -> aMonsterWith(row.first).notPlayed }
 
         // Then
-        assertEquals(expected, actual)
+        assertRows(expected, actual)
     }
 
     @Test
