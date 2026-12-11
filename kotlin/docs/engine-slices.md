@@ -2052,7 +2052,7 @@ bundle them, so the plan keeps them in as few places as it can:
 4. One typed seam in each file adapter (`SystemFiles<…>` for YAML, `SystemJson<…>` for JSON), implemented once per
    rule system.
 5. One line per installed system in the composition root (`app/headless`), where the concrete classes are known and
-   Kotlin infers all eight: it pairs that system's YAML seam with a function from an adventure's id and its
+   Kotlin infers all eight, and the content entry `T`: it pairs that system's YAML seam with a function from an adventure's id and its
    `Adventure` to a `Table`, and the function builds the `Game` and the `BoundTable` with that system's JSON format
    (as built in 26b, section 35: the YAML adapter reads only the application's ports, so it never builds a
    `BoundTable`, and a `Game` needs the `GameSystem`, which the adapter has no reason to hold). Since then,
