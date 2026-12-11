@@ -81,8 +81,8 @@ private const val DICE = "$ROOT.kernel.dice"
  * under [DRIVING_ADAPTERS]) that refers to a package of ours other than its own, the [DRIVING_PORTS] and the packages
  * they refer to, and for the [BOT] the kernel's [DICE], a package of the [DRIVING_PORTS] that refers to one of the
  * [DRIVEN_PORTS], a package of the domain, the application or a rule system that names Java's I/O (`java.io`,
- * `java.nio`, `java.net`), main code that casts (`as`, but not the safe `as?`) or forces a value non-null (`!!`), and a
- * package of the [UI]:
+ * `java.nio`, `java.net`, `javax.net`), main code that casts (`as`, but not the safe `as?`) or forces a value
+ * non-null (`!!`), and a package of the [UI]:
  * - that names kotlinx-serialization outside [ROUTES];
  * - whose shared or Android code names Java the shared code may not use, there being none of it on a phone: the
  *   desktop's windows and drawing (`java.awt`, `javax.swing`, `java.applet`, `javax.imageio`, `javax.print`, the
@@ -188,14 +188,14 @@ class PackageGraph(sources: Map<String, List<String>>, desktop: Map<String, List
 private fun String.within(name: String): Boolean = this == name || startsWith("$name.")
 
 // A hard cast and a non-null assertion. An import's alias is no cast, so imports are taken out first. A safe cast
-// (`as?`) is not refused: whether picking one variant of a sealed type may use it is still open in rule 3.
+// (`as?`) is not refused: rule 3 allows it to pick out a single variant of a sealed type.
 private val cast = Regex("""!!|\bas\b(?!\?)""")
 
 /** The layers whose main code does no I/O: the domain, the application and the rule systems. */
 private val NO_IO = listOf("reroll-domain/", "reroll-application/", "reroll-plugins/")
 
 // Java's files, streams and network, which a single JVM target lets shared code name.
-private val javaIo = Regex("""\bjava\.(?:io|nio|net)\b""")
+private val javaIo = Regex("""\bjava\.(?:io|nio|net)\b|\bjavax\.net\b""")
 
 private val imports = Regex("""^\s*import\s.*$""", RegexOption.MULTILINE)
 

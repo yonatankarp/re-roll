@@ -22,7 +22,7 @@ class PackageGraphCastsTest {
         assertEquals(expected, actual)
     }
 
-    // Picking one variant of a sealed type with a safe cast is left to rule 3's wording, still being settled.
+    // Rule 3 allows a safe cast to pick out a single variant of a sealed type.
     @Test
     fun `main code that casts safely is not refused`() {
         // Given

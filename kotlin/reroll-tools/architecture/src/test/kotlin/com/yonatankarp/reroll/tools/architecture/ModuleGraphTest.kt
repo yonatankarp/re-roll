@@ -97,6 +97,25 @@ class ModuleGraphTest {
         assertEquals(expected, actual)
     }
 
+    // An edge the reader cannot see could break any rule, so a build file that hides one fails the check.
+    @Test
+    fun `a build file naming a project in a form not read is refused`() {
+        // Given
+        val build = mapOf(
+            "reroll-adapters/input/bot" to "dependencies {\n    add(\"implementation\", project(\":reroll-application:usecase\"))\n}\n",
+        )
+        val expected = listOf(
+            "A build file names a project in a form this check cannot read; write configuration(project(\":path\")): " +
+                "reroll-adapters/input/bot: add(\"implementation\", project(\":reroll-application:usecase\"))",
+        )
+
+        // When
+        val actual = ModuleGraph(build).violations
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `a module that depends on a layer further out is refused`() {
         // Given

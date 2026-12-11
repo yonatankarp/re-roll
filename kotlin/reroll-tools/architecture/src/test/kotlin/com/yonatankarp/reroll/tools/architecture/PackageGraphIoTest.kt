@@ -11,11 +11,11 @@ class PackageGraphIoTest {
         val game = mapOf(
             "reroll-domain/run" to listOf(aSourceFile("run.log", "import java.io.File")),
             "reroll-application/usecase" to listOf(aSourceFile("application.usecase", "val home = java.nio.file.Path.of(\"\")")),
-            "reroll-plugins/tavern" to listOf(aSourceFile("tavern", "import java.net.URI")),
+            "reroll-plugins/tavern" to listOf(aSourceFile("tavern", "import java.net.URI\nimport javax.net.ssl.SSLContext")),
         )
         val expected = listOf(
             "The domain, the application and a rule system name no Java I/O: " +
-                "$ROOT.application.usecase -> java.nio; $ROOT.run.log -> java.io; $ROOT.tavern -> java.net",
+                "$ROOT.application.usecase -> java.nio; $ROOT.run.log -> java.io; $ROOT.tavern -> java.net; $ROOT.tavern -> javax.net",
         )
 
         // When
