@@ -66,15 +66,15 @@ class SetupTest {
     }
 
     @Test
-    fun `each setting is headed by its name over its options with the one chosen selected`() = inADesktopWindow {
+    fun `each setting is headed by its name over its options numbered across the settings with the one chosen selected`() = inADesktopWindow {
         // Given
         setContent { aSetup(SetupScreen(cardOf(THE_OLD_ROAD), offer = paceAndOmens)) }
-        val expected = listOf("Pace", "Omens") to listOf("Slow" to false, "Steady" to true, "Swift" to false, "None" to true, "Some" to false)
+        val expected = listOf("Pace", "Omens") to listOf("Slow, 1" to false, "Steady, 2" to true, "Swift, 3" to false, "None, 4" to true, "Some, 5" to false)
 
         // When
         val headings = listOf("Pace", "Omens").filter { onAllNodesWithText(it).fetchSemanticsNodes().size == 1 }
         val actual = headings to onAllNodes(isSelectable()).fetchSemanticsNodes().map {
-            it.config[SemanticsProperties.Text].single().text to it.config[SemanticsProperties.Selected]
+            it.config[SemanticsProperties.Text].joinToString { said -> said.text } to it.config[SemanticsProperties.Selected]
         }
 
         // Then

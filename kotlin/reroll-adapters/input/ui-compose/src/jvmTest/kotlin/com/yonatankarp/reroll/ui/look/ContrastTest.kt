@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.ui.look
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -35,6 +36,16 @@ class ContrastTest {
         "a bar button" to (ButtonLook.Leather.text(scheme) to ButtonLook.Leather.rest(scheme)),
         "a bar button pressed" to (ButtonLook.Leather.text(scheme) to ButtonLook.Leather.pressed(scheme)),
         "the figures on the bar" to (scheme.leatherInk to scheme.leatherDeep),
+        "a destructive button on the page" to (ButtonLook.Destructive.text(scheme) to scheme.parchment),
+        "a destructive button in a letter" to (ButtonLook.Destructive.text(scheme) to scheme.vellum),
+        "a destructive button at a letter's foot" to (ButtonLook.Destructive.text(scheme) to scheme.panel),
+        "a destructive button pressed in a letter" to (ButtonLook.Destructive.text(scheme) to ButtonLook.Destructive.pressed(scheme).compositeOver(scheme.panel)),
+        "a text button pressed on the page" to (ButtonLook.Text.text(scheme) to ButtonLook.Text.pressed(scheme).compositeOver(scheme.parchment)),
+        "a chosen tile's words where its leather is lit" to (scheme.foil to scheme.selectedLight),
+        "a chosen tile's words" to (scheme.foil to scheme.selected),
+        "a chosen tile's words where its leather is deep" to (scheme.foil to scheme.selectedDeep),
+        "a chosen save's small print where its leather is lit" to (scheme.accentInk to scheme.selectedLight),
+        "a chosen save's small print" to (scheme.accentInk to scheme.selected),
     )
 
     // The ring is drawn outside its control, past a gap, so it is the ground around the control it must stand out from.
@@ -50,6 +61,11 @@ class ContrastTest {
         "a chosen slip's edge on its slip" to contrast(scheme.accent, scheme.band),
         "a chosen slip's edge on the page" to contrast(scheme.accent, scheme.parchment),
         "the saved check on the page" to contrast(scheme.success, scheme.parchment),
+        "a destructive button's edge in a letter" to contrast(ButtonLook.Destructive.border(scheme), scheme.vellum),
+        "a destructive button's edge at a letter's foot" to contrast(ButtonLook.Destructive.border(scheme), scheme.panel),
+        "a chosen tile's edge on the page" to contrast(scheme.selectedEdge, scheme.parchment),
+        "a chosen tile's edge on a panel" to contrast(scheme.selectedEdge, scheme.panel),
+        "a chosen tile's check" to contrast(scheme.foil, scheme.selected),
     )
 
     @Test

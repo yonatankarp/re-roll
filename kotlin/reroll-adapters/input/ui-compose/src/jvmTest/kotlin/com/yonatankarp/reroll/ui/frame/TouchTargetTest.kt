@@ -14,43 +14,55 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
-import com.yonatankarp.reroll.ui.fixtures.THE_PARTY_IN_A_FIGHT
-import com.yonatankarp.reroll.ui.fixtures.TheGame
-import com.yonatankarp.reroll.ui.fixtures.aPlay
-import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
-import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
-import com.yonatankarp.reroll.ui.table.Page
-import com.yonatankarp.reroll.ui.table.PlayScreen
-import com.yonatankarp.reroll.ui.look.BookButton
-import com.yonatankarp.reroll.ui.look.BookTheme
+import com.yonatankarp.reroll.application.port.input.update.Checked
 import com.yonatankarp.reroll.ui.fixtures.ABOUT
-import com.yonatankarp.reroll.ui.fixtures.SETTINGS
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
-import com.yonatankarp.reroll.ui.fixtures.PARTY
-import com.yonatankarp.reroll.ui.fixtures.PLAY_AGAIN
-import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_READS
-import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
+import com.yonatankarp.reroll.ui.fixtures.Chest
+import com.yonatankarp.reroll.ui.fixtures.DELETE
+import com.yonatankarp.reroll.ui.fixtures.KEEP_IT
+import com.yonatankarp.reroll.ui.fixtures.LOAD_A_GAME
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
 import com.yonatankarp.reroll.ui.fixtures.OMENS
 import com.yonatankarp.reroll.ui.fixtures.PACE
+import com.yonatankarp.reroll.ui.fixtures.PARTY
+import com.yonatankarp.reroll.ui.fixtures.PLAY_AGAIN
+import com.yonatankarp.reroll.ui.fixtures.PlannedCheck
+import com.yonatankarp.reroll.ui.fixtures.RE_ROLL_1_2
+import com.yonatankarp.reroll.ui.fixtures.SETTINGS
+import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_READS
 import com.yonatankarp.reroll.ui.fixtures.THE_FERRY
 import com.yonatankarp.reroll.ui.fixtures.THE_LIGHTHOUSE
 import com.yonatankarp.reroll.ui.fixtures.THE_MILL
-import com.yonatankarp.reroll.ui.fixtures.THE_ORCHARD
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
+import com.yonatankarp.reroll.ui.fixtures.THE_ORCHARD
+import com.yonatankarp.reroll.ui.fixtures.THE_PARTY_IN_A_FIGHT
+import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
+import com.yonatankarp.reroll.ui.fixtures.TheGame
+import com.yonatankarp.reroll.ui.fixtures.UPDATE_OFFERED
+import com.yonatankarp.reroll.ui.fixtures.WatchedInstalls
+import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
+import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.settled
+import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.fixtures.theSettings
 import com.yonatankarp.reroll.ui.fixtures.titleOf
+import com.yonatankarp.reroll.ui.look.BookButton
+import com.yonatankarp.reroll.ui.preferences.Preferences
+import com.yonatankarp.reroll.ui.look.BookTheme
+import com.yonatankarp.reroll.ui.table.Page
+import com.yonatankarp.reroll.ui.table.PlayScreen
+import com.yonatankarp.reroll.ui.update.UpdateCases
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -120,6 +132,95 @@ class TouchTargetTest {
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(PACE, OMENS)) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
         waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        val expected = emptyList<String>()
+
+        // When
+        val actual = controlsSmallerThanAFingertip()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `every control of the saved games and the letter about deleting one is a fingertip wide and tall on a phone`() = onAPhone {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), chest = Chest().apply { keep(aWalkOnTheOldRoad(), "kept") }) }
+        waitUntil { onAllNodesWithText(LOAD_A_GAME, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithText(LOAD_A_GAME, substring = true).onFirst().performClick()
+        waitUntil { onAllNodesWithText(DELETE).fetchSemanticsNodes().isNotEmpty() }
+        val onTheList = controlsSmallerThanAFingertip()
+        onAllNodesWithText(DELETE).onFirst().performClick()
+        waitUntil { onAllNodesWithText(KEEP_IT).fetchSemanticsNodes().isNotEmpty() }
+        val expected = emptyList<String>()
+
+        // When
+        val actual = onTheList + controlsSmallerThanAFingertip()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `every control of the saved games is a fingertip wide and tall on a desktop`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), chest = Chest().apply { keep(aWalkOnTheOldRoad(), "kept") }) }
+        waitUntil { onAllNodesWithText(LOAD_A_GAME, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithText(LOAD_A_GAME, substring = true).onFirst().performClick()
+        waitUntil { onAllNodesWithText(DELETE).fetchSemanticsNodes().isNotEmpty() }
+        val expected = emptyList<String>()
+
+        // When
+        val actual = controlsSmallerThanAFingertip()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `every control of the update offered is a fingertip wide and tall on a phone`() = onAPhone {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2)), WatchedInstalls())) }
+        waitUntil { onAllNodesWithText(UPDATE_OFFERED).fetchSemanticsNodes().isNotEmpty() }
+        val expected = emptyList<String>()
+
+        // When
+        val actual = controlsSmallerThanAFingertip()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `every answer of the letter about deleting a save is a fingertip wide and tall on a phone at the largest text`() = onAPhone {
+        // Given
+        setContent {
+            TheGame(aShelfOf(THE_OLD_ROAD), chest = Chest().apply { keep(aWalkOnTheOldRoad(), "kept") }, preferences = Preferences(textSize = TextSize.Largest))
+        }
+        waitUntil { onAllNodesWithText(LOAD_A_GAME, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithText(LOAD_A_GAME, substring = true).onFirst().performClick()
+        waitUntil { onAllNodesWithText(DELETE).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithText(DELETE).onFirst().performClick()
+        waitUntil { onAllNodesWithText(KEEP_IT).fetchSemanticsNodes().isNotEmpty() }
+        val expected = emptyList<String>()
+
+        // When
+        val actual = controlsSmallerThanAFingertip()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `every answer of the update offered is a fingertip wide and tall on a phone at the largest text`() = onAPhone {
+        // Given
+        setContent {
+            TheGame(
+                aShelfOf(THE_OLD_ROAD),
+                preferences = Preferences(textSize = TextSize.Largest),
+                updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2)), WatchedInstalls()),
+            )
+        }
+        waitUntil { onAllNodesWithText(UPDATE_OFFERED).fetchSemanticsNodes().isNotEmpty() }
         val expected = emptyList<String>()
 
         // When

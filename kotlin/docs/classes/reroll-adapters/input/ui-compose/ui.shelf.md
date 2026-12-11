@@ -12,6 +12,7 @@ classDiagram
         +counted(pages: Int) Unit
         +focusedRow: Int?
         +open: Int
+        +openRows: IntRange
         +turn(by: Int, byKey: Boolean) Unit
     }
     class `SetupHolder` {
@@ -50,6 +51,7 @@ classDiagram
     class `ShelfScreen.Continuing` {
         <<data>>
         +kept: String
+        +painting: ImageBitmap?
         +save: ListedSave.Kept
         +where: String?
     }
