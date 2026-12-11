@@ -24,7 +24,9 @@ import com.yonatankarp.reroll.ui.frame.CANT_LOAD
 import com.yonatankarp.reroll.ui.frame.CANT_OPEN
 import com.yonatankarp.reroll.ui.frame.Notice
 import com.yonatankarp.reroll.ui.frame.bitmap
+import com.yonatankarp.reroll.ui.frame.told
 import com.yonatankarp.reroll.ui.moment.ShopTab
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -345,11 +347,11 @@ class PlayHolder(
                 shown.update { it.copy(busy = true) }
             }
             try {
-                job()
-            } catch (thrown: Exception) {
+                told(::failed) { job() }
+            } catch (cancelled: CancellationException) {
                 // A cancel of the screen still cancels; a use case's own cancellation, as a timeout inside it, is told.
                 currentCoroutineContext().ensureActive()
-                failed(thrown.message ?: thrown.toString())
+                failed(cancelled.message ?: cancelled.toString())
             } finally {
                 slow.cancel()
                 shown.update { it.copy(busy = false) }

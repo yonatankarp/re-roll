@@ -3443,9 +3443,10 @@ game became the bar's Menu, whose Back to the menu leaves as C1's did, asking fi
   itself, as the platform's own Esc never reaches it in a test. The phone's More fades Rest as the bar does. With R3b
   on main the play page says its busy words through R3b's `Waiting` (still after 300ms, since a quick answer would
   flash them on every press), hands a refused run's Try again to `NoticeLine` on a desktop, before Details, and pins it
-  at the page's foot on a tablet or a phone (`Pinned`), as the shelf, the setup and the saved games do. Its work keeps
-  its own catch rather than R3b's `told`, which lets every cancellation through: a use case's own would leave the run
-  opening for ever. Tests:
+  at the page's foot on a tablet or a phone (`Pinned`), as the shelf, the setup and the saved games do. Its work tells
+  what a use case throws through R3b's `told`; since `told` lets every cancellation through, the work then tells a
+  cancellation too unless the screen itself was cancelled, so a use case's own would not leave the run opening for
+  ever. Tests:
   `PlayFailuresHolderTest` (a save, autosave and restart that throw, a save waiting behind an answer that throws or
   that throws itself, a start cancelled with its screen, a start cancelled inside, a page that could not be read on a
   load and after an answer, a refused restart tried again), `FocusTest` (the camp put away by Not now and by Esc, a
