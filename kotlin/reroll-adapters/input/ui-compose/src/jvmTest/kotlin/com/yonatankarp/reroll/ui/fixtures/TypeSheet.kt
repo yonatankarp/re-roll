@@ -23,7 +23,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.yonatankarp.reroll.ui.frame.TextSize
 import com.yonatankarp.reroll.ui.frame.TopBar
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.BookButton
@@ -41,7 +40,7 @@ import com.yonatankarp.reroll.ui.look.paper
 fun aTypeSheet() {
     BookTheme {
         Column(Modifier.fillMaxSize().paper()) {
-            TopBar(TextSize.Regular, onTextSize = {}, WidthClass.Desktop, onSound = {}, onAbout = {}, onSettings = {})
+            TopBar(WidthClass.Desktop, game = null, menuOpen = false, onMenu = {})
             Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Subheading("Colours")
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

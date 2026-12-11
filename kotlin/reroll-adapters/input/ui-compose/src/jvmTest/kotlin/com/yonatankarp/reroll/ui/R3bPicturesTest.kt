@@ -14,7 +14,6 @@ import com.yonatankarp.reroll.ui.fixtures.BrokenSettings
 import com.yonatankarp.reroll.ui.fixtures.CANNOT_BE_PLAYED
 import com.yonatankarp.reroll.ui.fixtures.Chest
 import com.yonatankarp.reroll.ui.fixtures.DISK_UNREADABLE
-import com.yonatankarp.reroll.ui.fixtures.LARGER
 import com.yonatankarp.reroll.ui.fixtures.LOAD_A_GAME
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
 import com.yonatankarp.reroll.ui.fixtures.PATIENCE
@@ -24,6 +23,7 @@ import com.yonatankarp.reroll.ui.fixtures.TRY_AGAIN
 import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
+import com.yonatankarp.reroll.ui.fixtures.largerBy
 import com.yonatankarp.reroll.ui.fixtures.assertPicture
 import com.yonatankarp.reroll.ui.fixtures.coversDrawn
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
@@ -165,7 +165,7 @@ class R3bPicturesTest {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE)) }
         coversDrawn(2)
-        repeat(LARGEST_STEP) { onNodeWithText(LARGER).performClick() }
+        largerBy(LARGEST_STEP)
         onNodeWithText(titleOf(THE_LIGHTHOUSE)).performScrollTo()
         val expected = "shelf-plate-phone-largest-text"
 

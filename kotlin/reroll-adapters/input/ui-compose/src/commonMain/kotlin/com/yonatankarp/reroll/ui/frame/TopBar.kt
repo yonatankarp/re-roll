@@ -1,14 +1,11 @@
 package com.yonatankarp.reroll.ui.frame
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -20,38 +17,22 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import com.yonatankarp.reroll.application.port.input.shown.Sheet
-import com.yonatankarp.reroll.ui.look.BookButton
-import com.yonatankarp.reroll.ui.look.ButtonLook
-import com.yonatankarp.reroll.ui.look.Medallion
+import com.yonatankarp.reroll.ui.look.Glyph
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
 
 /**
- * The leather bar across the top of every screen, stitched and edged in gilt: the game's name, the text size a step down and up ([onTextSize]),
- * then, on a desktop or a tablet, Sound ([onSound]) and About ([onAbout]); on a phone, where the bar is narrow, the two
- * are one button, Settings ([onSettings]). During a run with a party, the figures the [player]'s sheet keeps in view,
- * such as hit points, stand after the name, the hero's own name before them on a desktop or a tablet and only the first
- * figure's value on a phone, left out where the name at its full size leaves them too little room. The name keeps to
- * one line, smaller where a narrow window and large text leave it too little room, and cut short below the size of a
- * button's label, so the bar keeps its height and every button its place. At an end of the text sizes, its button
- * stays where the keyboard left it, said to be unavailable, and does nothing.
+ * The leather bar across the top of every screen, stitched and edged in gilt, in one of three states. Off a run, the
+ * game's name and Menu. While a hero is made during a [game], Back, which takes back the last step or leaves, and
+ * Menu. Through the rest of a run, the hero's vitals, then Rest, Party, Journal and Save, and Menu; a phone's bar keeps
+ * the vitals and Menu, the rest being in its bar at the foot. Menu opens the game's other things ([onMenu]), gilt
+ * while they are open ([menuOpen]). Each item keeps its place in its state, unavailable rather than gone.
  */
 @Composable
-fun TopBar(
-    textSize: TextSize,
-    onTextSize: (TextSize) -> Unit,
-    width: WidthClass,
-    onSound: () -> Unit,
-    onAbout: () -> Unit,
-    onSettings: () -> Unit,
-    player: Sheet? = null,
-) {
+fun TopBar(width: WidthClass, game: GameBar?, menuOpen: Boolean, onMenu: () -> Unit) {
     val phone = width == WidthClass.Phone
     Box(
         Modifier.fillMaxWidth().heightIn(min = if (phone) Sizes.phoneBar else Sizes.bar).leather(stitched = !phone),
@@ -62,23 +43,49 @@ fun TopBar(
             horizontalArrangement = Arrangement.spacedBy(Sizes.near),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            NameAndFigures(player, width, Modifier.weight(1f))
-            val smaller = textSize.smaller
-            val larger = textSize.larger
-            BookButton("A−", { smaller?.let(onTextSize) }, look = ButtonLook.Leather, enabled = smaller != null, description = "A− Smaller text")
-            BookButton("A+", { larger?.let(onTextSize) }, look = ButtonLook.Leather, enabled = larger != null, description = "A+ Larger text")
-            when (width) {
-                WidthClass.Phone -> BookButton(
-                    "Settings", onSettings, look = ButtonLook.Leather,
-                    description = "Settings: the volume, what is heard, and about the game",
-                )
-                WidthClass.Tablet, WidthClass.Desktop -> {
-                    BookButton("Sound", onSound, look = ButtonLook.Leather, description = "Sound: the volume and what is heard")
-                    BookButton("About", onAbout, look = ButtonLook.Leather)
+            when {
+                game == null -> Logo(Modifier.weight(1f))
+                game.making -> {
+                    BarButton(Glyph.Back, "Back", game::back)
+                    Box(Modifier.weight(1f))
+                }
+                else -> {
+                    Box(Modifier.weight(1f)) { game.player?.let { Vitals(it, game) } }
+                    if (!phone) GameButtons(game)
                 }
             }
+            BarButton(Glyph.Menu, "Menu", onMenu, open = menuOpen)
         }
     }
+}
+
+/**
+ * The game's own buttons on a desktop's or a tablet's bar: Rest, faded where the scene offers none and still pressed
+ * to be told why; Party, Journal and Save, each unavailable where it has nothing to do.
+ */
+@Composable
+private fun GameButtons(game: GameBar) {
+    val open = game.open
+    BarButton(Glyph.Rest, "Rest", game.intents::camp, open = open == GameBar.Opened.Camp, enabled = game.shown, unoffered = NONE_NOW.takeUnless { game.rests })
+    BarButton(Glyph.Party, "Party", game.intents::toggleParty, open = open == GameBar.Opened.Party, enabled = game.party)
+    BarButton(Glyph.Journal, "Journal", game.intents::toggleJournal, open = open == GameBar.Opened.Journal, enabled = game.shown)
+    BarButton(Glyph.Save, "Save the game", game.intents::save, enabled = game.underWay)
+}
+
+/** The game's name, on one line, smaller where a narrow window and large text leave it too little room. */
+@Composable
+private fun Logo(modifier: Modifier) {
+    Text(
+        "Re-roll",
+        modifier.semantics { heading() },
+        style = MaterialTheme.typography.titleLarge,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        autoSize = TextAutoSize.StepBased(
+            minFontSize = MaterialTheme.typography.labelLarge.fontSize,
+            maxFontSize = MaterialTheme.typography.titleLarge.fontSize,
+        ),
+    )
 }
 
 /**
@@ -100,71 +107,8 @@ private fun Modifier.leather(stitched: Boolean): Modifier {
     }
 }
 
+/** What Rest says of itself where the scene offers no rest. */
+internal const val NONE_NOW = "none now"
+
 /** How far in from the window's sides the bar's content stands on a desktop: in line with the pages' outer edges. */
 private val BAR_INSET = Sizes.bookSide + Sizes.cover
-
-/**
- * The game's name and, after it, the [player]'s figures, which take only the room the name leaves at its full size and
- * are left out whole where they would be cut short, so the name is never squeezed for them and no figure is half read.
- */
-@Composable
-private fun NameAndFigures(player: Sheet?, width: WidthClass, modifier: Modifier) {
-    Layout(
-        content = {
-            Text(
-                "Re-roll",
-                Modifier.semantics { heading() },
-                style = MaterialTheme.typography.titleLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                autoSize = TextAutoSize.StepBased(
-                    minFontSize = MaterialTheme.typography.labelLarge.fontSize,
-                    maxFontSize = MaterialTheme.typography.titleLarge.fontSize,
-                ),
-            )
-            player?.let { PlayerFigures(it, width) }
-        },
-        modifier = modifier,
-    ) { measurables, constraints ->
-        val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val name = measurables[0].measure(loose)
-        val gap = Sizes.near.roundToPx()
-        val room = constraints.maxWidth - name.width - gap
-        val figures = measurables.getOrNull(1)
-            ?.takeIf { it.maxIntrinsicWidth(constraints.maxHeight) <= room }
-            ?.measure(loose.copy(maxWidth = room))
-        val height = maxOf(name.height, figures?.height ?: 0)
-        layout(constraints.maxWidth, height) {
-            name.placeRelative(0, (height - name.height) / 2)
-            figures?.placeRelative(constraints.maxWidth - figures.width, (height - figures.height) / 2)
-        }
-    }
-}
-
-/**
- * The figures [player]'s sheet keeps in view, read out together, in a pill sunk into the leather, after the hero's
- * medallion on a desktop: after the hero's name on a desktop or a tablet, and on a phone, where the bar is narrow, only the first
- * figure's value, its label still read out.
- */
-@Composable
-private fun PlayerFigures(player: Sheet, width: WidthClass) {
-    val read = when (width) {
-        WidthClass.Phone -> player.summary.take(1).map { "${it.label} ${it.value}" }
-        WidthClass.Tablet, WidthClass.Desktop -> listOf(player.title) + player.summary.map { "${it.label} ${it.value}" }
-    }
-    val shown = when (width) {
-        WidthClass.Phone -> player.summary.take(1).map { it.value }
-        WidthClass.Tablet, WidthClass.Desktop -> read
-    }
-    Row(
-        Modifier.semantics(mergeDescendants = true) { contentDescription = read.joinToString(", ") }
-            .background(Palette.leatherDeep, CircleShape)
-            .border(Sizes.line, Palette.leatherRing, CircleShape)
-            .padding(start = Sizes.near / 2, end = Sizes.margin, top = Sizes.near / 2, bottom = Sizes.near / 2),
-        horizontalArrangement = Arrangement.spacedBy(Sizes.apart),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (width == WidthClass.Desktop) Medallion(player.title, Sizes.smallMedallion)
-        Text(shown.joinToString("  "), color = Palette.leatherInk, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
-    }
-}

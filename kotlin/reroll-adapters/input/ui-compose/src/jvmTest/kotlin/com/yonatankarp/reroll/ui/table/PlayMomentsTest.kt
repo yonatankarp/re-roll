@@ -56,7 +56,7 @@ class PlayMomentsTest {
         theOldRoadOn(Page.of(walk), open = open).copy(wares = wares)
 
     private fun ComposeUiTest.showing(screen: () -> PlayScreen) = setContent {
-        BookTheme { Play(screen(), WidthClass.Desktop, SentUp(onChoose = { chosen += it }, onEndHere = {}, onPlayAgain = {}, onParty = {}, onClose = {}), onMenu = {}, onLeave = {}) }
+        BookTheme { Play(screen(), WidthClass.Desktop, SentUp(onChoose = { chosen += it }, onEndHere = {}, onPlayAgain = {}, onParty = {}, onClose = {}), onMenu = {}) }
     }
 
     private fun ComposeUiTest.pressOne() {

@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.application.port.input.play.Answered
 import com.yonatankarp.reroll.application.port.input.play.Replayed
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.application.port.input.play.Undone
 import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Creation
@@ -27,8 +28,8 @@ import com.yonatankarp.reroll.story.state.EndReason
 
 /**
  * A session of a walk along [stops] from [seed], standing at [at], with [party] beside it, having told [past] at the
- * stops before and taken [taken] ways, showing the [card], [shop] or [creation] given, none unless said, and the [rolls]
- * given, none unless said, and what its ending counts ([tally]), nothing unless said: it shows the stop's scene, lines, choices, leads and ending, its story the past
+ * stops before and taken [taken] ways, the last from [before], which it goes back to where it is [forgiving], showing the [card], [shop] or [creation] given, none unless said, and the [rolls]
+ * given, none unless said, and what its ending counts ([tally]), nothing unless said: it shows the stop's scene, lines, choices, rests, leads and ending, its story the past
  * and the stop's lines, and answering a choice walks on to where the stop's way leads, or is refused in the stop's
  * words. Its inputs are one for its start and one for each way taken, their kinds never read. What the screen never
  * reads, such as the decision itself or the scenes visited, it holds nothing of.
@@ -45,6 +46,8 @@ data class Walk(
     override val creation: Creation? = null,
     override val rolls: List<List<Roll>> = emptyList(),
     override val tally: List<String> = emptyList(),
+    val forgiving: Boolean = false,
+    val before: Walk? = null,
 ) : Session {
     private val stop: Stop get() = stops.getValue(at)
 
@@ -74,6 +77,16 @@ data class Walk(
 
     override val choices: List<ChoiceGroup> get() = stop.choices
 
+    override val rests: List<ChoiceGroup.Choice> get() = stop.rests
+
+    override val undoable: Boolean get() = forgiving && before != null
+
+    override fun undone(): Undone = when {
+        before == null -> Undone.Refused(Undone.Reason.NothingToUndo)
+        !forgiving -> Undone.Refused(Undone.Reason.NotAllowed)
+        else -> Undone.Back(before)
+    }
+
     override val playerDied: Boolean get() = stop.playerDied
 
     override val endsEarly: Set<Option.Id> get() = stop.endsEarly
@@ -96,16 +109,16 @@ data class Walk(
     override fun suggested(dice: Dice): Option.Id? = null
 
     /** This walk gone on to [stop], what it told so far its past and one more way taken. */
-    fun walkedTo(stop: String): Walk = copy(at = stop, past = story, taken = taken + 1)
+    fun walkedTo(stop: String): Walk = copy(at = stop, past = story, taken = taken + 1, before = this)
 
     override fun replayed(): Replayed = error("A walk is never played again")
 
     override fun saved(): SavedText = error("A walk is never kept")
 }
 
-/** A walk along the old road from [seed], standing at [at], the road itself unless said. */
-fun aWalkOnTheOldRoad(seed: String = "1", at: String = "road", party: List<Sheet> = listOf(ASH, WREN)): Walk =
-    Walk(THE_ROAD_STOPS, Seed(seed), at, party)
+/** A walk along the old road from [seed], standing at [at], the road itself unless said, which takes a choice back where [forgiving]. */
+fun aWalkOnTheOldRoad(seed: String = "1", at: String = "road", party: List<Sheet> = listOf(ASH, WREN), forgiving: Boolean = false): Walk =
+    Walk(THE_ROAD_STOPS, Seed(seed), at, party, forgiving = forgiving)
 
 /** A walk on the old road from [seed] that has taken the hill path from the road into the fight. */
 fun aWalkIntoTheFight(seed: String = "1"): Walk =

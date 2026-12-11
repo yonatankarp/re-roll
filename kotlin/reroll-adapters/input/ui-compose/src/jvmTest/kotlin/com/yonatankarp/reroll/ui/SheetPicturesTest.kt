@@ -14,6 +14,7 @@ import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.PARTY
+import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.StartsChangingGear
 import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_ROLLS
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
@@ -28,6 +29,7 @@ import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.assertPicture
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.pressOnTheBar
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.fixtures.window
@@ -88,7 +90,7 @@ class SheetPicturesTest {
         val expected = "sheet-gear-desktop"
 
         // When
-        onNodeWithText(PARTY).performClick()
+        pressOnTheBar(PARTY)
         val actual = window()
 
         // Then
@@ -103,7 +105,7 @@ class SheetPicturesTest {
         val expected = "sheet-gear-phone"
 
         // When
-        onNodeWithText(PARTY).performClick()
+        pressOnTheBar(PARTY)
         val actual = window()
 
         // Then
@@ -165,9 +167,9 @@ class SheetPicturesTest {
     /** Begins a run on the old road from the shelf, and waits for the road and its painting. */
     private fun ComposeUiTest.ontoTheRoad() {
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
-        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText(BEGIN).performClick()
-        waitUntil {
+        waitUntil(timeoutMillis = PATIENCE) {
             onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().isNotEmpty() &&
                 listOf(PAINTING, SHARP_PAINTING).any { onAllNodesWithTag(it, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         }

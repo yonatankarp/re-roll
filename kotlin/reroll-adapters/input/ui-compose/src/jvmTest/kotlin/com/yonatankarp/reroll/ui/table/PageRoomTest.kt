@@ -8,27 +8,33 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
-import com.yonatankarp.reroll.ui.fixtures.LARGER
+import com.yonatankarp.reroll.ui.fixtures.PATIENCE
+import com.yonatankarp.reroll.ui.fixtures.STORY
 import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_READS
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
+import com.yonatankarp.reroll.ui.fixtures.TURNING_HOME
 import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
+import com.yonatankarp.reroll.ui.fixtures.aWalkAtTamsStall
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.largerBy
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.tagged
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.fixtures.theSettings
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.frame.TextSize
+import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.Sizes
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -45,6 +51,27 @@ class PageRoomTest {
 
         // When
         val actual = readable(onNodeWithText(THE_AMBUSH_READS, substring = true).fetchSemanticsNode(), TextSize.Largest)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone at the largest text a story scene's choices stand above the bar at the foot, the lines scrolling above them`() = onAPhone {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings()) }
+        onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithText(BEGIN).performClick()
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        largerBy(TextSize.Largest.ordinal)
+        waitForIdle()
+        val expected = true to true
+
+        // When
+        val lastChoice = onNodeWithText(TURNING_HOME, substring = true).fetchSemanticsNode()
+        val foot = onNodeWithContentDescription(STORY).getUnclippedBoundsInRoot().top.value
+        val actual = wholly(lastChoice) to (lastChoice.boundsInRoot.bottom <= foot)
 
         // Then
         assertEquals(expected, actual)
@@ -93,6 +120,19 @@ class PageRoomTest {
     }
 
     @Test
+    fun `on a phone a stall whose wares scroll anyway keeps the scene's painting across its top`() = onAPhone {
+        // Given
+        setContent { aPlay(theOldRoadOn(Page.of(aWalkAtTamsStall())), WidthClass.Phone) }
+        val expected = 1
+
+        // When
+        val actual = tagged(PAINTING)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `under a long scene a fight's choices keep their room and every one can be reached on the page`() = inADesktopWindow {
         // Given
         val fight = Page.of(aWalkOnTheOldRoad(at = "fight"))
@@ -113,12 +153,12 @@ class PageRoomTest {
     private fun ComposeUiTest.intoTheFight(size: TextSize) {
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings()) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
-        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText(BEGIN).performClick()
-        waitUntil { onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText(HILL_PATH, substring = true).performClick()
-        waitUntil { onAllNodesWithText(THE_AMBUSH_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
-        repeat(size.ordinal) { onNodeWithText(LARGER).performClick() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(THE_AMBUSH_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        largerBy(size.ordinal)
         waitForIdle()
     }
 

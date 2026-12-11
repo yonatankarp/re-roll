@@ -17,6 +17,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -33,16 +34,16 @@ import com.yonatankarp.reroll.ui.fixtures.BACK_TO_THE_MENU
 import com.yonatankarp.reroll.ui.fixtures.CANNOT_BE_PLAYED
 import com.yonatankarp.reroll.ui.fixtures.END_HERE
 import com.yonatankarp.reroll.ui.fixtures.HELD_FAST
-import com.yonatankarp.reroll.ui.fixtures.JOURNAL
 import com.yonatankarp.reroll.ui.fixtures.KEEP_PLAYING
+import com.yonatankarp.reroll.ui.fixtures.LARGER
 import com.yonatankarp.reroll.ui.fixtures.LEAVE
 import com.yonatankarp.reroll.ui.fixtures.MENU
 import com.yonatankarp.reroll.ui.fixtures.NO_ATTIC
 import com.yonatankarp.reroll.ui.fixtures.PARTY
 import com.yonatankarp.reroll.ui.fixtures.PLAY_AGAIN
 import com.yonatankarp.reroll.ui.fixtures.RESTART
-import com.yonatankarp.reroll.ui.fixtures.SAVE
 import com.yonatankarp.reroll.ui.fixtures.SHORTBOW_DETAIL
+import com.yonatankarp.reroll.ui.fixtures.SMALLER
 import com.yonatankarp.reroll.ui.fixtures.STAND_FIRM
 import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_READS
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
@@ -51,6 +52,7 @@ import com.yonatankarp.reroll.ui.fixtures.TO_THE_FIGHT
 import com.yonatankarp.reroll.ui.fixtures.TO_THE_SIDE
 import com.yonatankarp.reroll.ui.fixtures.TURNING_HOME
 import com.yonatankarp.reroll.ui.fixtures.TURN_HOME
+import com.yonatankarp.reroll.ui.fixtures.UNDO
 import com.yonatankarp.reroll.ui.fixtures.UP_THE_HILL
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
@@ -59,6 +61,7 @@ import com.yonatankarp.reroll.ui.fixtures.cardOf
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.inATabletWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.pressOnTheBar
 import com.yonatankarp.reroll.ui.fixtures.tagged
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadAt
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
@@ -198,7 +201,7 @@ class PlayTest {
         val expected = listOf(PARTY)
 
         // When
-        onNodeWithText(PARTY).performClick()
+        pressOnTheBar(PARTY)
         val actual = pressed
 
         // Then
@@ -388,14 +391,14 @@ class PlayTest {
     }
 
     @Test
-    fun `menu sends up the way to leave, not the ending's way back to the menu`() = inADesktopWindow {
+    fun `the menu's back to the menu sends up the way to leave, not the ending's way back`() = inADesktopWindow {
         // Given
         val pressed = mutableListOf<String>()
-        setContent { aPlay(theOldRoadAt("road"), onMenu = { pressed += BACK_TO_THE_MENU }, onLeave = { pressed += MENU }) }
+        setContent { aPlay(theOldRoadAt("road", open = PlayScreen.Open.Menu), onMenu = { pressed += PLAY_AGAIN }, onLeave = { pressed += MENU }) }
         val expected = listOf(MENU)
 
         // When
-        onNodeWithText(MENU).performClick()
+        onNodeWithText(BACK_TO_THE_MENU).performClick()
         val actual = pressed
 
         // Then
@@ -416,7 +419,7 @@ class PlayTest {
     }
 
     @Test
-    fun `on a desktop the running head stands on one line rather than wrap beside its buttons`() = inADesktopWindow {
+    fun `on a desktop the running head stands on one line`() = inADesktopWindow {
         // Given
         setContent { aPlay(theOldRoadAt("road", party = false)) }
         val expected = 1
@@ -431,35 +434,35 @@ class PlayTest {
     }
 
     @Test
-    fun `on a desktop at the largest text every button over the page keeps a fingertip's room and its label on one line`() =
+    fun `on a desktop at the largest text every button of the menu keeps a fingertip's room and its label on one line`() =
         inADesktopWindow {
             // Given
-            setContent { atTextSize(TextSize.Largest) { aPlay(theOldRoadAt("road")) } }
+            setContent { atTextSize(TextSize.Largest) { aPlay(theOldRoadAt("road", open = PlayScreen.Open.Menu)) } }
             val expected = emptyList<String>()
 
             // When
-            val actual = HEADING_BUTTONS.filterNot { keepsItsRoom(it) }
+            val actual = MENU_BUTTONS.filterNot { keepsItsRoom(it) }
 
             // Then
             assertEquals(expected, actual)
         }
 
     @Test
-    fun `on a desktop at huge text every button over the page keeps a fingertip's room and its label on one line`() =
+    fun `on a desktop at huge text every button of the menu keeps a fingertip's room and its label on one line`() =
         inADesktopWindow {
             // Given
-            setContent { atTextSize(TextSize.Huge) { aPlay(theOldRoadAt("road")) } }
+            setContent { atTextSize(TextSize.Huge) { aPlay(theOldRoadAt("road", open = PlayScreen.Open.Menu)) } }
             val expected = emptyList<String>()
 
             // When
-            val actual = HEADING_BUTTONS.filterNot { keepsItsRoom(it) }
+            val actual = MENU_BUTTONS.filterNot { keepsItsRoom(it) }
 
             // Then
             assertEquals(expected, actual)
         }
 
     @Test
-    fun `on a desktop a running head that shares its line with the buttons starts at the page's edge, as the title under it`() =
+    fun `on a desktop the running head starts at the page's edge, as the title under it`() =
         inADesktopWindow {
             // Given
             setContent { aPlay(theOldRoadAt("safe-road")) }
@@ -473,13 +476,13 @@ class PlayTest {
         }
 
     @Test
-    fun `a run with no party has no party button`() = inADesktopWindow {
+    fun `a run with no party has its party button said to be unavailable`() = inADesktopWindow {
         // Given
         setContent { aPlay(theOldRoadAt("road", party = false)) }
-        val expected = 0
+        val expected = true
 
         // When
-        val actual = onAllNodesWithText(PARTY).fetchSemanticsNodes().size
+        val actual = SemanticsProperties.Disabled in onNodeWithContentDescription(PARTY).fetchSemanticsNode().config
 
         // Then
         assertEquals(expected, actual)
@@ -568,6 +571,20 @@ class PlayTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `on a phone every choice of a fight stays in view with nothing scrolled where the text measures taller, the painting giving way`() = onAPhone {
+        // Given
+        setContent { atTextSize(TextSize.Larger) { aPlay(theOldRoadAt("fight"), WidthClass.Phone) } }
+        val expected = true
+
+        // When
+        val lastChoice = onNodeWithText(RUN_FOR_IT_LABEL).fetchSemanticsNode()
+        val actual = lastChoice.boundsInRoot.height == lastChoice.size.height.toFloat()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     /** [content] with its text at [size], as the frame sets it. */
     @Composable
     private fun atTextSize(size: TextSize, content: @Composable () -> Unit) {
@@ -586,8 +603,8 @@ class PlayTest {
     private companion object {
         const val RUN_FOR_IT_LABEL = "Run for it"
 
-        /** The buttons over a page of a run with a party, as it goes on. */
-        val HEADING_BUTTONS = listOf(PARTY, JOURNAL, MENU, SAVE, RESTART)
+        /** The Menu's buttons during a run, as it goes on. */
+        val MENU_BUTTONS = listOf(UNDO, RESTART, BACK_TO_THE_MENU, SMALLER, LARGER)
 
         /** A text size's percent as a share of the book's own. */
         const val PERCENT = 100f

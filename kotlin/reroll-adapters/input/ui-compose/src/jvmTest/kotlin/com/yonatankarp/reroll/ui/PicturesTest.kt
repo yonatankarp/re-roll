@@ -9,38 +9,37 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.requestFocus
-import com.yonatankarp.reroll.ui.fixtures.ABOUT
-import com.yonatankarp.reroll.ui.fixtures.BSD_DISCLAIMER
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
+import com.yonatankarp.reroll.ui.fixtures.BSD_DISCLAIMER
+import com.yonatankarp.reroll.ui.fixtures.HeldListing
+import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
 import com.yonatankarp.reroll.ui.fixtures.OMENS
 import com.yonatankarp.reroll.ui.fixtures.PACE
-import com.yonatankarp.reroll.ui.fixtures.THE_FERRY
-import com.yonatankarp.reroll.ui.fixtures.THE_MILL
-import com.yonatankarp.reroll.ui.fixtures.THE_ORCHARD
-import com.yonatankarp.reroll.ui.fixtures.covers
-import com.yonatankarp.reroll.ui.fixtures.coversDrawn
-import com.yonatankarp.reroll.ui.fixtures.theSettings
-import com.yonatankarp.reroll.ui.fixtures.titleOf
-import com.yonatankarp.reroll.ui.fixtures.HeldListing
-import com.yonatankarp.reroll.ui.fixtures.LARGER
-import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
+import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.PREFERRED
-import com.yonatankarp.reroll.ui.fixtures.SOUND
-import com.yonatankarp.reroll.ui.fixtures.SETTINGS
+import com.yonatankarp.reroll.ui.fixtures.THE_FERRY
 import com.yonatankarp.reroll.ui.fixtures.THE_LIGHTHOUSE
+import com.yonatankarp.reroll.ui.fixtures.THE_MILL
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
+import com.yonatankarp.reroll.ui.fixtures.THE_ORCHARD
 import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.aTypeSheet
 import com.yonatankarp.reroll.ui.fixtures.assertPicture
+import com.yonatankarp.reroll.ui.fixtures.covers
+import com.yonatankarp.reroll.ui.fixtures.coversDrawn
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.inASheetWindow
 import com.yonatankarp.reroll.ui.fixtures.inATabletWindow
+import com.yonatankarp.reroll.ui.fixtures.largerBy
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.openTheMenu
 import com.yonatankarp.reroll.ui.fixtures.settled
+import com.yonatankarp.reroll.ui.fixtures.theSettings
+import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.fixtures.window
-import kotlinx.coroutines.Dispatchers
 import kotlin.test.Test
+import kotlinx.coroutines.Dispatchers
 
 /**
  * The screens as pictures, each at a desktop's 1280 by 800 and a phone's 400 by 860, and at a tablet's width where the
@@ -99,7 +98,7 @@ class PicturesTest {
         val expected = "shelf-phone-largest-text"
 
         // When
-        repeat(LARGEST_STEP) { onNodeWithText(LARGER).performClick() }
+        largerBy(LARGEST_STEP)
         val actual = window()
 
         // Then
@@ -170,7 +169,7 @@ class PicturesTest {
         val expected = "drawer-desktop"
 
         // When
-        onNodeWithText(ABOUT).performClick()
+        openTheMenu()
         val actual = window()
 
         // Then
@@ -185,7 +184,7 @@ class PicturesTest {
         val expected = "drawer-phone"
 
         // When
-        onNodeWithText(SETTINGS).performClick()
+        openTheMenu()
         onNodeWithText(BSD_DISCLAIMER, substring = true).performScrollTo()
         val actual = window()
 
@@ -201,7 +200,7 @@ class PicturesTest {
         val expected = "sound-desktop"
 
         // When
-        onNodeWithText(SOUND).performClick()
+        openTheMenu()
         val actual = window()
 
         // Then
@@ -216,7 +215,7 @@ class PicturesTest {
         val expected = "sound-phone"
 
         // When
-        onNodeWithText(SETTINGS).performClick()
+        openTheMenu()
         val actual = window()
 
         // Then
@@ -245,7 +244,7 @@ class PicturesTest {
         val expected = "sound-dark-phone"
 
         // When
-        onNodeWithText(SETTINGS).performClick()
+        openTheMenu()
         val actual = window()
 
         // Then
@@ -375,7 +374,7 @@ class PicturesTest {
 
         // When
         onNodeWithText(titleOf(THE_LIGHTHOUSE)).performClick()
-        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         val actual = window()
 
         // Then
@@ -400,7 +399,7 @@ class PicturesTest {
     private fun ComposeUiTest.openTheSetupOf(adventure: String) {
         coversDrawn(1)
         onNodeWithText(titleOf(adventure)).performClick()
-        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() && covers() == 1 }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() && covers() == 1 }
     }
 
     private companion object {

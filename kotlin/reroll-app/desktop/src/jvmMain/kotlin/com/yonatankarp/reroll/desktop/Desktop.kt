@@ -15,6 +15,7 @@ import com.yonatankarp.reroll.application.usecase.RestartRunService
 import com.yonatankarp.reroll.application.usecase.SaveRunService
 import com.yonatankarp.reroll.application.usecase.SettingsForService
 import com.yonatankarp.reroll.application.usecase.StartRunService
+import com.yonatankarp.reroll.application.usecase.UndoAnswerService
 import com.yonatankarp.reroll.json.store.FileSaveStore
 import com.yonatankarp.reroll.ui.ReRoll
 import com.yonatankarp.reroll.ui.audio.Speaker
@@ -63,6 +64,7 @@ fun Desktop(
             restartRun = RestartRunService(starts),
             readPicture = ReadPictureService(FilePictureSource(storage)),
             readSound = ReadSoundService(FileSoundSource(storage)),
+            undoAnswer = UndoAnswerService,
         )
     }
     ReRoll(

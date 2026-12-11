@@ -12,10 +12,10 @@ import com.yonatankarp.reroll.application.port.input.content.ListAdventures
 import com.yonatankarp.reroll.application.port.input.content.SettingsFor
 import com.yonatankarp.reroll.application.port.input.save.DeleteSave
 import com.yonatankarp.reroll.application.port.input.save.ListSaves
-import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.ui.audio.Speaker
 import com.yonatankarp.reroll.ui.audio.accompanied
 import com.yonatankarp.reroll.ui.frame.Frame
+import com.yonatankarp.reroll.ui.frame.GameBar
 import com.yonatankarp.reroll.ui.frame.Route
 import com.yonatankarp.reroll.ui.look.BookTheme
 import com.yonatankarp.reroll.ui.preferences.Preferences
@@ -39,8 +39,7 @@ import kotlin.time.Clock
  * offers; then its run, played through [runs]. A run's way back leads to the shelf, as the saves' does. A save's
  * time is told by [clock] in [zone], and the player's saves are named by it. The title a window would wear, the
  * adventure and its scene during a run, none elsewhere, is sent up ([onTitle]), and whether closing it now would lose
- * where a run stands ([onUnkept]); the top bar shows the figures of the player's sheet while a run with a party is
- * played. An installed game is offered a newer release over the shelf, never during a run,
+ * where a run stands ([onUnkept]); the top bar is the game's while a run is played. An installed game is offered a newer release over the shelf, never during a run,
  * through [updates], and installs it only when the player says so, telling [onHandedOver] once its installer runs.
  * Each screen works on [worker], off the thread that draws. The player's [preferences] are kept as they change, each
  * change sent up ([onPreferences]): the text size the frame scales the text by, and what is heard, on the speakers
@@ -71,15 +70,15 @@ fun ReRoll(
         kept = next
         onPreferences(next)
     }
-    // The player's sheet a run being played shows the figures of in the top bar.
-    var player by remember { mutableStateOf<Sheet?>(null) }
+    // The bar a run being played gives the frame.
+    var game by remember { mutableStateOf<GameBar?>(null) }
     val accompanist = accompanied(speakers, runs.readSound, kept.sound, worker)
     BookTheme(dark) {
         Frame(
             Route.Shelf,
             kept.textSize, onTextSize = { change(kept.copy(textSize = it)) },
             kept.sound, onSound = { change(kept.copy(sound = it)) },
-            player,
+            game,
         ) { navigation ->
             composable<Route.Shelf> {
                 ShelfRoute(
@@ -107,13 +106,13 @@ fun ReRoll(
             }
             composable<Route.Play> { entry ->
                 val play = entry.toRoute<Route.Play>()
-                PlayRoute(play.card, Opening.New(play.chosen), runs, accompanist, clock, worker, onTitle, onUnkept, { player = it }) {
+                PlayRoute(play.card, Opening.New(play.chosen), runs, accompanist, clock, worker, onTitle, onUnkept, { game = it }) {
                     navigation.popBackStack<Route.Shelf>(inclusive = false)
                 }
             }
             composable<Route.Load> { entry ->
                 val load = entry.toRoute<Route.Load>()
-                PlayRoute(load.card, Opening.Load(load.name), runs, accompanist, clock, worker, onTitle, onUnkept, { player = it }) {
+                PlayRoute(load.card, Opening.Load(load.name), runs, accompanist, clock, worker, onTitle, onUnkept, { game = it }) {
                     navigation.popBackStack<Route.Shelf>(inclusive = false)
                 }
             }

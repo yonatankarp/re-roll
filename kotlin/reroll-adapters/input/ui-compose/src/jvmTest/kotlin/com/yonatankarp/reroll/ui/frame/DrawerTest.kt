@@ -1,17 +1,16 @@
 package com.yonatankarp.reroll.ui.frame
 
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.unit.dp
-import com.yonatankarp.reroll.ui.fixtures.TheGame
-import com.yonatankarp.reroll.ui.fixtures.ABOUT
 import com.yonatankarp.reroll.ui.fixtures.BSD_DISCLAIMER
 import com.yonatankarp.reroll.ui.fixtures.CHOOSE_AN_ADVENTURE
 import com.yonatankarp.reroll.ui.fixtures.CLOSE
@@ -19,30 +18,30 @@ import com.yonatankarp.reroll.ui.fixtures.ELSEWHERE
 import com.yonatankarp.reroll.ui.fixtures.GO_ELSEWHERE
 import com.yonatankarp.reroll.ui.fixtures.PlatformBack
 import com.yonatankarp.reroll.ui.fixtures.SOLBERA
-import com.yonatankarp.reroll.ui.fixtures.SETTINGS
-import com.yonatankarp.reroll.ui.fixtures.SOUND
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
+import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.VOLUME
 import com.yonatankarp.reroll.ui.fixtures.aFrameWithTwoScreens
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.openTheMenu
 import com.yonatankarp.reroll.ui.fixtures.pressByKeyboard
-import com.yonatankarp.reroll.ui.fixtures.stepByKeyboard
 import com.yonatankarp.reroll.ui.fixtures.settled
+import com.yonatankarp.reroll.ui.fixtures.stepByKeyboard
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class)
 class DrawerTest {
     @Test
-    fun `about opens a drawer with the fonts' credit`() = inADesktopWindow {
+    fun `the menu opens a drawer with the fonts' credit`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         val expected = 1
 
         // When
-        onNodeWithText(ABOUT).performClick()
+        openTheMenu()
         settled()
         val actual = onAllNodesWithText(SOLBERA, substring = true).fetchSemanticsNodes().size
 
@@ -51,13 +50,13 @@ class DrawerTest {
     }
 
     @Test
-    fun `about carries the licence of the code the game's sounds are decoded with`() = inADesktopWindow {
+    fun `the menu's about carries the licence of the code the game's sounds are decoded with`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         val expected = 1
 
         // When
-        onNodeWithText(ABOUT).performClick()
+        openTheMenu()
         settled()
         val actual = onAllNodesWithText(BSD_DISCLAIMER, substring = true).fetchSemanticsNodes().size
 
@@ -72,7 +71,7 @@ class DrawerTest {
         val expected = true
 
         // When
-        onNodeWithText(ABOUT).performClick()
+        openTheMenu()
         settled()
         val actual = onNodeWithText(SOLBERA, substring = true).getUnclippedBoundsInRoot().left >= BESIDE_THE_PAGE
 
@@ -87,7 +86,7 @@ class DrawerTest {
         val expected = true
 
         // When
-        onNodeWithText(ABOUT).performClick()
+        openTheMenu()
         settled()
         val actual = onNodeWithText(CHOOSE_AN_ADVENTURE).getUnclippedBoundsInRoot().right <= BESIDE_THE_PAGE
 
@@ -105,7 +104,7 @@ class DrawerTest {
 
         // When
         mainClock.autoAdvance = false
-        onNodeWithText(SETTINGS).performClick()
+        openTheMenu()
         mainClock.advanceTimeBy(EARLY_IN_ITS_RISE)
         val actual = onNodeWithText(VOLUME).getUnclippedBoundsInRoot().top >= lowerHalf
 
@@ -117,15 +116,19 @@ class DrawerTest {
     fun `close puts the drawer away and opens no other`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
-        onNodeWithText(ABOUT).performClick()
+        openTheMenu()
         settled()
-        // No credit and no Close left, and About and Sound each only on the bar, with no drawer's title.
-        val expected = listOf(0, 0, 1, 1)
+        // No credit, no Close and no volume left.
+        val expected = listOf(0, 0, 0)
 
         // When
         onNodeWithText(CLOSE).performClick()
         settled()
-        val actual = listOf(SOLBERA, CLOSE, ABOUT, SOUND).map { onAllNodesWithText(it, substring = it == SOLBERA).fetchSemanticsNodes().size }
+        val actual = listOf(
+            onAllNodesWithText(SOLBERA, substring = true).fetchSemanticsNodes().size,
+            onAllNodesWithText(CLOSE).fetchSemanticsNodes().size,
+            onAllNodesWithContentDescription(VOLUME).fetchSemanticsNodes().size,
+        )
 
         // Then
         assertEquals(expected, actual)
@@ -137,7 +140,7 @@ class DrawerTest {
         val back = PlatformBack()
         setContent { back.watched { aFrameWithTwoScreens() } }
         onNodeWithText(GO_ELSEWHERE).performClick()
-        onNodeWithText(ABOUT).performClick()
+        openTheMenu()
         settled()
         val expected = listOf(0, 1)
 
@@ -153,7 +156,7 @@ class DrawerTest {
     fun `close puts the sheet away on a phone`() = onAPhone {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
-        onNodeWithText(SETTINGS).performClick()
+        openTheMenu()
         settled()
         val expected = 0
 
@@ -172,7 +175,7 @@ class DrawerTest {
         val back = PlatformBack()
         setContent { back.watched { aFrameWithTwoScreens() } }
         onNodeWithText(GO_ELSEWHERE).performClick()
-        onNodeWithText(SETTINGS).performClick()
+        openTheMenu()
         settled()
         val expected = listOf(0, 1)
 
@@ -188,7 +191,7 @@ class DrawerTest {
     fun `a swipe down puts the sheet away on a phone`() = onAPhone {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
-        onNodeWithText(SETTINGS).performClick()
+        openTheMenu()
         settled()
         val expected = 0
 
@@ -205,7 +208,7 @@ class DrawerTest {
     fun `on a phone the keyboard's first step in the sheet reaches its close and enter puts the sheet away`() = onAPhone {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
-        onNodeWithText(SETTINGS).performClick()
+        openTheMenu()
         settled()
         val expected = 0
 

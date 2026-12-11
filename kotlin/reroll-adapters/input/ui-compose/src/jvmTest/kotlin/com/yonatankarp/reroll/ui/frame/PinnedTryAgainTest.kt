@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.ui.frame
 
+import androidx.compose.runtime.remember
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -8,8 +9,10 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.BrokenListing
 import com.yonatankarp.reroll.ui.fixtures.BrokenSettings
+import com.yonatankarp.reroll.ui.fixtures.BrokenStarts
 import com.yonatankarp.reroll.ui.fixtures.Chest
 import com.yonatankarp.reroll.ui.fixtures.DISK_UNREADABLE
 import com.yonatankarp.reroll.ui.fixtures.LOAD_A_GAME
@@ -76,6 +79,24 @@ class PinnedTryAgainTest {
         waitUntil(timeoutMillis = PATIENCE) { shows(LOAD_A_GAME) }
         chest.unlistable = DISK_UNREADABLE
         onAllNodesWithText(LOAD_A_GAME, substring = true).onFirst().performClick()
+        waitUntil(timeoutMillis = PATIENCE) { shows(TRY_AGAIN) }
+        val expected = 1 to true
+
+        // When
+        val actual = pinned()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run that could not be begun pins try again at the foot of a phones page`() = onAPhone {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), starts = remember { BrokenStarts() }) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(titleOf(THE_OLD_ROAD)) }
+        onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
+        waitUntil(timeoutMillis = PATIENCE) { shows(BEGIN) }
+        onNodeWithText(BEGIN).performClick()
         waitUntil(timeoutMillis = PATIENCE) { shows(TRY_AGAIN) }
         val expected = 1 to true
 

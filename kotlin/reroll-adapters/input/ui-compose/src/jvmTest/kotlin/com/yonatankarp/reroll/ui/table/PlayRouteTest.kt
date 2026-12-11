@@ -14,16 +14,14 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
-import com.yonatankarp.reroll.ui.fixtures.ABOUT
 import com.yonatankarp.reroll.ui.fixtures.BACK_TO_THE_MENU
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.CHOOSE_AN_ADVENTURE
 import com.yonatankarp.reroll.ui.fixtures.END_HERE
 import com.yonatankarp.reroll.ui.fixtures.KEEP_PLAYING
-import com.yonatankarp.reroll.ui.fixtures.LARGER
 import com.yonatankarp.reroll.ui.fixtures.LEAVE
-import com.yonatankarp.reroll.ui.fixtures.MENU
 import com.yonatankarp.reroll.ui.fixtures.PACE
+import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.PLAY_AGAIN
 import com.yonatankarp.reroll.ui.fixtures.PlatformBack
 import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_READS
@@ -37,7 +35,10 @@ import com.yonatankarp.reroll.ui.fixtures.WatchedRestarts
 import com.yonatankarp.reroll.ui.fixtures.WatchedStarts
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.largerBy
+import com.yonatankarp.reroll.ui.fixtures.leaveByTheMenu
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.openTheMenu
 import com.yonatankarp.reroll.ui.fixtures.theSettings
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import kotlin.test.Test
@@ -48,14 +49,14 @@ import kotlin.test.assertEquals
 class PlayRouteTest {
     private fun ComposeUiTest.beginTheOldRoad() {
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
-        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText(BEGIN).performClick()
-        waitUntil { shows(THE_ROAD_READS) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(THE_ROAD_READS) }
     }
 
     private fun ComposeUiTest.take(choice: String, next: String) {
         onNodeWithText(choice, substring = true).performClick()
-        waitUntil { shows(next) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(next) }
     }
 
     private fun ComposeUiTest.shows(text: String): Boolean = onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
@@ -66,13 +67,13 @@ class PlayRouteTest {
         val starts = WatchedStarts()
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(PACE), starts = starts) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
-        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText("Swift").performClick()
         val expected = listOf(PluginId.of(THE_OLD_ROAD) to mapOf(PACE.id to Option.Id("swift")))
 
         // When
         onNodeWithText(BEGIN).performClick()
-        waitUntil { shows(THE_ROAD_READS) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(THE_ROAD_READS) }
         val actual = starts.asked.map { (adventure, settings, _) -> adventure to settings }
 
         // Then
@@ -139,7 +140,7 @@ class PlayRouteTest {
 
         // When
         onNodeWithText(LEAVE).performClick()
-        waitUntil { shows(CHOOSE_AN_ADVENTURE) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(CHOOSE_AN_ADVENTURE) }
         val actual = listOf(shows(CHOOSE_AN_ADVENTURE), shows(THE_ROAD_READS))
 
         // Then
@@ -158,7 +159,7 @@ class PlayRouteTest {
 
         // When
         with(back) { pressBack() }
-        waitUntil { shows(CHOOSE_AN_ADVENTURE) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(CHOOSE_AN_ADVENTURE) }
         val actual = listOf(shows(CHOOSE_AN_ADVENTURE), shows("Leave this adventure?"))
 
         // Then
@@ -166,14 +167,14 @@ class PlayRouteTest {
     }
 
     @Test
-    fun `menu while the story goes on asks before leaving`() = inADesktopWindow {
+    fun `the menu's back to the menu while the story goes on asks before leaving`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings()) }
         beginTheOldRoad()
         val expected = listOf(true, true, false)
 
         // When
-        onNodeWithText(MENU).performClick()
+        leaveByTheMenu()
         waitForIdle()
         val actual = listOf(shows(LEAVE_THIS_ADVENTURE), shows(THE_ROAD_READS), shows(CHOOSE_AN_ADVENTURE))
 
@@ -182,11 +183,11 @@ class PlayRouteTest {
     }
 
     @Test
-    fun `keeping on playing after menu stays in the run`() = inADesktopWindow {
+    fun `keeping on playing after the menu's back to the menu stays in the run`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings()) }
         beginTheOldRoad()
-        onNodeWithText(MENU).performClick()
+        leaveByTheMenu()
         waitForIdle()
         val expected = listOf(false, true)
 
@@ -200,17 +201,17 @@ class PlayRouteTest {
     }
 
     @Test
-    fun `leaving the adventure after menu returns to the shelf`() = inADesktopWindow {
+    fun `leaving the adventure after the menu's back to the menu returns to the shelf`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings()) }
         beginTheOldRoad()
-        onNodeWithText(MENU).performClick()
+        leaveByTheMenu()
         waitForIdle()
         val expected = listOf(true, false)
 
         // When
         onNodeWithText(LEAVE).performClick()
-        waitUntil { shows(CHOOSE_AN_ADVENTURE) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(CHOOSE_AN_ADVENTURE) }
         val actual = listOf(shows(CHOOSE_AN_ADVENTURE), shows(THE_ROAD_READS))
 
         // Then
@@ -218,7 +219,7 @@ class PlayRouteTest {
     }
 
     @Test
-    fun `menu once an answer is kept returns to the shelf without asking`() = inADesktopWindow {
+    fun `the menu's back to the menu once an answer is kept returns to the shelf without asking`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings()) }
         beginTheOldRoad()
@@ -226,8 +227,8 @@ class PlayRouteTest {
         val expected = listOf(true, false)
 
         // When
-        onNodeWithText(MENU).performClick()
-        waitUntil { shows(CHOOSE_AN_ADVENTURE) }
+        leaveByTheMenu()
+        waitUntil(timeoutMillis = PATIENCE) { shows(CHOOSE_AN_ADVENTURE) }
         val actual = listOf(shows(CHOOSE_AN_ADVENTURE), shows(LEAVE_THIS_ADVENTURE))
 
         // Then
@@ -235,7 +236,7 @@ class PlayRouteTest {
     }
 
     @Test
-    fun `menu once the story has ended returns to the shelf without asking`() = inADesktopWindow {
+    fun `the menu's back to the menu once the story has ended returns to the shelf without asking`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings()) }
         beginTheOldRoad()
@@ -244,8 +245,8 @@ class PlayRouteTest {
         val expected = listOf(true, false)
 
         // When
-        onNodeWithText(MENU).performClick()
-        waitUntil { shows(CHOOSE_AN_ADVENTURE) }
+        leaveByTheMenu()
+        waitUntil(timeoutMillis = PATIENCE) { shows(CHOOSE_AN_ADVENTURE) }
         val actual = listOf(shows(CHOOSE_AN_ADVENTURE), shows(LEAVE_THIS_ADVENTURE))
 
         // Then
@@ -253,14 +254,14 @@ class PlayRouteTest {
     }
 
     @Test
-    fun `on a phone menu while the story goes on asks before leaving`() = onAPhone {
+    fun `on a phone the menu's back to the menu while the story goes on asks before leaving`() = onAPhone {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings()) }
         beginTheOldRoad()
         val expected = listOf(true, true)
 
         // When
-        onNodeWithText(MENU).performClick()
+        leaveByTheMenu()
         waitForIdle()
         val actual = listOf(shows(LEAVE_THIS_ADVENTURE), shows(THE_ROAD_READS))
 
@@ -279,7 +280,7 @@ class PlayRouteTest {
 
         // When
         onNodeWithText(BACK_TO_THE_MENU).performClick()
-        waitUntil { shows(CHOOSE_AN_ADVENTURE) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(CHOOSE_AN_ADVENTURE) }
         val actual = listOf(shows(CHOOSE_AN_ADVENTURE), shows(THE_SAFE_ROAD_READS))
 
         // Then
@@ -309,7 +310,7 @@ class PlayRouteTest {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings()) }
         beginTheOldRoad()
-        repeat(LARGEST_STEP) { onNodeWithText(LARGER).performClick() }
+        largerBy(LARGEST_STEP)
         waitForIdle()
         val expected = true
 
@@ -345,12 +346,12 @@ class PlayRouteTest {
         beginTheOldRoad()
         take("Turn back home", END_HERE)
         onNodeWithText(END_HERE).performClick()
-        waitUntil { shows(BACK_TO_THE_MENU) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(BACK_TO_THE_MENU) }
         val expected: String? = null
 
         // When
         onNodeWithText(BACK_TO_THE_MENU).performClick()
-        waitUntil { shows(CHOOSE_AN_ADVENTURE) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(CHOOSE_AN_ADVENTURE) }
         val actual = titles.last()
 
         // Then
@@ -381,12 +382,12 @@ class PlayRouteTest {
     }
 
     @Test
-    fun `no number key picks a choice behind the about drawer`() = inADesktopWindow {
+    fun `no number key picks a choice behind the menu`() = inADesktopWindow {
         // Given
         val answers = WatchedAnswers()
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(), answers = answers) }
         beginTheOldRoad()
-        onNodeWithText(ABOUT).performClick()
+        openTheMenu()
         waitForIdle()
         val expected = emptyList<Option.Id>()
 
