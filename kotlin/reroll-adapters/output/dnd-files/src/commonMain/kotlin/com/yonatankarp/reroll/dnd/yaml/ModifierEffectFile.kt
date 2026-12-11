@@ -1,5 +1,8 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.yaml.system.Keys
+import com.yonatankarp.reroll.yaml.system.Reads
+
 /** The keys of a `modifier` effect the rules play none of: how else it ends, and the options it is given with. */
 private val MODIFIER_EFFECT_KEYS = arrayOf(
     "option", "hpAtMost", "hpAbove", "endsOnDamage", "endsOn", "saveOnDamage", "endSave", "immuneWith", "gone",

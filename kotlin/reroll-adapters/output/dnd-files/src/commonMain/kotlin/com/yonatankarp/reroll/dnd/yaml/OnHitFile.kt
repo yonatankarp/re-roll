@@ -2,6 +2,9 @@ package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Attack.OnHit
 import com.yonatankarp.reroll.yaml.plugin.Problem
+import com.yonatankarp.reroll.yaml.system.Keys
+import com.yonatankarp.reroll.yaml.system.Reads
+import com.yonatankarp.reroll.yaml.system.Values
 
 private val NEXT_TURN_END = Lasts.Until("yourNextTurnEnd")
 

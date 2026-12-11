@@ -3,6 +3,9 @@ package com.yonatankarp.reroll.dnd.yaml
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.formula.Formula
 import com.yonatankarp.reroll.yaml.plugin.Yaml
+import com.yonatankarp.reroll.yaml.system.Keys
+import com.yonatankarp.reroll.yaml.system.Reads
+import com.yonatankarp.reroll.yaml.system.Values
 
 /**
  * One effect of an activation the rules play a part of: healing, healing shared out, one more action, Advantage on the

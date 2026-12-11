@@ -7,6 +7,9 @@ import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.formula.Formula
 import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.yaml.system.Keys
+import com.yonatankarp.reroll.yaml.system.Reads
+import com.yonatankarp.reroll.yaml.system.Values
 
 private const val STANDING_RUN_UP = 10
 
@@ -80,7 +83,7 @@ private fun Keys.criticalRange(): List<Passive>? {
 }
 
 private fun Keys.checkRescue(): List<Passive>? {
-    val dice = required("bonusDice", Values.dice)
+    val dice = required("bonusDice", DICE)
     val pool = required("resource", POOL)
     notPlayed("dieSize", "skills")
     // The rules keep the use when the check still fails; a rescue that spends it anyway is not played.
@@ -92,7 +95,7 @@ private fun Keys.checkRescue(): List<Passive>? {
 private val SNEAK_ATTACK_WHEN = mapOf("advantageOrAlly" to Unit)
 
 private fun Keys.sneakAttack(): List<Passive>? {
-    val dice = optional("dice", Values.dice)
+    val dice = optional("dice", DICE)
     val count = optional("diceCount", SCALING_KEY)
     if (!has("dice") || !has("diceCount")) tellWhole("extraDamage")
     required("when", Values.oneOf(SNEAK_ATTACK_WHEN, setOf("advantage", "targetHurt", "always", "natural20")))

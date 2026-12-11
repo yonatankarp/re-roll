@@ -1,5 +1,9 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.yaml.system.Keys
+import com.yonatankarp.reroll.yaml.system.Reads
+import com.yonatankarp.reroll.yaml.system.Values
+
 /**
  * What a stat block's passive gives the monster, by its `kind`: Resistance, Vulnerability or Immunity to a type of
  * damage, damage it absorbs, tactics it can take with its Bonus Action, and dice it deals besides on a hit with
@@ -41,7 +45,7 @@ private val DAMAGE_MODIFIER: Reads<MonsterTrait> = kinded(
 
 // Dice dealt besides on every hit whose attack roll had Advantage; any other extra damage is not played on a stat block.
 private fun Keys.advantageDamage(): MonsterTrait? {
-    val dice = optional("dice", Values.dice)
+    val dice = optional("dice", DICE)
     notPlayed("diceCount", "dieSize", "bonus")
     optional("when", Values.oneOf(mapOf("advantage" to Unit), setOf("advantageOrAlly", "targetHurt", "always", "natural20")))
     notPlayed("with", "type", "types")

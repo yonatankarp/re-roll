@@ -1,6 +1,9 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.character.CharacterClass
+import com.yonatankarp.reroll.yaml.system.Keys
+import com.yonatankarp.reroll.yaml.system.Reads
+import com.yonatankarp.reroll.yaml.system.Values
 
 /**
  * What a level of a class asks, by its `kind`: skills to be proficient in, Expertise in skills the character is
