@@ -106,7 +106,23 @@ class EquipmentReadTest {
     }
 
     @Test
-    fun `an item that says nothing of attunement needs none and adds nothing`() {
+    fun `a magic item with no attunement key needs none, and one that says it does needs it`() {
+        // Given
+        val expected = listOf(false, true)
+
+        // When
+        val actual = listOf("", ", attunement: true").map { attunement ->
+            readOf<EquipmentEntry>(
+                "equipment/e.yaml", "a:item/x", "{ id: 'a:item/x', name: X, type: magicItem, text: Shines.$attunement }",
+            ).item.attunement
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an item that says it needs no attunement needs none and adds nothing`() {
         // Given
         val expected = Pair(false, emptyList<Item.Bonus>())
 

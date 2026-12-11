@@ -3569,8 +3569,14 @@ with `rest:long`.
   - Camp casting (`cast:<actor>:spell:…`, the companions' Guidance and rituals) and swapping answers: D43. D&D's
     `sceneEntered` (a dead member's hours, the scene's hour): D43 and D42.
   - The familiars a long rest finds again (`familiarFound`): D37. A companion's name in the long rest's words: S8.
+- Saves: `every-dnd-kind.json` is written anew, as each slice that adds kinds does: the new kinds, and the dying
+  cleric's actor record gains `attuned` (two items), as it gained the effects added since the first golden save. The
+  first golden save, `every-dnd-kind-as-first-saved.json`, is unchanged and still reads, with no `attuned`.
+- A dying character's Death Saving Throw adds what its magic items add to every save, as the old game's did: the
+  attuned ring turns a natural 9 into a success at 10 (`AttunementTest`; fix round).
 - Proved: `DiceRolledOnDndTest` replays `u8a` through the camp's five answers, every die each answer rolls the old
-  game's (the camp draws none), the camp's decisions, options and events answer by answer; `RestedOnDndTest` (5) the
+  game's (the camp draws none), the camp's decisions, their prompts ("You are attuned to 1 of 3 items." at
+  `dnd5.5e:gear:5:1`), options and events answer by answer; `RestedOnDndTest` (5) the
   short rest's Hit Dice on `s10f`, its prompts and options, the finish's events, and the long rest's.
 - Turned on: `RecordedMomentsTest`'s short rest's choices and the rolls' count (moved from the awaited tests), and
   four new comparisons, the hero's and the companions' sheets while the gear is changed and after the rest, but for

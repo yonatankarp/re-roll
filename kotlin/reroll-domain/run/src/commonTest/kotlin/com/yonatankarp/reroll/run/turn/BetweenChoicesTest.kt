@@ -28,11 +28,14 @@ private val MARKED = Occurrence.Own(Marked)
 /** What a turn recorded of the story's and the rule system's, without the run's own frames and dice. */
 private fun Turn<*, *, *, *, *>.told(): List<Happened<*, *, *, *, *>> = events.filter { it !is Happened.OfRun }
 
-/** The rests and the actions among the options of the scene's decision the run stopped on: none for any other. */
-private fun Turn<*, *, *, *, *>.apart(): Pair<Set<String>, Set<String>> = when (val pending = pending) {
-    is Pending.OfStory -> pending.rests.map { it.value }.toSet() to pending.actions.map { it.value }.toSet()
+/** The rests and the actions among the options of a scene's decision: none for any other. */
+private fun Pending<*, *>?.apart(): Pair<Set<String>, Set<String>> = when (this) {
+    is Pending.OfStory -> rests.map { it.value }.toSet() to actions.map { it.value }.toSet()
     is Pending.OfSystem, null -> emptySet<String>() to emptySet()
 }
+
+/** The rests and the actions among the options of the scene's decision the run stopped on: none for any other. */
+private fun Turn<*, *, *, *, *>.apart(): Pair<Set<String>, Set<String>> = pending.apart()
 
 // Between a scene's choices the rule system may offer rests and actions: a scene offers its open choices, then the
 // rule system's rests, each by its id after "rest:", then its actions. A rest is offered only where the scene leaves
@@ -53,6 +56,20 @@ class BetweenChoicesTest {
         // When
         val hall = game.started("inn")
         val actual = hall.pending.shown() to hall.apart()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run brought back to a scene from its state alone waits on the same rests and actions, known as such`() {
+        // Given
+        val hall = game.started("inn")
+        val expected = hall.pending.shown() to (setOf("rest:nap") to setOf("polish:boots", "pray:shrine"))
+
+        // When
+        val waiting = game.pending(hall.state)
+        val actual = waiting.shown() to waiting.apart()
 
         // Then
         assertEquals(expected, actual)

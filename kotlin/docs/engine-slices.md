@@ -11494,10 +11494,9 @@ check of `DndView`.
 - Every fake `Session` implements `card`, `shop`, `creation` and `rolls`.
 - `Session.party`'s answers are worked out by the session: a view gives each answer it could offer, with a hint where
   the row should stay shown when it cannot.
-- **Open**: the old game kept a potion's Drink at full health among the decision's options, hidden from the list, and
-  drew it not offered; `camp.json` and `camp-after-the-rest.json` record it so. The session draws offered whatever the
-  decision accepts for the sheet's actor, so `DndView`'s decision leaves a Drink that cannot heal out of its options,
-  or the seam gains a disabled answer; U10 settles which.
+- **Settled** (D29e, `dnd-slices.md`'s "Drink at full health"): the old game kept a potion's Drink at full health
+  among the decision's options, hidden from the list, and drew it not offered. Kotlin never offers a Drink that cannot
+  heal outside a fight, so it is not among the decision's options and the sheet draws it not offered with its hint.
 
 ## 52. The session layer, in detail
 
@@ -11699,8 +11698,9 @@ New and optional, each locked in the save tests: the story state's `restedIn` (`
 ### Tests and the mutation pass
 
 - kernel: `BetweenChoicesOfferTest` (5: a rest offered under `rest:`, a rest's id of more than one word refused, a
-  tab or a line break too, an action's id with no colon refused). run: `BetweenChoicesTest` (8, over the `Inn`: a hall with choices, an attic with `rest: false`, a dead-end cellar,
-  the street); story's and save's tests for `restedIn` and `RestTaken`; usecase: `SessionBetweenChoicesTest` (4, over
+  tab or a line break too, an action's id with no colon refused). run: `BetweenChoicesTest` (9, over the `Inn`: a hall with choices, an attic with `rest: false`, a dead-end cellar,
+  the street; the fix round's ninth brings a run back to a scene from its state alone, waiting on the same rests and
+  actions); story's and save's tests for `restedIn` and `RestTaken`; usecase: `SessionBetweenChoicesTest` (4, over
   `Resting`, d6 with a nap and a charm); bot: `RestingTest` (2), and `CommandLineArgumentsTest` no longer expects
   `--rests` refused; content-yaml: `SceneRestTest` (a scene's `rest`, said, unsaid and false).
 - The mutation pass planted 20 defects, all killed: a scene's `rest` not read; a rest's id of any kind, or refused only for a space; an action's
@@ -11708,7 +11708,9 @@ New and optional, each locked in the save tests: the story state's `restedIn` (`
   `needsRest` ignored; no `RestTaken`; the system's entered events before the story's; the session's choices keeping
   rests and actions; the bot taking the first rest; a D&D rest in a fight; a fourth attunement; a drink at full
   health; gear changes not one an item; attuning offered where no rest is; an unattuned item's bonus; `attuned` not
-  saved; a rest's small print on a choice that is no rest.
+  saved; a rest's small print on a choice that is no rest. The fix round planted 4 more, all killed: a death save
+  without the items' bonus to saves; the gear prompt's count always 0; a run brought back to a scene losing which
+  options are rests and actions; a magic item needing attunement unless it says not.
 
 ### Deviations
 

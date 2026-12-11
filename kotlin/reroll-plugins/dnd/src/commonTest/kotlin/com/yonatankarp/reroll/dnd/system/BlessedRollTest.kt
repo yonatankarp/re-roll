@@ -96,7 +96,7 @@ class BlessedRollTest {
         val expected = listOf(Occurrence.Own(DndEvent.DeathSaveRolled(ALLY, face(9), 10)))
 
         // When
-        val actual = dying.deathSaving(ScriptedDice(listOf(9, 1)))
+        val actual = dying.deathSaving(ScriptedDice(listOf(9, 1)), SRD_RULEBOOK)
 
         // Then
         assertEquals(expected, actual)
@@ -109,7 +109,7 @@ class BlessedRollTest {
         val expected = listOf(Occurrence.Own(DndEvent.DeathSaveRolled(ALLY, face(5), 9)))
 
         // When
-        val actual = dying.deathSaving(ScriptedDice(listOf(5, 4)))
+        val actual = dying.deathSaving(ScriptedDice(listOf(5, 4)), SRD_RULEBOOK)
 
         // Then
         assertEquals(expected, actual)

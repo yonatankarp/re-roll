@@ -103,7 +103,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.TakeAction -> when (frame.choice) {
             TurnChoice.Pass -> SystemResult(next = listOf(Next.Run(DndFrame.EndTurn)))
             TurnChoice.DeathSave -> SystemResult(
-                events = state.actors.getValue(frame.actor).deathSaving(dice),
+                events = state.actors.getValue(frame.actor).deathSaving(dice, rulebook),
                 next = listOf(Next.Run(DndFrame.CheckCombatEnd), Next.Run(DndFrame.EndTurn)),
             )
             is TurnChoice.Move -> SystemResult(next = listOf(Next.Ask(whereTo(state, frame.actor))))

@@ -1,6 +1,8 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.dice.ScriptedDice
+import com.yonatankarp.reroll.dnd.dice.face
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -24,8 +26,8 @@ private fun DndState.attunedTo(vararg items: ContentId): DndState =
 
 // Attunement, as far as the rules play it: at rest a character attunes to a magic item that needs it, while attuned
 // to fewer than three, or ends that; a magic item it carries adds its bonuses to its Armor Class and saving throws only
-// while it is attuned to it, when the item needs attunement. Curses, attuning by class, attunement saves and an item's
-// passives wait on D36.
+// while it is attuned to it, when the item needs attunement, its Death Saving Throws among them. Curses, attuning by
+// class, attunement saves and an item's passives wait on D36.
 class AttunementTest {
     @Test
     fun `at rest a magic item that needs attunement can be attuned to after the gear, and the count is told`() {
@@ -163,6 +165,22 @@ class AttunementTest {
         val attuned = run.attunedTo(RING)
         val actual = THE_RULES.decidePolicy(run.gearAtRestAsked(), run, noDice()) to
             THE_RULES.decidePolicy(attuned.gearAtRestAsked(), attuned, noDice())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the attuned ring turns a dying character's death save of 9 into a success at 10, unattuned it fails at 9`() {
+        // Given
+        val expected = listOf(
+            Occurrence.Own(DndEvent.DeathSaveRolled(PLAYER, face(9), 10)),
+            Occurrence.Own(DndEvent.DeathSaveRolled(PLAYER, face(9), 9)),
+        )
+
+        // When
+        val dying = aWizardWithTheRing().withPlayer { it.copy(hp = 0) }
+        val actual = listOf(dying.attunedTo(RING), dying).flatMap { it.player.deathSaving(ScriptedDice(listOf(9)), SRD_RULEBOOK) }
 
         // Then
         assertEquals(expected, actual)

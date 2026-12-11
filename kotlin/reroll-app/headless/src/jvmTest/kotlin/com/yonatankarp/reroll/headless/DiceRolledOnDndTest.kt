@@ -100,22 +100,26 @@ class DiceRolledOnDndTest {
     }
 
     @Test
-    fun `the camp's rest asks what was recorded, answer by answer, and offers what was recorded`() {
-        // Given: the old camp also kept the Potion of Healing's Drink among its options, hidden at full health, which
-        // is never offered here (dnd-slices.md, U10's settled "Drink at full health")
+    fun `the camp's rest asks what was recorded, answer by answer, in the words recorded, and offers what was recorded`() {
+        // Given: the recording also kept the Potion of Healing's Drink among the camp's options, hidden at full health,
+        // which is never offered here (dnd-slices.md, U10's settled "Drink at full health")
+        val camp = "With the goblins scattered, you make camp in the pines and tend your wounds. A peddler's mule is tethered by the fire."
+        val resting = "You rest with 14 of 14 HP and 2 Hit Dice left."
         val expected = listOf(
-            "scene:camp" to listOf("0", "1", "2", "4", "rest:short", "rest:long", "stow:srd52:item/shortbow",
-                "attune:srd52:item/ring-of-protection"),
-            "dnd5.5e:shortRest:2" to listOf("finish", "gear"),
-            "dnd5.5e:gear:5:0" to listOf("stow:srd52:item/shortbow", "attune:srd52:item/ring-of-protection", "done"),
-            "dnd5.5e:gear:5:1" to listOf("stow:srd52:item/shortbow", "unattune:srd52:item/ring-of-protection", "done"),
-            "dnd5.5e:shortRest:2" to listOf("finish", "gear"),
-            "scene:camp" to listOf("0", "1", "2", "4", "stow:srd52:item/shortbow", "unattune:srd52:item/ring-of-protection"),
+            Triple("scene:camp", camp, listOf("0", "1", "2", "4", "rest:short", "rest:long", "stow:srd52:item/shortbow",
+                "attune:srd52:item/ring-of-protection")),
+            Triple("dnd5.5e:shortRest:2", resting, listOf("finish", "gear")),
+            Triple("dnd5.5e:gear:5:0", "Change your gear. You are attuned to 0 of 3 items.",
+                listOf("stow:srd52:item/shortbow", "attune:srd52:item/ring-of-protection", "done")),
+            Triple("dnd5.5e:gear:5:1", "Change your gear. You are attuned to 1 of 3 items.",
+                listOf("stow:srd52:item/shortbow", "unattune:srd52:item/ring-of-protection", "done")),
+            Triple("dnd5.5e:shortRest:2", resting, listOf("finish", "gear")),
+            Triple("scene:camp", camp, listOf("0", "1", "2", "4", "stow:srd52:item/shortbow", "unattune:srd52:item/ring-of-protection")),
         )
 
         // When
         val actual = sessions().drop(CAMP).take(expected.size).map { session ->
-            session.pending?.id.orEmpty() to session.pending?.options.orEmpty().map { it.id.value }
+            Triple(session.pending?.id.orEmpty(), session.pending?.prompt.orEmpty(), session.pending?.options.orEmpty().map { it.id.value })
         }
 
         // Then
