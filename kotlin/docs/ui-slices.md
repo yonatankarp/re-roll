@@ -1203,7 +1203,17 @@ scroll in the rest. On a tablet or a phone it is one page with the painting acro
   words joined by " · ". No button when the party is empty, as for d6.
 - **Back**: the platform's back (a gesture, Back, Esc on desktop) asks first while the story goes on, since a run
   is not kept until U3 ("Leave this adventure? It isn't saved, so it can't be taken up again."); once it has ended,
-  back goes straight to the shelf.
+  back goes straight to the shelf. Since gap C1 the page's **Menu** button does the same, so a mouse or touch player
+  has a way out too: it asks the same question while the story goes on and is not kept (since U3, before the first
+  answer is autosaved), and goes straight to the shelf otherwise, after an answer or an ending. It shows whenever a
+  page is shown, after Journal. `PlayRoute` holds the one choice between asking and leaving, which the back handler
+  and the button both call (`PlayRouteTest`'s `menu …` tests, and `SavesNavigationTest`'s `back once an answer is kept …`). On a desktop or tablet the page's buttons go
+  under the running head, together and to the right, when the head would not stand on one line beside them, as at
+  1280 by 800 with four or five. Since the alignment pass after C1 the running head never wraps beside the buttons (a
+  title too long for the page's width wraps on its own row), and at the larger text sizes the buttons wrap among
+  themselves, to the right, rather than squeeze the last below a fingertip (`PlayTest`'s `on a desktop the running head
+  stands on one line …`, `… a running head that shares its line with the buttons starts at the page's edge …` and the
+  two `… every button over the page keeps a fingertip's room …` at Huge and Largest).
 - **Text size by keyboard** (decision 8): Ctrl, or ⌘, with `=` or `+`, `-` and `0`, in the frame, so it works on
   every screen once something in the window has the keyboard's focus.
 - **An adventure that cannot be played** says so in plain words, with Back to the menu.
@@ -1284,7 +1294,12 @@ its new test. The validator's probe of the race passes. No screenshot changes (C
   motion preference (decision 9) can turn it off. iOS is the port's.
 - **A two-line drop cap.** The scene's first letter in the title face stands two lines tall, the first two lines set
   beside it and the rest under it the page's full width, as the old page's `initial-letter: 2`. The split is measured
-  at the page's width, so it holds at every text size; the scene is read out as one text.
+  at the page's width, so it holds at every text size; the scene is read out as one text. A scene that takes fewer
+  lines beside the cap than the cap spans (one line, such as "Make your hero." or the fight's opening line) stands on
+  the cap's baseline instead, a raised initial, so its first word reads as one and the line does not hang at the cap's
+  top; the choice is the measured line count at the page's width, so it holds at the largest text and on a phone
+  (since the alignment pass after C1, the owner's report: `StoryLinesTest`'s `a scene of one line stands on its first
+  letter's baseline` and its phone twin at the largest text).
 - **The window.** It is titled by the adventure and the scene the story stands in (`Ambush on the Old Road — Ambush`),
   as the old game titled its page, and by the game's name elsewhere (`ReRoll`'s `onTitle`, set by `main`). It opens at
   1280 by 800 and may be made as narrow as 360, the old app's least width, so the phone layout can be tried in it,
@@ -1497,14 +1512,16 @@ again, now with Save and Restart in the heading's row. The fix round changed `sh
 The engine side of the session layer is built (`engine-slices.md` section 52) while `reroll-adapters/input/ui-compose`
 is rewritten by the restyle slice, so nothing here touched the UI. What the window still owes:
 
-- **Undo.** `RunCases` gains `undoAnswer: UndoAnswer`, and `Desktop` passes `UndoAnswerService` (one line beside
-  `AnswerDecisionService`). The game screen shows an Undo button, with Ctrl+Z (the old game's Z), only while
-  `Session.undoable`; a press calls `UndoAnswer`, shows the session it gives back, autosaves it as an answer is
-  autosaved, and says "Your last choice is undone." to a screen reader. A refusal (`Undone.Refused`) is told in its
-  `reason.said`, which cannot happen while the button is shown only when undoable.
+- ~~**Undo.** `RunCases` gains `undoAnswer: UndoAnswer`, and `Desktop` passes `UndoAnswerService`. The game screen
+  shows an Undo button, with Ctrl+Z, while `Session.undoable`; a press calls `UndoAnswer`, shows the session it gives
+  back, autosaves it, and says "Your last choice is undone." to a screen reader.~~ Built with R3a ("R3a in detail"),
+  the button in the bar's Menu, unavailable rather than hidden where the session forbids it, Ctrl+Z telling the
+  refusal's `reason.said` there.
 - **Back while making a hero.** The creation step draws Back (or Undo on the sheet once a hero is ready) while
   `Session.undoable`, through the same `UndoAnswer`: D&D's choice of character and its sheet are revisable, so Back
-  walks the sheet's steps back to the choice of how to make a hero, under any difficulty.
+  walks the sheet's steps back to the choice of how to make a hero, under any difficulty. R3a's bar draws Back while a
+  hero is made and takes back the last step where the session allows, else leaves; the step track beside it and the
+  sheet's Undo are R5's.
 - ~~**Deleting a save** on the saves screen asks first with the restyled confirmation of
   `kotlin/docs/ui-mocks/screens/a-saves-delete.webp`, then calls `DeleteSave`, as U3's screen does today.~~ Built
   with R2 ("R2 in detail").
@@ -1531,7 +1548,7 @@ Built on `claude/kotlin-rewrite` in two parts: U4a, the engine's `story` and `le
   the game screen's state (`PlayScreen.Open.Journal`, the tab in `PlayScreen.tab`), in place of the party's drawer when
   that is open, and the Party button opens the party's drawer in its place; it does not open over a question, and
   while it is open no number key or press picks a choice behind it. On a desktop or tablet it is the right-hand drawer,
-  opened below the game screen's heading row, so Party, Journal, Save and Restart stay in view and pressable while it
+  opened below the game screen's heading row, so Party, Journal, Menu (since C1), Save and Restart stay in view and pressable while it
   is open (each drawer's own button puts it away, Save saves with the drawer left open, Restart asks in its place); on
   a phone the sheet from below, opened at its full height. In both the title, Close and the tabs stay in place and only
   the story or the leads scroll below them (`Drawer`'s fixed `head`), as the old journal's head and body were apart.
@@ -1566,7 +1583,7 @@ Deliberate differences, with their reasons:
   opens nothing over the screen and the game does not wait on it.
 - **The Journal button toggles**; the old one only opened. Focus moves into the journal when it opens and back with
   the platform's own handling when it closes; the party's and About drawers are unchanged.
-- **On a phone the game screen's four buttons wrap** at the largest text sizes (a `FlowRow`), against section 3's "no
+- **On a phone the game screen's four buttons (five since C1's Menu) wrap** at the largest text sizes (a `FlowRow`), against section 3's "no
   wrapping row": in a plain row, "Restart" broke inside the word.
 - **A save that could not be deleted says "<label> couldn't be deleted."**, with what the store said under Details.
   The old game said "That didn't work. Try again; Details says what went wrong." for any action that failed; naming
@@ -2661,8 +2678,10 @@ either.
   `plugins/` as content, `goblin-ambush` and `haunted-house` played end to end in the window; every recorded fixture
   of U8 and U9 checked against the live view data; the `dnd` black-box cases' `shown` compared. The ending's tally
   owed by U2b (foes defeated, levels gained, counted by the rule system's view).
-- **Owner gets**: **a build at parity with today's app** for the shipped adventures; the owner then plays their own
-  book adventures with it, from the main checkout, as today.
+- **Owner gets**: **a build at parity with today's app** for the shipped adventures. The window reads only the
+  plugins it bundles (`shippedAdventures`, the `plugins` folder of its resources) and never `books/`, so the owner's
+  book adventures do not play in it yet: that needs a way to hand the window other content, which U11's content
+  folder plans.
 
 ### U10a in detail
 
@@ -2839,9 +2858,10 @@ not touched. What it now has, and what it owes:
   (`equip:`, `stow:`, `attune:`, `unattune:`, `drink:`). `Session.choices` leaves both out, so the option list shows
   the story's choices alone. Every fake `Session` compiles unchanged (both default to empty). Each is answered as any
   option, through `AnswerDecision`.
-- **The bar's Rest button and the Make camp dialog** (`ui-mocks/screens/a-rest.webp`): the button opens the dialog
+- ~~**The bar's Rest button and the Make camp dialog** (`ui-mocks/screens/a-rest.webp`): the button opens the dialog
   only while `Session.rests` holds something, dimmed otherwise, as the old campfire was; each rest a numbered card with
-  its label and small print, and Not now (Esc). The short rest's own questions ("You rest with 14 of 20 HP and 2 Hit
+  its label and small print, and Not now (Esc).~~ Built with R3a ("R3a in detail"); dimmed, Rest still opens a letter
+  that says why there is no rest now, as the old campfire did. The short rest's own questions ("You rest with 14 of 20 HP and 2 Hit
   Dice left.", spend a die, change gear, finish) are ordinary decisions the game screen draws as it does today.
 - **Owed by the seam, not drawable from it yet** (a `Session`/`SystemView` change with the UI slice that draws the
   dialog): the hours apart from the name (the mock's "1 hour" at the card's right; the UI must not cut the label), each
@@ -2912,7 +2932,7 @@ R slice touches them.
 |---|---|---|
 | **R1** The tokens, the theme, the shared parts, the shelf, the game page and the ending | `a-shelf`, `a-shelf-phone`, `a-play`, `a-play-night`, `a-play-phone`, `a-play-phone-scrolled`, `a-ending` (with the tally) | `look` (`Scheme`, `bookType`, `BookTheme`, `Sizes`, `ButtonLook`, `BookButton`, `BookCard`, `Heading`, `Subheading`, `paper`, and new `Book`, `Seal`, `Divider`, `Plate`, `Medallion`, `Glyph`, `focusRing`), `frame` (`TopBar`, `Drawer` as a folio, `Confirmation` as a letter), `shelf` (`Shelf`), `table` (`Play`, `ChoiceList`, `StoryLines`, `Painting`, `LeftPage`, `Page`, `Closing`) |
 | **R2** Setup, saves and the update | `a-setup`, `a-saves`, `a-saves-delete`, `a-update` | `shelf` (`Setup`), `saves` (`Saves`), `update` (`UpdateOffer`); tiles with corner seals (§5.3), the switch rows (§5.7), save rows as picture tiles (§5.18), a destructive button (§5.1) |
-| **R3** The bar's three states and the phone's bottom bar | the bars of every mock (§5.14) | `frame` (`Frame`, `TopBar`), `table` (`Play`): A−, A+, Sound and About behind Menu; Party, Journal and Save on the game bar; Rest; the vitals pill with its medallion; the phone's Story, Party, Journal and More. It moves controls and changes the keyboard's order, so it waits on the owner's word (below) |
+| **R3** The bar's three states and the phone's bottom bar | the bars of every mock (§5.14) | `frame` (`Frame`, `TopBar`), `table` (`Play`): A−, A+, Sound and About behind Menu; Party, Journal and Save on the game bar; Rest; the vitals pill with its medallion; the phone's Story, Party, Journal and More. Split in two: R3a, the bar, Rest, Undo and the game page's failures ("R3a in detail"), and R3b, the shelf's errors and the saves' labels |
 | **R4** The drawers and letters | `a-sheet`, `a-journal`, `a-journal-rolls`, `a-sound`, `a-rest`, `a-confirm`, `a-shop` | `sheet` (`SheetDrawer`, `SheetSection`, `ListedRow`, `RollList`), `table` (`JournalDrawer`), `frame` (`SoundPanel`, `About`), `moment` (`Stall`, `ShopTab`, `MomentCard`); ribbon tabs (§5.9), the stat strip's cartouches and shields (§5.5), sliders and switches (§5.7, §5.8), the roll row (§5.17) |
 | **R5** Making a hero and levelling up | `a-ways-in`, `a-question`, `a-ready-heroes`, `a-species`, `a-class`, `a-class-phone`, `a-abilities`, `a-skills`, `a-review`, `a-level-up` | `creation` (`CreationStep`, `WaysIn`, `PickCard`, `PickGroup`, `StepperRows`, `HeroCard`, `StepsAlong`, `ChoiceDetails`), `moment` (`LevelUp`, `PickDetails`); the step track in the bar (§5.14), tiles with the selected foil (§5.3), steppers (§5.6), inline details (§5.3) |
 | U9 | `a-fight`, `a-fight-target`, `a-death-saves`, `a-fight-phone` | built in the new look from the start |
@@ -2921,16 +2941,19 @@ R slice touches them.
 
 - **R3: the bar.** The mocks put A−, A+, Sound and About behind one Menu, and Party, Journal and Save on the game's bar
   in place of the page's buttons. That changes the keyboard's order (`FocusTest` pins today's) and where a player
-  finds each control. The recommendation is to take the mocks as drawn.
+  finds each control. The recommendation is to take the mocks as drawn. **Answered** (the owner, 2026-12-11, "Yes, all
+  three"): as drawn. Built with R3a.
 - **R3: Rest on the bar.** The mocks give the bar a Rest button, enabled at camp and disabled in a fight. The seam has
   no rest of its own: the game rests through a scene's choices. Either the seam grows one (`Session` saying which
   choice rests and why none can), or the bar has no Rest and resting stays a choice. The recommendation is the
-  second until the D&D track offers a rest decision.
+  second until the D&D track offers a rest decision. Since then S10 gave `Session.rests`. **Answered** (the owner,
+  2026-12-11): add Rest, over `Session.rests`. Built with R3a.
 - **The phone's page.** §6.4 has one page that scrolls whole, so the painting goes away and the choices come into
   reach. U2b chose the opposite: the choices stay in view and the lines scroll above them, so a fight's actions are
   never below the fold (`on a phone every choice of a fight is in view with nothing scrolled`). R1 keeps U2b's,
   restyled, and the scrolled mock is the same page. The recommendation is to keep U2b's for fights (U9 draws them on
-  the map anyway) and decide for story scenes with R3.
+  the map anyway) and decide for story scenes with R3. **Answered** (the owner, 2026-12-11): the choices stay in view
+  on every page, the lines scrolling above them, story scenes as fights. Built with R3a.
 - **Number keys past nine** (decision 18, C). Built with R2 ("R2 in detail"): 0, − and = pick the tenth to twelfth
   everywhere a seal shows, and the arrows move between tiles and rows with Return taking the one focused.
 
@@ -2938,7 +2961,8 @@ R slice touches them.
 
 R1 builds option A's tokens, theme and shared parts, and draws the shelf, the game page and the ending with them.
 Every intent, accessible name, Tab stop and keyboard path stays as it was; the bar keeps A−, A+, Sound and About (R3
-moves them), and the page keeps Party, Journal, Save and Restart beside its running head.
+moves them), and the page keeps Party, Journal, Save and Restart beside its running head (and Menu after Journal since
+gap C1).
 
 - **Tokens** (`look`). `Scheme` holds ART-DIRECTION §2.1 and §2.2 exactly, by day and by night: the page and its lit
   centre, its deep edge and the gutter, panel, vellum and band, ink, muted and label, the accent and the fill with its
@@ -3191,6 +3215,75 @@ twelve, the arrows, and the shelf's covers numbered.
   U1's owed list; R2 did not change the tablet's or the phone's shelf cards), and `SaveCard.steps` on a save's row
   (optional, the session layer's list).
 
+### R3a in detail
+
+R3a builds the bar's three states (§5.14), Rest on the bar, Undo, the phone's bottom bar and the game page's own
+failures, on the owner's three answers (2026-12-11, above). It builds on C1's Menu: C1's page button that left the
+game became the bar's Menu, whose Back to the menu leaves as C1's did, asking first while the run would be lost.
+
+- **The bar** (`frame`). `TopBar(width, game, menuOpen, onMenu)` draws one of three states. Off a run: the game's name
+  and Menu. While a hero is made (`GameBar.making`): Back, which takes back the last step while the session allows
+  (`Session.undoable`) and otherwise leaves, and Menu; the step track between them is R5's. Through the rest of a run:
+  the vitals, then on a desktop or tablet Rest, Party, Journal and Save, and Menu; a phone's bar keeps the vitals and
+  Menu. `BarButton` is the recessed leather disc, a fingertip across, a gilt disc while what it opens is open (read out
+  as "Open"), faded and read as unavailable where it has nothing to do, keeping its place. `GameBar` is what the bar
+  shows of a run and where its presses go (`BarIntents`, which `PlayIntents` extends); `PlayScreen.bar` makes it, so
+  the route and the tests make it alike.
+- **The vitals** (`Vitals`). A pill sunk into the leather: the hero's medallion, name and the values of the figures the
+  sheet keeps in view, read out as one ("Ash, Hit points 9 of 12, Armour class 16"), the figures left out whole where
+  they would be cut short. Pressed, it opens the party's sheets.
+- **The Menu** (`MenuItems`). One drawer on every width in place of the desktop's Sound and About and the phone's
+  Settings. During a run: Undo last choice (Ctrl+Z, ⌘Z), Restart and Back to the menu; always: the text size a step
+  down and up, the sound and About. During a run what is open over the page is the game screen's (`PlayScreen.Open`
+  gains `Camp`, `Menu` and `More`), so the bar's drawers and the game's are never open together (audit 08-F3). Off a run
+  the frame keeps the Menu, put away as each screen is shown. `BarDrawer` and the drawers kept outside any holder are
+  gone.
+- **Rest** (`Camp`). The bar's Rest, and More's on a phone, open the camp: a letter titled Make camp, "The party
+  stops to rest.", each of `Session.rests` a numbered card with its label and small print, taken by press or number
+  key (`PlayHolder.takeRest`, only while the camp is open and only a rest the page offers, given as its option through
+  `AnswerDecision`), and Not now, which holds the keyboard, as Esc does. Where the scene offers none Rest is faded, read
+  out as "Rest, none now", and still pressed: the letter is titled No rest now and says why. The old game's camp: a
+  campfire in the top bar, dimmed and still pressable with no rest, "Make camp" and "The party stops to rest." over the
+  rests and Not now; with none, "No rest now" and its reason.
+- **Undo** (`PlayHolder.undo`, over `UndoAnswer` and `UndoAnswerService`). The Menu's Undo last choice, unavailable where
+  `Session.undoable` is false, and Ctrl+Z. The session given back is shown and autosaved, and "Your last choice is
+  undone." told politely (`PlayScreen.Note.Undone`), or the autosave's failure; a refusal is told in the session's
+  words. Pressed in the Menu or More, it puts them away; a drawer open over the page stays. The old game's undo: the
+  game menu's "Undo last choice ⌘Z", hidden where it could not be, and "Your last choice is undone." after.
+- **The phone's bottom bar** (`BottomBar`). Leather, 56 tall above the system's navigation, with Story, Party, Journal
+  and More, the one in view gold under a gold rule, each read by its name as a tab, selected or not; a place with
+  nothing to show is faded and unavailable. Story puts away what is open. More holds Rest and Save. Map waits on U9.
+- **The phone's page.** The choices stay in view in every scene, the lines scrolling above them and the bottom bar below
+  (`PageRoomTest`).
+- **Keys in one place** (`barKeys`). Ctrl or ⌘ with S saves, J opens or puts away the journal, I the party's sheets and
+  Z takes back the last choice; with the text size's keys they are the frame's, read after whatever holds the keyboard
+  (`onKeyEvent`), so a text field keeps its own Ctrl+Z, and read in a drawer drawn apart from the frame through
+  `LocalShortcuts`. Play's, the journal's and the party drawer's own copies are gone; the page keeps its number keys,
+  and the camp its own.
+- **The play page's failures.** A start or a load that throws past what it tells is the notice a refused one is (This
+  adventure couldn't be opened, or This save couldn't be opened, with what it threw under Details), with Try again
+  (`playAgain`, which begins the run again as it was meant to) and Back to the menu; an answer that throws says "That
+  didn't work. Try again; Details says what went wrong." and leaves the page as it was. A cancelled job is never caught.
+  After 300ms of work (`BUSY_AFTER`) the page says "Opening the book…" or "One moment…", politely; the old game's
+  overlay said the same after the same wait.
+- **The mixer's queue** (audit 08-F5). What the speakers' thread is asked to do is held in a channel of 256 that lets
+  the oldest go, so a dead thread can no longer grow it without bound. The sound stays off until the game is reopened;
+  reopening the speakers is owed.
+- **Drawers under the bar.** With the page's buttons gone, a drawer on a tablet or desktop opens at the top of the
+  screen under the bar; the heading's measurement and every drawer's `top` went with them.
+- **Tests.** Holder: `BarHolderTest` (the camp, the Menu and More one at a time, a rest taken only from the camp),
+  `UndoHolderTest`, `PlayFailuresHolderTest` (the busy line, a start or load that throws, Try again, an answer that
+  throws). UI: `BarTest` (the three states in order, Rest none now, Open, Save unavailable, the vitals, Back), `MenuTest`,
+  `BottomBarTest`, `CampTest`, `PlayNotesTest` (Try again, the busy lines, Undone, an answer that failed, Ctrl+Z and the
+  Menu's Undo), `MixerTest`'s queue, and a phone's story scene in `PageRoomTest`. Changed on purpose: `FocusTest`
+  (above), the text size's, the sound's, About's and the drawers' tests now through the Menu, the game screen's tests
+  through the bar, and `SettingsTest` replaced by `MenuTest`. Fakes: `BrokenStarts`, `BrokenLoads`, `BrokenAnswers`,
+  `HeldWorker`, `PressedOnTheBar`; the old road gains its rests and a forgiving walk that can be taken back.
+- **Owed.** The seam's own reason for no rest in a fight (one sentence covers every case today), each rest's hours
+  apart from its name, its preview lines and its icon (S10's list), what a rest brought back, reopening the speakers
+  after their thread dies, the step track in the bar while a hero is made (R5), the Sound folio's tabs (R4), and Play's
+  questions as letters (`Confirmation` stays for leaving, starting again and ending early).
+
 ## 7. Ownership and parallel work
 
 - **This Mac** runs the engine slices 26 to 31 and the U slices in the order of the diagram: U0 now; 28 beside 26
@@ -3258,7 +3351,7 @@ screens with a critique: `kotlin/docs/ui-reference/`.
 - [ ] U10 D&D in the window — parity with today's app (needs D13–D30, D29's file adapter, `DndRecords`, `dnd-view`, the D&D root)
 - [ ] U11 Library, store, content folder, printing
 - [ ] U12 Parity sweep and the black-box gate
-- [ ] R1 to R5 The restyle to option A (decisions 16 to 18): R1 and R2 built ("R1 in detail", "R2 in detail"), R3 to R5 planned
+- [ ] R1 to R5 The restyle to option A (decisions 16 to 18): R1, R2 and R3a built ("R1 in detail", "R2 in detail", "R3a in detail"), R3b, R4 and R5 planned
 
 Owed by other tracks: slice 26 keeps the keys only the UI reads (title, blurb, art, ambience, scene titles); slice 28's
 format holds a save's card, and runs beside 26 so the first playable build comes right after 29; the D&D track owes

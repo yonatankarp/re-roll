@@ -28,6 +28,7 @@ import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.assertPicture
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.pressOnTheBar
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.fixtures.window
@@ -88,7 +89,7 @@ class SheetPicturesTest {
         val expected = "sheet-gear-desktop"
 
         // When
-        onNodeWithText(PARTY).performClick()
+        pressOnTheBar(PARTY)
         val actual = window()
 
         // Then
@@ -103,7 +104,7 @@ class SheetPicturesTest {
         val expected = "sheet-gear-phone"
 
         // When
-        onNodeWithText(PARTY).performClick()
+        pressOnTheBar(PARTY)
         val actual = window()
 
         // Then

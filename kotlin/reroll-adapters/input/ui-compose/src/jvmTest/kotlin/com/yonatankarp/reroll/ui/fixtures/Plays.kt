@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.ui.fixtures
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -12,11 +13,17 @@ import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.ui.audio.SoundSettings
+import com.yonatankarp.reroll.ui.frame.Bars
+import com.yonatankarp.reroll.ui.frame.MenuItems
+import com.yonatankarp.reroll.ui.frame.TextSize
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.BookTheme
+import com.yonatankarp.reroll.ui.look.paper
 import com.yonatankarp.reroll.ui.table.Page
 import com.yonatankarp.reroll.ui.table.Play
 import com.yonatankarp.reroll.ui.table.PlayScreen
+import com.yonatankarp.reroll.ui.table.bar
 
 /**
  * The game screen of a run of the old road standing at [stop], painted with [picture], with a choice being asked
@@ -38,7 +45,10 @@ fun theOldRoadAt(
 fun theOldRoadOn(page: Page, picture: ImageBitmap? = OLD_ROAD_PAINTING, open: PlayScreen.Open? = null, refusal: String? = null) =
     PlayScreen(cardOf(THE_OLD_ROAD), PlayScreen.Run.Playing(page), picture, refusal, open)
 
-/** The game screen drawing [screen] at [width] in the book's look, each of the player's acts sent where given. */
+/**
+ * The game screen drawing [screen] at [width] in the book's look, under the bar the frame gives it, with the Menu or
+ * More over it as [screen] has them open and on a phone the bar at its foot, each of the player's acts sent where given.
+ */
 @Composable
 fun aPlay(
     screen: PlayScreen,
@@ -48,6 +58,7 @@ fun aPlay(
     onClose: () -> Unit = {},
     onPlayAgain: () -> Unit = {},
     onMenu: () -> Unit = {},
+    onLeave: () -> Unit = {},
     onParty: () -> Unit = {},
     onSave: () -> Unit = {},
     onRestart: () -> Unit = {},
@@ -57,13 +68,31 @@ fun aPlay(
     onSheet: (ActorId) -> Unit = {},
     onAnswer: (Sheet.Answer) -> Unit = {},
     onPick: (Option.Id) -> Unit = {},
+    onCamp: () -> Unit = {},
+    onRest: (ChoiceGroup.Choice) -> Unit = {},
+    onToggleMenu: () -> Unit = {},
+    onMore: () -> Unit = {},
+    onUndo: () -> Unit = {},
 ) = BookTheme {
     val intents = SentUp(
         onChoose = onChoose, onEndHere = onEndHere, onPlayAgain = onPlayAgain, onParty = onParty, onClose = onClose,
         onSave = onSave, onRestart = onRestart, onStartAgain = onStartAgain, onJournal = onJournal, onTab = onTab,
-        onSheet = onSheet, onAnswer = onAnswer, onPick = onPick,
+        onSheet = onSheet, onAnswer = onAnswer, onPick = onPick, onCamp = onCamp, onRest = onRest, onMenu = onToggleMenu,
+        onMore = onMore, onUndo = onUndo,
     )
-    Play(screen, width, intents, onMenu)
+    val bar = screen.bar(intents, onLeave)
+    Bars(Modifier.paper(), width, bar, menuOpen = false, onMenu = {}, keys = { false }, menu = { MenuItems(bar, TextSize.Regular, {}, SoundSettings(), {}) }) {
+        Play(screen, width, intents, onMenu)
+    }
+}
+
+/**
+ * The game screen drawing [screen] at [width] in the book's look with no bar above it, so the page has all the window,
+ * whose presses go nowhere.
+ */
+@Composable
+fun thePageAlone(screen: PlayScreen, width: WidthClass = WidthClass.Desktop) = BookTheme {
+    Play(screen, width, SentUp(onChoose = {}, onEndHere = {}, onPlayAgain = {}, onParty = {}, onClose = {}), onMenu = {})
 }
 
 /** How many nodes carry [tag], looked for inside what merges them. */

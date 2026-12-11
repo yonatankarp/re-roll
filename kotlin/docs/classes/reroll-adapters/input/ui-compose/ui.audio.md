@@ -103,6 +103,7 @@ classDiagram
         +feed(fill: Function1#lt;Int, FloatArray#gt;) Unit
     }
     class `Mixer` {
+        +ASKED_KEPT: Int$
         +duck(bus: Bus, ducked: Boolean) Unit
         +fadeOut(voice: Mixer.Voice, seconds: Float) Unit
         +pause(voice: Mixer.Voice, paused: Boolean) Unit

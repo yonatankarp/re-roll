@@ -6,6 +6,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -19,12 +21,14 @@ import com.yonatankarp.reroll.ui.fixtures.DETAILS
 import com.yonatankarp.reroll.ui.fixtures.KEEP_PLAYING
 import com.yonatankarp.reroll.ui.fixtures.RESTART
 import com.yonatankarp.reroll.ui.fixtures.SAVE
+import com.yonatankarp.reroll.ui.fixtures.SAVE_THE_GAME
 import com.yonatankarp.reroll.ui.fixtures.START_AGAIN
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.cardOf
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.pressOnTheBar
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadAt
 import com.yonatankarp.reroll.ui.frame.Notice
 import com.yonatankarp.reroll.ui.frame.WidthClass
@@ -37,54 +41,58 @@ class PlaySavingTest {
     private fun ComposeUiTest.shows(text: String): Boolean =
         onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
 
+    /** Whether the control read out as [name], on the bar or in the Menu, is offered rather than unavailable. */
+    private fun ComposeUiTest.offers(name: String): Boolean =
+        SemanticsProperties.Disabled !in onNode(hasContentDescription(name) or hasText(name)).fetchSemanticsNode().config
+
     @Test
-    fun `while the story goes on the page offers save and restart`() = inADesktopWindow {
+    fun `while the story goes on the bar offers save and the menu restart`() = inADesktopWindow {
         // Given
-        setContent { aPlay(theOldRoadAt("road")) }
+        setContent { aPlay(theOldRoadAt("road", open = PlayScreen.Open.Menu)) }
         val expected = true to true
 
         // When
-        val actual = shows(SAVE) to shows(RESTART)
+        val actual = offers(SAVE_THE_GAME) to offers(RESTART)
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `on a phone the page offers save and restart too`() = onAPhone {
+    fun `on a phone save is offered in more`() = onAPhone {
         // Given
-        setContent { aPlay(theOldRoadAt("road"), WidthClass.Phone) }
-        val expected = true to true
+        setContent { aPlay(theOldRoadAt("road", open = PlayScreen.Open.More), WidthClass.Phone) }
+        val expected = true
 
         // When
-        val actual = shows(SAVE) to shows(RESTART)
+        val actual = offers(SAVE_THE_GAME)
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `once the story has ended there is nothing to save or restart`() = inADesktopWindow {
+    fun `once the story has ended save and restart are said to be unavailable`() = inADesktopWindow {
         // Given
-        setContent { aPlay(theOldRoadAt("safe-road")) }
+        setContent { aPlay(theOldRoadAt("safe-road", open = PlayScreen.Open.Menu)) }
         val expected = false to false
 
         // When
-        val actual = shows(SAVE) to shows(RESTART)
+        val actual = offers(SAVE_THE_GAME) to offers(RESTART)
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `pressing save and restart sends each up`() = inADesktopWindow {
+    fun `pressing the bar's save and the menu's restart sends each up`() = inADesktopWindow {
         // Given
         val pressed = mutableListOf<String>()
-        setContent { aPlay(theOldRoadAt("road"), onSave = { pressed += SAVE }, onRestart = { pressed += RESTART }) }
+        setContent { aPlay(theOldRoadAt("road", open = PlayScreen.Open.Menu), onSave = { pressed += SAVE }, onRestart = { pressed += RESTART }) }
         val expected = listOf(SAVE, RESTART)
 
         // When
-        onNodeWithText(SAVE).performClick()
+        pressOnTheBar(SAVE_THE_GAME)
         onNodeWithText(RESTART).performClick()
         val actual = pressed
 

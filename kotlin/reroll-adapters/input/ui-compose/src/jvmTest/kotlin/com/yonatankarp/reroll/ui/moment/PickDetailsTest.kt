@@ -5,7 +5,6 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.unit.dp
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.fixtures.RecordedView
@@ -21,7 +20,7 @@ class PickDetailsTest {
     private val burningHands: Creation.Choice = RecordedView.of("level-up-spell").creation.choices.first { it.label == "Burning Hands" }
 
     private fun ComposeUiTest.itsDetails(onPick: (Option.Id) -> Unit = {}, onClose: () -> Unit = {}) =
-        setContent { BookTheme { PickDetails(burningHands, WidthClass.Desktop, 0.dp, onPick, onClose) } }
+        setContent { BookTheme { PickDetails(burningHands, WidthClass.Desktop, onPick, onClose) } }
 
     @Test
     fun `the drawer shows the pick's line and all there is to say of it`() = inADesktopWindow {

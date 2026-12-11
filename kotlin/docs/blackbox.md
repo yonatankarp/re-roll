@@ -236,8 +236,9 @@ checkout, where `books/` is the private repository:
 4. Later, `npm run blackbox:check -- --dir=books/blackbox` checks them for drift, as the books repository's nightly
    could.
 
-The Kotlin runner reads them from the same folder when `books/` is present, and skips them when it is not, as the
-book-gated tests do.
+The Kotlin runner does not read book cases yet: it plays only the cases under `kotlin/testing/blackbox`, and no
+Kotlin test or runner reads `books/blackbox`. Reading them from that folder when `books/` is present, and skipping
+them when it is not, as the book-gated tests do, is owed to the #240 gate.
 
 ## 7. Allowed differences
 

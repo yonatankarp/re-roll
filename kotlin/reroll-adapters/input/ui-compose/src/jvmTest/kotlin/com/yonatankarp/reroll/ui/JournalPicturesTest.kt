@@ -23,6 +23,7 @@ import com.yonatankarp.reroll.ui.fixtures.aWalkIntoTheFight
 import com.yonatankarp.reroll.ui.fixtures.assertPicture
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.pressOnTheBar
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.fixtures.window
@@ -55,7 +56,7 @@ class JournalPicturesTest {
         val expected = "journal-story-desktop"
 
         // When
-        onNodeWithText(JOURNAL).performClick()
+        pressOnTheBar(JOURNAL)
         val actual = window()
 
         // Then
@@ -70,7 +71,7 @@ class JournalPicturesTest {
         val expected = "journal-story-phone"
 
         // When
-        onNodeWithText(JOURNAL).performClick()
+        pressOnTheBar(JOURNAL)
         val actual = window()
 
         // Then
@@ -82,7 +83,7 @@ class JournalPicturesTest {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         intoTheFight()
-        onNodeWithText(JOURNAL).performClick()
+        pressOnTheBar(JOURNAL)
         val expected = "journal-leads-desktop"
 
         // When
@@ -98,7 +99,7 @@ class JournalPicturesTest {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         intoTheFight()
-        onNodeWithText(JOURNAL).performClick()
+        pressOnTheBar(JOURNAL)
         val expected = "journal-leads-phone"
 
         // When

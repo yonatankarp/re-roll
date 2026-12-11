@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RectangleShape
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -30,7 +30,11 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.disabled
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import com.yonatankarp.reroll.ui.look.Glyph
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
@@ -74,12 +78,20 @@ private fun RowScope.Tab(glyph: Glyph, label: String, selected: Boolean, enabled
     val focused by presses.collectIsFocusedAsState()
     val scheme = Palette
     val ink = (if (selected) scheme.gold else scheme.leatherInk).copy(alpha = if (enabled) 1f else FADED)
+    val press = { if (enabled && !selected) onClick() }
     Column(
         Modifier.weight(1f).heightIn(min = Sizes.bottomBar)
             .focusRing(focused, RectangleShape, scheme.focusDark)
             .drawBehind { if (selected) drawRect(scheme.gold, Offset.Zero, Size(size.width, Sizes.tabRule.toPx())) }
-            .selectable(selected, presses, indication = null, role = Role.Tab) { if (enabled && !selected) onClick() }
-            .semantics { if (!enabled) disabled() },
+            .selectable(selected, presses, indication = null, role = Role.Tab, onClick = press)
+            // Read by its label alone, as the bar's buttons are, so a place is found by the same name on every width.
+            .clearAndSetSemantics {
+                contentDescription = label
+                role = Role.Tab
+                this.selected = selected
+                if (!enabled) disabled()
+                onClick { press(); true }
+            },
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

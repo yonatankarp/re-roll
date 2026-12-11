@@ -6,11 +6,39 @@ The classes of `com.yonatankarp.reroll.ui.frame`, in `reroll-adapters/input/ui-c
 
 ```mermaid
 classDiagram
-    class `BarDrawer` {
+    class `BarIntents` {
+        <<interface>>
+        +camp()* Unit
+        +close()* Unit
+        +restart()* Unit
+        +save()* Unit
+        +toggleJournal()* Unit
+        +toggleMenu()* Unit
+        +toggleMore()* Unit
+        +toggleParty()* Unit
+        +undo()* Unit
+    }
+    class `GameBar` {
+        <<data>>
+        +back() Unit
+        +intents: BarIntents
+        +making: Boolean
+        +onLeave: Function0#lt;Unit#gt;
+        +open: GameBar.Opened?
+        +party: Boolean
+        +player: Sheet?
+        +rests: Boolean
+        +shown: Boolean
+        +underWay: Boolean
+        +undoable: Boolean
+    }
+    class `GameBar.Opened` {
         <<enum>>
-        About
-        Sound
-        Settings
+        Camp
+        Party
+        Journal
+        Menu
+        More
     }
     class `Notice` {
         <<data>>
@@ -113,4 +141,6 @@ classDiagram
     `Route` <|.. `Route.Saves`
     `Route` <|.. `Route.Setup`
     `Route` <|.. `Route.Shelf`
+    `GameBar` *-- `GameBar.Opened` : open
+    `GameBar` --> `BarIntents` : intents
 ```

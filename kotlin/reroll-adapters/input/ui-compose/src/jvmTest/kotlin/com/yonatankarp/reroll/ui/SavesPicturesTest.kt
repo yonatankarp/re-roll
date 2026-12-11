@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.yonatankarp.reroll.application.port.input.save.ListedSave
 import com.yonatankarp.reroll.application.port.input.save.SaveCard
@@ -18,8 +19,9 @@ import com.yonatankarp.reroll.ui.fixtures.DELETE
 import com.yonatankarp.reroll.ui.fixtures.LOAD_A_GAME
 import com.yonatankarp.reroll.ui.fixtures.LOAD_THIS_GAME
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
-import com.yonatankarp.reroll.ui.fixtures.RESTART
+import com.yonatankarp.reroll.ui.fixtures.MORE
 import com.yonatankarp.reroll.ui.fixtures.SAVE
+import com.yonatankarp.reroll.ui.fixtures.SAVE_THE_GAME
 import com.yonatankarp.reroll.ui.fixtures.THE_LIGHTHOUSE
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
@@ -31,6 +33,8 @@ import com.yonatankarp.reroll.ui.fixtures.cardOf
 import com.yonatankarp.reroll.ui.fixtures.coversDrawn
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.pressOnTheBar
+import com.yonatankarp.reroll.ui.fixtures.restartByTheMenu
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.fixtures.window
 import com.yonatankarp.reroll.ui.frame.TextSize
@@ -201,7 +205,7 @@ class SavesPicturesTest {
         val expected = "play-saved-desktop"
 
         // When
-        onAllNodesWithText(SAVE).onFirst().performClick()
+        pressOnTheBar(SAVE_THE_GAME)
         waitUntil { shows("Saved") }
         val actual = window()
 
@@ -217,7 +221,8 @@ class SavesPicturesTest {
         val expected = "play-saved-phone"
 
         // When
-        onAllNodesWithText(SAVE).onFirst().performClick()
+        pressOnTheBar(MORE)
+        onNodeWithText(SAVE).performClick()
         waitUntil { shows("Saved") }
         val actual = window()
 
@@ -233,7 +238,7 @@ class SavesPicturesTest {
         val expected = "play-restart-desktop"
 
         // When
-        onAllNodesWithText(RESTART).onFirst().performClick()
+        restartByTheMenu()
         waitUntil { shows("Start this adventure again") }
         val actual = window()
 

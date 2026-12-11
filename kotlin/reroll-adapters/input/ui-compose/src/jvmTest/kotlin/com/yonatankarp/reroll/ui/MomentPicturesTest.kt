@@ -6,6 +6,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -129,7 +130,7 @@ class MomentPicturesTest {
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
         waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText(BEGIN).performClick()
-        waitUntil { onAllNodesWithText(JOURNAL).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil { onAllNodesWithContentDescription(JOURNAL).fetchSemanticsNodes().isNotEmpty() }
         there()
         pointerAway()
 

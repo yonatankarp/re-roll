@@ -6,20 +6,20 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.yonatankarp.reroll.ui.fixtures.ABOUT
+import androidx.compose.ui.test.requestFocus
 import com.yonatankarp.reroll.ui.fixtures.BACK
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.JOURNAL
 import com.yonatankarp.reroll.ui.fixtures.LARGER
+import com.yonatankarp.reroll.ui.fixtures.MENU
 import com.yonatankarp.reroll.ui.fixtures.OMENS
 import com.yonatankarp.reroll.ui.fixtures.PACE
 import com.yonatankarp.reroll.ui.fixtures.PARTY
-import com.yonatankarp.reroll.ui.fixtures.RESTART
-import com.yonatankarp.reroll.ui.fixtures.SAVE
-import com.yonatankarp.reroll.ui.fixtures.SMALLER
-import com.yonatankarp.reroll.ui.fixtures.SOUND
+import com.yonatankarp.reroll.ui.fixtures.REST
+import com.yonatankarp.reroll.ui.fixtures.SAVE_THE_GAME
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
 import com.yonatankarp.reroll.ui.fixtures.TURNING_HOME
@@ -27,6 +27,7 @@ import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.focusedLabel
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.openTheMenu
 import com.yonatankarp.reroll.ui.fixtures.pressByKeyboard
 import com.yonatankarp.reroll.ui.fixtures.settled
 import com.yonatankarp.reroll.ui.fixtures.stepBackByKeyboard
@@ -40,11 +41,11 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class FocusTest {
     @Test
-    fun `the keyboard's first step lands on the step down even at the book's own size`() = inADesktopWindow {
+    fun `on the shelf the keyboard's first step lands on the bar's menu`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         settled()
-        val expected = listOf(SMALLER)
+        val expected = listOf(MENU)
 
         // When
         stepByKeyboard()
@@ -59,8 +60,8 @@ class FocusTest {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         settled()
-        stepByKeyboard()
-        stepByKeyboard()
+        openTheMenu()
+        onNodeWithText(LARGER).requestFocus()
         val expected = listOf(LARGER)
 
         // When
@@ -76,12 +77,12 @@ class FocusTest {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         settled()
-        val atRest = onNodeWithText(SMALLER).captureToImage().toPixelMap().buffer
+        val atRest = onNodeWithContentDescription(MENU).captureToImage().toPixelMap().buffer
         val expected = false
 
         // When
         stepByKeyboard()
-        val focused = onNodeWithText(SMALLER).captureToImage().toPixelMap().buffer
+        val focused = onNodeWithContentDescription(MENU).captureToImage().toPixelMap().buffer
         val actual = focused.contentEquals(atRest)
 
         // Then
@@ -89,12 +90,12 @@ class FocusTest {
     }
 
     @Test
-    fun `on the setup the keyboard steps through the bar then each option then back and begin`() = inADesktopWindow {
+    fun `on the setup the keyboard steps through the bar's menu then each option then back and begin`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(PACE, OMENS)) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
         waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
-        val expected = listOf(SMALLER, LARGER, SOUND, ABOUT, "Slow, 1", "Steady, 2", "Swift, 3", "None, 4", "Some, 5", BACK, BEGIN)
+        val expected = listOf(MENU, "Slow, 1", "Steady, 2", "Swift, 3", "None, 4", "Some, 5", BACK, BEGIN)
 
         // When
         val actual = expected.map {
@@ -107,14 +108,14 @@ class FocusTest {
     }
 
     @Test
-    fun `on the game screen the keyboard steps from the page to the party journal save and restart then each choice`() = inADesktopWindow {
+    fun `on the game screen the keyboard steps from the page to each choice, then the bar's vitals, rest, party, journal, save and menu`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
         waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText(BEGIN).performClick()
         waitUntil { onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
-        val expected = listOf(PARTY, JOURNAL, SAVE, RESTART, "1, Take the hill path", "2, $TURNING_HOME, $ENDS_HERE")
+        val expected = listOf("1, Take the hill path", "2, $TURNING_HOME, $ENDS_HERE", ASHS_VITALS, REST, PARTY, JOURNAL, SAVE_THE_GAME, MENU)
 
         // When
         val actual = expected.map {
@@ -143,7 +144,7 @@ class FocusTest {
     }
 
     @Test
-    fun `on the game screen the keyboard's step back from the party lands on the bar, never on the page`() = inADesktopWindow {
+    fun `on the game screen the keyboard's step back from the first choice lands on the bar's menu, never on the page`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
@@ -151,7 +152,7 @@ class FocusTest {
         onNodeWithText(BEGIN).performClick()
         waitUntil { onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
         stepByKeyboard()
-        val expected = listOf(ABOUT)
+        val expected = listOf(MENU)
 
         // When
         stepBackByKeyboard()
@@ -180,8 +181,11 @@ class FocusTest {
     }
 
     private companion object {
-        /** The steps from nothing focused to the shelf's first card: the bar's four buttons, then the card. */
-        const val STEPS_TO_THE_FIRST_CARD = 5
+        /** Ash's vitals on the bar as read out: her name, then each figure her sheet keeps in view by its label. */
+        const val ASHS_VITALS = "Ash, Hit points 9 of 12, Armour class 16"
+
+        /** The steps from nothing focused to the shelf's first card: the bar's Menu, then the card. */
+        const val STEPS_TO_THE_FIRST_CARD = 2
 
         /** The steps up from the book's own text size to the largest. */
         const val LARGEST_STEP = 4

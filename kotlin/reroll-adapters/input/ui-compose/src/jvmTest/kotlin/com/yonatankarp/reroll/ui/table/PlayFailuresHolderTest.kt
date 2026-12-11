@@ -1,9 +1,12 @@
 package com.yonatankarp.reroll.ui.table
 
+import com.yonatankarp.reroll.application.port.input.save.SaveName
+import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.ui.fixtures.BROKEN
 import com.yonatankarp.reroll.ui.fixtures.BrokenAnswers
 import com.yonatankarp.reroll.ui.fixtures.BrokenLoads
 import com.yonatankarp.reroll.ui.fixtures.BrokenStarts
+import com.yonatankarp.reroll.ui.fixtures.HeldWorker
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.UP_THE_HILL
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
@@ -12,25 +15,21 @@ import com.yonatankarp.reroll.ui.fixtures.theRuns
 import com.yonatankarp.reroll.ui.frame.CANT_LOAD
 import com.yonatankarp.reroll.ui.frame.CANT_OPEN
 import com.yonatankarp.reroll.ui.frame.Notice
-import com.yonatankarp.reroll.application.port.input.save.SaveName
-import com.yonatankarp.reroll.kernel.plugin.PluginId
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 // What the game screen shows while the game works, and when a use case throws past what it tells.
 class PlayFailuresHolderTest {
     private val table = TestScope()
     private val worker = StandardTestDispatcher(table.testScheduler)
 
-    // A worker on a clock of its own, so the game is kept at work while the screen's time runs on.
-    private val slowClock = TestCoroutineScheduler()
-    private val slowWorker = StandardTestDispatcher(slowClock)
+    // A worker that holds the start, so the game is kept at work while the screen's time runs on.
+    private val slowWorker = HeldWorker()
 
     private fun aStartOnTheOldRoad() =
         PlayHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(), table, slowWorker)
@@ -74,7 +73,7 @@ class PlayFailuresHolderTest {
         val expected = false to Page.of(aWalkOnTheOldRoad())
 
         // When
-        slowClock.advanceUntilIdle()
+        slowWorker.letGo()
         table.advanceUntilIdle()
         val actual = holder.screen.value.busy to holder.screen.value.page
 

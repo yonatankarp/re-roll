@@ -66,7 +66,7 @@ fun TopBar(width: WidthClass, game: GameBar?, menuOpen: Boolean, onMenu: () -> U
 @Composable
 private fun GameButtons(game: GameBar) {
     val open = game.open
-    BarButton(Glyph.Rest, if (game.rests) "Rest" else "Rest, none now", game.intents::camp, open = open == GameBar.Opened.Camp, enabled = game.shown, dimmed = !game.rests)
+    BarButton(Glyph.Rest, "Rest", game.intents::camp, open = open == GameBar.Opened.Camp, enabled = game.shown, unoffered = NONE_NOW.takeUnless { game.rests })
     BarButton(Glyph.Party, "Party", game.intents::toggleParty, open = open == GameBar.Opened.Party, enabled = game.party)
     BarButton(Glyph.Journal, "Journal", game.intents::toggleJournal, open = open == GameBar.Opened.Journal, enabled = game.shown)
     BarButton(Glyph.Save, "Save the game", game.intents::save, enabled = game.underWay)
@@ -106,6 +106,9 @@ private fun Modifier.leather(stitched: Boolean): Modifier {
         drawRect(scheme.gold, Offset(0f, size.height - line), Size(size.width, line))
     }
 }
+
+/** What Rest says of itself where the scene offers no rest. */
+internal const val NONE_NOW = "none now"
 
 /** How far in from the window's sides the bar's content stands on a desktop: in line with the pages' outer edges. */
 private val BAR_INSET = Sizes.bookSide + Sizes.cover

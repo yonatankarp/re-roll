@@ -6,10 +6,10 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.CANNOT_BE_PLAYED
 import com.yonatankarp.reroll.ui.fixtures.DETAILS
-import com.yonatankarp.reroll.ui.fixtures.LARGER
 import com.yonatankarp.reroll.ui.fixtures.PARTY
 import com.yonatankarp.reroll.ui.fixtures.PLAY_AGAIN
 import com.yonatankarp.reroll.ui.fixtures.PlatformBack
@@ -24,7 +24,9 @@ import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.assertPicture
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.inATabletWindow
+import com.yonatankarp.reroll.ui.fixtures.largerBy
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.pressOnTheBar
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.fixtures.window
 import com.yonatankarp.reroll.ui.table.PAINTING
@@ -113,7 +115,7 @@ class PlayPicturesTest {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         intoTheFight()
-        onNodeWithText("Run for it", substring = true).performClick()
+        onNodeWithText("Run for it", substring = true).performScrollTo().performClick()
         waitUntil { onAllNodesWithText("held fast", substring = true).fetchSemanticsNodes().isNotEmpty() }
         val expected = "play-fight-desktop"
 
@@ -146,7 +148,7 @@ class PlayPicturesTest {
         val expected = "play-road-phone-largest-text"
 
         // When
-        repeat(LARGEST_STEP) { onNodeWithText(LARGER).performClick() }
+        largerBy(LARGEST_STEP)
         val actual = window()
 
         // Then
@@ -206,7 +208,7 @@ class PlayPicturesTest {
         val expected = "play-party-desktop"
 
         // When
-        onNodeWithText(PARTY).performClick()
+        pressOnTheBar(PARTY)
         val actual = window()
 
         // Then
@@ -221,7 +223,7 @@ class PlayPicturesTest {
         val expected = "play-party-phone"
 
         // When
-        onNodeWithText(PARTY).performClick()
+        pressOnTheBar(PARTY)
         val actual = window()
 
         // Then

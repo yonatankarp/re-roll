@@ -47,7 +47,7 @@ internal fun MenuItems(
 @Composable
 internal fun MoreItems(game: GameBar) {
     Row {
-        BookButton("Rest", game.intents::camp, description = if (game.rests) "Rest" else "Rest, none now", glyph = Glyph.Rest)
+        BookButton("Rest", game.intents::camp, description = if (game.rests) "Rest" else "Rest, $NONE_NOW", glyph = Glyph.Rest)
         BookButton("Save", game.intents::save, enabled = game.underWay, description = "Save the game", glyph = Glyph.Save)
     }
 }

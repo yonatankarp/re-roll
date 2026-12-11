@@ -24,7 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.navigationevent.NavigationEventInfo
@@ -59,7 +59,7 @@ fun Drawer(
     NavigationBackHandler(state = rememberNavigationEventState(NavigationEventInfo.None), onBackCompleted = onClose)
     val shortcuts = LocalShortcuts.current
     val panel: @Composable (Modifier) -> Unit = { padding ->
-        Column(modifier.onPreviewKeyEvent(shortcuts).semantics { paneTitle = title }.then(padding), verticalArrangement = Arrangement.spacedBy(Sizes.apart)) {
+        Column(modifier.onKeyEvent(shortcuts).semantics { paneTitle = title }.then(padding), verticalArrangement = Arrangement.spacedBy(Sizes.apart)) {
             Header(title, onClose)
             head()
             Column(Modifier.weight(1f, fill = false).verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(Sizes.apart), content = content)

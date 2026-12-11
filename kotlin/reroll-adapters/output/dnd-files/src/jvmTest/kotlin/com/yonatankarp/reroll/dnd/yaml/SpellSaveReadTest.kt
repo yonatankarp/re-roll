@@ -10,36 +10,19 @@ import kotlin.test.assertEquals
 // A save against the spell save DC plays with its damage or the condition it gives; what a failure leaves besides and who saves otherwise are told and left off; anything else is told and the spell does not play.
 class SpellSaveReadTest {
     @Test
-    fun `a save against a set dc is told`() {
+    fun `each part of a save the rules do not play is told`() {
         // Given
-        val expected = listOf(NotPlayedYet("activation.resolution.dc", "dc")) to null
+        val rows = mapOf(
+            "a save against a set dc is told" to ("cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: dex, dc: { base: 13 }, damage: [{ amount: { dice: 1d8 }, type: radiant }] }" to (listOf(NotPlayedYet("activation.resolution.dc", "dc")) to null)),
+            "half the damage on a success is told" to ("cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }], onSuccessDamage: half }" to (listOf(NotPlayedYet("activation.resolution.onSuccessDamage", "half")) to null)),
+            "something a success does besides is told and the spell does not play" to ("cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }], onSuccessDamage: none, onSuccess: [{ kind: modifier }] }" to (listOf(NotPlayedYet("activation.resolution.onSuccess", "onSuccess")) to null)),
+            "a save with advantage is told" to ("cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }], advantage: true }" to (listOf(NotPlayedYet("activation.resolution.advantage", "advantage")) to null)),
+            "a save of two damages is told at its damage" to ("cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }, { amount: { dice: 1d4 }, type: fire }] }" to (listOf(NotPlayedYet("activation.resolution.damage", "damage")) to null)),
+        )
+        val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = aSpellCast("cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: dex, dc: { base: 13 }, damage: [{ amount: { dice: 1d8 }, type: radiant }] }").let { it.notPlayed.drop(2) to it.spell }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `half the damage on a success is told`() {
-        // Given
-        val expected = listOf(NotPlayedYet("activation.resolution.onSuccessDamage", "half")) to null
-
-        // When
-        val actual = aSpellCast("cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }], onSuccessDamage: half }").let { it.notPlayed.drop(2) to it.spell }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `something a success does besides is told and the spell does not play`() {
-        // Given
-        val expected = listOf(NotPlayedYet("activation.resolution.onSuccess", "onSuccess")) to null
-
-        // When
-        val actual = aSpellCast("cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }], onSuccessDamage: none, onSuccess: [{ kind: modifier }] }").let { it.notPlayed.drop(2) to it.spell }
+        val actual = rows.mapValues { (_, row) -> aSpellCast(row.first).let { it.notPlayed.drop(2) to it.spell } }
 
         // Then
         assertEquals(expected, actual)
@@ -94,36 +77,22 @@ class SpellSaveReadTest {
     }
 
     @Test
-    fun `a save with advantage is told`() {
+    fun `each condition, duration and failure of a save the rules do not play is told`() {
         // Given
-        val expected = listOf(NotPlayedYet("activation.resolution.advantage", "advantage")) to null
+        val rows = mapOf(
+            "a damaging save held with concentration is told at the spell's duration" to ("level: 1, duration: { concentration: true, minutes: 1 }, activation: { cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }] } }" to (listOf(NotPlayedYet("duration", "duration")) to null)),
+            "a condition no one can shake a creature out of is told" to ("level: 1, duration: { concentration: true, minutes: 1 }, activation: { cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: wis, dc: { add: [{ kind: spellSaveDc }] }, onFail: [{ kind: applyCondition, condition: incapacitated, duration: { concentration: true, minutes: 1 }, repeatSave: true, endsOnDamage: true, secondFailure: { condition: unconscious, duration: { concentration: true, minutes: 1 }, endsOnDamage: true } }] } }" to (listOf(NotPlayedYet("activation.resolution.onFail.0", "applyCondition")) to null)),
+            "a condition that lasts minutes whatever its caster does is told at its duration" to ("level: 1, duration: { concentration: true, minutes: 1 }, activation: { cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: wis, dc: { add: [{ kind: spellSaveDc }] }, onFail: [{ kind: applyCondition, condition: incapacitated, duration: { minutes: 1 }, repeatSave: true, shake: true, endsOnDamage: true, secondFailure: { condition: unconscious, duration: { concentration: true, minutes: 1 }, endsOnDamage: true } }] } }" to (listOf(NotPlayedYet("activation.resolution.onFail.0.duration", "duration")) to null)),
+            "a second failure's condition that damage does not end is told" to ("level: 1, duration: { concentration: true, minutes: 1 }, activation: { cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: wis, dc: { add: [{ kind: spellSaveDc }] }, onFail: [{ kind: applyCondition, condition: incapacitated, duration: { concentration: true, minutes: 1 }, repeatSave: true, shake: true, endsOnDamage: true, secondFailure: { condition: unconscious, duration: { concentration: true, minutes: 1 } } }] } }" to (listOf(NotPlayedYet("activation.resolution.onFail.0.secondFailure", "secondFailure")) to null)),
+            "a save giving two conditions each worse on a second failure is told at its failure" to ("level: 1, duration: { concentration: true, minutes: 1 }, activation: { cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: wis, dc: { add: [{ kind: spellSaveDc }] }, onFail: [{ kind: applyCondition, condition: incapacitated, duration: { concentration: true, minutes: 1 }, repeatSave: true, shake: true, endsOnDamage: true, secondFailure: { condition: unconscious, duration: { concentration: true, minutes: 1 }, endsOnDamage: true } }, { kind: applyCondition, condition: incapacitated, duration: { concentration: true, minutes: 1 }, repeatSave: true, shake: true, endsOnDamage: true, secondFailure: { condition: unconscious, duration: { concentration: true, minutes: 1 }, endsOnDamage: true } }] } }" to (listOf(NotPlayedYet("activation.resolution.onFail", "onFail")) to null)),
+            "a save that deals and gives nothing is told at its failure" to ("level: 1, duration: { concentration: true, minutes: 1 }, activation: { cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: wis, dc: { add: [{ kind: spellSaveDc }] }, onFail: [] } }" to (listOf(NotPlayedYet("activation.resolution.onFail", "onFail")) to null)),
+            "a condition of a spell not held with concentration is told at the spell's duration" to ("level: 1, duration: instantaneous, activation: { cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: wis, dc: { add: [{ kind: spellSaveDc }] }, onFail: [{ kind: applyCondition, condition: incapacitated, duration: { concentration: true, minutes: 1 }, repeatSave: true, shake: true, endsOnDamage: true, secondFailure: { condition: unconscious, duration: { concentration: true, minutes: 1 }, endsOnDamage: true } }] } }" to (listOf(NotPlayedYet("duration", "duration")) to null)),
+            "concentration for part of a minute is told" to ("level: 1, duration: { concentration: true, minutes: 0.6 }, activation: { cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: wis, dc: { add: [{ kind: spellSaveDc }] }, onFail: [{ kind: applyCondition, condition: incapacitated, duration: { concentration: true, minutes: 1 }, repeatSave: true, shake: true, endsOnDamage: true, secondFailure: { condition: unconscious, duration: { concentration: true, minutes: 1 }, endsOnDamage: true } }] } }" to (listOf(NotPlayedYet("duration.minutes", "minutes")) to null)),
+        )
+        val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = aSpellCast("cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }], advantage: true }").let { it.notPlayed.drop(2) to it.spell }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a save of two damages is told at its damage`() {
-        // Given
-        val expected = listOf(NotPlayedYet("activation.resolution.damage", "damage")) to null
-
-        // When
-        val actual = aSpellCast("cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }, { amount: { dice: 1d4 }, type: fire }] }").let { it.notPlayed.drop(2) to it.spell }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a damaging save held with concentration is told at the spell's duration`() {
-        // Given
-        val expected = listOf(NotPlayedYet("duration", "duration")) to null
-
-        // When
-        val actual = aSpellWith("level: 1, duration: { concentration: true, minutes: 1 }, activation: { cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }] } }").let { it.notPlayed.drop(2) to it.spell }
+        val actual = rows.mapValues { (_, row) -> aSpellWith(row.first).let { it.notPlayed.drop(2) to it.spell } }
 
         // Then
         assertEquals(expected, actual)
@@ -138,90 +107,6 @@ class SpellSaveReadTest {
 
         // When
         val actual = aSpellWith("level: 1, duration: { concentration: true, minutes: 1 }, activation: { cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: wis, dc: { add: [{ kind: spellSaveDc }] }, onFail: [{ kind: applyCondition, condition: incapacitated, duration: { concentration: true, minutes: 1 }, repeatSave: true, shake: true, endsOnDamage: true, secondFailure: { condition: unconscious, duration: { concentration: true, minutes: 1 }, endsOnDamage: true } }] } }").spell?.let { seen(it).resolves[3] }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a condition no one can shake a creature out of is told`() {
-        // Given
-        val expected = listOf(NotPlayedYet("activation.resolution.onFail.0", "applyCondition")) to null
-
-        // When
-        val actual = aSpellWith("level: 1, duration: { concentration: true, minutes: 1 }, activation: { cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: wis, dc: { add: [{ kind: spellSaveDc }] }, onFail: [{ kind: applyCondition, condition: incapacitated, duration: { concentration: true, minutes: 1 }, repeatSave: true, endsOnDamage: true, secondFailure: { condition: unconscious, duration: { concentration: true, minutes: 1 }, endsOnDamage: true } }] } }").let { it.notPlayed.drop(2) to it.spell }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a condition that lasts minutes whatever its caster does is told at its duration`() {
-        // Given
-        val expected = listOf(NotPlayedYet("activation.resolution.onFail.0.duration", "duration")) to null
-
-        // When
-        val actual = aSpellWith("level: 1, duration: { concentration: true, minutes: 1 }, activation: { cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: wis, dc: { add: [{ kind: spellSaveDc }] }, onFail: [{ kind: applyCondition, condition: incapacitated, duration: { minutes: 1 }, repeatSave: true, shake: true, endsOnDamage: true, secondFailure: { condition: unconscious, duration: { concentration: true, minutes: 1 }, endsOnDamage: true } }] } }").let { it.notPlayed.drop(2) to it.spell }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a second failure's condition that damage does not end is told`() {
-        // Given
-        val expected = listOf(NotPlayedYet("activation.resolution.onFail.0.secondFailure", "secondFailure")) to null
-
-        // When
-        val actual = aSpellWith("level: 1, duration: { concentration: true, minutes: 1 }, activation: { cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: wis, dc: { add: [{ kind: spellSaveDc }] }, onFail: [{ kind: applyCondition, condition: incapacitated, duration: { concentration: true, minutes: 1 }, repeatSave: true, shake: true, endsOnDamage: true, secondFailure: { condition: unconscious, duration: { concentration: true, minutes: 1 } } }] } }").let { it.notPlayed.drop(2) to it.spell }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a save giving two conditions each worse on a second failure is told at its failure`() {
-        // Given
-        val expected = listOf(NotPlayedYet("activation.resolution.onFail", "onFail")) to null
-
-        // When
-        val actual = aSpellWith("level: 1, duration: { concentration: true, minutes: 1 }, activation: { cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: wis, dc: { add: [{ kind: spellSaveDc }] }, onFail: [{ kind: applyCondition, condition: incapacitated, duration: { concentration: true, minutes: 1 }, repeatSave: true, shake: true, endsOnDamage: true, secondFailure: { condition: unconscious, duration: { concentration: true, minutes: 1 }, endsOnDamage: true } }, { kind: applyCondition, condition: incapacitated, duration: { concentration: true, minutes: 1 }, repeatSave: true, shake: true, endsOnDamage: true, secondFailure: { condition: unconscious, duration: { concentration: true, minutes: 1 }, endsOnDamage: true } }] } }").let { it.notPlayed.drop(2) to it.spell }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a save that deals and gives nothing is told at its failure`() {
-        // Given
-        val expected = listOf(NotPlayedYet("activation.resolution.onFail", "onFail")) to null
-
-        // When
-        val actual = aSpellWith("level: 1, duration: { concentration: true, minutes: 1 }, activation: { cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: wis, dc: { add: [{ kind: spellSaveDc }] }, onFail: [] } }").let { it.notPlayed.drop(2) to it.spell }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a condition of a spell not held with concentration is told at the spell's duration`() {
-        // Given
-        val expected = listOf(NotPlayedYet("duration", "duration")) to null
-
-        // When
-        val actual = aSpellWith("level: 1, duration: instantaneous, activation: { cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: wis, dc: { add: [{ kind: spellSaveDc }] }, onFail: [{ kind: applyCondition, condition: incapacitated, duration: { concentration: true, minutes: 1 }, repeatSave: true, shake: true, endsOnDamage: true, secondFailure: { condition: unconscious, duration: { concentration: true, minutes: 1 }, endsOnDamage: true } }] } }").let { it.notPlayed.drop(2) to it.spell }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `concentration for part of a minute is told`() {
-        // Given
-        val expected = listOf(NotPlayedYet("duration.minutes", "minutes")) to null
-
-        // When
-        val actual = aSpellWith("level: 1, duration: { concentration: true, minutes: 0.6 }, activation: { cost: [action, slot], targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: save, ability: wis, dc: { add: [{ kind: spellSaveDc }] }, onFail: [{ kind: applyCondition, condition: incapacitated, duration: { concentration: true, minutes: 1 }, repeatSave: true, shake: true, endsOnDamage: true, secondFailure: { condition: unconscious, duration: { concentration: true, minutes: 1 }, endsOnDamage: true } }] } }").let { it.notPlayed.drop(2) to it.spell }
 
         // Then
         assertEquals(expected, actual)

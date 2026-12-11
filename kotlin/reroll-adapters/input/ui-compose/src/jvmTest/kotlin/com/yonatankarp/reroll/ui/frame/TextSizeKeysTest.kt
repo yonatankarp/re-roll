@@ -16,13 +16,15 @@ import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.height
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.CHOOSE_AN_ADVENTURE
-import com.yonatankarp.reroll.ui.fixtures.LARGER
+import com.yonatankarp.reroll.ui.fixtures.CLOSE
 import com.yonatankarp.reroll.ui.fixtures.SMALLER
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
 import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.largerBy
+import com.yonatankarp.reroll.ui.fixtures.openTheMenu
 import com.yonatankarp.reroll.ui.fixtures.settled
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import kotlin.test.Test
@@ -134,12 +136,14 @@ class TextSizeKeysTest {
         return choiceHeight()
     }
 
-    /** How tall the first choice stands a step larger, as the bar's A+ sets it; A− puts the text back after. */
+    /** How tall the first choice stands a step larger, as the Menu's A+ sets it; A− puts the text back after. */
     private fun ComposeUiTest.largerHeight(): Float {
-        onNodeWithText(LARGER).performClick()
+        largerBy(1)
         settled()
         val height = choiceHeight()
+        openTheMenu()
         onNodeWithText(SMALLER).performClick()
+        onNodeWithText(CLOSE).performClick()
         settled()
         return height
     }

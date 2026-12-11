@@ -4,13 +4,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
-import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.ui.audio.Accompanist
+import com.yonatankarp.reroll.ui.frame.GameBar
 import com.yonatankarp.reroll.ui.frame.LocalWidthClass
 import com.yonatankarp.reroll.ui.frame.holderScope
 import kotlin.coroutines.CoroutineContext
@@ -20,11 +22,11 @@ import kotlin.time.Clock
  * A run of [adventure], begun as [opening] says, as the frame shows it: its holder over [cases], heard through
  * [accompanist] where the game is heard, the player's saves
  * named by the time [clock] says, its work done on [worker], drawn at the frame's width class, sending up the way back to the menu ([onMenu]).
- * The platform's back (a gesture, the Back button, Esc on desktop) asks first while the story goes on and where it
- * stands is not kept in a save: Keep playing is the answer to prefer. The window's title names the adventure and the
+ * The platform's back (a gesture, the Back button, Esc on desktop), like the Menu's Back to the menu, asks first while the
+ * story goes on and where it stands is not kept in a save: Keep playing is the answer to prefer. The window's title names the adventure and the
  * scene the story stands in ([onTitle]), and names none again once the run is left. Whether leaving now would lose
  * where the story stands, while it goes on and is not kept, is sent up too ([onUnkept]), and false once it is left; and
- * the player's sheet, the party's first, for the top bar's figures ([onPlayer]), and none once the run is left.
+ * the game's bar, what the frame's bar shows of the run and sends to its holder ([onBar]), and none once the run is left.
  */
 @Composable
 fun PlayRoute(
@@ -36,7 +38,7 @@ fun PlayRoute(
     worker: CoroutineContext,
     onTitle: (String?) -> Unit,
     onUnkept: (Boolean) -> Unit,
-    onPlayer: (Sheet?) -> Unit = {},
+    onBar: (GameBar?) -> Unit = {},
     onMenu: () -> Unit,
 ) {
     val scope = holderScope()
@@ -47,20 +49,20 @@ fun PlayRoute(
         onTitle(title)
         onDispose { onTitle(null) }
     }
-    val unkept = screen.underWay && !screen.kept
+    val unkept = screen.unkept
     DisposableEffect(unkept) {
         onUnkept(unkept)
         onDispose { onUnkept(false) }
     }
-    val player = screen.page?.party?.firstOrNull()
-    DisposableEffect(player) {
-        onPlayer(player)
-        onDispose { onPlayer(null) }
+    // The platform's back and the Menu's Back to the menu leave alike: asked first only while leaving would lose the run.
+    // Kept while it does the same, so the bar it is handed to stays the same bar.
+    val menu by rememberUpdatedState(onMenu)
+    val leave = remember(unkept) { { if (unkept) holder.leave() else menu() } }
+    val bar = screen.bar(holder, leave)
+    DisposableEffect(bar) {
+        onBar(bar)
+        onDispose { onBar(null) }
     }
-    NavigationBackHandler(
-        state = rememberNavigationEventState(NavigationEventInfo.None),
-        isBackEnabled = unkept,
-        onBackCompleted = holder::leave,
-    )
+    NavigationBackHandler(state = rememberNavigationEventState(NavigationEventInfo.None), onBackCompleted = leave)
     Play(screen, LocalWidthClass.current, holder, onMenu)
 }

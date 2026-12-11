@@ -6,17 +6,19 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -55,9 +57,9 @@ import com.yonatankarp.reroll.ui.frame.NoticeLine
 import com.yonatankarp.reroll.ui.frame.NumberKeys
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.frame.holdsTheKeyboard
+import com.yonatankarp.reroll.ui.look.Book
 import com.yonatankarp.reroll.ui.look.BookButton
 import com.yonatankarp.reroll.ui.look.ButtonLook
-import com.yonatankarp.reroll.ui.look.Book
 import com.yonatankarp.reroll.ui.look.Display
 import com.yonatankarp.reroll.ui.look.Divider
 import com.yonatankarp.reroll.ui.look.Glyph
@@ -78,13 +80,12 @@ import com.yonatankarp.reroll.ui.sheet.SheetDrawer
  * first. A moment of the rule system's, such as treasure found, is drawn above the choices, and a merchant's stall or
  * a level's choice in their place, whose wares and picks are pressed, not numbered, each taken as its choice; a level
  * pick's details open in a drawer, with a button to choose it. Once the story has ended, its words, then Play again
- * and the way back to the menu ([onMenu]). The party's sheets open in a drawer, when there are any, by their button or
- * Ctrl+I (⌘I on a Mac), and the journal in another, by its button or Ctrl+J (⌘J), each put away again by its own
- * button or keys and the other's keys opening it in its place; on a tablet or desktop a drawer opens below the title's
- * row, whose buttons stay in view and pressable. While the story goes on the run is saved by Save or Ctrl+S (⌘S on a Mac), what came of it, or of
- * an autosave that failed, said under the title, and started again by Restart, asked first, the question saying
- * whether the run stays in the saves; the questions of leaving and of starting again are asked over the page when the
- * screen has them open. A step of making a hero is drawn in place of the choices, the hero being made on the
+ * and the way back to the menu ([onMenu]). The bar's buttons and keys open the party's sheets and the journal in
+ * drawers, and the camp in a letter, its rests numbered; what came of a save, of an autosave that failed, of a choice
+ * taken back or of an answer that failed is said under the title, and the questions of leaving and of starting again
+ * are asked over the page when the screen has them open. While the game works on an answer for more than a moment the
+ * page says so, and a run that could not be begun or taken up says why, with Try again and the way back to the menu.
+ * A step of making a hero is drawn in place of the choices, the hero being made on the
  * left page of a desktop, and a pick's details in a drawer. What the player does is sent up to [intents], which decides
  * what is taken.
  * The page takes the keyboard's focus as each page is shown, so the number keys work without a click, and takes no
@@ -109,35 +110,17 @@ fun Play(
     // its putting away, starts the keys afresh.
     val numbers = remember(screen.open) { NumberKeys() }
     val keys = Modifier.onPreviewKeyEvent { event ->
-        if (event.savesTheRun()) {
-            intents.save()
-            return@onPreviewKeyEvent true
-        }
-        if (event.togglesTheJournal()) {
-            intents.toggleJournal()
-            return@onPreviewKeyEvent true
-        }
-        if (event.togglesTheSheets()) {
-            intents.toggleParty()
-            return@onPreviewKeyEvent true
-        }
         val choice = numbers.picked(event)?.let { page?.numbered?.getOrNull(it - 1) }
         choice?.let(pick)
         choice != null
     }
-    // Where the heading's row ends below the top of the screen, so a drawer on a tablet or desktop opens under it and
-    // leaves the page's buttons to be pressed while it is open.
-    var screenTop by remember { mutableFloatStateOf(0f) }
-    var headingBottom by remember { mutableFloatStateOf(0f) }
-    val underTheHeading = with(LocalDensity.current) { (headingBottom - screenTop).coerceAtLeast(0f).toDp() }
-    val heading = Modifier.onGloballyPositioned { headingBottom = it.positionInRoot().y + it.size.height }
     val leafContent: @Composable ColumnScope.() -> Unit = {
-        Leaf(screen, page, width, Modifier.turnedBy(turn), heading, pick, give, intents, onMenu)
+        Leaf(screen, page, width, Modifier.turnedBy(turn), pick, give, intents, onMenu)
     }
     // The page takes the keyboard back as a drawer, which may have taken it, is put away.
     Box(
-        Modifier.fillMaxSize().onGloballyPositioned { screenTop = it.positionInRoot().y }.then(keys)
-            .holdsTheKeyboard(leaf to (screen.open == PlayScreen.Open.Journal || screen.open == PlayScreen.Open.Party)),
+        Modifier.fillMaxSize().then(keys)
+            .holdsTheKeyboard(leaf to screen.open.drawsADrawer),
         contentAlignment = Alignment.TopCenter,
     ) {
         when (width) {
@@ -172,14 +155,13 @@ fun Play(
         }
     }
     when (val open = screen.open) {
-        null -> Unit
+        // The bar's Menu and the phone's More are the frame's to draw.
+        null, PlayScreen.Open.Menu, PlayScreen.Open.More -> Unit
+        PlayScreen.Open.Camp -> if (page != null) Camp(page.rests, intents::takeRest, intents::close)
         PlayScreen.Open.Party -> if (page != null) {
-            SheetDrawer(
-                page.party, screen.sheet, width, underTheHeading, intents::showSheet, intents::giveAnswer, intents::close,
-                Modifier.onPreviewKeyEvent { event -> drawerKeys(event, intents) },
-            )
+            SheetDrawer(page.party, screen.sheet, width, intents::showSheet, intents::giveAnswer, intents::close)
         }
-        PlayScreen.Open.Journal -> if (page != null) JournalDrawer(screen, page, width, underTheHeading, intents)
+        PlayScreen.Open.Journal -> if (page != null) JournalDrawer(screen, page, width, intents)
         PlayScreen.Open.Leaving -> Confirmation(
             "Leave this adventure? Where it stands isn't saved, so it can't be taken up again from here.",
             keep = "Keep playing", leave = "Leave the adventure", onKeep = intents::close, onLeave = onMenu,
@@ -193,9 +175,9 @@ fun Play(
             keep = "Keep playing", leave = "Start again", onKeep = intents::close, onLeave = intents::startAgain,
         )
         is PlayScreen.Open.Details -> when (page?.levelUp) {
-            null -> ChoiceDetails(open.choice, width, underTheHeading, onClose = intents::close)
+            null -> ChoiceDetails(open.choice, width, onClose = intents::close)
             // A pick's details can be opened on a page still coming in, so its Choose waits for the page as a press on it does.
-            else -> PickDetails(open.choice, width, underTheHeading, onPick = { option -> page.choiceOf(option)?.let(pick) }, onClose = intents::close)
+            else -> PickDetails(open.choice, width, onPick = { option -> page.choiceOf(option)?.let(pick) }, onClose = intents::close)
         }
         is PlayScreen.Open.EndingEarly -> Confirmation(
             "End the adventure here? “${open.choice.label}” ends this adventure. Other choices carry the story on.",
@@ -205,10 +187,15 @@ fun Play(
 }
 
 /**
- * The page the story is read on: the adventure's title with the page's buttons beside it, in a row [heading] is laid on,
- * or under it on a phone, wrapping there when they do not fit on one line, what came of the last save, the lines told,
- * then, kept in view below them, the refusal of the last answer and the choices, or how the story ended, these coming
- * in as [turning] has them; in place of the choices, a step of making a hero, its presses given to [onPick].
+ * The page the story is read on, from the top down.
+ *
+ * - The heading: on a desktop or tablet, the adventure's title as a running head, then the page's own; on a phone,
+ *   the page's title.
+ * - What came of the last save, choice taken back or answer that failed, then the game at work, if it is.
+ * - The lines told.
+ * - Kept in view below them: the refusal of the last answer, then the choices or how the story ended. These come in as
+ *   [turning] has them.
+ * - In place of the choices, a step of making a hero. Its presses go to [onPick].
  */
 @Composable
 private fun ColumnScope.Leaf(
@@ -216,43 +203,23 @@ private fun ColumnScope.Leaf(
     page: Page?,
     width: WidthClass,
     turning: Modifier,
-    heading: Modifier,
     onChoose: (ChoiceGroup.Choice) -> Unit,
     onPick: (Option.Id) -> Unit,
     intents: PlayIntents,
     onMenu: () -> Unit,
 ) {
-    val buttons: @Composable () -> Unit = {
-        if (page != null && page.party.isNotEmpty()) BookButton(PARTY, intents::toggleParty, description = "The party's sheets")
-        if (page != null) BookButton("Journal", intents::toggleJournal, description = "Journal: the story so far and the leads found")
-        if (screen.underWay) {
-            BookButton("Save", intents::save, description = "Save the game")
-            BookButton("Restart", intents::restart, description = "Start the adventure again")
-        }
-    }
-    // On a desktop or a tablet the adventure's title runs at the head of the page, as a book's does, beside the page's
-    // buttons, and under them the page's own title: the scene's while the story goes on, the ending's once it has
-    // ended, over a fleuron on a desktop. A phone, short of room, heads its page with the page's title alone, or the
-    // adventure's where the page has none, its buttons under it.
+    // On a desktop or a tablet the adventure's title runs at the head of the page, as a book's does, and under it the
+    // page's own title: the scene's while the story goes on, the ending's once it has ended, over a fleuron on a
+    // desktop. A phone, short of room, heads its page with the page's title alone, or the adventure's where the page
+    // has none.
     val phone = width == WidthClass.Phone
     val closing = page?.closing
     val title = closing?.title ?: page?.title
     val told = if (closing != null) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier
     when (width) {
-        // At the largest text a phone's four buttons wrap rather than break their words.
-        WidthClass.Phone -> {
-            Display(title ?: screen.adventure.title, phone, told)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalArrangement = Arrangement.spacedBy(Sizes.near)) { buttons() }
-        }
+        WidthClass.Phone -> Display(title ?: screen.adventure.title, phone, told)
         WidthClass.Tablet, WidthClass.Desktop -> {
-            Row(
-                Modifier.fillMaxWidth().then(heading),
-                horizontalArrangement = Arrangement.spacedBy(Sizes.near),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                RunningHead(screen.adventure.title, Modifier.weight(1f))
-                buttons()
-            }
+            RunningHead(screen.adventure.title)
             title?.let {
                 Column {
                     Display(it, phone, told)
@@ -267,12 +234,18 @@ private fun ColumnScope.Leaf(
         PlayScreen.Note.Saved -> SaveNote("Saved")
         is PlayScreen.Note.NotSaved -> NoticeLine(Notice(NOT_SAVED, listOf(note.why)))
         is PlayScreen.Note.AutosaveFailed -> NoticeLine(Notice(AUTOSAVE_FAILED, listOf(note.why)))
+        PlayScreen.Note.Undone -> SaveNote(UNDONE)
+        is PlayScreen.Note.Failed -> NoticeLine(Notice(DID_NOT_WORK, listOf(note.why)))
     }
+    if (screen.busy) Busy(if (screen.run == PlayScreen.Run.Opening) OPENING else ONE_MOMENT)
     when (val run = screen.run) {
         PlayScreen.Run.Opening -> Unit
         is PlayScreen.Run.Refused -> {
             NoticeLine(run.notice)
-            BookButton("Back to the menu", onMenu)
+            Row(horizontalArrangement = Arrangement.spacedBy(Sizes.margin)) {
+                BookButton(TRY_AGAIN, intents::playAgain, look = ButtonLook.Filled)
+                BookButton("Back to the menu", onMenu)
+            }
         }
         is PlayScreen.Run.Playing -> if (page != null) {
             StoryAndChoices(
@@ -398,7 +371,16 @@ private fun PartyRow(party: List<Sheet>, modifier: Modifier = Modifier) {
 private val PlayScreen.Open?.details: Creation.Choice?
     get() = when (this) {
         is PlayScreen.Open.Details -> choice
-        null, PlayScreen.Open.Party, PlayScreen.Open.Journal, PlayScreen.Open.Leaving, PlayScreen.Open.Restarting, is PlayScreen.Open.EndingEarly -> null
+        null, PlayScreen.Open.Party, PlayScreen.Open.Journal, PlayScreen.Open.Leaving, PlayScreen.Open.Restarting, is PlayScreen.Open.EndingEarly,
+        PlayScreen.Open.Camp, PlayScreen.Open.Menu, PlayScreen.Open.More,
+        -> null
+    }
+
+/** Whether this is a drawer, which may take the keyboard and gives it back to the page as it is put away. */
+private val PlayScreen.Open?.drawsADrawer: Boolean
+    get() = when (this) {
+        PlayScreen.Open.Party, PlayScreen.Open.Journal, PlayScreen.Open.Menu, PlayScreen.Open.More -> true
+        null, PlayScreen.Open.Leaving, PlayScreen.Open.Restarting, PlayScreen.Open.Camp, is PlayScreen.Open.Details, is PlayScreen.Open.EndingEarly -> false
     }
 
 /** How tall the painting across the top of one page is at this width. */
@@ -411,32 +393,32 @@ private val WidthClass.banner: Dp
 /** The most of the page the choices take before they scroll, leaving the rest to the scene. */
 private const val CHOICES_SHARE = 0.6f
 
-/** Whether this is Ctrl+S, or ⌘S on a Mac, pressed: the keys that save the run. */
-internal fun KeyEvent.savesTheRun(): Boolean = type == KeyEventType.KeyDown && key == Key.S && (isCtrlPressed || isMetaPressed)
-
-/** Whether this is Ctrl+J, or ⌘J on a Mac, pressed: the keys that open the journal or put it away. */
-internal fun KeyEvent.togglesTheJournal(): Boolean = type == KeyEventType.KeyDown && key == Key.J && (isCtrlPressed || isMetaPressed)
-
-/** Whether this is Ctrl+I, or ⌘I on a Mac, pressed: the keys that open the party's sheets or put them away. */
-internal fun KeyEvent.togglesTheSheets(): Boolean = type == KeyEventType.KeyDown && key == Key.I && (isCtrlPressed || isMetaPressed)
-
-// The party's drawer holds the keyboard once a control in it is pressed, so the page's keys for the drawers and saving
-// are read there too.
-private fun drawerKeys(event: KeyEvent, intents: PlayIntents): Boolean {
-    when {
-        event.togglesTheSheets() -> intents.toggleParty()
-        event.togglesTheJournal() -> intents.toggleJournal()
-        event.savesTheRun() -> intents.save()
-        else -> return false
-    }
-    return true
-}
-
 /** What the player is told of a save of theirs that failed; what the store said is under the notice's details. */
 internal const val NOT_SAVED = "Not saved."
 
 /** What the player is told of an autosave that failed; what the store said is under the notice's details. */
 internal const val AUTOSAVE_FAILED = "Autosave failed."
+
+/** What the player is told of the last choice taken back. */
+internal const val UNDONE = "Your last choice is undone."
+
+/** What the player is told of an answer the game failed on; what went wrong is under the notice's details. */
+internal const val DID_NOT_WORK = "That didn't work. Try again; Details says what went wrong."
+
+/** What a run that could not be begun or taken up offers first. */
+internal const val TRY_AGAIN = "Try again"
+
+/** What the page says while the run is opened for more than a moment. */
+internal const val OPENING = "Opening the book…"
+
+/** What the page says while the game works on an answer for more than a moment. */
+internal const val ONE_MOMENT = "One moment…"
+
+/** That the game is at work, told when the reader is next free. */
+@Composable
+private fun Busy(said: String) {
+    Text(said, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.titleSmall, color = Palette.label)
+}
 
 /** What came of the player's save, told when the reader is next free: a check, then the words. */
 @Composable

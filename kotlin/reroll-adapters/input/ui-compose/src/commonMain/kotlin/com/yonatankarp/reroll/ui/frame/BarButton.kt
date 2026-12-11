@@ -30,7 +30,8 @@ import com.yonatankarp.reroll.ui.look.focusRing
 /**
  * A button of the bar: a disc sunk into the leather with its [glyph], a fingertip across, read out as [description],
  * and a gilt disc while what it opens is [open]. One not [enabled] is faded, read out as unavailable and does nothing,
- * but keeps its place and the keyboard's focus; one [dimmed] is faded as if it were, and still pressed, to say why.
+ * but keeps its place and the keyboard's focus; one with nothing to offer now ([unoffered], read out after its
+ * name) is faded as if it were, and still pressed, to say why.
  */
 @Composable
 fun BarButton(
@@ -40,7 +41,7 @@ fun BarButton(
     modifier: Modifier = Modifier,
     open: Boolean = false,
     enabled: Boolean = true,
-    dimmed: Boolean = false,
+    unoffered: String? = null,
 ) {
     val presses = remember { MutableInteractionSource() }
     val pressed by presses.collectIsPressedAsState()
@@ -51,7 +52,7 @@ fun BarButton(
         (pressed || focused) && enabled -> scheme.leather
         else -> scheme.leatherDeep
     }
-    val faded = if (enabled && !dimmed) 1f else FADED
+    val faded = if (enabled && unoffered == null) 1f else FADED
     Box(
         modifier.focusRing(focused, CircleShape, scheme.focusDark)
             .size(Sizes.fingertip)
@@ -61,7 +62,7 @@ fun BarButton(
             .clearAndSetSemantics {
                 contentDescription = description
                 role = Role.Button
-                if (open) stateDescription = OPEN
+                (if (open) OPEN else unoffered)?.let { stateDescription = it }
                 if (!enabled) disabled()
                 onClick { if (enabled) onClick(); enabled }
             },

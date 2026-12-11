@@ -43,12 +43,15 @@ classDiagram
         +offered: List#lt;Sheet.Answer#gt;
         +offers(choice: ChoiceGroup.Choice) Boolean
         +party: List#lt;Sheet#gt;
+        +rests: List#lt;ChoiceGroup.Choice#gt;
         +rolls: List#lt;List#lt;Roll#gt;#gt;
         +shop: Shop?
         +story: List#lt;Line#gt;
         +title: String?
+        +undoable: Boolean
     }
     class `PlayHolder` {
+        +camp() Unit
         +choose(choice: ChoiceGroup.Choice) Unit
         +close() Unit
         +endHere() Unit
@@ -66,29 +69,30 @@ classDiagram
         +showTab(tab: PlayScreen.JournalTab) Unit
         +showWares(tab: ShopTab) Unit
         +startAgain() Unit
+        +takeRest(rest: ChoiceGroup.Choice) Unit
         +toggleJournal() Unit
+        +toggleMenu() Unit
+        +toggleMore() Unit
         +toggleParty() Unit
+        +undo() Unit
     }
     class `PlayIntents` {
         <<interface>>
         +choose(choice: ChoiceGroup.Choice)* Unit
-        +close()* Unit
         +endHere()* Unit
         +giveAnswer(answer: Sheet.Answer)* Unit
         +playAgain()* Unit
-        +restart()* Unit
-        +save()* Unit
         +showSheet(actor: ActorId)* Unit
         +showTab(tab: PlayScreen.JournalTab)* Unit
         +showWares(tab: ShopTab)* Unit
         +startAgain()* Unit
-        +toggleJournal()* Unit
-        +toggleParty()* Unit
+        +takeRest(rest: ChoiceGroup.Choice)* Unit
     }
     class `PlayScreen` {
         <<data>>
         +adventure: AdventureCard
         +asking: Boolean
+        +busy: Boolean
         +isNew(clue: Lead.Clue) Boolean
         +kept: Boolean
         +leadsSeen: Int
@@ -102,7 +106,9 @@ classDiagram
         +run: PlayScreen.Run
         +sheet: ActorId?
         +tab: PlayScreen.JournalTab
+        +takes(option: Option.Id) Boolean
         +underWay: Boolean
+        +unkept: Boolean
         +wares: ShopTab
     }
     class `PlayScreen.JournalTab` {
@@ -119,6 +125,10 @@ classDiagram
         <<data>>
         +why: String
     }
+    class `PlayScreen.Note.Failed` {
+        <<data>>
+        +why: String
+    }
     class `PlayScreen.Note.NotSaved` {
         <<data>>
         +why: String
@@ -126,8 +136,14 @@ classDiagram
     class `PlayScreen.Note.Saved` {
         <<data object>>
     }
+    class `PlayScreen.Note.Undone` {
+        <<data object>>
+    }
     class `PlayScreen.Open` {
         <<sealed interface>>
+    }
+    class `PlayScreen.Open.Camp` {
+        <<data object>>
     }
     class `PlayScreen.Open.Details` {
         <<data>>
@@ -141,6 +157,12 @@ classDiagram
         <<data object>>
     }
     class `PlayScreen.Open.Leaving` {
+        <<data object>>
+    }
+    class `PlayScreen.Open.Menu` {
+        <<data object>>
+    }
+    class `PlayScreen.Open.More` {
         <<data object>>
     }
     class `PlayScreen.Open.Party` {
@@ -172,18 +194,25 @@ classDiagram
         +restartRun: RestartRun
         +saveRun: SaveRun
         +startRun: StartRun
+        +undoAnswer: UndoAnswer
     }
+    `BarIntents` <|.. `PlayIntents`
     `CreationIntents` <|.. `PlayIntents`
     `Opening` <|.. `Opening.Load`
     `Opening` <|.. `Opening.New`
     `PlayIntents` <|.. `PlayHolder`
     `PlayScreen.Note` <|.. `PlayScreen.Note.AutosaveFailed`
+    `PlayScreen.Note` <|.. `PlayScreen.Note.Failed`
     `PlayScreen.Note` <|.. `PlayScreen.Note.NotSaved`
     `PlayScreen.Note` <|.. `PlayScreen.Note.Saved`
+    `PlayScreen.Note` <|.. `PlayScreen.Note.Undone`
+    `PlayScreen.Open` <|.. `PlayScreen.Open.Camp`
     `PlayScreen.Open` <|.. `PlayScreen.Open.Details`
     `PlayScreen.Open` <|.. `PlayScreen.Open.EndingEarly`
     `PlayScreen.Open` <|.. `PlayScreen.Open.Journal`
     `PlayScreen.Open` <|.. `PlayScreen.Open.Leaving`
+    `PlayScreen.Open` <|.. `PlayScreen.Open.Menu`
+    `PlayScreen.Open` <|.. `PlayScreen.Open.More`
     `PlayScreen.Open` <|.. `PlayScreen.Open.Party`
     `PlayScreen.Open` <|.. `PlayScreen.Open.Restarting`
     `PlayScreen.Run` <|.. `PlayScreen.Run.Opening`

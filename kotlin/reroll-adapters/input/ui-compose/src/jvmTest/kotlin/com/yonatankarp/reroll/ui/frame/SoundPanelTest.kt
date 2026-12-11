@@ -9,15 +9,15 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import com.yonatankarp.reroll.ui.audio.SoundSettings
-import com.yonatankarp.reroll.ui.fixtures.LARGER
 import com.yonatankarp.reroll.ui.fixtures.MUSIC
 import com.yonatankarp.reroll.ui.fixtures.NARRATION
-import com.yonatankarp.reroll.ui.fixtures.SOUND
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.VOLUME
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.largerBy
+import com.yonatankarp.reroll.ui.fixtures.openTheMenu
 import com.yonatankarp.reroll.ui.fixtures.settled
 import com.yonatankarp.reroll.ui.preferences.Preferences
 import kotlin.test.Test
@@ -36,7 +36,7 @@ class SoundPanelTest {
         settled()
 
         // When
-        onNodeWithText(SOUND).performClick()
+        openTheMenu()
         settled()
         val actual = onNodeWithText(NARRATION)
 
@@ -49,7 +49,7 @@ class SoundPanelTest {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), preferences = reading, onPreferences = { sent += it }) }
         settled()
-        onNodeWithText(SOUND).performClick()
+        openTheMenu()
         settled()
         val expected = listOf(reading.copy(sound = reading.sound.copy(music = false)))
 
@@ -67,7 +67,7 @@ class SoundPanelTest {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), preferences = reading, onPreferences = { sent += it }) }
         settled()
-        onNodeWithText(SOUND).performClick()
+        openTheMenu()
         settled()
         val expected = listOf(reading.copy(sound = reading.sound.copy(volume = QUIET / WHOLE)))
 
@@ -85,7 +85,7 @@ class SoundPanelTest {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), preferences = reading) }
         settled()
-        onNodeWithText(SOUND).performClick()
+        openTheMenu()
         settled()
         val expected = QUIET
 
@@ -106,8 +106,7 @@ class SoundPanelTest {
         val expected = listOf(reading.copy(textSize = TextSize.Large))
 
         // When
-        onNodeWithText(LARGER).performClick()
-        settled()
+        largerBy(1)
         val actual = sent
 
         // Then

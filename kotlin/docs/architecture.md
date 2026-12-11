@@ -1479,8 +1479,8 @@ story.frame -> kernel.actor, kernel.check, kernel.decision, kernel.dice, kernel.
 story.party -> kernel.actor, kernel.dice
 story.scene -> kernel.check, kernel.content, kernel.dice, kernel.encounter, kernel.system
 story.state -> kernel.check, kernel.encounter, kernel.event, story.scene
-ui -> application.port.input.content, application.port.input.save, application.port.input.shown, ui.audio, ui.frame,
-      ui.look, ui.preferences, ui.saves, ui.shelf, ui.table, ui.update
+ui -> application.port.input.content, application.port.input.save, ui.audio, ui.frame, ui.look, ui.preferences, ui.saves,
+      ui.shelf, ui.table, ui.update
 ui.audio -> application.port.input.play, application.port.input.sound, story.state, ui.look
 ui.creation -> application.port.input.shown, kernel.decision, ui.frame, ui.look
 ui.frame -> application.port.input.content, application.port.input.picture, application.port.input.save,
