@@ -12,7 +12,7 @@ class PlayWordsTest {
         val typed = listOf("1", "try the cellar door", "quit")
         val expected = Written(
             listOf(
-                "Seed bot-0. Type a number or label, or: act <ids…>, save <name>, saves, load <name>, delete <name>, restart [seed], json, quit.",
+                "Seed bot-0. Type a number or label, or: act <ids…>, save [name], saves, load <name>, delete <name>, restart [seed], json, quit.",
                 "",
                 "Choose your character.",
                 "  1. Human Cleric",

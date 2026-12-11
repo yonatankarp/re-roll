@@ -12104,8 +12104,8 @@ the corpus runner in tests.
   so the corpus checks it over every recorded command. The black box's own writer of a save's sort key is replaced by
   `KeptSave.json()`. The module joins the architecture check's encodings (kotlinx-serialization-json).
 - `PlayCommandLine`, the command line, over `ListAdventures` and a black box: `<adventure> [--seed=<seed>]
-  [--difficulty=<option>] [--saves=<folder>] [--script=<file>|-]`; with no adventure it lists the adventures and how
-  it is called. Every player action goes through the black box, so through decisions and events.
+  [--difficulty=<option>] [--saves=<folder>] [--script=<file>|-]`, or `<adventure> --load=<name>` to take up a save,
+  a run's autosave by `<seed>-autosave`; with no adventure it lists the adventures and how it is called. Every player action goes through the black box, so through decisions and events.
 - `reroll-app/headless`'s `play` wires it over the D&D adventures as `dndBot` does (`contentRoots`, `RE_ROLL_ROOTS`,
   `rootsOutside`), saves in `saves` under `--saves` (the working folder when none), a seed of eight random
   hexadecimal digits when none is named: `./gradlew -q --console=plain :reroll-app:headless:play --args="…"`.
@@ -12131,16 +12131,24 @@ Deliberate differences:
 |---|---|---|
 | `version` 2 and the old shell's screen (`title`, each choice's `n`, `where`, `group`, `detail`, `sheet`; `lines`, `card`, `combat`, `warnings`, `problems`) | `version` `"blackbox/1"` and the contract's screen (section 1.3 of `blackbox.md`), without `card` and `combat` | The goldens hold the contract, which the recorder mapped the old screen into; one screen for both the runner and an agent. The black box's screen holds no card or turn order yet (the gate's) |
 | `result` for every command: the choice taken, a save's path, a load's or delete's save | `result` only for a listing (the contract's saves) and a restart (`{"seed"}`) | Paths and times are the old format's and nondeterministic (section 1.4); the choice taken repeats the command |
-| `load` and `delete` by a number in the list or a path; `--load=<n\|path>` at the start | by the save's name in this adventure; `--load` refused (exit 2), saying to start and then load | The black box loads a save of the adventure it plays, by name, as the contract does |
+| `load` and `delete` by a number in the list or a path; `--load=<n\|path>` at the start, no adventure named | by the save's name in this adventure, an autosave as `<seed>-autosave` (the seed the opening line or the words' first line gives); `<adventure> --load=<name>` at the start, its opening line `{"load": name}`, a save not there exit 1 at step 0; the words' listing is not numbered, so no number is mistaken for a name | The black box loads a save of the adventure it plays, by name, as the contract does. It loads only within a run, so `--load` first starts one on a random seed, never the seed named, whose autosave would be written over; that run keeps an autosave of its own, which counts among the five runs' autosaves kept (a shortcut in the code) |
 | errors in the old shell's words (a schema failure as the validator's JSON dump) | a refusal in plain words ("There is no choice 9 on screen", "\"x\" isn't one of the choices on screen"); a command not read says what is wrong with it | Only the shape is the wire format; the words were never compared |
-| text mode: group headings (`Campfire:`, `Character sheet:`); `save` with no name saves under the time; a save written as its path | no headings (the screen holds no groups); `save` needs a name; "Saved as <name>." and the listing by name, kind, adventure and steps | The screen is the contract's; the time is the old format's file name |
+| text mode: group headings (`Campfire:`, `Character sheet:`); `save` with no name saves under the time; a save written as its path | no headings (the screen holds no groups); `save` with no name saves under the time, as before (a script's `save` needs a name, as before); "Saved as <name>." and the listing by name, kind, adventure and steps, an autosave as "(autosave)" | The screen is the contract's, which names no autosave |
 | unknown options ignored | refused, exit 2 | A name written wrong never plays as something else |
 
-Where the D&D cases still differ, the D&D rules and view do, not the command line: a step of making a hero offers
-its hidden options (the old one showed only "Begin the adventure"), a turn's prompt names the actor's id
-("player's turn"), a sheet's cast actions are not offered between scenes, and `smart-normal-bot-0` meets no death save
-at its step 13, so its script stops there. They are the D&D track's, as the corpus runner's comparison up to the step
-each case waits at already says.
+Where the D&D cases still differ, the command line does not, and none of it is compared by the corpus runner's D&D
+parts (log, small print, party, death), so each is held here:
+
+- A step of making a hero (`dnd5.5e:build:player:sheet`) lists every option the decision offers, where the old
+  screen showed only "Begin the adventure": the black box's screen numbers every option of the decision, those the
+  view draws on the hero's sheet too, since a pick by place counts in that order. The black box's, not the rules';
+  filtering them needs the numbering to follow, so it waits on the gate's screen.
+- A turn's prompt names the actor's id ("Round 1: player's turn (8 HP).", recorded "Corin Vale's turn"). The words are
+  the rules plugin's (`DndSystem`'s turn decision), pinned by `AttackTurnTest` and `MovingTurnTest`: the D&D track's,
+  held for it.
+- The hero's ritual cast between scenes (`cast:player:spell:…`) is not offered: camp casting, D43 in `dnd-slices.md`.
+- `goblin-ambush` `smart-normal-bot-0` meets no death save at its step 13, so its script stops there. It follows from
+  the log differing at its step 6 (Favored Enemy, pinned in `DndBlackBoxPartsTest`): the dice go otherwise after.
 
 ### Tests
 
@@ -12153,3 +12161,7 @@ each case waits at already says.
   the contract's (a kind of line written otherwise fails it).
 - `PlayWordsTest`: in words, a hero picked by number and a door by its label, the text as the old game wrote it but
   for the headings.
+- `PlayArgumentsTest` (validator's round): an unknown option refused, exit 2; a run that cannot start written at step
+  0 with no screen, exit 1; a script file that is not a list refused at step 1; a ready hero picked by the words the
+  view draws it in; a save taken up by `--load` showing the screen it was kept at, and one not there starting
+  nothing, exit 1; a save kept in words with no name named by the time.

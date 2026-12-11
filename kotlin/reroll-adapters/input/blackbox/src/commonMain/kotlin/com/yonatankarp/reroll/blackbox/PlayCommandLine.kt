@@ -8,12 +8,14 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 /** The version each line of a script's output is written under: the black-box contract its screens follow. */
 private const val VERSION = "blackbox/1"
 
 /** The options the command line takes, each written `--<name>=<value>`. */
-private val OPTIONS = listOf("seed", "difficulty", "saves", "script")
+private val OPTIONS = listOf("seed", "difficulty", "saves", "script", "load")
 
 /** Screens written out for a reader, one field a line. */
 private val pretty = Json { prettyPrint = true }
@@ -22,10 +24,11 @@ private val pretty = Json { prettyPrint = true }
  * The game played with no window, `<adventure> [--seed=<seed>] [--difficulty=<option>] [--saves=<folder>]
  * [--script=<file>|-]`, through the [BlackBox] that [blackBox] gives over the saves folder named, or its own when none
  * is. With no adventure it lists those [listAdventures] lists and how it is called. A run starts from the seed named,
- * or one [randomSeed] gives when none is.
+ * or one [randomSeed] gives when none is; `--load=<name>` takes up the adventure's save of that name instead, a
+ * run's autosave by `<seed>-autosave`. A save left unnamed in words is named by the time [now] gives.
  *
  * Without `--script` it is played in words: each line a number or label naming a choice on screen, or `act <ids…>`,
- * `save <name>`, `saves`, `load <name>`, `delete <name>`, `restart [seed]`, `json` for the screen as JSON, or `quit`.
+ * `save [name]` (the time when none), `saves`, `load <name>`, `delete <name>`, `restart [seed]`, `json` for the screen as JSON, or `quit`.
  * With it, the commands are JSON, a list of them in the file [readScript] reads or one a line from the input under
  * `-`, and each command's screen is written as one JSON line: the contract's version, the step, the command as
  * written, a listing's saves or a restart's seed as its result, and the screen; or, for a command refused or not read,
@@ -36,6 +39,7 @@ class PlayCommandLine(
     private val blackBox: (saves: String?) -> BlackBox,
     private val randomSeed: () -> String,
     private val readScript: (path: String) -> String,
+    private val now: () -> Instant = { Clock.System.now() },
 ) {
     /**
      * Plays as [args] ask, reading the player's lines from [input], writing what the game shows to [write] as it
@@ -46,23 +50,33 @@ class PlayCommandLine(
         val (flags, words) = args.partition { it.startsWith("--") }
         val written = flags.associate { it.substringBefore('=').removePrefix("--") to it.substringAfter('=', "") }
         (flags.firstOrNull { '=' !in it || it.substringBefore('=').removePrefix("--") !in OPTIONS })?.let { flag ->
-            err(if (flag.startsWith("--load")) "--load is not played: start the adventure, then load the save by its name" else "Unknown option $flag")
+            err("Unknown option $flag")
             return 2
         }
         val adventure = words.firstOrNull()
         if (adventure == null) {
             listAdventures().forEach { write("${it.id}  ${it.title}\n") }
             write("Usage: play <adventure> [--seed=<seed>] [--difficulty=<option>] [--saves=<folder>] [--script=<file>|-]\n")
+            write("       play <adventure> --load=<name> [--saves=<folder>] [--script=<file>|-]\n")
             return 0
         }
         val seed = written["seed"]?.ifEmpty { null } ?: randomSeed()
         val settings = written["difficulty"]?.ifEmpty { null }?.let { mapOf("difficulty" to it) }.orEmpty()
         val start = linkedMapOf<String, JsonElement>("adventure" to JsonPrimitive(adventure), "seed" to JsonPrimitive(seed))
         if (settings.isNotEmpty()) start["settings"] = JsonObject(settings.mapValues { (_, option) -> JsonPrimitive(option) })
-        val opening = JsonObject(mapOf("start" to JsonObject(start)))
+        val resume = written["load"]
+        val opening = if (resume == null) JsonObject(mapOf("start" to JsonObject(start))) else JsonObject(mapOf("load" to JsonPrimitive(resume)))
         val box = blackBox(written["saves"])
         val id = PluginId.parse(adventure)
-        val started = if (id == null) Played.Stopped("Not a plugin id: $adventure") else box.play(Command.Start(id, seed, settings))
+        // A save is taken up from a run of its adventure, started on a seed of its own so no autosave it may be is written over.
+        // shortcut: that run keeps an autosave of its own, which counts among those kept; load without a run if one ever can be.
+        val started = if (id == null) {
+            Played.Stopped("Not a plugin id: $adventure")
+        } else {
+            box.play(Command.Start(id, if (resume == null) seed else randomSeed(), settings)).let { first ->
+                if (resume == null || first !is Played.Shown) first else box.play(Command.Load(resume)).refusedAsStopped(Command.Load(resume))
+            }
+        }
         val script = written["script"]
         val screen = when (started) {
             is Played.Shown -> started.screen
@@ -71,7 +85,7 @@ class PlayCommandLine(
                 return 1
             }
         }
-        return if (script == null) words(box, seed, screen, input, write) else Script(box, screen, write).play(opening, script, input)
+        return if (script == null) words(box, seed, resume, screen, input, write) else Script(box, screen, write).play(opening, script, input)
     }
 
     /** A script being played: its steps written one a line, the last screen shown, and whether a command failed. */
@@ -140,9 +154,9 @@ class PlayCommandLine(
         }
     }
 
-    private fun words(box: BlackBox, seed: String, screen: Screen, input: Sequence<String>, write: (String) -> Unit): Int {
+    private fun words(box: BlackBox, seed: String, resume: String?, screen: Screen, input: Sequence<String>, write: (String) -> Unit): Int {
         var now = screen
-        write("Seed $seed. Type a number or label, or: act <ids…>, save <name>, saves, load <name>, delete <name>, restart [seed], json, quit.\n")
+        write("${if (resume == null) "Seed $seed" else "Loaded $resume"}. Type a number or label, or: act <ids…>, save [name], saves, load <name>, delete <name>, restart [seed], json, quit.\n")
         write("${now.text()}\n> ")
         for (line in input) {
             val text = line.trim()
@@ -176,7 +190,7 @@ class PlayCommandLine(
         val name = rest.joinToString(" ")
         return when (parts.first().lowercase()) {
             "act" -> Command.Act(rest)
-            "save" -> Command.Save(name.also { require(it.isNotEmpty()) { "Save under a name: save <name>" } })
+            "save" -> Command.Save(name.ifEmpty { now().toString().replace(Regex("[:.]"), "-") })
             "saves" -> Command.ListSaves
             "load" -> Command.Load(name.also { require(it.isNotEmpty()) { "Load a save by its name: load <name>" } })
             "delete" -> Command.Delete(name.also { require(it.isNotEmpty()) { "Delete a save by its name: delete <name>" } })
@@ -210,11 +224,15 @@ private fun Played.Shown.result(command: Command): JsonElement? = when (command)
 private fun Played.Shown.told(command: Command): String = when (command) {
     is Command.Save -> "Saved as ${command.name}."
     is Command.Delete -> "Deleted."
-    Command.ListSaves -> saves.orEmpty().withIndex().joinToString("\n") { (index, save) ->
-        "  ${index + 1}. ${save.name ?: "(autosave)"}  (${save.adventure}, ${save.steps} steps${if (save.ended) ", ended" else ""})"
+    Command.ListSaves -> saves.orEmpty().joinToString("\n") { save ->
+        "  ${save.name ?: "(autosave)"}  (${save.adventure}, ${save.steps} steps${if (save.ended) ", ended" else ""})"
     }.ifEmpty { "No saves." }
     is Command.Start, is Command.Choose, is Command.Act, is Command.Load, is Command.Restart -> screen.text()
 }
+
+/** This, but a refusal stopping it: a save taken up at the start that is not there starts nothing. */
+private fun Played.refusedAsStopped(command: Command): Played =
+    if (this is Played.Shown && refused != null) Played.Stopped(refused.said(command)) else this
 
 /** Why the game would not take [command], in words. */
 private fun Refusal.said(command: Command): String {

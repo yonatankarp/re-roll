@@ -7,6 +7,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import java.nio.file.Files
+import java.nio.file.Path
 import kotlin.io.path.readText
 
 /** What the play command wrote, all of it, and the exit code it gave. */
@@ -16,12 +17,11 @@ internal data class Written(val text: String, val code: Int) {
 }
 
 /**
- * The play command over the shipped D&D adventures alone, run with [args] and a fresh folder of saves, the player
- * typing [typed] one line after another.
+ * The play command over the shipped D&D adventures alone, run with [args] and the folder of [saves], a fresh one unless
+ * named, the player typing [typed] one line after another.
  */
-internal fun playShipped(args: List<String>, typed: List<String>): Written {
+internal fun playShipped(args: List<String>, typed: List<String>, saves: Path = Files.createTempDirectory("saves")): Written {
     val out = StringBuilder()
-    val saves = Files.createTempDirectory("saves")
     val code = play(repository, "plugins", args + "--saves=$saves", typed.asSequence(), { out.append(it) }, { out.append("error: $it\n") })
     return Written(out.toString(), code)
 }
