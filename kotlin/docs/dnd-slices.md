@@ -4405,7 +4405,9 @@ the engine half (`engine-slices.md` section 54); oracle scripts `oracle-s8.ts`, 
   never offered, `TYPED = TextAnswer("Name", 40)`), the sheet decision's `text = TextAnswer("Change", 300)`,
   `MakeHero.answered` reading a typed name and turning any other typed text into `Look(at)` (the sheet unchanged), and
   `CharacterClass.heroName`. The view (`DndView`): `Names.of` reads `Actor.name` first (a pregen's hero, then a
-  build's suggestion, then the id, for saves made before names were kept); the greeting reads `CharacterChosen.name`;
+  build's pregen, for saves made before names were kept), then, for a hero of a class with no hero's name, which is
+  chosen under no name since the rules hold no content's words, its species and class ("Elf Artificer", as the old
+  `heroName` fell back to; validator round, `NamelessHeroTest`), then the id; the greeting reads `CharacterChosen.name`;
   `HeroSheets` gives the hero card's title, the review's Name and `Creation.name` on the name part; `WaysIn` labels a
   ready hero by `heroName`. `DndEntry.hero` and `ContentWords.hero` are gone, their one reader moved to `Pregen.hero`.
 - Deliberate difference: typed `scores:` and `pick:` lists are not parsed. The sheet here offers every change as an

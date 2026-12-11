@@ -235,7 +235,7 @@ private fun Rulebook.asking(sheet: Sheet): Made {
 
 /**
  * The player's character as the sheet makes it, with its starting gear and tools, at its maximum Hit Points, under the
- * name typed, else the one its class suggests.
+ * name typed, else the one its class suggests, else under none, to be called by its species and class.
  */
 fun Rulebook.made(sheet: Sheet): DndEvent.CharacterChosen {
     val build = built(sheet.base, sheet.species, sheet.background, sheet.increase, sheet.characterClass, sheet.answers)

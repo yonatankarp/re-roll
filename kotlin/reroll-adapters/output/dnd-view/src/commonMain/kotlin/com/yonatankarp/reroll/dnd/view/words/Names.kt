@@ -16,8 +16,8 @@ internal class Names(private val rulebook: Rulebook, private val words: ContentW
     /**
      * What [id] is called at [state]: a monster by its stat block's name, numbered when more than one of it is in the
      * run, in the order they joined; a character by the name it goes by, or, in a save from before names were kept, by
-     * the hero of the pregen it was chosen as or, from before that was kept, of the pregen its build is; anyone else by
-     * its id.
+     * the hero of the pregen it was chosen as or, from before that was kept, of the pregen its build is; a character
+     * that goes by no name, of a class with no hero's name, by its species and class; anyone else by its id.
      */
     fun of(id: ActorId, state: DndState): String {
         val actor = state.actors[id] ?: return id.value
@@ -26,7 +26,7 @@ internal class Names(private val rulebook: Rulebook, private val words: ContentW
             val same = state.actors.values.filter { it.monster == monster }
             return if (same.size > 1) "$name ${same.indexOf(actor) + 1}" else name
         }
-        return actor.name ?: actor.pregen?.let(::heroOf) ?: actor.build?.let(::heroOf) ?: id.value
+        return actor.name ?: actor.pregen?.let(::heroOf) ?: actor.build?.let { heroOf(it) ?: kindOf(it) } ?: id.value
     }
 
     /** The hero who plays [pregen], or the pregen's own name when it names none; null when the run has no such pregen. */

@@ -99,7 +99,7 @@ class PlayedOnTheDesktopTest {
 
         const val BEGIN = "Begin the adventure"
         const val READY_HEROES = "Pick a ready hero"
-        const val READY_BARBARIAN = "Goliath Barbarian"
+        const val READY_BARBARIAN = "Grenna Stormhide"
 
         /** The haunted house's ending, as its last line tells it. */
         const val ENDING = "Cold air and starlight hit you"

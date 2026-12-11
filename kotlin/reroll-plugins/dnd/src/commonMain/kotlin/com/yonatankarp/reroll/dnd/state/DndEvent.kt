@@ -218,7 +218,8 @@ sealed interface DndEvent : SystemEvent {
      * The [actor] now plays the character of [build], at [hp] Hit Points, carrying [inventory] in place of what it
      * carried. What it had stowed stays stowed. The [pregen] it is, when it is one; null for a hero built on the sheet,
      * and in a save from before the pregen was kept. The [name] it goes by from now on; null for a hero whose class
-     * gives it no name of its own, and in a save from before names were kept.
+     * gives it no name of its own, which is then called by its species and class, and in a save from before names were
+     * kept.
      */
     class CharacterChosen(
         override val actor: ActorId,

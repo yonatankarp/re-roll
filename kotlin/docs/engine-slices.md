@@ -11754,6 +11754,9 @@ class Decision<…>(…, val text: TextAnswer?) {        // factory: text = null
 - Kotlin's `trim()` cuts characters JavaScript's does not and the other way round only among those class C refuses,
   and Java's `\p{C}` matches by code point as JavaScript's `/\p{C}/u` does, so the rows above agree
   (`TypedAnswerTest`).
+- Known difference (validator round): "unassigned" means unassigned in the running platform's Unicode tables. JDK 21
+  has Unicode 15.0 and Node 26 a later version, so a character assigned since (U+1FAE9, Unicode 16) is taken by the
+  old engine and refused here as unassigned, and the line moves with each runtime's tables. No test row pins it.
 - `Creation.name` (`port/input/shown`): the name part's field, `Creation.Name(value, prefix, text)`, null elsewhere;
   the factory defaults it, so every fake compiles.
 
@@ -11777,7 +11780,7 @@ No command: the old recorder and its headless driver sent option ids only (`blac
   `RecordedHeroBuiltTest` (+3, the name part's field, on that part alone, and `typedAnswers` on every recorded part). `DndBlackBoxPartsTest`'s
   titles test and `RecordedMomentsAwaitedTest`'s companions-in-the-rolls test are gone: the first locked the mapping
   S8 removes, and the second is the every-roll comparison read without the mapping.
-- Mutants: 23 planted, 23 killed. `TextAnswer.takes` without the trim check (`TypedAnswerTest`'s table and two
+- Mutants: 24 planted, 24 killed (the validator round added a nameless hero called by its id, killed by D&D's `NamelessHeroTest`). `TextAnswer.takes` without the trim check (`TypedAnswerTest`'s table and two
   more), without the class C check (the table), with `<` for `<=` (the table, and the character past the basic plane),
   taking empty text (the table); `Stepping` refusing with `accepts` for `takes` (`StepTypedTest`); the decision's
   `text` not read back from a save (`TypedDecisionTest`, 2). D&D's: the fold dropping the name
