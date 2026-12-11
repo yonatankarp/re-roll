@@ -43,65 +43,75 @@ class PackageGraphEdgesTest {
     fun `a rule system that names another domain module is refused`() {
         // Given
         val game = aGameWith("reroll-plugins/tavern" to listOf(aSourceFile("tavern.menu", "import $ROOT.story.scene.Scene")))
-        val expected = "$BEYOND_THE_KERNEL$ROOT.tavern.menu -> $ROOT.story.scene"
+        val expected = listOf(
+            "$BEYOND_THE_KERNEL$ROOT.tavern.menu -> $ROOT.story.scene",
+        )
 
         // When
         val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(listOf(expected), actual)
+        assertEquals(expected, actual)
     }
 
     @Test
     fun `a rule system that names the application is refused`() {
         // Given
         val game = aGameWith("reroll-plugins/tavern" to listOf(aSourceFile("tavern.menu", "import $ROOT.application.port.output.SaveStore")))
-        val expected = "$BEYOND_THE_KERNEL$ROOT.tavern.menu -> $ROOT.application.port.output"
+        val expected = listOf(
+            "$BEYOND_THE_KERNEL$ROOT.tavern.menu -> $ROOT.application.port.output",
+        )
 
         // When
         val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(listOf(expected), actual)
+        assertEquals(expected, actual)
     }
 
     @Test
     fun `a rule system that names an adapter across lines in code is refused`() {
         // Given
         val game = aGameWith("reroll-plugins/tavern" to listOf(aSourceFile("tavern.ledger", "val kept: $ROOT.save\n    .record.Stored? = null")))
-        val expected = "$BEYOND_THE_KERNEL$ROOT.tavern.ledger -> $ROOT.save.record"
+        val expected = listOf(
+            "$BEYOND_THE_KERNEL$ROOT.tavern.ledger -> $ROOT.save.record",
+        )
 
         // When
         val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(listOf(expected), actual)
+        assertEquals(expected, actual)
     }
 
     @Test
     fun `an adapter that names the json save format is refused`() {
         // Given
         val game = aGameWith("reroll-adapters/output/tavern-files" to listOf(aSourceFile("tavern.files", "import $ROOT.json.save.JsonSaveFormat")))
-        val expected = "$INTO_JSON$ROOT.tavern.files -> $ROOT.json.save"
+        val expected = listOf(
+            "$INTO_JSON$ROOT.tavern.files -> $ROOT.json.save",
+        )
 
         // When
         val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(listOf(expected), actual)
+        assertEquals(expected, actual)
     }
 
     @Test
     fun `a test rule systems files that name the json save format are refused`() {
         // Given
         val game = aGameWith("reroll-fixtures/tavern-files" to listOf(aSourceFile("fixtures.tavern", "val format = $ROOT.json.save.JsonSaveFormat()")))
-        val expected = "$INTO_JSON$ROOT.fixtures.tavern -> $ROOT.json.save"
+        val expected = listOf(
+            "$INTO_JSON$ROOT.fixtures.tavern -> $ROOT.json.save",
+        )
 
         // When
         val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(listOf(expected), actual)
+        assertEquals(expected, actual)
     }
 
     @Test
@@ -124,13 +134,15 @@ class PackageGraphEdgesTest {
             "reroll-fixtures/dice-game" to listOf(aSourceFile("fixtures.dice", "")),
             "reroll-app/tavern" to listOf(aSourceFile("tavern", "import $ROOT.fixtures.dice.DiceGame")),
         )
-        val expected = "$INTO_TESTS$ROOT.tavern -> $ROOT.fixtures.dice"
+        val expected = listOf(
+            "$INTO_TESTS$ROOT.tavern -> $ROOT.fixtures.dice",
+        )
 
         // When
         val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(listOf(expected), actual)
+        assertEquals(expected, actual)
     }
 
     @Test
@@ -140,13 +152,15 @@ class PackageGraphEdgesTest {
             "reroll-app/headless" to listOf(aSourceFile("headless", "")),
             "reroll-app/tavern" to listOf(aSourceFile("tavern", "val seeds = $ROOT.headless.NumberedSeeds(\"night\")")),
         )
-        val expected = "$INTO_TESTS$ROOT.tavern -> $ROOT.headless"
+        val expected = listOf(
+            "$INTO_TESTS$ROOT.tavern -> $ROOT.headless",
+        )
 
         // When
         val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(listOf(expected), actual)
+        assertEquals(expected, actual)
     }
 
     @Test

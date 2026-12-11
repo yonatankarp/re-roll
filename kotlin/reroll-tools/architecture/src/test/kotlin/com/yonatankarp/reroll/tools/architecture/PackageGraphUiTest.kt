@@ -58,26 +58,30 @@ class PackageGraphUiTest {
     fun `the ui that names a runs state no port names is refused`() {
         // Given
         val game = aGameUnder(aSourceFile("ui.shelf", "import $ROOT.run.state.GameState"))
-        val expected = "$BEYOND_THE_PORTS$ROOT.ui.shelf -> $ROOT.run.state"
+        val expected = listOf(
+            "$BEYOND_THE_PORTS$ROOT.ui.shelf -> $ROOT.run.state",
+        )
 
         // When
         val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(listOf(expected), actual)
+        assertEquals(expected, actual)
     }
 
     @Test
     fun `the ui that names a runs state across lines in code is refused`() {
         // Given
         val game = aGameUnder(aSourceFile("ui.table", "val state: $ROOT.run\n    .state.GameState? = null"))
-        val expected = "$BEYOND_THE_PORTS$ROOT.ui.table -> $ROOT.run.state"
+        val expected = listOf(
+            "$BEYOND_THE_PORTS$ROOT.ui.table -> $ROOT.run.state",
+        )
 
         // When
         val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(listOf(expected), actual)
+        assertEquals(expected, actual)
     }
 
     @Test
@@ -85,13 +89,15 @@ class PackageGraphUiTest {
         // Given
         val game = aGameUnder(aSourceFile("ui.shelf", "import $ROOT.application.port.output.ContentSource")) +
             ("reroll-application/port" to listOf(aSourceFile("application.port.input.play", ""), aSourceFile("application.port.output", "")))
-        val expected = "$BEYOND_THE_PORTS$ROOT.ui.shelf -> $ROOT.application.port.output"
+        val expected = listOf(
+            "$BEYOND_THE_PORTS$ROOT.ui.shelf -> $ROOT.application.port.output",
+        )
 
         // When
         val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(listOf(expected), actual)
+        assertEquals(expected, actual)
     }
 
     @Test
@@ -103,14 +109,16 @@ class PackageGraphUiTest {
                 aSourceFile("ui.shelf", "import kotlinx.serialization.json.Json"),
             ),
         )
-        val expected = "The UI may name a serialization library only in $ROOT.ui.frame, where its routes are: " +
-            "$ROOT.ui.shelf -> kotlinx.serialization"
+        val expected = listOf(
+            "The UI may name a serialization library only in $ROOT.ui.frame, where its routes are: " +
+                "$ROOT.ui.shelf -> kotlinx.serialization",
+        )
 
         // When
         val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(listOf(expected), actual)
+        assertEquals(expected, actual)
     }
 
     @Test
@@ -123,26 +131,30 @@ class PackageGraphUiTest {
                 aSourceFile("ui.sound", "val mixers = javax.sound.sampled.AudioSystem.getMixerInfo()"),
             ),
         )
-        val expected = "$DESKTOP_JAVA$ROOT.ui.frame -> javax.swing; $ROOT.ui.look -> java.awt; $ROOT.ui.sound -> javax.sound"
+        val expected = listOf(
+            "$DESKTOP_JAVA$ROOT.ui.frame -> javax.swing; $ROOT.ui.look -> java.awt; $ROOT.ui.sound -> javax.sound",
+        )
 
         // When
         val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(listOf(expected), actual)
+        assertEquals(expected, actual)
     }
 
     @Test
     fun `the ui that names desktop java across lines is refused`() {
         // Given
         val game = mapOf(UI to listOf(aSourceFile("ui.look", "val desktop = java\n    .awt.Desktop.isDesktopSupported()")))
-        val expected = "$DESKTOP_JAVA$ROOT.ui.look -> java.awt"
+        val expected = listOf(
+            "$DESKTOP_JAVA$ROOT.ui.look -> java.awt",
+        )
 
         // When
         val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(listOf(expected), actual)
+        assertEquals(expected, actual)
     }
 
     @Test
@@ -154,13 +166,15 @@ class PackageGraphUiTest {
                 aSourceFile("ui.sound", "import java.util.prefs.Preferences"),
             ),
         )
-        val expected = "$DESKTOP_JAVA$ROOT.ui.saves -> java.io.File; $ROOT.ui.sound -> java.util.prefs"
+        val expected = listOf(
+            "$DESKTOP_JAVA$ROOT.ui.saves -> java.io.File; $ROOT.ui.sound -> java.util.prefs",
+        )
 
         // When
         val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(listOf(expected), actual)
+        assertEquals(expected, actual)
     }
 
     @Test
@@ -211,12 +225,14 @@ class PackageGraphUiTest {
         // Given
         val shared = aGameUnder(aSourceFile("ui.audio", ""))
         val desktop = mapOf(UI to listOf(aSourceFile("ui.audio", "import $ROOT.run.state.GameState")))
-        val expected = "$BEYOND_THE_PORTS$ROOT.ui.audio -> $ROOT.run.state"
+        val expected = listOf(
+            "$BEYOND_THE_PORTS$ROOT.ui.audio -> $ROOT.run.state",
+        )
 
         // When
         val actual = PackageGraph(shared, desktop).violations
 
         // Then
-        assertEquals(listOf(expected), actual)
+        assertEquals(expected, actual)
     }
 }

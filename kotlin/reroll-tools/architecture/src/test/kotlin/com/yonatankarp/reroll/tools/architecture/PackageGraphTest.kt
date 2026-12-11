@@ -55,13 +55,15 @@ class PackageGraphTest {
                 aSourceFile("inn.yard", "import $ROOT.inn.hall.Bench"),
             ),
         )
-        val expected = "A cycle between packages: $ROOT.inn.cellar <-> $ROOT.inn.hall <-> $ROOT.inn.kitchen"
+        val expected = listOf(
+            "A cycle between packages: $ROOT.inn.cellar <-> $ROOT.inn.hall <-> $ROOT.inn.kitchen",
+        )
 
         // When
         val actual = PackageGraph(inn).violations
 
         // Then
-        assertEquals(listOf(expected), actual)
+        assertEquals(expected, actual)
     }
 
     @Test
@@ -77,13 +79,15 @@ class PackageGraphTest {
                 aSourceFile("market.cart", "import $ROOT.inn.cellar.Barrel"),
             ),
         )
-        val expected = "A cycle between modules: town/inn <-> town/market"
+        val expected = listOf(
+            "A cycle between modules: town/inn <-> town/market",
+        )
 
         // When
         val actual = PackageGraph(town).violations
 
         // Then
-        assertEquals(listOf(expected), actual)
+        assertEquals(expected, actual)
     }
 
     @Test
@@ -140,15 +144,17 @@ class PackageGraphTest {
                 aSourceFile("inn.yard", "fun tap(tap: $ROOT.application\n    .usecase.Tap) = tap"),
             ),
         )
-        val expected = "An adapter reads the application's use cases, where it may read only its ports: " +
-            "$ROOT.inn.cellar -> $ROOT.application.usecase; $ROOT.inn.hall -> $ROOT.application.usecase; " +
-            "$ROOT.inn.yard -> $ROOT.application.usecase"
+        val expected = listOf(
+            "An adapter reads the application's use cases, where it may read only its ports: " +
+                "$ROOT.inn.cellar -> $ROOT.application.usecase; $ROOT.inn.hall -> $ROOT.application.usecase; " +
+                "$ROOT.inn.yard -> $ROOT.application.usecase",
+        )
 
         // When
         val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(listOf(expected), actual)
+        assertEquals(expected, actual)
     }
 
     @Test
@@ -158,14 +164,16 @@ class PackageGraphTest {
             "reroll-application/usecase" to listOf(aSourceFile("application.usecase", ""), aSourceFile("application.usecase.tables", "")),
             "reroll-adapters/output/inn" to listOf(aSourceFile("inn.cellar", "import $ROOT.application.usecase.tables.Tap")),
         )
-        val expected = "An adapter reads the application's use cases, where it may read only its ports: " +
-            "$ROOT.inn.cellar -> $ROOT.application.usecase.tables"
+        val expected = listOf(
+            "An adapter reads the application's use cases, where it may read only its ports: " +
+                "$ROOT.inn.cellar -> $ROOT.application.usecase.tables",
+        )
 
         // When
         val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(listOf(expected), actual)
+        assertEquals(expected, actual)
     }
 
     @Test
@@ -204,14 +212,16 @@ class PackageGraphTest {
                 ),
             ),
         )
-        val expected = "An adapter reads the application's use cases, where it may read only its ports: " +
-            "$ROOT.inn.cellar -> $ROOT.application.usecase"
+        val expected = listOf(
+            "An adapter reads the application's use cases, where it may read only its ports: " +
+                "$ROOT.inn.cellar -> $ROOT.application.usecase",
+        )
 
         // When
         val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(listOf(expected), actual)
+        assertEquals(expected, actual)
     }
 
     @Test
@@ -223,14 +233,16 @@ class PackageGraphTest {
                 aSourceFile("save.run", "val json = kotlinx\n    .serialization.json.Json"),
             ),
         )
-        val expected = "Only $THE_ENCODINGS may name a serialization library: " +
-            "$ROOT.save.record -> kotlinx.serialization; $ROOT.save.run -> kotlinx.serialization"
+        val expected = listOf(
+            "Only $THE_ENCODINGS may name a serialization library: " +
+                "$ROOT.save.record -> kotlinx.serialization; $ROOT.save.run -> kotlinx.serialization",
+        )
 
         // When
         val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(listOf(expected), actual)
+        assertEquals(expected, actual)
     }
 
     @Test
@@ -239,14 +251,16 @@ class PackageGraphTest {
         val game = mapOf(
             "reroll-plugins/tavern" to listOf(aSourceFile("tavern.menu", "import it.krzeminski.snakeyaml.engine.kmp.api.LoadSettings")),
         )
-        val expected = "Only $THE_ENCODINGS may name a serialization library: " +
-            "$ROOT.tavern.menu -> it.krzeminski.snakeyaml"
+        val expected = listOf(
+            "Only $THE_ENCODINGS may name a serialization library: " +
+                "$ROOT.tavern.menu -> it.krzeminski.snakeyaml",
+        )
 
         // When
         val actual = PackageGraph(game).violations
 
         // Then
-        assertEquals(listOf(expected), actual)
+        assertEquals(expected, actual)
     }
 
     @Test
