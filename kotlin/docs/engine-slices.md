@@ -11106,9 +11106,11 @@ folder, is already gone.
   any with one, ties by adventure id and then name, the last first. The player's own saves are never thrown away, nor
   a single `autosave` an earlier build of this slice left, which keeps listing (nothing shipped, so nothing migrates).
   Two departures: the old game pruned only when a run started, the only time a new autosave appeared there, and here
-  a run is first autosaved after its first answer, so the pruning follows every kept autosave; and the old game left
-  ties in the order its folder listed them. As there, an old autosave that cannot be thrown away is left, and the run
-  is kept all the same.
+  a run is first autosaved after its first answer, so the pruning follows a run's first kept autosave after another
+  run's, and again the autosave after one that could not be thrown away (since the audit's round 2, not every kept
+  autosave, so the saves are not listed after each answer); and the old game left ties in the order its folder listed
+  them. As there, an old autosave that cannot be thrown away is left, and the run is kept all the same, and an
+  autosave another copy of the game wrote meanwhile is thrown away only once another run is kept.
 - **Ties.** Saves kept at the same instant are listed by their adventures' ids, then their names, the last first, by
   `String.compareTo`, which compares UTF-16 code units (a character past the Basic Multilingual Plane sorts by its
   surrogates, not its code point). The old game broke ties by its file path with `localeCompare`, which differs where
