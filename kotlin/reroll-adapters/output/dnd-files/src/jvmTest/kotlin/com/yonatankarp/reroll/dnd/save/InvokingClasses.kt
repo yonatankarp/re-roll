@@ -9,6 +9,8 @@ import com.yonatankarp.reroll.dnd.character.TAKING_ELDRITCH_MIND
 import com.yonatankarp.reroll.dnd.character.TAKING_PACT_OF_THE_TOME
 import com.yonatankarp.reroll.dnd.character.WIZARD
 import com.yonatankarp.reroll.dnd.character.characterClass
+import com.yonatankarp.reroll.dnd.character.srdItem
+import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
 import com.yonatankarp.reroll.dnd.feature.Feat
 import com.yonatankarp.reroll.dnd.feature.Feature
@@ -19,7 +21,10 @@ import com.yonatankarp.reroll.dnd.feature.featureId
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.system.EVERY_SRD_SPECIES
 import com.yonatankarp.reroll.dnd.system.Rulebook
+import com.yonatankarp.reroll.dnd.system.SRD_PRICES
+import com.yonatankarp.reroll.dnd.system.SrdItems
 import com.yonatankarp.reroll.dnd.system.aRulebookWithCompanions
+import com.yonatankarp.reroll.dnd.treasure.Coins
 
 /** Two Eldritch Invocations, Pact of the Tome asking its cantrips. */
 val TWO_INVOCATIONS = CharacterClass.Choice.Invocations(1, listOf(TAKING_ELDRITCH_MIND, TAKING_PACT_OF_THE_TOME))
@@ -53,6 +58,18 @@ val AN_INVOKING_DRUID: CharacterClass = characterClass(
     choices = mapOf(Level.of(1) to listOf(TWO_INVOCATIONS, PRIMAL_ORDER_ASKING, FIGHTING_STYLE_ASKING)),
 )
 
-/** The SRD's four classes and the invoking druid, every species, and the SRD's backgrounds. */
-val THE_RULEBOOK_WITH_INVOCATIONS: Rulebook =
-    aRulebookWithCompanions(classes = listOf(CLERIC, FIGHTER, ROGUE, WIZARD, AN_INVOKING_DRUID), species = EVERY_SRD_SPECIES)
+/** A rope and a Cloak of Protection, carried in a save of every kind beside the SRD's gear. */
+private val A_ROPE_AND_A_CLOAK = mapOf(
+    srdItem("rope") to Item("Rope", Coins.of(100), null),
+    srdItem("cloak-of-protection") to Item("Cloak of Protection", null, null, attunement = true),
+)
+
+/**
+ * The SRD's four classes and the invoking druid, every species, the SRD's backgrounds, and every item a save of every
+ * kind carries: the SRD's gear and tools, its potion, ring and scroll, a rope and a Cloak of Protection.
+ */
+val THE_RULEBOOK_WITH_INVOCATIONS: Rulebook = aRulebookWithCompanions(
+    classes = listOf(CLERIC, FIGHTER, ROGUE, WIZARD, AN_INVOKING_DRUID),
+    species = EVERY_SRD_SPECIES,
+    items = SRD_PRICES + SrdItems.catalogue + A_ROPE_AND_A_CLOAK,
+)

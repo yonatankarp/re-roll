@@ -3,6 +3,8 @@ package com.yonatankarp.reroll.dnd.yaml
 import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.Problem
 import com.yonatankarp.reroll.yaml.plugin.Yaml
+import com.yonatankarp.reroll.yaml.system.Keys
+import com.yonatankarp.reroll.yaml.system.Values
 
 private const val INCREASED = 3
 private const val ANY_ABILITY = 6

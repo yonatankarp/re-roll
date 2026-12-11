@@ -1,4 +1,4 @@
-package com.yonatankarp.reroll.dnd.yaml
+package com.yonatankarp.reroll.yaml.system
 
 import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.Flaw
@@ -8,11 +8,11 @@ import com.yonatankarp.reroll.yaml.plugin.Shape
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 
 /**
- * The keys of one map of an entry, [at] its place in the entry, read one after another, each flaw at its place, so
- * every thing wrong with it is told and none stops the rest being read. A key the content knows of but the rules do
- * not play is told as a piece not played yet; a key nobody knows of is a flaw of the whole map.
+ * The keys of one map of a rule system's entry or story part, [at] its place in it, read one after another, each flaw
+ * at its place, so every thing wrong with it is told and none stops the rest being read. A key the content knows of
+ * but the rules do not play is told as a piece not played yet; a key nobody knows of is a flaw of the whole map.
  */
-internal class Keys(private val map: Yaml.Mapping, private val at: String, private val found: Found) {
+class Keys internal constructor(private val map: Yaml.Mapping, private val at: String, private val found: Found) {
     private val read = mutableListOf<String>()
 
     // The pieces told before this map was read, so what it tells itself can be counted.

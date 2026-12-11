@@ -18,6 +18,7 @@ import com.yonatankarp.reroll.ui.fixtures.CANNOT_BE_PLAYED
 import com.yonatankarp.reroll.ui.fixtures.DETAILS
 import com.yonatankarp.reroll.ui.fixtures.NO_ATTIC
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
+import com.yonatankarp.reroll.ui.fixtures.TRY_AGAIN
 import com.yonatankarp.reroll.ui.fixtures.UNDO
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad

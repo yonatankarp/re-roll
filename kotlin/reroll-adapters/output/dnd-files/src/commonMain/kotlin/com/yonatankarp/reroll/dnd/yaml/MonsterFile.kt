@@ -9,6 +9,9 @@ import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.Flaw
 import com.yonatankarp.reroll.yaml.plugin.Problem
 import com.yonatankarp.reroll.yaml.plugin.Yaml
+import com.yonatankarp.reroll.yaml.system.Keys
+import com.yonatankarp.reroll.yaml.system.Reads
+import com.yonatankarp.reroll.yaml.system.Values
 
 // The sizes the rules play as they play a Medium creature among Medium ones, and those they do not play yet: a Tiny,
 // Huge or Gargantuan creature is moved through, shoved and dragged otherwise.

@@ -16,7 +16,7 @@ import com.yonatankarp.reroll.save.record.Stored
  * The D&D state as a save holds it: its actors, written by [actors], the party's gold, the difficulty, the fight going
  * on, what each merchant has sold, the hours since the last Long Rest, the side caught unaware, the squares seen of
  * each picture, and the player's Experience Points. A fight whose order is not everyone in it once, or that holds
- * someone who is neither a character nor a monster, is refused.
+ * an enemy that is no monster or someone who is neither a character nor a monster, is refused.
  */
 internal class StateRecords(private val actors: ActorRecords) {
     fun write(state: DndState): Stored.Record = fieldsOf(
@@ -39,7 +39,7 @@ internal class StateRecords(private val actors: ActorRecords) {
         fields.list("actors", Item.record(actors::read)),
         fields.coins("gold"),
         fields.value("difficulty") { named(Difficulty.entries, it) },
-        fields.recordOrNull("combat") { it.combat() },
+        fields.recordOrNull("combat") { it.combat(actors::item) },
         fields.list("shopBought", Item.record { it.value("merchant", Merchant::parse) to it.list("items", Item.value(ContentId::parse)) }).toMap(),
         fields.wholeOrNull("sinceLongRest"),
         fields.valueOrNull("surprise", ::side),
@@ -47,7 +47,7 @@ internal class StateRecords(private val actors: ActorRecords) {
         Xp.of(fields.whole("xp")),
     ).also {
         require(it.ordersEveryoneInItsFight) { "A fight's order is not everyone in it once" }
-        require(it.fightsOnlyCharactersAndMonsters) { "A fight holds someone who is neither a character nor a monster" }
+        require(it.fightsOnlyCharactersAndMonsters) { "A fight holds someone the rules have no numbers for" }
     }
 }
 
@@ -72,7 +72,8 @@ private val Combat.stored: Stored.Record
         "picture" to picture?.stored,
     )
 
-private fun Fields.combat(): Combat = Combat(
+/** A fight going on, each item in it, dropped or its loot, read by [item]. */
+private fun Fields.combat(item: (String) -> ContentId?): Combat = Combat(
     value("encounter", Encounter::Id),
     list("order", Item.value(::storedActorId)),
     whole("index"),
@@ -80,12 +81,12 @@ private fun Fields.combat(): Combat = Combat(
     record("placement") { it.placement() },
     record("terrain") { it.terrain() },
     record("options") { it.options() },
-    recordOrNull("loot") { it.loot() },
+    recordOrNull("loot") { it.loot(item) },
     whole("calmRounds"),
     map("moved", ::storedActorId, Item.whole),
     partyShare("partyShare"),
     list("dropped", Item.record {
-        Combat.Dropped(it.value("item", ContentId::parse), it.record("at") { at -> at.square() }, it.value("by", ::storedActorId))
+        Combat.Dropped(it.value("item", item), it.record("at") { at -> at.square() }, it.value("by", ::storedActorId))
     }),
     recordOrNull("picture") { it.picture() },
 )

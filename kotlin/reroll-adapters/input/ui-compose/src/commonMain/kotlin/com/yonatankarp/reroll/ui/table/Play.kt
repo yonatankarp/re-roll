@@ -49,6 +49,8 @@ import com.yonatankarp.reroll.ui.frame.Confirmation
 import com.yonatankarp.reroll.ui.frame.Notice
 import com.yonatankarp.reroll.ui.frame.NoticeLine
 import com.yonatankarp.reroll.ui.frame.NumberKeys
+import com.yonatankarp.reroll.ui.frame.TRY_AGAIN
+import com.yonatankarp.reroll.ui.frame.Waiting
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.frame.holdsTheKeyboard
 import com.yonatankarp.reroll.ui.look.Book
@@ -59,6 +61,7 @@ import com.yonatankarp.reroll.ui.look.Divider
 import com.yonatankarp.reroll.ui.look.Glyph
 import com.yonatankarp.reroll.ui.look.Medallion
 import com.yonatankarp.reroll.ui.look.Palette
+import com.yonatankarp.reroll.ui.look.Pinned
 import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.moment.LevelUp
 import com.yonatankarp.reroll.ui.moment.MomentCard
@@ -130,11 +133,17 @@ fun Play(
                 },
                 right = { Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Sizes.margin), content = leafContent) },
             )
-            WidthClass.Tablet, WidthClass.Phone -> OnePage(
-                width.banner,
-                painting = { Painting(screen, Modifier.padding(start = Sizes.margin, top = Sizes.near, end = Sizes.margin).fillMaxWidth()) },
-                page = { Column(Modifier.fillMaxWidth().padding(Sizes.margin), verticalArrangement = Arrangement.spacedBy(Sizes.margin), content = leafContent) },
-            )
+            // A run that could not be begun or taken up keeps Try again pinned at the page's foot, in reach of a thumb.
+            WidthClass.Tablet, WidthClass.Phone -> Column(Modifier.fillMaxSize()) {
+                Box(Modifier.weight(1f)) {
+                    OnePage(
+                        width.banner,
+                        painting = { Painting(screen, Modifier.padding(start = Sizes.margin, top = Sizes.near, end = Sizes.margin).fillMaxWidth()) },
+                        page = { Column(Modifier.fillMaxWidth().padding(Sizes.margin), verticalArrangement = Arrangement.spacedBy(Sizes.margin), content = leafContent) },
+                    )
+                }
+                if (screen.run is PlayScreen.Run.Refused) Pinned { BookButton(TRY_AGAIN, intents::playAgain, Modifier.weight(1f), look = ButtonLook.Filled) }
+            }
         }
     }
     when (val open = screen.open) {
@@ -220,15 +229,13 @@ private fun ColumnScope.Leaf(
         PlayScreen.Note.Undone -> SaveNote(UNDONE)
         is PlayScreen.Note.Failed -> NoticeLine(Notice(DID_NOT_WORK, listOf(note.why)))
     }
-    if (screen.busy) Busy(if (screen.run == PlayScreen.Run.Opening) OPENING else ONE_MOMENT)
+    if (screen.busy) Waiting(if (screen.run == PlayScreen.Run.Opening) OPENING else ONE_MOMENT)
     when (val run = screen.run) {
         PlayScreen.Run.Opening -> Unit
+        // On one page Try again is pinned at its foot instead.
         is PlayScreen.Run.Refused -> {
-            NoticeLine(run.notice)
-            Row(horizontalArrangement = Arrangement.spacedBy(Sizes.margin)) {
-                BookButton(TRY_AGAIN, intents::playAgain, look = ButtonLook.Filled)
-                BookButton("Back to the menu", onMenu)
-            }
+            NoticeLine(run.notice, onRetry = intents::playAgain.takeIf { width == WidthClass.Desktop })
+            BookButton("Back to the menu", onMenu)
         }
         is PlayScreen.Run.Playing -> if (page != null) {
             StoryAndChoices(
@@ -440,20 +447,11 @@ internal const val UNDONE = "Your last choice is undone."
 /** What the player is told of an answer the game failed on; what went wrong is under the notice's details. */
 internal const val DID_NOT_WORK = "That didn't work. Try again; Details says what went wrong."
 
-/** What a run that could not be begun or taken up offers first. */
-internal const val TRY_AGAIN = "Try again"
-
 /** What the page says while the run is opened for more than a moment. */
 internal const val OPENING = "Opening the book…"
 
 /** What the page says while the game works on an answer for more than a moment. */
 internal const val ONE_MOMENT = "One moment…"
-
-/** That the game is at work, told when the reader is next free. */
-@Composable
-private fun Busy(said: String) {
-    Text(said, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.titleSmall, color = Palette.label)
-}
 
 /** What came of the player's save, told when the reader is next free: a check, then the words. */
 @Composable

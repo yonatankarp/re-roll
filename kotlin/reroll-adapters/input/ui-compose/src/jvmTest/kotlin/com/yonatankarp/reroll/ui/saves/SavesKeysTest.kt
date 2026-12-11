@@ -49,8 +49,13 @@ class SavesKeysTest {
     private val three = listOf(atTheRoad, atTheAmbush, atTheVillage)
 
     /** The saves screen over [saves], selecting, asking, keeping and deleting as its holder does. */
-    private fun ComposeUiTest.theSaves(saves: List<SaveEntry>, selected: SaveEntry, loaded: MutableList<SaveEntry> = mutableListOf()) {
-        var screen by mutableStateOf(SavesScreen.Listed(saves, selected = selected.name))
+    private fun ComposeUiTest.theSaves(
+        saves: List<SaveEntry>,
+        selected: SaveEntry,
+        loaded: MutableList<SaveEntry> = mutableListOf(),
+        busy: Boolean = false,
+    ) {
+        var screen by mutableStateOf(SavesScreen.Listed(saves, selected = selected.name, busy = busy))
         setContent {
             BookTheme {
                 Saves(
@@ -123,6 +128,22 @@ class SavesKeysTest {
         theSaves(three, atTheRoad, loaded)
         row(atTheAmbush).requestFocus()
         val expected = listOf<SaveEntry>(atTheAmbush)
+
+        // When
+        keys(Key.Enter)
+        val actual = loaded
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `return on a save loads nothing while a save is being deleted`() = inADesktopWindow {
+        // Given
+        val loaded = mutableListOf<SaveEntry>()
+        theSaves(three, atTheRoad, loaded, busy = true)
+        row(atTheAmbush).requestFocus()
+        val expected = emptyList<SaveEntry>()
 
         // When
         keys(Key.Enter)

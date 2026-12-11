@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.desktop
 import com.yonatankarp.reroll.ui.audio.SoundSettings
 import com.yonatankarp.reroll.ui.frame.TextSize
 import com.yonatankarp.reroll.ui.preferences.Preferences
+import org.junit.jupiter.api.Timeout
 import java.nio.file.Files
 import kotlin.io.path.createDirectories
 import kotlin.io.path.listDirectoryEntries
@@ -10,7 +11,10 @@ import kotlin.io.path.writeBytes
 import kotlin.concurrent.thread
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
+@Timeout(60)
 class PreferencesFileTest {
     private val folder = Files.createTempDirectory("preferences")
     private val chosen = Preferences(TextSize.Larger, SoundSettings(volume = 0.4f, narration = true), Preferences.Window(1024, 700))
@@ -105,14 +109,31 @@ class PreferencesFileTest {
         val file = PreferencesFile(path)
         val larger = chosen.copy(textSize = TextSize.Huge)
         file.write(chosen)
-        val expected = emptySet<Preferences>()
+        val expected = emptySet<Preferences>() to false
 
         // When
         val writing = thread { repeat(WRITES) { file.write(if (it % 2 == 0) larger else chosen) } }
         val read = mutableSetOf<Preferences>()
-        while (writing.isAlive) read += PreferencesFile(path).read()
-        writing.join()
-        val actual = read - setOf(chosen, larger)
+        val until = TimeSource.Monotonic.markNow() + WAITED_AT_MOST
+        while (writing.isAlive && until.hasNotPassedNow()) read += PreferencesFile(path).read()
+        val actual = read - setOf(chosen, larger) to writing.isAlive
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `preferences written while the file is open for reading are kept once it is closed`() {
+        // Given
+        val path = folder.resolve("preferences.txt")
+        val file = PreferencesFile(path)
+        file.write(chosen)
+        val expected = chosen.copy(textSize = TextSize.Huge)
+
+        // When
+        val writing = Files.newInputStream(path).use { thread { file.write(expected) }.also { it.join(OPEN_FOR) } }
+        writing.join(WAITED_AT_MOST.inWholeMilliseconds)
+        val actual = PreferencesFile(path).read()
 
         // Then
         assertEquals(expected, actual)
@@ -121,3 +142,9 @@ class PreferencesFileTest {
 
 /** Enough writes for a reader to meet one halfway many times over, were a write not whole the moment it lands. */
 private const val WRITES = 2_000
+
+/** How long a reader keeps the file open while a write is made, in milliseconds. */
+private const val OPEN_FOR = 100L
+
+/** The longest writes are waited for. */
+private val WAITED_AT_MOST = 30.seconds

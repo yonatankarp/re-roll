@@ -54,7 +54,7 @@ class BotCommandLine(
     private val suggestAnswer: SuggestAnswer,
 ) {
     /**
-     * Plays as [args] ask, writing each line of the reports to [out] and each failure and refusal to [err]. Gives the
+     * Plays as [args] ask, writing each line of the reports to [out] and each failure and refusal to [err], an adventure's refusals after its id. Gives the
      * exit code: 0 when every run played well, 1 when one failed or an adventure could not be opened, and 2 when the
      * arguments are refused, an adventure named that is not listed among them, so a name written wrong never passes
      * having played nothing.
@@ -81,7 +81,7 @@ class BotCommandLine(
             val bot = RandomBot(startRun(prefix), answerDecision, replayRun, LIMIT, settings, tactics, rest = RESTS in flags)
             code = when (val tested = bot.test(adventure, runs)) {
                 is Tested.Reported -> told(adventure.value, runs, tested.report, out, err)
-                is Tested.Refused -> 1.also { tested.issues.forEach { err(it.toString()) } }
+                is Tested.Refused -> 1.also { tested.issues.forEach { err("${adventure.value}: $it") } }
             }.coerceAtLeast(code)
         }
         return code

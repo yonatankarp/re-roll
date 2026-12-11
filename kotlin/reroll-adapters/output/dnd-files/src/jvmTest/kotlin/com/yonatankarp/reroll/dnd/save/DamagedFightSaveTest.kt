@@ -3,6 +3,10 @@ package com.yonatankarp.reroll.dnd.save
 import com.yonatankarp.reroll.application.port.input.play.SaveFlaw
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.output.SaveFormat
+import com.yonatankarp.reroll.dnd.grid.GridSize
+import com.yonatankarp.reroll.dnd.grid.battlemap.Placement
+import com.yonatankarp.reroll.dnd.grid.ground.Terrain
+import com.yonatankarp.reroll.dnd.grid.ground.Walls
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.Combat
@@ -12,9 +16,9 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// D&D saves of a fight whose Initiative order is not everyone in it once, or that holds someone who is neither a
-// character nor a monster: each is refused at the state, never read
-// into a fight whose turns name someone who is not there.
+// D&D saves of a fight whose Initiative order is not everyone in it once, that holds an enemy that is no monster or
+// someone who is neither a character nor a monster, or whose grid is larger than any fight's: each is refused, never
+// read into a fight whose turns name someone who is not there or that the rules cannot reckon.
 
 private const val THE_STATE = "save.log.0.events.0.state.system"
 
@@ -62,7 +66,96 @@ private fun aFightTheDeadThiefNeverJoined() = DndState(
     ),
 )
 
+/** The wood elf thief, fighting for the goblins: an enemy with a character and no stat block. */
+private val THE_THIEF_FOR_THE_GOBLINS = Actor(
+    THE_ROGUE, Actor.Side.Enemy, 21, 0, Actor.DeathSaves.None, emptyList(), Actor.Exhaustion.of(0), Actor.Budget.Whole,
+    emptyList(), Actor.Spent.Nothing, Actor.Inventory(emptyList(), emptyList()), A_WOOD_ELF_THIEF, false, null,
+)
+
+/** The ally, dead and with no character: neither a character nor a monster. */
+private val THE_DEAD_ALLY_WITH_NO_CHARACTER = Actor(
+    THE_ROGUE, Actor.Side.Party, 0, 0, Actor.DeathSaves(0, 3), emptyList(), Actor.Exhaustion.of(0), Actor.Budget.Whole,
+    emptyList(), Actor.Spent.Nothing, Actor.Inventory(emptyList(), emptyList()), null, false, null,
+)
+
+/** The rearguard fight, the thief in it fighting for the goblins. */
+private fun aFightWithTheThiefForTheGoblins() =
+    DndState(listOf(THE_DYING_CLERIC, THE_THIEF_FOR_THE_GOBLINS, THE_GOBLIN_WARRIOR), combat = THE_FIGHT)
+
+/** The rearguard fight begun with the ally dead and with no character, so only the player and the goblin rolled. */
+private fun aFightTheDeadAllyWithNoCharacterNeverJoined() = DndState(
+    listOf(THE_DYING_CLERIC, THE_DEAD_ALLY_WITH_NO_CHARACTER, THE_GOBLIN_WARRIOR),
+    combat = Combat(
+        THE_REARGUARD, listOf(ActorId.PLAYER, THE_GOBLIN), 1, 2, THE_PLACEMENT, THE_GROUND, SOMEWHERE_TO_FLEE, THE_LOOT, 1,
+        emptyMap(), null, emptyList(),
+    ),
+)
+
+/** The rearguard fight, its creatures where they stand, set out on a bare grid of [grid]. */
+private fun aFightOnAGridOf(grid: GridSize) = DndState(
+    listOf(THE_DYING_CLERIC, THE_THIEF, THE_GOBLIN_WARRIOR),
+    combat = Combat(
+        THE_REARGUARD, listOf(ActorId.PLAYER, THE_GOBLIN, THE_ROGUE), 1, 2,
+        requireNotNull(Placement.parse(grid, THE_PLACEMENT.positions)),
+        Terrain(grid, Walls(emptySet(), emptySet()), emptySet(), emptySet(), emptySet()), SOMEWHERE_TO_FLEE, THE_LOOT, 1,
+        emptyMap(), null, emptyList(),
+    ),
+)
+
+/** The largest battlemap's grid, 60 squares each way. */
+private val THE_LARGEST_BATTLEMAPS_GRID = GridSize(60, 60)
+
 class DamagedFightSaveTest {
+    @Test
+    fun `a fight holding an ally fighting for the enemy is malformed at the state`() {
+        // Given
+        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed(THE_STATE))
+
+        // When
+        val actual = dndJsonSaves.read(dndJsonSaves.write(aSaveHolding(state = aFightWithTheThiefForTheGoblins())))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight holding an ally dead before it began with no character is malformed at the state`() {
+        // Given
+        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed(THE_STATE))
+
+        // When
+        val actual = dndJsonSaves.read(dndJsonSaves.write(aSaveHolding(state = aFightTheDeadAllyWithNoCharacterNeverJoined())))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight on the largest battlemap's grid reads as saved`() {
+        // Given
+        val save = aSaveHolding(state = aFightOnAGridOf(THE_LARGEST_BATTLEMAPS_GRID))
+        val expected = SaveFormat.Read.Saved(save)
+
+        // When
+        val actual = dndJsonSaves.read(dndJsonSaves.write(save))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight on a grid a row larger than the largest battlemap's is malformed at its grid`() {
+        // Given
+        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed("$THE_STATE.combat.placement.grid"))
+        val grid = GridSize(THE_LARGEST_BATTLEMAPS_GRID.width, THE_LARGEST_BATTLEMAPS_GRID.height + 1)
+
+        // When
+        val actual = dndJsonSaves.read(dndJsonSaves.write(aSaveHolding(state = aFightOnAGridOf(grid))))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `a fight's order naming someone not in the state is malformed at the state`() {
         // Given

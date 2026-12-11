@@ -26,8 +26,10 @@ class DndRecords(rulebook: Rulebook) : SystemRecords<DndState, DndFrame, DndResu
     private val state = StateRecords(actors)
     private val events = EventRecords(actors, builds)
     private val sheets = SheetRecords(rulebook, builds)
-    private val frames = FrameRecords(rulebook, builds, sheets, TurnChoiceRecords)
-    private val resumes = ResumeRecords(rulebook, builds, sheets, frames)
+    private val choices = TurnChoiceRecords(actors::item)
+    private val effects = EffectRecords(actors::item)
+    private val frames = FrameRecords(rulebook, builds, sheets, choices, actors::item)
+    private val resumes = ResumeRecords(rulebook, builds, sheets, frames, choices, actors::item)
 
     override fun writeState(state: DndState): Stored.Record = this.state.write(state)
 
@@ -41,9 +43,9 @@ class DndRecords(rulebook: Rulebook) : SystemRecords<DndState, DndFrame, DndResu
 
     override fun readResume(name: String, fields: Fields): DndResume? = resumes.read(name, fields)
 
-    override fun writeEffect(effect: DndEffect): Kinded = EffectRecords.write(effect)
+    override fun writeEffect(effect: DndEffect): Kinded = effects.write(effect)
 
-    override fun readEffect(name: String, fields: Fields): DndEffect? = EffectRecords.read(name, fields)
+    override fun readEffect(name: String, fields: Fields): DndEffect? = effects.read(name, fields)
 
     override fun writeEvent(event: DndEvent): Kinded = events.write(event)
 

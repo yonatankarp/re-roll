@@ -2816,7 +2816,7 @@ is `app/headless`'s jvmTest; `restart` played through `StartRun`, `saves` and `d
 | another adventure's save refused (14.3, slice 21) | 23 (built, 30): `LoadRun` opens the adventure the save's name gives, and `Table.load` refuses a save whose header names another as `AnotherAdventure(saved, playing)`, without folding it; `Save.Header` gained `adventure` for it. The domain's `Game` knows no adventure id, so the table holds it |
 | `Save.Header.seed` (14.3, slice 21) | 23 (built, 30): a loaded session's `seed` is the header's, and `replayed` plays it again from there (`LoadRunPlayOnTest`) |
 | a save's plugin versions and hashes: "needs the plugin … which isn't loaded", "has changed since this save" (21) | 28 decided (37): Later (14.5). A Kotlin save holds no plugin list; the run is taken up under the content as it is now, and what the log holds that the rules or the adventure cannot take is `Damaged` |
-| "The save is damaged": rules that throw while a save is folded or its settling checked (21) | built in slice 23's validator round (30): `resume` refuses as `Damaged` a log the rules or the adventure refuse with an `IllegalArgumentException`; anything else thrown still escapes. Since the Kotlin audit's T14 (2026-12-11), only the kernel's `Refusal` (`kernel.system`, a subclass of `IllegalArgumentException` a rule system or the adventure throws on purpose) is refused; a plain `require` failing, or anything else thrown, escapes as a bug, a deliberate difference from the old engine's catch-all. T14's validator found that a damaged D&D save can still crash or hang the load through older paths, as it did before T14: an item id the content does not hold, an Enemy with a character and no stat block, a `moved` to a square off the grid, and a grid of a few thousand squares a side; these are a follow-up. Slice 28's validator round (37): the one check that threw otherwise, a run standing in no scene asked what it offers, now waits on none, so a log whose header is sound never throws out of `resume` |
+| "The save is damaged": rules that throw while a save is folded or its settling checked (21) | built in slice 23's validator round (30): `resume` refuses as `Damaged` a log the rules or the adventure refuse with an `IllegalArgumentException`; anything else thrown still escapes. Since the Kotlin audit's T14 (2026-12-11), only the kernel's `Refusal` (`kernel.system`, a subclass of `IllegalArgumentException` a rule system or the adventure throws on purpose) is refused; a plain `require` failing, or anything else thrown, escapes as a bug, a deliberate difference from the old engine's catch-all. T14's validator found that a damaged D&D save could still crash or hang the load through older paths: an item id the content does not hold, an Enemy with a character and no stat block, a `moved` to a square off the grid, and a grid of a few thousand squares a side. The audit's damaged-saves fix (2026-12-11) refuses each: D&D's save reader refuses an item id the rulebook does not hold wherever a save names one, a fight in which an enemy is no monster or a member of the party neither a character nor a monster, and a grid of more than 3,600 squares (the largest battlemap's 60 by 60), and the fold refuses a `moved` off the fight's grid. The old engine caught all of these as damaged, through its catch-all; one deliberate difference is that it loaded a save naming an unknown item that nothing waiting touched, where the reader now refuses it up front. Slice 28's validator round (37): the one check that threw otherwise, a run standing in no scene asked what it offers, now waits on none, so a log whose header is sound never throws out of `resume` |
 | the resume from a save made in the middle of an attack (27, and slice 20's validator round) | 21 (built, 28: `ResumePlayOnTest`) |
 | `Table.scenes`, `Session.visited` and the scene's id, in the plan's slice 22 (22) | 30 (built, 38), on `Session`: `standsIn` (the scene's id), `visited` and `scenes`, since the bot holds the sessions `StartRun` gives and never a `Table`; `Adventure.sceneIds` and `Game.sceneIds` give the scenes in the adventure's order (`SessionScenesTest`, `ReportTest`) |
 | a run whose plugins the scan found something wrong with loads through `readContent` (a story file that is a symlink leading nowhere is no file there); an absolute root reads outside the storage (33, validator round) | 26b (built, 35: `a run whose content reads well is refused for what the scan found`; `a root outside the storage is refused before anything is scanned`) |
@@ -7552,7 +7552,7 @@ any test system's fold refuses one; a D&D fold may.
 |---|---|
 | 25 | `Yaml` grows into the `Node` a system's decoders read (with the file and place); the scan's list of each plugin's files, which the old catalog keeps beside the manifest, arrives with its reader. |
 | 26 | `ContentSource.adventures()` hands on `Catalog.adventures`, `open` scans and selects; the module depends on `application`; each `Selection.Finding` rendered with the scan's findings (14.4). A root outside the storage (`../x`, an absolute path) is listed by the scan, where the old storage throws "path escapes storage root"; `open` decides it (validator round). A kind folder that is a regular file, and the other odd forms of a root, are settled in slice 25's validator round (section 32). **Built in 26b, section 35**: the scan refuses such a root, in the old words. |
-| Before the Kotlin app ships | `THIRD_PARTY_NOTICES.md` names the Maven dependencies the app bundles: snakeyaml-engine-kmp, okio, urlencoder-lib and the Kotlin standard library (validator round). |
+| Before the Kotlin app ships | `THIRD_PARTY_NOTICES.md` names the Maven dependencies the app bundles: snakeyaml-engine-kmp, okio, urlencoder-lib and the Kotlin standard library (validator round). **Built**: `kotlin/THIRD_PARTY_LIBRARIES.md` lists every Maven library on the desktop game's runtime classpath with its POM's licence, written by `./gradlew :reroll-app:desktop:notices`, held current by `checkNotices` in `check`, bundled beside `THIRD_PARTY_NOTICES.md`, which points to it. |
 | Later | `worlds/` and world plugins; `distribution`, `edition`, `attribution`, `precedence` and "only an adventure can set precedence"; a key's text read as the old engine's object would print it, if a message ever matters. |
 
 ### For the D&D track, when it merges this
@@ -10729,8 +10729,9 @@ Every new or changed type and member: `AdventureCard`, `PicturePath` (`value`, `
   the difference above). No new content key.
 - **Book art is not read (owed, deliberate).** The old game read the books' indexes first, every
   `books/assets/<book>/index.json`, a later book's cover replacing an earlier one's, and then the plugins' indexes,
-  which only filled covers no book pictured. Here only the plugins' indexes are read: no book content is wired yet, and
-  the books model (the SRD plus bring-your-own books) is still to be built. Whoever wires book content adds the books'
+  which only filled covers no book pictured. Here only the plugins' indexes are read: the bot and the desktop read a `books` root since the
+  content roots (`ui-slices.md`, "Content roots"), but its art tier is still owed, and the books model (the SRD plus
+  bring-your-own books) is still to be built. Whoever wires book content adds the books'
   tier in front of `covers`, last book winning, plugins filling the gaps, and its tests.
 - **Settings through the opened table**, not a new `ContentSource` member: `SettingsFor` opens the adventure as
   `StartRun` does and reads `Table.settings`, which `BoundTable` takes from its `Game`'s system. `Table` rather than
@@ -10794,7 +10795,8 @@ differences above.
   title, null, null, null)` is enough).
 - `FileText.Read` holds bytes; read `text` for a file's text.
 - Book art is not read yet (Decisions, "Book art is not read"): the old game's books tier, every
-  `books/assets/<book>/index.json` before the plugins', is owed to whoever wires book content. A plugin index with
+  `books/assets/<book>/index.json` before the plugins', is owed; the `books` root itself is read since the content
+  roots (`ui-slices.md`). A plugin index with
   one bad entry loses all its covers, as the old schema did.
 
 ### Mutation round
@@ -11904,8 +11906,13 @@ Each was checked against the old game (`engine/shell/session.ts` and `engine/run
    run as one text, so a save made where the autosave stands copies nothing), it is copied with its card to the run's
    earlier autosave, `<seed>-earlier-autosave`, unless that already holds the same text. A run has one earlier
    autosave at most: taking up a save again writes the newest autosave a load would have written over in its place.
-   Taking up the run's own autosave copies nothing, and neither does taking up its earlier one, which would otherwise
-   write over itself. The run's own autosave is never thrown away on a load, so a copy that is not kept, or is kept
+   Taking up the run's own autosave copies nothing. Taking up its earlier one first copied nothing either, so playing on
+   from it wrote the run's own autosave, and whatever was played past the save taken up before, over (found in R3b,
+   `ui-slices.md`); now it swaps the two, each with its card: the run's own autosave is written to the earlier one
+   first, then the earlier one, taken up, to the run's own, so the next autosave writes over the one taken up and never
+   over the other. Where the first write is refused nothing is swapped, and where the second is, the run taken up is
+   still the session's and its next autosave keeps it (`LoadRunAutosaveTest`). Taking up the earlier autosave again,
+   which now holds the run's own as it was, swaps them back. The run's own autosave is never thrown away on a load, so a copy that is not kept, or is kept
    without its card (`FileSaveStore.write` says `Kept` when only the card could not be written), loses nothing then;
    the next autosave writes over the run's own as it always did. `AutosaveService` prunes runs, not files: a run's
    autosave and its earlier one stay or go together, ranked by the newer card's time, and the autosaves of the five
@@ -11918,7 +11925,9 @@ Each was checked against the old game (`engine/shell/session.ts` and `engine/run
    What the player can still lose: a second retry from an earlier save writes over the earlier autosave the first
    retry kept, so of the ways played on past a save only the newest one written over and the run's own autosave stay;
    an autosave with no card, or one that cannot be read, is not copied and is written over (a shortcut in the code);
-   a copy that cannot be written leaves only the run's own autosave, which the next answer writes over; and a seed
+   a copy that cannot be written leaves only the run's own autosave, which the next answer writes over; a swap whose
+   second write is refused keeps the earlier autosave taken up only in the session, on disk once its next autosave
+   is, so leaving before answering loses it (R3b); and a seed
    ending in `-earlier` shares its own autosave's name with the earlier autosave of the seed before it (a shortcut in
    the code; the game's seeds, eight hexadecimal digits, never do). **Departures (rule 7):** the old game wrote over
    the autosave, and kept five autosave files where Kotlin keeps the autosaves of five runs.

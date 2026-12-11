@@ -16,14 +16,15 @@ import com.yonatankarp.reroll.save.record.Stored
 
 /**
  * The steps the D&D rules run themselves, as a save holds them: each under its own name. A pregen is named by its id
- * and found again among the [rulebook]'s; a sheet and a turn's choice are written by [sheets] and [choices], and a level's
- * answers by [builds].
+ * and found again among the [rulebook]'s; a sheet and a turn's choice are written by [sheets] and [choices], a level's
+ * answers by [builds], and each item a step names is read by [item].
  */
 internal class FrameRecords(
     private val rulebook: Rulebook,
     private val builds: BuildRecords,
     private val sheets: SheetRecords,
     private val choices: TurnChoiceRecords,
+    private val item: (String) -> ContentId?,
 ) {
     fun write(frame: DndFrame): Kinded = when (frame) {
         is DndFrame.CharacterChosen -> kinded("characterChosen", "pregen" to frame.pregen.id.toString().stored)
@@ -152,7 +153,7 @@ internal class FrameRecords(
             )
         },
         "throwWeapon" to { fields ->
-            DndFrame.ThrowWeapon(fields.actor("thrower"), fields.value("weapon", ContentId::parse), fields.actor("target"))
+            DndFrame.ThrowWeapon(fields.actor("thrower"), fields.value("weapon", item), fields.actor("target"))
         },
         "reroll" to { fields ->
             DndFrame.Reroll(
@@ -213,14 +214,14 @@ internal class FrameRecords(
         "checkCombatEnd" to { _ -> DndFrame.CheckCombatEnd },
         "gearStep" to { fields -> fields.gearStep() },
         "gearAtRest" to { fields -> DndFrame.GearAtRest(fields.whole("step")) },
-        "equip" to { fields -> DndFrame.Equip(fields.value("item", ContentId::parse), fields.record("step") { it.choosingGear() }) },
-        "stow" to { fields -> DndFrame.Stow(fields.value("item", ContentId::parse), fields.record("step") { it.choosingGear() }) },
-        "attune" to { fields -> DndFrame.Attune(fields.value("item", ContentId::parse), fields.record("step") { it.choosingGear() }) },
-        "unattune" to { fields -> DndFrame.Unattune(fields.value("item", ContentId::parse), fields.record("step") { it.choosingGear() }) },
+        "equip" to { fields -> DndFrame.Equip(fields.value("item", item), fields.record("step") { it.choosingGear() }) },
+        "stow" to { fields -> DndFrame.Stow(fields.value("item", item), fields.record("step") { it.choosingGear() }) },
+        "attune" to { fields -> DndFrame.Attune(fields.value("item", item), fields.record("step") { it.choosingGear() }) },
+        "unattune" to { fields -> DndFrame.Unattune(fields.value("item", item), fields.record("step") { it.choosingGear() }) },
         "carryOn" to { _ -> DndFrame.CarryOn },
         "shopStep" to { fields -> fields.shopStep() },
-        "buy" to { fields -> DndFrame.Buy(fields.value("item", ContentId::parse), fields.record("step") { it.shopStep() }) },
-        "sell" to { fields -> DndFrame.Sell(fields.value("item", ContentId::parse), fields.record("step") { it.shopStep() }) },
+        "buy" to { fields -> DndFrame.Buy(fields.value("item", item), fields.record("step") { it.shopStep() }) },
+        "sell" to { fields -> DndFrame.Sell(fields.value("item", item), fields.record("step") { it.shopStep() }) },
         "leaveShop" to { _ -> DndFrame.LeaveShop },
         "shortRestStep" to { _ -> DndFrame.ShortRestStep },
         "spendHitDie" to { _ -> DndFrame.SpendHitDie },
@@ -241,7 +242,7 @@ internal class FrameRecords(
 
     fun shopStep(step: DndFrame.ShopStep): Stored.Record = fieldsOf(*shopStepFields(step))
 
-    fun Fields.shopStep(): DndFrame.ShopStep = DndFrame.ShopStep(whole("step"), record("shop") { it.shop() })
+    fun Fields.shopStep(): DndFrame.ShopStep = DndFrame.ShopStep(whole("step"), record("shop") { it.shop(item) })
 
     private fun kinded(name: String, vararg fields: Pair<String, Stored?>) = Kinded(name, fieldsOf(*fields).fields)
 
@@ -259,7 +260,7 @@ internal class FrameRecords(
 
     private fun shopStepFields(step: DndFrame.ShopStep) = arrayOf("step" to step.step.stored, "shop" to step.shop.stored)
 
-    private fun Fields.gearStep() = DndFrame.GearStep(whole("step"), coins("gold"), list("items", Item.value(ContentId::parse)))
+    private fun Fields.gearStep() = DndFrame.GearStep(whole("step"), coins("gold"), list("items", Item.value(item)))
 
     private val CHOOSING_GEAR: Map<String, (Fields) -> DndFrame.ChoosingGear> = mapOf(
         "gearStep" to { fields -> fields.gearStep() },

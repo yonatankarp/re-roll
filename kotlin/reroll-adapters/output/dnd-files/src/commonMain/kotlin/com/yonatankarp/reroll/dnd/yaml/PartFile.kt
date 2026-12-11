@@ -2,6 +2,9 @@ package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.dice.RollBonus
 import com.yonatankarp.reroll.yaml.plugin.Yaml
+import com.yonatankarp.reroll.yaml.system.Keys
+import com.yonatankarp.reroll.yaml.system.Reads
+import com.yonatankarp.reroll.yaml.system.Values
 
 // What a bonus is added to, of those a spell's effects play.
 private enum class AddedTo { Attacks, Saves, ArmorClass, MaxHp }

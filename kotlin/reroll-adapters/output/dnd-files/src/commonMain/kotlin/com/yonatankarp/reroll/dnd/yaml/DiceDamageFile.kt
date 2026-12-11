@@ -4,6 +4,9 @@ import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import com.yonatankarp.reroll.yaml.plugin.Yaml
+import com.yonatankarp.reroll.yaml.system.Keys
+import com.yonatankarp.reroll.yaml.system.Reads
+import com.yonatankarp.reroll.yaml.system.Values
 
 /** Damage of dice alone, as a spell deals it: [dice] of one [type]. */
 internal class DiceDamage(val dice: DiceExpression, val type: DamageType)
@@ -15,7 +18,7 @@ internal class DiceDamage(val dice: DiceExpression, val type: DamageType)
 internal val DICE_DAMAGE: Reads<DiceDamage> = Keys.map {
     val dice = required("amount", DICE_ALONE)
     val type = required("type", Values.oneOf(Words.damageTypes))
-    val other = tells { notPlayed("types", "hurtDie", "vs", "except", "only", "rolledTypes", "tempHp", "shapeShifted") }
+    val other = tells { notPlayed(*KnownKeys.damage) }
     if (dice != null && type != null && !other) DiceDamage(dice, type) else null
 }
 
@@ -25,7 +28,7 @@ internal val DICE_ALONE: Reads<DiceExpression> = { value, at, found ->
         is Yaml.Mapping -> {
             val others = amount.entries.filter { it.first != "dice" }
             others.forEach { (key, _) -> found.notPlayed += NotPlayedYet("$at.$key", key) }
-            amount["dice"]?.takeIf { others.isEmpty() }?.let { Values.dice(it, "$at.dice", found) }
+            amount["dice"]?.takeIf { others.isEmpty() }?.let { DICE(it, "$at.dice", found) }
         }
         null, is Yaml.Sequence, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> null
     }

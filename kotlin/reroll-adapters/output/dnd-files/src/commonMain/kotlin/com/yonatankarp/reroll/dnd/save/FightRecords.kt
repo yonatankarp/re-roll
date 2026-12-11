@@ -20,7 +20,15 @@ import com.yonatankarp.reroll.save.record.Stored
 
 internal val GridSize.stored: Stored.Record get() = fieldsOf("width" to width.stored, "height" to height.stored)
 
-internal fun Fields.grid(): GridSize = GridSize(whole("width"), whole("height"))
+/** A grid of no more squares than the largest battlemap's. */
+internal fun Fields.grid(): GridSize = GridSize(whole("width"), whole("height")).also {
+    require(it.width.toLong() * it.height <= MOST_SQUARES) { "A grid of ${it.width} by ${it.height} squares is larger than any fight's" }
+}
+
+// shortcut: a saved grid holds at most the largest battlemap's squares (60 by 60), so a damaged save can't hold one too
+// large to reckon sight and cover over; a fight set out with no map is at most 14 squares across and reaches that only
+// past about 1,500 monsters. Raise it when a map or an encounter is larger.
+private const val MOST_SQUARES = 60 * 60
 
 internal val Placement.stored: Stored.Record
     get() = fieldsOf(
@@ -73,7 +81,8 @@ internal fun Fields.options(): Encounter.Options =
 
 internal val DndEncounter.Loot.stored: Stored.Record get() = fieldsOf("gold" to gold.stored, "items" to texts(items))
 
-internal fun Fields.loot(): DndEncounter.Loot = DndEncounter.Loot(coins("gold"), list("items", Item.value(ContentId::parse)))
+/** A fight's loot, each of its items read by [item]. */
+internal fun Fields.loot(item: (String) -> ContentId?): DndEncounter.Loot = DndEncounter.Loot(coins("gold"), list("items", Item.value(item)))
 
 /** Coins are written as the copper they come to. */
 internal val Coins.stored: Stored.Whole get() = copper.stored

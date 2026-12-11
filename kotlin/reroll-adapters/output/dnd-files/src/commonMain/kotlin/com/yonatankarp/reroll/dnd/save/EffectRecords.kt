@@ -10,8 +10,11 @@ import com.yonatankarp.reroll.save.system.Kinded
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.save.record.Stored
 
-/** What a story can make the D&D rules do, as a save holds it: each effect under its own name. */
-internal object EffectRecords {
+/**
+ * What a story can make the D&D rules do, as a save holds it: each effect under its own name, each item it names read
+ * by [item].
+ */
+internal class EffectRecords(private val item: (String) -> ContentId?) {
     fun write(effect: DndEffect): Kinded = when (effect) {
         DndEffect.GrantInspiration -> Kinded("grantInspiration", fieldsOf().fields)
         is DndEffect.Treasure -> Kinded(
@@ -34,17 +37,17 @@ internal object EffectRecords {
     private val READERS: Map<String, (Fields) -> DndEffect> = mapOf(
         "grantInspiration" to { _ -> DndEffect.GrantInspiration },
         "treasure" to { fields ->
-            DndEffect.Treasure(fields.coins("gold"), fields.list("items", Item.value(ContentId::parse)), fields.coins("goldEach"))
+            DndEffect.Treasure(fields.coins("gold"), fields.list("items", Item.value(item)), fields.coins("goldEach"))
         },
         "spendGold" to { fields -> DndEffect.SpendGold(fields.coins("gold")) },
-        "visitShop" to { fields -> DndEffect.VisitShop(fields.record("shop") { it.shop() }) },
+        "visitShop" to { fields -> DndEffect.VisitShop(fields.record("shop") { it.shop(item) }) },
         "shortRest" to { _ -> DndEffect.ShortRest },
         "longRest" to { _ -> DndEffect.LongRest },
         "surprise" to { fields -> DndEffect.Surprise(fields.value("caught", ::side)) },
         "awardXp" to { fields -> DndEffect.AwardXp(fields.whole("amount")) },
         "levelUp" to { _ -> DndEffect.LevelUp },
-        "drink" to { fields -> DndEffect.Drink(fields.value("potion", ContentId::parse)) },
-        "changeGear" to { fields -> DndEffect.ChangeGear(fields.record("change") { it.oneOf(GEAR_CHANGES) }) },
+        "drink" to { fields -> DndEffect.Drink(fields.value("potion", item)) },
+        "changeGear" to { fields -> DndEffect.ChangeGear(fields.record("change") { it.oneOf(gearChanges(item)) }) },
     )
 }
 
@@ -58,9 +61,10 @@ internal val Shop.stored: Stored.Record
         "discount" to discount.stored,
     )
 
-internal fun Fields.shop(): Shop = Shop(
+/** A shop, each item it stocks read by [item]. */
+internal fun Fields.shop(item: (String) -> ContentId?): Shop = Shop(
     value("merchant", Merchant::parse),
-    list("stock", Item.record { Shop.Stock(it.value("item", ContentId::parse), it.wholeOrNull("price")?.let(Coins::of), it.wholeOrNull("quantity")) }),
+    list("stock", Item.record { Shop.Stock(it.value("item", item), it.wholeOrNull("price")?.let(Coins::of), it.wholeOrNull("quantity")) }),
     whole("discount"),
 )
 

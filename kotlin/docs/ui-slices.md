@@ -1132,8 +1132,9 @@ two more alive, the filter matching the blurb and the plate read out, now killed
 retakes them):
 
 - On a tablet, cards in one row can differ in height, and a card taller than its cover shows a strip of panel under
-  the cover.
+  the cover. Taken by R3b: a row's cards share one cover size and one room for their words.
 - On a phone the leather plate's title can break inside a word ("Lighthouse" split across lines) in its 80dp width.
+  Taken by R3b: the title is set smaller until its longest word fits.
 
 ### U2. The game screen: a d6 adventure in a window
 
@@ -2678,10 +2679,13 @@ either.
   `plugins/` as content, `goblin-ambush` and `haunted-house` played end to end in the window; every recorded fixture
   of U8 and U9 checked against the live view data; the `dnd` black-box cases' `shown` compared. The ending's tally
   owed by U2b (foes defeated, levels gained, counted by the rule system's view).
-- **Owner gets**: **a build at parity with today's app** for the shipped adventures. The window reads only the
-  plugins it bundles (`shippedAdventures`, the `plugins` folder of its resources) and never `books/`, so the owner's
-  book adventures do not play in it yet: that needs a way to hand the window other content, which U11's content
-  folder plans.
+- **Owner gets**: **a build at parity with today's app** for the shipped adventures. The window reads the
+  plugins it bundles (`shippedAdventures`, the `plugins` folder of its resources) and, since the content roots, a
+  `books` folder beside them; `./gradlew :reroll-app:desktop:run` reads the checkout in place, so its `books/` is
+  listed there. The owner's book adventures are listed but do not play yet: every one is refused as it opens, since
+  the rules books it needs require `world` plugins the scan does not read (the `worlds` kind is not ported), and the
+  D&D effects and folders not ported yet are behind that. An installed game holds no `books` folder until U11's
+  content folder gives it one (see "Content roots" below).
 
 ### U10a in detail
 
@@ -2723,7 +2727,8 @@ card, shop, creation, rolls and sheet sections on `claude/kotlin-u10-view`. U10b
   own, not a source set shared between the two roots, so the architecture check sees one owner and the compiler keeps
   the fixtures out of the shipped game.
 - **The desktop plays the shipped adventures.** `Desktop` opens `shippedAdventures(storage)`, which is
-  `dndAdventures(storage, listOf(DND_PLUGINS))` over the content folder the installer bundles. Saves go through
+  `dndAdventures(storage, listOf(DND_PLUGINS))` over the content folder the installer bundles (since the content
+  roots, `CONTENT_ROOTS`: the plugins, then `books`). Saves go through
   `DndRecords` inside `JsonSaveFormat`, the view is `DndView`. Its tests play through the use cases over the bundled
   folder (`ShippedAdventuresTest`): the shelf lists both adventures, a goblin ambush from `bot-0` gives the recorded
   case's lines and pending decisions up to the first turn of the fight, a haunted house reaches its ending with the
@@ -2899,6 +2904,57 @@ touched. What it now has, and what it owes:
 - **On a phone**: the soft keyboard's action is Done, giving the name; the field stays in view above the keyboard
   (the step scrolls), capitalises words, and turns autocorrect and suggestions off, since names are rarely words.
 - **Screenshots**: the name step with a name typed, at 1280 by 800 and 400 by 860, with the keyboard up on the phone.
+
+### Content roots (gaps I1, T4, E-U1)
+
+- **Scope**: the D&D bot and the desktop read the roots the old game read, not the bundled `plugins` alone. Through
+  the existing seam: `dndAdventures(storage, roots)` and `YamlContentSource`'s relative roots; no new port, no path in
+  the domain. `reroll-app/installed`'s `ContentRoots.kt`: `BOOKS`, `CONTENT_ROOTS` (`plugins`, then `books`) and
+  `contentRoots(written)`.
+- **The old behaviour matched**: the command line's roots were `RE_ROLL_ROOTS` split on commas (no trimming), in the
+  order written, **in place of** the default `plugins,books`, never added to it; the unit tests set it to `plugins`
+  to leave the books out. A root that is no folder lists nothing, with no notice, so a missing `books` needs no check
+  of its own (the Kotlin scan already treats a missing root so). A root that would read outside the folder (`""`,
+  `../x`, `/tmp`) threw there; here `YamlContentSource` refuses it as it is built, and `DndBot`'s `main` says so on the
+  error stream and exits 2 as for refused arguments. The old desktop always read `plugins` and `books` and never the
+  variable: in development the checkout's two folders, built the bundled plugins and the player's content folder as
+  its `books` root.
+- **Decisions**: the variable is read at the command line's edge only (`DndBot`'s `main`); the desktop reads
+  `CONTENT_ROOTS` and not the variable, as the old desktop did. `./gradlew :reroll-app:desktop:run` hands `main` the
+  checkout (`reroll.content`) in place of the resources folder, as the old development window read the checkout,
+  so a checkout's `books/` reaches the window; an installed game reads its resources folder, which holds no `books`,
+  until U11 points that root at the player's content folder. The d6 bot keeps its d6 packs alone.
+- **Differences, recorded**: a refused adventure is told on the error stream and the bot plays the rest, exiting 1
+  (as for any refused adventure here), each refusal after the adventure's id; the old bot stopped at the first load
+  that threw. A root that is a link to a folder outside the storage (a worktree's `books` linked to the main
+  checkout's) lists nothing, since the scan reads no file whose real path leaves the storage; `rootsOutside`
+  (`reroll-app/installed`) finds such a root, and `DndBot` tells it on the error stream ("books is a link outside this
+  folder and is not read; clone it in instead (cp -c -R)"), plays the rest and exits at least 1, so a run never passes
+  having left the books out unseen; the desktop's `main` tells it on its error stream, the window having no notice for
+  it yet. A missing root stays silent. The old bot and check-pack threw on such a link ("path escapes storage root");
+  only the old text game's play storage followed it.
+- **Tests**: `ContentRootsTest` (`reroll-app/headless`, 4, over temp folders holding the d6 packs): no roots written
+  reads the books beside the plugins; no books lists the plugins alone; the roots written replace both (`plugins`
+  with books present leaves them out); every root written read in its order, a missing one in the middle holding
+  nothing. Planted: the variable ignored (2 fail), the default appended to the roots written (1), `books` left out of
+  the default (1), only the first root written read (1), the roots written sorted (1, once the order test wrote them
+  unsorted). `DndBotRootsTest` (`reroll-app/headless`, 4, through `dndBot`, the bot's `main` without the process's
+  environment): books linked from outside are told and the run exits 1; no books tells nothing and passes; roots
+  written that leave the linked books out tell nothing and pass; a storage that is no folder (a `reroll.content` naming
+  none) tells nothing rather than throwing. Planted: the throw (1 fails), the link left untold (1 fails), told but
+  passing (1), a missing root told (1), the roots written ignored (1). `CommandLineReportTest`'s refusal case now
+  expects each issue after the adventure's id, one issue of another plugin among them. `BooksOnTheShelfTest` (`reroll-app/desktop`, 1): `shippedAdventures` lists a made-up adventure under
+  `books` after one under `plugins`; planted, the desktop's roots back to `plugins` alone, it fails.
+- **Oracle**: `<scratchpad>/oracle/roots.ts` (`roots.out`), the old `scanPlugins` over `createNodeStorage` of the same
+  four temp layouts with the old command line's roots (`RE_ROLL_ROOTS?.split(",") ?? ["plugins","books"]`), the
+  adventures in scan order: `ContentRootsTest`'s four expected lists, each the same.
+- **Measured** (a local run against a clone of the owner's books, counts only): `dndBot` 1 run lists 14 adventures,
+  the 2 shipped ones each played with no failure, the other 12 refused as they open, all 12 for the one kind of
+  finding, a required plugin missing (39 findings in all: rules books each requiring a world plugin); exit 1.
+  With `RE_ROLL_ROOTS=plugins` it lists the 2 shipped alone, so the variable reaches the bot through Gradle.
+- **Owed**: book art (the books' `assets/<book>/index.json` tier before the plugins', `engine-slices.md`, "Book art is
+  not read"); the `worlds` kind and what the book adventures need beyond it (the D&D track); a notice at listing for a
+  plugin that cannot be read and, in the window rather than its error stream, for a root linked from outside; U11's content folder as the installed game's `books` root.
 
 ### U11. Library, store, content folder, printing
 
@@ -3212,8 +3268,95 @@ twelve, the arrows, and the shelf's covers numbered.
 - **Owed, taken and left.** R2 took: deleting a save with the restyled letter (the session layer's list), seals past
   nine with the arrows and Return (decision 18 C), and Continue's painting (R1's "what the seam does not give"). Left:
   U1's cards of uneven height in a tablet's row and the phone's leather plate breaking a title inside a word (both
-  U1's owed list; R2 did not change the tablet's or the phone's shelf cards), and `SaveCard.steps` on a save's row
-  (optional, the session layer's list).
+  U1's owed list; R2 did not change the tablet's or the phone's shelf cards; both taken by R3b), and `SaveCard.steps`
+  on a save's row (optional, the session layer's list).
+
+### R3b in detail
+
+R3b makes the screens before a run survive failures (gaps A7 and A8, audit T7), levels the shelf's rows, labels a
+run's earlier autosave, and stops taking it up from losing the run's own. The play page's own failures are R3a's.
+
+- **Failures told, with Try again.** `ShelfHolder`, `SetupHolder` and `SavesHolder` catch what a use case throws
+  (`frame/told`, which lets a cancellation through) and show a `Notice`, the plain words with what was thrown folded
+  under Details, as an assertive live region, with Try again (`NoticeLine`'s `onRetry`), filled, under the words and
+  above Details, now a text button; on a tablet's or a phone's page Try again is pinned at its foot instead
+  (`PinnedTryAgainTest`). Each failed state counts its tries (`attempt`) and its notice is drawn under that key, so a
+  try that fails again is announced again. On a desktop the shelf's failure stands on the right page. The shelf failed
+  (`ShelfScreen.Failed`) when listing the adventures or the saves throws: "The menu couldn't be opened", "The game
+  couldn't read its adventures or saves. Try again, or restart the game.", Try again listing both afresh. The setup
+  failed (`SetupScreen.Offer.Failed`) when asking for the settings throws: "This adventure couldn't be opened.", the
+  old game's words for an act of opening that failed, Try again opening it again; an adventure refused for its files is still
+  `Refused`, with no Try again, since trying again would read the same files. The saved games failed
+  (`SavesScreen.Failed`) when listing them throws: "That didn't work. Try again; Details says what went wrong.";
+  deleting one that throws is told on the screen as "… couldn't be deleted." with what was thrown.
+- **Busy, never dropped.** While the shelf lists, it says "One moment…", and the setup "Opening the book…", each a
+  polite live region (`frame/Waiting`). While a save is deleted (`SavesScreen.Listed.busy`) Delete and Load this game
+  are not pressable, Return on a row loads nothing, and no other delete is asked about. Begin and Load this game pressed twice begin or load the
+  run once with no guard of their own (`OnePressTest`; `ui-decisions.md`, "Calls made building R3b"); that a run is
+  being opened is for the play page to say (R3a).
+- **What the old game showed.** Its menu read the adventures and the saves together and, failing, showed the words
+  above with Details and Try again; its acts (opening, loading, deleting) made the page inert, showed a busy overlay
+  after 300 ms ("Opening the book…" for opening and loading, "One moment…" otherwise) and on a failure the act's own
+  words or "That didn't work. Try again; Details says what went wrong." with Details. Its saved games showed blank
+  cards while they were listed. It had no earlier autosave: a save was labelled "Autosave" or "Saved".
+  **Departures (rule 7):** the words show at once rather than after 300 ms (`ui-decisions.md`, "Calls made building
+  R3b"); a failure is told on the screen it happened on, which Kotlin has already navigated to, rather than over the
+  one before; the saved games say "One moment…" rather than drawing blank cards; a delete that throws says which
+  save "couldn't be deleted." rather than "That didn't work."; and a run's earlier autosave is labelled "Earlier
+  autosave"; Try again stands before Details, not after it.
+- **For R3a.** `NoticeLine(notice, modifier, onRetry)`, `told(failed, work)` and `Waiting(words, modifier)` keep their
+  signatures; `NoticeLine` now draws Try again before Details and Details as a text button, which changed the
+  update's refusal, the play page's notes and the saves' refusal as drawn. A screen that pins Try again on a phone
+  hands `NoticeLine` no `onRetry` there.
+- **Rows level.** On a desktop and a tablet each row of the shelf's cards is measured before it is drawn
+  (`CardRow`): every card's words are measured unseen at the card's width, and every card takes the tallest words'
+  room and the one cover size that leaves, so each card in a row has the same top, foot, cover top, cover height,
+  cover inset and title top (`ShelfRowsTest`, beside Continue on a desktop, and on a tablet). A cover no longer
+  leaves a strip of panel under it.
+- **A plate's title.** Where a card has no cover, the leather plate sets its title a tenth smaller at a time, down
+  to half its size, until the longest word fits (`Fitting.kt`), so "Lighthouse" is never broken (`FittingTest`, at
+  every text size). The test measures the fitting itself: the plate reads its title once to the screen reader and
+  hides its own text, so the plate's layout is held by the picture `shelf-plate-phone-largest-text`.
+- **A run's earlier autosave.** `ListSaves` tells it (`ListedSave.Kept.earlierAutosave`); the saved games label it
+  "Earlier autosave", and the shelf's Continue never picks it, though it is the newest (`ShelfSavesTest`).
+  Taking it up swapped nothing before: playing on wrote the run's own autosave, the furthest the run had been
+  played, over. `LoadRun` now swaps the two, each with its card: the run's own goes to the earlier one first, then
+  the one taken up to the run's own (`LoadRunAutosaveTest`; `engine-slices.md`, section 55, T5).
+- **New tests.** `ShelfFailuresTest`, `SetupFailuresTest`, `SavesFailuresTest` (the holders failing, trying again,
+  a second press while listing, a delete that throws, busy while deleting), `FailedScreensTest` (each failure told
+  assertively and mended by Try again, the refused setup with none, "One moment…" told politely), `OnePressTest`
+  (Begin and Load this game pressed twice), `ShelfRowsTest`, `FittingTest`; `SetupTest` ("Opening the book…" told
+  politely), `SavesTest` (nothing pressable while busy), `SavesKeysTest` (Return loading nothing while busy), `SavesHolderTest` and `ListSavesTest` (the earlier
+  autosave), `ShelfSavesTest` (Continue passing it over), `LoadRunAutosaveTest` (the swap, playing on from it, and
+  a swap whose first write is refused), `TouchTargetTest` (a failed shelf, setup and saved games on a phone).
+  Pictures: `shelf-failed-*`, `setup-failed-*`, `saves-failed-*`, `saves-earlier-autosave-desktop`,
+  `shelf-plate-phone-largest-text`, new; retaken from CI for the level rows or the waiting words: `shelf-desktop`,
+  `shelf-tablet`, `shelf-dark-desktop`, `shelf-filter-desktop`, `shelf-saves-desktop`, `shelf-listing-desktop`,
+  `shelf-listing-phone`, `drawer-desktop`, `sound-desktop` and the four `update-*-desktop` pictures over the shelf.
+  On the tablet's shelf Mere Lane's cover has a dark band along its top and foot; it is in the picture's own
+  pixels, not the card's.
+- **Mutation pass**, each planted alone and the tests named run: taking up the earlier autosave copying nothing, its
+  second write made whatever the first did, only its first half, the cards crossed; the earlier flag never set, or
+  set on every autosave; the label ignoring it; Continue picking it; each holder's Try again guard dropped; the
+  shelf's failure losing what was thrown; the saves' busy guard dropped, and Load this game pressable while busy;
+  the notice's live region dropped, Try again never drawn, the waiting words' live region dropped; Return on a row loading while busy; a row's words
+  given the shortest card's room; the plate's title never set smaller: each caught. Three lived and were killed by
+  new tests: adventures listed after the saves failed turning the shelf back to listing (`ShelfFailuresTest`, the
+  saves failing on a thread of their own while the adventures are held), the setup's Try again pressed twice
+  opening it twice (`SetupFailuresTest`), and a save that could not be deleted leaving the screen busy
+  (`SavesFailuresTest`). The navigation guard on Begin and Load this game lived and was taken out (above).
+- **Fix round (validator).** On a phone Try again is pinned at the page's foot, not drawn near its top; in
+  `NoticeLine` Try again comes before Details, now a text button; the shelf's failure moved to the desktop's right
+  page; a try that fails again is announced again (`attempt`); a plate's title is never set below half its size (the
+  last step clamped). New tests: `PinnedTryAgainTest`, `ToldTest` (a cancel is never told as a failure), each
+  holder's try that fails again, `NoticeLineTest`'s order, `FittingTest`'s smallest size, and `ShelfRowsTest`'s
+  margin between cards and a blurb that takes a second line at the card's words' width but not at the whole card's
+  (`SLATE_ROOFS`). Mutants, each planted alone: Try again inline on a phone on each screen, the old order, each
+  holder's attempt not counted, the cancel told, the clamp dropped, the gap dropped, the words measured at the whole
+  card's width: each caught, the last only by the new blurb.
+- **Left to R3a** (the play page, `PlayHolder`): starting or loading a run that throws in `begin()`, an answer, a
+  save, a restart or an autosave that throws, and `Run.Opening`, which draws nothing where the old game said
+  "Opening the book…".
 
 ### R3a in detail
 
@@ -3297,12 +3440,17 @@ game became the bar's Menu, whose Back to the menu leaves as C1's did, asking fi
   run in view. A use case's own cancellation, such as a timeout inside it, is told as a failure; only the screen's
   cancel cancels. A refused restart whose Try again throws names the adventure, not a save. The camp hands the keyboard
   back to the page as a drawer does, so the number keys and Tab work after Not now or Esc, and a letter reads Esc
-  itself, as the platform's own Esc never reaches it in a test. The phone's More fades Rest as the bar does. Tests:
+  itself, as the platform's own Esc never reaches it in a test. The phone's More fades Rest as the bar does. With R3b
+  on main the play page says its busy words through R3b's `Waiting` (still after 300ms, since a quick answer would
+  flash them on every press), hands a refused run's Try again to `NoticeLine` on a desktop, before Details, and pins it
+  at the page's foot on a tablet or a phone (`Pinned`), as the shelf, the setup and the saved games do. Its work keeps
+  its own catch rather than R3b's `told`, which lets every cancellation through: a use case's own would leave the run
+  opening for ever. Tests:
   `PlayFailuresHolderTest` (a save, autosave and restart that throw, a save waiting behind an answer that throws or
   that throws itself, a start cancelled with its screen, a start cancelled inside, a page that could not be read on a
   load and after an answer, a refused restart tried again), `FocusTest` (the camp put away by Not now and by Esc, a
   phone's journal sheet taking Ctrl+J), `BarTest` (the More's Rest), `PageRoomTest` (a phone's stall keeping its
-  painting). The bar's keys went back to being read on the frame's own hold, where Compose hands a focused hold the keys
+  painting), `PinnedTryAgainTest` (a run that could not be begun, on a phone). The bar's keys went back to being read on the frame's own hold, where Compose hands a focused hold the keys
   of a reader laid after it as well as before. Fakes: `BrokenSaves`, `BrokenAutosaves`, `BrokenRestarts`, `CancelledStarts`,
   `Unreadable`, `UnreadableAnswers`; `HeldWorker` can be told to hold again.
 - **Owed.** The vitals' hit-point bar and shield of the mocks (the seam gives each figure as words, and a bar would be a reckoning of the UI's own), the seam's own reason for no rest in a fight (one sentence covers every case today), each rest's hours
