@@ -7,13 +7,21 @@ import java.io.File
  * Gradle's model holds it, which the `moduleEdges` task writes: the project dependencies to [edges] ([ModuleGraph]) and
  * the source directories to [sources] ([MainSources]); none when they keep every rule.
  */
-fun violations(root: File, modules: List<String>, edges: File, sources: File): List<String> {
-    val dependencies = moduleLists(edges.readText())
-    val directories = moduleLists(sources.readText())
-    return packageGraph(root, modules).violations + unread(modules, dependencies, "project dependencies") +
-        unread(modules, directories, "source directories") + ModuleGraph(dependencies).violations +
-        MainSources(directories).violations
-}
+fun violations(root: File, modules: List<String>, edges: File, sources: File): List<String> =
+    packageGraph(root, modules).violations +
+        gradleModelViolations(modules, moduleLists(edges.readText()), moduleLists(sources.readText()))
+
+/**
+ * Each architecture rule [modules] break in their main code as Gradle's model holds it: what was read missing a module
+ * or holding one that is not ([unread]), each module's project [dependencies] ([ModuleGraph]) and its source
+ * [directories] ([MainSources]); none when they keep every rule.
+ */
+fun gradleModelViolations(
+    modules: List<String>,
+    dependencies: Map<String, Set<String>>,
+    directories: Map<String, Set<String>>,
+): List<String> = unread(modules, dependencies, "project dependencies") + unread(modules, directories, "source directories") +
+    ModuleGraph(dependencies).violations + MainSources(directories).violations
 
 /**
  * The lists in a file the `moduleEdges` task wrote, its [text]: a line for each module, `module=item,item`, the list
