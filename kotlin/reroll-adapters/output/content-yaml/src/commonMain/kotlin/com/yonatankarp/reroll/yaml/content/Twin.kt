@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.kernel.selection.Selection
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.plugin.mapping
 import com.yonatankarp.reroll.yaml.plugin.text
+import kotlin.math.abs
 
 /**
  * An item of a content file that plays as another entry, the one whose id is [playsAs]: it is read only once every
@@ -94,15 +95,38 @@ internal fun <T : ContentEntry> twinsRead(
 private fun writtenAs(id: Yaml?): String = when (id) {
     null -> "an entry with no id"
     is Yaml.Text -> id.text.ifEmpty { "an entry whose id is empty" }
-    is Yaml.Number -> when {
-        !id.value.isFinite() -> id.shape.word
-        id.value % 1.0 == 0.0 -> "${id.value.toLong()}"
-        else -> "${id.value}"
-    }
+    is Yaml.Number -> if (id.value.isFinite()) asRead(id.value) else id.shape.word
     is Yaml.TrueOrFalse -> "${id.value}"
     Yaml.Nothing -> "an entry whose id is empty"
     is Yaml.Mapping -> "an entry whose id is a map"
     is Yaml.Sequence -> "an entry whose id is a list"
+}
+
+// A finite number as it reads: the fewest digits that give it back, written out in full from a millionth up to below
+// 10^21 (1e20 is 100000000000000000000, 0.000001 is 0.000001) and past those as digits times a power of ten (1e-7,
+// 1.5e+21); minus zero reads as 0.
+private fun asRead(number: Double): String {
+    val shortest = "${abs(number)}" // the fewest digits that give the number back, maybe with E and a power
+    val mantissa = shortest.substringBefore('E')
+    val whole = mantissa.substringBefore('.')
+    val allDigits = whole + mantissa.substringAfter('.', "")
+    val leading = allDigits.length - allDigits.trimStart('0').length
+    val digits = allDigits.trim('0')
+    if (digits.isEmpty()) return "0"
+    // The number is 0.<digits> times ten to the power point.
+    val point = whole.length + (shortest.substringAfter('E', "0").toInt()) - leading
+    val written = when {
+        point in digits.length..21 -> digits + "0".repeat(point - digits.length)
+        point in 1..21 -> digits.substring(0, point) + "." + digits.substring(point)
+        point in -5..0 -> "0." + "0".repeat(-point) + digits
+        else -> {
+            val power = point - 1
+            val sign = if (power < 0) "-" else "+"
+            val rest = if (digits.length > 1) "." + digits.substring(1) else ""
+            "${digits[0]}${rest}e$sign${abs(power)}"
+        }
+    }
+    return if (number < 0) "-$written" else written
 }
 
 // The kind an id written as text is written with: what lies between its first colon and its first slash or, with no

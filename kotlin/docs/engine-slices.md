@@ -11964,9 +11964,13 @@ a map, and nothing for a key not written, which `WrongShape` and `NotRecord` tel
 words (`must not be blank`, `must look like plugin:kind/name` and the rest) were already plain and are kept.
 
 An entry that plays as another and whose id is not text is named in words in what it is told: "an entry with no id",
-"an entry whose id is empty" (null, or empty text), "an entry whose id is a map", "an entry whose id is a list"; a
-number and true or false as they read, and a number past counting as YAML writes it (`.inf`, `-.inf`, `.nan`). The old
-game wrote undefined, null, an empty name, Infinity, NaN, [object Object], or a list's items joined by commas. The kind such
+"an entry whose id is empty" (null, or empty text), "an entry whose id is a map", "an entry whose id is a list"; true
+or false as they read; a number past counting as YAML writes it (`.inf`, `-.inf`, `.nan`); and any other number as the
+old game reads it: the fewest digits that give it back, in full from a millionth up to below 10^21 (`1e20` and
+`100000000000000000000` both read `100000000000000000000`, `0.000001` reads `0.000001`), and past those as digits
+times a power of ten (`1e-7`, `1e+21`), minus zero as `0` (`PlaysAsTest`, checked against the old game's `String` of
+each). The old game wrote undefined, null, an empty name, Infinity, NaN, [object Object], or a list's items joined by
+commas. The kind such
 an entry plays as is read from its id only where the id is text; one that is not text has no kind, so it is told it
 plays as a different kind. That was already so for every such id but a list whose items, joined by commas, read as an
 id of the right kind, which the old game read and refused at the id (`[a:foe/k]`). Kept as it was: with no slash, the
