@@ -182,24 +182,24 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         },
         "treasureFound" to { fields ->
             DndEvent.TreasureFound(
-                fields.actor(), fields.coins("gold"), fields.list("items", Item.value(ContentId::parse)),
-                fields.list("stowed", Item.value(ContentId::parse)),
+                fields.actor(), fields.coins("gold"), fields.list("items", Item.value(actors::item)),
+                fields.list("stowed", Item.value(actors::item)),
             )
         },
         "gearChanged" to { fields ->
             DndEvent.GearChanged(
                 fields.actor(),
-                fields.list("stowed", Item.value(ContentId::parse)),
-                fields.listOrNull("attuned", Item.value(ContentId::parse)).orEmpty(),
+                fields.list("stowed", Item.value(actors::item)),
+                fields.listOrNull("attuned", Item.value(actors::item)).orEmpty(),
             )
         },
         "traded" to { fields ->
             DndEvent.Traded(
-                fields.actor(), fields.value("merchant", Merchant::parse), fields.value("item", ContentId::parse),
+                fields.actor(), fields.value("merchant", Merchant::parse), fields.value("item", actors::item),
                 fields.coins("price"), fields.truth("bought"), fields.truth("stowed"),
             )
         },
-        "itemUsed" to { fields -> DndEvent.ItemUsed(fields.actor(), fields.value("item", ContentId::parse)) },
+        "itemUsed" to { fields -> DndEvent.ItemUsed(fields.actor(), fields.value("item", actors::item)) },
         "rested" to { fields ->
             DndEvent.Rested(fields.actor(), fields.value("rest", ::rest), fields.whole("maxHp"), fields.spent("spent"))
         },
@@ -208,7 +208,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         "goldSpent" to { fields -> DndEvent.GoldSpent(fields.coins("gold")) },
         "characterChosen" to { fields ->
             DndEvent.CharacterChosen(
-                fields.actor(), fields.record("build", builds::read), fields.list("inventory", Item.value(ContentId::parse)),
+                fields.actor(), fields.record("build", builds::read), fields.list("inventory", Item.value(actors::item)),
                 fields.whole("hp"), fields.valueOrNull("pregen", actors::pregen), fields.valueOrNull("name", actors::name),
             )
         },
@@ -226,7 +226,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
                 fields.record("placement") { it.placement() },
                 fields.record("terrain") { it.terrain() },
                 fields.record("options") { it.options() },
-                fields.recordOrNull("loot") { it.loot() },
+                fields.recordOrNull("loot") { it.loot(actors::item) },
                 fields.partyShare("partyShare"),
                 fields.recordOrNull("picture") { it.picture() },
             )
@@ -239,7 +239,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
             DndEvent.Moved(fields.actor(), fields.record("to") { it.square() }, fields.whole("feet"))
         },
         "weaponThrown" to { fields ->
-            DndEvent.WeaponThrown(fields.value("by", ::storedActorId), fields.value("item", ContentId::parse), fields.record("at") { it.square() })
+            DndEvent.WeaponThrown(fields.value("by", ::storedActorId), fields.value("item", actors::item), fields.record("at") { it.square() })
         },
         "itemPickedUp" to { fields -> DndEvent.ItemPickedUp(fields.actor(), fields.whole("place")) },
         "combatEnded" to { _ -> DndEvent.CombatEnded },

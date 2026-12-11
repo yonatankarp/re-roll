@@ -48,8 +48,8 @@ val libraryNotices: File = rootDir.resolve("THIRD_PARTY_LIBRARIES.md")
 // game's code). Each is a folder of the repository's plugins, read where it stands when tests run.
 val shipped = listOf("plugins/adventures", "plugins/rules/srd52")
 
-// The shipped content copied where the installers take their resources from, under the same folders, so the installed
-// game and ./gradlew :reroll-app:desktop:run read them alike, and beside them the notices of the third-party work the
+// The shipped content copied where the installers take their resources from, under the same folders as the checkout's
+// that ./gradlew :reroll-app:desktop:run reads in place, so the installed game reads its copy alike, and beside them the notices of the third-party work the
 // game is built from, whose licences ask to be carried with it (Concentus's and the SRD's among them). Only these:
 // nothing else of the repository is ever bundled.
 val packs = tasks.register<Sync>("packs") {
@@ -234,6 +234,13 @@ compose.desktop {
             }
         }
     }
+}
+
+// ./gradlew :reroll-app:desktop:run reads the checkout in place, as the installed game reads what it bundles: the shipped
+// plugins and, when the checkout has them, the owner's books beside them, which are never bundled.
+// Compose registers the task once the project is evaluated, so it is configured as it appears.
+tasks.withType<JavaExec>().matching { it.name == "run" }.configureEach {
+    systemProperty("reroll.content", repository.path)
 }
 
 tasks.withType<Test> {
