@@ -3,10 +3,14 @@ package com.yonatankarp.reroll.tools.architecture
 /**
  * The modules a module's `build.gradle.kts` [text] hands its main code, read for [ModuleGraph].
  *
- * A dependency is read in one form only, `configuration(project(":a:b"))`, outside comments and texts. It is a test's,
- * and left out, when the configuration or a block it sits in is named for a test: `test` or `Test` as a word or a part
- * of a camel-case name (`testImplementation(…)`, `commonTest.dependencies { … }`), never inside a longer word such as
- * `latest`. Any other `project(` or `projects.` is [unread] rather than passed over, so the check fails closed.
+ * A dependency is read in one form only, `configuration(project(":a:b"))`, as a statement of its own: outside
+ * comments and texts, and outside any call's arguments, so a wrapper such as `testFixtures(…)` or `platform(…)` is never
+ * taken for a configuration. It is a test's, and left out, when its configuration is named for a test, or a block it
+ * sits in opens a source set named for one (`jvmTest {`, `commonTest.dependencies {`, `val jvmTest by getting {`):
+ * `test` or `Test` as a word or a camel-case part of the name (`testImplementation`, `androidUnitTest`), never inside a
+ * longer word such as `latest`, and never a word of a condition (`if (!isTest) {`). A block whose opener has any other
+ * shape holds main code. Any other `project(` or `projects.` is [unread] rather than passed over, so the check fails
+ * closed.
  */
 class BuildFile(text: String) {
     /** The modules main code depends on, as paths (`reroll-domain/kernel`). */
@@ -16,17 +20,20 @@ class BuildFile(text: String) {
     val unread: List<String>
 
     init {
-        val code = Blanked(text)
-        val read = dependency.findAll(code.withTexts).filter { code.bare[it.projectAt] == 'p' }.toList()
+        // The path is read from the text itself; a match whose `project` is blanked lies in a comment or a text.
+        val bare = Blanked(text).bare
+        val read = dependency.findAll(text)
+            .filter { bare[it.projectAt] == 'p' && openCalls(bare, it.range.first) == 0 }
+            .toList()
         mainDependencies = read
             .filterNot { match ->
                 namesATest(match.groupValues[1]) ||
-                    blocksAround(code.bare, match.range.first).any { opener -> word.findAll(opener).any { namesATest(it.value) } }
+                    blocksAround(bare, match.range.first).any { opener -> sourceSetOf(opener)?.let(::namesATest) == true }
             }
             .map { it.groupValues[2].removePrefix(":").replace(':', '/') }
             .toSortedSet()
         val readAt = read.map { it.projectAt }.toSet()
-        unread = projectNamed.findAll(code.bare).map { it.range.first }.filter { it !in readAt }
+        unread = projectNamed.findAll(bare).map { it.range.first }.filter { it !in readAt }
             .map { at -> lineAround(text, at) }.distinct().toList()
     }
 }
@@ -40,12 +47,19 @@ private val MatchResult.projectAt: Int get() = range.first + value.indexOf("proj
 // Each mention of a project, read or not: a call of `project(` or Gradle's typesafe `projects.` accessors.
 private val projectNamed = Regex("""\bproject\s*\(|\bprojects\s*\.""")
 
-private val word = Regex("""\w+""")
+// The openers that name a source set: `jvmTest`, `jvmTest.dependencies`, `val jvmTest by getting`.
+private val sourceSet = Regex("""^(?:val\s+)?(\w+)(?:\.dependencies|\s+by\s+\w+)?$""")
+
+/** The source set a block's [opener] names, or null when it names none, as a condition or a call does. */
+private fun sourceSetOf(opener: String): String? = sourceSet.matchEntire(opener)?.groupValues?.get(1)
 
 // `test` or `Test` as a word or a camel-case part of one: testImplementation, jvmTest, androidUnitTest, never latest.
 private val testPart = Regex("""^test(?![a-z])|(?<=[a-z0-9])Test(?![a-z])""")
 
 private fun namesATest(name: String): Boolean = testPart.containsMatchIn(name)
+
+/** How many calls' parentheses are open at [at] in the [bare] text. */
+private fun openCalls(bare: String, at: Int): Int = bare.take(at).count { it == '(' } - bare.take(at).count { it == ')' }
 
 /** The line of [text] that [at] lies on, trimmed. */
 private fun lineAround(text: String, at: Int): String =
@@ -63,60 +77,4 @@ private fun blocksAround(bare: String, at: Int): List<String> {
         }
     }
     return open.toList()
-}
-
-/**
- * A build file's text with its comments blanked ([withTexts]) and also what its texts in quotes hold ([bare]), each
- * blanked character a space so both line up with the text. A text's `${…}` is blanked with it.
- *
- * shortcut: a text holding a quote inside its `${…}`, and a quote in a character literal, end the text early; a build
- * file that writes either near a dependency would need a real Kotlin reader.
- */
-private class Blanked(private val text: String) {
-    private val texts = StringBuilder(text)
-    private val all = StringBuilder(text)
-    private var at = 0
-
-    val withTexts: String
-    val bare: String
-
-    init {
-        while (at < text.length) {
-            when {
-                text.startsWith("//", at) -> blank(text.indexOf('\n', at).takeIf { it >= 0 } ?: text.length, comment = true)
-                text.startsWith("/*", at) -> blank(text.indexOf("*/", at + 2).takeIf { it >= 0 }?.plus(2) ?: text.length, comment = true)
-                text.startsWith(RAW, at) -> quoted(RAW)
-                text[at] == '"' -> quoted("\"")
-                else -> at++
-            }
-        }
-        withTexts = texts.toString()
-        bare = all.toString()
-    }
-
-    /** A text in [quote]s: its quotes kept, what it holds blanked in [bare]. */
-    private fun quoted(quote: String) {
-        at += quote.length
-        var end = at
-        while (end < text.length && !text.startsWith(quote, end) && (quote == RAW || text[end] != '\n')) {
-            end += if (quote != RAW && text[end] == '\\') 2 else 1
-        }
-        blank(minOf(end, text.length), comment = false)
-        at = minOf(end + quote.length, text.length)
-    }
-
-    /** Blanks from [at] up to [end] in [bare], and in [withTexts] too for a [comment]; line breaks stay. */
-    private fun blank(end: Int, comment: Boolean) {
-        for (index in at until end) {
-            if (text[index] != '\n') {
-                all[index] = ' '
-                if (comment) texts[index] = ' '
-            }
-        }
-        at = end
-    }
-
-    private companion object {
-        const val RAW = "\"\"\""
-    }
 }

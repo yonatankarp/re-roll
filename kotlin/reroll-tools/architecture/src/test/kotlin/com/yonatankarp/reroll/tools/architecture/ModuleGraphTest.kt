@@ -155,6 +155,24 @@ class ModuleGraphTest {
         assertEquals(expected, actual)
     }
 
+    // The bot draws its own answers on the kernel's dice.
+    @Test
+    fun `a driving adapter may depend on the ports the kernel and third party code`() {
+        // Given
+        val build = mapOf(
+            "reroll-adapters/input/bot" to aBuildFile(
+                main = listOf("reroll-application/port", "reroll-domain/kernel", "third-party/concentus"),
+            ),
+        )
+        val expected = emptyList<String>()
+
+        // When
+        val actual = ModuleGraph(build).violations
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `a driving adapter that depends on a driven adapter is refused`() {
         // Given
