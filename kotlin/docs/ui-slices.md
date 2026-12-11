@@ -1533,7 +1533,10 @@ when its page leaves the screen), so closing the window there asks as it does fr
 `saves-from-a-run-desktop`, `saves-from-a-run-phone`, and `bar-menu-desktop`, `bar-menu-phone` changed.
 The run replaced is let go only once the navigation is done with its entry, after the loaded run has begun to sound,
 so the game's one `Accompanist` is told which session is left (`leave(session)`) and ignores the old run's, or the
-loaded run would fall silent until its next answer (`AccompanimentTest`).
+loaded run would fall silent until its next answer (`AccompanimentTest`). The run replaced also tells the window it
+would lose nothing (`onUnkept(false)`) only then; harmless while a loaded run starts kept, but an answer given within
+that moment would leave the window not asking until the run's next change. Asking before loading over an unkept run
+would have to account for it.
 
 Owner's question left open: Back to the menu asks first over a run that is not kept ("Leave this adventure?"), a
 question the old game never put since it autosaved every run from its start, but loading another save over such a run
