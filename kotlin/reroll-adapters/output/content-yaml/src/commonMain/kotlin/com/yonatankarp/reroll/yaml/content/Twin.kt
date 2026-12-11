@@ -102,11 +102,14 @@ private fun writtenAs(id: Yaml?): String = when (id) {
     is Yaml.Sequence -> "an entry whose id is a list"
 }
 
-// A finite number as it reads: the fewest digits that give it back, written out in full from a millionth up to below
-// 10^21 (1e20 is 100000000000000000000, 0.000001 is 0.000001) and past those as digits times a power of ten (1e-7,
-// 1.5e+21); minus zero reads as 0.
+// A finite number as it reads: the digits the platform gives back for it, written out in full from a millionth up to
+// below 10^21 (1e20 is 100000000000000000000, 0.000001 is 0.000001) and past those as digits times a power of ten
+// (1e-7, 1.5e+21); minus zero reads as 0.
+// shortcut: relies on the JVM's Double.toString since Java 19 (the fewest digits, but two for some numbers below the
+// smallest normal one, and an upper-case E), which holds while content-yaml builds only for the JVM; revisit if it
+// gains a JS or Native target.
 private fun asRead(number: Double): String {
-    val shortest = "${abs(number)}" // the fewest digits that give the number back, maybe with E and a power
+    val shortest = "${abs(number)}" // its digits, maybe with E and a power
     val mantissa = shortest.substringBefore('E')
     val whole = mantissa.substringBefore('.')
     val allDigits = whole + mantissa.substringAfter('.', "")

@@ -11967,9 +11967,12 @@ An entry that plays as another and whose id is not text is named in words in wha
 "an entry whose id is empty" (null, or empty text), "an entry whose id is a map", "an entry whose id is a list"; true
 or false as they read; a number past counting as YAML writes it (`.inf`, `-.inf`, `.nan`); and any other number as the
 old game reads it: the fewest digits that give it back, in full from a millionth up to below 10^21 (`1e20` and
-`100000000000000000000` both read `100000000000000000000`, `0.000001` reads `0.000001`), and past those as digits
-times a power of ten (`1e-7`, `1e+21`), minus zero as `0` (`PlaysAsTest`, checked against the old game's `String` of
-each). The old game wrote undefined, null, an empty name, Infinity, NaN, [object Object], or a list's items joined by
+`100000000000000000000` both read `100000000000000000000`, `-1e20` reads `-100000000000000000000`, `0.000001` reads
+`0.000001`), and past those as digits times a power of ten (`1e-7`, `1e+21`), minus zero as `0`. `PlaysAsTest`'s
+numbers are checked against the old game's `String` of each, and a validator compared about 500,000 numbers. The digits
+are the JVM's own (`Double.toString`), which for 23 of those numbers, all below the smallest normal one (subnormal,
+under about 2.2e-308), gives two digits where one gives the number back: `5e-324` reads `4.9e-324` and `1e-323` reads
+`9.9e-323`, where the old game writes `5e-324` and `1e-323`. No id is written so, so nothing rounds them. The old game wrote undefined, null, an empty name, Infinity, NaN, [object Object], or a list's items joined by
 commas. The kind such
 an entry plays as is read from its id only where the id is text; one that is not text has no kind, so it is told it
 plays as a different kind. That was already so for every such id but a list whose items, joined by commas, read as an
