@@ -11,6 +11,9 @@ import com.yonatankarp.reroll.application.port.output.SystemView
 import com.yonatankarp.reroll.application.usecase.AnswerDecisionService
 import com.yonatankarp.reroll.application.usecase.BoundTable
 import com.yonatankarp.reroll.application.usecase.StartRunService
+import com.yonatankarp.reroll.fixtures.adventure.echoingHall
+import com.yonatankarp.reroll.fixtures.adventure.goblinAmbush
+import com.yonatankarp.reroll.fixtures.adventure.hauntedHouse
 import com.yonatankarp.reroll.fixtures.d6.ChooseCost
 import com.yonatankarp.reroll.fixtures.d6.D6Frame
 import com.yonatankarp.reroll.fixtures.d6.D6State

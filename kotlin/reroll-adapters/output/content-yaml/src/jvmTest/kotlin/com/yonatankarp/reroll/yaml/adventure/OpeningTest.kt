@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.yaml.adventure
 
 import com.yonatankarp.reroll.fixtures.d6.D6System
+import com.yonatankarp.reroll.fixtures.dice.Rolls
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.selection.Selection

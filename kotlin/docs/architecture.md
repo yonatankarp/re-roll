@@ -154,6 +154,7 @@ flowchart BT
     subgraph layer_fixtures["Fixtures (test-only rule systems)"]
         d6["reroll-fixtures/system-d6<br/>module · built<br/>a small rule system for tests"]
         d6files["reroll-fixtures/system-d6-files<br/>module · built<br/>d6 read from YAML and stored as records"]
+        testkit["reroll-fixtures/test-kit<br/>module · built<br/>the d6 adventures and small fakes several modules' tests share"]
     end
     subgraph layer_apps["Apps"]
         installed["reroll-app/installed<br/>module · built<br/>the rule systems the game is installed with: the generic line and D&D's, shared by both roots (U10b)"]
@@ -206,6 +207,14 @@ flowchart BT
     d6files --> port
     d6files -.->|"tests only"| json
     d6files -.->|"tests only"| bot
+    testkit --> d6
+    testkit --> port
+    run -.->|"tests only"| testkit
+    usecase -.->|"tests only"| testkit
+    yaml -.->|"tests only"| testkit
+    bot -.->|"tests only"| testkit
+    bbx -.->|"tests only"| testkit
+    d6files -.->|"tests only"| testkit
     dndfiles --> dnd
     dndfiles --> yaml
     dndfiles --> save
@@ -280,6 +289,7 @@ the driving ports and the kernel types they name.
 | `reroll-adapters/output/save` | built (slice 32): `save.record`, `Stored`, the closed set of values a save stores in no encoding, and `Fields`, the reader of a stored record, a required and an optional reader for each kind, whose refusals are the application's `SaveFlaw`; `save.system`, `SystemRecords`, the seam a rule system implements to have its own things stored, and `Kinded`; `save.run`, `StoredSaves`, a save as its records lay it out: whose run it is and its log, every run, story and told event, frame and effect under its own kind, the system's own through its `SystemRecords`. Every save format and every rule system's save code depends on it; it depends on no serialization library. `api` on `reroll-application/port` | [32][p32] |
 | `reroll-adapters/input/bot` | built (slice 30): `bot`, `RandomBot`, which plays runs through the application's `StartRun`, `AnswerDecision` and `ReplayRun` and reports them (`Report`, `BotRun`, `Outcome`, `Tested`); `api` on `reroll-application/port`; of the application it reads the driving ports alone, and of the domain beside them the kernel's dice for its own. Its `NumberedSeeds` moved to `reroll-app/headless` in slice 30's validator round | [30][p30] |
 | `reroll-fixtures/system-d6-files` | built: `fixtures.d6.yaml` (slice 27), `D6Files`, d6's `SystemFiles` and `StoryFiles`; `fixtures.d6.save` (slice 28, which took slice 29 whole; on the save adapter's records since slice 32), `D6Records`, d6's `SystemRecords`; `fixtures.d6.view` (U7), `D6View`, d6's `SystemView`, which has no words, sheets or deaths and lists each decision's options plainly; `api` on `reroll-fixtures/system-d6`, `reroll-adapters/output/content-yaml`, `reroll-adapters/output/save` and `reroll-application/port`, and `reroll-adapters/output/save-json` in its tests only | [27][p27], [28][p28], [U7][u7] |
+| `reroll-fixtures/test-kit` | built: what several modules' tests share, kept once: `fixtures.adventure`, the hand-built d6 adventures (`hauntedHouse`, `goblinAmbush`, `echoingHall`) of `reroll-domain/run`'s and `reroll-application/usecase`'s tests; `fixtures.seed`, `SeedsAfter`; `fixtures.play`, `Answering`; `fixtures.dice`, `Rolls`. `api` on `reroll-fixtures/system-d6` and `reroll-application/port`; only tests depend on it | |
 | `reroll-adapters/input/blackbox` | built (slice 31): `blackbox`, `BlackBox`, which plays a black-box case's `Command`s through the application's `StartRun`, `AnswerDecision`, `SaveRun`, `LoadRun`, `ListSaves` and `DeleteSave`, autosaving each start and answer through `Autosave` (the session layer, section 52), and gives each as `Played`: the `Screen` with the `Refusal` met and a listing's `KeptSave`s, or `Stopped`; the contract as JSON (`commandOf`, `Screen.json()`, `KeptSave.json()`) and `PlayCommandLine`, the game with no window in words or as `--script` JSON lines (T18, section 58); `api` on `reroll-application/port` and kotlinx-serialization-json | [31][p31] |
 | `reroll-app/installed` | built (U10b): `installed`, the rule systems the game is installed with, shared by both composition roots. A rule system arrives as one value, an `InstalledSystem` (its definition, its files and story files, and `bound`), implemented once per system, so its parts cannot fall out of step. `installed` is the one generic line that binds a system's eight types, and the content entry `T` (a `YamlContentSource` whose tables are `BoundTable`s with a `JsonSaveFormat` and the system's `SystemView`), each run's system, records and view made by a function of the content it read (`Bound`: ready, or refused with issues), so a system put together from its content, as D&D's, is made anew for each run (D30); `InstalledDnd` is D&D's, which `dndAdventures` installs through it over the roots it is given (`CONTENT_ROOTS`, the shipped `plugins` (`DND_PLUGINS`) then `books`, or `contentRoots`, those written in their place), each run's rulebook assembled from the run's entries (`dnd-files`' `assembled`, refused through its `issues`) and given to `DndSystem`, `DndRecords` and `DndView`, whose `ContentWords` are the run's library's names and heroes (`LibraryWords`) (D30a); `DndView` itself tells a clue found as it reads and counts the ending's foes defeated and levels gained (U10a moved both in from U10b's `CompletedDndView`). It moved out of `reroll-app/headless` in U10b so the desktop could install D&D without depending on the harness, which wires d6, a test rule system, and so on the fixtures: the shipped game depends on this module, never on `reroll-fixtures/`. The architecture check refuses a composition root but the harness naming the harness or a test rule system | [U10b in detail][u10b] |
 | `reroll-app/headless` | built (slice 31): `headless`, the harness. `InstalledD6` is d6's `InstalledSystem`, which `d6Adventures` installs through `reroll-app/installed`'s `installed` with the same three for every run, `blackBox` and `botCommandLine` hand the use cases to the drivers, `main` runs the bot's command line over the d6 packs (`./gradlew :reroll-app:headless:bot`) and `DndBot`'s over the D&D adventures (`dndBot`), and `CheckPack`'s `checkPack` over `reroll-app/installed`'s `dndCheck` (`./gradlew :reroll-app:headless:checkPack`, T22), of the content roots or those `RE_ROLL_ROOTS` names, read there and nowhere below. Its jvmTest is the black-box runner, over the d6 cases and the D&D ones. It wires d6, a test rule system, so it is a harness that never ships | [31][p31], [U10b in detail][u10b] |
@@ -564,6 +574,12 @@ flowchart BT
             package_fixtures_d6_view["d6.view"]
             package_fixtures_d6_yaml["d6.yaml"]
         end
+        subgraph module_reroll_fixtures_test_kit["The d6 adventures and small fakes several modules' tests share — reroll-fixtures/test-kit"]
+            package_fixtures_adventure["adventure"]
+            package_fixtures_dice["dice"]
+            package_fixtures_play["play"]
+            package_fixtures_seed["seed"]
+        end
     end
     subgraph layer_reroll_plugins["reroll-plugins"]
         subgraph module_reroll_plugins_dnd["The D&D 5.5e rule system — reroll-plugins/dnd"]
@@ -789,6 +805,11 @@ flowchart BT
     module_reroll_fixtures_system_d6_files --> module_reroll_domain_kernel
     module_reroll_fixtures_system_d6_files --> module_reroll_domain_run
     module_reroll_fixtures_system_d6_files --> module_reroll_fixtures_system_d6
+    module_reroll_fixtures_test_kit --> module_reroll_application_port
+    module_reroll_fixtures_test_kit --> module_reroll_domain_kernel
+    module_reroll_fixtures_test_kit --> module_reroll_domain_run
+    module_reroll_fixtures_test_kit --> module_reroll_domain_story
+    module_reroll_fixtures_test_kit --> module_reroll_fixtures_system_d6
     module_reroll_plugins_dnd --> module_reroll_domain_kernel
 ```
 <!-- end generated: components -->
@@ -914,6 +935,14 @@ Two packages, neither reading the other. `fixtures.d6.yaml`: `D6Files`, the one 
 `kernel.content`, `kernel.encounter`, `yaml.plugin`, `yaml.system`, `yaml.content` and `yaml.adventure`. `fixtures.d6.save`
 (slice 28, slice 32): `D6Records`, d6's `SystemRecords`. It imports `fixtures.d6`, `save.record`, `save.system`,
 `kernel.actor`, `kernel.content`, `kernel.encounter` and `kernel.plugin`, and no JSON.
+
+### 3.4.2 `reroll-fixtures/test-kit`: packages (built)
+
+Four packages, none reading another. `fixtures.adventure`: the haunted house, the goblin ambush and the echoing hall,
+built through story's `Adventure.of`; it imports `fixtures.d6`, `kernel.check`, `kernel.content`, `kernel.encounter`,
+`kernel.system`, `story.adventure`, `story.party` and `story.scene`. `fixtures.seed`: `SeedsAfter`, numbered seeds,
+a `SeedSource`. `fixtures.play`: `Answering`, an `AnswerDecision` that answers by the session itself. `fixtures.dice`:
+`Rolls`, dice that always give one roll and record what they are asked.
 
 ### 3.5 `reroll-plugins/dnd`: packages (built on `claude/kotlin-dnd-rules`, D19c, D21a, D21c, D21d, D22, D23, D24a and D28a)
 
@@ -1285,7 +1314,7 @@ repeat it. Each package's line names the packages it refers to; the last line na
 
 <!-- generated: baseline -->
 ```text
-modules: reroll-adapters/input/blackbox, reroll-adapters/input/bot, reroll-adapters/input/ui-compose, reroll-adapters/output/content-yaml, reroll-adapters/output/dnd-files, reroll-adapters/output/dnd-view, reroll-adapters/output/github-releases, reroll-adapters/output/save, reroll-adapters/output/save-json, reroll-app/desktop, reroll-app/headless, reroll-app/installed, reroll-application/port, reroll-application/usecase, reroll-domain/kernel, reroll-domain/run, reroll-domain/story, reroll-fixtures/system-d6, reroll-fixtures/system-d6-files, reroll-plugins/dnd, third-party/concentus
+modules: reroll-adapters/input/blackbox, reroll-adapters/input/bot, reroll-adapters/input/ui-compose, reroll-adapters/output/content-yaml, reroll-adapters/output/dnd-files, reroll-adapters/output/dnd-view, reroll-adapters/output/github-releases, reroll-adapters/output/save, reroll-adapters/output/save-json, reroll-app/desktop, reroll-app/headless, reroll-app/installed, reroll-application/port, reroll-application/usecase, reroll-domain/kernel, reroll-domain/run, reroll-domain/story, reroll-fixtures/system-d6, reroll-fixtures/system-d6-files, reroll-fixtures/test-kit, reroll-plugins/dnd, third-party/concentus
 module: reroll-adapters/input/blackbox -> reroll-application/port
 module: reroll-adapters/input/blackbox -> reroll-domain/kernel
 module: reroll-adapters/input/blackbox -> reroll-domain/run
@@ -1367,6 +1396,11 @@ module: reroll-fixtures/system-d6-files -> reroll-application/port
 module: reroll-fixtures/system-d6-files -> reroll-domain/kernel
 module: reroll-fixtures/system-d6-files -> reroll-domain/run
 module: reroll-fixtures/system-d6-files -> reroll-fixtures/system-d6
+module: reroll-fixtures/test-kit -> reroll-application/port
+module: reroll-fixtures/test-kit -> reroll-domain/kernel
+module: reroll-fixtures/test-kit -> reroll-domain/run
+module: reroll-fixtures/test-kit -> reroll-domain/story
+module: reroll-fixtures/test-kit -> reroll-fixtures/system-d6
 module: reroll-plugins/dnd -> reroll-domain/kernel
 application.port.input.content -> application.port.input.picture, application.port.input.play, kernel.content,
                                   kernel.decision, kernel.plugin, kernel.system
@@ -1455,6 +1489,8 @@ dnd.yaml -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dn
             dnd.equipment, dnd.feature, dnd.formula, dnd.grid, dnd.grid.battlemap, dnd.monster, dnd.progression,
             dnd.rest, dnd.shop, dnd.spellcasting, dnd.state, dnd.system, dnd.treasure, kernel.content, kernel.encounter,
             kernel.plugin, yaml.adventure, yaml.content, yaml.plugin, yaml.system
+fixtures.adventure -> fixtures.d6, kernel.check, kernel.content, kernel.encounter, kernel.system, story.adventure,
+                      story.party, story.scene
 fixtures.d6 -> kernel.actor, kernel.check, kernel.content, kernel.decision, kernel.dice, kernel.encounter, kernel.event,
                kernel.frame, kernel.plugin, kernel.system, kernel.version
 fixtures.d6.save -> fixtures.d6, kernel.actor, kernel.content, kernel.encounter, kernel.plugin, save.record, save.system
@@ -1462,6 +1498,9 @@ fixtures.d6.view -> application.port.input.shown, application.port.output, fixtu
                     run.turn
 fixtures.d6.yaml -> fixtures.d6, kernel.content, kernel.encounter, yaml.adventure, yaml.content, yaml.plugin,
                     yaml.system
+fixtures.dice -> kernel.dice
+fixtures.play -> application.port.input.play, kernel.decision
+fixtures.seed -> application.port.output, run.start
 github.release -> application.port.input.update, application.port.output, kernel.version
 headless -> application.port.output, application.usecase, blackbox, bot, fixtures.d6, fixtures.d6.save, fixtures.d6.view,
             fixtures.d6.yaml, installed, json.store, kernel.decision, kernel.plugin, run.start, story.adventure,
@@ -1749,6 +1788,7 @@ included, so a box can hold more than its members show: what a class holds is it
 | `reroll-domain/story` | [`story.adventure`](classes/reroll-domain/story/story.adventure.md), [`story.finding`](classes/reroll-domain/story/story.finding.md), [`story.frame`](classes/reroll-domain/story/story.frame.md), [`story.party`](classes/reroll-domain/story/story.party.md), [`story.scene`](classes/reroll-domain/story/story.scene.md), [`story.state`](classes/reroll-domain/story/story.state.md) |
 | `reroll-fixtures/system-d6` | [`fixtures.d6`](classes/reroll-fixtures/system-d6/fixtures.d6.md) |
 | `reroll-fixtures/system-d6-files` | [`fixtures.d6.save`](classes/reroll-fixtures/system-d6-files/fixtures.d6.save.md), [`fixtures.d6.view`](classes/reroll-fixtures/system-d6-files/fixtures.d6.view.md), [`fixtures.d6.yaml`](classes/reroll-fixtures/system-d6-files/fixtures.d6.yaml.md) |
+| `reroll-fixtures/test-kit` | [`fixtures.adventure`](classes/reroll-fixtures/test-kit/fixtures.adventure.md), [`fixtures.dice`](classes/reroll-fixtures/test-kit/fixtures.dice.md), [`fixtures.play`](classes/reroll-fixtures/test-kit/fixtures.play.md), [`fixtures.seed`](classes/reroll-fixtures/test-kit/fixtures.seed.md) |
 | `reroll-plugins/dnd` | [`dnd.ability`](classes/reroll-plugins/dnd/dnd.ability.md), [`dnd.action`](classes/reroll-plugins/dnd/dnd.action.md), [`dnd.character`](classes/reroll-plugins/dnd/dnd.character.md), [`dnd.check`](classes/reroll-plugins/dnd/dnd.check.md), [`dnd.condition`](classes/reroll-plugins/dnd/dnd.condition.md), [`dnd.creature`](classes/reroll-plugins/dnd/dnd.creature.md), [`dnd.damage`](classes/reroll-plugins/dnd/dnd.damage.md), [`dnd.dice`](classes/reroll-plugins/dnd/dnd.dice.md), [`dnd.difficulty`](classes/reroll-plugins/dnd/dnd.difficulty.md), [`dnd.encounter`](classes/reroll-plugins/dnd/dnd.encounter.md), [`dnd.equipment`](classes/reroll-plugins/dnd/dnd.equipment.md), [`dnd.feature`](classes/reroll-plugins/dnd/dnd.feature.md), [`dnd.fog`](classes/reroll-plugins/dnd/dnd.fog.md), [`dnd.formula`](classes/reroll-plugins/dnd/dnd.formula.md), [`dnd.grid`](classes/reroll-plugins/dnd/dnd.grid.md), [`dnd.grid.area`](classes/reroll-plugins/dnd/dnd.grid.area.md), [`dnd.grid.battlemap`](classes/reroll-plugins/dnd/dnd.grid.battlemap.md), [`dnd.grid.ground`](classes/reroll-plugins/dnd/dnd.grid.ground.md), [`dnd.health`](classes/reroll-plugins/dnd/dnd.health.md), [`dnd.monster`](classes/reroll-plugins/dnd/dnd.monster.md), [`dnd.progression`](classes/reroll-plugins/dnd/dnd.progression.md), [`dnd.rest`](classes/reroll-plugins/dnd/dnd.rest.md), [`dnd.shop`](classes/reroll-plugins/dnd/dnd.shop.md), [`dnd.sight`](classes/reroll-plugins/dnd/dnd.sight.md), [`dnd.spellcasting`](classes/reroll-plugins/dnd/dnd.spellcasting.md), [`dnd.state`](classes/reroll-plugins/dnd/dnd.state.md), [`dnd.system`](classes/reroll-plugins/dnd/dnd.system.md), [`dnd.treasure`](classes/reroll-plugins/dnd/dnd.treasure.md) |
 | `third-party/concentus` |  |
 | `reroll-adapters/input/blackbox` | [`blackbox`](classes/reroll-adapters/input/blackbox/blackbox.md) |

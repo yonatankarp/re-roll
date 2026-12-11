@@ -178,6 +178,10 @@
 //                     SystemRecords, so its runs are saved and loaded in any format. Tests only; never shipped.
 //                     Depends on reroll-fixtures/system-d6, reroll-adapters/output/content-yaml and reroll-adapters/output/save; its tests
 //                     save as JSON through reroll-adapters/output/save-json.
+//   reroll-fixtures/test-kit
+//                     What several modules' tests share, kept once: the hand-built d6 adventures (the haunted house,
+//                     the goblin ambush and the echoing hall) and the small fakes (SeedsAfter, Answering, Rolls).
+//                     Tests only; never shipped. Depends on reroll-fixtures/system-d6 and reroll-application/port.
 //   reroll-app/installed
 //                     The rule systems the game is installed with, wired once for every composition root: installed
 //                     binds a rule system's eight types once, into a YamlContentSource whose tables are BoundTables
@@ -271,6 +275,7 @@ include(":reroll-adapters:input:ui-compose")
 include(":reroll-plugins:dnd")
 include(":reroll-fixtures:system-d6")
 include(":reroll-fixtures:system-d6-files")
+include(":reroll-fixtures:test-kit")
 include(":reroll-app:installed")
 include(":reroll-app:headless")
 include(":reroll-app:desktop")

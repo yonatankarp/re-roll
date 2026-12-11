@@ -1,4 +1,4 @@
-package com.yonatankarp.reroll.application.fixtures
+package com.yonatankarp.reroll.fixtures.adventure
 
 import com.yonatankarp.reroll.fixtures.d6.D6Check
 import com.yonatankarp.reroll.fixtures.d6.D6System
@@ -33,7 +33,7 @@ private val DREAD = Clock.Id(slug("rising-dread"))
  * the dread rises, and a miss seals the doors. Dread at three seals them as well. Once the dread has risen and the
  * player has luck, the story may cut to footsteps above.
  */
-internal val hauntedHouse: Adventure<Nothing, HasLuck, D6Check, Nothing> = when (
+val hauntedHouse: Adventure<Nothing, HasLuck, D6Check, Nothing> = when (
     val result = Adventure.of<Nothing, HasLuck, D6Check, Nothing>(
         D6System.definition.outcomes, sceneId("hallway"), emptyMap(),
         listOf(

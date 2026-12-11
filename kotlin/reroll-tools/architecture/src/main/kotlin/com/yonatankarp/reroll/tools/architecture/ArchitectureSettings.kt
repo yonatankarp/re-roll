@@ -146,6 +146,7 @@ val architectureSettings = Settings(
         "reroll-plugins/dnd" to "The D&D 5.5e rule system",
         "reroll-fixtures/system-d6" to "The d6 rule system for tests",
         "reroll-fixtures/system-d6-files" to "The d6 rule system read from YAML, for tests",
+        "reroll-fixtures/test-kit" to "The d6 adventures and small fakes several modules' tests share",
     ),
     hiddenMembers = listOf(
         // What the compiler writes for a data class, a value class and an enum.

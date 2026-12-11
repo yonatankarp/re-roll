@@ -1,10 +1,10 @@
 package com.yonatankarp.reroll.bot
 
 import com.yonatankarp.reroll.bot.fixtures.OpensTrail
-import com.yonatankarp.reroll.bot.fixtures.SeedsAfter
 import com.yonatankarp.reroll.bot.fixtures.aCrossroadsTo
 import com.yonatankarp.reroll.bot.fixtures.aDeadEnd
 import com.yonatankarp.reroll.bot.fixtures.ranWith
+import com.yonatankarp.reroll.fixtures.seed.SeedsAfter
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemSetting

@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.run.log
 
+import com.yonatankarp.reroll.fixtures.adventure.goblinAmbush
+import com.yonatankarp.reroll.fixtures.adventure.hauntedHouse
 import com.yonatankarp.reroll.fixtures.d6.D6System
 import com.yonatankarp.reroll.fixtures.d6.GainLuck
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -12,9 +14,7 @@ import com.yonatankarp.reroll.run.fixtures.Move
 import com.yonatankarp.reroll.run.fixtures.afterEncounter
 import com.yonatankarp.reroll.run.fixtures.anArenaFight
 import com.yonatankarp.reroll.run.fixtures.flagSet
-import com.yonatankarp.reroll.run.fixtures.goblinAmbush
 import com.yonatankarp.reroll.run.fixtures.goto
-import com.yonatankarp.reroll.run.fixtures.hauntedHouse
 import com.yonatankarp.reroll.run.fixtures.logOf
 import com.yonatankarp.reroll.run.fixtures.luck
 import com.yonatankarp.reroll.run.fixtures.luckChanged

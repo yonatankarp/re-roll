@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.run.turn
 
+import com.yonatankarp.reroll.fixtures.adventure.goblinAmbush
 import com.yonatankarp.reroll.fixtures.d6.Cost
 import com.yonatankarp.reroll.fixtures.d6.D6Frame
 import com.yonatankarp.reroll.fixtures.d6.D6System
@@ -21,7 +22,6 @@ import com.yonatankarp.reroll.run.fixtures.entered
 import com.yonatankarp.reroll.run.fixtures.flagSet
 import com.yonatankarp.reroll.run.fixtures.foes
 import com.yonatankarp.reroll.run.fixtures.gainLuck
-import com.yonatankarp.reroll.run.fixtures.goblinAmbush
 import com.yonatankarp.reroll.run.fixtures.goto
 import com.yonatankarp.reroll.run.fixtures.luckChanged
 import com.yonatankarp.reroll.run.fixtures.popped
