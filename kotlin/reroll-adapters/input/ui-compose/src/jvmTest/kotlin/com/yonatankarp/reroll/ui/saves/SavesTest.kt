@@ -6,6 +6,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.yonatankarp.reroll.application.port.input.save.SaveName
@@ -13,7 +14,7 @@ import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.ui.fixtures.BACK_TO_THE_MENU
 import com.yonatankarp.reroll.ui.fixtures.DELETE
 import com.yonatankarp.reroll.ui.fixtures.KEEP_IT
-import com.yonatankarp.reroll.ui.fixtures.LOAD_A_GAME
+import com.yonatankarp.reroll.ui.fixtures.LOAD_THIS_GAME
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_TITLE
 import com.yonatankarp.reroll.ui.fixtures.cardOf
@@ -35,19 +36,21 @@ class SavesTest {
         THE_ROAD_TITLE, "Saved · 1 hr. ago", "Dec 8, 2026, 12:00 PM", null,
     )
     private val torn = SaveEntry.Damaged(SaveName(oldRoad, "torn"), "$THE_OLD_ROAD, torn", "the card is cut short")
+    private val both = SavesScreen.Listed(listOf(ashOnTheRoad, torn), selected = ashOnTheRoad.name)
 
     @Composable
     private fun theSaves(
         screen: SavesScreen,
         width: WidthClass = WidthClass.Desktop,
+        onSelect: (SaveEntry) -> Unit = {},
         onLoad: (SaveEntry.Loadable) -> Unit = {},
         onDelete: (SaveEntry) -> Unit = {},
         onKeep: () -> Unit = {},
         onConfirmDelete: () -> Unit = {},
         onBack: () -> Unit = {},
-    ) = BookTheme { Saves(screen, width, onLoad, onDelete, onKeep, onConfirmDelete, onBack) }
+    ) = BookTheme { Saves(screen, width, onSelect, onLoad, onDelete, onKeep, onConfirmDelete, onBack) }
 
-    private fun ComposeUiTest.shows(text: String): Boolean = onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+    private fun ComposeUiTest.shows(text: String): Boolean = onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
 
     @Test
     fun `with nothing saved the screen says so`() = inADesktopWindow {
@@ -63,9 +66,9 @@ class SavesTest {
     }
 
     @Test
-    fun `a save shows its hero its adventure its scene and when it was kept`() = inADesktopWindow {
+    fun `the save selected shows its hero its adventure its scene and when it was kept`() = inADesktopWindow {
         // Given
-        setContent { theSaves(SavesScreen.Listed(listOf(ashOnTheRoad))) }
+        setContent { theSaves(both) }
         val expected = listOf(true, true, true, true)
 
         // When
@@ -76,9 +79,9 @@ class SavesTest {
     }
 
     @Test
-    fun `a damaged save says it can only be deleted and why`() = inADesktopWindow {
+    fun `a damaged save selected says it can only be deleted and why`() = inADesktopWindow {
         // Given
-        setContent { theSaves(SavesScreen.Listed(listOf(torn))) }
+        setContent { theSaves(both.copy(selected = torn.name)) }
         val expected = listOf(true, true, true)
 
         // When
@@ -89,14 +92,29 @@ class SavesTest {
     }
 
     @Test
-    fun `pressing a save loads it`() = inADesktopWindow {
+    fun `pressing a save selects it`() = inADesktopWindow {
+        // Given
+        val selected = mutableListOf<SaveEntry>()
+        setContent { theSaves(both, onSelect = { selected += it }) }
+        val expected = listOf<SaveEntry>(torn)
+
+        // When
+        onNodeWithText(torn.label, substring = true).performClick()
+        val actual = selected.distinct()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `load this game loads the save selected`() = inADesktopWindow {
         // Given
         val loaded = mutableListOf<SaveEntry.Loadable>()
-        setContent { theSaves(SavesScreen.Listed(listOf(ashOnTheRoad)), onLoad = { loaded += it }) }
+        setContent { theSaves(both, onLoad = { loaded += it }) }
         val expected = listOf(ashOnTheRoad)
 
         // When
-        onNodeWithText(ashOnTheRoad.heading).performClick()
+        onNodeWithText(LOAD_THIS_GAME).performClick()
         val actual = loaded
 
         // Then
@@ -104,14 +122,14 @@ class SavesTest {
     }
 
     @Test
-    fun `each saves delete asks about that save`() = inADesktopWindow {
+    fun `delete asks about the save selected`() = inADesktopWindow {
         // Given
         val asked = mutableListOf<SaveEntry>()
-        setContent { theSaves(SavesScreen.Listed(listOf(ashOnTheRoad, torn)), onDelete = { asked += it }) }
+        setContent { theSaves(both.copy(selected = torn.name), onDelete = { asked += it }) }
         val expected = listOf<SaveEntry>(torn)
 
         // When
-        onAllNodesWithText(DELETE).onLast().performClick()
+        onNodeWithContentDescription("$DELETE ${torn.label}").performClick()
         val actual = asked
 
         // Then
@@ -119,19 +137,31 @@ class SavesTest {
     }
 
     @Test
-    fun `the question of deleting a save names it and offers keep it and delete`() = inADesktopWindow {
+    fun `a damaged save selected cannot be loaded`() = inADesktopWindow {
+        // Given
+        val loaded = mutableListOf<SaveEntry.Loadable>()
+        setContent { theSaves(both.copy(selected = torn.name), onLoad = { loaded += it }) }
+        val expected = emptyList<SaveEntry.Loadable>()
+
+        // When
+        onNodeWithText(LOAD_THIS_GAME).performClick()
+        val actual = loaded
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the letter about deleting a save names it and offers keep it and delete`() = inADesktopWindow {
         // Given
         val pressed = mutableListOf<String>()
         setContent {
-            theSaves(
-                SavesScreen.Listed(listOf(ashOnTheRoad), deleting = ashOnTheRoad),
-                onKeep = { pressed += KEEP_IT }, onConfirmDelete = { pressed += DELETE },
-            )
+            theSaves(both.copy(deleting = ashOnTheRoad), onKeep = { pressed += KEEP_IT }, onConfirmDelete = { pressed += DELETE })
         }
-        val expected = true to listOf(KEEP_IT, DELETE)
+        val expected = listOf(true, true) to listOf(KEEP_IT, DELETE)
 
         // When
-        val asked = shows("Delete this save? ${ashOnTheRoad.label}. It can't be brought back.")
+        val asked = listOf(shows("Delete this save?"), shows("${ashOnTheRoad.label}. A deleted save can't be brought back."))
         onNodeWithText(KEEP_IT).performClick()
         onAllNodesWithText(DELETE).onLast().performClick()
         val actual = asked to pressed
@@ -143,7 +173,7 @@ class SavesTest {
     @Test
     fun `a save that could not be deleted says why`() = inADesktopWindow {
         // Given
-        setContent { theSaves(SavesScreen.Listed(listOf(ashOnTheRoad), refusal = Notice("It couldn't be deleted.", listOf("the disk is read only")))) }
+        setContent { theSaves(both.copy(refusal = Notice("It couldn't be deleted.", listOf("the disk is read only")))) }
         val expected = true
 
         // When
@@ -154,14 +184,14 @@ class SavesTest {
     }
 
     @Test
-    fun `back to the menu sends the way back up`() = inADesktopWindow {
+    fun `back sends the way back to the menu up`() = inADesktopWindow {
         // Given
         var back = 0
         setContent { theSaves(SavesScreen.Listed(emptyList()), onBack = { back++ }) }
         val expected = 1
 
         // When
-        onNodeWithText(BACK_TO_THE_MENU).performClick()
+        onNodeWithContentDescription(BACK_TO_THE_MENU).performClick()
         val actual = back
 
         // Then
@@ -169,13 +199,13 @@ class SavesTest {
     }
 
     @Test
-    fun `on a phone the way back to the menu stands under the title`() = onAPhone {
+    fun `on a phone the save selected is loaded from the foot of the page below the saves`() = onAPhone {
         // Given
-        setContent { theSaves(SavesScreen.Listed(emptyList()), WidthClass.Phone) }
+        setContent { theSaves(both, WidthClass.Phone) }
         val expected = true
 
         // When
-        val actual = onNodeWithText(BACK_TO_THE_MENU).getUnclippedBoundsInRoot().top >= onNodeWithText(LOAD_A_GAME).getUnclippedBoundsInRoot().bottom
+        val actual = onNodeWithText(LOAD_THIS_GAME).getUnclippedBoundsInRoot().top >= onNodeWithText(torn.label, substring = true).getUnclippedBoundsInRoot().bottom
 
         // Then
         assertEquals(expected, actual)

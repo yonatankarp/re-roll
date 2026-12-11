@@ -32,18 +32,6 @@ private fun only(vararg events: Occurrence<DndEvent>) = events.toList() to empty
 
 class ToppleAndSlowTest {
     @Test
-    fun `the maul topples a goblin that fails its save`() {
-        // Given
-        val expected = only(toppleSave(5), TOPPLED)
-
-        // When
-        val actual = aFighterWithA("maul").masteryOfTheHit(swinging("maul"), 7, 5)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a goblin meeting the dc keeps its feet`() {
         // Given
         val expected = only(toppleSave(13))

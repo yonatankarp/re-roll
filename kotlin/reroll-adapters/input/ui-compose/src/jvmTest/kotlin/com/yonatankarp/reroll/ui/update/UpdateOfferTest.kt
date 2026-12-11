@@ -5,6 +5,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -50,6 +52,35 @@ class UpdateOfferTest {
         // When
         waitUntil { shows(UPDATE_OFFERED) }
         val actual = expected.filter { shows(it) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the offer tells that the saved games are kept and how much there is to download`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2)), WatchedInstalls())) }
+        val expected = listOf(true, true)
+
+        // When
+        waitUntil { shows(UPDATE_OFFERED) }
+        val actual = listOf(shows("Your saved games are kept."), shows("70 MB download"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `install holds the keyboard's focus as the offer opens`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2)), WatchedInstalls())) }
+        waitUntil { shows(UPDATE_OFFERED) }
+        val expected = true
+
+        // When
+        waitForIdle()
+        val actual = onAllNodes(isFocused() and hasText(INSTALL)).fetchSemanticsNodes().size == 1
 
         // Then
         assertEquals(expected, actual)

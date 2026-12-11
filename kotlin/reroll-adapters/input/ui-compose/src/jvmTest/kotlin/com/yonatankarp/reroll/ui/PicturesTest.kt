@@ -325,6 +325,20 @@ class PicturesTest {
     }
 
     @Test
+    fun `the setup in the night scheme on a desktop`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(PACE, OMENS), dark = true) }
+        val expected = "setup-dark-desktop"
+
+        // When
+        openTheSetupOf(THE_OLD_ROAD)
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
     fun `the setup with the rule system's settings on a tablet`() = inATabletWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(PACE, OMENS)) }

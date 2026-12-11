@@ -18,6 +18,9 @@ classDiagram
         +invoke(words: String, details: List#lt;String#gt;)$ Notice
         +words: String
     }
+    class `NumberKeys` {
+        +picked(event: KeyEvent) Int?
+    }
     class `Route` {
         <<sealed interface>>
     }

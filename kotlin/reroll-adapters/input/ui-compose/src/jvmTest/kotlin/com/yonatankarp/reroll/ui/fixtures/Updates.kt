@@ -12,7 +12,7 @@ val RE_ROLL_1_2 = Update(
 )
 
 /** What the shelf asks of the update to 1.2.0. */
-const val UPDATE_OFFERED = "Re-roll 1.2.0 is out. Install it now? The game closes while the installer runs."
+const val UPDATE_OFFERED = "Re-roll 1.2.0 is ready"
 
 /** What the shelf says while the installer of 1.2.0 is fetched. */
 const val UPDATE_INSTALLING = "Getting Re-roll 1.2.0…"

@@ -13,9 +13,6 @@ classDiagram
         +text: String?
         +title: String
     }
-    class `NumberKeys` {
-        +picked(event: KeyEvent) Int?
-    }
     class `Opening` {
         <<sealed interface>>
     }

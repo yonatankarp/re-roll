@@ -1505,8 +1505,9 @@ is rewritten by the restyle slice, so nothing here touched the UI. What the wind
 - **Back while making a hero.** The creation step draws Back (or Undo on the sheet once a hero is ready) while
   `Session.undoable`, through the same `UndoAnswer`: D&D's choice of character and its sheet are revisable, so Back
   walks the sheet's steps back to the choice of how to make a hero, under any difficulty.
-- **Deleting a save** on the saves screen asks first with the restyled confirmation of
-  `kotlin/docs/ui-mocks/screens/a-saves-delete.webp`, then calls `DeleteSave`, as U3's screen does today.
+- ~~**Deleting a save** on the saves screen asks first with the restyled confirmation of
+  `kotlin/docs/ui-mocks/screens/a-saves-delete.webp`, then calls `DeleteSave`, as U3's screen does today.~~ Built
+  with R2 ("R2 in detail").
 - **The steps played** are on each save's card (`SaveCard.steps`, none on a card written before); the old load screen
   showed them where a save had no time. Optional.
 - **The autosave at the start** stays U3's departure ("U3 in detail"): the old game also autosaved a run as it started,
@@ -2918,10 +2919,6 @@ R slice touches them.
 
 **Owner's questions** (each to be answered before the slice that needs it):
 
-- **R1: a painting that cannot fill the page sharply** (decision 7). R1's fix round cuts it to as much of the page as
-  it fills sharply, as ART-DIRECTION §3 has it, where decision 7 showed it whole. Showing it whole again is one branch
-  of `LeftPage`. The recommendation is the cut, so the page never ends in bare paper.
-
 - **R3: the bar.** The mocks put A−, A+, Sound and About behind one Menu, and Party, Journal and Save on the game's bar
   in place of the page's buttons. That changes the keyboard's order (`FocusTest` pins today's) and where a player
   finds each control. The recommendation is to take the mocks as drawn.
@@ -2934,9 +2931,8 @@ R slice touches them.
   never below the fold (`on a phone every choice of a fight is in view with nothing scrolled`). R1 keeps U2b's,
   restyled, and the scrolled mock is the same page. The recommendation is to keep U2b's for fights (U9 draws them on
   the map anyway) and decide for story scenes with R3.
-- **Number keys past nine** (decision 18, C). Number keys pick 1 to 9 today, so R1 draws seals on those only. 0, −
-  and = for the tenth to twelfth, and the arrows and Return moving between choices and tiles, are new keys that come
-  with R2, where the setup's tiles first need them, and on the shelf's covers with them.
+- **Number keys past nine** (decision 18, C). Built with R2 ("R2 in detail"): 0, − and = pick the tenth to twelfth
+  everywhere a seal shows, and the arrows move between tiles and rows with Return taking the one focused.
 
 ### R1 in detail
 
@@ -3074,6 +3070,127 @@ moves them), and the page keeps Party, Journal, Save and Restart beside its runn
     focused, a button's turn moving a card's focus, the keys not marked as keys, no focus after a key turn, the page's
     label not told, the painting fitted rather than cropped, a folding row under a fingertip: each caught.
 
+### R2 in detail
+
+R2 draws the setup, the saved games, the letter that asks before a save is deleted and the update's letter in option
+A's look (`a-setup`, `a-saves`, `a-saves-delete`, `a-update`), and brings decision 18's keys: seals and number keys to
+twelve, the arrows, and the shelf's covers numbered.
+
+- **Tokens** (`look`). R1's tokens had no destructive colour, no selected leather and no foil, which §5.1 and §5.3
+  need, so `Scheme` adds them from ART-DIRECTION §2.1 and `source/base.css`, by day and by night: `danger` and its
+  `dangerWash` (14% by day, 18% at night), the selected oxblood's lit, middle and deep stops (`selectedLight`,
+  `selected`, `selectedDeep`) with its edge (`selectedEdge`, the fill by day, the foil at night) and `foil`. `Sizes`
+  adds the tile's seal and how far it stands out past the corner (24, 8), a tile's least height (64), the keycap and
+  its key (24, 16), and the letter's width and margin (520, 32); `column`, `sceneWidth` and `sceneHeight` lost their
+  readers and are gone.
+- **Parts.** `Seal` draws the eleventh and twelfth keys as − and = glyphs, read out by name, and a small seal for a
+  tile's corner. `BookCard` takes `chosen` (deep oxblood leather from its lit corner, the foil check at its top end, the
+  edge in `selectedEdge`) and `number` (the wax seal on its top start corner, ringed in the page's colour, read out
+  after the card's words). `ButtonLook` adds `Destructive` (the danger outline and words, the danger wash pressed) and
+  `Text` (a quiet line of the accent, no outline). `BookButton` takes a leading `glyph` and a trailing `keycap`.
+  `Keycap` and `KeyHint` draw the keys a page's foot names ("← → move, Return choose"), read out as one sentence.
+  `Pinned` is the phone's strip at the foot, lifted over the page. `Glyph` adds the bin, the back chevron, minus,
+  equals, the four arrows and Return, from `icons.svg`. `frame` adds `Letter` (§5.11: a letter of vellum 520 wide over
+  the dimmed book, its title, its body, its answers on one row, the answer handed the row's modifier holding the
+  keyboard as it opens; Esc puts it away) and `ESC`, `NumberKeys` (moved from `table` and grown to twelve: typed 1 to 9
+  and 0 first, so a layout that types digits from other keys still picks by what it types, then the number row's keys
+  by place, Minus and Equals among them), `movedByArrows` (the arrows move the keyboard's focus within a group) and
+  `holdsTheKeyboard`'s `fromTheTop`, so a screen whose keys must work before anything in it was focused still steps
+  from the bar first on Tab, as the shelf and the setup always did.
+- **The setup** (`a-setup`). On a desktop, the open book: the adventure's cover in its plate on the left page, then its
+  title, its levels and its blurb; on the right page each setting under its name, its options as tiles, the chosen one
+  in deep oxblood with its words in foil, each tile with its seal numbered across all the settings (Pace's 1 to 3,
+  Omens' 4 and 5), then at the foot Back (a text button with the chevron, read "Back to the adventures"), the keys'
+  hint and Begin the adventure (filled). A setting's tiles are a group read out by its name, the arrows walk them, a
+  tile's number key chooses it. On a tablet or a phone one page, Back at its top, the cover across it, the tiles one
+  above another on a phone, and Begin pinned at its foot. The keyboard steps through the bar, each tile, Back, Begin
+  (Back was before the tiles; it now follows the page's order, as the mock has it).
+- **The saved games** (`a-saves`). A save is selected, then loaded: pressing a row, its number key, or the arrows
+  reaching it selects it, Return on it loads it, and the left page shows the save selected (its painting in its plate,
+  its adventure, who it shows, its scene and when it was kept) with Load this game (filled) and Delete (destructive).
+  The right page lists the saves under Load a game, shelved under their adventures' titles, each adventure where its
+  newest save falls, each row a tile with its seal, its scene's painting, its scene, and who it shows and when, the
+  selected one in deep oxblood; Back and the keys' hint at the foot. A damaged save's row reads "Damaged save"; selected,
+  its words say it can only be deleted, Load this game drawn not pressable. On a tablet or a phone one page, Back at
+  the top, and Load and Delete pinned at the foot for the save selected. The holder keeps the selection (`select`,
+  `SavesScreen.Listed.selected`), the newest save at first; once the save selected is deleted, the one that took its
+  place in the list, or the one before where it was the last, or none.
+- **Deleting** (`a-saves-delete`). Delete opens a letter, "Delete this save?", naming the save and saying a deleted
+  save can't be brought back, with Keep it (the Esc keycap, holding the keyboard as it opens) and Delete (destructive,
+  the bin). Kept, or put away, or refused, the keyboard's focus goes back to Delete; deleted, to the row that takes the
+  save's place, or with none left to Back. `Confirmation` stays for the game page's two questions (R4's `a-confirm`).
+- **The update** (`a-update`). A letter, "Re-roll 1.2.0 is ready": the game closes while the installer runs, the saved
+  games are kept, and the download's size in megabytes (`megabytes`, a million bytes, to the nearest, never none);
+  Not now (the Esc keycap) and Install (filled, holding the keyboard as it opens). While the installer is fetched,
+  "Installing the update", its words told when the reader is free, Cancel holding the keyboard and a press beside the
+  letter putting nothing away; refused, "Not updated" with why and OK.
+- **The shelf's keys.** Each card carries its seal, numbered across the pages on a desktop and down the list on a
+  phone, to twelve; a card's number key picks it, on a desktop only while its page is open (a key never picks a card
+  the player cannot see); the arrows walk the open page's cards, and the keys' hint stands under them. The filter keeps
+  a number key to itself, so a digit typed there picks nothing. The cards stand in from the right page's margin by as
+  far as their seals reach out, so a seal is never past the margin. Continue's plate shows the save's scene painting
+  once the shelf has read it (`ShelfScreen.Continuing.painting`), the adventure's cover until then or where it has
+  none (R1's "what the seam does not give").
+- **What the seam does not give**, left out: the switch rows (§5.7; no setting is on or off, D&D's only one is its
+  difficulty), the band under a setting telling what its option does (an `Option` has only its label), "on Normal" and
+  the hero's level and hit points on a save's row (the card does not hold them), See what's new on the update (no
+  notes address in the release), Make your hero as the setup's step (the UI cannot know a hero will be made; Begin the
+  adventure stays), and the letter's 64% dim (Compose's dialog sets its dim only on the desktop; the platform's own
+  dim stands everywhere).
+- **Tests changed with the look.** `SavesTest`: pressing a save selects it, Load this game loads the save selected,
+  Delete asks about it, a damaged save cannot be loaded, the letter's words; Back is read "Back to the menu".
+  `SavesNavigationTest` loads with Load this game and finds a control by what it is read out as. `SetupTest`,
+  `SetupRouteTest` and `FocusTest` read a tile with its seal ("Slow, 1"), and `FocusTest` steps through the tiles
+  before Back. `PlayReadAloudTest`: of thirteen choices the first twelve carry their key's seal, 0, − and = among
+  them. `NumberKeysTest` moved to `frame`, with zero picking the tenth, − and = the eleventh and twelfth, a hyphen
+  the sixth key types still the sixth, and a key beside the row nothing. `SavesPicturesTest` loads the save that is no
+  longer there with Load this game. The update's fixture reads "Re-roll 1.2.0 is ready".
+- **New tests.** `SavesKeysTest` (a save's number key, the down arrow, Return loading, Keep it holding the keyboard,
+  the focus after keep, after a delete and after the last), `SavesHolderTest` (shelved by adventure, the newest
+  selected, a selection kept and moved on after a delete, none once the only save is gone), `SetupKeysTest` (number
+  keys across settings, past the last, the arrows, each group named), `ShelfKeysTest` (a card's key, the seals read
+  out, a later page's numbers, a key on a page not open, the filter keeping its keys), `ShelfSavesTest` (Continue's
+  painting, none where the card names none), `UpdateOfferTest` (the saves kept and the size, Install holding the
+  keyboard), `MegabytesTest`, `ContrastTest` (the destructive and text buttons, the foil and small print on the
+  selected leather, the selected edge and check), `TouchTargetTest` (the saved games and the delete letter on a
+  phone, the saved games on a desktop, the update on a phone). Pictures: `saves-delete-phone`, and every setup, saves,
+  shelf and update picture retaken.
+- **Mutation pass**, each planted alone and the tests named run: the tenth seal dropped, − and = swapped, a shelf's
+  key picking off the open page, the setup's numbers starting again in each setting, the focus sent to Back after every
+  delete, the selection after a delete always the first, the saves not shelved by adventure, Continue's painting not
+  kept, the megabytes floored, a letter taking no first focus, Tab from a held screen going into it, Return on a row
+  loading nothing, the arrows moving nothing, the download's size not told, the filter letting number keys through, a
+  chosen tile not read as selected: each caught. One lived: the focus sent back to Delete after Keep it, since a
+  letter put away gives the focus back to what opened it by itself; the code doing it twice was taken out. Then, with
+  `R2ReadAloudTest` (the keys' hint read out as one sentence on the setup, the saved games and the shelf, the setup's
+  Back read "Back to the adventures", the update being fetched told when the reader is free): the hint read out as
+  nothing, the fetch's live region dropped, Back read as "Back": each caught.
+- **What CI's first pictures showed, fixed.** The seal, square around its numeral, answered a row's question of how
+  tall it wants to be with the width it was offered, so at the largest text the play page kept too much room for its
+  choices and cut the scene's lines; its intrinsic sizes are its own side now (`SealTest`; planting the offered width
+  back is caught). A desktop card's cover kept its full height when the page gave it less, and spilled over its title
+  (seen with Continue beside the cards, the seals' inset leaving less room); the cover now shrinks both ways. A text
+  button drew a hairline outline, a border of no width; it draws none, as `a-setup` shows. A selected save's seal is
+  ringed in the page's colour on the leather, as a tile's is.
+- **The validator's round.** A letter's answers stood in a row that never broke, so at the largest text on a phone
+  Install and Delete were crushed to a letter's width; they now flow onto lines of their own where they do not fit side
+  by side, never closer than a gap (`Letter`), held by two `TouchTargetTest` cases at the largest text and the pictures
+  `saves-delete-phone-largest-text` and `update-offered-phone-largest-text`. A letter is named by its title
+  (`paneTitle`). A save deleted is told ("… deleted.", `SavesScreen.Listed.deleted`), and so is "No saved games yet.",
+  each a polite live region. The night pictures of the setup, the saved games, the letter about deleting and the
+  update came in (`*-dark-desktop`). Tests the validator's mutants lived past were sharpened: the saves in
+  `SavesKeysTest` are kept at different times, so each is read out apart; a desktop's second card picked by its key on
+  the open page; a tablet's second row numbered after the first.
+- **A seal's wax is not held to 3 to 1.** By night the wax on a vellum tile stands at under 3 to 1. The seal's number
+  is what tells the key, and it is checked at AA on the wax by day and by night (`ContrastTest`); the disc itself is
+  decoration, which WCAG 1.4.11 does not cover. So `ContrastTest` checks
+  the number on the wax, not the wax on the tile.
+- **Owed, taken and left.** R2 took: deleting a save with the restyled letter (the session layer's list), seals past
+  nine with the arrows and Return (decision 18 C), and Continue's painting (R1's "what the seam does not give"). Left:
+  U1's cards of uneven height in a tablet's row and the phone's leather plate breaking a title inside a word (both
+  U1's owed list; R2 did not change the tablet's or the phone's shelf cards), and `SaveCard.steps` on a save's row
+  (optional, the session layer's list).
+
 ## 7. Ownership and parallel work
 
 - **This Mac** runs the engine slices 26 to 31 and the U slices in the order of the diagram: U0 now; 28 beside 26
@@ -3141,7 +3258,7 @@ screens with a critique: `kotlin/docs/ui-reference/`.
 - [ ] U10 D&D in the window — parity with today's app (needs D13–D30, D29's file adapter, `DndRecords`, `dnd-view`, the D&D root)
 - [ ] U11 Library, store, content folder, printing
 - [ ] U12 Parity sweep and the black-box gate
-- [ ] R1 to R5 The restyle to option A (decisions 16 to 18): R1 built ("R1 in detail"), R2 to R5 planned
+- [ ] R1 to R5 The restyle to option A (decisions 16 to 18): R1 and R2 built ("R1 in detail", "R2 in detail"), R3 to R5 planned
 
 Owed by other tracks: slice 26 keeps the keys only the UI reads (title, blurb, art, ambience, scene titles); slice 28's
 format holds a save's card, and runs beside 26 so the first playable build comes right after 29; the D&D track owes
