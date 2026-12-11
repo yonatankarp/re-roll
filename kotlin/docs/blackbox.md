@@ -143,7 +143,9 @@ adventure, name or milestone than the corpus does, and a case file the corpus do
 2. Plays each step's command through the black-box adapter, which calls only use cases, and maps the session it gets
    back to the screen of section 1.3. As the old game kept a run while it was played, the adapter autosaves after
    each start (a restart too) and each answer, never after a load, so a listing holds the run's autosave beside the
-   player's saves.
+   player's saves. Since `engine-slices.md` 55, loading a save that is not the run's own autosave first moves that
+   autosave to `<seed>-<n>-autosave` when it holds the run elsewhere, and a save named to end in `-autosave` is not
+   kept; no case lists the saves after such a load or saves under such a name, so the corpus does not meet either.
 3. Compares each step: the refusal code, the screen's core fields, and of `shown` the `log`, `details`, `party` and
    `playerDied`, which the black box fills from the session's `lines`, `choices`, `party` and `playerDied` (U7,
    `engine-slices.md` section 42), and a listing's `saves`. From the gate on, also the rest of `shown`.
