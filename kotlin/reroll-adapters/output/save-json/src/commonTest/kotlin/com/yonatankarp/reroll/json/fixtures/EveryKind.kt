@@ -139,6 +139,8 @@ internal val everyKind: BoutSave = Save(
             Input.Answer("bout:bell:ring", Option.Id("fight")),
             listOf(
                 told(NarrativeEvent.ActorDefeated(ActorId("brawler"))),
+                told(NarrativeEvent.ActorDowned(ActorId("brawler"))),
+                told(NarrativeEvent.LevelGained(ActorId("player"))),
                 told(NarrativeEvent.EncounterEnded(ring, Encounter.Outcome.Victory)),
                 told(NarrativeEvent.EncounterEnded(ring, Encounter.Outcome.Defeat)),
                 told(NarrativeEvent.EncounterEnded(ring, Encounter.Outcome.Flee)),
@@ -269,6 +271,8 @@ internal const val EVERY_KIND = """
       "input": { "kind": "answer", "decision": "bout:bell:ring", "option": "fight" },
       "events": [
         { "kind": "actorDefeated", "actor": "brawler" },
+        { "kind": "actorDowned", "actor": "brawler" },
+        { "kind": "levelGained", "actor": "player" },
         { "kind": "encounterEnded", "encounter": "ring", "outcome": "victory" },
         { "kind": "encounterEnded", "encounter": "ring", "outcome": "defeat" },
         { "kind": "encounterEnded", "encounter": "ring", "outcome": "flee" },

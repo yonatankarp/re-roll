@@ -31,7 +31,8 @@ import com.yonatankarp.reroll.story.state.StoryEvent
  * story ends. One piece of work at a time, each folded into the run before the next: the rule system's frame on top
  * runs; else a decision waiting on top, or one the system asks for by its own rules, stops the run when it is the
  * player's and is answered by the system's policy when it is another actor's; else the story's frame on top runs;
- * else the story is asked what its scene offers, and a scene with nothing to offer ends it.
+ * else the story is asked what its scene offers, and a scene with nothing to offer ends it. Run [untilRolled], it stops
+ * waiting on nothing once the play dice have rolled, as when an answer is only tried.
  */
 fun <
     S : SystemState,
@@ -45,6 +46,7 @@ fun <
     > Game<S, C, N, F, E, P, V, R>.settle(
     state: GameState<S, F, R, E>,
     events: List<Happened<S, F, R, E, V>>,
+    untilRolled: Boolean = false,
 ): Turn<S, F, R, E, V> {
     var now = state
     val happened = events.toMutableList()
@@ -55,7 +57,7 @@ fun <
         }
     }
     repeat(WORK_LIMIT) {
-        if (now.story.ended != null) return Turn(now, happened, null)
+        if (now.story.ended != null || untilRolled && now.dice != state.dice) return Turn(now, happened, null)
         val dice = SeededDice(now.dice)
         val rules = SystemRules(system, now.system, dice)
         when (val top = now.stack.lastOrNull()) {

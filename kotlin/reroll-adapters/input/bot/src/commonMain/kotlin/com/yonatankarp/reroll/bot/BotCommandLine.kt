@@ -56,7 +56,8 @@ class BotCommandLine(
     /**
      * Plays as [args] ask, writing each line of the reports to [out] and each failure and refusal to [err]. Gives the
      * exit code: 0 when every run played well, 1 when one failed or an adventure could not be opened, and 2 when the
-     * arguments are refused.
+     * arguments are refused, an adventure named that is not listed among them, so a name written wrong never passes
+     * having played nothing.
      */
     fun run(args: List<String>, out: (String) -> Unit, err: (String) -> Unit): Int {
         val (flags, words) = args.partition { it.startsWith("--") }
@@ -68,8 +69,14 @@ class BotCommandLine(
         val prefix = flags.firstOrNull { it.startsWith(PREFIX) }?.removePrefix(PREFIX)?.ifEmpty { null } ?: "bot"
         val settings = flags.firstOrNull { it.startsWith(DIFFICULTY) }?.removePrefix(DIFFICULTY)?.ifBlank { null }
             ?.let { mapOf(DIFFICULTY_SETTING to Option.Id(it)) }.orEmpty()
+        val listed = listAdventures().map { it.id }
+        val chosen = listed.filter { words.size < 2 || it.value == words[1] }
+        if (chosen.isEmpty() && words.size >= 2) {
+            err("No adventure is named ${words[1]}; the adventures are ${listed.joinToString(", ").ifEmpty { "none" }}")
+            return 2
+        }
         var code = 0
-        for (adventure in listAdventures().map { it.id }.filter { words.size < 2 || it.value == words[1] }) {
+        for (adventure in chosen) {
             val tactics = suggestAnswer.takeIf { SMART in flags }
             val bot = RandomBot(startRun(prefix), answerDecision, replayRun, LIMIT, settings, tactics, rest = RESTS in flags)
             code = when (val tested = bot.test(adventure, runs)) {
