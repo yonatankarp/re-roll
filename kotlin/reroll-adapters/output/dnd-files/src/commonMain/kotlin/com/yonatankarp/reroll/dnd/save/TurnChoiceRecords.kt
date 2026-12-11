@@ -7,8 +7,8 @@ import com.yonatankarp.reroll.save.record.Fields
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.save.record.Stored
 
-/** What a creature can choose to do with its turn, as a save holds it. */
-internal object TurnChoiceRecords {
+/** What a creature can choose to do with its turn, as a save holds it, each item it names read by [item]. */
+internal class TurnChoiceRecords(private val item: (String) -> ContentId?) {
     fun write(choice: TurnChoice): Stored.Record = when (choice) {
         TurnChoice.Pass -> tagged("pass")
         TurnChoice.DeathSave -> tagged("deathSave")
@@ -88,7 +88,7 @@ internal object TurnChoiceRecords {
         "helpCheck" to { fields -> TurnChoice.HelpCheck(fields.actor("ally")) },
         "shake" to { fields -> TurnChoice.Shake(fields.actor("ally")) },
         "stabilise" to { fields -> TurnChoice.Stabilise(fields.actor("ally")) },
-        "pickUp" to { fields -> TurnChoice.PickUp(fields.whole("place"), fields.value("item", ContentId::parse)) },
+        "pickUp" to { fields -> TurnChoice.PickUp(fields.whole("place"), fields.value("item", item)) },
         "grapple" to { fields -> TurnChoice.Grapple(fields.actor("foe"), fields.dc("dc")) },
         "shove" to { fields ->
             TurnChoice.Shove(fields.actor("foe"), fields.value("how") { named(TurnChoice.Shove.How.entries, it) }, fields.dc("dc"))
@@ -107,7 +107,7 @@ internal object TurnChoiceRecords {
         },
         "flee" to { fields -> TurnChoice.Flee(fields.whole("attacks")) },
         "drink" to { fields ->
-            TurnChoice.Drink(fields.actor("drinker"), fields.value("potion", ContentId::parse), fields.value("name") { it })
+            TurnChoice.Drink(fields.actor("drinker"), fields.value("potion", item), fields.value("name") { it })
         },
         "extend" to { fields ->
             TurnChoice.Extend(

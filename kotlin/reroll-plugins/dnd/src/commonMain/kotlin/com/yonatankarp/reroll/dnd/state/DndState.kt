@@ -56,11 +56,13 @@ class DndState(
                 actors.values.all { it.id in order || (it.side == Actor.Side.Party && it.isDead) }
         } ?: true
 
-    // A creature's numbers come from its character or its stat block, so one with neither cannot take a turn or be
-    // targeted; the player chooses its character before any fight.
-    /** Whether everyone in the fight's order is a character or a monster; true out of a fight. */
+    // A creature's numbers come from its character or its stat block, and an enemy's from its stat block alone, so one
+    // without them cannot take a turn, be targeted, look around or hold a grapple; the player chooses its character
+    // before any fight. A member of the party dead before a fight began has no place in its order but is still there.
+    /** Whether, in a fight, every enemy is a monster and everyone else a character or a monster; true out of one. */
     val fightsOnlyCharactersAndMonsters: Boolean
-        get() = combat?.order.orEmpty().all { id -> actors[id]?.let { it.build != null || it.monster != null } ?: true }
+        get() = combat == null ||
+            actors.values.all { it.monster != null || (it.side == Actor.Side.Party && it.build != null) }
 
     /** The state after [event]. */
     fun apply(event: DndEvent): DndState = when (event) {
@@ -92,7 +94,7 @@ class DndState(
             ).also {
                 if (!it.ordersEveryoneInItsFight) throw Refusal("A fight's order is not everyone in it once")
                 if (!it.fightsOnlyCharactersAndMonsters) {
-                    throw Refusal("A fight holds someone who is neither a character nor a monster")
+                    throw Refusal("A fight holds someone the rules have no numbers for")
                 }
             }
         }
@@ -116,6 +118,7 @@ class DndState(
             if (combat != null && event.feet > Int.MAX_VALUE - combat.moved(event.actor)) {
                 throw Refusal("A creature can't move past ${Int.MAX_VALUE} feet in a turn")
             }
+            if (combat != null && event.to !in combat.placement.grid) throw Refusal("A creature can't move off the fight's grid")
             copy(combat = combat?.movedTo(event.actor, event.to, event.feet))
         }
         is DndEvent.WeaponThrown -> copy(

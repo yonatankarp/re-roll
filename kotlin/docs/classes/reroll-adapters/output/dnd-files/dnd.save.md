@@ -7,6 +7,7 @@ The classes of `com.yonatankarp.reroll.dnd.save`, in `reroll-adapters/output/dnd
 ```mermaid
 classDiagram
     class `ActorRecords` {
+        +item(text: String) ContentId?
         +name(text: String) String?
         +pregen(text: String) Pregen.Id?
         +read(fields: Fields) Actor
@@ -40,7 +41,6 @@ classDiagram
         +writeState(state: DndState) Stored.Record
     }
     class `EffectRecords` {
-        <<object>>
         +read(name: String, fields: Fields) DndEffect?
         +write(effect: DndEffect) Kinded
     }
@@ -81,7 +81,6 @@ classDiagram
         +write(state: DndState) Stored.Record
     }
     class `TurnChoiceRecords` {
-        <<object>>
         +read(fields: Fields) TurnChoice
         +write(choice: TurnChoice) Stored.Record
     }
@@ -90,11 +89,13 @@ classDiagram
     `BuildRecords` --> `Picked` : picked
     `DndRecords` --> `ActorRecords` : actors
     `DndRecords` --> `BuildRecords` : builds
+    `DndRecords` --> `EffectRecords` : effects
     `DndRecords` --> `EventRecords` : events
     `DndRecords` --> `FrameRecords` : frames
     `DndRecords` --> `ResumeRecords` : resumes
     `DndRecords` --> `SheetRecords` : sheets
     `DndRecords` --> `StateRecords` : state
+    `DndRecords` --> `TurnChoiceRecords` : choices
     `EventRecords` --> `ActorRecords` : actors
     `EventRecords` --> `BuildRecords` : builds
     `FrameRecords` --> `BuildRecords` : builds
@@ -103,6 +104,7 @@ classDiagram
     `ResumeRecords` --> `BuildRecords` : builds
     `ResumeRecords` --> `FrameRecords` : frames
     `ResumeRecords` --> `SheetRecords` : sheets
+    `ResumeRecords` --> `TurnChoiceRecords` : turnChoices
     `SheetRecords` --> `BuildRecords` : builds
     `StateRecords` --> `ActorRecords` : actors
 ```
