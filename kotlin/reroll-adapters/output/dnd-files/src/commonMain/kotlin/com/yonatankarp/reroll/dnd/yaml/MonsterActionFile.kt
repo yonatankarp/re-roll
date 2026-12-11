@@ -6,6 +6,9 @@ import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.yaml.plugin.Flaw
 import com.yonatankarp.reroll.yaml.plugin.Problem
 import com.yonatankarp.reroll.yaml.plugin.Yaml
+import com.yonatankarp.reroll.yaml.system.Keys
+import com.yonatankarp.reroll.yaml.system.Reads
+import com.yonatankarp.reroll.yaml.system.Values
 
 // The nearest an attack reaches, in feet.
 private const val NEAREST = 5
@@ -37,14 +40,7 @@ private val ATTACK_ACTIVATION: Reads<Attack> = Keys.map {
     val cost = required("cost", Values.list(COST_PART))
     val reach = required("targeting", REACH)
     val attack = required("resolution", ATTACK)
-    notPlayed(
-        "trigger", "carrying", "minSlot", "whileIn", "afterAction", "beforeAction", "afterBonusAction", "afterCast",
-        "unmoved", "bloodied", "oncePerTurn", "withShield", "weaponDie", "withExtraAttack", "weaponDamage", "emptyHanded",
-        "withAttack", "endsAffliction", "oneTarget", "transfers", "keepsHidden", "selfEffects", "alsoSelf", "alsoAllies",
-        "dismisses", "teleportAfter", "userEffects", "while", "whileAspect", "outOfCombat", "label", "projectiles",
-        "distinct", "minLevel", "afterTargets", "afterUse", "anchor", "growsBy", "siphon", "remark", "area", "areas",
-        "shapes", "table",
-    )
+    notPlayed(*KnownKeys.activation)
     // Every attack a stat block prints that the rules play costs the action and nothing else.
     val action = cost?.singleOrNull()?.takeIf { it.turn == Feature.Activation.Cost.Action }
     // A cost of parts each read, other than the action alone, is told as a whole; a part told already says enough.

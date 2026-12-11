@@ -160,11 +160,6 @@ classDiagram
         Partial
         Text
     }
-    class `Found` {
-        +flaws: List#lt;Flaw#gt;
-        +notPlayed: List#lt;NotPlayedYet#gt;
-        +refusing: List#lt;NotPlayedYet#gt;
-    }
     class `Gift` {
         <<sealed interface>>
     }
@@ -213,26 +208,21 @@ classDiagram
         +price: Function3#lt;Yaml?, String, Found, Coins?#gt;
         +whole(least: Int) Function3#lt;Yaml?, String, Found, Coins?#gt;
     }
-    class `Keys` {
-        +allPlayed: Boolean
-        +entry(item: Yaml, keys: Function1#lt;Keys, T?#gt;)$ Decoded#lt;T#gt;
-        +has(key: String) Boolean
-        +leaveTheRest() Unit
-        +map(keys: Function1#lt;Keys, T?#gt;)$ Function3#lt;Yaml?, String, Found, T?#gt;
-        +notPlayed(keys: Array#lt;out String#gt;) Unit
-        +notPlayedWhenTrue(keys: Array#lt;out String#gt;) Unit
-        +optional(key: String, reads: Function3#lt;Yaml?, String, Found, T?#gt;) T?
-        +refuse(key: String, problem: Problem) Nothing?
-        +refuseAt(key: String, piece: String) Nothing?
-        +refuseWhole(problem: Problem) Nothing?
-        +refusingNotPlayed(keys: Array#lt;out String#gt;) Unit
-        +required(key: String, reads: Function3#lt;Yaml?, String, Found, T?#gt;) T?
-        +tellAt(key: String, piece: String) Nothing?
-        +tellWhole(piece: String) Nothing?
-        +told: Int
-        +written(key: String) Yaml?
-        +writtenNumber(key: String) Double?
-        +writtenText(key: String) String?
+    class `KnownKeys` {
+        <<object>>
+        +actionLimit: Array#lt;String#gt;
+        +actionLimitWhenTrue: Array#lt;String#gt;
+        +activation: Array#lt;String#gt;
+        +advantage: Array#lt;String#gt;
+        +advantageWhenTrue: Array#lt;String#gt;
+        +creatures: Array#lt;String#gt;
+        +creaturesWhenTrue: Array#lt;String#gt;
+        +damage: Array#lt;String#gt;
+        +extraDamage: Array#lt;String#gt;
+        +modifierEffect: Array#lt;String#gt;
+        +passiveModifier: Array#lt;String#gt;
+        +passiveModifierWhenTrue: Array#lt;String#gt;
+        +rolled: Array#lt;String#gt;
     }
     class `KnownKinds` {
         <<object>>
@@ -514,19 +504,6 @@ classDiagram
     class `UsedFeature.SwapsInitiative` {
         <<data object>>
     }
-    class `Values` {
-        <<object>>
-        +checked(reads: Function3#lt;Yaml?, String, Found, T?#gt;) Function3#lt;Yaml?, String, Found, Yaml?#gt;
-        +contentId: Function3#lt;Yaml?, String, Found, ContentId?#gt;
-        +dice: Function3#lt;Yaml?, String, Found, DiceExpression?#gt;
-        +list(item: Function3#lt;Yaml?, String, Found, T?#gt;, atLeastOne: Boolean) Function3#lt;Yaml?, String, Found, List#lt;T#gt;?#gt;
-        +oneOf(options: Map#lt;String, T#gt;) Function3#lt;Yaml?, String, Found, T?#gt;
-        +oneOf(options: Map#lt;String, T#gt;, unplayed: Set#lt;String#gt;) Function3#lt;Yaml?, String, Found, T?#gt;
-        +text: Function3#lt;Yaml?, String, Found, String?#gt;
-        +trueOrFalse: Function3#lt;Yaml?, String, Found, Boolean?#gt;
-        +whole(least: Int, most: Int?) Function3#lt;Yaml?, String, Found, Int?#gt;
-        +words: Function3#lt;Yaml?, String, Found, String?#gt;
-    }
     class `VariantChoice` {
         <<sealed interface>>
         +id: String
@@ -631,8 +608,6 @@ classDiagram
     `FeatureEntry` *-- `FeatureEntry.Automation` : automation
     `FeatureEntry` --> `SpellChoice` : asks
     `FeatureEntry` --> `VariantChoice` : variantAsks
-    `Gold` --> `Found` : price
-    `Keys` --> `Found` : found
     `Part.Lasting` --> `Given` : modifier
     `Part.Lasting` --> `Lasts` : lasts
     `PregenEntry.Level` --> `PregenEntry.Answer` : answers
@@ -643,5 +618,4 @@ classDiagram
     `SpellResolved.Automatic` --> `Gift` : gives
     `SpellResolved.SaveDamage` --> `DiceDamage` : damage
     `Steps` --> `Step` : cantrip, taken, upcast
-    `Values` --> `Found` : contentId, dice, text, trueOrFalse, words
 ```

@@ -15,6 +15,9 @@ import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.Flaw
 import com.yonatankarp.reroll.yaml.plugin.Problem
 import com.yonatankarp.reroll.yaml.plugin.Yaml
+import com.yonatankarp.reroll.yaml.system.Keys
+import com.yonatankarp.reroll.yaml.system.Reads
+import com.yonatankarp.reroll.yaml.system.Values
 
 private val RISKS = Risk.entries.associateBy { it.name.lowercase() }
 
@@ -30,14 +33,14 @@ private val RISKS = Risk.entries.associateBy { it.name.lowercase() }
  */
 object D6Files : SystemFiles<D6Entry>, StoryFiles<GainLuck, HasLuck, D6Check, D6Encounter> {
     override fun entry(folder: String, item: Yaml): Decoded<D6Entry> = when (folder) {
-        "foes" -> Item.read(item, strict = true) {
+        "foes" -> Keys.entry(item) {
             val (id, replaces) = base()
             required("name", Values.text)
-            notPlayed("menace", Values.whole(least = 1, most = 6))
+            readNotPlayed("menace", Values.whole(least = 1, most = 6))
             val trick = optional("trick", Values.contentId)
             id?.let { D6Entry.Foe(it, replaces, trick) }
         }
-        "tricks" -> Item.read(item, strict = true) {
+        "tricks" -> Keys.entry(item) {
             val (id, replaces) = base()
             required("name", Values.text)
             id?.let { D6Entry.Trick(it, replaces) }
@@ -47,27 +50,42 @@ object D6Files : SystemFiles<D6Entry>, StoryFiles<GainLuck, HasLuck, D6Check, D6
     }
 
     override fun effect(name: String, args: Yaml): Decoded<GainLuck>? = when (name) {
-        "d6:gainLuck" -> Item.read(args, strict = true) { required("amount", Values.whole(least = 1))?.let(::GainLuck) }
+        "d6:gainLuck" -> Keys.entry(args) { required("amount", Values.whole(least = 1))?.let(::GainLuck) }
         else -> null
     }
 
     override fun predicate(name: String, args: Yaml): Decoded<HasLuck>? = when (name) {
-        "d6:hasLuck" -> Item.read(args, strict = true) { required("atLeast", Values.whole(least = 1))?.let(::HasLuck) }
+        "d6:hasLuck" -> Keys.entry(args) { required("atLeast", Values.whole(least = 1))?.let(::HasLuck) }
         else -> null
     }
 
     override fun check(check: Yaml): Decoded<D6Check> =
-        Item.read(check, strict = true) { required("risk", Values.oneOf(RISKS))?.let(::D6Check) }
+        Keys.entry(check) { required("risk", Values.oneOf(RISKS))?.let(::D6Check) }
 
     // An encounter's id names it, so one of nothing or of spaces only is refused rather than built.
-    override fun encounter(encounter: Yaml.Mapping): Decoded<D6Encounter> = Item.read(encounter, strict = false) {
+    // Its keys besides d6's are the story's, left to the story's reader.
+    override fun encounter(encounter: Yaml.Mapping): Decoded<D6Encounter> = Keys.entry(encounter) {
         val id = required("id", Values.text)?.let { text -> text.takeIf { it.isNotBlank() } ?: refuse("id", Problem.Blank) }
-        val foes = required("foes", Values.list(Values.contentId, atLeastOne = true))
+        val foes = required("foes", oneOrMore(Values.contentId))
+        leaveTheRest()
         if (id != null && foes != null) D6Encounter(Encounter.Id(id), foes) else null
     }
 
+    // A key read and checked as a required one is, and told as a piece d6 does not play yet.
+    private fun <T> Keys.readNotPlayed(key: String, reads: Reads<T>) {
+        required(key, reads)
+        tellAt(key, key)
+    }
+
+    // A list of one item or more; empty text in its place is told it is too short as well, as the story's lists are.
+    private fun <T> oneOrMore(item: Reads<T>): Reads<List<T>> = { value, at, found ->
+        Values.list(item, atLeastOne = true)(value, at, found).also {
+            if (value is Yaml.Text && value.text.isEmpty()) found.flaws += Flaw(at, Problem.TooShort(1))
+        }
+    }
+
     // What every entry may write before its kind's own keys: its id, and what it replaces.
-    private fun Item.base(): Pair<ContentId?, ContentId?> {
+    private fun Keys.base(): Pair<ContentId?, ContentId?> {
         val id = required("id", Values.contentId)
         val replaces = optional("replaces", Values.contentId)
         optional("playsAs", Values.text)

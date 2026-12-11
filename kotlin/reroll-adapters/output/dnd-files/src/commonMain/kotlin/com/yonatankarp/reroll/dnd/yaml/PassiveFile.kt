@@ -7,6 +7,9 @@ import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.formula.Formula
 import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.yaml.system.Keys
+import com.yonatankarp.reroll.yaml.system.Reads
+import com.yonatankarp.reroll.yaml.system.Values
 
 private const val STANDING_RUN_UP = 10
 
@@ -59,8 +62,8 @@ private fun Keys.played(passive: Passive, rest: Keys.() -> Unit): List<Passive>?
 
 private fun Keys.modifier(): List<Passive>? {
     val passives = required("modifier", PASSIVE_MODIFIER)
-    notPlayedWhenTrue("bloodied", "concentrating")
-    notPlayed("armor", "while", "whileAspect")
+    notPlayedWhenTrue(*KnownKeys.passiveModifierWhenTrue)
+    notPlayed(*KnownKeys.passiveModifier)
     return passives.takeIf { allPlayed }
 }
 
@@ -80,7 +83,7 @@ private fun Keys.criticalRange(): List<Passive>? {
 }
 
 private fun Keys.checkRescue(): List<Passive>? {
-    val dice = required("bonusDice", Values.dice)
+    val dice = required("bonusDice", DICE)
     val pool = required("resource", POOL)
     notPlayed("dieSize", "skills")
     // The rules keep the use when the check still fails; a rescue that spends it anyway is not played.
@@ -92,14 +95,11 @@ private fun Keys.checkRescue(): List<Passive>? {
 private val SNEAK_ATTACK_WHEN = mapOf("advantageOrAlly" to Unit)
 
 private fun Keys.sneakAttack(): List<Passive>? {
-    val dice = optional("dice", Values.dice)
+    val dice = optional("dice", DICE)
     val count = optional("diceCount", SCALING_KEY)
     if (!has("dice") || !has("diceCount")) tellWhole("extraDamage")
     required("when", Values.oneOf(SNEAK_ATTACK_WHEN, setOf("advantage", "targetHurt", "always", "natural20")))
-    notPlayed(
-        "dieSize", "bonus", "with", "type", "types", "ownTurn", "firstRound", "while", "against", "only", "whileCondition",
-        "whileAspect", "targetCondition", "oneDieOf",
-    )
+    notPlayed("dieSize", "bonus", "with", "type", "types", *KnownKeys.extraDamage)
     // Extra damage on every hit, rather than once a turn, is not played.
     if (optional("oncePerTurn", Values.trueOrFalse) != true) tellWhole("extraDamage")
     return if (dice != null && count != null && allPlayed) listOf(Passive.SneakAttack(Amount.Rolled(dice, count))) else null
@@ -113,11 +113,14 @@ internal val TACTICS = mapOf(
     "dodge" to Tactic.Dodge,
 )
 
-private fun Keys.bonusTactics(): List<Passive>? {
+private fun Keys.bonusTactics(): List<Passive>? = tactics()?.let { listOf(Passive.BonusTactics(it)) }
+
+/** The tactics a `bonusTactics` passive lets a creature take with its Bonus Action, as far as the rules play it. */
+internal fun Keys.tactics(): Set<Tactic>? {
     val tactics = required("tactics", Values.list(Values.oneOf(TACTICS, setOf("search", "study", "help")), atLeastOne = true))
     notPlayedWhenTrue("half", "safe")
     notPlayed("resource", "whileCondition")
-    return tactics?.let { listOf(Passive.BonusTactics(it.toSet())) }?.takeIf { allPlayed }
+    return tactics?.toSet()?.takeIf { allPlayed }
 }
 
 private fun Keys.jump(): List<Passive>? {
