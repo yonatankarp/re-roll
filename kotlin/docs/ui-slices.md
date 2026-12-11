@@ -2921,17 +2921,24 @@ touched. What it now has, and what it owes:
   so a checkout's `books/` reaches the window; an installed game reads its resources folder, which holds no `books`,
   until U11 points that root at the player's content folder. The d6 bot keeps its d6 packs alone.
 - **Differences, recorded**: a refused adventure is told on the error stream and the bot plays the rest, exiting 1
-  (as for any refused adventure here); the old bot stopped at the first load that threw. A `books/` that is a symlink
-  to a folder outside the checkout (a worktree's link to the main checkout) lists nothing: the scan reads no file
-  whose real path leaves the storage, and says nothing at listing, as for any plugin whose manifest cannot be read.
-  The old bot and check-pack threw on such a link ("path escapes storage root"); only the old text game's play storage
-  followed it. A worktree clones the books instead (`cp -c -R`).
+  (as for any refused adventure here), each refusal after the adventure's id; the old bot stopped at the first load
+  that threw. A root that is a link to a folder outside the storage (a worktree's `books` linked to the main
+  checkout's) lists nothing, since the scan reads no file whose real path leaves the storage; `rootsOutside`
+  (`reroll-app/installed`) finds such a root, and `DndBot` tells it on the error stream ("books is a link outside this
+  folder and is not read; clone it in instead (cp -c -R)"), plays the rest and exits at least 1, so a run never passes
+  having left the books out unseen; the desktop's `main` tells it on its error stream, the window having no notice for
+  it yet. A missing root stays silent. The old bot and check-pack threw on such a link ("path escapes storage root");
+  only the old text game's play storage followed it.
 - **Tests**: `ContentRootsTest` (`reroll-app/headless`, 4, over temp folders holding the d6 packs): no roots written
   reads the books beside the plugins; no books lists the plugins alone; the roots written replace both (`plugins`
   with books present leaves them out); every root written read in its order, a missing one in the middle holding
   nothing. Planted: the variable ignored (2 fail), the default appended to the roots written (1), `books` left out of
   the default (1), only the first root written read (1), the roots written sorted (1, once the order test wrote them
-  unsorted). `BooksOnTheShelfTest` (`reroll-app/desktop`, 1): `shippedAdventures` lists a made-up adventure under
+  unsorted). `DndBotRootsTest` (`reroll-app/headless`, 3, through `dndBot`, the bot's `main` without the process's
+  environment): books linked from outside are told and the run exits 1; no books tells nothing and passes; roots
+  written that leave the linked books out tell nothing and pass. Planted: the link left untold (1 fails), told but
+  passing (1), a missing root told (1), the roots written ignored (1). `CommandLineReportTest`'s refusal case now
+  expects each issue after the adventure's id, one issue of another plugin among them. `BooksOnTheShelfTest` (`reroll-app/desktop`, 1): `shippedAdventures` lists a made-up adventure under
   `books` after one under `plugins`; planted, the desktop's roots back to `plugins` alone, it fails.
 - **Oracle**: `<scratchpad>/oracle/roots.ts` (`roots.out`), the old `scanPlugins` over `createNodeStorage` of the same
   four temp layouts with the old command line's roots (`RE_ROLL_ROOTS?.split(",") ?? ["plugins","books"]`), the
@@ -2942,7 +2949,7 @@ touched. What it now has, and what it owes:
   With `RE_ROLL_ROOTS=plugins` it lists the 2 shipped alone, so the variable reaches the bot through Gradle.
 - **Owed**: book art (the books' `assets/<book>/index.json` tier before the plugins', `engine-slices.md`, "Book art is
   not read"); the `worlds` kind and what the book adventures need beyond it (the D&D track); a notice at listing for a
-  root or plugin that cannot be read; U11's content folder as the installed game's `books` root.
+  plugin that cannot be read and, in the window rather than its error stream, for a root linked from outside; U11's content folder as the installed game's `books` root.
 
 ### U11. Library, store, content folder, printing
 
