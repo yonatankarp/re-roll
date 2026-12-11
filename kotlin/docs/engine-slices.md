@@ -10726,8 +10726,9 @@ Every new or changed type and member: `AdventureCard`, `PicturePath` (`value`, `
   the difference above). No new content key.
 - **Book art is not read (owed, deliberate).** The old game read the books' indexes first, every
   `books/assets/<book>/index.json`, a later book's cover replacing an earlier one's, and then the plugins' indexes,
-  which only filled covers no book pictured. Here only the plugins' indexes are read: no book content is wired yet, and
-  the books model (the SRD plus bring-your-own books) is still to be built. Whoever wires book content adds the books'
+  which only filled covers no book pictured. Here only the plugins' indexes are read: the bot and the desktop read a `books` root since the
+  content roots (`ui-slices.md`, "Content roots"), but its art tier is still owed, and the books model (the SRD plus
+  bring-your-own books) is still to be built. Whoever wires book content adds the books'
   tier in front of `covers`, last book winning, plugins filling the gaps, and its tests.
 - **Settings through the opened table**, not a new `ContentSource` member: `SettingsFor` opens the adventure as
   `StartRun` does and reads `Table.settings`, which `BoundTable` takes from its `Game`'s system. `Table` rather than
@@ -10791,7 +10792,8 @@ differences above.
   title, null, null, null)` is enough).
 - `FileText.Read` holds bytes; read `text` for a file's text.
 - Book art is not read yet (Decisions, "Book art is not read"): the old game's books tier, every
-  `books/assets/<book>/index.json` before the plugins', is owed to whoever wires book content. A plugin index with
+  `books/assets/<book>/index.json` before the plugins', is owed; the `books` root itself is read since the content
+  roots (`ui-slices.md`). A plugin index with
   one bad entry loses all its covers, as the old schema did.
 
 ### Mutation round

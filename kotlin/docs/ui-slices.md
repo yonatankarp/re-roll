@@ -2676,10 +2676,13 @@ either.
   `plugins/` as content, `goblin-ambush` and `haunted-house` played end to end in the window; every recorded fixture
   of U8 and U9 checked against the live view data; the `dnd` black-box cases' `shown` compared. The ending's tally
   owed by U2b (foes defeated, levels gained, counted by the rule system's view).
-- **Owner gets**: **a build at parity with today's app** for the shipped adventures. The window reads only the
-  plugins it bundles (`shippedAdventures`, the `plugins` folder of its resources) and never `books/`, so the owner's
-  book adventures do not play in it yet: that needs a way to hand the window other content, which U11's content
-  folder plans.
+- **Owner gets**: **a build at parity with today's app** for the shipped adventures. The window reads the
+  plugins it bundles (`shippedAdventures`, the `plugins` folder of its resources) and, since the content roots, a
+  `books` folder beside them; `./gradlew :reroll-app:desktop:run` reads the checkout in place, so its `books/` is
+  listed there. The owner's book adventures are listed but do not play yet: every one is refused as it opens, since
+  the rules books it needs require `world` plugins the scan does not read (the `worlds` kind is not ported), and the
+  D&D effects and folders not ported yet are behind that. An installed game holds no `books` folder until U11's
+  content folder gives it one (see "Content roots" below).
 
 ### U10a in detail
 
@@ -2721,7 +2724,8 @@ card, shop, creation, rolls and sheet sections on `claude/kotlin-u10-view`. U10b
   own, not a source set shared between the two roots, so the architecture check sees one owner and the compiler keeps
   the fixtures out of the shipped game.
 - **The desktop plays the shipped adventures.** `Desktop` opens `shippedAdventures(storage)`, which is
-  `dndAdventures(storage, listOf(DND_PLUGINS))` over the content folder the installer bundles. Saves go through
+  `dndAdventures(storage, listOf(DND_PLUGINS))` over the content folder the installer bundles (since the content
+  roots, `CONTENT_ROOTS`: the plugins, then `books`). Saves go through
   `DndRecords` inside `JsonSaveFormat`, the view is `DndView`. Its tests play through the use cases over the bundled
   folder (`ShippedAdventuresTest`): the shelf lists both adventures, a goblin ambush from `bot-0` gives the recorded
   case's lines and pending decisions up to the first turn of the fight, a haunted house reaches its ending with the
@@ -2896,6 +2900,44 @@ touched. What it now has, and what it owes:
 - **On a phone**: the soft keyboard's action is Done, giving the name; the field stays in view above the keyboard
   (the step scrolls), capitalises words, and turns autocorrect and suggestions off, since names are rarely words.
 - **Screenshots**: the name step with a name typed, at 1280 by 800 and 400 by 860, with the keyboard up on the phone.
+
+### Content roots (gaps I1, T4, E-U1)
+
+- **Scope**: the D&D bot and the desktop read the roots the old game read, not the bundled `plugins` alone. Through
+  the existing seam: `dndAdventures(storage, roots)` and `YamlContentSource`'s relative roots; no new port, no path in
+  the domain. `reroll-app/installed`'s `ContentRoots.kt`: `BOOKS`, `CONTENT_ROOTS` (`plugins`, then `books`) and
+  `contentRoots(written)`.
+- **The old behaviour matched**: the command line's roots were `RE_ROLL_ROOTS` split on commas (no trimming), in the
+  order written, **in place of** the default `plugins,books`, never added to it; the unit tests set it to `plugins`
+  to leave the books out. A root that is no folder lists nothing, with no notice, so a missing `books` needs no check
+  of its own (the Kotlin scan already treats a missing root so). A root that would read outside the folder (`""`,
+  `../x`, `/tmp`) threw there; here `YamlContentSource` refuses it as it is built, and `DndBot`'s `main` says so on the
+  error stream and exits 2 as for refused arguments. The old desktop always read `plugins` and `books` and never the
+  variable: in development the checkout's two folders, built the bundled plugins and the player's content folder as
+  its `books` root.
+- **Decisions**: the variable is read at the command line's edge only (`DndBot`'s `main`); the desktop reads
+  `CONTENT_ROOTS` and not the variable, as the old desktop did. `./gradlew :reroll-app:desktop:run` hands `main` the
+  checkout (`reroll.content`) in place of the resources folder, as the old development window read the checkout,
+  so a checkout's `books/` reaches the window; an installed game reads its resources folder, which holds no `books`,
+  until U11 points that root at the player's content folder. The d6 bot keeps its d6 packs alone.
+- **Differences, recorded**: a refused adventure is told on the error stream and the bot plays the rest, exiting 1
+  (as for any refused adventure here); the old bot stopped at the first load that threw. A `books/` that is a symlink
+  to a folder outside the checkout (a worktree's link to the main checkout) lists nothing: the scan reads no file
+  whose real path leaves the storage, and says nothing at listing, as for any plugin whose manifest cannot be read;
+  the old play storage followed that link. A worktree clones the books instead (`cp -c -R`).
+- **Tests**: `ContentRootsTest` (`reroll-app/headless`, 4, over temp folders holding the d6 packs): no roots written
+  reads the books beside the plugins; no books lists the plugins alone; the roots written replace both (`plugins`
+  with books present leaves them out); every root written read in its order, a missing one in the middle holding
+  nothing. Planted: the variable ignored (2 fail), the default appended to the roots written (1), `books` left out of
+  the default (1), only the first root written read (1), the roots written sorted (1, once the order test wrote them
+  unsorted).
+- **Measured** (a local run against a clone of the owner's books, counts only): `dndBot` 1 run lists 14 adventures,
+  the 2 shipped ones each played with no failure, the other 12 refused as they open, all 12 for the one kind of
+  finding, a required plugin missing (39 findings in all: rules books each requiring a world plugin); exit 1.
+  With `RE_ROLL_ROOTS=plugins` it lists the 2 shipped alone, so the variable reaches the bot through Gradle.
+- **Owed**: book art (the books' `assets/<book>/index.json` tier before the plugins', `engine-slices.md`, "Book art is
+  not read"); the `worlds` kind and what the book adventures need beyond it (the D&D track); a notice at listing for a
+  root or plugin that cannot be read; U11's content folder as the installed game's `books` root.
 
 ### U11. Library, store, content folder, printing
 
