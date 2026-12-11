@@ -2055,7 +2055,13 @@ bundle them, so the plan keeps them in as few places as it can:
    Kotlin infers all eight: it pairs that system's YAML seam with a function from an adventure's id and its
    `Adventure` to a `Table`, and the function builds the `Game` and the `BoundTable` with that system's JSON format
    (as built in 26b, section 35: the YAML adapter reads only the application's ports, so it never builds a
-   `BoundTable`, and a `Game` needs the `GameSystem`, which the adapter has no reason to hold).
+   `BoundTable`, and a `Game` needs the `GameSystem`, which the adapter has no reason to hold). Since then,
+   what that line pairs is one value per system, an `InstalledSystem<S, C, N, F, E, P, V, R, T>`
+   (`reroll-app/installed`): its definition, its YAML seams for content and for story parts, and `bound`, which
+   makes each run's system, records and view; `InstalledDnd` and the harness's `InstalledD6` implement it once each,
+   and `installed(storage, roots, system)` takes it, so a system's parts can no longer be passed out of step. The
+   drivers' use-case wiring stays written per driver (desktop, black box, bot): each builds a different set of use
+   cases over different seed sources, so one shared builder would hand each driver members it never reads.
 
 No cast anywhere: a `Table` is made by generic code that still knows the types, and from then on only its own
 methods touch typed values. What it costs:
