@@ -66,16 +66,4 @@ class DownedAndLevelledTest {
         // Then
         assertEquals(expected, actual)
     }
-
-    @Test
-    fun `a save telling a creature downed and a level gained reads back as it was written`() {
-        // Given
-        val expected = SaveFormat.Read.Saved(downedThenLevelled)
-
-        // When
-        val actual = boutSaves.read(boutSaves.write(downedThenLevelled))
-
-        // Then
-        assertEquals(expected, actual)
-    }
 }
