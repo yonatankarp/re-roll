@@ -81,8 +81,8 @@ internal data class Asked(val predicate: HasLuck, val tally: Tally)
  * an effect or an encounter it rolls one d6, and handed a check two, and it makes the call it was given for that:
  * [onEffect], [onCheck] (which comes out as [checksComeOut]) or [onStart]. A deal makes the call it holds. Luck is
  * what it has marked, and once it has marked [asksFrom] times it asks the player to cash in. Between a scene's choices
- * it offers its [restsOffered] and its [actionsOffered], and as a scene is entered it tells [onEntered]. It remembers
- * all it was handed.
+ * it offers its [restsOffered] and its [actionsOffered], and as a scene is entered it tells [onEntered], unless that
+ * scene is the [jamsAtEntry]th entered, where its wheel jams, a fault in its rules. It remembers all it was handed.
  */
 internal class Croupier(
     private val onEffect: Call = Call(),
@@ -93,6 +93,7 @@ internal class Croupier(
     private val restsOffered: List<RestOption<GainLuck>> = emptyList(),
     private val actionsOffered: List<SceneAction<GainLuck>> = emptyList(),
     private val onEntered: List<Marked> = emptyList(),
+    private val jamsAtEntry: Int? = null,
 ) : GameSystem<Tally, D6Check, D6Encounter, CroupierFrame, GainLuck, HasLuck, Marked, Raise>(
     SystemDefinition(
         PluginId.of("croupier"), Version.of("1.0.0"), CaretRange.of("^1"), D6System.definition.outcomes, emptyMap(),
@@ -170,6 +171,7 @@ internal class Croupier(
 
     override fun sceneEntered(state: Tally): List<Marked> {
         enteredWith += state
+        check(enteredWith.size != jamsAtEntry) { "The croupier's wheel jams" }
         return onEntered
     }
 }

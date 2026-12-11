@@ -10,7 +10,8 @@ import com.yonatankarp.reroll.run.state.Happened
 
 /**
  * Where a run stands once it has settled: its [state], every event that brought it there in the order it happened,
- * and the decision it has stopped on, which is none once the story has ended.
+ * and the decision it has stopped on, which is none once the story has ended or where it stopped at a roll it was only
+ * tried as far as.
  */
 class Turn<out S : SystemState, out F : SystemFrame, out R : Resume<F>, out E : SystemEffect, out V : SystemEvent>
 internal constructor(
