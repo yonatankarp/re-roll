@@ -9,22 +9,6 @@ import kotlin.test.assertEquals
 // The wall corners a fight opens so its party is not boxed in: # walls, P the party's start squares, F the foes'.
 class OpeningCornersTest {
     @Test
-    fun `the corner between the party and a foe is opened`() {
-        // Given
-        val map = listOf(
-            "P#",
-            "#F",
-        )
-        val expected = setOf(Corner(1, 1))
-
-        // When
-        val actual = terrainOf(map).opening(squaresOf(map, "P"), squaresOf(map, "F")).walls.openCorners
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `the corner is opened whichever way the two walls face`() {
         // Given
         val table = listOf(

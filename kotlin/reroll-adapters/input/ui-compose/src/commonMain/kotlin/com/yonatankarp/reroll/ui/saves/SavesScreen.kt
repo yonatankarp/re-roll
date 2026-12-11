@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.ui.saves
 
 import androidx.compose.ui.graphics.ImageBitmap
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
+import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.ui.frame.Notice
 
 /** What the saves screen shows. */
@@ -10,13 +11,17 @@ sealed interface SavesScreen {
     data object Listing : SavesScreen
 
     /**
-     * The [saves] kept, newest first, none if there are none; the scenes' [pictures] read so far, by where each is;
-     * the save the player is asked whether to throw away ([deleting]); and why the last one could not be ([refusal]).
+     * The [saves] kept, none if there are none, shelved by adventure: each adventure's saves together, newest first,
+     * the adventure with the newest save first; the scenes' [pictures] read so far, by where each is; the save the
+     * player has [selected], to load or delete; the save the player is asked whether to throw away ([deleting]); the
+     * save just thrown away, which the player is told of ([deleted]); and why the last one could not be ([refusal]).
      */
     data class Listed(
         val saves: List<SaveEntry>,
         val pictures: Map<PicturePath, ImageBitmap> = emptyMap(),
+        val selected: SaveName? = null,
         val deleting: SaveEntry? = null,
+        val deleted: SaveEntry? = null,
         val refusal: Notice? = null,
     ) : SavesScreen
 }

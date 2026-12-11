@@ -37,8 +37,9 @@ sealed interface ShelfScreen {
 
     /**
      * The newest save that can be played on, kept with a card, of a story that has not ended, as Continue shows it:
-     * the [save], who it shows and where its story stands ([where], none when it shows neither), and how long ago it
-     * was kept, or the date from a week on ([kept]).
+     * the [save], who it shows and where its story stands ([where], none when it shows neither), how long ago it
+     * was kept, or the date from a week on ([kept]), and its scene's [painting] once read, none until then or where it
+     * has none.
      */
-    data class Continuing(val save: ListedSave.Kept, val where: String?, val kept: String)
+    data class Continuing(val save: ListedSave.Kept, val where: String?, val kept: String, val painting: ImageBitmap? = null)
 }

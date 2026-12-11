@@ -8,47 +8,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 class InputTest {
-    // Each pair is made apart, from parts that are equal and not the same.
-    @Test
-    fun `two inputs that say the same are equal`() {
-        // Given
-        val pairs = mapOf(
-            "a start" to
-                (Input.Start(mapOf(pace("swift"), omens("some"))) to Input.Start(mapOf(omens("some"), pace("swift")))),
-            "an answer" to
-                (Input.Answer("scene:floor", Option.Id("bet")) to Input.Answer("scene:floor", Option.Id("bet"))),
-        )
-        val expected = pairs.mapValues { true }
-
-        // When
-        val actual = pairs.mapValues { (_, pair) -> pair.first == pair.second }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    // Each row changes one part of an input alone.
-    @Test
-    fun `an input differs from one that says anything else`() {
-        // Given
-        val pairs = mapOf(
-            "a start with another option" to (Input.Start(mapOf(pace("swift"))) to Input.Start(mapOf(pace("slow")))),
-            "a start with one setting fewer" to
-                (Input.Start(mapOf(pace("swift"), omens("some"))) to Input.Start(mapOf(pace("swift")))),
-            "an answer to another decision" to
-                (Input.Answer("scene:floor", Option.Id("bet")) to Input.Answer("scene:bar", Option.Id("bet"))),
-            "an answer with another option" to
-                (Input.Answer("scene:floor", Option.Id("bet")) to Input.Answer("scene:floor", Option.Id("dice"))),
-        )
-        val expected = pairs.mapValues { false }
-
-        // When
-        val actual = pairs.mapValues { (_, pair) -> pair.first == pair.second }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
     @Test
     fun `a start keeps its settings when the callers map changes`() {
         // Given

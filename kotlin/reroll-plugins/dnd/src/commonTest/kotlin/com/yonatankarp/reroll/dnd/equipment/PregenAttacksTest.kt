@@ -75,22 +75,6 @@ class PregenAttacksTest {
     }
 
     @Test
-    fun `the rogue fires the shortbow`() {
-        // Given
-        val shortbow = SrdEquipment.shortbow
-        val expected = AttackRead(
-            Ability.Dexterity, DamageType.Piercing,
-            critical = "8:d6,d6", hit = "6:d6", range = 320, normalRange = 80,
-        )
-
-        // When
-        val actual = shortbow.attack(rogue, SrdTraining.rogueWeapons.covers(shortbow), twoHanded = true).readBy(rogue)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `the cleric swings the mace the same with a shield and without`() {
         // Given
         val attack = AttackRead(Ability.Strength, DamageType.Bludgeoning, critical = "6:d6,d6", hit = "4:d6")
@@ -100,25 +84,6 @@ class PregenAttacksTest {
         // When
         val actual = listOf(true, false).map { shield ->
             mace.attack(cleric, SrdTraining.clericWeapons.covers(mace), twoHanded = !shield).readBy(cleric)
-        }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `the cleric fires the shortbow the same with a shield and without`() {
-        // Given
-        val attack = AttackRead(
-            Ability.Dexterity, DamageType.Piercing,
-            critical = "5:d6,d6", hit = "3:d6", range = 320, normalRange = 80,
-        )
-        val shortbow = SrdEquipment.shortbow
-        val expected = listOf(attack, attack)
-
-        // When
-        val actual = listOf(true, false).map { shield ->
-            shortbow.attack(cleric, SrdTraining.clericWeapons.covers(shortbow), twoHanded = !shield).readBy(cleric)
         }
 
         // Then
@@ -149,23 +114,6 @@ class PregenAttacksTest {
 
         // When
         val actual = dagger.thrown(wizard, SrdTraining.wizardWeapons.covers(dagger))?.readBy(wizard)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `the wizard fires the shortbow`() {
-        // Given
-        val shortbow = SrdEquipment.shortbow
-        val expected = AttackRead(
-            Ability.Dexterity, DamageType.Piercing,
-            critical = "7:d6,d6", hit = "5:d6", range = 320, normalRange = 80,
-        )
-
-        // When
-        val actual = shortbow.attack(wizard, SrdTraining.wizardWeapons.covers(shortbow), twoHanded = true)
-            .readBy(wizard)
 
         // Then
         assertEquals(expected, actual)

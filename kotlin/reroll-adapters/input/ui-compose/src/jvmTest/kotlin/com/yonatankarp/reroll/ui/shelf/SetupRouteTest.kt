@@ -64,7 +64,7 @@ class SetupRouteTest {
 
         // When
         onNodeWithText("Swift").performClick()
-        val actual = listOf("Slow", "Steady", "Swift").filter { onAllNodes(isSelected()).fetchSemanticsNodes().any { node -> node.label == it } }
+        val actual = listOf("Slow", "Steady", "Swift").filter { onAllNodes(isSelected()).fetchSemanticsNodes().any { node -> node.label.substringBefore(", ") == it } }
 
         // Then
         assertEquals(expected, actual)

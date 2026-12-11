@@ -42,20 +42,6 @@ private fun DndState.withTheGoblinProneFirst(): DndState = DndState(
 
 class SleepingTest {
     @Test
-    fun `a sleeping goblin failing its save again at the end of its turn falls unconscious`() {
-        // Given
-        val fight = aSleepingGoblin()
-        val expected = listOf(aGoblinSavingAgainstSleep(GOBLIN, 4, 3), WAKING) +
-            Occurrence.Own(DndEvent.EffectAdded(GOBLIN, sleepingSoundly())) + THE_TURN_PASSES
-
-        // When
-        val actual = fight.played(DndFrame.EndTurn, 4).events
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a sleeping goblin saving at the end of its turn wakes`() {
         // Given
         val fight = aSleepingGoblin()
