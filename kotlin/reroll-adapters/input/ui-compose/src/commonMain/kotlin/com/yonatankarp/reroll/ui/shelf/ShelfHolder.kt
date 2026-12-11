@@ -26,12 +26,12 @@ import kotlin.time.Instant
  * Holds the shelf's [screen]: [ShelfScreen.Listing] at first, then the adventures [listAdventures] gives, asked once,
  * and once they are shown, their covers, read through [readPicture], and the saves [listSaves] gives, asked again each
  * time the shelf is shown ([showSaves]), the newest that plays on told by when it was kept as [clock] and [zone] have
- * it; each in [scope], on [worker], off the thread that draws. A cover that is missing or is no picture leaves its card
+ * it, and its scene's painting then read; each in [scope], on [worker], off the thread that draws. A cover that is missing or is no picture leaves its card
  * without one.
  */
 class ShelfHolder(
     listAdventures: ListAdventures,
-    readPicture: ReadPicture,
+    private val readPicture: ReadPicture,
     private val listSaves: ListSaves,
     scope: CoroutineScope,
     private val worker: CoroutineContext = Dispatchers.Default,
@@ -65,11 +65,20 @@ class ShelfHolder(
         viewModelScope.launch {
             saves = withContext(worker) { listSaves() }
             continuing = continuingOf(saves, clock.now())
-            shown.update { screen ->
-                when (screen) {
-                    ShelfScreen.Listing -> screen
-                    is ShelfScreen.Listed -> screen.copy(saves = saves, continuing = continuing)
-                }
+            showContinuing()
+            val latest = continuing?.save ?: return@launch
+            val painting = latest.card?.picture?.let { withContext(worker) { readPicture.bitmap(it) } } ?: return@launch
+            // The saves may have been listed again while it was read, with another to continue.
+            continuing = continuing?.takeIf { it.save == latest }?.copy(painting = painting) ?: return@launch
+            showContinuing()
+        }
+    }
+
+    private fun showContinuing() {
+        shown.update { screen ->
+            when (screen) {
+                ShelfScreen.Listing -> screen
+                is ShelfScreen.Listed -> screen.copy(saves = saves, continuing = continuing)
             }
         }
     }

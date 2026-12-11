@@ -83,6 +83,21 @@ object Sizes {
     /** A wax seal beside a choice. */
     val seal = 32.dp
 
+    /** A wax seal on a tile's corner, and how far it stands out past the corner. */
+    val tileSeal = 24.dp
+    val sealOut = 8.dp
+
+    /** The least height of a tile. */
+    val tile = 64.dp
+
+    /** A keycap, and the key drawn on it. */
+    val keycap = 24.dp
+    val keyGlyph = 16.dp
+
+    /** The widest a letter stands over the book, and its margin. */
+    val letter = 520.dp
+    val letterPad = 32.dp
+
     /** A medallion in the party row under the plate, and in the bar beside the hero's figures. */
     val medallion = 40.dp
     val smallMedallion = 32.dp
@@ -108,9 +123,6 @@ object Sizes {
     val float = 24.dp
 
 
-    /** The reading column the menu shares with the story. */
-    val column = 760.dp
-
     /** How wide a drawer is beside the page. */
     val drawer = 360.dp
 
@@ -119,12 +131,6 @@ object Sizes {
     /** A cover's width on a phone, where a card is a row. */
     val thumbWidth = 96.dp
 
-
-    /** The width of the scene's painting on a save's card. */
-    val sceneWidth = 112.dp
-
-    /** The height of the scene's painting on a save's card. */
-    val sceneHeight = 72.dp
 
     /** The height of the cover across the top of the setup screen. */
     val banner = 180.dp

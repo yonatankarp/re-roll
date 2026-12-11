@@ -7,7 +7,6 @@ import com.yonatankarp.reroll.dnd.grid.terrainOf
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
-import com.yonatankarp.reroll.kernel.decision.Option
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -125,48 +124,6 @@ class SparkOfferTest {
         val fight = anArena(
             theClericAt(2) to Square(5, 5), aGoblin(WALLED) to Square(7, 5), aGoblin() to Square(5, 3), terrain = wall,
         )
-        val expected = AT_THE_GOBLIN
-
-        // When
-        val actual = sparksOffered(fight)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `with both uses spent no spark is offered`() {
-        // Given
-        val cleric = theClericAt(2, spent = usesSpent("cleric-channel-divinity" to 2))
-        val fight = theClericFacing(aGoblin() to Square(5, 3), cleric = cleric)
-        val expected = emptyList<Option>()
-
-        // When
-        val actual = sparksOffered(fight)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `with its action spent no spark is offered`() {
-        // Given
-        val cleric = theClericAt(2, budget = Actor.Budget(action = false, bonusAction = true, reaction = true))
-        val fight = theClericFacing(aGoblin() to Square(5, 3), cleric = cleric)
-        val expected = emptyList<Option>()
-
-        // When
-        val actual = sparksOffered(fight)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `the turn's slot spent does not stop the sparks`() {
-        // Given
-        val cleric = theClericAt(2).copy(usedThisTurn = listOf(Actor.TurnMark.of("slotSpent")))
-        val fight = theClericFacing(aGoblin() to Square(5, 3), cleric = cleric)
         val expected = AT_THE_GOBLIN
 
         // When

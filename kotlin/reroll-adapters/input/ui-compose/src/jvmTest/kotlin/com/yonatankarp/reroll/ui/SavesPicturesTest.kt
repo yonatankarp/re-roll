@@ -16,6 +16,7 @@ import com.yonatankarp.reroll.ui.fixtures.CONTINUE
 import com.yonatankarp.reroll.ui.fixtures.Chest
 import com.yonatankarp.reroll.ui.fixtures.DELETE
 import com.yonatankarp.reroll.ui.fixtures.LOAD_A_GAME
+import com.yonatankarp.reroll.ui.fixtures.LOAD_THIS_GAME
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
 import com.yonatankarp.reroll.ui.fixtures.RESTART
 import com.yonatankarp.reroll.ui.fixtures.SAVE
@@ -32,6 +33,8 @@ import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.fixtures.window
+import com.yonatankarp.reroll.ui.frame.TextSize
+import com.yonatankarp.reroll.ui.preferences.Preferences
 import com.yonatankarp.reroll.ui.saves.SAVE_PAINTING
 import com.yonatankarp.reroll.ui.table.PAINTING
 import com.yonatankarp.reroll.ui.table.SHARP_PAINTING
@@ -39,7 +42,7 @@ import kotlin.test.Test
 
 /**
  * The saves as pictures, at a desktop's 1280 by 800 and a phone's 400 by 860: the shelf offering them, the saved
- * games, the question of deleting one, none left, and the game screen saving, asking to start again, telling an
+ * games, the question of deleting one, on a phone as well, none left, and the game screen saving, asking to start again, telling an
  * autosave that failed, and a save that cannot be taken up. Each is compared with its committed picture when CI
  * verifies; the pictures are made on Linux by CI only, since fonts render differently on each system.
  */
@@ -155,6 +158,22 @@ class SavesPicturesTest {
     }
 
     @Test
+    fun `asked whether to delete a save on a phone`() = onAPhone {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), chest = aChestOfSaves()) }
+        ontoTheSaves()
+        val expected = "saves-delete-phone"
+
+        // When
+        onAllNodesWithText(DELETE).onFirst().performClick()
+        waitUntil { shows("Delete this save?") }
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
     fun `no saved games left on a desktop`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), chest = Chest().apply { keep(aWalkOnTheOldRoad(), "kept") }) }
@@ -245,12 +264,58 @@ class SavesPicturesTest {
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), chest = Chest(alsoListed = listOf(gone))) }
         waitUntil { shows(LOAD_A_GAME) }
         onAllNodesWithText(LOAD_A_GAME, substring = true).onFirst().performClick()
-        waitUntil { shows("Back to the menu") }
+        waitUntil { shows(LOAD_THIS_GAME) }
         val expected = "play-unloaded-desktop"
 
         // When
-        onAllNodesWithText(titleOf(THE_OLD_ROAD)).onFirst().performClick()
+        onAllNodesWithText(LOAD_THIS_GAME).onFirst().performClick()
         waitUntil { shows("This save is no longer there.") }
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `the saved games in the night scheme on a desktop`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), chest = aChestOfSaves(), dark = true) }
+        ontoTheSaves()
+        val expected = "saves-dark-desktop"
+
+        // When
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `asked whether to delete a save in the night scheme on a desktop`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), chest = aChestOfSaves(), dark = true) }
+        ontoTheSaves()
+        val expected = "saves-delete-dark-desktop"
+
+        // When
+        onAllNodesWithText(DELETE).onFirst().performClick()
+        waitUntil { shows("Delete this save?") }
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `asked whether to delete a save on a phone at the largest text`() = onAPhone {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), chest = aChestOfSaves(), preferences = Preferences(textSize = TextSize.Largest)) }
+        ontoTheSaves()
+        val expected = "saves-delete-phone-largest-text"
+
+        // When
+        onAllNodesWithText(DELETE).onFirst().performClick()
+        waitUntil { shows("Delete this save?") }
         val actual = window()
 
         // Then

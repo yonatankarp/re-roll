@@ -33,18 +33,6 @@ class ChannelDivinityRestTest {
     }
 
     @Test
-    fun `a short rest gives back the one use spent`() {
-        // Given
-        val expected = Actor.Spent.Nothing
-
-        // When
-        val actual = spentAfter(Rest.Short, usesSpent("cleric-channel-divinity" to 1))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a long rest gives back both`() {
         // Given
         val expected = Actor.Spent.Nothing

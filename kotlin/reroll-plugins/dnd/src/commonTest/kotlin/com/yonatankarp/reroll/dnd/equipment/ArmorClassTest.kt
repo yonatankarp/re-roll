@@ -18,6 +18,9 @@ import kotlin.test.assertEquals
 
 // Each table is a creature's Dexterity score and the Armor Class it has at that score.
 class ArmorClassTest {
+    /** The SRD armour [armor] worn by a creature with [training], and its Armor Class at each Dexterity score. */
+    private class Worn(val armor: Armor, val training: ArmorTraining, val armorClasses: List<Pair<Int, Int>>)
+
     @Test
     fun `a creature without armour has 10 plus its dexterity modifier`() {
         // Given
@@ -34,179 +37,35 @@ class ArmorClassTest {
     }
 
     @Test
-    fun `a fighter without its armour has 10 plus its dexterity modifier like anyone`() {
+    fun `each srd armour gives its own armor class, trained with it or not`() {
         // Given
-        val table = listOf(8 to 9, 10 to 10, 14 to 12, 15 to 12, 16 to 13, 18 to 14)
-        val expected = table.map { (_, armorClass) -> armorClass }
+        val table = mapOf(
+            "leather armor gives 11 plus the whole dexterity modifier" to
+                Worn(leatherArmor, rogueArmor, listOf(10 to 11, 12 to 12, 16 to 14, 17 to 14, 18 to 15, 20 to 16)),
+            "studded leather armor gives 12 plus the whole dexterity modifier" to
+                Worn(studdedLeatherArmor, rogueArmor, listOf(10 to 12, 12 to 13, 16 to 15, 17 to 15, 18 to 16, 20 to 17)),
+            "scale mail gives 14 plus the dexterity modifier up to 2 and a penalty in full" to
+                Worn(scaleMail, clericArmor, listOf(8 to 13, 10 to 14, 14 to 16, 15 to 16, 16 to 16, 18 to 16)),
+            "half plate gives 15 plus the dexterity modifier up to 2 and a penalty in full" to
+                Worn(halfPlateArmor, fighterArmor, listOf(8 to 14, 10 to 15, 14 to 17, 15 to 17, 16 to 17, 18 to 17)),
+            "chain mail gives 16 whatever the dexterity" to
+                Worn(chainMail, rogueArmor, listOf(10 to 16, 12 to 16, 16 to 16, 17 to 16, 18 to 16, 20 to 16)),
+            "plate armor gives 18 whatever the dexterity" to
+                Worn(plateArmor, fighterArmor, listOf(8 to 18, 10 to 18, 14 to 18, 15 to 18, 16 to 18, 18 to 18)),
+            "ring mail gives 14 though 10 plus the dexterity modifier would be more" to
+                Worn(ringMail, rogueArmor, listOf(10 to 14, 12 to 14, 16 to 14, 17 to 14, 18 to 14, 20 to 14)),
+            "armour gives its armor class to a wearer not trained with it" to
+                Worn(leatherArmor, wizardArmor, listOf(8 to 10, 10 to 11, 14 to 13, 15 to 13, 16 to 14, 18 to 15)),
+            "hide armor gives a nimble rogue less than no armour would" to
+                Worn(hideArmor, rogueArmor, listOf(10 to 12, 12 to 13, 16 to 14, 17 to 14, 18 to 14, 20 to 14)),
+        )
+        val expected = table.mapValues { (_, worn) -> worn.armorClasses.map { (_, armorClass) -> armorClass } }
 
         // When
-        val actual = table.map { (dexterity, _) ->
-            armorClass(abilityScores(dexterity = dexterity), null, null, fighterArmor)
-        }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a rogue without armour has 10 plus its dexterity modifier`() {
-        // Given
-        val table = listOf(10 to 10, 12 to 11, 16 to 13, 17 to 13, 18 to 14, 20 to 15)
-        val expected = table.map { (_, armorClass) -> armorClass }
-
-        // When
-        val actual = table.map { (dexterity, _) ->
-            armorClass(abilityScores(dexterity = dexterity), null, null, rogueArmor)
-        }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `leather armor gives 11 plus the whole dexterity modifier`() {
-        // Given
-        val table = listOf(10 to 11, 12 to 12, 16 to 14, 17 to 14, 18 to 15, 20 to 16)
-        val expected = table.map { (_, armorClass) -> armorClass }
-
-        // When
-        val actual = table.map { (dexterity, _) ->
-            armorClass(abilityScores(dexterity = dexterity), leatherArmor, null, rogueArmor)
-        }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `studded leather armor gives 12 plus the whole dexterity modifier`() {
-        // Given
-        val table = listOf(10 to 12, 12 to 13, 16 to 15, 17 to 15, 18 to 16, 20 to 17)
-        val expected = table.map { (_, armorClass) -> armorClass }
-
-        // When
-        val actual = table.map { (dexterity, _) ->
-            armorClass(abilityScores(dexterity = dexterity), studdedLeatherArmor, null, rogueArmor)
-        }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `scale mail gives 14 plus the dexterity modifier up to 2 and a penalty in full`() {
-        // Given
-        val table = listOf(8 to 13, 10 to 14, 14 to 16, 15 to 16, 16 to 16, 18 to 16)
-        val expected = table.map { (_, armorClass) -> armorClass }
-
-        // When
-        val actual = table.map { (dexterity, _) ->
-            armorClass(abilityScores(dexterity = dexterity), scaleMail, null, clericArmor)
-        }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `half plate gives 15 plus the dexterity modifier up to 2 and a penalty in full`() {
-        // Given
-        val table = listOf(8 to 14, 10 to 15, 14 to 17, 15 to 17, 16 to 17, 18 to 17)
-        val expected = table.map { (_, armorClass) -> armorClass }
-
-        // When
-        val actual = table.map { (dexterity, _) ->
-            armorClass(abilityScores(dexterity = dexterity), halfPlateArmor, null, fighterArmor)
-        }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `chain mail gives 16 whatever the dexterity`() {
-        // Given
-        val table = listOf(10 to 16, 12 to 16, 16 to 16, 17 to 16, 18 to 16, 20 to 16)
-        val expected = table.map { (_, armorClass) -> armorClass }
-
-        // When
-        val actual = table.map { (dexterity, _) ->
-            armorClass(abilityScores(dexterity = dexterity), chainMail, null, rogueArmor)
-        }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `plate armor gives 18 whatever the dexterity`() {
-        // Given
-        val table = listOf(8 to 18, 10 to 18, 14 to 18, 15 to 18, 16 to 18, 18 to 18)
-        val expected = table.map { (_, armorClass) -> armorClass }
-
-        // When
-        val actual = table.map { (dexterity, _) ->
-            armorClass(abilityScores(dexterity = dexterity), plateArmor, null, fighterArmor)
-        }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `ring mail gives 14 though 10 plus the dexterity modifier would be more`() {
-        // Given
-        val table = listOf(10 to 14, 12 to 14, 16 to 14, 17 to 14, 18 to 14, 20 to 14)
-        val expected = table.map { (_, armorClass) -> armorClass }
-
-        // When
-        val actual = table.map { (dexterity, _) ->
-            armorClass(abilityScores(dexterity = dexterity), ringMail, null, rogueArmor)
-        }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `armour gives its armor class to a wearer not trained with it`() {
-        // Given
-        val table = listOf(8 to 10, 10 to 11, 14 to 13, 15 to 13, 16 to 14, 18 to 15)
-        val expected = table.map { (_, armorClass) -> armorClass }
-
-        // When
-        val actual = table.map { (dexterity, _) ->
-            armorClass(abilityScores(dexterity = dexterity), leatherArmor, null, wizardArmor)
-        }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `medium armour caps the dexterity of a wearer not trained with it`() {
-        // Given
-        val table = listOf(10 to 14, 12 to 15, 16 to 16, 17 to 16, 18 to 16, 20 to 16)
-        val expected = table.map { (_, armorClass) -> armorClass }
-
-        // When
-        val actual = table.map { (dexterity, _) ->
-            armorClass(abilityScores(dexterity = dexterity), scaleMail, null, rogueArmor)
-        }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `hide armor gives a nimble rogue less than no armour would`() {
-        // Given
-        val table = listOf(10 to 12, 12 to 13, 16 to 14, 17 to 14, 18 to 14, 20 to 14)
-        val expected = table.map { (_, armorClass) -> armorClass }
-
-        // When
-        val actual = table.map { (dexterity, _) ->
-            armorClass(abilityScores(dexterity = dexterity), hideArmor, null, rogueArmor)
+        val actual = table.mapValues { (_, worn) ->
+            worn.armorClasses.map { (dexterity, _) ->
+                armorClass(abilityScores(dexterity = dexterity), worn.armor, null, worn.training)
+            }
         }
 
         // Then

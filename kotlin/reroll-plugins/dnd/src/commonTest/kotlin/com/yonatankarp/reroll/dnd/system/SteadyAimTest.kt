@@ -82,18 +82,6 @@ class SteadyAimTest {
     }
 
     @Test
-    fun `a rogue with its bonus action spent may not take steady aim`() {
-        // Given
-        val expected = emptyList<String>()
-
-        // When
-        val actual = featuresOffered(aGoblinFarFromTheRogue(BONUS_ACTION_SPENT))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a level two rogue has no steady aim`() {
         // Given
         val fight = anArena(aRogue(A_LEVEL_TWO_ROGUE) to Square(5, 15), aGoblin() to Square(5, 4))

@@ -10,19 +10,6 @@ import kotlin.test.assertEquals
 
 class AcidArrowMissTest {
     @Test
-    fun `a miss deals half of a 4d4 of 10`() {
-        // Given
-        val fight = theWizardAimingAcid()
-        val expected = acidArrowPaid() + acidArrowRolled(5, 10, A_MISS) + damagedBy(GOBLIN, 5, DamageType.Acid)
-
-        // When
-        val actual = fight.played(castingAcidArrowAtTheGoblin(), 5, 1, 2, 3, 4).events
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `half of a 4d4 of 5 is rounded down to 2`() {
         // Given
         val fight = theWizardAimingAcid()

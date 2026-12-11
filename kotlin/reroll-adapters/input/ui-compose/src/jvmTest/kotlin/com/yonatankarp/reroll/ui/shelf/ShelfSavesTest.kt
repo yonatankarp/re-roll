@@ -5,7 +5,9 @@ import com.yonatankarp.reroll.application.port.input.save.SaveCard
 import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.ui.fixtures.Chest
+import com.yonatankarp.reroll.ui.fixtures.Gallery
 import com.yonatankarp.reroll.ui.fixtures.NOON
+import com.yonatankarp.reroll.ui.fixtures.ROAD_PAINTED
 import com.yonatankarp.reroll.ui.fixtures.StoppedClock
 import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_TITLE
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
@@ -29,8 +31,8 @@ class ShelfSavesTest {
     private val oldRoad = PluginId.of(THE_OLD_ROAD)
 
     /** The shelf over [chest], at an hour past noon in UTC unless [clock] says otherwise. */
-    private fun aShelfOver(chest: Chest, clock: Clock = StoppedClock()) =
-        ShelfHolder(aShelfOf(THE_OLD_ROAD), theGallery(), chest, table, worker, clock, TimeZone.UTC)
+    private fun aShelfOver(chest: Chest, clock: Clock = StoppedClock(), gallery: Gallery = Gallery()) =
+        ShelfHolder(aShelfOf(THE_OLD_ROAD), theGallery(gallery), chest, table, worker, clock, TimeZone.UTC)
 
     private fun ShelfHolder.listed(): ShelfScreen.Listed {
         table.advanceUntilIdle()
@@ -173,6 +175,35 @@ class ShelfSavesTest {
 
         // When
         val actual = aShelfOver(chest, StoppedClock(NOON + 8.days)).apply { showSaves() }.listed().continuing?.kept
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `continue shows the painting of the scene its save was kept in once it is read`() {
+        // Given
+        val gallery = Gallery()
+        val chest = Chest().apply { keep(aWalkOnTheOldRoad(), "kept") }
+        val expected = true to true
+
+        // When
+        val painted = aShelfOver(chest, gallery = gallery).apply { showSaves() }.listed().continuing?.painting != null
+        val actual = painted to (ROAD_PAINTED in gallery.asked.map { it.first })
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `continue of a save whose card names no painting has none`() {
+        // Given
+        val bare = SaveCard(SaveCard.Kind.Manual, NOON, null, null, null, false)
+        val chest = Chest(alsoListed = listOf(ListedSave.Kept(SaveName(oldRoad, "kept"), cardOf(THE_OLD_ROAD), bare)))
+        val expected = null
+
+        // When
+        val actual = aShelfOver(chest).apply { showSaves() }.listed().continuing?.painting
 
         // Then
         assertEquals(expected, actual)

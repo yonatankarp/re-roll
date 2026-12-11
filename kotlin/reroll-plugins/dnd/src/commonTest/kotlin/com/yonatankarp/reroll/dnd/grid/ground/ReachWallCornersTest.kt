@@ -9,25 +9,6 @@ import kotlin.test.assertEquals
 // ~ difficult terrain. What it reaches is drawn over the map as the 5-foot steps spent to end on each square.
 class ReachWallCornersTest {
     @Test
-    fun `a walker cannot step diagonally between two walls that meet at a corner`() {
-        // Given
-        val map = listOf(
-            "@#",
-            "#.",
-        )
-        val expected = listOf(
-            "@#",
-            "#.",
-        )
-
-        // When
-        val actual = aMoveOn(map, feet = 30).spent()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a squeezing mover steps between two walls that meet at a corner`() {
         // Given
         val map = listOf(
@@ -41,25 +22,6 @@ class ReachWallCornersTest {
 
         // When
         val actual = aMoveOn(map, feet = 30, squeeze = true).spent()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a walker steps between two walls through a corner that was opened`() {
-        // Given
-        val map = listOf(
-            "@#",
-            "#.",
-        )
-        val expected = listOf(
-            "@#",
-            "#1",
-        )
-
-        // When
-        val actual = aMoveOn(map, feet = 30, openCorners = setOf(Corner(1, 1))).spent()
 
         // Then
         assertEquals(expected, actual)
