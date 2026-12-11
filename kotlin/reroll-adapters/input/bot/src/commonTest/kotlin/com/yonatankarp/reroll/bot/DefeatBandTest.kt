@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 // A defeat band holds the defeats of an adventure's runs from its low to its high percent, both included, counted
 // exactly; the rate is told to one decimal place.
@@ -60,7 +61,7 @@ class DefeatBandTest {
 
         // When
         val actual = listOf(10 to 5, -1 to 5, 0 to 101).map { (low, high) ->
-            kotlin.runCatching { aBand(low, high) }.exceptionOrNull()?.message
+            assertFailsWith<IllegalArgumentException> { aBand(low, high) }.message
         }
 
         // Then
