@@ -11846,6 +11846,15 @@ save could be lost; T6, the content source opened from two threads; T9, the harn
   lines, none changed or removed. Left out, as no save writes them: `Passive` and `Formula.Term`, the rulebook's
   content a hero's build and features hold, read again by id; and `Input`, which save-json's test covers.
 - Not covered: the d6 fixture's kinds (`EveryD6Kind`), a test-only rule system.
+- **Each kind named once (`claude/kotlin-save-registry`).** The save's own kinds (`Input`, `RunEvent`, `Stacked.Waiting`,
+  `StoryEvent`, `StoryFrame`, `StoryEffect`, `NarrativeEvent`) were written by an exhaustive `when` and read through a
+  second `when` over the kind's name, so a kind written but missing or misspelled in the read switch compiled. Each family
+  is now a `KindTable` in `save/run`: a kind is made in it with its name, its fields and its reader together, the table
+  keeps the reader as the kind is made, and the write side's exhaustive `when` picks the kind to write with. A kind the
+  save can write is readable by construction. The rule systems' own kinds (`OwnKinds`) are unchanged. No test was
+  added: `EveryKindSampledTest` with `EveryKindTest`'s golden write and read tests already fail on a kind written but not
+  read (mutants: a kind left out of its table, a name misspelled, two fields swapped, each killed). Saves are byte for
+  byte as before.
 
 ### T5: ways a save could be lost
 
