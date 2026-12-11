@@ -67,7 +67,8 @@ jobs:
 
   # The Kotlin rewrite (kotlin/). Saves, preferences and file paths behave differently per OS (device names,
   # separators, atomic rename), so check runs on Linux, Windows and macOS. Only Linux blocks for now:
-  # - macOS, since hosted arm64 runners are short and cancel jobs.
+  # - macOS, since hosted arm64 runners are short and cancel jobs, and on hosted Macs some UI tests' one-second
+  #   waitUntil times out (PageRoomTest, PlayPicturesTest, CreationPicturesTest, SheetPicturesTest).
   # - Windows, until save-json's FileSaveStoreLimitsTest holds there. Its "a save in an adventures folder that cannot
   #   be searched" sets POSIX permissions (UnsupportedOperationException), and "a save whose link leads to itself"
   #   expects the POSIX error text. Make Windows blocking once they pass.

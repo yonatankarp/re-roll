@@ -79,11 +79,13 @@ jobs:
       # Compose's RPM is built by rpmbuild.
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y rpm
-      # The tests first, on the OS and processor each installer is for (CI never runs Intel macOS or Ubuntu 22.04). One
-      # Gradle run compiles once for both, so the tests add only their own time; a separate test job would compile it
-      # all again, and a job can't need another workflow's jobs. A failed test fails this step, so nothing is uploaded
-      # or released. The Android compile check is CI's, on Linux.
-      - run: ./gradlew check -x :reroll-adapters:input:ui-compose:compileAndroidMain ${{ matrix.skip }} ${{ matrix.tasks }}
+      # The tests of the code that differs by OS first (saves, content files, the desktop's folders, bundle and wiring),
+      # on the OS and processor each installer is for, Intel macOS and Ubuntu 22.04 among them, which CI never runs.
+      # CI runs the whole check on every commit; here the UI's tests, which wait on the clock and time out on slow
+      # macOS runners, would fail releases without finding anything about the OS. One Gradle run compiles once for
+      # tests and installer, so the tests add only their own time; a job can't need another workflow's jobs anyway.
+      # A failed test fails this step, so nothing is uploaded or released.
+      - run: ./gradlew :reroll-adapters:output:save-json:jvmTest :reroll-adapters:output:content-yaml:jvmTest :reroll-app:desktop:jvmTest ${{ matrix.skip }} ${{ matrix.tasks }}
         working-directory: kotlin
       # Re-roll-<version>-<platform>.<format>, the names latest.json is written from.
       - env:
