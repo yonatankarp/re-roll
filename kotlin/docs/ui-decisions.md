@@ -694,7 +694,8 @@ them; where the mocks or ART-DIRECTION left a choice, it took these.
   tooltips are hover-only, so this follows the old game's campfire, which was dimmed and still told why. A screen
   reader hears "Rest, none now" (`BarTest`). The reason is one sentence for every case ("The party can rest only where
   it's safe to stop, never in a fight, and once in a scene."), since the seam says no more than that there is no rest;
-  a reason of its own for a fight is owed to the seam.
+  a reason of its own for a fight is owed to the seam. **The owner kept this on 2026-12-11** after R3a's validation:
+  Rest stays faded and pressable, opening "No rest now", as built. The phone's More draws its Rest the same way.
 - **Undo lives in the Menu,** with Ctrl+Z (⌘Z), not on the bar: no mock draws it on the game's bar and the old game kept
   it in its menu. It is unavailable, never hidden, where the session says the last choice cannot be taken back, and
   Ctrl+Z there tells the session's reason. After an undo the run is autosaved and "Your last choice is undone." is
@@ -709,9 +710,11 @@ them; where the mocks or ART-DIRECTION left a choice, it took these.
 - **The phone's bottom bar** has Story, Party, Journal and More; Map waits for U9's fights. More holds Rest and Save.
   Each place is read by its name alone, as the bar's buttons are, and the one in view is selected.
 - **The phone's page keeps the choices in view** in story scenes as in fights: the lines scroll above them, never the
-  whole page (U2b's way, now for every scene). The painting gives way first: it gives up what the heading, three lines
-  and every choice need as the system's fonts measure them, so a system whose fonts set taller (Windows) keeps every
-  choice whole too.
+  whole page (U2b's way, now for every scene). The painting gives way first, but only where that shows every choice: it
+  gives up what the heading, three lines and every choice need as the system's fonts measure them, so a system whose
+  fonts set taller (Windows) keeps every choice whole too. Where the choices scroll anyway (a stall, a hero's making, a
+  level's picks), the painting keeps its place, as ART-DIRECTION §3 and §6.4 put it in view at a scene's start, and the
+  page keeps its reading room (`Sizes.readingRoom`, now 400dp, so it no longer grows with the text into blank paper).
 - **The vitals** are a pill of the leather: the hero's medallion, name and the values of the figures the sheet keeps in
   view, read out with their labels, the figures left out whole where they would be cut short. Pressed, they open the
   party's sheets.

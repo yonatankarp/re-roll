@@ -145,10 +145,10 @@ object Sizes {
     val tabletBanner = 260.dp
 
     /**
-     * The least room one page keeps below its painting in a short window, to see its title, read a few lines and see
-     * the first choice whole, growing with the text; it keeps more where its choices need it.
+     * The least room one page keeps below its painting where its choices scroll anyway, to see its title, read a few
+     * lines and see a choice or two; where every choice can be shown, the page keeps what they need instead.
      */
-    val readingRoom = 400.sp
+    val readingRoom = 400.dp
 
     /** The least of the painting across the top of one page worth showing; with less room it is left out. */
     val leastBanner = 96.dp

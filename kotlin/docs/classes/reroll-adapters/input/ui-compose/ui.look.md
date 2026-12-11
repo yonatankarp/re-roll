@@ -168,7 +168,7 @@ classDiagram
         +pageStack: Dp
         +phoneBar: Dp
         +phoneMargin: Dp
-        +readingRoom: TextUnit
+        +readingRoom: Dp
         +ring: Dp
         +ringGap: Dp
         +rise: Dp

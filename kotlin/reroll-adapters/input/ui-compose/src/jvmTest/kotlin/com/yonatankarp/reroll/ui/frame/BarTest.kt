@@ -220,4 +220,32 @@ class BarTest {
         /** Ash's vitals as read out: her name, then each figure her sheet keeps in view by its label. */
         const val ASHS_VITALS = "Ash, Hit points 9 of 12, Armour class 16"
     }
+
+    @Test
+    fun `in a fight the phone's more keeps rest, read out as having none now, and still pressed to say why`() = onAPhone {
+        // Given
+        setContent { BookTheme { MoreItems(checkNotNull(theOldRoadAt("fight").bar(intents) { leaving += MENU })) } }
+        val expected: Pair<String?, List<String>> = NONE_NOW to listOf(REST)
+
+        // When
+        val said = onNodeWithContentDescription(REST).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
+        onNodeWithContentDescription(REST).performClick()
+        val actual = said to intents.pressed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `where the scene offers rests the phone's more says nothing more of rest`() = onAPhone {
+        // Given
+        setContent { BookTheme { MoreItems(checkNotNull(theOldRoadAt("road").bar(intents) { leaving += MENU })) } }
+        val expected: String? = null
+
+        // When
+        val actual = onNodeWithContentDescription(REST).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

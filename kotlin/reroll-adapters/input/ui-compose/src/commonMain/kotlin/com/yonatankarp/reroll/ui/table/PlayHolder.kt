@@ -25,10 +25,11 @@ import com.yonatankarp.reroll.ui.frame.CANT_OPEN
 import com.yonatankarp.reroll.ui.frame.Notice
 import com.yonatankarp.reroll.ui.frame.bitmap
 import com.yonatankarp.reroll.ui.moment.ShopTab
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -264,9 +265,11 @@ class PlayHolder(
         shown.update { screen ->
             when (screen.run) {
                 PlayScreen.Run.Opening, is PlayScreen.Run.Refused -> {
-                    val words = when (opening) {
-                        is Opening.New -> CANT_OPEN
-                        is Opening.Load -> CANT_LOAD
+                    // A run already taken up failed to start again, whichever way it was opened.
+                    val words = when {
+                        session != null -> CANT_OPEN
+                        opening is Opening.New -> CANT_OPEN
+                        else -> CANT_LOAD
                     }
                     screen.copy(run = PlayScreen.Run.Refused(Notice(words, listOf(why))))
                 }
@@ -302,12 +305,14 @@ class PlayHolder(
     // before the page is shown, so a scene's words and its painting arrive together. The leads of a run just begun, or
     // taken up again, are no news.
     private suspend fun show(next: Session, kept: Boolean, note: PlayScreen.Note? = null, begun: Boolean = false) {
-        session = next
         val page = withContext(worker) { Page.of(next) }
         val path = next.picture ?: adventure.cover
         val picture = if (path == painted) shown.value.picture else path?.let { withContext(worker) { cases.readPicture.bitmap(it) } }
         painted = path
         accompanist?.follow(next, begun)
+        // The run is taken up only once its page is ready, so a page that could not be read leaves the next press
+        // (and Try again) on the run the player sees.
+        session = next
         // A question about a choice of the page before, or the details of a pick, is put away with it; the drawers and the
         // questions of leaving and starting again stay. A character's making shows every way in again, and a stall
         // keeps its tab while it stays open, Buy again once it is left.
@@ -341,9 +346,9 @@ class PlayHolder(
             }
             try {
                 job()
-            } catch (cancelled: CancellationException) {
-                throw cancelled
             } catch (thrown: Exception) {
+                // A cancel of the screen still cancels; a use case's own cancellation, as a timeout inside it, is told.
+                currentCoroutineContext().ensureActive()
                 failed(thrown.message ?: thrown.toString())
             } finally {
                 slow.cancel()

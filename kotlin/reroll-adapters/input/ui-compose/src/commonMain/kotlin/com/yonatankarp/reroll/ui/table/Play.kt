@@ -317,9 +317,10 @@ private fun StoryAndChoices(
 
 /**
  * One page, as a phone or a tablet shows the game: the scene's [painting] across its top, [banner] high, and the [page]
- * under it. The painting gives up what the page needs to show its heading, a few lines and every choice whole, measured
- * as the system's fonts draw them, and never leaves the page less than its reading room; it is left out when too little
- * of it is left to show.
+ * under it. The painting gives up only what makes the page show its heading, a few lines and every choice whole,
+ * measured as the system's fonts draw them, and is left out when too little of it is left to show. Where even the whole
+ * window would not show every choice, as a long stall or a hero's making, the choices scroll anyway and the painting
+ * keeps its place, giving up only the page's reading room in a short window.
  */
 @Composable
 private fun OnePage(banner: Dp, painting: @Composable () -> Unit, page: @Composable () -> Unit) {
@@ -328,8 +329,9 @@ private fun OnePage(banner: Dp, painting: @Composable () -> Unit, page: @Composa
         val width = constraints.maxWidth
         val inset = Sizes.near.roundToPx()
         val paged = subcompose(OnePart.Page, page)
-        val needed = maxOf(Sizes.readingRoom.roundToPx(), paged.sumOf { it.maxIntrinsicHeight(width) } + inset)
-        val band = minOf(banner.roundToPx(), constraints.maxHeight - needed)
+        val needed = paged.sumOf { it.maxIntrinsicHeight(width) } + inset
+        val kept = if (needed <= constraints.maxHeight) needed else Sizes.readingRoom.roundToPx()
+        val band = minOf(banner.roundToPx(), constraints.maxHeight - kept)
         val shown = if (band >= Sizes.leastBanner.roundToPx()) subcompose(OnePart.Painting, painting).map { it.measure(Constraints.fixed(width, band + inset)) } else emptyList()
         val below = (constraints.maxHeight - shown.sumOf { it.height }).coerceAtLeast(0)
         val read = paged.map { it.measure(Constraints.fixed(width, below)) }
@@ -406,8 +408,8 @@ private val PlayScreen.Open?.details: Creation.Choice?
 /** Whether this is a drawer, which may take the keyboard and gives it back to the page as it is put away. */
 private val PlayScreen.Open?.drawsADrawer: Boolean
     get() = when (this) {
-        PlayScreen.Open.Party, PlayScreen.Open.Journal, PlayScreen.Open.Menu, PlayScreen.Open.More -> true
-        null, PlayScreen.Open.Leaving, PlayScreen.Open.Restarting, PlayScreen.Open.Camp, is PlayScreen.Open.Details, is PlayScreen.Open.EndingEarly -> false
+        PlayScreen.Open.Party, PlayScreen.Open.Journal, PlayScreen.Open.Menu, PlayScreen.Open.More, PlayScreen.Open.Camp -> true
+        null, PlayScreen.Open.Leaving, PlayScreen.Open.Restarting, is PlayScreen.Open.Details, is PlayScreen.Open.EndingEarly -> false
     }
 
 /** How tall the painting across the top of one page is at this width. */

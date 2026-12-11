@@ -5,11 +5,15 @@ import kotlinx.coroutines.CoroutineDispatcher
 
 /**
  * A worker that holds the work it is given until it is let go ([letGo]), as a slow disk or a long reckoning does, and
- * from then on does what it is given at once.
+ * from then on does what it is given at once; or, [free] from the first, until it is told to [hold].
  */
-class HeldWorker : CoroutineDispatcher() {
+class HeldWorker(private var free: Boolean = false) : CoroutineDispatcher() {
     private val held = ArrayDeque<Runnable>()
-    private var free = false
+
+    /** Holds the work given from now on, until it is let go. */
+    fun hold() {
+        free = false
+    }
 
     override fun isDispatchNeeded(context: CoroutineContext): Boolean = !free
 

@@ -3261,7 +3261,9 @@ game became the bar's Menu, whose Back to the menu leaves as C1's did, asking fi
   show its heading, three lines and every choice whole, as the system's fonts measure them, never leaving it less than
   the reading room, and is left out (not composed) below its least; and the choices take all they need while the lines
   keep three lines, past the 60% share that capped them. The fight's choices stay whole up to 130% text
-  (`PlayTest`'s "… where the text measures taller, the painting giving way").
+  (`PlayTest`'s "… where the text measures taller, the painting giving way"). Since the fix round the painting gives
+  way only where that shows every choice: where they scroll anyway (a stall, a hero's making, a level's picks) it keeps
+  its place and the page its reading room, now 400dp, since 400sp reached about 700dp at 175% and left blank paper.
 - **Keys in one place** (`barKeys`). Ctrl or ⌘ with S saves, J opens or puts away the journal, I the party's sheets and
   Z takes back the last choice; with the text size's keys they are the frame's, read after whatever holds the keyboard
   (`onKeyEvent`), so a text field keeps its own Ctrl+Z, and read in a drawer drawn apart from the frame through
@@ -3270,13 +3272,13 @@ game became the bar's Menu, whose Back to the menu leaves as C1's did, asking fi
 - **The play page's failures.** A start or a load that throws past what it tells is the notice a refused one is (This
   adventure couldn't be opened, or This save couldn't be opened, with what it threw under Details), with Try again
   (`playAgain`, which begins the run again as it was meant to) and Back to the menu; an answer that throws says "That
-  didn't work. Try again; Details says what went wrong." and leaves the page as it was. A cancelled job is never caught.
+  didn't work. Try again; Details says what went wrong." and leaves the page as it was. A cancelled screen's job is never caught.
   After 300ms of work (`BUSY_AFTER`) the page says "Opening the book…" or "One moment…", politely; the old game's
   overlay said the same after the same wait.
 - **A screen holding the keyboard lets it go only when the focus leaves it** (`holdsTheKeyboard`). With the shelf listed
   as it opened, the frame's hold was asked for while a word that it was unfocused was still on its way, which let the
   hold go before it was answered, so nothing held the keys and Ctrl with plus did nothing (`TextSizeKeysTest`, the
-  shelf already listed). The bar's keys are read outside the frame's own hold, so they work while it holds it too.
+  shelf already listed).
 - **The mixer's queue** (audit 08-F5). What the speakers' thread is asked to do is held in a channel of 256 that lets
   the oldest go, so a dead thread can no longer grow it without bound. The sound stays off until the game is reopened;
   reopening the speakers is owed.
@@ -3290,6 +3292,19 @@ game became the bar's Menu, whose Back to the menu leaves as C1's did, asking fi
   (above), the text size's, the sound's, About's and the drawers' tests now through the Menu, the game screen's tests
   through the bar, and `SettingsTest` replaced by `MenuTest`. Fakes: `BrokenStarts`, `BrokenLoads`, `BrokenAnswers`,
   `HeldWorker`, `PressedOnTheBar`; the old road gains its rests and a forgiving walk that can be taken back.
+- **The fix round** (after validation). A run is taken up only once its page, painting and music are ready, so a
+  page that throws leaves Try again loading the save again (never starting afresh) and the next press answering the
+  run in view. A use case's own cancellation, such as a timeout inside it, is told as a failure; only the screen's
+  cancel cancels. A refused restart whose Try again throws names the adventure, not a save. The camp hands the keyboard
+  back to the page as a drawer does, so the number keys and Tab work after Not now or Esc, and a letter reads Esc
+  itself, as the platform's own Esc never reaches it in a test. The phone's More fades Rest as the bar does. Tests:
+  `PlayFailuresHolderTest` (a save, autosave and restart that throw, a save waiting behind an answer that throws or
+  that throws itself, a start cancelled with its screen, a start cancelled inside, a page that could not be read on a
+  load and after an answer, a refused restart tried again), `FocusTest` (the camp put away by Not now and by Esc, a
+  phone's journal sheet taking Ctrl+J), `BarTest` (the More's Rest), `PageRoomTest` (a phone's stall keeping its
+  painting). The bar's keys went back to being read on the frame's own hold, where Compose hands a focused hold the keys
+  of a reader laid after it as well as before. Fakes: `BrokenSaves`, `BrokenAutosaves`, `BrokenRestarts`, `CancelledStarts`,
+  `Unreadable`, `UnreadableAnswers`; `HeldWorker` can be told to hold again.
 - **Owed.** The vitals' hit-point bar and shield of the mocks (the seam gives each figure as words, and a bar would be a reckoning of the UI's own), the seam's own reason for no rest in a fight (one sentence covers every case today), each rest's hours
   apart from its name, its preview lines and its icon (S10's list), what a rest brought back, reopening the speakers
   after their thread dies, the step track in the bar while a hero is made (R5), the Sound folio's tabs (R4), and Play's

@@ -21,6 +21,11 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
@@ -57,7 +62,13 @@ fun Letter(
         val scheme = Palette
         val shape = MaterialTheme.shapes.small
         Column(
-            modifier.widthIn(max = Sizes.letter)
+            // Esc is read here as well as by the platform, which reads it only where a window's own keys reach.
+            modifier.onKeyEvent { event ->
+                val esc = event.type == KeyEventType.KeyDown && event.key == Key.Escape
+                if (esc) onDismiss()
+                esc
+            }
+                .widthIn(max = Sizes.letter)
                 .shadow(Sizes.float, shape, ambientColor = scheme.shade, spotColor = scheme.shade)
                 .background(Brush.verticalGradient(listOf(scheme.vellum, scheme.panel)), shape)
                 .border(Sizes.line, scheme.edge, shape)

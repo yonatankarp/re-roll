@@ -24,6 +24,7 @@ import com.yonatankarp.reroll.ui.fixtures.TURNING_HOME
 import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
+import com.yonatankarp.reroll.ui.fixtures.aWalkAtTamsStall
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.largerBy
@@ -33,6 +34,7 @@ import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.fixtures.theSettings
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.frame.TextSize
+import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.Sizes
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -112,6 +114,19 @@ class PageRoomTest {
 
         // When
         val actual = tagged(PAINTING) + tagged(PLATE)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone a stall whose wares scroll anyway keeps the scene's painting across its top`() = onAPhone {
+        // Given
+        setContent { aPlay(theOldRoadOn(Page.of(aWalkAtTamsStall())), WidthClass.Phone) }
+        val expected = 1
+
+        // When
+        val actual = tagged(PAINTING)
 
         // Then
         assertEquals(expected, actual)
