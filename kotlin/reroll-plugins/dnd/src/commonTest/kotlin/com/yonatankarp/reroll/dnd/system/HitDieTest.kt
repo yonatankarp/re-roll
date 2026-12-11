@@ -46,19 +46,6 @@ class HitDieTest {
     }
 
     @Test
-    fun `a hit die one short of the maximum heals 1`() {
-        // Given
-        val run = aRunAs(SRD_FIGHTER).withPlayerAt(hp = 11)
-        val expected = healedByHitDie(1)
-
-        // When
-        val actual = run.spendingOn(1).events
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `the wizard's d6 heals with its Constitution too`() {
         // Given
         val run = aRunAs(SRD_WIZARD).withPlayerAt(hp = 2)

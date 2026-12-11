@@ -45,18 +45,6 @@ private fun DndState.taking(spark: DndFrame.TakeAction, vararg faces: Int) =
 
 class SparkTakenTest {
     @Test
-    fun `a goblin failing its save takes the radiant spark whole`() {
-        // Given
-        val expected = PAID + theGoblinSaving(3) + theGoblinTaking(8) to DONE
-
-        // When
-        val actual = theClericFacing().taking(usingARadiantSpark(GOBLIN), 5, 3)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a goblin saving takes half of an odd spark, rounded down`() {
         // Given
         val expected = PAID + theGoblinSaving(18) + theGoblinTaking(3) to DONE

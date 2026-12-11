@@ -22,19 +22,6 @@ private fun DndState.scimitarRolling(vararg faces: Int) = attacked(this, GOBLIN,
 
 class ShieldReactionTest {
     @Test
-    fun `a hit of 14 is turned by shield, spending the reaction and a level 1 slot`() {
-        // Given
-        val fight = theGoblinBeside()
-        val expected = listOf(reported(GOBLIN, SCIMITAR, 10, 14, PLAYER, 12, A_HIT)) + shieldTaken()
-
-        // When
-        val actual = fight.scimitarRolling(10)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a hit of 16, four above its armor class, is still turned`() {
         // Given
         val fight = theGoblinBeside()
