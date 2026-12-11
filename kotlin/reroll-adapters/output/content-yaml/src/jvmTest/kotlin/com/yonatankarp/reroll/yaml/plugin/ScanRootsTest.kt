@@ -109,7 +109,7 @@ class ScanRootsTest {
         val file = "main/adventures/tale/plugin.yaml"
         val expected = listOf(
             issue("tale", file, "cannot read: path escapes storage root: $file"),
-            issue("tale", file, "Invalid input: expected object, received undefined"),
+            issue("tale", file, "missing, expected a map"),
         )
 
         // When

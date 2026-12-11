@@ -29,8 +29,8 @@ class ContentFindingsTest {
         }
         val expected = listOf(
             issue("p", "plugins/rules/p/cards/a.yaml", "id \"p:token/w\" must start with \"p:card/\""),
-            issue("p", "plugins/rules/p/cards/a.yaml", "2.id: Invalid input: expected string, received undefined"),
-            issue("p", "plugins/rules/p/cards/a.yaml", "2.name: Invalid input: expected string, received number"),
+            issue("p", "plugins/rules/p/cards/a.yaml", "2.id: missing, expected text"),
+            issue("p", "plugins/rules/p/cards/a.yaml", "2.name: expected text, found a number"),
             issue("p", "plugins/rules/p/cards/a.yaml", "duplicate id \"p:card/one\""),
             issue("p", "plugins/rules/p/cards/a.yaml", "id \"q:card/v\" must start with \"p:card/\""),
             issue("p", "plugins/rules/p/cards/b.json", "content files must be .yaml"),
@@ -38,7 +38,7 @@ class ContentFindingsTest {
             issue("p", "plugins/rules/p/cards/d.yaml", "cannot read"),
             issue("p", "plugins/rules/p/cards/f.yaml", "duplicate id \"p:card/two\""),
             issue("p", "plugins/rules/p/notes/e.yaml", "unknown content folder \"notes\" for system coins"),
-            issue("tale", "plugins/adventures/tale/cards/a.yaml", "0: Unrecognized key: \"extra\""),
+            issue("tale", "plugins/adventures/tale/cards/a.yaml", "0: unknown key \"extra\""),
             issue("tale", "plugins/adventures/tale/hands/a.yaml", "unknown content folder \"hands\" for system coins"),
         )
 
@@ -62,16 +62,16 @@ class ContentFindingsTest {
             )
         }
         val expected = listOf(
-            issue("p", "plugins/rules/p/cards/a.yaml", "0: Invalid input: expected object, received string"),
-            issue("p", "plugins/rules/p/cards/a.yaml", "2.id: Invalid input: expected string, received number"),
-            issue("p", "plugins/rules/p/cards/a.yaml", "2.name: Invalid input: expected string, received array"),
+            issue("p", "plugins/rules/p/cards/a.yaml", "0: expected a map, found text"),
+            issue("p", "plugins/rules/p/cards/a.yaml", "2.id: expected text, found a number"),
+            issue("p", "plugins/rules/p/cards/a.yaml", "2.name: expected text, found a list"),
             issue("p", "plugins/rules/p/cards/a.yaml", "2.links.1: must look like plugin:kind/name"),
-            issue("p", "plugins/rules/p/cards/a.yaml", "2.links.2: Invalid input: expected string, received number"),
-            issue("p", "plugins/rules/p/cards/a.yaml", "2: Unrecognized keys: \"other\", \"more\""),
-            issue("p", "plugins/rules/p/cards/a.yaml", "3.id: Invalid input: expected string, received undefined"),
+            issue("p", "plugins/rules/p/cards/a.yaml", "2.links.2: expected text, found a number"),
+            issue("p", "plugins/rules/p/cards/a.yaml", "2: unknown keys \"other\", \"more\""),
+            issue("p", "plugins/rules/p/cards/a.yaml", "3.id: missing, expected text"),
             issue("p", "plugins/rules/p/cards/a.yaml", "3.replaces: must look like plugin:kind/name"),
-            issue("p", "plugins/rules/p/cards/a.yaml", "4: Invalid input: expected object, received null"),
-            issue("p", "plugins/rules/p/cards/a.yaml", "5.links: Invalid input: expected array, received string"),
+            issue("p", "plugins/rules/p/cards/a.yaml", "4: expected a map, found null"),
+            issue("p", "plugins/rules/p/cards/a.yaml", "5.links: expected a list, found text"),
         )
 
         // When

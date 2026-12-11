@@ -42,8 +42,8 @@ class EncountersTest {
     fun `an encounter has an id and one monster or more`() {
         // Given
         val expected = listOf(
-            "0.id: Too small: expected string to have >=1 characters",
-            "0.monsters: Too small: expected array to have >=1 items",
+            "0.id: must be at least 1 character long",
+            "0.monsters: must list at least 1 item",
         )
 
         // When
@@ -57,9 +57,9 @@ class EncountersTest {
     fun `an encounter is told each bad key, then its unknown keys`() {
         // Given
         val expected = listOf(
-            "0.id: Invalid input: expected string, received undefined",
-            "0.monsters.0.count: Too small: expected number to be >=1",
-            "0: Unrecognized key: \"zeta\"",
+            "0.id: missing, expected text",
+            "0.monsters.0.count: must be at least 1",
+            "0: unknown key \"zeta\"",
         )
 
         // When
@@ -84,7 +84,7 @@ class EncountersTest {
     @Test
     fun `an encounters loot is items by their item ids`() {
         // Given
-        val expected = listOf("0.loot.items.0: Invalid input")
+        val expected = listOf("0.loot.items.0: not written in any way allowed here")
 
         // When
         val actual = fighting("{ id: e, monsters: [$WARRIOR], loot: { items: ['srd52:monster/goblin-warrior'] } }").told()
@@ -96,7 +96,7 @@ class EncountersTest {
     @Test
     fun `sunlight is written only as true`() {
         // Given
-        val expected = listOf("0.sunlight: Invalid input")
+        val expected = listOf("0.sunlight: not written in any way allowed here")
 
         // When
         val actual = fighting("{ id: e, monsters: [$WARRIOR], sunlight: false }").told()
@@ -108,7 +108,7 @@ class EncountersTest {
     @Test
     fun `a monster is fielded on one line only`() {
         // Given
-        val expected = listOf("0.monsters: Invalid input")
+        val expected = listOf("0.monsters: not written in any way allowed here")
 
         // When
         val actual = fighting("{ id: e, monsters: [$WARRIOR, { monster: 'srd52:monster/goblin-warrior', count: 2 }] }").told()

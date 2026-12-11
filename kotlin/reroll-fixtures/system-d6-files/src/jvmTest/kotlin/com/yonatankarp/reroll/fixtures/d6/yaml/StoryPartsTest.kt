@@ -3,7 +3,7 @@ package com.yonatankarp.reroll.fixtures.d6.yaml
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-private const val RISK = "start.check.risk: Invalid option: expected one of \"low\"|\"high\""
+private const val RISK = "start.check.risk: must be one of \"low\", \"high\""
 
 // d6's parts of an adventure: a check of a risk, low or high; luck gained, a whole amount of 1 or more; and whether
 // the player has luck, at least a whole number of 1 or more. Each is a map of its one key and no other, and is told
@@ -32,11 +32,11 @@ class StoryPartsTest {
     fun `a check is a map of its risk and no other key`() {
         // Given
         val expected: List<Pair<String, List<String>>> = listOf(
-            "{ risk: low, zeta: 1, alpha: 2 }" to listOf("start.check: Unrecognized keys: \"zeta\", \"alpha\""),
-            "{ zeta: 1, risk: x }" to listOf(RISK, "start.check: Unrecognized key: \"zeta\""),
-            "low" to listOf("start.check: Invalid input: expected object, received string"),
-            "~" to listOf("start.check: Invalid input: expected object, received null"),
-            "[low]" to listOf("start.check: Invalid input: expected object, received array"),
+            "{ risk: low, zeta: 1, alpha: 2 }" to listOf("start.check: unknown keys \"zeta\", \"alpha\""),
+            "{ zeta: 1, risk: x }" to listOf(RISK, "start.check: unknown key \"zeta\""),
+            "low" to listOf("start.check: expected a map, found text"),
+            "~" to listOf("start.check: expected a map, found null"),
+            "[low]" to listOf("start.check: expected a map, found a list"),
         )
 
         // When
@@ -50,15 +50,15 @@ class StoryPartsTest {
     fun `luck is gained a whole amount of one or more at a time`() {
         // Given
         val expected: List<Pair<String, List<String>>> = listOf(
-            "{ amount: 0 }" to listOf("d6:gainLuck.amount: Too small: expected number to be >=1"),
-            "{ amount: -2 }" to listOf("d6:gainLuck.amount: Too small: expected number to be >=1"),
-            "{ amount: -3000000000 }" to listOf("d6:gainLuck.amount: Too small: expected number to be >=1"),
-            "{ amount: 1.5 }" to listOf("d6:gainLuck.amount: Invalid input: expected int, received number"),
-            "{ amount: 0.5 }" to listOf("d6:gainLuck.amount: Invalid input: expected int, received number"),
-            "{ amount: -1.5 }" to listOf("d6:gainLuck.amount: Invalid input: expected int, received number"),
-            "{ amount: '1' }" to listOf("d6:gainLuck.amount: Invalid input: expected number, received string"),
-            "{ amount: .nan }" to listOf("d6:gainLuck.amount: Invalid input: expected number, received NaN"),
-            "{}" to listOf("d6:gainLuck.amount: Invalid input: expected number, received undefined"),
+            "{ amount: 0 }" to listOf("d6:gainLuck.amount: must be at least 1"),
+            "{ amount: -2 }" to listOf("d6:gainLuck.amount: must be at least 1"),
+            "{ amount: -3000000000 }" to listOf("d6:gainLuck.amount: must be at least 1"),
+            "{ amount: 1.5 }" to listOf("d6:gainLuck.amount: must be a whole number"),
+            "{ amount: 0.5 }" to listOf("d6:gainLuck.amount: must be a whole number"),
+            "{ amount: -1.5 }" to listOf("d6:gainLuck.amount: must be a whole number"),
+            "{ amount: '1' }" to listOf("d6:gainLuck.amount: expected a number, found text"),
+            "{ amount: .nan }" to listOf("d6:gainLuck.amount: expected a number, found .nan"),
+            "{}" to listOf("d6:gainLuck.amount: missing, expected a number"),
             "{ amount: 3 }" to emptyList(),
             "{ amount: 2147483647 }" to emptyList(),
         )
@@ -74,14 +74,14 @@ class StoryPartsTest {
     fun `luck gained is a map of its amount and no other key`() {
         // Given
         val expected: List<Pair<String, List<String>>> = listOf(
-            "{ amount: 2, zeta: 1, alpha: 2 }" to listOf("d6:gainLuck: Unrecognized keys: \"zeta\", \"alpha\""),
+            "{ amount: 2, zeta: 1, alpha: 2 }" to listOf("d6:gainLuck: unknown keys \"zeta\", \"alpha\""),
             "{ zeta: 1, amount: 0 }" to listOf(
-                "d6:gainLuck.amount: Too small: expected number to be >=1",
-                "d6:gainLuck: Unrecognized key: \"zeta\"",
+                "d6:gainLuck.amount: must be at least 1",
+                "d6:gainLuck: unknown key \"zeta\"",
             ),
-            "x" to listOf("d6:gainLuck: Invalid input: expected object, received string"),
-            "~" to listOf("d6:gainLuck: Invalid input: expected object, received null"),
-            "[1]" to listOf("d6:gainLuck: Invalid input: expected object, received array"),
+            "x" to listOf("d6:gainLuck: expected a map, found text"),
+            "~" to listOf("d6:gainLuck: expected a map, found null"),
+            "[1]" to listOf("d6:gainLuck: expected a map, found a list"),
         )
 
         // When
@@ -95,11 +95,11 @@ class StoryPartsTest {
     fun `the player is asked for luck of at least a whole number of one or more`() {
         // Given
         val expected: List<Pair<String, List<String>>> = listOf(
-            "{ atLeast: 0 }" to listOf("d6:hasLuck.atLeast: Too small: expected number to be >=1"),
-            "{ atLeast: 1.5 }" to listOf("d6:hasLuck.atLeast: Invalid input: expected int, received number"),
-            "{ atLeast: x }" to listOf("d6:hasLuck.atLeast: Invalid input: expected number, received string"),
-            "{ atLeast: true }" to listOf("d6:hasLuck.atLeast: Invalid input: expected number, received boolean"),
-            "{}" to listOf("d6:hasLuck.atLeast: Invalid input: expected number, received undefined"),
+            "{ atLeast: 0 }" to listOf("d6:hasLuck.atLeast: must be at least 1"),
+            "{ atLeast: 1.5 }" to listOf("d6:hasLuck.atLeast: must be a whole number"),
+            "{ atLeast: x }" to listOf("d6:hasLuck.atLeast: expected a number, found text"),
+            "{ atLeast: true }" to listOf("d6:hasLuck.atLeast: expected a number, found true or false"),
+            "{}" to listOf("d6:hasLuck.atLeast: missing, expected a number"),
             "{ atLeast: 2 }" to emptyList(),
         )
 
@@ -114,8 +114,8 @@ class StoryPartsTest {
     fun `asking for luck is a map of its least and no other key`() {
         // Given
         val expected: List<Pair<String, List<String>>> = listOf(
-            "{ atLeast: 1, amount: 2 }" to listOf("d6:hasLuck: Unrecognized key: \"amount\""),
-            "x" to listOf("d6:hasLuck: Invalid input: expected object, received string"),
+            "{ atLeast: 1, amount: 2 }" to listOf("d6:hasLuck: unknown key \"amount\""),
+            "x" to listOf("d6:hasLuck: expected a map, found text"),
         )
 
         // When

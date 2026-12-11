@@ -26,9 +26,9 @@ class AdventurePluginTest {
             file("$A/encounters.yaml", "- { id: e, foes: [a:foe/x, a:foe/nope] }\n")
         }
         val expected = inAdventure("Scenes.yaml", "unknown file") + inAdventure("extra.yaml", "unknown file") +
-            inAdventure("foes/a.yaml", "1: Invalid input: expected object, received number") +
+            inAdventure("foes/a.yaml", "1: expected a map, found a number") +
             inAdventure("npcs.yaml", "cannot read") + inAdventure("zz.yaml", "unknown file") +
-            inAdventure("adventure.yaml", "Invalid input: expected object, received undefined") +
+            inAdventure("adventure.yaml", "missing, expected a map") +
             inAdventure("scenes.yaml", "file is required") +
             listOf(Issue("a", null, "unknown reference \"a:foe/nope\""))
 
@@ -101,7 +101,7 @@ class AdventurePluginTest {
                 "npcs.yaml" to "- { id: n, name: N, pronouns: p, motive: m, statsId: a:foe/also-nope }\n",
             ),
         ) { d6Plugin("plugins/rules/r") }
-        val expected = inAdventure("adventure.yaml", "Invalid input: expected object, received undefined") +
+        val expected = inAdventure("adventure.yaml", "missing, expected a map") +
             inAdventure("scenes.yaml", "unknown scene \"nope\"") + listOf(
                 Issue("a", null, "unknown reference \"a:foe/nope\""),
                 Issue("a", null, "unknown reference \"r:foe/far\""),

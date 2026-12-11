@@ -38,7 +38,7 @@ class ChecksTest {
     @Test
     fun `a check that is no shape at all is told so`() {
         // Given
-        val expected = List(5) { "start.check: Invalid input" }
+        val expected = List(5) { "start.check: not written in any way allowed here" }
 
         // When
         val actual = listOf("{ skill: percept, dc: 12 }", "{ ability: dexterity, dc: 12 }", "{ dc: 12 }", "{}", "12")
@@ -51,7 +51,7 @@ class ChecksTest {
     @Test
     fun `a whole dc must be written`() {
         // Given
-        val expected = List(2) { "start.check: Invalid input" }
+        val expected = List(2) { "start.check: not written in any way allowed here" }
 
         // When
         val actual = checking("{ skill: perception }").told() + checking("{ skill: perception, dc: 1.5 }").told()
@@ -63,7 +63,7 @@ class ChecksTest {
     @Test
     fun `a check of the one shape it can be is told its unknown keys`() {
         // Given
-        val expected = listOf("start.check: Unrecognized key: \"zeta\"")
+        val expected = listOf("start.check: unknown key \"zeta\"")
 
         // When
         val actual = checking("{ skill: perception, dc: 12, zeta: 1 }").told()
@@ -75,7 +75,7 @@ class ChecksTest {
     @Test
     fun `a check that could be either of two shapes but for its keys is told it is none`() {
         // Given
-        val expected = listOf("start.check: Invalid input")
+        val expected = listOf("start.check: not written in any way allowed here")
 
         // When
         val actual = checking("{ skill: perception, ability: str, dc: 12, zeta: 1 }").told()
@@ -88,8 +88,8 @@ class ChecksTest {
     fun `a dc is 1 or more`() {
         // Given
         val expected = listOf(
-            "start.check.dc: Too small: expected number to be >=1",
-            "start.check.dc: Too small: expected number to be >=1",
+            "start.check.dc: must be at least 1",
+            "start.check.dc: must be at least 1",
         )
 
         // When

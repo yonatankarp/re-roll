@@ -3,7 +3,7 @@ package com.yonatankarp.reroll.fixtures.d6.yaml
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-private const val PAST_INT = "Too big: expected int to be <=2147483647"
+private const val PAST_INT = "must be at most 2147483647"
 
 // Where d6 read here tells its author other than before, each a decision: a whole number is one the game can hold,
 // and an encounter's id names it.
@@ -14,11 +14,11 @@ class DifferencesTest {
         val expected: List<Pair<String, List<String>>> = listOf(
             "amount: 3000000000" to listOf("d6:gainLuck.amount: $PAST_INT"),
             "amount: 1e20" to listOf("d6:gainLuck.amount: $PAST_INT"),
-            "amount: -1e20" to listOf("d6:gainLuck.amount: Too small: expected number to be >=1"),
+            "amount: -1e20" to listOf("d6:gainLuck.amount: must be at least 1"),
             "atLeast: 3000000000" to listOf("d6:hasLuck.atLeast: $PAST_INT"),
             "atLeast: 1e20" to listOf("d6:hasLuck.atLeast: $PAST_INT"),
-            "menace: 1e20" to listOf("0.menace: Too big: expected number to be <=6"),
-            "menace: -1e20" to listOf("0.menace: Too small: expected number to be >=1"),
+            "menace: 1e20" to listOf("0.menace: must be at most 6"),
+            "menace: -1e20" to listOf("0.menace: must be at least 1"),
         )
 
         // When

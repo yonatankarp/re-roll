@@ -110,7 +110,7 @@ class FeatureOptionsReadTest {
     @Test
     fun `spells naming no ability there is are a flaw`() {
         // Given
-        val expected = listOf("0.choices.0.ability: Invalid option: expected one of \"str\"|\"dex\"|\"con\"|\"int\"|\"wis\"|\"cha\"")
+        val expected = listOf("0.choices.0.ability: must be one of \"str\", \"dex\", \"con\", \"int\", \"wis\", \"cha\"")
 
         // When
         val actual = toldOfAFeatureWith("choices: [{ kind: spells, id: cantrips, count: 2, maxLevel: 0, ability: luck }]")
@@ -196,7 +196,7 @@ class FeatureOptionsReadTest {
     fun `a feat a variant asks for without its category is a flaw`() {
         // Given
         val expected = listOf(
-            "0.variants.0.choices.0.category: Invalid option: expected one of \"fightingStyle\"|\"origin\"|\"general\"|\"epicBoon\"|\"darkGift\"",
+            "0.variants.0.choices.0.category: must be one of \"fightingStyle\", \"origin\", \"general\", \"epicBoon\", \"darkGift\"",
         )
 
         // When

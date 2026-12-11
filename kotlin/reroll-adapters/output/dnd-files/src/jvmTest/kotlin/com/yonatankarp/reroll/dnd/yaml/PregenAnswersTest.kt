@@ -26,7 +26,7 @@ class PregenAnswersTest {
     @Test
     fun `expertise written false is refused`() {
         // Given
-        val expected = listOf("0.build.levels.0.answers.0.expertise: Invalid option: expected one of \"true\"")
+        val expected = listOf("0.build.levels.0.answers.0.expertise: must be \"true\"")
 
         // When
         val actual = toldOfAPregen(aPregen("{ kind: skills, values: [perception], expertise: false }"))
@@ -111,8 +111,8 @@ class PregenAnswersTest {
     fun `a pick of a kind nobody knows is refused`() {
         // Given
         val expected = listOf(
-            "0.build.levels.0.answers.0.kind: Invalid discriminator value. Expected 'skills' | 'spells' | 'feats' | " +
-                "'weaponMastery' | 'variant' | 'features' | 'weapons' | 'tools' | 'subclass' | 'abilities' | 'spellAbility'",
+            "0.build.levels.0.answers.0.kind: must be one of \"skills\", \"spells\", \"feats\", " +
+                "\"weaponMastery\", \"variant\", \"features\", \"weapons\", \"tools\", \"subclass\", \"abilities\", \"spellAbility\"",
         )
 
         // When
