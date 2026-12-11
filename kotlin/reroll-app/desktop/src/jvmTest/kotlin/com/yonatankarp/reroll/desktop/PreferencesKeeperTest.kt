@@ -80,18 +80,18 @@ class PreferencesKeeperTest {
         // Given
         val file = WrittenPreferences(holdingTheFirst = true)
         val keeper = PreferencesKeeper(starting, file::write, CoroutineScope(Dispatchers.IO))
-        val expected = listOf(louder.copy(window = starting.window), quieter.copy(window = starting.window))
+        val expected = true to listOf(louder.copy(window = starting.window), quieter.copy(window = starting.window))
 
         // When
         keeper.chosen(louder)
-        file.firstBegun.await(WAITED_AT_MOST, TimeUnit.SECONDS)
+        val begun = file.firstBegun.await(WAITED_AT_MOST, TimeUnit.SECONDS)
         keeper.chosen(quieter)
         val leaving = thread { keeper.quit {} }
         // Long enough for a quit that did not wait to have written already.
         Thread.sleep(QUIT_UNDER_WAY)
         file.letGo()
         leaving.join()
-        val actual = file.written.toList()
+        val actual = begun to file.written.toList()
 
         // Then
         assertEquals(expected, actual)

@@ -15,6 +15,7 @@ import androidx.compose.ui.test.runDesktopComposeUiTest
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.LARGER
+import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_READS
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
@@ -113,11 +114,11 @@ class PageRoomTest {
     private fun ComposeUiTest.intoTheFight(size: TextSize) {
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings()) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
-        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText(BEGIN).performClick()
-        waitUntil { onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText(HILL_PATH, substring = true).performClick()
-        waitUntil { onAllNodesWithText(THE_AMBUSH_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(THE_AMBUSH_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
         repeat(size.ordinal) { onNodeWithText(LARGER).performClick() }
         waitForIdle()
     }

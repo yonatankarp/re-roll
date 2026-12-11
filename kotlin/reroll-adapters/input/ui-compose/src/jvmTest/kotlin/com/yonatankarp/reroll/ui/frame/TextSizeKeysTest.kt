@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.height
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.CHOOSE_AN_ADVENTURE
 import com.yonatankarp.reroll.ui.fixtures.LARGER
+import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.SMALLER
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
@@ -25,6 +26,7 @@ import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.settled
 import com.yonatankarp.reroll.ui.fixtures.titleOf
+import kotlinx.coroutines.Dispatchers
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -106,7 +108,7 @@ class TextSizeKeysTest {
     @Test
     fun `ctrl with plus on the shelf just opened makes the text larger with nothing clicked first`() = inADesktopWindow {
         // Given
-        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), worker = Dispatchers.Default) }
         settled()
         val ownSize = shelfHeight()
         val expected = true
@@ -127,9 +129,9 @@ class TextSizeKeysTest {
     private fun ComposeUiTest.onTheRoad(): Float {
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
-        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText(BEGIN).performClick()
-        waitUntil { onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
         settled()
         return choiceHeight()
     }

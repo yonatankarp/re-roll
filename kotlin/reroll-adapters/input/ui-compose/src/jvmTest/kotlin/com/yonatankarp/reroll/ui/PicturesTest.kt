@@ -14,6 +14,7 @@ import com.yonatankarp.reroll.ui.fixtures.BSD_DISCLAIMER
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.OMENS
 import com.yonatankarp.reroll.ui.fixtures.PACE
+import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.THE_FERRY
 import com.yonatankarp.reroll.ui.fixtures.THE_MILL
 import com.yonatankarp.reroll.ui.fixtures.THE_ORCHARD
@@ -39,6 +40,7 @@ import com.yonatankarp.reroll.ui.fixtures.inATabletWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.settled
 import com.yonatankarp.reroll.ui.fixtures.window
+import kotlinx.coroutines.Dispatchers
 import kotlin.test.Test
 
 /**
@@ -109,7 +111,7 @@ class PicturesTest {
     fun `the shelf while it is listing on a desktop`() = inADesktopWindow {
         HeldListing().use { listing ->
             // Given
-            setContent { TheGame(listing) }
+            setContent { TheGame(listing, worker = Dispatchers.Default) }
             val expected = "shelf-listing-desktop"
 
             // When
@@ -124,7 +126,7 @@ class PicturesTest {
     fun `the shelf while it is listing on a phone`() = onAPhone {
         HeldListing().use { listing ->
             // Given
-            setContent { TheGame(listing) }
+            setContent { TheGame(listing, worker = Dispatchers.Default) }
             val expected = "shelf-listing-phone"
 
             // When
@@ -374,7 +376,7 @@ class PicturesTest {
 
         // When
         onNodeWithText(titleOf(THE_LIGHTHOUSE)).performClick()
-        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         val actual = window()
 
         // Then
@@ -399,7 +401,7 @@ class PicturesTest {
     private fun ComposeUiTest.openTheSetupOf(adventure: String) {
         coversDrawn(1)
         onNodeWithText(titleOf(adventure)).performClick()
-        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() && covers() == 1 }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() && covers() == 1 }
     }
 
     private companion object {

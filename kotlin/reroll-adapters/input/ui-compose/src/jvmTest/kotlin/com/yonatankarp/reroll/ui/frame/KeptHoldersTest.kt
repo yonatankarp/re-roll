@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
+import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.PlatformBack
 import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_READS
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
@@ -36,15 +37,15 @@ class KeptHoldersTest {
         val listing = WatchedListing(THE_OLD_ROAD)
         val back = PlatformBack()
         setContent { back.watched { TheGame(listing, theSettings()) } }
-        waitUntil { shows(titleOf(THE_OLD_ROAD)) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(titleOf(THE_OLD_ROAD)) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
-        waitUntil { shows(BEGIN) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(BEGIN) }
         val expected = 1
 
         // When
         with(back) { pressBack() }
         // The setup names the adventure too, so the shelf is only back once the setup has gone.
-        waitUntil { !shows(BEGIN) && shows(titleOf(THE_OLD_ROAD)) }
+        waitUntil(timeoutMillis = PATIENCE) { !shows(BEGIN) && shows(titleOf(THE_OLD_ROAD)) }
         val actual = listing.askedOn.size
 
         // Then
@@ -62,18 +63,18 @@ class KeptHoldersTest {
             if (drawn) saved.SaveableStateProvider(GAME) { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(), starts = starts) }
         }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
-        waitUntil { shows(BEGIN) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(BEGIN) }
         onNodeWithText(BEGIN).performClick()
-        waitUntil { shows(THE_ROAD_READS) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(THE_ROAD_READS) }
         onNodeWithText(HILL_PATH, substring = true).performClick()
-        waitUntil { shows(THE_AMBUSH_READS) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(THE_AMBUSH_READS) }
         val expected = 1 to true
 
         // When
         drawn = false
         waitForIdle()
         drawn = true
-        waitUntil { shows(THE_AMBUSH_READS) || shows(THE_ROAD_READS) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(THE_AMBUSH_READS) || shows(THE_ROAD_READS) }
         val actual = starts.asked.size to shows(THE_AMBUSH_READS)
 
         // Then

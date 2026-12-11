@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performClick
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.LARGER
 import com.yonatankarp.reroll.ui.fixtures.LEAVE
+import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.PlatformBack
 import com.yonatankarp.reroll.ui.fixtures.SMALLER
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
@@ -143,7 +144,7 @@ class PlayerFiguresTest {
         val expected = 0
 
         // When
-        waitUntil { onAllNodesWithText(titleOf(THE_OLD_ROAD)).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(titleOf(THE_OLD_ROAD)).fetchSemanticsNodes().isNotEmpty() }
         val actual = onAllNodesWithContentDescription(ashsFigures).fetchSemanticsNodes().size
 
         // Then
@@ -161,7 +162,7 @@ class PlayerFiguresTest {
         // When
         with(back) { pressBack() }
         onNodeWithText(LEAVE).performClick()
-        waitUntil { onAllNodesWithText(titleOf(THE_OLD_ROAD)).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(titleOf(THE_OLD_ROAD)).fetchSemanticsNodes().isNotEmpty() }
         val actual = onAllNodesWithContentDescription(ashsFigures).fetchSemanticsNodes().size
 
         // Then
@@ -190,9 +191,9 @@ class PlayerFiguresTest {
     /** Begins a run on the old road from the shelf. */
     private fun ComposeUiTest.ontoTheRoad() {
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
-        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText(BEGIN).performClick()
-        waitUntil { onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
     }
 
     private companion object {

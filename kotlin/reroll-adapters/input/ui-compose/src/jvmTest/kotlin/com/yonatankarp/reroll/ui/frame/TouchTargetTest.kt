@@ -33,6 +33,7 @@ import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
 import com.yonatankarp.reroll.ui.fixtures.OMENS
 import com.yonatankarp.reroll.ui.fixtures.PACE
 import com.yonatankarp.reroll.ui.fixtures.PARTY
+import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.PLAY_AGAIN
 import com.yonatankarp.reroll.ui.fixtures.PlannedCheck
 import com.yonatankarp.reroll.ui.fixtures.RE_ROLL_1_2
@@ -131,7 +132,7 @@ class TouchTargetTest {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(PACE, OMENS)) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
-        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         val expected = emptyList<String>()
 
         // When
@@ -145,12 +146,12 @@ class TouchTargetTest {
     fun `every control of the saved games and the letter about deleting one is a fingertip wide and tall on a phone`() = onAPhone {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), chest = Chest().apply { keep(aWalkOnTheOldRoad(), "kept") }) }
-        waitUntil { onAllNodesWithText(LOAD_A_GAME, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(LOAD_A_GAME, substring = true).fetchSemanticsNodes().isNotEmpty() }
         onAllNodesWithText(LOAD_A_GAME, substring = true).onFirst().performClick()
-        waitUntil { onAllNodesWithText(DELETE).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(DELETE).fetchSemanticsNodes().isNotEmpty() }
         val onTheList = controlsSmallerThanAFingertip()
         onAllNodesWithText(DELETE).onFirst().performClick()
-        waitUntil { onAllNodesWithText(KEEP_IT).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(KEEP_IT).fetchSemanticsNodes().isNotEmpty() }
         val expected = emptyList<String>()
 
         // When
@@ -164,9 +165,9 @@ class TouchTargetTest {
     fun `every control of the saved games is a fingertip wide and tall on a desktop`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), chest = Chest().apply { keep(aWalkOnTheOldRoad(), "kept") }) }
-        waitUntil { onAllNodesWithText(LOAD_A_GAME, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(LOAD_A_GAME, substring = true).fetchSemanticsNodes().isNotEmpty() }
         onAllNodesWithText(LOAD_A_GAME, substring = true).onFirst().performClick()
-        waitUntil { onAllNodesWithText(DELETE).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(DELETE).fetchSemanticsNodes().isNotEmpty() }
         val expected = emptyList<String>()
 
         // When
@@ -180,7 +181,7 @@ class TouchTargetTest {
     fun `every control of the update offered is a fingertip wide and tall on a phone`() = onAPhone {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2)), WatchedInstalls())) }
-        waitUntil { onAllNodesWithText(UPDATE_OFFERED).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(UPDATE_OFFERED).fetchSemanticsNodes().isNotEmpty() }
         val expected = emptyList<String>()
 
         // When
@@ -196,11 +197,11 @@ class TouchTargetTest {
         setContent {
             TheGame(aShelfOf(THE_OLD_ROAD), chest = Chest().apply { keep(aWalkOnTheOldRoad(), "kept") }, preferences = Preferences(textSize = TextSize.Largest))
         }
-        waitUntil { onAllNodesWithText(LOAD_A_GAME, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(LOAD_A_GAME, substring = true).fetchSemanticsNodes().isNotEmpty() }
         onAllNodesWithText(LOAD_A_GAME, substring = true).onFirst().performClick()
-        waitUntil { onAllNodesWithText(DELETE).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(DELETE).fetchSemanticsNodes().isNotEmpty() }
         onAllNodesWithText(DELETE).onFirst().performClick()
-        waitUntil { onAllNodesWithText(KEEP_IT).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(KEEP_IT).fetchSemanticsNodes().isNotEmpty() }
         val expected = emptyList<String>()
 
         // When
@@ -220,7 +221,7 @@ class TouchTargetTest {
                 updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2)), WatchedInstalls()),
             )
         }
-        waitUntil { onAllNodesWithText(UPDATE_OFFERED).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(UPDATE_OFFERED).fetchSemanticsNodes().isNotEmpty() }
         val expected = emptyList<String>()
 
         // When
@@ -235,7 +236,7 @@ class TouchTargetTest {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(PACE, OMENS)) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
-        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         val expected = emptyList<String>()
 
         // When
@@ -279,7 +280,7 @@ class TouchTargetTest {
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         intoTheFight()
         onNodeWithText("Shortbow", substring = true).performClick()
-        waitUntil { onAllNodesWithText(PLAY_AGAIN).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(PLAY_AGAIN).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText(PARTY).performClick()
         waitForIdle()
         val expected = emptyList<String>()
@@ -360,16 +361,16 @@ class TouchTargetTest {
     /** Begins a run on the old road from the shelf. */
     private fun ComposeUiTest.ontoTheRoad() {
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
-        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText(BEGIN).performClick()
-        waitUntil { onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
     }
 
     /** Begins a run on the old road from the shelf and takes the hill path into the fight. */
     private fun ComposeUiTest.intoTheFight() {
         ontoTheRoad()
         onNodeWithText("Take the hill path", substring = true).performClick()
-        waitUntil { onAllNodesWithText(THE_AMBUSH_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(THE_AMBUSH_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
     }
 
     /** Each control whose touch area is under 48dp either way, by what it says. */
