@@ -64,10 +64,10 @@ compose.resources {
     packageOfResClass = "com.yonatankarp.reroll.ui.look.resources"
 }
 
-// The shipped adventures' covers, and two of the road's paintings, which the tests draw as a picture source would read them.
+// The shipped adventures' covers, and four of the old road's paintings, which the tests draw as a picture source would read them.
 val repository: File = rootDir.parentFile
 val covers = listOf("goblin-ambush", "haunted-house").map { "plugins/adventures/$it/assets/cover.webp" } +
-    listOf("road", "safe-road").map { "plugins/adventures/goblin-ambush/assets/$it.webp" }
+    listOf("road", "safe-road", "camp", "fight").map { "plugins/adventures/goblin-ambush/assets/$it.webp" }
 
 tasks.withType<Test> {
     useJUnitPlatform()

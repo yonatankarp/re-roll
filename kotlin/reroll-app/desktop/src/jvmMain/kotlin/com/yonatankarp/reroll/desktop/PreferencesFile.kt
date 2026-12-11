@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.ui.preferences.Preferences
 import java.io.IOException
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
+import java.nio.file.NoSuchFileException
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
@@ -27,12 +28,14 @@ class PreferencesFile(private val path: Path) {
 
     /**
      * The file's text, tried again a few times a moment apart: Windows refuses to open a file for the instant another
-     * is being moved into its place.
+     * is being moved into its place. A file that is not there is not waited for, so the first start reads at once.
      */
     private fun text(): String {
         repeat(READ_TRIES - 1) {
             try {
                 return path.readText()
+            } catch (missing: NoSuchFileException) {
+                throw missing
             } catch (_: IOException) {
                 Thread.sleep(1)
             }
