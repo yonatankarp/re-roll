@@ -33,7 +33,7 @@ import com.yonatankarp.reroll.story.state.StoryEvent
  * the scene asked what it offers stops the run on its decision, and a scene with nothing to offer ends it. Run
  * [untilRolled], it stops waiting on nothing once the play dice have rolled, as when an answer is only tried.
  */
-fun <
+internal fun <
     S : SystemState,
     C : Check,
     N : Encounter,

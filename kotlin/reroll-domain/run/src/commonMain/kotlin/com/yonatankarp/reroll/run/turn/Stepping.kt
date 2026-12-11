@@ -24,9 +24,21 @@ import com.yonatankarp.reroll.run.state.Stacked
  * there. An answer the rules refuse to play when handed it (a [Refusal] from the decision's answering, their way of
  * saying so) is refused as [Step.Refused.Unplayable] in their words, and nothing happens: only
  * a run taken up from a damaged save meets one. Anything thrown while the run then settles is a fault and escapes.
- * Settled [untilRolled], the run stops once the play dice have rolled.
  */
 fun <
+    S : SystemState,
+    C : Check,
+    N : Encounter,
+    F : SystemFrame,
+    E : SystemEffect,
+    P : SystemPredicate,
+    V : SystemEvent,
+    R : Resume<F>,
+    > Game<S, C, N, F, E, P, V, R>.step(state: GameState<S, F, R, E>, answer: Input.Answer): Step<S, F, R, E, V> =
+    step(state, answer, untilRolled = false)
+
+/** The run at [state] carried on by [answer] as [step] carries it, settled, when [untilRolled], only until the play dice roll. */
+internal fun <
     S : SystemState,
     C : Check,
     N : Encounter,
@@ -38,7 +50,7 @@ fun <
     > Game<S, C, N, F, E, P, V, R>.step(
     state: GameState<S, F, R, E>,
     answer: Input.Answer,
-    untilRolled: Boolean = false,
+    untilRolled: Boolean,
 ): Step<S, F, R, E, V> {
     val pending = pending(state) ?: return Step.Refused.NothingWaiting
     // Only the rules' answering is their refusal: what settling the run throws afterwards is a fault, and escapes.

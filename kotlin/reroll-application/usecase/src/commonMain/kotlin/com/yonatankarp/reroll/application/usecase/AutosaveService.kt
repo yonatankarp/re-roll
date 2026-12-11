@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.application.usecase
 
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.save.Autosave
+import com.yonatankarp.reroll.application.port.input.save.Deleted
 import com.yonatankarp.reroll.application.port.input.save.SaveCard
 import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.application.port.input.save.Saved
@@ -20,16 +21,23 @@ import kotlin.time.Instant
  * own saves are never thrown away.
  */
 class AutosaveService(private val saves: SaveStore, private val clock: Clock = Clock.System) : Autosave {
+    // The run the autosaves were last pruned for, every old one thrown away: until another run is kept, keeping it
+    // again adds no run to throw away, so the saves are not listed after each answer.
+    // shortcut: an autosave written past this service (another copy of the game on the same saves) is thrown away only
+    // once another run is kept; list the saves every time if two copies ever share them.
+    private var pruned: SaveName? = null
+
     override operator fun invoke(session: Session): Saved {
         val own = autosaveOf(session.adventure, session.seed)
         val saved = saves.write(own, session.saved(), cardOf(session, SaveCard.Kind.Autosave, clock.now()))
-        if (saved == Saved.Kept) prune(own)
+        if (saved == Saved.Kept && runOf(own) != pruned) prune(own)
         return saved
     }
 
-    // An old autosave that cannot be thrown away stays: the run is kept all the same.
+    // An old autosave that cannot be thrown away stays, tried again at the next answer: the run is kept all the same.
     private fun prune(own: SaveName) {
-        saves.list().filter { listed ->
+        pruned = null
+        val thrown = saves.list().filter { listed ->
             when (listed) {
                 is SaveStore.Listed.Carded -> listed.card.kind == SaveCard.Kind.Autosave
                 is SaveStore.Listed.Bare, is SaveStore.Listed.Unreadable -> listed.name.name.endsWith(AUTOSAVE)
@@ -41,7 +49,8 @@ class AutosaveService(private val saves: SaveStore, private val clock: Clock = C
             .sortedWith(NEWEST_FIRST)
             .drop(KEPT - 1)
             .flatMap { it.value }
-            .forEach { saves.delete(it.name) }
+            .map { saves.delete(it.name) }
+        if (thrown.all { it == Deleted.Gone }) pruned = runOf(own)
     }
 
     private companion object {
