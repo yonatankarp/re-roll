@@ -44,6 +44,7 @@ classDiagram
     }
     class `SavesScreen.Listed` {
         <<data>>
+        +deleted: SaveEntry?
         +deleting: SaveEntry?
         +pictures: Map#lt;PicturePath, ImageBitmap#gt;
         +refusal: Notice?
@@ -58,5 +59,5 @@ classDiagram
     `SavesScreen` <|.. `SavesScreen.Listed`
     `SavesScreen` <|.. `SavesScreen.Listing`
     `SavesHolder` --> `SavesScreen` : screen, shown
-    `SavesScreen.Listed` --> `SaveEntry` : deleting, saves
+    `SavesScreen.Listed` --> `SaveEntry` : deleted, deleting, saves
 ```

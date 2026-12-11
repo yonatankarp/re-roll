@@ -218,6 +218,23 @@ class SavesHolderTest {
     }
 
     @Test
+    fun `a save deleted as asked is told as deleted`() {
+        // Given
+        val chest = aChestHolding("first", "second")
+        val holder = theSaves(chest)
+        val asked = holder.listed().saves.first { it.name.name == "first" }
+        holder.askToDelete(asked)
+        val expected = asked
+
+        // When
+        holder.delete()
+        val actual = holder.listed().deleted
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `nothing is thrown away unless asked about first`() {
         // Given
         val chest = aChestHolding("first")

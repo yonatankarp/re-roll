@@ -5,6 +5,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import com.yonatankarp.reroll.application.port.input.save.SaveName
@@ -13,6 +14,7 @@ import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.ui.fixtures.PACE
 import com.yonatankarp.reroll.ui.fixtures.RE_ROLL_1_2
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
+import com.yonatankarp.reroll.ui.fixtures.UPDATE_OFFERED
 import com.yonatankarp.reroll.ui.fixtures.cardOf
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.titleOf
@@ -112,4 +114,48 @@ class R2ReadAloudTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a letter is named by its title`() = inADesktopWindow {
+        // Given
+        setContent { BookTheme { UpdateOffer(UpdateScreen.Offered(RE_ROLL_1_2), {}, {}, {}) } }
+        val expected = 1
+
+        // When
+        val actual = onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, UPDATE_OFFERED)).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save deleted is told when the reader is free`() = inADesktopWindow {
+        // Given
+        setContent { BookTheme { Saves(SavesScreen.Listed(listOf(aKeptSave("left")), deleted = aKeptSave("gone")), WidthClass.Desktop, {}, {}, {}, {}, {}, {}) } }
+        val expected = LiveRegionMode.Polite
+
+        // When
+        val actual = onNodeWithText("${aKeptSave("gone").label} deleted.").fetchSemanticsNode().config.getOrNull(SemanticsProperties.LiveRegion)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `that no save is left is told when the reader is free`() = inADesktopWindow {
+        // Given
+        setContent { BookTheme { Saves(SavesScreen.Listed(emptyList(), deleted = aKeptSave("gone")), WidthClass.Desktop, {}, {}, {}, {}, {}, {}) } }
+        val expected = LiveRegionMode.Polite
+
+        // When
+        val actual = onNodeWithText("No saved games yet.").fetchSemanticsNode().config.getOrNull(SemanticsProperties.LiveRegion)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    /** A save of the old road kept under [name], told by when it was kept, which differs with its name. */
+    private fun aKeptSave(name: String) = SaveEntry.Loadable(
+        SaveName(PluginId.of(THE_OLD_ROAD), name), cardOf(THE_OLD_ROAD), titleOf(THE_OLD_ROAD), null, null, "Saved as $name", null, null,
+    )
 }

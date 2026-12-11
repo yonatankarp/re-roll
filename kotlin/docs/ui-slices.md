@@ -3170,9 +3170,18 @@ twelve, the arrows, and the shelf's covers numbered.
   (seen with Continue beside the cards, the seals' inset leaving less room); the cover now shrinks both ways. A text
   button drew a hairline outline, a border of no width; it draws none, as `a-setup` shows. A selected save's seal is
   ringed in the page's colour on the leather, as a tile's is.
+- **The validator's round.** A letter's answers stood in a row that never broke, so at the largest text on a phone
+  Install and Delete were crushed to a letter's width; they now flow onto lines of their own where they do not fit side
+  by side, never closer than a gap (`Letter`), held by two `TouchTargetTest` cases at the largest text and the pictures
+  `saves-delete-phone-largest-text` and `update-offered-phone-largest-text`. A letter is named by its title
+  (`paneTitle`). A save deleted is told ("… deleted.", `SavesScreen.Listed.deleted`), and so is "No saved games yet.",
+  each a polite live region. The night pictures of the setup, the saved games, the letter about deleting and the
+  update came in (`*-dark-desktop`). Tests the validator's mutants lived past were sharpened: the saves in
+  `SavesKeysTest` are kept at different times, so each is read out apart; a desktop's second card picked by its key on
+  the open page; a tablet's second row numbered after the first.
 - **A seal's wax is not held to 3 to 1.** By night the wax on a vellum tile stands at under 3 to 1. The seal's number
   is what tells the key, and it is checked at AA on the wax by day and by night (`ContrastTest`); the disc itself is
-  decoration, which WCAG 1.4.11 does not cover, and it is ringed in the page's colour besides. So `ContrastTest` checks
+  decoration, which WCAG 1.4.11 does not cover. So `ContrastTest` checks
   the number on the wax, not the wax on the tile.
 - **Owed, taken and left.** R2 took: deleting a save with the restyled letter (the session layer's list), seals past
   nine with the arrows and Return (decision 18 C), and Continue's painting (R1's "what the seam does not give"). Left:

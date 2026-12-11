@@ -58,6 +58,7 @@ import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.fixtures.theSettings
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.look.BookButton
+import com.yonatankarp.reroll.ui.preferences.Preferences
 import com.yonatankarp.reroll.ui.look.BookTheme
 import com.yonatankarp.reroll.ui.table.Page
 import com.yonatankarp.reroll.ui.table.PlayScreen
@@ -179,6 +180,46 @@ class TouchTargetTest {
     fun `every control of the update offered is a fingertip wide and tall on a phone`() = onAPhone {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2)), WatchedInstalls())) }
+        waitUntil { onAllNodesWithText(UPDATE_OFFERED).fetchSemanticsNodes().isNotEmpty() }
+        val expected = emptyList<String>()
+
+        // When
+        val actual = controlsSmallerThanAFingertip()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `every answer of the letter about deleting a save is a fingertip wide and tall on a phone at the largest text`() = onAPhone {
+        // Given
+        setContent {
+            TheGame(aShelfOf(THE_OLD_ROAD), chest = Chest().apply { keep(aWalkOnTheOldRoad(), "kept") }, preferences = Preferences(textSize = TextSize.Largest))
+        }
+        waitUntil { onAllNodesWithText(LOAD_A_GAME, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithText(LOAD_A_GAME, substring = true).onFirst().performClick()
+        waitUntil { onAllNodesWithText(DELETE).fetchSemanticsNodes().isNotEmpty() }
+        onAllNodesWithText(DELETE).onFirst().performClick()
+        waitUntil { onAllNodesWithText(KEEP_IT).fetchSemanticsNodes().isNotEmpty() }
+        val expected = emptyList<String>()
+
+        // When
+        val actual = controlsSmallerThanAFingertip()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `every answer of the update offered is a fingertip wide and tall on a phone at the largest text`() = onAPhone {
+        // Given
+        setContent {
+            TheGame(
+                aShelfOf(THE_OLD_ROAD),
+                preferences = Preferences(textSize = TextSize.Largest),
+                updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2)), WatchedInstalls()),
+            )
+        }
         waitUntil { onAllNodesWithText(UPDATE_OFFERED).fetchSemanticsNodes().isNotEmpty() }
         val expected = emptyList<String>()
 

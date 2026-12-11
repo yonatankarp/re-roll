@@ -5,7 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -21,6 +21,10 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.yonatankarp.reroll.ui.look.Heading
@@ -29,7 +33,8 @@ import com.yonatankarp.reroll.ui.look.Sizes
 
 /**
  * A letter laid over the dimmed book, for what the player did not start and cannot easily take back: its [title], what
- * it tells ([body]), then its [answers] on one row, the safe one on the leading side. Esc, or the platform's back, puts
+ * it tells ([body]), then its [answers] on one row, the safe one on the leading side, each on its own line where they
+ * do not fit side by side, so large text never crushes one. Its title names it to a screen reader. Esc, or the platform's back, puts
  * it away ([onDismiss]), as a press beside it does where [outsideDismisses]. The answer given the modifier the row is
  * handed holds the keyboard's focus as the letter opens, so Return presses it.
  */
@@ -55,18 +60,34 @@ fun Letter(
                 .shadow(Sizes.float, shape, ambientColor = scheme.shade, spotColor = scheme.shade)
                 .background(Brush.verticalGradient(listOf(scheme.vellum, scheme.panel)), shape)
                 .border(Sizes.line, scheme.edge, shape)
-                .padding(Sizes.letterPad),
+                .padding(Sizes.letterPad)
+                .semantics { paneTitle = title },
             verticalArrangement = Arrangement.spacedBy(Sizes.apart),
         ) {
             Heading(title)
             body()
-            Row(
+            FlowRow(
                 Modifier.fillMaxWidth().padding(top = Sizes.apart),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = ApartAtLeast,
+                verticalArrangement = Arrangement.spacedBy(Sizes.apart),
+                itemVerticalAlignment = Alignment.CenterVertically,
             ) { answers(Modifier.focusRequester(first)) }
         }
     }
+}
+
+/**
+ * The answers spread to the letter's two sides, never closer than [Sizes.apart]: the gap is what the row breaks on, so
+ * answers that would come closer go on lines of their own.
+ */
+private object ApartAtLeast : Arrangement.Horizontal {
+    override val spacing = Sizes.apart
+
+    override fun Density.arrange(totalSize: Int, sizes: IntArray, layoutDirection: LayoutDirection, outPositions: IntArray) =
+        when (sizes.size) {
+            1 -> with(Arrangement.Start) { arrange(totalSize, sizes, layoutDirection, outPositions) }
+            else -> with(Arrangement.SpaceBetween) { arrange(totalSize, sizes, layoutDirection, outPositions) }
+        }
 }
 
 /** The key that puts a letter away, named on the keycap of its safe answer. */

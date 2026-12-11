@@ -39,12 +39,13 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class SavesKeysTest {
     private val oldRoad = PluginId.of(THE_OLD_ROAD)
-    private fun aSaveAt(scene: String) = SaveEntry.Loadable(
-        SaveName(oldRoad, scene), cardOf(THE_OLD_ROAD), titleOf(THE_OLD_ROAD), null, scene, "Saved · 1 hr. ago", null, null,
+    // Each kept at its own time, so each is read out, and its Delete named, apart from the others.
+    private fun aSaveAt(scene: String, kept: String) = SaveEntry.Loadable(
+        SaveName(oldRoad, scene), cardOf(THE_OLD_ROAD), titleOf(THE_OLD_ROAD), null, scene, kept, null, null,
     )
-    private val atTheRoad = aSaveAt("The Old Road")
-    private val atTheAmbush = aSaveAt("Ambush")
-    private val atTheVillage = aSaveAt("Back to the Village")
+    private val atTheRoad = aSaveAt("The Old Road", "Autosave · 2 min. ago")
+    private val atTheAmbush = aSaveAt("Ambush", "Saved · 1 hr. ago")
+    private val atTheVillage = aSaveAt("Back to the Village", "Saved · yesterday")
     private val three = listOf(atTheRoad, atTheAmbush, atTheVillage)
 
     /** The saves screen over [saves], selecting, asking, keeping and deleting as its holder does. */

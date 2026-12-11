@@ -26,6 +26,7 @@ import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.THE_ORCHARD
 import com.yonatankarp.reroll.ui.fixtures.cardOf
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.inATabletWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.frame.WidthClass
@@ -123,6 +124,34 @@ class ShelfKeysTest {
         // When
         keys(Key.Three)
         val actual = picked
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a desktop the second card's key picks it on the page open`() = inADesktopWindow {
+        // Given
+        val picked = mutableListOf<String>()
+        setContent { aShelf(ShelfScreen.Listed(six.map(::cardOf)), onPick = { picked += it.id.value }) }
+        val expected = listOf(MERE_LANE)
+
+        // When
+        keys(Key.Two)
+        val actual = picked
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a tablet the cards of the second row carry the numbers after the first row's`() = inATabletWindow {
+        // Given
+        setContent { aShelf(ShelfScreen.Listed(six.map(::cardOf)), WidthClass.Tablet) }
+        val expected = listOf("3", "4")
+
+        // When
+        val actual = listOf(THE_LIGHTHOUSE, THE_FERRY).map { said(it).substringAfterLast(", ") }
 
         // Then
         assertEquals(expected, actual)

@@ -42,6 +42,9 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.ui.frame.ESC
@@ -236,8 +239,11 @@ private fun SaveList(
 ) {
     Column(modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
         screen.refusal?.let { NoticeLine(it) }
+        // Told as each comes, when the reader is free: a save just deleted, and that none is left.
+        val told = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+        screen.deleted?.let { Text("${it.label} deleted.", told, style = MaterialTheme.typography.bodyMedium) }
         if (screen.saves.isEmpty()) {
-            Text("No saved games yet.", style = MaterialTheme.typography.bodyLarge)
+            Text(NONE_KEPT, told, style = MaterialTheme.typography.bodyLarge)
             return@Column
         }
         Column(Modifier.selectableGroup().movedByArrows(), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
@@ -307,6 +313,7 @@ private fun SaveRow(
 private const val TITLE = "Load a game"
 private const val LOAD = "Load this game"
 private const val DAMAGED = "Damaged save"
+private const val NONE_KEPT = "No saved games yet."
 private const val ROWS_SAID = "Arrow keys move between saves; Return loads the chosen one; each save's number key chooses it directly"
 
 /** A scene's painting on a row, sixteen wide to nine tall. */

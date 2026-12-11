@@ -195,7 +195,8 @@ class SavesNavigationTest {
         // When
         onAllNodesWithText(DELETE).onLast().performClick()
         waitUntil { shows("No saved games yet.") }
-        val actual = listOf(shows("Saved · 1 hr. ago"), shows("No saved games yet."))
+        // The save's row is gone, so no save is selected to load; its name is told once more, as deleted.
+        val actual = listOf(shows(LOAD_THIS_GAME), shows("No saved games yet."))
 
         // Then
         assertEquals(expected, actual)

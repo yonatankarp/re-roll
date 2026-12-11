@@ -74,7 +74,10 @@ class SavesHolder(
         keep()
         viewModelScope.launch {
             when (val deleted = withContext(worker) { deleteSave(save.name) }) {
-                Deleted.Gone -> list(place = screen.saves.indexOf(save))
+                Deleted.Gone -> {
+                    list(place = screen.saves.indexOf(save))
+                    listed { it.copy(deleted = save) }
+                }
                 is Deleted.NotDeleted -> listed { it.copy(refusal = Notice("${save.label} couldn't be deleted.", listOf(deleted.said))) }
             }
         }

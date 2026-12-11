@@ -33,6 +33,8 @@ import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.fixtures.window
+import com.yonatankarp.reroll.ui.frame.TextSize
+import com.yonatankarp.reroll.ui.preferences.Preferences
 import com.yonatankarp.reroll.ui.saves.SAVE_PAINTING
 import com.yonatankarp.reroll.ui.table.PAINTING
 import com.yonatankarp.reroll.ui.table.SHARP_PAINTING
@@ -268,6 +270,52 @@ class SavesPicturesTest {
         // When
         onAllNodesWithText(LOAD_THIS_GAME).onFirst().performClick()
         waitUntil { shows("This save is no longer there.") }
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `the saved games in the night scheme on a desktop`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), chest = aChestOfSaves(), dark = true) }
+        ontoTheSaves()
+        val expected = "saves-dark-desktop"
+
+        // When
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `asked whether to delete a save in the night scheme on a desktop`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), chest = aChestOfSaves(), dark = true) }
+        ontoTheSaves()
+        val expected = "saves-delete-dark-desktop"
+
+        // When
+        onAllNodesWithText(DELETE).onFirst().performClick()
+        waitUntil { shows("Delete this save?") }
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `asked whether to delete a save on a phone at the largest text`() = onAPhone {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), chest = aChestOfSaves(), preferences = Preferences(textSize = TextSize.Largest)) }
+        ontoTheSaves()
+        val expected = "saves-delete-phone-largest-text"
+
+        // When
+        onAllNodesWithText(DELETE).onFirst().performClick()
+        waitUntil { shows("Delete this save?") }
         val actual = window()
 
         // Then
