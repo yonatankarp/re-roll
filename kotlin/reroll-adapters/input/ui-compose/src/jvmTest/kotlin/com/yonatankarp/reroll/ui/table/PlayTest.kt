@@ -405,7 +405,7 @@ class PlayTest {
     }
 
     @Test
-    fun `on a desktop the running head stands on one line above its buttons rather than wrap beside them`() = inADesktopWindow {
+    fun `on a desktop the running head stands on one line rather than wrap beside its buttons`() = inADesktopWindow {
         // Given
         setContent { aPlay(theOldRoadAt("road", party = false)) }
         val expected = 1

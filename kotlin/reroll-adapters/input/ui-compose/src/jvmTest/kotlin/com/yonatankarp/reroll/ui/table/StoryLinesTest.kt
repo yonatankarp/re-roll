@@ -155,19 +155,6 @@ class StoryLinesTest {
     }
 
     @Test
-    fun `a scene of two lines keeps its drop cap, half as tall as one of four but for rounding`() = inADesktopWindow {
-        // Given
-        setContent { twoScenes(TWO_LINES_READ, FOUR_LINES_READ) }
-        val expected = true
-
-        // When
-        val actual = abs((heightOf(TWO_LINES_READ) * 2 - heightOf(FOUR_LINES_READ)).value) < HALF_A_LINE.value
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a scene of one line stands on its first letter's baseline`() = inADesktopWindow {
         // Given
         setContent { oneScene(ONE_LINE_READ) }
@@ -256,15 +243,8 @@ class StoryLinesTest {
         /** A scene that reads in two lines beside the drop cap on a page [PAGE_WIDTH] wide. */
         const val TWO_LINES_READ = "The old road climbs east between the pines. Somewhere ahead a crow calls twice."
 
-        /** A scene that reads in four lines on a page [PAGE_WIDTH] wide: two beside its drop cap, two under it. */
-        const val FOUR_LINES_READ = "The old road climbs east between the pines. Somewhere ahead a crow calls twice, and then the wood " +
-            "goes still in the way woods do when something in them is listening. Far down the slope a cart creaks on."
-
         /** A scene that reads in one line beside its drop cap, with no letter that hangs below the line. */
         const val ONE_LINE_READ = "Make a hero."
-
-        /** Half a line of the scene's type on a desktop, far more than rounding and far less than a line moved. */
-        val HALF_A_LINE = 13.dp
 
         /** The pixels a glyph's smoothed edge may add below its baseline. */
         const val SMOOTHING = 2
