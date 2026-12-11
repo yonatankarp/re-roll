@@ -3209,7 +3209,7 @@ run's earlier autosave, and stops taking it up from losing the run's own. The pl
   deleting one that throws is told on the screen as "… couldn't be deleted." with what was thrown.
 - **Busy, never dropped.** While the shelf lists, it says "One moment…", and the setup "Opening the book…", each a
   polite live region (`frame/Waiting`). While a save is deleted (`SavesScreen.Listed.busy`) Delete and Load this game
-  are not pressable and no other delete is asked about. Begin and Load this game pressed twice begin or load the
+  are not pressable, Return on a row loads nothing, and no other delete is asked about. Begin and Load this game pressed twice begin or load the
   run once with no guard of their own (`OnePressTest`; `ui-decisions.md`, "Calls made building R3b"); that a run is
   being opened is for the play page to say (R3a).
 - **What the old game showed.** Its menu read the adventures and the saves together and, failing, showed the words
@@ -3240,9 +3240,9 @@ run's earlier autosave, and stops taking it up from losing the run's own. The pl
   a second press while listing, a delete that throws, busy while deleting), `FailedScreensTest` (each failure told
   assertively and mended by Try again, the refused setup with none, "One moment…" told politely), `OnePressTest`
   (Begin and Load this game pressed twice), `ShelfRowsTest`, `FittingTest`; `SetupTest` ("Opening the book…" told
-  politely), `SavesTest` (nothing pressable while busy), `SavesHolderTest` and `ListSavesTest` (the earlier
+  politely), `SavesTest` (nothing pressable while busy), `SavesKeysTest` (Return loading nothing while busy), `SavesHolderTest` and `ListSavesTest` (the earlier
   autosave), `ShelfSavesTest` (Continue passing it over), `LoadRunAutosaveTest` (the swap, playing on from it, and
-  a swap whose first write is refused), `TouchTargetTest` (a failed shelf and failed saved games on a phone).
+  a swap whose first write is refused), `TouchTargetTest` (a failed shelf, setup and saved games on a phone).
   Pictures: `shelf-failed-*`, `setup-failed-*`, `saves-failed-*`, `saves-earlier-autosave-desktop`,
   `shelf-plate-phone-largest-text`, new; retaken from CI for the level rows or the waiting words: `shelf-desktop`,
   `shelf-tablet`, `shelf-dark-desktop`, `shelf-filter-desktop`, `shelf-saves-desktop`, `shelf-listing-desktop`,
@@ -3253,7 +3253,7 @@ run's earlier autosave, and stops taking it up from losing the run's own. The pl
   second write made whatever the first did, only its first half, the cards crossed; the earlier flag never set, or
   set on every autosave; the label ignoring it; Continue picking it; each holder's Try again guard dropped; the
   shelf's failure losing what was thrown; the saves' busy guard dropped, and Load this game pressable while busy;
-  the notice's live region dropped, Try again never drawn, the waiting words' live region dropped; a row's words
+  the notice's live region dropped, Try again never drawn, the waiting words' live region dropped; Return on a row loading while busy; a row's words
   given the shortest card's room; the plate's title never set smaller: each caught. Three lived and were killed by
   new tests: adventures listed after the saves failed turning the shelf back to listing (`ShelfFailuresTest`, the
   saves failing on a thread of their own while the adventures are held), the setup's Try again pressed twice

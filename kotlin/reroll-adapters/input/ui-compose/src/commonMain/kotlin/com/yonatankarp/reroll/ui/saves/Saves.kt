@@ -132,7 +132,8 @@ fun Saves(
         when (screen) {
             SavesScreen.Listing -> Waiting(ONE_MOMENT, modifier)
             is SavesScreen.Failed -> NoticeLine(screen.notice, modifier, onRetry)
-            is SavesScreen.Listed -> SaveList(screen, onSelect, onLoad, rows, modifier)
+            // While a save is being deleted, Return on a row loads nothing, as Load this game is not pressable.
+            is SavesScreen.Listed -> SaveList(screen, onSelect, { if (!screen.busy) onLoad(it) }, rows, modifier)
         }
     }
     val back = @Composable {

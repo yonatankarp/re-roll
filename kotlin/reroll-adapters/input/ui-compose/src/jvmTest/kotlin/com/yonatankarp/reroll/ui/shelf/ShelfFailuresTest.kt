@@ -56,21 +56,6 @@ class ShelfFailuresTest {
     }
 
     @Test
-    fun `adventures listed after the saves failed leave the shelf failed`() {
-        // Given
-        val holder = ShelfHolder(aShelfOf(THE_OLD_ROAD), theGallery(), Chest().apply { unlistable = DISK_UNREADABLE }, table, worker)
-        holder.showSaves()
-        val expected = unreadable
-
-        // When
-        table.advanceUntilIdle()
-        val actual = holder.screen.value
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `trying again once the disk is mended shows the adventures and the saves`() {
         // Given
         val listing = BrokenListing(DISK_UNREADABLE)

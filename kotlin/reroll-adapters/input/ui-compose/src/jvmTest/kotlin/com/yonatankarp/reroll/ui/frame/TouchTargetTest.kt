@@ -26,6 +26,7 @@ import com.yonatankarp.reroll.application.port.input.update.Checked
 import com.yonatankarp.reroll.ui.fixtures.ABOUT
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.BrokenListing
+import com.yonatankarp.reroll.ui.fixtures.BrokenSettings
 import com.yonatankarp.reroll.ui.fixtures.Chest
 import com.yonatankarp.reroll.ui.fixtures.DELETE
 import com.yonatankarp.reroll.ui.fixtures.DISK_UNREADABLE
@@ -89,6 +90,21 @@ class TouchTargetTest {
     fun `every control of a shelf that cannot be read is a fingertip wide and tall on a phone`() = onAPhone {
         // Given
         setContent { TheGame(BrokenListing(DISK_UNREADABLE)) }
+        waitUntil { onAllNodesWithText(TRY_AGAIN).fetchSemanticsNodes().isNotEmpty() }
+        val expected = emptyList<String>()
+
+        // When
+        val actual = controlsSmallerThanAFingertip()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `every control of a setup that cannot open its adventure is a fingertip wide and tall on a phone`() = onAPhone {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), BrokenSettings(DISK_UNREADABLE)) }
+        onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
         waitUntil { onAllNodesWithText(TRY_AGAIN).fetchSemanticsNodes().isNotEmpty() }
         val expected = emptyList<String>()
 
