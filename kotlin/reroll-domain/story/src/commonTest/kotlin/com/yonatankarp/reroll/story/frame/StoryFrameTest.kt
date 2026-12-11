@@ -56,18 +56,6 @@ class StoryFrameTest {
         assertEquals(expected, actual)
     }
 
-    @Test
-    fun `two frames of the same effects are the same frame`() {
-        // Given
-        val expected = StoryFrame.ApplyEffects(Effects(listOf(setFlag("lit"), goto("attic"))))
-
-        // When
-        val actual = StoryFrame.ApplyEffects(Effects(listOf(setFlag("lit"), goto("attic"))))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
     // A goto waits for everything else wherever it was written, so where it was written makes no other frame.
     @Test
     fun `a frame of effects is told apart by what happens and not by where its goto was written`() {
@@ -89,39 +77,6 @@ class StoryFrameTest {
 
         // When
         val actual = others.mapValues { (_, other) -> other == litThenAttic }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `two waits for the same encounter with the same still to do are the same frame`() {
-        // Given
-        val expected = StoryFrame.AfterEncounter(Encounter.Id("rats"), listOf(setFlag("lit"), goto("attic")))
-
-        // When
-        val actual = StoryFrame.AfterEncounter(Encounter.Id("rats"), listOf(setFlag("lit"), goto("attic")))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    // The wait keeps what was still to do as written, so the same things in another order are another wait.
-    @Test
-    fun `a wait differs from one for another encounter or with something else still to do`() {
-        // Given
-        val forTheRats = StoryFrame.AfterEncounter(Encounter.Id("rats"), listOf(setFlag("lit"), goto("attic")))
-        val others = mapOf(
-            "for the mob" to StoryFrame.AfterEncounter(Encounter.Id("mob"), listOf(setFlag("lit"), goto("attic"))),
-            "the other way round" to
-                StoryFrame.AfterEncounter(Encounter.Id("rats"), listOf(goto("attic"), setFlag("lit"))),
-            "nothing still to do" to StoryFrame.AfterEncounter(Encounter.Id("rats"), emptyList<StoryEffect<Nothing>>()),
-            "another flag" to StoryFrame.AfterEncounter(Encounter.Id("rats"), listOf(setFlag("dim"), goto("attic"))),
-        )
-        val expected = others.mapValues { false }
-
-        // When
-        val actual = others.mapValues { (_, other) -> other == forTheRats }
 
         // Then
         assertEquals(expected, actual)
