@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.kernel.event.SystemEvent
 import com.yonatankarp.reroll.kernel.frame.Frame
 import com.yonatankarp.reroll.kernel.frame.SystemFrame
 import com.yonatankarp.reroll.kernel.system.SystemEffect
+import com.yonatankarp.reroll.kernel.system.Refusal
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.kernel.system.SystemState
 import com.yonatankarp.reroll.run.state.Game
@@ -20,8 +21,8 @@ import com.yonatankarp.reroll.run.state.Stacked
  * The run at [state] carried on by [answer]. The answer must be to the decision the run waits on, and one of its
  * options; otherwise it is refused, for the first of those it fails, and nothing happens. Taken, the decision's own
  * frame for the answer goes on top, over the decision taken off where it waited on top, and the run settles from
- * there. An answer the rules refuse to play when handed it (an [IllegalArgumentException] from the decision's
- * answering, their way of saying so) is refused as [Step.Refused.Unplayable] in their words, and nothing happens: only
+ * there. An answer the rules refuse to play when handed it (a [Refusal] from the decision's answering, their way of
+ * saying so) is refused as [Step.Refused.Unplayable] in their words, and nothing happens: only
  * a run taken up from a damaged save meets one. Anything thrown while the run then settles is a fault and escapes.
  */
 fun <
@@ -43,7 +44,7 @@ fun <
             is Pending.OfSystem -> refusal(pending.decision, answer)?.let { return it }
                 ?: (takenOff(state) + pushed(Stacked.System(pending.decision.answered(answer.option))))
         }
-    } catch (refused: IllegalArgumentException) {
+    } catch (refused: Refusal) {
         return Step.Refused.Unplayable(refused.message.orEmpty())
     }
     return Step.Taken(settle(answered.fold(state, ::apply), answered))

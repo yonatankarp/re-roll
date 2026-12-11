@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.system.Refusal
 
 /**
  * A missed attack, and whether [attacker] spends its Heroic Inspiration to roll again its attack with [action] at
@@ -21,7 +22,7 @@ data class MissedAttack(
     override fun answered(answer: Option.Id): DndFrame = when (answer) {
         REROLL.id -> DndFrame.Reroll(attacker, action, target, withoutModifier, slot)
         KEEP.id -> DndFrame.KeepTheMiss(attacker, target)
-        else -> throw IllegalArgumentException("Not an answer to a reroll: $answer")
+        else -> throw Refusal("Not an answer to a reroll: $answer")
     }
 
     private companion object {

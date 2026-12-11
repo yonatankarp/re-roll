@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.dnd.state.Actor.DeathSaves.Companion.MOST
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.system.Refusal
 import com.yonatankarp.reroll.kernel.system.SystemState
 
 /**
@@ -74,15 +75,15 @@ class DndState(
                 event.encounter, event.order, 0, 1, event.placement, event.terrain, event.options, event.loot, 0,
                 emptyMap(), event.partyShare, emptyList(), event.picture,
             ),
-        ).also { require(it.ordersEveryoneInItsFight) { "A fight's order is not everyone in it once" } }
+        ).also { if (!it.ordersEveryoneInItsFight) throw Refusal("A fight's order is not everyone in it once") }
         is DndEvent.SquaresSeen ->
             copy(revealed = revealed + (event.picture to revealed[event.picture].orEmpty() + event.cells))
         is DndEvent.DamageShareLowered -> copy(combat = combat?.sharing(event.share))
         is DndEvent.CombatEnded -> ended()
         is DndEvent.TurnAdvanced -> combat?.let(::advanced) ?: this
         is DndEvent.InitiativeSwapped -> {
-            require(combat == null || (event.actor in combat.order && event.ally in combat.order)) {
-                "Only two in the fight's order swap places in it"
+            if (combat != null && (event.actor !in combat.order || event.ally !in combat.order)) {
+                throw Refusal("Only two in the fight's order swap places in it")
             }
             copy(combat = combat?.swapped(event.actor, event.ally))
         }
@@ -105,7 +106,7 @@ class DndState(
         // Damage beyond what Temporary Hit Points take breaks a fight's calm.
         is DndEvent.Damaged -> copy(
             actors = actorsAfter(event),
-            combat = combat?.takeIf { event.amount <= actors.getValue(event.actor).tempHp } ?: combat?.hurt(),
+            combat = combat?.takeIf { event.amount <= actorNamedBy(event).tempHp } ?: combat?.hurt(),
         )
         is DndEvent.ConcentrationEnded -> copy(actors = actors.values.map { it.concentrationEnded(event.actor) })
         is DndEvent.ToActor -> copy(actors = actorsAfter(event))
@@ -214,7 +215,7 @@ class DndState(
     // Every event about an actor is about one in the state: the rules made it for one, so one about anyone else is
     // a log that cannot have happened.
     private fun actorsAfter(event: DndEvent.ToActor): List<Actor> {
-        val actor = requireNotNull(actors[event.actor]) { "Unknown actor ${event.actor.value}" }
+        val actor = actorNamedBy(event)
         val changed = when (event) {
             is DndEvent.Damaged -> actor.damaged(event)
             is DndEvent.Healed -> actor.healed(event.amount)
@@ -263,11 +264,11 @@ class DndState(
                 inventory = Actor.Inventory(event.inventory, actor.inventory.stowed),
             )
             is DndEvent.CharacterAdvanced -> {
-                val build = requireNotNull(actor.build) { "${actor.id.value} has no character to advance" }
+                val build = actor.build ?: throw Refusal("${actor.id.value} has no character to advance")
                 when (val advanced = build.then(event.entry)) {
                     is CharacterBuild.Result.Built -> actor.copy(build = advanced.build, hp = event.hp)
                     is CharacterBuild.Result.Refused ->
-                        throw IllegalArgumentException("${actor.id.value} can't take ${event.entry}: ${advanced.findings}")
+                        throw Refusal("${actor.id.value} can't take ${event.entry}: ${advanced.findings}")
                 }
             }
             is DndEvent.InspirationGranted -> actor.copy(heroicInspiration = true)
@@ -275,6 +276,9 @@ class DndState(
         }
         return actors.values.map { if (it.id == actor.id) changed else it }
     }
+
+    private fun actorNamedBy(event: DndEvent.ToActor): Actor =
+        actors[event.actor] ?: throw Refusal("Unknown actor ${event.actor.value}")
 
     override fun equals(other: Any?): Boolean = other is DndState && other.actors == actors && other.gold == gold &&
         other.difficulty == difficulty && other.combat == combat && other.shopBought == shopBought &&
@@ -341,7 +345,7 @@ internal fun List<ContentId>.lessOne(item: ContentId): List<ContentId> {
 
 // Any healing clears the Death Saving Throws, even none at 0 Hit Points.
 private fun Actor.healed(amount: Int): Actor {
-    require(amount <= Int.MAX_VALUE - hp) { "Hit Points can't go past ${Int.MAX_VALUE}" }
+    if (amount > Int.MAX_VALUE - hp) throw Refusal("Hit Points can't go past ${Int.MAX_VALUE}")
     return copy(hp = hp + amount, deathSaves = Actor.DeathSaves.None)
 }
 

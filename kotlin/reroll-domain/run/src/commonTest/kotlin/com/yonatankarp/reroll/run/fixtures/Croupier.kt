@@ -48,9 +48,15 @@ internal sealed interface CroupierFrame : SystemFrame {
     data class Countdown(val left: Int) : CroupierFrame
 }
 
-/** The croupier's question answered: it deals the [call] it held, unless its wheel [jams], a fault in its rules. */
+/**
+ * The croupier's question answered: it deals the [call] it held, unless its wheel [jams], a fault in its rules thrown
+ * as a broken `require` is, and so never their refusal.
+ */
 internal data class Raise(val call: Call, val jams: Boolean = false) : Resume<CroupierFrame> {
-    override fun answered(answer: Option.Id): CroupierFrame = if (jams) error("The croupier's wheel jams") else CroupierFrame.Deal(call)
+    override fun answered(answer: Option.Id): CroupierFrame {
+        require(!jams) { "The croupier's wheel jams" }
+        return CroupierFrame.Deal(call)
+    }
 }
 
 /** The croupier asking the player to cash in, and then making [call], unless its wheel [jams]. */
@@ -81,8 +87,9 @@ internal data class Asked(val predicate: HasLuck, val tally: Tally)
  * an effect or an encounter it rolls one d6, and handed a check two, and it makes the call it was given for that:
  * [onEffect], [onCheck] (which comes out as [checksComeOut]) or [onStart]. A deal makes the call it holds. Luck is
  * what it has marked, and once it has marked [asksFrom] times it asks the player to cash in. Between a scene's choices
- * it offers its [restsOffered] and its [actionsOffered], and as a scene is entered it tells [onEntered]. It remembers
- * all it was handed.
+ * it offers its [restsOffered] and its [actionsOffered], and as a scene is entered it tells [onEntered]. Once its
+ * [chalkSnaps], folding a mark is a fault in its rules, thrown as a broken `require` is. It remembers all it was
+ * handed.
  */
 internal class Croupier(
     private val onEffect: Call = Call(),
@@ -93,6 +100,7 @@ internal class Croupier(
     private val restsOffered: List<RestOption<GainLuck>> = emptyList(),
     private val actionsOffered: List<SceneAction<GainLuck>> = emptyList(),
     private val onEntered: List<Marked> = emptyList(),
+    private val chalkSnaps: Boolean = false,
 ) : GameSystem<Tally, D6Check, D6Encounter, CroupierFrame, GainLuck, HasLuck, Marked, Raise>(
     SystemDefinition(
         PluginId.of("croupier"), Version.of("1.0.0"), CaretRange.of("^1"), D6System.definition.outcomes, emptyMap(),
@@ -144,7 +152,10 @@ internal class Croupier(
         return state.marks >= predicate.atLeast
     }
 
-    override fun applyEvent(state: Tally, event: Marked) = Tally(state.marks + 1)
+    override fun applyEvent(state: Tally, event: Marked): Tally {
+        require(!chalkSnaps) { "The croupier's chalk snaps" }
+        return Tally(state.marks + 1)
+    }
 
     private val decidingFor = mutableListOf<Tally>()
 

@@ -145,6 +145,19 @@ class DamagedDndLoadTest {
     }
 
     @Test
+    fun `damaging someone who is not there in the fight is damaged`() {
+        // Given
+        val expected = THE_DAMAGED_FINDING
+        val damaged = """"kind":"dnd5.5e:damaged","actor":"nobody","amount":1,"critical":false,"massive":false},{"""
+
+        // When
+        val actual = theFindingsLoading { it.with(THE_SWAP, damaged + THE_SWAP) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `healing past the most hit points there can be is damaged`() {
         // Given
         val expected = THE_DAMAGED_FINDING

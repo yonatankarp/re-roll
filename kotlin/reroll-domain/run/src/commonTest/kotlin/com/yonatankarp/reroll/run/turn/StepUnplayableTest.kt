@@ -72,13 +72,13 @@ class StepUnplayableTest {
     }
 
     @Test
-    fun `anything but a refusal the rules throw when handed an answer is a fault and escapes`() {
+    fun `a broken require the rules throw when handed an answer is a fault and escapes`() {
         // Given
         val jammed = croupierOnTheFloor(Stacked.Waiting(cashIn(Call(), jams = true)))
         val expected = "The croupier's wheel jams"
 
         // When
-        val actual = assertFailsWith<IllegalStateException> {
+        val actual = assertFailsWith<IllegalArgumentException> {
             Game(Croupier(), casino).step(jammed, Input.Answer("croupier:cash-in", Option.Id("cash-in")))
         }.message
 
