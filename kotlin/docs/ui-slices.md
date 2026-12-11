@@ -3244,7 +3244,11 @@ run's earlier autosave, and stops taking it up from losing the run's own. The pl
   autosave), `ShelfSavesTest` (Continue passing it over), `LoadRunAutosaveTest` (the swap, playing on from it, and
   a swap whose first write is refused), `TouchTargetTest` (a failed shelf and failed saved games on a phone).
   Pictures: `shelf-failed-*`, `setup-failed-*`, `saves-failed-*`, `saves-earlier-autosave-desktop`,
-  `shelf-plate-phone-largest-text`, and every shelf and setup picture whose cards or waiting words changed.
+  `shelf-plate-phone-largest-text`, new; retaken from CI for the level rows or the waiting words: `shelf-desktop`,
+  `shelf-tablet`, `shelf-dark-desktop`, `shelf-filter-desktop`, `shelf-saves-desktop`, `shelf-listing-desktop`,
+  `shelf-listing-phone`, `drawer-desktop`, `sound-desktop` and the four `update-*-desktop` pictures over the shelf.
+  On the tablet's shelf Mere Lane's cover has a dark band along its top and foot; it is in the picture's own
+  pixels, not the card's.
 - **Mutation pass**, each planted alone and the tests named run: taking up the earlier autosave copying nothing, its
   second write made whatever the first did, only its first half, the cards crossed; the earlier flag never set, or
   set on every autosave; the label ignoring it; Continue picking it; each holder's Try again guard dropped; the
