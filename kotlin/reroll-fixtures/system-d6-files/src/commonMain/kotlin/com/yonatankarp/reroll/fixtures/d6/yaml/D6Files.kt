@@ -42,7 +42,7 @@ object D6Files : SystemFiles<D6Entry>, StoryFiles<GainLuck, HasLuck, D6Check, D6
             required("name", Values.text)
             id?.let { D6Entry.Trick(it, replaces) }
         }
-        // The adapter hands over only the folders d6 names, so another is no entry of d6's.
+        // The adapter hands over only the folders d6 names, so another is no entry of d6's and this is never reached.
         else -> Decoded.Refused(listOf(Flaw("", Problem.NoSuchKind(D6System.definition.contentKinds.keys.toList()))))
     }
 

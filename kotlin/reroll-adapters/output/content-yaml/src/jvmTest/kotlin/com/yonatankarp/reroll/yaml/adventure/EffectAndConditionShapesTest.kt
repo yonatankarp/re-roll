@@ -5,7 +5,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 private const val KINDS_OF_EFFECT =
-    "'setFlag' | 'goto' | 'advanceClock' | 'adjustAttitude' | 'adjustResource' | 'startEncounter' | 'reveal' | 'system'"
+    "\"setFlag\", \"goto\", \"advanceClock\", \"adjustAttitude\", \"adjustResource\", \"startEncounter\", " +
+        "\"reveal\", \"system\""
 
 // An effect is read by its kind, and a condition as one thing asked, all of a list of them, or any. Where a clock's
 // threshold sets one off, nothing else is read in its place, so every flaw of an effect is told as it is; a condition
@@ -31,20 +32,20 @@ class EffectAndConditionShapesTest {
         )
         val expected = inAdventure(
             "factions.yaml",
-            "0.clocks.0.at.0.effects.0.kind: Invalid discriminator value. Expected $KINDS_OF_EFFECT",
-            "0.clocks.0.at.1.effects.0.kind: Invalid discriminator value. Expected $KINDS_OF_EFFECT",
-            "0.clocks.0.at.2.effects.0: Invalid input: expected object, received string",
-            "0.clocks.0.at.3.effects.0: Invalid input: expected object, received null",
-            "0.clocks.0.at.4.effects.0.scene: Invalid input: expected string, received undefined",
-            "0.clocks.0.at.5.effects.0.scene: Invalid input: expected string, received number",
-            "0.clocks.0.at.6.effects.0.args: Invalid input: expected nonoptional, received undefined",
-            "0.clocks.0.at.7.effects.0.effect: Invalid input: expected string, received number",
-            "0.clocks.0.at.8.effects.0.value: Invalid input: expected boolean, received number",
-            "0.clocks.0.at.9.effects.0.by: Invalid input: expected number, received undefined",
-            "0.clocks.0.at.10.effects.0: Unrecognized key: \"x\"",
-            "0.clocks.0.at.11.effects: Invalid input: expected array, received string",
-            "0.clocks.0.at.12.effects: Invalid input: expected array, received object",
-            "0.clocks.0.at.13.effects: Too small: expected array to have >=1 items",
+            "0.clocks.0.at.0.effects.0.kind: must be one of $KINDS_OF_EFFECT",
+            "0.clocks.0.at.1.effects.0.kind: must be one of $KINDS_OF_EFFECT",
+            "0.clocks.0.at.2.effects.0: expected a map, found text",
+            "0.clocks.0.at.3.effects.0: expected a map, found null",
+            "0.clocks.0.at.4.effects.0.scene: missing, expected text",
+            "0.clocks.0.at.5.effects.0.scene: expected text, found a number",
+            "0.clocks.0.at.6.effects.0.args: missing, expected a value",
+            "0.clocks.0.at.7.effects.0.effect: expected text, found a number",
+            "0.clocks.0.at.8.effects.0.value: expected true or false, found a number",
+            "0.clocks.0.at.9.effects.0.by: missing, expected a number",
+            "0.clocks.0.at.10.effects.0: unknown key \"x\"",
+            "0.clocks.0.at.11.effects: expected a list, found text",
+            "0.clocks.0.at.12.effects: expected a list, found a map",
+            "0.clocks.0.at.13.effects: must list at least 1 item",
         )
 
         // When
@@ -70,21 +71,21 @@ class EffectAndConditionShapesTest {
         )
         val expected = inAdventure(
             "beats.yaml",
-            "0.when: Unrecognized key: \"x\"",
-            "1.when: Unrecognized key: \"x\"",
+            "0.when: unknown key \"x\"",
+            "1.when: unknown key \"x\"",
             "1.when: needs atLeast or atMost",
-            "2.when: Unrecognized key: \"x\"",
-            "3.when: Invalid input",
-            "4.when: Invalid input",
+            "2.when: unknown key \"x\"",
+            "3.when: not written in any way allowed here",
+            "4.when: not written in any way allowed here",
             "5.when.flag: must be lowercase words with dashes",
-            "5.when: Unrecognized key: \"y\"",
-            "6.when: Invalid input",
-            "7.when.all: Too small: expected array to have >=1 items",
-            "8.when.atLeast: Too small: expected number to be >=1",
-            "9.when: Invalid input",
-            "10.when: Invalid input",
-            "11.when: Invalid input",
-            "12.when: Invalid input",
+            "5.when: unknown key \"y\"",
+            "6.when: not written in any way allowed here",
+            "7.when.all: must list at least 1 item",
+            "8.when.atLeast: must be at least 1",
+            "9.when: not written in any way allowed here",
+            "10.when: not written in any way allowed here",
+            "11.when: not written in any way allowed here",
+            "12.when: not written in any way allowed here",
         )
 
         // When

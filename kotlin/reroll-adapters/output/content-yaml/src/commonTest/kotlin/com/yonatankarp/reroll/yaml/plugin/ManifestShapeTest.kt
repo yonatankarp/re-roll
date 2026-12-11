@@ -9,29 +9,29 @@ class ManifestShapeTest {
     fun `an id that is not text is told what it is`() {
         // Given
         val expected = mapOf(
-            "123" to "number",
-            "+12" to "number",
-            "0x1F" to "number",
-            "0o17" to "number",
-            "!!int \"5\"" to "number",
-            "1.0" to "number",
-            ".5" to "number",
-            ".nan" to "NaN",
-            ".NaN" to "NaN",
-            ".inf" to "Infinity",
-            "+.inf" to "Infinity",
-            "1e400" to "Infinity",
-            "-.inf" to "-Infinity",
-            "-.Inf" to "-Infinity",
-            "true" to "boolean",
-            "True" to "boolean",
+            "123" to "a number",
+            "+12" to "a number",
+            "0x1F" to "a number",
+            "0o17" to "a number",
+            "!!int \"5\"" to "a number",
+            "1.0" to "a number",
+            ".5" to "a number",
+            ".nan" to ".nan",
+            ".NaN" to ".nan",
+            ".inf" to ".inf",
+            "+.inf" to ".inf",
+            "1e400" to ".inf",
+            "-.inf" to "-.inf",
+            "-.Inf" to "-.inf",
+            "true" to "true or false",
+            "True" to "true or false",
             "~" to "null",
             "null" to "null",
             "NULL" to "null",
-            "{x: 1}" to "object",
-            "[x]" to "array",
-            "&x [*x]" to "array",
-        ).mapValues { (_, received) -> listOf("id: Invalid input: expected string, received $received") }
+            "{x: 1}" to "a map",
+            "[x]" to "a list",
+            "&x [*x]" to "a list",
+        ).mapValues { (_, received) -> listOf("id: expected text, found $received") }
 
         // When
         val actual = expected.keys.associateWith { value -> flawsOf(tomeWith("id", "id: $value")) }
@@ -63,14 +63,14 @@ class ManifestShapeTest {
     fun `each key is told the shape it must have`() {
         // Given
         val expected = mapOf(
-            tomeWith("version", "version: 1.0") to "version: Invalid input: expected string, received number",
-            TOME + "requires: tome\n" to "requires: Invalid input: expected array, received string",
-            TOME + "requires:\n" to "requires: Invalid input: expected array, received null",
-            TOME + "requires:\n  - tome\n" to "requires.0: Invalid input: expected object, received string",
-            TOME + "precedence: tome\n" to "precedence: Invalid input: expected array, received string",
-            TOME + "edition: 5\n" to "edition: Invalid input: expected string, received number",
-            TOME + "edition:\n" to "edition: Invalid input: expected string, received null",
-            TOME + "attribution: [x]\n" to "attribution: Invalid input: expected string, received array",
+            tomeWith("version", "version: 1.0") to "version: expected text, found a number",
+            TOME + "requires: tome\n" to "requires: expected a list, found text",
+            TOME + "requires:\n" to "requires: expected a list, found null",
+            TOME + "requires:\n  - tome\n" to "requires.0: expected a map, found text",
+            TOME + "precedence: tome\n" to "precedence: expected a list, found text",
+            TOME + "edition: 5\n" to "edition: expected text, found a number",
+            TOME + "edition:\n" to "edition: expected text, found null",
+            TOME + "attribution: [x]\n" to "attribution: expected text, found a list",
         ).mapValues { (_, flaw) -> listOf(flaw) }
 
         // When
@@ -85,9 +85,9 @@ class ManifestShapeTest {
     fun `a value met again inside itself is told what it is`() {
         // Given
         val expected = mapOf(
-            TOME + "requires: &r [*r]\n" to "requires.0: Invalid input: expected object, received array",
+            TOME + "requires: &r [*r]\n" to "requires.0: expected a map, found a list",
             TOME + "requires: [&i {plugin: *i, version: ^1}]\n" to
-                "requires.0.plugin: Invalid input: expected string, received object",
+                "requires.0.plugin: expected text, found a map",
         ).mapValues { (_, flaw) -> listOf(flaw) }
 
         // When
@@ -101,7 +101,7 @@ class ManifestShapeTest {
     fun `a key that must be written is told it is missing`() {
         // Given
         val expected = listOf("id", "version", "sdk", "system")
-            .associateWith { key -> listOf("$key: Invalid input: expected string, received undefined") }
+            .associateWith { key -> listOf("$key: missing, expected text") }
 
         // When
         val actual = expected.keys.associateWith { key -> flawsOf(tomeWithout(key)) }
@@ -116,9 +116,9 @@ class ManifestShapeTest {
         val expected = mapOf(
             "" to "null",
             "# nothing here\n" to "null",
-            "- tome\n" to "array",
-            "tome" to "string",
-        ).mapValues { (_, received) -> listOf("Invalid input: expected object, received $received") }
+            "- tome\n" to "a list",
+            "tome" to "text",
+        ).mapValues { (_, received) -> listOf("expected a map, found $received") }
 
         // When
         val actual = expected.keys.associateWith(::flawsOf)

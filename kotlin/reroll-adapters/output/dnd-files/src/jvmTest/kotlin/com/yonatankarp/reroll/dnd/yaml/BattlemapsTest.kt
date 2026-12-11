@@ -61,12 +61,12 @@ class BattlemapsTest {
     fun `a map is 2 to 60 squares each way, of rows of known codes, with a start for each side, and a row for each`() {
         // Given
         val expected = listOf(
-            "0.battlemap.columns: Too small: expected number to be >=2",
-            "0.battlemap.rows: Too big: expected number to be <=60",
-            "0.battlemap.walls.1: Invalid input",
-            "0.battlemap.party: Too small: expected array to have >=1 items",
-            "0.battlemap.monsters: Too small: expected array to have >=1 items",
-            "0.battlemap: Invalid input",
+            "0.battlemap.columns: must be at least 2",
+            "0.battlemap.rows: must be at most 60",
+            "0.battlemap.walls.1: not written in any way allowed here",
+            "0.battlemap.party: must list at least 1 item",
+            "0.battlemap.monsters: must list at least 1 item",
+            "0.battlemap: not written in any way allowed here",
         )
 
         // When
@@ -81,7 +81,7 @@ class BattlemapsTest {
     @Test
     fun `a map is told its crop past the picture, then how its rows and starts fit, as a whole`() {
         // Given
-        val expected = List(3) { "0.battlemap: Invalid input" }
+        val expected = List(3) { "0.battlemap: not written in any way allowed here" }
 
         // When
         val actual = onTheMap(
@@ -97,7 +97,7 @@ class BattlemapsTest {
     @Test
     fun `a side with no start is told before a crop past the picture`() {
         // Given
-        val expected = listOf("0.battlemap.party: Too small: expected array to have >=1 items", "0.battlemap: Invalid input")
+        val expected = listOf("0.battlemap.party: must list at least 1 item", "0.battlemap: not written in any way allowed here")
 
         // When
         val actual = onTheMap(aMap("imageWidth" to "500", "party" to "[]")).told()
@@ -109,7 +109,7 @@ class BattlemapsTest {
     @Test
     fun `a map is told its crop past the bottom of the picture`() {
         // Given
-        val expected = listOf("0.battlemap: Invalid input")
+        val expected = listOf("0.battlemap: not written in any way allowed here")
 
         // When
         val actual = onTheMap(aMap("imageHeight" to "350")).told()
@@ -121,7 +121,7 @@ class BattlemapsTest {
     @Test
     fun `a map whose party cannot walk to any monster is told so as a whole`() {
         // Given
-        val expected = listOf("0.battlemap: Invalid input")
+        val expected = listOf("0.battlemap: not written in any way allowed here")
 
         // When
         val actual = onTheMap(aMap("walls" to "['....', '####', '....']", "party" to "[[0, 0]]", "monsters" to "[[0, 2]]")).told()
@@ -133,7 +133,7 @@ class BattlemapsTest {
     @Test
     fun `a map has as many monster starts as the monsters it fields`() {
         // Given
-        val expected = listOf("0.battlemap.monsters: Too small: expected array to have >=2 items")
+        val expected = listOf("0.battlemap.monsters: must list at least 2 items")
 
         // When
         val actual = fighting(
@@ -148,11 +148,11 @@ class BattlemapsTest {
     fun `a start square is a column and a row, each a whole number from 0`() {
         // Given
         val expected = listOf(
-            "0.battlemap.party.0: Too small: expected array to have >=2 items",
-            "0.battlemap.party.1: Invalid input",
-            "0.battlemap.party.2.0: Too small: expected number to be >=0",
-            "0.battlemap.party.3: Invalid input: expected array, received string",
-            "0.battlemap.party.4.0: Invalid input: expected int, received number",
+            "0.battlemap.party.0: must list at least 2 items",
+            "0.battlemap.party.1: not written in any way allowed here",
+            "0.battlemap.party.2.0: must be at least 0",
+            "0.battlemap.party.3: expected a list, found text",
+            "0.battlemap.party.4.0: must be a whole number",
         )
 
         // When
@@ -166,9 +166,9 @@ class BattlemapsTest {
     fun `a picture is at least 1 pixel each way and its crop starts inside it`() {
         // Given
         val expected = listOf(
-            "0.battlemap.imageWidth: Too small: expected number to be >=1",
-            "0.battlemap.crop.x: Too small: expected number to be >=0",
-            "0.battlemap.crop.height: Too small: expected number to be >=1",
+            "0.battlemap.imageWidth: must be at least 1",
+            "0.battlemap.crop.x: must be at least 0",
+            "0.battlemap.crop.height: must be at least 1",
         )
 
         // When

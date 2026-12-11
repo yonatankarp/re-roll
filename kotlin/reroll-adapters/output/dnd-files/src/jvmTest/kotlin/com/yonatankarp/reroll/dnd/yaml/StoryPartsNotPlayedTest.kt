@@ -20,7 +20,7 @@ class StoryPartsNotPlayedTest {
             "castBetween", "changeGear", "coat", "contagion", "environment", "grantOption", "pickItemSkill", "replicate",
             "replicateMenu", "sceneDamage", "storeSpell", "study", "swap",
         )
-        val expected = names.map { "dnd5.5e:$it: Invalid input" }
+        val expected = names.map { "dnd5.5e:$it: not written in any way allowed here" }
 
         // When
         val actual = names.flatMap { doing("dnd5.5e:$it", "{}").told() }
@@ -32,7 +32,7 @@ class StoryPartsNotPlayedTest {
     @Test
     fun `whether the party understands a language is not played yet`() {
         // Given
-        val expected = listOf("dnd5.5e:understands: Invalid input")
+        val expected = listOf("dnd5.5e:understands: not written in any way allowed here")
 
         // When
         val actual = asking("dnd5.5e:understands", "{ language: Common }").told()
@@ -44,7 +44,7 @@ class StoryPartsNotPlayedTest {
     @Test
     fun `a dungeon features check and a check with a tool are not played yet`() {
         // Given
-        val expected = listOf("start.check: Invalid input", "start.check: Invalid input")
+        val expected = listOf("start.check: not written in any way allowed here", "start.check: not written in any way allowed here")
 
         // When
         val actual = checking("{ feature: 'srd52:hazard/locked-door', dc: 12 }").told() +
@@ -58,10 +58,10 @@ class StoryPartsNotPlayedTest {
     fun `a check paired with another ability, said to act on something or made with a creature is not played yet`() {
         // Given
         val expected = listOf(
-            "start.check.ability: Invalid input",
-            "start.check.about: Invalid input",
-            "start.check.with: Invalid input",
-            "start.check.about: Invalid input",
+            "start.check.ability: not written in any way allowed here",
+            "start.check.about: not written in any way allowed here",
+            "start.check.with: not written in any way allowed here",
+            "start.check.about: not written in any way allowed here",
         )
 
         // When
@@ -77,7 +77,7 @@ class StoryPartsNotPlayedTest {
     @Test
     fun `an encounter in sunlight is not played yet`() {
         // Given
-        val expected = listOf("0.sunlight: Invalid input")
+        val expected = listOf("0.sunlight: not written in any way allowed here")
 
         // When
         val actual = fighting("{ id: e, monsters: [$WARRIOR], sunlight: true }").told()
@@ -89,7 +89,7 @@ class StoryPartsNotPlayedTest {
     @Test
     fun `a map in dim light or in darkness all over is not played yet`() {
         // Given
-        val expected = listOf("0.battlemap.light: Invalid input", "0.battlemap.light: Invalid input")
+        val expected = listOf("0.battlemap.light: not written in any way allowed here", "0.battlemap.light: not written in any way allowed here")
 
         // When
         val actual = listOf("dim", "dark").flatMap { light ->

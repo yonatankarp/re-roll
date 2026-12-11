@@ -3,9 +3,9 @@ package com.yonatankarp.reroll.yaml.plugin
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-private const val NOT_AN_ID = "Invalid string: must match pattern /^[a-z0-9][a-z0-9.-]*$/"
+private const val NOT_AN_ID = "must be lowercase letters, digits, dots and dashes, starting with a letter or digit"
 private const val NOT_A_RANGE = "must be a caret range such as ^1"
-private const val NOT_A_DISTRIBUTION = "Invalid option: expected one of \"shipped\"|\"private\""
+private const val NOT_A_DISTRIBUTION = "must be one of \"shipped\", \"private\""
 
 // Text that is not what a key says it holds: an id, a version, a caret range, a system with its range, a distribution.
 class ManifestPatternTest {

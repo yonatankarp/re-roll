@@ -12,7 +12,7 @@ class EquipmentFlawsTest {
     @Test
     fun `a weapons damage of both dice and a flat number is refused`() {
         // Given
-        val expected = listOf("0.damage: Invalid input")
+        val expected = listOf("0.damage: not written in any way allowed here")
 
         // When
         val actual = toldOf(file, weapon("damage: { dice: 1d6, flat: 1, type: piercing }"))
@@ -24,7 +24,7 @@ class EquipmentFlawsTest {
     @Test
     fun `a weapons damage of neither dice nor a flat number is refused`() {
         // Given
-        val expected = listOf("0.damage: Invalid input")
+        val expected = listOf("0.damage: not written in any way allowed here")
 
         // When
         val actual = toldOf(file, weapon("damage: { type: piercing }"))
@@ -36,7 +36,7 @@ class EquipmentFlawsTest {
     @Test
     fun `a weapon that fires ammunition needs a range`() {
         // Given
-        val expected = listOf("0.range: Invalid input")
+        val expected = listOf("0.range: not written in any way allowed here")
 
         // When
         val actual = toldOf(file, weapon("damage: { dice: 1d6, type: piercing }, properties: [ammunition]"))
@@ -48,7 +48,7 @@ class EquipmentFlawsTest {
     @Test
     fun `a weapon that is neither thrown nor fires ammunition has no range`() {
         // Given
-        val expected = listOf("0.range: Invalid input")
+        val expected = listOf("0.range: not written in any way allowed here")
 
         // When
         val actual = toldOf(file, weapon("damage: { dice: 1d6, type: piercing }, range: { normal: 20, long: 60 }"))
@@ -60,7 +60,7 @@ class EquipmentFlawsTest {
     @Test
     fun `a long range shorter than the normal one is refused`() {
         // Given
-        val expected = listOf("0.range.long: Too small: expected number to be >=80")
+        val expected = listOf("0.range.long: must be at least 80")
 
         // When
         val actual = toldOf(file, weapon("damage: { dice: 1d6, type: piercing }, properties: [thrown], range: { normal: 80, long: 60 }"))
@@ -72,8 +72,8 @@ class EquipmentFlawsTest {
     @Test
     fun `a property nobody knows is told wherever it is in the list`() {
         // Given
-        val told = "Invalid option: expected one of \"ammunition\"|\"finesse\"|\"light\"|\"reach\"|\"thrown\"|\"twoHanded\"|" +
-            "\"versatile\"|\"heavy\"|\"loading\"|\"range\""
+        val told = "must be one of \"ammunition\", \"finesse\", \"light\", \"reach\", \"thrown\", \"twoHanded\", " +
+            "\"versatile\", \"heavy\", \"loading\", \"range\""
         val expected = listOf("0.properties.0: $told", "1.properties.1: $told", "2.properties.2: $told")
 
         // When
@@ -91,7 +91,7 @@ class EquipmentFlawsTest {
     @Test
     fun `a key no item has is told after the keys read`() {
         // Given
-        val expected = listOf("0.mastery: Invalid option: expected one of \"cleave\"|\"graze\"|\"nick\"|\"push\"|\"sap\"|\"slow\"|\"topple\"|\"vex\"", "0: Unrecognized key: \"spikes\"")
+        val expected = listOf("0.mastery: must be one of \"cleave\", \"graze\", \"nick\", \"push\", \"sap\", \"slow\", \"topple\", \"vex\"", "0: unknown key \"spikes\"")
 
         // When
         val actual = toldOf(file, "{ spikes: 3, id: 'a:item/x', name: X, type: weapon, category: simple, mastery: sharp, damage: { dice: 1d6, type: piercing } }")
@@ -103,7 +103,7 @@ class EquipmentFlawsTest {
     @Test
     fun `an item of no type the content knows is refused`() {
         // Given
-        val expected = listOf("0.type: Invalid option: expected one of \"weapon\"|\"armor\"|\"shield\"|\"gear\"|\"tool\"|\"magicItem\"")
+        val expected = listOf("0.type: must be one of \"weapon\", \"armor\", \"shield\", \"gear\", \"tool\", \"magicItem\"")
 
         // When
         val actual = toldOf(file, "{ id: 'a:item/x', name: X, type: trinket }")
@@ -127,7 +127,7 @@ class EquipmentFlawsTest {
     @Test
     fun `armour that lets in less than no dexterity or needs more strength than a score can be is refused`() {
         // Given
-        val expected = listOf("0.maxDex: Too small: expected number to be >=0", "0.strength: Too big: expected number to be <=30")
+        val expected = listOf("0.maxDex: must be at least 0", "0.strength: must be at most 30")
 
         // When
         val actual = toldOf(file, "{ id: 'a:item/x', name: X, type: armor, armorType: medium, base: 14, addDex: true, maxDex: -1, strength: 31 }")
@@ -139,7 +139,7 @@ class EquipmentFlawsTest {
     @Test
     fun `healing of neither dice nor a bonus is refused`() {
         // Given
-        val expected = listOf("0.healing: Invalid input")
+        val expected = listOf("0.healing: not written in any way allowed here")
 
         // When
         val actual = toldOf(file, "{ id: 'a:item/x', name: X, type: gear, healing: {} }")
