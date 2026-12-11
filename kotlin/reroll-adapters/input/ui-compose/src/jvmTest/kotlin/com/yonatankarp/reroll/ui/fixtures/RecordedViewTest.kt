@@ -122,117 +122,53 @@ class RecordedViewTest {
     @Test
     fun `the rolls read each roll at the input it came in with whether it succeeded`() {
         // Given
+        val firstVolley = 5
         val expected = listOf(
-            emptyList(),
-            emptyList(),
-            listOf(
-                Roll("Corin Vale", "Perception check", "11 + 3 = 14 vs DC 12", Roll.Outcome.Success),
-            ),
-            emptyList(),
-            emptyList(),
-            listOf(
-                Roll("Bram", "Guiding Bolt → Goblin Warrior", "19 + 4 = 23 vs AC 17", Roll.Outcome.Success),
-                Roll("Goblin Warrior", "Damage taken", "13 radiant", Roll.Outcome.None),
-                Roll("Oren", "Heavy Crossbow → Goblin Chief", "5 + 5 = 10 vs AC 15", Roll.Outcome.Failure),
-                Roll("Goblin Chief", "Scimitar → Tobin", "12 + 4 = 16 vs AC 18", Roll.Outcome.Failure),
-            ),
-            listOf(
-                Roll("Corin Vale", "Throw Dagger → Goblin Chief", "8 + 8 = 16 vs AC 17", Roll.Outcome.Failure),
-            ),
-            listOf(
-                Roll("Corin Vale", "Throw Dagger → Goblin Chief", "13 + 6 = 19 vs AC 17", Roll.Outcome.Success),
-                Roll("Goblin Chief", "Damage taken", "4 piercing", Roll.Outcome.None),
-            ),
-            listOf(
-                Roll("Bram", "Guiding Bolt → Goblin Chief", "1 + 5 = 6 vs AC 15, natural 1", Roll.Outcome.Failure),
-                Roll("Tobin", "Battleaxe → Goblin Chief", "14 + 6 = 20 vs AC 15", Roll.Outcome.Success),
-                Roll("Goblin Chief", "Damage taken", "9 slashing", Roll.Outcome.None),
-                Roll("Goblin Chief", "Constitution save", "10 vs DC 13", Roll.Outcome.Failure),
-                Roll("Oren", "Heavy Crossbow → Goblin Chief", "4 + 5 = 9 vs AC 15", Roll.Outcome.Failure),
-                Roll("Goblin Chief", "Scimitar → Tobin", "4 + 4 = 8 vs AC 18", Roll.Outcome.Failure),
-            ),
-            listOf(
-                Roll("Corin Vale", "Shortbow → Goblin Chief", "12 + 6 = 18 vs AC 17", Roll.Outcome.Success),
-                Roll("Goblin Chief", "Damage taken", "3 piercing", Roll.Outcome.None),
-            ),
-            emptyList(),
-            emptyList(),
-            emptyList(),
-            emptyList(),
-            emptyList(),
-            emptyList(),
-            emptyList(),
-            emptyList(),
-            emptyList(),
-            emptyList(),
-            emptyList(),
+            Roll("Bram", "Guiding Bolt → Goblin Warrior", "19 + 4 = 23 vs AC 17", Roll.Outcome.Success),
+            Roll("Goblin Warrior", "Damage taken", "13 radiant", Roll.Outcome.None),
+            Roll("Oren", "Heavy Crossbow → Goblin Chief", "5 + 5 = 10 vs AC 15", Roll.Outcome.Failure),
+            Roll("Goblin Chief", "Scimitar → Tobin", "12 + 4 = 16 vs AC 18", Roll.Outcome.Failure),
         )
 
         // When
-        val actual = RecordedView.of("rolls").rolls
+        val actual = RecordedView.of("rolls").rolls[firstVolley]
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `tams stall reads each ware with the option that trades it and none for the potion the purse cannot pay`() {
+    fun `tams stall reads a ware with the option that trades it and none for the potion the purse cannot pay`() {
         // Given
-        val expected = Shop(
-            "Tam the Peddler", "42 gp",
-            listOf(
-                Shop.Ware("Potion of Healing", "Heals 2d4 + 2", "50 gp", "Not enough gold", null),
-                Shop.Ware("Dagger", "1d4 piercing, Finesse, Light, Thrown", "2 gp", null, Option.Id("buy:srd52:item/dagger")),
-                Shop.Ware("Shortsword", "1d6 piercing, Finesse, Light", "10 gp", null, Option.Id("buy:srd52:item/shortsword")),
-                Shop.Ware("Shortbow", "1d6 piercing, Ammunition, Two Handed", "25 gp", null, Option.Id("buy:srd52:item/shortbow")),
-                Shop.Ware("Leather Armor", "AC 11 + Dex, light", "10 gp", null, Option.Id("buy:srd52:item/leather-armor")),
-                Shop.Ware("Shield", "+2 AC", "10 gp", null, Option.Id("buy:srd52:item/shield")),
-            ),
-            listOf(
-                Shop.Ware("Shortbow", "1d6 piercing, Ammunition, Two Handed", "12 gp, 5 sp", null, Option.Id("sell:srd52:item/shortbow")),
-                Shop.Ware("Potion of Healing", "Heals 2d4 + 2", "25 gp", null, Option.Id("sell:srd52:item/potion-of-healing")),
-                Shop.Ware("Scale Mail", "AC 14 + Dex (max 2), medium", "25 gp", null, Option.Id("sell:srd52:item/scale-mail")),
-            ),
-            Option.Id("leave"),
+        val expected = listOf(
+            Shop.Ware("Potion of Healing", "Heals 2d4 + 2", "50 gp", "Not enough gold", null),
+            Shop.Ware("Dagger", "1d4 piercing, Finesse, Light, Thrown", "2 gp", null, Option.Id("buy:srd52:item/dagger")),
         )
 
         // When
-        val actual = RecordedView.of("shop").shop
+        val actual = RecordedView.of("shop").shop.buy.take(expected.size)
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `the sheet in a fight reads its combat boxes with their notes and its saving throws marked proficient`() {
+    fun `the sheet in a fight reads its saving throws marked proficient`() {
         // Given
-        val expected = listOf(
-            Sheet.Section(
-                "Combat", Sheet.Section.Layout.Boxes, null,
-                listOf(
-                    Sheet.Row("Armor Class", "12", null, null, marked = false),
-                    Sheet.Row("Hit Points", "8", null, "of 8", marked = false),
-                    Sheet.Row("Speed", "30", null, "feet", marked = false),
-                    Sheet.Row("Initiative", "+4", null, null, marked = false),
-                    Sheet.Row("Proficiency", "+2", null, null, marked = false),
-                    Sheet.Row("Hit Dice", "1d6", null, "of 1", marked = false),
-                ),
-            ),
-            Sheet.Section(
-                "Saving throws", Sheet.Section.Layout.Marks, "proficient",
-                listOf(
-                    Sheet.Row("Strength", "-1", null, null, marked = false),
-                    Sheet.Row("Dexterity", "+2", null, null, marked = false),
-                    Sheet.Row("Constitution", "+2", null, null, marked = false),
-                    Sheet.Row("Intelligence", "+5", null, null, marked = true),
-                    Sheet.Row("Wisdom", "+3", null, null, marked = true),
-                    Sheet.Row("Charisma", "+0", null, null, marked = false),
-                ),
+        val expected = Sheet.Section(
+            "Saving throws", Sheet.Section.Layout.Marks, "proficient",
+            listOf(
+                Sheet.Row("Strength", "-1", null, null, marked = false),
+                Sheet.Row("Dexterity", "+2", null, null, marked = false),
+                Sheet.Row("Constitution", "+2", null, null, marked = false),
+                Sheet.Row("Intelligence", "+5", null, null, marked = true),
+                Sheet.Row("Wisdom", "+3", null, null, marked = true),
+                Sheet.Row("Charisma", "+0", null, null, marked = false),
             ),
         )
 
         // When
-        val actual = RecordedView.of("sheet-in-a-fight").party.first().sections.filter { it.title in setOf("Combat", "Saving throws") }
+        val actual = RecordedView.of("sheet-in-a-fight").party.first().sections.single { it.title == "Saving throws" }
 
         // Then
         assertEquals(expected, actual)

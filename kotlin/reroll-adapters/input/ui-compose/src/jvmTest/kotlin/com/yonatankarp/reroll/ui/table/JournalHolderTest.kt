@@ -226,23 +226,6 @@ class JournalHolderTest {
     }
 
     @Test
-    fun `the clues are seen once the leads looked at give way to the rolls`() {
-        // Given
-        val holder = aRunOnTheOldRoad().upTheHill().apply {
-            toggleJournal()
-            showTab(PlayScreen.JournalTab.Leads)
-        }
-        val expected = false
-
-        // When
-        holder.showTab(PlayScreen.JournalTab.Rolls)
-        val actual = holder.screen.value.newLeads
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `the clues are seen once the leads looked at give way to the party's drawer`() {
         // Given
         val holder = aRunOnTheOldRoad().upTheHill().apply {

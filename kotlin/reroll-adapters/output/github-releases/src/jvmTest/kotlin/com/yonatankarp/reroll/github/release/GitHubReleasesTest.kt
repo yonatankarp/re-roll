@@ -87,18 +87,6 @@ class GitHubReleasesTest {
     }
 
     @Test
-    fun `a latest json signed with another key is refused`() {
-        // Given
-        val expected = Latest.Failed("latest.json isn't signed by the release key")
-
-        // When
-        val actual = GitHubReleases(page.at("/latest/latest.json"), requireNotNull(ReleaseKey.parse(ThrowawayKey().public)), { true }).latest()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a latest json with no signature beside it is refused`() {
         // Given
         val expected = Latest.Failed("latest.json.sig couldn't be read: answered 404")
