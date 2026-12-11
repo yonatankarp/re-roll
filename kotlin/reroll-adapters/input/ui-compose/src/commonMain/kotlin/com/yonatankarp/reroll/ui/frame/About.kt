@@ -31,9 +31,10 @@ fun About() {
         Text(
             "Bookinsanity, Mr Eaves Small Caps, Nodesto Caps Condensed, Scaly Sans and Scaly Sans Caps are Solbera's " +
                 "recreations of the fonts of the books the game is played from, with fixes by Ryrok, Ners and " +
-                "LUCASTUCIOUS, shared under the CC BY-SA 4.0 licence, which comes with the game. The game's copy of Nodesto " +
-                "Caps Condensed is modified: it sets one OS/2 flag, USE_TYPO_METRICS, so Windows places its baseline as " +
-                "other systems do.",
+                "LUCASTUCIOUS, shared under the CC BY-SA 4.0 licence, which comes with the game. The game's copies of " +
+                "Bookinsanity, Nodesto Caps Condensed, Scaly Sans and Scaly Sans Caps set one OS/2 flag, " +
+                "USE_TYPO_METRICS (modified 2026-12-11), so Windows sets their lines as other systems do. Mr Eaves Small " +
+                "Caps is unchanged.",
             style = MaterialTheme.typography.bodyMedium,
         )
         Text("Sounds", style = MaterialTheme.typography.labelMedium)

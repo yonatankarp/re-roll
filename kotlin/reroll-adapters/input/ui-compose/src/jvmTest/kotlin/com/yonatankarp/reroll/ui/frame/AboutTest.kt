@@ -25,7 +25,7 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class AboutTest {
     @Test
-    fun `about gives each credit sentence the licences ask for and says the drop cap's font is modified`() = inADesktopWindow {
+    fun `about gives each credit sentence the licences ask for and says which of the book's fonts are modified`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         val expected = CREDITS
@@ -106,8 +106,9 @@ class AboutTest {
          * Independent JPEG Group's and the DNG SDK's credits.
          */
         val CREDITS = listOf(
-            "The game's copy of Nodesto Caps Condensed is modified: it sets one OS/2 flag, USE_TYPO_METRICS, so " +
-                "Windows places its baseline as other systems do.",
+            "The game's copies of Bookinsanity, Nodesto Caps Condensed, Scaly Sans and Scaly Sans Caps set one OS/2 " +
+                "flag, USE_TYPO_METRICS (modified 2026-12-11), so Windows sets their lines as other systems do. Mr Eaves " +
+                "Small Caps is unchanged.",
             "Portions of this software are copyright © 1996-2026 The FreeType Project (https://freetype.org). All " +
                 "rights reserved.",
             "This software is based in part on the work of the Independent JPEG Group.",
