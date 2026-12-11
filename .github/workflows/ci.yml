@@ -78,7 +78,8 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: gradle
-      # The UI's pictures are compared with those committed, which are made here on Linux only.
+      # The UI's pictures are compared with those committed, which are made here on Linux only. check also fails when
+      # THIRD_PARTY_LIBRARIES.md, which the installers ship, no longer lists the desktop game's libraries (checkNotices).
       - run: ./gradlew check -Proborazzi.test.verify=true
         working-directory: kotlin
       # What a failed comparison rendered: <name>_actual.png, to look at and commit as the picture <name>.png.

@@ -16,7 +16,7 @@ class BundledContentTest {
     @Test
     fun `the installers carry the shipped plugins and the notices and nothing else`() {
         // Given
-        val expected = listOf("THIRD_PARTY_NOTICES.md", "plugins")
+        val expected = listOf("THIRD_PARTY_LIBRARIES.md", "THIRD_PARTY_NOTICES.md", "plugins")
 
         // When
         val actual = bundled.listDirectoryEntries().map { it.name }.sorted()
