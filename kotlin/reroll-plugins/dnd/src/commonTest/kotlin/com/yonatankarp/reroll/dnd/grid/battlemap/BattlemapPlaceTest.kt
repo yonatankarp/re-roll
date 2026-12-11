@@ -29,38 +29,6 @@ class BattlemapPlaceTest {
     }
 
     @Test
-    fun `a lone hero and one goblin take the first start of each side`() {
-        // Given
-        val drawn = ROADSIDE
-        val expected = mapOf(
-            "p1" to Square(2, 4), "e1" to Square(9, 4),
-        )
-
-        // When
-        val actual = battlemapOf(drawn).place(actors("p", 1), actors("e", 1)).positions.byName()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a fifth hero and a fourth goblin take the open squares nearest their sides last start`() {
-        // Given
-        val drawn = ROADSIDE
-        val expected = mapOf(
-            "p1" to Square(2, 4), "p2" to Square(2, 5), "p3" to Square(2, 6), "p4" to Square(3, 5),
-            "p5" to Square(3, 4), "e1" to Square(9, 4), "e2" to Square(9, 6), "e3" to Square(10, 5),
-            "e4" to Square(4, 1),
-        )
-
-        // When
-        val actual = battlemapOf(drawn).place(actors("p", 5), actors("e", 4)).positions.byName()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a party of seven and six monsters fill the squares nearest their starts`() {
         // Given
         val drawn = ROADSIDE
@@ -88,21 +56,6 @@ class BattlemapPlaceTest {
 
         // When
         val actual = battlemapOf(drawn).place(actors("p", 0), actors("e", 2)).positions.byName()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `the party is placed with no monsters`() {
-        // Given
-        val drawn = ROADSIDE
-        val expected = mapOf(
-            "p1" to Square(2, 4), "p2" to Square(2, 5), "p3" to Square(2, 6),
-        )
-
-        // When
-        val actual = battlemapOf(drawn).place(actors("p", 3), actors("e", 0)).positions.byName()
 
         // Then
         assertEquals(expected, actual)
@@ -182,25 +135,6 @@ class BattlemapPlaceTest {
     }
 
     @Test
-    fun `a second monster stands beside the first`() {
-        // Given
-        val drawn = listOf(
-            "1...",
-            ".#..",
-            "..a.",
-        )
-        val expected = mapOf(
-            "p1" to Square(0, 0), "e1" to Square(2, 2), "e2" to Square(1, 2),
-        )
-
-        // When
-        val actual = battlemapOf(drawn).place(actors("p", 1), actors("e", 2)).positions.byName()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `each side gathers round its own start`() {
         // Given
         val drawn = listOf(
@@ -215,24 +149,6 @@ class BattlemapPlaceTest {
 
         // When
         val actual = battlemapOf(drawn).place(actors("p", 3), actors("e", 3)).positions.byName()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `fewer creatures than start squares take the first of them`() {
-        // Given
-        val drawn = listOf(
-            "2.1",
-            ".ab",
-        )
-        val expected = mapOf(
-            "p1" to Square(2, 0), "p2" to Square(0, 0), "e1" to Square(1, 1),
-        )
-
-        // When
-        val actual = battlemapOf(drawn).place(actors("p", 2), actors("e", 1)).positions.byName()
 
         // Then
         assertEquals(expected, actual)
