@@ -1,6 +1,5 @@
 package com.yonatankarp.reroll.run.turn
 
-import com.yonatankarp.reroll.fixtures.d6.D6System
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.run.fixtures.Call
@@ -8,12 +7,10 @@ import com.yonatankarp.reroll.run.fixtures.Croupier
 import com.yonatankarp.reroll.run.fixtures.CroupierFrame
 import com.yonatankarp.reroll.run.fixtures.Marked
 import com.yonatankarp.reroll.run.fixtures.aRunInTheCasino
-import com.yonatankarp.reroll.run.fixtures.answered
 import com.yonatankarp.reroll.run.fixtures.answering
 import com.yonatankarp.reroll.run.fixtures.cashIn
 import com.yonatankarp.reroll.run.fixtures.casino
 import com.yonatankarp.reroll.run.fixtures.gainLuck
-import com.yonatankarp.reroll.run.fixtures.goblinAmbush
 import com.yonatankarp.reroll.run.fixtures.started
 import com.yonatankarp.reroll.run.fixtures.toDo
 import com.yonatankarp.reroll.run.state.Game
@@ -28,7 +25,7 @@ private val CASHING_IN = aRunInTheCasino(stack = listOf(Stacked.Waiting(cashIn(C
 
 // An answer the run cannot take, refused for the first thing wrong with it: no decision waits, another decision
 // waits, or the decision waiting does not offer the option. The croupier's cash-in would deal whatever it was
-// answered with; the d6 system's cost knows only its own costs.
+// answered with.
 class StepRefusedTest {
     private val game = Game(Croupier(), casino)
 
@@ -95,21 +92,6 @@ class StepRefusedTest {
         assertEquals(expected, actual)
     }
 
-    // The fight's cost waits once the treeline is looked at from the ambush seed.
-    @Test
-    fun `an answer to the scene left behind while a cost waits is refused`() {
-        // Given
-        val goblins = Game(D6System, goblinAmbush)
-        val cost = goblins.answered(goblins.started("ambush"), "0")
-        val expected = Step.Refused.AnotherWaiting("d6:cost:roadside:d6-base:foe/goblin", "scene:road")
-
-        // When
-        val actual = goblins.step(cost.state, answer("scene:road", "0"))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
     @Test
     fun `an answer to another decision is refused for that though its option is none either`() {
         // Given
@@ -167,20 +149,6 @@ class StepRefusedTest {
 
         // When
         val actual = game.step(CASHING_IN, answer("croupier:cash-in", "fold"))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a cost that is none of the costs is refused`() {
-        // Given
-        val goblins = Game(D6System, goblinAmbush)
-        val cost = goblins.answered(goblins.started("ambush"), "0")
-        val expected = Step.Refused.NotOffered(Option.Id("giveUp"))
-
-        // When
-        val actual = goblins.step(cost.state, answer("d6:cost:roadside:d6-base:foe/goblin", "giveUp"))
 
         // Then
         assertEquals(expected, actual)

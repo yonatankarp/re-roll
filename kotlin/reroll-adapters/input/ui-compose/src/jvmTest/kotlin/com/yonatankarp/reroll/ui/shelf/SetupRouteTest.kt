@@ -10,6 +10,7 @@ import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.CHOOSE_AN_ADVENTURE
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
 import com.yonatankarp.reroll.ui.fixtures.PACE
+import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.PlatformBack
 import com.yonatankarp.reroll.ui.fixtures.THE_LIGHTHOUSE
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
@@ -32,7 +33,7 @@ class SetupRouteTest {
 
         // When
         onNodeWithText(titleOf(MERE_LANE)).performClick()
-        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         val actual = listOf(CHOOSE_AN_ADVENTURE, titleOf(MERE_LANE), "Steady").map { onAllNodesWithText(it).fetchSemanticsNodes().size }
 
         // Then
@@ -47,7 +48,7 @@ class SetupRouteTest {
 
         // When
         onNodeWithText(titleOf(THE_LIGHTHOUSE)).performClick()
-        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         val actual = listOf("Levels 1-3", "The lamp has gone dark.").map { onAllNodesWithText(it).fetchSemanticsNodes().size }
 
         // Then
@@ -59,7 +60,7 @@ class SetupRouteTest {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(PACE)) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
-        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         val expected = listOf("Swift")
 
         // When

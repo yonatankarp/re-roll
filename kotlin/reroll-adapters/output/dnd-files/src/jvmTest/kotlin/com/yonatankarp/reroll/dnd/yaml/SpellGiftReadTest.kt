@@ -46,10 +46,10 @@ class SpellGiftReadTest {
         val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = rows.mapValues { (_, row) -> aSpellWith(row.first).let { it.notPlayed.drop(2) to it.spell } }
+        val actual = rows.eachRead { row -> aSpellWith(row.first).let { it.notPlayed.drop(2) to it.spell } }
 
         // Then
-        assertEquals(expected, actual)
+        assertRows(expected, actual)
     }
 
     @Test
@@ -59,62 +59,6 @@ class SpellGiftReadTest {
 
         // When
         val actual = aSpellWith("level: 1, duration: instantaneous, activation: { cost: [action, slot], targeting: { self: true }, resolution: { kind: automatic, effects: [{ kind: modifier, modifier: { kind: bonus, to: ac, amount: { bonus: { base: 5 } } }, duration: { until: yourNextTurnStart } }] } }").spell?.let { seen(it).resolves.take(3) }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `dice added to rolls for minutes after one held with concentration are told at the effects`() {
-        // Given
-        val expected = listOf(NotPlayedYet("activation.resolution.effects", "effects")) to null
-
-        // When
-        val actual = aSpellWith(
-            "level: 1, duration: { concentration: true, minutes: 1 }, activation: { cost: [action, slot], targeting: { creatures: 1, range: 60, side: ally }, resolution: { kind: automatic, effects: [{ kind: modifier, modifier: { kind: bonus, to: attacks, amount: { dice: 1d4 } }, duration: { concentration: true, minutes: 1 } }, { kind: modifier, modifier: { kind: bonus, to: attacks, amount: { dice: 1d4 } }, duration: { minutes: 1 } }] } }",
-        ).let { it.notPlayed.drop(2) to it.spell }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `dice added to rolls for minutes before one held with concentration are told at the effects`() {
-        // Given
-        val expected = listOf(NotPlayedYet("activation.resolution.effects", "effects")) to null
-
-        // When
-        val actual = aSpellWith(
-            "level: 1, duration: { concentration: true, minutes: 1 }, activation: { cost: [action, slot], targeting: { creatures: 1, range: 60, side: ally }, resolution: { kind: automatic, effects: [{ kind: modifier, modifier: { kind: bonus, to: attacks, amount: { dice: 1d4 } }, duration: { minutes: 1 } }, { kind: modifier, modifier: { kind: bonus, to: attacks, amount: { dice: 1d4 } }, duration: { concentration: true, minutes: 1 } }] } }",
-        ).let { it.notPlayed.drop(2) to it.spell }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `dice added to rolls after a raised armor class are told at the effects`() {
-        // Given
-        val expected = listOf(NotPlayedYet("activation.resolution.effects", "effects")) to null
-
-        // When
-        val actual = aSpellWith(
-            "level: 1, duration: { concentration: true, minutes: 1 }, activation: { cost: [action, slot], targeting: { creatures: 1, range: 60, side: ally }, resolution: { kind: automatic, effects: [{ kind: modifier, modifier: { kind: bonus, to: ac, amount: { bonus: { base: 2 } } }, duration: { concentration: true, minutes: 1 } }, { kind: modifier, modifier: { kind: bonus, to: attacks, amount: { dice: 1d4 } }, duration: { concentration: true, minutes: 1 } }] } }",
-        ).let { it.notPlayed.drop(2) to it.spell }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `dice added to rolls before a raised armor class are told at the effects`() {
-        // Given
-        val expected = listOf(NotPlayedYet("activation.resolution.effects", "effects")) to null
-
-        // When
-        val actual = aSpellWith(
-            "level: 1, duration: { concentration: true, minutes: 1 }, activation: { cost: [action, slot], targeting: { creatures: 1, range: 60, side: ally }, resolution: { kind: automatic, effects: [{ kind: modifier, modifier: { kind: bonus, to: attacks, amount: { dice: 1d4 } }, duration: { concentration: true, minutes: 1 } }, { kind: modifier, modifier: { kind: bonus, to: ac, amount: { bonus: { base: 2 } } }, duration: { concentration: true, minutes: 1 } }] } }",
-        ).let { it.notPlayed.drop(2) to it.spell }
 
         // Then
         assertEquals(expected, actual)

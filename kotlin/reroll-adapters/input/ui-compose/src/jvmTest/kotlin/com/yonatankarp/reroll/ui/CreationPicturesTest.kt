@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
+import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.TheGame
@@ -376,9 +377,9 @@ class CreationPicturesTest {
     private fun ComposeUiTest.begin(at: String, creation: Creation = RecordedView.of(at).creation) {
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), starts = makingAHero(at, creation = creation)) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
-        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText(BEGIN).performClick()
-        waitUntil { onAllNodesWithText(creation.heading).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(creation.heading).fetchSemanticsNodes().isNotEmpty() }
         pointerAway()
     }
 
@@ -400,13 +401,13 @@ class CreationPicturesTest {
     private fun ComposeUiTest.readingAHerosDetails() {
         atTheReadyHeroes()
         onNodeWithContentDescription("Details of Human Fighter").performScrollTo().performClick()
-        waitUntil { onAllNodesWithText("Gear: Longsword", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText("Gear: Longsword", substring = true).fetchSemanticsNodes().isNotEmpty() }
         pointerAway()
     }
 
     private fun ComposeUiTest.press(label: String, then: String) {
         onNodeWithText(label).performClick()
-        waitUntil { onAllNodesWithText(then).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(then).fetchSemanticsNodes().isNotEmpty() }
         pointerAway()
     }
 

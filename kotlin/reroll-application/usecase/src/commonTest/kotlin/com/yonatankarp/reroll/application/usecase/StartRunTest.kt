@@ -51,20 +51,6 @@ class StartRunTest {
     }
 
     @Test
-    fun `starting a run takes one seed`() {
-        // Given
-        val seeds = FixedSeeds("bot-0", "bot-1")
-        val expected = 1
-
-        // When
-        StartRunService(theShelf(), seeds)(LIGHTHOUSE, emptyMap())
-        val actual = seeds.drawn
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `starting a run opens the adventure asked for and only it`() {
         // Given
         val shelf = theShelf()

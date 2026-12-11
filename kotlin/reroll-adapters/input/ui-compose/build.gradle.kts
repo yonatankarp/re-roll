@@ -64,16 +64,18 @@ compose.resources {
     packageOfResClass = "com.yonatankarp.reroll.ui.look.resources"
 }
 
-// The shipped adventures' covers, and two of the road's paintings, which the tests draw as a picture source would read them.
+// The shipped adventures' covers, and four of the old road's paintings, which the tests draw as a picture source would read them.
 val repository: File = rootDir.parentFile
 val covers = listOf("goblin-ambush", "haunted-house").map { "plugins/adventures/$it/assets/cover.webp" } +
-    listOf("road", "safe-road").map { "plugins/adventures/goblin-ambush/assets/$it.webp" }
+    listOf("road", "safe-road", "camp", "fight").map { "plugins/adventures/goblin-ambush/assets/$it.webp" }
 
 tasks.withType<Test> {
     useJUnitPlatform()
     systemProperty("reroll.repository", repository.path)
     inputs.files(covers.map(repository::resolve))
     inputs.dir(repository.resolve("kotlin/testing/dnd-views"))
+    // The screenshots CI compares with, so a changed one reruns the tests instead of taking the build cache's verdict.
+    inputs.dir("src/jvmTest/screenshots").withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 // The Android compile check runs with every check, though Android has no tests of its own.

@@ -42,7 +42,7 @@ private fun DndState.withTheGoblinProneFirst(): DndState = DndState(
 
 class SleepingTest {
     @Test
-    fun `a sleeping goblin saving at the end of its turn wakes`() {
+    fun `a sleeping goblin meeting the dc exactly at the end of its turn wakes`() {
         // Given
         val fight = aSleepingGoblin()
         val expected = listOf(aGoblinSavingAgainstSleep(GOBLIN, 14, 13), WAKING, THE_TURN_PASSES)

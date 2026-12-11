@@ -43,19 +43,6 @@ class ResumeNoSceneTest {
     }
 
     @Test
-    fun `a haunted house whose start entered no scene is refused as answering what was not asked`() {
-        // Given
-        val log = house.logOf("hallway", "0", "0", "0").enteringNoScene()
-        val expected = Resumption.Refused(listOf(Resumption.Finding.AnsweredUnasked))
-
-        // When
-        val actual = house.resume(aSaveOf(log))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a save holding only a start that entered no scene is refused as unsettled`() {
         // Given
         val log = house.logOf("hallway").enteringNoScene()

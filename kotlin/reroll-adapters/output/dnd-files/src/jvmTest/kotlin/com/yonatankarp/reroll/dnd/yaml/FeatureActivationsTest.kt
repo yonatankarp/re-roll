@@ -244,10 +244,10 @@ class FeatureActivationsTest {
         val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = rows.mapValues { (_, row) -> activations(lastingSelf(lasting(1, row.first))).notPlayed.map { it.piece } }
+        val actual = rows.eachRead { row -> activations(lastingSelf(lasting(1, row.first))).notPlayed.map { it.piece } }
 
         // Then
-        assertEquals(expected, actual)
+        assertRows(expected, actual)
     }
 
     @Test
