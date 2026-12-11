@@ -11980,12 +11980,14 @@ old game reads it: the fewest digits that give it back, in full from a millionth
 `100000000000000000000` both read `100000000000000000000`, `-1e20` reads `-100000000000000000000`, `0.000001` reads
 `0.000001`), and past those as digits times a power of ten (`1e-7`, `1e+21`), minus zero as `0`. `PlaysAsTest`'s
 numbers are checked against the old game's `String` of each, and a validator compared about 500,000 numbers. The digits
-are the JVM's own (`Double.toString`), which for 23 of those numbers, all below the smallest normal one (subnormal,
-under about 2.2e-308), gives two digits where one gives the number back: `5e-324` reads `4.9e-324` and `1e-323` reads
-`9.9e-323`, where the old game writes `5e-324` and `1e-323`. No id is written so, so nothing rounds them. The old game wrote undefined, null, an empty name, Infinity, NaN, [object Object], or a list's items joined by
-commas. The kind such
-an entry plays as is read from its id only where the id is text; one that is not text has no kind, so it is told it
-plays as a different kind. That was already so for every such id but a list whose items, joined by commas, read as an
+are the JVM's own (`Double.toString`), which for 8 numbers (16 with their signs), all at or below 1e-322 and so far
+below the smallest normal one, gives two digits where one gives the number back: 5e-324, 1e-323, 5e-323, 6e-323,
+7e-323, 8e-323, 9e-323 and 1e-322 (an exhaustive scan of every subnormal number up to about 1e-317). So `5e-324` reads
+`4.9e-324` and `1e-322` reads `9.9e-323`, where the old game writes `5e-324` and `1e-322` (`PlaysAsTest` pins
+`5e-324`). No shipped id is such a number, so nothing is rounded to fix it. The old game wrote undefined, null, an
+empty name, Infinity, NaN, [object Object], or a list's items joined by commas. The kind such an entry plays as is
+read from its id only where the id is text; one that is not text has no kind, so it is told it plays as a different
+kind. That was already so for every such id but a list whose items, joined by commas, read as an
 id of the right kind, which the old game read and refused at the id (`[a:foe/k]`). Kept as it was: with no slash, the
 kind still runs to the id's last character and leaves it out (`a:foe` is told it plays as a different kind).
 

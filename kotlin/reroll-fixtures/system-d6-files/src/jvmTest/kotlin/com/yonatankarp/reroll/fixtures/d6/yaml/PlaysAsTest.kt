@@ -200,15 +200,16 @@ class PlaysAsTest {
         // Given
         val ids = listOf(
             "", "id: 3, ", "id: 1.5, ", "id: 1e20, ", "id: 100000000000000000000, ", "id: -1e20, ", "id: 1e21, ",
-            "id: 0.000001, ", "id: 0.0000001, ", "id: -0.0, ", "id: .inf, ", "id: -.inf, ", "id: .nan, ", "id: true, ", "id: ~, ", "id: '', ",
-            "id: { a: 1 }, ", "id: [a, ~, 2], ", "id: 'a:foe', ", "id: 'a:fo/', ",
+            "id: 0.000001, ", "id: 0.0000001, ", "id: 5e-324, ", "id: -0.0, ", "id: .inf, ", "id: -.inf, ", "id: .nan, ",
+            "id: true, ", "id: ~, ", "id: '', ", "id: { a: 1 }, ", "id: [a, ~, 2], ", "id: 'a:foe', ", "id: 'a:fo/', ",
         )
         val expected = inAdventure(
             FOES,
             *listOf(
                 "an entry with no id", "3", "1.5", "100000000000000000000", "100000000000000000000",
-                "-100000000000000000000", "1e+21", "0.000001", "1e-7", "0", ".inf", "-.inf", ".nan", "true", "an entry whose id is empty",
-                "an entry whose id is empty", "an entry whose id is a map", "an entry whose id is a list", "a:foe", "a:fo/",
+                "-100000000000000000000", "1e+21", "0.000001", "1e-7", "4.9e-324", "0", ".inf", "-.inf", ".nan", "true",
+                "an entry whose id is empty", "an entry whose id is empty", "an entry whose id is a map",
+                "an entry whose id is a list", "a:foe", "a:fo/",
             ).map { "$it: plays as a different kind" }.toTypedArray(),
         )
 
