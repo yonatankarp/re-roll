@@ -80,7 +80,8 @@ import com.yonatankarp.reroll.ui.sheet.SheetDrawer
  * and the way back to the menu ([onMenu]). The party's sheets open in a drawer, when there are any, by their button or
  * Ctrl+I (⌘I on a Mac), and the journal in another, by its button or Ctrl+J (⌘J), each put away again by its own
  * button or keys and the other's keys opening it in its place; on a tablet or desktop a drawer opens below the title's
- * row, whose buttons stay in view and pressable. While the story goes on the run is saved by Save or Ctrl+S (⌘S on a Mac), what came of it, or of
+ * row, whose buttons stay in view and pressable. Menu, whenever a page is shown, leaves for the menu as the platform's
+ * back does: asked first while the story goes on and is not kept, else at once. While the story goes on the run is saved by Save or Ctrl+S (⌘S on a Mac), what came of it, or of
  * an autosave that failed, said under the title, and started again by Restart, asked first, the question saying
  * whether the run stays in the saves; the questions of leaving and of starting again are asked over the page when the
  * screen has them open. A step of making a hero is drawn in place of the choices, the hero being made on the
@@ -205,7 +206,8 @@ fun Play(
 
 /**
  * The page the story is read on: the adventure's title with the page's buttons beside it, in a row [heading] is laid on,
- * or under it on a phone, wrapping there when they do not fit on one line, what came of the last save, the lines told,
+ * or under it, together, where the title would otherwise break inside a word; on a phone under the page's title,
+ * wrapping there when they do not fit on one line, what came of the last save, the lines told,
  * then, kept in view below them, the refusal of the last answer and the choices, or how the story ended, these coming
  * in as [turning] has them; in place of the choices, a step of making a hero, its presses given to [onPick].
  */
@@ -224,6 +226,8 @@ private fun ColumnScope.Leaf(
     val buttons: @Composable () -> Unit = {
         if (page != null && page.party.isNotEmpty()) BookButton(PARTY, intents::toggleParty, description = "The party's sheets")
         if (page != null) BookButton("Journal", intents::toggleJournal, description = "Journal: the story so far and the leads found")
+        // Leaves as the platform's back does: asked first only when where the story stands would be lost.
+        if (page != null) BookButton("Menu", { if (screen.unkept) intents.leave() else onMenu() }, description = "Leave for the menu")
         if (screen.underWay) {
             BookButton("Save", intents::save, description = "Save the game")
             BookButton("Restart", intents::restart, description = "Start the adventure again")
@@ -238,19 +242,21 @@ private fun ColumnScope.Leaf(
     val title = closing?.title ?: page?.title
     val told = if (closing != null) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier
     when (width) {
-        // At the largest text a phone's four buttons wrap rather than break their words.
+        // At the largest text a phone's five buttons wrap rather than break their words.
         WidthClass.Phone -> {
             Display(title ?: screen.adventure.title, phone, told)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalArrangement = Arrangement.spacedBy(Sizes.near)) { buttons() }
         }
         WidthClass.Tablet, WidthClass.Desktop -> {
-            Row(
+            // The buttons go under the running head together when the head would otherwise break inside a word.
+            FlowRow(
                 Modifier.fillMaxWidth().then(heading),
-                horizontalArrangement = Arrangement.spacedBy(Sizes.near),
-                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Sizes.near, Alignment.End),
+                verticalArrangement = Arrangement.spacedBy(Sizes.near),
+                itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 RunningHead(screen.adventure.title, Modifier.weight(1f))
-                buttons()
+                Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near)) { buttons() }
             }
             title?.let {
                 Column {

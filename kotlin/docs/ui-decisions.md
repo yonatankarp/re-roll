@@ -442,7 +442,7 @@ Today both are full-height drawers over the page (`11`, `12`) that dim the story
 **Mobile:** rules B out on phones and gives A its phone form, the sheet from below. Recommendation unchanged.
 
 **As built (U4, and its fix round, the coordinator, 2026-12-08).** On a desktop or tablet a drawer opens at the right
-below the game screen's heading row, over the page and undimmed, so Party, Journal, Save and Restart stay in view and
+below the game screen's heading row, over the page and undimmed, so Party, Journal, Menu (since C1), Save and Restart stay in view and
 pressable while it is open: each drawer's own button puts it away, the other's opens in its place, Save saves with it
 open and Restart asks in its place. Its title, Close and tabs stay in place and only what is below them scrolls. On a
 phone the sheet from below opens at its full height, not half, and its button does not toggle it (the sheet's scrim

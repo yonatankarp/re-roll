@@ -1197,7 +1197,12 @@ scroll in the rest. On a tablet or a phone it is one page with the painting acro
   words joined by " · ". No button when the party is empty, as for d6.
 - **Back**: the platform's back (a gesture, Back, Esc on desktop) asks first while the story goes on, since a run
   is not kept until U3 ("Leave this adventure? It isn't saved, so it can't be taken up again."); once it has ended,
-  back goes straight to the shelf.
+  back goes straight to the shelf. Since gap C1 the page's **Menu** button does the same, so a mouse or touch player
+  has a way out too: it asks the same question while the story goes on and is not kept (since U3, before the first
+  answer is autosaved), and goes straight to the shelf otherwise, after an answer or an ending. It shows whenever a
+  page is shown, after Journal (`PlayRouteTest`, the `menu …` tests). On a desktop or tablet the page's buttons go
+  under the running head, together and to the right, when the head would otherwise break inside a word, as at 1280 by
+  800 with all five.
 - **Text size by keyboard** (decision 8): Ctrl, or ⌘, with `=` or `+`, `-` and `0`, in the frame, so it works on
   every screen once something in the window has the keyboard's focus.
 - **An adventure that cannot be played** says so in plain words, with Back to the menu.
@@ -1524,7 +1529,7 @@ Built on `claude/kotlin-rewrite` in two parts: U4a, the engine's `story` and `le
   the game screen's state (`PlayScreen.Open.Journal`, the tab in `PlayScreen.tab`), in place of the party's drawer when
   that is open, and the Party button opens the party's drawer in its place; it does not open over a question, and
   while it is open no number key or press picks a choice behind it. On a desktop or tablet it is the right-hand drawer,
-  opened below the game screen's heading row, so Party, Journal, Save and Restart stay in view and pressable while it
+  opened below the game screen's heading row, so Party, Journal, Menu (since C1), Save and Restart stay in view and pressable while it
   is open (each drawer's own button puts it away, Save saves with the drawer left open, Restart asks in its place); on
   a phone the sheet from below, opened at its full height. In both the title, Close and the tabs stay in place and only
   the story or the leads scroll below them (`Drawer`'s fixed `head`), as the old journal's head and body were apart.
@@ -1559,7 +1564,7 @@ Deliberate differences, with their reasons:
   opens nothing over the screen and the game does not wait on it.
 - **The Journal button toggles**; the old one only opened. Focus moves into the journal when it opens and back with
   the platform's own handling when it closes; the party's and About drawers are unchanged.
-- **On a phone the game screen's four buttons wrap** at the largest text sizes (a `FlowRow`), against section 3's "no
+- **On a phone the game screen's four buttons (five since C1's Menu) wrap** at the largest text sizes (a `FlowRow`), against section 3's "no
   wrapping row": in a plain row, "Restart" broke inside the word.
 - **A save that could not be deleted says "<label> couldn't be deleted."**, with what the store said under Details.
   The old game said "That didn't work. Try again; Details says what went wrong." for any action that failed; naming
@@ -2936,7 +2941,8 @@ R slice touches them.
 
 R1 builds option A's tokens, theme and shared parts, and draws the shelf, the game page and the ending with them.
 Every intent, accessible name, Tab stop and keyboard path stays as it was; the bar keeps A−, A+, Sound and About (R3
-moves them), and the page keeps Party, Journal, Save and Restart beside its running head.
+moves them), and the page keeps Party, Journal, Save and Restart beside its running head (and Menu after Journal since
+gap C1).
 
 - **Tokens** (`look`). `Scheme` holds ART-DIRECTION §2.1 and §2.2 exactly, by day and by night: the page and its lit
   centre, its deep edge and the gutter, panel, vellum and band, ink, muted and label, the accent and the fill with its

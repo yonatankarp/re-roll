@@ -35,6 +35,9 @@ interface PlayIntents : CreationIntents {
     /** Starts the adventure again, as asked, with the same settings from a new seed. */
     fun startAgain()
 
+    /** Asks whether to leave the adventure for the menu, by the platform's back or the Menu button. */
+    fun leave()
+
     /** Puts away whatever is open over the page, taking nothing. */
     fun close()
 

@@ -19,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.unit.dp
@@ -114,7 +115,7 @@ class PlayMomentsTest {
         val expected = listOf(Option.Id("buy:srd52:item/shield"))
 
         // When
-        onNodeWithContentDescription("Buy Shield for 10 gp").performClick()
+        onNodeWithContentDescription("Buy Shield for 10 gp").performScrollTo().performClick()
         val actual = given
 
         // Then

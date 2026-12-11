@@ -20,8 +20,8 @@ import kotlin.time.Clock
  * A run of [adventure], begun as [opening] says, as the frame shows it: its holder over [cases], heard through
  * [accompanist] where the game is heard, the player's saves
  * named by the time [clock] says, its work done on [worker], drawn at the frame's width class, sending up the way back to the menu ([onMenu]).
- * The platform's back (a gesture, the Back button, Esc on desktop) asks first while the story goes on and where it
- * stands is not kept in a save: Keep playing is the answer to prefer. The window's title names the adventure and the
+ * The platform's back (a gesture, the Back button, Esc on desktop), like the page's Menu button, asks first while the
+ * story goes on and where it stands is not kept in a save: Keep playing is the answer to prefer. The window's title names the adventure and the
  * scene the story stands in ([onTitle]), and names none again once the run is left. Whether leaving now would lose
  * where the story stands, while it goes on and is not kept, is sent up too ([onUnkept]), and false once it is left; and
  * the player's sheet, the party's first, for the top bar's figures ([onPlayer]), and none once the run is left.
@@ -47,7 +47,7 @@ fun PlayRoute(
         onTitle(title)
         onDispose { onTitle(null) }
     }
-    val unkept = screen.underWay && !screen.kept
+    val unkept = screen.unkept
     DisposableEffect(unkept) {
         onUnkept(unkept)
         onDispose { onUnkept(false) }

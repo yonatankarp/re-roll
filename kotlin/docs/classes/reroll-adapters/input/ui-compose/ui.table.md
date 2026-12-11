@@ -78,6 +78,7 @@ classDiagram
         +close()* Unit
         +endHere()* Unit
         +giveAnswer(answer: Sheet.Answer)* Unit
+        +leave()* Unit
         +playAgain()* Unit
         +restart()* Unit
         +save()* Unit
@@ -106,6 +107,7 @@ classDiagram
         +sheet: ActorId?
         +tab: PlayScreen.JournalTab
         +underWay: Boolean
+        +unkept: Boolean
         +wares: ShopTab
     }
     class `PlayScreen.JournalTab` {
