@@ -1,7 +1,6 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import kotlin.test.Test
-import kotlin.test.assertEquals
 
 // Whether a shipped spell's activation does something, whether the rules cast it or not.
 class SpellActsTest {
@@ -21,9 +20,9 @@ class SpellActsTest {
         val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = rows.mapValues { (_, row) -> acts(row.first) }
+        val actual = rows.eachRead { row -> acts(row.first) }
 
         // Then
-        assertEquals(expected, actual)
+        assertRows(expected, actual)
     }
 }

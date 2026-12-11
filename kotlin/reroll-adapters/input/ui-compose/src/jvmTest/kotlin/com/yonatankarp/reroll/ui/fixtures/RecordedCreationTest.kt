@@ -33,6 +33,18 @@ class RecordedCreationTest {
     }
 
     @Test
+    fun `the ways in read the question asked behind one`() {
+        // Given
+        val expected = "How do you like to play?"
+
+        // When
+        val actual = RecordedView.of("creation-ways-in").creation.doors[1].question?.prompt
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the abilities read each score with the answers that lower and raise it and none past the ends`() {
         // Given
         val expected = Creation.Steppers(

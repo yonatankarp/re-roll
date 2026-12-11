@@ -2,7 +2,6 @@ package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
 import kotlin.test.Test
-import kotlin.test.assertEquals
 
 // A cantrip rider plays its damage bonus and its range for each level of a class, as Agonizing Blast and Eldritch Spear
 // add them; a rider on a hit, as Repelling Blast's push, a class's list and a flat range are told, and the rider then
@@ -24,10 +23,10 @@ class CantripRiderReadTest {
         val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = rows.mapValues { (_, row) -> aRider(row.first) }
+        val actual = rows.eachRead { row -> aRider(row.first) }
 
         // Then
-        assertEquals(expected, actual)
+        assertRows(expected, actual)
     }
 
     @Test
@@ -41,9 +40,9 @@ class CantripRiderReadTest {
         val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = rows.mapValues { (_, row) -> aRider(row.first) }
+        val actual = rows.eachRead { row -> aRider(row.first) }
 
         // Then
-        assertEquals(expected, actual)
+        assertRows(expected, actual)
     }
 }

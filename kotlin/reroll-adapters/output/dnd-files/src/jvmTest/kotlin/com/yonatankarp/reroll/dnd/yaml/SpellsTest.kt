@@ -16,7 +16,6 @@ import com.yonatankarp.reroll.dnd.spellcasting.SHIELD
 import com.yonatankarp.reroll.dnd.spellcasting.SHIELD_OF_FAITH
 import com.yonatankarp.reroll.dnd.spellcasting.SLEEP
 import kotlin.test.Test
-import kotlin.test.assertEquals
 
 // Each shipped spell the rules are tested with is read to the spell they test, compared through what it does.
 class SpellsTest {
@@ -43,9 +42,9 @@ class SpellsTest {
         val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = rows.mapValues { (_, row) -> seen(shipped<SpellEntry>(row.first)) }
+        val actual = rows.eachRead { row -> seen(shipped<SpellEntry>(row.first)) }
 
         // Then
-        assertEquals(expected, actual)
+        assertRows(expected, actual)
     }
 }
