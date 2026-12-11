@@ -51,7 +51,7 @@ private fun Happened<*, *, *, *, *>.entersScene(): Boolean = when (this) {
         is StoryEvent.SceneEntered -> true
         is StoryEvent.FlagSet, is StoryEvent.ClockAdvanced, is StoryEvent.AttitudeAdjusted,
         is StoryEvent.ResourceAdjusted, is StoryEvent.SecretRevealed, is StoryEvent.ClueRevealed,
-        is StoryEvent.BeatFired, is StoryEvent.CheckResolved, is StoryEvent.AdventureEnded,
+        is StoryEvent.BeatFired, is StoryEvent.CheckResolved, is StoryEvent.AdventureEnded, is StoryEvent.RestTaken,
         -> false
     }
     is Happened.OfRun, is Happened.OfSystem -> false

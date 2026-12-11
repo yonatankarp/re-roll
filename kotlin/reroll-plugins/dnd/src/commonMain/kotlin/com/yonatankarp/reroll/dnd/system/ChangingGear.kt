@@ -9,11 +9,17 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Next
+import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.kernel.system.SceneAction
 import com.yonatankarp.reroll.kernel.system.SystemResult
 
 // Changing gear: after a find, only putting on what was just found, so the moment stays short; at rest, putting on
-// and taking off anything carried.
+// and taking off anything carried, and attuning to a magic item or ending that; between a scene's choices, the same
+// from the sheet, and drinking a potion.
+
+/** How many magic items a character can be attuned to at once. */
+const val ATTUNEMENT_LIMIT = 3
 
 /** What the player's character is asked at [step]: what was found, or its gear at rest, and what it can change. */
 internal fun gearStep(step: DndFrame.ChoosingGear, state: DndState, rulebook: Rulebook): Decision<DndFrame, DndResume> {
@@ -29,34 +35,46 @@ internal fun gearStep(step: DndFrame.ChoosingGear, state: DndState, rulebook: Ru
         }
         is DndFrame.GearAtRest -> {
             val choice = GearChoice(step, player.changes(rulebook, found = null))
-            Decision("dnd5.5e:gear:$carried:${step.step}", player.id, "Change your gear.", choice.options, choice)
+            val prompt = "Change your gear. You are attuned to ${player.attuned.size} of $ATTUNEMENT_LIMIT items."
+            Decision("dnd5.5e:gear:$carried:${step.step}", player.id, prompt, choice.options, choice)
         }
     }
 }
 
-/** The player's character puts on [equip]'s item, then chooses again. */
-internal fun equipped(
-    equip: DndFrame.Equip,
+/** The player's character makes [change] to its gear, then chooses again after [step]. */
+internal fun changedGear(
+    change: GearChoice.Change,
+    step: DndFrame.ChoosingGear,
     state: DndState,
     rulebook: Rulebook,
-): SystemResult<DndEvent, DndFrame, DndResume> {
-    val player = state.actors.getValue(ActorId.PLAYER)
-    val changed = DndEvent.GearChanged(player.id, player.stowedAfterEquipping(equip.item, rulebook))
-    return SystemResult(events = listOf(Occurrence.Own(changed)), next = listOf(Next.Run(again(equip.step))))
+): SystemResult<DndEvent, DndFrame, DndResume> = SystemResult(
+    events = listOf(Occurrence.Own(state.actors.getValue(ActorId.PLAYER).changed(change, rulebook))),
+    next = listOf(Next.Run(again(step))),
+)
+
+/** The player's character makes [change] to its gear, and nothing follows. */
+internal fun changedGear(change: GearChoice.Change, state: DndState, rulebook: Rulebook): SystemResult<DndEvent, DndFrame, DndResume> =
+    SystemResult(events = listOf(Occurrence.Own(state.actors.getValue(ActorId.PLAYER).changed(change, rulebook))))
+
+/**
+ * What this creature's gear is once [change] is made: putting on armour or a shield stows whatever of it was worn,
+ * stowing puts the item in the pack, and attuning adds the item to those it is attuned to, last.
+ */
+private fun Actor.changed(change: GearChoice.Change, rulebook: Rulebook): DndEvent.GearChanged = when (change) {
+    is GearChoice.Change.Equip -> DndEvent.GearChanged(id, stowedAfterEquipping(change.item, rulebook), attuned)
+    is GearChoice.Change.Stow -> DndEvent.GearChanged(id, inventory.stowed + change.item, attuned)
+    is GearChoice.Change.Attune -> DndEvent.GearChanged(id, inventory.stowed, attuned + change.item)
+    is GearChoice.Change.Unattune -> DndEvent.GearChanged(id, inventory.stowed, attuned - change.item)
 }
 
-/** The player's character puts [stow]'s item in its pack, then chooses again. */
-internal fun stowed(stow: DndFrame.Stow, state: DndState): SystemResult<DndEvent, DndFrame, DndResume> {
-    val player = state.actors.getValue(ActorId.PLAYER)
-    val changed = DndEvent.GearChanged(player.id, player.inventory.stowed + stow.item)
-    return SystemResult(events = listOf(Occurrence.Own(changed)), next = listOf(Next.Run(again(stow.step))))
-}
-
-/** Whether the player's character has anything to put on: changing gear at rest is offered only then. */
-internal fun Actor.hasGearToPutOn(rulebook: Rulebook): Boolean =
+/**
+ * Whether the player's character has anything worth changing at rest: anything to put on, or to attune to or end
+ * attunement to. Gear it has at hand, which could only be stowed, is not worth asking about.
+ */
+internal fun Actor.hasGearToChange(rulebook: Rulebook): Boolean =
     changes(rulebook, found = null).any { change ->
         when (change) {
-            is GearChoice.Change.Equip -> true
+            is GearChoice.Change.Equip, is GearChoice.Change.Attune, is GearChoice.Change.Unattune -> true
             is GearChoice.Change.Stow -> false
         }
     }
@@ -65,7 +83,8 @@ internal fun Actor.hasGearToPutOn(rulebook: Rulebook): Boolean =
  * What this creature can change of its gear, item by item in the order it first came by each, once each: putting on
  * what is in its pack and it can use, any weapon, and armour or a shield it is trained with, but not a second suit of
  * the armour or a second of the shield it already has on, which would only change places with it; then, at rest,
- * putting what it has at hand in the pack. After a find, only what was [found] is offered, and only to be put on.
+ * putting what it has at hand in the pack, and attuning to a magic item that needs it while it is attuned to fewer
+ * than three, or ending its attunement to one. After a find, only what was [found] is offered, and only to be put on.
  */
 fun Actor.changes(rulebook: Rulebook, found: List<ContentId>?): List<GearChoice.Change> {
     val training = build?.armorTraining
@@ -84,8 +103,32 @@ fun Actor.changes(rulebook: Rulebook, found: List<ContentId>?): List<GearChoice.
         val equip = if (item in inventory.stowed && wearable) listOf(GearChoice.Change.Equip(item, name)) else emptyList()
         val worn = (weapon || armor != null || shield) && item in atHand
         val stow = if (found == null && worn) listOf(GearChoice.Change.Stow(item, name)) else emptyList()
-        equip + stow
+        val attunement = when {
+            found != null || rulebook.item(item)?.attunement != true -> emptyList()
+            item in attuned -> listOf(GearChoice.Change.Unattune(item, name))
+            attuned.size < ATTUNEMENT_LIMIT -> listOf(GearChoice.Change.Attune(item, name))
+            else -> emptyList()
+        }
+        equip + stow + attunement
     }
+}
+
+/**
+ * What the player may change of its gear between a scene's choices, outside a fight, as from its sheet: one change for
+ * each item, as the sheet's row has one button, putting on before taking off, attuning only where the scene leaves time
+ * to rest; then drinking each potion that heals it carries, while it is hurt. None before it has a character.
+ */
+internal fun sceneGearActions(state: DndState, rulebook: Rulebook): List<SceneAction<DndEffect>> {
+    val player = state.actors[ActorId.PLAYER]
+    if (state.combat != null || player?.build == null) return emptyList()
+    val rows = mutableSetOf<ContentId>()
+    val changes = player.changes(rulebook, found = null).filter { rows.add(it.item) }
+        .map { SceneAction(it.option, DndEffect.ChangeGear(it), needsRest = it.takesARest) }
+    val hurt = player.hp < player.maxHp(rulebook)
+    val drinks = player.inventory.items.distinct().filter { hurt && rulebook.item(it)?.healing != null }.map { potion ->
+        SceneAction(Option(Option.Id("drink:$potion"), "Drink ${rulebook.itemNamed(potion).name}"), DndEffect.Drink(potion))
+    }
+    return changes + drinks
 }
 
 /** The pack once [item] is taken out of it and put on: putting on armour or a shield stows whatever of it was worn. */

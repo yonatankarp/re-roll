@@ -133,11 +133,14 @@ classDiagram
     class `ResourceId` {
         <<value>>
     }
-    class `Rules`~in E : SystemEffect, in P : SystemPredicate, in C : Check, in N : Encounter, out X : Any~ {
+    class `Rules`~E : SystemEffect, in P : SystemPredicate, in C : Check, in N : Encounter, out X : Any~ {
         <<interface>>
         +apply(effect: E)* X
+        +entered() X?
         +holds(predicate: P)* Boolean
         +resolve(check: C, dice: Dice)* Rules.Resolved#lt;X#gt;
+        +rests() List#lt;RestOption#lt;E#gt;#gt;
+        +sceneActions() List#lt;SceneAction#lt;E#gt;#gt;
         +start(encounter: N, options: Encounter.Options)* X
     }
     class `Rules.Resolved`~out X : Any~ {
@@ -149,6 +152,7 @@ classDiagram
         +choices: List#lt;Choice#lt;E, P, C#gt;#gt;
         +id: Scene.Id
         +isEnding: Boolean
+        +rest: Boolean
         +text(story: Story, rules: Rules#lt;*, P, *, *, *#gt;) String
         ~textVariants: List#lt;Scene.TextVariant#lt;P#gt;#gt;
     }

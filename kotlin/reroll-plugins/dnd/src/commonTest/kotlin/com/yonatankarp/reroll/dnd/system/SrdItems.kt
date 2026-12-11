@@ -10,8 +10,8 @@ import com.yonatankarp.reroll.dnd.treasure.Coins
 
 /**
  * The items the pregens carry and the shipped shop, treasure and loot name, by their ids, as
- * plugins/rules/srd52/equipment lists them, and [catalogue], each one's name, its cost in copper and the potion's
- * healing.
+ * plugins/rules/srd52/equipment lists them, and [catalogue], each one's name, its cost in copper, the potion's
+ * healing, and the ring's attunement and bonuses.
  */
 object SrdItems {
     val longsword = srdItem("longsword")
@@ -48,7 +48,10 @@ object SrdItems {
         leatherArmor to Item("Leather Armor", Coins.of(1000), null),
         thievesTools to Item("Thieves' Tools", Coins.of(2500), null),
         potionOfHealing to Item("Potion of Healing", Coins.of(5000), potionHealing),
-        ringOfProtection to Item("Ring of Protection", null, null),
+        ringOfProtection to Item(
+            "Ring of Protection", null, null, attunement = true,
+            bonuses = listOf(Item.Bonus(Item.Bonus.To.ArmorClass, 1), Item.Bonus(Item.Bonus.To.SavingThrows, 1)),
+        ),
         scrollOfMagicMissile to Item("Spell Scroll (Magic Missile)", null, null),
         greatsword to Item("Greatsword", Coins.of(5000), null),
         greataxe to Item("Greataxe", Coins.of(3000), null),

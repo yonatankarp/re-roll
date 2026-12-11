@@ -13,7 +13,7 @@ private val AMBIENCES = Ambience.entries.associateBy { it.name.lowercase() }
 /**
  * A scene as a story file writes it, its [title], the picture it shows ([art]), if any, which must be one of the
  * plugin's own, and the sound it names ([ambience]), if it names one; all are shown beside the story. Whether the party
- * may rest there is checked and not kept: no part of a run reads it.
+ * may rest there ([rest]) is the story's: it offers the rule system's rests only where it may.
  */
 internal class SceneDraft(
     val id: Scene.Id,
@@ -23,6 +23,7 @@ internal class SceneDraft(
     val text: String,
     val textVariants: List<Pair<ConditionDraft, String>>,
     val choices: List<ChoiceDraft>,
+    val rest: Boolean,
 ) {
     companion object {
         // A picture of the plugin's own, inside its assets/.
@@ -51,12 +52,12 @@ internal class SceneDraft(
             val textVariants = defaulted("textVariants", emptyList(), Read.list(item = textVariant))
             val art = optional("art", art)
             val ambience = optional("ambience", Read.word(AMBIENCES.keys.toList()))
-            defaulted("rest", true, Read.truth)
+            val rest = defaulted("rest", true, Read.truth)
             val choices = defaulted("choices", emptyList(), Read.list(item = ChoiceDraft.choice))
             done {
                 SceneDraft(
                     Scene.Id(id.read), title.read, art.read, ambience.read?.let(AMBIENCES::getValue), text.read,
-                    textVariants.read, choices.read,
+                    textVariants.read, choices.read, rest.read,
                 )
             }
         }

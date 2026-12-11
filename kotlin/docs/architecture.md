@@ -21,6 +21,7 @@ the same commit (`kotlin/CLAUDE.md`, "How a slice is done").
 [s143]: engine-slices.md#143-the-slices
 [s144]: engine-slices.md#144-where-each-owed-note-went
 [s145]: engine-slices.md#145-later-after-milestone-a-one-line-each
+[s53]: engine-slices.md#53-s10-rests-scene-actions-and-sceneentered-in-detail
 [s147]: engine-slices.md#147-open-questions-for-the-owner
 [p16]: engine-slices.md#16-runstate-the-game-its-state-its-events-the-fold
 [p17]: engine-slices.md#17-runstart-the-opening-of-a-run
@@ -1787,7 +1788,10 @@ classDiagram
         +holds(predicate: Predicate, state: State)* Boolean
         +nextDecision(state: State) Decision#lt;OwnFrame, OwnResume#gt;?
         +resolveCheck(asked: AnyCheck, state: State, dice: Dice) CheckResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
+        +rests(state: State) List#lt;RestOption#lt;Effect#gt;#gt;
         +runFrame(frame: OwnFrame, state: State, dice: Dice)* SystemResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
+        +sceneActions(state: State) List#lt;SceneAction#lt;Effect#gt;#gt;
+        +sceneEntered(state: State) List#lt;OwnEvent#gt;
         +startEncounter(encounter: AnyEncounter, options: Encounter.Options, state: State, dice: Dice)* SystemResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
         +tactical(decision: Decision#lt;OwnFrame, OwnResume#gt;, state: State, dice: Dice) Option.Id?
     }
@@ -1924,11 +1928,14 @@ classDiagram
 <!-- generated: story frames -->
 ```mermaid
 classDiagram
-    class `Rules`~in E : SystemEffect, in P : SystemPredicate, in C : Check, in N : Encounter, out X : Any~ {
+    class `Rules`~E : SystemEffect, in P : SystemPredicate, in C : Check, in N : Encounter, out X : Any~ {
         <<interface>>
         +apply(effect: E)* X
+        +entered() X?
         +holds(predicate: P)* Boolean
         +resolve(check: C, dice: Dice)* Rules.Resolved#lt;X#gt;
+        +rests() List#lt;RestOption#lt;E#gt;#gt;
+        +sceneActions() List#lt;SceneAction#lt;E#gt;#gt;
         +start(encounter: N, options: Encounter.Options)* X
     }
     class `Rules.Resolved`~out X : Any~ {
@@ -1939,7 +1946,9 @@ classDiagram
         <<sealed interface>>
     }
     class `StoryDecision.Asked` {
+        +actions: Set#lt;Option.Id#gt;
         +decision: Decision#lt;StoryFrame.ResolveChoice, Resume#lt;StoryFrame.ResolveChoice#gt;#gt;
+        +rests: Set#lt;Option.Id#gt;
     }
     class `StoryDecision.Asked.OnOffer` {
         <<data>>
@@ -1981,6 +1990,7 @@ classDiagram
     }
     class `StoryResult`~out E : SystemEffect, out X : Any~ {
         +events: List#lt;StoryEvent#gt;
+        +follows: X?
         +frames: List#lt;StoryFrame#lt;E#gt;#gt;
         +made: X?
     }
@@ -2086,6 +2096,7 @@ classDiagram
         +choices: List#lt;Choice#lt;E, P, C#gt;#gt;
         +id: Scene.Id
         +isEnding: Boolean
+        +rest: Boolean
         +text(story: Story, rules: Rules#lt;*, P, *, *, *#gt;) String
         ~textVariants: List#lt;Scene.TextVariant#lt;P#gt;#gt;
     }
@@ -2202,7 +2213,9 @@ classDiagram
     }
     class `Pending.OfStory` {
         <<data>>
+        +actions: Set#lt;Option.Id#gt;
         +decision: Decision#lt;StoryFrame.ResolveChoice, Resume#lt;StoryFrame.ResolveChoice#gt;#gt;
+        +rests: Set#lt;Option.Id#gt;
     }
     class `Pending.OfSystem`~out F : SystemFrame, out R : Resume#lt;F#gt;~ {
         <<data>>
@@ -2676,6 +2689,7 @@ classDiagram
     }
     class `Session` {
         <<interface>>
+        +actions: Set#lt;Option.Id#gt;
         +adventure: PluginId
         +ambience: Ambience
         +answer(option: Option.Id)* Answered
@@ -2694,6 +2708,7 @@ classDiagram
         +playerDied: Boolean
         +reading: SoundPath?
         +replayed()* Replayed
+        +rests: List#lt;ChoiceGroup.Choice#gt;
         +rolls: List#lt;List#lt;Roll#gt;#gt;
         +saved()* SavedText
         +scene: String?
@@ -2843,6 +2858,7 @@ classDiagram
     `SaveStore.Listed.Unreadable` --> `SaveName` : name
     `SaveStore.Listed` --> `SaveName` : name
     `SaveStore.Read.Found` --> `SavedText` : text
+    `Session` --> `ChoiceGroup.Choice` : rests
     `Session` --> `ChoiceGroup` : choices
     `Session` --> `Line` : lines, story
     `Session` --> `Sheet` : party
@@ -3232,6 +3248,7 @@ classDiagram
     }
     class `Session` {
         <<interface>>
+        +actions: Set#lt;Option.Id#gt;
         +adventure: PluginId
         +ambience: Ambience
         +answer(option: Option.Id)* Answered
@@ -3250,6 +3267,7 @@ classDiagram
         +playerDied: Boolean
         +reading: SoundPath?
         +replayed()* Replayed
+        +rests: List#lt;ChoiceGroup.Choice#gt;
         +rolls: List#lt;List#lt;Roll#gt;#gt;
         +saved()* SavedText
         +scene: String?
@@ -3418,6 +3436,7 @@ classDiagram
     }
     class `Session` {
         <<interface>>
+        +actions: Set#lt;Option.Id#gt;
         +adventure: PluginId
         +ambience: Ambience
         +answer(option: Option.Id)* Answered
@@ -3436,6 +3455,7 @@ classDiagram
         +playerDied: Boolean
         +reading: SoundPath?
         +replayed()* Replayed
+        +rests: List#lt;ChoiceGroup.Choice#gt;
         +rolls: List#lt;List#lt;Roll#gt;#gt;
         +saved()* SavedText
         +scene: String?
@@ -3713,9 +3733,10 @@ What the steps rest on:
   ([23][p23]); opening a run from content folders, `YamlContentSource` ([26][p26], 26b); the JSON format and the file
   store, `JsonSaveFormat` with a system's `SystemRecords` (`SystemJson` before [32][p32]) and `FileSaveStore` ([28][p28]); the random bot, `RandomBot`,
   which answers with an option its own dice draw and compares `ReplayRun`'s session with its own ([30][p30]).
-- **Later, and not in this picture:** asking in the middle of a step (S11), and the system's `sceneEntered` hook,
-  whose events come after the story's own on entering a scene, the reverse of `made` coming first (S10; [14.4][s144],
-  [Later][s145]).
+- **Built since this picture (S10, [section 53][s53]):** the rule system's rests and scene actions offered between a
+  scene's choices (`RestOption`, `SceneAction`), and its `sceneEntered` hook, whose events `settle` records after the
+  story's own on entering a scene (`StoryResult.follows`), the reverse of `made` coming first.
+- **Later, and not in this picture:** asking in the middle of a step (S11) ([Later][s145]).
 
 ## 7. Ownership and parallel work
 

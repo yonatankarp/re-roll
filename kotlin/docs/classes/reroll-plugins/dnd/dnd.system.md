@@ -66,6 +66,11 @@ classDiagram
         +amount: Int
         +references: List#lt;ContentId#gt;
     }
+    class `DndEffect.ChangeGear` {
+        <<data>>
+        +change: GearChoice.Change
+        +references: List#lt;ContentId#gt;
+    }
     class `DndEffect.Drink` {
         <<data>>
         +potion: ContentId
@@ -148,6 +153,11 @@ classDiagram
         +slot: Spell.Level?
         +target: ActorId
         +withoutModifier: Boolean
+    }
+    class `DndFrame.Attune` {
+        <<data>>
+        +item: ContentId
+        +step: DndFrame.ChoosingGear
     }
     class `DndFrame.BuildStep` {
         +actor: ActorId
@@ -353,6 +363,11 @@ classDiagram
         +actor: ActorId
         +source: ActiveEffect.Source
     }
+    class `DndFrame.Unattune` {
+        <<data>>
+        +item: ContentId
+        +step: DndFrame.ChoosingGear
+    }
     class `DndFrame.UseFeatureOn` {
         +activation: Int
         +actor: ActorId
@@ -382,7 +397,9 @@ classDiagram
         +holds(predicate: DndPredicate, state: DndState) Boolean
         ~isTactical(decision: Decision#lt;DndFrame, DndResume#gt;) Boolean
         +nextDecision(state: DndState) Decision#lt;DndFrame, DndResume#gt;?
+        +rests(state: DndState) List#lt;RestOption#lt;DndEffect#gt;#gt;
         +runFrame(frame: DndFrame, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
+        +sceneActions(state: DndState) List#lt;SceneAction#lt;DndEffect#gt;#gt;
         +startEncounter(encounter: DndEncounter, options: Encounter.Options, state: DndState, dice: Dice) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
         +tactical(decision: Decision#lt;DndFrame, DndResume#gt;, state: DndState, dice: Dice) Option.Id?
     }
@@ -409,18 +426,35 @@ classDiagram
         +item: ContentId
         +name: String
         +option: Option
+        +takesARest: Boolean
+    }
+    class `GearChoice.Change.Attune` {
+        <<data>>
+        +item: ContentId
+        +name: String
+        +option: Option
+        +takesARest: Boolean
     }
     class `GearChoice.Change.Equip` {
         <<data>>
         +item: ContentId
         +name: String
         +option: Option
+        +takesARest: Boolean
     }
     class `GearChoice.Change.Stow` {
         <<data>>
         +item: ContentId
         +name: String
         +option: Option
+        +takesARest: Boolean
+    }
+    class `GearChoice.Change.Unattune` {
+        <<data>>
+        +item: ContentId
+        +name: String
+        +option: Option
+        +takesARest: Boolean
     }
     class `InitiativeSwap` {
         +actor: ActorId
@@ -990,6 +1024,7 @@ classDiagram
         +taken: Int
     }
     `DndEffect` <|.. `DndEffect.AwardXp`
+    `DndEffect` <|.. `DndEffect.ChangeGear`
     `DndEffect` <|.. `DndEffect.Drink`
     `DndEffect` <|.. `DndEffect.GrantInspiration`
     `DndEffect` <|.. `DndEffect.LevelUp`
@@ -1009,6 +1044,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.ApplyHit`
     `DndFrame` <|.. `DndFrame.ApplyMiss`
     `DndFrame` <|.. `DndFrame.AttackRoll`
+    `DndFrame` <|.. `DndFrame.Attune`
     `DndFrame` <|.. `DndFrame.BuildStep`
     `DndFrame` <|.. `DndFrame.Buy`
     `DndFrame` <|.. `DndFrame.CarryOn`
@@ -1049,6 +1085,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.TakeAction`
     `DndFrame` <|.. `DndFrame.ThrowWeapon`
     `DndFrame` <|.. `DndFrame.TurnEndDamage`
+    `DndFrame` <|.. `DndFrame.Unattune`
     `DndFrame` <|.. `DndFrame.UseFeatureOn`
     `DndPredicate` <|.. `DndPredicate.HasGold`
     `DndPredicate` <|.. `DndPredicate.HasInspiration`
@@ -1065,8 +1102,10 @@ classDiagram
     `DndResume` <|.. `ShortRestChoice`
     `DndResume` <|.. `TurnOf`
     `GameSystem` <|-- `DndSystem` : GameSystem#lt;DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume#gt;
+    `GearChoice.Change` <|.. `GearChoice.Change.Attune`
     `GearChoice.Change` <|.. `GearChoice.Change.Equip`
     `GearChoice.Change` <|.. `GearChoice.Change.Stow`
+    `GearChoice.Change` <|.. `GearChoice.Change.Unattune`
     `PickTargets.Offered` <|.. `PickTargets.Offered.Add`
     `PickTargets.Offered` <|.. `PickTargets.Offered.Back`
     `PickTargets.Offered` <|.. `PickTargets.Offered.Done`
@@ -1132,6 +1171,8 @@ classDiagram
     `Walked` <|.. `Walked.Ahead` : Walked#lt;C, P#gt;
     `Walked` <|.. `Walked.Through` : Walked#lt;Nothing, Nothing#gt;
     `AimArea` *-- `AimArea.Aim` : squares
+    `DndEffect.ChangeGear` --> `GearChoice.Change` : change
+    `DndFrame.Attune` --> `DndFrame.ChoosingGear` : step
     `DndFrame.Buy` --> `DndFrame.ShopStep` : step
     `DndFrame.ChangeSheet` --> `SheetChange` : change
     `DndFrame.ChangeSheet` --> `Sheet` : sheet
@@ -1141,6 +1182,7 @@ classDiagram
     `DndFrame.Sell` --> `DndFrame.ShopStep` : step
     `DndFrame.Stow` --> `DndFrame.ChoosingGear` : step
     `DndFrame.TakeAction` --> `TurnChoice` : choice
+    `DndFrame.Unattune` --> `DndFrame.ChoosingGear` : step
     `DndSystem` --> `Rulebook` : rulebook
     `GearChoice` *-- `GearChoice.Change` : changes
     `GearChoice` --> `DndFrame.ChoosingGear` : step

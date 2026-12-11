@@ -154,15 +154,20 @@ sealed interface DndEvent : SystemEvent {
         override fun toString(): String = "TreasureFound(actor=$actor, gold=$gold, items=$items, stowed=$stowed)"
     }
 
-    /** The [actor] now keeps [stowed] in its pack and everything else it carries at hand. */
-    class GearChanged(override val actor: ActorId, stowed: List<ContentId>) : ToActor {
+    /**
+     * The [actor] now keeps [stowed] in its pack and everything else it carries at hand, and is attuned to [attuned], in
+     * the order it attuned to them.
+     */
+    class GearChanged(override val actor: ActorId, stowed: List<ContentId>, attuned: List<ContentId> = emptyList()) : ToActor {
         val stowed: List<ContentId> = stowed.toList()
+        val attuned: List<ContentId> = attuned.toList()
 
-        override fun equals(other: Any?): Boolean = other is GearChanged && other.actor == actor && other.stowed == stowed
+        override fun equals(other: Any?): Boolean =
+            other is GearChanged && other.actor == actor && other.stowed == stowed && other.attuned == attuned
 
-        override fun hashCode(): Int = listOf(actor, stowed).hashCode()
+        override fun hashCode(): Int = listOf(actor, stowed, attuned).hashCode()
 
-        override fun toString(): String = "GearChanged(actor=$actor, stowed=$stowed)"
+        override fun toString(): String = "GearChanged(actor=$actor, stowed=$stowed, attuned=$attuned)"
     }
 
     /**

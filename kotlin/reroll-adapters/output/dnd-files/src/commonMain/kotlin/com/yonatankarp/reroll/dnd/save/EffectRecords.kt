@@ -26,6 +26,7 @@ internal object EffectRecords {
         is DndEffect.AwardXp -> Kinded("awardXp", fieldsOf("amount" to effect.amount.stored).fields)
         DndEffect.LevelUp -> Kinded("levelUp", fieldsOf().fields)
         is DndEffect.Drink -> Kinded("drink", fieldsOf("potion" to effect.potion.toString().stored).fields)
+        is DndEffect.ChangeGear -> Kinded("changeGear", fieldsOf("change" to effect.change.stored).fields)
     }
 
     fun read(name: String, fields: Fields): DndEffect? = READERS[name]?.invoke(fields)
@@ -43,6 +44,7 @@ internal object EffectRecords {
         "awardXp" to { fields -> DndEffect.AwardXp(fields.whole("amount")) },
         "levelUp" to { _ -> DndEffect.LevelUp },
         "drink" to { fields -> DndEffect.Drink(fields.value("potion", ContentId::parse)) },
+        "changeGear" to { fields -> DndEffect.ChangeGear(fields.record("change") { it.oneOf(GEAR_CHANGES) }) },
     )
 }
 

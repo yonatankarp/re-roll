@@ -17,6 +17,7 @@ import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.check.CheckResult
 import com.yonatankarp.reroll.kernel.check.Outcomes
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -26,7 +27,9 @@ import com.yonatankarp.reroll.kernel.event.NarrativeEvent
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.GameSystem
+import com.yonatankarp.reroll.kernel.system.RestOption
 import com.yonatankarp.reroll.kernel.system.RunSetup
+import com.yonatankarp.reroll.kernel.system.SceneAction
 import com.yonatankarp.reroll.kernel.system.SystemDefinition
 import com.yonatankarp.reroll.kernel.system.SystemResult
 import com.yonatankarp.reroll.kernel.system.SystemSetting
@@ -100,7 +103,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.TakeAction -> when (frame.choice) {
             TurnChoice.Pass -> SystemResult(next = listOf(Next.Run(DndFrame.EndTurn)))
             TurnChoice.DeathSave -> SystemResult(
-                events = state.actors.getValue(frame.actor).deathSaving(dice),
+                events = state.actors.getValue(frame.actor).deathSaving(dice, rulebook),
                 next = listOf(Next.Run(DndFrame.CheckCombatEnd), Next.Run(DndFrame.EndTurn)),
             )
             is TurnChoice.Move -> SystemResult(next = listOf(Next.Ask(whereTo(state, frame.actor))))
@@ -339,8 +342,11 @@ class DndSystem(private val rulebook: Rulebook) :
             SystemResult(events = ended.map { Occurrence.Own(it) } + over.events, next = over.next)
         }
         is DndFrame.ChoosingGear -> SystemResult(next = listOf(Next.Ask(gearStep(frame, state, rulebook))))
-        is DndFrame.Equip -> equipped(frame, state, rulebook)
-        is DndFrame.Stow -> stowed(frame, state)
+        is DndFrame.Equip -> changedGear(GearChoice.Change.Equip(frame.item, nameOf(frame.item)), frame.step, state, rulebook)
+        is DndFrame.Stow -> changedGear(GearChoice.Change.Stow(frame.item, nameOf(frame.item)), frame.step, state, rulebook)
+        is DndFrame.Attune -> changedGear(GearChoice.Change.Attune(frame.item, nameOf(frame.item)), frame.step, state, rulebook)
+        is DndFrame.Unattune ->
+            changedGear(GearChoice.Change.Unattune(frame.item, nameOf(frame.item)), frame.step, state, rulebook)
         DndFrame.CarryOn -> SystemResult()
         is DndFrame.ShopStep -> SystemResult(next = listOf(Next.Ask(shopStep(frame, state, rulebook))))
         is DndFrame.Buy -> bought(frame, state, rulebook)
@@ -369,12 +375,20 @@ class DndSystem(private val rulebook: Rulebook) :
         }
         is DndEffect.VisitShop -> SystemResult(next = listOf(Next.Run(DndFrame.ShopStep(0, effect.shop))))
         is DndEffect.Drink -> SystemResult(events = drunk(effect.potion, state, rulebook, dice))
+        is DndEffect.ChangeGear -> changedGear(effect.change, state, rulebook)
         DndEffect.ShortRest -> SystemResult(next = listOf(Next.Run(DndFrame.ShortRestStep)))
         DndEffect.LongRest -> SystemResult(next = listOf(Next.Run(DndFrame.FinishRest(Rest.Long))))
         is DndEffect.Surprise -> SystemResult(events = listOf(Occurrence.Own(DndEvent.SurpriseSet(effect.caught))))
         is DndEffect.AwardXp -> state.xpAwarded(effect.amount)
         DndEffect.LevelUp -> state.levelledUp()
     }
+
+    override fun rests(state: DndState): List<RestOption<DndEffect>> = state.restsBetweenChoices()
+
+    /** What the player can do from its sheet between a scene's choices: change its gear and drink a potion. */
+    override fun sceneActions(state: DndState): List<SceneAction<DndEffect>> = sceneGearActions(state, rulebook)
+
+    private fun nameOf(item: ContentId): String = rulebook.itemNamed(item).name
 
     override fun holds(predicate: DndPredicate, state: DndState): Boolean = when (predicate) {
         DndPredicate.HasInspiration -> state.actors[ActorId.PLAYER]?.heroicInspiration ?: false

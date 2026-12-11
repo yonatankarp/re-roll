@@ -248,7 +248,8 @@ class DndState(
             is DndEvent.TreasureFound -> actor.copy(
                 inventory = Actor.Inventory(actor.inventory.items + event.items, actor.inventory.stowed + event.stowed),
             )
-            is DndEvent.GearChanged -> actor.copy(inventory = Actor.Inventory(actor.inventory.items, event.stowed))
+            is DndEvent.GearChanged ->
+                actor.copy(inventory = Actor.Inventory(actor.inventory.items, event.stowed), attuned = event.attuned)
             is DndEvent.Traded -> actor.copy(inventory = actor.inventory.traded(event))
             is DndEvent.Rested -> actor.rested(event)
             is DndEvent.ItemUsed -> actor.copy(

@@ -52,6 +52,9 @@ classDiagram
         +resource: ResourceId
         +value: Int
     }
+    class `StoryEvent.RestTaken` {
+        <<data object>>
+    }
     class `StoryEvent.SceneEntered` {
         <<data>>
         +scene: Scene.Id
@@ -73,15 +76,22 @@ classDiagram
         +fired: Set#lt;Beat.Id#gt;
         +flag(flag: FlagId) Boolean
         +flags: Map#lt;FlagId, Boolean#gt;
-        +invoke(scene: Scene.Id?, visits: Map#lt;Scene.Id, Int#gt;, flags: Map#lt;FlagId, Boolean#gt;, clocks: Map#lt;Clock.Id, Int#gt;, attitudes: Map#lt;Npc.Id, Int#gt;, resources: Map#lt;ResourceId, Int#gt;, revealed: Set#lt;Secret.Id#gt;, fired: Set#lt;Beat.Id#gt;, lastEncounter: Encounter.Outcome?, ended: EndReason?)$ StoryState
+        +invoke(scene: Scene.Id?, visits: Map#lt;Scene.Id, Int#gt;, flags: Map#lt;FlagId, Boolean#gt;, clocks: Map#lt;Clock.Id, Int#gt;, attitudes: Map#lt;Npc.Id, Int#gt;, resources: Map#lt;ResourceId, Int#gt;, revealed: Set#lt;Secret.Id#gt;, fired: Set#lt;Beat.Id#gt;, lastEncounter: Encounter.Outcome?, ended: EndReason?, restedIn: StoryState.Visit?)$ StoryState
         +lastEncounter: Encounter.Outcome?
         +resource(resource: ResourceId) Int
         +resources: Map#lt;ResourceId, Int#gt;
+        +restedIn: StoryState.Visit?
         +revealed(secret: Secret.Id) Boolean
         +revealed: Set#lt;Secret.Id#gt;
         +scene: Scene.Id?
+        +visit: StoryState.Visit?
         +visits(scene: Scene.Id) Int
         +visits: Map#lt;Scene.Id, Int#gt;
+    }
+    class `StoryState.Visit` {
+        <<data>>
+        +number: Int
+        +scene: Scene.Id
     }
     `StoryEvent` <|.. `StoryEvent.AdventureEnded`
     `StoryEvent` <|.. `StoryEvent.AttitudeAdjusted`
@@ -91,9 +101,11 @@ classDiagram
     `StoryEvent` <|.. `StoryEvent.ClueRevealed`
     `StoryEvent` <|.. `StoryEvent.FlagSet`
     `StoryEvent` <|.. `StoryEvent.ResourceAdjusted`
+    `StoryEvent` <|.. `StoryEvent.RestTaken`
     `StoryEvent` <|.. `StoryEvent.SceneEntered`
     `StoryEvent` <|.. `StoryEvent.SecretRevealed`
     `Story` <|.. `StoryState`
     `StoryEvent.AdventureEnded` --> `EndReason` : reason
+    `StoryState` *-- `StoryState.Visit` : restedIn, visit
     `StoryState` --> `EndReason` : ended
 ```

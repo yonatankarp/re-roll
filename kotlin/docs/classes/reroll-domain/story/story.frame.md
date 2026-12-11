@@ -10,7 +10,9 @@ classDiagram
         <<sealed interface>>
     }
     class `StoryDecision.Asked` {
+        +actions: Set#lt;Option.Id#gt;
         +decision: Decision#lt;StoryFrame.ResolveChoice, Resume#lt;StoryFrame.ResolveChoice#gt;#gt;
+        +rests: Set#lt;Option.Id#gt;
     }
     class `StoryDecision.Asked.OnOffer` {
         <<data>>
@@ -52,6 +54,7 @@ classDiagram
     }
     class `StoryResult`~out E : SystemEffect, out X : Any~ {
         +events: List#lt;StoryEvent#gt;
+        +follows: X?
         +frames: List#lt;StoryFrame#lt;E#gt;#gt;
         +made: X?
     }

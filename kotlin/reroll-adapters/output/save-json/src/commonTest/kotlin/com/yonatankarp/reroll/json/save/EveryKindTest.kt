@@ -73,7 +73,7 @@ class EveryKindTest {
     }
 
     @Test
-    fun `a story with no scene no encounter ended and no end yet is written without them`() {
+    fun `a story with no scene no encounter ended no end and no rest yet is written without them`() {
         // Given
         val expected = Json.parseToJsonElement(aSaveTextWith(listOf(aRunStartWith())).text)
 

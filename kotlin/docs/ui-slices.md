@@ -2175,7 +2175,7 @@ app had no updates.
   from the old app for `goblin-ambush`, as test fixtures.
 - **Split** (2026-12-08): U8a, the seam the screens share, built first and alone; then the screens, none of them
   editing the port. Creation ships with suggested names only and no undo, and the camp's rests wait on S10 ("U8a in
-  detail").
+  detail"; S10's engine side is built since, "S10" below).
 - **Before**: `05` to `08`, `11`, `12-journal-rolls`, `15`, `30` to `32`, `40`, `41`, `43`, `49`, `50`, `51`.
 - **Owner's question**: none beyond decision 10.
 
@@ -2269,10 +2269,8 @@ reader (`12169f4`), U5's loose ends (`51cf7ef`), and the mutation round's test (
     an option with the same id, so the fixtures' answers are options.
   - **Hidden options.** The old decisions hid two options from the list: a potion's Drink at full health, drawn on the
     sheet as not offered with its hint, and taking the suggested build before the review. Kotlin's `Option` has no
-    `hidden`, so the fixtures record every option of each decision. **Open for U10**: in `camp` and
-    `camp-after-the-rest` the full-health Drink is among the decision's options yet recorded not offered, which the
-    session's rule would draw offered; `DndView`'s decision must leave a Drink that cannot heal out of its options (or
-    the seam gains a disabled answer). Whether the build's early accept is listed is U8's to settle.
+    `hidden`, so the fixtures record every option of each decision. The camp's full-health Drink, recorded not
+    offered, is settled with D29e (`dnd-slices.md`, "Drink at full health"): outside a fight a Drink is never offered at full health, so it is not among the decision's options and the sheet draws it not offered with its hint. Whether the build's early accept is listed is U8's to settle.
 - **U5's loose ends**:
   - The bar's open drawer is kept across a resize while the bar keeps its buttons (`rememberSaveable` keyed on whether
     the bar is a phone's), so Sound open on a tablet stays open on a desktop; `SettingsTest` checks it and failed
@@ -2591,7 +2589,7 @@ none; the hand-made Ash of the old road's fixtures stood there at first, a hero 
   AC 13 on a desktop (a phone's bar keeps only the first figure, so its picture matches `camp-phone`'s): `50-camp.webp`.
 - In `level-up-details-desktop.png` and `shop-sell-phone.png` the control pressed to get there (Details, Sell) keeps
   its focus ring, as a press on the desktop gives it the keyboard.
-- `15-rest.webp` has no picture: the bar's Rest button is owed with `Session.rests` (S10).
+- `15-rest.webp` has no picture: the bar's Rest button is owed; `Session.rests` is built since S10 (below, "S10").
 
 **Owed, since the `shown` types cannot carry it** (no seam change here):
 
@@ -2599,14 +2597,14 @@ none; the hand-made Ash of the old road's fixtures stood there at first, a hero 
   "You rest with 20 of 20 HP and 2 Hit Dice left." (`43`), are the decision's prompt; the recordings do not hold it and
   the game screen draws no prompt yet. The old game left it out where a card or a stall stood in for it.
 - **The campfire.** The bar's Rest button and the Make camp dialog with the short and long rests (`15`, `50`) need
-  `Session.rests` (S10); the recorded rests have no session member to reach the screen by.
+  `Session.rests`, built since S10 ("S10" below); the dialog itself is owed there.
 - **What a rest brought back.** The old camp's "Rested" summary compared each sheet before and after; the UI reckons
   nothing, so it waits on the system's words for it (lines, or a card) with the rests.
 - **The "Level up!" callout** (`49`): a line of the system's that the old game set apart; drawing a kind of line
   differently needs the line to say it is one.
 - **The card's and a trade's sound.** The old game rang a coin as a card came and on each trade; the game's own sounds
   (`files/sounds`) have none, so neither is heard yet.
-- **U10's open item** stays U10's: the camp's full-health Drink, recorded not offered.
+- The camp's full-health Drink, recorded not offered: settled with D29e (`dnd-slices.md`, "Drink at full health"): outside a fight a Drink is never offered at full health, so it is not among the decision's options and the sheet draws it not offered with its hint.
 
 **Differences from the old screens, and why**:
 
@@ -2677,7 +2675,7 @@ owns `dnd-view`'s history.
   `rolls.json`.
 - **Waiting, as ignored tests naming the cause** (`RecordedMomentsAwaitedTest`, `RecordedHeroBuiltTest`): the
   companions' camp sheets (the Fighting Style feat draw), `short-rest`, `sheet-changing-gear`, `camp-after-the-rest`
-  and the camp rest's rolls (S10, D36), and the companions' names (S8).
+  and the camp rest's rolls (turned on with S10), and the companions' names (S8).
 - **The hero sheet** as a step of making a hero is `creation` for `MakeHero`: compared with the seven u8b files
   (`RecordedHeroBuiltTest`), with what it shows otherwise set aside by name (D29e): the part's own way back, the hero's
   name (S8), a pick's answer, the story fold, a tool's apostrophe and the review's spell ability.
@@ -2754,7 +2752,7 @@ card, shop, creation, rolls and sheet sections on `claude/kotlin-u10-view`. U10b
     "companions by name" in the D&D plan (the run's party draws them and D&D does not keep them, and `ContentWords`
     sees only the library, so `LibraryWords` cannot fill them); a ready hero's name is S8's, and its greeting is read
     without the name.
-  - The recorded scenes' rests (S10) are left out of the recorded small print.
+  - The recorded scenes' rests were left out of the recorded small print until S10, which compares them.
 
   | Case | Log (step, line) | Small print | Party | Death |
   |---|---|---|---|---|
@@ -2770,7 +2768,7 @@ card, shop, creation, rolls and sheet sections on `claude/kotlin-u10-view`. U10b
   | goblin not-a-choice | agrees | agrees | 4: Unarmored Defense | agrees |
   | goblin map-move | 5, 14: companion tactics | 5: Ready and Shove, a feature's text | 1: Unarmored Defense | agrees |
   | goblin save-load-in-combat | 5, 14: companion tactics | 5: Ready and Shove, a feature's text | 1: Unarmored Defense | agrees |
-  | goblin rest-and-sheet | 2, 0: S10 (the short rest) | agrees | 1: Unarmored Defense | agrees |
+  | goblin rest-and-sheet | agrees (since S10) | agrees | 1: Unarmored Defense | agrees |
   | haunted smart-normal-bot-0 | agrees, to the ending | agrees | agrees | agrees |
   | haunted random-story-bot-1 | agrees | agrees | agrees | agrees |
   | haunted random-hard-bot-2 | agrees | agrees | 2: Unarmored Defense | agrees |
@@ -2802,7 +2800,7 @@ card, shop, creation, rolls and sheet sections on `claude/kotlin-u10-view`. U10b
     with the option, not with dnd-view's words.
   - **A Goliath's Cloud's Jaunt** (the D&D track's, a species trait, D44): offered on the recorded first turn, not played here.
   - **Unarmored Defense** (the D&D track's, owed since D9a): a monk companion's Armor Class is 13 here, 15 recorded.
-  - **S10**: the short rest's lines, and the rests' small print left out above.
+  - ~~**S10**: the short rest's lines, and the rests' small print left out above~~: both agree since S10.
   - The haunted house's clues are told now, so its cases' logs agree to their last step; the smart bot's agrees to its
     ending, which a test locks.
   - The D&D track's items above (Favored Enemy, the species, the companions' tactics and names, Unarmored Defense, Light,
@@ -2817,6 +2815,35 @@ card, shop, creation, rolls and sheet sections on `claude/kotlin-u10-view`. U10b
   events, the session counting only the last answer's events, and D&D's line without the wrapper: each
   killed. Bundling all of `plugins` (with `systems`) or leaving out `srd52`: killed. Bundling `plugins/rules` whole
   survived, since `srd52` is its only folder today (an equivalent mutant).
+
+### S10. What the UI owes for rests and the camp's gear
+
+The engine and D&D sides of S10 are built (`engine-slices.md` section 53, `dnd-slices.md` "S10 in D&D"); the UI was
+not touched. What it now has, and what it owes:
+
+- **What the session gives.** `Session.rests`: the scene's rests, each a `ChoiceGroup.Choice` whose label is the
+  rest's ("Short rest (1 hour)", "Long rest (wait 3 hours, then 8)") and whose detail is its small print ("Spend Hit
+  Dice to heal", "Restore HP, Hit Dice and spell slots"); empty where none is offered (in a fight, in a scene that
+  leaves no time to rest, once rested this visit). `Session.actions`: the ids of the options a sheet's row answers
+  (`equip:`, `stow:`, `attune:`, `unattune:`, `drink:`). `Session.choices` leaves both out, so the option list shows
+  the story's choices alone. Every fake `Session` compiles unchanged (both default to empty). Each is answered as any
+  option, through `AnswerDecision`.
+- **The bar's Rest button and the Make camp dialog** (`ui-mocks/screens/a-rest.webp`): the button opens the dialog
+  only while `Session.rests` holds something, dimmed otherwise, as the old campfire was; each rest a numbered card with
+  its label and small print, and Not now (Esc). The short rest's own questions ("You rest with 14 of 20 HP and 2 Hit
+  Dice left.", spend a die, change gear, finish) are ordinary decisions the game screen draws as it does today.
+- **Owed by the seam, not drawable from it yet** (a `Session`/`SystemView` change with the UI slice that draws the
+  dialog): the hours apart from the name (the mock's "1 hour" at the card's right; the UI must not cut the label), each
+  member's preview lines ("Ash, 14 of 20 HP and 2 of 2 Hit Dice (d10)", "Wren, back to 15 HP and 3 of 3 spell slots"),
+  and an icon for each rest. D&D can give all three from its state; the shown type for them is the UI slice's to add.
+- **The sheet's gear answers.** A row's answer (`Sheet.Answer`) is now offered between a scene's choices, since the
+  decision offers the scene's actions: Equip, Stow, Drink (only while hurt), Attune and End attunement (only where the
+  party can rest; hinted "Attune where the party can rest", or "Already attuned to 3 items"). The sheet's Equipment
+  gains an Attunement row "N of 3" and an attunable item's row says "Attuned" or "Not attuned". `SheetDrawer` draws
+  them with no change; its screenshots of a camp sheet change once a fixture is recorded with them.
+- **What a rest brought back** stays owed: the system's words for it (lines, or a card) come with the dialog's slice.
+- The recorded fixtures `short-rest`, `sheet-changing-gear` and `camp-after-the-rest` now match a live session (the
+  headless `RecordedMomentsTest`), so the UI's rest screens can be tested against them.
 
 ### U11. Library, store, content folder, printing
 

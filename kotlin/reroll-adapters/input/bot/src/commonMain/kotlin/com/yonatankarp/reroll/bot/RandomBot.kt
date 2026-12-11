@@ -20,9 +20,11 @@ import com.yonatankarp.reroll.story.state.EndReason
  * it, each started with the options chosen for its rule system's [settings] (none unless asked) and played until the
  * story ends or the bot has answered [limit] decisions, then plays each run that ended again from its seed and
  * inputs, to see that it comes out the same. Given [tactics], it plays sensibly: it answers each decision the rule
- * system's tactics suggest an answer to with that answer, and only the rest at random. Its picks, and whatever the
- * tactics draw, come from dice of its own, seeded from the run's seed, so they never disturb the run's own rolls and
- * the same seed picks the same way.
+ * system's tactics suggest an answer to with that answer, and only the rest at random. It never takes a rest a scene
+ * offers, so its runs measure the adventure as written, unless asked to [rest], when it takes the last one offered, the
+ * longest, wherever a scene offers one; nor what a scene lets it do between its choices from a sheet, as changing gear.
+ * Its picks, and whatever the tactics draw, come from dice of its own, seeded from the run's seed, so they never
+ * disturb the run's own rolls and the same seed picks the same way.
  */
 class RandomBot(
     private val startRun: StartRun,
@@ -31,6 +33,7 @@ class RandomBot(
     private val limit: Int,
     private val settings: Map<SystemSetting.Id, Option.Id> = emptyMap(),
     private val tactics: SuggestAnswer? = null,
+    private val rest: Boolean = false,
 ) {
     init {
         require(limit >= 0) { "A bot can't answer $limit decisions" }
@@ -53,7 +56,10 @@ class RandomBot(
         var session = start
         repeat(limit) {
             val decision = session.pending ?: return BotRun(session.seed, session.inputs, stopped(session))
-            val option = tactics?.invoke(session, dice) ?: decision.options[dice.below(decision.options.size)].id
+            val rests = session.rests.map { it.option }
+            val choices = decision.options.filter { it.id !in rests && it.id !in session.actions }
+            val option = rests.lastOrNull()?.takeIf { rest } ?: tactics?.invoke(session, dice)
+                ?: choices[dice.below(choices.size)].id
             session = when (val answered = answerDecision(session, option)) {
                 is Answered.Next -> answered.session
                 is Answered.Refused -> return BotRun(session.seed, session.inputs, Outcome.Broke(answered.reason.said))

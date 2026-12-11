@@ -23,7 +23,7 @@ class ShownChoicesTest {
     }
 
     @Test
-    fun `every screen of every case draws each option the decision offers once and no other`() {
+    fun `every screen of every case draws each option the decision offers once as a choice a rest or a change from a sheet and no other`() {
         // Given
         val screens = watchedCases.flatMap { watched ->
             watched.played.mapIndexedNotNull { step, (_, session) ->
@@ -33,7 +33,10 @@ class ShownChoicesTest {
         val expected = screens.map { (named, session) -> named to session.pending?.options.orEmpty().map { it.id.value }.sorted() }
 
         // When
-        val actual = screens.map { (named, session) -> named to session.choices.flatMap { it.choices }.map { it.option.value }.sorted() }
+        val actual = screens.map { (named, session) ->
+            val drawn = session.choices.flatMap { it.choices }.map { it.option } + session.rests.map { it.option } + session.actions
+            named to drawn.map { it.value }.sorted()
+        }
 
         // Then
         assertEquals(expected, actual)

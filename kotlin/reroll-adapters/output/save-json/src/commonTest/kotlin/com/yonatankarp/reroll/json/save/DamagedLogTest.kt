@@ -194,8 +194,10 @@ class DamagedLogTest {
             aRunStartWith("flags" to """{"entered":true,"Walked":false}"""),
             aRunStartWith("revealed" to """["fixed-fight","Fixed Fight"]"""),
             aRunStartWith("visits" to """{"gate":1,"ropes":"twice"}"""),
+            aRunStartWith("restedIn" to """{"scene":"Ropes","visit":1}"""),
+            aRunStartWith("restedIn" to """{"scene":"ropes","visit":0}"""),
         )
-        val expected = listOf("story.flags.Walked", "story.revealed.1", "story.visits.ropes")
+        val expected = listOf("story.flags.Walked", "story.revealed.1", "story.visits.ropes", "story.restedIn.scene", "story.restedIn")
             .map { SaveFormat.Read.Unreadable(SaveFlaw.Malformed("save.log.0.events.0.state.$it")) }
 
         // When
@@ -206,9 +208,9 @@ class DamagedLogTest {
     }
 
     @Test
-    fun `a story that writes its scene encounter and end as null reads as one that leaves them out`() {
+    fun `a story that writes its scene encounter end and rest as null reads as one that leaves them out`() {
         // Given
-        val nones = arrayOf("scene" to "null", "lastEncounter" to "null", "ended" to "null")
+        val nones = arrayOf("scene" to "null", "lastEncounter" to "null", "ended" to "null", "restedIn" to "null")
         val expected = boutSaves.read(aSaveTextWith(listOf(aRunStartWith())))
 
         // When

@@ -77,4 +77,9 @@ sealed interface DndEffect : SystemEffect {
     data class Drink(val potion: ContentId) : DndEffect {
         override val references: List<ContentId> get() = listOf(potion)
     }
+
+    /** The player's character makes [change] to its gear, as from its sheet between a scene's choices. */
+    data class ChangeGear(val change: GearChoice.Change) : DndEffect {
+        override val references: List<ContentId> get() = listOf(change.item)
+    }
 }

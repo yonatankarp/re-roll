@@ -3,14 +3,12 @@ package com.yonatankarp.reroll.headless
 /**
  * A row of a recorded sheet that the rules here do not play as the old game did, so it is left out of the comparison
  * on both sides: on the sheet titled [sheet], or on every sheet when null, the row [label] of [section], or its tag
- * [label] when [section] is null. With [offeredOnly], the row stays and only whether its answer is offered is left out.
- * It names [rows] recorded rows, more than one only where the old sheet repeats a row word for word.
+ * [label] when [section] is null. It names [rows] recorded rows, more than one only where the old sheet repeats a row word for word.
  */
 internal class Unplayed(
     val sheet: String?,
     val section: String?,
     val label: String,
-    val offeredOnly: Boolean = false,
     val rows: Int = 1,
 ) {
     override fun toString(): String = "${sheet ?: "every sheet"}: ${section ?: "tag"}: $label"
@@ -47,14 +45,7 @@ private fun without(party: Any?, unplayed: List<Unplayed>): Any? = party.items()
         sections.items().map { section ->
             val heading = section.at("title").text()
             replaced(section, "rows") { rows ->
-                rows.items().mapNotNull { row ->
-                    val entry = unplayed.firstOrNull { it.names(title, heading, row.at("label").text()) }
-                    when {
-                        entry == null -> row
-                        entry.offeredOnly -> replaced(row, "answer") { answer -> replaced(answer, "offered") { null } }
-                        else -> null
-                    }
-                }
+                rows.items().filterNot { row -> unplayed.any { it.names(title, heading, row.at("label").text()) } }
             }
         }
     }
