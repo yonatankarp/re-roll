@@ -39,15 +39,15 @@ internal class RecordedRun(val sessions: List<Session>) {
 /**
  * The run from seed `u8a`: the wizard pregen, the road, the find, the fight, answered with the first of its attacks,
  * else passing, else the first option that neither moves nor flees, the spoils, the level's skill and spell, then the
- * camp's trade with Tam, a dagger bought and the stall left. The rest at the camp and the gear changed in it, which
- * the camp's own decision does not offer yet, are not given.
+ * camp's short rest, in which the hero attunes to the Ring of Protection, and its trade with Tam, a dagger bought and the
+ * stall left.
  */
 internal val u8a: RecordedRun by lazy {
     played(
         "u8a",
         listOf(
-            "srd52:pregen/wizard", "0", "done", "0", FIGHT, "done", "arcana", "srd52:spell/burning-hands", "2",
-            "buy:srd52:item/dagger", "leave",
+            "srd52:pregen/wizard", "0", "done", "0", FIGHT, "done", "arcana", "srd52:spell/burning-hands",
+            "rest:short", "gear", "attune:srd52:item/ring-of-protection", "done", "finish", "2", "buy:srd52:item/dagger", "leave",
         ),
     )
 }

@@ -224,7 +224,7 @@ private class Assembly<E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
             Scene.TextVariant(condition(condition, StoryFile.Scenes), text)
         }
         val taken = mutableSetOf<Choice.Id>()
-        return ScenePart(draft.id, draft.text, textVariants, draft.choices.map { choice(draft.id, it, taken) })
+        return ScenePart(draft.id, draft.text, textVariants, draft.choices.map { choice(draft.id, it, taken) }, draft.rest)
     }
 
     private fun choice(scene: Scene.Id, draft: ChoiceDraft, taken: MutableSet<Choice.Id>): ChoicePart<E, P, C> {

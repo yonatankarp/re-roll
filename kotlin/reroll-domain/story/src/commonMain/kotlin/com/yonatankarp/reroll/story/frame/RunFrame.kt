@@ -23,9 +23,12 @@ fun <E : SystemEffect, P : SystemPredicate, C : Check, N : Encounter, X : Any> A
 ): StoryResult<E, X> = when (frame) {
     is StoryFrame.ApplyEffects -> applyFirst(frame, story, rules)
     // The director has its turn after every entry, whatever brought the story there.
-    is StoryFrame.EnterScene ->
-        StoryResult(events = listOf(StoryEvent.SceneEntered(frame.scene)), frames = listOf(StoryFrame.Director))
-    is StoryFrame.ResolveChoice -> resolve(frame, rules, dice)
+    is StoryFrame.EnterScene -> StoryResult(
+        events = listOf(StoryEvent.SceneEntered(frame.scene)),
+        frames = listOf(StoryFrame.Director),
+        follows = rules.entered(),
+    )
+    is StoryFrame.ResolveChoice -> resolve(frame, story, rules, dice)
     is StoryFrame.AfterEncounter -> afterEncounter(frame, story)
     StoryFrame.Director -> direct(story, rules, dice)
 }

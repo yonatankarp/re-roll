@@ -102,6 +102,8 @@ internal class FrameRecords(
         is DndFrame.GearAtRest -> kinded("gearAtRest", "step" to frame.step.stored)
         is DndFrame.Equip -> kinded("equip", "item" to frame.item.toString().stored, "step" to choosingGear(frame.step))
         is DndFrame.Stow -> kinded("stow", "item" to frame.item.toString().stored, "step" to choosingGear(frame.step))
+        is DndFrame.Attune -> kinded("attune", "item" to frame.item.toString().stored, "step" to choosingGear(frame.step))
+        is DndFrame.Unattune -> kinded("unattune", "item" to frame.item.toString().stored, "step" to choosingGear(frame.step))
         DndFrame.CarryOn -> kinded("carryOn")
         is DndFrame.ShopStep -> kinded("shopStep", *shopStepFields(frame))
         is DndFrame.Buy -> kinded("buy", "item" to frame.item.toString().stored, "step" to fieldsOf(*shopStepFields(frame.step)))
@@ -214,6 +216,8 @@ internal class FrameRecords(
         "gearAtRest" to { fields -> DndFrame.GearAtRest(fields.whole("step")) },
         "equip" to { fields -> DndFrame.Equip(fields.value("item", ContentId::parse), fields.record("step") { it.choosingGear() }) },
         "stow" to { fields -> DndFrame.Stow(fields.value("item", ContentId::parse), fields.record("step") { it.choosingGear() }) },
+        "attune" to { fields -> DndFrame.Attune(fields.value("item", ContentId::parse), fields.record("step") { it.choosingGear() }) },
+        "unattune" to { fields -> DndFrame.Unattune(fields.value("item", ContentId::parse), fields.record("step") { it.choosingGear() }) },
         "carryOn" to { _ -> DndFrame.CarryOn },
         "shopStep" to { fields -> fields.shopStep() },
         "buy" to { fields -> DndFrame.Buy(fields.value("item", ContentId::parse), fields.record("step") { it.shopStep() }) },

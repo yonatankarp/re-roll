@@ -259,6 +259,12 @@ sealed interface DndFrame : SystemFrame {
     /** The player's character puts [item] it has at hand in its pack, then chooses again after [step]. */
     data class Stow(val item: ContentId, val step: ChoosingGear) : DndFrame
 
+    /** The player's character attunes to the magic [item], then chooses again after [step]. */
+    data class Attune(val item: ContentId, val step: ChoosingGear) : DndFrame
+
+    /** The player's character ends its attunement to the magic [item], then chooses again after [step]. */
+    data class Unattune(val item: ContentId, val step: ChoosingGear) : DndFrame
+
     /** The player's character keeps its gear as it is. */
     data object CarryOn : DndFrame
 

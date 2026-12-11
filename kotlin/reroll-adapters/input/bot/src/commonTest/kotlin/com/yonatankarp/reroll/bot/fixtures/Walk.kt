@@ -73,6 +73,18 @@ internal data class Walk(
 
     override val choices: List<ChoiceGroup> get() = emptyList()
 
+    override val rests: List<ChoiceGroup.Choice>
+        get() = when (val place = trail.at(at)) {
+            is Place.Fork -> place.ways.filter { it.first in place.rests }.map { ChoiceGroup.Choice(Option.Id(it.first), it.first, null) }
+            is Place.End -> emptyList()
+        }
+
+    override val actions: Set<Option.Id>
+        get() = when (val place = trail.at(at)) {
+            is Place.Fork -> place.actions.map(Option::Id).toSet()
+            is Place.End -> emptySet()
+        }
+
     override val party: List<Sheet> get() = emptyList()
 
     override val card: Card? get() = null

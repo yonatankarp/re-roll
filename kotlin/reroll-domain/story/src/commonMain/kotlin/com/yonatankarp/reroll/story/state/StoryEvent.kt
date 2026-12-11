@@ -48,4 +48,7 @@ sealed interface StoryEvent {
     data class CheckResolved(val outcome: Outcomes.Key) : StoryEvent
 
     data class AdventureEnded(val reason: EndReason) : StoryEvent
+
+    /** The party rested where the story stands, once for this visit to the scene. */
+    data object RestTaken : StoryEvent
 }

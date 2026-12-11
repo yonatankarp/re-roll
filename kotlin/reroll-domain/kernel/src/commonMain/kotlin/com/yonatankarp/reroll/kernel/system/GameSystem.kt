@@ -71,4 +71,22 @@ abstract class GameSystem<
 
     /** The decision the system is waiting on by its own rules, like whose turn it is. Null when it waits on none. */
     open fun nextDecision(state: State): Decision<OwnFrame, OwnResume>? = null
+
+    /**
+     * The rests the party may take between a scene's choices in [state], in the order offered; none while resting is
+     * not possible, as in a fight, and none for a system with no rests.
+     */
+    open fun rests(state: State): List<RestOption<Effect>> = emptyList()
+
+    /**
+     * What the player may do between a scene's choices in [state] besides choosing one, as from a character's sheet,
+     * in the order offered; none for a system that offers nothing of the kind.
+     */
+    open fun sceneActions(state: State): List<SceneAction<Effect>> = emptyList()
+
+    /**
+     * What passing into another scene does by the system's rules, from [state] as it stood before the story entered
+     * it; told after the story's own entry. None for a system for which the passing changes nothing.
+     */
+    open fun sceneEntered(state: State): List<OwnEvent> = emptyList()
 }

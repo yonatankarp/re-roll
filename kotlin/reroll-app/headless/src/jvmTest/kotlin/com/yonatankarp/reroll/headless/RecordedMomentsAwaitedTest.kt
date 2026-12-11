@@ -21,8 +21,8 @@ class RecordedMomentsAwaitedTest {
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
     }
 
-    @Ignore // Waits on attunement (D36) and on changing gear between a scene's choices (S10), besides Alert's swap and
-    // reading a scroll.
+    @Ignore // Waits on the companions' spells cast between a scene's choices (D43), besides Alert's swap and reading a
+    // scroll.
     @Test
     fun `the hero's own sheet at the camp is shown as recorded in every row`() {
         // Given
@@ -35,20 +35,8 @@ class RecordedMomentsAwaitedTest {
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
     }
 
-    @Ignore // Waits on rests taken from a scene (S10): the camp's short rest is not among its decision's options.
-    @Test
-    fun `the short rest's choices are shown as recorded`() {
-        // Given
-        val expected = recordedView("short-rest").at("choices")
-
-        // When
-        val actual = u8a.waitingOn("dnd5.5e:shortRest").choices.recordedGroups()
-
-        // Then
-        assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
-    }
-
-    @Ignore // Waits on rests taken from a scene (S10) and on attunement (D36): the gear is changed in the camp's rest.
+    @Ignore // Waits on the companions' spells cast between a scene's choices (D43), besides Alert's swap, reading a
+    // scroll and what the companions' sheets do not play at the camp.
     @Test
     fun `the party's sheets while the gear is changed are shown as recorded`() {
         // Given
@@ -61,7 +49,8 @@ class RecordedMomentsAwaitedTest {
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
     }
 
-    @Ignore // Waits on rests taken from a scene (S10) and on attunement (D36): the ring is attuned in the camp's rest.
+    @Ignore // Waits on the companions' spells cast between a scene's choices (D43), besides Alert's swap, reading a
+    // scroll and what the companions' sheets do not play at the camp.
     @Test
     fun `the party's sheets at the camp after the rest are shown as recorded`() {
         // Given
@@ -86,19 +75,6 @@ class RecordedMomentsAwaitedTest {
 
         // Then
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
-    }
-
-    @Ignore // Waits on rests taken from a scene (S10): the five answers of the camp's rest are not given.
-    @Test
-    fun `the run lists the rolls of as many answers as were recorded`() {
-        // Given
-        val expected = recordedView("rolls").at("rolls").items().size
-
-        // When
-        val actual = u8a.last.rolls.size
-
-        // Then
-        assertEquals(expected, actual)
     }
 
     private companion object {

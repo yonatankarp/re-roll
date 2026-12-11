@@ -15,6 +15,7 @@ import com.yonatankarp.reroll.dnd.system.MissedAttack
 import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.PickTargets
 import com.yonatankarp.reroll.dnd.system.Rulebook
+import com.yonatankarp.reroll.dnd.system.restsBetweenChoices
 import com.yonatankarp.reroll.dnd.system.ShopChoice
 import com.yonatankarp.reroll.dnd.system.ShortRestChoice
 import com.yonatankarp.reroll.dnd.system.TurnOf
@@ -29,12 +30,15 @@ import com.yonatankarp.reroll.run.turn.Pending
 
 /**
  * A decision's options as the player sees them: a full turn in a fight grouped under headings, each option with its
- * small print, anything else one plain list, each option in the words of what it does and naming who and what it is
+ * small print, a scene's rests with what each does in small print, anything else one plain list, each option in the words of what it does and naming who and what it is
  * about.
  */
 internal class Choices(private val rulebook: Rulebook, private val names: Names, private val words: ContentWords) {
     fun of(pending: Pending<DndFrame, DndResume>, state: DndState): List<ChoiceGroup> = when (pending) {
-        is Pending.OfStory -> plain(pending.decision.options.map { it.id to it.label })
+        is Pending.OfStory -> {
+            val details = state.restsBetweenChoices().associate { it.offered.id to it.detail }
+            listOf(ChoiceGroup(null, pending.decision.options.map { ChoiceGroup.Choice(it.id, it.label, details[it.id]?.takeIf { _ -> it.id in pending.rests }) }))
+        }
         is Pending.OfSystem -> ofSystem(pending.decision, state)
     }
 

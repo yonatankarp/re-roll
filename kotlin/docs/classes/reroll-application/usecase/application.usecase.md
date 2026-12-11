@@ -15,6 +15,7 @@ classDiagram
     }
     class `BoundSession`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
         <<data>>
+        +actions: Set#lt;Option.Id#gt;
         +adventure: PluginId
         +ambience: Ambience
         +answer(option: Option.Id) Answered
@@ -33,6 +34,7 @@ classDiagram
         +playerDied: Boolean
         +reading: SoundPath?
         +replayed() Replayed
+        +rests: List#lt;ChoiceGroup.Choice#gt;
         +rolls: List#lt;List#lt;Roll#gt;#gt;
         +saved() SavedText
         +scene: String?

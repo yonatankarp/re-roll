@@ -25,7 +25,7 @@ internal class Compared(private val watched: WatchedCase) {
     }
 
     /** The first step whose small print differs, but for the rests the recorded scenes offered, which none offers here yet. */
-    val details: Int? get() = firstDiffering { it.recorded.details.filterKeys { option -> !option.value.startsWith(REST) } == it.ours?.details }
+    val details: Int? get() = firstDiffering { it.recorded.details == it.ours?.details }
 
     /** The first step whose party differs. */
     val party: Int? get() = firstDiffering { it.recorded.party.map { sheet -> sheet.read(sheet.title) } == it.ourParty() }
@@ -62,9 +62,6 @@ private fun Sheet.read(title: String): List<Any?> = listOf(actor, title, subtitl
 
 /** The hero's sheet's title here. */
 private const val PLAYER = "player"
-
-/** The options of a rest, offered by the recorded scenes. */
-private const val REST = "rest:"
 
 /** Every D&D case, compared. */
 internal val comparedCases: List<Compared> by lazy { watchedCases.filter { it.case.listed.pack == "dnd" }.map(::Compared) }

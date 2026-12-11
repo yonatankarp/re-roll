@@ -3450,10 +3450,9 @@ equal logs: `GearChoice` and `ShopChoice` gain `equals` (the frames, `Shop` and 
 the same frame; another discount or another find is not. Each of the two `equals` removed fails it.
 
 Owed by later slices (from D22):
-- S10 (scene actions from the sheet): changing gear, drinking and the TS `changeGear` effect as sheet actions
-  (`sceneGearActions`); the `Drink` effect is built and is what the sheet will call.
+- ~~S10 (scene actions from the sheet)~~: built with S10 (`sceneGearActions`, `ChangeGear`).
 - D23: `stow:` and the gear step with nothing found (the short rest's gear option).
-- D36: attunement (the Ring of Protection is found and carried and does nothing; TS also needs the attune step
+- D36: attunement (its smallest part built with S10: attuning at rest, the limit, AC and save bonuses; the Ring of Protection is found and carried and does nothing; TS also needs the attune step
   before its +1 counts, "the ring of protection": AC 19 carried, 20 attuned), curses that bind an item (`boundTo`,
   which hides a sale and a stow), an item's pools rolled as it is found or bought (`gainRolls`).
 - `Item.Id` (owed by D12): still the kernel's `ContentId`. The rename touches `Actor.Inventory`, the events, the
@@ -3526,15 +3525,68 @@ Deviations (D23 as built, on lane 2, stacked on D22; oracle `oracle-dnd-d23.ts`,
   rolled always being the first: scripted dice can't tell a d8 from a d10, so a test on seeded dice was added.
 
 Owed by later slices (from D23):
-- S10: the rest offer (no rest in a fight, the 24-hour wait read from `sinceLongRest`), and the sheet's gear actions.
+- ~~S10: the rest offer and the sheet's gear actions~~: built (S10 in D&D, below).
 - Feature recharges at rests (D24a Second Wind, D24d Arcane Recovery), and Pact Magic's short-rest slots.
 - `TimePassed`, lingering effects ended by rests, and a dead member's hours: their slices (S10, D42, the slice of the
   first effect that outlasts a fight).
 - Spells or features that give a short rest's benefits (TS `shortRestFor`, `givenDice`): their slices.
 - D36 (from the other Mac's second review, item 10): a carried magic item that needs attunement and is not attuned (the
   rearguard's Ring of Protection) changes the Short Rest. TS offers finish or gear and lets the character attune it;
-  Kotlin's `hasGearToPutOn` (`ChangingGear.kt`) counts only things to put on, so it skips the choice. Attuning at rest
-  comes with attunement.
+  Kotlin's `hasGearToPutOn` (`ChangingGear.kt`) counts only things to put on, so it skips the choice. Built with S10:
+  `hasGearToChange`.
+
+**S10 in D&D: the rests offered, the camp's gear, and the smallest attunement.** Built on `claude/kotlin-rests` with the
+engine's S10 (`engine-slices.md`, section 53). Oracle: the old game's traces of seed `u8a` through the camp (the short
+rest, the gear, attuning the Ring of Protection, done, finish), seed `s10f` (a short rest spending Hit Dice) and `s10f`
+with `rest:long`.
+- `DndSystem.rests` (`restsBetweenChoices`): none in a fight; otherwise "Short rest (1 hour)", small print "Spend Hit
+  Dice to heal", and "Long rest (8 hours)", or "Long rest (wait N hour(s), then 8)" less than a day after the last one
+  (read from `sinceLongRest`), small print "Restore HP, Hit Dice and spell slots". The wait is told, not added to the
+  rest's hours, as the old game did. The rests' small print is `DndView`'s, keyed by the offered id and only for an
+  option the decision marks a rest.
+- `DndSystem.sceneActions` (`sceneGearActions`): outside a fight, once the hero has a build, one change of gear for
+  each item, as its sheet row's one answer (put on before stowing, in the order carried), attuning and ending an
+  attunement only where the scene leaves time to rest (`needsRest`); and a potion to drink while the hero is hurt. The
+  effect `DndEffect.ChangeGear(change)` makes the change and asks nothing more.
+- Attunement, the smallest the recordings need (D36's first part): an item's `attunement` and its `bonuses` to Armor
+  Class and saving throws are read from content (`EquipmentFile`); `Actor.attuned`, folded from `GearChanged.attuned`;
+  the gear step at rest offers `attune:` (limit 3, `ATTUNEMENT_LIMIT`) and `unattune:` after the gear, and is told
+  "Change your gear. You are attuned to N of 3 items." (D23's owed prompt); a found item is never attuned in the find's
+  gear step, as before. An item at hand adds its bonus, when it needs no attunement or is attuned (`itemBonus`): the
+  Ring of Protection gives AC and every save +1 only while attuned. The short rest offers the gear to a character that
+  could only attune (D23's owed item 10, `hasGearToChange`). The rest policy attunes to what it can and never ends an
+  attunement.
+- The sheet: an Attunement row "N of 3" after Carrying when an item is attuned or attunable; an attunable item's row
+  says "Attuned" or "Not attuned" and answers "Attune" or "End attunement", hinted "Attune where the party can rest",
+  or "Already attuned to 3 items" at the limit; a companion's offers nothing.
+- Deliberate differences, each with its owner:
+  - A potion at full health is never offered between choices (settled with U10); the recorded camp keeps it hidden
+    among the options, which the comparisons leave out.
+  - Not played yet, each reported `NotPlayedYet` where content holds it or with its slice: curses that bind an item
+    (`boundTo`), who may attune (`attuneBy`), an attunement's save, an item's passives and extra attunement slots
+    (D36); bonuses to attack, damage, spell attack, spell DC, checks and proficiency, and bonuses with a condition
+    (`unarmored`, `class`, `weapons`) (D36).
+  - Camp casting (`cast:<actor>:spell:…`, the companions' Guidance and rituals) and swapping answers: D43. D&D's
+    `sceneEntered` (a dead member's hours, the scene's hour): D43 and D42.
+  - The familiars a long rest finds again (`familiarFound`): D37. A companion's name in the long rest's words: S8.
+- Saves: `every-dnd-kind.json` is written anew, as each slice that adds kinds does: the new kinds, and the dying
+  cleric's actor record gains `attuned` (two items), as it gained the effects added since the first golden save. The
+  first golden save, `every-dnd-kind-as-first-saved.json`, is unchanged and still reads, with no `attuned`.
+- A dying character's Death Saving Throw adds what its magic items add to every save, as the old game's did: the
+  attuned ring turns a natural 9 into a success at 10 (`AttunementTest`; fix round).
+- Proved: `DiceRolledOnDndTest` replays `u8a` through the camp's five answers, every die each answer rolls the old
+  game's (the camp draws none), the camp's decisions, their prompts ("You are attuned to 1 of 3 items." at
+  `dnd5.5e:gear:5:1`), options and events answer by answer; `RestedOnDndTest` (5) the
+  short rest's Hit Dice on `s10f`, its prompts and options, the finish's events, and the long rest's.
+- Turned on: `RecordedMomentsTest`'s short rest's choices and the rolls' count (moved from the awaited tests), and
+  four new comparisons, the hero's and the companions' sheets while the gear is changed and after the rest, but for
+  what is not played (`UNPLAYED_AT_THE_CAMP`: Alert's swap, reading a scroll, Guidance, D43);
+  `DndBlackBoxPartsTest`'s rest-and-sheet log and smart-hard-bot-0's party (the ring's AC now agrees).
+- Still waiting, each an ignored test naming its owner: the fight's sheets in every row (Alert, Lay On Hands, Giant
+  Ancestry, Hunter's Mark, Powerful Build, a scroll, the story's spells), the camp's sheets in every row (D43, a
+  scroll), and the companions' names in the rolls (S8).
+- Tests: `AttunementTest` (10), `BetweenChoicesTest` (8), `GearAtRestTest`'s prompts, `EquipmentReadTest` (2),
+  `EquipmentNotPlayedTest` (2), the save fixtures (every new kind), `AttunementRowsTest` (5), `RestChoicesTest` (2).
 
 **D24. Class features of the SRD pregens, levels 1 to 3.** Size L → one slice per class (each S-M):
 D24a fighter (Second Wind, Action Surge, fighting style, level-3 subclass), D24b rogue (Sneak Attack, Cunning
@@ -5441,7 +5493,8 @@ Settled:
 - Drink at full health: outside a fight, drinking is a scene's effect (S10) and never offered as `drink:<potion>`, and
   `Actor.drinks` leaves out a creature at full health. So the player's potion row always carries the `drink:` answer,
   hinted "Already at full health" at full Hit Points and "Drink between choices, or on your turn in a fight" otherwise,
-  and the session draws it offered only when the decision offers it, which today it never does; a companion's potion
+  and the session draws it offered only when the decision offers it, which since S10 is between a scene's choices while
+  the hero is hurt; a companion's potion
   carries no answer (`DrinkRowTest`).
 - The party while a hero is made: none, as `Sheets.of` gives no sheet without a build.
 
@@ -5466,7 +5519,9 @@ Deviations:
   still to come, D30j4), Oren's Giant Ancestry (Fire's Burn, a species trait, D44); Hunter's Mark and its
   concentration tag (D30j4 part 3b, the free cast); Powerful Build's carrying (D45); Read Spell Scroll, Attunement and
   the Ring of Protection (D36); Bram's Guidance under Companions' help (S10). The camp's Shortbow row stays, and only
-  whether its Stow is offered is set aside, since the camp offers no change of gear here (S10).
+  whether its Stow is offered is set aside, since the camp offers no change of gear here (S10). Since S10 the camp's
+  sheets compare with the gear's answers, Attunement and the ring, and only Alert, the scroll and Guidance (D43) are
+  left out there ("S10 in D&D").
 - A weapon's summary leaves out the properties not played (Heavy, Loading); gear and tools have an empty summary (no
   category is modelled); a subclass, mastery or variant pick card has no detail.
 - The stall knows no party discount. Carrying ignores the Bag of Holding and Powerful Build: Oren's recorded row,
@@ -5474,8 +5529,8 @@ Deviations:
   goes with the plain capacity. Both belong to D45 (carrying and encumbrance).
 
 Blocked, each an ignored test naming its cause:
-- `short-rest`, `sheet-changing-gear`, `camp-after-the-rest` and the hero's camp sheet in full: S10 and D36.
-- `rolls.json`'s input count: the five camp inputs S10 owns; the first 13 lists are compared, the camp rest's left out.
+- ~~`short-rest`, `sheet-changing-gear`, `camp-after-the-rest`~~ and `rolls.json`'s input count: turned on with S10.
+  The hero's camp sheet in full waits on D43 and the scroll.
 
 The hero sheet as a step of making a hero (`creation/HeroSheets`, `OriginGroups`, `PickGroups`, `Pitches`): the parts
 along the top, each part's cards or chips, the steppers, the hero card from the hero the sheet makes (`made`, folded into
@@ -5586,7 +5641,7 @@ Deviations (D30b, the command line's part, coordinator's decisions 4 and 5; the 
   `settings`, through `StartRun`), and a failed run's start is told with its settings
   (`{"kind":"start","settings":{"difficulty":"story"}}`), as the old command line wrote its inputs. A blank one
   chooses none, where the old one passed spaces on as the option; an empty one chooses none in both.
-- `--rests` stays refused, exit 2: no scene offers a rest yet (S10, U8), so there is nothing for it to take.
+- `--rests` is played since S10: the bot takes the last rest a scene offers.
 - `--avoid-endings` stays refused, exit 2: the old bot drops a choice that ends the adventure with the dice as they
   fall (`wouldEnd` without `certain`), and the only reading the session has, `endsEarly` (`endsForCertain`), counts a
   choice only when it ends with no die rolled. A choice whose check ends the adventure on this roll would be kept by
@@ -5702,9 +5757,9 @@ The counts below were measured at 2345dcc8, before D30d; the party line after it
   fight turn's options are grouped by heading in the view and not in `pending` (63 screens). The fix belongs in
   `adapters/input/blackbox`: choices, `Pick.Place` and `Pick.Text` read from `session.choices`.
 - Card and combat: every D&D screen records `shown.card` and `shown.combat`, which `Screen` lacks (U8, U9). Not read.
-- Rests and sheet actions in scenes (S10, not built): the recorded scene offers `rest:short`, `rest:long`, `stow:…`,
+- Rests and sheet actions in scenes: built with S10, their small print compared (`DndBlackBoxPartsTest`). Before it, the recorded scene offers `rest:short`, `rest:long`, `stow:…`,
   `drink:…`, `attune:…` and rituals (`cast:<actor>:spell:…`); none is offered here, so their small print ("Spend Hit
-  Dice to heal", "Restore HP, Hit Dice and spell slots", an item's text) has nothing to word. Owed with S10. The old
+  Dice to heal", "Restore HP, Hit Dice and spell slots", an item's text) has nothing to word. The rituals are D43's. The old
   screen also listed a gear decision's sheet actions a second time after its options.
 - Small print owed, which the view could word from what exists (not built here, coordinator's decision): a
   shop's price (recorded label `Buy Dagger`, small print `2 gp`; here the price is in the label), a skill's ability at
@@ -6170,7 +6225,7 @@ answers): seed `u8a` of the goblin ambush through camp.
   (`10:9 1:0 4:2 10:8 5:1 10:6 1:0 4:2` at the level-up: the paladin's spell, variant and Great Weapon Fighting, the
   cleric's spell, the ranger's Expertise, spell, variant and Great Weapon Fighting); the dice's state after the
   level-up is the old game's too. The camp's short rest, its gear and attunement (the old inputs `#13` to `#17`) are
-  left out, as they wait on S10, and draw no dice in the old game. A second test reads both companions' Great Weapon
+  left out, as they wait on S10, and draw no dice in the old game (since S10 they are played and compared: "S10 in D&D"). A second test reads both companions' Great Weapon
   Fighting from the saved level-ups. `FeatureOptionsReadTest` (3), `ShippedClassesTest` (1), `LevelChoicePromptTest`
   (2), `VariantFightingStyleSavedTest` (1), `ClassChoicesTest` (1, a variant's asks in the order written),
   `LevelChoiceSamenessTest` (1), `PicksAskedAfterTest` (2: the feat asked after the variant through the walk the hero's
@@ -6207,7 +6262,7 @@ These are named so nothing is forgotten, not designed. Sizes are of the family.
 | D33 | Remaining leaf effects, by the survey's six groups | `effects/leaf.ts`, `resolution.ts` inline kinds | XL (6+) | D21; burn-down list |
 | D34 | Counterspell, Dispel, casting riders, metamagic, cast options, invocations, multi-turn casting | `counter.ts`, `dispel.ts`, `school.ts`, `metamagic.ts`, `class-options.ts`, `cast-options.ts`, `invocations.ts`, `casting.ts` | XL | D31 |
 | D35 | Smites, strikes, projectiles, miss riders, weapon riders, ranged smite | `attack/{smite,strike-options,projectile,miss,riders,hit-features,hit-saves}.ts`, `strikes.ts`, `weapon-riders.ts`, `ranged-smite.ts`, `spell-riders.ts` | L (3) | D17 |
-| D36 | Magic items: attunement and its save, charges, curses, variants, replicate, study, coat, store spell | `gear.ts` rest, `stats/items.ts`, `variants.ts`, `effects/magic-items.ts`, `actions/items.ts` | L (3) | D22 |
+| D36 | Magic items: attunement (its smallest part built with S10) and its save, charges, curses, variants, replicate, study, coat, store spell | `gear.ts` rest, `stats/items.ts`, `variants.ts`, `effects/magic-items.ts`, `actions/items.ts` | L (3) | D22 |
 | D37 | Summons, familiars, feature companions, retinue | `summon.ts`, `companions.ts`, `familiar.ts`, `stats/{companions,monsters}.ts` summon parts | L (3) | D21 |
 | D38 | Forms: Wild Shape, Polymorph, shape-shifting | `forms.ts`, `form-choice.ts` | M-L | D21 |
 | D39 | Legendary and lair actions, legendary resistance, multi-headed, swallow | `legendary.ts`, `heads.ts`, `swallow.ts` | L (3) | D21 |
@@ -6253,7 +6308,7 @@ with the a/b splits) of pure rules and state.
 **Must wait for kernel seam changes (engine track edits the kernel; small):**
 - D13 onward: S1 (state in handlers), S4 (content at construction), S5 (own events), S9 (party roles, settings).
 - D14: S2 (`EncounterOptions`), S3 (encounter outcomes, `PartyDefeated`). D17: `ActorDowned`. D25: `LevelGained`.
-- D20: S6 (typed decision for policy). D22/D23: S10 (scene hooks) for the sheet actions and rests offer; their
+- D20: S6 (typed decision for policy). D22/D23: S10 (scene hooks, built) for the sheet actions and rests offer; their
   effects and frames do not need it.
 - D31: S11 (`ask`). D41: S7.
 

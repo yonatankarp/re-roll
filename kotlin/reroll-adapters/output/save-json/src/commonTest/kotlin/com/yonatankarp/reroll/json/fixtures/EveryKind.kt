@@ -57,6 +57,7 @@ private val theStory = StoryState(
     fired = setOf(Beat.Id(slug("roar"))),
     lastEncounter = Encounter.Outcome.Victory,
     ended = EndReason.Ending,
+    restedIn = StoryState.Visit(sceneId("ropes"), 1),
 )
 
 private fun ofRun(event: RunEvent<Corner, Exchange, Bell, Breathe>) = Happened.OfRun(event)
@@ -129,6 +130,7 @@ internal val everyKind: BoutSave = Save(
                 Happened.OfStory(StoryEvent.ClueRevealed(fixedFight, "The referee will not meet your eye.")),
                 Happened.OfStory(StoryEvent.BeatFired(Beat.Id(slug("roar")))),
                 Happened.OfStory(StoryEvent.CheckResolved(Outcomes.Key("won"))),
+                Happened.OfStory(StoryEvent.RestTaken),
                 told(NarrativeEvent.EncounterStarted(ring)),
                 Happened.OfSystem(Occurrence.Own(Winded(-2))),
             ),
@@ -211,7 +213,8 @@ internal const val EVERY_KIND = """
               "revealed": ["fixed-fight"],
               "fired": ["roar"],
               "lastEncounter": "victory",
-              "ended": "ending"
+              "ended": "ending",
+              "restedIn": { "scene": "ropes", "visit": 1 }
             },
             "system": { "breath": 3 }
           }
@@ -257,6 +260,7 @@ internal const val EVERY_KIND = """
         { "kind": "clueRevealed", "secret": "fixed-fight", "text": "The referee will not meet your eye." },
         { "kind": "beatFired", "beat": "roar" },
         { "kind": "checkResolved", "outcome": "won" },
+        { "kind": "restTaken" },
         { "kind": "encounterStarted", "encounter": "ring" },
         { "kind": "bout:winded", "by": -2 }
       ]

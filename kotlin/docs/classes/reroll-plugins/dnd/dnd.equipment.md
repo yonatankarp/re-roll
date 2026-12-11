@@ -43,10 +43,23 @@ classDiagram
         +types: Set#lt;Armor.Type#gt;
     }
     class `Item` {
+        +attunement: Boolean
+        +bonusTo(to: Item.Bonus.To) Int
+        +bonuses: List#lt;Item.Bonus#gt;
         +cost: Coins?
         +healing: Amount?
         +name: String
         +resale: Coins?
+    }
+    class `Item.Bonus` {
+        <<data>>
+        +amount: Int
+        +to: Item.Bonus.To
+    }
+    class `Item.Bonus.To` {
+        <<enum>>
+        ArmorClass
+        SavingThrows
     }
     class `Shield` {
         +bonus: Int
@@ -128,6 +141,8 @@ classDiagram
     `ArmorTraining` --> `Armor.Type` : types
     `Armor` *-- `Armor.Dexterity` : dexterity
     `Armor` *-- `Armor.Type` : type
+    `Item.Bonus` *-- `Item.Bonus.To` : to
+    `Item` *-- `Item.Bonus` : bonuses
     `WeaponTraining` --> `Weapon.Category` : categories
     `WeaponTraining` --> `Weapon.Property` : martialOnlyWith
     `Weapon` *-- `Weapon.BaseDamage` : baseDamage

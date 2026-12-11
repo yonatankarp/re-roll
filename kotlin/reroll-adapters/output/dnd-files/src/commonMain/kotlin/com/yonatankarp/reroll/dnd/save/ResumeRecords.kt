@@ -41,12 +41,7 @@ internal class ResumeRecords(
         is GearChoice -> kinded(
             "gearChoice",
             "step" to frames.choosingGear(resume.step),
-            "changes" to objects(resume.changes) { change ->
-                when (change) {
-                    is GearChoice.Change.Equip -> tagged("equip", "item" to change.item.toString().stored, "name" to change.name.stored)
-                    is GearChoice.Change.Stow -> tagged("stow", "item" to change.item.toString().stored, "name" to change.name.stored)
-                }
-            },
+            "changes" to objects(resume.changes) { it.stored },
         )
         is ShortRestChoice -> kinded("shortRestChoice", "die" to resume.die?.name?.stored, "gear" to resume.gear.stored)
         is ChooseCharacter -> kinded(
@@ -253,9 +248,23 @@ private val ShopChoice.Offer.stored: Stored.Record
 
 private fun Fields.offer(): ShopChoice.Offer = ShopChoice.Offer(value("item", ContentId::parse), value("name") { it }, coins("price"))
 
-private val GEAR_CHANGES: Map<String, (Fields) -> GearChoice.Change> = mapOf(
+/** A change to an item of gear as a save holds it: its kind, the item and its name. */
+internal val GearChoice.Change.stored: Stored.Record
+    get() {
+        val kind = when (this) {
+            is GearChoice.Change.Equip -> "equip"
+            is GearChoice.Change.Stow -> "stow"
+            is GearChoice.Change.Attune -> "attune"
+            is GearChoice.Change.Unattune -> "unattune"
+        }
+        return tagged(kind, "item" to item.toString().stored, "name" to name.stored)
+    }
+
+internal val GEAR_CHANGES: Map<String, (Fields) -> GearChoice.Change> = mapOf(
     "equip" to { fields -> GearChoice.Change.Equip(fields.value("item", ContentId::parse), fields.value("name") { it }) },
     "stow" to { fields -> GearChoice.Change.Stow(fields.value("item", ContentId::parse), fields.value("name") { it }) },
+    "attune" to { fields -> GearChoice.Change.Attune(fields.value("item", ContentId::parse), fields.value("name") { it }) },
+    "unattune" to { fields -> GearChoice.Change.Unattune(fields.value("item", ContentId::parse), fields.value("name") { it }) },
 )
 
 private val PICKINGS: Map<String, (Fields) -> Picking> = mapOf(

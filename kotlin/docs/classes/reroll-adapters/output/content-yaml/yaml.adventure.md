@@ -145,6 +145,7 @@ classDiagram
         +art: String?
         +choices: List#lt;ChoiceDraft#gt;
         +id: Scene.Id
+        +rest: Boolean
         +scene: Function2#lt;Yaml?, String, Got#lt;SceneDraft#gt;#gt;$
         +text: String
         +textVariants: List#lt;Pair#lt;ConditionDraft, String#gt;#gt;
@@ -153,6 +154,7 @@ classDiagram
     class `ScenePart`~out E : SystemEffect, out P : SystemPredicate, out C : Check~ {
         +choices: List#lt;ChoicePart#lt;E, P, C#gt;#gt;
         +id: Scene.Id
+        +rest: Boolean
         +scene(check: Function1#lt;C?, K?#gt;) Scene#lt;E, P, K#gt;?
         +text: String
         +textVariants: List#lt;Scene.TextVariant#lt;P#gt;#gt;

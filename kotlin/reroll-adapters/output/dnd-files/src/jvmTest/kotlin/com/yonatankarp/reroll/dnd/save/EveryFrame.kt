@@ -123,4 +123,8 @@ val EVERY_FRAME_AS_FIRST_SAVED: List<DndFrame> = listOf(
 
 /** Every step the rules run, then those added since, and every alternative one holds. */
 val EVERY_FRAME: List<DndFrame> =
-    EVERY_FRAME_AS_FIRST_SAVED + listOf(DndFrame.SwapInitiative(PLAYER, THE_ROGUE), DndFrame.KeepPlace)
+    EVERY_FRAME_AS_FIRST_SAVED + listOf(
+        DndFrame.SwapInitiative(PLAYER, THE_ROGUE), DndFrame.KeepPlace,
+        DndFrame.Attune(srdItem("ring-of-protection"), DndFrame.GearAtRest(1)),
+        DndFrame.Unattune(srdItem("ring-of-protection"), DndFrame.GearAtRest(2)),
+    )

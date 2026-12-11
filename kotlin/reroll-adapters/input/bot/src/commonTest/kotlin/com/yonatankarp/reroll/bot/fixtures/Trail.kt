@@ -15,8 +15,15 @@ internal const val BEFORE_ANY_SCENE = "before any scene"
 
 /** A place on a trail: a fork whose ways each lead on to a place, or where the story ends. */
 internal sealed interface Place {
-    /** A fork offering each of its [ways], an option's id and the place it leads to, in the order offered. */
-    data class Fork(val ways: List<Pair<String, String>>) : Place
+    /**
+     * A fork offering each of its [ways], an option's id and the place it leads to, in the order offered; of them, the
+     * [rests] are rests the party could take there and the [actions] what a sheet lets the player do between choices.
+     */
+    data class Fork(
+        val ways: List<Pair<String, String>>,
+        val rests: Set<String> = emptySet(),
+        val actions: Set<String> = emptySet(),
+    ) : Place
 
     /** The story ends here for [reason]. */
     data class End(val reason: EndReason) : Place

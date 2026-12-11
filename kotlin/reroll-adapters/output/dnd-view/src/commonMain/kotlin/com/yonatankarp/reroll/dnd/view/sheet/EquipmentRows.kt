@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.system.ATTUNEMENT_LIMIT
 import com.yonatankarp.reroll.dnd.system.GearChoice
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.atHand
@@ -20,9 +21,10 @@ import kotlin.math.roundToInt
 
 /**
  * What a character carries, as its sheet lists it: the party's gold on the player's sheet, the weight carried against
- * what its Strength allows, then each item once, in the order it came by it, saying whether it is worn, and on the
- * player's sheet the change its rules allow to it, putting on before taking off, and drinking a potion, each with when
- * it can be made.
+ * what its Strength allows, how many magic items it is attuned to once it carries one that needs it, then each item
+ * once, in the order it came by it, saying whether it is worn or attuned, and on the player's sheet the change its rules
+ * allow to it, putting on before taking off, attuning or ending that, and drinking a potion, each with when it can be
+ * made.
  */
 internal class EquipmentRows(private val rulebook: Rulebook, private val names: Names, private val words: ContentWords) {
     fun of(actor: Actor, build: CharacterBuild, state: DndState): List<Sheet.Row> {
@@ -33,11 +35,21 @@ internal class EquipmentRows(private val rulebook: Rulebook, private val names: 
             val count = actor.inventory.items.count { it == item }
             val label = names.nameOf(item) + (if (count > 1) " ×$count" else "") + if (usable(build, item)) "" else " (can't use)"
             val gear = rulebook.weapon(item) != null || rulebook.armor(item) != null || rulebook.shield(item) != null
+            val attunes = rulebook.item(item)?.attunement == true
             if (gear) {
                 val answer = changes.firstOrNull { it.item == item }?.let { change ->
                     Sheet.Answer(change.option.id, change.label, GEAR_HINT)
                 }
                 Sheet.Row(label, if (item in atHand) "Equipped" else "In pack", words.text(item), answer = answer)
+            } else if (attunes) {
+                val attuned = item in actor.attuned
+                val answer = when {
+                    !player -> null
+                    attuned -> Sheet.Answer(Option.Id("unattune:$item"), "End attunement", ATTUNE_HINT)
+                    actor.attuned.size < ATTUNEMENT_LIMIT -> Sheet.Answer(Option.Id("attune:$item"), "Attune", ATTUNE_HINT)
+                    else -> Sheet.Answer(Option.Id("attune:$item"), "Attune", "Already attuned to $ATTUNEMENT_LIMIT items")
+                }
+                Sheet.Row(label, if (attuned) "Attuned" else "Not attuned", words.text(item), answer = answer)
             } else {
                 val answer = if (player && rulebook.item(item)?.healing != null) {
                     Sheet.Answer(Option.Id("drink:$item"), "Drink", if (actor.hp >= actor.maxHp(rulebook)) FULL_HINT else DRINK_HINT)
@@ -47,7 +59,9 @@ internal class EquipmentRows(private val rulebook: Rulebook, private val names: 
                 Sheet.Row(label, "", words.text(item), answer = answer)
             }
         }
-        return listOfNotNull(Sheet.Row("Gold", coins(state.gold)).takeIf { player }) + carrying(actor, build) + items
+        val attuning = actor.attuned.isNotEmpty() || actor.inventory.items.any { rulebook.item(it)?.attunement == true }
+        val attunement = Sheet.Row("Attunement", "${actor.attuned.size} of $ATTUNEMENT_LIMIT").takeIf { attuning }
+        return listOfNotNull(Sheet.Row("Gold", coins(state.gold)).takeIf { player }, carrying(actor, build), attunement) + items
     }
 
     /** Whether the character can use [item]: a weapon its classes are trained with, armour or a shield it is trained in. */
@@ -76,10 +90,13 @@ internal class EquipmentRows(private val rulebook: Rulebook, private val names: 
         get() = when (this) {
             is GearChoice.Change.Equip -> "Equip"
             is GearChoice.Change.Stow -> "Stow"
+            is GearChoice.Change.Attune -> "Attune"
+            is GearChoice.Change.Unattune -> "End attunement"
         }
 
     private companion object {
         const val GEAR_HINT = "Change gear between choices, outside a fight"
+        const val ATTUNE_HINT = "Attune where the party can rest"
         const val DRINK_HINT = "Drink between choices, or on your turn in a fight"
         const val FULL_HINT = "Already at full health"
 

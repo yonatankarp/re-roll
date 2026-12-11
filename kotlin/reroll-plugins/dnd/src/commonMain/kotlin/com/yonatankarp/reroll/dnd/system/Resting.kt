@@ -4,14 +4,17 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.rest.Rest
+import com.yonatankarp.reroll.dnd.rest.longRestLabel
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Next
+import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.kernel.system.RestOption
 import com.yonatankarp.reroll.kernel.system.SystemResult
 
 // Resting: in a Short Rest the player spends Hit Dice die by die and the other members until healed; either rest
@@ -28,7 +31,7 @@ internal fun shortRestStep(state: DndState, rulebook: Rulebook): SystemResult<Dn
     val left = build.level.value - spent
     val maxHp = player.maxHp(rulebook)
     val die = build.hitDice.getOrNull(spent)?.takeIf { player.hp < maxHp }
-    val choice = ShortRestChoice(die, player.hasGearToPutOn(rulebook))
+    val choice = ShortRestChoice(die, player.hasGearToChange(rulebook))
     if (choice.die == null && !choice.gear) return SystemResult(next = listOf(Next.Run(DndFrame.CompanionsSpend)))
     val asked = Decision(
         "dnd5.5e:shortRest:$left",
@@ -109,3 +112,21 @@ private fun Actor.spentHitDie(healed: Int): List<Occurrence<DndEvent>> = listOf(
     Occurrence.Own(DndEvent.ResourceSpent(id, Actor.Resource.HitDice, 1)),
     Occurrence.Own(DndEvent.Healed(id, healed)),
 )
+
+/**
+ * The rests the party can take between a scene's choices, none in a fight: a Short Rest, and a Long Rest, which says
+ * how long the party waits first when its last Long Rest ended less than a day ago; each with what it does in small
+ * print.
+ */
+fun DndState.restsBetweenChoices(): List<RestOption<DndEffect>> = if (combat != null) {
+    emptyList()
+} else {
+    listOf(
+        RestOption(Option(Option.Id("short"), "Short rest (${Rest.Short.hours} hour)"), DndEffect.ShortRest, "Spend Hit Dice to heal"),
+        RestOption(
+            Option(Option.Id("long"), longRestLabel(sinceLongRest)),
+            DndEffect.LongRest,
+            "Restore HP, Hit Dice and spell slots",
+        ),
+    )
+}

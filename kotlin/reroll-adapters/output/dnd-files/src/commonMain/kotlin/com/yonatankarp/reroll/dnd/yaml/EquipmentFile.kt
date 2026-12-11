@@ -24,7 +24,8 @@ private val WEAPON_RIDERS = arrayOf("hitSave", "hitEffects", "natural20", "break
  * a name and may have a cost in copper; a weapon's category, damage, properties, mastery and range, armour's type,
  * Armor Class, Dexterity, Strength and Stealth, and a shield's bonus make the gear it is, and a potion's healing is
  * what drinking it gives, and the rules text of gear, a tool or a magic item is kept to be read. Its weight is kept to be
- * read. What a magic item's bonuses, curses, attunement, charges and activations do, are not played yet.
+ * read. A magic item's attunement, and its bonuses to Armor Class and saving throws, play; its other bonuses, curses,
+ * charges and activations, and all of these on magic gear, are not played yet.
  */
 internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(item) {
     val (id, replaces) = base()
@@ -44,9 +45,11 @@ internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(ite
         Type.MagicItem -> GearAndText(null, magicItem())
         null -> GearAndText(null, null)
     }
+    val magic = if (type == Type.MagicItem) magic() else Magic(attunement = false, bonuses = emptyList())
     val playsAsGear = type == Type.Weapon || type == Type.Armor || type == Type.Shield
     if (id != null && name != null && type != null && (gear != null || !playsAsGear)) {
-        EquipmentEntry(id, replaces, Item(name, cost, healing), gear, tool = type == Type.Tool, text, weight)
+        val item = Item(name, cost, healing, magic.attunement, magic.bonuses)
+        EquipmentEntry(id, replaces, item, gear, tool = type == Type.Tool, text, weight)
     } else {
         null
     }
@@ -142,11 +145,31 @@ private fun Keys.magicItem(): String? {
     val text = required("text", Values.words)
     optional("automation", Values.text)
     notPlayed(
-        "category", "rarity", "attunement", "attunementBy", "attuneBy", "table", "properties", "curse", "attuneSave",
-        "bonuses", "abilities", "passives", "study", "chooseSkill", "weaponTraining", "anyTraining", "noStrength",
+        "category", "rarity", "attunementBy", "attuneBy", "table", "properties", "curse", "attuneSave",
+        "abilities", "passives", "study", "chooseSkill", "weaponTraining", "anyTraining", "noStrength",
         "ammunition", "forms", "altTypes", "returning", "hitDamage", "damageType", "addProperties", "activation", "verb",
         "untilLongRest", "unknownSpell", "spell", "coats", "storesSpells", "boundSpell", "evolving", "variants",
         *WEAPON_RIDERS, *CHARGED,
     )
     return text
 }
+
+// What a magic item's magic does that plays: whether it needs attunement, and its bonuses.
+private data class Magic(val attunement: Boolean, val bonuses: List<Item.Bonus>)
+
+private fun Keys.magic(): Magic = Magic(
+    attunement = optional("attunement", Values.trueOrFalse) ?: false,
+    bonuses = optional("bonuses", Values.list(BONUS, atLeastOne = true)).orEmpty(),
+)
+
+// A magic item's bonus: to Armor Class or saving throws plays; one to anything else is told as not played and left out.
+private val BONUS: Reads<Item.Bonus> = Keys.map {
+    val to = required("to", Values.oneOf(BONUS_TO, UNPLAYED_BONUS_TO))
+    val amount = required("amount", Values.whole(least = 1))
+    notPlayed("unarmored", "class", "weapons")
+    if (to != null && amount != null && allPlayed) Item.Bonus(to, amount) else null
+}
+
+private val BONUS_TO = mapOf("ac" to Item.Bonus.To.ArmorClass, "savingThrows" to Item.Bonus.To.SavingThrows)
+
+private val UNPLAYED_BONUS_TO = setOf("attack", "damage", "spellAttack", "spellDc", "checks", "proficiency")

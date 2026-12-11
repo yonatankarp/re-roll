@@ -94,10 +94,11 @@ val EVERY_EVENT_AS_FIRST_SAVED: List<DndEvent> = listOf(
 
 /**
  * The events with what they have kept since the first golden save: damage's type, the spell a Reaction cast, the
- * pregen chosen, what a check was made with and for, and the action an attack was made with; and a level taken with
- * two invocations.
+ * pregen chosen, what a check was made with and for, the action an attack was made with, and the magic items attuned
+ * to as the gear changed; and a level taken with two invocations.
  */
 val EVERY_EVENT_TOLD_SINCE: List<DndEvent> = listOf(
+    DndEvent.GearChanged(PLAYER, listOf(srdItem("shield")), listOf(srdItem("ring-of-protection"), srdItem("cloak-of-protection"))),
     DndEvent.CharacterAdvanced(
         THE_ROGUE,
         level(AN_INVOKING_DRUID, CharacterBuild.Answer.Invocation(TAKING_ELDRITCH_MIND), CharacterBuild.Answer.Invocation(TAKING_PACT_OF_THE_TOME)),
