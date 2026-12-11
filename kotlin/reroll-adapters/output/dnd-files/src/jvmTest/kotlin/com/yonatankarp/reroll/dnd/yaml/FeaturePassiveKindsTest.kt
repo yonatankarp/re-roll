@@ -117,12 +117,17 @@ class FeaturePassiveKindsTest {
     }
 
     @Test
-    fun `bonus tactics keep the tactics written`() {
+    fun `each kind of passive keeps what is written of it`() {
         // Given
-        val expected = listOf<Any>(setOf(Tactic.Dodge, Tactic.Hide))
+        val rows = mapOf(
+            "bonus tactics keep the tactics written" to ("{ kind: bonusTactics, tactics: [dodge, hide] }" to listOf<Any>(setOf(Tactic.Dodge, Tactic.Hide))),
+            "healing by spells with the slot's level added keeps its bonus" to ("{ kind: spellHealing, bonus: { base: 2 }, perSlot: true, slot: true }" to listOf<Any>("slot healing" to 2)),
+            "armour training keeps its types" to ("{ kind: armorTraining, armor: [heavy] }" to listOf<Any>(setOf(Armor.Type.Heavy))),
+        )
+        val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = aFeatureWithPassives("{ kind: bonusTactics, tactics: [dodge, hide] }").passives.map(::seen)
+        val actual = rows.mapValues { (_, row) -> aFeatureWithPassives(row.first).passives.map(::seen) }
 
         // Then
         assertEquals(expected, actual)
@@ -181,18 +186,6 @@ class FeaturePassiveKindsTest {
     }
 
     @Test
-    fun `healing by spells with the slot's level added keeps its bonus`() {
-        // Given
-        val expected = listOf<Any>("slot healing" to 2)
-
-        // When
-        val actual = aFeatureWithPassives("{ kind: spellHealing, bonus: { base: 2 }, perSlot: true, slot: true }").passives.map(::seen)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `healing by spells without the slot's level is told and left out`() {
         // Given
         val expected = emptyList<Passive>() to listOf(NotPlayedYet("passives.0", "spellHealing"))
@@ -200,18 +193,6 @@ class FeaturePassiveKindsTest {
         // When
         val read = aFeatureWithPassives("{ kind: spellHealing, bonus: { base: 2 }, slot: true }")
         val actual = read.passives to read.notPlayed
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `armour training keeps its types`() {
-        // Given
-        val expected = listOf<Any>(setOf(Armor.Type.Heavy))
-
-        // When
-        val actual = aFeatureWithPassives("{ kind: armorTraining, armor: [heavy] }").passives.map(::seen)
 
         // Then
         assertEquals(expected, actual)

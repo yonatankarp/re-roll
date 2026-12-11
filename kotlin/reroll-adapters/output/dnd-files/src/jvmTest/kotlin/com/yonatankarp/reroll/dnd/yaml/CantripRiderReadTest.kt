@@ -14,72 +14,20 @@ private fun aRider(rider: String) =
 
 class CantripRiderReadTest {
     @Test
-    fun `agonizing blast adds the charisma modifier to the cantrip's damage`() {
+    fun `each cantrip rider is read as it plays or told`() {
         // Given
-        val expected = emptyList<NotPlayedYet>() to listOf("cantrip rider" to (0 to null))
+        val rows = mapOf(
+            "agonizing blast adds the charisma modifier to the cantrip's damage" to ("damage: { base: 0, add: [{ kind: abilityMod, ability: cha }] }" to (emptyList<NotPlayedYet>() to listOf("cantrip rider" to (0 to null)))),
+            "eldritch spear adds 30 feet of range for each warlock level" to ("rangePerLevel: { class: srd52:class/warlock, feet: 30 }" to (emptyList<NotPlayedYet>() to listOf("cantrip rider" to (null to 210)))),
+            "a rider only on cantrips that attack plays as any other, as only those are ridden" to ("attackOnly: true, damage: { base: 0, add: [{ kind: abilityMod, ability: cha }] }" to (emptyList<NotPlayedYet>() to listOf("cantrip rider" to (0 to null)))),
+            "a push on a hit is told, and the rider, adding nothing else, is told whole" to ("attackOnly: true, onHit: [{ kind: forcedMove, feet: 10, direction: away, maxSize: large }]" to (listOf(NotPlayedYet("passives.0.onHit", "onHit"), NotPlayedYet("passives.0", "cantripRider")) to emptyList<Any>())),
+            "a rider kept to one class's cantrips is told and plays nothing" to ("list: srd52:class/warlock, damage: { base: 0, add: [{ kind: abilityMod, ability: cha }] }" to (listOf(NotPlayedYet("passives.0.list", "list")) to emptyList<Any>())),
+            "a rider adding nothing is told whole" to ("attackOnly: false" to (listOf(NotPlayedYet("passives.0", "cantripRider")) to emptyList<Any>())),
+        )
+        val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = aRider("damage: { base: 0, add: [{ kind: abilityMod, ability: cha }] }")
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `eldritch spear adds 30 feet of range for each warlock level`() {
-        // Given
-        val expected = emptyList<NotPlayedYet>() to listOf("cantrip rider" to (null to 210))
-
-        // When
-        val actual = aRider("rangePerLevel: { class: srd52:class/warlock, feet: 30 }")
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a rider only on cantrips that attack plays as any other, as only those are ridden`() {
-        // Given
-        val expected = emptyList<NotPlayedYet>() to listOf("cantrip rider" to (0 to null))
-
-        // When
-        val actual = aRider("attackOnly: true, damage: { base: 0, add: [{ kind: abilityMod, ability: cha }] }")
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a push on a hit is told, and the rider, adding nothing else, is told whole`() {
-        // Given
-        val expected = listOf(NotPlayedYet("passives.0.onHit", "onHit"), NotPlayedYet("passives.0", "cantripRider")) to emptyList<Any>()
-
-        // When
-        val actual = aRider("attackOnly: true, onHit: [{ kind: forcedMove, feet: 10, direction: away, maxSize: large }]")
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a rider kept to one class's cantrips is told and plays nothing`() {
-        // Given
-        val expected = listOf(NotPlayedYet("passives.0.list", "list")) to emptyList<Any>()
-
-        // When
-        val actual = aRider("list: srd52:class/warlock, damage: { base: 0, add: [{ kind: abilityMod, ability: cha }] }")
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a rider adding nothing is told whole`() {
-        // Given
-        val expected = listOf(NotPlayedYet("passives.0", "cantripRider")) to emptyList<Any>()
-
-        // When
-        val actual = aRider("attackOnly: false")
+        val actual = rows.mapValues { (_, row) -> aRider(row.first) }
 
         // Then
         assertEquals(expected, actual)
