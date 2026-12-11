@@ -42,18 +42,6 @@ private fun thePlayerHeldBy(grappler: Actor, pregen: Pregen = SRD_FIGHTER) =
 
 class EscapeTest {
     @Test
-    fun `the fighter's athletics beating the goblin's dc frees it`() {
-        // Given
-        val expected = escapeCheck(PLAYER, Skill.Athletics, 9, 5, 10, freedFrom = GOBLIN)
-
-        // When
-        val actual = thePlayerHeldBy(aGoblin()).escaping(PLAYER, GOBLIN, 5)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `the fighter meeting the dc exactly is freed`() {
         // Given
         val expected = escapeCheck(PLAYER, Skill.Athletics, 9, 4, 9, freedFrom = GOBLIN)

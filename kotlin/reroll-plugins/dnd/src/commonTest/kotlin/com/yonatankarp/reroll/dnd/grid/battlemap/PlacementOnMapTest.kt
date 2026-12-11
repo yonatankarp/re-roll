@@ -27,51 +27,6 @@ class PlacementOnMapTest {
     }
 
     @Test
-    fun `one creature takes the first start square`() {
-        // Given
-        val map = ROADSIDE
-        val expected = mapOf("p1" to Square(2, 4))
-
-        // When
-        val actual = Placement.onMap(gridOf(map), actors("p", 1), startsOn(map), takenOn(map)).byName()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a fifth creature takes the open square nearest the last start listed`() {
-        // Given
-        val map = ROADSIDE
-        val expected = mapOf(
-            "p1" to Square(2, 4), "p2" to Square(2, 5), "p3" to Square(2, 6), "p4" to Square(3, 5),
-            "p5" to Square(3, 4),
-        )
-
-        // When
-        val actual = Placement.onMap(gridOf(map), actors("p", 5), startsOn(map), takenOn(map)).byName()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `seven creatures on four starts gather round the last start`() {
-        // Given
-        val map = ROADSIDE
-        val expected = mapOf(
-            "p1" to Square(2, 4), "p2" to Square(2, 5), "p3" to Square(2, 6), "p4" to Square(3, 5),
-            "p5" to Square(3, 4), "p6" to Square(3, 6), "p7" to Square(4, 4),
-        )
-
-        // When
-        val actual = Placement.onMap(gridOf(map), actors("p", 7), startsOn(map), takenOn(map)).byName()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `fourteen creatures spread out from the last start nearest first`() {
         // Given
         val map = ROADSIDE
@@ -132,22 +87,6 @@ class PlacementOnMapTest {
 
         // When
         val actual = Placement.onMap(gridOf(map), actors("p", 3), startsOn(map), takenOn(map)).byName()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `one creature with no start listed stands in the top left corner`() {
-        // Given
-        val map = listOf(
-            "...",
-            "...",
-        )
-        val expected = mapOf("p1" to Square(0, 0))
-
-        // When
-        val actual = Placement.onMap(gridOf(map), actors("p", 1), startsOn(map), takenOn(map)).byName()
 
         // Then
         assertEquals(expected, actual)

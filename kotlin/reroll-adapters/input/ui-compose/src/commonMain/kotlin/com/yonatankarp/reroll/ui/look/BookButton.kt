@@ -6,20 +6,25 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 
 /**
  * A button of the book, a pill: [label] on it in bold capitals, [description] read out where the label alone says too
@@ -27,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
  * feedback a player gets. With the keyboard's focus it looks as it does pressed and wears its look's ring a little
  * outside it, so a player moving by keyboard sees where they are. One that is not [enabled] looks faded, is read out
  * as unavailable and does nothing when pressed, but keeps its place in the keyboard's order and the focus it has.
+ * A [glyph] may lead its label, and a [keycap] follow it, naming the key that presses it too.
  */
 @Composable
 fun BookButton(
@@ -36,6 +42,8 @@ fun BookButton(
     look: ButtonLook = ButtonLook.Plain,
     enabled: Boolean = true,
     description: String = label,
+    glyph: Glyph? = null,
+    keycap: String? = null,
 ) {
     val presses = remember { MutableInteractionSource() }
     val pressed by presses.collectIsPressedAsState()
@@ -56,12 +64,17 @@ fun BookButton(
             containerColor = if ((pressed || focused) && enabled) look.pressed else look.rest,
             contentColor = look.text.copy(alpha = faded),
         ),
-        border = BorderStroke(look.borderWidth, (if (focused) look.lit else look.border).copy(alpha = faded)),
+        // A text button has no outline: a border of no width would still be drawn, a hairline.
+        border = if (look.borderWidth > 0.dp) BorderStroke(look.borderWidth, (if (focused) look.lit else look.border).copy(alpha = faded)) else null,
         contentPadding = PaddingValues(horizontal = look.inset, vertical = Sizes.near),
         elevation = null,
         interactionSource = presses,
     ) {
-        Text(label, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+        glyph?.let { Icon(it.vector, null, Modifier.padding(end = Sizes.near).size(Sizes.icon)) }
+        // A text button's words are a quiet line, not a button's capitals.
+        val words = if (look == ButtonLook.Text) MaterialTheme.typography.bodyMedium.copy(color = Color.Unspecified) else MaterialTheme.typography.labelLarge
+        Text(label, style = words, textAlign = TextAlign.Center)
+        keycap?.let { Keycap(name = it, modifier = Modifier.padding(start = Sizes.apart)) }
     }
 }
 

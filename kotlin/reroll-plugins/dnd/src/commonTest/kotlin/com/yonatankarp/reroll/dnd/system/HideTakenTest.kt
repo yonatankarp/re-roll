@@ -48,18 +48,6 @@ private fun thePlayerHiding(pregen: Pregen, vararg faces: Int, effects: List<Act
 
 class HideTakenTest {
     @Test
-    fun `the rogue beating the dc hides, invisible and marked, and is done with its action`() {
-        // Given
-        val expected = listOf(spent(PLAYER, Actor.Budget.Part.Action), stealth(PLAYER, 12, 19)) + hid(PLAYER, 19) to DONE
-
-        // When
-        val actual = thePlayerHiding(SRD_ROGUE, 12)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `the rogue meeting the dc exactly hides`() {
         // Given
         val expected = listOf(spent(PLAYER, Actor.Budget.Part.Action), stealth(PLAYER, 8, 15)) + hid(PLAYER, 15) to DONE

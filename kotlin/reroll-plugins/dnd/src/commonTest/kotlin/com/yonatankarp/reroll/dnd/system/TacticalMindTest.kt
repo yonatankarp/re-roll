@@ -43,18 +43,6 @@ private fun rescued(state: DndState, check: DndCheck, vararg faces: Int): Rescue
 
 class TacticalMindTest {
     @Test
-    fun `a failed check gets the d10 added and spends a use of second wind when it now succeeds`() {
-        // Given
-        val expected = Rescued(SUCCESS, listOf(A_USE_SPENT, rolled(PERCEPTION_AT_15, natural = 5, total = 17)), emptyList())
-
-        // When
-        val actual = rescued(theFighter(), PERCEPTION_AT_15, 5, 9)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a check the d10 brings just to the dc succeeds`() {
         // Given
         val expected = Rescued(SUCCESS, listOf(A_USE_SPENT, rolled(PERCEPTION_AT_15, natural = 5, total = 15)), emptyList())

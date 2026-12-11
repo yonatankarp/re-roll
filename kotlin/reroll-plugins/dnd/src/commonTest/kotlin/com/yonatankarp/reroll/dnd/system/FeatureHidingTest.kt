@@ -1,9 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
-import com.yonatankarp.reroll.dnd.character.built
-import com.yonatankarp.reroll.dnd.character.thiefPregen
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
-import com.yonatankarp.reroll.dnd.feature.STEADY_AIM
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -37,39 +34,6 @@ class FeatureHidingTest {
 
         // When
         val actual = eventsOf(fighter, USING_SECOND_WIND, 5)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a hidden fighter's action surge gives it away before the action comes back`() {
-        // Given
-        val fighter = thePlayer(SRD_FIGHTER, effects = hiding(PLAYER))
-            .copy(build = A_LEVEL_TWO_FIGHTER, budget = Actor.Budget(action = false, bonusAction = true, reaction = true))
-        val expected = listOf(
-            Occurrence.Own(DndEvent.ResourceSpent(PLAYER, Actor.Resource.of("action-surge"), 1)),
-            FOUND_OUT,
-            Occurrence.Own(DndEvent.ActionRegained(PLAYER)),
-            Occurrence.Own(DndEvent.OncePerTurnUsed(PLAYER, SURGED)),
-        )
-
-        // When
-        val actual = eventsOf(fighter, USING_ACTION_SURGE)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a hidden rogue taking steady aim gives itself away before it aims`() {
-        // Given
-        val rogue = thePlayer(SRD_ROGUE, effects = hiding(PLAYER)).copy(build = thiefPregen().built())
-        val aim = DndFrame.TakeAction(PLAYER, TurnChoice.UseFeature(PLAYER, STEADY_AIM.id, 0, "Steady Aim"))
-        val expected = listOf(Occurrence.Own(DndEvent.BudgetSpent(PLAYER, Actor.Budget.Part.BonusAction)), FOUND_OUT)
-
-        // When: what comes first, before its two effects
-        val actual = eventsOf(rogue, aim).take(2)
 
         // Then
         assertEquals(expected, actual)

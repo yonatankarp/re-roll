@@ -11,6 +11,8 @@ classDiagram
         Filled
         Plain
         Leather
+        Destructive
+        Text
         +border(scheme: Scheme) Color
         +border: Color
         +borderWidth: Dp
@@ -38,8 +40,29 @@ classDiagram
     class `Glyph` {
         <<enum>>
         Check
+        Trash
+        Back
+        Minus
+        Equals
+        ArrowLeft
+        ArrowRight
+        ArrowUp
+        ArrowDown
+        Return
         Fleuron
         +vector: ImageVector
+    }
+    class `Key` {
+        <<sealed interface>>
+    }
+    class `Key.Drawn` {
+        <<data>>
+        +glyph: Glyph
+        +said: String
+    }
+    class `Key.Typed` {
+        <<data>>
+        +digit: String
     }
     class `Scheme` {
         +Dark: Scheme$
@@ -52,12 +75,15 @@ classDiagram
         +cardEdge: Color
         +cover: Color
         +coverDeep: Color
+        +danger: Color
+        +dangerWash: Color
         +edge: Color
         +fill: Color
         +fillEdge: Color
         +fillPressed: Color
         +focus: Color
         +focusDark: Color
+        +foil: Color
         +gilt: Color
         +giltDeep: Color
         +giltLight: Color
@@ -76,6 +102,10 @@ classDiagram
         +pageDeep: Color
         +panel: Color
         +parchment: Color
+        +selected: Color
+        +selectedDeep: Color
+        +selectedEdge: Color
+        +selectedLight: Color
         +shade: Color
         +stitch: Color
         +success: Color
@@ -102,7 +132,6 @@ classDiagram
         +cardLift: Dp
         +choice: Dp
         +coin: Dp
-        +column: Dp
         +control: Dp
         +cover: Dp
         +drawer: Dp
@@ -114,7 +143,11 @@ classDiagram
         +gutterFold: Dp
         +gutterShade: Dp
         +icon: Dp
+        +keyGlyph: Dp
+        +keycap: Dp
         +leastBanner: Dp
+        +letter: Dp
+        +letterPad: Dp
         +lift: Dp
         +line: Dp
         +margin: Dp
@@ -131,9 +164,8 @@ classDiagram
         +ringGap: Dp
         +rise: Dp
         +rule: Dp
-        +sceneHeight: Dp
-        +sceneWidth: Dp
         +seal: Dp
+        +sealOut: Dp
         +sheetFoot: Dp
         +smallMedallion: Dp
         +stepperValue: Dp
@@ -141,7 +173,12 @@ classDiagram
         +stitchGap: Dp
         +tabletBanner: Dp
         +thumbWidth: Dp
+        +tile: Dp
+        +tileSeal: Dp
         +tooling: Dp
         +wide: Dp
     }
+    `Key` <|.. `Key.Drawn`
+    `Key` <|.. `Key.Typed`
+    `Key.Drawn` --> `Glyph` : glyph
 ```

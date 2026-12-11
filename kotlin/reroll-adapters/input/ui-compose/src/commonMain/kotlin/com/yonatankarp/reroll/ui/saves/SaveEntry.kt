@@ -11,6 +11,9 @@ sealed interface SaveEntry {
     /** What the card is read out as, and what a question about it names. */
     val label: String
 
+    /** The adventure it is shelved under among the saves: its title, or its id where the save cannot say. */
+    val shelf: String
+
     /**
      * A save that can be loaded, of the [adventure] it names: who it shows first ([heading]), the adventure's title
      * under it when the heading is the hero's ([adventureTitle]), the [scene] it was kept in, who kept it and when
@@ -28,8 +31,12 @@ sealed interface SaveEntry {
         val picture: PicturePath?,
     ) : SaveEntry {
         override val label: String get() = listOfNotNull(heading, adventureTitle, kept).joinToString(", ")
+
+        override val shelf: String get() = adventure.title
     }
 
     /** A save whose card cannot be read, for what the saves said ([why]), which can only be thrown away, as [label] names it. */
-    data class Damaged(override val name: SaveName, override val label: String, val why: String) : SaveEntry
+    data class Damaged(override val name: SaveName, override val label: String, val why: String) : SaveEntry {
+        override val shelf: String get() = name.adventure.value
+    }
 }

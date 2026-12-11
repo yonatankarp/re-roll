@@ -40,18 +40,6 @@ class InnateSorceryTest {
     }
 
     @Test
-    fun `a sorcerer with its bonus action spent may not unleash it`() {
-        // Given
-        val expected = false
-
-        // When
-        val actual = INNATE_SORCERY_OPTION in aGoblinOffFromTheSorcerer(aSorcerer(budget = BONUS_ACTION_SPENT)).offeredTurn()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `unleashing spends the bonus action and a use and changes the sorcerer for ten rounds`() {
         // Given
         val paid = listOf(

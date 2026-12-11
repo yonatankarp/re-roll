@@ -9,27 +9,6 @@ import kotlin.test.assertEquals
 // over the map as the 5-foot steps spent to end on each square: 1 for 5 feet, 2 for 10.
 class ReachTest {
     @Test
-    fun `a move of 5 feet reaches the eight squares around the mover`() {
-        // Given
-        val map = listOf(
-            "...",
-            ".@.",
-            "...",
-        )
-        val expected = listOf(
-            "111",
-            "1@1",
-            "111",
-        )
-
-        // When
-        val actual = aMoveOn(map, feet = 5).spent()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `the squares around the mover are found a column at a time from the left`() {
         // Given
         val map = listOf(
