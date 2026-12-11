@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 
 /**
  * A button of the book, a pill: [label] on it in bold capitals, [description] read out where the label alone says too
@@ -63,7 +64,8 @@ fun BookButton(
             containerColor = if ((pressed || focused) && enabled) look.pressed else look.rest,
             contentColor = look.text.copy(alpha = faded),
         ),
-        border = BorderStroke(look.borderWidth, (if (focused) look.lit else look.border).copy(alpha = faded)),
+        // A text button has no outline: a border of no width would still be drawn, a hairline.
+        border = if (look.borderWidth > 0.dp) BorderStroke(look.borderWidth, (if (focused) look.lit else look.border).copy(alpha = faded)) else null,
         contentPadding = PaddingValues(horizontal = look.inset, vertical = Sizes.near),
         elevation = null,
         interactionSource = presses,

@@ -413,7 +413,8 @@ private fun Card(adventure: AdventureCard, number: Int, cover: ImageBitmap?, wid
             // A desktop's page has a height: where a row of cards would stand taller than the page leaves it, its
             // covers stand smaller, so a row is always drawn whole.
             WidthClass.Desktop -> Column(Modifier.padding(Sizes.near), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.weight(1f, fill = false).fillMaxWidth().aspectRatio(PORTRAIT).clip(MaterialTheme.shapes.small)) { Cover(adventure.title, cover) }
+                // No fillMaxWidth: a fixed width would make the cover keep its full height and spill over the words.
+                Box(Modifier.weight(1f, fill = false).aspectRatio(PORTRAIT).clip(MaterialTheme.shapes.small)) { Cover(adventure.title, cover) }
                 Words(adventure, Modifier.fillMaxWidth().padding(start = Sizes.near, top = Sizes.margin, end = Sizes.near, bottom = Sizes.near))
             }
         }

@@ -14,7 +14,13 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
+import androidx.compose.ui.layout.LayoutModifier
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -69,10 +75,27 @@ internal sealed interface Key {
 }
 
 /** At least [least] either way, square, its content in the middle, so a round seal stays round as its numeral grows. */
-private fun Modifier.round(least: Dp): Modifier = layout { measurable, constraints ->
-    val placed = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
-    val side = maxOf(placed.width, placed.height, least.roundToPx())
-    layout(side, side) { placed.place((side - placed.width) / 2, (side - placed.height) / 2) }
+private fun Modifier.round(least: Dp): Modifier = this then Round(least)
+
+// Its intrinsic sizes are its side too, so a list that asks how tall its rows want to be is told the seal's own side,
+// never the width it was offered.
+private data class Round(val least: Dp) : LayoutModifier {
+    override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints): MeasureResult {
+        val placed = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
+        val side = maxOf(placed.width, placed.height, least.roundToPx())
+        return layout(side, side) { placed.place((side - placed.width) / 2, (side - placed.height) / 2) }
+    }
+
+    private fun IntrinsicMeasureScope.side(measurable: IntrinsicMeasurable): Int =
+        maxOf(measurable.maxIntrinsicWidth(Constraints.Infinity), measurable.maxIntrinsicHeight(Constraints.Infinity), least.roundToPx())
+
+    override fun IntrinsicMeasureScope.minIntrinsicWidth(measurable: IntrinsicMeasurable, height: Int) = side(measurable)
+
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(measurable: IntrinsicMeasurable, height: Int) = side(measurable)
+
+    override fun IntrinsicMeasureScope.minIntrinsicHeight(measurable: IntrinsicMeasurable, width: Int) = side(measurable)
+
+    override fun IntrinsicMeasureScope.maxIntrinsicHeight(measurable: IntrinsicMeasurable, width: Int) = side(measurable)
 }
 
 // The light falls on the wax from its upper left; the radius reaches past its far edge, so the shade gathers there.

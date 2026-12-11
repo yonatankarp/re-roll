@@ -3163,6 +3163,13 @@ twelve, the arrows, and the shelf's covers numbered.
   `R2ReadAloudTest` (the keys' hint read out as one sentence on the setup, the saved games and the shelf, the setup's
   Back read "Back to the adventures", the update being fetched told when the reader is free): the hint read out as
   nothing, the fetch's live region dropped, Back read as "Back": each caught.
+- **What CI's first pictures showed, fixed.** The seal, square around its numeral, answered a row's question of how
+  tall it wants to be with the width it was offered, so at the largest text the play page kept too much room for its
+  choices and cut the scene's lines; its intrinsic sizes are its own side now (`SealTest`; planting the offered width
+  back is caught). A desktop card's cover kept its full height when the page gave it less, and spilled over its title
+  (seen with Continue beside the cards, the seals' inset leaving less room); the cover now shrinks both ways. A text
+  button drew a hairline outline, a border of no width; it draws none, as `a-setup` shows. A selected save's seal is
+  ringed in the page's colour on the leather, as a tile's is.
 - **A seal's wax is not held to 3 to 1.** By night the wax on a vellum tile stands at under 3 to 1. The seal's number
   is what tells the key, and it is checked at AA on the wax by day and by night (`ContrastTest`); the disc itself is
   decoration, which WCAG 1.4.11 does not cover, and it is ringed in the page's colour besides. So `ContrastTest` checks
