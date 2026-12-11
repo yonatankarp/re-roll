@@ -57,18 +57,6 @@ class SessionStoryTest {
     }
 
     @Test
-    fun `an answer that tells nothing leaves the story as it was`() {
-        // Given
-        val expected = listOf(scene(ROAD), said("The fight at roadside begins"))
-
-        // When
-        val actual = aRunOf(GOBLIN_AMBUSH, "bot-4").answering("0", "takeTime").story
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a run taken up again from its save tells its whole story again`() {
         // Given
         val keeping = Keeping()

@@ -4,9 +4,13 @@ import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Where each system keeps the player's saves, for a player whose home is /home/ash.
+// Where each system keeps the player's saves, for a player whose home is /home/ash. A folder the environment names
+// counts only as a whole path, which on Windows starts with a drive, so those folders are under this system's own root.
 class SavesFolderTest {
     private val home = Path.of("/home/ash")
+    private val root: Path = Path.of("").toAbsolutePath().root
+    private val roamingAppData = root.resolve("data/roaming")
+    private val dataFolder = root.resolve("data/ash")
     private val nothingSet: (String) -> String? = { null }
 
     @Test
@@ -24,10 +28,10 @@ class SavesFolderTest {
     @Test
     fun `windows keeps the saves in the roaming app data it names`() {
         // Given
-        val expected = Path.of("/data/roaming/Re-roll/saves")
+        val expected = roamingAppData.resolve("Re-roll/saves")
 
         // When
-        val actual = savesFolder(home, "Windows 11") { if (it == "APPDATA") "/data/roaming" else null }
+        val actual = savesFolder(home, "Windows 11") { if (it == "APPDATA") roamingAppData.toString() else null }
 
         // Then
         assertEquals(expected, actual)
@@ -48,10 +52,10 @@ class SavesFolderTest {
     @Test
     fun `linux keeps the saves in the data folder it names`() {
         // Given
-        val expected = Path.of("/data/ash/Re-roll/saves")
+        val expected = dataFolder.resolve("Re-roll/saves")
 
         // When
-        val actual = savesFolder(home, "Linux") { if (it == "XDG_DATA_HOME") "/data/ash" else null }
+        val actual = savesFolder(home, "Linux") { if (it == "XDG_DATA_HOME") dataFolder.toString() else null }
 
         // Then
         assertEquals(expected, actual)

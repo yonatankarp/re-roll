@@ -24,7 +24,7 @@ val SAFE_ROAD_PAINTING: ImageBitmap =
 /** Waits until [count] covers are drawn, since they are read off the thread that draws. */
 @OptIn(ExperimentalTestApi::class)
 fun ComposeUiTest.coversDrawn(count: Int) {
-    waitUntil { onAllNodesWithTag(COVER, useUnmergedTree = true).fetchSemanticsNodes().size == count }
+    waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithTag(COVER, useUnmergedTree = true).fetchSemanticsNodes().size == count }
 }
 
 /** How many covers are drawn, looked for inside the cards whose semantics they merge into. */

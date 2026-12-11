@@ -14,6 +14,7 @@ import com.yonatankarp.reroll.application.fixtures.session
 import com.yonatankarp.reroll.application.port.input.save.SaveName
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 
 // The goblin ambush from bot-4, shown through the chronicle's words for d6: checking the treeline starts the fight at
 // the roadside, taking time asks the goblin's cost again, spending the luck there is fells the goblin and the chief
@@ -138,5 +139,19 @@ class SessionLinesTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run taken up again from its save is not the session that told its lines`() {
+        // Given
+        val keeping = Keeping()
+        val expected = keeping.aRunOf(GOBLIN_AMBUSH, "bot-4").answering("0", "takeTime", "spendLuck")
+        SaveRunService(keeping.chest)(expected, "kept")
+
+        // When
+        val actual = LoadRunService(keeping.shelf, keeping.chest)(SaveName(GOBLIN_AMBUSH, "kept")).session
+
+        // Then
+        assertNotEquals(expected, actual)
     }
 }

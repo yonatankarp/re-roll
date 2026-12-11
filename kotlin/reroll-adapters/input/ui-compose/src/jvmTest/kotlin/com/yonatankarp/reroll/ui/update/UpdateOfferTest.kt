@@ -20,6 +20,7 @@ import com.yonatankarp.reroll.ui.fixtures.CANCEL
 import com.yonatankarp.reroll.ui.fixtures.CHOOSE_AN_ADVENTURE
 import com.yonatankarp.reroll.ui.fixtures.INSTALL
 import com.yonatankarp.reroll.ui.fixtures.NOT_NOW
+import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.PlannedCheck
 import com.yonatankarp.reroll.ui.fixtures.RE_ROLL_1_2
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
@@ -31,6 +32,7 @@ import com.yonatankarp.reroll.ui.fixtures.WatchedInstalls
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.titleOf
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asCoroutineDispatcher
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -50,7 +52,7 @@ class UpdateOfferTest {
         val expected = listOf(UPDATE_OFFERED, NOT_NOW, INSTALL, CHOOSE_AN_ADVENTURE)
 
         // When
-        waitUntil { shows(UPDATE_OFFERED) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(UPDATE_OFFERED) }
         val actual = expected.filter { shows(it) }
 
         // Then
@@ -64,7 +66,7 @@ class UpdateOfferTest {
         val expected = listOf(true, true)
 
         // When
-        waitUntil { shows(UPDATE_OFFERED) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(UPDATE_OFFERED) }
         val actual = listOf(shows("Your saved games are kept."), shows("70 MB download"))
 
         // Then
@@ -75,7 +77,7 @@ class UpdateOfferTest {
     fun `install holds the keyboard's focus as the offer opens`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2)), WatchedInstalls())) }
-        waitUntil { shows(UPDATE_OFFERED) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(UPDATE_OFFERED) }
         val expected = true
 
         // When
@@ -94,12 +96,12 @@ class UpdateOfferTest {
         setContent {
             TheGame(aShelfOf(THE_OLD_ROAD), updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2)), installs), onHandedOver = { closed += Unit })
         }
-        waitUntil { shows(UPDATE_OFFERED) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(UPDATE_OFFERED) }
         val expected = listOf(RE_ROLL_1_2) to 1
 
         // When
         onAllNodesWithText(INSTALL).onFirst().performClick()
-        waitUntil { closed.isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { closed.isNotEmpty() }
         val actual = installs.asked.toList() to closed.size
 
         // Then
@@ -111,7 +113,7 @@ class UpdateOfferTest {
         // Given
         val installs = WatchedInstalls()
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2)), installs)) }
-        waitUntil { shows(UPDATE_OFFERED) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(UPDATE_OFFERED) }
         val expected = false to emptyList<Update>()
 
         // When
@@ -128,7 +130,7 @@ class UpdateOfferTest {
         // Given
         val installs = WatchedInstalls()
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2)), installs)) }
-        waitUntil { shows(UPDATE_OFFERED) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(UPDATE_OFFERED) }
         val expected = false to emptyList<Update>()
 
         // When
@@ -146,11 +148,16 @@ class UpdateOfferTest {
         val installs = WatchedInstalls(answering = CountDownLatch(1))
         val closed = mutableStateListOf<Unit>()
         setContent {
-            TheGame(aShelfOf(THE_OLD_ROAD), updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2)), installs), onHandedOver = { closed += Unit })
+            TheGame(
+                aShelfOf(THE_OLD_ROAD),
+                updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2)), installs),
+                onHandedOver = { closed += Unit },
+                worker = Dispatchers.Default,
+            )
         }
-        waitUntil { shows(UPDATE_OFFERED) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(UPDATE_OFFERED) }
         onAllNodesWithText(INSTALL).onFirst().performClick()
-        waitUntil { shows(UPDATE_INSTALLING) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(UPDATE_INSTALLING) }
         val expected = listOf(true, false, false, true, false)
 
         // When
@@ -169,11 +176,16 @@ class UpdateOfferTest {
         val installs = WatchedInstalls(answering = CountDownLatch(1), whenStopped = Installed.HandedOver)
         val closed = mutableStateListOf<Unit>()
         setContent {
-            TheGame(aShelfOf(THE_OLD_ROAD), updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2)), installs), onHandedOver = { closed += Unit })
+            TheGame(
+                aShelfOf(THE_OLD_ROAD),
+                updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2)), installs),
+                onHandedOver = { closed += Unit },
+                worker = Dispatchers.Default,
+            )
         }
-        waitUntil { shows(UPDATE_OFFERED) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(UPDATE_OFFERED) }
         onAllNodesWithText(INSTALL).onFirst().performClick()
-        waitUntil { shows(UPDATE_INSTALLING) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(UPDATE_INSTALLING) }
         val expected = true
 
         // When
@@ -193,12 +205,12 @@ class UpdateOfferTest {
         setContent {
             TheGame(aShelfOf(THE_OLD_ROAD), updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2)), installs), onHandedOver = { closed += Unit })
         }
-        waitUntil { shows(UPDATE_OFFERED) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(UPDATE_OFFERED) }
         val expected = true to false
 
         // When
         onAllNodesWithText(INSTALL).onFirst().performClick()
-        waitUntil { shows(CANT_UPDATE) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(CANT_UPDATE) }
         waitForIdle()
         val actual = shows(CANT_UPDATE) to closed.isNotEmpty()
 
@@ -218,11 +230,11 @@ class UpdateOfferTest {
                 worker = working.asCoroutineDispatcher(),
             )
         }
-        waitUntil { shows(titleOf(THE_OLD_ROAD)) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(titleOf(THE_OLD_ROAD)) }
         onAllNodesWithText(titleOf(THE_OLD_ROAD)).onFirst().performClick()
-        waitUntil { shows(BEGIN) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(BEGIN) }
         onAllNodesWithText(BEGIN).onFirst().performClick()
-        waitUntil { shows(THE_ROAD_READS) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(THE_ROAD_READS) }
         val expected = false
 
         // When

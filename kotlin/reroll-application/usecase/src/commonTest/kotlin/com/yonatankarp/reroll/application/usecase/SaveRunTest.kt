@@ -53,26 +53,13 @@ class SaveRunTest {
     }
 
     @Test
-    fun `saving a run keeps it once`() {
+    fun `saving a run writes it in its format once and keeps it once`() {
         // Given
-        val expected = 1
+        val expected = 1 to 1
 
         // When
         SaveRunService(keeping.chest)(pastTheDoor, "footsteps")
-        val actual = keeping.chest.written
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `saving a run writes it in its format once`() {
-        // Given
-        val expected = 1
-
-        // When
-        SaveRunService(keeping.chest)(pastTheDoor, "footsteps")
-        val actual = keeping.saves.written
+        val actual = keeping.saves.written to keeping.chest.written
 
         // Then
         assertEquals(expected, actual)

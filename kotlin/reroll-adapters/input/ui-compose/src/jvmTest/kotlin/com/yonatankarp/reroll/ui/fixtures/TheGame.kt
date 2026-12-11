@@ -19,9 +19,9 @@ import com.yonatankarp.reroll.ui.ReRoll
 import com.yonatankarp.reroll.ui.preferences.Preferences
 import com.yonatankarp.reroll.ui.table.RunCases
 import com.yonatankarp.reroll.ui.update.UpdateCases
-import kotlinx.coroutines.Dispatchers
 import kotlinx.datetime.TimeZone
 import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 
 /** The pace a house's rules play at, steady unless chosen: a rule system's setting of three options. */
 val PACE = SystemSetting(
@@ -67,7 +67,8 @@ fun theRuns(
  * through [restarts], at an hour past noon in UTC, the window's title sent to [onTitle], and whether closing it would
  * lose a run to [onUnkept]; the player's [preferences] to start from, each change sent to [onPreferences]; an update
  * looked for and installed through [updates], none unless given, its installer running told to [onHandedOver]; the
- * screens' work done on [worker]; drawn by day unless [dark], whatever the system's scheme.
+ * screens' work done on [worker], on the thread that draws unless given, so the test's own waits for the screen to
+ * settle cover it, whatever the machine's load; drawn by day unless [dark], whatever the system's scheme.
  */
 @Composable
 fun TheGame(
@@ -84,7 +85,7 @@ fun TheGame(
     onPreferences: (Preferences) -> Unit = {},
     updates: UpdateCases? = null,
     onHandedOver: () -> Unit = {},
-    worker: CoroutineContext = Dispatchers.Default,
+    worker: CoroutineContext = EmptyCoroutineContext,
     dark: Boolean = false,
 ) {
     ReRoll(

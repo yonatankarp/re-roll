@@ -127,10 +127,10 @@ class FeaturePassiveKindsTest {
         val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = rows.mapValues { (_, row) -> aFeatureWithPassives(row.first).passives.map(::seen) }
+        val actual = rows.eachRead { row -> aFeatureWithPassives(row.first).passives.map(::seen) }
 
         // Then
-        assertEquals(expected, actual)
+        assertRows(expected, actual)
     }
 
     @Test

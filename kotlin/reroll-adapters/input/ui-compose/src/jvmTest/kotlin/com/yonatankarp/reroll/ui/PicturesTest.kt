@@ -37,6 +37,7 @@ import com.yonatankarp.reroll.ui.fixtures.settled
 import com.yonatankarp.reroll.ui.fixtures.theSettings
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.fixtures.window
+import kotlinx.coroutines.Dispatchers
 import kotlin.test.Test
 
 /**
@@ -107,7 +108,7 @@ class PicturesTest {
     fun `the shelf while it is listing on a desktop`() = inADesktopWindow {
         HeldListing().use { listing ->
             // Given
-            setContent { TheGame(listing) }
+            setContent { TheGame(listing, worker = Dispatchers.Default) }
             val expected = "shelf-listing-desktop"
 
             // When
@@ -122,7 +123,7 @@ class PicturesTest {
     fun `the shelf while it is listing on a phone`() = onAPhone {
         HeldListing().use { listing ->
             // Given
-            setContent { TheGame(listing) }
+            setContent { TheGame(listing, worker = Dispatchers.Default) }
             val expected = "shelf-listing-phone"
 
             // When

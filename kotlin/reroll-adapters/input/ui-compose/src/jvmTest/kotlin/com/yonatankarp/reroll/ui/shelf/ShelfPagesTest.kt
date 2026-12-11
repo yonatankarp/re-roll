@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.toSize
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.Chest
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
+import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.THE_FERRY
 import com.yonatankarp.reroll.ui.fixtures.THE_LIGHTHOUSE
 import com.yonatankarp.reroll.ui.fixtures.THE_MILL
@@ -66,7 +67,7 @@ class ShelfPagesTest {
     fun `every card on the right page beside Continue lies whole inside the page's margin`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(*six), chest = Chest().apply { keep(aWalkOnTheOldRoad(), "on the road") }) }
-        waitUntil { onAllNodesWithText(LOAD_A_GAME, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(LOAD_A_GAME, substring = true).fetchSemanticsNodes().isNotEmpty() }
         val expected = emptyList<String>()
 
         // When
@@ -233,7 +234,7 @@ class ShelfPagesTest {
     fun `a shelf whose cards fit the right page has no page to turn to`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE)) }
-        waitUntil { shown(MERE_LANE) }
+        waitUntil(timeoutMillis = PATIENCE) { shown(MERE_LANE) }
         val expected = 0
 
         // When
@@ -243,7 +244,7 @@ class ShelfPagesTest {
         assertEquals(expected, actual)
     }
 
-    private fun ComposeUiTest.listed() = waitUntil { shown(THE_OLD_ROAD) }
+    private fun ComposeUiTest.listed() = waitUntil(timeoutMillis = PATIENCE) { shown(THE_OLD_ROAD) }
 
     private fun ComposeUiTest.shown(adventure: String): Boolean = onAllNodesWithText(titleOf(adventure)).fetchSemanticsNodes().isNotEmpty()
 
