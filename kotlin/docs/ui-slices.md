@@ -3275,11 +3275,11 @@ game became the bar's Menu, whose Back to the menu leaves as C1's did, asking fi
   `UndoHolderTest`, `PlayFailuresHolderTest` (the busy line, a start or load that throws, Try again, an answer that
   throws). UI: `BarTest` (the three states in order, Rest none now, Open, Save unavailable, the vitals, Back), `MenuTest`,
   `BottomBarTest`, `CampTest`, `PlayNotesTest` (Try again, the busy lines, Undone, an answer that failed, Ctrl+Z and the
-  Menu's Undo), `MixerTest`'s queue, and a phone's story scene in `PageRoomTest`. Changed on purpose: `FocusTest`
+  Menu's Undo), `MixerTest`'s queue, a phone's story scene in `PageRoomTest`, and the pictures of `BarPicturesTest` (the Menu on a desktop and a phone, the camp on both, no rest now, the phone's More, a choice taken back, an answer that failed, the game at work and a run that could not be begun on a phone); every picture with the bar changed. Changed on purpose: `FocusTest`
   (above), the text size's, the sound's, About's and the drawers' tests now through the Menu, the game screen's tests
   through the bar, and `SettingsTest` replaced by `MenuTest`. Fakes: `BrokenStarts`, `BrokenLoads`, `BrokenAnswers`,
   `HeldWorker`, `PressedOnTheBar`; the old road gains its rests and a forgiving walk that can be taken back.
-- **Owed.** The seam's own reason for no rest in a fight (one sentence covers every case today), each rest's hours
+- **Owed.** The vitals' hit-point bar and shield of the mocks (the seam gives each figure as words, and a bar would be a reckoning of the UI's own), the seam's own reason for no rest in a fight (one sentence covers every case today), each rest's hours
   apart from its name, its preview lines and its icon (S10's list), what a rest brought back, reopening the speakers
   after their thread dies, the step track in the bar while a hero is made (R5), the Sound folio's tabs (R4), and Play's
   questions as letters (`Confirmation` stays for leaving, starting again and ending early).
