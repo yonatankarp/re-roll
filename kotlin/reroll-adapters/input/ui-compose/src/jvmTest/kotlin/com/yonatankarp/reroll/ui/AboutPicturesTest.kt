@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import com.yonatankarp.reroll.ui.fixtures.APACHE_LICENCE
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
 import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.SKIA
@@ -63,10 +64,12 @@ class AboutPicturesTest {
         assertPicture(expected, actual)
     }
 
-    /** Presses Skia's name in About and waits for its licence, its name scrolled to. */
+    /** Presses Skia's name in About and waits for its licence, its name scrolled to the drawer's top. */
     private fun ComposeUiTest.unfoldSkia() {
         onNodeWithText(SKIA).performScrollTo().performClick()
         waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(SKIAS_COPYRIGHT, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        // Scrolled past it to About's end first, so scrolling back brings its name to the top with its text below.
+        onNodeWithText(APACHE_LICENCE).performScrollTo()
         onNodeWithText(SKIA).performScrollTo()
         waitForIdle()
     }
