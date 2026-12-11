@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.desktop
 
 import java.nio.file.Path
+import kotlin.io.path.invariantSeparatorsPathString
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
@@ -31,7 +32,7 @@ class BundledContentTest {
         val expected = listOf("adventures/goblin-ambush", "adventures/haunted-house", "rules/srd52")
 
         // When
-        val actual = bundled.resolve(PLUGINS).filesUnder().filter { it.name == MANIFEST }.map { it.parent.toString() }.sorted()
+        val actual = bundled.resolve(PLUGINS).filesUnder().filter { it.name == MANIFEST }.map { it.parent.invariantSeparatorsPathString }.sorted()
 
         // Then
         assertEquals(expected, actual)

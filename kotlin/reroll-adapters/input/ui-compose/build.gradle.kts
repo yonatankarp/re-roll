@@ -74,6 +74,8 @@ tasks.withType<Test> {
     systemProperty("reroll.repository", repository.path)
     inputs.files(covers.map(repository::resolve))
     inputs.dir(repository.resolve("kotlin/testing/dnd-views"))
+    // The screenshots CI compares with, so a changed one reruns the tests instead of taking the build cache's verdict.
+    inputs.dir("src/jvmTest/screenshots").withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 // The Android compile check runs with every check, though Android has no tests of its own.
