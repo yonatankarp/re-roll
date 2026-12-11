@@ -667,3 +667,5 @@ or ART-DIRECTION left a choice, it took these; each is a small change to undo.
   had none for §5.1 and §5.3; every pair is in `ContrastTest`.
 - **Left out for want of the seam**: the setup's switch rows and its option descriptions, "on Normal" and the hero's
   level on a save's row, See what's new, and Make your hero (Begin the adventure stays).
+- **A seal's wax is decoration.** By night the wax on a vellum tile is under 3 to 1 against it; the number on the wax
+  is what tells the key and is checked at AA, so the disc is not held to WCAG 1.4.11.

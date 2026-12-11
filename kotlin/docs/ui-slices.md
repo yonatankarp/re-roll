@@ -3159,7 +3159,19 @@ twelve, the arrows, and the shelf's covers numbered.
   kept, the megabytes floored, a letter taking no first focus, Tab from a held screen going into it, Return on a row
   loading nothing, the arrows moving nothing, the download's size not told, the filter letting number keys through, a
   chosen tile not read as selected: each caught. One lived: the focus sent back to Delete after Keep it, since a
-  letter put away gives the focus back to what opened it by itself; the code doing it twice was taken out.
+  letter put away gives the focus back to what opened it by itself; the code doing it twice was taken out. Then, with
+  `R2ReadAloudTest` (the keys' hint read out as one sentence on the setup, the saved games and the shelf, the setup's
+  Back read "Back to the adventures", the update being fetched told when the reader is free): the hint read out as
+  nothing, the fetch's live region dropped, Back read as "Back": each caught.
+- **A seal's wax is not held to 3 to 1.** By night the wax on a vellum tile stands at under 3 to 1. The seal's number
+  is what tells the key, and it is checked at AA on the wax by day and by night (`ContrastTest`); the disc itself is
+  decoration, which WCAG 1.4.11 does not cover, and it is ringed in the page's colour besides. So `ContrastTest` checks
+  the number on the wax, not the wax on the tile.
+- **Owed, taken and left.** R2 took: deleting a save with the restyled letter (the session layer's list), seals past
+  nine with the arrows and Return (decision 18 C), and Continue's painting (R1's "what the seam does not give"). Left:
+  U1's cards of uneven height in a tablet's row and the phone's leather plate breaking a title inside a word (both
+  U1's owed list; R2 did not change the tablet's or the phone's shelf cards), and `SaveCard.steps` on a save's row
+  (optional, the session layer's list).
 
 ## 7. Ownership and parallel work
 
