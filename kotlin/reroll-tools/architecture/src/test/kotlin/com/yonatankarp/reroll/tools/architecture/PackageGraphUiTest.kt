@@ -2,14 +2,14 @@ package com.yonatankarp.reroll.tools.architecture
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 
 // What the Compose UI's main code may name: the driving ports and what they name, its routes' serialization, and no
 // desktop Java.
 class PackageGraphUiTest {
     private companion object {
         const val UI = "reroll-adapters/input/ui-compose"
-        const val BEYOND_THE_PORTS = "The UI may name only its own packages, the application's driving ports and what they name: "
+        const val BEYOND_THE_PORTS = "A driving adapter may name only its own packages, the application's driving ports and what they name, " +
+            "and the bot the kernel's dice: "
         const val DESKTOP_JAVA = "The UI's shared code may not name the desktop's Java: "
     }
 
@@ -58,10 +58,12 @@ class PackageGraphUiTest {
     fun `the ui that names a runs state no port names is refused`() {
         // Given
         val game = aGameUnder(aSourceFile("ui.shelf", "import $ROOT.run.state.GameState"))
-        val expected = "$BEYOND_THE_PORTS$ROOT.ui.shelf -> $ROOT.run.state"
+        val expected = listOf(
+            "$BEYOND_THE_PORTS$ROOT.ui.shelf -> $ROOT.run.state",
+        )
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+        val actual = PackageGraph(game).violations
 
         // Then
         assertEquals(expected, actual)
@@ -71,10 +73,12 @@ class PackageGraphUiTest {
     fun `the ui that names a runs state across lines in code is refused`() {
         // Given
         val game = aGameUnder(aSourceFile("ui.table", "val state: $ROOT.run\n    .state.GameState? = null"))
-        val expected = "$BEYOND_THE_PORTS$ROOT.ui.table -> $ROOT.run.state"
+        val expected = listOf(
+            "$BEYOND_THE_PORTS$ROOT.ui.table -> $ROOT.run.state",
+        )
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+        val actual = PackageGraph(game).violations
 
         // Then
         assertEquals(expected, actual)
@@ -85,10 +89,12 @@ class PackageGraphUiTest {
         // Given
         val game = aGameUnder(aSourceFile("ui.shelf", "import $ROOT.application.port.output.ContentSource")) +
             ("reroll-application/port" to listOf(aSourceFile("application.port.input.play", ""), aSourceFile("application.port.output", "")))
-        val expected = "$BEYOND_THE_PORTS$ROOT.ui.shelf -> $ROOT.application.port.output"
+        val expected = listOf(
+            "$BEYOND_THE_PORTS$ROOT.ui.shelf -> $ROOT.application.port.output",
+        )
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+        val actual = PackageGraph(game).violations
 
         // Then
         assertEquals(expected, actual)
@@ -103,11 +109,13 @@ class PackageGraphUiTest {
                 aSourceFile("ui.shelf", "import kotlinx.serialization.json.Json"),
             ),
         )
-        val expected = "The UI may name a serialization library only in $ROOT.ui.frame, where its routes are: " +
-            "$ROOT.ui.shelf -> kotlinx.serialization"
+        val expected = listOf(
+            "The UI may name a serialization library only in $ROOT.ui.frame, where its routes are: " +
+                "$ROOT.ui.shelf -> kotlinx.serialization",
+        )
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+        val actual = PackageGraph(game).violations
 
         // Then
         assertEquals(expected, actual)
@@ -123,10 +131,12 @@ class PackageGraphUiTest {
                 aSourceFile("ui.sound", "val mixers = javax.sound.sampled.AudioSystem.getMixerInfo()"),
             ),
         )
-        val expected = "$DESKTOP_JAVA$ROOT.ui.frame -> javax.swing; $ROOT.ui.look -> java.awt; $ROOT.ui.sound -> javax.sound"
+        val expected = listOf(
+            "$DESKTOP_JAVA$ROOT.ui.frame -> javax.swing; $ROOT.ui.look -> java.awt; $ROOT.ui.sound -> javax.sound",
+        )
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+        val actual = PackageGraph(game).violations
 
         // Then
         assertEquals(expected, actual)
@@ -136,10 +146,12 @@ class PackageGraphUiTest {
     fun `the ui that names desktop java across lines is refused`() {
         // Given
         val game = mapOf(UI to listOf(aSourceFile("ui.look", "val desktop = java\n    .awt.Desktop.isDesktopSupported()")))
-        val expected = "$DESKTOP_JAVA$ROOT.ui.look -> java.awt"
+        val expected = listOf(
+            "$DESKTOP_JAVA$ROOT.ui.look -> java.awt",
+        )
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+        val actual = PackageGraph(game).violations
 
         // Then
         assertEquals(expected, actual)
@@ -154,10 +166,12 @@ class PackageGraphUiTest {
                 aSourceFile("ui.sound", "import java.util.prefs.Preferences"),
             ),
         )
-        val expected = "$DESKTOP_JAVA$ROOT.ui.saves -> java.io.File; $ROOT.ui.sound -> java.util.prefs"
+        val expected = listOf(
+            "$DESKTOP_JAVA$ROOT.ui.saves -> java.io.File; $ROOT.ui.sound -> java.util.prefs",
+        )
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { PackageGraph(game) }.message
+        val actual = PackageGraph(game).violations
 
         // Then
         assertEquals(expected, actual)
@@ -211,10 +225,12 @@ class PackageGraphUiTest {
         // Given
         val shared = aGameUnder(aSourceFile("ui.audio", ""))
         val desktop = mapOf(UI to listOf(aSourceFile("ui.audio", "import $ROOT.run.state.GameState")))
-        val expected = "$BEYOND_THE_PORTS$ROOT.ui.audio -> $ROOT.run.state"
+        val expected = listOf(
+            "$BEYOND_THE_PORTS$ROOT.ui.audio -> $ROOT.run.state",
+        )
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { PackageGraph(shared, desktop) }.message
+        val actual = PackageGraph(shared, desktop).violations
 
         // Then
         assertEquals(expected, actual)
