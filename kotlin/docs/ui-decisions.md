@@ -651,3 +651,19 @@ app is made or shipped, and no phone is needed.
 
 **Recommended: A.** It is cheap insurance against the likeliest slips and leaves the engine alone. B's iOS check
 becomes the mobile port's first step.
+
+## Calls made building R2, for the owner to revisit
+
+R2 (`ui-slices.md`, "R2 in detail") drew the setup, the saved games and the update in option A's look. Where a mock
+or ART-DIRECTION left a choice, it took these; each is a small change to undo.
+
+- **A save is selected, then loaded.** The mock's left page shows one save at a time with Load and Delete, so a press
+  on a row selects it and Return or Load this game loads it, where U3 loaded on the press. Number keys select.
+- **Install is the letter's preferred answer** and holds the keyboard as it opens, as `a-update` draws it. U6 made Not
+  now the prominent one; Esc and a press beside the letter still mean not now.
+- **A number key picks only what is shown.** On a desktop's shelf a card's key picks it only while its page is open;
+  the seals still count across the pages, so each card keeps its number.
+- **New colours.** `danger`, the selected oxblood's stops and `foil` came in with R2 from ART-DIRECTION §2.1, since R1
+  had none for §5.1 and §5.3; every pair is in `ContrastTest`.
+- **Left out for want of the seam**: the setup's switch rows and its option descriptions, "on Normal" and the hero's
+  level on a save's row, See what's new, and Make your hero (Begin the adventure stays).

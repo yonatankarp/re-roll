@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.ui.frame
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -16,6 +17,7 @@ import com.yonatankarp.reroll.ui.fixtures.CONTINUE
 import com.yonatankarp.reroll.ui.fixtures.Chest
 import com.yonatankarp.reroll.ui.fixtures.DELETE
 import com.yonatankarp.reroll.ui.fixtures.LOAD_A_GAME
+import com.yonatankarp.reroll.ui.fixtures.LOAD_THIS_GAME
 import com.yonatankarp.reroll.ui.fixtures.PlatformBack
 import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_READS
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
@@ -37,7 +39,7 @@ class SavesNavigationTest {
     private fun ComposeUiTest.shows(text: String): Boolean = onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
 
     private fun ComposeUiTest.press(text: String, then: String) {
-        onAllNodes(hasText(text, substring = true) and hasClickAction()).onFirst().performClick()
+        onAllNodes((hasText(text, substring = true) or hasContentDescription(text, substring = true)) and hasClickAction()).onFirst().performClick()
         waitUntil { shows(then) }
     }
 
@@ -150,7 +152,7 @@ class SavesNavigationTest {
     }
 
     @Test
-    fun `a save picked from the saved games is taken up on the game screen`() = inADesktopWindow {
+    fun `a save loaded from the saved games is taken up on the game screen`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(), chest = aChestAtTheAmbush()) }
         waitUntil { shows(LOAD_A_GAME) }
@@ -158,7 +160,7 @@ class SavesNavigationTest {
         val expected = true
 
         // When
-        press("Saved · 1 hr. ago", THE_AMBUSH_READS)
+        press(LOAD_THIS_GAME, THE_AMBUSH_READS)
         val actual = shows(THE_AMBUSH_READS)
 
         // Then
@@ -187,7 +189,7 @@ class SavesNavigationTest {
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(), chest = aChestAtTheAmbush()) }
         waitUntil { shows(LOAD_A_GAME) }
         press(LOAD_A_GAME, "Saved · 1 hr. ago")
-        press(DELETE, "Delete this save?")
+        press("$DELETE ", "Delete this save?")
         val expected = listOf(false, true)
 
         // When

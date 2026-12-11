@@ -4,8 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,7 +51,7 @@ private fun Choice(number: Int, choice: ChoiceGroup.Choice, ends: Boolean, onCli
             horizontalArrangement = Arrangement.spacedBy(Sizes.margin),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Seal(number.takeIf { it <= KEYED }?.toString())
+            Seal(number)
             Column(verticalArrangement = Arrangement.spacedBy(Sizes.near / 2)) {
                 Text(choice.label, style = MaterialTheme.typography.bodyLarge)
                 choice.detail?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
@@ -60,9 +60,6 @@ private fun Choice(number: Int, choice: ChoiceGroup.Choice, ends: Boolean, onCli
         }
     }
 }
-
-/** The most choices the number keys pick, so the most that carry a seal. */
-private const val KEYED = 9
 
 /** What a choice that ends the adventure early says under its label. */
 const val ENDS_HERE = "Ends the adventure"

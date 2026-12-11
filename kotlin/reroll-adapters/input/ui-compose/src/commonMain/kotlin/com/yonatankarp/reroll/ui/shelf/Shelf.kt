@@ -22,24 +22,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.layout.SubcomposeLayout
-import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -47,18 +45,26 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.dp
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.input.save.ListedSave
+import com.yonatankarp.reroll.ui.frame.NumberKeys
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.frame.WidthClass.Desktop
+import com.yonatankarp.reroll.ui.frame.holdsTheKeyboard
+import com.yonatankarp.reroll.ui.frame.movedByArrows
 import com.yonatankarp.reroll.ui.look.Book
 import com.yonatankarp.reroll.ui.look.BookButton
 import com.yonatankarp.reroll.ui.look.BookCard
 import com.yonatankarp.reroll.ui.look.ButtonLook
 import com.yonatankarp.reroll.ui.look.Display
 import com.yonatankarp.reroll.ui.look.Divider
+import com.yonatankarp.reroll.ui.look.Glyph
 import com.yonatankarp.reroll.ui.look.Heading
+import com.yonatankarp.reroll.ui.look.KeyHint
 import com.yonatankarp.reroll.ui.look.Palette
+import com.yonatankarp.reroll.ui.look.Pinned
 import com.yonatankarp.reroll.ui.look.Plate
 import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.look.paper
@@ -88,19 +94,32 @@ fun Shelf(
         ShelfScreen.Listing -> null
         is ShelfScreen.Listed -> screen
     }
+    val paging = remember(listed?.shown) { Paging() }
+    // A card's number key picks it while it is drawn: on a desktop, only the open page's cards are.
+    val numbers = remember { NumberKeys() }
+    val keys = Modifier.onKeyEvent { event ->
+        val card = numbers.picked(event)?.let { it - 1 }?.takeIf { width != Desktop || it / Desktop.columns in paging.openRows }
+            ?.let { listed?.shown?.getOrNull(it) }
+        card?.let(onPick)
+        card != null
+    }.holdsTheKeyboard(listed?.shown, fromTheTop = true)
     when (width) {
         // With no save kept, the left page heads the shelf and holds its filter, and the right page the cards.
         WidthClass.Desktop -> {
-            val paging = remember(listed?.shown) { Paging() }
             // Page Down and Page Up turn the cards' pages from anywhere in the book: a card, the filter or the buttons.
-            val turning = Modifier.onPreviewKeyEvent { event -> event.turnsBy()?.let { paging.turn(it, byKey = true) } != null }
+            val turning = Modifier.onPreviewKeyEvent { event -> event.turnsBy()?.let { paging.turn(it, byKey = true) } != null }.then(keys)
             when (val kept = listed?.takeIf { it.saves.isNotEmpty() }) {
                 null -> Book(
                     left = {
                         Choosing(phone = false)
                         listed?.let { Finding(it, onFilter) }
                     },
-                    right = { listed?.takeIf { it.shown.isNotEmpty() }?.let { PagedCards(it, paging, onPick, Modifier.weight(1f)) } },
+                    right = {
+                        listed?.takeIf { it.shown.isNotEmpty() }?.let {
+                            PagedCards(it, paging, onPick, Modifier.weight(1f))
+                            Hint()
+                        }
+                    },
                     modifier = turning,
                 )
                 else -> Book(
@@ -108,13 +127,16 @@ fun Shelf(
                     right = {
                         Choosing(phone = false)
                         Finding(kept, onFilter)
-                        if (kept.shown.isNotEmpty()) PagedCards(kept, paging, onPick, Modifier.weight(1f).padding(top = if (kept.filterable) Sizes.margin else 0.dp))
+                        if (kept.shown.isNotEmpty()) {
+                            PagedCards(kept, paging, onPick, Modifier.weight(1f).padding(top = if (kept.filterable) Sizes.margin else 0.dp))
+                            Hint()
+                        }
                     },
                     modifier = turning,
                 )
             }
         }
-        WidthClass.Tablet, WidthClass.Phone -> Box(Modifier.fillMaxSize().paper()) {
+        WidthClass.Tablet, WidthClass.Phone -> Box(Modifier.fillMaxSize().paper().then(keys)) {
             val kept = listed?.takeIf { it.saves.isNotEmpty() }
             Column(Modifier.fillMaxSize()) {
                 Column(
@@ -122,13 +144,13 @@ fun Shelf(
                     verticalArrangement = Arrangement.spacedBy(Sizes.apart),
                 ) {
                     kept?.continuing?.let { latest ->
-                        Plate(Modifier.fillMaxWidth().aspectRatio(WIDE)) { Cover(latest.save.adventure.title, kept.covers[latest.save.adventure.id]) }
+                        Plate(Modifier.fillMaxWidth().aspectRatio(WIDE)) { Cover(latest.save.adventure.title, latest.painting ?: kept.covers[latest.save.adventure.id]) }
                         Resume(latest)
                     }
                     Choosing(phone = true, Modifier.padding(top = if (kept?.continuing != null) Sizes.wide else Sizes.near / 2))
                     listed?.let { Listed(it, width, onFilter, onPick) }
                 }
-                kept?.let { Pinned(it, onContinue, onSaves) }
+                kept?.let { PinnedButtons(it, onContinue, onSaves) }
             }
         }
     }
@@ -154,7 +176,7 @@ private fun ColumnScope.Kept(screen: ShelfScreen.Listed, onContinue: (ListedSave
     if (latest != null) {
         Display(CONTINUE, phone = false)
         Divider(Modifier.padding(top = Sizes.apart, bottom = Sizes.margin))
-        Plate(Modifier.weight(1f).fillMaxWidth()) { Cover(latest.save.adventure.title, screen.covers[latest.save.adventure.id]) }
+        Plate(Modifier.weight(1f).fillMaxWidth()) { Cover(latest.save.adventure.title, latest.painting ?: screen.covers[latest.save.adventure.id]) }
         Resume(latest, Modifier.padding(top = Sizes.wide))
     }
     Row(Modifier.padding(top = Sizes.wide), horizontalArrangement = Arrangement.spacedBy(Sizes.margin)) {
@@ -175,11 +197,8 @@ private fun Resume(latest: ShelfScreen.Continuing, modifier: Modifier = Modifier
 
 /** The phone's pinned strip: Continue, filling it, and the way to every saved game, at the page's foot. */
 @Composable
-private fun Pinned(screen: ShelfScreen.Listed, onContinue: (ListedSave.Kept) -> Unit, onSaves: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().shadow(Sizes.lift).paper().padding(horizontal = Sizes.phoneMargin, vertical = Sizes.margin),
-        horizontalArrangement = Arrangement.spacedBy(Sizes.apart),
-    ) {
+private fun PinnedButtons(screen: ShelfScreen.Listed, onContinue: (ListedSave.Kept) -> Unit, onSaves: () -> Unit) {
+    Pinned {
         screen.continuing?.let { BookButton(CONTINUE, { onContinue(it.save) }, Modifier.weight(1f), look = ButtonLook.Filled) }
         BookButton("Load a game (${screen.saves.size})", onSaves)
     }
@@ -222,10 +241,12 @@ private fun Finding(screen: ShelfScreen.Listed, onFilter: (String) -> Unit) {
 
 @Composable
 private fun Filter(filter: String, onFilter: (String) -> Unit) {
+    // A digit is the filter's to write: its key goes no further, to pick a card.
+    val numbers = remember { NumberKeys() }
     OutlinedTextField(
         filter,
         onFilter,
-        Modifier.fillMaxWidth().semantics { contentDescription = "Filter adventures" },
+        Modifier.fillMaxWidth().semantics { contentDescription = "Filter adventures" }.onKeyEvent { numbers.picked(it) != null },
         textStyle = MaterialTheme.typography.bodyLarge,
         placeholder = { Text("Filter adventures", style = MaterialTheme.typography.bodyLarge) },
         singleLine = true,
@@ -246,15 +267,19 @@ private fun Filter(filter: String, onFilter: (String) -> Unit) {
 @Composable
 private fun Cards(screen: ShelfScreen.Listed, width: WidthClass, onPick: (AdventureCard) -> Unit) {
     val columns = width.columns
-    Column(verticalArrangement = Arrangement.spacedBy(Sizes.margin)) {
-        screen.shown.chunked(columns).forEach { CardRow(it, columns, screen, width, onPick) }
+    Column(Modifier.movedByArrows(), verticalArrangement = Arrangement.spacedBy(Sizes.margin)) {
+        screen.shown.chunked(columns).forEachIndexed { index, row -> CardRow(row, index * columns, columns, screen, width, onPick) }
     }
 }
 
-/** One row of cards, [columns] wide, the last one's empty places left empty, [first] on its first card. */
+/**
+ * One row of cards, [columns] wide, after the [before] cards of the rows above it, each with the seal of its number,
+ * the last row's empty places left empty, [first] on its first card.
+ */
 @Composable
 private fun CardRow(
     row: List<AdventureCard>,
+    before: Int,
     columns: Int,
     screen: ShelfScreen.Listed,
     width: WidthClass,
@@ -263,7 +288,7 @@ private fun CardRow(
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(Sizes.margin)) {
         row.forEachIndexed { place, adventure ->
-            Card(adventure, screen.covers[adventure.id], width, onPick, Modifier.weight(1f).then(if (place == 0) first else Modifier))
+            Card(adventure, before + place + 1, screen.covers[adventure.id], width, onPick, Modifier.weight(1f).then(if (place == 0) first else Modifier))
         }
         repeat(columns - row.size) { Box(Modifier.weight(1f)) }
     }
@@ -287,7 +312,8 @@ private fun PagedCards(screen: ShelfScreen.Listed, paging: Paging, onPick: (Adve
             firstCard.requestFocus()
         }
     }
-    SubcomposeLayout(modifier) { constraints ->
+    // The arrows walk the open page's cards.
+    SubcomposeLayout(modifier.movedByArrows()) { constraints ->
         val loose = constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity)
         val gap = Sizes.margin.roundToPx()
         // The buttons, and every row, are measured to count the pages, unseen and unread, the rows without their
@@ -295,28 +321,34 @@ private fun PagedCards(screen: ShelfScreen.Listed, paging: Paging, onPick: (Adve
         // row too tall for it stands smaller: only the open page's rows are drawn, then the buttons, in the order the
         // keyboard steps through them.
         val turnHeight = subcompose(TURN_MEASURED) { Box(Modifier.clearAndSetSemantics {}) { Turn(paging) } }.maxOf { it.measure(loose).height }
-        val rowRoom = loose.copy(maxHeight = (constraints.maxHeight - turnHeight - gap).coerceAtLeast(0))
+        // The cards stand in from the page's margin by as far as their seals reach out over their corners.
+        val sealOut = Sizes.sealOut.roundToPx()
+        val rowRoom = loose.copy(
+            maxWidth = (loose.maxWidth - sealOut).coerceAtLeast(0),
+            maxHeight = (constraints.maxHeight - turnHeight - gap - sealOut).coerceAtLeast(0),
+        )
         val bare = screen.copy(covers = emptyMap())
         val heights = rows.mapIndexed { index, row ->
-            subcompose(Measured(index)) { Box(Modifier.clearAndSetSemantics {}) { CardRow(row, Desktop.columns, bare, Desktop, onPick) } }
+            subcompose(Measured(index)) { Box(Modifier.clearAndSetSemantics {}) { CardRow(row, index * Desktop.columns, Desktop.columns, bare, Desktop, onPick) } }
                 .maxOf { it.measure(rowRoom).height }
         }
         val pages = spreads(heights, rowRoom.maxHeight, gap)
         paging.counted(pages.size)
-        val open = pages.getOrElse(paging.open) { IntRange.EMPTY }.mapIndexed { place, index ->
+        paging.openRows = pages.getOrElse(paging.open) { IntRange.EMPTY }
+        val open = paging.openRows.mapIndexed { place, index ->
             val first = if (place == 0) Modifier.focusRequester(firstCard) else Modifier
             subcompose(Drawn(index)) {
                 // Focus leaving one row for another may be told after it arrives, so a row only lets go of its own.
                 Box(Modifier.onFocusChanged { if (it.hasFocus) paging.focusedRow = index else if (paging.focusedRow == index) paging.focusedRow = null }) {
-                    CardRow(rows[index], Desktop.columns, screen, Desktop, onPick, first)
+                    CardRow(rows[index], index * Desktop.columns, Desktop.columns, screen, Desktop, onPick, first)
                 }
             }.map { it.measure(rowRoom) } to heights[index]
         }
         val turn = if (pages.size > 1) subcompose(TURN) { Turn(paging) }.map { it.measure(loose) } else emptyList()
         layout(constraints.maxWidth, constraints.maxHeight) {
-            var y = 0
+            var y = sealOut
             open.forEach { (row, height) ->
-                row.forEach { it.placeRelative(0, y) }
+                row.forEach { it.placeRelative(sealOut, y) }
                 y += height + gap
             }
             turn.forEach { it.placeRelative(0, constraints.maxHeight - turnHeight) }
@@ -352,6 +384,12 @@ internal fun KeyEvent.turnsBy(): Int? = when {
     else -> null
 }
 
+/** The keys that move between the cards and pick one, at the foot of a desktop's page of them. */
+@Composable
+private fun Hint() {
+    KeyHint(listOf(Glyph.ArrowLeft, Glyph.ArrowRight), "choose", CARDS_SAID, Modifier.padding(top = Sizes.margin))
+}
+
 /** How many cards share a row at this width. */
 private val WidthClass.columns: Int
     get() = when (this) {
@@ -359,10 +397,10 @@ private val WidthClass.columns: Int
         WidthClass.Tablet, WidthClass.Desktop -> 2
     }
 
-/** An adventure's card: its cover over its words, or on a phone beside them. */
+/** An adventure's card: its cover over its words, or on a phone beside them, the seal of its [number] on its corner. */
 @Composable
-private fun Card(adventure: AdventureCard, cover: ImageBitmap?, width: WidthClass, onPick: (AdventureCard) -> Unit, modifier: Modifier) {
-    BookCard({ onPick(adventure) }, modifier) {
+private fun Card(adventure: AdventureCard, number: Int, cover: ImageBitmap?, width: WidthClass, onPick: (AdventureCard) -> Unit, modifier: Modifier) {
+    BookCard({ onPick(adventure) }, modifier, number = number) {
         when (width) {
             WidthClass.Phone -> Row(Modifier.padding(Sizes.near), horizontalArrangement = Arrangement.spacedBy(Sizes.margin)) {
                 Box(Modifier.width(Sizes.thumbWidth).aspectRatio(THUMB).clip(MaterialTheme.shapes.small)) { Cover(adventure.title, cover) }
@@ -397,7 +435,7 @@ private fun Words(adventure: AdventureCard, modifier: Modifier) {
  * [title] on it. The title beside it names the adventure, so neither is read out.
  */
 @Composable
-private fun Cover(title: String, cover: ImageBitmap?) {
+internal fun Cover(title: String, cover: ImageBitmap?) {
     if (cover != null) {
         Image(cover, null, Modifier.fillMaxSize().testTag(COVER), contentScale = ContentScale.Crop)
     } else {
@@ -410,6 +448,9 @@ private fun Cover(title: String, cover: ImageBitmap?) {
     }
 }
 
+/** What the keys' hint is read out as. */
+private const val CARDS_SAID = "Arrow keys move between adventures; Return chooses; each adventure's number key chooses it directly"
+
 /** What Continue says, as its heading and its button. */
 private const val CONTINUE = "Continue"
 
@@ -420,4 +461,4 @@ private const val TURN = "turn"
 /** A cover's shape on a card standing up, five wide to six tall; a phone's small cover, four to five; and a plate across a phone, sixteen to nine. */
 private const val PORTRAIT = 5f / 6f
 private const val THUMB = 4f / 5f
-private const val WIDE = 16f / 9f
+internal const val WIDE = 16f / 9f

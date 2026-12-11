@@ -60,6 +60,23 @@ class Scheme(
     /** What went well: a save kept. */
     val success: Color,
 
+    /** What cannot be taken back: the words and edge of a button that deletes. */
+    val danger: Color,
+
+    /** A button that deletes, pressed: the danger washed over the page. */
+    val dangerWash: Color,
+
+    /** The one option chosen among tiles, deep oxblood leather, where the light catches it, in its middle and in shade. */
+    val selectedLight: Color,
+    val selected: Color,
+    val selectedDeep: Color,
+
+    /** The edge of a chosen tile: by day the oxblood itself, by candlelight a gilt line. */
+    val selectedEdge: Color,
+
+    /** Gold foil struck into a chosen tile: its name and its check. */
+    val foil: Color,
+
     /** The border of a control or a card a player reads. */
     val edge: Color,
 
@@ -164,6 +181,13 @@ class Scheme(
             accentInk = Color(0xFFF3DCC5),
             wash = Color(0x2458180D),
             success = Color(0xFF2F6B22),
+            danger = Color(0xFF8E2A19),
+            dangerWash = Color(0x248E2A19),
+            selectedLight = Color(0xFF6E2414),
+            selected = Color(0xFF58180D),
+            selectedDeep = Color(0xFF3E0F07),
+            selectedEdge = Color(0xFF58180D),
+            foil = Color(0xFFE3C77A),
             edge = Color(0xFF86693A),
             cardEdge = Color(0xFFD9C59C),
             focus = Color(0xFF221B12),
@@ -212,6 +236,13 @@ class Scheme(
             accentInk = Color(0xFFF8EBD8),
             wash = Color(0x2EE7B08F),
             success = Color(0xFF6FB257),
+            danger = Color(0xFFE39A80),
+            dangerWash = Color(0x2EE39A80),
+            selectedLight = Color(0xFF6A2A1C),
+            selected = Color(0xFF5A2116),
+            selectedDeep = Color(0xFF3A120A),
+            selectedEdge = Color(0xFFE3C77A),
+            foil = Color(0xFFE3C77A),
             edge = Color(0xFF9A7F52),
             cardEdge = Color(0xFF4A3A2A),
             focus = Color(0xFFE3C77A),

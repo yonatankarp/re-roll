@@ -1,7 +1,9 @@
 package com.yonatankarp.reroll.ui.saves
 
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.picture.ReadPicture
 import com.yonatankarp.reroll.application.port.input.save.DeleteSave
 import com.yonatankarp.reroll.application.port.input.save.Deleted
@@ -24,10 +26,11 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 
 /**
- * Holds the saves screen's [screen]: [SavesScreen.Listing] at first, then the saves [listSaves] gives, each told by
- * when it was kept as [clock] and [zone] have it, and once they are shown, their scenes' paintings, read through
- * [readPicture]; a save thrown away through [deleteSave] once the player has said so, and the saves listed again; each
- * in [scope], on [worker], off the thread that draws.
+ * Holds the saves screen's [screen]: [SavesScreen.Listing] at first, then the saves [listSaves] gives, shelved by
+ * adventure, each told by when it was kept as [clock] and [zone] have it, the first selected, and once they are shown,
+ * their scenes' paintings, read through [readPicture]; a save thrown away through [deleteSave] once the player has
+ * said so, the saves listed again and the one that takes its place selected; each in [scope], on [worker], off the
+ * thread that draws.
  */
 class SavesHolder(
     private val listSaves: ListSaves,
@@ -46,6 +49,11 @@ class SavesHolder(
         viewModelScope.launch { list() }
     }
 
+    /** Selects [save], to load or delete. */
+    fun select(save: SaveEntry) {
+        listed { it.copy(selected = save.name) }
+    }
+
     /** Asks whether to throw [save] away. */
     fun askToDelete(save: SaveEntry) {
         listed { it.copy(deleting = save, refusal = null) }
@@ -58,28 +66,32 @@ class SavesHolder(
 
     /** Throws away the save asked about, then lists the saves again, or tells why it could not be. */
     fun delete() {
-        val screen = shown.value
-        val save = when (screen) {
+        val screen = when (val now = shown.value) {
             SavesScreen.Listing -> null
-            is SavesScreen.Listed -> screen.deleting
+            is SavesScreen.Listed -> now
         } ?: return
+        val save = screen.deleting ?: return
         keep()
         viewModelScope.launch {
             when (val deleted = withContext(worker) { deleteSave(save.name) }) {
-                Deleted.Gone -> list()
+                Deleted.Gone -> list(place = screen.saves.indexOf(save))
                 is Deleted.NotDeleted -> listed { it.copy(refusal = Notice("${save.label} couldn't be deleted.", listOf(deleted.said))) }
             }
         }
     }
 
-    private suspend fun list() {
+    /** Lists the saves, the one selected kept selected, or where it is gone, the one now at its [place], or the first. */
+    private suspend fun list(place: Int = 0) {
         val now = clock.now()
-        val saves = withContext(worker) { listSaves() }.map { entryOf(it, now) }
-        val pictures = when (val before = shown.value) {
-            SavesScreen.Listing -> emptyMap()
-            is SavesScreen.Listed -> before.pictures
+        val saves = withContext(worker) { listSaves() }.map { entryOf(it, now) }.groupBy { it.name.adventure }.values.flatten()
+        val before = shown.value
+        val (pictures, selected) = when (before) {
+            SavesScreen.Listing -> emptyMap<PicturePath, ImageBitmap>() to null
+            is SavesScreen.Listed -> before.pictures to before.selected
         }
-        shown.value = SavesScreen.Listed(saves, pictures)
+        val kept = selected?.takeIf { name -> saves.any { it.name == name } }
+            ?: saves.getOrNull(place.coerceAtMost(saves.size - 1).coerceAtLeast(0))?.name
+        shown.value = SavesScreen.Listed(saves, pictures, kept)
         val wanted = saves.mapNotNull { save ->
             when (save) {
                 is SaveEntry.Loadable -> save.picture

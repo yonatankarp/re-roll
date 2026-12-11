@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.ui.fixtures.Chest
 import com.yonatankarp.reroll.ui.fixtures.Gallery
+import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
 import com.yonatankarp.reroll.ui.fixtures.NOON
 import com.yonatankarp.reroll.ui.fixtures.ROAD_PAINTED
 import com.yonatankarp.reroll.ui.fixtures.StoppedClock
@@ -260,6 +261,118 @@ class SavesHolderTest {
         // When
         holder.delete()
         val actual = holder.listed().deleting
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the saves are shelved under their adventures each in the order its newest save was kept`() {
+        // Given
+        val bare = SaveCard(SaveCard.Kind.Manual, NOON, null, null, null, false)
+        val chest = Chest(
+            alsoListed = listOf(
+                ListedSave.Kept(SaveName(PluginId.of(MERE_LANE), "at the door"), cardOf(MERE_LANE), bare),
+                ListedSave.Damaged(SaveName(oldRoad, "torn"), "the card is cut short"),
+            ),
+        ).apply { keep(onTheRoad, "first") }
+        val expected = listOf(oldRoad to "first", oldRoad to "torn", PluginId.of(MERE_LANE) to "at the door")
+
+        // When
+        val actual = theSaves(chest).listed().saves.map { it.name.adventure to it.name.name }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the newest save is selected once the saves are listed`() {
+        // Given
+        val expected: SaveName? = SaveName(oldRoad, "second")
+
+        // When
+        val actual = theSaves(aChestHolding("first", "second")).listed().selected
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save the player selects is selected`() {
+        // Given
+        val holder = theSaves(aChestHolding("first", "second"))
+        val first = holder.listed().saves.last()
+        val expected: SaveName? = first.name
+
+        // When
+        holder.select(first)
+        val actual = holder.listed().selected
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the save selected stays selected when another is deleted`() {
+        // Given
+        val holder = theSaves(aChestHolding("first", "second", "third"))
+        val saves = holder.listed().saves
+        holder.select(saves.last())
+        holder.askToDelete(saves.first())
+        val expected: SaveName? = SaveName(oldRoad, "first")
+
+        // When
+        holder.delete()
+        val actual = holder.listed().selected
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `once the save selected is deleted the save after it is selected`() {
+        // Given
+        val holder = theSaves(aChestHolding("first", "second", "third"))
+        val second = holder.listed().saves[1]
+        holder.select(second)
+        holder.askToDelete(second)
+        val expected: SaveName? = SaveName(oldRoad, "first")
+
+        // When
+        holder.delete()
+        val actual = holder.listed().selected
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `once the last save listed is deleted while selected the save before it is selected`() {
+        // Given
+        val holder = theSaves(aChestHolding("first", "second", "third"))
+        val first = holder.listed().saves.last()
+        holder.select(first)
+        holder.askToDelete(first)
+        val expected: SaveName? = SaveName(oldRoad, "second")
+
+        // When
+        holder.delete()
+        val actual = holder.listed().selected
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `once the only save is deleted none is selected`() {
+        // Given
+        val holder = theSaves(aChestHolding("first"))
+        holder.askToDelete(holder.listed().saves.single())
+        val expected: SaveName? = null
+
+        // When
+        holder.delete()
+        val actual = holder.listed().selected
 
         // Then
         assertEquals(expected, actual)

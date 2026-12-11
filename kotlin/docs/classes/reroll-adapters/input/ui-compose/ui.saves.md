@@ -10,11 +10,13 @@ classDiagram
         <<sealed interface>>
         +label: String
         +name: SaveName
+        +shelf: String
     }
     class `SaveEntry.Damaged` {
         <<data>>
         +label: String
         +name: SaveName
+        +shelf: String
         +why: String
     }
     class `SaveEntry.Loadable` {
@@ -28,12 +30,14 @@ classDiagram
         +name: SaveName
         +picture: PicturePath?
         +scene: String?
+        +shelf: String
     }
     class `SavesHolder` {
         +askToDelete(save: SaveEntry) Unit
         +delete() Unit
         +keep() Unit
         +screen: StateFlow#lt;SavesScreen#gt;
+        +select(save: SaveEntry) Unit
     }
     class `SavesScreen` {
         <<sealed interface>>
@@ -44,6 +48,7 @@ classDiagram
         +pictures: Map#lt;PicturePath, ImageBitmap#gt;
         +refusal: Notice?
         +saves: List#lt;SaveEntry#gt;
+        +selected: SaveName?
     }
     class `SavesScreen.Listing` {
         <<data object>>
