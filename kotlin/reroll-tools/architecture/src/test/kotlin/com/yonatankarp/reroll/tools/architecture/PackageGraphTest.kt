@@ -7,7 +7,7 @@ import kotlin.test.assertFailsWith
 // The packages and modules the sources refer to, and what of it is refused.
 class PackageGraphTest {
     private companion object {
-        const val THE_ENCODINGS = "[reroll-adapters/input/bot, reroll-adapters/input/ui-compose, reroll-adapters/output/content-yaml, reroll-adapters/output/github-releases, reroll-adapters/output/save-json]"
+        const val THE_ENCODINGS = "[reroll-adapters/input/blackbox, reroll-adapters/input/bot, reroll-adapters/input/ui-compose, reroll-adapters/output/content-yaml, reroll-adapters/output/github-releases, reroll-adapters/output/save-json]"
     }
 
     @Test
@@ -264,15 +264,17 @@ class PackageGraphTest {
     }
 
     @Test
-    fun `the yaml content adapter the json save format and the bots command line may name a serialization library`() {
+    fun `the yaml content adapter the json save format the bots command line and the black box may name a serialization library`() {
         // Given
         val game = mapOf(
             "reroll-adapters/output/content-yaml" to listOf(aSourceFile("yaml.plugin", "import it.krzeminski.snakeyaml.engine.kmp.api.LoadSettings")),
             "reroll-adapters/output/save-json" to listOf(aSourceFile("json.save", "import kotlinx.serialization.json.Json")),
             "reroll-adapters/input/bot" to listOf(aSourceFile("bot", "import kotlinx.serialization.json.JsonObject")),
+            "reroll-adapters/input/blackbox" to listOf(aSourceFile("blackbox", "import kotlinx.serialization.json.JsonElement")),
         )
         val expected = mapOf(
-            "reroll-adapters/input/bot" to emptySet<String>(),
+            "reroll-adapters/input/blackbox" to emptySet<String>(),
+            "reroll-adapters/input/bot" to emptySet(),
             "reroll-adapters/output/content-yaml" to emptySet(),
             "reroll-adapters/output/save-json" to emptySet(),
         )

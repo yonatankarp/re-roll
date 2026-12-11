@@ -280,7 +280,7 @@ the driving ports and the kernel types they name.
 | `reroll-adapters/output/save` | built (slice 32): `save.record`, `Stored`, the closed set of values a save stores in no encoding, and `Fields`, the reader of a stored record, a required and an optional reader for each kind, whose refusals are the application's `SaveFlaw`; `save.system`, `SystemRecords`, the seam a rule system implements to have its own things stored, and `Kinded`; `save.run`, `StoredSaves`, a save as its records lay it out: whose run it is and its log, every run, story and told event, frame and effect under its own kind, the system's own through its `SystemRecords`. Every save format and every rule system's save code depends on it; it depends on no serialization library. `api` on `reroll-application/port` | [32][p32] |
 | `reroll-adapters/input/bot` | built (slice 30): `bot`, `RandomBot`, which plays runs through the application's `StartRun`, `AnswerDecision` and `ReplayRun` and reports them (`Report`, `BotRun`, `Outcome`, `Tested`); `api` on `reroll-application/port`; of the application it reads the driving ports alone, and of the domain beside them the kernel's dice for its own. Its `NumberedSeeds` moved to `reroll-app/headless` in slice 30's validator round | [30][p30] |
 | `reroll-fixtures/system-d6-files` | built: `fixtures.d6.yaml` (slice 27), `D6Files`, d6's `SystemFiles` and `StoryFiles`; `fixtures.d6.save` (slice 28, which took slice 29 whole; on the save adapter's records since slice 32), `D6Records`, d6's `SystemRecords`; `fixtures.d6.view` (U7), `D6View`, d6's `SystemView`, which has no words, sheets or deaths and lists each decision's options plainly; `api` on `reroll-fixtures/system-d6`, `reroll-adapters/output/content-yaml`, `reroll-adapters/output/save` and `reroll-application/port`, and `reroll-adapters/output/save-json` in its tests only | [27][p27], [28][p28], [U7][u7] |
-| `reroll-adapters/input/blackbox` | built (slice 31): `blackbox`, `BlackBox`, which plays a black-box case's `Command`s through the application's `StartRun`, `AnswerDecision`, `SaveRun`, `LoadRun`, `ListSaves` and `DeleteSave`, autosaving each start and answer through `Autosave` (the session layer, section 52), and gives each as `Played`: the `Screen` with the `Refusal` met and a listing's `KeptSave`s, or `Stopped`; `api` on `reroll-application/port` | [31][p31] |
+| `reroll-adapters/input/blackbox` | built (slice 31): `blackbox`, `BlackBox`, which plays a black-box case's `Command`s through the application's `StartRun`, `AnswerDecision`, `SaveRun`, `LoadRun`, `ListSaves` and `DeleteSave`, autosaving each start and answer through `Autosave` (the session layer, section 52), and gives each as `Played`: the `Screen` with the `Refusal` met and a listing's `KeptSave`s, or `Stopped`; the contract as JSON (`commandOf`, `Screen.json()`, `KeptSave.json()`) and `PlayCommandLine`, the game with no window in words or as `--script` JSON lines (T18, section 58); `api` on `reroll-application/port` and kotlinx-serialization-json | [31][p31] |
 | `reroll-app/installed` | built (U10b): `installed`, the rule systems the game is installed with, shared by both composition roots. A rule system arrives as one value, an `InstalledSystem` (its definition, its files and story files, and `bound`), implemented once per system, so its parts cannot fall out of step. `installed` is the one generic line that binds a system's eight types, and the content entry `T` (a `YamlContentSource` whose tables are `BoundTable`s with a `JsonSaveFormat` and the system's `SystemView`), each run's system, records and view made by a function of the content it read (`Bound`: ready, or refused with issues), so a system put together from its content, as D&D's, is made anew for each run (D30); `InstalledDnd` is D&D's, which `dndAdventures` installs through it over the roots it is given (`CONTENT_ROOTS`, the shipped `plugins` (`DND_PLUGINS`) then `books`, or `contentRoots`, those written in their place), each run's rulebook assembled from the run's entries (`dnd-files`' `assembled`, refused through its `issues`) and given to `DndSystem`, `DndRecords` and `DndView`, whose `ContentWords` are the run's library's names and heroes (`LibraryWords`) (D30a); `DndView` itself tells a clue found as it reads and counts the ending's foes defeated and levels gained (U10a moved both in from U10b's `CompletedDndView`). It moved out of `reroll-app/headless` in U10b so the desktop could install D&D without depending on the harness, which wires d6, a test rule system, and so on the fixtures: the shipped game depends on this module, never on `reroll-fixtures/`. The architecture check refuses a composition root but the harness naming the harness or a test rule system | [U10b in detail][u10b] |
 | `reroll-app/headless` | built (slice 31): `headless`, the harness. `InstalledD6` is d6's `InstalledSystem`, which `d6Adventures` installs through `reroll-app/installed`'s `installed` with the same three for every run, `blackBox` and `botCommandLine` hand the use cases to the drivers, `main` runs the bot's command line over the d6 packs (`./gradlew :reroll-app:headless:bot`) and `DndBot`'s over the D&D adventures (`dndBot`), and `CheckPack`'s `checkPack` over `reroll-app/installed`'s `dndCheck` (`./gradlew :reroll-app:headless:checkPack`, T22), of the content roots or those `RE_ROLL_ROOTS` names, read there and nowhere below. Its jvmTest is the black-box runner, over the d6 cases and the D&D ones. It wires d6, a test rule system, so it is a harness that never ships | [31][p31], [U10b in detail][u10b] |
 | `reroll-adapters/output/dnd-files` | built in part, the D&D track's: `DndRecords` built (D29c, package `dnd.save`), `DndFiles` built (D29b1a to D29b1d and D29b3, package `dnd.yaml`, read with the YAML adapter's reader kit `yaml.system`: classes, subclasses, backgrounds, equipment, features, feats, species, spells, monsters and pregens read into `DndEntry`s, each piece the rules do not play told through `Decoded.Read`, conditions and companions kept by id and told whole as not played; an adventure's effects, predicates, checks and encounters read into D&D's own, a piece the rules do not play told where leaving it off changes nothing the rules work out, and refused at its place where it would, as a part they cannot play at all is); the `Rulebook` put together from a run's entries (D29b2a, package `dnd.rulebook`: `assembled`, giving `Assembled.Built` or `Assembled.Refused` with typed findings, and their `issues` for the table callback D30 wires); D&D's file and save adapter, `DndFiles` (D&D's `SystemFiles` and `StoryFiles`, D29) and `DndRecords` (D&D's `SystemRecords`) beside it, as d6's `D6Files` and `D6Records` sit in `reroll-fixtures/system-d6-files`. It depends on `reroll-plugins/dnd`, `reroll-adapters/output/content-yaml` and `reroll-adapters/output/save`, never on `save-json`; no module under `reroll-plugins/` depends on an adapter, so `reroll-plugins/dnd` stays on the kernel alone ([32][p32]) | [D&D 5.2][dyaml], [32][p32] |
@@ -311,7 +311,7 @@ modules that depend on each other. `kotlin/reroll-tools/architecture` names the 
 ```mermaid
 flowchart BT
     subgraph layer_reroll_adapters["reroll-adapters"]
-        subgraph module_reroll_adapters_input_blackbox["The black box: a case's commands played — reroll-adapters/input/blackbox"]
+        subgraph module_reroll_adapters_input_blackbox["The black box: a case's commands played, and play with no window — reroll-adapters/input/blackbox"]
             package_blackbox["blackbox"]
         end
         subgraph module_reroll_adapters_input_bot["The random bot — reroll-adapters/input/bot"]
@@ -446,7 +446,7 @@ flowchart BT
         subgraph module_reroll_app_desktop["The desktop game: the window and the UI wired — reroll-app/desktop"]
             package_desktop["desktop"]
         end
-        subgraph module_reroll_app_headless["The headless harness: d6 wired, the bots' command lines, the black box — reroll-app/headless"]
+        subgraph module_reroll_app_headless["The headless harness: d6 wired, the bots' command lines, the black box, play — reroll-app/headless"]
             package_headless["headless"]
         end
         subgraph module_reroll_app_installed["The rule systems the game is installed with: the generic line and D&D's — reroll-app/installed"]
@@ -1238,7 +1238,8 @@ over `ListAdventures` and the bot, its report written with kotlinx-serialization
 `reroll-adapters/input/blackbox`'s package (built, slice 31), the second driving adapter's. `blackbox` speaks the black-box
 contract: `BlackBox` plays a case's `Command`s through `StartRun`, `AnswerDecision`, `SaveRun`, `LoadRun`, `ListSaves`
 and `DeleteSave`, autosaving each start and answer through `Autosave`, and gives each as `Played`, a `Screen` the
-player can observe, the `Refusal` met and a listing's `KeptSave`s. It reads the application's ports alone,
+player can observe, the `Refusal` met and a listing's `KeptSave`s; `PlayCommandLine` plays a run with no window over
+`ListAdventures` and a `BlackBox`, in words or as the contract's JSON lines (T18). It reads the application's ports alone,
 and of the domain only the vocabulary they are written in:
 
 | Package | Application packages | Run, story and kernel packages |
@@ -3376,6 +3377,7 @@ classDiagram
     }
     class `BlackBox` {
         +play(command: Command) Played
+        +resume(adventure: PluginId, name: String, settings: Map#lt;String, String#gt;) Played
     }
     class `Command` {
         <<sealed interface>>
@@ -3425,6 +3427,9 @@ classDiagram
     class `Pick.Text` {
         <<data>>
         +text: String
+    }
+    class `PlayCommandLine` {
+        +run(args: List#lt;String#gt;, input: Sequence#lt;String#gt;, write: Function1#lt;String, Unit#gt;, err: Function1#lt;String, Unit#gt;) Int
     }
     class `Played` {
         <<sealed interface>>
@@ -3524,6 +3529,7 @@ classDiagram
     `BlackBox` --> `SaveRun` : saveRun
     `BlackBox` --> `StartRun` : startRun
     `Command.Choose` --> `Pick` : pick
+    `PlayCommandLine` --> `BlackBox` : blackBox
     `Played.Shown` --> `Refusal` : refused
     `Played.Shown` --> `Screen` : screen
 ```
