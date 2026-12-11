@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.application.usecase.AnswerDecisionService
 import com.yonatankarp.reroll.application.usecase.AutosaveService
 import com.yonatankarp.reroll.application.usecase.LoadRunService
 import com.yonatankarp.reroll.application.usecase.RestartRunService
+import com.yonatankarp.reroll.application.usecase.SaveRunService
 import com.yonatankarp.reroll.application.usecase.StartRunService
 import com.yonatankarp.reroll.json.store.FileSaveStore
 import com.yonatankarp.reroll.kernel.plugin.PluginId
@@ -89,6 +90,35 @@ class AutosavedRunsTest {
         // When
         loaded("bot-0-autosave").answered()
         val actual = loaded("bot-1-autosave").saved()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save made where the autosave stands taken up again leaves the autosave where it is`() {
+        // Given
+        SaveRunService(store)(started().answered(), "camp")
+        val expected = listOf("bot-0-autosave.json", "camp.json")
+
+        // When
+        loaded("camp")
+        val actual = kept()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an earlier save taken up and answered keeps the autosave further on as the runs earlier one`() {
+        // Given
+        val earlier = started().answered()
+        SaveRunService(store)(earlier, "camp")
+        val expected = earlier.answered().saved()
+
+        // When
+        loaded("camp").answered()
+        val actual = loaded("bot-0-earlier-autosave").saved()
 
         // Then
         assertEquals(expected, actual)

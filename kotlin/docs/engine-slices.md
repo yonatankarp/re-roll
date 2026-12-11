@@ -11797,6 +11797,137 @@ No command: the old recorder and its headless driver sent option ids only (`blac
   (`RestedOnDndTest`), every die as recorded; u8b ends at the review of the hero sheet, which draws no die, so it has
   no camp to replay. No name draws a die of its own (`PartyCompanionsTest`).
 
+## 55. Save safety and the harness, in detail
+
+Four themes of the audit of main at 68b9fe3 (`kotlin-audit-2026-12-10`): T3, the save format's safety nets; T5, ways a
+save could be lost; T6, the content source opened from two threads; T9, the harness. Built on
+`claude/kotlin-save-safety`.
+
+### Already done before this slice
+
+- **The black box's saves (09-F5).** The session layer (section 52) gave `BlackBox` `ListSaves` and `DeleteSave`,
+  removed `Played.Owed`, and the d6 `saves-listing` case passes all ten steps; nothing pins a step 8 any more. Only
+  `settings.gradle.kts`' note on the module still said listing and deleting were owed; it is corrected.
+
+### T3: every kind and every name in the golden saves
+
+- **Every kind sampled (07-F8, 05-F11, 06-F10).** `EveryKindSampledTest`, in `dnd-files` (`DndEvent`, `DndFrame`,
+  `DndResume`, `DndEffect`) and in `save-json` (`Input`; `Happened`, `RunEvent`, `StoryEvent`, `Occurrence`,
+  `NarrativeEvent`; `Stacked`, `StoryFrame`; `StoryEffect`), walks each sealed type's permitted subclasses on the JVM
+  (`Class.permittedSubclasses`, which Kotlin writes for a sealed type on JDK 17 and later; no kotlin-reflect) and
+  compares them with the classes among the samples (`EVERY_EVENT`, `EVERY_FRAME`, `EVERY_RESUME`,
+  `EVERY_EFFECT_OF_A_STORY`; the generic `everyKind`, walked through its log). A kind added fails it until it has a
+  sample; the sample then fails the golden's equality until the golden holds it, and the golden's read test fails
+  until it has a reader. The generic golden `EVERY_KIND` now holds `actorDowned` and `levelGained`
+  (`DownedAndLevelledTest` stays).
+- **Every name (07-F9).** D&D's saves write nineteen closed sets by their constants' names, every set a reader in
+  `dnd/save` reads by name (`EVERY_SET_WRITTEN_BY_NAME`: abilities, skills, conditions, damage types, tactics, the
+  rolls a bonus adds to, the caps on an ability score, edges, hit dice, wounds, difficulties, rests, sides, a turn's
+  parts, how long an effect lasts, what a tactic spends, how a shove moves, the ways of setting ability scores and the
+  hero sheet's parts; the last two were whole in the golden already). The golden lacked 7 of the 18 skills (the audit counted 6;
+  Religion was missing too), 10 of the 14 conditions, 9 of the 13 damage types, 3 of the 4 tactics, one value each of
+  the rolls, caps and edges, three hit dice, three wounds and two difficulties. `EveryName.kt` builds events, steps, questions and run starts from each set's `entries`
+  (`EVERY_EVENT_OF_EVERY_NAME`, `EVERY_FRAME_OF_EVERY_NAME`, `EVERY_RESUME_OF_EVERY_NAME`, and
+  `EVERY_START_OF_EVERY_NAME`, a run started again at each difficulty through `aSaveHolding`'s new `restarts`), added
+  to the `EVERY_*` lists after what slices added before. `every-dnd-kind.json` was written anew from `EVERY_KIND`: 846
+  lines added, none changed or removed. `EveryNameSavedTest` fails while a value of a listed set is not named in the
+  golden. A renamed constant no longer reads the golden; a value added is in `EVERY_KIND` at once and fails the
+  golden's equality until it is written there. The first golden save is untouched. Limit: a name is looked for
+  anywhere in the golden, not under its own set's fields, so a value whose name another set shares (`Prone`, `Action`,
+  `BonusAction`) passes while the other set's value is written.
+- **The closed sets inside a saved value.** `kindsHeldBy` walks `EVERY_KIND` through every field and every list, set
+  and map, stopping at the platform's own values and at the rulebook's content (a class with an `Id` of its own,
+  which the save writes by that id), and `sealedTypesHeldBy` gathers every sealed type a field of the kinds met is
+  declared as or holds in a list, set or map. The test asks every kind of each to be among the kinds met, so a kind
+  added to `ActiveEffect.What`, `Modifier`, `TurnChoice`, `RollReported.Against`, `Against.Check.Made`, `OriginPick`
+  or any other closed set a save holds fails until it has a sample; a second test pins that those six are walked
+  into. It found one gap: `OriginPick.OriginFeat`, listed in `EVERY_ORIGIN_PICK` but never saved in the golden.
+  `EVERY_FRAME` now ends with a `ChooseOriginPicks` holding every origin pick, and `every-dnd-kind.json` gained 117
+  lines, none changed or removed. Left out, as no save writes them: `Passive` and `Formula.Term`, the rulebook's
+  content a hero's build and features hold, read again by id; and `Input`, which save-json's test covers.
+- Not covered: the d6 fixture's kinds (`EveryD6Kind`), a test-only rule system.
+
+### T5: ways a save could be lost
+
+Each was checked against the old game (`engine/shell/session.ts` and `engine/run/save.ts`).
+
+1. **Autosaves chosen by name (02-F4).** The old shell's `pruneAutosaves` threw away the files ending
+   `-autosave.json` by name alone, newest `savedAt` kept, those with no time first, and `save(name)` took any name: a
+   save the player named `x-autosave` could be thrown away, and one named `<seed>-autosave` was the run's autosave
+   file and written over by its next autosave. Kotlin did the same. Now `SaveRunService` keeps no name ending in
+   `-autosave`: `Saved.NotKept("A save's name cannot end in -autosave, as the game's own autosaves do")`, a refusal
+   the UI already shows (no new `Saved` case, since the UI's `when` over it is exhaustive). `AutosaveService` prunes a
+   save by its card's kind (`SaveCard.Kind.Autosave`), whatever its name; a save with no card, or one whose card does
+   not read, is pruned by its name as before, first to go, since nothing else tells who kept it
+   (`AutosavedRunsTest`'s pin of that stays). The UI names the player's saves by the time, so it never met either.
+   **Departure (rule 7):** the old game kept any name and pruned by name alone.
+2. **Windows device names (06-F2).** The old game kept every save in one folder as `<adventure>-<name>.json`, so a
+   file's stem began with the adventure's id and was never a device's name. Kotlin's folder for each adventure made
+   the stem the name alone, so `con`, `nul` or `com1` named a device, which Windows keeps whatever the extension.
+   `FileSaveStore` now writes the first letter of such a stem as its `%xx` (`%63on.json`, `%6eul.json`), read back
+   and listed under the name as before; a dot is always written as `%2e`, so only a whole stem can match
+   (`con|prn|aux|nul|com[0-9]|lpt[0-9]`, as `PluginId` refuses for folders). No departure in effect: the old layout
+   could not name a device either. Tested by the file names on macOS and Linux; not run on Windows. A save kept as
+   `con.json` before this is no longer listed (the owner waived save breaks before release, 2026-12-08).
+3. **The autosave keyed by seed (02-F13).** The old `load` took the save's seed and the autosave's path was that
+   seed's, so taking up an earlier save of a run and answering once wrote over the run's autosave, which might stand
+   further on. Kotlin did the same. Now `LoadRunService`, once a save other than the run's own autosave is loaded,
+   looks at that autosave: when it is listed with a card and its text is not the save's (the JSON format writes one
+   run as one text, so a save made where the autosave stands copies nothing), it is copied with its card to the run's
+   earlier autosave, `<seed>-earlier-autosave`, unless that already holds the same text. A run has one earlier
+   autosave at most: taking up a save again writes the newest autosave a load would have written over in its place.
+   Taking up the run's own autosave copies nothing, and neither does taking up its earlier one, which would otherwise
+   write over itself. The run's own autosave is never thrown away on a load, so a copy that is not kept, or is kept
+   without its card (`FileSaveStore.write` says `Kept` when only the card could not be written), loses nothing then;
+   the next autosave writes over the run's own as it always did. `AutosaveService` prunes runs, not files: a run's
+   autosave and its earlier one stay or go together, ranked by the newer card's time, and the autosaves of the five
+   runs kept newest stay, so taking up one save again and again never puts out another run's autosave
+   (`RetryFromASaveTest`: four other runs autosaved, then a fight retried four times from one save, and all four
+   stay). At most ten autosave files are kept, two for each of five runs. Loading reads the autosave only when it is
+   listed, and the earlier one only when it is listed too, so loading a save with neither still reads the store once.
+   `AutosavedRunsTest` checks the copy with real files and JSON: a save made where the autosave stands copies
+   nothing, and an earlier one taken up and answered leaves the progress further on in `bot-0-earlier-autosave`.
+   What the player can still lose: a second retry from an earlier save writes over the earlier autosave the first
+   retry kept, so of the ways played on past a save only the newest one written over and the run's own autosave stay;
+   an autosave with no card, or one that cannot be read, is not copied and is written over (a shortcut in the code);
+   a copy that cannot be written leaves only the run's own autosave, which the next answer writes over; and a seed
+   ending in `-earlier` shares its own autosave's name with the earlier autosave of the seed before it (a shortcut in
+   the code; the game's seeds, eight hexadecimal digits, never do). **Departures (rule 7):** the old game wrote over
+   the autosave, and kept five autosave files where Kotlin keeps the autosaves of five runs.
+
+### T6: the content source from two threads
+
+`YamlContentSource.open` is `@Synchronized` (02-F7, 06-F5): the UI's holders call the use cases on
+`Dispatchers.Default`, and two opens at once could each read an adventure and set it out at a table of its own, or
+lose a table in the unsynchronised map. One open waits for another, even of another adventure (a shortcut in the
+code: reading one is quick). The old game ran in one JavaScript thread, so nothing departs. Not done: the desktop's
+worker stays `Dispatchers.Default` (F7's `Dispatchers.IO`), which no data is lost by.
+
+### T9: the bot's adventure
+
+`BotCommandLine` refuses an adventure named that is not listed: "No adventure is named <name>; the adventures are
+<listed, or none>" on the error stream, exit 2, nothing played (09-F6). The old bot (`app/cli/bot.ts`) filtered by
+the name, played nothing and exited 0. **Departure (rule 7):** a name written wrong in a script or CI step must fail.
+A third word is still passed over, as the old bot did.
+
+### Tests and the mutation pass
+
+- `dnd-files`: `EveryKindSampledTest` (6), `EveryNameSavedTest` (1), and every `EVERY_*` test with the new samples;
+  `save-json`: `EveryKindSampledTest` (4), `FileSaveStoreTest` (+2, the device names' files, `com0` and `lpt0`
+  among them, and their reading and listing); `content-yaml`: `OpenTablesTest` (+1, two threads meeting at `WaitingTables`); `usecase`: `SaveRunTest`
+  (+2), `AutosaveTest` (+4), `LoadRunAutosaveTest` (10, with `CrampedChest`, a disk with no room for a new save),
+  `RetryFromASaveTest` (1); `headless`: `AutosavedRunsTest` (+2, the copy on real files);
+  `bot`: `CommandLineArgumentsTest` (+1; the test that pinned playing nothing now expects the refusal).
+- Mutants, each killed: a sample left out of `EVERY_EVENT`; a name in the golden changed (`Stunned`) and a set's
+  values left out of `EveryName.kt`; the generic save-json test run before `actorDowned` and `levelGained` were added
+  (it failed); `open` without `@Synchronized` (killed three runs in three); the bot's check for a named adventure
+  weakened, and its `return 2` dropped; the device stem left as it is, and `lpt` left out of the pattern; pruning by
+  name for a carded save; `SaveRun` keeping any name; in `LoadRunService`, the comparison with the save's text, the
+  check that the earlier autosave holds the same text, the guard against copying over the earlier autosave taken up,
+  and the card's kind; in `AutosaveService`, autosaves grouped by name instead of by run, the run's own left among
+  those ranked, and a run ranked by its older autosave; `com[0-9]` and `lpt[0-9]` narrowed to `[1-9]`; the walk into
+  fields, and into a list's kinds, taken out of `kindsHeldBy`; and `OriginFeat` left out of the samples.
+
 ## 56. Plugin authors' words, in detail
 
 The audit of 2026-12-10 (06-F1) found that a plugin's author was told of a value of their files that does not read in

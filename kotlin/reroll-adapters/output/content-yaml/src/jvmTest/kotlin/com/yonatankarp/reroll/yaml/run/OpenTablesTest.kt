@@ -3,6 +3,8 @@ package com.yonatankarp.reroll.yaml.run
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.yaml.plugin.aStorage
+import java.util.concurrent.Callable
+import java.util.concurrent.Executors
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -44,6 +46,26 @@ class OpenTablesTest {
 
         // When
         val actual = List(2) { source.tableOf("tale") }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an adventure opened on two threads at once is set out once and both play at that table`() {
+        // Given
+        val source = aTaleAfterAPrologue().source("main", tables = WaitingTables())
+        val opening = List(2) { Callable { source.tableOf("tale") } }
+        val tale = LaidTable(PluginId.of("tale"), 1)
+        val expected = listOf(tale, tale)
+
+        // When
+        val threads = Executors.newFixedThreadPool(2)
+        val actual = try {
+            threads.invokeAll(opening).map { it.get() }
+        } finally {
+            threads.shutdown()
+        }
 
         // Then
         assertEquals(expected, actual)

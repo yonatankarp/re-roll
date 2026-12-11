@@ -31,7 +31,7 @@ import java.nio.file.Path
  * all the content of its run, to [table], which sets it out under the system, or refuses it for what the system finds
  * wrong with that content; whoever wires the source gives it, knowing the system's classes. Each adventure is set out
  * once, the first time it opens, so every run of it is played at the one table; one that cannot be played is read
- * again each time it is opened. The roots are checked as the source is built, so a root that would read outside the
+ * again each time it is opened, from any thread. The roots are checked as the source is built, so a root that would read outside the
  * storage is refused before any adventure is listed or opened.
  */
 class YamlContentSource<T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Encounter>(
@@ -61,6 +61,10 @@ class YamlContentSource<T : ContentEntry, E : SystemEffect, P : SystemPredicate,
         }
     }
 
+    // One open at a time, from whatever thread asks: two at once would each read the adventure and set it out at a
+    // table of its own, and the tables kept could be lost. shortcut: an adventure being read holds up opening another;
+    // give each adventure its own lock if reading one ever takes long enough to be felt.
+    @Synchronized
     override fun open(adventure: PluginId): Opened = tables[adventure]?.let(Opened::Ready) ?: read(adventure)
 
     // The run of [adventure]: refused for what choosing its plugins finds, then for what the scan found wrong with
