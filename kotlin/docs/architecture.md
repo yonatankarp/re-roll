@@ -367,12 +367,18 @@ flowchart BT
         subgraph module_reroll_adapters_output_content_yaml["Plugins read from YAML files — reroll-adapters/output/content-yaml"]
             package_yaml_adventure["adventure"]
             package_yaml_art["art"]
+            package_yaml_check["check"]
             package_yaml_content["content"]
             package_yaml_plugin["plugin"]
             package_yaml_run["run"]
             package_yaml_sound["sound"]
             package_yaml_adventure --> package_yaml_plugin
             package_yaml_art --> package_yaml_plugin
+            package_yaml_check --> package_yaml_adventure
+            package_yaml_check --> package_yaml_art
+            package_yaml_check --> package_yaml_content
+            package_yaml_check --> package_yaml_plugin
+            package_yaml_check --> package_yaml_run
             package_yaml_content --> package_yaml_adventure
             package_yaml_content --> package_yaml_plugin
             package_yaml_run --> package_yaml_adventure
@@ -1449,11 +1455,11 @@ fixtures.d6.yaml -> fixtures.d6, kernel.content, kernel.encounter, yaml.adventur
 github.release -> application.port.input.update, application.port.output, kernel.version
 headless -> application.port.output, application.usecase, blackbox, bot, fixtures.d6, fixtures.d6.save, fixtures.d6.view,
             fixtures.d6.yaml, installed, json.store, kernel.plugin, run.start, story.adventure, yaml.adventure,
-            yaml.content
+            yaml.check, yaml.content
 installed -> application.port.output, application.usecase, dnd.check, dnd.encounter, dnd.rulebook, dnd.save, dnd.state,
              dnd.system, dnd.view, dnd.view.words, dnd.yaml, json.save, kernel.check, kernel.content, kernel.decision,
              kernel.encounter, kernel.event, kernel.frame, kernel.library, kernel.plugin, kernel.system, save.system,
-             story.adventure, yaml.adventure, yaml.content, yaml.run
+             story.adventure, yaml.adventure, yaml.check, yaml.content, yaml.run
 json.save -> application.port.input.play, application.port.output, kernel.decision, kernel.event, kernel.frame,
              kernel.system, run.log, save.record, save.run, save.system
 json.store -> application.port.input.picture, application.port.input.play, application.port.input.save,
@@ -1511,6 +1517,8 @@ yaml.adventure -> application.port.input.content, application.port.input.picture
                   application.port.output, kernel.check, kernel.content, kernel.encounter, kernel.plugin, kernel.system,
                   story.adventure, story.finding, story.party, story.scene, yaml.plugin
 yaml.art -> application.port.input.picture, application.port.output, yaml.plugin
+yaml.check -> kernel.check, kernel.content, kernel.encounter, kernel.plugin, kernel.selection, kernel.system,
+              story.adventure, yaml.adventure, yaml.art, yaml.content, yaml.plugin, yaml.run
 yaml.content -> application.port.output, kernel.check, kernel.content, kernel.encounter, kernel.library, kernel.plugin,
                 kernel.selection, kernel.system, story.adventure, yaml.adventure, yaml.plugin
 yaml.plugin -> kernel.content, kernel.plugin, kernel.version
@@ -1735,7 +1743,7 @@ included, so a box can hold more than its members show: what a class holds is it
 | `reroll-adapters/input/blackbox` | [`blackbox`](classes/reroll-adapters/input/blackbox/blackbox.md) |
 | `reroll-adapters/input/bot` | [`bot`](classes/reroll-adapters/input/bot/bot.md) |
 | `reroll-adapters/input/ui-compose` | [`ui`](classes/reroll-adapters/input/ui-compose/ui.md), [`ui.audio`](classes/reroll-adapters/input/ui-compose/ui.audio.md), [`ui.creation`](classes/reroll-adapters/input/ui-compose/ui.creation.md), [`ui.frame`](classes/reroll-adapters/input/ui-compose/ui.frame.md), [`ui.look`](classes/reroll-adapters/input/ui-compose/ui.look.md), [`ui.moment`](classes/reroll-adapters/input/ui-compose/ui.moment.md), [`ui.preferences`](classes/reroll-adapters/input/ui-compose/ui.preferences.md), [`ui.saves`](classes/reroll-adapters/input/ui-compose/ui.saves.md), [`ui.sheet`](classes/reroll-adapters/input/ui-compose/ui.sheet.md), [`ui.shelf`](classes/reroll-adapters/input/ui-compose/ui.shelf.md), [`ui.table`](classes/reroll-adapters/input/ui-compose/ui.table.md), [`ui.update`](classes/reroll-adapters/input/ui-compose/ui.update.md) |
-| `reroll-adapters/output/content-yaml` | [`yaml.adventure`](classes/reroll-adapters/output/content-yaml/yaml.adventure.md), [`yaml.art`](classes/reroll-adapters/output/content-yaml/yaml.art.md), [`yaml.content`](classes/reroll-adapters/output/content-yaml/yaml.content.md), [`yaml.plugin`](classes/reroll-adapters/output/content-yaml/yaml.plugin.md), [`yaml.run`](classes/reroll-adapters/output/content-yaml/yaml.run.md), [`yaml.sound`](classes/reroll-adapters/output/content-yaml/yaml.sound.md) |
+| `reroll-adapters/output/content-yaml` | [`yaml.adventure`](classes/reroll-adapters/output/content-yaml/yaml.adventure.md), [`yaml.art`](classes/reroll-adapters/output/content-yaml/yaml.art.md), [`yaml.check`](classes/reroll-adapters/output/content-yaml/yaml.check.md), [`yaml.content`](classes/reroll-adapters/output/content-yaml/yaml.content.md), [`yaml.plugin`](classes/reroll-adapters/output/content-yaml/yaml.plugin.md), [`yaml.run`](classes/reroll-adapters/output/content-yaml/yaml.run.md), [`yaml.sound`](classes/reroll-adapters/output/content-yaml/yaml.sound.md) |
 | `reroll-adapters/output/dnd-files` | [`dnd.rulebook`](classes/reroll-adapters/output/dnd-files/dnd.rulebook.md), [`dnd.save`](classes/reroll-adapters/output/dnd-files/dnd.save.md), [`dnd.yaml`](classes/reroll-adapters/output/dnd-files/dnd.yaml.md) |
 | `reroll-adapters/output/dnd-view` | [`dnd.view`](classes/reroll-adapters/output/dnd-view/dnd.view.md), [`dnd.view.card`](classes/reroll-adapters/output/dnd-view/dnd.view.card.md), [`dnd.view.choice`](classes/reroll-adapters/output/dnd-view/dnd.view.choice.md), [`dnd.view.creation`](classes/reroll-adapters/output/dnd-view/dnd.view.creation.md), [`dnd.view.ending`](classes/reroll-adapters/output/dnd-view/dnd.view.ending.md), [`dnd.view.line`](classes/reroll-adapters/output/dnd-view/dnd.view.line.md), [`dnd.view.roll`](classes/reroll-adapters/output/dnd-view/dnd.view.roll.md), [`dnd.view.sheet`](classes/reroll-adapters/output/dnd-view/dnd.view.sheet.md), [`dnd.view.shop`](classes/reroll-adapters/output/dnd-view/dnd.view.shop.md), [`dnd.view.words`](classes/reroll-adapters/output/dnd-view/dnd.view.words.md) |
 | `reroll-adapters/output/github-releases` | [`github.release`](classes/reroll-adapters/output/github-releases/github.release.md) |
