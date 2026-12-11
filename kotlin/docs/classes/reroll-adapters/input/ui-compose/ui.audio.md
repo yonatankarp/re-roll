@@ -164,6 +164,11 @@ classDiagram
     class `OpusSource` {
         +read(into: FloatArray, frames: Int) Int
     }
+    class `SoundLine` {
+        <<interface>>
+        +release()* Unit
+        +write(bytes: ByteArray)* Int
+    }
     class `SoundSettings` {
         <<data>>
         +ambience: Boolean
@@ -229,6 +234,7 @@ classDiagram
     `Layer.Ping` --> `Swell` : swell
     `Layer.Tone` *-- `Layer.Tone.Wave` : wave
     `Layer.Tone` --> `Sway` : gainSway
+    `LineSpeaker` --> `SoundLine` : first, reopen
     `Mixer.Voice` --> `Bus` : bus
     `Mixer.Voice` --> `Fade` : fade
     `Mixer.Voice` --> `Source` : source
