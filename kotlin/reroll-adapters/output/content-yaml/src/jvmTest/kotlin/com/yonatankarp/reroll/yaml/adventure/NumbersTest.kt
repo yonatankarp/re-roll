@@ -61,11 +61,11 @@ class NumbersTest {
         val storage = anNpcOfEachAttitude(listOf(".inf", "-.inf", ".nan", "1.5", "2147483647", "-2147483648", "'1'"))
         val expected = inAdventure(
             "npcs.yaml",
-            "0.attitude: Invalid input: expected number, received Infinity",
-            "1.attitude: Invalid input: expected number, received -Infinity",
-            "2.attitude: Invalid input: expected number, received NaN",
-            "3.attitude: Invalid input: expected int, received number",
-            "6.attitude: Invalid input: expected number, received string",
+            "0.attitude: expected a number, found .inf",
+            "1.attitude: expected a number, found -.inf",
+            "2.attitude: expected a number, found .nan",
+            "3.attitude: must be a whole number",
+            "6.attitude: expected a number, found text",
         )
 
         // When
@@ -83,11 +83,11 @@ class NumbersTest {
         )
         val expected = inAdventure(
             "npcs.yaml",
-            "0.attitude: Too big: expected int to be <=2147483647",
-            "1.attitude: Too small: expected int to be >=-2147483648",
-            "2.attitude: Too big: expected int to be <=2147483647",
-            "3.attitude: Too big: expected int to be <=2147483647",
-            "4.attitude: Too small: expected int to be >=-2147483648",
+            "0.attitude: must be at most 2147483647",
+            "1.attitude: must be at least -2147483648",
+            "2.attitude: must be at most 2147483647",
+            "3.attitude: must be at most 2147483647",
+            "4.attitude: must be at least -2147483648",
         )
 
         // When
@@ -106,7 +106,7 @@ class NumbersTest {
             "scenes.yaml",
             aSceneOfChoices(listOf("{ label: Go, effects: [{ kind: advanceClock, clock: c, by: 9007199254740992 }, $TO_END] }")),
         )
-        val expected = inAdventure("scenes.yaml", "0.choices.0.effects.0.by: Too big: expected int to be <=2147483647") +
+        val expected = inAdventure("scenes.yaml", "0.choices.0.effects.0.by: must be at most 2147483647") +
             inAdventure("adventure.yaml", "unknown scene \"start\"") + inAdventure(
                 "scenes.yaml",
                 "scene \"end\" is unreachable",

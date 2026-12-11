@@ -57,8 +57,8 @@ class PlaysAcrossPluginsTest {
     fun `entries that play as none are told after what every plugin and the adventures story are told`() {
         // Given
         val expected = listOf(
-            Issue("c", "plugins/rules/c/foes/f.yaml", "1.menace: Too big: expected number to be <=6"),
-            Issue("a", "plugins/adventures/a/foes/f.yaml", "0.menace: Too big: expected number to be <=6"),
+            Issue("c", "plugins/rules/c/foes/f.yaml", "1.menace: must be at most 6"),
+            Issue("a", "plugins/adventures/a/foes/f.yaml", "0.menace: must be at most 6"),
             Issue("a", "plugins/adventures/a/scenes.yaml", "unknown scene \"nowhere\""),
             Issue("a", "plugins/adventures/a/scenes.yaml", "no reachable ending: at least one scene must have no choices"),
             Issue("c", "plugins/rules/c/foes/f.yaml", "c:foe/k: plays as unknown entry \"c:foe/none\""),

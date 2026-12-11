@@ -155,13 +155,13 @@ class StoryFindingsTest {
             "unknown scene \"gone\"",
             "unknown scene \"nope\"",
             "scene \"start\": duplicate choice id \"go\"",
-            "start.check.risk: Invalid option: expected one of \"low\"|\"high\"",
+            "start.check.risk: must be one of \"low\", \"high\"",
             "scene \"start\": outcome \"mixed\" is not covered",
             "scene \"start\": outcome \"miss\" is not covered",
             "scene \"start\": duplicate choice id \"roll\"",
             "scene \"start\": duplicate choice id \"roll\"",
             "unknown scene \"gone4\"",
-            "start.check.risk: Invalid option: expected one of \"low\"|\"high\"",
+            "start.check.risk: must be one of \"low\", \"high\"",
             "scene \"start\": duplicate choice id \"go\"",
             "unknown scene \"gone5\"",
             "scene \"other\" is unreachable",
@@ -214,7 +214,7 @@ class StoryFindingsTest {
                     "- { id: island, text: I, choices: [{ label: Loop, effects: [{ kind: goto, scene: island }] }] }\n",
             ),
         )
-        val expected = inAdventure("adventure.yaml", "title: Too small: expected string to have >=1 characters") +
+        val expected = inAdventure("adventure.yaml", "title: must be at least 1 character long") +
             inAdventure("scenes.yaml", "unknown resource \"gold\"", "unknown scene \"nope\"")
 
         // When
@@ -233,7 +233,7 @@ class StoryFindingsTest {
                 "scenes.yaml" to "- { id: island, text: I, choices: [{ label: Loop, effects: [{ kind: goto, scene: island }] }] }\n",
             ),
         )
-        val expected = inAdventure("adventure.yaml", "Invalid input: expected object, received undefined")
+        val expected = inAdventure("adventure.yaml", "missing, expected a map")
 
         // When
         val actual = storage.read().issues()

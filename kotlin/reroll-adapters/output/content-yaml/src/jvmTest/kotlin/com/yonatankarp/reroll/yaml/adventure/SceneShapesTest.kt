@@ -26,22 +26,22 @@ class SceneShapesTest {
         val expected = inAdventure(
             "scenes.yaml",
             "1.id: must be lowercase words with dashes",
-            "1.title: Too small: expected string to have >=1 characters",
-            "1.text: Too small: expected string to have >=1 characters",
-            "1.textVariants.0.when: Invalid input",
+            "1.title: must be at least 1 character long",
+            "1.text: must be at least 1 character long",
+            "1.textVariants.0.when: not written in any way allowed here",
             "1.art: must be a relative path inside assets/",
             "1.art: must not contain . or .. segments",
-            "1.ambience: Invalid option: expected one of \"wind\"|\"cave\"|\"town\"|\"rain\"|\"storm\"|\"campfire\"|" +
-                "\"sea\"|\"swamp\"|\"temple\"|\"interior\"|\"none\"",
-            "1.rest: Invalid input: expected boolean, received number",
-            "1: Unrecognized keys: \"y\", \"b\"",
-            "2: Invalid input: expected object, received string",
-            "3: Invalid input: expected object, received array",
+            "1.ambience: must be one of \"wind\", \"cave\", \"town\", \"rain\", \"storm\", \"campfire\", " +
+                "\"sea\", \"swamp\", \"temple\", \"interior\", \"none\"",
+            "1.rest: expected true or false, found a number",
+            "1: unknown keys \"y\", \"b\"",
+            "2: expected a map, found text",
+            "3: expected a map, found a list",
             "4.art: must not contain . or .. segments",
             "6.art: must be a relative path inside assets/",
             "7.art: must be a relative path inside assets/",
             "8.art: must not contain . or .. segments",
-            "9.textVariants.0.text: Too small: expected string to have >=1 characters",
+            "9.textVariants.0.text: must be at least 1 character long",
             "10.art: must be a relative path inside assets/",
             "scene \"fine\": missing asset \"assets/a.png\"",
             "scene \"fine\" is unreachable",
@@ -65,11 +65,11 @@ class SceneShapesTest {
         )
         val expected = inAdventure(
             "scenes.yaml",
-            "0.textVariants: Invalid input: expected array, received null",
-            "1.choices: Invalid input: expected array, received null",
-            "2.rest: Invalid input: expected boolean, received null",
-            "3.title: Invalid input: expected string, received null",
-            "4.art: Invalid input: expected string, received null",
+            "0.textVariants: expected a list, found null",
+            "1.choices: expected a list, found null",
+            "2.rest: expected true or false, found null",
+            "3.title: expected text, found null",
+            "4.art: expected text, found null",
         ) + inAdventure("adventure.yaml", "unknown scene \"start\"") +
             inAdventure("scenes.yaml", "no reachable ending: at least one scene must have no choices")
 
@@ -95,7 +95,7 @@ class SceneShapesTest {
                 ),
             ),
         )
-        val expected = inAdventure("adventure.yaml", "resources.: Invalid key in record") +
+        val expected = inAdventure("adventure.yaml", "resources.: not a key allowed here") +
             inAdventure("scenes.yaml", "0.choices.0.results..0.scene: must be lowercase words with dashes")
 
         // When
@@ -148,21 +148,21 @@ class SceneShapesTest {
         val storage = anAdventureWith("scenes.yaml", aSceneOfChoices(choices))
         val expected = inAdventure(
             "scenes.yaml",
-            "0.choices.0.effects.0: Unrecognized key: \"x\"",
-            "0.choices.1: Unrecognized key: \"x\"",
+            "0.choices.0.effects.0: unknown key \"x\"",
+            "0.choices.1: unknown key \"x\"",
             "0.choices.2.id: must not be a number, which would read as a choice's place",
             "0.choices.3.id: must be lowercase words with dashes",
-            "0.choices.4.effects: Too small: expected array to have >=1 items",
-            "0.choices.5.results.hit: Too small: expected array to have >=1 items",
-            "0.choices.6: Invalid input",
-            "0.choices.7: Invalid input",
-            "0.choices.8: Invalid input",
-            "0.choices.9: Invalid input",
-            "0.choices.10: Invalid input",
-            "0.choices.11: Invalid input",
-            "0.choices.12.effects.0.by: Too small: expected number to be >=1",
-            "0.choices.13.label: Too small: expected string to have >=1 characters",
-            "0.choices.14: Invalid input",
+            "0.choices.4.effects: must list at least 1 item",
+            "0.choices.5.results.hit: must list at least 1 item",
+            "0.choices.6: not written in any way allowed here",
+            "0.choices.7: not written in any way allowed here",
+            "0.choices.8: not written in any way allowed here",
+            "0.choices.9: not written in any way allowed here",
+            "0.choices.10: not written in any way allowed here",
+            "0.choices.11: not written in any way allowed here",
+            "0.choices.12.effects.0.by: must be at least 1",
+            "0.choices.13.label: must be at least 1 character long",
+            "0.choices.14: not written in any way allowed here",
         ) + inAdventure("adventure.yaml", "unknown scene \"start\"") + inAdventure(
             "scenes.yaml",
             "scene \"end\" is unreachable",

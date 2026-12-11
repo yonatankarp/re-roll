@@ -44,7 +44,7 @@ class ContentDeclaringTest {
             file("plugins/rules/p/cards/d.yaml", "- { id: p:card/x, name: d }\n")
         }
         val expected = listOf(
-            issue("p", "plugins/rules/p/cards/b.yaml", "0.name: Invalid input: expected string, received number"),
+            issue("p", "plugins/rules/p/cards/b.yaml", "0.name: expected text, found a number"),
             issue("p", "plugins/rules/p/cards/d.yaml", "duplicate id \"p:card/x\""),
             issue("p", "plugins/rules/p/tokens/a.yaml", "id \"p:card/x\" must start with \"p:token/\""),
         )
