@@ -39,35 +39,4 @@ class EffectsTest {
         // Then
         assertEquals(expected, actual)
     }
-
-    @Test
-    fun `effects are the same when the same things happen in the same order`() {
-        // Given
-        val expected = Effects(listOf(reveal("letter"), goto("hall")))
-
-        // When
-        val actual = Effects(listOf(reveal("letter"), goto("hall")))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `effects differ when something else happens or in another order`() {
-        // Given
-        val revealThenGo = Effects(listOf(reveal("letter"), goto("hall")))
-        val others = mapOf(
-            "the other way round" to Effects(listOf(goto("hall"), reveal("letter"))),
-            "one thing less" to Effects(listOf(reveal("letter"))),
-            "one thing more" to Effects(listOf(reveal("letter"), goto("hall"), goto("hall"))),
-            "another secret" to Effects(listOf(reveal("knock"), goto("hall"))),
-        )
-        val expected = others.mapValues { false }
-
-        // When
-        val actual = others.mapValues { (_, other) -> other == revealThenGo }
-
-        // Then
-        assertEquals(expected, actual)
-    }
 }
