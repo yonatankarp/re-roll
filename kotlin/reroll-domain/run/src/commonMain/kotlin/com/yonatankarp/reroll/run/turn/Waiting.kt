@@ -11,15 +11,14 @@ import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.kernel.system.SystemState
 import com.yonatankarp.reroll.run.state.Game
 import com.yonatankarp.reroll.run.state.GameState
-import com.yonatankarp.reroll.run.state.Stacked
 import com.yonatankarp.reroll.story.frame.StoryDecision
 import com.yonatankarp.reroll.story.frame.offer
 
 /**
  * The decision the run at [state] waits on, read off the state alone, so a run brought back to it waits on the same:
- * none once its story has ended; the rule system's decision waiting on top; none under the system's own frame; with
- * the story's frame on top, or nothing, a decision the system asks for by its own rules; and with nothing on top,
- * what the scene offers, none while the run stands in no scene. A run that has not settled may wait on none.
+ * the decision of the next piece of [work], or what the scene offers when the scene is asked, none while the run
+ * stands in no scene; none when a frame would run next or the story has ended. A run that has not settled may wait on
+ * none.
  */
 fun <
     S : SystemState,
@@ -30,15 +29,12 @@ fun <
     P : SystemPredicate,
     V : SystemEvent,
     R : Resume<F>,
-    > Game<S, C, N, F, E, P, V, R>.pending(state: GameState<S, F, R, E>): Pending<F, R>? {
-    if (state.story.ended != null) return null
-    return when (val top = state.stack.lastOrNull()) {
-        is Stacked.Waiting -> Pending.OfSystem(top.decision)
-        is Stacked.System -> null
-        is Stacked.Story -> system.nextDecision(state.system)?.let { Pending.OfSystem(it) }
-        null -> system.nextDecision(state.system)?.let { Pending.OfSystem(it) } ?: state.story.scene?.let { offered(state) }
+    > Game<S, C, N, F, E, P, V, R>.pending(state: GameState<S, F, R, E>): Pending<F, R>? =
+    when (val work = work(state)) {
+        is Work.Decide -> Pending.OfSystem(work.decision)
+        Work.AskScene -> state.story.scene?.let { offered(state) }
+        is Work.RunSystem, is Work.RunStory, null -> null
     }
-}
 
 /** What the scene the run at [state] stands in offers, asked with the run as it stands; nothing when it offers none. */
 private fun <
