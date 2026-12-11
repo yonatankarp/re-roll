@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performMouseInput
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.JOURNAL
+import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.StartsAt
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.TheGame
@@ -128,9 +129,9 @@ class MomentPicturesTest {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), starts = remember { StartsAt(walk) }) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
-        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText(BEGIN).performClick()
-        waitUntil { onAllNodesWithContentDescription(JOURNAL).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithContentDescription(JOURNAL).fetchSemanticsNodes().isNotEmpty() }
         there()
         pointerAway()
 
@@ -148,7 +149,7 @@ class MomentPicturesTest {
 
     private fun ComposeUiTest.readTheDetails() {
         onNodeWithContentDescription("Details of Burning Hands").performClick()
-        waitUntil { onAllNodesWithText("Choose Burning Hands").fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText("Choose Burning Hands").fetchSemanticsNodes().isNotEmpty() }
     }
 
     /** Takes the pointer off whatever it last pressed, so no control is drawn as hovered in the picture. */

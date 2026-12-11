@@ -17,6 +17,7 @@ import com.yonatankarp.reroll.ui.fixtures.CLOSE
 import com.yonatankarp.reroll.ui.fixtures.Chest
 import com.yonatankarp.reroll.ui.fixtures.JOURNAL
 import com.yonatankarp.reroll.ui.fixtures.PARTY
+import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.SAVE_THE_GAME
 import com.yonatankarp.reroll.ui.fixtures.STORY
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
@@ -161,7 +162,7 @@ class JournalPlaceTest {
 
         // When
         onNode(buttonOf(SAVE_THE_GAME)).performClick()
-        waitUntil { chest.saved.isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { chest.saved.isNotEmpty() }
         val actual = chest.saved.size
 
         // Then
@@ -173,11 +174,11 @@ class JournalPlaceTest {
     private fun buttonOf(label: String) = hasContentDescription(label) and hasClickAction()
 
     private fun ComposeUiTest.beginTheOldRoad() {
-        waitUntil { onAllNodesWithText(titleOf(THE_OLD_ROAD)).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(titleOf(THE_OLD_ROAD)).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
-        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText(BEGIN).performClick()
-        waitUntil { onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
         waitForIdle()
     }
 

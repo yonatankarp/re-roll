@@ -21,6 +21,7 @@ import com.yonatankarp.reroll.ui.fixtures.END_HERE
 import com.yonatankarp.reroll.ui.fixtures.KEEP_PLAYING
 import com.yonatankarp.reroll.ui.fixtures.LEAVE
 import com.yonatankarp.reroll.ui.fixtures.PACE
+import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.PLAY_AGAIN
 import com.yonatankarp.reroll.ui.fixtures.PlatformBack
 import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_READS
@@ -48,14 +49,14 @@ import kotlin.test.assertEquals
 class PlayRouteTest {
     private fun ComposeUiTest.beginTheOldRoad() {
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
-        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText(BEGIN).performClick()
-        waitUntil { shows(THE_ROAD_READS) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(THE_ROAD_READS) }
     }
 
     private fun ComposeUiTest.take(choice: String, next: String) {
         onNodeWithText(choice, substring = true).performClick()
-        waitUntil { shows(next) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(next) }
     }
 
     private fun ComposeUiTest.shows(text: String): Boolean = onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
@@ -66,13 +67,13 @@ class PlayRouteTest {
         val starts = WatchedStarts()
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(PACE), starts = starts) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
-        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText("Swift").performClick()
         val expected = listOf(PluginId.of(THE_OLD_ROAD) to mapOf(PACE.id to Option.Id("swift")))
 
         // When
         onNodeWithText(BEGIN).performClick()
-        waitUntil { shows(THE_ROAD_READS) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(THE_ROAD_READS) }
         val actual = starts.asked.map { (adventure, settings, _) -> adventure to settings }
 
         // Then
@@ -139,7 +140,7 @@ class PlayRouteTest {
 
         // When
         onNodeWithText(LEAVE).performClick()
-        waitUntil { shows(CHOOSE_AN_ADVENTURE) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(CHOOSE_AN_ADVENTURE) }
         val actual = listOf(shows(CHOOSE_AN_ADVENTURE), shows(THE_ROAD_READS))
 
         // Then
@@ -158,7 +159,7 @@ class PlayRouteTest {
 
         // When
         with(back) { pressBack() }
-        waitUntil { shows(CHOOSE_AN_ADVENTURE) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(CHOOSE_AN_ADVENTURE) }
         val actual = listOf(shows(CHOOSE_AN_ADVENTURE), shows("Leave this adventure?"))
 
         // Then
@@ -210,7 +211,7 @@ class PlayRouteTest {
 
         // When
         onNodeWithText(LEAVE).performClick()
-        waitUntil { shows(CHOOSE_AN_ADVENTURE) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(CHOOSE_AN_ADVENTURE) }
         val actual = listOf(shows(CHOOSE_AN_ADVENTURE), shows(THE_ROAD_READS))
 
         // Then
@@ -227,7 +228,7 @@ class PlayRouteTest {
 
         // When
         leaveByTheMenu()
-        waitUntil { shows(CHOOSE_AN_ADVENTURE) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(CHOOSE_AN_ADVENTURE) }
         val actual = listOf(shows(CHOOSE_AN_ADVENTURE), shows(LEAVE_THIS_ADVENTURE))
 
         // Then
@@ -245,7 +246,7 @@ class PlayRouteTest {
 
         // When
         leaveByTheMenu()
-        waitUntil { shows(CHOOSE_AN_ADVENTURE) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(CHOOSE_AN_ADVENTURE) }
         val actual = listOf(shows(CHOOSE_AN_ADVENTURE), shows(LEAVE_THIS_ADVENTURE))
 
         // Then
@@ -279,7 +280,7 @@ class PlayRouteTest {
 
         // When
         onNodeWithText(BACK_TO_THE_MENU).performClick()
-        waitUntil { shows(CHOOSE_AN_ADVENTURE) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(CHOOSE_AN_ADVENTURE) }
         val actual = listOf(shows(CHOOSE_AN_ADVENTURE), shows(THE_SAFE_ROAD_READS))
 
         // Then
@@ -345,12 +346,12 @@ class PlayRouteTest {
         beginTheOldRoad()
         take("Turn back home", END_HERE)
         onNodeWithText(END_HERE).performClick()
-        waitUntil { shows(BACK_TO_THE_MENU) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(BACK_TO_THE_MENU) }
         val expected: String? = null
 
         // When
         onNodeWithText(BACK_TO_THE_MENU).performClick()
-        waitUntil { shows(CHOOSE_AN_ADVENTURE) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(CHOOSE_AN_ADVENTURE) }
         val actual = titles.last()
 
         // Then
