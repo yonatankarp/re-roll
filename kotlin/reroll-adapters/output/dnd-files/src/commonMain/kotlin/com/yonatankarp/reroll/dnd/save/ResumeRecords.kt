@@ -29,13 +29,16 @@ import com.yonatankarp.reroll.save.system.Kinded
 /**
  * What one of the D&D rules' decisions asks about, as a save holds it: each under its own name, with what was on offer.
  * Pregens and classes are named by id and found again in the [rulebook]; a level's answers and picks are written by
- * [builds], a sheet by [sheets], a turn's choices by [TurnChoiceRecords] and the steps gear and shops return to by [frames].
+ * [builds], a sheet by [sheets], a turn's choices by [turnChoices] and the steps gear and shops return to by [frames], and each
+ * item on offer or to change is read by [item].
  */
 internal class ResumeRecords(
     private val rulebook: Rulebook,
     private val builds: BuildRecords,
     private val sheets: SheetRecords,
     private val frames: FrameRecords,
+    private val turnChoices: TurnChoiceRecords,
+    private val item: (String) -> ContentId?,
 ) {
     fun write(resume: DndResume): Kinded = when (resume) {
         is GearChoice -> kinded(
@@ -67,7 +70,7 @@ internal class ResumeRecords(
                 fieldsOf("square" to it.square.stored, "caught" to texts(it.caught.map(ActorId::value)))
             },
         )
-        is TurnOf -> kinded("turnOf", "actor" to resume.actor.stored, "choices" to objects(resume.choices, TurnChoiceRecords::write))
+        is TurnOf -> kinded("turnOf", "actor" to resume.actor.stored, "choices" to objects(resume.choices, turnChoices::write))
         is MakeHero -> kinded("makeHero", "sheet" to sheets.write(resume.sheet), "changes" to objects(resume.changes, sheets::write))
         is ShopChoice -> kinded(
             "shopChoice",
@@ -123,7 +126,7 @@ internal class ResumeRecords(
         "gearChoice" to { fields ->
             GearChoice(
                 with(frames) { fields.record("step") { it.choosingGear() } },
-                fields.list("changes", Item.record { it.oneOf(GEAR_CHANGES) }),
+                fields.list("changes", Item.record { it.oneOf(gearChanges(item)) }),
             )
         },
         "shortRestChoice" to { fields ->
@@ -153,13 +156,13 @@ internal class ResumeRecords(
                 fields.list("squares", Item.record { it.aim() }),
             )
         },
-        "turnOf" to { fields -> TurnOf(fields.actor("actor"), fields.list("choices", Item.record(TurnChoiceRecords::read))) },
+        "turnOf" to { fields -> TurnOf(fields.actor("actor"), fields.list("choices", Item.record(turnChoices::read))) },
         "makeHero" to { fields -> MakeHero(fields.record("sheet", sheets::sheet), fields.list("changes", Item.record(sheets::change))) },
         "shopChoice" to { fields ->
             ShopChoice(
                 with(frames) { fields.record("step") { it.shopStep() } },
-                fields.list("buys", Item.record { it.offer() }),
-                fields.list("sells", Item.record { it.offer() }),
+                fields.list("buys", Item.record { it.offer(item) }),
+                fields.list("sells", Item.record { it.offer(item) }),
             )
         },
         "moveTo" to { fields ->
@@ -246,7 +249,7 @@ internal class ResumeRecords(
 private val ShopChoice.Offer.stored: Stored.Record
     get() = fieldsOf("item" to item.toString().stored, "name" to name.stored, "price" to price.stored)
 
-private fun Fields.offer(): ShopChoice.Offer = ShopChoice.Offer(value("item", ContentId::parse), value("name") { it }, coins("price"))
+private fun Fields.offer(item: (String) -> ContentId?): ShopChoice.Offer = ShopChoice.Offer(value("item", item), value("name") { it }, coins("price"))
 
 /** A change to an item of gear as a save holds it: its kind, the item and its name. */
 internal val GearChoice.Change.stored: Stored.Record
@@ -260,11 +263,12 @@ internal val GearChoice.Change.stored: Stored.Record
         return tagged(kind, "item" to item.toString().stored, "name" to name.stored)
     }
 
-internal val GEAR_CHANGES: Map<String, (Fields) -> GearChoice.Change> = mapOf(
-    "equip" to { fields -> GearChoice.Change.Equip(fields.value("item", ContentId::parse), fields.value("name") { it }) },
-    "stow" to { fields -> GearChoice.Change.Stow(fields.value("item", ContentId::parse), fields.value("name") { it }) },
-    "attune" to { fields -> GearChoice.Change.Attune(fields.value("item", ContentId::parse), fields.value("name") { it }) },
-    "unattune" to { fields -> GearChoice.Change.Unattune(fields.value("item", ContentId::parse), fields.value("name") { it }) },
+/** The readers of a change to gear by its kind, each reading its item by [item]. */
+internal fun gearChanges(item: (String) -> ContentId?): Map<String, (Fields) -> GearChoice.Change> = mapOf(
+    "equip" to { fields -> GearChoice.Change.Equip(fields.value("item", item), fields.value("name") { it }) },
+    "stow" to { fields -> GearChoice.Change.Stow(fields.value("item", item), fields.value("name") { it }) },
+    "attune" to { fields -> GearChoice.Change.Attune(fields.value("item", item), fields.value("name") { it }) },
+    "unattune" to { fields -> GearChoice.Change.Unattune(fields.value("item", item), fields.value("name") { it }) },
 )
 
 private val PICKINGS: Map<String, (Fields) -> Picking> = mapOf(

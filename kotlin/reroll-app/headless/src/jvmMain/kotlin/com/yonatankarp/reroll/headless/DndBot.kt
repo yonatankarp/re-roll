@@ -1,15 +1,36 @@
 package com.yonatankarp.reroll.headless
 
-import com.yonatankarp.reroll.installed.DND_PLUGINS
+import com.yonatankarp.reroll.installed.contentRoots
 import com.yonatankarp.reroll.installed.dndAdventures
+import com.yonatankarp.reroll.installed.outsideNotice
+import com.yonatankarp.reroll.installed.rootsOutside
 import java.nio.file.Path
 import kotlin.system.exitProcess
 
 /**
- * The bot over the D&D adventures the game ships, run from the repository's folder:
+ * The bot over the D&D adventures, run from the repository's folder: those the game ships and those of the books beside
+ * them, or those of the roots `RE_ROLL_ROOTS` names instead, separated by commas:
  * `[runs] [adventure] [--seed-prefix=<prefix>] [--difficulty=<option>] [--smart] [--rests]`.
  */
 fun main(args: Array<String>) {
-    val content = dndAdventures(Path.of("").toAbsolutePath(), listOf(DND_PLUGINS))
-    exitProcess(botCommandLine(content).run(args.toList(), ::println, System.err::println))
+    exitProcess(dndBot(Path.of("").toAbsolutePath(), System.getenv("RE_ROLL_ROOTS"), args.toList(), ::println, System.err::println))
+}
+
+/**
+ * Plays as [args] ask over the D&D adventures under [storage]'s content roots, or the roots [written] in their place,
+ * writing the reports to [out] and the refusals to [err], and gives the exit code. A root that would read outside the
+ * storage as written is refused as the arguments are, playing nothing (2); one that is a link leading outside it is
+ * told and the rest played, never passing (at least 1), since none of its adventures would be.
+ */
+internal fun dndBot(storage: Path, written: String?, args: List<String>, out: (String) -> Unit, err: (String) -> Unit): Int {
+    val roots = contentRoots(written)
+    val content = try {
+        dndAdventures(storage, roots)
+    } catch (refused: IllegalArgumentException) {
+        err(refused.message.orEmpty())
+        return 2
+    }
+    val outside = rootsOutside(storage, roots).onEach { err(outsideNotice(it)) }
+    val code = botCommandLine(content).run(args, out, err)
+    return if (outside.isEmpty()) code else maxOf(code, 1)
 }

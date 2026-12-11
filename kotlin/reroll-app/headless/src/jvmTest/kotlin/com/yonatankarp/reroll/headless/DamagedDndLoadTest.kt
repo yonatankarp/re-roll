@@ -45,6 +45,12 @@ private const val THE_SECOND_GOBLINS_STAT_BLOCK = ""","monster":"srd52:monster/g
 /** How the fighter's character being chosen begins, as the log holds it. */
 private const val THE_HERO_CHOSEN = """{"kind":"dnd5.5e:characterChosen","actor":"player""""
 
+/** The first companion's side, as the run's start keeps it. */
+private const val THE_FIRST_COMPANIONS_SIDE = """"id":"companion-1","side":"Party""""
+
+/** How many squares across the roadside fight's map is: the first column off its grid. */
+private const val THE_ROADSIDE_MAPS_WIDTH = 16
+
 /** The most a count can hold. */
 private const val THE_MOST = Int.MAX_VALUE
 
@@ -312,6 +318,31 @@ class DamagedDndLoadTest {
 
         // When
         val actual = theFindingsLoading { it.with(THE_SECOND_GOBLINS_STAT_BLOCK, noStatBlock) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a companion fighting for the goblins from the start is damaged`() {
+        // Given
+        val expected = THE_DAMAGED_FINDING
+
+        // When
+        val actual = theFindingsLoading { it.with(THE_FIRST_COMPANIONS_SIDE, THE_FIRST_COMPANIONS_SIDE.replace("Party", "Enemy")) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `moving to the first square off the fight's grid is damaged`() {
+        // Given
+        val expected = THE_DAMAGED_FINDING
+        val moved = """"kind":"dnd5.5e:moved","actor":"player","to":{"x":$THE_ROADSIDE_MAPS_WIDTH,"y":0},"feet":5},{"""
+
+        // When
+        val actual = theFindingsLoading { it.with(THE_SWAP, moved + THE_SWAP) }
 
         // Then
         assertEquals(expected, actual)

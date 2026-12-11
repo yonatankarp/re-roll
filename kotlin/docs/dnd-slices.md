@@ -5716,7 +5716,8 @@ Deviations (D30b, the command line's part, coordinator's decisions 4 and 5; the 
   on a tactical decision instead of a draw; the rest are drawn as ever. `DndSystem.tactical` answers with the policy
   where `isTactical` holds and null elsewhere. `--check` stays refused: no defeat bands are set.
 - `dndBot`, a second `main` in `app/headless` with its Gradle task, runs the same command line over the shipped D&D
-  adventures (`dndAdventures`). `SmartBotOnDndTest`: twenty smart runs at each difficulty, no failure.
+  adventures (`dndAdventures`), and since the content roots over the books beside them, or the roots `RE_ROLL_ROOTS`
+  names in their place (`ui-slices.md`, "Content roots"). `SmartBotOnDndTest`: twenty smart runs at each difficulty, no failure.
 - Mutation (the smart part): `<scratchpad>/d30/mutate-dnd-d30b-smart.py` (`mutants-d30b-smart.out`), 7 and a control
   against the bot's tests and `TacticalTest`: all killed (`PlayingSmartTest`, `TacticalTest`'s two tactics tests).
 - Mutation: `<scratchpad>/d30/mutate-dnd-d30b.py` (`mutants-d30b.out`), 13 and a control against the bot's tests:
