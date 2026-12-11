@@ -117,6 +117,23 @@ class RecordedHeroBuiltTest {
     }
 
     @Test
+    fun `each part of the sheet takes answers typed in, and the ways in none, as recorded`() {
+        // Given
+        val parts = mapOf(
+            "creation-species" to 1, "creation-class" to 3, "creation-background" to 5, "creation-abilities" to 6,
+            "creation-skills" to 7, "creation-name" to NAME_PART, "creation-review" to 9,
+        )
+        val expected = (listOf("creation-ways-in") + parts.keys).associateWith { recordedView(it).at("decision").at("typedAnswers") }
+
+        // When
+        val waysIn = "creation-ways-in" to (u8a.sessions.first().pending?.text != null)
+        val actual = mapOf(waysIn) + parts.mapValues { (_, answers) -> u8b.sessions[answers].pending?.text != null }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `no part of the sheet but the name asks for a name typed`() {
         // Given
         val expected = listOf(NAME_PART)

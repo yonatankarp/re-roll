@@ -17,6 +17,9 @@ private const val THE_EVENT = "save.log.0.events.1"
 
 private val CHOSEN_AS_THE_CLERIC = DndEvent.CharacterChosen(ActorId.PLAYER, SRD_CLERIC.build, SRD_CLERIC.equipment, 10, SRD_CLERIC.id)
 
+private val CHOSEN_AS_DARA_WYNN =
+    DndEvent.CharacterChosen(ActorId.PLAYER, SRD_CLERIC.build, SRD_CLERIC.equipment, 10, SRD_CLERIC.id, "Dara Wynn")
+
 private fun unreadable(flaw: SaveFlaw): SaveFormat.Read<*, *, *, *, *> = SaveFormat.Read.Unreadable(flaw)
 
 class DamagedDndSaveTest {
@@ -216,6 +219,45 @@ class DamagedDndSaveTest {
 
         // When
         val actual = dndJsonSaves.read(aSaveTextWith(changed.replace(increase, """"increase":{"Strength":9}""")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a change naming the hero with a name a hero cannot have is malformed at the name`() {
+        // Given
+        val expected = unreadable(SaveFlaw.Malformed("$THE_EVENT.frame.change.name"))
+        val named = theJsonOfTheOneIn(aSaveHolding(frames = listOf(DndFrame.ChangeSheet(A_HERO_BEING_MADE.sheet, SheetChange.Name("Ash")))))
+
+        // When
+        val actual = dndJsonSaves.read(aSaveTextWith(named.replace(""""name":"Ash"""", """"name":" Ash"""")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a sheet whose hero has a name too long for a hero is malformed at the sheet`() {
+        // Given
+        val expected = unreadable(SaveFlaw.Malformed("$THE_EVENT.frame.sheet"))
+        val changed = theJsonOfTheOneIn(aSaveHolding(frames = listOf(DndFrame.ChangeSheet(A_HERO_NAMED.sheet, SheetChange.Accept))))
+
+        // When
+        val actual = dndJsonSaves.read(aSaveTextWith(changed.replace(""""name":"Ash"""", """"name":"${"a".repeat(41)}"""")))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a character chosen under a blank name is malformed at its name`() {
+        // Given
+        val expected = unreadable(SaveFlaw.Malformed("$THE_EVENT.name"))
+        val chosen = theJsonOfTheOneIn(aSaveHolding(events = listOf(CHOSEN_AS_DARA_WYNN)))
+
+        // When
+        val actual = dndJsonSaves.read(aSaveTextWith(chosen.replace(""""name":"Dara Wynn"""", """"name":"  """")))
 
         // Then
         assertEquals(expected, actual)

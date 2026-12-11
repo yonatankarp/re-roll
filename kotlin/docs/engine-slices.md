@@ -11771,10 +11771,13 @@ No command: the old recorder and its headless driver sent option ids only (`blac
 
 - kernel `TypedAnswerTest` (9), run `StepTypedTest` (3), save-json `TypedDecisionTest` (4); D&D's `SheetNameTest` (10),
   `HeroNameTest` (3), `PartyCompanionsTest` (+2), `CharacterChosenFrameTest` (+1), `CharacterLinesTest` (+2),
-  `ShippedRulebookTest` (+1); headless `HeroNamedTest` (2) and `RecordedHeroBuiltTest` (+2). `DndBlackBoxPartsTest`'s
+  `ShippedRulebookTest` (+1), `DamagedDndSaveTest` (+3: a change's name, a sheet's name and a chosen character's
+  blank name, each malformed where it stands); headless `HeroNamedTest` (4, a name typed through `AnswerDecision`, the
+  greeting, the sheet's title, the hero card, the review and the name part, and text with a tab refused) and
+  `RecordedHeroBuiltTest` (+3, the name part's field, on that part alone, and `typedAnswers` on every recorded part). `DndBlackBoxPartsTest`'s
   titles test and `RecordedMomentsAwaitedTest`'s companions-in-the-rolls test are gone: the first locked the mapping
   S8 removes, and the second is the every-roll comparison read without the mapping.
-- Mutants: 19 planted, 19 killed. `TextAnswer.takes` without the trim check (`TypedAnswerTest`'s table and two
+- Mutants: 23 planted, 23 killed. `TextAnswer.takes` without the trim check (`TypedAnswerTest`'s table and two
   more), without the class C check (the table), with `<` for `<=` (the table, and the character past the basic plane),
   taking empty text (the table); `Stepping` refusing with `accepts` for `takes` (`StepTypedTest`); the decision's
   `text` not read back from a save (`TypedDecisionTest`, 2). D&D's: the fold dropping the name
@@ -11784,4 +11787,9 @@ No command: the old recorder and its headless driver sent option ids only (`blac
   (`CharacterChosenFrameTest`, 3); the sheet decision taking no text (9); an actor's, an event's and a sheet's name not
   stored or read (`EveryKindSavedTest`, `DndSavedAsJsonTest`, and the saved-fight tests); the view ignoring
   `Actor.name` (11, the recorded sheets, rolls and swap) or `CharacterChosen.name` (`CharacterLinesTest`,
-  `DndBlackBoxPartsTest`'s log).
+  `DndBlackBoxPartsTest`'s log); `HeroSheets` ignoring the typed name (`HeroNamedTest`, 2); the ways in labelling a
+  ready hero by species and class, or a pregen by its label (`RecordedMomentsTest`'s ways in); a saved change's name
+  read without the check (`DamagedDndSaveTest`).
+- Proved on the old dice: u8a replayed through the camp (`DiceRolledOnDndTest`) and s10f through both rests
+  (`RestedOnDndTest`), every die as recorded; u8b ends at the review of the hero sheet, which draws no die, so it has
+  no camp to replay. No name draws a die of its own (`PartyCompanionsTest`).

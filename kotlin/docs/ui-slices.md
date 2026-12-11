@@ -2175,7 +2175,7 @@ app had no updates.
   from the old app for `goblin-ambush`, as test fixtures.
 - **Split** (2026-12-08): U8a, the seam the screens share, built first and alone; then the screens, none of them
   editing the port. Creation ships with suggested names only and no undo, and the camp's rests wait on S10 ("U8a in
-  detail"; S10's engine side is built since, "S10" below).
+  detail"; S10's engine side is built since, "S10" below, and S8's, "S8. What the UI owes for the hero's name").
 - **Before**: `05` to `08`, `11`, `12-journal-rolls`, `15`, `30` to `32`, `40`, `41`, `43`, `49`, `50`, `51`.
 - **Owner's question**: none beyond decision 10.
 
@@ -2254,7 +2254,8 @@ reader (`12169f4`), U5's loose ends (`51cf7ef`), and the mutation round's test (
   - **Typed names and undo.** U8 ships making a hero with the suggested names only, and Story difficulty without
     "undo your last choice": a typed answer is S8 (D26) and `UndoAnswer` with `Decision.revisable` is on the engine
     plan's Later list, and neither has a reader in the Kotlin core yet. The name step offers suggested names only;
-    4.2's rows say so.
+    4.2's rows say so. Both have readers since: undo (`engine-slices.md` section 52) and typed answers (section 54,
+    `Creation.name`); the screens owe them ("S8. What the UI owes for the hero's name").
   - **Rests.** The camp's rests are scene actions (S10), which the Kotlin story has not built, so `Session` has no
     `rests` yet; the camp fixtures record them as `ChoiceGroup.Choice`s with the party before and after.
   - **Pictures and looks.** Every creation and item picture the shipped adventure gave was empty, so neither is

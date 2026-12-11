@@ -42,6 +42,31 @@ class HeroNamedTest {
     }
 
     @Test
+    fun `a name typed on the sheet titles the hero card and is the review's name`() {
+        // Given
+        val expected = "Ash" to listOf("Ash")
+
+        // When
+        val review = answered(started(), "ready:srd52:class/wizard", "name:Ash").creation
+        val actual = review?.hero?.title to review?.review.orEmpty().filter { it.label == NAME }.map { it.value }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the name part of the sheet holds the name typed`() {
+        // Given
+        val expected = "Ash"
+
+        // When
+        val actual = answered(started(), "ready:srd52:class/wizard", "name:Ash", "at:name").creation?.name?.value
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `typed text with a tab in it is refused as no answer on offer`() {
         // Given
         val typed = Option.Id("name:A\tb")
@@ -56,5 +81,9 @@ class HeroNamedTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    private companion object {
+        const val NAME = "Name"
     }
 }
