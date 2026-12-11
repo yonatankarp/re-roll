@@ -309,4 +309,22 @@ class AutosaveTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a run kept again after another runs old autosave would not go lists the saves again`() {
+        // Given
+        val others = (1..5).map { SaveStore.Listed.Carded(SaveName(HAUNTED_HOUSE, "run-$it-autosave"), anAutosaveCard) }
+        val stuck = RefusingChest(refused = Saved.Kept, listed = others)
+        val autosaveIntoStuck = AutosaveService(stuck, StoppedClock())
+        autosaveIntoStuck(keeping.aRunOf(HAUNTED_HOUSE, "run-1"))
+        autosaveIntoStuck(keeping.aRunOf(HAUNTED_HOUSE, "run-6"))
+        val expected = 3
+
+        // When
+        autosaveIntoStuck(keeping.aRunOf(HAUNTED_HOUSE, "run-1"))
+        val actual = stuck.listings
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

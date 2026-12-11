@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.application.port.input.save.SaveCard
 import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.application.port.input.save.Saved
 import com.yonatankarp.reroll.application.port.output.SaveStore
+import kotlin.jvm.Synchronized
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -27,6 +28,8 @@ class AutosaveService(private val saves: SaveStore, private val clock: Clock = C
     // once another run is kept; list the saves every time if two copies ever share them.
     private var pruned: SaveName? = null
 
+    // One autosave at a time: leaving a run does not stop its last autosave writing, and the next run's may begin.
+    @Synchronized
     override operator fun invoke(session: Session): Saved {
         val own = autosaveOf(session.adventure, session.seed)
         val saved = saves.write(own, session.saved(), cardOf(session, SaveCard.Kind.Autosave, clock.now()))
