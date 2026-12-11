@@ -57,10 +57,8 @@ fun PlayRoute(
         onPlayer(player)
         onDispose { onPlayer(null) }
     }
-    NavigationBackHandler(
-        state = rememberNavigationEventState(NavigationEventInfo.None),
-        isBackEnabled = unkept,
-        onBackCompleted = holder::leave,
-    )
-    Play(screen, LocalWidthClass.current, holder, onMenu)
+    // The platform's back and the page's Menu leave alike: asked first only while leaving would lose the run.
+    val leave = { if (unkept) holder.leave() else onMenu() }
+    NavigationBackHandler(state = rememberNavigationEventState(NavigationEventInfo.None), onBackCompleted = leave)
+    Play(screen, LocalWidthClass.current, holder, onMenu, onLeave = leave)
 }

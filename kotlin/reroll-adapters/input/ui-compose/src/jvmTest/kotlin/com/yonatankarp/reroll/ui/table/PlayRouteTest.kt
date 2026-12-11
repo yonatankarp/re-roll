@@ -147,6 +147,24 @@ class PlayRouteTest {
     }
 
     @Test
+    fun `back once an answer is kept returns to the shelf without asking`() = inADesktopWindow {
+        // Given
+        val back = PlatformBack()
+        setContent { back.watched { TheGame(aShelfOf(THE_OLD_ROAD), theSettings()) } }
+        beginTheOldRoad()
+        take(HILL_PATH, THE_AMBUSH_READS)
+        val expected = listOf(true, false)
+
+        // When
+        with(back) { pressBack() }
+        waitUntil { shows(CHOOSE_AN_ADVENTURE) }
+        val actual = listOf(shows(CHOOSE_AN_ADVENTURE), shows(LEAVE_THIS_ADVENTURE))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `back once the story has ended returns to the shelf without asking`() = inADesktopWindow {
         // Given
         val back = PlatformBack()

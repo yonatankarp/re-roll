@@ -21,6 +21,7 @@ import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.fixtures.A_GOBLIN_STRIKES
 import com.yonatankarp.reroll.ui.fixtures.BACK_TO_THE_MENU
+import com.yonatankarp.reroll.ui.fixtures.MENU
 import com.yonatankarp.reroll.ui.fixtures.CANNOT_BE_PLAYED
 import com.yonatankarp.reroll.ui.fixtures.END_HERE
 import com.yonatankarp.reroll.ui.fixtures.HELD_FAST
@@ -367,6 +368,21 @@ class PlayTest {
         // When
         onNodeWithText(PLAY_AGAIN).performClick()
         onNodeWithText(BACK_TO_THE_MENU).performClick()
+        val actual = pressed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `menu sends up the way to leave, not the ending's way back to the menu`() = inADesktopWindow {
+        // Given
+        val pressed = mutableListOf<String>()
+        setContent { aPlay(theOldRoadAt("road"), onMenu = { pressed += BACK_TO_THE_MENU }, onLeave = { pressed += MENU }) }
+        val expected = listOf(MENU)
+
+        // When
+        onNodeWithText(MENU).performClick()
         val actual = pressed
 
         // Then

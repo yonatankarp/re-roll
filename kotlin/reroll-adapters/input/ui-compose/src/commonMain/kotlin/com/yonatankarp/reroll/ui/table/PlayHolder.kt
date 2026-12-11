@@ -218,7 +218,8 @@ class PlayHolder(
         accompanist?.leave()
     }
 
-    override fun leave() {
+    /** Asks whether to leave the adventure for the menu. */
+    fun leave() {
         shown.update { it.copy(open = PlayScreen.Open.Leaving) }
     }
 

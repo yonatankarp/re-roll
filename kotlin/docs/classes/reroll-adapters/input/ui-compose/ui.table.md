@@ -78,7 +78,6 @@ classDiagram
         +close()* Unit
         +endHere()* Unit
         +giveAnswer(answer: Sheet.Answer)* Unit
-        +leave()* Unit
         +playAgain()* Unit
         +restart()* Unit
         +save()* Unit

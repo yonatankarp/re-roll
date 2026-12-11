@@ -48,8 +48,6 @@ class SentUp(
     override fun startAgain() = onStartAgain()
 
     // Leaving is the route's to test, through the holder; the page alone only sends it up.
-    override fun leave() = Unit
-
     override fun close() = onClose()
 
     override fun pick(option: Option.Id) = onPick(option)
