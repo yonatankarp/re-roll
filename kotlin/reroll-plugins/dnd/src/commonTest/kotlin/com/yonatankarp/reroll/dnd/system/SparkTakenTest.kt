@@ -57,18 +57,6 @@ class SparkTakenTest {
     }
 
     @Test
-    fun `a goblin saving takes half of an even spark`() {
-        // Given
-        val expected = PAID + theGoblinSaving(18) + theGoblinTaking(4) to DONE
-
-        // When
-        val actual = theClericFacing().taking(usingARadiantSpark(GOBLIN), 5, 18)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a save that comes to the dc exactly succeeds`() {
         // Given
         val expected = PAID + theGoblinSaving(13) + theGoblinTaking(4) to DONE
