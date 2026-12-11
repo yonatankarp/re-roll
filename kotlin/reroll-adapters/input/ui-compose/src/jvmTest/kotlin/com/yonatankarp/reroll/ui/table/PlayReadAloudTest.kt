@@ -1,5 +1,9 @@
 package com.yonatankarp.reroll.ui.table
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -91,14 +95,16 @@ class PlayReadAloudTest {
     }
 
     @Test
-    fun `of ten choices the first nine carry their number key's seal and the tenth none`() = inADesktopWindow {
+    fun `of thirteen choices the first twelve carry their number key's seal and the thirteenth none`() = inADesktopWindow {
         // Given
-        val choices = (1..TEN).map { ChoiceGroup.Choice(Option.Id("way-$it"), "Way $it", null) }
-        setContent { BookTheme { ChoiceList(listOf(ChoiceGroup(null, choices)), emptySet(), {}) } }
-        val expected = (1..NINE).map(Int::toString)
+        val choices = (1..THIRTEEN).map { ChoiceGroup.Choice(Option.Id("way-$it"), "Way $it", null) }
+        setContent { BookTheme { Column(Modifier.verticalScroll(rememberScrollState())) { ChoiceList(listOf(ChoiceGroup(null, choices)), emptySet(), {}) } } }
+        val expected = (1..NINE).map(Int::toString) + listOf("0", "−", "=")
 
         // When
-        val actual = (1..TEN).map(Int::toString).filter { onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() }
+        val actual = ((1..THIRTEEN).map(Int::toString) + listOf("0", "−", "=")).filter { key ->
+            onAllNodesWithText(key).fetchSemanticsNodes().isNotEmpty() || onAllNodesWithContentDescription(key).fetchSemanticsNodes().isNotEmpty()
+        }
 
         // Then
         assertEquals(expected, actual)
@@ -109,6 +115,6 @@ class PlayReadAloudTest {
         const val THE_ROAD_IS_SAFE = "The Road Is Safe"
         const val FOES_DEFEATED = "3 foes defeated"
         const val NINE = 9
-        const val TEN = 10
+        const val THIRTEEN = 13
     }
 }

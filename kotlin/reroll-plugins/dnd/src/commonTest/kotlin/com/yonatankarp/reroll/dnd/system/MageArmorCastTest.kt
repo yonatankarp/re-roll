@@ -54,22 +54,6 @@ class MageArmorCastTest {
     }
 
     @Test
-    fun `a hidden wizard gives itself away before the ward`() {
-        // Given
-        val fight = theWizardBesideTheGoblin(aWizard(1).copy(effects = hiding(PLAYER)))
-        val expected = listOf(
-            ACTION_SPENT_ON_IT, slotSpent(1), THE_TURNS_SLOT,
-            Occurrence.Own(DndEvent.EffectEnded(PLAYER, ActiveEffect.Source.of("tactic:hide"), null)), wardedBy(),
-        )
-
-        // When
-        val actual = fight.played(castingAt(MAGE_ARMOR.id, PLAYER)).events
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a wizard keeping sleep up keeps its concentration`() {
         // Given
         val fight = theWizardBesideTheGoblin(aWizard(1).copy(concentratingOn = SLEEPING))

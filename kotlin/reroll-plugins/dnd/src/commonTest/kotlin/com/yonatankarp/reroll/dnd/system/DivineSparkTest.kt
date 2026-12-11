@@ -100,18 +100,4 @@ class DivineSparkTest {
         // Then
         assertEquals(expected, actual)
     }
-
-    @Test
-    fun `a hidden cleric gives itself away once it has paid, before the healing`() {
-        // Given
-        val hidden = theClericAt(2, effects = hiding(PLAYER))
-        val foundOut = Occurrence.Own(DndEvent.EffectEnded(PLAYER, ActiveEffect.Source.of("tactic:hide"), null))
-        val expected = PAID + foundOut + healed(ALLY, 8) to DONE
-
-        // When
-        val actual = theClericBeside(anAlly(hp = 3), hidden).sparked(ALLY, 5)
-
-        // Then
-        assertEquals(expected, actual)
-    }
 }

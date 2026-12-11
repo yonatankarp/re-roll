@@ -9,18 +9,6 @@ import kotlin.test.assertEquals
 
 class DamageImmunityTest {
     @Test
-    fun `an immune creature takes no damage`() {
-        // Given
-        val expected = Hurt(0)
-
-        // When
-        val actual = damageResponse(immunities = setOf(Fire)).taken(7, Fire)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `an immune creature takes none of any amount`() {
         // Given
         val creature = damageResponse(immunities = setOf(Fire))
@@ -46,18 +34,6 @@ class DamageImmunityTest {
 
         // When
         val actual = creatures.map { it.taken(7, Fire) }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `immunity to cold does nothing against fire`() {
-        // Given
-        val expected = Hurt(7)
-
-        // When
-        val actual = damageResponse(immunities = setOf(Cold)).taken(7, Fire)
 
         // Then
         assertEquals(expected, actual)

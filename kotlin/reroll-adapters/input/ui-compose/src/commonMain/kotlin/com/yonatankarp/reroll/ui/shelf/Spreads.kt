@@ -43,6 +43,9 @@ internal class Paging {
         open = open.coerceAtMost(count - 1)
     }
 
+    /** The rows of cards on the open page, as the page was last laid out; their number keys pick only these. */
+    var openRows: IntRange = IntRange.EMPTY
+
     /** The row of cards holding the keyboard's focus, if one does. */
     var focusedRow: Int? = null
 

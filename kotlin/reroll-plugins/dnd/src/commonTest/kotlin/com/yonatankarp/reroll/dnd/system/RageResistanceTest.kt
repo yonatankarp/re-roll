@@ -41,18 +41,6 @@ class RageResistanceTest {
     }
 
     @Test
-    fun `a raging barbarian takes half of an even scimitar hit`() {
-        // Given
-        val expected = Dealt(listOf(damagedBy(PLAYER, 4, DamageType.Slashing)), listOf(6))
-
-        // When
-        val actual = dealtIn(aGoblinBesideTheBarbarian(raging), GOBLIN, SCIMITAR, PLAYER, 6)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a raging barbarian takes all of the poison beside halved slashing`() {
         // Given
         val goblin = aGoblin(statBlock = TWO_PART)

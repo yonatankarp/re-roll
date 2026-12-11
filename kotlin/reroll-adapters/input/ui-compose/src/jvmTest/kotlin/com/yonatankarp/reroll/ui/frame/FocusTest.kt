@@ -11,10 +11,10 @@ import androidx.compose.ui.test.performClick
 import com.yonatankarp.reroll.ui.fixtures.ABOUT
 import com.yonatankarp.reroll.ui.fixtures.BACK
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
+import com.yonatankarp.reroll.ui.fixtures.JOURNAL
 import com.yonatankarp.reroll.ui.fixtures.LARGER
 import com.yonatankarp.reroll.ui.fixtures.OMENS
 import com.yonatankarp.reroll.ui.fixtures.PACE
-import com.yonatankarp.reroll.ui.fixtures.JOURNAL
 import com.yonatankarp.reroll.ui.fixtures.PARTY
 import com.yonatankarp.reroll.ui.fixtures.RESTART
 import com.yonatankarp.reroll.ui.fixtures.SAVE
@@ -89,12 +89,12 @@ class FocusTest {
     }
 
     @Test
-    fun `on the setup the keyboard steps through the bar then back then each option then begin`() = inADesktopWindow {
+    fun `on the setup the keyboard steps through the bar then each option then back and begin`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(PACE, OMENS)) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
         waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
-        val expected = listOf(SMALLER, LARGER, SOUND, ABOUT, BACK, "Slow", "Steady", "Swift", "None", "Some", BEGIN)
+        val expected = listOf(SMALLER, LARGER, SOUND, ABOUT, "Slow, 1", "Steady, 2", "Swift, 3", "None, 4", "Some, 5", BACK, BEGIN)
 
         // When
         val actual = expected.map {

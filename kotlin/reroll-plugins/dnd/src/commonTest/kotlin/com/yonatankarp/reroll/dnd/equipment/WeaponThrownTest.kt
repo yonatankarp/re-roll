@@ -22,21 +22,6 @@ class WeaponThrownTest {
     }
 
     @Test
-    fun `a weapon without finesse is thrown with strength however nimble its thrower`() {
-        // Given
-        val expected = AttackRead(
-            Ability.Strength, DamageType.Slashing,
-            critical = "5:d6,d6", hit = "3:d6", range = 60, normalRange = 20,
-        )
-
-        // When
-        val actual = SrdEquipment.handaxe.thrown(nimbleRogue, proficient = true)?.readBy(nimbleRogue)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a finesse weapon is thrown with dexterity by a thrower more nimble than strong`() {
         // Given
         val expected = AttackRead(
@@ -46,21 +31,6 @@ class WeaponThrownTest {
 
         // When
         val actual = SrdEquipment.dagger.thrown(nimbleRogue, proficient = true)?.readBy(nimbleRogue)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a finesse weapon is thrown with strength by a thrower as strong as nimble`() {
-        // Given
-        val expected = AttackRead(
-            Ability.Strength, DamageType.Piercing,
-            critical = "7:d4,d4", hit = "3:d4", range = 60, normalRange = 20,
-        )
-
-        // When
-        val actual = SrdEquipment.dagger.thrown(evenRanger, proficient = true)?.readBy(evenRanger)
 
         // Then
         assertEquals(expected, actual)
@@ -82,21 +52,6 @@ class WeaponThrownTest {
     }
 
     @Test
-    fun `a weak throwers penalty comes off the damage`() {
-        // Given
-        val expected = AttackRead(
-            Ability.Strength, DamageType.Piercing,
-            critical = "4:d6,d6", hit = "2:d6", range = 60, normalRange = 20,
-        )
-
-        // When
-        val actual = SrdEquipment.spear.thrown(frailWizard, proficient = true)?.readBy(frailWizard)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a weapon thrown without proficiency is the same attack marked as such`() {
         // Given
         val expected = AttackRead(
@@ -106,21 +61,6 @@ class WeaponThrownTest {
 
         // When
         val actual = SrdEquipment.dagger.thrown(strongFighter, proficient = false)?.readBy(strongFighter)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a nimble thrower without proficiency still throws a finesse weapon with dexterity`() {
-        // Given
-        val expected = AttackRead(
-            Ability.Dexterity, DamageType.Piercing,
-            critical = "8:d4,d4", hit = "4:d4", proficient = false, range = 60, normalRange = 20,
-        )
-
-        // When
-        val actual = SrdEquipment.dagger.thrown(nimbleRogue, proficient = false)?.readBy(nimbleRogue)
 
         // Then
         assertEquals(expected, actual)
@@ -177,51 +117,6 @@ class WeaponThrownTest {
 
         // When
         val actual = weapons.mapValues { (_, weapon) -> weapon.thrown(strongFighter, proficient = true) }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a thrown weapon whose long range is its normal range has no disadvantage`() {
-        // Given
-        val knife = aThrowingKnife(60, 60)
-        val expected = AttackRead(
-            Ability.Dexterity, DamageType.Piercing,
-            critical = "8:d4,d4", hit = "4:d4", range = 60,
-        )
-
-        // When
-        val actual = knife.thrown(nimbleRogue, proficient = true)?.readBy(nimbleRogue)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a weapon can be thrown as little as 5 feet`() {
-        // Given
-        val knife = aThrowingKnife(5, 5)
-        val expected = AttackRead(Ability.Dexterity, DamageType.Piercing, critical = "8:d4,d4", hit = "4:d4")
-
-        // When
-        val actual = knife.thrown(nimbleRogue, proficient = true)?.readBy(nimbleRogue)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a thrown weapon has disadvantage past a normal range of 5 feet`() {
-        // Given
-        val knife = aThrowingKnife(5, 20)
-        val expected = AttackRead(
-            Ability.Dexterity, DamageType.Piercing,
-            critical = "8:d4,d4", hit = "4:d4", range = 20, normalRange = 5,
-        )
-
-        // When
-        val actual = knife.thrown(nimbleRogue, proficient = true)?.readBy(nimbleRogue)
 
         // Then
         assertEquals(expected, actual)

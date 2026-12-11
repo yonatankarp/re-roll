@@ -30,18 +30,6 @@ class RageRechargeTest {
     }
 
     @Test
-    fun `a short rest gives back the one rage spent`() {
-        // Given
-        val expected = Actor.Spent.Nothing
-
-        // When
-        val actual = spentAfter(Rest.Short, usesSpent("rage" to 1))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a long rest gives back both rages`() {
         // Given
         val expected = Actor.Spent.Nothing

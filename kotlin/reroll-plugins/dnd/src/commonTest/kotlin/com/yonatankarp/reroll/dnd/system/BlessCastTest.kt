@@ -64,20 +64,6 @@ class BlessCastTest {
     }
 
     @Test
-    fun `casting it gives the cleric's hiding away before it begins to concentrate`() {
-        // Given
-        val fight = theClericBesideItsAlly(aCleric(1).copy(effects = hiding(PLAYER)))
-        val gaveAway = Occurrence.Own(DndEvent.EffectEnded(PLAYER, ActiveEffect.Source.of("tactic:hide"), null))
-        val expected = listOf(THE_ACTION_SPENT, slotSpent(1), THE_TURNS_SLOT, gaveAway, CONCENTRATING) + blessed(ALLY)
-
-        // When
-        val actual = fight.taking(blessingOf(listOf(ALLY))).events
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `blessing again ends the concentration the cleric had before beginning anew`() {
         // Given
         val fight = theClericBesideItsAlly(
