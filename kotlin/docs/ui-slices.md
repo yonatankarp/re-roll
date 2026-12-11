@@ -702,7 +702,7 @@ Glossary terms (`SystemUi.terms`) are Later, with the library (U11).
 | `RestartRun` | the same adventure and settings, a new seed | use case, new | U3 | built (U3) |
 | a save's card | hero, level, HP, scene, difficulty, kind and time, written with the save so the list needs no replay | `SaveRun` writes it, 28's format holds it | U3 | built (U3): kept in a card file beside the save, not in 28's format; d6 gives scene, painting and hero; level, HP and difficulty wait for `DndRecords` |
 | `UndoAnswer` | Story difficulty's "undo your last choice", and Back while making a hero | use case, new; `Decision.revisable`, `SystemSetting.forgiving`, `Session.undoable` and `undone()` | after U8 | built (the session layer, engine-slices 52); the window owes its button ("The session layer: what the UI owes") |
-| text answers (S8) | a typed character name | seam change, D26 | after U8 | Later (S8): U8 ships suggested names only ("U8a in detail") |
+| text answers (S8) | a typed character name | seam change, D26 | after U8 | engine and D&D built (S8, `engine-slices.md` section 54); the field is owed ("S8. What the UI owes for the hero's name") |
 | `ReadSound(path)` and the narration index | ambience, music, effects and recorded narration clips | use case over `PictureSource`'s sibling, `SoundSource` | U5 | none |
 
 Preferences that are not game state (volume, text size, dice skin, window size) are kept by the UI adapter itself,
@@ -2176,7 +2176,7 @@ app had no updates.
   from the old app for `goblin-ambush`, as test fixtures.
 - **Split** (2026-12-08): U8a, the seam the screens share, built first and alone; then the screens, none of them
   editing the port. Creation ships with suggested names only and no undo, and the camp's rests wait on S10 ("U8a in
-  detail"; S10's engine side is built since, "S10" below).
+  detail"; S10's engine side is built since, "S10" below, and S8's, "S8. What the UI owes for the hero's name").
 - **Before**: `05` to `08`, `11`, `12-journal-rolls`, `15`, `30` to `32`, `40`, `41`, `43`, `49`, `50`, `51`.
 - **Owner's question**: none beyond decision 10.
 
@@ -2255,7 +2255,8 @@ reader (`12169f4`), U5's loose ends (`51cf7ef`), and the mutation round's test (
   - **Typed names and undo.** U8 ships making a hero with the suggested names only, and Story difficulty without
     "undo your last choice": a typed answer is S8 (D26) and `UndoAnswer` with `Decision.revisable` is on the engine
     plan's Later list, and neither has a reader in the Kotlin core yet. The name step offers suggested names only;
-    4.2's rows say so.
+    4.2's rows say so. Both have readers since: undo (`engine-slices.md` section 52) and typed answers (section 54,
+    `Creation.name`); the screens owe them ("S8. What the UI owes for the hero's name").
   - **Rests.** The camp's rests are scene actions (S10), which the Kotlin story has not built, so `Session` has no
     `rests` yet; the camp fixtures record them as `ChoiceGroup.Choice`s with the party before and after.
   - **Pictures and looks.** Every creation and item picture the shipped adventure gave was empty, so neither is
@@ -2468,7 +2469,8 @@ and the page turns as any page does. U8d reads the negation of the same rule.
     game showed the scene's line ("Choose your character.", "Make your hero.") above it, and `Session.creation` is
     drawn in place of the choices; the lines are short, so the step keeps nearly all the room.
   - **The name step offers the suggested name only**: its intro, the hero card and Next, with no field and no "Use this
-    name". Typed names wait for S8, as section 4.2's row says ("U8 ships suggested names only").
+    name". Typed names wait for S8, as section 4.2's row says ("U8 ships suggested names only"). S8's engine and D&D
+    sides are built since; the field is owed ("S8. What the UI owes for the hero's name").
   - **No Undo or Back**: `UndoAnswer` is on the Later list (4.2).
   - **Taking the hero early is not drawn.** Every build step's decision lists `accept`, which the old game hid until the
     review. The step draws only its own answers, `Page.choices` is empty under it, and `PlayHolder.pick` gives only an
@@ -2669,17 +2671,18 @@ owns `dnd-view`'s history.
   building one), for each part of the hero sheet and for a level's pick, and each sheet's sections (Combat, Equipment with each row's Equip, Stow or
   Drink answer and its hint, Abilities, Saving throws, Skills, Senses, Attacks and actions, Spellcasting, Cantrips,
   Spells, Features). `ui-compose` is untouched: it already draws these from the `shown` types.
-- **Compared** from live sessions in `reroll-app/headless` (`RecordedMomentsTest`), field by field: the ways in (but
-  ready heroes' names, S8), the treasure and spoils cards, the party's sheets on the hero's first turn and the hero's
+- **Compared** from live sessions in `reroll-app/headless` (`RecordedMomentsTest`), field by field: the ways in (whole
+  since S8), the treasure and spoils cards, the party's sheets on the hero's first turn and the hero's
   sheet at camp (but the rows not played here, named), the level's skill and spell picks (story-only marks aside, and
   every old story spell marked), the camp's choices, Tam's stall before and after buying, and the first 13 lists of
   `rolls.json`.
 - **Waiting, as ignored tests naming the cause** (`RecordedMomentsAwaitedTest`, `RecordedHeroBuiltTest`): the
   companions' camp sheets (the Fighting Style feat draw), `short-rest`, `sheet-changing-gear`, `camp-after-the-rest`
-  and the camp rest's rolls (turned on with S10), and the companions' names (S8).
+  and the camp rest's rolls (turned on with S10), and the companions' names (turned on with S8, in the every-roll
+  comparison).
 - **The hero sheet** as a step of making a hero is `creation` for `MakeHero`: compared with the seven u8b files
-  (`RecordedHeroBuiltTest`), with what it shows otherwise set aside by name (D29e): the part's own way back, the hero's
-  name (S8), a pick's answer, the story fold, a tool's apostrophe and the review's spell ability.
+  (`RecordedHeroBuiltTest`), with what it shows otherwise set aside by name (D29e): the part's own way back, a pick's
+  answer, the story fold, a tool's apostrophe and the review's spell ability.
 
 ### U10b in detail
 
@@ -2752,7 +2755,8 @@ card, shop, creation, rolls and sheet sections on `claude/kotlin-u10-view`. U10b
     sheets, and a test locks that the titles so read are those ids alone. The companions' names are the owed item
     "companions by name" in the D&D plan (the run's party draws them and D&D does not keep them, and `ContentWords`
     sees only the library, so `LibraryWords` cannot fill them); a ready hero's name is S8's, and its greeting is read
-    without the name.
+    without the name. S8 since: the hero and the companions carry their names, so `Compared` reads every part as
+    recorded and the titles test is gone; no pin moved.
   - The recorded scenes' rests were left out of the recorded small print until S10, which compares them.
 
   | Case | Log (step, line) | Small print | Party | Death |
@@ -2845,6 +2849,30 @@ not touched. What it now has, and what it owes:
 - **What a rest brought back** stays owed: the system's words for it (lines, or a card) come with the dialog's slice.
 - The recorded fixtures `short-rest`, `sheet-changing-gear` and `camp-after-the-rest` now match a live session (the
   headless `RecordedMomentsTest`), so the UI's rest screens can be tested against them.
+
+### S8. What the UI owes for the hero's name
+
+The engine and D&D sides of S8 are built (`engine-slices.md` section 54, `dnd-slices.md` "S8 in D&D"); the UI was not
+touched. What it now has, and what it owes:
+
+- **What the session gives.** `Creation.name` (`port/input/shown`), on the name part of the hero sheet only, else
+  null: `value`, the name the hero goes by now (the one typed, else the one its class suggests, "Edric Quill" for the
+  u8b wizard); `prefix`, `"name:"`; and `text`, a `TextAnswer` with the field's `label` ("Name") and `maxLength` (40).
+  Every fake compiles unchanged (`Creation`'s factory defaults `name` to null). The hero card's title and the review's
+  Name already carry the name, and the ready heroes' labels theirs, so the screens show them with no change.
+- **The Name field** (the old creation sheet's): a one-line text field under the intro, filled with `value`, labelled
+  with `text.label` for the screen reader, taking at most `text.maxLength` characters. Its answer is `prefix` and the
+  text trimmed, given through `AnswerDecision` as any option's id. Nothing to check in the UI: `TextAnswer.takes` is
+  the domain's (trimmed, 1 to 40 characters, no control or format character), and the D&D sheet asks again unchanged
+  when a name is not one a hero can have, so the field needs no error state of its own beyond keeping what was typed.
+  An empty field leaves the hero under its suggested name.
+- **The keyboard**: Enter in the field gives the name; Tab moves on to Next. The number keys must not pick a choice
+  while the field holds focus (`holdsTheKeyboard`), and Esc leaves the field without giving it.
+- **Next with a name typed and not yet given** gives the name first and then Next, as the old sheet did, so a name is
+  never lost by pressing Next.
+- **On a phone**: the soft keyboard's action is Done, giving the name; the field stays in view above the keyboard
+  (the step scrolls), capitalises words, and turns autocorrect and suggestions off, since names are rarely words.
+- **Screenshots**: the name step with a name typed, at 1280 by 800 and 400 by 860, with the keyboard up on the phone.
 
 ### U11. Library, store, content folder, printing
 

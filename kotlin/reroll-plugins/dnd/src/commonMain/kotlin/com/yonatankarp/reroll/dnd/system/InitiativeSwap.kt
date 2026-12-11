@@ -10,7 +10,7 @@ import com.yonatankarp.reroll.kernel.decision.Option
 class InitiativeSwap(val actor: ActorId, allies: List<ActorId>) : DndResume {
     val allies: List<ActorId> = allies.toList()
 
-    /** Keeping its place first, then a swap with each ally, named by its id, as "Swap with companion-1". */
+    /** Keeping its place first, then a swap with each ally, labelled here by its id; the view words it by the ally's name. */
     val options: List<Option> get() = listOf(KEEP) + allies.map { Option(Option.Id(it.value), "Swap with ${it.value}") }
 
     override fun answered(answer: Option.Id): DndFrame {

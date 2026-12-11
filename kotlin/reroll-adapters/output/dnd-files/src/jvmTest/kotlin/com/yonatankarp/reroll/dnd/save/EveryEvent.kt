@@ -106,7 +106,7 @@ val EVERY_EVENT_TOLD_SINCE: List<DndEvent> = listOf(
     ),
     DndEvent.Damaged(PLAYER, 9, critical = true, massive = false, type = DamageType.Necrotic),
     DndEvent.BudgetSpent(PLAYER, Actor.Budget.Part.Reaction, SHIELD.id),
-    DndEvent.CharacterChosen(PLAYER, SRD_CLERIC.build, SRD_CLERIC.equipment, 10, SRD_CLERIC.id),
+    DndEvent.CharacterChosen(PLAYER, SRD_CLERIC.build, SRD_CLERIC.equipment, 10, SRD_CLERIC.id, "Dara Wynn"),
     DndEvent.RollReported(
         PLAYER, D20Face.of(12), 15, DndEvent.RollReported.Against.Check(Dc.of(15), CheckMade.WithSkill(Skill.Perception)),
     ),

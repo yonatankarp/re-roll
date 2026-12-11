@@ -1,12 +1,13 @@
 package com.yonatankarp.reroll.headless
 
+import com.yonatankarp.reroll.application.port.input.shown.Creation
+import com.yonatankarp.reroll.kernel.decision.TextAnswer
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // A hero built on the sheet from seed u8b, an elf wizard, as its views were recorded: each part of the sheet the player
 // is walked through shows what the recorded view of it shows, field by field, but for what this sheet shows otherwise,
-// each set aside for its reason: the part looked at offers no way to itself; a hero goes by its species and class until
-// heroes are named (S8); a tool is named by its own entry; the review's skills are skills alone; the origin's picks are
+// each set aside for its reason: the part looked at offers no way to itself; a tool is named by its own entry; the review's skills are skills alone; the origin's picks are
 // keyed by the species and its feats; and more spells are learned for the story only.
 class RecordedHeroBuiltTest {
     private fun shownAfter(answers: Int) = comparable(u8b.sessions[answers].creation.recorded())
@@ -97,10 +98,51 @@ class RecordedHeroBuiltTest {
         val expected = recordedAt("creation-name")
 
         // When
-        val actual = shownAfter(answers = 8)
+        val actual = shownAfter(answers = NAME_PART)
 
         // Then
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
+    }
+
+    @Test
+    fun `the name part of the sheet asks for a name typed, the name its class suggests written in`() {
+        // Given
+        val expected = Creation.Name("Edric Quill", "name:", TextAnswer("Name", 40))
+
+        // When
+        val actual = u8b.sessions[NAME_PART].creation?.name
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `each part of the sheet takes answers typed in, and the ways in none, as recorded`() {
+        // Given
+        val parts = mapOf(
+            "creation-species" to 1, "creation-class" to 3, "creation-background" to 5, "creation-abilities" to 6,
+            "creation-skills" to 7, "creation-name" to NAME_PART, "creation-review" to 9,
+        )
+        val expected = (listOf("creation-ways-in") + parts.keys).associateWith { recordedView(it).at("decision").at("typedAnswers") }
+
+        // When
+        val waysIn = "creation-ways-in" to (u8a.sessions.first().pending?.text != null)
+        val actual = mapOf(waysIn) + parts.mapValues { (_, answers) -> u8b.sessions[answers].pending?.text != null }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `no part of the sheet but the name asks for a name typed`() {
+        // Given
+        val expected = listOf(NAME_PART)
+
+        // When
+        val actual = u8b.sessions.indices.filter { u8b.sessions[it].creation?.name != null }
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test
@@ -130,18 +172,14 @@ class RecordedHeroBuiltTest {
         assertEquals(expected, actual)
     }
 
-    /** [creation] without what the sheet shows otherwise than recorded on both sides: its own part's way back and the hero's name. */
+    /** [creation] without what the sheet shows otherwise than recorded on both sides: its own part's way back and a tool's name. */
     private fun comparable(creation: Any?): Any? {
         // The part looked at offers no way to itself.
         val steps = relabelled(creation, "steps") { step ->
             if (step.at("status").text() == CURRENT) relabelled(step, "answer") { null } else step
         }
-        // A hero goes by its species and class until heroes are named (S8).
-        val unnamed = relabelled(relabelled(steps, "hero") { hero -> relabelled(hero, "title") { null } }, "review") { row ->
-            if (row.at("label").text() == NAME) relabelled(row, "value") { null } else row
-        }
         // A tool is named by its own entry, with the entry's curly apostrophe.
-        return relabelled(unnamed, "groups") { group ->
+        return relabelled(steps, "groups") { group ->
             relabelled(group, "choices") { choice ->
                 relabelled(choice, "detail") { detail ->
                     detail?.text()?.lines()?.joinToString("\n") { if (it.startsWith(TOOL)) it.replace('\u2019', '\'') else it }
@@ -194,8 +232,9 @@ class RecordedHeroBuiltTest {
     }
 
     private companion object {
+        /** The answers given before the sheet shows its name part. */
+        const val NAME_PART = 8
         const val CURRENT = "Current"
-        const val NAME = "Name"
         const val SKILLS = "Skills"
         const val TOOL = "Tool: "
         const val SPELL_ABILITY = ", Wis"

@@ -19,7 +19,6 @@ classDiagram
     }
     class `LibraryWords` {
         +casting(entry: ContentId) ContentWords.Casting?
-        +hero(pregen: Pregen.Id) String?
         +inPlay(entry: ContentId) InPlay?
         +name(entry: ContentId) String?
         +size(entry: ContentId) String?

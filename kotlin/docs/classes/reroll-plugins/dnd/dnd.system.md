@@ -409,6 +409,7 @@ classDiagram
         +base: AbilityScores?
         +characterClass: CharacterClass?
         +increase: Map#lt;Ability, Int#gt;?
+        +name: String?
         +originPicks: Map#lt;String, List#lt;OriginPick#gt;#gt;
         +picks: Map#lt;String, List#lt;Pick#gt;#gt;
         +species: Species?
@@ -662,6 +663,7 @@ classDiagram
         +increase: Map#lt;Ability, Int#gt;
         ~lookingAt(section: Sheet.Section) Sheet
         +method: ScoreMethod
+        +name: String?
         +offers: Map#lt;String, List#lt;Pick#gt;#gt;
         +originOffers: Map#lt;String, List#lt;OriginPick#gt;#gt;
         +originPicks: Map#lt;String, List#lt;OriginPick#gt;#gt;
@@ -734,6 +736,13 @@ classDiagram
         <<data>>
         +option: Option
         +section: Sheet.Section
+    }
+    class `SheetChange.Name` {
+        <<data>>
+        +PREFIX: String$
+        +TYPED: TextAnswer$
+        +name: String
+        +option: Option
     }
     class `SheetChange.Next` {
         <<data>>
@@ -1130,6 +1139,7 @@ classDiagram
     `SheetChange` <|.. `SheetChange.ChooseScores`
     `SheetChange` <|.. `SheetChange.ChooseSpecies`
     `SheetChange` <|.. `SheetChange.Look`
+    `SheetChange` <|.. `SheetChange.Name`
     `SheetChange` <|.. `SheetChange.Next`
     `SystemEffect` <|.. `DndEffect`
     `SystemFrame` <|.. `DndFrame`

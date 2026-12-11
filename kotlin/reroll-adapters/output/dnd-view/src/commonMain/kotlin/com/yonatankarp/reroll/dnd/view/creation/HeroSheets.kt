@@ -11,6 +11,7 @@ import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.Sheet
 import com.yonatankarp.reroll.dnd.system.SheetChange
 import com.yonatankarp.reroll.dnd.system.armorClass
+import com.yonatankarp.reroll.dnd.system.heroName
 import com.yonatankarp.reroll.dnd.system.made
 import com.yonatankarp.reroll.dnd.system.walkingSpeed
 import com.yonatankarp.reroll.dnd.view.sheet.signed
@@ -24,7 +25,8 @@ import com.yonatankarp.reroll.kernel.decision.Option
 /**
  * The hero sheet as a step of making a hero: its parts along the top, each but the one looked at a way back to it; the
  * part looked at, with its choices; the hero as the sheet makes them; the review of every choice on the last part; and
- * the way on, to the next part or into the adventure. Until heroes are named, a hero goes by its species and class.
+ * the way on, to the next part or into the adventure; and on the name's part, the name to type. A hero goes by the
+ * name typed, else the one its class suggests, else its species and class.
  */
 internal class HeroSheets(private val rulebook: Rulebook, private val names: Names, words: ContentWords) {
     private val origins = OriginGroups(rulebook, names, words)
@@ -56,6 +58,8 @@ internal class HeroSheets(private val rulebook: Rulebook, private val names: Nam
             steps = steps, heading = sheet.at.title, intro = INTROS[sheet.at], choices = emptyList(),
             summary = emptyList(), doors = emptyList(), groups = groups, steppers = steppers, hero = hero(sheet, state),
             review = review, next = next,
+            name = Creation.Name(nameOf(sheet), SheetChange.Name.PREFIX, SheetChange.Name.TYPED)
+                .takeIf { sheet.at == Sheet.Section.Name },
         )
     }
 
@@ -84,7 +88,7 @@ internal class HeroSheets(private val rulebook: Rulebook, private val names: Nam
             gear.takeIf { it.isNotEmpty() }?.let { "Carries ${it.joinToString(", ")}" },
         )
         val subtitle = "Level 1 $looks · ${names.nameOf(sheet.background.id)}"
-        return Creation.Hero(looks, subtitle, numbers, abilities, strengths)
+        return Creation.Hero(nameOf(sheet), subtitle, numbers, abilities, strengths)
     }
 
     /** Every choice on the sheet, each with the part to change it on. */
@@ -96,7 +100,7 @@ internal class HeroSheets(private val rulebook: Rulebook, private val names: Nam
         val others = sheet.picks.values.flatten().mapNotNull { it.named() } +
             sheet.originPicks.values.flatten().mapNotNull { it.named() }
         return listOfNotNull(
-            Creation.Review("Name", looksOf(sheet), change(Sheet.Section.Name)),
+            Creation.Review("Name", nameOf(sheet), change(Sheet.Section.Name)),
             Creation.Review("Species", names.nameOf(sheet.species.id), change(Sheet.Section.Species)),
             Creation.Review("Class", names.nameOf(sheet.characterClass.id.content), change(Sheet.Section.Class)),
             Creation.Review("Background", names.nameOf(sheet.background.id), change(Sheet.Section.Background)),
@@ -107,6 +111,9 @@ internal class HeroSheets(private val rulebook: Rulebook, private val names: Nam
             },
         )
     }
+
+    /** What the hero goes by: the name typed, else the one its class suggests, else its species and class. */
+    private fun nameOf(sheet: Sheet): String = sheet.name ?: sheet.characterClass.heroName ?: looksOf(sheet)
 
     /** The hero by species and class, as "Elf Wizard". */
     private fun looksOf(sheet: Sheet): String =

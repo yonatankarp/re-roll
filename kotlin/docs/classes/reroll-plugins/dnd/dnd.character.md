@@ -332,6 +332,7 @@ classDiagram
         value Id(id: ContentId)
         +build: CharacterBuild
         +equipment: List#lt;ContentId#gt;
+        +hero: String?
         +id: Pregen.Id
         +name: String
     }

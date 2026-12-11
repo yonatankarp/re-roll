@@ -1,18 +1,16 @@
 package com.yonatankarp.reroll.dnd.view
 
-import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.view.words.ContentWords
 import com.yonatankarp.reroll.dnd.view.words.InPlay
 import com.yonatankarp.reroll.kernel.content.ContentId
 
 /**
- * Content that names its entries by [names], its pregens' heroes by [heroes] and gives its entries' rules [texts], how
- * much of each feature is in play ([inPlay]), each species' [sizes], how each spell is cast ([castings]) and each item's
- * [weights], each by the entry's id.
+ * Content that names its entries by [names] and gives its entries' rules [texts], how much of each feature is in play
+ * ([inPlay]), each species' [sizes], how each spell is cast ([castings]) and each item's [weights], each by the entry's
+ * id.
  */
 class WordsOf(
     private val names: Map<String, String>,
-    private val heroes: Map<String, String>,
     private val texts: Map<String, String> = emptyMap(),
     private val inPlay: Map<String, InPlay> = emptyMap(),
     private val sizes: Map<String, String> = emptyMap(),
@@ -20,8 +18,6 @@ class WordsOf(
     private val weights: Map<String, Double> = emptyMap(),
 ) : ContentWords {
     override fun name(entry: ContentId): String? = names[entry.toString()]
-
-    override fun hero(pregen: Pregen.Id): String? = heroes[pregen.content.toString()]
 
     override fun text(entry: ContentId): String? = texts[entry.toString()]
 
@@ -87,13 +83,5 @@ val SHIPPED_NAMES = mapOf(
     "srd52:spell/sleep" to "Sleep",
 )
 
-/** The heroes the shipped SRD pregens are played as. */
-val SHIPPED_HEROES = mapOf(
-    "srd52:pregen/cleric" to "Dara Wynn",
-    "srd52:pregen/fighter" to "Hollis Brand",
-    "srd52:pregen/rogue" to "Nell Tanner",
-    "srd52:pregen/wizard" to "Corin Vale",
-)
-
 /** The shipped content's words. */
-val ShippedWords = WordsOf(SHIPPED_NAMES, SHIPPED_HEROES, SHIPPED_TEXTS)
+val ShippedWords = WordsOf(SHIPPED_NAMES, SHIPPED_TEXTS)

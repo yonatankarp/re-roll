@@ -561,7 +561,8 @@
                                     "attuned": [
                                         "srd52:item/ring-of-protection",
                                         "srd52:item/cloak-of-protection"
-                                    ]
+                                    ],
+                                    "name": "Dara Wynn"
                                 },
                                 {
                                     "id": "ally",
@@ -2553,6 +2554,106 @@
                         "step": {
                             "is": "gearAtRest",
                             "step": 2
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:changeSheet",
+                        "sheet": {
+                            "at": "Species",
+                            "method": "Standard",
+                            "class": "srd52:class/fighter",
+                            "species": "srd52:species/elf",
+                            "background": "srd52:background/soldier",
+                            "base": {
+                                "Strength": 15,
+                                "Dexterity": 14,
+                                "Constitution": 13,
+                                "Intelligence": 8,
+                                "Wisdom": 12,
+                                "Charisma": 10
+                            },
+                            "increase": {
+                                "Strength": 2,
+                                "Dexterity": 1
+                            },
+                            "picks": [
+                                {
+                                    "slot": "skills",
+                                    "picks": [
+                                        {
+                                            "is": "proficiency",
+                                            "skill": "Acrobatics"
+                                        },
+                                        {
+                                            "is": "proficiency",
+                                            "skill": "Perception"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "slot": "fighting-style",
+                                    "picks": [
+                                        {
+                                            "is": "fightingStyle",
+                                            "feat": "srd52:feat/defense"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "slot": "weapon-mastery",
+                                    "picks": [
+                                        {
+                                            "is": "mastery",
+                                            "weapon": "srd52:item/heavy-crossbow"
+                                        },
+                                        {
+                                            "is": "mastery",
+                                            "weapon": "srd52:item/blowgun"
+                                        },
+                                        {
+                                            "is": "mastery",
+                                            "weapon": "srd52:item/whip"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "originPicks": [
+                                {
+                                    "slot": "elf-lineage",
+                                    "picks": [
+                                        {
+                                            "is": "lineage",
+                                            "lineage": "srd52:feature/elf-drow-lineage"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "slot": "elf-skills",
+                                    "picks": [
+                                        {
+                                            "is": "proficiency",
+                                            "skill": "Insight"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "slot": "elf-spellcasting",
+                                    "picks": [
+                                        {
+                                            "is": "spellAbility",
+                                            "ability": "Charisma"
+                                        }
+                                    ]
+                                }
+                            ],
+                            "name": "Ash"
+                        },
+                        "change": {
+                            "is": "name",
+                            "name": "Bram the Bold"
                         }
                     }
                 },
@@ -6066,7 +6167,8 @@
                         "srd52:item/shield"
                     ],
                     "hp": 10,
-                    "pregen": "srd52:pregen/cleric"
+                    "pregen": "srd52:pregen/cleric",
+                    "name": "Dara Wynn"
                 },
                 {
                     "kind": "dnd5.5e:rollReported",

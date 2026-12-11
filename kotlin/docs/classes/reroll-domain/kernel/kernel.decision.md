@@ -12,11 +12,13 @@ classDiagram
         +actor: ActorId
         +answered(answer: Option.Id) F
         +id: String
-        +invoke(id: String, actor: ActorId, prompt: String, options: List#lt;Option#gt;, resume: R, revisable: Boolean)$ Decision#lt;F, R#gt;
+        +invoke(id: String, actor: ActorId, prompt: String, options: List#lt;Option#gt;, resume: R, revisable: Boolean, text: TextAnswer?)$ Decision#lt;F, R#gt;
         +options: List#lt;Option#gt;
         +prompt: String
         +resume: R
         +revisable: Boolean
+        +takes(answer: Option.Id) Boolean
+        +text: TextAnswer?
     }
     class `Next`~out F : Frame, out R : Resume#lt;F#gt;~ {
         <<sealed interface>>
@@ -39,8 +41,15 @@ classDiagram
         <<interface>>
         +answered(answer: Option.Id)* F
     }
+    class `TextAnswer` {
+        <<data>>
+        +label: String
+        +maxLength: Int
+        +takes(text: String) Boolean
+    }
     `Next` <|.. `Next.Ask` : Next#lt;F, R#gt;
     `Next` <|.. `Next.Run` : Next#lt;F, Nothing#gt;
     `Decision` --> `Option` : options
+    `Decision` --> `TextAnswer` : text
     `Next.Ask` --> `Decision` : decision
 ```

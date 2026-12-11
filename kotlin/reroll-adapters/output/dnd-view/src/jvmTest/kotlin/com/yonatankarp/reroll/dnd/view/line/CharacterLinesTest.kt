@@ -8,7 +8,6 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.system.ROADSIDE_GOBLIN_1
 import com.yonatankarp.reroll.dnd.system.SRD_FIGHTER
-import com.yonatankarp.reroll.dnd.system.SRD_RULEBOOK
 import com.yonatankarp.reroll.dnd.system.SRD_WIZARD
 import com.yonatankarp.reroll.dnd.system.aNewRun
 import com.yonatankarp.reroll.dnd.system.pregen
@@ -38,6 +37,34 @@ class CharacterLinesTest {
     @Test
     fun `choosing the fighter pregen names its hero and what it is`() {
         // Given
+        val choice = DndEvent.CharacterChosen(
+            ActorId.PLAYER, SRD_FIGHTER.build, SRD_FIGHTER.equipment, 12, SRD_FIGHTER.id, "Hollis Brand",
+        )
+        val expected = "You are playing Hollis Brand, a Human Fighter."
+
+        // When
+        val actual = told(choice, aNewRun())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a hero chosen under a name typed is told by that name and what it is`() {
+        // Given
+        val choice = DndEvent.CharacterChosen(ActorId.PLAYER, AN_ELF_FIGHTER, SRD_FIGHTER.equipment, 12, name = "Ash")
+        val expected = "You are playing Ash, an Elf Fighter."
+
+        // When
+        val actual = told(choice, aNewRun())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `in a save from before names were kept the fighter pregen is told by its hero`() {
+        // Given
         val choice = DndEvent.CharacterChosen(ActorId.PLAYER, SRD_FIGHTER.build, SRD_FIGHTER.equipment, 12, SRD_FIGHTER.id)
         val expected = "You are playing Hollis Brand, a Human Fighter."
 
@@ -64,8 +91,8 @@ class CharacterLinesTest {
     @Test
     fun `a hero who is an elf is called an elf`() {
         // Given
-        val choice = DndEvent.CharacterChosen(ActorId.PLAYER, AN_ELF_FIGHTER, SRD_FIGHTER.equipment, 12)
-        val view = DndView(rulebookOf(ELORA), WordsOf(SHIPPED_NAMES, mapOf("srd52:pregen/elora" to "Elora")))
+        val choice = DndEvent.CharacterChosen(ActorId.PLAYER, AN_ELF_FIGHTER, SRD_FIGHTER.equipment, 12, name = "Elora")
+        val view = DndView(rulebookOf(ELORA), WordsOf(SHIPPED_NAMES))
         val expected = "You are playing Elora, an Elf Fighter."
 
         // When
@@ -76,11 +103,11 @@ class CharacterLinesTest {
     }
 
     @Test
-    fun `a pregen that names no hero is played under its own name`() {
+    fun `in a save from before names were kept a pregen that names no hero is played under its own name`() {
         // Given
-        val choice = DndEvent.CharacterChosen(ActorId.PLAYER, SRD_FIGHTER.build, SRD_FIGHTER.equipment, 12)
-        val view = DndView(SRD_RULEBOOK, WordsOf(SHIPPED_NAMES, emptyMap()))
-        val expected = "You are playing the Human Fighter."
+        val choice = DndEvent.CharacterChosen(ActorId.PLAYER, AN_ELF_FIGHTER, SRD_FIGHTER.equipment, 12, ELORA.id)
+        val view = DndView(rulebookOf(ELORA), WordsOf(SHIPPED_NAMES))
+        val expected = "You are playing the Elf Fighter."
 
         // When
         val actual = view.line(Occurrence.Own(choice), aNewRun())

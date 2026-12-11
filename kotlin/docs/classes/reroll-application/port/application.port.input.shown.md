@@ -38,7 +38,8 @@ classDiagram
         +heading: String
         +hero: Creation.Hero?
         +intro: String?
-        +invoke(steps: List#lt;Creation.Step#gt;, heading: String, intro: String?, choices: List#lt;Creation.Choice#gt;, summary: List#lt;Sheet.Row#gt;, doors: List#lt;Creation.Door#gt;, groups: List#lt;Creation.Group#gt;, steppers: Creation.Steppers?, hero: Creation.Hero?, review: List#lt;Creation.Review#gt;, next: Creation.Next?)$ Creation
+        +invoke(steps: List#lt;Creation.Step#gt;, heading: String, intro: String?, choices: List#lt;Creation.Choice#gt;, summary: List#lt;Sheet.Row#gt;, doors: List#lt;Creation.Door#gt;, groups: List#lt;Creation.Group#gt;, steppers: Creation.Steppers?, hero: Creation.Hero?, review: List#lt;Creation.Review#gt;, next: Creation.Next?, name: Creation.Name?)$ Creation
+        +name: Creation.Name?
         +next: Creation.Next?
         +review: List#lt;Creation.Review#gt;
         +steppers: Creation.Steppers?
@@ -85,6 +86,12 @@ classDiagram
         +strengths: List#lt;String#gt;
         +subtitle: String
         +title: String
+    }
+    class `Creation.Name` {
+        <<data>>
+        +prefix: String
+        +text: TextAnswer
+        +value: String
     }
     class `Creation.Next` {
         <<data>>
@@ -242,6 +249,7 @@ classDiagram
     `Creation` *-- `Creation.Door` : doors
     `Creation` *-- `Creation.Group` : groups
     `Creation` *-- `Creation.Hero` : hero
+    `Creation` *-- `Creation.Name` : name
     `Creation` *-- `Creation.Next` : next
     `Creation` *-- `Creation.Review` : review
     `Creation` *-- `Creation.Step` : steps

@@ -6,23 +6,11 @@ import kotlin.test.assertEquals
 
 // The recorded D&D cases' log, small print, party and hero's death, each compared on its own, step by step, up to the
 // first step where it differs, which each test pins with what it waits on (the log with the first line that differs). After that step a run plays on dice and
-// choices of its own, so what differs later follows from it until shown otherwise. The party is titled by its ids here
-// (the companions' names wait on the party-names item of the D&D plan, a ready hero's on S8), so each part reads each
-// title as the recorded one. What the D&D track owes is listed on #237.
+// choices of its own, so what differs later follows from it until shown otherwise. The hero and the companions go by
+// the names the recorded run gave them, so every part is compared as it was recorded. What the D&D track owes is
+// listed on #237.
 class DndBlackBoxPartsTest {
     private fun <T> pins(part: (Compared) -> T?): Map<String, T?> = comparedCases.associate { it.name to part(it) }
-
-    @Test
-    fun `the titles read as recorded are the heros and the companions ids alone`() {
-        // Given
-        val expected = setOf("player", "companion-1", "companion-2", "companion-3")
-
-        // When
-        val actual = comparedCases.flatMap { it.titles }.toSet()
-
-        // Then
-        assertEquals(expected, actual)
-    }
 
     // - Favored Enemy (the D&D track's, D30j's known gap): the recorded ranger casts Hunter's Mark with its free use
     //   ("Sera uses favored enemy."), where here it spends a level 1 slot (bot-0, random-normal-bot-21) or attacks
