@@ -51,6 +51,19 @@ class DefeatBandTest {
     }
 
     @Test
+    fun `a rate past the top by less than a hundredth of a run misses`() {
+        // Given
+        val band = aBand(0, 3)
+        val expected = false
+
+        // When
+        val actual = band.holds(1, 33)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a band that runs downwards or past every run is refused`() {
         // Given
         val expected = listOf(
