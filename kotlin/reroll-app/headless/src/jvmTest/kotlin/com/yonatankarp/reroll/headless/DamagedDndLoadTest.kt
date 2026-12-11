@@ -33,6 +33,9 @@ private const val THE_ORDER =
 /** The fighter's Alert swapping places with the first companion. */
 private const val THE_SWAP = """"kind":"dnd5.5e:initiativeSwapped","actor":"player","ally":"companion-1""""
 
+/** The second goblin, as the fight's beginning fields it. */
+private const val THE_SECOND_GOBLINS_ID = """"id":"roadside:goblin-warrior-2""""
+
 /** The fight beginning, as the log holds it. */
 private const val THE_FIGHT_BEGINS = """{"kind":"dnd5.5e:combatStarted""""
 
@@ -152,6 +155,31 @@ class DamagedDndLoadTest {
 
         // When
         val actual = theFindingsLoading { it.with(THE_SWAP, damaged + THE_SWAP) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `moving past the most feet there can be in a turn is damaged`() {
+        // Given
+        val expected = THE_DAMAGED_FINDING
+        val moved = """"kind":"dnd5.5e:moved","actor":"player","to":{"x":0,"y":0},"feet":${Int.MAX_VALUE}},{"""
+
+        // When
+        val actual = theFindingsLoading { it.with(THE_SWAP, moved + moved + THE_SWAP) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight begun with a goblin that shares the player's id is damaged`() {
+        // Given
+        val expected = THE_DAMAGED_FINDING
+
+        // When
+        val actual = theFindingsLoading { it.with(THE_SECOND_GOBLINS_ID, THE_SECOND_GOBLINS_ID.replace("roadside:goblin-warrior-2", "player")) }
 
         // Then
         assertEquals(expected, actual)

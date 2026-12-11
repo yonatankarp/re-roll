@@ -68,14 +68,20 @@ class DndState(
         is DndEvent.XpAwarded -> copy(xp = xp + event.amount)
         is DndEvent.SurpriseSet -> copy(surprise = event.caught)
         // The surprise was for this fight, so it is spent as the fight begins.
-        is DndEvent.CombatStarted -> copy(
-            surprise = null,
-            actors = actors.values.toList() + event.monsters,
-            combat = Combat(
-                event.encounter, event.order, 0, 1, event.placement, event.terrain, event.options, event.loot, 0,
-                emptyMap(), event.partyShare, emptyList(), event.picture,
-            ),
-        ).also { if (!it.ordersEveryoneInItsFight) throw Refusal("A fight's order is not everyone in it once") }
+        is DndEvent.CombatStarted -> {
+            val fielded = event.monsters.map { it.id }
+            if (fielded.distinct() != fielded || fielded.any(actors::containsKey)) {
+                throw Refusal("A fight's monsters share an id with each other or with someone already there")
+            }
+            copy(
+                surprise = null,
+                actors = actors.values.toList() + event.monsters,
+                combat = Combat(
+                    event.encounter, event.order, 0, 1, event.placement, event.terrain, event.options, event.loot, 0,
+                    emptyMap(), event.partyShare, emptyList(), event.picture,
+                ),
+            ).also { if (!it.ordersEveryoneInItsFight) throw Refusal("A fight's order is not everyone in it once") }
+        }
         is DndEvent.SquaresSeen ->
             copy(revealed = revealed + (event.picture to revealed[event.picture].orEmpty() + event.cells))
         is DndEvent.DamageShareLowered -> copy(combat = combat?.sharing(event.share))
@@ -87,7 +93,12 @@ class DndState(
             }
             copy(combat = combat?.swapped(event.actor, event.ally))
         }
-        is DndEvent.Moved -> copy(combat = combat?.movedTo(event.actor, event.to, event.feet))
+        is DndEvent.Moved -> {
+            if (combat != null && event.feet > Int.MAX_VALUE - combat.moved(event.actor)) {
+                throw Refusal("A creature can't move past ${Int.MAX_VALUE} feet in a turn")
+            }
+            copy(combat = combat?.movedTo(event.actor, event.to, event.feet))
+        }
         is DndEvent.WeaponThrown -> copy(
             actors = actors.values.map { if (it.id == event.by) it.without(event.item) else it },
             combat = combat?.landed(event.item, event.at, event.by),
