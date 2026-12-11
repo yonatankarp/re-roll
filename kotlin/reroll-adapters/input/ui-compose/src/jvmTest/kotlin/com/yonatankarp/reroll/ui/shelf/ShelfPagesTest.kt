@@ -1,8 +1,10 @@
 package com.yonatankarp.reroll.ui.shelf
 
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.input.key.Key
@@ -23,6 +25,7 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.unit.toSize
+import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.Chest
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
 import com.yonatankarp.reroll.ui.fixtures.THE_FERRY
@@ -157,6 +160,61 @@ class ShelfPagesTest {
         assertEquals(expected, actual)
     }
 
+    // Enter on a focused card would pick it, so a button that moved the focus onto the new page's first card would have
+    // the second Enter start an adventure the player never chose.
+    @Test
+    fun `enter on next twice turns two pages and picks nothing, next keeping the keyboard's focus`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(*six)) }
+        listed()
+        onNodeWithText(NEXT).requestFocus()
+        val expected = Triple(true, true, false)
+
+        // When
+        keys(Key.Enter)
+        keys(Key.Enter)
+        val actual = Triple(
+            onAllNodesWithText(THE_LAST_PAGE).fetchSemanticsNodes().isNotEmpty(),
+            onNodeWithText(NEXT).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Focused),
+            onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty(),
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on the last page next keeps the keyboard's focus and cannot be pressed`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(*six)) }
+        listed()
+        onNodeWithText(NEXT).requestFocus()
+        val expected = true to true
+
+        // When
+        keys(Key.Enter)
+        keys(Key.Enter)
+        val next = onNodeWithText(NEXT).fetchSemanticsNode().config
+        val actual = next.getOrNull(SemanticsProperties.Focused) to (SemanticsProperties.Disabled in next)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the page a turn opens is told when the reader is free`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(*six)) }
+        listed()
+        val expected = LiveRegionMode.Polite
+
+        // When
+        val actual = onNodeWithText("Page 1 of", substring = true).fetchSemanticsNode().config.getOrNull(SemanticsProperties.LiveRegion)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `the page says which it is of how many`() = inADesktopWindow {
         // Given
@@ -226,6 +284,7 @@ class ShelfPagesTest {
     private companion object {
         const val NEXT = "Next"
         const val PREVIOUS = "Previous"
+        const val THE_LAST_PAGE = "Page 3 of 3"
         const val LOAD_A_GAME = "Load a game"
         const val TALL_WIDTH = 1280
         const val TALL_HEIGHT = 1090

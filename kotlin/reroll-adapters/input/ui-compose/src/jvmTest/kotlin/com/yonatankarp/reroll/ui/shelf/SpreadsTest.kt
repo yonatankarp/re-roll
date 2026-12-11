@@ -75,18 +75,20 @@ class SpreadsTest {
         assertEquals(expected, actual)
     }
 
-    // A turn counted moves the keyboard's focus to the new page's first card; one that turns nowhere leaves it be.
+    // A card gone with its page hands the keyboard's focus to the new page's first card; a button keeps its own.
     @Test
-    fun `only a turn to another page is counted`() {
+    fun `only page down or page up turning to another page from under a focused card takes the card away`() {
         // Given
         val paging = Paging().apply { counted(2) }
         val expected = 1
 
         // When
+        paging.turn(1, byKey = true)
+        paging.focusedRow = 0
+        paging.turn(1, byKey = true)
         paging.turn(-1)
-        paging.turn(1)
-        paging.turn(1)
-        val actual = paging.turns
+        paging.turn(1, byKey = true)
+        val actual = paging.cardsGone
 
         // Then
         assertEquals(expected, actual)

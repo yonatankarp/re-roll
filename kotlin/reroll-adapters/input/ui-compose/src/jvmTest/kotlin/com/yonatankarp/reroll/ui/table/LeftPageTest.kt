@@ -1,7 +1,12 @@
 package com.yonatankarp.reroll.ui.table
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -88,6 +93,26 @@ class LeftPageTest {
     }
 
     @Test
+    fun `a painting cut short of the left page fills its plate to every edge, cropped rather than shrunk inside it`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadAt("road", picture = aPaintingAllOf(Color.Red, LONG_SIDE, SHORT_SIDE))) }
+        waitForIdle()
+        val expected = List(EDGES) { Color.Red }
+
+        // When
+        val drawn = onNodeWithTag(SHARP_PAINTING, useUnmergedTree = true).captureToImage().toPixelMap()
+        val actual = listOf(
+            drawn[drawn.width / 2, INSIDE],
+            drawn[drawn.width / 2, drawn.height - 1 - INSIDE],
+            drawn[INSIDE, drawn.height / 2],
+            drawn[drawn.width - 1 - INSIDE, drawn.height / 2],
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a tall painting cut short of the left page fits it`() = inADesktopWindow {
         // Given
         setContent { aPlay(theOldRoadAt("road", picture = ImageBitmap(TALL_WIDTH, TALL_HEIGHT))) }
@@ -130,6 +155,11 @@ class LeftPageTest {
         assertEquals(expected, actual)
     }
 
+    /** A painting of [width] by [height] pixels, every one of them [colour]. */
+    private fun aPaintingAllOf(colour: Color, width: Int, height: Int) = ImageBitmap(width, height).also {
+        Canvas(it).drawRect(0f, 0f, width.toFloat(), height.toFloat(), Paint().apply { color = colour })
+    }
+
     /** A desktop window of 1280 by 800 dp on a screen of two pixels to a dp. */
     private fun onADenseScreen(test: DesktopComposeUiTest.() -> Unit) =
         runDesktopComposeUiTest(DENSE_WIDTH, DENSE_HEIGHT) { test() }
@@ -141,6 +171,10 @@ class LeftPageTest {
 
         /** How much a painting may be enlarged and stay sharp, to the whole pixel it is drawn to. */
         const val HALF_AGAIN = 1.5f
+
+        /** A painting's four edges, and how many pixels in from each one it is looked at. */
+        const val EDGES = 4
+        const val INSIDE = 2
 
         /**
          * A wide painting's sides: it would fill the page's height only enlarged past half again, though it is far

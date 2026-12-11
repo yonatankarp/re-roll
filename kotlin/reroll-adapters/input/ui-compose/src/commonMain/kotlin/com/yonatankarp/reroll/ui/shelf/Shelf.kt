@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -92,7 +93,7 @@ fun Shelf(
         WidthClass.Desktop -> {
             val paging = remember(listed?.shown) { Paging() }
             // Page Down and Page Up turn the cards' pages from anywhere in the book: a card, the filter or the buttons.
-            val turning = Modifier.onPreviewKeyEvent { event -> event.turnsBy()?.let(paging::turn) != null }
+            val turning = Modifier.onPreviewKeyEvent { event -> event.turnsBy()?.let { paging.turn(it, byKey = true) } != null }
             when (val kept = listed?.takeIf { it.saves.isNotEmpty() }) {
                 null -> Book(
                     left = {
@@ -271,15 +272,16 @@ private fun CardRow(
 /**
  * The desktop's right page of cards, two to a row, a page at a time: as many whole rows as the page holds, the rest on
  * the pages after it, which the buttons at the page's foot turn to, as Page Down and Page Up do; with the page it is on
- * and how many there are said between them. Where every row fits, there is one page and no buttons. Once a page is
- * turned, its first card takes the keyboard's focus, the card that held it having gone with the page before.
+ * and how many there are said between them. Where every row fits, there is one page and no buttons. A button keeps
+ * the keyboard's focus as it turns, and keeps it on the last page, where Next does nothing; Page Down or Page Up
+ * turning the page from under a card hands the focus to the new page's first card.
  */
 @Composable
 private fun PagedCards(screen: ShelfScreen.Listed, paging: Paging, onPick: (AdventureCard) -> Unit, modifier: Modifier) {
     val rows = screen.shown.chunked(Desktop.columns)
     val firstCard = remember { FocusRequester() }
-    LaunchedEffect(paging, paging.turns) {
-        if (paging.turns > 0) {
+    LaunchedEffect(paging, paging.cardsGone) {
+        if (paging.cardsGone > 0) {
             // The turned page's cards are laid out in the frame after the turn.
             withFrameNanos {}
             firstCard.requestFocus()
@@ -303,7 +305,12 @@ private fun PagedCards(screen: ShelfScreen.Listed, paging: Paging, onPick: (Adve
         paging.counted(pages.size)
         val open = pages.getOrElse(paging.open) { IntRange.EMPTY }.mapIndexed { place, index ->
             val first = if (place == 0) Modifier.focusRequester(firstCard) else Modifier
-            subcompose(Drawn(index)) { CardRow(rows[index], Desktop.columns, screen, Desktop, onPick, first) }.map { it.measure(rowRoom) } to heights[index]
+            subcompose(Drawn(index)) {
+                // Focus leaving one row for another may be told after it arrives, so a row only lets go of its own.
+                Box(Modifier.onFocusChanged { if (it.hasFocus) paging.focusedRow = index else if (paging.focusedRow == index) paging.focusedRow = null }) {
+                    CardRow(rows[index], Desktop.columns, screen, Desktop, onPick, first)
+                }
+            }.map { it.measure(rowRoom) } to heights[index]
         }
         val turn = if (pages.size > 1) subcompose(TURN) { Turn(paging) }.map { it.measure(loose) } else emptyList()
         layout(constraints.maxWidth, constraints.maxHeight) {

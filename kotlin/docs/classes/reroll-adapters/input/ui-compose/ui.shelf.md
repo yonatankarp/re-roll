@@ -7,11 +7,12 @@ The classes of `com.yonatankarp.reroll.ui.shelf`, in `reroll-adapters/input/ui-c
 ```mermaid
 classDiagram
     class `Paging` {
+        +cardsGone: Int
         +count: Int
         +counted(pages: Int) Unit
+        +focusedRow: Int?
         +open: Int
-        +turn(by: Int) Unit
-        +turns: Int
+        +turn(by: Int, byKey: Boolean) Unit
     }
     class `SetupHolder` {
         +choose(setting: SystemSetting.Id, option: Option.Id) Unit

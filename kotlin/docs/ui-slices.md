@@ -2987,8 +2987,11 @@ moves them), and the page keeps Party, Journal, Save and Restart beside its runn
   - **The desktop shelf turns its pages.** The right page's cards ran past its margin and were cut mid-page (its
     scroll's viewport ended inside the page's 48dp padding). They now go a page at a time, by spreads, as a book's
     do: as many whole rows as the right page holds, then Previous, "Page n of m" (told as it changes) and Next at its
-    foot. Page Down and Page Up turn them too, from anywhere in the book (a card, the filter, the buttons), and a turn
-    hands the keyboard's focus to the new page's first card, the one that held it having gone. A shelf whose cards
+    foot. Page Down and Page Up turn them too, from anywhere in the book (a card, the filter, the buttons). A button
+    keeps the keyboard's focus as it turns, and Next keeps it on the last page, where it does nothing (the carousel
+    pattern, ART-DIRECTION §6.3: focus stays on the control used), so a second Enter never picks a card; only Page
+    Down or Page Up turning the page from under the card that held it hands the focus to the new page's first card.
+    A shelf whose cards
     fit has one page and no buttons. A row too tall for the page beside the buttons draws its covers smaller, so no
     card is ever cut; every row is measured, unseen and unread, to count the pages, and only the open page's are
     drawn. Phones and tablets keep their one scrolling page. `spreads` and `Paging` (`ui.shelf`) are the logic,
@@ -3025,6 +3028,17 @@ moves them), and the page keeps Party, Journal, Save and Restart beside its runn
     standing smaller, no focus after a turn, the measured rows read out, only the first page drawn, the sharp height or
     width uncapped, the party read by name alone, the ending's title or lines not told, Save unnamed, "Saved" not told,
     seals on ten or on eight: each caught.
+- **Second fix round** (validator, on 0d28ae3):
+  - **Next and Previous keep the keyboard's focus.** A turn moved it to the new page's first card, so Enter on Next
+    twice started the adventure on that card. Now only Page Down or Page Up from a card moves it (`Paging.cardsGone`,
+    the row holding the focus kept in `Paging.focusedRow`). `ShelfPagesTest`: Enter on Next twice turns two pages,
+    keeps the focus on Next and picks nothing; on the last page Next keeps the focus and is read out as not pressable.
+  - **Pinned:** "Page n of m" told when the reader is free (`ShelfPagesTest`); a painting cut short of the page fills
+    its plate to every edge, cropped (`LeftPageTest`, a painting all of one colour looked at by each edge); every
+    control of a sheet in the party's drawer a fingertip either way, its folding rows among them (`TouchTargetTest`).
+  - **Mutation pass**, each planted alone: every turn moving the focus (the old way), a key turn moving it with no card
+    focused, a button's turn moving a card's focus, the keys not marked as keys, no focus after a key turn, the page's
+    label not told, the painting fitted rather than cropped, a folding row under a fingertip: each caught.
 
 ## 7. Ownership and parallel work
 

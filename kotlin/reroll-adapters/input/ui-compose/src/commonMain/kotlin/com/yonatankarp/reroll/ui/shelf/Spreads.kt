@@ -43,14 +43,20 @@ internal class Paging {
         open = open.coerceAtMost(count - 1)
     }
 
-    /** How many times a page was turned to another. */
-    var turns by mutableIntStateOf(0)
+    /** The row of cards holding the keyboard's focus, if one does. */
+    var focusedRow: Int? = null
+
+    /** How many times Page Down or Page Up turned the page from under the card that held the keyboard's focus. */
+    var cardsGone by mutableIntStateOf(0)
         private set
 
-    /** Turns [by] pages, forward or back, staying within the first and the last. */
-    fun turn(by: Int) {
+    /**
+     * Turns [by] pages, forward or back, staying within the first and the last. A turn [byKey] takes away the card
+     * that held the keyboard's focus, if one did, and is counted in [cardsGone]; a button turning keeps its own focus.
+     */
+    fun turn(by: Int, byKey: Boolean = false) {
         val to = (open + by).coerceIn(0, count - 1)
-        if (to != open) turns++
+        if (to != open && byKey && focusedRow != null) cardsGone++
         open = to
     }
 }

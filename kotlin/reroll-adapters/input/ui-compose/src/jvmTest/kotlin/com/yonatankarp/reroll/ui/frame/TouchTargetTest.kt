@@ -14,13 +14,20 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import com.yonatankarp.reroll.ui.fixtures.THE_PARTY_IN_A_FIGHT
 import com.yonatankarp.reroll.ui.fixtures.TheGame
+import com.yonatankarp.reroll.ui.fixtures.aPlay
+import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
+import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
+import com.yonatankarp.reroll.ui.table.Page
+import com.yonatankarp.reroll.ui.table.PlayScreen
 import com.yonatankarp.reroll.ui.look.BookButton
 import com.yonatankarp.reroll.ui.look.BookTheme
 import com.yonatankarp.reroll.ui.fixtures.ABOUT
@@ -184,6 +191,21 @@ class TouchTargetTest {
     }
 
     @Test
+    fun `every control of a sheet in the party's drawer, its folding rows among them, is a fingertip wide and tall`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadOn(Page.of(aWalkOnTheOldRoad(party = THE_PARTY_IN_A_FIGHT)), open = PlayScreen.Open.Party)) }
+        settled()
+        val expected = true to emptyList<String>()
+
+        // When
+        val folding = onAllNodes(hasClickAction() and hasStateDescription()).fetchSemanticsNodes().isNotEmpty()
+        val actual = folding to controlsSmallerThanAFingertip()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a button an edge that does not scroll cuts in half across is smaller than a fingertip`() = inADesktopWindow {
         // Given
         // The button is laid out at its full height, and the box shows only its top half.
@@ -265,6 +287,9 @@ class TouchTargetTest {
             }
             .map { it.config.toString() }
     }
+
+    /** A control that says whether what it folds is shown, as a sheet's folding row does. */
+    private fun hasStateDescription() = SemanticsMatcher.keyIsDefined(SemanticsProperties.StateDescription)
 
     /** Whether this part of the screen scrolls, up and down or across. */
     private fun SemanticsNode.scrolls(): Boolean =
