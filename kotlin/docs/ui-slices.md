@@ -919,7 +919,8 @@ now it refuses them. `tools/architecture` refuses them by name as well (Architec
 accent and the leather's, with a pressed shade for each surface a button sits on, the page's glow, age and sheen, and
 brass, the preferred button's focus ring. `Sizes`: the book's sizes by role, the space between things, the page's, the
 reading column's and the drawer's widths, the cards' heights, the lines and rings, so no screen writes a size of its
-own. `Faces`: the Solbera fonts, copied unchanged (renamed with underscores, which Compose resources need) into
+own. `Faces`: the Solbera fonts, copied (renamed with underscores, which Compose resources need; Nodesto Caps Condensed
+with USE_TYPO_METRICS set, so Windows places its baseline as other systems do) into
 `composeResources/font/`, with their CC BY-SA 4.0 licence and an attribution in `composeResources/files/fonts/`, and
 credited in About; `app/desktop/fonts/` keeps its copies, which the Tauri app still loads. `bookType`: the book's type
 in Material's slots (the game's name, a page's heading, a section's heading, what is read, a hint, a button, a small

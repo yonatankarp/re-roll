@@ -82,8 +82,8 @@ jobs:
           - os: ubuntu-latest
             args: -Proborazzi.test.verify=true
           # The UI's layout and timing tests run on Linux, blocking, and macOS, not blocking, like its screenshots.
-          # Windows measures text a few pixels apart from them: StoryLinesTest:167 and :181 (a scene of one line on its
-          # first letter's baseline) and PlayTest:568 (a phone's fight choices all in view).
+          # Windows sets the body faces' lines taller than the other systems do (their Windows ascent and descent, without
+          # USE_TYPO_METRICS), so PlayTest:558 (a phone's fight choices all in view) fails there; the rest of the suite passes.
           - os: windows-latest
             args: -x :reroll-adapters:input:ui-compose:compileAndroidMain -x :reroll-adapters:input:ui-compose:jvmTest
           - os: macos-latest
