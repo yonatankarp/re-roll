@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.application.port.input.update.Platform
 import com.yonatankarp.reroll.application.port.output.Downloaded
 import com.yonatankarp.reroll.application.port.output.Latest
 import com.yonatankarp.reroll.kernel.version.Version
+import org.junit.jupiter.api.Timeout
 import java.net.ServerSocket
 import java.net.URI
 import java.security.MessageDigest
@@ -12,6 +13,7 @@ import java.time.Duration
 import java.util.HexFormat
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.random.Random
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -19,6 +21,7 @@ import kotlin.test.assertEquals
 
 // Release 1.2.0 on a releases page on this machine, its latest.json signed with a key made for the test, listing its
 // Windows installer.
+@Timeout(60)
 class GitHubReleasesTest {
     private val releaseKey = ThrowawayKey()
     private val key = requireNotNull(ReleaseKey.parse(releaseKey.public))
@@ -347,15 +350,15 @@ class GitHubReleasesTest {
         // Given
         val url = page.at("/stalling/$MSI").toString()
         val patient = releasesAt("/latest/latest.json", idle = Duration.ofMinutes(5), longest = Duration.ofMinutes(5))
-        var downloaded: Downloaded? = null
-        val downloading = Thread { downloaded = patient.download(installer.copy(url = url)) }.apply { start() }
-        page.stalled.await()
-        val expected = true
+        val downloaded = AtomicReference<Downloaded>()
+        val downloading = Thread { downloaded.set(patient.download(installer.copy(url = url))) }.apply { start() }
+        val stalled = page.stalled.await(WITHIN_SECONDS, TimeUnit.SECONDS)
+        val expected = true to true
 
         // When
         downloading.interrupt()
         downloading.join(TimeUnit.SECONDS.toMillis(WITHIN_SECONDS))
-        val actual = downloaded is Downloaded.Failed
+        val actual = stalled to (downloaded.get() is Downloaded.Failed)
 
         // Then
         assertEquals(expected, actual)

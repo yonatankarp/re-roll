@@ -21,6 +21,7 @@ import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.HeroInTheMaking
+import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.TheGame
@@ -252,16 +253,16 @@ class MakingOnThePageTest {
         val answers = WatchedAnswers()
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), starts = makingAHero("creation-abilities", mapOf(raise to "creation-abilities")), answers = answers) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
-        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText(BEGIN).performClick()
-        waitUntil { onAllNodesWithText("Raising one score swaps it with the next.").fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText("Raising one score swaps it with the next.").fetchSemanticsNodes().isNotEmpty() }
         val dexterity = onNodeWithContentDescription("$RAISE Dexterity").performScrollTo()
         dexterity.requestFocus()
         val expected = listOf(raise) to true
 
         // When
         dexterity.performKeyInput { pressKey(Key.Enter) }
-        waitUntil { answers.asked.isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { answers.asked.isNotEmpty() }
         waitForIdle()
         val actual = answers.asked.map { it.first } to dexterity.fetchSemanticsNode().config[SemanticsProperties.Focused]
 
