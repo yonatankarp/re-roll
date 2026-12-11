@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.kernel.event.SystemEvent
 import com.yonatankarp.reroll.kernel.frame.SystemFrame
+import com.yonatankarp.reroll.kernel.system.Refusal
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemResult
 import com.yonatankarp.reroll.story.scene.Rules
@@ -27,7 +28,8 @@ internal enum class Gate : SystemFrame { Raise, Lower }
 
 /** Asked which way to work the winch of a gate that sticks: the gate goes the way the answer says. */
 internal data object Winch : Resume<Gate> {
-    override fun answered(answer: Option.Id): Gate = Gate.entries.first { it.name.lowercase() == answer.value }
+    override fun answered(answer: Option.Id): Gate =
+        Gate.entries.find { it.name.lowercase() == answer.value } ?: throw Refusal("Not a way to work the winch: $answer")
 }
 
 /**

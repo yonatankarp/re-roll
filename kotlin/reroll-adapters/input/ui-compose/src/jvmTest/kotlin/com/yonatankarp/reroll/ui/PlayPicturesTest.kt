@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.CANNOT_BE_PLAYED
 import com.yonatankarp.reroll.ui.fixtures.DETAILS
@@ -113,7 +114,7 @@ class PlayPicturesTest {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         intoTheFight()
-        onNodeWithText("Run for it", substring = true).performClick()
+        onNodeWithText("Run for it", substring = true).performScrollTo().performClick()
         waitUntil { onAllNodesWithText("held fast", substring = true).fetchSemanticsNodes().isNotEmpty() }
         val expected = "play-fight-desktop"
 

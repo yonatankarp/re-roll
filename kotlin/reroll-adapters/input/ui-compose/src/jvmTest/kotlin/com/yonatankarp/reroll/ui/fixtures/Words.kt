@@ -68,6 +68,9 @@ const val SAVE = "Save"
 /** The game screen's button that asks whether to start the adventure again. */
 const val RESTART = "Restart"
 
+/** The game screen's button that leaves for the menu, asking first where the run would be lost. */
+const val MENU = "Menu"
+
 /** The ending's button that starts the adventure again. */
 const val PLAY_AGAIN = "Play again"
 

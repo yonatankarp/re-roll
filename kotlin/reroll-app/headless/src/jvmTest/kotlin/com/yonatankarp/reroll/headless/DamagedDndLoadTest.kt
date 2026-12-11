@@ -33,8 +33,20 @@ private const val THE_ORDER =
 /** The fighter's Alert swapping places with the first companion. */
 private const val THE_SWAP = """"kind":"dnd5.5e:initiativeSwapped","actor":"player","ally":"companion-1""""
 
+/** The second goblin, as the fight's beginning fields it. */
+private const val THE_SECOND_GOBLINS_ID = """"id":"roadside:goblin-warrior-2""""
+
 /** The fight beginning, as the log holds it. */
 private const val THE_FIGHT_BEGINS = """{"kind":"dnd5.5e:combatStarted""""
+
+/** The second goblin's stat block, the last thing the fight's beginning fields before its order. */
+private const val THE_SECOND_GOBLINS_STAT_BLOCK = ""","monster":"srd52:monster/goblin-warrior"}],"order""""
+
+/** How the fighter's character being chosen begins, as the log holds it. */
+private const val THE_HERO_CHOSEN = """{"kind":"dnd5.5e:characterChosen","actor":"player""""
+
+/** The most a count can hold. */
+private const val THE_MOST = Int.MAX_VALUE
 
 private val THE_DAMAGED_FINDING = listOf(Loaded.Finding.Unresumable(Resumption.Finding.Damaged))
 
@@ -68,6 +80,22 @@ private fun theFindingsLoading(changed: (String) -> String): List<Loaded.Finding
 private fun String.with(written: String, instead: String): String {
     require(written in this) { "The save does not hold $written" }
     return replace(written, instead)
+}
+
+/** The whole event of the log that begins with [start], which the text must hold. */
+private fun String.eventBeginning(start: String): String {
+    val from = indexOf(start)
+    require(from >= 0) { "The save does not hold $start" }
+    var depth = 0
+    val end = (from until length).first { at ->
+        depth += when (this[at]) {
+            '{' -> 1
+            '}' -> -1
+            else -> 0
+        }
+        depth == 0
+    }
+    return substring(from, end + 1)
 }
 
 class DamagedDndLoadTest {
@@ -145,6 +173,44 @@ class DamagedDndLoadTest {
     }
 
     @Test
+    fun `damaging someone who is not there in the fight is damaged`() {
+        // Given
+        val expected = THE_DAMAGED_FINDING
+        val damaged = """"kind":"dnd5.5e:damaged","actor":"nobody","amount":1,"critical":false,"massive":false},{"""
+
+        // When
+        val actual = theFindingsLoading { it.with(THE_SWAP, damaged + THE_SWAP) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `moving past the most feet there can be in a turn is damaged`() {
+        // Given
+        val expected = THE_DAMAGED_FINDING
+        val moved = """"kind":"dnd5.5e:moved","actor":"player","to":{"x":0,"y":0},"feet":${Int.MAX_VALUE}},{"""
+
+        // When
+        val actual = theFindingsLoading { it.with(THE_SWAP, moved + moved + THE_SWAP) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight begun with a goblin that shares the player's id is damaged`() {
+        // Given
+        val expected = THE_DAMAGED_FINDING
+
+        // When
+        val actual = theFindingsLoading { it.with(THE_SECOND_GOBLINS_ID, THE_SECOND_GOBLINS_ID.replace("roadside:goblin-warrior-2", "player")) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `healing past the most hit points there can be is damaged`() {
         // Given
         val expected = THE_DAMAGED_FINDING
@@ -177,6 +243,75 @@ class DamagedDndLoadTest {
 
         // When
         val actual = theFindingsLoading { it.with(THE_SWAP, THE_SWAP.replace("\"actor\":\"player\"", "\"actor\":\"nobody\"")) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `experience points past the most there can be are damaged`() {
+        // Given
+        val expected = THE_DAMAGED_FINDING
+        val awarded = """{"kind":"dnd5.5e:xpAwarded","amount":$THE_MOST},"""
+
+        // When
+        val actual = theFindingsLoading { it.with(THE_FIGHT_BEGINS, awarded + awarded + THE_FIGHT_BEGINS) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `treasure past the most gold there can be is damaged`() {
+        // Given
+        val expected = THE_DAMAGED_FINDING
+        val found = """{"kind":"dnd5.5e:treasureFound","actor":"player","gold":$THE_MOST,"items":[],"stowed":[]},"""
+
+        // When
+        val actual = theFindingsLoading { it.with(THE_FIGHT_BEGINS, found + found + THE_FIGHT_BEGINS) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `selling for more gold than there can be is damaged`() {
+        // Given
+        val expected = THE_DAMAGED_FINDING
+        val sold = """{"kind":"dnd5.5e:traded","actor":"player","merchant":"the-peddler","item":"srd52:item/dagger",""" +
+            """"price":$THE_MOST,"bought":false,"stowed":false},"""
+
+        // When
+        val actual = theFindingsLoading { it.with(THE_FIGHT_BEGINS, sold + sold + THE_FIGHT_BEGINS) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin given the hero's character is damaged`() {
+        // Given
+        val expected = THE_DAMAGED_FINDING
+
+        // When
+        val actual = theFindingsLoading { save ->
+            val goblinChosen = save.eventBeginning(THE_HERO_CHOSEN)
+                .replace(""""actor":"player"""", """"actor":"roadside:goblin-warrior-1"""")
+            save.with("{$THE_SWAP", "$goblinChosen,{$THE_SWAP")
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fight begun with a goblin that has no stat block is damaged`() {
+        // Given
+        val expected = THE_DAMAGED_FINDING
+        val noStatBlock = """}],"order""""
+
+        // When
+        val actual = theFindingsLoading { it.with(THE_SECOND_GOBLINS_STAT_BLOCK, noStatBlock) }
 
         // Then
         assertEquals(expected, actual)

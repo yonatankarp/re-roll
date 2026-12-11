@@ -10,7 +10,6 @@ import com.yonatankarp.reroll.dnd.dice.RollBonus
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.save.record.Fields
-import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.save.record.Stored
 
@@ -35,11 +34,11 @@ internal val ActiveEffect.stored: Stored.Record
     )
 
 internal fun Fields.activeEffect(): ActiveEffect = ActiveEffect(
-    value("source", ActiveEffect.Source::parse),
-    value("caster", ::ActorId),
+    value("source", ::storedSource),
+    value("caster", ::storedActorId),
     record("what") { it.oneOf(WHAT) },
     value("lasts") { named(ActiveEffect.Lasts.entries, it) },
-    recordOrNull("runsOut") { ActiveEffect.RunsOut(it.value("actor", ::ActorId), it.whole("round")) },
+    recordOrNull("runsOut") { ActiveEffect.RunsOut(it.value("actor", ::storedActorId), it.whole("round")) },
     truth("endsOnDamage"),
     truth("shaken"),
     recordOrNull("repeats") {

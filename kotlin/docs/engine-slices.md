@@ -2808,15 +2808,15 @@ is `app/headless`'s jvmTest; `restart` played through `StartRun`, `saves` and `d
 | `Step.Taken` compares by identity, since `Turn` does (26) | settled, 22 (29): no main code compares a step or a turn whole; a session keeps a turn's parts, never the turn, so neither gains equality |
 | `Turn` has no equality; its tests compare its parts (25) | settled, 22 (29): a session keeps the turn's state, events and pending decision, never the turn, so `Turn` needs none |
 | the story never gives two frames in one result, so `settle` reversing them cannot be seen (25, mutation pass) | standing: a story frame that gives two adds the test |
-| `wouldEnd`'s second caller: the old shell asks the player to confirm a choice that surely ends the adventure (`wouldEnd(…, true)`) (26, validator round) | the UI (decided in 22, section 29): it feeds the black-box screen's `shown.endsEarly`, which is the UI layer's, not the core screen milestone A compares. The smart bot's use stays milestone B (D30). The UI calls only use cases, and neither `Session` nor `Table` gives it the `Game` `wouldEnd` needs, so the UI slice adds a `Session` member that names the choices that surely end the adventure, and the domain's reading behind it, since `wouldEnd` is not ported yet (section 26, decision 7; slice 22's validator round) |
+| `wouldEnd`'s second caller: the old shell asks the player to confirm a choice that surely ends the adventure (`wouldEnd(…, true)`) (26, validator round) | the UI (decided in 22, section 29): it feeds the black-box screen's `shown.endsEarly`, which is the UI layer's, not the core screen milestone A compares. The smart bot's use stays milestone B (D30). The UI calls only use cases, and neither `Session` nor `Table` gives it the `Game` `wouldEnd` needs, so the UI slice adds a `Session` member that names the choices that surely end the adventure, and the domain's reading behind it (section 26, decision 7; slice 22's validator round). Built: the certain form, `wouldEnd(…, true)`, is ported as `endsForCertain` (`reroll-domain/run`, `run.turn`), which `BoundSession` reads for `Session.endsEarly`. The other form, an ending the dice may bring, is not ported; the bot's `--avoid-endings` needs it, and stays refused until then (milestone B, D30) |
 | a typed text answer: `Input.Answer`'s option is an `Option.Id`, so text is refused as no option until S8 gives it a path of its own (26, validator round) | built (S8, section 54): the text travels as the answer's `Option.Id`, as the old engine sent it, and `Decision.takes` lets it through where the decision has a `text` |
 | a saved log holding a blank answer, whose `Input.Answer` or `Option.Id` cannot be built (26, validator round) | 21 (built, 28): a domain `Save` cannot hold one, since neither can be built blank (`InputTest`); 28 (built, 37) turns the failed construction into a finding of an unreadable save, `Malformed` at the answer's option or at the input (`DamagedLogTest`) |
 | the black-box driving adapter: speaks the contract of `blackbox.md` (commands in, observable screens out) and calls only use cases, beside the bot (black-box suite) | 31 (built, 39): `BlackBox` in `adapters/input/blackbox`, beside the bot, through `StartRun`, `AnswerDecision`, `SaveRun` and `LoadRun` alone: a number by place, a text by id then by label without case and the spaces around it, `choose`, an `act` of several ids, the three refusal codes, `save`, `load`, `restart`; `saves` and `delete` were `Played.Owed` to the session layer (14.5) until it built them (section 52), through `ListSaves`, `DeleteSave` and `Autosave`. 22 (built, 29) gave the screen's core fields through `Session`, 23 (built, 30) the saves |
-| the black-box runner: replays each recorded case through that adapter and compares each screen, tolerating only `kotlin/testing/blackbox/differences.json` (black-box suite) | 31 (built, 39): `BlackBoxCorpusTest` in `app/headless`, every d6 case `A` passes on every screen (milestone A), `restart` whole, `saves-listing` whole but where `saves` and `delete` are owed (the validator round); `differences.json` tolerates nothing, so every step is compared whole. D30 (milestone B: `goblin-ambush`); the whole corpus and the book goldens before the old game is deleted (#240) |
+| the black-box runner: replays each recorded case through that adapter and compares each screen, tolerating only `kotlin/testing/blackbox/differences.json` (black-box suite) | 31 (built, 39): `BlackBoxCorpusTest` in `app/headless`, every d6 case `A` passes on every screen (milestone A), `restart` whole, `saves-listing` whole but where `saves` and `delete` were owed (the validator round), played since section 52; `differences.json` tolerates nothing, so every step is compared whole. D30 (milestone B: `goblin-ambush`); the whole corpus and the book goldens before the old game is deleted (#240) |
 | another adventure's save refused (14.3, slice 21) | 23 (built, 30): `LoadRun` opens the adventure the save's name gives, and `Table.load` refuses a save whose header names another as `AnotherAdventure(saved, playing)`, without folding it; `Save.Header` gained `adventure` for it. The domain's `Game` knows no adventure id, so the table holds it |
 | `Save.Header.seed` (14.3, slice 21) | 23 (built, 30): a loaded session's `seed` is the header's, and `replayed` plays it again from there (`LoadRunPlayOnTest`) |
 | a save's plugin versions and hashes: "needs the plugin … which isn't loaded", "has changed since this save" (21) | 28 decided (37): Later (14.5). A Kotlin save holds no plugin list; the run is taken up under the content as it is now, and what the log holds that the rules or the adventure cannot take is `Damaged` |
-| "The save is damaged": rules that throw while a save is folded or its settling checked (21) | built in slice 23's validator round (30): `resume` refuses as `Damaged` a log the rules or the adventure refuse with an `IllegalArgumentException`; anything else thrown still escapes. Slice 28's validator round (37): the one check that threw otherwise, a run standing in no scene asked what it offers, now waits on none, so a log whose header is sound never throws out of `resume` |
+| "The save is damaged": rules that throw while a save is folded or its settling checked (21) | built in slice 23's validator round (30): `resume` refuses as `Damaged` a log the rules or the adventure refuse with an `IllegalArgumentException`; anything else thrown still escapes. Since the Kotlin audit's T14 (2026-12-11), only the kernel's `Refusal` (`kernel.system`, a subclass of `IllegalArgumentException` a rule system or the adventure throws on purpose) is refused; a plain `require` failing, or anything else thrown, escapes as a bug, a deliberate difference from the old engine's catch-all. T14's validator found that a damaged D&D save can still crash or hang the load through older paths, as it did before T14: an item id the content does not hold, an Enemy with a character and no stat block, a `moved` to a square off the grid, and a grid of a few thousand squares a side; these are a follow-up. Slice 28's validator round (37): the one check that threw otherwise, a run standing in no scene asked what it offers, now waits on none, so a log whose header is sound never throws out of `resume` |
 | the resume from a save made in the middle of an attack (27, and slice 20's validator round) | 21 (built, 28: `ResumePlayOnTest`) |
 | `Table.scenes`, `Session.visited` and the scene's id, in the plan's slice 22 (22) | 30 (built, 38), on `Session`: `standsIn` (the scene's id), `visited` and `scenes`, since the bot holds the sessions `StartRun` gives and never a `Table`; `Adventure.sceneIds` and `Game.sceneIds` give the scenes in the adventure's order (`SessionScenesTest`, `ReportTest`) |
 | a run whose plugins the scan found something wrong with loads through `readContent` (a story file that is a symlink leading nowhere is no file there); an absolute root reads outside the storage (33, validator round) | 26b (built, 35: `a run whose content reads well is refused for what the scan found`; `a root outside the storage is refused before anything is scanned`) |
@@ -2853,7 +2853,9 @@ Could not place, because each waits on something no slice here brings:
   typed question and a seam member of its own (section 17, validator round).
 - ~~**Rests, scene actions, `sceneEntered`**~~ (S10): built, section 53. The hook stays out of `made`: `StoryResult.follows`.
 - **`Decision.policy`** (S7). D41. ~~**Typed text answers**~~ (S8): built, section 54.
-- **The bot's `smart`, `rests`, `avoidEndings`** (`tactical`, `wouldEnd`) and the defeat bands. Milestone B (D30).
+- **The bot's `smart`, `rests`, `avoidEndings`** (`tactical`, `wouldEnd`) and the defeat bands. `--smart` is built
+  (`SuggestAnswer`, section 48) and `--rests` too (S10, section 53). `--avoid-endings` and `--check` (the defeat
+  bands) are still refused, each saying what it waits on. Milestone B (D30).
 - **Playing in text**: the screen of `headless.ts`, `play.ts`, a random `SeedSource`.
 - **The session layer**: built (section 52). `ListSaves`, `DeleteSave` and `Autosave` were U3's (section 46), and
   `SettingsFor` U1's (section 43), which is all the old `settingsFor` was: the system's settings for the setup screen,
@@ -7265,7 +7267,8 @@ The validator reported FAIL on four points and a throw; save and load matched th
    `IllegalStateException` or any other still escapes, as a bug, not a save (14.4's row). Test:
    `run/log/ResumeDamagedTest.kt`, `a save that enters a scene the adventure does not have is refused as damaged`
    (the house's log taken up at the goblins' table). Where a save also names another system, its log is not seen
-   settled, so only `AnotherSystem` is given unless the fold itself refuses.
+   settled, so only `AnotherSystem` is given unless the fold itself refuses. Since the Kotlin audit's T14 (2026-12-11), only the kernel's `Refusal` (`kernel.system`, a subclass of `IllegalArgumentException` a rule system or the adventure throws on purpose) is refused; a plain `require` failing, or anything else thrown, escapes as a bug, a deliberate difference from the old engine's catch-all, so a domain `require`
+   the fold reaches is no longer read as damage: the fold guards what a damaged log can break with a `Refusal`.
 6. **Notes** (the table above): 26 hands out one table per adventure (built, 35); a header seed that differs from the log is 28's;
    the UI shows the scene after a load; loading asks `nextDecision` twice (below, for D&D).
 
@@ -9130,7 +9133,8 @@ and a row of 14.4 out of step. Fixed after slice 30 (section 38), in a commit of
    The root is `pending`: with nothing on top and nothing the system asks, it asks the scene only when the run stands
    in one, and otherwise waits on none, as its KDoc already said a run that has not settled may. Every check `resume`
    makes is then total over a log whose header is sound: the fold refuses with `IllegalArgumentException`s (caught,
-   `Damaged`), and nothing else on its path throws (`Policy`, `Settle`, `Choice.result` and `GameSystem` throw only
+   `Damaged`; since the Kotlin audit's T14, only the kernel's `Refusal` is caught, and a plain `require` escapes as a
+   bug), and nothing else on its path throws (`Policy`, `Settle`, `Choice.result` and `GameSystem` throw only
    while playing). Such a save is now refused as `AnsweredUnasked` (its first answer was not asked), or, with no
    answer, as `Unsettled`. **Against the brief's "match the old engine where it loads"**: the old engine loads it, and
    so would hand back a run waiting on nothing; it is the same case as an answer naming a decision not waiting, which
@@ -9326,7 +9330,8 @@ None reaches a black-box screen, so `differences.json` and `blackbox.md` are unc
 
 - **What is caught.** The old bot turns anything thrown while a run is played or played again into a failure in its
   message. This one catches `IllegalArgumentException` only, from an answer, the rules refusing (the convention
-  `Game.resume` keeps); anything else is a fault and escapes. A replay throws nothing since slice 28's validator
+  `Game.resume` keeps); anything else is a fault and escapes. (Since slice 31's validator round the bot catches
+  nothing, and since the Kotlin audit's T14 (2026-12-11), only the kernel's `Refusal` (`kernel.system`, a subclass of `IllegalArgumentException` a rule system or the adventure throws on purpose) is refused; a plain `require` failing, or anything else thrown, escapes as a bug, a deliberate difference from the old engine's catch-all.) A replay throws nothing since slice 28's validator
   round: an answer it refuses is `Replayed.Refused`, and anything thrown while a run is played again escapes. A
   start that throws escapes too: its seed is `StartRun`'s, so the bot could not name the run.
 - **A run that broke keeps what was put in before it broke**, where the old one reports no inputs (they were set only
@@ -9429,9 +9434,11 @@ above compare), and the test fixtures.
   hidden options. Each changes the count handed to `below`, so each is draw-order behaviour, and the session must say
   which options they are, typed, not by an id's prefix (`Option.hidden`, rests and scene actions are 14.5's, S10,
   D22, D23; S10 built them in section 53, as `Session.rests` and `Session.actions`). With `--rests` the bot takes the last rest offered, before any draw.
-- **`--avoid-endings`** drops the choices that `wouldEnd` says surely end the adventure while another is left, on a
-  scene's decision visited at most 20 times; trying a choice sees the dice the real one would. It needs the
-  `wouldEnd` reading the UI's `endsEarly` member brings (14.4).
+- **`--avoid-endings`** drops the choices that `wouldEnd` says end the adventure while another is left, on a scene's
+  decision visited at most 20 times; trying a choice sees the dice the real one would. The old bot calls `wouldEnd`
+  without `certain`, so a choice whose check ends the adventure on this roll is dropped too. The UI's `endsEarly`
+  (`endsForCertain`, 14.4) counts only a choice that ends with no die rolled, so it cannot stand in; the flag needs a
+  session member that tries a choice with the run's dice (`dnd-slices.md`, D30).
 - **A defeat** is counted by the report and never reached by d6: the D&D bot runs are its first real readers.
 
 ## 39. Slice 31 in detail
@@ -9744,6 +9751,8 @@ The validator failed slice 30 and slice 28's fix round (`67b2aff..022530a`; evid
    written by the save format, and only the system knows which it can play. So `step` gives
    `Step.Refused.Unplayable(said)`, the rules' words, and nothing happens: an `IllegalArgumentException` from the
    rules while an answer is taken is the rules refusing it, the convention `resume` already reads as damage.
+   Since the Kotlin audit's T14 (2026-12-11), only the kernel's `Refusal` (`kernel.system`, a subclass of `IllegalArgumentException` a rule system or the adventure throws on purpose) is refused; a plain `require` failing, or anything else thrown, escapes as a bug, a deliberate difference from the old engine's catch-all: `step` gives `Unplayable` for a `Refusal` from the decision's answering, never for a plain
+   `require`.
    `AnswerDecision` gives `Answered.Refused(Unplayable)`; the bot's catch is gone, the refusal is `Broke` in its words
    (`StepUnplayableTest`, `SavedMidRunTest`, `FailingTest`).
 4. **Only a save not there is missing.** `FileSaveStore.read` no longer asks `exists()`, which answers false for a

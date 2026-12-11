@@ -22,6 +22,7 @@ import com.yonatankarp.reroll.ui.fixtures.END_HERE
 import com.yonatankarp.reroll.ui.fixtures.KEEP_PLAYING
 import com.yonatankarp.reroll.ui.fixtures.LARGER
 import com.yonatankarp.reroll.ui.fixtures.LEAVE
+import com.yonatankarp.reroll.ui.fixtures.MENU
 import com.yonatankarp.reroll.ui.fixtures.PACE
 import com.yonatankarp.reroll.ui.fixtures.PLAY_AGAIN
 import com.yonatankarp.reroll.ui.fixtures.PlatformBack
@@ -159,6 +160,109 @@ class PlayRouteTest {
         with(back) { pressBack() }
         waitUntil { shows(CHOOSE_AN_ADVENTURE) }
         val actual = listOf(shows(CHOOSE_AN_ADVENTURE), shows("Leave this adventure?"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `menu while the story goes on asks before leaving`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings()) }
+        beginTheOldRoad()
+        val expected = listOf(true, true, false)
+
+        // When
+        onNodeWithText(MENU).performClick()
+        waitForIdle()
+        val actual = listOf(shows(LEAVE_THIS_ADVENTURE), shows(THE_ROAD_READS), shows(CHOOSE_AN_ADVENTURE))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `keeping on playing after menu stays in the run`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings()) }
+        beginTheOldRoad()
+        onNodeWithText(MENU).performClick()
+        waitForIdle()
+        val expected = listOf(false, true)
+
+        // When
+        onNodeWithText(KEEP_PLAYING).performClick()
+        waitForIdle()
+        val actual = listOf(shows(LEAVE_THIS_ADVENTURE), shows(THE_ROAD_READS))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `leaving the adventure after menu returns to the shelf`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings()) }
+        beginTheOldRoad()
+        onNodeWithText(MENU).performClick()
+        waitForIdle()
+        val expected = listOf(true, false)
+
+        // When
+        onNodeWithText(LEAVE).performClick()
+        waitUntil { shows(CHOOSE_AN_ADVENTURE) }
+        val actual = listOf(shows(CHOOSE_AN_ADVENTURE), shows(THE_ROAD_READS))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `menu once an answer is kept returns to the shelf without asking`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings()) }
+        beginTheOldRoad()
+        take(HILL_PATH, THE_AMBUSH_READS)
+        val expected = listOf(true, false)
+
+        // When
+        onNodeWithText(MENU).performClick()
+        waitUntil { shows(CHOOSE_AN_ADVENTURE) }
+        val actual = listOf(shows(CHOOSE_AN_ADVENTURE), shows(LEAVE_THIS_ADVENTURE))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `menu once the story has ended returns to the shelf without asking`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings()) }
+        beginTheOldRoad()
+        take(HILL_PATH, THE_AMBUSH_READS)
+        take("Shortbow", THE_SAFE_ROAD_READS)
+        val expected = listOf(true, false)
+
+        // When
+        onNodeWithText(MENU).performClick()
+        waitUntil { shows(CHOOSE_AN_ADVENTURE) }
+        val actual = listOf(shows(CHOOSE_AN_ADVENTURE), shows(LEAVE_THIS_ADVENTURE))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone menu while the story goes on asks before leaving`() = onAPhone {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings()) }
+        beginTheOldRoad()
+        val expected = listOf(true, true)
+
+        // When
+        onNodeWithText(MENU).performClick()
+        waitForIdle()
+        val actual = listOf(shows(LEAVE_THIS_ADVENTURE), shows(THE_ROAD_READS))
 
         // Then
         assertEquals(expected, actual)
@@ -306,6 +410,9 @@ class PlayRouteTest {
         const val LARGEST_STEP = 4
 
         const val HILL_PATH = "Take the hill path"
+
+        /** The start of the question whether to leave the adventure. */
+        const val LEAVE_THIS_ADVENTURE = "Leave this adventure?"
 
         /** How long a page takes to come in, as the book's quiet turn sets it. */
         const val QUARTER_SECOND = 250L

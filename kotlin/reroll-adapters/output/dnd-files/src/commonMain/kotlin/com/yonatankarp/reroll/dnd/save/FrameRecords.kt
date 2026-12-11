@@ -4,7 +4,6 @@ import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
-import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.Walk
@@ -208,7 +207,7 @@ internal class FrameRecords(
         "swapInitiative" to { fields -> DndFrame.SwapInitiative(fields.actor("actor"), fields.actor("ally")) },
         "keepPlace" to { _ -> DndFrame.KeepPlace },
         "turnEndDamage" to { fields ->
-            DndFrame.TurnEndDamage(fields.actor("actor"), fields.value("source", ActiveEffect.Source::parse))
+            DndFrame.TurnEndDamage(fields.actor("actor"), fields.value("source", ::storedSource))
         },
         "finishTurn" to { _ -> DndFrame.FinishTurn },
         "checkCombatEnd" to { _ -> DndFrame.CheckCombatEnd },
@@ -270,10 +269,10 @@ internal class FrameRecords(
 
 internal val ActorId.stored get() = value.stored
 
-internal fun Fields.actor(key: String): ActorId = value(key, ::ActorId)
+internal fun Fields.actor(key: String): ActorId = value(key, ::storedActorId)
 
 /** The ids of the creatures picked, in the list under "picked". */
-internal fun Fields.picked(): List<ActorId> = list("picked", Item.value(::ActorId))
+internal fun Fields.picked(): List<ActorId> = list("picked", Item.value(::storedActorId))
 
 internal val Spell.Level.stored get() = value.stored
 
