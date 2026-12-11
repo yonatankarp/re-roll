@@ -79,6 +79,40 @@ class ListSavesTest {
     }
 
     @Test
+    fun `a runs earlier autosave is told as one and its own autosave is not`() {
+        // Given
+        val expected = listOf(true, false)
+
+        // When
+        val actual = listed(carded(lighthouse, "4f2a-earlier-autosave", 1), carded(lighthouse, "4f2a-autosave", 0)).map { save ->
+            when (save) {
+                is ListedSave.Kept -> save.earlierAutosave
+                is ListedSave.Damaged -> null
+            }
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a players save is not told as an earlier autosave`() {
+        // Given
+        val expected = listOf(false)
+
+        // When
+        val actual = listed(carded(lighthouse, "earlier", 0)).map { save ->
+            when (save) {
+                is ListedSave.Kept -> save.earlierAutosave
+                is ListedSave.Damaged -> null
+            }
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a save of an adventure no longer installed is listed under its adventures id`() {
         // Given
         val expected: AdventureCard? = aCard(keep, "sunken-keep")

@@ -21,5 +21,8 @@ internal fun autosaveOf(adventure: PluginId, seed: Seed): SaveName = SaveName(ad
  */
 internal fun earlierAutosaveOf(adventure: PluginId, seed: Seed): SaveName = SaveName(adventure, "$seed$EARLIER$AUTOSAVE")
 
+/** Whether [name] is a run's earlier autosave. */
+internal fun isEarlierAutosave(name: SaveName): Boolean = name.name.endsWith("$EARLIER$AUTOSAVE")
+
 /** The run an autosave kept under [name] is of, its own and its earlier one alike: the name without either ending. */
 internal fun runOf(name: SaveName): SaveName = SaveName(name.adventure, name.name.removeSuffix(AUTOSAVE).removeSuffix(EARLIER))

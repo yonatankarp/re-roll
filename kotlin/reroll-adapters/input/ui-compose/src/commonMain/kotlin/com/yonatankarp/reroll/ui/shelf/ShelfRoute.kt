@@ -38,5 +38,5 @@ fun ShelfRoute(
     val holder = viewModel { ShelfHolder(listAdventures, readPicture, listSaves, scope(), worker, clock, zone) }
     val screen by holder.screen.collectAsState()
     LaunchedEffect(holder) { holder.showSaves() }
-    Shelf(screen, LocalWidthClass.current, holder::filter, onPick, onContinue, onSaves)
+    Shelf(screen, LocalWidthClass.current, holder::filter, onPick, onContinue, onSaves, holder::retry)
 }

@@ -32,5 +32,5 @@ fun SavesRoute(
     val scope = holderScope()
     val holder = viewModel { SavesHolder(listSaves, deleteSave, readPicture, scope(), worker, clock, zone) }
     val screen by holder.screen.collectAsState()
-    Saves(screen, LocalWidthClass.current, holder::select, onLoad, holder::askToDelete, holder::keep, holder::delete, onBack)
+    Saves(screen, LocalWidthClass.current, holder::select, onLoad, holder::askToDelete, holder::keep, holder::delete, onBack, holder::retry)
 }

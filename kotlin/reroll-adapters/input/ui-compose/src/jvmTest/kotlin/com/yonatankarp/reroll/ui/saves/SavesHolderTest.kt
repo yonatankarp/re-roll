@@ -38,7 +38,7 @@ class SavesHolderTest {
     private fun SavesHolder.listed(): SavesScreen.Listed {
         table.advanceUntilIdle()
         return when (val screen = screen.value) {
-            SavesScreen.Listing -> error("The saves are not listed")
+            SavesScreen.Listing, is SavesScreen.Failed -> error("The saves are not listed")
             is SavesScreen.Listed -> screen
         }
     }
@@ -97,6 +97,19 @@ class SavesHolderTest {
         // Given
         val chest = Chest().apply { keep(onTheRoad, "autosave", SaveCard.Kind.Autosave) }
         val expected = "Autosave · 1 hr. ago"
+
+        // When
+        val actual = theSaves(chest).listed().saves.single().loadable().kept
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a runs earlier autosave is told as its earlier autosave`() {
+        // Given
+        val chest = Chest().apply { keepAsTheEarlierAutosave(onTheRoad, "4f2a-earlier-autosave") }
+        val expected = "Earlier autosave · 1 hr. ago"
 
         // When
         val actual = theSaves(chest).listed().saves.single().loadable().kept
