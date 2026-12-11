@@ -11,8 +11,12 @@ import kotlinx.serialization.json.jsonObject
 /** Saves of D&D runs over [THE_CONTENT], written as JSON. */
 val dndJsonSaves = JsonSaveFormat(DndRecords(THE_CONTENT))
 
-/** A save holding one of every D&D kind: the state's, and every frame, question, story effect and event. */
-val EVERY_KIND: DndSave = aSaveHolding(EVERY_STATE, EVERY_FRAME, EVERY_RESUME, EVERY_EFFECT_OF_A_STORY, EVERY_EVENT)
+/**
+ * A save holding one of every D&D kind: the state's, and every frame, question, story effect and event, then a run
+ * started again at every difficulty.
+ */
+val EVERY_KIND: DndSave =
+    aSaveHolding(EVERY_STATE, EVERY_FRAME, EVERY_RESUME, EVERY_EFFECT_OF_A_STORY, EVERY_EVENT, EVERY_START_OF_EVERY_NAME)
 
 /** The golden save: [EVERY_KIND] as its JSON is committed. */
 val EVERY_KIND_AS_JSON: String = theResource("/every-dnd-kind.json")

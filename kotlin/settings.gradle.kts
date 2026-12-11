@@ -139,9 +139,10 @@
 //                     the kernel's dice, and kotlinx-serialization-json, which writes the endings it counted.
 //   reroll-adapters/input/blackbox
 //                     Driving adapter: the black box. BlackBox plays a black-box case's commands one after another
-//                     through StartRun, AnswerDecision, SaveRun and LoadRun, each Played as the Screen the player then
-//                     sees with the Refusal met, Stopped where the contract has no refusal for what went wrong, or
-//                     Owed (listing and deleting saves: their use cases exist, the black box does not drive them yet). Depends on reroll-application/port.
+//                     through StartRun, AnswerDecision, SaveRun, LoadRun, ListSaves and DeleteSave, autosaving each
+//                     start and answer through Autosave, each Played as the Screen the player then sees with the
+//                     Refusal met and, for a listing, the saves kept, or Stopped where the contract has no refusal for
+//                     what went wrong. Depends on reroll-application/port.
 //   reroll-plugins/dnd
 //                     The D&D 5.5e rules as a GameSystem: DndSystem, built for a run from its Rulebook, starts the
 //                     run, offers the choice of a pregen, grants Heroic Inspiration, rolls the scenes' checks, and
