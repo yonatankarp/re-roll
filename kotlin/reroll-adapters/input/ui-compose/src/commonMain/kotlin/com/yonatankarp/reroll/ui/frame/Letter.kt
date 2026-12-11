@@ -35,8 +35,8 @@ import com.yonatankarp.reroll.ui.look.Sizes
  * A letter laid over the dimmed book, for what the player did not start and cannot easily take back: its [title], what
  * it tells ([body]), then its [answers] on one row, the safe one on the leading side, each on its own line where they
  * do not fit side by side, so large text never crushes one. Its title names it to a screen reader. Esc, or the platform's back, puts
- * it away ([onDismiss]), as a press beside it does where [outsideDismisses]. The answer given the modifier the row is
- * handed holds the keyboard's focus as the letter opens, so Return presses it.
+ * it away ([onDismiss]), as a press beside it does where [outsideDismisses]. [modifier] is laid on all of it, so the keys
+ * pressed in it can be read there. The answer given the modifier the row is handed holds the keyboard's focus as the letter opens, so Return presses it.
  */
 @Composable
 fun Letter(
@@ -44,6 +44,7 @@ fun Letter(
     onDismiss: () -> Unit,
     body: @Composable ColumnScope.() -> Unit,
     outsideDismisses: Boolean = true,
+    modifier: Modifier = Modifier,
     answers: @Composable RowScope.(first: Modifier) -> Unit,
 ) {
     val first = remember { FocusRequester() }
@@ -56,7 +57,7 @@ fun Letter(
         val scheme = Palette
         val shape = MaterialTheme.shapes.small
         Column(
-            Modifier.widthIn(max = Sizes.letter)
+            modifier.widthIn(max = Sizes.letter)
                 .shadow(Sizes.float, shape, ambientColor = scheme.shade, spotColor = scheme.shade)
                 .background(Brush.verticalGradient(listOf(scheme.vellum, scheme.panel)), shape)
                 .border(Sizes.line, scheme.edge, shape)

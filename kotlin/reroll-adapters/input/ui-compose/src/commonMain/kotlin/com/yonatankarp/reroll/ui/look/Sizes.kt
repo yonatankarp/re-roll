@@ -54,6 +54,12 @@ object Sizes {
     /** How tall the leather bar is on a phone. */
     val phoneBar = 52.dp
 
+    /** How tall the phone's leather bar at its foot is, above the system's own inset. */
+    val bottomBar = 56.dp
+
+    /** The gold rule over the phone's bottom bar's item that is open. */
+    val tabRule = 2.dp
+
     /** Where the bar's stitches run, above its gilt hairline, and the tooled line inside the book's cover. */
     val tooling = 5.dp
 

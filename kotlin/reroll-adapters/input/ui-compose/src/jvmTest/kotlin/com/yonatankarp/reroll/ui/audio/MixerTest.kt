@@ -53,6 +53,22 @@ class MixerTest {
     }
 
     @Test
+    fun `a mixer no speakers ask of keeps only its newest asks, the oldest let go`() {
+        // Given
+        val mixer = Mixer(volume = 1f)
+        mixer.play(SteadySource(1f), Bus.Effects)
+        repeat(Mixer.ASKED_KEPT) { mixer.play(SteadySource(QUIET), Bus.Effects) }
+        val expected = 0.256f
+        val tolerance = 1e-4f
+
+        // When
+        val actual = mixer.render(10)[0]
+
+        // Then
+        assertEquals(expected, actual, tolerance)
+    }
+
+    @Test
     fun `two sounds add up, past one before the speaker clips them`() {
         // Given
         val mixer = Mixer(volume = 1f)
@@ -280,5 +296,10 @@ class MixerTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    private companion object {
+        /** A sound so quiet that many of them together are still told apart from one at full level. */
+        const val QUIET = 0.001f
     }
 }

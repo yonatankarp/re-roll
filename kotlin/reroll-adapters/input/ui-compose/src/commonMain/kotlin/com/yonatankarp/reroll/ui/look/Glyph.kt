@@ -43,6 +43,41 @@ enum class Glyph(
     /** The Return key, on the keycap that tells what it does. */
     Return(24f, 24f, 1.75f, listOf("M19.5 5v6.5a2 2 0 0 1-2 2H5M9.5 9 5 13.5 9.5 18"), emptyList()),
 
+    /** A campfire over crossed logs: the bar's Rest. */
+    Rest(24f, 24f, 1.75f, listOf("M12 3.5c.8 2.4 4 3.9 4 7.4a4 4 0 0 1-8 0c0-1.6.8-2.6 1.7-3.4.1 1.4.8 2.3 1.8 2.5-.3-2.2-.6-4.3.5-6.5zM4.5 20.5l15-3.5M4.5 17l15 3.5"), emptyList()),
+
+    /** Two heads and shoulders: the party's sheets. */
+    Party(
+        24f, 24f, 1.75f,
+        listOf(
+            "M6.03 8.25a2.47 2.47 0 1 0 4.94 0a2.47 2.47 0 1 0 -4.94 0z",
+            "M4.23 16.09c0-2.75 1.9-4.37 4.27-4.37s4.27 1.61 4.27 4.37",
+            "M14.25 5.85a2.6 2.6 0 1 1 0 4.8M16.25 12.8c2 .45 3.75 2 3.75 4.7",
+        ),
+        emptyList(),
+    ),
+
+    /** A bound book with a ribbon: the journal. */
+    Journal(24f, 24f, 1.75f, listOf("M6 3.5h11.5a1.5 1.5 0 0 1 1.5 1.5v15.5H7.5A2.5 2.5 0 0 1 5 18V4.5a1 1 0 0 1 1-1zM5 18a2.5 2.5 0 0 1 2.5-2.5H19M10 3.5v6.25l1.75-1.5 1.75 1.5V3.5"), emptyList()),
+
+    /** A bookmark: the run saved. */
+    Save(24f, 24f, 1.75f, listOf("M7 3.5h10v17l-5-4.25-5 4.25z"), emptyList()),
+
+    /** Three lines: the menu of the game's other things. */
+    Menu(24f, 24f, 1.75f, listOf("M4.5 7h15M4.5 12h15M4.5 17h15"), emptyList()),
+
+    /** An arrow turning back: the last choice taken back. */
+    Undo(24f, 24f, 1.75f, listOf("M8.5 13.5 4 9l4.5-4.5M4 9h10a5.5 5.5 0 0 1 0 11h-3.5"), emptyList()),
+
+    /** An open book: the story's page, the phone's first tab. */
+    Story(24f, 24f, 1.75f, listOf("M12 6.5C10 5 6.75 4.5 3.5 5v13.5c3.25-.5 6.5 0 8.5 1.5 2-1.5 5.25-2 8.5-1.5V5c-3.25-.5-6.5 0-8.5 1.5zM12 6.5V20M6 9h3.5M6 12h3.5M14.5 9H18M14.5 12H18"), emptyList()),
+
+    /** Three dots: what more there is to do. */
+    More(
+        24f, 24f, 1.75f, emptyList(),
+        listOf("M4 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0z", "M10.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0z", "M17 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0z"),
+    ),
+
     /** The fleuron at the middle of a divider: a heart on a stem between two scrolls. */
     Fleuron(
         48f, 24f, 1.25f,

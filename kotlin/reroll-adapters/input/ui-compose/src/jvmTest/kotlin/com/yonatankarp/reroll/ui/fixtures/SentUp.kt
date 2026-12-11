@@ -28,6 +28,11 @@ class SentUp(
     private val onSheet: (ActorId) -> Unit = {},
     private val onAnswer: (Sheet.Answer) -> Unit = {},
     private val onWares: (ShopTab) -> Unit = {},
+    private val onCamp: () -> Unit = {},
+    private val onRest: (ChoiceGroup.Choice) -> Unit = {},
+    private val onMenu: () -> Unit = {},
+    private val onMore: () -> Unit = {},
+    private val onUndo: () -> Unit = {},
 ) : PlayIntents {
     override fun choose(choice: ChoiceGroup.Choice) = onChoose(choice)
 
@@ -60,4 +65,14 @@ class SentUp(
     override fun giveAnswer(answer: Sheet.Answer) = onAnswer(answer)
 
     override fun showWares(tab: ShopTab) = onWares(tab)
+
+    override fun camp() = onCamp()
+
+    override fun takeRest(rest: ChoiceGroup.Choice) = onRest(rest)
+
+    override fun toggleMenu() = onMenu()
+
+    override fun toggleMore() = onMore()
+
+    override fun undo() = onUndo()
 }

@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.play.Answered
 import com.yonatankarp.reroll.application.port.input.play.Loaded
 import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.application.port.input.play.Undone
 import com.yonatankarp.reroll.application.port.input.save.Restored
 import com.yonatankarp.reroll.application.port.input.save.Saved
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
@@ -24,8 +25,10 @@ import com.yonatankarp.reroll.ui.frame.CANT_OPEN
 import com.yonatankarp.reroll.ui.frame.Notice
 import com.yonatankarp.reroll.ui.frame.bitmap
 import com.yonatankarp.reroll.ui.moment.ShopTab
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -48,7 +51,10 @@ import kotlin.time.Clock
  * is taken like a choice, from the party's drawer while the page offers it. Each session shown is followed
  * by [accompanist], if the game is heard, told whether the run was just begun, and told when the run is left, as the
  * holder is cleared. A press while a character is made is answered as a choice is, and where the player looks among
- * the ways in, and a pick's details, are kept until the next session is shown. It is a ViewModel, kept by its navigation entry, and its
+ * the ways in, and a pick's details, are kept until the next session is shown. The last answer is taken back as the
+ * session allows, and the run kept under its autosave after it, as after an answer; a rest the camp offers is taken as
+ * a choice is. One drawer, the bar's Menu, the phone's More or the camp is open at a time. Work that runs long shows
+ * the screen busy, and what a use case throws is told rather than left to end the game. It is a ViewModel, kept by its navigation entry, and its
  * fields beside the screen are only read and changed on the thread [scope] works on, as the screen is.
  */
 class PlayHolder(
@@ -83,14 +89,8 @@ class PlayHolder(
     override fun choose(choice: ChoiceGroup.Choice) {
         val screen = shown.value
         val page = screen.page ?: return
-        val free = when (val open = screen.open) {
-            null -> true
-            is PlayScreen.Open.Details -> open.choice.option == choice.option
-            PlayScreen.Open.Party, PlayScreen.Open.Journal, PlayScreen.Open.Leaving, PlayScreen.Open.Restarting,
-            is PlayScreen.Open.EndingEarly -> false
-        }
         when {
-            working || !page.offers(choice) || !free -> Unit
+            working || !page.offers(choice) || !screen.takes(choice.option) -> Unit
             choice.option in page.endsEarly -> shown.update { it.copy(open = PlayScreen.Open.EndingEarly(choice)) }
             else -> {
                 if (screen.open != null) shown.update { it.copy(open = null) }
@@ -112,24 +112,38 @@ class PlayHolder(
         restartFrom(now)
     }
 
-    // The party's drawer opens in the journal's place, as one drawer at a time is open, never over a question.
-    override fun toggleParty() {
+    override fun toggleParty() = toggle(PlayScreen.Open.Party, shown.value.page?.party?.isNotEmpty() == true)
+
+    override fun toggleJournal() = toggle(PlayScreen.Open.Journal, shown.value.page != null)
+
+    override fun camp() = toggle(PlayScreen.Open.Camp, shown.value.page != null)
+
+    override fun toggleMenu() = toggle(PlayScreen.Open.Menu, opens = true)
+
+    override fun toggleMore() = toggle(PlayScreen.Open.More, shown.value.page != null)
+
+    // Only a rest the camp open offers is taken, so a press meant for the camp before is never given.
+    override fun takeRest(rest: ChoiceGroup.Choice) {
         val screen = shown.value
-        when (screen.open) {
-            PlayScreen.Open.Party -> close()
-            null, PlayScreen.Open.Journal, is PlayScreen.Open.Details ->
-                if (screen.page?.party?.isNotEmpty() == true) shown.update { it.leavingLeads().copy(open = PlayScreen.Open.Party) }
-            PlayScreen.Open.Leaving, PlayScreen.Open.Restarting, is PlayScreen.Open.EndingEarly -> Unit
-        }
+        if (screen.open != PlayScreen.Open.Camp || rest !in screen.page?.rests.orEmpty() || working) return
+        shown.update { it.copy(open = null) }
+        answer(rest.option)
     }
 
-    // The journal opens over the party's drawer in its place, as one drawer at a time is open, never over a question.
-    override fun toggleJournal() {
-        val screen = shown.value
-        when (screen.open) {
-            PlayScreen.Open.Journal -> close()
-            null, PlayScreen.Open.Party, is PlayScreen.Open.Details -> if (screen.page != null) shown.update { it.copy(open = PlayScreen.Open.Journal) }
-            PlayScreen.Open.Leaving, PlayScreen.Open.Restarting, is PlayScreen.Open.EndingEarly -> Unit
+    // Asked of the session itself, so a choice that cannot be taken back is told why. The Menu or More it was pressed
+    // from is put away, so what comes of it is in view; anything else open stays.
+    override fun undo() {
+        val now = session ?: return
+        if (shown.value.asking || working) return
+        leaveTheBarsMenus()
+        work {
+            when (val undone = withContext(worker) { cases.undoAnswer(now) }) {
+                is Undone.Back -> {
+                    val why = withContext(worker) { cases.autosave(undone.session) }.why
+                    show(undone.session, kept = why == null, note = why?.let(PlayScreen.Note::AutosaveFailed) ?: PlayScreen.Note.Undone)
+                }
+                is Undone.Refused -> shown.update { it.copy(refusal = undone.reason.said) }
+            }
         }
     }
 
@@ -139,9 +153,10 @@ class PlayHolder(
     }
 
     // The run saved is the one shown once any answer worked on is, and none once its story has ended; a drawer open
-    // over the page stays open.
+    // over the page stays open, but the More it was pressed from is put away, so "Saved" is in view.
     override fun save() {
         if (session == null || !shown.value.underWay || shown.value.asking) return
+        leaveTheBarsMenus()
         afterAnswer {
             val now = session ?: return@afterAnswer
             if (!shown.value.underWay) return@afterAnswer
@@ -173,15 +188,8 @@ class PlayHolder(
     override fun pick(option: Option.Id) {
         val screen = shown.value
         val creation = screen.page?.making ?: return
-        val open = screen.open
-        val taken = when (open) {
-            null -> true
-            is PlayScreen.Open.Details -> open.choice.option == option
-            PlayScreen.Open.Party, PlayScreen.Open.Journal, PlayScreen.Open.Leaving, PlayScreen.Open.Restarting,
-            is PlayScreen.Open.EndingEarly -> false
-        }
-        if (!taken || option !in creation.answers) return
-        if (open != null) shown.update { it.copy(open = null) }
+        if (!screen.takes(option) || option !in creation.answers) return
+        if (screen.open != null) shown.update { it.copy(open = null) }
         answer(option)
     }
 
@@ -218,7 +226,7 @@ class PlayHolder(
         accompanist?.leave()
     }
 
-    /** Asks whether to leave the adventure for the menu. */
+    /** Asks whether to leave the adventure for the menu, in the place of a drawer or the bar's Menu open over the page. */
     fun leave() {
         shown.update { it.copy(open = PlayScreen.Open.Leaving) }
     }
@@ -250,6 +258,21 @@ class PlayHolder(
     private suspend fun refused(notice: Notice) {
         val cover = cover()
         shown.update { it.copy(run = PlayScreen.Run.Refused(notice), picture = cover) }
+    }
+
+    private fun failed(why: String) {
+        shown.update { screen ->
+            when (screen.run) {
+                PlayScreen.Run.Opening, is PlayScreen.Run.Refused -> {
+                    val words = when (opening) {
+                        is Opening.New -> CANT_OPEN
+                        is Opening.Load -> CANT_LOAD
+                    }
+                    screen.copy(run = PlayScreen.Run.Refused(Notice(words, listOf(why))))
+                }
+                is PlayScreen.Run.Playing -> screen.copy(note = PlayScreen.Note.Failed(why))
+            }
+        }
     }
 
     private suspend fun cover() = adventure.cover?.let { withContext(worker) { cases.readPicture.bitmap(it) } }
@@ -305,13 +328,26 @@ class PlayHolder(
         if (answering) waiting = job else work(job)
     }
 
+    // Work that runs long enough to be seen waiting shows the screen busy; what a use case throws past what it tells is
+    // told, never left to end the game: a run not yet shown as refused to open, a press on a page as failed, to try
+    // again. A cancel still cancels.
     private fun work(job: suspend () -> Unit) {
         if (working) return
         working = true
         viewModelScope.launch {
+            val slow = launch {
+                delay(BUSY_AFTER)
+                shown.update { it.copy(busy = true) }
+            }
             try {
                 job()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (thrown: Exception) {
+                failed(thrown.message ?: thrown.toString())
             } finally {
+                slow.cancel()
+                shown.update { it.copy(busy = false) }
                 working = false
                 waiting?.let { next ->
                     waiting = null
@@ -319,6 +355,19 @@ class PlayHolder(
                 }
             }
         }
+    }
+
+    // One drawer, menu or camp is open at a time, each in the place of another, and none over a question.
+    private fun toggle(drawer: PlayScreen.Open, opens: Boolean) {
+        val screen = shown.value
+        when {
+            screen.open == drawer -> close()
+            opens && !screen.asking -> shown.update { it.leavingLeads().copy(open = drawer) }
+        }
+    }
+
+    private fun leaveTheBarsMenus() {
+        if (shown.value.open == PlayScreen.Open.Menu || shown.value.open == PlayScreen.Open.More) shown.update { it.copy(open = null) }
     }
 
     /** This screen once the journal's leads, if shown, are put away: every clue found so far has been seen. */
@@ -333,3 +382,6 @@ class PlayHolder(
             is Saved.NotKept -> said
         }
 }
+
+/** How long the game works on something before the screen shows it busy: a quicker step shows nothing, so nothing flickers. */
+internal const val BUSY_AFTER = 300L

@@ -24,6 +24,8 @@ val SWING_THE_BLADE = Option.Id("scimitar")
 val DUCK_INTO_THE_DITCH = Option.Id("ditch")
 val RUN_FOR_IT = Option.Id("flee")
 val STAND_FIRM = Option.Id("stand")
+val SHORT_REST = Option.Id("rest:short")
+val LONG_REST = Option.Id("rest:long")
 
 const val THE_ROAD_TITLE = "The Old Road"
 const val THE_AMBUSH_TITLE = "Ambush"
@@ -41,6 +43,10 @@ const val TO_THE_FIGHT = "Attack"
 const val TO_THE_SIDE = "Act"
 const val TURNING_HOME = "Turn back home"
 const val SHORTBOW_DETAIL = "+4 to hit, 1d6 + 2"
+const val A_SHORT_REST = "Short rest (1 hour)"
+const val A_LONG_REST = "Long rest (wait 3 hours, then 8)"
+const val SPEND_HIT_DICE = "Spend Hit Dice to heal"
+const val RESTORE_EVERYTHING = "Restore HP, Hit Dice and spell slots"
 const val THE_BRAND = "The dead horses wear the village's brand."
 const val THE_FEATHERS = "The goblins' arrows are fletched with the village's goose feathers."
 
@@ -61,8 +67,8 @@ val WREN = Sheet(ActorId("wren"), "Wren", null, listOf(Sheet.Row("Hit points", "
 
 /**
  * A place on the old road, as a session standing there shows it: its scene's text ([scene]), what was told coming
- * there ([lines]), its [choices] under their headings and those that end the adventure early ([endsEarly]), where each
- * choice leads ([ways]) and the words of each it refuses ([refusals]); or, once the story is over, how it ended
+ * there ([lines]), its [choices] under their headings and those that end the adventure early ([endsEarly]), the [rests]
+ * offered apart from them, where each choice or rest leads ([ways]) and the words of each it refuses ([refusals]); or, once the story is over, how it ended
  * ([ended]), the ending's title ([ending]) and whether the hero died ([playerDied]). Its painting is [picture], its
  * scene's title [title], the [leads] found by the time it is reached, the [ambience] heard there and the recorded
  * [reading] of its scene, if one was made.
@@ -72,6 +78,7 @@ data class Stop(
     val lines: List<Line>,
     val choices: List<ChoiceGroup> = emptyList(),
     val endsEarly: Set<Option.Id> = emptySet(),
+    val rests: List<ChoiceGroup.Choice> = emptyList(),
     val ways: Map<Option.Id, String> = emptyMap(),
     val refusals: Map<Option.Id, String> = emptyMap(),
     val ended: EndReason? = null,
@@ -90,7 +97,8 @@ private fun told(text: String) = Line(Line.Kind.Event, text)
 
 /**
  * The old road, by name: it starts on the road, painted, where the village's brand is found on the dead horses, and
- * where the hill path leads to a fight and turning home ends the adventure early. The fight, which has no painting of
+ * where the hill path leads to a fight and turning home ends the adventure early; there the party may take a short or
+ * a long rest, each leaving it on the road. The fight, which has no painting of
  * its own, offers two attacks and two things to do; an arrow wins it, the blade gets the hero killed, the ditch comes
  * to a dead end, standing firm sees the friends fall while the hero lives, and running is refused. In the fight the
  * goblins' arrows are found to be fletched with the village's feathers, a lead of its own.
@@ -108,7 +116,8 @@ val THE_ROAD_STOPS: Map<String, Stop> = mapOf(
             ),
         ),
         endsEarly = setOf(TURN_HOME),
-        ways = mapOf(UP_THE_HILL to "fight", TURN_HOME to "home"),
+        rests = listOf(ChoiceGroup.Choice(SHORT_REST, A_SHORT_REST, SPEND_HIT_DICE), ChoiceGroup.Choice(LONG_REST, A_LONG_REST, RESTORE_EVERYTHING)),
+        ways = mapOf(UP_THE_HILL to "fight", TURN_HOME to "home", SHORT_REST to "road", LONG_REST to "road"),
         picture = ROAD_PAINTED,
         title = THE_ROAD_TITLE,
         leads = listOf(Lead(listOf(THE_BRAND_FOUND))),
