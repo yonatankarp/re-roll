@@ -1201,7 +1201,7 @@ scroll in the rest. On a tablet or a phone it is one page with the painting acro
   has a way out too: it asks the same question while the story goes on and is not kept (since U3, before the first
   answer is autosaved), and goes straight to the shelf otherwise, after an answer or an ending. It shows whenever a
   page is shown, after Journal. `PlayRoute` holds the one choice between asking and leaving, which the back handler
-  and the button both call (`PlayRouteTest`, the `menu …` tests and `back once an answer is kept …`). On a desktop or tablet the page's buttons go
+  and the button both call (`PlayRouteTest`'s `menu …` tests, and `SavesNavigationTest`'s `back once an answer is kept …`). On a desktop or tablet the page's buttons go
   under the running head, together and to the right, when the head would otherwise break inside a word, as at 1280 by
   800 with all five.
 - **Text size by keyboard** (decision 8): Ctrl, or ⌘, with `=` or `+`, `-` and `0`, in the frame, so it works on
