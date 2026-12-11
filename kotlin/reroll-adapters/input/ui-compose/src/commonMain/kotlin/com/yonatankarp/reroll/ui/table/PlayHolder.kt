@@ -226,7 +226,7 @@ class PlayHolder(
     }
 
     override fun onCleared() {
-        accompanist?.leave()
+        accompanist?.leave(session)
     }
 
     /**

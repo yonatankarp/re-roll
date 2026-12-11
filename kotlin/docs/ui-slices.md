@@ -1531,6 +1531,9 @@ the run would still be lost while the saves are open over it (`onUnkept` stays t
 when its page leaves the screen), so closing the window there asks as it does from the run. Tests: `SavesFromARunTest`,
 `PlayUnkeptTest`, `FocusTest` (the Menu's order: Close, Load a game, Undo, Restart, Back to the menu). Pictures:
 `saves-from-a-run-desktop`, `saves-from-a-run-phone`, and `bar-menu-desktop`, `bar-menu-phone` changed.
+The run replaced is let go only once the navigation is done with its entry, after the loaded run has begun to sound,
+so the game's one `Accompanist` is told which session is left (`leave(session)`) and ignores the old run's, or the
+loaded run would fall silent until its next answer (`AccompanimentTest`).
 
 Owner's question left open: Back to the menu asks first over a run that is not kept ("Leave this adventure?"), a
 question the old game never put since it autosaved every run from its start, but loading another save over such a run
