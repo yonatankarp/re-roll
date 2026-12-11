@@ -103,6 +103,7 @@ classDiagram
         +sheet: ActorId?
         +tab: PlayScreen.JournalTab
         +underWay: Boolean
+        +unkept: Boolean
         +wares: ShopTab
     }
     class `PlayScreen.JournalTab` {
