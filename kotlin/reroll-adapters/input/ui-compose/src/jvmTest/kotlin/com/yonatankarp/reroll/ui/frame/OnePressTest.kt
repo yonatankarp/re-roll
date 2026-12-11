@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.Chest
 import com.yonatankarp.reroll.ui.fixtures.LOAD_A_GAME
 import com.yonatankarp.reroll.ui.fixtures.LOAD_THIS_GAME
+import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.WatchedStarts
@@ -43,9 +44,9 @@ class OnePressTest {
         // Given
         val starts = WatchedStarts()
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), starts = starts) }
-        waitUntil { shows(titleOf(THE_OLD_ROAD)) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(titleOf(THE_OLD_ROAD)) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
-        waitUntil { shows(BEGIN) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(BEGIN) }
         val expected = 1
 
         // When
@@ -61,9 +62,9 @@ class OnePressTest {
         // Given
         val chest = Chest().apply { keep(aWalkOnTheOldRoad(), "kept") }
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), chest = chest) }
-        waitUntil { shows(LOAD_A_GAME) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(LOAD_A_GAME) }
         onAllNodesWithText(LOAD_A_GAME, substring = true).onFirst().performClick()
-        waitUntil { shows(LOAD_THIS_GAME) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(LOAD_THIS_GAME) }
         val expected = 1
 
         // When

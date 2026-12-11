@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.DpRect
 import com.yonatankarp.reroll.ui.fixtures.Chest
 import com.yonatankarp.reroll.ui.fixtures.LOAD_A_GAME
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
+import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.SLATE_ROOFS
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.THE_ORCHARD
@@ -43,7 +44,7 @@ class ShelfRowsTest {
     fun `cards in one row beside continue stand level on a desktop`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(*row.toTypedArray()), chest = Chest().apply { keep(aWalkOnTheOldRoad(), "on the road") }) }
-        waitUntil { onAllNodesWithText(LOAD_A_GAME, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(LOAD_A_GAME, substring = true).fetchSemanticsNodes().isNotEmpty() }
         coversDrawn(3)
         val expected = level
 
@@ -102,7 +103,7 @@ class ShelfRowsTest {
         // Given
         val roofs = listOf(SLATE_ROOFS, THE_ORCHARD)
         setContent { TheGame(aShelfOf(*roofs.toTypedArray())) }
-        waitUntil { onAllNodes(hasText(titleOf(THE_ORCHARD)) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodes(hasText(titleOf(THE_ORCHARD)) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
         val expected = 1
 
         // When

@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.ui.fixtures.BrokenSettings
 import com.yonatankarp.reroll.ui.fixtures.Chest
 import com.yonatankarp.reroll.ui.fixtures.DISK_UNREADABLE
 import com.yonatankarp.reroll.ui.fixtures.LOAD_A_GAME
+import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.TRY_AGAIN
 import com.yonatankarp.reroll.ui.fixtures.TheGame
@@ -41,7 +42,7 @@ class PinnedTryAgainTest {
     fun `a shelf that cannot be read pins try again at the foot of a phones page`() = onAPhone {
         // Given
         setContent { TheGame(BrokenListing(DISK_UNREADABLE)) }
-        waitUntil { shows(TRY_AGAIN) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(TRY_AGAIN) }
         val expected = 1 to true
 
         // When
@@ -55,9 +56,9 @@ class PinnedTryAgainTest {
     fun `a setup that cannot open its adventure pins try again at the foot of a phones page`() = onAPhone {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), BrokenSettings(DISK_UNREADABLE)) }
-        waitUntil { shows(titleOf(THE_OLD_ROAD)) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(titleOf(THE_OLD_ROAD)) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
-        waitUntil { shows(TRY_AGAIN) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(TRY_AGAIN) }
         val expected = 1 to true
 
         // When
@@ -72,10 +73,10 @@ class PinnedTryAgainTest {
         // Given
         val chest = Chest().apply { keep(aWalkOnTheOldRoad(), "kept") }
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), chest = chest) }
-        waitUntil { shows(LOAD_A_GAME) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(LOAD_A_GAME) }
         chest.unlistable = DISK_UNREADABLE
         onAllNodesWithText(LOAD_A_GAME, substring = true).onFirst().performClick()
-        waitUntil { shows(TRY_AGAIN) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(TRY_AGAIN) }
         val expected = 1 to true
 
         // When

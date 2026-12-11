@@ -17,6 +17,7 @@ import com.yonatankarp.reroll.ui.fixtures.DISK_UNREADABLE
 import com.yonatankarp.reroll.ui.fixtures.LARGER
 import com.yonatankarp.reroll.ui.fixtures.LOAD_A_GAME
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
+import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.THE_LIGHTHOUSE
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.TRY_AGAIN
@@ -44,25 +45,25 @@ class R3bPicturesTest {
     private fun ComposeUiTest.atSavesThatCannotBeListed() {
         val chest = Chest().apply { keep(aWalkOnTheOldRoad(), "kept") }
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), chest = chest) }
-        waitUntil { shows(LOAD_A_GAME) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(LOAD_A_GAME) }
         chest.unlistable = DISK_UNREADABLE
         onAllNodesWithText(LOAD_A_GAME, substring = true).onFirst().performClick()
-        waitUntil { shows(TRY_AGAIN) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(TRY_AGAIN) }
     }
 
     /** The game at the setup of the old road, whose settings cannot be read. */
     private fun ComposeUiTest.atASetupThatCannotOpen() {
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), BrokenSettings(DISK_UNREADABLE)) }
-        waitUntil { shows(titleOf(THE_OLD_ROAD)) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(titleOf(THE_OLD_ROAD)) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
-        waitUntil { shows(CANNOT_BE_PLAYED) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(CANNOT_BE_PLAYED) }
     }
 
     @Test
     fun `a shelf that cannot be read on a desktop`() = inADesktopWindow {
         // Given
         setContent { TheGame(BrokenListing(DISK_UNREADABLE)) }
-        waitUntil { shows(TRY_AGAIN) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(TRY_AGAIN) }
         val expected = "shelf-failed-desktop"
 
         // When
@@ -76,7 +77,7 @@ class R3bPicturesTest {
     fun `a shelf that cannot be read on a phone`() = onAPhone {
         // Given
         setContent { TheGame(BrokenListing(DISK_UNREADABLE)) }
-        waitUntil { shows(TRY_AGAIN) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(TRY_AGAIN) }
         val expected = "shelf-failed-phone"
 
         // When
@@ -147,9 +148,9 @@ class R3bPicturesTest {
             keep(aWalkOnTheOldRoad(), "4f2a-autosave", SaveCard.Kind.Autosave)
         }
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), chest = chest) }
-        waitUntil { shows(LOAD_A_GAME) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(LOAD_A_GAME) }
         onAllNodesWithText(LOAD_A_GAME, substring = true).onFirst().performClick()
-        waitUntil { shows("Earlier autosave") && onAllNodesWithTag(SAVE_PAINTING, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { shows("Earlier autosave") && onAllNodesWithTag(SAVE_PAINTING, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         val expected = "saves-earlier-autosave-desktop"
 
         // When

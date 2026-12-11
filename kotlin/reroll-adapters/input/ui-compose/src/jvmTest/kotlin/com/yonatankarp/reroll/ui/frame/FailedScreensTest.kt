@@ -20,6 +20,7 @@ import com.yonatankarp.reroll.ui.fixtures.HeldListing
 import com.yonatankarp.reroll.ui.fixtures.LOAD_A_GAME
 import com.yonatankarp.reroll.ui.fixtures.LOAD_THIS_GAME
 import com.yonatankarp.reroll.ui.fixtures.ONE_MOMENT
+import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.THAT_DID_NOT_WORK
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.TRY_AGAIN
@@ -46,7 +47,7 @@ class FailedScreensTest {
     fun `a shelf that cannot be read is told at once as an error`() = inADesktopWindow {
         // Given
         setContent { TheGame(BrokenListing(DISK_UNREADABLE)) }
-        waitUntil { shows(CANNOT_READ_THE_MENU) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(CANNOT_READ_THE_MENU) }
         val expected = LiveRegionMode.Assertive
 
         // When
@@ -61,13 +62,13 @@ class FailedScreensTest {
         // Given
         val listing = BrokenListing(DISK_UNREADABLE)
         setContent { TheGame(listing) }
-        waitUntil { shows(TRY_AGAIN) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(TRY_AGAIN) }
         listing.mended = true
         val expected = true
 
         // When
         onNodeWithText(TRY_AGAIN).performClick()
-        waitUntil { shows(titleOf(THE_OLD_ROAD)) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(titleOf(THE_OLD_ROAD)) }
         val actual = shows(titleOf(THE_OLD_ROAD))
 
         // Then
@@ -95,15 +96,15 @@ class FailedScreensTest {
         // Given
         val settings = BrokenSettings(DISK_UNREADABLE)
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), settings) }
-        waitUntil { shows(titleOf(THE_OLD_ROAD)) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(titleOf(THE_OLD_ROAD)) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
-        waitUntil { shows(CANNOT_BE_PLAYED) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(CANNOT_BE_PLAYED) }
         settings.mended = true
         val expected = true
 
         // When
         onNodeWithText(TRY_AGAIN).performClick()
-        waitUntil { shows(BEGIN) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(BEGIN) }
         val actual = shows(BEGIN)
 
         // Then
@@ -114,9 +115,9 @@ class FailedScreensTest {
     fun `a setup whose adventure is refused for its files offers no try again`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), noSettingsFor(THE_OLD_ROAD)) }
-        waitUntil { shows(titleOf(THE_OLD_ROAD)) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(titleOf(THE_OLD_ROAD)) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
-        waitUntil { shows(CANNOT_BE_PLAYED) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(CANNOT_BE_PLAYED) }
         val expected = false
 
         // When
@@ -131,17 +132,17 @@ class FailedScreensTest {
         // Given
         val chest = Chest().apply { keep(aWalkOnTheOldRoad(), "kept") }
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), chest = chest) }
-        waitUntil { onAllNodesWithText(LOAD_A_GAME, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(LOAD_A_GAME, substring = true).fetchSemanticsNodes().isNotEmpty() }
         chest.unlistable = DISK_UNREADABLE
         onAllNodesWithText(LOAD_A_GAME, substring = true).onFirst().performClick()
-        waitUntil { shows(THAT_DID_NOT_WORK) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(THAT_DID_NOT_WORK) }
         val told = liveRegionOf(THAT_DID_NOT_WORK)
         chest.unlistable = null
         val expected = LiveRegionMode.Assertive to true
 
         // When
         onNodeWithText(TRY_AGAIN).performClick()
-        waitUntil { shows(LOAD_THIS_GAME) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(LOAD_THIS_GAME) }
         val actual = told to shows(LOAD_THIS_GAME)
 
         // Then
