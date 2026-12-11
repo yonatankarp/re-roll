@@ -1,27 +1,20 @@
 package com.yonatankarp.reroll.tools.architecture
 
 /**
- * Which modules each module's main code depends on, as its build file writes it, and which of those edges are refused.
+ * Which modules each module's main code depends on, and which of those edges are refused.
  *
- * [buildFiles] are the texts of each module's `build.gradle.kts`, by module (`reroll-domain/kernel`), each read as a
- * [BuildFile].
+ * [edges] are each module's project dependencies of main code, by module (`reroll-domain/kernel`), as Gradle's own
+ * model holds them: the architecture module's `moduleEdges` task writes them, and [moduleEdges] reads what it wrote.
  *
- * [violations] lists each rule the edges break, all of them at once: a project named in a form the [BuildFile] does
- * not read, so no edge is passed over unseen, an edge out of its module's layer to a layer
+ * [violations] lists each rule the edges break, all of them at once: an edge out of its module's layer to a layer
  * further out (see [INWARD]), a rule system's edge to any module but the [KERNEL], a driving adapter's edge to any
  * module but the application's ports, the [KERNEL] and third-party code, an edge to the [USE_CASES] or the [SAVE_JSON]
  * from any module but a composition root (a module under `reroll-app/`), and an edge to the [HARNESS] or a test rule
  * system (a module under `reroll-fixtures/`) from what ships, every module but those.
  */
-class ModuleGraph(buildFiles: Map<String, String>) {
-    private val read = buildFiles.mapValues { (_, text) -> BuildFile(text) }.toSortedMap()
-
-    val edges: Map<String, Set<String>> = read.mapValues { (_, file) -> file.mainDependencies }
-
-    /** Each rule the build files break, with the edges that break it; none when they keep every rule. */
+class ModuleGraph(val edges: Map<String, Set<String>>) {
+    /** Each rule the edges break, with the edges that break it; none when they keep every rule. */
     val violations: List<String> = listOf(
-        "A build file names a project in a form this check cannot read; write configuration(project(\":path\")): " to
-            read.flatMap { (module, file) -> file.unread.map { "$module: $it" } },
         "A module depends on a layer further out than its own: " to edges { from, to ->
             to.layer() !in INWARD[from.layer()].orEmpty()
         },
@@ -41,7 +34,15 @@ class ModuleGraph(buildFiles: Map<String, String>) {
 
     /** Each edge [refused] refuses, as `from -> to`. */
     private fun edges(refused: (from: String, to: String) -> Boolean): List<String> =
-        edges.flatMap { (from, targets) -> targets.filter { refused(from, it) }.map { "$from -> $it" } }
+        edges.flatMap { (from, targets) -> targets.filter { refused(from, it) }.map { "$from -> $it" } }.sorted()
+}
+
+/**
+ * The edges in the `moduleEdges` task's [text]: a line for each module, `module=dependency,dependency`, the list empty
+ * when it depends on none.
+ */
+fun moduleEdges(text: String): Map<String, Set<String>> = text.lines().filter { it.isNotBlank() }.associate { line ->
+    line.substringBefore('=') to line.substringAfter('=').split(',').filter { it.isNotEmpty() }.toSet()
 }
 
 private const val PORTS = "reroll-application/port"

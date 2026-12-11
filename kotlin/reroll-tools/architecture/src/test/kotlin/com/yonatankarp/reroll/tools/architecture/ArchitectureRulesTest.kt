@@ -11,10 +11,11 @@ class ArchitectureRulesTest {
         // Given
         val root = File(System.getProperty("architecture.root"))
         val modules = System.getProperty("architecture.modules").split(",")
+        val edges = File(System.getProperty("architecture.edges"))
         val expected = emptyList<String>()
 
         // When
-        val actual = violations(root, modules)
+        val actual = violations(root, modules, edges)
 
         // Then
         assertEquals(expected, actual, "An architecture violation: kotlin/CLAUDE.md's rules say which way each must point")
