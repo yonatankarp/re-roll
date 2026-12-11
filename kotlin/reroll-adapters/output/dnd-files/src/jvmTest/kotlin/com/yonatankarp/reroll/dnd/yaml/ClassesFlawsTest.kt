@@ -13,7 +13,7 @@ class ClassesFlawsTest {
     @Test
     fun `a class with no levels is told it needs one`() {
         // Given
-        val expected = listOf("0.levels: Too small: expected array to have >=1 items")
+        val expected = listOf("0.levels: must list at least 1 item")
 
         // When
         val actual = toldOf(file, aClass("levels: []"))
@@ -25,7 +25,7 @@ class ClassesFlawsTest {
     @Test
     fun `a hit die the rules do not roll for hit points is refused`() {
         // Given
-        val expected = listOf("0.hitDie: Invalid option: expected one of \"d6\"|\"d8\"|\"d10\"|\"d12\"")
+        val expected = listOf("0.hitDie: must be one of \"d6\", \"d8\", \"d10\", \"d12\"")
 
         // When
         val actual = toldOf(file, aClass("levels: [{ level: 1 }]", hitDie = "d20"))
@@ -38,8 +38,8 @@ class ClassesFlawsTest {
     fun `a level past the twentieth and one before the first are refused`() {
         // Given
         val expected = listOf(
-            "0.levels.0.level: Too small: expected number to be >=1",
-            "0.levels.1.level: Too big: expected number to be <=20",
+            "0.levels.0.level: must be at least 1",
+            "0.levels.1.level: must be at most 20",
         )
 
         // When
@@ -52,7 +52,7 @@ class ClassesFlawsTest {
     @Test
     fun `slots for more than nine spell levels are refused`() {
         // Given
-        val expected = listOf("0.levels.0.slots: Invalid input")
+        val expected = listOf("0.levels.0.slots: not written in any way allowed here")
 
         // When
         val actual = toldOf(file, aClass("levels: [{ level: 1, slots: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1] }]"))
@@ -65,8 +65,8 @@ class ClassesFlawsTest {
     fun `a scaling number under no scaling key or that is not whole is refused`() {
         // Given
         val expected = listOf(
-            "0.levels.0.scaling.2x: Invalid key in record",
-            "0.levels.0.scaling.rages: Invalid input: expected int, received number",
+            "0.levels.0.scaling.2x: not a key allowed here",
+            "0.levels.0.scaling.rages: must be a whole number",
         )
 
         // When
@@ -79,7 +79,7 @@ class ClassesFlawsTest {
     @Test
     fun `scaling numbers that are no map are refused`() {
         // Given
-        val expected = listOf("0.levels.0.scaling: Invalid input: expected record, received array")
+        val expected = listOf("0.levels.0.scaling: expected a map, found a list")
 
         // When
         val actual = toldOf(file, aClass("levels: [{ level: 1, scaling: [] }]"))
@@ -92,8 +92,8 @@ class ClassesFlawsTest {
     fun `a choice of no kind the content knows is refused`() {
         // Given
         val expected = listOf(
-            "0.levels.0.choices.0.kind: Invalid discriminator value. Expected 'skills' | 'weaponMastery' | 'subclass' | 'feat' | " +
-                "'weapons' | 'tools' | 'spells' | 'spellAbility' | 'option' | 'variant'",
+            "0.levels.0.choices.0.kind: kind must be one of \"skills\", \"weaponMastery\", \"subclass\", \"feat\", " +
+                "\"weapons\", \"tools\", \"spells\", \"spellAbility\", \"option\", \"variant\"",
         )
 
         // When
@@ -106,7 +106,7 @@ class ClassesFlawsTest {
     @Test
     fun `armour training of no kind of armour or shields is refused`() {
         // Given
-        val expected = listOf("0.armor.1: Invalid option: expected one of \"light\"|\"medium\"|\"heavy\"|\"shield\"")
+        val expected = listOf("0.armor.1: must be one of \"light\", \"medium\", \"heavy\", \"shield\"")
 
         // When
         val actual = toldOf(file, aClass("levels: [{ level: 1 }]").replace("armor: []", "armor: [light, robes]"))

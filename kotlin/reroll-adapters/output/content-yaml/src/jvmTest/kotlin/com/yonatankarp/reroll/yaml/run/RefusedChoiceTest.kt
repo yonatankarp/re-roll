@@ -34,10 +34,10 @@ class RefusedChoiceTest {
     }
 
     private val brokenIsTold = listOf(
-        "version: Invalid input: expected string, received undefined",
-        "sdk: Invalid input: expected string, received undefined",
-        "distribution: Invalid option: expected one of \"shipped\"|\"private\"",
-        "system: Invalid input: expected string, received undefined",
+        "version: missing, expected text",
+        "sdk: missing, expected text",
+        "distribution: must be one of \"shipped\", \"private\"",
+        "system: missing, expected text",
     ).map { Issue("broken", "main/rules/broken/plugin.yaml", it) }
 
     @Test
@@ -53,7 +53,7 @@ class RefusedChoiceTest {
             Issue(
                 "zeta",
                 "extra/rules/zeta/plugin.yaml",
-                "kind: Invalid discriminator value. Expected 'rules' | 'adventure' | 'world'",
+                "kind: kind must be one of \"rules\", \"adventure\", \"world\"",
             ),
             told("zeta", "needs SDK ^2, found 1.0.0"),
         )
@@ -127,10 +127,10 @@ class RefusedChoiceTest {
         // Given
         val storage = aStorage { file("main/adventures/tale/plugin.yaml", "id: tale\nkind: adventure\n") }
         val expected = listOf(
-            "version: Invalid input: expected string, received undefined",
-            "sdk: Invalid input: expected string, received undefined",
-            "distribution: Invalid option: expected one of \"shipped\"|\"private\"",
-            "system: Invalid input: expected string, received undefined",
+            "version: missing, expected text",
+            "sdk: missing, expected text",
+            "distribution: must be one of \"shipped\", \"private\"",
+            "system: missing, expected text",
         ).map { Issue("tale", "main/adventures/tale/plugin.yaml", it) }
 
         // When

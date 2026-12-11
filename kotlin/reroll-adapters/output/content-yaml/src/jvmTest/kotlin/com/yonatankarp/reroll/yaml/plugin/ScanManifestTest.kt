@@ -3,7 +3,7 @@ package com.yonatankarp.reroll.yaml.plugin
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-private const val NOTHING_READ = "Invalid input: expected object, received undefined"
+private const val NOTHING_READ = "missing, expected a map"
 
 // Each plugin's manifest is read, and must be one YAML document, a manifest, of its folder's name and its kind
 // folder's kind. A manifest is read through a symlink only to a file inside the storage.
@@ -46,20 +46,20 @@ class ScanManifestTest {
             toldOf("a-folder", NOTHING_READ),
             toldOf("a-world", "kind \"world\" does not belong in rules/"),
             toldOf("an-adventure", "kind \"adventure\" does not belong in rules/"),
-            toldOf("empty-file", "Invalid input: expected object, received null"),
+            toldOf("empty-file", "expected a map, found null"),
             toldOf("key-twice", "cannot read"),
             toldOf("key-twice", NOTHING_READ),
             toldOf("linked-in", "manifest id \"good\" must match its folder name"),
             toldOf("linked-out", "cannot read"),
             toldOf("linked-out", NOTHING_READ),
-            toldOf("malformed", "version: Invalid input: expected string, received number"),
-            toldOf("malformed", "Unrecognized key: \"extra\""),
+            toldOf("malformed", "version: expected text, found a number"),
+            toldOf("malformed", "unknown key \"extra\""),
             toldOf("two-documents", "cannot read"),
             toldOf("two-documents", NOTHING_READ),
             toldOf("unclosed", "cannot read"),
             toldOf("unclosed", NOTHING_READ),
             toldOf("world-id", "manifest id \"elsewhere\" must match its folder name"),
-            toldOf("world-system", "Unrecognized key: \"system\""),
+            toldOf("world-system", "unknown key \"system\""),
             toldOf("wrong-id", "manifest id \"other\" must match its folder name"),
             toldOf("a-rules", folder = "adventures", message = "kind \"rules\" does not belong in adventures/"),
         )

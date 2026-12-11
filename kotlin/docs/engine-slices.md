@@ -11796,3 +11796,57 @@ No command: the old recorder and its headless driver sent option ids only (`blac
 - Proved on the old dice: u8a replayed through the camp (`DiceRolledOnDndTest`) and s10f through both rests
   (`RestedOnDndTest`), every die as recorded; u8b ends at the review of the hero sheet, which draws no die, so it has
   no camp to replay. No name draws a die of its own (`PartyCompanionsTest`).
+
+## 56. Plugin authors' words, in detail
+
+The audit of 2026-12-10 (06-F1) found that a plugin's author was told of a value of their files that does not read in
+the old game's schema library's words: "received undefined", "[object Object]", "Invalid discriminator value",
+"expected record", "expected int". Those words come from the language the old game was written in, not from YAML, and
+mean nothing to someone writing an adventure. Every reader of a plugin's files says what is wrong through
+content-yaml's `Problem` and `Shape` (d6's and D&D's readers name no words of their own), so the words are changed
+there once, and in `Twin`'s naming of an entry whose id is not text.
+
+### Deliberate differences from the old engine
+
+What an author is told is still `<plugin> <file>: <place>: <what is wrong>` (`Issue` and `Flaw`, unchanged); only the
+last part's words change.
+
+| Problem | Old words | Words now |
+|---|---|---|
+| `WrongShape(expected, received)` | `Invalid input: expected string, received number` | `expected text, found a number` |
+| the same with the key not written | `Invalid input: expected object, received undefined` | `missing, expected a map` |
+| `Missing` | `Invalid input: expected nonoptional, received undefined` | `missing, expected a value` |
+| `NotRecord(received)` | `Invalid input: expected record, received array` | `expected a map, found a list` |
+| `NotWhole` | `Invalid input: expected int, received number` | `must be a whole number` |
+| `AboveWhole`, `BelowWhole` | `Too big: expected int to be <=2147483647` | `must be at most 2147483647`, `must be at least -2147483648` |
+| `TooSmall`, `TooBig`, `NotPositive` | `Too small: expected number to be >=1`, `… >0` | `must be at least 1`, `must be at most 5`, `must be more than 0` |
+| `TooShort`, `TooFew` | `Too small: expected string to have >=1 characters`, `… array to have >=2 items` | `must be at least 1 character long`, `must list at least 2 items` |
+| `NotPluginId` | `Invalid string: must match pattern /^[a-z0-9][a-z0-9.-]*$/` | `must be lowercase letters, digits, dots and dashes, starting with a letter or digit` |
+| `NotOneOf` | `Invalid option: expected one of "low"\|"high"` | `must be one of "low", "high"`; one option: `must be "true"` |
+| `NoSuchKind` | `Invalid discriminator value. Expected 'a' \| 'b'` | `kind must be one of "a", "b"` |
+| `InvalidInput` | `Invalid input` | `not written in any way allowed here` |
+| `InvalidKey` | `Invalid key in record` | `not a key allowed here` |
+| `UnknownKeys` | `Unrecognized keys: "a", "b"` | `unknown keys "a", "b"` |
+
+A shape is told in YAML's words (`Shape.word`): text, a number, `.nan`, `.inf`, `-.inf`, true or false, null, a list,
+a map, and nothing for a key not written, which `WrongShape` and `NotRecord` tell as "missing". The other problems'
+words (`must not be blank`, `must look like plugin:kind/name` and the rest) were already plain and are kept.
+
+An entry that plays as another and whose id is not text is named in words in what it is told: "an entry with no id",
+"an entry whose id is empty", "an entry whose id is a map", "an entry whose id is a list"; a number and true or false
+as they read. The old game wrote undefined, null, [object Object], or a list's items joined by commas. The kind such
+an entry plays as is read from its id only where the id is text; one that is not text has no kind, so it is told it
+plays as a different kind. That was already so for every such id but a list whose items, joined by commas, read as an
+id of the right kind, which the old game read and refused at the id (`[a:foe/k]`). Kept as it was: with no slash, the
+kind still runs to the id's last character and leaves it out (`a:foe` is told it plays as a different kind).
+
+Registered in `differences.json` as `plugin-author-words` (`notWithShippedContent`), and its two quotes of the old
+"Too big" words (`story-number-bounds`, `d6-number-bounds`) changed to these.
+
+### Tests
+
+- Every test that pinned the old words expects these (content-yaml, dnd-files and system-d6-files), each the full
+  message an author is told of a broken file.
+- d6's `PlaysAsTest`: the ids not text named in words, and a list holding an id of the kind it plays as told it plays
+  as a different kind (+1). Both fail with the old naming.
+- Every problem and every shape word is pinned by at least one scenario of a broken file, so none needed a new test.

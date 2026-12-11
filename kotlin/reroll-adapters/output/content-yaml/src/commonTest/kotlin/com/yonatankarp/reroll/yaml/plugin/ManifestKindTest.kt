@@ -3,7 +3,7 @@ package com.yonatankarp.reroll.yaml.plugin
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-private const val NO_SUCH_KIND = "kind: Invalid discriminator value. Expected 'rules' | 'adventure' | 'world'"
+private const val NO_SUCH_KIND = "kind: kind must be one of \"rules\", \"adventure\", \"world\""
 
 private val A_WORLD = tomeWith("kind", "kind: world").replace("system: d6@^1\n", "")
 
@@ -47,9 +47,9 @@ class ManifestKindTest {
     fun `a world names no rule system`() {
         // Given
         val expected = mapOf(
-            tomeWith("kind", "kind: world") to listOf("Unrecognized key: \"system\""),
+            tomeWith("kind", "kind: world") to listOf("unknown key \"system\""),
             A_WORLD.replace("distribution", "precedence: [tome]\ndistribution") to
-                listOf("Unrecognized key: \"precedence\""),
+                listOf("unknown key \"precedence\""),
             A_WORLD.replace("1.0.0", "x") to listOf("version: must be x.y.z"),
         )
 

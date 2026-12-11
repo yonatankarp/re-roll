@@ -109,7 +109,7 @@
     },
     {
       "id": "story-number-bounds",
-      "what": "A whole number in an adventure's story files past what an Int holds (-2147483648 to 2147483647) is refused, told \"Too big: expected int to be <=2147483647\" (or the least) at its place; the old game takes any whole number up to 9007199254740991 and tells one past that its own bound. A save holding such a number where the story counts (a clock, a visit, a resource, an NPC's attitude) or where a die was rolled (its value, or the number it was rolled below), or a state of the dice past what an Int holds, is refused as malformed at it, where the old game loads one from -9007199254740991 to 9007199254740991.",
+      "what": "A whole number in an adventure's story files past what an Int holds (-2147483648 to 2147483647) is refused, told \"must be at most 2147483647\" (or \"must be at least -2147483648\") at its place; the old game takes any whole number up to 9007199254740991 and tells one past that its own bound. A save holding such a number where the story counts (a clock, a visit, a resource, an NPC's attitude) or where a die was rolled (its value, or the number it was rolled below), or a state of the dice past what an Int holds, is refused as malformed at it, where the old game loads one from -9007199254740991 to 9007199254740991.",
       "visible": "notWithShippedContent",
       "tolerate": "Nothing: no adventure under plugins/ or kotlin/testing/d6 writes such a number. A book adventure with one is refused at load, a finding, not a screen.",
       "plan": "engine-slices.md#33-slice-26a-in-detail (Deliberate differences from the old engine); engine-slices.md#slice-30-validator-round (attitudes, rolls and the dice's state)"
@@ -123,7 +123,7 @@
     },
     {
       "id": "d6-number-bounds",
-      "what": "A whole number d6 reads (a foe's menace, the amount of d6:gainLuck, the atLeast of d6:hasLuck) is one an Int holds: one past 2147483647 that d6's own bounds take is refused, \"Too big: expected int to be <=2147483647\", where the old game takes any up to 9007199254740991; and one that d6's own bound refuses is told only that bound, where the old game, past 9007199254740991 (or below its negative), also tells its own. Luck a run holds is counted past an Int, so luck gained past 2147483647 still meets an atLeast as it does in the old game. A save holds luck up to 9007199254740991 from 0, as the old game's does, and refuses it past that as malformed where the old says the system state is invalid; luck gained past 9223372036854775807 in play wraps, where the old game's loses its last digits. A save whose first state holds the player's luck as true, false, null or -9007199254740992 is refused as malformed at it; the old game loads one only because the luckChanged event after it writes the luck over before anything reads it.",
+      "what": "A whole number d6 reads (a foe's menace, the amount of d6:gainLuck, the atLeast of d6:hasLuck) is one an Int holds: one past 2147483647 that d6's own bounds take is refused, \"must be at most 2147483647\", where the old game takes any up to 9007199254740991; and one that d6's own bound refuses is told only that bound, where the old game, past 9007199254740991 (or below its negative), also tells its own. Luck a run holds is counted past an Int, so luck gained past 2147483647 still meets an atLeast as it does in the old game. A save holds luck up to 9007199254740991 from 0, as the old game's does, and refuses it past that as malformed where the old says the system state is invalid; luck gained past 9223372036854775807 in play wraps, where the old game's loses its last digits. A save whose first state holds the player's luck as true, false, null or -9007199254740992 is refused as malformed at it; the old game loads one only because the luckChanged event after it writes the luck over before anything reads it.",
       "visible": "notWithShippedContent",
       "tolerate": "Nothing: no d6 pack under kotlin/testing/d6 writes such a number.",
       "plan": "engine-slices.md#36-slice-27-in-detail (Deliberate differences from the old engine); engine-slices.md#slice-30-validator-round (luck that is no number)"
@@ -162,6 +162,13 @@
       "visible": "no",
       "tolerate": "Nothing: the contract names a save only by its name, and no case saves under two names that would share an old file.",
       "plan": "engine-slices.md#37-slice-28-in-detail (Deliberate differences from the old engine)"
+    },
+    {
+      "id": "plugin-author-words",
+      "what": "What a plugin's author is told of a value of a plugin's files that does not read is said in plain YAML words: \"expected text, found a number\", \"missing, expected a map\", \"must be at most 5\", \"must be one of \\\"low\\\", \\\"high\\\"\", \"kind must be one of …\", \"unknown key \\\"x\\\"\", \"not written in any way allowed here\" and the like, where the old game tells its schema library's words (\"Invalid input: expected string, received number\", \"received undefined\", \"Too big: expected number to be <=5\", \"Invalid discriminator value\", \"Unrecognized key\", \"Invalid input\"). An entry that plays as another and whose id is not text is named in words (\"an entry whose id is a map\"), where the old game writes undefined, [object Object] or a list's items joined by commas, and such an entry is told it plays as a different kind even when its id is a list whose one item is an id of that kind, which the old game reads and refuses at the id.",
+      "visible": "notWithShippedContent",
+      "tolerate": "Nothing: no shipped pack and no case holds a file that does not read; a book adventure with one is refused at load, a finding, not a screen.",
+      "plan": "engine-slices.md#56-plugin-authors-words-in-detail"
     }
   ]
 }

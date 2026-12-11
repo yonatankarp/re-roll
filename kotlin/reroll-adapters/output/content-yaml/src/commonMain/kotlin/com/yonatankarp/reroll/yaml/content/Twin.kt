@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.selection.Selection
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.plugin.mapping
+import com.yonatankarp.reroll.yaml.plugin.text
 
 /**
  * An item of a content file that plays as another entry, the one whose id is [playsAs]: it is read only once every
@@ -59,7 +60,8 @@ internal fun <T : ContentEntry> twinsRead(
             target == null -> listOf(Told.PlaysAsUnknown(twin.plugin, twin.file, entry, twin.playsAs))
             target.entry.id.plugin !in reach.getValue(twin.plugin) ->
                 listOf(Told.PlaysAsUnrequired(twin.plugin, twin.file, entry, target.entry.id))
-            target.entry.id.kind != kindOf(entry) -> listOf(Told.PlaysAsAnotherKind(twin.plugin, twin.file, entry))
+            target.entry.id.kind != twin.written["id"]?.text()?.let(::kindOf) ->
+                listOf(Told.PlaysAsAnotherKind(twin.plugin, twin.file, entry))
             else -> {
                 val filled = target.written.mapping()?.entries.orEmpty().filter { (key) -> key !in OWN }.toMap(LinkedHashMap())
                 filled += twin.written.entries
@@ -87,25 +89,20 @@ internal fun <T : ContentEntry> twinsRead(
     return read
 }
 
-// An id as an author reads it in what they are told: missing, it is undefined; a whole number has no point; a map is
-// an object, and a list its items, each as it reads, joined by commas.
+// An entry's id as its author reads it in what they are told: text as written, a number or true or false as it
+// reads, and any other value said in words.
 private fun writtenAs(id: Yaml?): String = when (id) {
-    null -> "undefined"
+    null -> "an entry with no id"
     is Yaml.Text -> id.text
     is Yaml.Number -> if (id.value.isFinite() && id.value % 1.0 == 0.0) "${id.value.toLong()}" else "${id.value}"
     is Yaml.TrueOrFalse -> "${id.value}"
-    Yaml.Nothing -> "null"
-    is Yaml.Mapping -> "[object Object]"
-    is Yaml.Sequence -> id.items.joinToString(",") { item ->
-        when (item) {
-            Yaml.Nothing -> ""
-            is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, is Yaml.Mapping, is Yaml.Sequence -> writtenAs(item)
-        }
-    }
+    Yaml.Nothing -> "an entry whose id is empty"
+    is Yaml.Mapping -> "an entry whose id is a map"
+    is Yaml.Sequence -> "an entry whose id is a list"
 }
 
-// The kind an id is written with: what lies between its first colon and its first slash or, with no slash, its last
-// character, which is left out.
+// The kind an id written as text is written with: what lies between its first colon and its first slash or, with no
+// slash, its last character, which is left out. An id that is not text has no kind.
 private fun kindOf(id: String): String {
     val start = id.indexOf(':') + 1
     val end = id.indexOf('/').takeIf { it >= 0 } ?: (id.length - 1)

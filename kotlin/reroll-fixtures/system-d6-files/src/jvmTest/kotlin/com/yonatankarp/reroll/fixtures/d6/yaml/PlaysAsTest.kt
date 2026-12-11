@@ -147,7 +147,7 @@ class PlaysAsTest {
             "{ id: 'a:foe/k', menace: 9, playsAs: 'a:foe/j' }",
             "{ id: 'a:foe/m', menace: 0, playsAs: 'a:foe/x' }",
         )
-        val expected = inAdventure(FOES, "2.menace: Too big: expected number to be <=6", "3.menace: Too small: expected number to be >=1")
+        val expected = inAdventure(FOES, "2.menace: must be at most 6", "3.menace: must be at least 1")
 
         // When
         val actual = storage.told()
@@ -174,15 +174,15 @@ class PlaysAsTest {
         )
         val expected = inAdventure(
             FOES,
-            "5.name: Invalid input: expected string, received undefined",
-            "5.menace: Invalid input: expected number, received undefined",
+            "5.name: missing, expected text",
+            "5.menace: missing, expected a number",
         ) + inAdventure(
             "foes/g.yaml",
-            "0.name: Invalid input: expected string, received undefined",
-            "0.menace: Invalid input: expected number, received undefined",
+            "0.name: missing, expected text",
+            "0.menace: missing, expected a number",
         ) + inAdventure(
             FOES,
-            "3.menace: Too small: expected number to be >=1",
+            "3.menace: must be at least 1",
             "a:foe/p3: plays as a different kind",
             "a:foe/p0: plays as unknown entry \"a:foe/none\"",
             "a:foe/p1: plays as unknown entry \"a:foe/p2\"",
@@ -201,12 +201,27 @@ class PlaysAsTest {
         val ids = listOf("", "id: 3, ", "id: 1.5, ", "id: true, ", "id: ~, ", "id: { a: 1 }, ", "id: [a, ~, 2], ", "id: 'a:foe', ", "id: 'a:fo/', ")
         val expected = inAdventure(
             FOES,
-            *listOf("undefined", "3", "1.5", "true", "null", "[object Object]", "a,,2", "a:foe", "a:fo/")
-                .map { "$it: plays as a different kind" }.toTypedArray(),
+            *listOf(
+                "an entry with no id", "3", "1.5", "true", "an entry whose id is empty", "an entry whose id is a map",
+                "an entry whose id is a list", "a:foe", "a:fo/",
+            ).map { "$it: plays as a different kind" }.toTypedArray(),
         )
 
         // When
         val actual = anAdventureOfTwins(*ids.map { "{ ${it}playsAs: 'a:foe/x' }" }.toTypedArray()).told()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an entry whose id is a list holding an id of the kind it plays as has no kind`() {
+        // Given
+        val storage = anAdventureOfTwins("{ id: ['a:foe/k'], name: K, menace: 1, playsAs: 'a:foe/x' }")
+        val expected = inAdventure(FOES, "an entry whose id is a list: plays as a different kind")
+
+        // When
+        val actual = storage.told()
 
         // Then
         assertEquals(expected, actual)
@@ -231,7 +246,7 @@ class PlaysAsTest {
         val expected = listOf(
             inAdventure(FOES, "id \"b:foe/k\" must start with \"a:foe/\""),
             inAdventure(FOES, "duplicate id \"a:foe/x\"", "duplicate id \"a:foe/k\""),
-            inAdventure(TRICKS, "1: Unrecognized keys: \"menace\", \"trick\"", "a:trick/u: plays as a different kind"),
+            inAdventure(TRICKS, "1: unknown keys \"menace\", \"trick\"", "a:trick/u: plays as a different kind"),
         )
 
         // When

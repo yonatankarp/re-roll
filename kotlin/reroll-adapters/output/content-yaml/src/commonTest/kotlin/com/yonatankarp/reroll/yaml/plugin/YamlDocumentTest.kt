@@ -57,7 +57,7 @@ class YamlDocumentTest {
     @Test
     fun `a key is kept as written`() {
         // Given
-        val expected = listOf("Unrecognized keys: \"1.0\", \"true\", \"~\"")
+        val expected = listOf("unknown keys \"1.0\", \"true\", \"~\"")
 
         // When
         val actual = flawsOf(TOME + "1.0: x\ntrue: y\n~: z\n")
