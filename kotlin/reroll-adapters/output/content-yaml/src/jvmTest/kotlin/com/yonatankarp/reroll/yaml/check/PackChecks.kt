@@ -1,0 +1,57 @@
+package com.yonatankarp.reroll.yaml.check
+
+import com.yonatankarp.reroll.fixtures.d6.D6System
+import com.yonatankarp.reroll.kernel.content.Issue
+import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.yaml.adventure.D6Entries
+import com.yonatankarp.reroll.yaml.adventure.D6Story
+import com.yonatankarp.reroll.yaml.plugin.Storage
+import com.yonatankarp.reroll.yaml.plugin.Yaml
+import com.yonatankarp.reroll.yaml.run.D6Adventure
+import com.yonatankarp.reroll.yaml.run.D6Read
+import com.yonatankarp.reroll.yaml.run.manifest
+import com.yonatankarp.reroll.yaml.run.story
+
+/** The tale, an adventure in main/ whose story starts at its one scene, `start`. */
+internal const val TALE = "main/adventures/tale"
+
+/**
+ * The plugins under [roots] of this storage checked for d6: each adventure refused for what [bound] finds, the
+ * folders [unplayed] left out, and each entry handed to [lint].
+ */
+internal fun Storage.checked(
+    vararg roots: String = arrayOf("main"),
+    bound: (PluginId, D6Adventure, D6Read) -> List<Issue> = { _, _, _ -> emptyList() },
+    unplayed: Set<String> = emptySet(),
+    lint: (Yaml) -> List<String> = { emptyList() },
+): PackReport = checkPack(folder, roots.toList(), D6System.definition, D6Entries(), D6Story(), bound, unplayed, lint)
+
+/** The issues of what checking this storage found, in the order found. */
+internal fun Storage.issues(): List<Issue> = checked().findings.map { it.issue }
+
+/** The tale, shipped or [private], with its one foe, `tale:foe/x`. */
+internal fun Storage.tale(private: Boolean = false, scenes: String = "- { id: start, text: S }\n") {
+    if (private) {
+        file(
+            "$TALE/plugin.yaml",
+            "id: tale\nkind: adventure\nversion: 1.0.0\nsdk: ^1\nsystem: d6@^1\ndistribution: private\n",
+        )
+    } else {
+        manifest(TALE)
+    }
+    story(TALE)
+    file("$TALE/scenes.yaml", scenes)
+    file("$TALE/foes/a.yaml", "- { id: tale:foe/x }\n")
+}
+
+/** A credit of the [file] in the tale's `assets/`, under a licence that lets it ship. */
+internal fun credit(file: String) =
+    """{ "file": "$file", "title": "T", "author": "A", "source": "https://example.org/x", "licence": "CC0-1.0" }"""
+
+/** The tale's credits, of each of [files]. */
+internal fun Storage.credits(vararg files: String) {
+    file("$TALE/assets/credits.json", files.joinToString(", ", "[", "]") { credit(it) })
+}
+
+/** An issue of the tale's [file], as the check tells it. */
+internal fun ofTale(file: String, message: String) = Issue("tale", "$TALE/$file", message)

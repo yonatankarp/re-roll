@@ -10,6 +10,7 @@ classDiagram
         +adventures: List#lt;PluginId#gt;
         +findings: List#lt;Catalog.Finding#gt;
         +installed: List#lt;PluginManifest#gt;
+        ~keeping(kept: Function2#lt;Catalog.Plugin, String, Boolean#gt;) Catalog
         ~plugin(id: PluginId) Catalog.Plugin?
         ~plugins: List#lt;Catalog.Plugin#gt;
     }
