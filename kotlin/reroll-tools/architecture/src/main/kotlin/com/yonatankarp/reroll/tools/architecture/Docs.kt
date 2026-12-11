@@ -17,10 +17,7 @@ const val REGENERATE = "./gradlew :reroll-tools:architecture:generate"
  * architecture document with its regions rewritten.
  */
 fun generate(root: File, modules: List<String>, settings: Settings): Map<String, String> {
-    val graph = PackageGraph(
-        modules.associateWith { mainSources(root.resolve(it)) { set -> set != DESKTOP } },
-        modules.associateWith { mainSources(root.resolve(it)) { set -> set == DESKTOP } },
-    )
+    val graph = packageGraph(root, modules)
     val pages = graph.packagesOf.flatMap { (module, packages) ->
         packages.map { name -> page(module, name) to packagePage(module, name, classesOf(name), settings) }
     }.toMap()
@@ -33,6 +30,12 @@ fun generate(root: File, modules: List<String>, settings: Settings): Map<String,
     }
     return pages + (ARCHITECTURE to withRegions(root.resolve(ARCHITECTURE).readText(), regions))
 }
+
+/** The package graph of the main sources of [modules] under [root], the desktop's own read apart. */
+fun packageGraph(root: File, modules: List<String>): PackageGraph = PackageGraph(
+    modules.associateWith { mainSources(root.resolve(it)) { set -> set != DESKTOP } },
+    modules.associateWith { mainSources(root.resolve(it)) { set -> set == DESKTOP } },
+)
 
 /** The desktop's own main source set, beside the shared one and the other platforms'. */
 private const val DESKTOP = "jvmMain"
