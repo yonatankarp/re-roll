@@ -1165,6 +1165,12 @@ carries it on), `Session.ending` (the title of the ending come to) and `Session.
 content adapter keeps each scene's title and art as a `Presentation`; `ReadPicture`, `Picture` and `PicturePath`
 move to `port.input.picture`.
 
+Since the audit's round 1 (`claude/kotlin-audit-session-cost`), a session works out `endsEarly`, `story`, `rolls`,
+`tally` and `leads` once, at their first read, and keeps them, and only the scene's own decision is tried. Each choice
+is tried no further than its first roll, which already makes it uncertain. A deliberate difference: a fault the rule
+system meets while a choice is tried leaves the choice uncertain, where the old game's `wouldEnd` let it escape and
+fail the screen. Playing that choice for real meets the same fault, where it is told.
+
 **The game screen** (`ui.table`). Begin on the setup navigates to `Route.Play`, which carries the card in words as
 `Route.Setup` does and the settings chosen as two lists, the settings' ids and the options at the same places (a
 route carries words and lists of words, never a map or a nested class), and takes the setup off the back stack, so

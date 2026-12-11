@@ -1,8 +1,14 @@
 package com.yonatankarp.reroll.run.turn
 
 import com.yonatankarp.reroll.fixtures.d6.D6System
+import com.yonatankarp.reroll.kernel.decision.Next
+import com.yonatankarp.reroll.run.fixtures.Call
+import com.yonatankarp.reroll.run.fixtures.Croupier
+import com.yonatankarp.reroll.run.fixtures.CroupierFrame
+import com.yonatankarp.reroll.run.fixtures.Tally
 import com.yonatankarp.reroll.run.fixtures.answerTo
 import com.yonatankarp.reroll.run.fixtures.answered
+import com.yonatankarp.reroll.run.fixtures.casino
 import com.yonatankarp.reroll.run.fixtures.gatehouse
 import com.yonatankarp.reroll.run.fixtures.hauntedHouse
 import com.yonatankarp.reroll.run.fixtures.goblinAmbush
@@ -13,7 +19,7 @@ import kotlin.test.assertEquals
 
 // Whether an answer surely ends the story at an ending: the goblin ambush's road from the seed 1, its fight after
 // checking the treeline there, and its cost after a miss from bot-4; the haunted house's cellar door from the seed 2;
-// the gatehouse's gate, and its gatekeeper's cost from gate-1.
+// the gatehouse's gate, and its gatekeeper's cost from gate-1; the casino's floor and bar from chips under a croupier.
 class EndsForCertainTest {
     private val ambush = Game(D6System, goblinAmbush)
     private val gates = Game(D6System, gatehouse)
@@ -131,6 +137,38 @@ class EndsForCertainTest {
 
         // When
         val actual = gates.endsForCertain(cost.state, answerTo(cost, "spendLuck"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The croupier rolls its die for the bets, and the deal it wants after them would come only once that die is cast.
+    @Test
+    fun `placing the bets is tried no further than the croupiers first roll`() {
+        // Given
+        val croupier = Croupier(onEffect = Call(next = listOf(Next.Run(CroupierFrame.Deal(Call())))))
+        val tables = Game(croupier, casino)
+        val floor = tables.started("chips")
+        val expected = emptyList<Tally>()
+
+        // When
+        tables.endsForCertain(floor.state, answerTo(floor, "bet"))
+        val actual = croupier.dealt
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The floor is the first scene entered and the bar the second, so the street would be the third.
+    @Test
+    fun `leaving the bar while the croupiers wheel jams on the street is not certain and does not fail`() {
+        // Given
+        val tables = Game(Croupier(jamsAtEntry = 3), casino)
+        val bar = tables.answered(tables.started("chips"), "bet")
+        val expected = false
+
+        // When
+        val actual = tables.endsForCertain(bar.state, answerTo(bar, "1"))
 
         // Then
         assertEquals(expected, actual)
