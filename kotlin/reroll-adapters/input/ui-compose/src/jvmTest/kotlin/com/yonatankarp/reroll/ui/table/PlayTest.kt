@@ -571,6 +571,20 @@ class PlayTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `on a phone every choice of a fight stays in view with nothing scrolled where the text measures taller, the painting giving way`() = onAPhone {
+        // Given
+        setContent { atTextSize(TextSize.Larger) { aPlay(theOldRoadAt("fight"), WidthClass.Phone) } }
+        val expected = true
+
+        // When
+        val lastChoice = onNodeWithText(RUN_FOR_IT_LABEL).fetchSemanticsNode()
+        val actual = lastChoice.boundsInRoot.height == lastChoice.size.height.toFloat()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     /** [content] with its text at [size], as the frame sets it. */
     @Composable
     private fun atTextSize(size: TextSize, content: @Composable () -> Unit) {

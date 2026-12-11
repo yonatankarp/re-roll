@@ -3254,7 +3254,14 @@ game became the bar's Menu, whose Back to the menu leaves as C1's did, asking fi
   and More, the one in view gold under a gold rule, each read by its name as a tab, selected or not; a place with
   nothing to show is faded and unavailable. Story puts away what is open. More holds Rest and Save. Map waits on U9.
 - **The phone's page.** The choices stay in view in every scene, the lines scrolling above them and the bottom bar below
-  (`PageRoomTest`).
+  (`PageRoomTest`). On Windows (`claude/kotlin-audit-ci`'s leg) a fight's last choice was cut off on a phone at the
+  regular text: its fonts set the page a little taller, and the page had kept a fixed room under the painting (400sp)
+  whatever the choices needed, so they scrolled. Locally the last choice stood 13 to 29dp from the foot, and at 115%
+  text it was cut on every system. Now the painting of a one-page layout (`OnePage`) gives up what the page needs to
+  show its heading, three lines and every choice whole, as the system's fonts measure them, never leaving it less than
+  the reading room, and is left out (not composed) below its least; and the choices take all they need while the lines
+  keep three lines, past the 60% share that capped them. The fight's choices stay whole up to 130% text
+  (`PlayTest`'s "… where the text measures taller, the painting giving way").
 - **Keys in one place** (`barKeys`). Ctrl or ⌘ with S saves, J opens or puts away the journal, I the party's sheets and
   Z takes back the last choice; with the text size's keys they are the frame's, read after whatever holds the keyboard
   (`onKeyEvent`), so a text field keeps its own Ctrl+Z, and read in a drawer drawn apart from the frame through

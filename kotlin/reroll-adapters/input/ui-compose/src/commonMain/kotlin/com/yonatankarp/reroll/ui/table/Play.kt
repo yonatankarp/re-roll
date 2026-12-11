@@ -2,14 +2,12 @@ package com.yonatankarp.reroll.ui.table
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -24,14 +22,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.layout.MultiContentMeasurePolicy
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
@@ -124,21 +130,11 @@ fun Play(
                 },
                 right = { Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Sizes.margin), content = leafContent) },
             )
-            WidthClass.Tablet, WidthClass.Phone -> BoxWithConstraints(Modifier.fillMaxSize()) {
-                // A short window keeps the page its room to read and choose in: the band gives up what the page needs,
-                // and is left out when too little of it is left to show.
-                val band = minOf(width.banner, maxHeight - with(LocalDensity.current) { Sizes.readingRoom.toDp() })
-                Column(Modifier.fillMaxSize()) {
-                    if (band >= Sizes.leastBanner) {
-                        Painting(screen, Modifier.padding(start = Sizes.margin, top = Sizes.near, end = Sizes.margin).fillMaxWidth().height(band))
-                    }
-                    Column(
-                        Modifier.weight(1f).fillMaxWidth().padding(Sizes.margin),
-                        verticalArrangement = Arrangement.spacedBy(Sizes.margin),
-                        content = leafContent,
-                    )
-                }
-            }
+            WidthClass.Tablet, WidthClass.Phone -> OnePage(
+                width.banner,
+                painting = { Painting(screen, Modifier.padding(start = Sizes.margin, top = Sizes.near, end = Sizes.margin).fillMaxWidth()) },
+                page = { Column(Modifier.fillMaxWidth().padding(Sizes.margin), verticalArrangement = Arrangement.spacedBy(Sizes.margin), content = leafContent) },
+            )
         }
     }
     when (val open = screen.open) {
@@ -237,6 +233,7 @@ private fun ColumnScope.Leaf(
         is PlayScreen.Run.Playing -> if (page != null) {
             StoryAndChoices(
                 Modifier.weight(1f).fillMaxWidth().then(turning),
+                (if (phone) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displayLarge).lineHeight * LEAST_LINES,
                 story = { StoryLines(page.lines, phone, Modifier.verticalScroll(rememberScrollState())) },
                 refusal = {
                     screen.refusal?.let {
@@ -271,33 +268,76 @@ private fun ColumnScope.Leaf(
 
 /**
  * The scene's lines, then the refusal of the last answer, then the choices, one under the other. The choices take all
- * the room they need that the lines leave them, so every one is in view when the page has room; under a long scene they
- * keep at least [CHOICES_SHARE] of the page and scroll in it, and the lines scroll in the rest.
+ * the room they need while the lines keep [leastLines] of theirs, scrolling above them, so every choice is in view
+ * whatever the fonts measure on the system; choices that need more keep at least [CHOICES_SHARE] of the page and scroll
+ * in it, and the lines scroll in the rest. What it needs is the least that shows every choice whole: [leastLines] of
+ * the scene, the refusal and the choices.
  */
 @Composable
 private fun StoryAndChoices(
     modifier: Modifier,
+    leastLines: TextUnit,
     story: @Composable () -> Unit,
     refusal: @Composable () -> Unit,
     choices: @Composable () -> Unit,
 ) {
     val gap = Sizes.margin
-    Layout(listOf(story, refusal, choices), modifier) { (lines, refused, offered), constraints ->
-        val space = gap.roundToPx()
-        val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val told = refused.map { it.measure(loose) }
-        val rest = (constraints.maxHeight - told.sumOf { it.height + space } - space).coerceAtLeast(0)
-        val wanted = offered.sumOf { it.maxIntrinsicHeight(constraints.maxWidth) }
-        val keptForChoices = minOf(wanted, (constraints.maxHeight * CHOICES_SHARE).toInt())
-        val read = lines.map { it.measure(loose.copy(maxHeight = (rest - keptForChoices).coerceAtLeast(0))) }
-        val shown = offered.map { it.measure(loose.copy(maxHeight = (rest - read.sumOf { it.height }).coerceAtLeast(0))) }
-        val stacked = read + told + shown
-        val height = stacked.sumOf { it.height } + space * (stacked.size - 1).coerceAtLeast(0)
-        layout(constraints.maxWidth, height.coerceIn(constraints.minHeight, constraints.maxHeight)) {
+    val policy = object : MultiContentMeasurePolicy {
+        override fun MeasureScope.measure(measurables: List<List<Measurable>>, constraints: Constraints): MeasureResult {
+            val (lines, refused, offered) = measurables
+            val space = gap.roundToPx()
+            val loose = constraints.copy(minWidth = 0, minHeight = 0)
+            val told = refused.map { it.measure(loose) }
+            val rest = (constraints.maxHeight - told.sumOf { it.height + space } - space).coerceAtLeast(0)
+            val wanted = offered.sumOf { it.maxIntrinsicHeight(constraints.maxWidth) }
+            val keptForChoices = minOf(wanted, maxOf((constraints.maxHeight * CHOICES_SHARE).toInt(), rest - leastLines.roundToPx()))
+            val read = lines.map { it.measure(loose.copy(maxHeight = (rest - keptForChoices).coerceAtLeast(0))) }
+            val shown = offered.map { it.measure(loose.copy(maxHeight = (rest - read.sumOf { it.height }).coerceAtLeast(0))) }
+            val stacked = read + told + shown
+            val height = stacked.sumOf { it.height } + space * (stacked.size - 1).coerceAtLeast(0)
+            return layout(constraints.maxWidth, height.coerceIn(constraints.minHeight, constraints.maxHeight)) {
+                var y = 0
+                stacked.forEach {
+                    it.placeRelative(0, y)
+                    y += it.height + space
+                }
+            }
+        }
+
+        override fun IntrinsicMeasureScope.maxIntrinsicHeight(measurables: List<List<IntrinsicMeasurable>>, width: Int): Int {
+            val (lines, refused, offered) = measurables
+            // The lines are counted as their least, which they fill but for the shortest scenes; their drop cap is laid
+            // out by the room it is given, which cannot be asked ahead.
+            val parts = lines.map { leastLines.roundToPx() } + (refused + offered).map { it.maxIntrinsicHeight(width) }
+            return parts.sum() + gap.roundToPx() * (parts.size - 1).coerceAtLeast(0)
+        }
+    }
+    Layout(listOf(story, refusal, choices), modifier, policy)
+}
+
+/**
+ * One page, as a phone or a tablet shows the game: the scene's [painting] across its top, [banner] high, and the [page]
+ * under it. The painting gives up what the page needs to show its heading, a few lines and every choice whole, measured
+ * as the system's fonts draw them, and never leaves the page less than its reading room; it is left out when too little
+ * of it is left to show.
+ */
+@Composable
+private fun OnePage(banner: Dp, painting: @Composable () -> Unit, page: @Composable () -> Unit) {
+    // The painting is composed only where it is shown, so a page with none has none to find.
+    SubcomposeLayout(Modifier.fillMaxSize()) { constraints ->
+        val width = constraints.maxWidth
+        val inset = Sizes.near.roundToPx()
+        val paged = subcompose(OnePart.Page, page)
+        val needed = maxOf(Sizes.readingRoom.roundToPx(), paged.sumOf { it.maxIntrinsicHeight(width) } + inset)
+        val band = minOf(banner.roundToPx(), constraints.maxHeight - needed)
+        val shown = if (band >= Sizes.leastBanner.roundToPx()) subcompose(OnePart.Painting, painting).map { it.measure(Constraints.fixed(width, band + inset)) } else emptyList()
+        val below = (constraints.maxHeight - shown.sumOf { it.height }).coerceAtLeast(0)
+        val read = paged.map { it.measure(Constraints.fixed(width, below)) }
+        layout(width, constraints.maxHeight) {
             var y = 0
-            stacked.forEach {
+            (shown + read).forEach {
                 it.placeRelative(0, y)
-                y += it.height + space
+                y += it.height
             }
         }
     }
@@ -377,8 +417,14 @@ private val WidthClass.banner: Dp
         WidthClass.Tablet -> Sizes.tabletBanner
     }
 
-/** The most of the page the choices take before they scroll, leaving the rest to the scene. */
+/** The parts of [OnePage], each composed on its own. */
+private enum class OnePart { Page, Painting }
+
+/** The least of the page the choices keep under a scene too long for both, leaving the rest to the scene. */
 private const val CHOICES_SHARE = 0.6f
+
+/** How many of the scene's lines stay in view above choices that need the rest of the page. */
+private const val LEAST_LINES = 3
 
 /** What the player is told of a save of theirs that failed; what the store said is under the notice's details. */
 internal const val NOT_SAVED = "Not saved."

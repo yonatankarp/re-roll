@@ -709,7 +709,9 @@ them; where the mocks or ART-DIRECTION left a choice, it took these.
 - **The phone's bottom bar** has Story, Party, Journal and More; Map waits for U9's fights. More holds Rest and Save.
   Each place is read by its name alone, as the bar's buttons are, and the one in view is selected.
 - **The phone's page keeps the choices in view** in story scenes as in fights: the lines scroll above them, never the
-  whole page (U2b's way, now for every scene).
+  whole page (U2b's way, now for every scene). The painting gives way first: it gives up what the heading, three lines
+  and every choice need as the system's fonts measure them, so a system whose fonts set taller (Windows) keeps every
+  choice whole too.
 - **The vitals** are a pill of the leather: the hero's medallion, name and the values of the figures the sheet keeps in
   view, read out with their labels, the figures left out whole where they would be cut short. Pressed, they open the
   party's sheets.
