@@ -198,12 +198,15 @@ class PlaysAsTest {
     @Test
     fun `an entry whose id is not text is named by how its id reads`() {
         // Given
-        val ids = listOf("", "id: 3, ", "id: 1.5, ", "id: true, ", "id: ~, ", "id: { a: 1 }, ", "id: [a, ~, 2], ", "id: 'a:foe', ", "id: 'a:fo/', ")
+        val ids = listOf(
+            "", "id: 3, ", "id: 1.5, ", "id: .inf, ", "id: -.inf, ", "id: .nan, ", "id: true, ", "id: ~, ", "id: '', ",
+            "id: { a: 1 }, ", "id: [a, ~, 2], ", "id: 'a:foe', ", "id: 'a:fo/', ",
+        )
         val expected = inAdventure(
             FOES,
             *listOf(
-                "an entry with no id", "3", "1.5", "true", "an entry whose id is empty", "an entry whose id is a map",
-                "an entry whose id is a list", "a:foe", "a:fo/",
+                "an entry with no id", "3", "1.5", ".inf", "-.inf", ".nan", "true", "an entry whose id is empty",
+                "an entry whose id is empty", "an entry whose id is a map", "an entry whose id is a list", "a:foe", "a:fo/",
             ).map { "$it: plays as a different kind" }.toTypedArray(),
         )
 

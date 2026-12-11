@@ -111,7 +111,7 @@ class PregenAnswersTest {
     fun `a pick of a kind nobody knows is refused`() {
         // Given
         val expected = listOf(
-            "0.build.levels.0.answers.0.kind: kind must be one of \"skills\", \"spells\", \"feats\", " +
+            "0.build.levels.0.answers.0.kind: must be one of \"skills\", \"spells\", \"feats\", " +
                 "\"weaponMastery\", \"variant\", \"features\", \"weapons\", \"tools\", \"subclass\", \"abilities\", \"spellAbility\"",
         )
 

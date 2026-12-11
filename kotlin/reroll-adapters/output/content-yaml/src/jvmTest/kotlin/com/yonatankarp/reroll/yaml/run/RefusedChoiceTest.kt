@@ -53,7 +53,7 @@ class RefusedChoiceTest {
             Issue(
                 "zeta",
                 "extra/rules/zeta/plugin.yaml",
-                "kind: kind must be one of \"rules\", \"adventure\", \"world\"",
+                "kind: must be one of \"rules\", \"adventure\", \"world\"",
             ),
             told("zeta", "needs SDK ^2, found 1.0.0"),
         )

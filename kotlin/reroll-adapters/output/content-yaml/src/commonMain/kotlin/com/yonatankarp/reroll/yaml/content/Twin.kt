@@ -90,11 +90,15 @@ internal fun <T : ContentEntry> twinsRead(
 }
 
 // An entry's id as its author reads it in what they are told: text as written, a number or true or false as it
-// reads, and any other value said in words.
+// reads, a number past counting as YAML writes it, and any other value, or empty text, said in words.
 private fun writtenAs(id: Yaml?): String = when (id) {
     null -> "an entry with no id"
-    is Yaml.Text -> id.text
-    is Yaml.Number -> if (id.value.isFinite() && id.value % 1.0 == 0.0) "${id.value.toLong()}" else "${id.value}"
+    is Yaml.Text -> id.text.ifEmpty { "an entry whose id is empty" }
+    is Yaml.Number -> when {
+        !id.value.isFinite() -> id.shape.word
+        id.value % 1.0 == 0.0 -> "${id.value.toLong()}"
+        else -> "${id.value}"
+    }
     is Yaml.TrueOrFalse -> "${id.value}"
     Yaml.Nothing -> "an entry whose id is empty"
     is Yaml.Mapping -> "an entry whose id is a map"

@@ -32,8 +32,8 @@ class EffectAndConditionShapesTest {
         )
         val expected = inAdventure(
             "factions.yaml",
-            "0.clocks.0.at.0.effects.0.kind: kind must be one of $KINDS_OF_EFFECT",
-            "0.clocks.0.at.1.effects.0.kind: kind must be one of $KINDS_OF_EFFECT",
+            "0.clocks.0.at.0.effects.0.kind: must be one of $KINDS_OF_EFFECT",
+            "0.clocks.0.at.1.effects.0.kind: must be one of $KINDS_OF_EFFECT",
             "0.clocks.0.at.2.effects.0: expected a map, found text",
             "0.clocks.0.at.3.effects.0: expected a map, found null",
             "0.clocks.0.at.4.effects.0.scene: missing, expected text",

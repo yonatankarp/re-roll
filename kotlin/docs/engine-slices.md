@@ -11954,7 +11954,7 @@ last part's words change.
 | `TooShort`, `TooFew` | `Too small: expected string to have >=1 characters`, `… array to have >=2 items` | `must be at least 1 character long`, `must list at least 2 items` |
 | `NotPluginId` | `Invalid string: must match pattern /^[a-z0-9][a-z0-9.-]*$/` | `must be lowercase letters, digits, dots and dashes, starting with a letter or digit` |
 | `NotOneOf` | `Invalid option: expected one of "low"\|"high"` | `must be one of "low", "high"`; one option: `must be "true"` |
-| `NoSuchKind` | `Invalid discriminator value. Expected 'a' \| 'b'` | `kind must be one of "a", "b"` |
+| `NoSuchKind` | `Invalid discriminator value. Expected 'a' \| 'b'` | `must be one of "a", "b"`, told at the `kind` key |
 | `InvalidInput` | `Invalid input` | `not written in any way allowed here` |
 | `InvalidKey` | `Invalid key in record` | `not a key allowed here` |
 | `UnknownKeys` | `Unrecognized keys: "a", "b"` | `unknown keys "a", "b"` |
@@ -11964,8 +11964,9 @@ a map, and nothing for a key not written, which `WrongShape` and `NotRecord` tel
 words (`must not be blank`, `must look like plugin:kind/name` and the rest) were already plain and are kept.
 
 An entry that plays as another and whose id is not text is named in words in what it is told: "an entry with no id",
-"an entry whose id is empty", "an entry whose id is a map", "an entry whose id is a list"; a number and true or false
-as they read. The old game wrote undefined, null, [object Object], or a list's items joined by commas. The kind such
+"an entry whose id is empty" (null, or empty text), "an entry whose id is a map", "an entry whose id is a list"; a
+number and true or false as they read, and a number past counting as YAML writes it (`.inf`, `-.inf`, `.nan`). The old
+game wrote undefined, null, an empty name, Infinity, NaN, [object Object], or a list's items joined by commas. The kind such
 an entry plays as is read from its id only where the id is text; one that is not text has no kind, so it is told it
 plays as a different kind. That was already so for every such id but a list whose items, joined by commas, read as an
 id of the right kind, which the old game read and refused at the id (`[a:foe/k]`). Kept as it was: with no slash, the

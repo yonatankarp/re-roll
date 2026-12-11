@@ -155,7 +155,7 @@ sealed interface Problem {
     /** A map whose `kind` is none of [kinds], which say what else it holds. */
     data class NoSuchKind(val kinds: List<String>) : Problem {
         override val message: String
-            get() = "kind must be one of ${quoted(kinds)}"
+            get() = "must be one of ${quoted(kinds)}"
         override val stops: Boolean get() = true
     }
 

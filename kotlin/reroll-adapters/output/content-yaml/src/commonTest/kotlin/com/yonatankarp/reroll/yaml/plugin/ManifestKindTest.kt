@@ -3,7 +3,7 @@ package com.yonatankarp.reroll.yaml.plugin
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-private const val NO_SUCH_KIND = "kind: kind must be one of \"rules\", \"adventure\", \"world\""
+private const val NO_SUCH_KIND = "kind: must be one of \"rules\", \"adventure\", \"world\""
 
 private val A_WORLD = tomeWith("kind", "kind: world").replace("system: d6@^1\n", "")
 

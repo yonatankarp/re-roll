@@ -159,7 +159,7 @@ class StoryItemsTest {
         val expected = inAdventure(
             "encounters.yaml",
             "0.onVictory: expected a list, found text",
-            "0.onDefeat.0.kind: kind must be one of \"setFlag\", \"goto\", \"advanceClock\", " +
+            "0.onDefeat.0.kind: must be one of \"setFlag\", \"goto\", \"advanceClock\", " +
                 "\"adjustAttitude\", \"adjustResource\", \"startEncounter\", \"reveal\", \"system\"",
             "0.onFlee.0.scene: missing, expected text",
             "1: expected a map, found text",

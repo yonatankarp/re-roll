@@ -92,7 +92,7 @@ class ClassesFlawsTest {
     fun `a choice of no kind the content knows is refused`() {
         // Given
         val expected = listOf(
-            "0.levels.0.choices.0.kind: kind must be one of \"skills\", \"weaponMastery\", \"subclass\", \"feat\", " +
+            "0.levels.0.choices.0.kind: must be one of \"skills\", \"weaponMastery\", \"subclass\", \"feat\", " +
                 "\"weapons\", \"tools\", \"spells\", \"spellAbility\", \"option\", \"variant\"",
         )
 
