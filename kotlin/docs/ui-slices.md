@@ -2659,8 +2659,10 @@ either.
   `plugins/` as content, `goblin-ambush` and `haunted-house` played end to end in the window; every recorded fixture
   of U8 and U9 checked against the live view data; the `dnd` black-box cases' `shown` compared. The ending's tally
   owed by U2b (foes defeated, levels gained, counted by the rule system's view).
-- **Owner gets**: **a build at parity with today's app** for the shipped adventures; the owner then plays their own
-  book adventures with it, from the main checkout, as today.
+- **Owner gets**: **a build at parity with today's app** for the shipped adventures. The window reads only the
+  plugins it bundles (`shippedAdventures`, the `plugins` folder of its resources) and never `books/`, so the owner's
+  book adventures do not play in it yet: that needs a way to hand the window other content, which U11's content
+  folder plans.
 
 ### U10a in detail
 
