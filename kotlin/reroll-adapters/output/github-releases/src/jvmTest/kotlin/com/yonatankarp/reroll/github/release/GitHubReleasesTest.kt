@@ -53,8 +53,9 @@ class GitHubReleasesTest {
     )
     private val installer = listed.copy(url = page.at("/download/$MSI").toString())
     private val releases = releasesAt("/latest/latest.json")
+    private val impatient = releasesAt("/latest/latest.json", idle = IDLE, longest = LONGEST)
 
-    private fun releasesAt(path: String, idle: Duration = IDLE, longest: Duration = LONGEST) =
+    private fun releasesAt(path: String, idle: Duration = PATIENT, longest: Duration = PATIENT) =
         GitHubReleases(page.at(path), key, trusted = { it.host == "127.0.0.1" }, idle = idle, longest = longest)
 
     private fun listingOf(version: String, padding: String = ""): ByteArray =
@@ -245,7 +246,7 @@ class GitHubReleasesTest {
         val expected = true
 
         // When
-        val actual = within { releases.download(installer.copy(url = url)) }.let { it is Downloaded.Failed && it.said.startsWith("$url couldn't be downloaded: ") }
+        val actual = within { impatient.download(installer.copy(url = url)) }.let { it is Downloaded.Failed && it.said.startsWith("$url couldn't be downloaded: ") }
 
         // Then
         assertEquals(expected, actual)
@@ -258,7 +259,7 @@ class GitHubReleasesTest {
         val expected = Downloaded.Failed("$url couldn't be downloaded: stalled")
 
         // When
-        val actual = within { releases.download(installer.copy(url = url)) }
+        val actual = within { impatient.download(installer.copy(url = url)) }
 
         // Then
         assertEquals(expected, actual)
@@ -271,7 +272,7 @@ class GitHubReleasesTest {
         val expected = Downloaded.Failed("$url couldn't be downloaded: took too long")
 
         // When
-        val actual = within { releases.download(installer.copy(url = url)) }
+        val actual = within { impatient.download(installer.copy(url = url)) }
 
         // Then
         assertEquals(expected, actual)
@@ -294,11 +295,11 @@ class GitHubReleasesTest {
     fun `a redirect to a line that never answers is given up within what is left of the deadline`() {
         // Given
         val url = page.at("/delayed/$MSI").toString()
-        val impatient = releasesAt("/latest/latest.json", idle = Duration.ofSeconds(4), longest = Duration.ofSeconds(2))
+        val hasty = releasesAt("/latest/latest.json", idle = Duration.ofSeconds(4), longest = Duration.ofSeconds(2))
         val expected = true
 
         // When
-        val actual = within(seconds = 3) { impatient.download(installer.copy(url = url)) }
+        val actual = within(seconds = 3) { hasty.download(installer.copy(url = url)) }
             .let { it is Downloaded.Failed && it.said.startsWith("$url couldn't be downloaded: ") }
 
         // Then
@@ -308,7 +309,7 @@ class GitHubReleasesTest {
     @Test
     fun `a latest json that trickles is given up within the wait for latest json and not an installer's`() {
         // Given
-        val trickling = releasesAt("/trickling/latest.json", longest = Duration.ofMinutes(10))
+        val trickling = releasesAt("/trickling/latest.json", idle = IDLE, longest = Duration.ofMinutes(10))
         val expected = Latest.Failed("latest.json couldn't be read: took too long")
 
         // When
@@ -338,7 +339,7 @@ class GitHubReleasesTest {
         val expected = true
 
         // When
-        releases.download(installer.copy(url = url))
+        impatient.download(installer.copy(url = url))
         val actual = page.abandoned.await(WITHIN_SECONDS, TimeUnit.SECONDS)
 
         // Then
@@ -402,4 +403,6 @@ private const val COULD_NOT_READ = "latest.json couldn't be read: "
 private const val WITHIN_SECONDS = 20L
 // Short, so a line that goes wrong is given up quickly, yet long enough for a busy Windows runner's first request, which once took over 2 seconds.
 private val IDLE: Duration = Duration.ofSeconds(5)
+// What a line that answers is given: a busy Windows runner once took over 5 seconds to answer, and latest()'s two waits fit in the test's 60.
+private val PATIENT: Duration = Duration.ofSeconds(25)
 private val LONGEST: Duration = Duration.ofSeconds(10)
