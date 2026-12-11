@@ -11943,3 +11943,67 @@ A third word is still passed over, as the old bot did.
   and the card's kind; in `AutosaveService`, autosaves grouped by name instead of by run, the run's own left among
   those ranked, and a run ranked by its older autosave; `com[0-9]` and `lpt[0-9]` narrowed to `[1-9]`; the walk into
   fields, and into a list's kinds, taken out of `kindsHeldBy`; and `OriginFeat` left out of the samples.
+
+## 56. Plugin authors' words, in detail
+
+The audit of 2026-12-10 (06-F1) found that a plugin's author was told of a value of their files that does not read in
+the old game's schema library's words: "received undefined", "[object Object]", "Invalid discriminator value",
+"expected record", "expected int". Those words come from the language the old game was written in, not from YAML, and
+mean nothing to someone writing an adventure. Every reader of a plugin's files says what is wrong through
+content-yaml's `Problem` and `Shape` (d6's and D&D's readers name no words of their own), so the words are changed
+there once, and in `Twin`'s naming of an entry whose id is not text.
+
+### Deliberate differences from the old engine
+
+What an author is told is still `<plugin> <file>: <place>: <what is wrong>` (`Issue` and `Flaw`, unchanged); only the
+last part's words change.
+
+| Problem | Old words | Words now |
+|---|---|---|
+| `WrongShape(expected, received)` | `Invalid input: expected string, received number` | `expected text, found a number` |
+| the same with the key not written | `Invalid input: expected object, received undefined` | `missing, expected a map` |
+| `Missing` | `Invalid input: expected nonoptional, received undefined` | `missing, expected a value` |
+| `NotRecord(received)` | `Invalid input: expected record, received array` | `expected a map, found a list` |
+| `NotWhole` | `Invalid input: expected int, received number` | `must be a whole number` |
+| `AboveWhole`, `BelowWhole` | `Too big: expected int to be <=2147483647` | `must be at most 2147483647`, `must be at least -2147483648` |
+| `TooSmall`, `TooBig`, `NotPositive` | `Too small: expected number to be >=1`, `… >0` | `must be at least 1`, `must be at most 5`, `must be more than 0` |
+| `TooShort`, `TooFew` | `Too small: expected string to have >=1 characters`, `… array to have >=2 items` | `must be at least 1 character long`, `must list at least 2 items` |
+| `NotPluginId` | `Invalid string: must match pattern /^[a-z0-9][a-z0-9.-]*$/` | `must be lowercase letters, digits, dots and dashes, starting with a letter or digit` |
+| `NotOneOf` | `Invalid option: expected one of "low"\|"high"` | `must be one of "low", "high"`; one option: `must be "true"` |
+| `NoSuchKind` | `Invalid discriminator value. Expected 'a' \| 'b'` | `must be one of "a", "b"`, told at the `kind` key |
+| `InvalidInput` | `Invalid input` | `not written in any way allowed here` |
+| `InvalidKey` | `Invalid key in record` | `not a key allowed here` |
+| `UnknownKeys` | `Unrecognized keys: "a", "b"` | `unknown keys "a", "b"` |
+
+A shape is told in YAML's words (`Shape.word`): text, a number, `.nan`, `.inf`, `-.inf`, true or false, null, a list,
+a map, and nothing for a key not written, which `WrongShape` and `NotRecord` tell as "missing". The other problems'
+words (`must not be blank`, `must look like plugin:kind/name` and the rest) were already plain and are kept.
+
+An entry that plays as another and whose id is not text is named in words in what it is told: "an entry with no id",
+"an entry whose id is empty" (null, or empty text), "an entry whose id is a map", "an entry whose id is a list"; true
+or false as they read; a number past counting as YAML writes it (`.inf`, `-.inf`, `.nan`); and any other number as the
+old game reads it: the fewest digits that give it back, in full from a millionth up to below 10^21 (`1e20` and
+`100000000000000000000` both read `100000000000000000000`, `-1e20` reads `-100000000000000000000`, `0.000001` reads
+`0.000001`), and past those as digits times a power of ten (`1e-7`, `1e+21`), minus zero as `0`. `PlaysAsTest`'s
+numbers are checked against the old game's `String` of each, and a validator compared about 500,000 numbers. The digits
+are the JVM's own (`Double.toString`), which for 8 numbers (16 with their signs), all at or below 1e-322 and so far
+below the smallest normal one, gives two digits where one gives the number back: 5e-324, 1e-323, 5e-323, 6e-323,
+7e-323, 8e-323, 9e-323 and 1e-322 (an exhaustive scan of every subnormal number up to about 1e-317). So `5e-324` reads
+`4.9e-324` and `1e-322` reads `9.9e-323`, where the old game writes `5e-324` and `1e-322` (`PlaysAsTest` pins
+`5e-324`). No shipped id is such a number, so nothing is rounded to fix it. The old game wrote undefined, null, an
+empty name, Infinity, NaN, [object Object], or a list's items joined by commas. The kind such an entry plays as is
+read from its id only where the id is text; one that is not text has no kind, so it is told it plays as a different
+kind. That was already so for every such id but a list whose items, joined by commas, read as an
+id of the right kind, which the old game read and refused at the id (`[a:foe/k]`). Kept as it was: with no slash, the
+kind still runs to the id's last character and leaves it out (`a:foe` is told it plays as a different kind).
+
+Registered in `differences.json` as `plugin-author-words` (`notWithShippedContent`), and its two quotes of the old
+"Too big" words (`story-number-bounds`, `d6-number-bounds`) changed to these.
+
+### Tests
+
+- Every test that pinned the old words expects these (content-yaml, dnd-files and system-d6-files), each the full
+  message an author is told of a broken file.
+- d6's `PlaysAsTest`: the ids not text named in words, and a list holding an id of the kind it plays as told it plays
+  as a different kind (+1). Both fail with the old naming.
+- Every problem and every shape word is pinned by at least one scenario of a broken file, so none needed a new test.

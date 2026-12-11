@@ -130,7 +130,7 @@ class HitRiderReadTest {
     @Test
     fun `a bar on opportunity attacks written false is refused`() {
         // Given
-        val expected = listOf("0.activation.resolution.onHit.0.modifier.noOpportunityAttacks: Invalid option: expected one of \"true\"")
+        val expected = listOf("0.activation.resolution.onHit.0.modifier.noOpportunityAttacks: must be \"true\"")
 
         // When
         val actual = toldOfASpellWith(

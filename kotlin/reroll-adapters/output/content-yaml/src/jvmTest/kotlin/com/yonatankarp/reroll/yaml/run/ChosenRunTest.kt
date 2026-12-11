@@ -22,7 +22,7 @@ class ChosenRunTest {
         val expected = listOf(
             Issue("keep", "main/rules/keep/zz.exe", "file type is not allowed"),
             Issue("tale", "main/adventures/tale/run.sh", "file type is not allowed"),
-            Issue("keep", "main/rules/keep/foes/a.yaml", "0: Invalid input: expected object, received number"),
+            Issue("keep", "main/rules/keep/foes/a.yaml", "0: expected a map, found a number"),
         )
 
         // When
