@@ -133,4 +133,22 @@ class SavesFailuresTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `once a save could not be deleted it may be asked about again`() {
+        // Given
+        val holder = theSaves(aChestHolding("kept").apply { undeletableDisk = DISK_UNREADABLE })
+        val save = holder.apply { table.advanceUntilIdle() }.screen.value.listed.saves.single()
+        holder.askToDelete(save)
+        holder.delete()
+        table.advanceUntilIdle()
+        val expected: SaveEntry = save
+
+        // When
+        holder.askToDelete(save)
+        val actual = holder.screen.value.listed.deleting
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

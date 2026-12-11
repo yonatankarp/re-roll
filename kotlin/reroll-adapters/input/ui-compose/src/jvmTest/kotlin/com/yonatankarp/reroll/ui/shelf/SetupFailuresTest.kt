@@ -67,4 +67,23 @@ class SetupFailuresTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `trying again twice before the adventure is opened opens it once`() {
+        // Given
+        val settings = BrokenSettings(DISK_UNREADABLE)
+        val holder = SetupHolder(cardOf(THE_OLD_ROAD), settings, theGallery(), table, worker)
+        table.advanceUntilIdle()
+        settings.mended = true
+        val expected = 2
+
+        // When
+        holder.retry()
+        holder.retry()
+        table.advanceUntilIdle()
+        val actual = settings.asked
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

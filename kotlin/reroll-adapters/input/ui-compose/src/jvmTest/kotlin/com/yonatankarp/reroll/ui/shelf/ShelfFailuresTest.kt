@@ -4,14 +4,18 @@ import com.yonatankarp.reroll.ui.fixtures.BrokenListing
 import com.yonatankarp.reroll.ui.fixtures.CANNOT_READ_THE_MENU
 import com.yonatankarp.reroll.ui.fixtures.Chest
 import com.yonatankarp.reroll.ui.fixtures.DISK_UNREADABLE
+import com.yonatankarp.reroll.ui.fixtures.HeldListing
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.cardOf
 import com.yonatankarp.reroll.ui.fixtures.theGallery
 import com.yonatankarp.reroll.ui.frame.Notice
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -123,5 +127,34 @@ class ShelfFailuresTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `adventures listed only after the saves failed leave the shelf failed`() {
+        // Given
+        val threads = Executors.newFixedThreadPool(2)
+        val listing = HeldListing()
+        val holder = ShelfHolder(listing, theGallery(), Chest().apply { unlistable = DISK_UNREADABLE }, table, threads.asCoroutineDispatcher())
+        holder.showSaves()
+        table.advanceUntilIdle()
+        // The saves fail on a thread of their own while the adventures are still held on the other.
+        repeat(TRIES) { if (holder.screen.value !is ShelfScreen.Failed) table.advanceUntilIdle().also { Thread.sleep(TRY_MILLIS) } }
+        val expected = unreadable
+
+        // When
+        listing.close()
+        threads.shutdown()
+        threads.awaitTermination(TRIES * TRY_MILLIS, TimeUnit.MILLISECONDS)
+        table.advanceUntilIdle()
+        val actual = holder.screen.value
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    private companion object {
+        /** How many times, and how many milliseconds apart, the saves' failure on its own thread is waited for. */
+        const val TRIES = 500
+        const val TRY_MILLIS = 10L
     }
 }

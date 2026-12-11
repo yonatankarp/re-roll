@@ -674,3 +674,30 @@ the parts left out to stay out until the engine gives what they show.
   key's number ("Slow, 1"), so the words come first and the number is there for who wants it.
 - **The old `Confirmation` stays for Play's two questions** (leaving and starting again). R2 drew `Letter` for the
   saves and the update; Play's questions are R3's, and moving them now would change pictures R2 does not own.
+
+## Calls made building R3b, waiting on the owner
+
+R3b (`ui-slices.md`, "R3b in detail") made the screens before a run survive failures, levelled the shelf's rows and
+labelled a run's earlier autosave. Where the brief left a choice, it took these:
+
+- **Try again lives in `NoticeLine`.** A notice whose failure can be tried again is handed `onRetry`, and draws Try
+  again under its details; one that cannot (an adventure refused for its files) is handed none, so no screen draws a
+  button of its own beside a notice.
+- **The old game's words, at once.** The shelf, the setup and the saved games say what the old game said when it
+  could not read the adventures or saves, open the book or do what was asked. The words a screen says while it reads
+  ("One moment…", "Opening the book…") show as soon as it starts, where the old game waited 300 ms before an overlay,
+  so a slow disk is never a blank page for a moment and a quick one shows the words for a frame.
+- **No guard on Begin and Load this game.** Pressed twice before a frame is drawn, each navigates twice, but the first
+  play page is popped before it is ever drawn, so the run is begun or loaded once; after a frame the screen left is
+  out of the tree and cannot be pressed. A guard taking the press only from the screen in front was written and
+  taken out again, since no test could tell it was there (`OnePressTest` passes without it). Showing that a run is
+  being opened is the play page's (R3a).
+- **A run's earlier autosave is a flag on the listed save** (`ListedSave.Kept.earlierAutosave`), not a third kind on
+  its card: the card is written before the save is known to be the earlier one, and is the same card moved.
+- **Taking up the earlier autosave swaps the two**, each with its card, rather than refusing to write and leaving the
+  next answer to write over the run's own autosave (`engine-slices.md`, section 55, T5).
+- **A row of cards is measured before it is drawn.** Each card's words are measured unseen at the card's width, and
+  every card of the row takes the tallest words' room and the cover that leaves, so covers, titles and feet stand
+  level whatever each card's blurb runs to.
+- **A plate's title is set smaller, not broken.** Where its longest word does not fit across the plate, the title is
+  set a tenth smaller at a time, down to half its size.

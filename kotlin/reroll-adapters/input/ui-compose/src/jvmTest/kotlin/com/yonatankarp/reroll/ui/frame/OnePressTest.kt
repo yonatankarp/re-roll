@@ -23,8 +23,8 @@ import com.yonatankarp.reroll.ui.fixtures.titleOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Begin and Load this game pressed twice before the run's screen has faded in over theirs: the screen left behind
-// can still be pressed, and the run is begun or loaded once.
+// Begin and Load this game pressed twice before a frame is drawn, as a double click or a key held down might: the
+// run is begun or loaded once, since the screen leaves the tree as soon as it is left.
 @OptIn(ExperimentalTestApi::class)
 class OnePressTest {
     private fun ComposeUiTest.shows(text: String): Boolean = onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
@@ -73,4 +73,5 @@ class OnePressTest {
         // Then
         assertEquals(expected, actual)
     }
+
 }
