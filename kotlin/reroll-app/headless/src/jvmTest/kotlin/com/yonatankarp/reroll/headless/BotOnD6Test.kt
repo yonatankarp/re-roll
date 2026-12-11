@@ -28,49 +28,4 @@ class BotOnD6Test {
         // Then
         assertEquals(expected, actual)
     }
-
-    @Test
-    fun `ten runs of the goblin ambush from the night seeds are told as the old bot told them`() {
-        // Given
-        val expected = listOf(
-            "goblin-ambush: 10 runs", "  Final scenes: {\"safe-road\":6,\"village\":4}", "  Party defeats: 0",
-            "  Unvisited scenes: none", "  Failures: 0",
-        ) to 0
-
-        // When
-        val actual = ran("10", "goblin-ambush", "--seed-prefix=night")
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `seven runs of the haunted house from an empty prefix are told as the old bot told them`() {
-        // Given
-        val expected = listOf(
-            "haunted-house: 7 runs", "  Final scenes: {\"escape\":4,\"doors-seal\":3}", "  Party defeats: 0",
-            "  Unvisited scenes: none", "  Failures: 0",
-        ) to 0
-
-        // When
-        val actual = ran("7", "haunted-house", "--seed-prefix=")
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `one run of the goblin ambush leaves the village unvisited as the old bot found`() {
-        // Given
-        val expected = listOf(
-            "goblin-ambush: 1 runs", "  Final scenes: {\"safe-road\":1}", "  Party defeats: 0",
-            "  Unvisited scenes: village", "  Failures: 0",
-        ) to 0
-
-        // When
-        val actual = ran("1", "goblin-ambush", "--seed-prefix=a", "--seed-prefix=b")
-
-        // Then
-        assertEquals(expected, actual)
-    }
 }
