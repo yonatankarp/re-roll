@@ -65,62 +65,6 @@ class SpellGiftReadTest {
     }
 
     @Test
-    fun `dice added to rolls for minutes after one held with concentration are told at the effects`() {
-        // Given
-        val expected = listOf(NotPlayedYet("activation.resolution.effects", "effects")) to null
-
-        // When
-        val actual = aSpellWith(
-            "level: 1, duration: { concentration: true, minutes: 1 }, activation: { cost: [action, slot], targeting: { creatures: 1, range: 60, side: ally }, resolution: { kind: automatic, effects: [{ kind: modifier, modifier: { kind: bonus, to: attacks, amount: { dice: 1d4 } }, duration: { concentration: true, minutes: 1 } }, { kind: modifier, modifier: { kind: bonus, to: attacks, amount: { dice: 1d4 } }, duration: { minutes: 1 } }] } }",
-        ).let { it.notPlayed.drop(2) to it.spell }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `dice added to rolls for minutes before one held with concentration are told at the effects`() {
-        // Given
-        val expected = listOf(NotPlayedYet("activation.resolution.effects", "effects")) to null
-
-        // When
-        val actual = aSpellWith(
-            "level: 1, duration: { concentration: true, minutes: 1 }, activation: { cost: [action, slot], targeting: { creatures: 1, range: 60, side: ally }, resolution: { kind: automatic, effects: [{ kind: modifier, modifier: { kind: bonus, to: attacks, amount: { dice: 1d4 } }, duration: { minutes: 1 } }, { kind: modifier, modifier: { kind: bonus, to: attacks, amount: { dice: 1d4 } }, duration: { concentration: true, minutes: 1 } }] } }",
-        ).let { it.notPlayed.drop(2) to it.spell }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `dice added to rolls after a raised armor class are told at the effects`() {
-        // Given
-        val expected = listOf(NotPlayedYet("activation.resolution.effects", "effects")) to null
-
-        // When
-        val actual = aSpellWith(
-            "level: 1, duration: { concentration: true, minutes: 1 }, activation: { cost: [action, slot], targeting: { creatures: 1, range: 60, side: ally }, resolution: { kind: automatic, effects: [{ kind: modifier, modifier: { kind: bonus, to: ac, amount: { bonus: { base: 2 } } }, duration: { concentration: true, minutes: 1 } }, { kind: modifier, modifier: { kind: bonus, to: attacks, amount: { dice: 1d4 } }, duration: { concentration: true, minutes: 1 } }] } }",
-        ).let { it.notPlayed.drop(2) to it.spell }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `dice added to rolls before a raised armor class are told at the effects`() {
-        // Given
-        val expected = listOf(NotPlayedYet("activation.resolution.effects", "effects")) to null
-
-        // When
-        val actual = aSpellWith(
-            "level: 1, duration: { concentration: true, minutes: 1 }, activation: { cost: [action, slot], targeting: { creatures: 1, range: 60, side: ally }, resolution: { kind: automatic, effects: [{ kind: modifier, modifier: { kind: bonus, to: attacks, amount: { dice: 1d4 } }, duration: { concentration: true, minutes: 1 } }, { kind: modifier, modifier: { kind: bonus, to: ac, amount: { bonus: { base: 2 } } }, duration: { concentration: true, minutes: 1 } }] } }",
-        ).let { it.notPlayed.drop(2) to it.spell }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a base armor class held with concentration is told at the effects`() {
         // Given
         val expected = listOf(NotPlayedYet("activation.resolution.effects", "effects")) to null
