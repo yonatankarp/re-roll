@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.save
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.ability.ScoreMethod
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
@@ -27,6 +28,7 @@ import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
+import com.yonatankarp.reroll.dnd.system.Sheet
 import com.yonatankarp.reroll.dnd.system.ShortRestChoice
 import com.yonatankarp.reroll.dnd.system.TurnChoice
 import com.yonatankarp.reroll.dnd.system.TurnOf
@@ -44,7 +46,7 @@ val EVERY_SET_WRITTEN_BY_NAME: List<List<Enum<*>>> = listOf(
     Ability.entries, Skill.entries, Condition.entries, DamageType.entries, Tactic.entries, RollBonus.Roll.entries,
     CharacterBuild.Answer.Abilities.Cap.entries, Edge.entries, CharacterClass.HitDie.entries, Wounds.entries,
     Difficulty.entries, Rest.entries, Actor.Side.entries, Actor.Budget.Part.entries, ActiveEffect.Lasts.entries,
-    TurnChoice.Spending.entries, TurnChoice.Shove.How.entries,
+    TurnChoice.Spending.entries, TurnChoice.Shove.How.entries, ScoreMethod.entries, Sheet.Section.entries,
 )
 
 private fun anEffectOf(what: ActiveEffect.What) =

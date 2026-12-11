@@ -11820,10 +11820,11 @@ save could be lost; T6, the content source opened from two threads; T9, the harn
   sample; the sample then fails the golden's equality until the golden holds it, and the golden's read test fails
   until it has a reader. The generic golden `EVERY_KIND` now holds `actorDowned` and `levelGained`
   (`DownedAndLevelledTest` stays).
-- **Every name (07-F9).** D&D's saves write seventeen closed sets by their constants' names
-  (`EVERY_SET_WRITTEN_BY_NAME`: abilities, skills, conditions, damage types, tactics, the rolls a bonus adds to, the
-  caps on an ability score, edges, hit dice, wounds, difficulties, rests, sides, a turn's parts, how long an effect
-  lasts, what a tactic spends, how a shove moves). The golden lacked 7 of the 18 skills (the audit counted 6;
+- **Every name (07-F9).** D&D's saves write nineteen closed sets by their constants' names, every set a reader in
+  `dnd/save` reads by name (`EVERY_SET_WRITTEN_BY_NAME`: abilities, skills, conditions, damage types, tactics, the
+  rolls a bonus adds to, the caps on an ability score, edges, hit dice, wounds, difficulties, rests, sides, a turn's
+  parts, how long an effect lasts, what a tactic spends, how a shove moves, the ways of setting ability scores and the
+  hero sheet's parts; the last two were whole in the golden already). The golden lacked 7 of the 18 skills (the audit counted 6;
   Religion was missing too), 10 of the 14 conditions, 9 of the 13 damage types, 3 of the 4 tactics, one value each of
   the rolls, caps and edges, three hit dice, three wounds and two difficulties. `EveryName.kt` builds events, steps, questions and run starts from each set's `entries`
   (`EVERY_EVENT_OF_EVERY_NAME`, `EVERY_FRAME_OF_EVERY_NAME`, `EVERY_RESUME_OF_EVERY_NAME`, and
@@ -11862,7 +11863,9 @@ Each was checked against the old game (`engine/shell/session.ts` and `engine/run
    looks at that autosave: when it is listed with a card and its text is not the save's (the JSON format writes one
    run as one text, so a save made where the autosave stands moves nothing), it is written with its card under the
    run's first free name `<seed>-<n>-autosave` from 2, and only once that is kept is the run's own thrown away, so a
-   save that cannot be moved stays where it was. Taking up the run's own autosave moves nothing. Loading reads the
+   save that cannot be moved stays where it was. Taking up the run's own autosave moves nothing. `AutosavedRunsTest`
+   checks both with real files and JSON: a save made where the autosave stands moves nothing, and an earlier one
+   taken up and answered leaves the progress further on in `bot-0-2-autosave`. Loading reads the
    autosave only when it is listed, so loading a save with none still reads the store once. The moved autosave counts
    among the five kept, newest by its card's time. Limits: an autosave with no card is not moved (a shortcut in the
    code); a seed written `<seed>-<n>` would share a name with a moved autosave, which the game's seeds, eight
@@ -11889,10 +11892,12 @@ A third word is still passed over, as the old bot did.
   `save-json`: `EveryKindSampledTest` (4), `FileSaveStoreTest` (+2, the device names' files and their reading and
   listing); `content-yaml`: `OpenTablesTest` (+1, two threads meeting at `WaitingTables`); `usecase`: `SaveRunTest`
   (+2), `AutosaveTest` (+2), `LoadRunAutosaveTest` (8, with `CrampedChest`, a disk with no room for a new save);
+  `headless`: `AutosavedRunsTest` (+2, the move on real files);
   `bot`: `CommandLineArgumentsTest` (+1; the test that pinned playing nothing now expects the refusal).
 - Mutants, each killed: a sample left out of `EVERY_EVENT`; a name in the golden changed (`Stunned`) and a set's
   values left out of `EveryName.kt`; the generic save-json test run before `actorDowned` and `levelGained` were added
   (it failed); `open` without `@Synchronized` (killed three runs in three); the bot's check for a named adventure
   weakened, and its `return 2` dropped; the device stem left as it is, and `lpt` left out of the pattern; pruning by
   name for a carded save; `SaveRun` keeping any name; the text comparison, the check that the move was kept, the
-  first free name, the card's kind and the whole move each taken out of `LoadRunService`.
+  first free name, the card's kind and the whole move each taken out of `LoadRunService` (the text comparison and
+  the whole move killed by `AutosavedRunsTest` too).
