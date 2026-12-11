@@ -20,9 +20,24 @@ import kotlin.io.path.writeText
 class PreferencesFile(private val path: Path) {
     /** The preferences kept, or the game's own. */
     fun read(): Preferences = try {
-        Preferences.read(path.readText())
+        Preferences.read(text())
     } catch (_: IOException) {
         Preferences()
+    }
+
+    /**
+     * The file's text, tried again a few times a moment apart: Windows refuses to open a file for the instant another
+     * is being moved into its place.
+     */
+    private fun text(): String {
+        repeat(READ_TRIES - 1) {
+            try {
+                return path.readText()
+            } catch (_: IOException) {
+                Thread.sleep(1)
+            }
+        }
+        return path.readText()
     }
 
     /** Keeps [preferences] in place of those kept. */
@@ -48,3 +63,5 @@ class PreferencesFile(private val path: Path) {
         }
     }
 }
+
+private const val READ_TRIES = 5

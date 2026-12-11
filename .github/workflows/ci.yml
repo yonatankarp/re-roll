@@ -105,6 +105,14 @@ jobs:
       # --continue runs every module's tests past a failed one, so a run lists all that fail on its OS.
       - run: ./gradlew check --continue ${{ matrix.args }}
         working-directory: kotlin
+      # Each failed test's message and stack, which the console leaves out.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: kotlin-test-results-${{ matrix.os }}
+          path: kotlin/**/build/test-results/**/*.xml
+          if-no-files-found: ignore
+          retention-days: 14
       # What a failed comparison rendered: <name>_actual.png, to look at and commit as the picture <name>.png.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure() && runner.os == 'Linux'
