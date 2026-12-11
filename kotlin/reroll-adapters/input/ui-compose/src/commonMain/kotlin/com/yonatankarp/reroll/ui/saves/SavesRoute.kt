@@ -17,8 +17,8 @@ import kotlin.time.Clock
 /**
  * The saved games as the frame shows them: their holder over [listSaves], [deleteSave] and [readPicture], each save's
  * time told by [clock] in [zone], its work done on [worker], the autosave of the run [playing] marked when opened from
- * one, drawn at the frame's width class, sending up the save to load ([onLoad]) and the way back to the menu
- * ([onBack]).
+ * one, drawn at the frame's width class, sending up the save to load ([onLoad]) and the way back ([onBack]), to the run
+ * when opened from one ([fromARun]), else to the menu.
  */
 @Composable
 fun SavesRoute(
@@ -31,9 +31,10 @@ fun SavesRoute(
     onLoad: (SaveEntry.Loadable) -> Unit,
     onBack: () -> Unit,
     playing: Session? = null,
+    fromARun: Boolean = false,
 ) {
     val scope = holderScope()
     val holder = viewModel { SavesHolder(listSaves, deleteSave, readPicture, scope(), worker, clock, zone, playing) }
     val screen by holder.screen.collectAsState()
-    Saves(screen, LocalWidthClass.current, holder::select, onLoad, holder::askToDelete, holder::keep, holder::delete, onBack, holder::retry)
+    Saves(screen, LocalWidthClass.current, holder::select, onLoad, holder::askToDelete, holder::keep, holder::delete, onBack, holder::retry, fromARun)
 }

@@ -1506,9 +1506,8 @@ Deliberate differences, with their reasons:
   and only when the saves were opened from that run, never from the main menu; a run's earlier autosave and the
   player's own saves of it were never marked. `ListSaves` takes the run it is listed from (`playing`) and tells its own
   autosave as `current`, matched by name (the run's adventure and seed), and the saves screen draws the mark under the
-  row's words, on its own line so it wraps on a phone and in large text, and reads it out in the row's label. Nothing
-  opens the saves from a run yet: `ReRoll` reaches them from the shelf only, so it passes no run, and the mark shows
-  once the game screen (`table`) offers a way to the saves. The black box does not record `current`: the old
+  row's words, on its own line so it wraps on a phone and in large text, and reads it out in the row's label. Gap C2
+  (below) opens the saves from a run, which passes the run. The black box does not record `current`: the old
   recorder's listing never held it (only kind, name, adventure, steps and ended), so adding it would change
   `blackbox/1`; `steps` was already recorded.
 
@@ -1518,6 +1517,30 @@ Pictures (CI's baselines): `shelf-saves-desktop`, `shelf-saves-phone`, `saves-de
 again, now with Save and Restart in the heading's row. The fix round changed `shelf-saves-desktop`,
 `shelf-saves-phone` (Continue) and `play-restart-desktop` (the question's words). The current save added
 `saves-current-desktop`, `saves-current-phone` and `saves-current-selected-phone-largest-text`.
+
+**Load mid-game** (gap C2). The old game's game menu held Load game, after Save game and before Undo, with ⌘L or
+Ctrl+L; it closed the menu and opened the load screen with Back returning to the game (`showLoad(ctx.showGame)`), the
+run's own autosave marked Current (`back === ctx.showGame`); a save loaded there was taken up as one loaded from the
+main menu (`ctx.resume`), with no question, whatever the run being played. Built the same way: the bar's Menu, on every
+width, holds Load a game first among a run's items (Save is on the bar since R3a), and Ctrl+L (⌘L) does the same from
+anywhere in a run (`barKeys`). Either puts the Menu away and opens `Route.Saves` over the run, which stays on the back
+stack with its holder, so Back, Esc or the platform's back returns to it as it was left; the run's last session is
+handed to `SavesRoute` as `playing`, so its autosave is marked Current, and Back reads "Back to the game". A save loaded
+there replaces the run as one loaded from the shelf does (`popUpTo<Route.Shelf>`), without asking. The window is told
+the run would still be lost while the saves are open over it (`onUnkept` stays true until the run's entry is gone, not
+when its page leaves the screen), so closing the window there asks as it does from the run. Tests: `SavesFromARunTest`,
+`PlayUnkeptTest`, `FocusTest` (the Menu's order: Close, Load a game, Undo, Restart, Back to the menu). Pictures:
+`saves-from-a-run-desktop`, `saves-from-a-run-phone`, and `bar-menu-desktop`, `bar-menu-phone` changed.
+The run replaced is let go only once the navigation is done with its entry, after the loaded run has begun to sound,
+so the game's one `Accompanist` is told which session is left (`leave(session)`) and ignores the old run's, or the
+loaded run would fall silent until its next answer (`AccompanimentTest`). The run replaced also tells the window it
+would lose nothing (`onUnkept(false)`) only then; harmless while a loaded run starts kept, but an answer given within
+that moment would leave the window not asking until the run's next change. Asking before loading over an unkept run
+would have to account for it.
+
+Owner's question left open: Back to the menu asks first over a run that is not kept ("Leave this adventure?"), a
+question the old game never put since it autosaved every run from its start, but loading another save over such a run
+does not ask, as the old game's load never did. Asking there too is a one-line change if wanted.
 
 ### The session layer: what the UI owes
 

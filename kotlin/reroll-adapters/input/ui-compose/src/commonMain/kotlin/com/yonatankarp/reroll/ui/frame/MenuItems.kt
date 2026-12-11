@@ -10,7 +10,7 @@ import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.look.Subheading
 
 /**
- * What the bar's Menu holds. During a [game]: Undo, which takes back the last choice (Ctrl+Z, ⌘Z on a Mac) and is
+ * What the bar's Menu holds. During a [game]: the saved games, to load one or come back (Ctrl+L, ⌘L on a Mac); Undo, which takes back the last choice (Ctrl+Z, ⌘Z on a Mac) and is
  * unavailable where it cannot be; Restart, while the story goes on; and the way back to the menu, asked first where the
  * run would be lost. Then, always: the text size a step down and up ([onTextSize]), each unavailable at its end; what
  * the player hears ([sound], [onSound]); and about the game.
@@ -25,6 +25,7 @@ internal fun MenuItems(
 ) {
     game?.let {
         Row {
+            BookButton(LOAD_A_GAME, it.onSaves, description = "Load a saved game")
             BookButton(UNDO, it.intents::undo, enabled = it.undoable, glyph = Glyph.Undo)
             BookButton("Restart", it.intents::restart, enabled = it.underWay, description = "Start the adventure again")
             BookButton("Back to the menu", it.onLeave, description = "Leave for the menu")
@@ -57,6 +58,9 @@ internal fun MoreItems(game: GameBar) {
 private fun Row(content: @Composable () -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalArrangement = Arrangement.spacedBy(Sizes.near)) { content() }
 }
+
+/** The Menu's button that opens the saved games. */
+internal const val LOAD_A_GAME = "Load a game"
 
 /** The Menu's button that takes back the last choice. */
 internal const val UNDO = "Undo last choice"
