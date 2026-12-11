@@ -12036,3 +12036,68 @@ Registered in `differences.json` as `plugin-author-words` (`notWithShippedConten
 - d6's `PlaysAsTest`: the ids not text named in words, and a list holding an id of the kind it plays as told it plays
   as a different kind (+1). Both fail with the old naming.
 - Every problem and every shape word is pinned by at least one scenario of a broken file, so none needed a new test.
+
+## 57. T18, `play` with no window and its `--script` lines, in detail
+
+The old game's `npm run play` played an adventure in a terminal: in words, or under `--script` as JSON lines an agent
+drives, one command in and one screen out. The Kotlin game had neither, and its black box spoke the contract only to
+the corpus runner in tests.
+
+### Built
+
+- `reroll-adapters/input/blackbox` speaks the contract as JSON in main code: `commandOf` reads a command (a number, a
+  text, or an object of one key: `start`, `choose`, `act`, `save`, `saves`, `load`, `delete`, `restart`), refusing
+  anything else with what is wrong with it; `Screen.json()` and `KeptSave.json()` write a screen and a listed save
+  as section 1.3 of `blackbox.md` has them. The corpus runner's reader of commands (`Cases.kt`) now uses `commandOf`,
+  so the corpus checks it over every recorded command. The black box's own writer of a save's sort key is replaced by
+  `KeptSave.json()`. The module joins the architecture check's encodings (kotlinx-serialization-json).
+- `PlayCommandLine`, the command line, over `ListAdventures` and a black box: `<adventure> [--seed=<seed>]
+  [--difficulty=<option>] [--saves=<folder>] [--script=<file>|-]`; with no adventure it lists the adventures and how
+  it is called. Every player action goes through the black box, so through decisions and events.
+- `reroll-app/headless`'s `play` wires it over the D&D adventures as `dndBot` does (`contentRoots`, `RE_ROLL_ROOTS`,
+  `rootsOutside`), saves in `saves` under `--saves` (the working folder when none), a seed of eight random
+  hexadecimal digits when none is named: `./gradlew -q --console=plain :reroll-app:headless:play --args="…"`.
+- The black box's screen names each option by the words the rule system draws it in, among the choices or the rests,
+  where it draws some, else by its own label; a label named picks by those words. d6 draws every option plainly, so no
+  d6 screen changed; D&D's now read as the recorded ones do ("Ready hero: Barbarian", "Swap with Sera",
+  "Throw Dagger: Goblin Warrior 1 (unhurt)" where the options' own labels held ids).
+
+### The wire format, compared
+
+The same script, seed and settings were played through the old `npm run play -- --script` and the new one, five D&D
+cases' commands (`goblin-ambush` `random-story-bot-1`, `smart-normal-bot-0`, `save-load-in-combat`, `not-a-choice`;
+`haunted-house` `smart-normal-bot-0`), each old screen mapped to the contract as the recorder maps it. The haunted
+house's game is the same at every step, to its ending. Kept the same: one line a step, the opening line at step 0
+echoing `{"start": {"adventure", "seed", "settings"?}}` with the seed played; `step` counting each non-blank line;
+the command echoed as written, a line that is not JSON as its text; a failed step written as
+`version, step, command, error, screen` with the screen as it now stands; a file script stopping at its first failure
+with exit 1, the input playing on and exiting 1 at its end; a start that fails written at step 0 with no screen, exit 1.
+
+Deliberate differences:
+
+| Old | Kotlin | Why |
+|---|---|---|
+| `version` 2 and the old shell's screen (`title`, each choice's `n`, `where`, `group`, `detail`, `sheet`; `lines`, `card`, `combat`, `warnings`, `problems`) | `version` `"blackbox/1"` and the contract's screen (section 1.3 of `blackbox.md`), without `card` and `combat` | The goldens hold the contract, which the recorder mapped the old screen into; one screen for both the runner and an agent. The black box's screen holds no card or turn order yet (the gate's) |
+| `result` for every command: the choice taken, a save's path, a load's or delete's save | `result` only for a listing (the contract's saves) and a restart (`{"seed"}`) | Paths and times are the old format's and nondeterministic (section 1.4); the choice taken repeats the command |
+| `load` and `delete` by a number in the list or a path; `--load=<n\|path>` at the start | by the save's name in this adventure; `--load` refused (exit 2), saying to start and then load | The black box loads a save of the adventure it plays, by name, as the contract does |
+| errors in the old shell's words (a schema failure as the validator's JSON dump) | a refusal in plain words ("There is no choice 9 on screen", "\"x\" isn't one of the choices on screen"); a command not read says what is wrong with it | Only the shape is the wire format; the words were never compared |
+| text mode: group headings (`Campfire:`, `Character sheet:`); `save` with no name saves under the time; a save written as its path | no headings (the screen holds no groups); `save` needs a name; "Saved as <name>." and the listing by name, kind, adventure and steps | The screen is the contract's; the time is the old format's file name |
+| unknown options ignored | refused, exit 2 | A name written wrong never plays as something else |
+
+Where the D&D cases still differ, the D&D rules and view do, not the command line: a step of making a hero offers
+its hidden options (the old one showed only "Begin the adventure"), a turn's prompt names the actor's id
+("player's turn"), a sheet's cast actions are not offered between scenes, and `smart-normal-bot-0` meets no death save
+at its step 13, so its script stops there. They are the D&D track's, as the corpus runner's comparison up to the step
+each case waits at already says.
+
+### Tests
+
+- `CommandJsonTest`: a number, a text and `choose`; a restart with a null seed; each refusal's words.
+- `PlayScriptTest` (through `play`, the real wiring, reading the input's lines): the haunted house's recorded game
+  played as a script shows every recorded screen to its ending, exit 0; the opening line echoes the start; a line
+  that is not JSON and a command of no known kind are refused with what was written, the screen as it stands and the
+  next step played, exit 1; a script file stops at its first refusal.
+- `PlayScriptOnD6Test`: every d6 case played as a script writes every recorded screen and listing, so the writer is
+  the contract's (a kind of line written otherwise fails it).
+- `PlayWordsTest`: in words, a hero picked by number and a door by its label, the text as the old game wrote it but
+  for the headings.

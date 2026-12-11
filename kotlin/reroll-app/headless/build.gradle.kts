@@ -59,3 +59,14 @@ tasks.register<JavaExec>("dndBot") {
     mainClass = "com.yonatankarp.reroll.headless.DndBotKt"
     workingDir = repository
 }
+
+// The D&D adventures played with no window, in words or as JSON lines: ./gradlew -q --console=plain :reroll-app:headless:play --args="goblin-ambush [--seed=<seed>] [--difficulty=<option>] [--saves=<folder>] [--script=<file>|-]".
+tasks.register<JavaExec>("play") {
+    description = "Plays a shipped D&D adventure with no window, in words or, under --script, as JSON lines."
+    group = "application"
+    val main = kotlin.jvm().compilations.getByName("main")
+    classpath = main.output.allOutputs + main.runtimeDependencyFiles
+    mainClass = "com.yonatankarp.reroll.headless.PlayKt"
+    workingDir = repository
+    standardInput = System.`in`
+}

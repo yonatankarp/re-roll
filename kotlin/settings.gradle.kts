@@ -142,7 +142,10 @@
 //                     through StartRun, AnswerDecision, SaveRun, LoadRun, ListSaves and DeleteSave, autosaving each
 //                     start and answer through Autosave, each Played as the Screen the player then sees with the
 //                     Refusal met and, for a listing, the saves kept, or Stopped where the contract has no refusal for
-//                     what went wrong. Depends on reroll-application/port.
+//                     what went wrong. The contract as JSON: commandOf reads a command, Screen.json and KeptSave.json
+//                     write a screen and a listed save. PlayCommandLine plays an adventure with no window, in words or,
+//                     under --script, as JSON lines (T18). Depends on reroll-application/port; kotlinx-serialization-json
+//                     is its own.
 //   reroll-plugins/dnd
 //                     The D&D 5.5e rules as a GameSystem: DndSystem, built for a run from its Rulebook, starts the
 //                     run, offers the choice of a pregen, grants Heroic Inspiration, rolls the scenes' checks, and
@@ -186,7 +189,7 @@
 //                     The composition root for milestone A: d6Adventures installs d6 through reroll-app/installed's
 //                     installed; the bot's command line and the black box are handed the use cases, the bot's runs
 //                     their seeds from NumberedSeeds (bot-0, bot-1, ...); main runs the bot
-//                     (./gradlew :reroll-app:headless:bot), and dndBot the bot over D&D. Its tests are the black-box
+//                     (./gradlew :reroll-app:headless:bot), dndBot the bot over D&D, and play the D&D adventures with no window. Its tests are the black-box
 //                     runner over the d6 and D&D cases. It wires d6, so it is a harness and never ships. Depends on
 //                     reroll-app/installed, both drivers and reroll-fixtures/system-d6-files.
 //   reroll-adapters/input/ui-compose

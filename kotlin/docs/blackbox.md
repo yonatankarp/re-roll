@@ -7,7 +7,10 @@ deleted (#240) they stay as the Kotlin game's regression suite.
 
 This file is the contract. Nothing here is bound to the old shell's formatting: the old game's screens are mapped
 into the contract by its recorder, and the Kotlin game speaks the contract through a driving adapter of its own,
-`BlackBox` in `reroll-adapters/input/blackbox` (engine slice 31, `engine-slices.md` section 39).
+`BlackBox` in `reroll-adapters/input/blackbox` (engine slice 31, `engine-slices.md` section 39). The same adapter reads
+the contract's commands and writes its screens as JSON (`commandOf`, `Screen.json()`), which the runner reads its
+cases' commands with and `play --script` speaks, one command a line in and one screen a line out (T18,
+`engine-slices.md` section 57).
 
 ## 1. The contract
 

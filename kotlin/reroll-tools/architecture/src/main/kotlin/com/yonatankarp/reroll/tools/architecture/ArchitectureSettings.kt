@@ -46,6 +46,7 @@ import com.yonatankarp.reroll.application.usecase.StartRunService
 import com.yonatankarp.reroll.blackbox.BlackBox
 import com.yonatankarp.reroll.blackbox.Command
 import com.yonatankarp.reroll.blackbox.Pick
+import com.yonatankarp.reroll.blackbox.PlayCommandLine
 import com.yonatankarp.reroll.blackbox.Played
 import com.yonatankarp.reroll.blackbox.Refusal
 import com.yonatankarp.reroll.blackbox.Screen
@@ -137,10 +138,10 @@ val architectureSettings = Settings(
         "reroll-adapters/output/dnd-files" to "The D&D rule system's files and saves",
         "reroll-adapters/output/dnd-view" to "What the D&D rule system shows of its runs",
         "reroll-adapters/input/bot" to "The random bot",
-        "reroll-adapters/input/blackbox" to "The black box: a case's commands played",
+        "reroll-adapters/input/blackbox" to "The black box: a case's commands played, and play with no window",
         "reroll-adapters/input/ui-compose" to "The Compose UI: the look, the frame and the screens",
         "reroll-app/installed" to "The rule systems the game is installed with: the generic line and D&D's",
-        "reroll-app/headless" to "The headless harness: d6 wired, the bots' command lines, the black box",
+        "reroll-app/headless" to "The headless harness: d6 wired, the bots' command lines, the black box, play",
         "reroll-app/desktop" to "The desktop game: the window and the UI wired",
         "reroll-plugins/dnd" to "The D&D 5.5e rule system",
         "reroll-fixtures/system-d6" to "The d6 rule system for tests",
@@ -227,7 +228,7 @@ val architectureSettings = Settings(
         View(
             "black box",
             listOf(
-                BlackBox::class, Command::class, Pick::class, Played::class, Screen::class, Refusal::class,
+                BlackBox::class, Command::class, Pick::class, Played::class, Screen::class, Refusal::class, PlayCommandLine::class,
                 StartRun::class, AnswerDecision::class, SaveRun::class, LoadRun::class, Session::class,
             ),
         ),

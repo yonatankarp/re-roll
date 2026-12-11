@@ -5,7 +5,7 @@ import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.blackbox.Command
 import com.yonatankarp.reroll.blackbox.KeptSave
-import com.yonatankarp.reroll.blackbox.Pick
+import com.yonatankarp.reroll.blackbox.commandOf
 import com.yonatankarp.reroll.blackbox.Played
 import com.yonatankarp.reroll.blackbox.Refusal
 import com.yonatankarp.reroll.blackbox.Screen
@@ -14,6 +14,9 @@ import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.story.state.EndReason
 import it.krzeminski.snakeyaml.engine.kmp.api.Load
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import java.nio.file.Path
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
@@ -50,13 +53,15 @@ internal class Case(val listed: Listed, val steps: List<Pair<Command, Played.Sho
          * recorded under another contract than the runner's is refused.
          */
         fun of(pack: String, adventure: String, name: String): Case {
-            val case = Load().loadOne(blackbox.resolve("cases/$pack/$adventure/$name.json").readText())
+            val text = blackbox.resolve("cases/$pack/$adventure/$name.json").readText()
+            val case = Load().loadOne(text)
+            val commands = Json.parseToJsonElement(text).jsonObject.getValue("steps").jsonArray.map { commandOf(it.jsonObject.getValue("command")) }
             val contract = case.at("contract").text()
             require(contract == CONTRACT) { "The case $adventure/$name is recorded under $contract, not $CONTRACT" }
             return Case(
                 Listed(case.at("pack").text(), case.at("adventure").text(), case.at("name").text(), case.at("milestone").text()),
-                case.at("steps").items().map { step ->
-                    step.at("command").command() to
+                case.at("steps").items().zip(commands) { step, command ->
+                    command to
                         Played.Shown(step.at("screen").screen(), step.at("refused").refusal(), step.optional("saves")?.items()?.map { it.keptSave() })
                 },
             )
@@ -79,29 +84,6 @@ internal fun keptCases(pack: String): List<Pair<String, String>> =
     blackbox.resolve("cases/$pack").listDirectoryEntries().sorted().flatMap { adventure ->
         adventure.listDirectoryEntries().sorted().map { adventure.name to it.name.removeSuffix(".json") }
     }
-
-private fun Any?.command(): Command = when (this) {
-    is Number -> Command.Choose(Pick.Place(toDouble()))
-    is String -> Command.Choose(Pick.Text(this))
-    is Map<*, *> -> {
-        val (key, value) = entries.single()
-        when (key) {
-            "start" -> Command.Start(
-                PluginId.of(value.at("adventure").text()), value.at("seed").text(),
-                value.optional("settings")?.entriesAsText().orEmpty(),
-            )
-            "choose" -> value.command()
-            "act" -> Command.Act(value.items().map { it.text() })
-            "save" -> Command.Save(value.text())
-            "load" -> Command.Load(value.text())
-            "restart" -> Command.Restart(value.text())
-            "delete" -> Command.Delete(value.text())
-            "saves" -> Command.ListSaves
-            else -> error("Not a command: $this")
-        }
-    }
-    else -> error("Not a command: $this")
-}
 
 private fun Any?.screen() = Screen(
     at("scene").textOrNull(), at("told").items().map { it.text() }, at("decision").textOrNull(),
