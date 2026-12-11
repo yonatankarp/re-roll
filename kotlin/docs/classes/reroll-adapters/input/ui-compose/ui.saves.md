@@ -36,14 +36,21 @@ classDiagram
         +askToDelete(save: SaveEntry) Unit
         +delete() Unit
         +keep() Unit
+        +retry() Unit
         +screen: StateFlow#lt;SavesScreen#gt;
         +select(save: SaveEntry) Unit
     }
     class `SavesScreen` {
         <<sealed interface>>
     }
+    class `SavesScreen.Failed` {
+        <<data>>
+        +attempt: Int
+        +notice: Notice
+    }
     class `SavesScreen.Listed` {
         <<data>>
+        +busy: Boolean
         +deleted: SaveEntry?
         +deleting: SaveEntry?
         +pictures: Map#lt;PicturePath, ImageBitmap#gt;
@@ -56,6 +63,7 @@ classDiagram
     }
     `SaveEntry` <|.. `SaveEntry.Damaged`
     `SaveEntry` <|.. `SaveEntry.Loadable`
+    `SavesScreen` <|.. `SavesScreen.Failed`
     `SavesScreen` <|.. `SavesScreen.Listed`
     `SavesScreen` <|.. `SavesScreen.Listing`
     `SavesHolder` --> `SavesScreen` : screen, shown

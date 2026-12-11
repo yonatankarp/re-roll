@@ -15,6 +15,7 @@ const val THE_ORCHARD = "the-orchard"
 const val THE_TOWER = "the-tower"
 const val THE_WELL = "the-well"
 const val THE_BRIDGE = "the-bridge"
+const val SLATE_ROOFS = "slate-roofs"
 
 /** Where the shipped adventures' covers are, which the tests' gallery holds. */
 val OLD_ROAD_COVER = PicturePath.of("plugins/adventures/goblin-ambush/assets/cover.webp")
@@ -48,6 +49,8 @@ private val CARDS = listOf(
     AdventureCard(PluginId.of(THE_TOWER), "A Tower of Glass", null, null, TORN_COVER),
     AdventureCard(PluginId.of(THE_WELL), "Down the Old Well", null, null, LOST_COVER),
     AdventureCard(PluginId.of(THE_BRIDGE), "The Broken Bridge", null, null, JAMMED_COVER),
+    // A blurb that a desktop's card in a row of two sets on two lines, and on one were it as wide as the whole card.
+    AdventureCard(PluginId.of(SLATE_ROOFS), "Slate Roofs", "Rain on the slate roofs and a lamp", null, null),
 ).associateBy { it.id.value }
 
 /** The card of the tests' adventure [id]. */

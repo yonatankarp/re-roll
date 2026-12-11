@@ -195,21 +195,21 @@ class ShelfHolderTest {
     /** The adventures the shelf shows, none while it is listing. */
     private val ShelfScreen.adventures
         get() = when (this) {
-            ShelfScreen.Listing -> emptyList()
+            ShelfScreen.Listing, is ShelfScreen.Failed -> emptyList()
             is ShelfScreen.Listed -> adventures
         }
 
     /** What the filter holds and the adventures it shows, nothing while the shelf is listing. */
     private val ShelfScreen.filtered
         get() = when (this) {
-            ShelfScreen.Listing -> "" to emptyList()
+            ShelfScreen.Listing, is ShelfScreen.Failed -> "" to emptyList()
             is ShelfScreen.Listed -> filter to shown
         }
 
     /** The covers the shelf has read, none while it is listing. */
     private val ShelfScreen.covers
         get() = when (this) {
-            ShelfScreen.Listing -> emptyMap()
+            ShelfScreen.Listing, is ShelfScreen.Failed -> emptyMap()
             is ShelfScreen.Listed -> covers
         }
 

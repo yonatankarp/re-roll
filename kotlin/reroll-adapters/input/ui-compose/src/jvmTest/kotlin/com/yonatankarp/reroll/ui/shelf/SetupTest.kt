@@ -1,5 +1,8 @@
 package com.yonatankarp.reroll.ui.shelf
 
+import com.yonatankarp.reroll.ui.fixtures.OPENING_THE_BOOK
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
@@ -190,6 +193,19 @@ class SetupTest {
         // When
         val (slow, steady, swift) = listOf("Slow", "Steady", "Swift").map { boundsOf(it) }
         val actual = listOf(steady.top == slow.top && steady.left >= slow.right, swift.top == slow.top && swift.left >= steady.right)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the setup says it is opening the book when the reader is free`() = inADesktopWindow {
+        // Given
+        setContent { aSetup(SetupScreen(cardOf(THE_OLD_ROAD))) }
+        val expected = LiveRegionMode.Polite
+
+        // When
+        val actual = onNodeWithText(OPENING_THE_BOOK).fetchSemanticsNode().config.getOrNull(SemanticsProperties.LiveRegion)
 
         // Then
         assertEquals(expected, actual)
