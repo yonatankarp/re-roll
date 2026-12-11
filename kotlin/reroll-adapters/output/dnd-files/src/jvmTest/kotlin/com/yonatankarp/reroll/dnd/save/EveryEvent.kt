@@ -141,7 +141,7 @@ val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
 
 /**
  * Every D&D event, in the order they are declared, then each with what it has kept since the first golden save, then
- * those added since.
+ * those added since, then those naming every value of the closed sets they hold.
  */
-val EVERY_EVENT: List<DndEvent> = EVERY_EVENT_AS_FIRST_SAVED + EVERY_EVENT_TOLD_SINCE + EVERY_EVENT_ADDED_SINCE
+val EVERY_EVENT: List<DndEvent> = EVERY_EVENT_AS_FIRST_SAVED + EVERY_EVENT_TOLD_SINCE + EVERY_EVENT_ADDED_SINCE + EVERY_EVENT_OF_EVERY_NAME
 
