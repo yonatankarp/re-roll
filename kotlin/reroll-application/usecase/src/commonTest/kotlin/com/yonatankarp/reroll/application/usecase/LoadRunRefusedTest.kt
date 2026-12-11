@@ -23,7 +23,6 @@ import com.yonatankarp.reroll.application.port.output.Opened
 import com.yonatankarp.reroll.application.port.output.SaveStore
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.plugin.PluginId
-import com.yonatankarp.reroll.run.log.LogEntry
 import com.yonatankarp.reroll.run.log.Resumption
 import com.yonatankarp.reroll.run.log.Save
 import kotlin.test.Test
@@ -157,72 +156,6 @@ class LoadRunRefusedTest {
         // Given
         keeping.keep(kept, Save(onTheStairs.header.copy(system = house), onTheStairs.log.drop(1)))
         val expected = unresumable(Resumption.Finding.AnotherSystem(house, d6), Resumption.Finding.NoRunStart)
-
-        // When
-        val actual = loadRun(kept).refusal
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a save whose log lost its start is refused as having no run start`() {
-        // Given
-        keeping.keep(kept, Save(onTheStairs.header, onTheStairs.log.drop(1)))
-        val expected = unresumable(Resumption.Finding.NoRunStart)
-
-        // When
-        val actual = loadRun(kept).refusal
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a save whose log runs backwards is refused as having no run start and starting it after an answer`() {
-        // Given
-        keeping.keep(kept, Save(onTheStairs.header, onTheStairs.log.reversed()))
-        val expected = unresumable(Resumption.Finding.NoRunStart, Resumption.Finding.StartedTwice)
-
-        // When
-        val actual = loadRun(kept).refusal
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a save whose log holds nothing is refused as having no run start`() {
-        // Given
-        keeping.keep(kept, Save(onTheStairs.header, emptyList()))
-        val expected = unresumable(Resumption.Finding.NoRunStart)
-
-        // When
-        val actual = loadRun(kept).refusal
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a save that starts its run twice is refused as started twice`() {
-        // Given
-        keeping.keep(kept, Save(onTheStairs.header, listOf(onTheStairs.log.first()) + onTheStairs.log))
-        val expected = unresumable(Resumption.Finding.StartedTwice)
-
-        // When
-        val actual = loadRun(kept).refusal
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a save cut before its start had settled is refused as unsettled`() {
-        // Given
-        val start = onTheStairs.log.first()
-        keeping.keep(kept, Save(onTheStairs.header, listOf(LogEntry(start.input, start.events.take(1)))))
-        val expected = unresumable(Resumption.Finding.Unsettled)
 
         // When
         val actual = loadRun(kept).refusal

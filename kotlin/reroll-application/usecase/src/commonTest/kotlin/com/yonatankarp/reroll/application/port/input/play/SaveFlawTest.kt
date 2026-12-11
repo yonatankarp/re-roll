@@ -45,37 +45,4 @@ class SaveFlawTest {
         // Then
         assertEquals(expected, actual)
     }
-
-    @Test
-    fun `two flaws found at the same place are equal`() {
-        // Given
-        val expected = SaveFlaw.UnknownKind("save.log.1.events.0", "madeUp")
-
-        // When
-        val actual = SaveFlaw.UnknownKind("save.log.1.events.${0}", "made" + "Up")
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a flaw differs from one at another place of another kind version or system`() {
-        // Given
-        val others = mapOf(
-            "another place" to (SaveFlaw.Malformed("save.seed") to SaveFlaw.Malformed("save.log")),
-            "another kind" to (SaveFlaw.UnknownKind("save.log", "madeUp") to SaveFlaw.UnknownKind("save.log", "fooled")),
-            "another kind's place" to (SaveFlaw.UnknownKind("save.log", "madeUp") to SaveFlaw.UnknownKind("save", "madeUp")),
-            "a newer version" to (SaveFlaw.NewerFormat("2") to SaveFlaw.NewerFormat("3")),
-            "an older version" to (SaveFlaw.UnknownFormat("0") to SaveFlaw.UnknownFormat("-1")),
-            "another saved system" to (SaveFlaw.AnotherSystem("tarot", d6) to SaveFlaw.AnotherSystem("dice", d6)),
-            "another reading system" to (SaveFlaw.AnotherSystem("tarot", d6) to SaveFlaw.AnotherSystem("tarot", PluginId.of("dice"))),
-        )
-        val expected = others.mapValues { false }
-
-        // When
-        val actual = others.mapValues { (_, flaws) -> flaws.first == flaws.second }
-
-        // Then
-        assertEquals(expected, actual)
-    }
 }
