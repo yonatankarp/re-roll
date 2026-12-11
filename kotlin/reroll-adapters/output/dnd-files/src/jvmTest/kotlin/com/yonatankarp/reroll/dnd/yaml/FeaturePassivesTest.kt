@@ -11,12 +11,20 @@ import kotlin.test.assertEquals
 // A passive plays as the rules' own where its shape is one they play, and each other shape is told and left out whole.
 class FeaturePassivesTest {
     @Test
-    fun `a bonus to armour class while wearing armour plays as that bonus`() {
+    fun `each passive the rules play is read as it is written`() {
         // Given
-        val expected = listOf<Passive>(Passive.ArmorClassInArmor(2))
+        val rows = mapOf(
+            "a bonus to armour class while wearing armour plays as that bonus" to ("{ kind: modifier, modifier: { kind: bonus, to: ac, amount: { bonus: { base: 2 } }, armor: any } }" to listOf<Passive>(Passive.ArmorClassInArmor(2))),
+            "a flat bonus to speed plays as more feet" to ("{ kind: modifier, modifier: { kind: bonus, to: speed, amount: { bonus: { base: 10 } } } }" to listOf<Passive>(Passive.SpeedBonus(10))),
+            "advantage on checks with two skills plays as one passive for each in the order written" to ("{ kind: modifier, modifier: { kind: advantage, on: checks, skills: [stealth, athletics] } }" to listOf<Passive>(Passive.AdvantageOnChecks(Skill.Stealth), Passive.AdvantageOnChecks(Skill.Athletics))),
+            "resistance to a damage type plays as that resistance" to ("{ kind: modifier, modifier: { kind: resistance, damage: necrotic } }" to listOf<Passive>(Passive.Resistance(DamageType.Necrotic))),
+            "a climb speed plays as one" to ("{ kind: modifier, modifier: { kind: movementMode, mode: climb } }" to listOf<Passive>(Passive.ClimbSpeed)),
+            "inspiration after each rest written plays once for each" to ("{ kind: restInspiration, rests: [short, long], allies: false }" to listOf<Passive>(Passive.InspirationAfterRest(Rest.Short), Passive.InspirationAfterRest(Rest.Long))),
+        )
+        val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = aFeatureWithPassives("{ kind: modifier, modifier: { kind: bonus, to: ac, amount: { bonus: { base: 2 } }, armor: any } }").passives
+        val actual = rows.mapValues { (_, row) -> aFeatureWithPassives(row.first).passives }
 
         // Then
         assertEquals(expected, actual)
@@ -66,18 +74,6 @@ class FeaturePassivesTest {
     }
 
     @Test
-    fun `a flat bonus to speed plays as more feet`() {
-        // Given
-        val expected = listOf<Passive>(Passive.SpeedBonus(10))
-
-        // When
-        val actual = aFeatureWithPassives("{ kind: modifier, modifier: { kind: bonus, to: speed, amount: { bonus: { base: 10 } } } }").passives
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a bonus to speed that adds a number worked out is told by its amount`() {
         // Given
         val expected = emptyList<Passive>() to listOf(NotPlayedYet("passives.0.modifier.amount", "amount"))
@@ -120,84 +116,18 @@ class FeaturePassivesTest {
     }
 
     @Test
-    fun `a bonus to every check with no skill named is told by what it is added to`() {
+    fun `each passive the rules do not play is told by what it is`() {
         // Given
-        val expected = listOf(NotPlayedYet("passives.0.modifier.to", "checks"))
+        val rows = mapOf(
+            "a bonus to every check with no skill named is told by what it is added to" to ("{ kind: modifier, modifier: { kind: bonus, to: checks, amount: { bonus: { base: 1 } } } }" to listOf(NotPlayedYet("passives.0.modifier.to", "checks"))),
+            "a bonus to saves is told by what it is added to" to ("{ kind: modifier, modifier: { kind: bonus, to: saves, amount: { bonus: { base: 1 } } } }" to listOf(NotPlayedYet("passives.0.modifier.to", "saves"))),
+            "advantage on every check with no skill named is told" to ("{ kind: modifier, modifier: { kind: advantage, on: checks } }" to listOf(NotPlayedYet("passives.0.modifier", "advantage"))),
+            "a fly speed is told by its mode" to ("{ kind: modifier, modifier: { kind: movementMode, mode: fly } }" to listOf(NotPlayedYet("passives.0.modifier.mode", "fly"))),
+        )
+        val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = aFeatureWithPassives("{ kind: modifier, modifier: { kind: bonus, to: checks, amount: { bonus: { base: 1 } } } }").notPlayed
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a bonus to saves is told by what it is added to`() {
-        // Given
-        val expected = listOf(NotPlayedYet("passives.0.modifier.to", "saves"))
-
-        // When
-        val actual = aFeatureWithPassives("{ kind: modifier, modifier: { kind: bonus, to: saves, amount: { bonus: { base: 1 } } } }").notPlayed
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `advantage on checks with two skills plays as one passive for each in the order written`() {
-        // Given
-        val expected = listOf<Passive>(Passive.AdvantageOnChecks(Skill.Stealth), Passive.AdvantageOnChecks(Skill.Athletics))
-
-        // When
-        val actual = aFeatureWithPassives("{ kind: modifier, modifier: { kind: advantage, on: checks, skills: [stealth, athletics] } }").passives
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `advantage on every check with no skill named is told`() {
-        // Given
-        val expected = listOf(NotPlayedYet("passives.0.modifier", "advantage"))
-
-        // When
-        val actual = aFeatureWithPassives("{ kind: modifier, modifier: { kind: advantage, on: checks } }").notPlayed
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `resistance to a damage type plays as that resistance`() {
-        // Given
-        val expected = listOf<Passive>(Passive.Resistance(DamageType.Necrotic))
-
-        // When
-        val actual = aFeatureWithPassives("{ kind: modifier, modifier: { kind: resistance, damage: necrotic } }").passives
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a climb speed plays as one`() {
-        // Given
-        val expected = listOf<Passive>(Passive.ClimbSpeed)
-
-        // When
-        val actual = aFeatureWithPassives("{ kind: modifier, modifier: { kind: movementMode, mode: climb } }").passives
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a fly speed is told by its mode`() {
-        // Given
-        val expected = listOf(NotPlayedYet("passives.0.modifier.mode", "fly"))
-
-        // When
-        val actual = aFeatureWithPassives("{ kind: modifier, modifier: { kind: movementMode, mode: fly } }").notPlayed
+        val actual = rows.mapValues { (_, row) -> aFeatureWithPassives(row.first).notPlayed }
 
         // Then
         assertEquals(expected, actual)
@@ -211,18 +141,6 @@ class FeaturePassivesTest {
         // When
         val read = aFeatureWithPassives("{ kind: modifier, modifier: { kind: resistance, damage: fire }, bloodied: true }")
         val actual = read.passives to read.notPlayed
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `inspiration after each rest written plays once for each`() {
-        // Given
-        val expected = listOf<Passive>(Passive.InspirationAfterRest(Rest.Short), Passive.InspirationAfterRest(Rest.Long))
-
-        // When
-        val actual = aFeatureWithPassives("{ kind: restInspiration, rests: [short, long], allies: false }").passives
 
         // Then
         assertEquals(expected, actual)

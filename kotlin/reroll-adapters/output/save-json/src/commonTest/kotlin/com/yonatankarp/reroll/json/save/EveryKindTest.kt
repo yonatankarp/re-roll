@@ -23,18 +23,6 @@ import kotlin.test.assertEquals
 // A save holding every kind of input, event, frame and effect, written and read: each under its own name, every list
 // in its order, the rule system's own things namespaced with its id.
 class EveryKindTest {
-    @Test
-    fun `a save holding every kind is written as the json that names each kind in order`() {
-        // Given
-        val expected = Json.parseToJsonElement(EVERY_KIND)
-
-        // When
-        val actual = Json.parseToJsonElement(boutSaves.write(everyKind).text)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
     // The golden, with its spaces and line ends taken out, is the text written, key for key and byte for byte.
     @Test
     fun `a save holding every kind is written as the golden text in its order and nothing else`() {
@@ -55,18 +43,6 @@ class EveryKindTest {
 
         // When
         val actual = boutSaves.read(SavedText(EVERY_KIND))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a save holding every kind reads back as it was written`() {
-        // Given
-        val expected = SaveFormat.Read.Saved(everyKind)
-
-        // When
-        val actual = boutSaves.read(boutSaves.write(everyKind))
 
         // Then
         assertEquals(expected, actual)
