@@ -67,6 +67,8 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # This job runs the committed gradle-wrapper.jar to build what ships, so it must be one Gradle published.
+      - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -75,8 +77,14 @@ jobs:
       # Compose's RPM is built by rpmbuild.
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y rpm
-      # The installers carry THIRD_PARTY_LIBRARIES.md; checked on each OS, so a list that came out differently on one fails.
-      - run: ./gradlew :reroll-app:desktop:checkNotices ${{ matrix.tasks }}
+      # The tests of the code that differs by OS first (saves, content files, the desktop's folders, bundle and wiring),
+      # on the OS and processor each installer is for, Intel macOS and Ubuntu 22.04 among them, which CI never runs.
+      # CI runs the whole check on every commit; here the UI's tests, which wait on the clock and time out on slow
+      # macOS runners, would fail releases without finding anything about the OS. One Gradle run compiles once for
+      # tests and installer, so the tests add only their own time; a job can't need another workflow's jobs anyway.
+      # A failed test fails this step, so nothing is uploaded or released, and so does a stale THIRD_PARTY_LIBRARIES.md,
+      # which the installers carry (checkNotices).
+      - run: ./gradlew :reroll-app:desktop:checkNotices :reroll-adapters:output:save-json:jvmTest :reroll-adapters:output:content-yaml:jvmTest :reroll-app:desktop:jvmTest ${{ matrix.tasks }}
         working-directory: kotlin
       # Re-roll-<version>-<platform>.<format>, the names latest.json is written from.
       - env:

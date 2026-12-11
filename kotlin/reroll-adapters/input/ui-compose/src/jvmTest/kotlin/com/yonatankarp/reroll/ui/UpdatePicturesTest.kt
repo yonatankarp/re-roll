@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.application.port.input.update.Checked
 import com.yonatankarp.reroll.application.port.input.update.Installed
 import com.yonatankarp.reroll.ui.fixtures.INSTALL
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
+import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.PlannedCheck
 import com.yonatankarp.reroll.ui.fixtures.RE_ROLL_1_2
 import com.yonatankarp.reroll.ui.fixtures.THE_LIGHTHOUSE
@@ -26,6 +27,7 @@ import com.yonatankarp.reroll.ui.fixtures.window
 import com.yonatankarp.reroll.ui.frame.TextSize
 import com.yonatankarp.reroll.ui.preferences.Preferences
 import com.yonatankarp.reroll.ui.update.UpdateCases
+import kotlinx.coroutines.Dispatchers
 import java.util.concurrent.CountDownLatch
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -56,15 +58,16 @@ class UpdatePicturesTest {
                 preferences = preferences,
                 updates = UpdateCases(PlannedCheck(Checked.Ready(RE_ROLL_1_2)), installs),
                 dark = dark,
+                worker = Dispatchers.Default,
             )
         }
         coversDrawn(2)
-        waitUntil { shows(UPDATE_OFFERED) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(UPDATE_OFFERED) }
     }
 
     private fun ComposeUiTest.installing(then: String) {
         onAllNodesWithText(INSTALL).onFirst().performClick()
-        waitUntil { shows(then) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(then) }
     }
 
     @Test

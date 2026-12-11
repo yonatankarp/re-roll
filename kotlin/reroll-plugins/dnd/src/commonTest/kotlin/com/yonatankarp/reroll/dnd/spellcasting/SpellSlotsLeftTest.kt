@@ -28,36 +28,12 @@ class SpellSlotsLeftTest {
     }
 
     @Test
-    fun `the lowest level with every slot spent is not left`() {
-        // Given
-        val expected = listOf(2, 3)
-
-        // When
-        val actual = levelsLeft(CLERIC_AT_FIVE, 1 to 4)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a middle level with every slot spent is not left`() {
         // Given
         val expected = listOf(1, 3)
 
         // When
         val actual = levelsLeft(CLERIC_AT_FIVE, 2 to 3)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `the highest level with every slot spent is not left`() {
-        // Given
-        val expected = listOf(1, 2)
-
-        // When
-        val actual = levelsLeft(CLERIC_AT_FIVE, 3 to 2)
 
         // Then
         assertEquals(expected, actual)

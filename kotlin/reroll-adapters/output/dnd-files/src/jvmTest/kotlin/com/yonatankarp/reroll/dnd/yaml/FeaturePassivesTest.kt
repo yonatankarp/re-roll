@@ -24,10 +24,10 @@ class FeaturePassivesTest {
         val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = rows.mapValues { (_, row) -> aFeatureWithPassives(row.first).passives }
+        val actual = rows.eachRead { row -> aFeatureWithPassives(row.first).passives }
 
         // Then
-        assertEquals(expected, actual)
+        assertRows(expected, actual)
     }
 
     @Test
@@ -127,10 +127,10 @@ class FeaturePassivesTest {
         val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = rows.mapValues { (_, row) -> aFeatureWithPassives(row.first).notPlayed }
+        val actual = rows.eachRead { row -> aFeatureWithPassives(row.first).notPlayed }
 
         // Then
-        assertEquals(expected, actual)
+        assertRows(expected, actual)
     }
 
     @Test

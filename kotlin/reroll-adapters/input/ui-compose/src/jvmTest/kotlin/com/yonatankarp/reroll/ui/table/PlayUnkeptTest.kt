@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.CHOOSE_AN_ADVENTURE
 import com.yonatankarp.reroll.ui.fixtures.Chest
 import com.yonatankarp.reroll.ui.fixtures.LEAVE
+import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.PlatformBack
 import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_READS
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
@@ -28,16 +29,16 @@ class PlayUnkeptTest {
     private fun ComposeUiTest.shows(text: String): Boolean = onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
 
     private fun ComposeUiTest.beginTheOldRoad() {
-        waitUntil { shows(titleOf(THE_OLD_ROAD)) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(titleOf(THE_OLD_ROAD)) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
-        waitUntil { shows(BEGIN) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(BEGIN) }
         onNodeWithText(BEGIN).performClick()
-        waitUntil { shows(THE_ROAD_READS) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(THE_ROAD_READS) }
     }
 
     private fun ComposeUiTest.takeTheHillPath() {
         onNodeWithText(HILL_PATH, substring = true).performClick()
-        waitUntil { shows(THE_AMBUSH_READS) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(THE_AMBUSH_READS) }
         waitForIdle()
     }
 
@@ -101,7 +102,7 @@ class PlayUnkeptTest {
 
         // When
         onNodeWithText(LEAVE).performClick()
-        waitUntil { shows(CHOOSE_AN_ADVENTURE) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(CHOOSE_AN_ADVENTURE) }
         val actual = told.last()
 
         // Then

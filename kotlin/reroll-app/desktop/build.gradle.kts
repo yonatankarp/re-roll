@@ -244,5 +244,10 @@ tasks.withType<Test> {
     inputs.files(packs)
     systemProperty("reroll.bundled", packs.get().destinationDir.path)
     // Where the end-to-end run keeps its pictures, when asked for them: -Preroll.shots=<folder>.
-    providers.gradleProperty("reroll.shots").orNull?.let { systemProperty("reroll.shots", it) }
+    providers.gradleProperty("reroll.shots").orNull?.let {
+        systemProperty("reroll.shots", it)
+        // A run asked for pictures always runs, so they are written even when nothing else changed.
+        outputs.upToDateWhen { false }
+        outputs.cacheIf { false }
+    }
 }

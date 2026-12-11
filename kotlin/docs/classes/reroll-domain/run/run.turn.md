@@ -75,6 +75,24 @@ classDiagram
         +pending: Pending#lt;F, R#gt;?
         +state: GameState#lt;S, F, R, E#gt;
     }
+    class `Work`~out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect~ {
+        <<sealed interface>>
+    }
+    class `Work.AskScene` {
+        <<data object>>
+    }
+    class `Work.Decide`~out F : SystemFrame, out R : Resume#lt;F#gt;~ {
+        <<data>>
+        +decision: Decision#lt;F, R#gt;
+    }
+    class `Work.RunStory`~out E : SystemEffect~ {
+        <<data>>
+        +frame: StoryFrame#lt;E#gt;
+    }
+    class `Work.RunSystem`~out F : SystemFrame~ {
+        <<data>>
+        +frame: F
+    }
     `Input` <|.. `Input.Answer`
     `Input` <|.. `Input.Start`
     `Pending` <|.. `Pending.OfStory` : Pending#lt;Nothing, Nothing#gt;
@@ -86,6 +104,10 @@ classDiagram
     `Step.Refused` <|.. `Step.Refused.Unplayable`
     `Step` <|.. `Step.Refused` : Step#lt;Nothing, Nothing, Nothing, Nothing, Nothing#gt;
     `Step` <|.. `Step.Taken` : Step#lt;S, F, R, E, V#gt;
+    `Work` <|.. `Work.AskScene` : Work#lt;Nothing, Nothing, Nothing#gt;
+    `Work` <|.. `Work.Decide` : Work#lt;F, R, Nothing#gt;
+    `Work` <|.. `Work.RunStory` : Work#lt;Nothing, Nothing, E#gt;
+    `Work` <|.. `Work.RunSystem` : Work#lt;F, Nothing, Nothing#gt;
     `Step.Taken` --> `Turn` : turn
     `Turn` --> `Pending` : pending
 ```

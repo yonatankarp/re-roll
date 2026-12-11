@@ -53,6 +53,7 @@ class SpellCastTest {
             "any other key of an activation is told" to ("cost: [action, slot], outOfCombat: true, targeting: { creatures: 1, range: 120, side: enemy }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] }" to (listOf(NotPlayedYet("activation.outOfCombat", "outOfCombat")) to null)),
             "an area that catches its caster's own side too is told" to ("cost: [action, slot], targeting: { area: { shape: sphere, radius: 10 }, range: 60, side: enemy }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }] }" to (listOf(NotPlayedYet("activation.targeting", "area")) to null)),
             "an area for its caster's own side is told" to ("cost: [action, slot], targeting: { area: { shape: sphere, radius: 10 }, range: 60, side: ally, choice: true }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }] }" to (listOf(NotPlayedYet("activation.targeting.side", "ally")) to null)),
+            "a limit on the creatures an area catches is told" to ("cost: [action, slot], targeting: { area: { shape: sphere, radius: 10 }, range: 60, side: enemy, choice: true, creatureTypes: [undead] }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }] }" to (listOf(NotPlayedYet("activation.targeting.creatureTypes", "creatureTypes")) to null)),
             "a cone is told" to ("cost: [action, slot], targeting: { area: { shape: cone, radius: 15 }, range: 60, side: enemy, choice: true }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }] }" to (listOf(NotPlayedYet("activation.targeting.area.shape", "cone")) to null)),
             "a sphere smaller than a touch is told at its radius" to ("cost: [action, slot], targeting: { area: { shape: sphere, radius: 2.5 }, range: 60, side: enemy, choice: true }, resolution: { kind: save, ability: dex, dc: { add: [{ kind: spellSaveDc }] }, damage: [{ amount: { dice: 1d8 }, type: radiant }] }" to (listOf(NotPlayedYet("activation.targeting.area.radius", "radius")) to null)),
             "a spell attack in an area is told at its targeting" to ("cost: [action, slot], targeting: { area: { shape: sphere, radius: 10 }, range: 60, side: enemy, choice: true }, resolution: { kind: attack, attack: { type: spell }, damage: [{ amount: { dice: 1d10 }, type: fire }] }" to (listOf(NotPlayedYet("activation.targeting", "targeting")) to null)),
@@ -60,10 +61,10 @@ class SpellCastTest {
         val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = rows.mapValues { (_, row) -> aSpellCast(row.first).let { it.notPlayed.drop(2) to it.spell } }
+        val actual = rows.eachRead { row -> aSpellCast(row.first).let { it.notPlayed.drop(2) to it.spell } }
 
         // Then
-        assertEquals(expected, actual)
+        assertRows(expected, actual)
     }
 
     @Test
