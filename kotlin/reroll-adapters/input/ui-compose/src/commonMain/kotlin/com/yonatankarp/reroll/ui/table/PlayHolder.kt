@@ -226,7 +226,16 @@ class PlayHolder(
     }
 
     override fun onCleared() {
-        accompanist?.leave()
+        accompanist?.leave(session)
+    }
+
+    /**
+     * The run as the game gave it last, to mark its autosave among the saved games, which are opened over it: the
+     * bar's Menu or More is put away, so the run is found as it was left when the player comes back.
+     */
+    fun toTheSaves(): Session? {
+        leaveTheBarsMenus()
+        return session
     }
 
     /** Asks whether to leave the adventure for the menu, in the place of a drawer or the bar's Menu open over the page. */

@@ -83,7 +83,8 @@ const val SAVE_PAINTING = "save painting"
  * row, its number key, or moving the keyboard's focus to it with the arrows selects it ([onSelect]); Return on it loads it. The save selected is laid out with its painting,
  * its adventure and its words, with Load this game ([onLoad]) and Delete, which asks first ([onDelete]), the save kept
  * unless the player says to delete it ([onKeep], [onConfirmDelete]); kept, the focus goes back to Delete, and deleted,
- * to the save that takes its place, or with none left, to Back ([onBack]). A save whose card cannot be read can only be
+ * to the save that takes its place, or with none left, to Back ([onBack]), read as back to the game when the saves were
+ * opened from a run ([fromARun]), else to the menu. A save whose card cannot be read can only be
  * deleted. On a desktop the open book: the save selected on the left page, the list on the right with Back and the
  * keys at its foot; on a tablet or a phone one page, Back at its top, and Load and Delete pinned at its foot. While a
  * save is thrown away, Load and Delete cannot be pressed; where the saves cannot be listed, the list says so, with Try
@@ -100,6 +101,7 @@ fun Saves(
     onConfirmDelete: () -> Unit,
     onBack: () -> Unit,
     onRetry: () -> Unit = {},
+    fromARun: Boolean = false,
 ) {
     val listed = when (screen) {
         SavesScreen.Listing, is SavesScreen.Failed -> null
@@ -142,7 +144,7 @@ fun Saves(
         }
     }
     val back = @Composable {
-        BookButton("Back", onBack, Modifier.focusRequester(backButton), look = ButtonLook.Text, description = "Back to the menu", glyph = Glyph.Back)
+        BookButton("Back", onBack, Modifier.focusRequester(backButton), look = ButtonLook.Text, description = if (fromARun) "Back to the game" else "Back to the menu", glyph = Glyph.Back)
     }
     val delete = @Composable { save: SaveEntry, modifier: Modifier ->
         BookButton(
