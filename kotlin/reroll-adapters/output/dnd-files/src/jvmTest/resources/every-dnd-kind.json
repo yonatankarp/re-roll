@@ -2660,6 +2660,48 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "dnd5.5e:applyHit",
+                        "attacker": "player",
+                        "action": {
+                            "is": "unarmedStrike"
+                        },
+                        "target": "rearguard:goblin-warrior-1",
+                        "critical": false,
+                        "edge": "None",
+                        "withoutModifier": false
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:applyHit",
+                        "attacker": "player",
+                        "action": {
+                            "is": "unarmedStrike"
+                        },
+                        "target": "rearguard:goblin-warrior-1",
+                        "critical": false,
+                        "edge": "Advantage",
+                        "withoutModifier": false
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:applyHit",
+                        "attacker": "player",
+                        "action": {
+                            "is": "unarmedStrike"
+                        },
+                        "target": "rearguard:goblin-warrior-1",
+                        "critical": false,
+                        "edge": "Disadvantage",
+                        "withoutModifier": false
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "waiting",
                         "decision": {
                             "id": "asked-0",
@@ -5271,6 +5313,165 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-29",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:shortRestChoice",
+                                "die": "D6",
+                                "gear": false
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-30",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:shortRestChoice",
+                                "die": "D8",
+                                "gear": false
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-31",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:shortRestChoice",
+                                "die": "D10",
+                                "gear": false
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-32",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:shortRestChoice",
+                                "die": "D12",
+                                "gear": false
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-33",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:turnOf",
+                                "actor": "player",
+                                "choices": [
+                                    {
+                                        "is": "use",
+                                        "action": {
+                                            "is": "wielded",
+                                            "weapon": "srd52:item/dagger"
+                                        },
+                                        "target": "rearguard:goblin-warrior-1",
+                                        "looks": {
+                                            "is": "hurt",
+                                            "wounds": "Unhurt"
+                                        }
+                                    },
+                                    {
+                                        "is": "use",
+                                        "action": {
+                                            "is": "wielded",
+                                            "weapon": "srd52:item/dagger"
+                                        },
+                                        "target": "rearguard:goblin-warrior-1",
+                                        "looks": {
+                                            "is": "hurt",
+                                            "wounds": "Wounded"
+                                        }
+                                    },
+                                    {
+                                        "is": "use",
+                                        "action": {
+                                            "is": "wielded",
+                                            "weapon": "srd52:item/dagger"
+                                        },
+                                        "target": "rearguard:goblin-warrior-1",
+                                        "looks": {
+                                            "is": "hurt",
+                                            "wounds": "Bloodied"
+                                        }
+                                    },
+                                    {
+                                        "is": "use",
+                                        "action": {
+                                            "is": "wielded",
+                                            "weapon": "srd52:item/dagger"
+                                        },
+                                        "target": "rearguard:goblin-warrior-1",
+                                        "looks": {
+                                            "is": "hurt",
+                                            "wounds": "Down"
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "applyEffects",
                         "effects": [
                             {
@@ -6273,6 +6474,651 @@
                     "kind": "dnd5.5e:effectExtended",
                     "actor": "player",
                     "source": "feature:srd52:feature/rage:0"
+                },
+                {
+                    "kind": "dnd5.5e:rollReported",
+                    "actor": "player",
+                    "natural": 10,
+                    "total": 12,
+                    "against": {
+                        "is": "check",
+                        "dc": 10,
+                        "made": {
+                            "is": "withSkill",
+                            "skill": "Acrobatics"
+                        }
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:rollReported",
+                    "actor": "player",
+                    "natural": 10,
+                    "total": 12,
+                    "against": {
+                        "is": "check",
+                        "dc": 10,
+                        "made": {
+                            "is": "withSkill",
+                            "skill": "AnimalHandling"
+                        }
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:rollReported",
+                    "actor": "player",
+                    "natural": 10,
+                    "total": 12,
+                    "against": {
+                        "is": "check",
+                        "dc": 10,
+                        "made": {
+                            "is": "withSkill",
+                            "skill": "Arcana"
+                        }
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:rollReported",
+                    "actor": "player",
+                    "natural": 10,
+                    "total": 12,
+                    "against": {
+                        "is": "check",
+                        "dc": 10,
+                        "made": {
+                            "is": "withSkill",
+                            "skill": "Athletics"
+                        }
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:rollReported",
+                    "actor": "player",
+                    "natural": 10,
+                    "total": 12,
+                    "against": {
+                        "is": "check",
+                        "dc": 10,
+                        "made": {
+                            "is": "withSkill",
+                            "skill": "Deception"
+                        }
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:rollReported",
+                    "actor": "player",
+                    "natural": 10,
+                    "total": 12,
+                    "against": {
+                        "is": "check",
+                        "dc": 10,
+                        "made": {
+                            "is": "withSkill",
+                            "skill": "History"
+                        }
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:rollReported",
+                    "actor": "player",
+                    "natural": 10,
+                    "total": 12,
+                    "against": {
+                        "is": "check",
+                        "dc": 10,
+                        "made": {
+                            "is": "withSkill",
+                            "skill": "Insight"
+                        }
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:rollReported",
+                    "actor": "player",
+                    "natural": 10,
+                    "total": 12,
+                    "against": {
+                        "is": "check",
+                        "dc": 10,
+                        "made": {
+                            "is": "withSkill",
+                            "skill": "Intimidation"
+                        }
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:rollReported",
+                    "actor": "player",
+                    "natural": 10,
+                    "total": 12,
+                    "against": {
+                        "is": "check",
+                        "dc": 10,
+                        "made": {
+                            "is": "withSkill",
+                            "skill": "Investigation"
+                        }
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:rollReported",
+                    "actor": "player",
+                    "natural": 10,
+                    "total": 12,
+                    "against": {
+                        "is": "check",
+                        "dc": 10,
+                        "made": {
+                            "is": "withSkill",
+                            "skill": "Medicine"
+                        }
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:rollReported",
+                    "actor": "player",
+                    "natural": 10,
+                    "total": 12,
+                    "against": {
+                        "is": "check",
+                        "dc": 10,
+                        "made": {
+                            "is": "withSkill",
+                            "skill": "Nature"
+                        }
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:rollReported",
+                    "actor": "player",
+                    "natural": 10,
+                    "total": 12,
+                    "against": {
+                        "is": "check",
+                        "dc": 10,
+                        "made": {
+                            "is": "withSkill",
+                            "skill": "Perception"
+                        }
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:rollReported",
+                    "actor": "player",
+                    "natural": 10,
+                    "total": 12,
+                    "against": {
+                        "is": "check",
+                        "dc": 10,
+                        "made": {
+                            "is": "withSkill",
+                            "skill": "Performance"
+                        }
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:rollReported",
+                    "actor": "player",
+                    "natural": 10,
+                    "total": 12,
+                    "against": {
+                        "is": "check",
+                        "dc": 10,
+                        "made": {
+                            "is": "withSkill",
+                            "skill": "Persuasion"
+                        }
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:rollReported",
+                    "actor": "player",
+                    "natural": 10,
+                    "total": 12,
+                    "against": {
+                        "is": "check",
+                        "dc": 10,
+                        "made": {
+                            "is": "withSkill",
+                            "skill": "Religion"
+                        }
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:rollReported",
+                    "actor": "player",
+                    "natural": 10,
+                    "total": 12,
+                    "against": {
+                        "is": "check",
+                        "dc": 10,
+                        "made": {
+                            "is": "withSkill",
+                            "skill": "SleightOfHand"
+                        }
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:rollReported",
+                    "actor": "player",
+                    "natural": 10,
+                    "total": 12,
+                    "against": {
+                        "is": "check",
+                        "dc": 10,
+                        "made": {
+                            "is": "withSkill",
+                            "skill": "Stealth"
+                        }
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:rollReported",
+                    "actor": "player",
+                    "natural": 10,
+                    "total": 12,
+                    "against": {
+                        "is": "check",
+                        "dc": 10,
+                        "made": {
+                            "is": "withSkill",
+                            "skill": "Survival"
+                        }
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:conditionRemoved",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "condition": "Blinded"
+                },
+                {
+                    "kind": "dnd5.5e:conditionRemoved",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "condition": "Charmed"
+                },
+                {
+                    "kind": "dnd5.5e:conditionRemoved",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "condition": "Deafened"
+                },
+                {
+                    "kind": "dnd5.5e:conditionRemoved",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "condition": "Frightened"
+                },
+                {
+                    "kind": "dnd5.5e:conditionRemoved",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "condition": "Grappled"
+                },
+                {
+                    "kind": "dnd5.5e:conditionRemoved",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "condition": "Incapacitated"
+                },
+                {
+                    "kind": "dnd5.5e:conditionRemoved",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "condition": "Invisible"
+                },
+                {
+                    "kind": "dnd5.5e:conditionRemoved",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "condition": "Paralyzed"
+                },
+                {
+                    "kind": "dnd5.5e:conditionRemoved",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "condition": "Petrified"
+                },
+                {
+                    "kind": "dnd5.5e:conditionRemoved",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "condition": "Poisoned"
+                },
+                {
+                    "kind": "dnd5.5e:conditionRemoved",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "condition": "Prone"
+                },
+                {
+                    "kind": "dnd5.5e:conditionRemoved",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "condition": "Restrained"
+                },
+                {
+                    "kind": "dnd5.5e:conditionRemoved",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "condition": "Stunned"
+                },
+                {
+                    "kind": "dnd5.5e:conditionRemoved",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "condition": "Unconscious"
+                },
+                {
+                    "kind": "dnd5.5e:damaged",
+                    "actor": "player",
+                    "amount": 1,
+                    "critical": false,
+                    "massive": false,
+                    "type": "Acid"
+                },
+                {
+                    "kind": "dnd5.5e:damaged",
+                    "actor": "player",
+                    "amount": 1,
+                    "critical": false,
+                    "massive": false,
+                    "type": "Bludgeoning"
+                },
+                {
+                    "kind": "dnd5.5e:damaged",
+                    "actor": "player",
+                    "amount": 1,
+                    "critical": false,
+                    "massive": false,
+                    "type": "Cold"
+                },
+                {
+                    "kind": "dnd5.5e:damaged",
+                    "actor": "player",
+                    "amount": 1,
+                    "critical": false,
+                    "massive": false,
+                    "type": "Fire"
+                },
+                {
+                    "kind": "dnd5.5e:damaged",
+                    "actor": "player",
+                    "amount": 1,
+                    "critical": false,
+                    "massive": false,
+                    "type": "Force"
+                },
+                {
+                    "kind": "dnd5.5e:damaged",
+                    "actor": "player",
+                    "amount": 1,
+                    "critical": false,
+                    "massive": false,
+                    "type": "Lightning"
+                },
+                {
+                    "kind": "dnd5.5e:damaged",
+                    "actor": "player",
+                    "amount": 1,
+                    "critical": false,
+                    "massive": false,
+                    "type": "Necrotic"
+                },
+                {
+                    "kind": "dnd5.5e:damaged",
+                    "actor": "player",
+                    "amount": 1,
+                    "critical": false,
+                    "massive": false,
+                    "type": "Piercing"
+                },
+                {
+                    "kind": "dnd5.5e:damaged",
+                    "actor": "player",
+                    "amount": 1,
+                    "critical": false,
+                    "massive": false,
+                    "type": "Poison"
+                },
+                {
+                    "kind": "dnd5.5e:damaged",
+                    "actor": "player",
+                    "amount": 1,
+                    "critical": false,
+                    "massive": false,
+                    "type": "Psychic"
+                },
+                {
+                    "kind": "dnd5.5e:damaged",
+                    "actor": "player",
+                    "amount": 1,
+                    "critical": false,
+                    "massive": false,
+                    "type": "Radiant"
+                },
+                {
+                    "kind": "dnd5.5e:damaged",
+                    "actor": "player",
+                    "amount": 1,
+                    "critical": false,
+                    "massive": false,
+                    "type": "Slashing"
+                },
+                {
+                    "kind": "dnd5.5e:damaged",
+                    "actor": "player",
+                    "amount": 1,
+                    "critical": false,
+                    "massive": false,
+                    "type": "Thunder"
+                },
+                {
+                    "kind": "dnd5.5e:effectAdded",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "effect": {
+                        "source": "named",
+                        "caster": "ally",
+                        "what": {
+                            "is": "took",
+                            "tactic": "Dash"
+                        },
+                        "lasts": "UntilEnded",
+                        "endsOnDamage": false,
+                        "shaken": false
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:effectAdded",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "effect": {
+                        "source": "named",
+                        "caster": "ally",
+                        "what": {
+                            "is": "took",
+                            "tactic": "Disengage"
+                        },
+                        "lasts": "UntilEnded",
+                        "endsOnDamage": false,
+                        "shaken": false
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:effectAdded",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "effect": {
+                        "source": "named",
+                        "caster": "ally",
+                        "what": {
+                            "is": "took",
+                            "tactic": "Dodge"
+                        },
+                        "lasts": "UntilEnded",
+                        "endsOnDamage": false,
+                        "shaken": false
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:effectAdded",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "effect": {
+                        "source": "named",
+                        "caster": "ally",
+                        "what": {
+                            "is": "took",
+                            "tactic": "Hide"
+                        },
+                        "lasts": "UntilEnded",
+                        "endsOnDamage": false,
+                        "shaken": false
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:effectAdded",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "effect": {
+                        "source": "named",
+                        "caster": "ally",
+                        "what": {
+                            "is": "changes",
+                            "modifier": {
+                                "is": "adds",
+                                "to": "AttackRolls",
+                                "dice": "1d4"
+                            }
+                        },
+                        "lasts": "UntilEnded",
+                        "endsOnDamage": false,
+                        "shaken": false
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:effectAdded",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "effect": {
+                        "source": "named",
+                        "caster": "ally",
+                        "what": {
+                            "is": "changes",
+                            "modifier": {
+                                "is": "adds",
+                                "to": "SavingThrows",
+                                "dice": "1d4"
+                            }
+                        },
+                        "lasts": "UntilEnded",
+                        "endsOnDamage": false,
+                        "shaken": false
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:characterAdvanced",
+                    "actor": "ally",
+                    "entry": {
+                        "class": "srd52:class/rogue",
+                        "answers": [
+                            {
+                                "is": "abilities",
+                                "increases": {
+                                    "Dexterity": 2
+                                },
+                                "cap": "Twenty"
+                            }
+                        ]
+                    },
+                    "hp": 27
+                },
+                {
+                    "kind": "dnd5.5e:characterAdvanced",
+                    "actor": "ally",
+                    "entry": {
+                        "class": "srd52:class/rogue",
+                        "answers": [
+                            {
+                                "is": "abilities",
+                                "increases": {
+                                    "Dexterity": 2
+                                },
+                                "cap": "Thirty"
+                            }
+                        ]
+                    },
+                    "hp": 27
+                },
+                {
+                    "kind": "runStarted",
+                    "state": {
+                        "dice": {
+                            "a": 1,
+                            "b": 2,
+                            "c": 3,
+                            "d": 4
+                        },
+                        "stack": [],
+                        "story": {
+                            "visits": {},
+                            "flags": {},
+                            "clocks": {},
+                            "attitudes": {},
+                            "resources": {},
+                            "revealed": [],
+                            "fired": []
+                        },
+                        "system": {
+                            "actors": [],
+                            "gold": 0,
+                            "difficulty": "Story",
+                            "shopBought": [],
+                            "revealed": [],
+                            "xp": 0
+                        }
+                    }
+                },
+                {
+                    "kind": "runStarted",
+                    "state": {
+                        "dice": {
+                            "a": 1,
+                            "b": 2,
+                            "c": 3,
+                            "d": 4
+                        },
+                        "stack": [],
+                        "story": {
+                            "visits": {},
+                            "flags": {},
+                            "clocks": {},
+                            "attitudes": {},
+                            "resources": {},
+                            "revealed": [],
+                            "fired": []
+                        },
+                        "system": {
+                            "actors": [],
+                            "gold": 0,
+                            "difficulty": "Normal",
+                            "shopBought": [],
+                            "revealed": [],
+                            "xp": 0
+                        }
+                    }
+                },
+                {
+                    "kind": "runStarted",
+                    "state": {
+                        "dice": {
+                            "a": 1,
+                            "b": 2,
+                            "c": 3,
+                            "d": 4
+                        },
+                        "stack": [],
+                        "story": {
+                            "visits": {},
+                            "flags": {},
+                            "clocks": {},
+                            "attitudes": {},
+                            "resources": {},
+                            "revealed": [],
+                            "fired": []
+                        },
+                        "system": {
+                            "actors": [],
+                            "gold": 0,
+                            "difficulty": "Hard",
+                            "shopBought": [],
+                            "revealed": [],
+                            "xp": 0
+                        }
+                    }
                 }
             ]
         }
