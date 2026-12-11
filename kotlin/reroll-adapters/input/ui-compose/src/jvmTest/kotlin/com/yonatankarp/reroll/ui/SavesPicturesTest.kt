@@ -18,7 +18,6 @@ import com.yonatankarp.reroll.ui.fixtures.DELETE
 import com.yonatankarp.reroll.ui.fixtures.LOAD_A_GAME
 import com.yonatankarp.reroll.ui.fixtures.LOAD_THIS_GAME
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
-import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.RESTART
 import com.yonatankarp.reroll.ui.fixtures.SAVE
 import com.yonatankarp.reroll.ui.fixtures.THE_LIGHTHOUSE
@@ -52,7 +51,7 @@ class SavesPicturesTest {
     private fun ComposeUiTest.shows(text: String): Boolean = onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
 
     private fun ComposeUiTest.drawn(tag: String, count: Int) {
-        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().size == count }
+        waitUntil { onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().size == count }
     }
 
     /**
@@ -65,18 +64,18 @@ class SavesPicturesTest {
     }
 
     private fun ComposeUiTest.ontoTheSaves() {
-        waitUntil(timeoutMillis = PATIENCE) { shows(LOAD_A_GAME) }
+        waitUntil { shows(LOAD_A_GAME) }
         onAllNodesWithText(LOAD_A_GAME, substring = true).onFirst().performClick()
-        waitUntil(timeoutMillis = PATIENCE) { shows("Damaged save") }
+        waitUntil { shows("Damaged save") }
         drawn(SAVE_PAINTING, 1)
     }
 
     private fun ComposeUiTest.ontoTheRoad() {
-        waitUntil(timeoutMillis = PATIENCE) { shows(titleOf(THE_OLD_ROAD)) }
+        waitUntil { shows(titleOf(THE_OLD_ROAD)) }
         onAllNodesWithText(titleOf(THE_OLD_ROAD)).onFirst().performClick()
-        waitUntil(timeoutMillis = PATIENCE) { shows(BEGIN) }
+        waitUntil { shows(BEGIN) }
         onAllNodesWithText(BEGIN).onFirst().performClick()
-        waitUntil(timeoutMillis = PATIENCE) {
+        waitUntil {
             shows(THE_ROAD_READS) &&
                 listOf(PAINTING, SHARP_PAINTING).any { onAllNodesWithTag(it, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         }
@@ -88,7 +87,7 @@ class SavesPicturesTest {
         setContent { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE), chest = aChestOfSaves()) }
         // Two cards' covers, and Continue's, its save's adventure's.
         coversDrawn(3)
-        waitUntil(timeoutMillis = PATIENCE) { shows(CONTINUE) }
+        waitUntil { shows(CONTINUE) }
         val expected = "shelf-saves-desktop"
 
         // When
@@ -104,7 +103,7 @@ class SavesPicturesTest {
         setContent { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE), chest = aChestOfSaves()) }
         // Two cards' covers, and Continue's, its save's adventure's.
         coversDrawn(3)
-        waitUntil(timeoutMillis = PATIENCE) { shows(CONTINUE) }
+        waitUntil { shows(CONTINUE) }
         val expected = "shelf-saves-phone"
 
         // When
@@ -151,7 +150,7 @@ class SavesPicturesTest {
 
         // When
         onAllNodesWithText(DELETE).onFirst().performClick()
-        waitUntil(timeoutMillis = PATIENCE) { shows("Delete this save?") }
+        waitUntil { shows("Delete this save?") }
         val actual = window()
 
         // Then
@@ -167,7 +166,7 @@ class SavesPicturesTest {
 
         // When
         onAllNodesWithText(DELETE).onFirst().performClick()
-        waitUntil(timeoutMillis = PATIENCE) { shows("Delete this save?") }
+        waitUntil { shows("Delete this save?") }
         val actual = window()
 
         // Then
@@ -178,16 +177,16 @@ class SavesPicturesTest {
     fun `no saved games left on a desktop`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), chest = Chest().apply { keep(aWalkOnTheOldRoad(), "kept") }) }
-        waitUntil(timeoutMillis = PATIENCE) { shows(LOAD_A_GAME) }
+        waitUntil { shows(LOAD_A_GAME) }
         onAllNodesWithText(LOAD_A_GAME, substring = true).onFirst().performClick()
-        waitUntil(timeoutMillis = PATIENCE) { shows(DELETE) }
+        waitUntil { shows(DELETE) }
         val expected = "saves-empty-desktop"
 
         // When
         onAllNodesWithText(DELETE).onFirst().performClick()
-        waitUntil(timeoutMillis = PATIENCE) { shows("Delete this save?") }
+        waitUntil { shows("Delete this save?") }
         onAllNodesWithText(DELETE).onLast().performClick()
-        waitUntil(timeoutMillis = PATIENCE) { shows("No saved games yet.") }
+        waitUntil { shows("No saved games yet.") }
         val actual = window()
 
         // Then
@@ -203,7 +202,7 @@ class SavesPicturesTest {
 
         // When
         onAllNodesWithText(SAVE).onFirst().performClick()
-        waitUntil(timeoutMillis = PATIENCE) { shows("Saved") }
+        waitUntil { shows("Saved") }
         val actual = window()
 
         // Then
@@ -219,7 +218,7 @@ class SavesPicturesTest {
 
         // When
         onAllNodesWithText(SAVE).onFirst().performClick()
-        waitUntil(timeoutMillis = PATIENCE) { shows("Saved") }
+        waitUntil { shows("Saved") }
         val actual = window()
 
         // Then
@@ -235,7 +234,7 @@ class SavesPicturesTest {
 
         // When
         onAllNodesWithText(RESTART).onFirst().performClick()
-        waitUntil(timeoutMillis = PATIENCE) { shows("Start this adventure again") }
+        waitUntil { shows("Start this adventure again") }
         val actual = window()
 
         // Then
@@ -251,7 +250,7 @@ class SavesPicturesTest {
 
         // When
         onAllNodesWithText("Take the hill path", substring = true).onFirst().performClick()
-        waitUntil(timeoutMillis = PATIENCE) { shows("Autosave failed") }
+        waitUntil { shows("Autosave failed") }
         val actual = window()
 
         // Then
@@ -263,14 +262,14 @@ class SavesPicturesTest {
         // Given
         val gone = ListedSave.Kept(SaveName(PluginId.of(THE_OLD_ROAD), "gone"), cardOf(THE_OLD_ROAD), null)
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), chest = Chest(alsoListed = listOf(gone))) }
-        waitUntil(timeoutMillis = PATIENCE) { shows(LOAD_A_GAME) }
+        waitUntil { shows(LOAD_A_GAME) }
         onAllNodesWithText(LOAD_A_GAME, substring = true).onFirst().performClick()
-        waitUntil(timeoutMillis = PATIENCE) { shows(LOAD_THIS_GAME) }
+        waitUntil { shows(LOAD_THIS_GAME) }
         val expected = "play-unloaded-desktop"
 
         // When
         onAllNodesWithText(LOAD_THIS_GAME).onFirst().performClick()
-        waitUntil(timeoutMillis = PATIENCE) { shows("This save is no longer there.") }
+        waitUntil { shows("This save is no longer there.") }
         val actual = window()
 
         // Then
@@ -300,7 +299,7 @@ class SavesPicturesTest {
 
         // When
         onAllNodesWithText(DELETE).onFirst().performClick()
-        waitUntil(timeoutMillis = PATIENCE) { shows("Delete this save?") }
+        waitUntil { shows("Delete this save?") }
         val actual = window()
 
         // Then
@@ -316,7 +315,7 @@ class SavesPicturesTest {
 
         // When
         onAllNodesWithText(DELETE).onFirst().performClick()
-        waitUntil(timeoutMillis = PATIENCE) { shows("Delete this save?") }
+        waitUntil { shows("Delete this save?") }
         val actual = window()
 
         // Then

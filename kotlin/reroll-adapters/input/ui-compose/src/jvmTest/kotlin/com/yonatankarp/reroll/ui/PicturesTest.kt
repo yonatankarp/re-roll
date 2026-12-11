@@ -14,7 +14,6 @@ import com.yonatankarp.reroll.ui.fixtures.BSD_DISCLAIMER
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.OMENS
 import com.yonatankarp.reroll.ui.fixtures.PACE
-import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.THE_FERRY
 import com.yonatankarp.reroll.ui.fixtures.THE_MILL
 import com.yonatankarp.reroll.ui.fixtures.THE_ORCHARD
@@ -376,7 +375,7 @@ class PicturesTest {
 
         // When
         onNodeWithText(titleOf(THE_LIGHTHOUSE)).performClick()
-        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         val actual = window()
 
         // Then
@@ -401,7 +400,7 @@ class PicturesTest {
     private fun ComposeUiTest.openTheSetupOf(adventure: String) {
         coversDrawn(1)
         onNodeWithText(titleOf(adventure)).performClick()
-        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() && covers() == 1 }
+        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() && covers() == 1 }
     }
 
     private companion object {
