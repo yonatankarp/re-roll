@@ -121,6 +121,23 @@ class TextSizeKeysTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `ctrl with plus on the shelf already listed makes the text larger, the twelfth seal's key left to it`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        waitUntil { onAllNodesWithText(titleOf(THE_OLD_ROAD), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        settled()
+        val ownSize = shelfHeight()
+        val expected = true
+
+        // When
+        keys { withKeyDown(Key.CtrlLeft) { pressKey(Key.Equals) } }
+        val actual = shelfHeight() > ownSize
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     /** How tall the shelf's heading stands, in dp, which grows with its text. */
     private fun ComposeUiTest.shelfHeight(): Float =
         onNodeWithText(CHOOSE_AN_ADVENTURE, useUnmergedTree = true).getUnclippedBoundsInRoot().height.value
