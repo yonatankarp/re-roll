@@ -2923,14 +2923,19 @@ touched. What it now has, and what it owes:
 - **Differences, recorded**: a refused adventure is told on the error stream and the bot plays the rest, exiting 1
   (as for any refused adventure here); the old bot stopped at the first load that threw. A `books/` that is a symlink
   to a folder outside the checkout (a worktree's link to the main checkout) lists nothing: the scan reads no file
-  whose real path leaves the storage, and says nothing at listing, as for any plugin whose manifest cannot be read;
-  the old play storage followed that link. A worktree clones the books instead (`cp -c -R`).
+  whose real path leaves the storage, and says nothing at listing, as for any plugin whose manifest cannot be read.
+  The old bot and check-pack threw on such a link ("path escapes storage root"); only the old text game's play storage
+  followed it. A worktree clones the books instead (`cp -c -R`).
 - **Tests**: `ContentRootsTest` (`reroll-app/headless`, 4, over temp folders holding the d6 packs): no roots written
   reads the books beside the plugins; no books lists the plugins alone; the roots written replace both (`plugins`
   with books present leaves them out); every root written read in its order, a missing one in the middle holding
   nothing. Planted: the variable ignored (2 fail), the default appended to the roots written (1), `books` left out of
   the default (1), only the first root written read (1), the roots written sorted (1, once the order test wrote them
-  unsorted).
+  unsorted). `BooksOnTheShelfTest` (`reroll-app/desktop`, 1): `shippedAdventures` lists a made-up adventure under
+  `books` after one under `plugins`; planted, the desktop's roots back to `plugins` alone, it fails.
+- **Oracle**: `<scratchpad>/oracle/roots.ts` (`roots.out`), the old `scanPlugins` over `createNodeStorage` of the same
+  four temp layouts with the old command line's roots (`RE_ROLL_ROOTS?.split(",") ?? ["plugins","books"]`), the
+  adventures in scan order: `ContentRootsTest`'s four expected lists, each the same.
 - **Measured** (a local run against a clone of the owner's books, counts only): `dndBot` 1 run lists 14 adventures,
   the 2 shipped ones each played with no failure, the other 12 refused as they open, all 12 for the one kind of
   finding, a required plugin missing (39 findings in all: rules books each requiring a world plugin); exit 1.

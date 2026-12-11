@@ -41,8 +41,8 @@ val repository: File = rootDir.parentFile
 // game's code). Each is a folder of the repository's plugins, read where it stands when tests run.
 val shipped = listOf("plugins/adventures", "plugins/rules/srd52")
 
-// The shipped content copied where the installers take their resources from, under the same folders as the checkout's,
-// so the installed game and ./gradlew :reroll-app:desktop:run read them alike, and beside them the notices of the third-party work the
+// The shipped content copied where the installers take their resources from, under the same folders as the checkout's
+// that ./gradlew :reroll-app:desktop:run reads in place, so the installed game reads its copy alike, and beside them the notices of the third-party work the
 // game is built from, whose licences ask to be carried with it (Concentus's and the SRD's among them). Only these:
 // nothing else of the repository is ever bundled.
 val packs = tasks.register<Sync>("packs") {
