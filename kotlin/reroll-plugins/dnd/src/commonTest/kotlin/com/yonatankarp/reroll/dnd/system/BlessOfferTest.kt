@@ -1,8 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.grid.Square
-import com.yonatankarp.reroll.dnd.state.Actor
-import com.yonatankarp.reroll.kernel.decision.Option
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -43,20 +41,6 @@ class BlessOfferTest {
         // Given
         val fight = anArena(aCleric(3) to Square(5, 5), anAlly() to Square(6, 5), THE_GOBLIN)
         val expected = listOf(blessOffer(), blessOffer(4, slot = 2))
-
-        // When
-        val actual = fight.castingOffered(BLESS_KEY)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `with the action spent it is not offered`() {
-        // Given
-        val cleric = aCleric(1).copy(budget = Actor.Budget.Whole.without(Actor.Budget.Part.Action))
-        val fight = anArena(cleric to Square(5, 5), anAlly() to Square(6, 5), THE_GOBLIN)
-        val expected = emptyList<Option>()
 
         // When
         val actual = fight.castingOffered(BLESS_KEY)

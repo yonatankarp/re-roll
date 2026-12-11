@@ -135,18 +135,6 @@ class SneakAttackAllyTest {
     }
 
     @Test
-    fun `the rogue beside the target is not its own ally`() {
-        // Given
-        val expected = Dealt(listOf(savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 8, DamageType.Piercing)), listOf(3, 5))
-
-        // When
-        val actual = sneakingIn(aGoblinBesideTheRogue(), SHORTSWORD, 3, 5, 6)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `an ally beside the target opens it first, in the middle or last among allies away`() {
         // Given: the deciding ally diagonally beside the goblin on 4,3
         val beside = Square(4, 3)

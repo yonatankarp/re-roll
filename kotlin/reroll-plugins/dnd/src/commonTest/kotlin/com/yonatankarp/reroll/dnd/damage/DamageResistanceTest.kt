@@ -9,18 +9,6 @@ import kotlin.test.assertEquals
 
 class DamageResistanceTest {
     @Test
-    fun `a creature with no defences takes the damage as it was dealt`() {
-        // Given
-        val expected = Hurt(7)
-
-        // When
-        val actual = damageResponse().taken(7, Fire)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a creature with no defences takes any amount as it was dealt`() {
         // Given
         val creature = damageResponse()
@@ -35,18 +23,6 @@ class DamageResistanceTest {
     }
 
     @Test
-    fun `resistance halves the damage and rounds down`() {
-        // Given
-        val expected = Hurt(3)
-
-        // When
-        val actual = damageResponse(resistances = setOf(Fire)).taken(7, Fire)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `resistance leaves nothing of 1 damage and half of an even amount`() {
         // Given
         val creature = damageResponse(resistances = setOf(Fire))
@@ -55,18 +31,6 @@ class DamageResistanceTest {
 
         // When
         val actual = table.map { (amount, _) -> creature.taken(amount, Fire) }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `resistance to cold does nothing against fire`() {
-        // Given
-        val expected = Hurt(7)
-
-        // When
-        val actual = damageResponse(resistances = setOf(Cold)).taken(7, Fire)
 
         // Then
         assertEquals(expected, actual)

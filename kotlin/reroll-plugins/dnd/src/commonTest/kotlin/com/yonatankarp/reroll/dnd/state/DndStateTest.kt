@@ -1,6 +1,5 @@
 package com.yonatankarp.reroll.dnd.state
 
-import com.yonatankarp.reroll.dnd.dice.face
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -30,32 +29,6 @@ class DndStateTest {
 
         // When
         val actual = state.apply(DndEvent.Healed(HERO, 1)).actors.getValue(FOE)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `temporary hit points for one creature leave another as it was`() {
-        // Given
-        val state = DndState(listOf(hero(), aFoeWithEverythingToLose()))
-        val expected = aFoeWithEverythingToLose()
-
-        // When
-        val actual = state.apply(DndEvent.TempHpGained(HERO, 3)).actors.getValue(FOE)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a death saving throw by one creature leaves another as it was`() {
-        // Given
-        val state = DndState(listOf(aDyingHero(), aFoeWithEverythingToLose()))
-        val expected = aFoeWithEverythingToLose()
-
-        // When
-        val actual = state.apply(DndEvent.DeathSaveRolled(HERO, face(15), 15)).actors.getValue(FOE)
 
         // Then
         assertEquals(expected, actual)

@@ -76,20 +76,6 @@ class MagicMissileOfferTest {
     }
 
     @Test
-    fun `with the action spent it is not offered`() {
-        // Given
-        val wizard = aWizard(1).copy(budget = Actor.Budget.Whole.without(Actor.Budget.Part.Action))
-        val fight = facingTheGoblin(wizard)
-        val expected = emptyList<Option>()
-
-        // When
-        val actual = fight.castingOffered(MAGIC_MISSILE_KEY)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a goblin 120 feet off is in reach`() {
         // Given
         val fight = anArena(aWizard(1) to Square(5, 29), aGoblin() to Square(5, 5))

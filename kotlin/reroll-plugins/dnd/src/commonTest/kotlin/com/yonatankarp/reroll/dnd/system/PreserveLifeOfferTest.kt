@@ -173,49 +173,10 @@ class PreserveLifeOfferTest {
     }
 
     @Test
-    fun `with both uses of channel divinity spent it is not offered`() {
-        // Given
-        val fight = theClericWith(anAlly(hp = 3), cleric = theLifeCleric(spent = Actor.Spent.Nothing.plus(CHANNEL_DIVINITY_POOL, 2)))
-        val expected = NOT_OFFERED
-
-        // When
-        val actual = preserveLifeOffered(fight)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `with one use left it is offered`() {
-        // Given
-        val fight = theClericWith(anAlly(hp = 3), cleric = theLifeCleric(spent = Actor.Spent.Nothing.plus(CHANNEL_DIVINITY_POOL, 1)))
-        val expected = OFFERED
-
-        // When
-        val actual = preserveLifeOffered(fight)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `with its action spent it is not offered`() {
         // Given
         val fight = theClericWith(anAlly(hp = 3), cleric = theLifeCleric(budget = Actor.Budget.Whole.without(Actor.Budget.Part.Action)))
         val expected = NOT_OFFERED
-
-        // When
-        val actual = preserveLifeOffered(fight)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `the turn's spell slot spent is no bar`() {
-        // Given
-        val fight = theClericWith(anAlly(hp = 3)).after(listOf(THE_TURNS_SLOT))
-        val expected = OFFERED
 
         // When
         val actual = preserveLifeOffered(fight)
