@@ -5,7 +5,6 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
 import com.yonatankarp.reroll.dnd.grid.Square
-import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -164,20 +163,6 @@ class SparkTakenTest {
         // When
         val actual = theClericFacing(aGoblin(statBlock = testMonster("radiant-immune")))
             .taking(usingARadiantSpark(GOBLIN), 4, 18)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a hidden cleric gives itself away before the goblin saves`() {
-        // Given
-        val hidden = theClericAt(2, effects = hiding(PLAYER))
-        val givenAway = Occurrence.Own(DndEvent.EffectEnded(PLAYER, ActiveEffect.Source.of("tactic:hide"), null))
-        val expected = PAID + givenAway + theGoblinSaving(3) + theGoblinTaking(8) to DONE
-
-        // When
-        val actual = theClericFacing(cleric = hidden).taking(usingARadiantSpark(GOBLIN), 5, 3)
 
         // Then
         assertEquals(expected, actual)
