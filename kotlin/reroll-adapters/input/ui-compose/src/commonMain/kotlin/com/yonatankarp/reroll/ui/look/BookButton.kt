@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
@@ -31,7 +32,8 @@ import androidx.compose.ui.unit.dp
  * little. It is at least 48dp either way, a fingertip, and darkens while pressed, since on touch the press is all the
  * feedback a player gets. With the keyboard's focus it looks as it does pressed and wears its look's ring a little
  * outside it, so a player moving by keyboard sees where they are. One that is not [enabled] looks faded, is read out
- * as unavailable and does nothing when pressed, but keeps its place in the keyboard's order and the focus it has.
+ * as unavailable and does nothing when pressed, but keeps its place in the keyboard's order and the focus it has. One
+ * with nothing to offer now ([unoffered], read out after its description) looks faded too, but is still pressed.
  * A [glyph] may lead its label, and a [keycap] follow it, naming the key that presses it too.
  */
 @Composable
@@ -44,11 +46,12 @@ fun BookButton(
     description: String = label,
     glyph: Glyph? = null,
     keycap: String? = null,
+    unoffered: String? = null,
 ) {
     val presses = remember { MutableInteractionSource() }
     val pressed by presses.collectIsPressedAsState()
     val focused by presses.collectIsFocusedAsState()
-    val faded = if (enabled) 1f else DISABLED
+    val faded = if (enabled && unoffered == null) 1f else DISABLED
     Button(
         onClick = { if (enabled) onClick() },
         modifier = modifier
@@ -57,6 +60,7 @@ fun BookButton(
             .widthIn(min = look.least)
             .semantics {
                 contentDescription = description
+                unoffered?.let { stateDescription = it }
                 if (!enabled) disabled()
             },
         shape = CircleShape,

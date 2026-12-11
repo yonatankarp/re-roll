@@ -49,6 +49,14 @@ classDiagram
         ArrowUp
         ArrowDown
         Return
+        Rest
+        Party
+        Journal
+        Save
+        Menu
+        Undo
+        Story
+        More
         Fleuron
         +vector: ImageVector
     }
@@ -127,6 +135,7 @@ classDiagram
         +bookFoot: Dp
         +bookSide: Dp
         +bookTop: Dp
+        +bottomBar: Dp
         +button: Dp
         +capGap: Dp
         +cardLift: Dp
@@ -159,7 +168,7 @@ classDiagram
         +pageStack: Dp
         +phoneBar: Dp
         +phoneMargin: Dp
-        +readingRoom: TextUnit
+        +readingRoom: Dp
         +ring: Dp
         +ringGap: Dp
         +rise: Dp
@@ -171,6 +180,7 @@ classDiagram
         +stepperValue: Dp
         +stitch: Dp
         +stitchGap: Dp
+        +tabRule: Dp
         +tabletBanner: Dp
         +thumbWidth: Dp
         +tile: Dp

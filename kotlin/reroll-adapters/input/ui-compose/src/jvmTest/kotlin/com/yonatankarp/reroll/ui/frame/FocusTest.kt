@@ -1,26 +1,39 @@
 package com.yonatankarp.reroll.ui.frame
 
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.yonatankarp.reroll.ui.fixtures.ABOUT
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.test.withKeyDown
 import com.yonatankarp.reroll.ui.fixtures.BACK
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
+import com.yonatankarp.reroll.ui.fixtures.CLOSE
 import com.yonatankarp.reroll.ui.fixtures.JOURNAL
 import com.yonatankarp.reroll.ui.fixtures.LARGER
 import com.yonatankarp.reroll.ui.fixtures.MENU
 import com.yonatankarp.reroll.ui.fixtures.OMENS
 import com.yonatankarp.reroll.ui.fixtures.PACE
 import com.yonatankarp.reroll.ui.fixtures.PARTY
-import com.yonatankarp.reroll.ui.fixtures.RESTART
-import com.yonatankarp.reroll.ui.fixtures.SAVE
-import com.yonatankarp.reroll.ui.fixtures.SMALLER
-import com.yonatankarp.reroll.ui.fixtures.SOUND
+import com.yonatankarp.reroll.ui.fixtures.PATIENCE
+import com.yonatankarp.reroll.ui.fixtures.REST
+import com.yonatankarp.reroll.ui.fixtures.SAVE_THE_GAME
+import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_READS
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
 import com.yonatankarp.reroll.ui.fixtures.TURNING_HOME
@@ -28,24 +41,89 @@ import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.focusedLabel
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.openTheMenu
 import com.yonatankarp.reroll.ui.fixtures.pressByKeyboard
+import com.yonatankarp.reroll.ui.fixtures.pressOnTheBar
 import com.yonatankarp.reroll.ui.fixtures.settled
 import com.yonatankarp.reroll.ui.fixtures.stepBackByKeyboard
 import com.yonatankarp.reroll.ui.fixtures.stepByKeyboard
 import com.yonatankarp.reroll.ui.fixtures.theSettings
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.table.ENDS_HERE
+import com.yonatankarp.reroll.ui.table.NOT_NOW
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class)
 class FocusTest {
+    private fun ComposeUiTest.ontoTheOldRoad() {
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithText(BEGIN).performClick()
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
+    }
+
     @Test
-    fun `the keyboard's first step lands on the step down even at the book's own size`() = inADesktopWindow {
+    fun `once the camp is put away with not now, the keyboard's first step lands on the first choice again`() = inADesktopWindow {
+        // Given
+        ontoTheOldRoad()
+        pressOnTheBar(REST)
+        onNodeWithText(NOT_NOW).performClick()
+        settled()
+        val expected = listOf(TAKE_THE_HILL)
+
+        // When
+        stepByKeyboard()
+        val actual = listOf(focusedLabel().joinToString())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone the journal's sheet, drawn apart from the frame, takes the bar's keys, ctrl with j putting it away`() = onAPhone {
+        // Given
+        ontoTheOldRoad()
+        pressOnTheBar(JOURNAL)
+        settled()
+        val expected = 0
+
+        // When
+        onNodeWithText(CLOSE).performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.J) } }
+        settled()
+        val actual = onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, JOURNAL)).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `esc puts the camp away, and a number key then takes the page's choice`() = inADesktopWindow {
+        // Given
+        ontoTheOldRoad()
+        pressOnTheBar(REST)
+        settled()
+        val expected = listOf(false, true)
+
+        // When
+        onAllNodes(isFocused()).onLast().performKeyInput { pressKey(Key.Escape) }
+        settled()
+        onAllNodes(isRoot()).onFirst().performKeyInput { pressKey(Key.One) }
+        settled()
+        val actual = listOf(NOT_NOW, THE_AMBUSH_READS).map { onAllNodesWithText(it, substring = true).fetchSemanticsNodes().isNotEmpty() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on the shelf the keyboard's first step lands on the bar's menu`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         settled()
-        val expected = listOf(SMALLER)
+        val expected = listOf(MENU)
 
         // When
         stepByKeyboard()
@@ -60,8 +138,8 @@ class FocusTest {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         settled()
-        stepByKeyboard()
-        stepByKeyboard()
+        openTheMenu()
+        onNodeWithText(LARGER).requestFocus()
         val expected = listOf(LARGER)
 
         // When
@@ -77,12 +155,12 @@ class FocusTest {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         settled()
-        val atRest = onNodeWithText(SMALLER).captureToImage().toPixelMap().buffer
+        val atRest = onNodeWithContentDescription(MENU).captureToImage().toPixelMap().buffer
         val expected = false
 
         // When
         stepByKeyboard()
-        val focused = onNodeWithText(SMALLER).captureToImage().toPixelMap().buffer
+        val focused = onNodeWithContentDescription(MENU).captureToImage().toPixelMap().buffer
         val actual = focused.contentEquals(atRest)
 
         // Then
@@ -90,12 +168,12 @@ class FocusTest {
     }
 
     @Test
-    fun `on the setup the keyboard steps through the bar then each option then back and begin`() = inADesktopWindow {
+    fun `on the setup the keyboard steps through the bar's menu then each option then back and begin`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(PACE, OMENS)) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
-        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
-        val expected = listOf(SMALLER, LARGER, SOUND, ABOUT, "Slow, 1", "Steady, 2", "Swift, 3", "None, 4", "Some, 5", BACK, BEGIN)
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        val expected = listOf(MENU, "Slow, 1", "Steady, 2", "Swift, 3", "None, 4", "Some, 5", BACK, BEGIN)
 
         // When
         val actual = expected.map {
@@ -108,14 +186,14 @@ class FocusTest {
     }
 
     @Test
-    fun `on the game screen the keyboard steps from the page to the party journal menu save and restart then each choice`() = inADesktopWindow {
+    fun `on the game screen the keyboard steps from the page to each choice, then the bar's vitals, rest, party, journal, save and menu`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
-        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText(BEGIN).performClick()
-        waitUntil { onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
-        val expected = listOf(PARTY, JOURNAL, MENU, SAVE, RESTART, "1, Take the hill path", "2, $TURNING_HOME, $ENDS_HERE")
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        val expected = listOf(TAKE_THE_HILL, "2, $TURNING_HOME, $ENDS_HERE", ASHS_VITALS, REST, PARTY, JOURNAL, SAVE_THE_GAME, MENU)
 
         // When
         val actual = expected.map {
@@ -144,15 +222,15 @@ class FocusTest {
     }
 
     @Test
-    fun `on the game screen the keyboard's step back from the party lands on the bar, never on the page`() = inADesktopWindow {
+    fun `on the game screen the keyboard's step back from the first choice lands on the bar's menu, never on the page`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
-        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText(BEGIN).performClick()
-        waitUntil { onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
         stepByKeyboard()
-        val expected = listOf(ABOUT)
+        val expected = listOf(MENU)
 
         // When
         stepBackByKeyboard()
@@ -181,10 +259,16 @@ class FocusTest {
     }
 
     private companion object {
-        /** The steps from nothing focused to the shelf's first card: the bar's four buttons, then the card. */
-        const val STEPS_TO_THE_FIRST_CARD = 5
+        /** Ash's vitals on the bar as read out: her name, then each figure her sheet keeps in view by its label. */
+        const val ASHS_VITALS = "Ash, Hit points 9 of 12, Armour class 16"
+
+        /** The steps from nothing focused to the shelf's first card: the bar's Menu, then the card. */
+        const val STEPS_TO_THE_FIRST_CARD = 2
 
         /** The steps up from the book's own text size to the largest. */
         const val LARGEST_STEP = 4
+
+        /** The road's first choice as read out: its number key, then its words. */
+        const val TAKE_THE_HILL = "1, Take the hill path"
     }
 }

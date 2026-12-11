@@ -229,7 +229,8 @@ as a phone. The letter recommended is the same.
 and About share one bar button, Settings. It opens a single drawer with the Sound panel at its top, ready to use at
 once, and About below it, reached by scrolling. Desktop and tablet keep their separate Sound and About buttons. This
 was asked for because, at the largest text size on a phone, four buttons left no room for the game's name. Built in
-U5's fix round (`ui-slices.md`, "U5 in detail").
+U5's fix round (`ui-slices.md`, "U5 in detail"). Since R3a every width has one Menu in its place, holding the text
+size, the sound at its top and About below ("Calls made building R3a", below).
 
 ## Decision 7. The game screen's layout
 
@@ -442,8 +443,8 @@ Today both are full-height drawers over the page (`11`, `12`) that dim the story
 **Mobile:** rules B out on phones and gives A its phone form, the sheet from below. Recommendation unchanged.
 
 **As built (U4, and its fix round, the coordinator, 2026-12-08).** On a desktop or tablet a drawer opens at the right
-below the game screen's heading row, over the page and undimmed, so Party, Journal, Menu (since C1), Save and Restart stay in view and
-pressable while it is open: each drawer's own button puts it away, the other's opens in its place, Save saves with it
+below the game screen's heading row (since R3a, below the bar, where those buttons now are), over the page and
+undimmed, so Party, Journal, Menu (since C1), Save and Restart stay in view and pressable while it is open: each drawer's own button puts it away, the other's opens in its place, Save saves with it
 open and Restart asks in its place. Its title, Close and tabs stay in place and only what is below them scrolls. On a
 phone the sheet from below opens at its full height, not half, and its button does not toggle it (the sheet's scrim
 takes the tap; Close, back, a swipe down and the scrim close it). `ui-slices.md`'s "U4 in detail" says more.
@@ -674,6 +675,53 @@ the parts left out to stay out until the engine gives what they show.
   key's number ("Slow, 1"), so the words come first and the number is there for who wants it.
 - **The old `Confirmation` stays for Play's two questions** (leaving and starting again). R2 drew `Letter` for the
   saves and the update; Play's questions are R3's, and moving them now would change pictures R2 does not own.
+
+## Calls made building R3a, from the owner's answers
+
+The owner answered R3's three questions on 2026-12-11 ("Yes, all three", relayed by the coordinator): take the bar as
+drawn, add Rest to it, and keep the choices in view on every phone page. R3a (`ui-slices.md`, "R3a in detail") built
+them; where the mocks or ART-DIRECTION left a choice, it took these.
+
+- **One Menu on every width.** A−, A+, Sound and About moved behind the bar's Menu, on the shelf as in a run, so the
+  phone's Settings and the desktop's Sound and About buttons are gone. During a run the Menu also holds Undo last
+  choice, Restart and Back to the menu, as the old game's game menu held Undo, Restart and Main menu. The drawer is
+  titled Menu; R4's `a-sound` folio with its tabs is still to come.
+- **The keyboard's order changed on purpose.** On the game screen the page holds the keyboard as each page comes, the
+  first Tab reaches the first choice, and after the choices come the bar's vitals, Rest, Party, Journal, Save and Menu
+  (`FocusTest`). On the shelf and the setup the bar's Menu is the first stop.
+- **Rest is faded, not unavailable, where the scene offers none,** and still pressed: it opens a letter that says why
+  ("No rest now"). The brief said disabled with its reason; a disabled control cannot be pressed to hear the reason, and
+  tooltips are hover-only, so this follows the old game's campfire, which was dimmed and still told why. A screen
+  reader hears "Rest, none now" (`BarTest`). The reason is one sentence for every case ("The party can rest only where
+  it's safe to stop, never in a fight, and once in a scene."), since the seam says no more than that there is no rest;
+  a reason of its own for a fight is owed to the seam. **The owner kept this on 2026-12-11** after R3a's validation:
+  Rest stays faded and pressable, opening "No rest now", as built. The phone's More draws its Rest the same way.
+- **Undo lives in the Menu,** with Ctrl+Z (⌘Z), not on the bar: no mock draws it on the game's bar and the old game kept
+  it in its menu. It is unavailable, never hidden, where the session says the last choice cannot be taken back, and
+  Ctrl+Z there tells the session's reason. After an undo the run is autosaved and "Your last choice is undone." is
+  said politely, the old game's words. While a hero is made, the bar's Back takes back the last step where the session
+  allows, and otherwise leaves.
+- **The bar's drawers and the game's are one.** During a run what is open over the page, the bar's Menu and the phone's
+  More among it, is the game screen's state, so opening one puts the other away (audit 08-F3). Off a run the Menu is the
+  frame's own, put away as each screen is shown.
+- **The bar's keys are read in one place.** Ctrl or ⌘ with S, J, I and Z, and the text size's keys, are the frame's,
+  read after whatever holds the keyboard has had them, so a text field keeps its own Ctrl+Z; drawers drawn apart from
+  the frame, a phone's sheets, read the same keys. The page keeps its number keys.
+- **The phone's bottom bar** has Story, Party, Journal and More; Map waits for U9's fights. More holds Rest and Save.
+  Each place is read by its name alone, as the bar's buttons are, and the one in view is selected.
+- **The phone's page keeps the choices in view** in story scenes as in fights: the lines scroll above them, never the
+  whole page (U2b's way, now for every scene). The painting gives way first, but only where that shows every choice: it
+  gives up what the heading, three lines and every choice need as the system's fonts measure them, so a system whose
+  fonts set taller (Windows) keeps every choice whole too. Where the choices scroll anyway (a stall, a hero's making, a
+  level's picks), the painting keeps its place, as ART-DIRECTION §3 and §6.4 put it in view at a scene's start, and the
+  page keeps its reading room (`Sizes.readingRoom`, now 400dp, so it no longer grows with the text into blank paper).
+- **The vitals** are a pill of the leather: the hero's medallion, name and the values of the figures the sheet keeps in
+  view, read out with their labels, the figures left out whole where they would be cut short. Pressed, they open the
+  party's sheets.
+- **The play page's failures.** A run that could not be begun or taken up shows the notice with Try again and Back to the
+  menu, also when a use case throws past what it tells; an answer that throws says "That didn't work. Try again; Details
+  says what went wrong." (the old game's words) and leaves the page to be tried again. After 300ms of work the page
+  says "Opening the book…" or "One moment…", politely, as the old game's overlay did.
 
 ## Calls made building R3b, waiting on the owner
 

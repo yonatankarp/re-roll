@@ -4,7 +4,9 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isRoot
@@ -23,6 +25,7 @@ import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.JOURNAL
 import com.yonatankarp.reroll.ui.fixtures.LEADS
+import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.PlatformBack
 import com.yonatankarp.reroll.ui.fixtures.SAVE
 import com.yonatankarp.reroll.ui.fixtures.STORY
@@ -42,6 +45,7 @@ import com.yonatankarp.reroll.ui.fixtures.boundsOf
 import com.yonatankarp.reroll.ui.fixtures.focusedLabel
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.pressOnTheBar
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadAt
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.fixtures.theSettings
@@ -64,7 +68,7 @@ class JournalTest {
         val expected = listOf(JOURNAL)
 
         // When
-        onNodeWithText(JOURNAL).performClick()
+        pressOnTheBar(JOURNAL)
         val actual = pressed
 
         // Then
@@ -72,13 +76,14 @@ class JournalTest {
     }
 
     @Test
-    fun `the journal's button is there once the story has ended`() = inADesktopWindow {
+    fun `the journal's button is offered once the story has ended`() = inADesktopWindow {
         // Given
         setContent { aPlay(theOldRoadAt("safe-road")) }
         val expected = 1
 
         // When
-        val actual = onAllNodes(hasText(JOURNAL) and hasClickAction()).fetchSemanticsNodes().size
+        val actual = onAllNodes(hasContentDescription(JOURNAL) and hasClickAction() and SemanticsMatcher.keyNotDefined(SemanticsProperties.Disabled))
+            .fetchSemanticsNodes().size
 
         // Then
         assertEquals(expected, actual)
@@ -337,7 +342,7 @@ class JournalTest {
         val back = PlatformBack()
         setContent { back.watched { TheGame(aShelfOf(THE_OLD_ROAD), theSettings()) } }
         beginTheOldRoad()
-        onNodeWithText(JOURNAL).performClick()
+        pressOnTheBar(JOURNAL)
         waitForIdle()
         val expected = listOf(0, 1)
 
@@ -355,7 +360,7 @@ class JournalTest {
         val answers = WatchedAnswers()
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(), answers = answers) }
         beginTheOldRoad()
-        onNodeWithText(JOURNAL).performClick()
+        pressOnTheBar(JOURNAL)
         waitForIdle()
         val expected = emptyList<Option.Id>()
 
@@ -382,7 +387,7 @@ class JournalTest {
 
         // When
         onAllNodes(isRoot()).onFirst().performKeyInput { pressKey(Key.One) }
-        waitUntil { onAllNodesWithText(THE_AMBUSH_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(THE_AMBUSH_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
         val actual = onAllNodesWithText(THE_AMBUSH_READS, substring = true).fetchSemanticsNodes().isNotEmpty()
 
         // Then
@@ -393,11 +398,11 @@ class JournalTest {
     private fun ComposeUiTest.inView(text: String): Boolean = boundsOf(text).let { it.top >= 0.dp && it.bottom <= 800.dp }
 
     private fun ComposeUiTest.beginTheOldRoad() {
-        waitUntil { onAllNodesWithText(titleOf(THE_OLD_ROAD)).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(titleOf(THE_OLD_ROAD)).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
-        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText(BEGIN).performClick()
-        waitUntil { onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
         waitForIdle()
     }
 

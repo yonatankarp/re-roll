@@ -11,6 +11,7 @@ import com.yonatankarp.reroll.application.port.input.play.AnswerDecision
 import com.yonatankarp.reroll.application.port.input.sound.ReadSound
 import com.yonatankarp.reroll.application.usecase.ReadPictureService
 import com.yonatankarp.reroll.application.usecase.SettingsForService
+import com.yonatankarp.reroll.application.usecase.UndoAnswerService
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemSetting
@@ -48,8 +49,8 @@ fun theGallery(gallery: Gallery = Gallery()): ReadPicture = ReadPictureService(g
 
 /**
  * The use cases of the tests' runs: started through [starts], all on the old road, answered through [answers], kept,
- * saved, loaded and listed in [chest], started again through [restarts], their pictures read through [pictures] and
- * their recordings through [sounds].
+ * saved, loaded and listed in [chest], started again through [restarts], their pictures read through [pictures],
+ * their recordings through [sounds], and their last answer taken back by the session itself.
  */
 fun theRuns(
     starts: StartRun = WatchedStarts(),
@@ -58,7 +59,7 @@ fun theRuns(
     restarts: RestartRun = WatchedRestarts(),
     pictures: ReadPicture = theGallery(),
     sounds: ReadSound = Recordings(),
-) = RunCases(starts, chest, answers, chest, chest, restarts, pictures, sounds)
+) = RunCases(starts, chest, answers, chest, chest, restarts, pictures, sounds, UndoAnswerService)
 
 /**
  * The game in its screens, over [listing], with [settings] for each adventure, the tests' gallery of covers, and its

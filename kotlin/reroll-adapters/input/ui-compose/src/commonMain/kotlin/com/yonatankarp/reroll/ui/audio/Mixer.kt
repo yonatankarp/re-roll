@@ -1,12 +1,14 @@
 package com.yonatankarp.reroll.ui.audio
 
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 
 /**
  * The game's sounds mixed into one, at [volume], from 0 to 1, for everything. Each sound plays on a [Bus] at a gain of
  * its own, fading in and out in a straight line; each bus is at its level, or ducked under something to be heard over
  * it, and every change of a bus or of the volume glides there. What the game asks is taken from any thread and carried
- * out at the start of the next [render], on the thread that renders, so a sound never changes halfway through a block.
+ * out at the start of the next [render], on the thread that renders, so a sound never changes halfway through a block;
+ * only the newest [ASKED_KEPT] asks wait for it, so a mixer whose speakers have stopped asking holds no more.
  */
 class Mixer(volume: Float) {
     /** A sound being played, to fade out, stop or pause. */
@@ -21,7 +23,8 @@ class Mixer(volume: Float) {
         internal var stopping = false
     }
 
-    private val asked = Channel<() -> Unit>(Channel.UNLIMITED)
+    // shortcut: once the speakers stop, the sound stays gone until the game is opened again; reopening them is owed.
+    private val asked = Channel<() -> Unit>(ASKED_KEPT, BufferOverflow.DROP_OLDEST)
     private val voices = mutableListOf<Voice>()
     private val master = Glide(volume, MASTER_SECONDS)
     private val buses = Bus.entries.associateWith { Glide(it.level, BUS_SECONDS) }
@@ -110,9 +113,12 @@ class Mixer(volume: Float) {
         asked.trySend(change)
     }
 
-    private companion object {
+    internal companion object {
+        /** The most asks kept waiting for the next block, far more than a block's worth of the game's changes. */
+        const val ASKED_KEPT = 256
+
         // A change of volume settles within a fraction of a second; a bus ducks and comes back more slowly.
-        const val MASTER_SECONDS = 0.05f
-        const val BUS_SECONDS = 0.3f
+        private const val MASTER_SECONDS = 0.05f
+        private const val BUS_SECONDS = 0.3f
     }
 }

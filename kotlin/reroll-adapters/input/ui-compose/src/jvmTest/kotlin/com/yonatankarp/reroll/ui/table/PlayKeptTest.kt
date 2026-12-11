@@ -42,7 +42,7 @@ class PlayKeptTest {
             .also { table.advanceUntilIdle() }
 
     private fun aRunLoadedAs(restored: Restored) = PlayHolder(
-        cardOf(THE_OLD_ROAD), Opening.Load(beforeTheHill), theRuns().let { RunCases(it.startRun, TornSaves(restored), it.answerDecision, it.autosave, it.saveRun, it.restartRun, it.readPicture, it.readSound) },
+        cardOf(THE_OLD_ROAD), Opening.Load(beforeTheHill), theRuns().let { RunCases(it.startRun, TornSaves(restored), it.answerDecision, it.autosave, it.saveRun, it.restartRun, it.readPicture, it.readSound, it.undoAnswer) },
         table, worker,
     ).also { table.advanceUntilIdle() }
 

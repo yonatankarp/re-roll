@@ -16,18 +16,21 @@ import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.height
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.CHOOSE_AN_ADVENTURE
-import com.yonatankarp.reroll.ui.fixtures.LARGER
+import com.yonatankarp.reroll.ui.fixtures.CLOSE
+import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.SMALLER
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
 import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.largerBy
+import com.yonatankarp.reroll.ui.fixtures.openTheMenu
 import com.yonatankarp.reroll.ui.fixtures.settled
 import com.yonatankarp.reroll.ui.fixtures.titleOf
-import kotlinx.coroutines.Dispatchers
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.Dispatchers
 
 // The text size from the keyboard, as a browser's or a reader's keys set it, in a run on the old road.
 @OptIn(ExperimentalTestApi::class)
@@ -120,6 +123,23 @@ class TextSizeKeysTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `ctrl with plus on the shelf already listed makes the text larger, the twelfth seal's key left to it`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(titleOf(THE_OLD_ROAD), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        settled()
+        val ownSize = shelfHeight()
+        val expected = true
+
+        // When
+        keys { withKeyDown(Key.CtrlLeft) { pressKey(Key.Equals) } }
+        val actual = shelfHeight() > ownSize
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     /** How tall the shelf's heading stands, in dp, which grows with its text. */
     private fun ComposeUiTest.shelfHeight(): Float =
         onNodeWithText(CHOOSE_AN_ADVENTURE, useUnmergedTree = true).getUnclippedBoundsInRoot().height.value
@@ -128,19 +148,21 @@ class TextSizeKeysTest {
     private fun ComposeUiTest.onTheRoad(): Float {
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
-        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText(BEGIN).performClick()
-        waitUntil { onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(THE_ROAD_READS, substring = true).fetchSemanticsNodes().isNotEmpty() }
         settled()
         return choiceHeight()
     }
 
-    /** How tall the first choice stands a step larger, as the bar's A+ sets it; A− puts the text back after. */
+    /** How tall the first choice stands a step larger, as the Menu's A+ sets it; A− puts the text back after. */
     private fun ComposeUiTest.largerHeight(): Float {
-        onNodeWithText(LARGER).performClick()
+        largerBy(1)
         settled()
         val height = choiceHeight()
+        openTheMenu()
         onNodeWithText(SMALLER).performClick()
+        onNodeWithText(CLOSE).performClick()
         settled()
         return height
     }

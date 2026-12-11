@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.creation.Making
 import com.yonatankarp.reroll.ui.frame.Notice
 import com.yonatankarp.reroll.ui.moment.ShopTab
@@ -19,7 +20,8 @@ import com.yonatankarp.reroll.ui.moment.ShopTab
  * run's inputs counted when its leads were last looked at, or when the run was begun or taken up. The party's drawer
  * shows the sheet of [sheet], the one last turned to, or the player's when none was or it is no longer in the party.
  * While a character is made, the player looks at the ways in as [making] says. A merchant's stall shows the wares of
- * its tab [wares], Buy as each stall opens.
+ * its tab [wares], Buy as each stall opens. While the game has worked on something long enough to be seen waiting, the
+ * screen is [busy].
  */
 data class PlayScreen(
     val adventure: AdventureCard,
@@ -34,6 +36,7 @@ data class PlayScreen(
     val making: Making = Making.AllWaysIn,
     val sheet: ActorId? = null,
     val wares: ShopTab = ShopTab.Buy,
+    val busy: Boolean = false,
 ) {
     /** The page shown, once the run is under way or has ended. */
     val page: Page?
@@ -48,12 +51,22 @@ data class PlayScreen(
     /** Whether leaving now would lose where the story stands: it goes on and is not kept in a save. */
     val unkept: Boolean get() = underWay && !kept
 
-    /** Whether a question is put to the player over the page, as against a drawer or nothing being open. */
+    /** Whether a question is put to the player over the page, as against a drawer, the camp or nothing being open. */
     val asking: Boolean
         get() = when (open) {
-            null, Open.Party, Open.Journal, is Open.Details -> false
+            null, Open.Party, Open.Journal, Open.Camp, Open.Menu, Open.More, is Open.Details -> false
             Open.Leaving, Open.Restarting, is Open.EndingEarly -> true
         }
+
+    /**
+     * Whether a press giving [option] is taken with what is open over the page: anything with nothing open, and with a
+     * pick's details open only that pick, which puts them away; nothing while anything else is open.
+     */
+    fun takes(option: Option.Id): Boolean = when (val open = open) {
+        null -> true
+        is Open.Details -> open.choice.option == option
+        Open.Party, Open.Journal, Open.Camp, Open.Menu, Open.More, Open.Leaving, Open.Restarting, is Open.EndingEarly -> false
+    }
 
     /** Whether the journal has a clue to mark as new: one found since its leads were last looked at. */
     val newLeads: Boolean get() = page?.leads.orEmpty().any { lead -> lead.clues.any(::isNew) }
@@ -80,6 +93,15 @@ data class PlayScreen(
 
         /** The journal, in its drawer, at the screen's [tab]. */
         data object Journal : Open
+
+        /** The camp, the bar's Rest pressed: the rests the scene offers, or why it offers none. */
+        data object Camp : Open
+
+        /** The bar's Menu: taking back the last choice, starting again, leaving, and the game's own settings. */
+        data object Menu : Open
+
+        /** The phone's More: what the wider bar has that the phone's bars leave out, resting and saving. */
+        data object More : Open
 
         /** The question whether to leave the adventure for the menu. */
         data object Leaving : Open
@@ -111,7 +133,7 @@ data class PlayScreen(
         Leads("Leads"),
     }
 
-    /** What came of the player's last save, or of an autosave that failed. */
+    /** What came of the player's last save, of an autosave that failed, of a choice taken back, or of a press that failed. */
     sealed interface Note {
         /** The run is saved. */
         data object Saved : Note
@@ -121,5 +143,11 @@ data class PlayScreen(
 
         /** The run could not be kept after the last answer, for what [why] tells the player. */
         data class AutosaveFailed(val why: String) : Note
+
+        /** The last answer was taken back. */
+        data object Undone : Note
+
+        /** What the player last asked of the game failed, for what [why] tells whoever can fix it; it may be tried again. */
+        data class Failed(val why: String) : Note
     }
 }

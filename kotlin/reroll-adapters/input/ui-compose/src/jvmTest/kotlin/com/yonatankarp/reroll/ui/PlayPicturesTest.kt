@@ -10,8 +10,8 @@ import androidx.compose.ui.test.performScrollTo
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.CANNOT_BE_PLAYED
 import com.yonatankarp.reroll.ui.fixtures.DETAILS
-import com.yonatankarp.reroll.ui.fixtures.LARGER
 import com.yonatankarp.reroll.ui.fixtures.PARTY
+import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.PLAY_AGAIN
 import com.yonatankarp.reroll.ui.fixtures.PlatformBack
 import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_READS
@@ -25,7 +25,9 @@ import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.assertPicture
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.inATabletWindow
+import com.yonatankarp.reroll.ui.fixtures.largerBy
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.pressOnTheBar
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.fixtures.window
 import com.yonatankarp.reroll.ui.table.PAINTING
@@ -115,7 +117,7 @@ class PlayPicturesTest {
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         intoTheFight()
         onNodeWithText("Run for it", substring = true).performScrollTo().performClick()
-        waitUntil { onAllNodesWithText("held fast", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText("held fast", substring = true).fetchSemanticsNodes().isNotEmpty() }
         val expected = "play-fight-desktop"
 
         // When
@@ -147,7 +149,7 @@ class PlayPicturesTest {
         val expected = "play-road-phone-largest-text"
 
         // When
-        repeat(LARGEST_STEP) { onNodeWithText(LARGER).performClick() }
+        largerBy(LARGEST_STEP)
         val actual = window()
 
         // Then
@@ -207,7 +209,7 @@ class PlayPicturesTest {
         val expected = "play-party-desktop"
 
         // When
-        onNodeWithText(PARTY).performClick()
+        pressOnTheBar(PARTY)
         val actual = window()
 
         // Then
@@ -222,7 +224,7 @@ class PlayPicturesTest {
         val expected = "play-party-phone"
 
         // When
-        onNodeWithText(PARTY).performClick()
+        pressOnTheBar(PARTY)
         val actual = window()
 
         // Then
@@ -280,7 +282,7 @@ class PlayPicturesTest {
         // Given
         setContent { TheGame(aShelfOf(THE_LIGHTHOUSE)) }
         begin(THE_LIGHTHOUSE)
-        waitUntil { shows(THE_ROAD_READS) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(THE_ROAD_READS) }
         take("Take the hill path", THE_AMBUSH_READS)
         val expected = "play-plate-desktop"
 
@@ -296,7 +298,7 @@ class PlayPicturesTest {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), starts = WatchedStarts(opens = false)) }
         begin(THE_OLD_ROAD)
-        waitUntil { onAllNodesWithText(CANNOT_BE_PLAYED).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(CANNOT_BE_PLAYED).fetchSemanticsNodes().isNotEmpty() }
         val expected = "play-refused-desktop"
 
         // When
@@ -311,7 +313,7 @@ class PlayPicturesTest {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), starts = WatchedStarts(opens = false)) }
         begin(THE_OLD_ROAD)
-        waitUntil { onAllNodesWithText(CANNOT_BE_PLAYED).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(CANNOT_BE_PLAYED).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText(DETAILS).performClick()
         val expected = "play-refused-details-phone"
 
@@ -324,14 +326,14 @@ class PlayPicturesTest {
 
     private fun ComposeUiTest.begin(adventure: String) {
         onNodeWithText(titleOf(adventure)).performClick()
-        waitUntil { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText(BEGIN).performClick()
     }
 
     /** Begins a run on the old road from the shelf, and waits for the road and its painting. */
     private fun ComposeUiTest.ontoTheRoad() {
         begin(THE_OLD_ROAD)
-        waitUntil { shows(THE_ROAD_READS) && painted() }
+        waitUntil(timeoutMillis = PATIENCE) { shows(THE_ROAD_READS) && painted() }
     }
 
     /** Begins a run on the old road and takes the hill path into the fight. */
@@ -342,7 +344,7 @@ class PlayPicturesTest {
 
     private fun ComposeUiTest.take(choice: String, next: String) {
         onNodeWithText(choice, substring = true).performClick()
-        waitUntil { shows(next) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(next) }
         waitForIdle()
     }
 

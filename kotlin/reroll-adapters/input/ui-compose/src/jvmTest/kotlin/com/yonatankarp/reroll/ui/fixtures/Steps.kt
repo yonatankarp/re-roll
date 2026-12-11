@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.ui.fixtures
 
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.isFocused
@@ -35,7 +36,9 @@ fun ComposeUiTest.pressByKeyboard() {
     waitForIdle()
 }
 
-/** What the control with the keyboard's focus says on it. */
+/** What the control with the keyboard's focus says on it, or, for one drawn with a glyph alone, what it is read out as. */
 @OptIn(ExperimentalTestApi::class)
-fun ComposeUiTest.focusedLabel(): List<String> =
-    onNode(isFocused()).fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text }
+fun ComposeUiTest.focusedLabel(): List<String> {
+    val said = onNode(isFocused()).fetchSemanticsNode().config
+    return said.getOrNull(SemanticsProperties.Text)?.map { it.text } ?: said[SemanticsProperties.ContentDescription]
+}

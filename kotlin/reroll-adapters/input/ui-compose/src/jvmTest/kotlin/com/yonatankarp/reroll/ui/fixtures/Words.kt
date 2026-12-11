@@ -59,17 +59,29 @@ const val DETAILS = "Details"
 /** What the old road's files are found to lack when the tests' shelf cannot open it. */
 const val NO_ATTIC = "[$THE_OLD_ROAD] scenes.yaml: unknown scene \"attic\""
 
-/** The game screen's button that opens the party's sheets, and the drawer's own title. */
+/** The bar's button that opens the party's sheets, and the drawer's own title. */
 const val PARTY = "Party"
 
-/** The game screen's button that saves the run. */
+/** What saves the run says on it, in the phone's More. */
 const val SAVE = "Save"
 
-/** The game screen's button that asks whether to start the adventure again. */
+/** What the bar's button that saves the run, and More's, are read out as. */
+const val SAVE_THE_GAME = "Save the game"
+
+/** The Menu's button that asks whether to start the adventure again. */
 const val RESTART = "Restart"
 
-/** The game screen's button that leaves for the menu, asking first where the run would be lost. */
+/** The bar's button that opens the game's other things, and the drawer's own title. */
 const val MENU = "Menu"
+
+/** The bar's button that opens the camp. */
+const val REST = "Rest"
+
+/** The Menu's button that takes back the last choice. */
+const val UNDO = "Undo last choice"
+
+/** The phone's bottom bar's place for what the wider bar has beside its drawers. */
+const val MORE = "More"
 
 /** The ending's button that starts the adventure again. */
 const val PLAY_AGAIN = "Play again"
@@ -104,10 +116,10 @@ const val DELETE = "Delete"
 /** The saves' question's answer that keeps the save. */
 const val KEEP_IT = "Keep it"
 
-/** The game screen's button that opens the journal, and the drawer's own title. */
+/** The bar's button that opens the journal, and the drawer's own title. */
 const val JOURNAL = "Journal"
 
-/** The journal's tab of the story told since the run began. */
+/** The journal's tab of the story told since the run began, and the phone's bottom bar's place for the page. */
 const val STORY = "Story"
 
 /** The journal's tab of the leads found. */

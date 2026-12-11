@@ -13,14 +13,15 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.height
-import com.yonatankarp.reroll.ui.fixtures.TheGame
-import com.yonatankarp.reroll.ui.fixtures.ABOUT
 import com.yonatankarp.reroll.ui.fixtures.CHOOSE_AN_ADVENTURE
 import com.yonatankarp.reroll.ui.fixtures.LARGER
 import com.yonatankarp.reroll.ui.fixtures.SMALLER
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
+import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.largerBy
+import com.yonatankarp.reroll.ui.fixtures.openTheMenu
 import com.yonatankarp.reroll.ui.fixtures.settled
 import kotlin.math.roundToInt
 import kotlin.test.Test
@@ -32,6 +33,7 @@ class TextSizeTest {
     fun `the steps up from the book's own size give the five text sizes up to the largest`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        openTheMenu()
         settled()
         val regular = headingHeight()
         val expected = listOf(100, 115, 130, 150, 175)
@@ -52,6 +54,7 @@ class TextSizeTest {
     fun `a step down after a step up brings the text back to its size`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        openTheMenu()
         settled()
         val expected = headingHeight()
 
@@ -69,6 +72,7 @@ class TextSizeTest {
     fun `at the book's own size a step down leaves the text as it is`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        openTheMenu()
         settled()
         val expected = headingHeight()
 
@@ -85,6 +89,7 @@ class TextSizeTest {
     fun `at the largest size a step up leaves the text as it is`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        openTheMenu()
         repeat(LARGEST_STEP) { onNodeWithText(LARGER).performClick() }
         settled()
         val expected = headingHeight()
@@ -102,6 +107,7 @@ class TextSizeTest {
     fun `at the book's own size the step down is said to be unavailable`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        openTheMenu()
         val expected = true
 
         // When
@@ -118,6 +124,7 @@ class TextSizeTest {
         val expected = true
 
         // When
+        openTheMenu()
         repeat(LARGEST_STEP) { onNodeWithText(LARGER).performClick() }
         val actual = SemanticsProperties.Disabled in onNodeWithText(LARGER).fetchSemanticsNode().config
 
@@ -146,15 +153,15 @@ class TextSizeTest {
     }
 
     @Test
-    fun `opening about keeps the text at the size the player chose`() = inADesktopWindow {
+    fun `opening the menu again keeps the text at the size the player chose`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
-        onNodeWithText(LARGER).performClick()
+        largerBy(1)
         settled()
         val expected = headingHeight()
 
         // When
-        onNodeWithText(ABOUT).performClick()
+        openTheMenu()
         settled()
         val actual = headingHeight()
 

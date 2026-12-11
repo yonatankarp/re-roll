@@ -6,10 +6,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.toPixelMap
-import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithText
@@ -20,11 +20,11 @@ import androidx.compose.ui.unit.Density
 import com.yonatankarp.reroll.ui.fixtures.ROAD_PAINTING
 import com.yonatankarp.reroll.ui.fixtures.SAFE_ROAD_PAINTING
 import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_TITLE
-import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.boundsOf
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.tagged
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadAt
+import com.yonatankarp.reroll.ui.fixtures.thePageAlone
 import kotlin.math.ceil
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -37,7 +37,7 @@ class LeftPageTest {
     @Test
     fun `a painting filling the left page would enlarge past sharp is cut short of it beside the scene's title`() = inADesktopWindow {
         // Given
-        setContent { aPlay(theOldRoadAt("road", picture = ROAD_PAINTING)) }
+        setContent { thePageAlone(theOldRoadAt("road", picture = ROAD_PAINTING)) }
         val expected = listOf(1, 0, 1)
 
         // When
@@ -54,7 +54,7 @@ class LeftPageTest {
     @Test
     fun `a wide painting cut short of the left page is taller than it would be shown whole across it`() = inADesktopWindow {
         // Given
-        setContent { aPlay(theOldRoadAt("road", picture = ROAD_PAINTING)) }
+        setContent { thePageAlone(theOldRoadAt("road", picture = ROAD_PAINTING)) }
         val expected = true
 
         // When
@@ -69,7 +69,7 @@ class LeftPageTest {
     @Test
     fun `a cover that fills the left page at one pixel to a dp is cut short of it on a screen of two`() = onADenseScreen {
         // Given
-        setContent { CompositionLocalProvider(LocalDensity provides Density(DENSITY)) { aPlay(theOldRoadAt("fight")) } }
+        setContent { CompositionLocalProvider(LocalDensity provides Density(DENSITY)) { thePageAlone(theOldRoadAt("fight")) } }
         val expected = 1 to 0
 
         // When
@@ -82,7 +82,7 @@ class LeftPageTest {
     @Test
     fun `a wide painting that would fill the page's height only enlarged past sharp is cut short of it`() = inADesktopWindow {
         // Given
-        setContent { aPlay(theOldRoadAt("road", picture = ImageBitmap(LONG_SIDE, SHORT_SIDE))) }
+        setContent { thePageAlone(theOldRoadAt("road", picture = ImageBitmap(LONG_SIDE, SHORT_SIDE))) }
         val expected = 1 to 0
 
         // When
@@ -95,7 +95,7 @@ class LeftPageTest {
     @Test
     fun `a painting cut short of the left page fills its plate to every edge, cropped rather than shrunk inside it`() = inADesktopWindow {
         // Given
-        setContent { aPlay(theOldRoadAt("road", picture = aPaintingAllOf(Color.Red, LONG_SIDE, SHORT_SIDE))) }
+        setContent { thePageAlone(theOldRoadAt("road", picture = aPaintingAllOf(Color.Red, LONG_SIDE, SHORT_SIDE))) }
         waitForIdle()
         val expected = List(EDGES) { Color.Red }
 
@@ -115,7 +115,7 @@ class LeftPageTest {
     @Test
     fun `a tall painting cut short of the left page fits it`() = inADesktopWindow {
         // Given
-        setContent { aPlay(theOldRoadAt("road", picture = ImageBitmap(TALL_WIDTH, TALL_HEIGHT))) }
+        setContent { thePageAlone(theOldRoadAt("road", picture = ImageBitmap(TALL_WIDTH, TALL_HEIGHT))) }
         val expected = listOf(true, true, true)
 
         // When
@@ -130,7 +130,7 @@ class LeftPageTest {
     @Test
     fun `a painting cut short of the left page is enlarged no more than half again either way in the screen's pixels`() = onADenseScreen {
         // Given
-        setContent { CompositionLocalProvider(LocalDensity provides Density(DENSITY)) { aPlay(theOldRoadAt("road", picture = ROAD_PAINTING)) } }
+        setContent { CompositionLocalProvider(LocalDensity provides Density(DENSITY)) { thePageAlone(theOldRoadAt("road", picture = ROAD_PAINTING)) } }
         val expected = true to true
 
         // When
@@ -145,7 +145,7 @@ class LeftPageTest {
     @Test
     fun `an ending's title is shown once when its painting is cut short of the page`() = onADenseScreen {
         // Given
-        setContent { CompositionLocalProvider(LocalDensity provides Density(DENSITY)) { aPlay(theOldRoadAt("safe-road", picture = SAFE_ROAD_PAINTING)) } }
+        setContent { CompositionLocalProvider(LocalDensity provides Density(DENSITY)) { thePageAlone(theOldRoadAt("safe-road", picture = SAFE_ROAD_PAINTING)) } }
         val expected = 1 to 1
 
         // When

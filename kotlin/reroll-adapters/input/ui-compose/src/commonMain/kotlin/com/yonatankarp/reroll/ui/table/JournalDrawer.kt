@@ -20,13 +20,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.unit.Dp
 import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.ui.frame.Drawer
@@ -42,26 +40,14 @@ import com.yonatankarp.reroll.ui.sheet.RollList
  * headings' red and the rule system's words plain, scrolled to the newest line; the rolls made, the newest answer's
  * first; or the leads found, each secret's clues
  * on a card of their own, the newest first, a clue found since the leads were last looked at marked New, and the Leads
- * tab marked while it has one. It takes the keyboard to the tab shown as it opens, so a screen reader starts there, and
- * Ctrl+J (⌘J on a Mac) in it puts it away, Ctrl+I (⌘I) opens the party's drawer in its place, and Ctrl+S (⌘S) saves
- * the run as on the page. Its title, Close and tabs stay in place while the story or the leads scroll
- * below them; on a tablet or desktop it opens [top] below the top of the game screen. What the player does is sent up
+ * tab marked while it has one. It takes the keyboard to the tab shown as it opens, so a screen reader starts there. Its
+ * title, Close and tabs stay in place while the story or the leads scroll below them. What the player does is sent up
  * to [intents].
  */
 @Composable
-fun JournalDrawer(screen: PlayScreen, page: Page, width: WidthClass, top: Dp, intents: PlayIntents) {
+fun JournalDrawer(screen: PlayScreen, page: Page, width: WidthClass, intents: PlayIntents) {
     val scroll = rememberScrollState()
     val shown = remember { FocusRequester() }
-    // The journal holds the keyboard while it is open, so the page's Ctrl+S is read here too.
-    val keys = Modifier.onPreviewKeyEvent { event ->
-        when {
-            event.togglesTheJournal() -> intents.toggleJournal()
-            event.togglesTheSheets() -> intents.toggleParty()
-            event.savesTheRun() -> intents.save()
-            else -> return@onPreviewKeyEvent false
-        }
-        true
-    }
     val tabs: @Composable ColumnScope.() -> Unit = {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
             PlayScreen.JournalTab.entries.forEach { tab ->
@@ -82,7 +68,7 @@ fun JournalDrawer(screen: PlayScreen, page: Page, width: WidthClass, top: Dp, in
         // Here, with the tabs, since on a phone the drawer's sheet is drawn apart from the page.
         LaunchedEffect(Unit) { shown.requestFocus() }
     }
-    Drawer("Journal", width, onClose = intents::close, modifier = keys, top = top, scroll = scroll, head = tabs) {
+    Drawer("Journal", width, onClose = intents::close, scroll = scroll, head = tabs) {
         when (screen.tab) {
             PlayScreen.JournalTab.Story -> Story(page.story)
             PlayScreen.JournalTab.Rolls -> RollList(page.rolls)

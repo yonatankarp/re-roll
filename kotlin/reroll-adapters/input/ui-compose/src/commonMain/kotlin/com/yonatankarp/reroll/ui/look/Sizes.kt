@@ -54,6 +54,12 @@ object Sizes {
     /** How tall the leather bar is on a phone. */
     val phoneBar = 52.dp
 
+    /** How tall the phone's leather bar at its foot is, above the system's own inset. */
+    val bottomBar = 56.dp
+
+    /** The gold rule over the phone's bottom bar's item that is open. */
+    val tabRule = 2.dp
+
     /** Where the bar's stitches run, above its gilt hairline, and the tooled line inside the book's cover. */
     val tooling = 5.dp
 
@@ -139,10 +145,10 @@ object Sizes {
     val tabletBanner = 260.dp
 
     /**
-     * The room one page keeps below its painting in a short window, to see its title, read a few lines and see the
-     * first choice whole, growing with the text.
+     * The least room one page keeps below its painting where its choices scroll anyway, to see its title, read a few
+     * lines and see a choice or two; where every choice can be shown, the page keeps what they need instead.
      */
-    val readingRoom = 400.sp
+    val readingRoom = 400.dp
 
     /** The least of the painting across the top of one page worth showing; with less room it is left out. */
     val leastBanner = 96.dp

@@ -23,7 +23,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import com.yonatankarp.reroll.application.port.input.update.Checked
-import com.yonatankarp.reroll.ui.fixtures.ABOUT
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.BrokenListing
 import com.yonatankarp.reroll.ui.fixtures.BrokenSettings
@@ -40,7 +39,6 @@ import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.PLAY_AGAIN
 import com.yonatankarp.reroll.ui.fixtures.PlannedCheck
 import com.yonatankarp.reroll.ui.fixtures.RE_ROLL_1_2
-import com.yonatankarp.reroll.ui.fixtures.SETTINGS
 import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_READS
 import com.yonatankarp.reroll.ui.fixtures.THE_FERRY
 import com.yonatankarp.reroll.ui.fixtures.THE_LIGHTHOUSE
@@ -58,6 +56,8 @@ import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.openTheMenu
+import com.yonatankarp.reroll.ui.fixtures.pressOnTheBar
 import com.yonatankarp.reroll.ui.fixtures.settled
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.fixtures.theSettings
@@ -138,7 +138,7 @@ class TouchTargetTest {
     fun `every control of the frame and the open settings is a fingertip wide and tall on a phone`() = onAPhone {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
-        onNodeWithText(SETTINGS).performClick()
+        openTheMenu()
         settled()
         val expected = emptyList<String>()
 
@@ -153,7 +153,7 @@ class TouchTargetTest {
     fun `every control of the frame and the open drawer is a fingertip wide and tall on a desktop`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
-        onNodeWithText(ABOUT).performClick()
+        openTheMenu()
         settled()
         val expected = emptyList<String>()
 
@@ -332,7 +332,7 @@ class TouchTargetTest {
         intoTheFight()
         onNodeWithText("Shortbow", substring = true).performClick()
         waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(PLAY_AGAIN).fetchSemanticsNodes().isNotEmpty() }
-        onNodeWithText(PARTY).performClick()
+        pressOnTheBar(PARTY)
         waitForIdle()
         val expected = emptyList<String>()
 
