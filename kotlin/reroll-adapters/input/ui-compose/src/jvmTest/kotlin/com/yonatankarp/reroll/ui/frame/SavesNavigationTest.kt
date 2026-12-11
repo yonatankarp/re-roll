@@ -18,6 +18,7 @@ import com.yonatankarp.reroll.ui.fixtures.Chest
 import com.yonatankarp.reroll.ui.fixtures.DELETE
 import com.yonatankarp.reroll.ui.fixtures.LOAD_A_GAME
 import com.yonatankarp.reroll.ui.fixtures.LOAD_THIS_GAME
+import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.PlatformBack
 import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_READS
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
@@ -40,11 +41,11 @@ class SavesNavigationTest {
 
     private fun ComposeUiTest.press(text: String, then: String) {
         onAllNodes((hasText(text, substring = true) or hasContentDescription(text, substring = true)) and hasClickAction()).onFirst().performClick()
-        waitUntil { shows(then) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(then) }
     }
 
     private fun ComposeUiTest.beginTheOldRoad() {
-        waitUntil { shows(titleOf(THE_OLD_ROAD)) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(titleOf(THE_OLD_ROAD)) }
         press(titleOf(THE_OLD_ROAD), BEGIN)
         press(BEGIN, THE_ROAD_READS)
     }
@@ -63,7 +64,7 @@ class SavesNavigationTest {
 
         // When
         with(back) { pressBack() }
-        waitUntil { shows(CHOOSE_AN_ADVENTURE) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(CHOOSE_AN_ADVENTURE) }
         val actual = listOf(shows("Leave this adventure?"), shows(CHOOSE_AN_ADVENTURE))
 
         // Then
@@ -98,7 +99,7 @@ class SavesNavigationTest {
 
         // When
         press(BACK_TO_THE_MENU, CHOOSE_AN_ADVENTURE)
-        waitUntil { shows(LOAD_A_GAME) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(LOAD_A_GAME) }
         val actual = listOf(shows(CONTINUE), shows("$LOAD_A_GAME (1)"))
 
         // Then
@@ -109,7 +110,7 @@ class SavesNavigationTest {
     fun `a shelf with no saves offers neither continue nor the saved games`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings()) }
-        waitUntil { shows(titleOf(THE_OLD_ROAD)) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(titleOf(THE_OLD_ROAD)) }
         val expected = listOf(false, false)
 
         // When
@@ -125,7 +126,7 @@ class SavesNavigationTest {
         // Given
         val chest = aChestAtTheAmbush().apply { keep(aWalkOnTheOldRoad(at = "safe-road"), "safe", ended = true) }
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(), chest = chest) }
-        waitUntil { shows(CONTINUE) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(CONTINUE) }
         val expected = true
 
         // When
@@ -141,7 +142,7 @@ class SavesNavigationTest {
         // Given
         val chest = Chest().apply { keep(aWalkOnTheOldRoad(at = "safe-road"), "safe", SaveCard.Kind.Autosave, ended = true) }
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(), chest = chest) }
-        waitUntil { shows(LOAD_A_GAME) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(LOAD_A_GAME) }
         val expected = listOf(false, true)
 
         // When
@@ -155,7 +156,7 @@ class SavesNavigationTest {
     fun `a save loaded from the saved games is taken up on the game screen`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(), chest = aChestAtTheAmbush()) }
-        waitUntil { shows(LOAD_A_GAME) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(LOAD_A_GAME) }
         press(LOAD_A_GAME, "Saved · 1 hr. ago")
         val expected = true
 
@@ -171,7 +172,7 @@ class SavesNavigationTest {
     fun `back to the menu from the saved games returns to the shelf`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(), chest = aChestAtTheAmbush()) }
-        waitUntil { shows(LOAD_A_GAME) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(LOAD_A_GAME) }
         press(LOAD_A_GAME, "Saved · 1 hr. ago")
         val expected = true
 
@@ -187,14 +188,14 @@ class SavesNavigationTest {
     fun `a save deleted from the saved games is asked about then gone`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(), chest = aChestAtTheAmbush()) }
-        waitUntil { shows(LOAD_A_GAME) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(LOAD_A_GAME) }
         press(LOAD_A_GAME, "Saved · 1 hr. ago")
         press("$DELETE ", "Delete this save?")
         val expected = listOf(false, true)
 
         // When
         onAllNodesWithText(DELETE).onLast().performClick()
-        waitUntil { shows("No saved games yet.") }
+        waitUntil(timeoutMillis = PATIENCE) { shows("No saved games yet.") }
         // The save's row is gone, so no save is selected to load; its name is told once more, as deleted.
         val actual = listOf(shows(LOAD_THIS_GAME), shows("No saved games yet."))
 

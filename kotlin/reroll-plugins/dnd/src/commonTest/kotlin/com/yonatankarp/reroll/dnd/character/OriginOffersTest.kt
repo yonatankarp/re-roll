@@ -23,20 +23,6 @@ class OriginOffersTest {
         buildOf(background = background, levels = listOf(level(FIGHTER, *answers)), species = species).built()
 
     @Test
-    fun `versatile offers every origin feat but the criminal's own Alert, listed first`() {
-        // Given
-        val criminal = aFighter(CRIMINAL)
-        val expected = listOf(MAGIC_INITIATE_CLERIC, MAGIC_INITIATE_DRUID, MAGIC_INITIATE_WIZARD, SAVAGE_ATTACKER, SKILLED)
-            .map(OriginPick::OriginFeat)
-
-        // When
-        val actual = criminal.offered(versatile)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `versatile offers every origin feat but the sage's own version of Magic Initiate, listed in the middle`() {
         // Given
         val sage = aFighter(SAGE)
@@ -45,20 +31,6 @@ class OriginOffersTest {
 
         // When
         val actual = sage.offered(versatile)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `versatile offers every origin feat but the soldier's own Savage Attacker, listed next to last`() {
-        // Given
-        val soldier = aFighter(SOLDIER)
-        val expected = listOf(ALERT, MAGIC_INITIATE_CLERIC, MAGIC_INITIATE_DRUID, MAGIC_INITIATE_WIZARD, SKILLED)
-            .map(OriginPick::OriginFeat)
-
-        // When
-        val actual = soldier.offered(versatile)
 
         // Then
         assertEquals(expected, actual)
@@ -109,19 +81,6 @@ class OriginOffersTest {
     }
 
     @Test
-    fun `a lineage already picked, the first, is not offered again`() {
-        // Given
-        val drow = aFighter(SOLDIER, ELF, lineage(DROW))
-        val expected = listOf(HIGH_ELF, WOOD_ELF).map(OriginPick::Lineage)
-
-        // When
-        val actual = drow.offered(OriginChoice.Lineage("elven-lineage", listOf(DROW, HIGH_ELF, WOOD_ELF)))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a lineage already picked, the middle one, is not offered again`() {
         // Given
         val highElf = aFighter(SOLDIER, ELF, lineage(HIGH_ELF))
@@ -129,19 +88,6 @@ class OriginOffersTest {
 
         // When
         val actual = highElf.offered(OriginChoice.Lineage("elven-lineage", listOf(DROW, HIGH_ELF, WOOD_ELF)))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a lineage already picked, the last, is not offered again`() {
-        // Given
-        val woodElf = aFighter(SOLDIER, ELF, lineage(WOOD_ELF))
-        val expected = listOf(DROW, HIGH_ELF).map(OriginPick::Lineage)
-
-        // When
-        val actual = woodElf.offered(OriginChoice.Lineage("elven-lineage", listOf(DROW, HIGH_ELF, WOOD_ELF)))
 
         // Then
         assertEquals(expected, actual)

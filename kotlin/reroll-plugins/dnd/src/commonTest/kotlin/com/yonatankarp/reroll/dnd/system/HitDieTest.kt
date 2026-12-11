@@ -46,6 +46,19 @@ class HitDieTest {
     }
 
     @Test
+    fun `a hit die that heals exactly the hit points missing heals all of them`() {
+        // Given
+        val run = aRunAs(SRD_FIGHTER).withPlayerAt(hp = 5)
+        val expected = healedByHitDie(7)
+
+        // When
+        val actual = run.spendingOn(5).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the wizard's d6 heals with its Constitution too`() {
         // Given
         val run = aRunAs(SRD_WIZARD).withPlayerAt(hp = 2)

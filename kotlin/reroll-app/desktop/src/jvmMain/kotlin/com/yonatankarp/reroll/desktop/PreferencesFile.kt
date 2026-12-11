@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.ui.preferences.Preferences
 import java.io.IOException
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
+import java.nio.file.NoSuchFileException
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
@@ -20,9 +21,26 @@ import kotlin.io.path.writeText
 class PreferencesFile(private val path: Path) {
     /** The preferences kept, or the game's own. */
     fun read(): Preferences = try {
-        Preferences.read(path.readText())
+        Preferences.read(text())
     } catch (_: IOException) {
         Preferences()
+    }
+
+    /**
+     * The file's text, tried again a few times a moment apart: Windows refuses to open a file for the instant another
+     * is being moved into its place. A file that is not there is not waited for, so the first start reads at once.
+     */
+    private fun text(): String {
+        repeat(READ_TRIES - 1) {
+            try {
+                return path.readText()
+            } catch (missing: NoSuchFileException) {
+                throw missing
+            } catch (_: IOException) {
+                Thread.sleep(1)
+            }
+        }
+        return path.readText()
     }
 
     /** Keeps [preferences] in place of those kept. */
@@ -48,3 +66,5 @@ class PreferencesFile(private val path: Path) {
         }
     }
 }
+
+private const val READ_TRIES = 5

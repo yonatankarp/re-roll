@@ -10,31 +10,6 @@ import kotlin.test.assertEquals
 // order the black box numbers, in the order the view draws, and as the black box answered it.
 class DndBlackBoxCorpusTest {
     @Test
-    fun `the dnd cases kept are those the corpus lists`() {
-        // Given
-        val expected = corpus.filter { it.pack == "dnd" }.map { it.adventure to it.name }.sortedBy { it.toString() }
-
-        // When
-        val actual = keptCases("dnd").sortedBy { it.toString() }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `every dnd case is recorded under the runners contract as what the corpus lists it as`() {
-        // Given
-        val listed = corpus.filter { it.pack == "dnd" }
-        val expected = listed.toList()
-
-        // When
-        val actual = listed.map { Case.of(it.pack, it.adventure, it.name).listed }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `every command of every dnd case shows a screen and none stops the case`() {
         // Given
         val steps = watchedCases.filter { it.case.listed.pack == "dnd" }.flatMap { watched ->

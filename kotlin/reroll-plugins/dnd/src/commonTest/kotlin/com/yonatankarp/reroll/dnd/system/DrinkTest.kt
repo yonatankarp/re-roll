@@ -54,6 +54,19 @@ class DrinkTest {
     }
 
     @Test
+    fun `a potion that heals exactly the hit points missing heals all of them`() {
+        // Given
+        val run = aFighterWithTwoPotions(hp = 5)
+        val expected = drunk(7)
+
+        // When
+        val actual = run.applying(DRINK, ScriptedDice(listOf(2, 3))).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a potion drunk at full health heals nothing and is still used up`() {
         // Given
         val run = aFighterWithTwoPotions(hp = 12)

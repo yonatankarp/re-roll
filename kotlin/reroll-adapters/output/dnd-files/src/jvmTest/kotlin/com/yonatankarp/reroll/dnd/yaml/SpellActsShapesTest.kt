@@ -1,7 +1,6 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import kotlin.test.Test
-import kotlin.test.assertEquals
 
 // Whether a spell does something, by the shape of what its activation resolves to, cast by the rules or not.
 class SpellActsShapesTest {
@@ -23,9 +22,9 @@ class SpellActsShapesTest {
         val expected = rows.mapValues { (_, row) -> row.second }
 
         // When
-        val actual = rows.mapValues { (_, row) -> acts(row.first) }
+        val actual = rows.eachRead { row -> acts(row.first) }
 
         // Then
-        assertEquals(expected, actual)
+        assertRows(expected, actual)
     }
 }

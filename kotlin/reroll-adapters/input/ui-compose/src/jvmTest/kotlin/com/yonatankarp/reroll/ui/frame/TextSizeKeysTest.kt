@@ -25,6 +25,7 @@ import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.settled
 import com.yonatankarp.reroll.ui.fixtures.titleOf
+import kotlinx.coroutines.Dispatchers
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -106,7 +107,7 @@ class TextSizeKeysTest {
     @Test
     fun `ctrl with plus on the shelf just opened makes the text larger with nothing clicked first`() = inADesktopWindow {
         // Given
-        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), worker = Dispatchers.Default) }
         settled()
         val ownSize = shelfHeight()
         val expected = true

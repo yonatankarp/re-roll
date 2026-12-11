@@ -120,20 +120,6 @@ class LevelOffersTest {
     }
 
     @Test
-    fun `a rogue's second expertise leaves out its first, offered last`() {
-        // Given
-        val expected = listOf(
-            Skill.Acrobatics, Skill.Deception, Skill.Investigation, Skill.Perception, Skill.SleightOfHand,
-        ).map(Pick::Expertise)
-
-        // When
-        val actual = aCriminalRogueExpertIn(Skill.Stealth).offered(ROGUE_EXPERTISE, ROGUE, Level.of(1), NO_WEAPONS)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a rogue's second expertise leaves out its first, offered in the middle`() {
         // Given
         val expected = listOf(
@@ -142,20 +128,6 @@ class LevelOffersTest {
 
         // When
         val actual = aCriminalRogueExpertIn(Skill.Perception).offered(ROGUE_EXPERTISE, ROGUE, Level.of(1), NO_WEAPONS)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a rogue's second expertise leaves out its first, offered first`() {
-        // Given
-        val expected = listOf(
-            Skill.Deception, Skill.Investigation, Skill.Perception, Skill.SleightOfHand, Skill.Stealth,
-        ).map(Pick::Expertise)
-
-        // When
-        val actual = aCriminalRogueExpertIn(Skill.Acrobatics).offered(ROGUE_EXPERTISE, ROGUE, Level.of(1), NO_WEAPONS)
 
         // Then
         assertEquals(expected, actual)

@@ -15,6 +15,7 @@ import javax.imageio.ImageIO
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.minutes
 
 // Each shipped adventure opened from the shelf in a desktop window, through the game's real wiring over what the
 // installers carry: the D&D adventures read from the bundle, a run begun from a seed of its own, which opens on the
@@ -40,7 +41,7 @@ class PlayedOnTheDesktopTest {
     // From bot-0 the wizard tries the cellar door, keeps moving past the footsteps above and forces the lock, and
     // gets out onto the lane.
     @Test
-    fun `the house on mere lane is played from the shelf to its ending`() = runDesktopComposeUiTest(WIDTH, HEIGHT) {
+    fun `the house on mere lane is played from the shelf to its ending`() = runDesktopComposeUiTest(WIDTH, HEIGHT, testTimeout = PLAYED) {
         // Given
         setContent { Desktop(bundled, OneSeed("bot-0"), Files.createTempDirectory("saves"), worker = DRAWING, speakers = { null }) }
         begun("The House on Mere Lane", "mere-lane")
@@ -96,6 +97,9 @@ class PlayedOnTheDesktopTest {
 
         /** How long a run may take to open: D&D's rules are put together from the content it reads first. */
         const val OPENING = 30_000L
+
+        /** How long a whole run may take, on the slowest machine an installer is built on, past the default minute. */
+        val PLAYED = 5.minutes
 
         const val BEGIN = "Begin the adventure"
         const val READY_HEROES = "Pick a ready hero"
