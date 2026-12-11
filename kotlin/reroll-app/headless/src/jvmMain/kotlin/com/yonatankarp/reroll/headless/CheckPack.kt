@@ -1,0 +1,54 @@
+package com.yonatankarp.reroll.headless
+
+import com.yonatankarp.reroll.installed.contentRoots
+import com.yonatankarp.reroll.installed.dndCheck
+import com.yonatankarp.reroll.installed.outsideNotice
+import com.yonatankarp.reroll.installed.rootsOutside
+import com.yonatankarp.reroll.yaml.check.PackFinding
+import java.nio.file.Path
+import kotlin.system.exitProcess
+
+/**
+ * Checks the D&D plugins, run from the repository's folder: those the game ships and the books beside them, or those
+ * of the roots `RE_ROLL_ROOTS` names instead, separated by commas.
+ */
+fun main() {
+    exitProcess(checkPack(Path.of("").toAbsolutePath(), System.getenv("RE_ROLL_ROOTS"), ::println, System.err::println))
+}
+
+/**
+ * Checks the D&D plugins under [storage]'s content roots, or the roots [written] in their place, writing each finding
+ * to [err] and the counts to [out], and gives the exit code: 0 when nothing broken was found, what is not played yet
+ * told and counted but passing, 1 when anything broken was or a root is a link leading outside the storage, and 2,
+ * checking nothing, when a root would read outside the storage as written.
+ */
+internal fun checkPack(storage: Path, written: String?, out: (String) -> Unit, err: (String) -> Unit): Int {
+    val roots = contentRoots(written)
+    val report = try {
+        dndCheck(storage, roots)
+    } catch (refused: IllegalArgumentException) {
+        err(refused.message.orEmpty())
+        return 2
+    }
+    val outside = rootsOutside(storage, roots).onEach { err(outsideNotice(it)) }
+    report.findings.forEach { err("${it.issue}") }
+    val broken = report.findings.filterIsInstance<PackFinding.Broken>()
+    val notPlayed = report.findings.filterIsInstance<PackFinding.NotPlayedYet>()
+    out("Checked ${report.checked.size} plugins: ${report.checked.joinToString(", ").ifEmpty { "none" }}")
+    if (report.unread.isNotEmpty()) out("${report.unread.size} of them need a world plugin, so their content is not read")
+    out("${broken.size} issues")
+    out("${notPlayed.size} not played yet: ${countsOf(notPlayed).ifEmpty { "none" }}")
+    return if (broken.isEmpty() && outside.isEmpty()) 0 else 1
+}
+
+// How many of [found] there are of each kind of finding, most first.
+private fun countsOf(found: List<PackFinding.NotPlayedYet>): String =
+    found.groupingBy { kindOf(it) }.eachCount().entries.sortedByDescending { it.value }.joinToString(", ") { "${it.value} ${it.key}" }
+
+private fun kindOf(finding: PackFinding.NotPlayedYet): String = when (finding) {
+    is PackFinding.WorldPlugin -> "world plugins"
+    is PackFinding.UnplayedFolder -> "content folders of kinds not played"
+    is PackFinding.NeedsWorld -> "requirements of a world plugin"
+    is PackFinding.Piece -> "pieces of content"
+    is PackFinding.LibraryCoverage -> "books' libraries"
+}

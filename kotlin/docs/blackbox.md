@@ -10,7 +10,7 @@ into the contract by its recorder, and the Kotlin game speaks the contract throu
 `BlackBox` in `reroll-adapters/input/blackbox` (engine slice 31, `engine-slices.md` section 39). The same adapter reads
 the contract's commands and writes its screens as JSON (`commandOf`, `Screen.json()`), which the runner reads its
 cases' commands with and `play --script` speaks, one command a line in and one screen a line out (T18,
-`engine-slices.md` section 57).
+`engine-slices.md` section 58).
 
 ## 1. The contract
 

@@ -52,7 +52,7 @@ owner stays top-level. Kernel/story ids are written in their future form here: `
 | Characters | `character.ts`, `character-sheet.ts`, `swap.ts`, `grant.ts`, `reincarnate.ts`, `variants.ts`, `variant-rules.ts`, `tools.ts` | 4.6k | step-by-step creation, one-sheet creation (point buy), level-up, XP, companions' builds, re-picking answers, story-granted options | stats, content |
 | Between fights | `rest.ts`, `gear.ts`, `shop.ts`, `camp.ts`, `scene.ts`, `explore.ts`, `environment.ts` | 4.4k | rests, treasure and gear, shop, casting between fights, scene damage and gold, scene checks, environment and disease | stats, effects |
 | Import tooling | `import/*` (16) | 9.9k | HTML parsers for book pages | used by CLI only, plus `slugOf` (dispel) and `legendaryOf` (legendary) at run time |
-| Tooling | `lint.ts`, `glossary.ts` | 400 | check-pack lint; UI term linking | — |
+| Tooling | `lint.ts`, `glossary.ts` | 400 | check-pack lint (built, T22: `lintEntry`, `engine-slices.md` section 57); UI term linking | — |
 | UI | `ui/*` | 9.7k | board, dice, sound, creation and sheet views | out of scope (section 5.4) |
 
 ### Not to be ported
@@ -61,7 +61,7 @@ owner stays top-level. Kernel/story ids are written in their future form here: `
 |---|---|
 | `import/*`, `htmlParsers`, `importKinds`, `libraryKind` | Import tooling; never returns to the game seam (engine plan agrees). `slugOf` is 5 lines, re-written where Dispel needs it |
 | `legendary.ts` `legendOf` fallback that parses legendary/lair actions out of `monster.text` | Exists for stat blocks imported before the structured fields. The adapter requires the structured fields; D-late slice reads only them. If shipped `srd52` still has text-only legendary monsters this becomes a content fix, not code (open question Q7) |
-| `lint.ts`, `lint` hook | check-pack tooling; a tools module later |
+| `lint.ts`, `lint` hook | check-pack tooling: built, T22 (`lintEntry` in dnd-files, read by `dndCheck`; `engine-slices.md` section 57) |
 | `glossary.ts` | UI data, no mechanics |
 | `FRAME_KINDS`, `EVENT_SCHEMAS`, `frame()`, `dndEvent()`, `NS` string registries | Replaced by sealed `DndFrame`, `DndEvent` (engine plan 0.1) |
 | `combat/ids.ts` `encodeOption`/`parseOption` and every id that policy parses back | Replaced by typed choices (section 2, S6). The "must not change" rule was for saves |
@@ -5034,7 +5034,7 @@ and `oracle-dnd-d29b2.ts` (eight small classes of an adventure beside the SRD, r
   fewer issues. Both shipped adventures still open (`ShippedAdventureTest`, `ShippedRulebookTest`). `DndFiles.rank` is D29a's `precedence`. The tests read entries through
   `RecordedEntries`, a `SystemFiles` that keeps the pieces each read entry was told with, so the earlier tests' `notPlayed`
   reads are unchanged; `NotPlayedToldTest` checks the pieces reach `Content.Read.notPlayed` at their item of their file.
-  `Content.Read.notPlayed` is not shown or counted yet: nothing in main code reads it until `check-pack` (or a UI list).
+  `Content.Read.notPlayed` is told by check-pack since T22 (`PackFinding.Piece`, `engine-slices.md` section 57); no UI list yet.
 - The table callback is not built here. Slice 33's snippet makes `Opened.Ready(BoundTable(...))`, and `BoundTable` is
   `application/usecase`, which no adapter may name, and needs a `SystemView` D&D does not have yet (U7, `DndView`).
   So `dnd-files` gains the package `dnd.rulebook` with `assembled(entries, adventure)`, giving `Assembled.Built(rulebook)`
@@ -5104,7 +5104,7 @@ and `oracle-dnd-d29b2.ts` (eight small classes of an adventure beside the SRD, r
 Owed by later slices (from D29b2a):
 - D29b2b: a shipped fight replayed on the rulebook read from content gives the log it gives on the fixtures.
 - D30: the table callback, `assembled(content.entries, adventure)` then `Opened.Ready(BoundTable(..., DndView))` or
-  `Opened.Refused(refused.issues(id))`; where `Content.Read.notPlayed` is shown or counted (`check-pack`).
+  `Opened.Refused(refused.issues(id))`; where `Content.Read.notPlayed` is shown or counted (`check-pack`, built in T22, `engine-slices.md` section 57).
 - D44: always-prepared spells of a feature's later levels.
 - A `hitPointGain` that differs from the rule's Hit Points, owed by D29b1d, is not told: the rules work Hit Points out
   for themselves and nothing reads the written gain; telling it needs a place for what the assembly finds that refuses

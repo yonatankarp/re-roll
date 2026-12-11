@@ -17,15 +17,18 @@ import com.yonatankarp.reroll.kernel.system.GameSystem
 import com.yonatankarp.reroll.kernel.system.RunSetup
 import com.yonatankarp.reroll.run.state.Game
 
-/** The d6 system with a fault in its rules: passing into any scene after the first breaks them. */
-internal class Brittle : GameSystem<D6State, D6Check, D6Encounter, D6Frame, GainLuck, HasLuck, LuckChanged, ChooseCost>(
-    D6System.definition,
-) {
-    private var entered = 0
+/**
+ * The d6 system counting the scenes it has [entered]; given [breaksAt], its rules break passing into that scene and any
+ * after it, the first counted as one, a fault in them.
+ */
+internal class Wanderer(private val breaksAt: Int? = null) :
+    GameSystem<D6State, D6Check, D6Encounter, D6Frame, GainLuck, HasLuck, LuckChanged, ChooseCost>(D6System.definition) {
+    var entered = 0
+        private set
 
     override fun sceneEntered(state: D6State): List<LuckChanged> {
         entered++
-        check(entered < 2) { "The rules break passing into another scene" }
+        check(breaksAt == null || entered < breaksAt) { "The rules break passing into another scene" }
         return emptyList()
     }
 
@@ -50,5 +53,5 @@ internal class Brittle : GameSystem<D6State, D6Check, D6Encounter, D6Frame, Gain
         D6System.decidePolicy(decision, state, dice)
 }
 
-/** The goblin ambush set out under the d6 system whose rules break past its first scene, shown through the chronicle. */
-internal fun theBrittleAmbush() = BoundTable(GOBLIN_AMBUSH, Game(Brittle(), goblinAmbush), D6Saves(), Chronicle, THE_AMBUSH_SHOWN)
+/** The goblin ambush set out under [wanderer], shown through the chronicle. */
+internal fun theAmbushOf(wanderer: Wanderer) = BoundTable(GOBLIN_AMBUSH, Game(wanderer, goblinAmbush), D6Saves(), Chronicle, THE_AMBUSH_SHOWN)

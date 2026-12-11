@@ -19,14 +19,17 @@ private val FACE = listOf("x", "y", "size")
  * lists of names; a pictures index that is not, in any entry, gives no cover at all, since a damaged index loses only
  * its own pictures.
  */
-internal fun coversIn(index: Yaml): List<Pair<String, String>> {
-    val entries = index.sequence()?.map { it.mapping() ?: return emptyList() } ?: return emptyList()
-    if (!entries.all(::isEntry)) return emptyList()
-    return entries.flatMap { entry ->
+internal fun coversIn(index: Yaml): List<Pair<String, String>> =
+    entriesOf(index).orEmpty().flatMap { entry ->
         val file = requireNotNull(entry["file"]?.text())
         val bare = file.isNotEmpty() && '/' !in file && '\\' !in file
         if (bare) entry["cover"]?.sequence().orEmpty().map { requireNotNull(it.text()) to file } else emptyList()
     }
+
+/** The entries of an art [index], in the order written, or null when it is not a list of entries, each as above. */
+internal fun entriesOf(index: Yaml?): List<Yaml.Mapping>? {
+    val entries = index?.sequence()?.map { it.mapping() ?: return null } ?: return null
+    return entries.takeIf { it.all(::isEntry) }
 }
 
 private fun isEntry(entry: Yaml.Mapping): Boolean =

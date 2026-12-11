@@ -9,7 +9,7 @@ import com.yonatankarp.reroll.application.port.output.SaveStore
 
 /**
  * Saves kept in memory, each under its name with its card, the last written under a name in place of the one before.
- * It counts its writes and reads.
+ * It counts its writes, reads and listings.
  */
 internal class SaveChest : SaveStore {
     private val kept = mutableMapOf<SaveName, SavedText>()
@@ -20,6 +20,8 @@ internal class SaveChest : SaveStore {
     var written = 0
         private set
     var read = 0
+        private set
+    var listed = 0
         private set
 
     /** The card kept with the save under [name], if any. */
@@ -37,7 +39,10 @@ internal class SaveChest : SaveStore {
         return kept[name]?.let(SaveStore.Read::Found) ?: SaveStore.Read.Missing
     }
 
-    override fun list(): List<SaveStore.Listed> = kept.keys.map { SaveStore.Listed.Carded(it, cards.getValue(it)) }
+    override fun list(): List<SaveStore.Listed> {
+        listed++
+        return kept.keys.map { SaveStore.Listed.Carded(it, cards.getValue(it)) }
+    }
 
     override fun delete(name: SaveName): Deleted {
         kept -= name
