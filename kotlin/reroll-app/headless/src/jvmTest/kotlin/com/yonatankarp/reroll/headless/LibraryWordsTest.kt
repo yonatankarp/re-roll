@@ -50,13 +50,13 @@ class LibraryWordsTest {
 
     @Test
     fun `alert offers keeping the hero's place first, then a swap with each companion, named as the party names it`() {
-        // Given: a companion has no name of its own, so it goes by its id
+        // Given
         val fighter = fightBegunWith("fighter")
         val expected = listOf(
             "decline" to "Keep your place",
-            "companion-1" to "Swap with companion-1",
-            "companion-2" to "Swap with companion-2",
-            "companion-3" to "Swap with companion-3",
+            "companion-1" to "Swap with Oren",
+            "companion-2" to "Swap with Sera",
+            "companion-3" to "Swap with Tobin",
         )
 
         // When

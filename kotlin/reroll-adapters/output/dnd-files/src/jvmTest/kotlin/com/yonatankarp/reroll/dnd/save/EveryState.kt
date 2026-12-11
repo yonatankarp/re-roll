@@ -136,21 +136,28 @@ val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
 
 /**
  * The player's cleric, dying, under [effects], having done once-a-turn things and spent of each resource, playing
- * the [pregen] it was chosen as, attuned to [attuned].
+ * the [pregen] it was chosen as, attuned to [attuned], going by [name].
  */
-fun theDyingCleric(pregen: Pregen.Id?, effects: List<ActiveEffect> = EVERY_EFFECT, attuned: List<ContentId> = emptyList()) = Actor(
+fun theDyingCleric(
+    pregen: Pregen.Id?,
+    effects: List<ActiveEffect> = EVERY_EFFECT,
+    attuned: List<ContentId> = emptyList(),
+    name: String? = null,
+) = Actor(
     ActorId.PLAYER, Actor.Side.Party, 0, 3, Actor.DeathSaves(2, 1), effects, Actor.Exhaustion.of(2),
     Actor.Budget(action = false, bonusAction = true, reaction = false),
     listOf(Actor.TurnMark.of("attacked"), Actor.TurnMark.LightAttack(KnownAction.Id.Wielded(srdItem("dagger")))),
     Actor.Spent(mapOf(Actor.Resource.HitDice to 1, Actor.Resource.of("slot:1") to 2, Actor.Resource.of("channel-divinity") to 1)),
     Actor.Inventory(listOf(srdItem("mace"), srdItem("shield"), srdItem("potion-of-healing")), listOf(srdItem("potion-of-healing"))),
     SRD_CLERIC.build, heroicInspiration = true, monster = null, concentratingOn = ActiveEffect.Source.of("bless"),
-    pregen = pregen, attuned = attuned,
+    pregen = pregen, attuned = attuned, name = name,
 )
 
-/** The dying cleric, chosen as the cleric pregen, under every effect, attuned to two magic items. */
-val THE_DYING_CLERIC =
-    theDyingCleric(SRD_CLERIC.id, EVERY_EFFECT + EVERY_EFFECT_ADDED_SINCE, listOf(srdItem("ring-of-protection"), srdItem("cloak-of-protection")))
+/** The dying cleric, chosen as the cleric pregen, under every effect, attuned to two magic items, going by its hero. */
+val THE_DYING_CLERIC = theDyingCleric(
+    SRD_CLERIC.id, EVERY_EFFECT + EVERY_EFFECT_ADDED_SINCE, listOf(srdItem("ring-of-protection"), srdItem("cloak-of-protection")),
+    "Dara Wynn",
+)
 
 /** The wood elf thief beside the cleric. */
 val THE_THIEF = Actor(

@@ -68,6 +68,18 @@ class ShippedRulebookTest {
     }
 
     @Test
+    fun `each pregen is played as the hero its content names`() {
+        // Given
+        val expected = listOf("Dara Wynn", "Hollis Brand", "Nell Tanner", "Corin Vale")
+
+        // When
+        val actual = goblinAmbushRulebook.pregens.map { it.hero }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `each pregen's build picks what the rules are tested with it picking, its spells aside`() {
         // Given
         val expected = tested.map(::built)

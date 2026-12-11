@@ -23,7 +23,8 @@ internal class Pregens(private val shelf: Shelf, private val feats: Feats, priva
         if (species == null || background == null) return null
         val built = CharacterBuild.of(entry.base, species, background, entry.backgroundIncrease, levels.map { it ?: return null })
         return when (built) {
-            is CharacterBuild.Result.Built -> Pregen(Pregen.Id(entry.id), entry.name, built.build, equipment.map { it ?: return null })
+            is CharacterBuild.Result.Built ->
+                Pregen(Pregen.Id(entry.id), entry.name, built.build, equipment.map { it ?: return null }, entry.hero)
             is CharacterBuild.Result.Refused -> null.also {
                 shelf.findings += built.findings.map { Assembled.Finding.BuildRefused(entry.id, it) }
             }

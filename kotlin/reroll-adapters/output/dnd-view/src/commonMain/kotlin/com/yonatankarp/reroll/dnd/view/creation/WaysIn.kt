@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.Rulebook
+import com.yonatankarp.reroll.dnd.system.heroName
 import com.yonatankarp.reroll.dnd.system.recommendedSpecies
 import com.yonatankarp.reroll.dnd.view.choice.AskedWords
 import com.yonatankarp.reroll.dnd.view.words.Names
@@ -52,17 +53,21 @@ internal class WaysIn(private val rulebook: Rulebook, private val names: Names) 
     /** A pregen by its name, its hero, level and background, then its scores and the gear it carries. */
     private fun pregen(option: Option.Id, pregen: Pregen): Creation.Choice {
         val build = pregen.build
-        val summary = listOfNotNull(names.heroOf(pregen.id), "Level ${build.levels.size}", names.nameOf(build.background.id))
+        val summary = listOf(pregen.hero ?: pregen.name, "Level ${build.levels.size}", names.nameOf(build.background.id))
         val scores = Ability.entries.joinToString(" · ") { "${it.short} ${build.base[it].value}" }
         val gear = "Gear: ${pregen.equipment.joinToString(", ") { names.nameOf(it) }}"
         return card(option, pregen.name, summary.joinToString(" · "), "$scores\n\n$gear")
     }
 
-    /** A ready hero of [characterClass], of the species suggested for it, with a line on how the class plays. */
+    /**
+     * A ready hero of [characterClass], by the name its class suggests, else by its species and class, of the species
+     * suggested for it, with a line on how the class plays.
+     */
     private fun ready(option: Option.Id, characterClass: CharacterClass): Creation.Choice {
         val species = names.nameOf(rulebook.recommendedSpecies(characterClass).id)
         val className = names.nameOf(characterClass.id.content)
-        return card(option, "$species $className", "$species $className. ${pitchOf(characterClass)}", null)
+        val label = characterClass.heroName ?: "$species $className"
+        return card(option, label, "$species $className. ${pitchOf(characterClass)}", null)
     }
 
     private fun card(option: Option.Id, label: String, summary: String?, detail: String?) =

@@ -10,7 +10,7 @@ import com.yonatankarp.reroll.dnd.character.Species
 
 /**
  * What a sheet is asked to hold: each part given is kept while the rules allow it, and each left out is filled with
- * the recommendation as the sheet is completed.
+ * the recommendation as the sheet is completed; the name typed is kept whatever else changes.
  */
 internal data class Draft(
     val characterClass: CharacterClass? = null,
@@ -20,4 +20,5 @@ internal data class Draft(
     val increase: Map<Ability, Int>? = null,
     val picks: Map<String, List<Pick>> = emptyMap(),
     val originPicks: Map<String, List<OriginPick>> = emptyMap(),
+    val name: String? = null,
 )

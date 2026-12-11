@@ -22,6 +22,7 @@ the same commit (`kotlin/CLAUDE.md`, "How a slice is done").
 [s144]: engine-slices.md#144-where-each-owed-note-went
 [s145]: engine-slices.md#145-later-after-milestone-a-one-line-each
 [s53]: engine-slices.md#53-s10-rests-scene-actions-and-sceneentered-in-detail
+[s54]: engine-slices.md#54-s8-typed-text-answers-in-detail
 [s147]: engine-slices.md#147-open-questions-for-the-owner
 [p16]: engine-slices.md#16-runstate-the-game-its-state-its-events-the-fold
 [p17]: engine-slices.md#17-runstart-the-opening-of-a-run
@@ -1439,10 +1440,10 @@ fixtures.d6.yaml -> fixtures.d6, kernel.content, kernel.encounter, yaml.adventur
 github.release -> application.port.input.update, application.port.output, kernel.version
 headless -> application.port.output, application.usecase, blackbox, bot, fixtures.d6, fixtures.d6.save, fixtures.d6.view,
             fixtures.d6.yaml, installed, json.store, run.start
-installed -> application.port.output, application.usecase, dnd.character, dnd.rulebook, dnd.save, dnd.system, dnd.view,
-             dnd.view.words, dnd.yaml, json.save, kernel.check, kernel.content, kernel.decision, kernel.encounter,
-             kernel.event, kernel.frame, kernel.library, kernel.plugin, kernel.system, save.system, story.adventure,
-             yaml.adventure, yaml.content, yaml.run
+installed -> application.port.output, application.usecase, dnd.rulebook, dnd.save, dnd.system, dnd.view, dnd.view.words,
+             dnd.yaml, json.save, kernel.check, kernel.content, kernel.decision, kernel.encounter, kernel.event,
+             kernel.frame, kernel.library, kernel.plugin, kernel.system, save.system, story.adventure, yaml.adventure,
+             yaml.content, yaml.run
 json.save -> application.port.input.play, application.port.output, kernel.decision, kernel.event, kernel.frame,
              kernel.system, run.log, save.record, save.run, save.system
 json.store -> application.port.input.picture, application.port.input.play, application.port.input.save,
@@ -1753,11 +1754,13 @@ classDiagram
         +actor: ActorId
         +answered(answer: Option.Id) F
         +id: String
-        +invoke(id: String, actor: ActorId, prompt: String, options: List#lt;Option#gt;, resume: R, revisable: Boolean)$ Decision#lt;F, R#gt;
+        +invoke(id: String, actor: ActorId, prompt: String, options: List#lt;Option#gt;, resume: R, revisable: Boolean, text: TextAnswer?)$ Decision#lt;F, R#gt;
         +options: List#lt;Option#gt;
         +prompt: String
         +resume: R
         +revisable: Boolean
+        +takes(answer: Option.Id) Boolean
+        +text: TextAnswer?
     }
     class `Encounter` {
         <<interface>>
@@ -3736,6 +3739,9 @@ What the steps rest on:
 - **Built since this picture (S10, [section 53][s53]):** the rule system's rests and scene actions offered between a
   scene's choices (`RestOption`, `SceneAction`), and its `sceneEntered` hook, whose events `settle` records after the
   story's own on entering a scene (`StoryResult.follows`), the reverse of `made` coming first.
+- **Built since this picture (S8, [section 54][s54]):** a decision the player may answer by typing (`Decision.text`,
+  a `TextAnswer`, `Decision.takes`), the text sent as the answer's option id, and the name part's field a creation
+  carries (`Creation.name`).
 - **Later, and not in this picture:** asking in the middle of a step (S11) ([Later][s145]).
 
 ## 7. Ownership and parallel work

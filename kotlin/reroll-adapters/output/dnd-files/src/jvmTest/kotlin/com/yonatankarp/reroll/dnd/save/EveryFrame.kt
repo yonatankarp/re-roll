@@ -121,10 +121,14 @@ val EVERY_FRAME_AS_FIRST_SAVED: List<DndFrame> = listOf(
     DndFrame.BuildStep(PLAYER, listOf(skills(Skill.Insight)) + A_WOOD_ELF_THIEF.levels.flatMap { it.answers }),
 )
 
+/** The hero being made, named "Ash" by the player, as the rules then ask about it. */
+val A_HERO_NAMED: MakeHero = asked(DndFrame.ChangeSheet(A_HERO_BEING_MADE.sheet, SheetChange.Name("Ash")))
+
 /** Every step the rules run, then those added since, and every alternative one holds. */
 val EVERY_FRAME: List<DndFrame> =
     EVERY_FRAME_AS_FIRST_SAVED + listOf(
         DndFrame.SwapInitiative(PLAYER, THE_ROGUE), DndFrame.KeepPlace,
         DndFrame.Attune(srdItem("ring-of-protection"), DndFrame.GearAtRest(1)),
         DndFrame.Unattune(srdItem("ring-of-protection"), DndFrame.GearAtRest(2)),
+        DndFrame.ChangeSheet(A_HERO_NAMED.sheet, SheetChange.Name("Bram the Bold")),
     )

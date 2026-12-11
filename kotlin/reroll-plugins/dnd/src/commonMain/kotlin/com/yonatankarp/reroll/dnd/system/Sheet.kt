@@ -13,8 +13,9 @@ import com.yonatankarp.reroll.dnd.character.Species
 /**
  * The one sheet a new hero is made on, always complete: the [characterClass], [species] and [background], the [base]
  * scores set by [method] before the background's [increase], the [picks] the class's first level asks and then the
- * [originPicks] its species and origin feats ask, by the key of the choice each answers, in the order asked. [at] is the
- * part the player is looking at. Built only by completing a draft, so every part is one the rules allow.
+ * [originPicks] its species and origin feats ask, by the key of the choice each answers, in the order asked, and the
+ * [name] the player typed, if they did. [at] is the part the player is looking at. Built only by completing a draft,
+ * so every part is one the rules allow.
  */
 class Sheet internal constructor(
     val at: Section,
@@ -29,6 +30,8 @@ class Sheet internal constructor(
     offers: Map<String, List<Pick>>,
     originOffers: Map<String, List<OriginPick>>,
     answers: List<CharacterBuild.Answer>,
+    /** The name the player gave the hero; null while they have typed none. */
+    val name: String? = null,
 ) {
     val increase: Map<Ability, Int> = increase.toMap()
 
@@ -61,22 +64,23 @@ class Sheet internal constructor(
     }
 
     /** The sheet as a draft that asks for every part it holds. */
-    internal fun draft(): Draft = Draft(characterClass, species, background, base, increase, picks, originPicks)
+    internal fun draft(): Draft = Draft(characterClass, species, background, base, increase, picks, originPicks, name)
 
     internal fun lookingAt(section: Section): Sheet = Sheet(
         section, method, characterClass, species, background, base, increase, picks, originPicks, offers, originOffers,
-        answers,
+        answers, name,
     )
 
     /** What the offers and answers follow from is compared; they are the same whenever the rest is. */
     override fun equals(other: Any?): Boolean = other is Sheet && other.at == at && other.method == method &&
         other.characterClass == characterClass && other.species == species && other.background == background &&
-        other.base == base && other.increase == increase && other.picks == picks && other.originPicks == originPicks
+        other.base == base && other.increase == increase && other.picks == picks && other.originPicks == originPicks &&
+        other.name == name
 
     override fun hashCode(): Int =
-        listOf(at, method, characterClass, species, background, base, increase, picks, originPicks).hashCode()
+        listOf(at, method, characterClass, species, background, base, increase, picks, originPicks, name).hashCode()
 
     override fun toString(): String =
         "Sheet(at=$at, method=$method, class=${characterClass.id}, species=${species.id}, background=${background.id}, " +
-            "base=$base, increase=$increase, picks=$picks, originPicks=$originPicks)"
+            "base=$base, increase=$increase, picks=$picks, originPicks=$originPicks, name=$name)"
 }

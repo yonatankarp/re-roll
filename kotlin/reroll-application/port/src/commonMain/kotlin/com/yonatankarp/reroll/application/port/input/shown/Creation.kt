@@ -1,14 +1,16 @@
 package com.yonatankarp.reroll.application.port.input.shown
 
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.decision.TextAnswer
 
 /**
  * A step of making a character or of levelling one up, drawn in place of the choices of the decision waited on: where
  * it stands among the [steps], the step's [heading] and the words under it ([intro]), its [choices] drawn as cards, the
  * character so far ([summary]); and, where the step is drawn as the making of a hero, the ways in before anything
  * is chosen ([doors]), the picks of the page ([groups]), the numbers changed in small steps ([steppers]), the hero as it
- * stands ([hero]), what was chosen, each with the way back to change it ([review]), and the way on ([next]). Each
- * answer it holds is an option of the decision waited on. Its lists are kept as they are now whatever becomes of those
+ * stands ([hero]), what was chosen, each with the way back to change it ([review]), the way on ([next]), and the
+ * hero's [name] to type, on the step that asks it. Each answer it holds is an option of the decision waited on, but a
+ * name typed, which the decision takes as typed text. Its lists are kept as they are now whatever becomes of those
  * given; a list that is empty is not drawn.
  */
 @ConsistentCopyVisibility
@@ -24,6 +26,7 @@ data class Creation private constructor(
     val hero: Hero?,
     val review: List<Review>,
     val next: Next?,
+    val name: Name?,
 ) {
     /** One step of the making, by its [title], how far it is along ([status]), and the [answer] that goes straight to it. */
     data class Step(val title: String, val status: Status, val answer: Option.Id?) {
@@ -139,6 +142,13 @@ data class Creation private constructor(
     /** The way on from a step: its [label] and the [answer] it gives. */
     data class Next(val label: String, val answer: Option.Id)
 
+    /**
+     * A name the player may type: the name as it stands ([value]), what is typed under what label and how long it may
+     * be ([text]), and what the answer begins with before the name typed ([prefix]): "name:" and "Ash" answer
+     * "name:Ash".
+     */
+    data class Name(val value: String, val prefix: String, val text: TextAnswer)
+
     companion object {
         operator fun invoke(
             steps: List<Step>,
@@ -152,9 +162,10 @@ data class Creation private constructor(
             hero: Hero?,
             review: List<Review>,
             next: Next?,
+            name: Name? = null,
         ): Creation = Creation(
             steps.toList(), heading, intro, choices.toList(), summary.toList(), doors.toList(), groups.toList(), steppers, hero,
-            review.toList(), next,
+            review.toList(), next, name,
         )
     }
 }

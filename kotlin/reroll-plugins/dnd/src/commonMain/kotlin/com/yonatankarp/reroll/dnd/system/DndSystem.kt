@@ -46,8 +46,9 @@ private typealias Result = SystemResult<DndEvent, DndFrame, DndResume>
 class DndSystem(private val rulebook: Rulebook) :
     GameSystem<DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume>(DEFINITION) {
     /**
-     * The party as it sets out, at the difficulty chosen: the player with no character yet, at 1 Hit Point, and each
-     * companion made in the party's order, each with a class no companion before it took while one is left.
+     * The party as it sets out, at the difficulty chosen, each under the name the party gave it: the player with no
+     * character yet, at 1 Hit Point, and each companion made in the party's order, each with a class no companion
+     * before it took while one is left.
      */
     override fun createRun(setup: RunSetup): DndState {
         val chosen = DIFFICULTY.resolve(setup.settings[DIFFICULTY.id])
@@ -55,8 +56,8 @@ class DndSystem(private val rulebook: Rulebook) :
         val taken = mutableSetOf<CharacterClass.Id>()
         val party = setup.party.map { member ->
             when (member.role) {
-                RunSetup.Member.Role.Player -> freshMember(member.id)
-                RunSetup.Member.Role.Companion -> rulebook.companion(freshMember(member.id), taken, setup.dice)
+                RunSetup.Member.Role.Player -> freshMember(member)
+                RunSetup.Member.Role.Companion -> rulebook.companion(freshMember(member), taken, setup.dice)
                     .also { taken += checkNotNull(it.build).classes.first().id }
             }
         }
@@ -96,7 +97,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.CharacterChosen -> {
             val pregen = frame.pregen
             val chosen = DndEvent.CharacterChosen(
-                ActorId.PLAYER, pregen.build, pregen.equipment, pregen.build.maxHp, pregen.id,
+                ActorId.PLAYER, pregen.build, pregen.equipment, pregen.build.maxHp, pregen.id, pregen.hero ?: pregen.name,
             )
             SystemResult(events = listOf(Occurrence.Own(chosen)))
         }
@@ -677,9 +678,12 @@ class DndSystem(private val rulebook: Rulebook) :
     }
 }
 
-/** A party member as the run starts: no character, 1 Hit Point, a whole turn, and nothing carried. */
-private fun freshMember(id: ActorId) = Actor(
-    id = id,
+/**
+ * A party member as the run starts, under the name the party gave it: no character, 1 Hit Point, a whole turn, and
+ * nothing carried.
+ */
+private fun freshMember(member: RunSetup.Member) = Actor(
+    id = member.id,
     side = Actor.Side.Party,
     hp = 1,
     tempHp = 0,
@@ -693,4 +697,5 @@ private fun freshMember(id: ActorId) = Actor(
     build = null,
     heroicInspiration = false,
     monster = null,
+    name = member.name,
 )

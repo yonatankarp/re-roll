@@ -16,6 +16,35 @@ class PartyCompanionsTest {
     private val five = (1..5).map { aCompanionSettingOut(ActorId("a$it")) }.toTypedArray()
 
     @Test
+    fun `each companion goes by the name its party gave it`() {
+        // Given
+        val named = listOf("Tobin", "Bram", "Oren").mapIndexed { place, name ->
+            RunSetup.Member(ActorId("companion-${place + 1}"), name, RunSetup.Member.Role.Companion)
+        }
+        val expected = listOf("Tobin", "Bram", "Oren")
+
+        // When
+        val party = aPartySetOut("u8a", *named.toTypedArray()).first
+        val actual = named.map { party.getValue(it.id).name }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The party draws the names before the rules make anyone, so a companion is made alike under any name.
+    @Test
+    fun `a companion's name draws no dice of its own`() {
+        // Given
+        val expected = drawsMakingTheAllyOn("comp-0")
+
+        // When
+        val actual = aPartySetOut("comp-0", RunSetup.Member(THE_NEW_ALLY, "Sera", RunSetup.Member.Role.Companion)).second.rolls
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `five companions take each class once before the fifth draws among them all`() {
         // Given
         val expected = listOf(CLERIC, WIZARD, FIGHTER, ROGUE, ROGUE).map { it.id }

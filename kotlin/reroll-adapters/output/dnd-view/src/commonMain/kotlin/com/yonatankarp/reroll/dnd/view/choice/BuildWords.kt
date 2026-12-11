@@ -60,6 +60,7 @@ internal class BuildWords(private val names: Names) {
             change.increase.entries.joinToString(", ") { (ability, amount) -> "+$amount ${ability.short}" }
         is SheetChange.ChoosePicks -> "Take " + change.picks.joinToString(", ") { of(it) }
         is SheetChange.ChooseOriginPicks -> "Take " + change.picks.joinToString(", ") { of(it) }
+        is SheetChange.Name -> "Name: ${change.name}"
     }
 
     private val Sheet.Section.words: String

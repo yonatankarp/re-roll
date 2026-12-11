@@ -64,7 +64,7 @@ class CreateRunTest {
     fun `a party member who plays is kept under the id the run gives`() {
         // Given
         val someone = RunSetup.Member(ActorId("hero"), "Sam", RunSetup.Member.Role.Player)
-        val expected = DndState(listOf(aPlayerWithNoCharacter(ActorId("hero"))))
+        val expected = DndState(listOf(aPlayerWithNoCharacter(ActorId("hero"), "Sam")))
 
         // When
         val actual = THE_RULES.createRun(setup(party = listOf(someone)))

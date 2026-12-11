@@ -8,12 +8,12 @@ import kotlin.test.assertFailsWith
 // the live session shows there is what the recorded view shows, field by field.
 class RecordedMomentsTest {
     @Test
-    fun `the ways in are shown as recorded before anything is chosen, but for the ready heroes' names`() {
-        // Given: a ready hero goes by its species and class until heroes are named (S8)
-        val expected = withoutHeroNames(recordedView("creation-ways-in").at("creation"))
+    fun `the ways in are shown as recorded before anything is chosen, each ready hero under its name`() {
+        // Given
+        val expected = recordedView("creation-ways-in").at("creation")
 
         // When
-        val actual = withoutHeroNames(u8a.sessions.first().creation.recorded())
+        val actual = u8a.sessions.first().creation.recorded()
 
         // Then
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
@@ -49,7 +49,7 @@ class RecordedMomentsTest {
         val recorded = recordedView("sheet-in-a-fight").at("party")
 
         // When
-        val shown = namedAsRecorded(u8a.waitingOn("dnd5.5e:turn:player").party.recorded())
+        val shown = u8a.waitingOn("dnd5.5e:turn:player").party.recorded()
         val (expected, actual) = comparable(recorded, shown, UNPLAYED_IN_A_FIGHT + storyOnly(recorded, shown))
 
         // Then
@@ -72,9 +72,9 @@ class RecordedMomentsTest {
 
         // When
         val actual = (
-            storyOnly(fight, namedAsRecorded(u8a.waitingOn("dnd5.5e:turn:player").party.recorded())) +
+            storyOnly(fight, u8a.waitingOn("dnd5.5e:turn:player").party.recorded()) +
                 storyOnly(camp, u8a.waitingOn("scene:camp").party.recorded().items().take(1)) +
-                storyOnly(companions, namedAsRecorded(u8a.waitingOn("scene:camp").party.recorded()).items().drop(1))
+                storyOnly(companions, u8a.waitingOn("scene:camp").party.recorded().items().drop(1))
             ).map { it.toString() }
 
         // Then
@@ -148,7 +148,7 @@ class RecordedMomentsTest {
         val recorded = recordedView("camp").at("party").items().drop(1)
 
         // When
-        val shown = namedAsRecorded(u8a.waitingOn("scene:camp").party.recorded()).items().drop(1)
+        val shown = u8a.waitingOn("scene:camp").party.recorded().items().drop(1)
         val (expected, actual) = comparable(recorded, shown, UNPLAYED_BY_THE_COMPANIONS_AT_THE_CAMP + storyOnly(recorded, shown))
 
         // Then
@@ -198,7 +198,7 @@ class RecordedMomentsTest {
         val recorded = recordedView("sheet-changing-gear").at("party").items().drop(1)
 
         // When
-        val shown = namedAsRecorded(u8a.waitingOn("dnd5.5e:gear").party.recorded()).items().drop(1)
+        val shown = u8a.waitingOn("dnd5.5e:gear").party.recorded().items().drop(1)
         val (expected, actual) = comparable(recorded, shown, UNPLAYED_BY_THE_COMPANIONS_AT_THE_CAMP + storyOnly(recorded, shown))
 
         // Then
@@ -224,7 +224,7 @@ class RecordedMomentsTest {
         val recorded = recordedView("camp-after-the-rest").at("party").items().drop(1)
 
         // When
-        val shown = namedAsRecorded(u8a.after("finish").party.recorded()).items().drop(1)
+        val shown = u8a.after("finish").party.recorded().items().drop(1)
         val (expected, actual) = comparable(recorded, shown, UNPLAYED_BY_THE_COMPANIONS_AT_THE_CAMP + storyOnly(recorded, shown))
 
         // Then
@@ -276,23 +276,11 @@ class RecordedMomentsTest {
         val expected = recordedView("rolls").at("rolls").items()
 
         // When
-        val actual = namedAsRecorded(u8a.last.rolls.recordedRolls())
+        val actual = u8a.last.rolls.recordedRolls()
 
         // Then
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
     }
-
-    /** [creation] with each ready hero's name left out of the ways in, where a door or an answer offers it. */
-    private fun withoutHeroNames(creation: Any?): Any? = relabelled(creation, "doors") { door ->
-        val named = relabelled(door, "choices") { choice -> unnamed(choice) }
-        relabelled(named, "question") { question ->
-            relabelled(question, "answers") { answer -> relabelled(answer, "choices") { choice -> unnamed(choice) } }
-        }
-    }
-
-    /** A ready hero's card without its label, which names the hero; any other card as it is. */
-    private fun unnamed(choice: Any?): Any? =
-        if (choice.at("option").text().startsWith(READY)) relabelled(choice, "label") { null } else choice
 
     private fun spellPick() = u8a.first { it.pending?.id.orEmpty().endsWith(":spells-0") }
 
@@ -305,7 +293,6 @@ class RecordedMomentsTest {
 
     private companion object {
         const val STORY_ONLY = " (story only)"
-        const val READY = "ready:"
 
         /** What the recorded sheets show in the fight that the rules here do not play yet. */
         val UNPLAYED_IN_A_FIGHT = listOf(

@@ -15,7 +15,7 @@ class RecordedMomentsAwaitedTest {
         val expected = recordedView("sheet-in-a-fight").at("party")
 
         // When
-        val actual = namedAsRecorded(u8a.waitingOn("dnd5.5e:turn:player").party.recorded())
+        val actual = u8a.waitingOn("dnd5.5e:turn:player").party.recorded()
 
         // Then
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
@@ -61,24 +61,5 @@ class RecordedMomentsAwaitedTest {
 
         // Then
         assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
-    }
-
-    @Ignore // Waits on typed names kept on the characters (S8): a companion is called by its id here.
-    @Test
-    fun `the companions are called in the rolls by the names their party gave them`() {
-        // Given
-        val recorded = recordedView("rolls").at("rolls").items()
-        val expected = recorded.take(CAMP_REST_STARTS)
-
-        // When
-        val actual = u8a.last.rolls.recordedRolls().items().take(CAMP_REST_STARTS)
-
-        // Then
-        assertEquals(expected, actual, differences(expected, actual).joinToString("\n"))
-    }
-
-    private companion object {
-        /** The answer, counted from the start, at which the recorded run began its rest at the camp. */
-        const val CAMP_REST_STARTS = 13
     }
 }

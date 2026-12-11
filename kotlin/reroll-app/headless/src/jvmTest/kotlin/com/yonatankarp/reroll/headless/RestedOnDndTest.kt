@@ -90,13 +90,12 @@ class RestedOnDndTest {
 
     @Test
     fun `a long rest taken from the camp is taken at once and tells what was recorded`() {
-        // Given: a companion is called by its id until the characters keep their names (S8), where the recording called
-        // them Sera, Bram and Oren
+        // Given
         val rested = "dnd5.5e:rested"
         val inspired = "dnd5.5e:inspirationGranted"
         val expected = listOf("restTaken", rested, rested, rested, rested, inspired, "dnd5.5e:restFinished") to listOf(
-            "Corin Vale finishes a long rest.", "companion-1 finishes a long rest.", "companion-2 finishes a long rest.",
-            "companion-3 finishes a long rest.",
+            "Corin Vale finishes a long rest.", "Sera finishes a long rest.", "Bram finishes a long rest.",
+            "Oren finishes a long rest.",
             "Corin Vale gains Heroic Inspiration.",
         )
 

@@ -5,10 +5,9 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
 
-// The sheet's one decision: the player's, answered by a change it offers.
+// The sheet's one decision: the player's, answered by a change it offers, or by one typed.
 class SheetDecisionTest {
     /** A decision as a test compares it: what it asks, and of whom. */
     private data class Asked(val id: String, val actor: ActorId, val prompt: String)
@@ -39,13 +38,14 @@ class SheetDecisionTest {
     }
 
     @Test
-    fun `a change the sheet doesn't offer is refused`() {
+    fun `a change the sheet doesn't offer, typed, asks the sheet again as it stands`() {
         // Given
         val decision = theSheetDecisionAfter(readyHero(ROGUE))
-        val expected = "Not a change on offer: class:nowhere"
+        val sheet = theSheetAfter(readyHero(ROGUE))
+        val expected = DndFrame.ChangeSheet(sheet, SheetChange.Look(sheet.at))
 
         // When
-        val actual = assertFailsWith<IllegalArgumentException> { decision.resume.answered(Option.Id("class:nowhere")) }.message
+        val actual = decision.answered(Option.Id("class:nowhere"))
 
         // Then
         assertEquals(expected, actual)

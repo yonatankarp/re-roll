@@ -154,7 +154,7 @@ it. Needed by the charm/dominate slice (D-late), not before; listed so E11 leave
 
 **S8. Typed text answers.** Creation's name step lets the player type. Owed by the engine plan to "slice 21"
 (`Decision.text`, `TextAnswer`). D&D needs it in D26 (creation) and can ship D26 with suggested names only if it
-has not landed; say which when D26 starts.
+has not landed; say which when D26 starts. Built: `engine-slices.md` section 54, and "S8 in D&D" after D26b below.
 
 **S9. Run setup.** `RunSetup(party: List<Actor.Id>, dice)` is too narrow: D&D needs each member's name and role
 (player or companion; a companion is built with a random class not yet taken) and the chosen settings (difficulty,
@@ -3568,7 +3568,8 @@ with `rest:long`.
     (`unarmored`, `class`, `weapons`) (D36).
   - Camp casting (`cast:<actor>:spell:…`, the companions' Guidance and rituals) and swapping answers: D43. D&D's
     `sceneEntered` (a dead member's hours, the scene's hour): D43 and D42.
-  - The familiars a long rest finds again (`familiarFound`): D37. A companion's name in the long rest's words: S8.
+  - The familiars a long rest finds again (`familiarFound`): D37. ~~A companion's name in the long rest's words~~: built
+    with S8 ("Sera finishes a long rest.").
 - Saves: `every-dnd-kind.json` is written anew, as each slice that adds kinds does: the new kinds, and the dying
   cleric's actor record gains `attuned` (two items), as it gained the effects added since the first golden save. The
   first golden save, `every-dnd-kind-as-first-saved.json`, is unchanged and still reads, with no `attuned`.
@@ -3584,7 +3585,8 @@ with `rest:long`.
   `DndBlackBoxPartsTest`'s rest-and-sheet log and smart-hard-bot-0's party (the ring's AC now agrees).
 - Still waiting, each an ignored test naming its owner: the fight's sheets in every row (Alert, Lay On Hands, Giant
   Ancestry, Hunter's Mark, Powerful Build, a scroll, the story's spells), the camp's sheets in every row (D43, a
-  scroll), and the companions' names in the rolls (S8).
+  scroll), and the companions' names in the rolls (S8; S8 removed the name mapping, so `RecordedMomentsTest`'s
+  every-roll comparison now checks them and the awaited copy is gone).
 - Tests: `AttunementTest` (10), `BetweenChoicesTest` (8), `GearAtRestTest`'s prompts, `EquipmentReadTest` (2),
   `EquipmentNotPlayedTest` (2), the save fixtures (every new kind), `AttunementRowsTest` (5), `RestChoicesTest` (2).
 
@@ -4132,7 +4134,7 @@ outputs `mutate-dnd-d26-1.out` to `-5.out`, and `-6.out`, `-7.out` all again aft
   the sheet's "Build a hero yourself" (D26b) replaces it. Species-first order goes to D26b if the sheet uses it, and
   is otherwise dropped. A companion is made class first, as the TS makes it, and is never asked a name.
 - S8 has not landed (no `Decision.text`) and `Actor` has no name, so names are owed to S8, not added. S9 has: `createRun`
-  reads each `RunSetup.Member.role`; `Member.name` stays unread.
+  reads each `RunSetup.Member.role`; `Member.name` stays unread. (S8 since: `Actor.name` holds `Member.name`.)
 - What the oracle shows (TS `createRun` on seeds `comp-0` to `comp-39` with one companion, `five` with five, `first`
   with the companion listed first, `solo` with the player alone; `startingGear` for each class on five sets of scores,
   a martial class with no armour and a wizard one modifier more nimble than strong; `abilityPriority` of made-up
@@ -4214,7 +4216,7 @@ outputs `mutate-dnd-d26-1.out` to `-5.out`, and `-6.out`, `-7.out` all again aft
 Owed by later slices (from D26a1):
 - D26a2: the species' and origin feats' choices, the other seven species, Dwarven Toughness's Hit Points.
 - D26b: the sheet and point buy, and species-first order if the sheet uses it.
-- S8: typed names, the player's and a companion's (`RunSetup.Member.name`, a pregen's `hero`).
+- ~~S8: typed names, the player's and a companion's (`RunSetup.Member.name`, a pregen's `hero`)~~: built ("S8 in D&D").
 - The content loader: inferring the first level's choices, a background's tool by name across books, a class's tools,
   the fighting style feats.
 - Whichever slice first plays one: a variant that boosts cantrips (the policy's preference), a spell that does nothing
@@ -4341,7 +4343,7 @@ Deviations (D26b as built, the one-sheet creation and point buy, in worktree re-
   for a tiefling wizard); the spell ability follow-up below plays it as the TS does.
 - `SPELL_ORDER` and `FEAT_ORDER` keep only the played names, in TS's order (a later slice adding a spell or feat adds
   its name where TS lists it); `SPECIES_FOR` only the played classes'. Since D29e all three are the old game's in full.
-- Names: `name:` and the name step's text, `HERO_NAMES` and `heroName` are S8's (`Actor` has no name). Labels use
+- Names: `name:` and the name step's text, `HERO_NAMES` and `heroName` are S8's (`Actor` has no name; built with S8). Labels use
   content ids where TS uses names (class, species, background); the content adapter brings names.
 - Model added: `Species.id`, `Background.id` (options name them), `Feat.teachesSpells` (TS matches the slug
   `magic-initiate`; set on the three Magic Initiate fixtures), `name` on `CharacterClass.Id`, `Spell.Id` and `Feat.Id`
@@ -4374,9 +4376,50 @@ Deviations (D26b as built, the one-sheet creation and point buy, in worktree re-
   mutants, the control surviving and 12 killed.
 
 Owed by later slices (from D26b):
-- S8: the name step's typed name, `heroName`'s suggestion, and typed changes (`scores:` and `pick:` lists in one go).
+- ~~S8: the name step's typed name, `heroName`'s suggestion~~: built ("S8 in D&D", below). Typed changes (`scores:`
+  and `pick:` lists in one go): not ported, a deliberate difference recorded there.
 - The content adapter: class, species and background names for the labels; `Feat.teachesSpells` from the content.
 - The UI: grouping the sheet's options by part, and hiding Accept before the review if wanted.
+
+**S8 in D&D: the hero's name, ready heroes', pregens' and companions' names.** Built on `claude/kotlin-names` with
+the engine half (`engine-slices.md` section 54); oracle scripts `oracle-s8.ts`, `oracle-s8-sheet.ts`,
+`oracle-s8-swap.ts` and `oracle-s8-e2e.ts`, run from the worktree.
+- What the old game did (oracle):
+  - The sheet decision carries `text: {label: "Change", maxLength: 300}` on every part. A typed `name:<text>` is the
+    name when the rest is trimmed, 1 to 40 characters and holds no control, format or unassigned character. Any other
+    typed text the engine takes (a name too long, one with a space before it, an empty one, words that name no change)
+    is answered and logged and the same sheet is asked again unchanged; text the engine refuses (a tab, over 300) is
+    refused as an unknown option.
+  - The name is kept through every later change (class, species, method), a second name replaces the first, and the
+    hero begins under it. Unnamed, a hero goes by `HERO_NAMES` by its class's slug (Grenna Stormhide, Velis Ashsong,
+    Aelar Dawnward, Mogra Thornroot, Bruni Ironhold, Kesh Emberpalm, Tamsin Hale, Wren Ashby, Sylas Quickstep, Nym
+    Starfire, Kallista Vex, Edric Quill), else by species and class. A pregen goes by its `hero`, else its label.
+  - The player is "You" until chosen; each companion goes by the name `rollCompanions` drew on the world dice
+    before the system made the run (u8a: Tobin, Bram, Oren; u8b: Oren, Sera, Ivy; p1-0: Oren, Sera, Tobin; s10f: Sera,
+    Bram, Oren). Kotlin's `Party` already drew those names in that place; D&D did not read them. No die is added.
+  - The name step's view: intro "Call your hero anything you like." and `{label "Name", value draft.name ?? heroName,
+    prefix "name:", maxLength 40}`; the hero card's title and the review's Name are `draft.name ?? heroName`; a ready
+    hero's label is `heroName`.
+- Built: `Actor.name` (the fold of `CharacterChosen` writes it, null included; `createRun` writes each member's),
+  `CharacterChosen.name`, `Pregen.hero`, `Sheet.name` and `Draft.name`, `SheetChange.Name` (`name:` and the text,
+  never offered, `TYPED = TextAnswer("Name", 40)`), the sheet decision's `text = TextAnswer("Change", 300)`,
+  `MakeHero.answered` reading a typed name and turning any other typed text into `Look(at)` (the sheet unchanged), and
+  `CharacterClass.heroName`. The view (`DndView`): `Names.of` reads `Actor.name` first (a pregen's hero, then a
+  build's pregen, for saves made before names were kept), then, for a hero of a class with no hero's name, which is
+  chosen under no name since the rules hold no content's words, its species and class ("Elf Artificer", as the old
+  `heroName` fell back to; validator round, `NamelessHeroTest`), then the id; the greeting reads `CharacterChosen.name`;
+  `HeroSheets` gives the hero card's title, the review's Name and `Creation.name` on the name part; `WaysIn` labels a
+  ready hero by `heroName`. `DndEntry.hero` and `ContentWords.hero` are gone, their one reader moved to `Pregen.hero`.
+- Deliberate difference: typed `scores:` and `pick:` lists are not parsed. The sheet here offers every change as an
+  option (D26b), so the only text a player types is a name; a typed list is taken as words naming no change, and the
+  sheet is asked again. The old game's review offered only `accept` with typed changes; here it offers every change.
+- Saves: new and optional, each locked in `every-dnd-kind.json`: an actor's `name`, `characterChosen`'s `name`, a
+  sheet's `name`, and the sheet change `name`. The first golden save reads as before (no names).
+- Proved on the old dice: `DiceRolledOnDndTest` replays u8a through the camp and `RestedOnDndTest` s10f, unchanged but
+  for the companions' names in the long rest's words; `PartyCompanionsTest` shows a companion's name draws nothing.
+- Turned on: the recorded comparisons with no name mapping (`Compared`'s titles and greeting, `Recorded.kt`'s
+  `namedAsRecorded`, `RecordedMomentsTest`'s ways in, `RecordedHeroBuiltTest`'s hero title and review Name). No pin in
+  `DndBlackBoxPartsTest` moved. Alert's swap reads "Swap with Oren" as the old game's.
 
 **D27. Surprise, hiding and searching.** Size S-M. The `surprise` effect and Disadvantage on initiative; Hide and
 Search in full; unseen attackers. TS: `legendary.ts` (`surpriseEffects`), `combat/start.ts` (surprise),
@@ -4872,7 +4915,8 @@ throwaway dump of every read monster (`d29b1d/ZzDumpTest.kt.txt`, not committed)
   `expertise: true` an `Answer.Expertise`), `spells`, `feats`, `weaponMastery`, and one `variant` of a feature (by its
   id); `features`, `weapons`, `tools`, `subclass`, `abilities` and `spellAbility` picks are told by kind, and a pick's
   `feat`, `orExpertise`, `bonus`, `freeCast` and `ability`, and a second variant, are told and the pick left out. The
-  pregen's `hero` (the character's own name) is told: nothing plays it (D13, S8).
+  pregen's `hero` (the character's own name) is told: nothing plays it (D13, S8). Since S8 it plays: `Pregen.hero`,
+  the name the pregen's hero goes by, read silently.
 - Deliberate differences, each a value the domain cannot hold or a word `Problem` lacks: an ability score outside 1 to
   30, a monster's or a pregen's (`TooSmall(1)`, `TooBig(30)`; the old schema took any whole number); a stat block with
   no `creatureType` (the old schema's was optional; `Monster` needs one); an attack reaching less than 5 feet
@@ -5499,9 +5543,9 @@ Settled:
 - The party while a hero is made: none, as `Sheets.of` gives no sheet without a build.
 
 Deviations:
-- A companion shows as `companion-N` in sheets and rolls until actors carry names (S8). The recorded comparisons map
-  companion-1 to 3 to Tobin, Bram and Oren; an ignored test waits for S8.
-- A ready hero is labelled by species and class: hero names are S8's. Its comparison leaves the label out.
+- ~~A companion shows as `companion-N` in sheets and rolls until actors carry names (S8)~~: settled by S8, the
+  mapping and the ignored test removed.
+- ~~A ready hero is labelled by species and class~~: settled by S8, compared whole.
 - Kotlin marks " (story only)" on every spell it does not cast (D30d), more than the old game did, and its story spells
   roll nothing and say nothing of a higher slot. The comparisons set aside each spell row whose shown detail rolls
   nothing where the recorded one differs; this hides any other difference on those rows.
@@ -5538,7 +5582,7 @@ the run for its Armor Class and Speed), the review and the way on. All seven u8b
 set aside as follows, and a pick's answer is checked to be one the sheet offers:
 - The part looked at offers no way to itself (as settled above); a chosen card or chip carries the change as it stands,
   which the sheet does not offer (the UI's chips are not pressable when chosen).
-- The hero's title and the review's Name go by species and class until heroes are named (S8).
+- ~~The hero's title and the review's Name go by species and class until heroes are named (S8)~~: settled by S8.
 - Origin picks are keyed by the species' or feat's own slot (`elf-lineage` for the old `species-elven-lineage`,
   `elf-skills` for `species-keen-senses`, `elf-spellcasting` for `species-spellcasting`); the test maps the recorded
   keys and compares every pick's answer, class and origin, by id and in order.
@@ -5801,16 +5845,14 @@ shell's shown choices at a shop and a level pick's small print for each skill.
   1. Prompts naming the hero ("Round 1: Corin Vale's turn (8 HP).", "Where does Corin Vale aim Sleep?", "Corin Vale is
      dying."). The prompt is the domain's `Decision.prompt`, which `Screen.prompt` reads. `SystemView` and `Session`
      have no worded prompt, so this needs an engine port member (a view's `prompt(pending, state)`). Engine, #237.
-  2. Companions by name ("Sera", "Help Sera with a check", "Mage Armor: Sera (12 HP)"). Their names aren't content: the
-     run's `Party` draws them on the world dice and hands them to `createRun` as `RunSetup.Member.name`, which D&D
-     doesn't read. `ContentWords` sees only the library and the view never sees the seed, so either the D&D state keeps
-     each member's name (against D13's name-free `Actor`) or the engine keeps the party's names for the view. The
-     coordinator decides.
+  2. ~~Companions by name~~: built with S8. The D&D state keeps each member's name (`Actor.name`, from
+     `RunSetup.Member.name`), which settles D13's name-free `Actor`: the name is what the party calls an actor, kept so
+     the view can say it.
   3. The wizard's first turn: Light is a light zone (D32) and Ready a readied reaction that fires when a foe steps into
      reach (`tactic:ready|<action>`, D31). Neither rule is modelled. Offering them would offer options that do nothing.
   4. A ready hero's review: the old one offers only `accept`, since its changes are typed text (S8). Here every change
-     is an option, by D26b's decision, and the view draws every option (U7's check). This stays a deliberate
-     difference until S8.
+     is an option, by D26b's decision, and the view draws every option (U7's check). S8 keeps this as a standing
+     deliberate difference: only a name is ever typed ("S8 in D&D").
 - Also found, not fixed: a level's expertise choice is keyed `expertise-0` here and by its feature in the old game
   (`dnd5.5e:build:player:2:scholar-0`), so the decision ids of those screens differ. A level pick's spell is worded
   `Burning Hands (level 1)` where the old one says `Burning Hands`, with `Level 1 evocation · Action · Self` as small
