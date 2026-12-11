@@ -11845,7 +11845,6 @@ save could be lost; T6, the content source opened from two threads; T9, the harn
   `EVERY_FRAME` now ends with a `ChooseOriginPicks` holding every origin pick, and `every-dnd-kind.json` gained 117
   lines, none changed or removed. Left out, as no save writes them: `Passive` and `Formula.Term`, the rulebook's
   content a hero's build and features hold, read again by id; and `Input`, which save-json's test covers.
-- Not covered: the d6 fixture's kinds (`EveryD6Kind`), a test-only rule system.
 - **Each kind named once (`claude/kotlin-save-registry`).** The save's own kinds (`Input`, `RunEvent`, `Stacked.Waiting`,
   `StoryEvent`, `StoryFrame`, `StoryEffect`, `NarrativeEvent`) were written by an exhaustive `when` and read through a
   second `when` over the kind's name, so a kind written but missing or misspelled in the read switch compiled. Each family
@@ -11855,6 +11854,7 @@ save could be lost; T6, the content source opened from two threads; T9, the harn
   added: `EveryKindSampledTest` with `EveryKindTest`'s golden write and read tests already fail on a kind written but not
   read (mutants: a kind left out of its table, a name misspelled, two fields swapped, each killed). Saves are byte for
   byte as before.
+- Not covered: the d6 fixture's kinds (`EveryD6Kind`), a test-only rule system.
 
 ### T5: ways a save could be lost
 
