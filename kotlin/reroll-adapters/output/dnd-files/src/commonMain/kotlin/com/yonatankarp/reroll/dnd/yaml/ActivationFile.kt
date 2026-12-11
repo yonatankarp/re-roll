@@ -3,6 +3,9 @@ package com.yonatankarp.reroll.dnd.yaml
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.yaml.plugin.Yaml
+import com.yonatankarp.reroll.yaml.system.Keys
+import com.yonatankarp.reroll.yaml.system.Reads
+import com.yonatankarp.reroll.yaml.system.Values
 
 /**
  * A way of using a feature, as the rules play it: on a turn, with what it costs (the action, the Bonus Action or
@@ -22,13 +25,7 @@ internal val ACTIVATION: Reads<UsedFeature> = Keys.map {
     val label = optional("label", Values.words)
     val reaches = required("targeting", REACH)
     val resolved = required("resolution", RESOLUTION)
-    notPlayed(
-        "carrying", "minSlot", "whileIn", "afterAction", "beforeAction", "afterBonusAction", "afterCast",
-        "bloodied", "oncePerTurn", "withShield", "weaponDie", "withExtraAttack", "weaponDamage", "emptyHanded", "withAttack",
-        "endsAffliction", "oneTarget", "transfers", "keepsHidden", "selfEffects", "alsoSelf", "alsoAllies", "dismisses",
-        "teleportAfter", "userEffects", "while", "whileAspect", "outOfCombat", "projectiles", "distinct", "minLevel",
-        "afterTargets", "afterUse", "anchor", "growsBy", "siphon", "remark", "area", "areas", "shapes", "table",
-    )
+    notPlayed(*KnownKeys.activation.without("trigger", "unmoved", "label"))
     if (atInitiative) return@map swapping(cost, reaches, resolved)
     val turn = cost?.let(::turnCost)
     val pools = cost.orEmpty().mapNotNull { it.pool }

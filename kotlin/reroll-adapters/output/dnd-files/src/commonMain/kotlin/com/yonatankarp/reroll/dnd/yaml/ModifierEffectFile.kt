@@ -1,10 +1,7 @@
 package com.yonatankarp.reroll.dnd.yaml
 
-/** The keys of a `modifier` effect the rules play none of: how else it ends, and the options it is given with. */
-private val MODIFIER_EFFECT_KEYS = arrayOf(
-    "option", "hpAtMost", "hpAbove", "endsOnDamage", "endsOn", "saveOnDamage", "endSave", "immuneWith", "gone",
-    "repeatSave", "whileTempHp", "endsInLight", "untilIncapacitated", "casterIncapacitated", "studyEnds", "choose", "pick",
-)
+import com.yonatankarp.reroll.yaml.system.Keys
+import com.yonatankarp.reroll.yaml.system.Reads
 
 /**
  * A `modifier` effect: its modifier as [modifier] reads it, given how long it lasts, which says nothing for a duration it
@@ -13,7 +10,7 @@ private val MODIFIER_EFFECT_KEYS = arrayOf(
 internal fun <T> Keys.modifierEffect(modifier: Reads<(Lasts) -> T?>): T? {
     val given = required("modifier", modifier)
     val lasts = optional("duration", LASTS)
-    val other = tells { notPlayed(*MODIFIER_EFFECT_KEYS) }
+    val other = tells { notPlayed(*KnownKeys.modifierEffect) }
     if (!has("duration")) tellWhole("modifier")
     return if (given != null && lasts != null && !other) given(lasts) ?: tellAt("duration", "duration") else null
 }

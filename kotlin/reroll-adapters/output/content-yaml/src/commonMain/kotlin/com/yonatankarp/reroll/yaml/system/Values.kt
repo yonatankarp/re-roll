@@ -1,6 +1,5 @@
-package com.yonatankarp.reroll.dnd.yaml
+package com.yonatankarp.reroll.yaml.system
 
-import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.yaml.plugin.Flaw
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
@@ -8,8 +7,11 @@ import com.yonatankarp.reroll.yaml.plugin.Problem
 import com.yonatankarp.reroll.yaml.plugin.Shape
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 
-/** The ways a value of a D&D entry is read, each telling what is wrong with it in the words its author is told. */
-internal object Values {
+/**
+ * The ways a value of a rule system's entry or story part is read, each telling what is wrong with it in the words its
+ * author is told.
+ */
+object Values {
     val text: Reads<String> = { value, at, found ->
         when (value) {
             is Yaml.Text -> value.text
@@ -39,11 +41,6 @@ internal object Values {
             null, is Yaml.Mapping, is Yaml.Sequence, is Yaml.Text, is Yaml.Number, Yaml.Nothing ->
                 null.also { found.flaws += wrongShape(Shape.TrueOrFalse, value, at) }
         }
-    }
-
-    /** Dice as `2d6`, of a die the rules roll. */
-    val dice: Reads<DiceExpression> = { value, at, found ->
-        text(value, at, found)?.let { DiceExpression.parse(it) ?: null.also { found.flaws += Flaw(at, Problem.InvalidInput) } }
     }
 
     /** A whole number from [least], up to [most] where given. */

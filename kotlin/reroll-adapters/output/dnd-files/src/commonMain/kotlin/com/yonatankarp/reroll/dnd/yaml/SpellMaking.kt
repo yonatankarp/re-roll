@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Automatic
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save
+import com.yonatankarp.reroll.yaml.system.Keys
 
 /** A spell's upcast and cantrip growth, each step marked once something it adds to takes it. */
 internal class Steps(private val upcast: Step?, private val cantrip: Step?) {

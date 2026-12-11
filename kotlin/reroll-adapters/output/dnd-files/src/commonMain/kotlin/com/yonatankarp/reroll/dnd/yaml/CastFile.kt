@@ -2,6 +2,9 @@ package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.yaml.plugin.Yaml
+import com.yonatankarp.reroll.yaml.system.Keys
+import com.yonatankarp.reroll.yaml.system.Reads
+import com.yonatankarp.reroll.yaml.system.Values
 
 /**
  * How a spell is cast in a fight, as the rules play it: the part of the turn it takes, whom it reaches, how it
@@ -39,13 +42,7 @@ internal val CAST: Reads<Cast> = Keys.map {
     val darts = optional("projectiles", Values.whole(least = 1))
     optional("label", Values.words)
     val other = tells {
-        notPlayed(
-            "carrying", "minSlot", "whileIn", "afterAction", "beforeAction", "afterBonusAction", "afterCast", "unmoved",
-            "bloodied", "oncePerTurn", "withShield", "weaponDie", "withExtraAttack", "weaponDamage", "emptyHanded",
-            "withAttack", "endsAffliction", "oneTarget", "transfers", "keepsHidden", "selfEffects", "alsoSelf", "alsoAllies",
-            "dismisses", "teleportAfter", "userEffects", "while", "whileAspect", "outOfCombat", "distinct", "minLevel",
-            "afterTargets", "afterUse", "anchor", "growsBy", "siphon", "remark", "area", "areas", "shapes", "table",
-        )
+        notPlayed(*KnownKeys.activation.without("trigger", "label", "projectiles"))
     }
     val time = cost?.let { parts -> parts.mapNotNull(TIMES::get).singleOrNull() ?: tellAt("cost", "cost") }
     val reacts = time == Spell.CastingTime.Reaction
