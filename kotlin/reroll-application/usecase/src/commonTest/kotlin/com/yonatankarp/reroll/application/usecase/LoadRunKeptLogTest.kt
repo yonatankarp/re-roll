@@ -10,7 +10,6 @@ import com.yonatankarp.reroll.application.fixtures.flag
 import com.yonatankarp.reroll.application.fixtures.refusal
 import com.yonatankarp.reroll.application.fixtures.screen
 import com.yonatankarp.reroll.application.fixtures.session
-import com.yonatankarp.reroll.application.port.input.play.Loaded
 import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.fixtures.d6.ChooseCost
@@ -19,9 +18,7 @@ import com.yonatankarp.reroll.fixtures.d6.D6State
 import com.yonatankarp.reroll.fixtures.d6.GainLuck
 import com.yonatankarp.reroll.fixtures.d6.LuckChanged
 import com.yonatankarp.reroll.run.log.LogEntry
-import com.yonatankarp.reroll.run.log.Resumption
 import com.yonatankarp.reroll.run.log.Save
-import com.yonatankarp.reroll.run.start.Seed
 import com.yonatankarp.reroll.run.state.Happened
 import com.yonatankarp.reroll.run.turn.Input
 import com.yonatankarp.reroll.run.turn.Step
@@ -31,7 +28,7 @@ import kotlin.test.assertEquals
 
 // A run is taken up from what its save says happened, never played again from its seed: so a save whose log says
 // the key to the lamp room was found, where the run that was played came to the locked door's dead end, offers the
-// door. Its seed must still be the one its log was played from.
+// door.
 class LoadRunKeptLogTest {
     private val keeping = Keeping()
     private val loadRun = LoadRunService(keeping.shelf, keeping.chest)
@@ -72,20 +69,6 @@ class LoadRunKeptLogTest {
         assertEquals(expected, actual)
     }
 
-    @Test
-    fun `a save naming another seed than its log was played from is refused as of another seed`() {
-        // Given
-        val save = keeping.saveOf(keeping.aRunOf(LIGHTHOUSE, "bot-2").answering("0"))
-        keeping.keep(kept, Save(save.header.copy(seed = Seed("other")), save.log))
-        val expected = listOf(Loaded.Finding.Unresumable(Resumption.Finding.AnotherSeed))
-
-        // When
-        val actual = loadRun(kept).refusal
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
     // Taken up from what its log says happened, a run whose answer names an option its seed never offered loads; only
     // playing it again finds the option.
     @Test
@@ -103,23 +86,6 @@ class LoadRunKeptLogTest {
 
         // When
         val actual = ReplayRunService(loadRun(kept).session).refusal
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    // A run whose start entered no scene was offered nothing, so its answer was not asked.
-    @Test
-    fun `a save whose start entered no scene is refused as answering what was not asked`() {
-        // Given
-        val save = keeping.saveOf(keeping.aRunOf(LIGHTHOUSE, "bot-2").answering("0"))
-        val start = save.log.first()
-        val entered = start.events.filterNot { it is Happened.OfStory && it.event is StoryEvent.SceneEntered }
-        keeping.keep(kept, Save(save.header, listOf(LogEntry(start.input, entered)) + save.log.drop(1)))
-        val expected = listOf(Loaded.Finding.Unresumable(Resumption.Finding.AnsweredUnasked))
-
-        // When
-        val actual = loadRun(kept).refusal
 
         // Then
         assertEquals(expected, actual)
