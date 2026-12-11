@@ -107,9 +107,9 @@ class FormulaTest {
     fun `a term of no kind the content knows and dice counted by a scaling number with no dice are refused`() {
         // Given
         val expected = listOf(
-            "0.healing.bonus.add.0.kind: Invalid discriminator value. Expected 'abilityMod' | 'proficiency' | 'classLevel' | " +
-                "'scaling' | 'spellSaveDc' | 'level' | 'bestAbilityMod' | 'spellMod' | 'abilityScore' | 'maxHp' | 'dealt' | 'slotLevel'",
-            "1.healing.diceCount: Invalid input",
+            "0.healing.bonus.add.0.kind: must be one of \"abilityMod\", \"proficiency\", \"classLevel\", " +
+                "\"scaling\", \"spellSaveDc\", \"level\", \"bestAbilityMod\", \"spellMod\", \"abilityScore\", \"maxHp\", \"dealt\", \"slotLevel\"",
+            "1.healing.diceCount: not written in any way allowed here",
         )
 
         // When

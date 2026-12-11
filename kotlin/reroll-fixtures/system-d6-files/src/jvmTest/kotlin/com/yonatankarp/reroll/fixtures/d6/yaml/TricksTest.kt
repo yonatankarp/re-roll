@@ -24,13 +24,13 @@ class TricksTest {
         )
         val expected = inAdventure(
             TRICKS,
-            "1.name: Invalid input: expected string, received undefined",
-            "2: Unrecognized key: \"menace\"",
-            "3: Unrecognized key: \"trick\"",
-            "4: Invalid input: expected object, received number",
-            "5.replaces: Invalid input: expected string, received number",
-            "5.name: Invalid input: expected string, received number",
-            "5: Unrecognized key: \"zeta\"",
+            "1.name: missing, expected text",
+            "2: unknown key \"menace\"",
+            "3: unknown key \"trick\"",
+            "4: expected a map, found a number",
+            "5.replaces: expected text, found a number",
+            "5.name: expected text, found a number",
+            "5: unknown key \"zeta\"",
         )
 
         // When
@@ -46,8 +46,8 @@ class TricksTest {
         val storage = anAdventure(
             mapOf(FOES to items("{ id: 'a:trick/t', name: T }"), TRICKS to items("{ id: 'a:foe/x', name: X, menace: 2 }")),
         )
-        val expected = inAdventure(FOES, "0.menace: Invalid input: expected number, received undefined") +
-            inAdventure(TRICKS, "0: Unrecognized key: \"menace\"")
+        val expected = inAdventure(FOES, "0.menace: missing, expected a number") +
+            inAdventure(TRICKS, "0: unknown key \"menace\"")
 
         // When
         val actual = storage.told()

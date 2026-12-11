@@ -18,20 +18,20 @@ class StoryItemsTest {
         )
         val expected = inAdventure(
             "npcs.yaml",
-            "0.attitude: Invalid input: expected number, received string",
+            "0.attitude: expected a number, found text",
             "0.knows.0: must be lowercase words with dashes",
             "0.statsId: must look like plugin:kind/name",
-            "1.name: Too small: expected string to have >=1 characters",
-            "1.attitude: Invalid input: expected int, received number",
-            "1.knows: Invalid input: expected array, received string",
-            "2.pronouns: Invalid input: expected string, received undefined",
-            "2.motive: Invalid input: expected string, received undefined",
-            "3: Invalid input: expected object, received number",
-            "4.name: Invalid input: expected string, received array",
-            "4.name: Too small: expected array to have >=1 items",
-            "4.pronouns: Too small: expected string to have >=1 characters",
-            "4.motive: Invalid input: expected string, received array",
-            "4.knows.0: Invalid input: expected string, received number",
+            "1.name: must be at least 1 character long",
+            "1.attitude: must be a whole number",
+            "1.knows: expected a list, found text",
+            "2.pronouns: missing, expected text",
+            "2.motive: missing, expected text",
+            "3: expected a map, found a number",
+            "4.name: expected text, found a list",
+            "4.name: must list at least 1 item",
+            "4.pronouns: must be at least 1 character long",
+            "4.motive: expected text, found a list",
+            "4.knows.0: expected text, found a number",
         )
 
         // When
@@ -52,13 +52,13 @@ class StoryItemsTest {
         )
         val expected = inAdventure(
             "factions.yaml",
-            "0.clocks.0.max: Too small: expected number to be >=1",
-            "0.clocks.0.at.0.value: Too small: expected number to be >=1",
-            "1.goal: Too small: expected string to have >=1 characters",
-            "1.clocks: Invalid input: expected array, received string",
-            "2.clocks.0.label: Too small: expected string to have >=1 characters",
-            "2.clocks.0.max: Invalid input: expected int, received number",
-            "2.clocks.0: Unrecognized key: \"x\"",
+            "0.clocks.0.max: must be at least 1",
+            "0.clocks.0.at.0.value: must be at least 1",
+            "1.goal: must be at least 1 character long",
+            "1.clocks: expected a list, found text",
+            "2.clocks.0.label: must be at least 1 character long",
+            "2.clocks.0.max: must be a whole number",
+            "2.clocks.0: unknown key \"x\"",
         )
 
         // When
@@ -80,24 +80,24 @@ class StoryItemsTest {
         )
         val expected = inAdventure(
             "secrets.yaml",
-            "0.spoilerTerms.0: Too small: expected string to have >=1 characters",
-            "0.clues: Too small: expected array to have >=2 items",
-            "1.clues.0.text: Invalid input: expected string, received undefined",
-            "1.clues.1: Invalid input: expected object, received string",
-            "2.truth: Too small: expected string to have >=1 characters",
-            "2.clues: Invalid input: expected array, received string",
-            "2.clues: Too small: expected string to have >=2 characters",
-            "3.clues.0: Invalid input: expected object, received string",
-            "3.clues: Too small: expected array to have >=2 items",
-            "4.clues: Invalid input: expected array, received number",
-            "5.clues: Invalid input: expected array, received string",
-            "6.truth: Invalid input: expected string, received array",
-            "6.truth: Too small: expected array to have >=1 items",
-            "6.clues: Invalid input: expected array, received null",
-            "7.truth: Invalid input: expected string, received array",
-            "7.clues: Invalid input: expected array, received object",
-            "8.clues: Invalid input: expected array, received string",
-            "8.clues: Too small: expected string to have >=2 characters",
+            "0.spoilerTerms.0: must be at least 1 character long",
+            "0.clues: must list at least 2 items",
+            "1.clues.0.text: missing, expected text",
+            "1.clues.1: expected a map, found text",
+            "2.truth: must be at least 1 character long",
+            "2.clues: expected a list, found text",
+            "2.clues: must be at least 2 characters long",
+            "3.clues.0: expected a map, found text",
+            "3.clues: must list at least 2 items",
+            "4.clues: expected a list, found a number",
+            "5.clues: expected a list, found text",
+            "6.truth: expected text, found a list",
+            "6.truth: must list at least 1 item",
+            "6.clues: expected a list, found null",
+            "7.truth: expected text, found a list",
+            "7.clues: expected a list, found a map",
+            "8.clues: expected a list, found text",
+            "8.clues: must be at least 2 characters long",
         )
 
         // When
@@ -121,21 +121,21 @@ class StoryItemsTest {
         )
         val expected = inAdventure(
             "variants.yaml",
-            "0.options.0.weight: Too small: expected number to be >0",
-            "0.options: Too small: expected array to have >=2 items",
-            "1.options.0.effects: Too small: expected array to have >=1 items",
+            "0.options.0.weight: must be more than 0",
+            "0.options: must list at least 2 items",
+            "1.options.0.effects: must list at least 1 item",
             "1.options.1.id: must be lowercase words with dashes",
-            "1.options.1.weight: Invalid input: expected int, received number",
-            "2.options.0.id: Invalid input: expected string, received undefined",
-            "2.options.1: Invalid input: expected object, received string",
+            "1.options.1.weight: must be a whole number",
+            "2.options.0.id: missing, expected text",
+            "2.options.1: expected a map, found text",
         ) + inAdventure(
             "beats.yaml",
-            "0.when: Invalid input",
-            "0.weight: Too small: expected number to be >0",
-            "1.scene: Invalid input: expected string, received undefined",
-            "1.weight: Too small: expected number to be >0",
-            "1: Unrecognized key: \"x\"",
-            "2.weight: Invalid input: expected int, received number",
+            "0.when: not written in any way allowed here",
+            "0.weight: must be more than 0",
+            "1.scene: missing, expected text",
+            "1.weight: must be more than 0",
+            "1: unknown key \"x\"",
+            "2.weight: must be a whole number",
         )
 
         // When
@@ -158,18 +158,18 @@ class StoryItemsTest {
         val story = D6Story()
         val expected = inAdventure(
             "encounters.yaml",
-            "0.onVictory: Invalid input: expected array, received string",
-            "0.onDefeat.0.kind: Invalid discriminator value. Expected 'setFlag' | 'goto' | 'advanceClock' | " +
-                "'adjustAttitude' | 'adjustResource' | 'startEncounter' | 'reveal' | 'system'",
-            "0.onFlee.0.scene: Invalid input: expected string, received undefined",
-            "1: Invalid input: expected object, received string",
-            "2: Invalid input: expected object, received null",
-            "3: Invalid input: expected object, received array",
-            "4.id: Invalid input: expected string, received number",
-            "5.onVictory: Too small: expected array to have >=1 items",
-            "6.id: Invalid input: expected string, received undefined",
+            "0.onVictory: expected a list, found text",
+            "0.onDefeat.0.kind: must be one of \"setFlag\", \"goto\", \"advanceClock\", " +
+                "\"adjustAttitude\", \"adjustResource\", \"startEncounter\", \"reveal\", \"system\"",
+            "0.onFlee.0.scene: missing, expected text",
+            "1: expected a map, found text",
+            "2: expected a map, found null",
+            "3: expected a map, found a list",
+            "4.id: expected text, found a number",
+            "5.onVictory: must list at least 1 item",
+            "6.id: missing, expected text",
             "6.foes.0: must look like plugin:kind/name",
-        ) to listOf("encounter number id,foes,extra", "encounter undefined foes")
+        ) to listOf("encounter a number id,foes,extra", "encounter nothing foes")
 
         // When
         val actual = storage.read(story = story).issues() to story.asked

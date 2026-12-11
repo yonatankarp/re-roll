@@ -17,6 +17,20 @@ classDiagram
     class `Bound.Refused`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
         +issues: List#lt;Issue#gt;
     }
+    class `InstalledDnd` {
+        <<object>>
+        +bound(id: PluginId, adventure: Adventure#lt;DndEffect, DndPredicate, DndCheck, DndEncounter#gt;, content: Content.Read#lt;DndEntry, DndEffect, DndPredicate, DndCheck, DndEncounter#gt;) Bound#lt;DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume#gt;
+        +definition: SystemDefinition
+        +files: SystemFiles#lt;DndEntry#gt;
+        +story: StoryFiles#lt;DndEffect, DndPredicate, DndCheck, DndEncounter#gt;
+    }
+    class `InstalledSystem`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;, T : ContentEntry~ {
+        <<interface>>
+        +bound(id: PluginId, adventure: Adventure#lt;E, P, C, N#gt;, content: Content.Read#lt;T, E, P, C, N#gt;)* Bound#lt;S, C, N, F, E, P, V, R#gt;
+        +definition: SystemDefinition
+        +files: SystemFiles#lt;T#gt;
+        +story: StoryFiles#lt;E, P, C, N#gt;
+    }
     class `LibraryWords` {
         +casting(entry: ContentId) ContentWords.Casting?
         +inPlay(entry: ContentId) InPlay?
@@ -28,4 +42,5 @@ classDiagram
     `Bound` <|.. `Bound.Ready` : Bound#lt;S, C, N, F, E, P, V, R#gt;
     `Bound` <|.. `Bound.Refused` : Bound#lt;S, C, N, F, E, P, V, R#gt;
     `ContentWords` <|.. `LibraryWords`
+    `InstalledSystem` <|.. `InstalledDnd` : InstalledSystem#lt;DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume, DndEntry#gt;
 ```
