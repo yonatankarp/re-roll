@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.yaml
 import com.yonatankarp.reroll.dnd.system.DndPredicate
 import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.Yaml
+import com.yonatankarp.reroll.yaml.system.Keys
 
 /**
  * The D&D predicate called [name], with [args] as written, or null when D&D has no such predicate. Each is a map of its

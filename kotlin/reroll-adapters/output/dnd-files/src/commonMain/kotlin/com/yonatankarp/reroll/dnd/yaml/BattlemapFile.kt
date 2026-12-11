@@ -5,6 +5,9 @@ import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap
 import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
 import com.yonatankarp.reroll.yaml.plugin.Flaw
 import com.yonatankarp.reroll.yaml.plugin.Problem
+import com.yonatankarp.reroll.yaml.system.Keys
+import com.yonatankarp.reroll.yaml.system.Reads
+import com.yonatankarp.reroll.yaml.system.Values
 
 /**
  * The map a fight is fought on: the part of its `image` it shows, cropped (`crop`) from a picture `imageWidth` by

@@ -1,6 +1,8 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.yaml.system.Keys
+import com.yonatankarp.reroll.yaml.system.Values
 
 /**
  * What every entry may write before its kind's own keys: its id and what it replaces, kept; the entry it plays as, an

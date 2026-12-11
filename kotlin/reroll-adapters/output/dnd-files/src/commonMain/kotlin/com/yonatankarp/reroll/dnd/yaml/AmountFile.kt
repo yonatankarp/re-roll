@@ -5,6 +5,9 @@ import com.yonatankarp.reroll.dnd.formula.Formula
 import com.yonatankarp.reroll.dnd.formula.ScalingKey
 import com.yonatankarp.reroll.yaml.plugin.Flaw
 import com.yonatankarp.reroll.yaml.plugin.Problem
+import com.yonatankarp.reroll.yaml.system.Keys
+import com.yonatankarp.reroll.yaml.system.Reads
+import com.yonatankarp.reroll.yaml.system.Values
 
 /**
  * A number worked out from a creature: its `base`, 0 when not written, the terms it adds, and the least it comes to.
@@ -23,10 +26,10 @@ internal val FORMULA: Reads<Formula> = Keys.map {
  * count twice, half of them) are not played yet.
  */
 internal val AMOUNT: Reads<Amount> = Keys.map {
-    val dice = optional("dice", Values.dice)
+    val dice = optional("dice", DICE)
     val countFrom = optional("diceCount", SCALING_KEY)
     val bonus = optional("bonus", FORMULA)
-    notPlayed("dieSize", "dieAtLeast", "reroll", "rerollOnes", "halfDice", "highest", "explode", "times")
+    notPlayed(*KnownKeys.rolled.without("dice", "diceCount"))
     val rolled = dice?.let { Amount.Rolled(it, countFrom) }
     when {
         countFrom != null && !has("dice") -> refuse("diceCount", Problem.InvalidInput)

@@ -5,6 +5,8 @@ import com.yonatankarp.reroll.yaml.plugin.Flaw
 import com.yonatankarp.reroll.yaml.plugin.Problem
 import com.yonatankarp.reroll.yaml.plugin.Shape
 import com.yonatankarp.reroll.yaml.plugin.Yaml
+import com.yonatankarp.reroll.yaml.system.Reads
+import com.yonatankarp.reroll.yaml.system.Values
 import kotlin.math.floor
 
 /** Money as an adventure writes it: in gold pieces, each 100 copper, up to the most coins can count. */

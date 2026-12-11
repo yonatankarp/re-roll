@@ -1,6 +1,9 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.yaml.system.Keys
+import com.yonatankarp.reroll.yaml.system.Reads
+import com.yonatankarp.reroll.yaml.system.Values
 
 /** What a spell gains for each level of a higher slot, or each time a cantrip grows, as the rules play it. */
 internal sealed interface Step {
@@ -26,7 +29,7 @@ internal val STEP: Reads<Step> = Keys.map {
     when {
         has("addTargets") -> required("addTargets", Values.whole(least = 0))?.let(Step::AddTargets)
         has("addDice") -> {
-            val dice = required("addDice", Values.dice)
+            val dice = required("addDice", DICE)
             val other = tells { notPlayed("every", "max", "addBonus", "at", "initial", "hitDice") }
             dice?.takeIf { !other }?.let(Step::AddDice)
         }
