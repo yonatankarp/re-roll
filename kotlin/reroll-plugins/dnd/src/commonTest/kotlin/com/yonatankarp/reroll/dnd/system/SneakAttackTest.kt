@@ -27,7 +27,7 @@ class SneakAttackTest {
 
     @Test
     fun `a hit without advantage and with no ally about deals no sneak attack`() {
-        // Given
+        // Given: the rogue beside its target is not its own ally
         val expected = Dealt(listOf(savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 8, DamageType.Piercing)), listOf(3, 5))
 
         // When
