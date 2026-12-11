@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.system.Refusal
 
 /** Where [actor] moves: one of [walks], each named by its square, or nowhere. */
 class MoveTo(val actor: ActorId, walks: List<Walk>) : DndResume {
@@ -18,7 +19,7 @@ class MoveTo(val actor: ActorId, walks: List<Walk>) : DndResume {
 
     override fun answered(answer: Option.Id): DndFrame {
         if (answer == STAY.id) return DndFrame.Stay(actor)
-        val walk = requireNotNull(walks.find { it.reach.square.option == answer }) { "Not a square to move to: $answer" }
+        val walk = walks.find { it.reach.square.option == answer } ?: throw Refusal("Not a square to move to: $answer")
         return DndFrame.Move(actor, walk.reach.square)
     }
 

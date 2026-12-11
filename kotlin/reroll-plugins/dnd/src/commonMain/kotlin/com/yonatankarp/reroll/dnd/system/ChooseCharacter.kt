@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.system.Refusal
 
 /**
  * The choice of the player's character among [pregens], each offered under its own id, then, when the content makes
@@ -24,7 +25,7 @@ class ChooseCharacter(pregens: List<Pregen>, classes: List<CharacterClass> = emp
     override fun answered(answer: Option.Id): DndFrame {
         pregens.find { it.option == answer }?.let { return DndFrame.CharacterChosen(it) }
         classes.find { it.ready == answer }?.let { return DndFrame.StartSheet(it) }
-        require(answer == BUILD && classes.isNotEmpty()) { "Not a character on offer: $answer" }
+        if (answer != BUILD || classes.isEmpty()) throw Refusal("Not a character on offer: $answer")
         return DndFrame.StartSheet(null)
     }
 
