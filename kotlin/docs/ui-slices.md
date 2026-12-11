@@ -3273,6 +3273,10 @@ game became the bar's Menu, whose Back to the menu leaves as C1's did, asking fi
   didn't work. Try again; Details says what went wrong." and leaves the page as it was. A cancelled job is never caught.
   After 300ms of work (`BUSY_AFTER`) the page says "Opening the book…" or "One moment…", politely; the old game's
   overlay said the same after the same wait.
+- **A screen holding the keyboard lets it go only when the focus leaves it** (`holdsTheKeyboard`). With the shelf listed
+  as it opened, the frame's hold was asked for while a word that it was unfocused was still on its way, which let the
+  hold go before it was answered, so nothing held the keys and Ctrl with plus did nothing (`TextSizeKeysTest`, the
+  shelf already listed). The bar's keys are read outside the frame's own hold, so they work while it holds it too.
 - **The mixer's queue** (audit 08-F5). What the speakers' thread is asked to do is held in a channel of 256 that lets
   the oldest go, so a dead thread can no longer grow it without bound. The sound stays off until the game is reopened;
   reopening the speakers is owed.

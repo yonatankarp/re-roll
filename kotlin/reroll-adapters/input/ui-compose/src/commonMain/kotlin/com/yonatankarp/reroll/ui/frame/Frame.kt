@@ -90,7 +90,8 @@ internal fun Bars(
     val close = { game?.intents?.close() ?: onMenu(false) }
     val shortcuts = { event: KeyEvent -> keys(event) || game?.let { barKeys(event, it.intents) } == true }
     CompositionLocalProvider(LocalShortcuts provides shortcuts) {
-        Column(modifier.fillMaxSize().onKeyEvent(shortcuts)) {
+        // Read outside the frame's own hold of the keyboard, so the keys work while it holds it as well as inside it.
+        Column(Modifier.onKeyEvent(shortcuts).then(modifier).fillMaxSize()) {
             TopBar(width, game, menuShown, toggleMenu)
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 screen()

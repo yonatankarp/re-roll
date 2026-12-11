@@ -33,12 +33,23 @@ fun Modifier.holdsTheKeyboard(shown: Any?, fromTheTop: Boolean = false): Modifie
     val keyboard = remember { FocusRequester() }
     val focus = LocalFocusManager.current
     var holding by remember { mutableStateOf(false) }
+    // Whether it has held the focus since it last asked: only the focus leaving it lets it go, never a stray word that
+    // it is unfocused before its request is answered.
+    val held = remember { booleanArrayOf(false) }
     LaunchedEffect(shown) {
+        held[0] = false
         holding = true
         keyboard.requestFocus()
     }
     return focusProperties { canFocus = holding }
-        .onFocusChanged { if (!it.isFocused) holding = false }
+        .onFocusChanged {
+            if (it.isFocused) {
+                held[0] = true
+            } else if (held[0]) {
+                held[0] = false
+                holding = false
+            }
+        }
         .onPreviewKeyEvent { event ->
             val stepped = fromTheTop && holding && event.type == KeyEventType.KeyDown && event.key == Key.Tab
             if (stepped) {
