@@ -7,11 +7,12 @@ import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.application.port.input.save.Saved
 import com.yonatankarp.reroll.application.port.output.SaveStore
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Saves whose every write is held until [release]d: each write begun is counted in [begun], the first told by
- * [first], before it waits. Nothing is kept, listed or deleted.
+ * Saves whose every write is held until [release]d, or ten seconds at most: each write begun is counted in [begun],
+ * the first told by [first], before it waits. Nothing is kept, listed or deleted.
  */
 internal class HeldChest : SaveStore {
     val begun = AtomicInteger()
@@ -23,7 +24,7 @@ internal class HeldChest : SaveStore {
     override fun write(name: SaveName, text: SavedText, card: SaveCard): Saved {
         begun.incrementAndGet()
         first.countDown()
-        held.await()
+        held.await(10, TimeUnit.SECONDS)
         return Saved.Kept
     }
 
