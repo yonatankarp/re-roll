@@ -16,7 +16,8 @@ import com.yonatankarp.reroll.save.record.Stored
 /**
  * The D&D state as a save holds it: its actors, written by [actors], the party's gold, the difficulty, the fight going
  * on, what each merchant has sold, the hours since the last Long Rest, the side caught unaware, the squares seen of
- * each picture, and the player's Experience Points. A fight whose order is not everyone in it once is refused.
+ * each picture, and the player's Experience Points. A fight whose order is not everyone in it once, or that holds
+ * someone who is neither a character nor a monster, is refused.
  */
 internal class StateRecords(private val actors: ActorRecords) {
     fun write(state: DndState): Stored.Record = fieldsOf(
@@ -45,7 +46,10 @@ internal class StateRecords(private val actors: ActorRecords) {
         fields.valueOrNull("surprise", ::side),
         fields.list("revealed", Item.record { it.value("picture", ::pictureId) to it.squares("cells").toSet() }).toMap(),
         Xp.of(fields.whole("xp")),
-    ).also { require(it.ordersEveryoneInItsFight) { "A fight's order is not everyone in it once" } }
+    ).also {
+        require(it.ordersEveryoneInItsFight) { "A fight's order is not everyone in it once" }
+        require(it.fightsOnlyCharactersAndMonsters) { "A fight holds someone who is neither a character nor a monster" }
+    }
 }
 
 internal fun pictureId(text: String): Picture.Id? = text.takeIf(String::isNotBlank)?.let(Picture::Id)

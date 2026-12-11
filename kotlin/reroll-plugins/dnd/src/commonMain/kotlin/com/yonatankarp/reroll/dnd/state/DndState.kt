@@ -56,6 +56,12 @@ class DndState(
                 actors.values.all { it.id in order || (it.side == Actor.Side.Party && it.isDead) }
         } ?: true
 
+    // A creature's numbers come from its character or its stat block, so one with neither cannot take a turn or be
+    // targeted; the player chooses its character before any fight.
+    /** Whether everyone in the fight's order is a character or a monster; true out of a fight. */
+    val fightsOnlyCharactersAndMonsters: Boolean
+        get() = combat?.order.orEmpty().all { id -> actors[id]?.let { it.build != null || it.monster != null } ?: true }
+
     /** The state after [event]. */
     fun apply(event: DndEvent): DndState = when (event) {
         is DndEvent.GoldSpent -> copy(gold = gold lessUpTo event.gold)
@@ -65,7 +71,10 @@ class DndState(
             Rest.Short -> copy(sinceLongRest = sinceLongRest?.plus(Rest.Short.hours))
         }
         is DndEvent.RollReported -> this
-        is DndEvent.XpAwarded -> copy(xp = xp + event.amount)
+        is DndEvent.XpAwarded -> {
+            if (event.amount > Int.MAX_VALUE - xp.value) throw Refusal("Experience Points can't go past ${Int.MAX_VALUE}")
+            copy(xp = xp + event.amount)
+        }
         is DndEvent.SurpriseSet -> copy(surprise = event.caught)
         // The surprise was for this fight, so it is spent as the fight begins.
         is DndEvent.CombatStarted -> {
@@ -80,13 +89,23 @@ class DndState(
                     event.encounter, event.order, 0, 1, event.placement, event.terrain, event.options, event.loot, 0,
                     emptyMap(), event.partyShare, emptyList(), event.picture,
                 ),
-            ).also { if (!it.ordersEveryoneInItsFight) throw Refusal("A fight's order is not everyone in it once") }
+            ).also {
+                if (!it.ordersEveryoneInItsFight) throw Refusal("A fight's order is not everyone in it once")
+                if (!it.fightsOnlyCharactersAndMonsters) {
+                    throw Refusal("A fight holds someone who is neither a character nor a monster")
+                }
+            }
         }
         is DndEvent.SquaresSeen ->
             copy(revealed = revealed + (event.picture to revealed[event.picture].orEmpty() + event.cells))
         is DndEvent.DamageShareLowered -> copy(combat = combat?.sharing(event.share))
         is DndEvent.CombatEnded -> ended()
-        is DndEvent.TurnAdvanced -> combat?.let(::advanced) ?: this
+        is DndEvent.TurnAdvanced -> combat?.let {
+            if (it.round == Int.MAX_VALUE || it.calmRounds == Int.MAX_VALUE) {
+                throw Refusal("A fight can't go past ${Int.MAX_VALUE} rounds")
+            }
+            advanced(it)
+        } ?: this
         is DndEvent.InitiativeSwapped -> {
             if (combat != null && (event.actor !in combat.order || event.ally !in combat.order)) {
                 throw Refusal("Only two in the fight's order swap places in it")
@@ -104,7 +123,7 @@ class DndState(
             combat = combat?.landed(event.item, event.at, event.by),
         )
         is DndEvent.ItemPickedUp -> pickedUp(event)
-        is DndEvent.TreasureFound -> copy(actors = actorsAfter(event), gold = gold + event.gold)
+        is DndEvent.TreasureFound -> copy(actors = actorsAfter(event), gold = earned(event.gold))
         is DndEvent.Traded -> if (event.bought) {
             copy(
                 actors = actorsAfter(event),
@@ -112,7 +131,7 @@ class DndState(
                 shopBought = shopBought + (event.merchant to shopBought[event.merchant].orEmpty() + event.item),
             )
         } else {
-            copy(actors = actorsAfter(event), gold = gold + event.price)
+            copy(actors = actorsAfter(event), gold = earned(event.price))
         }
         // Damage beyond what Temporary Hit Points take breaks a fight's calm.
         is DndEvent.Damaged -> copy(
@@ -267,13 +286,16 @@ class DndState(
             is DndEvent.ItemUsed -> actor.copy(
                 inventory = Actor.Inventory(actor.inventory.items.lessOne(event.item), actor.inventory.stowed),
             )
-            is DndEvent.CharacterChosen -> actor.copy(
-                build = event.build,
-                pregen = event.pregen,
-                name = event.name,
-                hp = event.hp,
-                inventory = Actor.Inventory(event.inventory, actor.inventory.stowed),
-            )
+            is DndEvent.CharacterChosen -> {
+                if (actor.monster != null) throw Refusal("${actor.id.value} is a monster, not a character to choose")
+                actor.copy(
+                    build = event.build,
+                    pregen = event.pregen,
+                    name = event.name,
+                    hp = event.hp,
+                    inventory = Actor.Inventory(event.inventory, actor.inventory.stowed),
+                )
+            }
             is DndEvent.CharacterAdvanced -> {
                 val build = actor.build ?: throw Refusal("${actor.id.value} has no character to advance")
                 when (val advanced = build.then(event.entry)) {
@@ -286,6 +308,11 @@ class DndState(
             is DndEvent.InspirationSpent -> actor.copy(heroicInspiration = false)
         }
         return actors.values.map { if (it.id == actor.id) changed else it }
+    }
+
+    private fun earned(coins: Coins): Coins {
+        if (coins.copper > Int.MAX_VALUE - gold.copper) throw Refusal("The party's gold can't go past ${Int.MAX_VALUE} copper")
+        return gold + coins
     }
 
     private fun actorNamedBy(event: DndEvent.ToActor): Actor =

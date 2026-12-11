@@ -19,10 +19,9 @@ class AimArea(val actor: ActorId, val spell: Spell.Id, val slot: Spell.Level?, s
 
     /** Casting it at the square answered, or turning back. */
     override fun answered(answer: Option.Id): DndFrame {
-        if (options.none { it.id == answer }) throw Refusal("Not a square to aim at now: $answer")
         if (answer == BACK.id) return DndFrame.ChooseSomethingElse
-        val (x, y) = answer.value.split(",").map(String::toInt)
-        return DndFrame.CastInArea(actor, spell, slot, Square(x, y))
+        val aimed = squares.find { it.square.option == answer } ?: throw Refusal("Not a square to aim at now: $answer")
+        return DndFrame.CastInArea(actor, spell, slot, aimed.square)
     }
 
     /**

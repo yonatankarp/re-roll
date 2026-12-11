@@ -2810,7 +2810,7 @@ is `app/headless`'s jvmTest; `restart` played through `StartRun`, `saves` and `d
 | another adventure's save refused (14.3, slice 21) | 23 (built, 30): `LoadRun` opens the adventure the save's name gives, and `Table.load` refuses a save whose header names another as `AnotherAdventure(saved, playing)`, without folding it; `Save.Header` gained `adventure` for it. The domain's `Game` knows no adventure id, so the table holds it |
 | `Save.Header.seed` (14.3, slice 21) | 23 (built, 30): a loaded session's `seed` is the header's, and `replayed` plays it again from there (`LoadRunPlayOnTest`) |
 | a save's plugin versions and hashes: "needs the plugin … which isn't loaded", "has changed since this save" (21) | 28 decided (37): Later (14.5). A Kotlin save holds no plugin list; the run is taken up under the content as it is now, and what the log holds that the rules or the adventure cannot take is `Damaged` |
-| "The save is damaged": rules that throw while a save is folded or its settling checked (21) | built in slice 23's validator round (30): `resume` refuses as `Damaged` a log the rules or the adventure refuse with an `IllegalArgumentException`; anything else thrown still escapes. Slice 28's validator round (37): the one check that threw otherwise, a run standing in no scene asked what it offers, now waits on none, so a log whose header is sound never throws out of `resume` |
+| "The save is damaged": rules that throw while a save is folded or its settling checked (21) | built in slice 23's validator round (30): `resume` refuses as `Damaged` a log the rules or the adventure refuse with an `IllegalArgumentException`; anything else thrown still escapes. Since the Kotlin audit's T14 (2026-12-11), only the kernel's `Refusal` (`kernel.system`, a subclass of `IllegalArgumentException` a rule system or the adventure throws on purpose) is refused; a plain `require` failing, or anything else thrown, escapes as a bug, a deliberate difference from the old engine's catch-all. Slice 28's validator round (37): the one check that threw otherwise, a run standing in no scene asked what it offers, now waits on none, so a log whose header is sound never throws out of `resume` |
 | the resume from a save made in the middle of an attack (27, and slice 20's validator round) | 21 (built, 28: `ResumePlayOnTest`) |
 | `Table.scenes`, `Session.visited` and the scene's id, in the plan's slice 22 (22) | 30 (built, 38), on `Session`: `standsIn` (the scene's id), `visited` and `scenes`, since the bot holds the sessions `StartRun` gives and never a `Table`; `Adventure.sceneIds` and `Game.sceneIds` give the scenes in the adventure's order (`SessionScenesTest`, `ReportTest`) |
 | a run whose plugins the scan found something wrong with loads through `readContent` (a story file that is a symlink leading nowhere is no file there); an absolute root reads outside the storage (33, validator round) | 26b (built, 35: `a run whose content reads well is refused for what the scan found`; `a root outside the storage is refused before anything is scanned`) |
@@ -7259,7 +7259,8 @@ The validator reported FAIL on four points and a throw; save and load matched th
    `IllegalStateException` or any other still escapes, as a bug, not a save (14.4's row). Test:
    `run/log/ResumeDamagedTest.kt`, `a save that enters a scene the adventure does not have is refused as damaged`
    (the house's log taken up at the goblins' table). Where a save also names another system, its log is not seen
-   settled, so only `AnotherSystem` is given unless the fold itself refuses.
+   settled, so only `AnotherSystem` is given unless the fold itself refuses. Since the Kotlin audit's T14 (2026-12-11), only the kernel's `Refusal` (`kernel.system`, a subclass of `IllegalArgumentException` a rule system or the adventure throws on purpose) is refused; a plain `require` failing, or anything else thrown, escapes as a bug, a deliberate difference from the old engine's catch-all, so a domain `require`
+   the fold reaches is no longer read as damage: the fold guards what a damaged log can break with a `Refusal`.
 6. **Notes** (the table above): 26 hands out one table per adventure (built, 35); a header seed that differs from the log is 28's;
    the UI shows the scene after a load; loading asks `nextDecision` twice (below, for D&D).
 
@@ -9124,7 +9125,8 @@ and a row of 14.4 out of step. Fixed after slice 30 (section 38), in a commit of
    The root is `pending`: with nothing on top and nothing the system asks, it asks the scene only when the run stands
    in one, and otherwise waits on none, as its KDoc already said a run that has not settled may. Every check `resume`
    makes is then total over a log whose header is sound: the fold refuses with `IllegalArgumentException`s (caught,
-   `Damaged`), and nothing else on its path throws (`Policy`, `Settle`, `Choice.result` and `GameSystem` throw only
+   `Damaged`; since the Kotlin audit's T14, only the kernel's `Refusal` is caught, and a plain `require` escapes as a
+   bug), and nothing else on its path throws (`Policy`, `Settle`, `Choice.result` and `GameSystem` throw only
    while playing). Such a save is now refused as `AnsweredUnasked` (its first answer was not asked), or, with no
    answer, as `Unsettled`. **Against the brief's "match the old engine where it loads"**: the old engine loads it, and
    so would hand back a run waiting on nothing; it is the same case as an answer naming a decision not waiting, which
@@ -9320,7 +9322,8 @@ None reaches a black-box screen, so `differences.json` and `blackbox.md` are unc
 
 - **What is caught.** The old bot turns anything thrown while a run is played or played again into a failure in its
   message. This one catches `IllegalArgumentException` only, from an answer, the rules refusing (the convention
-  `Game.resume` keeps); anything else is a fault and escapes. A replay throws nothing since slice 28's validator
+  `Game.resume` keeps); anything else is a fault and escapes. (Since slice 31's validator round the bot catches
+  nothing, and since the Kotlin audit's T14 (2026-12-11), only the kernel's `Refusal` (`kernel.system`, a subclass of `IllegalArgumentException` a rule system or the adventure throws on purpose) is refused; a plain `require` failing, or anything else thrown, escapes as a bug, a deliberate difference from the old engine's catch-all.) A replay throws nothing since slice 28's validator
   round: an answer it refuses is `Replayed.Refused`, and anything thrown while a run is played again escapes. A
   start that throws escapes too: its seed is `StartRun`'s, so the bot could not name the run.
 - **A run that broke keeps what was put in before it broke**, where the old one reports no inputs (they were set only
@@ -9738,6 +9741,8 @@ The validator failed slice 30 and slice 28's fix round (`67b2aff..022530a`; evid
    written by the save format, and only the system knows which it can play. So `step` gives
    `Step.Refused.Unplayable(said)`, the rules' words, and nothing happens: an `IllegalArgumentException` from the
    rules while an answer is taken is the rules refusing it, the convention `resume` already reads as damage.
+   Since the Kotlin audit's T14 (2026-12-11), only the kernel's `Refusal` (`kernel.system`, a subclass of `IllegalArgumentException` a rule system or the adventure throws on purpose) is refused; a plain `require` failing, or anything else thrown, escapes as a bug, a deliberate difference from the old engine's catch-all: `step` gives `Unplayable` for a `Refusal` from the decision's answering, never for a plain
+   `require`.
    `AnswerDecision` gives `Answered.Refused(Unplayable)`; the bot's catch is gone, the refusal is `Broke` in its words
    (`StepUnplayableTest`, `SavedMidRunTest`, `FailingTest`).
 4. **Only a save not there is missing.** `FileSaveStore.read` no longer asks `exists()`, which answers false for a
