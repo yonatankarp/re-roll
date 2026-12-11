@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.application.port.input.play.AnswerDecision
 import com.yonatankarp.reroll.application.port.input.play.ReplayRun
 import com.yonatankarp.reroll.application.port.input.play.SuggestAnswer
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.run.turn.Input
 import kotlinx.serialization.json.JsonArray
@@ -33,11 +34,14 @@ private const val RESTS = "--rests"
 /** The option that names the difficulty every run starts at. */
 private const val DIFFICULTY = "--difficulty="
 
+/** The option that plays every defeat band and tells whether each adventure's defeats fall within it. */
+private const val CHECK = "--check"
+
 /** The setting a difficulty is chosen for. */
 private val DIFFICULTY_SETTING = SystemSetting.Id("difficulty")
 
 /**
- * The bot's command line, `[runs] [adventure] [--seed-prefix=<prefix>] [--difficulty=<option>] [--smart] [--rests]`: [runs] runs
+ * The bot's command line, `[runs] [adventure] [--seed-prefix=<prefix>] [--difficulty=<option>] [--smart] [--rests] [--check]`: [runs] runs
  * of every adventure [listAdventures] lists, in the order it lists them (by title), or of the one named, each
  * adventure's runs from seeds numbered after the prefix from 0 (`bot` when none is named, or an empty one), each
  * started at the difficulty named (none chosen when none is named, or a blank one) by the [StartRun] that [startRun]
@@ -45,6 +49,10 @@ private val DIFFICULTY_SETTING = SystemSetting.Id("difficulty")
  * answer under `--smart`, resting wherever a scene allows under `--rests`, and played again through [replayRun]. Of
  * each adventure it tells how many runs stopped in each scene, the defeats, the scenes no run entered and the
  * failures, and the first five failures with their seed and inputs on the error stream.
+ *
+ * `--check` plays, in their order, the [bands] of every adventure or of the one named, each at its difficulty with the
+ * tactics and seeds after `bot`, the difficulty, seeds' prefix and rests written beside it changing nothing, and tells
+ * of each whether it passed: no run failed and its defeats fall within the band. With no bands it is refused.
  */
 class BotCommandLine(
     private val listAdventures: ListAdventures,
@@ -52,16 +60,17 @@ class BotCommandLine(
     private val answerDecision: AnswerDecision,
     private val replayRun: ReplayRun,
     private val suggestAnswer: SuggestAnswer,
+    private val bands: List<DefeatBand> = emptyList(),
 ) {
     /**
      * Plays as [args] ask, writing each line of the reports to [out] and each failure and refusal to [err], an adventure's refusals after its id. Gives the
-     * exit code: 0 when every run played well, 1 when one failed or an adventure could not be opened, and 2 when the
-     * arguments are refused, an adventure named that is not listed among them, so a name written wrong never passes
-     * having played nothing.
+     * exit code: 0 when every run played well, 1 when one failed, an adventure could not be opened or, under `--check`,
+     * a band was missed or its adventure is not listed, and 2 when the arguments are refused, an adventure named that is
+     * not listed among them or, under `--check`, has no band, so a name written wrong never passes having played nothing.
      */
     fun run(args: List<String>, out: (String) -> Unit, err: (String) -> Unit): Int {
         val (flags, words) = args.partition { it.startsWith("--") }
-        flags.firstOrNull { !it.startsWith(PREFIX) && !it.startsWith(DIFFICULTY) && it != SMART && it != RESTS }?.let { flag ->
+        flags.firstOrNull { !it.startsWith(PREFIX) && !it.startsWith(DIFFICULTY) && it != SMART && it != RESTS && (it != CHECK || bands.isEmpty()) }?.let { flag ->
             err(refusal(flag))
             return 2
         }
@@ -75,6 +84,7 @@ class BotCommandLine(
             err("No adventure is named ${words[1]}; the adventures are ${listed.joinToString(", ").ifEmpty { "none" }}")
             return 2
         }
+        if (CHECK in flags) return checked(runs, listed, words.getOrNull(1), out, err)
         var code = 0
         for (adventure in chosen) {
             val tactics = suggestAnswer.takeIf { SMART in flags }
@@ -83,6 +93,41 @@ class BotCommandLine(
                 is Tested.Reported -> told(adventure.value, runs, tested.report, out, err)
                 is Tested.Refused -> 1.also { tested.issues.forEach { err("${adventure.value}: $it") } }
             }.coerceAtLeast(code)
+        }
+        return code
+    }
+
+    private fun checked(runs: Int, listed: List<PluginId>, named: String?, out: (String) -> Unit, err: (String) -> Unit): Int {
+        val chosen = bands.filter { named == null || it.adventure.value == named }
+        if (chosen.isEmpty()) {
+            err("No defeat bands are set for $named")
+            return 2
+        }
+        var code = 0
+        for (band in chosen) {
+            val adventure = band.adventure.value
+            if (band.adventure !in listed) {
+                err("$adventure is not listed, so its defeat band is not checked")
+                code = 1
+                continue
+            }
+            val settings = mapOf(DIFFICULTY_SETTING to band.difficulty)
+            val bot = RandomBot(startRun("bot"), answerDecision, replayRun, LIMIT, settings, suggestAnswer)
+            when (val tested = bot.test(band.adventure, runs)) {
+                is Tested.Reported -> {
+                    val report = tested.report
+                    val passed = report.failures.isEmpty() && band.holds(report.defeats, runs)
+                    out(
+                        "${if (passed) "ok  " else "FAIL"} $adventure ${band.difficulty.value}: ${percent(report.defeats, runs)}% defeats " +
+                            "(band ${band.low}-${band.high}%), ${report.failures.size} failures",
+                    )
+                    if (!passed) code = 1
+                }
+                is Tested.Refused -> {
+                    tested.issues.forEach { err("$adventure: $it") }
+                    code = 1
+                }
+            }
         }
         return code
     }
@@ -104,6 +149,12 @@ class BotCommandLine(
         }
         return if (report.failures.isEmpty()) 0 else 1
     }
+}
+
+/** [defeats] of [runs] in percent to one decimal place, a half rounded up: `12.5`, `0.0`. */
+internal fun percent(defeats: Int, runs: Int): String {
+    val tenths = (2000L * defeats + runs) / (2L * runs)
+    return "${tenths / 10}.${tenths % 10}"
 }
 
 /**
