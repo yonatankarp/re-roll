@@ -34,7 +34,7 @@ import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.fixtures.window
 import com.yonatankarp.reroll.ui.saves.SAVE_PAINTING
 import com.yonatankarp.reroll.ui.table.PAINTING
-import com.yonatankarp.reroll.ui.table.WHOLE_PAINTING
+import com.yonatankarp.reroll.ui.table.SHARP_PAINTING
 import kotlin.test.Test
 
 /**
@@ -74,7 +74,7 @@ class SavesPicturesTest {
         onAllNodesWithText(BEGIN).onFirst().performClick()
         waitUntil {
             shows(THE_ROAD_READS) &&
-                listOf(PAINTING, WHOLE_PAINTING).any { onAllNodesWithTag(it, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+                listOf(PAINTING, SHARP_PAINTING).any { onAllNodesWithTag(it, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         }
     }
 

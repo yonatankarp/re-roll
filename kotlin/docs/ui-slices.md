@@ -2857,6 +2857,10 @@ R slice touches them.
 
 **Owner's questions** (each to be answered before the slice that needs it):
 
+- **R1: a painting that cannot fill the page sharply** (decision 7). R1's fix round cuts it to as much of the page as
+  it fills sharply, as ART-DIRECTION §3 has it, where decision 7 showed it whole. Showing it whole again is one branch
+  of `LeftPage`. The recommendation is the cut, so the page never ends in bare paper.
+
 - **R3: the bar.** The mocks put A−, A+, Sound and About behind one Menu, and Party, Journal and Save on the game's bar
   in place of the page's buttons. That changes the keyboard's order (`FocusTest` pins today's) and where a player
   finds each control. The recommendation is to take the mocks as drawn.
@@ -2906,7 +2910,7 @@ moves them), and the page keeps Party, Journal, Save and Restart beside its runn
   one page: the plate across it, the resume lines, then the adventures, one a row on a phone with a small cover, two on
   a tablet, and Continue and Load a game pinned at the foot in reach of a thumb.
 - **The game page** (`a-play`, `a-play-night`). The book again: the painting in its plate on the left page, cut to fill
-  it or whole where filling would blur it, as before; the party under it, each a medallion with the name and the first
+  it or whole where filling would blur it, as before (the fix round cuts it short instead); the party under it, each a medallion with the name and the first
   figure the sheet keeps in view, read out as one, a party of four going on to a second line where one is too
   narrow. The right page runs the adventure's title as its head beside the
   page's buttons, then the scene's title in Display over the fleuron, the story in Story type under its drop cap, what
@@ -2932,8 +2936,8 @@ moves them), and the page keeps Party, Journal, Save and Restart beside its runn
   control checked against the grounds around it. `LeftPageTest`: the scene's title is beside the painting now, not
   under it, and the page's room is about 480 by 526; the wide painting's short side is 330 so it still fills one way
   and not the other. `ShelfTest`: a desktop's shelf has two adventures to a row of its right page. `SavesNavigationTest`
-  presses the Continue that can be pressed, since the left page is headed Continue too. `TouchTargetTest` measures a
-  control the page's edge cuts off at its laid-out size. `PlaySavingTest` and `SavesPicturesTest` read "Saved", the
+  presses the Continue that can be pressed, since the left page is headed Continue too. `TouchTargetTest` measured a
+  control the page's edge cuts off at its laid-out size (the fix round undoes it). `PlaySavingTest` and `SavesPicturesTest` read "Saved", the
   check now drawn. `Sizes.readingRoom` grows from 320 to 400 so a short window's page keeps room for its title, and
   `PageRoomTest` holds unchanged. The bar's buttons keep their words 8dp in from their sides, not 16, so a phone's
   bar holds the game's name whole at the largest text with the capitals' wider words; with that room a phone's bar
@@ -2951,6 +2955,46 @@ moves them), and the page keeps Party, Journal, Save and Restart beside its runn
   as one each. Phone: the page in reach, the choices in view (`PlayTest`), the bar at the largest text no taller than a
   desktop's (`TopBarTest`). Ending: one Display, the tally in Meta, Play again the one filled button. Letter and folio:
   the panel, Keep filled. Not met: the bar's three states (R3) and the phone's bottom bar (R3).
+
+- **Fix round** (validator, on e0af96a):
+  - **The desktop shelf turns its pages.** The right page's cards ran past its margin and were cut mid-page (its
+    scroll's viewport ended inside the page's 48dp padding). They now go a page at a time, by spreads, as a book's
+    do: as many whole rows as the right page holds, then Previous, "Page n of m" (told as it changes) and Next at its
+    foot. Page Down and Page Up turn them too, from anywhere in the book (a card, the filter, the buttons), and a turn
+    hands the keyboard's focus to the new page's first card, the one that held it having gone. A shelf whose cards
+    fit has one page and no buttons. A row too tall for the page beside the buttons draws its covers smaller, so no
+    card is ever cut; every row is measured, unseen and unread, to count the pages, and only the open page's are
+    drawn. Phones and tablets keep their one scrolling page. `spreads` and `Paging` (`ui.shelf`) are the logic,
+    `SpreadsTest` their table and edges; `ShelfPagesTest` checks at 1280 by 800, with and without Continue, and in a
+    window where two rows would fit only without the buttons, that every card and all drawn on it lie inside the
+    right page's margin, above its buttons, its words never cut short, and that Next, Previous, Page Down and Page Up
+    turn. The shelf has no number keys yet (its corner seals are R2's), so none had to work across pages; R2 numbers
+    the cards across them.
+  - **`TouchTargetTest` measures what can be touched again.** A control is as big as the part of it not cut off,
+    except inside a part of the screen that scrolls, where it is scrolled to whole: so a control an edge that does not
+    scroll cuts short fails.
+  - **The left page never ends in bare paper.** Where filling the page would enlarge the painting past 1.5 times, it
+    was shown whole, a wide painting leaving bare paper between its plate and the party. It is now cut to as much of
+    the page as it fills sharply (`sharpRoom`, no more than 1.5 times either way): the old road's painting at one pixel
+    to a dp stands 480 by 501 where whole it stood 480 by 268. Decision 7's sharpness rule holds; its "whole" fallback
+    gives way to ART-DIRECTION §3's ("fills the page down to what sits beneath it, cropped, never stretched"), which the
+    owner approved later. On a dense screen a small painting still cannot fill the page sharply, and leaves paper below
+    it: the old road's at two pixels to a dp is 895 by 501 of a page 960 by 1052. `SharpRoomTest` replaces
+    `FillsSharplyTest`, and `LeftPageTest` checks the cut painting beside the title, taller than whole, enlarged no
+    more than half again either way.
+  - **What a screen reader is told is pinned** (`PlayReadAloudTest`): each of the party read as one with its figure by
+    its label, Save read as "Save the game", "Saved" and the ending's title and lines told when the reader is free, and
+    seals on the first nine of ten choices only.
+  - **Tokens.** `leatherPressed` is gone: a pressed bar button sinks to `leather`. `shade` is elevation 1's deepest
+    layer by day (#4A321A at 25%) and elevation 2's middle one by night (black at 35%). `ContrastTest` adds muted and
+    label on `pageDeep`. `Confirmation` no longer sets a tonal elevation, which its panel colour never showed.
+  - **The ending's pictures** count what D&D counts, foes defeated and a level gained.
+  - **Mutation pass** over the fix, each planted alone: the exact fit refused, a tall row not given a page of its own,
+    turning past the first or the last page, the open page left past the last when there are fewer, every turn counted,
+    Page Down and Page Up swapped, no room kept for the buttons, rows measured as tall as they like, covers never
+    standing smaller, no focus after a turn, the measured rows read out, only the first page drawn, the sharp height or
+    width uncapped, the party read by name alone, the ending's title or lines not told, Save unnamed, "Saved" not told,
+    seals on ten or on eight: each caught.
 
 ## 7. Ownership and parallel work
 

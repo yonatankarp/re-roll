@@ -129,7 +129,6 @@ private fun coloursOf(scheme: Scheme) = listOf(
     "leather deep" to scheme.leatherDeep,
     "leather raised" to scheme.leatherRaised,
     "leather ring" to scheme.leatherRing,
-    "leather pressed" to scheme.leatherPressed,
     "leather ink" to scheme.leatherInk,
     "stitch" to scheme.stitch,
     "cover" to scheme.cover,

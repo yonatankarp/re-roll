@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.testTag
 
 /**
  * The book open on the table, as a desktop shows it: two equal pages, [left] and [right], each with its margin, in a
@@ -49,7 +50,7 @@ fun Book(left: @Composable ColumnScope.() -> Unit, right: @Composable ColumnScop
 @Composable
 private fun Page(spineAtRight: Boolean, modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
     val scheme = Palette
-    Column(modifier.drawBehind { lit(scheme, spineAtRight) }.padding(Sizes.pagePad), content = content)
+    Column(modifier.drawBehind { lit(scheme, spineAtRight) }.padding(Sizes.pagePad).testTag(PAGE), content = content)
 }
 
 /** The table under the book: lit in a pool a little above the window's middle, dark at its edges. */
@@ -89,6 +90,9 @@ private fun DrawScope.lit(scheme: Scheme, spineAtRight: Boolean) {
     drawRect(scheme.gilt, Offset(0f, size.height - stack), Size(size.width, stack))
     drawRect(scheme.giltDeep, Offset(0f, size.height - Sizes.line.toPx()), Size(size.width, Sizes.line.toPx()))
 }
+
+/** The tag of a page's room inside its margin, where all it holds is written, for the tests that look for it. */
+const val PAGE = "page"
 
 /** The cover's corners. */
 private val COVER = RoundedCornerShape(Sizes.near / 2)

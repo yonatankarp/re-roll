@@ -114,9 +114,6 @@ class Scheme(
     /** The ring of a button on the leather. */
     val leatherRing: Color,
 
-    /** [leatherRaised] while it is pressed. */
-    val leatherPressed: Color,
-
     /** Text on [leather]. */
     val leatherInk: Color,
 
@@ -141,7 +138,10 @@ class Scheme(
     /** The table under the light. */
     val tableLit: Color,
 
-    /** Soft shadow: what the player can pick lifts from the page on it. */
+    /**
+     * Soft shadow: what the player can pick lifts from the page on it. By day elevation 1's deepest layer; by night,
+     * on dark paper, elevation 2's middle one, the only shadow that still reads there.
+     */
     val shade: Color,
 ) {
     companion object {
@@ -182,7 +182,6 @@ class Scheme(
             leatherDeep = Color(0xFF22170F),
             leatherRaised = Color(0xFF3A2819),
             leatherRing = Color(0xFF6B5230),
-            leatherPressed = Color(0xFF4A3421),
             leatherInk = Color(0xFFEEE5CE),
             stitch = Color(0xFF9C7F55),
             cover = Color(0xFF3E2919),
@@ -191,7 +190,7 @@ class Scheme(
             toolingLip = Color(0xFF5C432C),
             table = Color(0xFF150F0A),
             tableLit = Color(0xFF3A2818),
-            shade = Color(0x664A321A),
+            shade = Color(0x404A321A),
         )
 
         /** The book by candlelight: the same book, a warmer and dimmer light, the materials unchanged. */
@@ -231,7 +230,6 @@ class Scheme(
             leatherDeep = Color(0xFF22170F),
             leatherRaised = Color(0xFF3A2819),
             leatherRing = Color(0xFF6B5230),
-            leatherPressed = Color(0xFF4A3421),
             leatherInk = Color(0xFFEEE5CE),
             stitch = Color(0xFF9C7F55),
             cover = Color(0xFF3E2919),
@@ -240,7 +238,7 @@ class Scheme(
             toolingLip = Color(0xFF5C432C),
             table = Color(0xFF0E0A07),
             tableLit = Color(0xFF2E1C0E),
-            shade = Color(0x99000000),
+            shade = Color(0x59000000),
         )
     }
 }

@@ -24,89 +24,107 @@ import kotlin.math.ceil
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The left page of a desktop's open book, which holds the painting in its plate, cut to fill it, or whole where filling
-// it would enlarge the painting past what stays sharp: about 480 by 526 dp inside its frame, with the party under it;
-// the scene's title heads the right page.
+// The left page of a desktop's open book, which holds the painting in its plate, cut to fill it, or cut short of it
+// where filling it would enlarge the painting past what stays sharp: about 480 by 526 dp inside its frame, with the
+// party under it; the scene's title heads the right page.
 @OptIn(ExperimentalTestApi::class)
 class LeftPageTest {
     @Test
-    fun `a painting filling the left page would enlarge past sharp is shown whole beside the scene's title`() = inADesktopWindow {
+    fun `a painting filling the left page would enlarge past sharp is cut short of it beside the scene's title`() = inADesktopWindow {
         // Given
         setContent { aPlay(theOldRoadAt("road", picture = ROAD_PAINTING)) }
         val expected = listOf(1, 0, 1)
 
         // When
-        val whole = onNodeWithTag(WHOLE_PAINTING, useUnmergedTree = true).getUnclippedBoundsInRoot()
-        val beside = if (whole.right <= boundsOf(THE_ROAD_TITLE).left) 1 else 0
-        val actual = listOf(tagged(WHOLE_PAINTING), tagged(PAINTING), beside)
+        val sharp = onNodeWithTag(SHARP_PAINTING, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val beside = if (sharp.right <= boundsOf(THE_ROAD_TITLE).left) 1 else 0
+        val actual = listOf(tagged(SHARP_PAINTING), tagged(PAINTING), beside)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // Shown whole across the page, the old road would be about 480 by 268; cut as far as it stays sharp, it is as tall
+    // as half again its own height.
+    @Test
+    fun `a wide painting cut short of the left page is taller than it would be shown whole across it`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadAt("road", picture = ROAD_PAINTING)) }
+        val expected = true
+
+        // When
+        val sharp = onNodeWithTag(SHARP_PAINTING, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val wholeHeight = (sharp.right - sharp.left).value * ROAD_PAINTING.height / ROAD_PAINTING.width
+        val actual = (sharp.bottom - sharp.top).value > wholeHeight
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a cover that fills the left page at one pixel to a dp is shown whole on a screen of two`() = onADenseScreen {
+    fun `a cover that fills the left page at one pixel to a dp is cut short of it on a screen of two`() = onADenseScreen {
         // Given
         setContent { CompositionLocalProvider(LocalDensity provides Density(DENSITY)) { aPlay(theOldRoadAt("fight")) } }
         val expected = 1 to 0
 
         // When
-        val actual = tagged(WHOLE_PAINTING) to tagged(PAINTING)
+        val actual = tagged(SHARP_PAINTING) to tagged(PAINTING)
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a wide painting that would fill the page's height only enlarged past sharp is shown whole`() = inADesktopWindow {
+    fun `a wide painting that would fill the page's height only enlarged past sharp is cut short of it`() = inADesktopWindow {
         // Given
         setContent { aPlay(theOldRoadAt("road", picture = ImageBitmap(LONG_SIDE, SHORT_SIDE))) }
         val expected = 1 to 0
 
         // When
-        val actual = tagged(WHOLE_PAINTING) to tagged(PAINTING)
+        val actual = tagged(SHARP_PAINTING) to tagged(PAINTING)
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a tall painting shown whole fits the left page`() = inADesktopWindow {
+    fun `a tall painting cut short of the left page fits it`() = inADesktopWindow {
         // Given
         setContent { aPlay(theOldRoadAt("road", picture = ImageBitmap(TALL_WIDTH, TALL_HEIGHT))) }
         val expected = listOf(true, true, true)
 
         // When
         val window = onAllNodes(isRoot()).onFirst().getUnclippedBoundsInRoot()
-        val whole = onNodeWithTag(WHOLE_PAINTING, useUnmergedTree = true).getUnclippedBoundsInRoot()
-        val actual = listOf(whole.top >= window.top, whole.bottom <= window.bottom, whole.bottom > whole.top)
+        val sharp = onNodeWithTag(SHARP_PAINTING, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val actual = listOf(sharp.top >= window.top, sharp.bottom <= window.bottom, sharp.bottom > sharp.top)
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a painting shown whole is enlarged no more than half again in the screen's pixels`() = onADenseScreen {
+    fun `a painting cut short of the left page is enlarged no more than half again either way in the screen's pixels`() = onADenseScreen {
         // Given
         setContent { CompositionLocalProvider(LocalDensity provides Density(DENSITY)) { aPlay(theOldRoadAt("road", picture = ROAD_PAINTING)) } }
-        val expected = true
+        val expected = true to true
 
         // When
-        val whole = onNodeWithTag(WHOLE_PAINTING, useUnmergedTree = true).getUnclippedBoundsInRoot()
-        val actual = (whole.right - whole.left).value * DENSITY <= ceil(ROAD_PAINTING.width * HALF_AGAIN)
+        val sharp = onNodeWithTag(SHARP_PAINTING, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val actual = ((sharp.right - sharp.left).value * DENSITY <= ceil(ROAD_PAINTING.width * HALF_AGAIN)) to
+            ((sharp.bottom - sharp.top).value * DENSITY <= ceil(ROAD_PAINTING.height * HALF_AGAIN))
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `an ending's title is shown once when its painting is shown whole`() = onADenseScreen {
+    fun `an ending's title is shown once when its painting is cut short of the page`() = onADenseScreen {
         // Given
         setContent { CompositionLocalProvider(LocalDensity provides Density(DENSITY)) { aPlay(theOldRoadAt("safe-road", picture = SAFE_ROAD_PAINTING)) } }
         val expected = 1 to 1
 
         // When
-        val actual = tagged(WHOLE_PAINTING) to onAllNodesWithText(THE_ROAD_IS_SAFE).fetchSemanticsNodes().size
+        val actual = tagged(SHARP_PAINTING) to onAllNodesWithText(THE_ROAD_IS_SAFE).fetchSemanticsNodes().size
 
         // Then
         assertEquals(expected, actual)

@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.ui.frame
 
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
@@ -187,8 +189,18 @@ class TouchTargetTest {
     private fun ComposeUiTest.controlsSmallerThanAFingertip(): List<String> {
         val fingertip = with(density) { 48.dp.toPx() }
         return onAllNodes(hasClickAction()).fetchSemanticsNodes()
-            // A control the page's edge cuts off is as big as it is laid out; one given a larger touch area, as that.
-            .filter { maxOf(it.touchBoundsInRoot.width, it.size.width.toFloat()) < fingertip || maxOf(it.touchBoundsInRoot.height, it.size.height.toFloat()) < fingertip }
+            // A control a scrolling list cuts off is scrolled to whole, so it is as big as it is laid out; any other is
+            // as big as what of it can be touched, an edge that does not scroll cutting it short.
+            .filter { node ->
+                val scrolled = generateSequence(node.parent) { it.parent }.any { it.scrolls() }
+                val wide = if (scrolled) maxOf(node.touchBoundsInRoot.width, node.size.width.toFloat()) else node.touchBoundsInRoot.width
+                val tall = if (scrolled) maxOf(node.touchBoundsInRoot.height, node.size.height.toFloat()) else node.touchBoundsInRoot.height
+                wide < fingertip || tall < fingertip
+            }
             .map { it.config.toString() }
     }
+
+    /** Whether this part of the screen scrolls, up and down or across. */
+    private fun SemanticsNode.scrolls(): Boolean =
+        SemanticsProperties.VerticalScrollAxisRange in config || SemanticsProperties.HorizontalScrollAxisRange in config
 }

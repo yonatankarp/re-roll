@@ -69,7 +69,6 @@ classDiagram
         +leather: Color
         +leatherDeep: Color
         +leatherInk: Color
-        +leatherPressed: Color
         +leatherRaised: Color
         +leatherRing: Color
         +muted: Color

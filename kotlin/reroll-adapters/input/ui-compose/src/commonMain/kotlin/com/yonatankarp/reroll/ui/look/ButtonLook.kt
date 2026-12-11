@@ -32,7 +32,8 @@ enum class ButtonLook {
     fun pressed(scheme: Scheme): Color = when (this) {
         Filled -> scheme.fillPressed
         Plain -> scheme.wash
-        Leather -> scheme.leatherPressed
+        // Pressed, a disc on the bar sinks to the leather itself.
+        Leather -> scheme.leather
     }
 
     /** This look's text in [scheme]. */

@@ -20,6 +20,8 @@ class ContrastTest {
         "a hint on a slip" to (scheme.muted to scheme.vellum),
         "a label on the page" to (scheme.label to scheme.parchment),
         "a label on a panel" to (scheme.label to scheme.panel),
+        "a hint at the page's edge" to (scheme.muted to scheme.pageDeep),
+        "a label at the page's edge" to (scheme.label to scheme.pageDeep),
         "a heading on the page" to (scheme.accent to scheme.parchment),
         "a heading on a panel" to (scheme.accent to scheme.panel),
         "a heading on a slip" to (scheme.accent to scheme.vellum),

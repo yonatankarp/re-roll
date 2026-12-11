@@ -119,9 +119,9 @@ class MomentPicturesTest {
     @Test
     fun `an ending with what the run counted on a phone`() = onAPhone { pictured("ending-tally-phone", aWalkThatCounted()) }
 
-    /** A walk at the end of the old road whose run counted foes, a level and gold. */
+    /** A walk at the end of the old road whose run counted foes and a level, as D&D counts them. */
     private fun aWalkThatCounted() =
-        aWalkOnTheOldRoad(at = "safe-road").copy(tally = listOf("3 foes defeated", "1 level gained", "12 gold found"))
+        aWalkOnTheOldRoad(at = "safe-road").copy(tally = listOf("4 foes defeated", "1 level gained"))
 
     private fun DesktopComposeUiTest.pictured(expected: String, walk: Session, there: ComposeUiTest.() -> Unit = {}) {
         // Given

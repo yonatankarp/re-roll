@@ -6,6 +6,13 @@ The classes of `com.yonatankarp.reroll.ui.shelf`, in `reroll-adapters/input/ui-c
 
 ```mermaid
 classDiagram
+    class `Paging` {
+        +count: Int
+        +counted(pages: Int) Unit
+        +open: Int
+        +turn(by: Int) Unit
+        +turns: Int
+    }
     class `SetupHolder` {
         +choose(setting: SystemSetting.Id, option: Option.Id) Unit
         +screen: StateFlow#lt;SetupScreen#gt;
