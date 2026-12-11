@@ -199,7 +199,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
                 fields.coins("price"), fields.truth("bought"), fields.truth("stowed"),
             )
         },
-        "itemUsed" to { fields -> DndEvent.ItemUsed(fields.actor(), fields.value("item", ContentId::parse)) },
+        "itemUsed" to { fields -> DndEvent.ItemUsed(fields.actor(), fields.value("item", actors::item)) },
         "rested" to { fields ->
             DndEvent.Rested(fields.actor(), fields.value("rest", ::rest), fields.whole("maxHp"), fields.spent("spent"))
         },

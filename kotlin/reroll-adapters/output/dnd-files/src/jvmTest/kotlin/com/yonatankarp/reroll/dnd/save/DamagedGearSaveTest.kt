@@ -4,17 +4,25 @@ import com.yonatankarp.reroll.application.port.input.play.SaveFlaw
 import com.yonatankarp.reroll.application.port.output.SaveFormat
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
+import com.yonatankarp.reroll.dnd.shop.Merchant
+import com.yonatankarp.reroll.dnd.shop.Shop
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.system.DndEffect
+import com.yonatankarp.reroll.dnd.system.DndFrame
+import com.yonatankarp.reroll.dnd.system.GearChoice
+import com.yonatankarp.reroll.dnd.system.TurnChoice
+import com.yonatankarp.reroll.dnd.system.TurnOf
 import com.yonatankarp.reroll.dnd.treasure.Coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// D&D saves naming an item the content does not hold, carried, found or left as a fight's loot: the rules look up every
-// item a creature carries, so each is refused at that item, never read into a run that would look for it.
+// D&D saves naming an item the content does not hold, carried, found, left as a fight's loot, stocked, drunk, picked up
+// or offered as a change of gear: the rules look up every item they name, so each is refused at that item, never read
+// into a run that would look for it.
 
 private const val THE_STATE = "save.log.0.events.0.state.system"
 
@@ -69,6 +77,75 @@ class DamagedGearSaveTest {
         // Given
         val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed("$THE_STATE.combat.loot.items.0"))
         val saved = dndJsonSaves.write(aSaveHolding(state = aFightWithItAsLoot()))
+
+        // When
+        val actual = dndJsonSaves.read(saved)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a story giving a potion to drink the content does not hold is malformed at that potion`() {
+        // Given
+        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed("save.log.0.events.1.frame.effects.0.potion"))
+        val saved = dndJsonSaves.write(aSaveHolding(effects = listOf(DndEffect.Drink(AN_ITEM_NO_LONGER_THERE))))
+
+        // When
+        val actual = dndJsonSaves.read(saved)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a story opening a shop that stocks an item the content does not hold is malformed at that item`() {
+        // Given
+        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed("save.log.0.events.1.frame.effects.0.shop.stock.0.item"))
+        val stall = Shop(Merchant.of("Elmar Barthen"), listOf(Shop.Stock(AN_ITEM_NO_LONGER_THERE)))
+        val saved = dndJsonSaves.write(aSaveHolding(effects = listOf(DndEffect.VisitShop(stall))))
+
+        // When
+        val actual = dndJsonSaves.read(saved)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a step of finds holding an item the content does not hold is malformed at that item`() {
+        // Given
+        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed("save.log.0.events.1.frame.step.items.0"))
+        val finds = DndFrame.Equip(srdItem("shortbow"), DndFrame.GearStep(1, Coins.of(0), listOf(AN_ITEM_NO_LONGER_THERE)))
+        val saved = dndJsonSaves.write(aSaveHolding(frames = listOf(finds)))
+
+        // When
+        val actual = dndJsonSaves.read(saved)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a question offering to put on an item the content does not hold is malformed at that item`() {
+        // Given
+        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed("save.log.0.events.1.frame.decision.resume.changes.0.item"))
+        val offered = GearChoice(DndFrame.GearAtRest(1), listOf(GearChoice.Change.Equip(AN_ITEM_NO_LONGER_THERE, "Lost")))
+        val saved = dndJsonSaves.write(aSaveHolding(resumes = listOf(offered)))
+
+        // When
+        val actual = dndJsonSaves.read(saved)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a turn offering to pick up an item the content does not hold is malformed at that item`() {
+        // Given
+        val expected = SaveFormat.Read.Unreadable(SaveFlaw.Malformed("save.log.0.events.1.frame.decision.resume.choices.0.item"))
+        val turn = TurnOf(ActorId.PLAYER, listOf(TurnChoice.PickUp(0, AN_ITEM_NO_LONGER_THERE)))
+        val saved = dndJsonSaves.write(aSaveHolding(resumes = listOf(turn)))
 
         // When
         val actual = dndJsonSaves.read(saved)
