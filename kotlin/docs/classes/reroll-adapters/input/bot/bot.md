@@ -15,6 +15,14 @@ classDiagram
         +outcome: Outcome
         +seed: Seed
     }
+    class `DefeatBand` {
+        <<data>>
+        +adventure: PluginId
+        +difficulty: Option.Id
+        +high: Int
+        +holds(defeats: Int, runs: Int) Boolean
+        +low: Int
+    }
     class `Outcome` {
         <<sealed interface>>
         +failed: Boolean
@@ -91,6 +99,7 @@ classDiagram
     `Outcome` <|.. `Outcome.Played`
     `Tested` <|.. `Tested.Refused`
     `Tested` <|.. `Tested.Reported`
+    `BotCommandLine` --> `DefeatBand` : bands
     `BotRun` --> `Outcome` : outcome
     `Outcome.Ended` *-- `Outcome.Ended.Replay` : replay
     `Report` --> `BotRun` : failures, runs

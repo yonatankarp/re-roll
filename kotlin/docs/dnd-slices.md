@@ -5694,7 +5694,7 @@ Deviations (D30b, the command line's part, coordinator's decisions 4 and 5; the 
 - `--smart` is played through the engine's seam (engine plan, section 48): `RandomBot` asks `SuggestAnswer` with its
   own dice before each draw and takes the answer suggested, drawing nothing then, as the old bot took `decidePolicy`
   on a tactical decision instead of a draw; the rest are drawn as ever. `DndSystem.tactical` answers with the policy
-  where `isTactical` holds and null elsewhere. `--check` stays refused: no defeat bands are set.
+  where `isTactical` holds and null elsewhere. `--check` stayed refused then (no defeat bands were set); gap T1 built it (engine plan, the bot's `smart`, `rests`, `avoidEndings`), and `DefeatBandsOnDndTest` plays haunted-house through it.
 - `dndBot`, a second `main` in `app/headless` with its Gradle task, runs the same command line over the shipped D&D
   adventures (`dndAdventures`), and since the content roots over the books beside them, or the roots `RE_ROLL_ROOTS`
   names in their place (`ui-slices.md`, "Content roots"). `SmartBotOnDndTest`: twenty smart runs at each difficulty, no failure.

@@ -2854,8 +2854,16 @@ Could not place, because each waits on something no slice here brings:
 - ~~**Rests, scene actions, `sceneEntered`**~~ (S10): built, section 53. The hook stays out of `made`: `StoryResult.follows`.
 - **`Decision.policy`** (S7). D41. ~~**Typed text answers**~~ (S8): built, section 54.
 - **The bot's `smart`, `rests`, `avoidEndings`** (`tactical`, `wouldEnd`) and the defeat bands. `--smart` is built
-  (`SuggestAnswer`, section 48) and `--rests` too (S10, section 53). `--avoid-endings` and `--check` (the defeat
-  bands) are still refused, each saying what it waits on. Milestone B (D30).
+  (`SuggestAnswer`, section 48) and `--rests` too (S10, section 53), and `--check` (gap T1): `DefeatBand`, handed to
+  `BotCommandLine` by the composition root (`DND_DEFEAT_BANDS` for `dndBot`, none for the d6 `bot`, which still refuses
+  it), the old bands unchanged (goblin-ambush story 0-10, normal 0-15, hard 0-25; haunted-house 0-5 at each), each
+  played in their order with the tactics from seeds `bot-0` on, the line `ok  `/`FAIL` as the old one, exit 1 when a
+  band is missed or a run fails. Two deliberate differences: an adventure named that has no band is refused (exit 2)
+  where the old line played nothing and passed, and a banded adventure not listed is told and fails (exit 1) where the
+  old one threw; and the rate is printed rounded half up from the exact fraction, where the old line rounded the
+  binary double, so at run counts where the rate ends in exactly five hundredths (3 of 2000 runs) the old line could
+  print a tenth lower. The verdict compares the exact counts, never the printed rate. `--avoid-endings` is still
+  refused, saying what it waits on. Milestone B (D30).
 - **Playing in text**: the screen of `headless.ts`, `play.ts`, a random `SeedSource`.
 - **The session layer**: built (section 52). `ListSaves`, `DeleteSave` and `Autosave` were U3's (section 46), and
   `SettingsFor` U1's (section 43), which is all the old `settingsFor` was: the system's settings for the setup screen,

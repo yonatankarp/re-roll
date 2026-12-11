@@ -1448,8 +1448,8 @@ fixtures.d6.view -> application.port.input.shown, application.port.output, fixtu
 fixtures.d6.yaml -> fixtures.d6, kernel.content, kernel.encounter, yaml.adventure, yaml.content, yaml.plugin
 github.release -> application.port.input.update, application.port.output, kernel.version
 headless -> application.port.output, application.usecase, blackbox, bot, fixtures.d6, fixtures.d6.save, fixtures.d6.view,
-            fixtures.d6.yaml, installed, json.store, kernel.plugin, run.start, story.adventure, yaml.adventure,
-            yaml.content
+            fixtures.d6.yaml, installed, json.store, kernel.decision, kernel.plugin, run.start, story.adventure,
+            yaml.adventure, yaml.content
 installed -> application.port.output, application.usecase, dnd.check, dnd.encounter, dnd.rulebook, dnd.save, dnd.state,
              dnd.system, dnd.view, dnd.view.words, dnd.yaml, json.save, kernel.check, kernel.content, kernel.decision,
              kernel.encounter, kernel.event, kernel.frame, kernel.library, kernel.plugin, kernel.system, save.system,
