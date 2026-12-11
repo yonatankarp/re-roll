@@ -56,8 +56,6 @@ jobs:
           - os: windows-latest
             platform: windows-x86_64
             tasks: :reroll-app:desktop:packageMsi
-            # save-json's FileSaveStoreLimitsTest doesn't hold on Windows yet (ci.yml's kotlin job says which tests).
-            skip: -x :reroll-adapters:output:save-json:jvmTest
           # The oldest supported Ubuntu, so the DEB runs on older systems too.
           - os: ubuntu-22.04
             platform: linux-x86_64
@@ -85,7 +83,7 @@ jobs:
       # macOS runners, would fail releases without finding anything about the OS. One Gradle run compiles once for
       # tests and installer, so the tests add only their own time; a job can't need another workflow's jobs anyway.
       # A failed test fails this step, so nothing is uploaded or released.
-      - run: ./gradlew :reroll-adapters:output:save-json:jvmTest :reroll-adapters:output:content-yaml:jvmTest :reroll-app:desktop:jvmTest ${{ matrix.skip }} ${{ matrix.tasks }}
+      - run: ./gradlew :reroll-adapters:output:save-json:jvmTest :reroll-adapters:output:content-yaml:jvmTest :reroll-app:desktop:jvmTest ${{ matrix.tasks }}
         working-directory: kotlin
       # Re-roll-<version>-<platform>.<format>, the names latest.json is written from.
       - env:

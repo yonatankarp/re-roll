@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.application.port.input.save.Saved
 import com.yonatankarp.reroll.application.port.output.SaveStore
 import com.yonatankarp.reroll.json.fixtures.A_PLAYERS_CARD
 import com.yonatankarp.reroll.json.fixtures.THE_RING
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.attribute.PosixFilePermissions
@@ -21,6 +22,7 @@ import kotlin.test.assertEquals
 class FileSaveStoreLimitsTest {
     private val root: Path = Files.createTempDirectory("saves").toRealPath()
     private val saves = FileSaveStore(root)
+    private val posix = "posix" in root.fileSystem.supportedFileAttributeViews()
 
     private fun slot(name: String) = SaveName(THE_RING, name)
 
@@ -94,6 +96,8 @@ class FileSaveStoreLimitsTest {
     @Test
     fun `a save whose link leads to itself is there and is not read`() {
         // Given
+        // The reason read is a POSIX system's words; Windows words a link that leads to itself otherwise.
+        assumeTrue(posix)
         val link = root.resolve("the-ring").createDirectories().resolve("slot.json")
         link.createSymbolicLinkPointingTo(link)
         val expected = SaveStore.Read.NotRead("$link: Too many levels of symbolic links or unable to access attributes of symbolic link")
@@ -108,6 +112,8 @@ class FileSaveStoreLimitsTest {
     @Test
     fun `a save in an adventures folder that cannot be searched is there and is not read`() {
         // Given
+        // Only a file system with POSIX permissions can lock a folder, and none is locked to the superuser.
+        assumeTrue(posix && System.getProperty("user.name") != "root")
         saves.write(slot("slot"), SavedText("saved"), A_PLAYERS_CARD)
         val folder = root.resolve("the-ring").also { Files.setPosixFilePermissions(it, emptySet()) }
         val expected = SaveStore.Read.NotRead("${folder.resolve("slot.json")}: Permission denied")
