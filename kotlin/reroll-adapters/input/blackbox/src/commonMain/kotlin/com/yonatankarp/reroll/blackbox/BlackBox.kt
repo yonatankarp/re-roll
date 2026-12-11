@@ -18,6 +18,7 @@ import com.yonatankarp.reroll.application.port.input.save.SaveRun
 import com.yonatankarp.reroll.application.port.input.save.Saved
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.run.start.Seed
 
@@ -66,7 +67,7 @@ class BlackBox(
     }
 
     private fun Playing.choose(pick: Pick): Played {
-        val options = session.pending?.options.orEmpty()
+        val options = session.shownOptions()
         val named = when (pick) {
             is Pick.Place -> options.filterIndexed { index, _ -> index + 1.0 == pick.number }
             is Pick.Text -> options.filter { it.id.value == pick.text }.ifEmpty {
@@ -106,9 +107,21 @@ class BlackBox(
         is Saved.NotKept -> Played.Stopped(saved.said)
     }
 
-    private fun Playing.load(name: String): Played = when (val restored = loadRun(SaveName(session.adventure, name))) {
-        is Restored.Playing -> Playing(start, restored.session).taken(restored.session.lines)
-        Restored.NoSuchSave -> refused(Refusal.NoSuchSave)
+    /**
+     * The save [name] of [adventure] taken up with no run played before it, as a game just opened takes one up: no run
+     * is kept first, so no autosave is written over or thrown away. A restart starts [adventure] again with [settings].
+     * One not there starts nothing.
+     */
+    fun resume(adventure: PluginId, name: String, settings: Map<String, String>): Played =
+        restore(SaveName(adventure, name), { Command.Start(adventure, it.seed.toString(), settings) }) {
+            Played.Stopped("There is no save $name")
+        }
+
+    private fun Playing.load(name: String): Played = restore(SaveName(session.adventure, name), { start }) { refused(Refusal.NoSuchSave) }
+
+    private fun restore(name: SaveName, start: (Session) -> Command.Start, missing: () -> Played): Played = when (val restored = loadRun(name)) {
+        is Restored.Playing -> Playing(start(restored.session), restored.session).taken(restored.session.lines)
+        Restored.NoSuchSave -> missing()
         is Restored.NotRead -> Played.Stopped(restored.said)
         is Restored.Unplayable -> Played.Stopped(restored.issues.joinToString("\n"))
         is Restored.Refused -> Played.Stopped(restored.findings.joinToString("\n") { it.said })
@@ -129,7 +142,7 @@ class BlackBox(
             }
         }
         playing = this
-        return Played.Shown(session.screen(emptyList()), null, saves.sortedBy { it.written() })
+        return Played.Shown(session.screen(emptyList()), null, saves.sortedBy { it.json().toString() })
     }
 
     // A save is looked for among those kept, damaged ones too, before it is deleted: one not there is refused.
@@ -163,7 +176,7 @@ class BlackBox(
  */
 private fun Session.screen(told: List<Line>): Screen = Screen(
     scene, told.filter { it.kind == Line.Kind.Scene }.map { it.text }, pending?.id, pending?.actor, pending?.prompt,
-    pending?.options.orEmpty(), ended,
+    shownOptions(), ended,
     told,
     (choices.flatMap { it.choices } + rests).mapNotNull { choice -> choice.detail?.let { choice.option to it } }.toMap(),
     party,
@@ -173,34 +186,12 @@ private fun Session.screen(told: List<Line>): Screen = Screen(
 )
 
 /**
- * The save as its entry in a listing is written, its fields in order and its texts quoted as JSON quotes them, so the
- * listing is in the order of its entries' text: by kind, then name, and so on.
+ * The options of the decision waited on, in the order offered, each under the words the rule system draws it in where
+ * it draws one (among the choices or the rests), else under its own label.
  */
-private fun KeptSave.written(): String {
-    val kind = when (kind) {
-        SaveCard.Kind.Autosave -> "autosave"
-        SaveCard.Kind.Manual -> "manual"
-    }
-    return "{\"kind\":${kind.quoted()},\"name\":${name?.quoted() ?: "null"},\"adventure\":${adventure.value.quoted()}," +
-        "\"steps\":$steps,\"ended\":$ended}"
-}
-
-/** This text as a JSON string: in quotes, with a quote, a backslash and each control character escaped. */
-private fun String.quoted(): String = buildString {
-    append('"')
-    for (character in this@quoted) {
-        when (character) {
-            '"' -> append("\\\"")
-            '\\' -> append("\\\\")
-            '\b' -> append("\\b")
-            '\u000C' -> append("\\f")
-            '\n' -> append("\\n")
-            '\r' -> append("\\r")
-            '\t' -> append("\\t")
-            else -> if (character < ' ') append("\\u${character.code.toString(16).padStart(4, '0')}") else append(character)
-        }
-    }
-    append('"')
+private fun Session.shownOptions(): List<Option> {
+    val drawn = (choices.flatMap { it.choices } + rests).associate { it.option to it.label }
+    return pending?.options.orEmpty().map { option -> drawn[option.id]?.let { option.copy(label = it) } ?: option }
 }
 
 /** The options chosen for the rule system's settings, a setting or a choice left blank read as none chosen. */

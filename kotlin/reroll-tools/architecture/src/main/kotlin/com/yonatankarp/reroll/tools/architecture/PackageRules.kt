@@ -23,7 +23,8 @@ internal const val HARNESS = "reroll-app/headless"
 
 /**
  * The modules whose main code may name a serialization library, kotlinx-serialization or snakeyaml: the YAML content
- * adapter, the JSON save format, the bot's command line, which writes its report as JSON, the releases on GitHub,
+ * adapter, the JSON save format, the bot's command line, which writes its report as JSON, the black box, whose
+ * commands and screens are JSON lines as `play --script` speaks them, the releases on GitHub,
  * whose latest.json lists a release's installers, and the Compose UI, whose navigation library knows each screen by a
  * @Serializable route. Everything else, a rule system's save code above all,
  * stores and reads through the save adapter's records in no encoding.
@@ -32,6 +33,7 @@ private val ENCODINGS = setOf(
     "reroll-adapters/output/content-yaml",
     "reroll-adapters/output/save-json",
     "reroll-adapters/input/bot",
+    "reroll-adapters/input/blackbox",
     "reroll-adapters/output/github-releases",
     UI,
 )
