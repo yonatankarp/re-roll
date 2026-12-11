@@ -24,6 +24,7 @@ import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheCamp
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheFind
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheLevel
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheShortRest
+import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.assertPicture
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
@@ -36,7 +37,7 @@ import kotlin.test.Test
  * leather bar and the player's figures above the page, as pictures at a desktop's 1280 by 800 and a phone's 400 by
  * 860: the treasure cards of the first find and of the spoils, Tam's stall before the dagger is bought and its Sell tab
  * after, a skill and a spell gained at level 2 and the spell's details, the short rest, and the camp before and after
- * the ring is attuned. Each is compared with its committed picture when CI verifies.
+ * the ring is attuned, and an ending with what its run counted. Each is compared with its committed picture when CI verifies.
  */
 @OptIn(ExperimentalTestApi::class)
 class MomentPicturesTest {
@@ -111,6 +112,16 @@ class MomentPicturesTest {
     fun `the camp after the rest the ring was attuned in on a phone`() = onAPhone {
         pictured("camp-after-the-rest-phone", aWalkAtTheCamp("camp-after-the-rest"))
     }
+
+    @Test
+    fun `an ending with what the run counted on a desktop`() = inADesktopWindow { pictured("ending-tally-desktop", aWalkThatCounted()) }
+
+    @Test
+    fun `an ending with what the run counted on a phone`() = onAPhone { pictured("ending-tally-phone", aWalkThatCounted()) }
+
+    /** A walk at the end of the old road whose run counted foes and a level, as D&D counts them. */
+    private fun aWalkThatCounted() =
+        aWalkOnTheOldRoad(at = "safe-road").copy(tally = listOf("4 foes defeated", "1 level gained"))
 
     private fun DesktopComposeUiTest.pictured(expected: String, walk: Session, there: ComposeUiTest.() -> Unit = {}) {
         // Given

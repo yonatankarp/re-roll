@@ -76,7 +76,7 @@ private fun Toggled(checked: Boolean, onToggle: () -> Unit, modifier: Modifier, 
     Surface(
         modifier.heightIn(min = Sizes.fingertip).clip(shape).toggleable(checked, presses, null, role = Role.Checkbox) { onToggle() },
         shape = shape,
-        color = if (pressed || checked) Palette.pressed else Palette.panel,
+        color = if (pressed || checked) Palette.band else Palette.panel,
         border = when {
             focused -> BorderStroke(Sizes.ring, ButtonLook.Plain.ring)
             checked -> BorderStroke(Sizes.rule, Palette.accent)

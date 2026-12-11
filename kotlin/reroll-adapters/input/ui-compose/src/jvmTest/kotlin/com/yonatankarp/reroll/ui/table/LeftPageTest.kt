@@ -1,7 +1,12 @@
 package com.yonatankarp.reroll.ui.table
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -24,92 +29,135 @@ import kotlin.math.ceil
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The left page of a desktop's open book, which holds the painting cut to fill it, or whole above the scene's title
-// where filling it would enlarge the painting past what stays sharp: about 507 by 768 dp with no bar above it.
+// The left page of a desktop's open book, which holds the painting in its plate, cut to fill it, or cut short of it
+// where filling it would enlarge the painting past what stays sharp: about 480 by 526 dp inside its frame, with the
+// party under it; the scene's title heads the right page.
 @OptIn(ExperimentalTestApi::class)
 class LeftPageTest {
     @Test
-    fun `a painting filling the left page would enlarge past sharp is shown whole above the scene's title`() = inADesktopWindow {
+    fun `a painting filling the left page would enlarge past sharp is cut short of it beside the scene's title`() = inADesktopWindow {
         // Given
         setContent { aPlay(theOldRoadAt("road", picture = ROAD_PAINTING)) }
         val expected = listOf(1, 0, 1)
 
         // When
-        val whole = onNodeWithTag(WHOLE_PAINTING, useUnmergedTree = true).getUnclippedBoundsInRoot()
-        val captioned = if (whole.bottom <= boundsOf(THE_ROAD_TITLE).top) 1 else 0
-        val actual = listOf(tagged(WHOLE_PAINTING), tagged(PAINTING), captioned)
+        val sharp = onNodeWithTag(SHARP_PAINTING, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val beside = if (sharp.right <= boundsOf(THE_ROAD_TITLE).left) 1 else 0
+        val actual = listOf(tagged(SHARP_PAINTING), tagged(PAINTING), beside)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // Shown whole across the page, the old road would be about 480 by 268; cut as far as it stays sharp, it is as tall
+    // as half again its own height.
+    @Test
+    fun `a wide painting cut short of the left page is taller than it would be shown whole across it`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadAt("road", picture = ROAD_PAINTING)) }
+        val expected = true
+
+        // When
+        val sharp = onNodeWithTag(SHARP_PAINTING, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val wholeHeight = (sharp.right - sharp.left).value * ROAD_PAINTING.height / ROAD_PAINTING.width
+        val actual = (sharp.bottom - sharp.top).value > wholeHeight
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a cover that fills the left page at one pixel to a dp is shown whole on a screen of two`() = onADenseScreen {
+    fun `a cover that fills the left page at one pixel to a dp is cut short of it on a screen of two`() = onADenseScreen {
         // Given
         setContent { CompositionLocalProvider(LocalDensity provides Density(DENSITY)) { aPlay(theOldRoadAt("fight")) } }
         val expected = 1 to 0
 
         // When
-        val actual = tagged(WHOLE_PAINTING) to tagged(PAINTING)
+        val actual = tagged(SHARP_PAINTING) to tagged(PAINTING)
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a wide painting that would fill the page's height only enlarged past sharp is shown whole`() = inADesktopWindow {
+    fun `a wide painting that would fill the page's height only enlarged past sharp is cut short of it`() = inADesktopWindow {
         // Given
         setContent { aPlay(theOldRoadAt("road", picture = ImageBitmap(LONG_SIDE, SHORT_SIDE))) }
         val expected = 1 to 0
 
         // When
-        val actual = tagged(WHOLE_PAINTING) to tagged(PAINTING)
+        val actual = tagged(SHARP_PAINTING) to tagged(PAINTING)
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a tall painting shown whole fits the left page with the scene's title under it`() = inADesktopWindow {
+    fun `a painting cut short of the left page fills its plate to every edge, cropped rather than shrunk inside it`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadAt("road", picture = aPaintingAllOf(Color.Red, LONG_SIDE, SHORT_SIDE))) }
+        waitForIdle()
+        val expected = List(EDGES) { Color.Red }
+
+        // When
+        val drawn = onNodeWithTag(SHARP_PAINTING, useUnmergedTree = true).captureToImage().toPixelMap()
+        val actual = listOf(
+            drawn[drawn.width / 2, INSIDE],
+            drawn[drawn.width / 2, drawn.height - 1 - INSIDE],
+            drawn[INSIDE, drawn.height / 2],
+            drawn[drawn.width - 1 - INSIDE, drawn.height / 2],
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a tall painting cut short of the left page fits it`() = inADesktopWindow {
         // Given
         setContent { aPlay(theOldRoadAt("road", picture = ImageBitmap(TALL_WIDTH, TALL_HEIGHT))) }
         val expected = listOf(true, true, true)
 
         // When
         val window = onAllNodes(isRoot()).onFirst().getUnclippedBoundsInRoot()
-        val whole = onNodeWithTag(WHOLE_PAINTING, useUnmergedTree = true).getUnclippedBoundsInRoot()
-        val caption = boundsOf(THE_ROAD_TITLE)
-        val actual = listOf(whole.bottom <= caption.top, caption.bottom <= window.bottom, caption.bottom > caption.top)
+        val sharp = onNodeWithTag(SHARP_PAINTING, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val actual = listOf(sharp.top >= window.top, sharp.bottom <= window.bottom, sharp.bottom > sharp.top)
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a painting shown whole is enlarged no more than half again in the screen's pixels`() = onADenseScreen {
+    fun `a painting cut short of the left page is enlarged no more than half again either way in the screen's pixels`() = onADenseScreen {
         // Given
         setContent { CompositionLocalProvider(LocalDensity provides Density(DENSITY)) { aPlay(theOldRoadAt("road", picture = ROAD_PAINTING)) } }
-        val expected = true
+        val expected = true to true
 
         // When
-        val whole = onNodeWithTag(WHOLE_PAINTING, useUnmergedTree = true).getUnclippedBoundsInRoot()
-        val actual = (whole.right - whole.left).value * DENSITY <= ceil(ROAD_PAINTING.width * HALF_AGAIN)
+        val sharp = onNodeWithTag(SHARP_PAINTING, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val actual = ((sharp.right - sharp.left).value * DENSITY <= ceil(ROAD_PAINTING.width * HALF_AGAIN)) to
+            ((sharp.bottom - sharp.top).value * DENSITY <= ceil(ROAD_PAINTING.height * HALF_AGAIN))
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `an ending's title is shown once when its painting is shown whole`() = onADenseScreen {
+    fun `an ending's title is shown once when its painting is cut short of the page`() = onADenseScreen {
         // Given
         setContent { CompositionLocalProvider(LocalDensity provides Density(DENSITY)) { aPlay(theOldRoadAt("safe-road", picture = SAFE_ROAD_PAINTING)) } }
         val expected = 1 to 1
 
         // When
-        val actual = tagged(WHOLE_PAINTING) to onAllNodesWithText(THE_ROAD_IS_SAFE).fetchSemanticsNodes().size
+        val actual = tagged(SHARP_PAINTING) to onAllNodesWithText(THE_ROAD_IS_SAFE).fetchSemanticsNodes().size
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    /** A painting of [width] by [height] pixels, every one of them [colour]. */
+    private fun aPaintingAllOf(colour: Color, width: Int, height: Int) = ImageBitmap(width, height).also {
+        Canvas(it).drawRect(0f, 0f, width.toFloat(), height.toFloat(), Paint().apply { color = colour })
     }
 
     /** A desktop window of 1280 by 800 dp on a screen of two pixels to a dp. */
@@ -124,12 +172,16 @@ class LeftPageTest {
         /** How much a painting may be enlarged and stay sharp, to the whole pixel it is drawn to. */
         const val HALF_AGAIN = 1.5f
 
+        /** A painting's four edges, and how many pixels in from each one it is looked at. */
+        const val EDGES = 4
+        const val INSIDE = 2
+
         /**
-         * A wide painting's sides: it would fill the page's height only enlarged nearly twice, though it is far wider
-         * than the page; turned on its side, it would fill the page enlarged little more than once.
+         * A wide painting's sides: it would fill the page's height only enlarged past half again, though it is far
+         * wider than the page; turned on its side, it would fill the page enlarged less than half again.
          */
         const val LONG_SIDE = 1400
-        const val SHORT_SIDE = 400
+        const val SHORT_SIDE = 330
 
         /** A tall painting's sides: filling the page would enlarge it to the page's width, past half again. */
         const val TALL_WIDTH = 300

@@ -34,7 +34,7 @@ import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.fixtures.window
 import com.yonatankarp.reroll.ui.saves.SAVE_PAINTING
 import com.yonatankarp.reroll.ui.table.PAINTING
-import com.yonatankarp.reroll.ui.table.WHOLE_PAINTING
+import com.yonatankarp.reroll.ui.table.SHARP_PAINTING
 import kotlin.test.Test
 
 /**
@@ -74,7 +74,7 @@ class SavesPicturesTest {
         onAllNodesWithText(BEGIN).onFirst().performClick()
         waitUntil {
             shows(THE_ROAD_READS) &&
-                listOf(PAINTING, WHOLE_PAINTING).any { onAllNodesWithTag(it, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+                listOf(PAINTING, SHARP_PAINTING).any { onAllNodesWithTag(it, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         }
     }
 
@@ -82,7 +82,8 @@ class SavesPicturesTest {
     fun `the shelf offering the saves on a desktop`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE), chest = aChestOfSaves()) }
-        coversDrawn(2)
+        // Two cards' covers, and Continue's, its save's adventure's.
+        coversDrawn(3)
         waitUntil { shows(CONTINUE) }
         val expected = "shelf-saves-desktop"
 
@@ -97,7 +98,8 @@ class SavesPicturesTest {
     fun `the shelf offering the saves on a phone`() = onAPhone {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE), chest = aChestOfSaves()) }
-        coversDrawn(2)
+        // Two cards' covers, and Continue's, its save's adventure's.
+        coversDrawn(3)
         waitUntil { shows(CONTINUE) }
         val expected = "shelf-saves-phone"
 
@@ -181,7 +183,7 @@ class SavesPicturesTest {
 
         // When
         onAllNodesWithText(SAVE).onFirst().performClick()
-        waitUntil { shows("✓ Saved") }
+        waitUntil { shows("Saved") }
         val actual = window()
 
         // Then
@@ -197,7 +199,7 @@ class SavesPicturesTest {
 
         // When
         onAllNodesWithText(SAVE).onFirst().performClick()
-        waitUntil { shows("✓ Saved") }
+        waitUntil { shows("Saved") }
         val actual = window()
 
         // Then

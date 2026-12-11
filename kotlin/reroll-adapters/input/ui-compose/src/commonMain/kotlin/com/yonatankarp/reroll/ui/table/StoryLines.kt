@@ -14,37 +14,38 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import com.yonatankarp.reroll.application.port.input.shown.Line
+import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
 
 /**
- * What was told since the last answer, in order: each scene as it read, the first opened by a two-line drop cap in the
- * title face, as a Player's Handbook opens a section; and the rule system's words for what happened, smaller and in
- * italics, under the scene they came with.
+ * What was told since the last answer, in order: each scene as it read, in the story's type, a size smaller on a
+ * [phone], the first opened by a two-line drop cap in the title face, as a Player's Handbook opens a section; and the
+ * rule system's words for what happened, in small capitals, under the scene they came with.
  */
 @Composable
-fun StoryLines(lines: List<Line>, modifier: Modifier = Modifier) {
+fun StoryLines(lines: List<Line>, phone: Boolean, modifier: Modifier = Modifier) {
     val first = lines.indexOfFirst { it.kind == Line.Kind.Scene }
+    val story = if (phone) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displayLarge
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Sizes.apart)) {
         lines.forEachIndexed { index, line ->
             when (line.kind) {
-                Line.Kind.Scene -> if (index == first) Opening(line.text) else Text(line.text, style = MaterialTheme.typography.bodyLarge)
-                Line.Kind.Event -> Text(line.text, style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic)
+                Line.Kind.Scene -> if (index == first) Opening(line.text, story) else Text(line.text, style = story)
+                Line.Kind.Event -> Text(line.text, style = MaterialTheme.typography.titleSmall, color = Palette.muted)
             }
         }
     }
 }
 
 /**
- * A scene's text opened by a drop cap: its first letter ([capOf]) in the title face, two lines tall, and the first two lines set
+ * A scene's text, in [body], opened by a drop cap: its first letter ([capOf]) in the title face, two lines tall, and the first two lines set
  * beside it, the rest under them the page's full width. It is read out as the one text it is.
  */
 @Composable
-private fun Opening(text: String) {
-    val body = MaterialTheme.typography.bodyLarge
+private fun Opening(text: String, body: TextStyle) {
     val cap = MaterialTheme.typography.displaySmall
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current

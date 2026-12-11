@@ -234,14 +234,16 @@ class ShelfTest {
     }
 
     @Test
-    fun `on a desktop three adventures share a row`() = inADesktopWindow {
+    fun `on a desktop two adventures share a row of the right page and a third does not join it`() = inADesktopWindow {
         // Given
         setContent { aShelf(aShelfHolding(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE), WidthClass.Desktop) }
         val expected = listOf(true, true)
 
         // When
-        val (first, second, third) = listOf(THE_OLD_ROAD, MERE_LANE, THE_LIGHTHOUSE).map { boundsOf(it) }
-        val actual = listOf(second.top == first.top, third.top == first.top)
+        val (first, second) = listOf(THE_OLD_ROAD, MERE_LANE).map { boundsOf(it) }
+        // The third starts the next row, or the next page where the right page has no room for a second row.
+        val third = onAllNodesWithText(titleOf(THE_LIGHTHOUSE)).fetchSemanticsNodes().isEmpty() || boundsOf(THE_LIGHTHOUSE).top >= first.bottom
+        val actual = listOf(second.top == first.top, third)
 
         // Then
         assertEquals(expected, actual)

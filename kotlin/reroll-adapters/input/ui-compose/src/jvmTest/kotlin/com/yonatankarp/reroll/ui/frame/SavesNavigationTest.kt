@@ -2,6 +2,8 @@ package com.yonatankarp.reroll.ui.frame
 
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
@@ -35,7 +37,7 @@ class SavesNavigationTest {
     private fun ComposeUiTest.shows(text: String): Boolean = onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
 
     private fun ComposeUiTest.press(text: String, then: String) {
-        onAllNodesWithText(text, substring = true).onFirst().performClick()
+        onAllNodes(hasText(text, substring = true) and hasClickAction()).onFirst().performClick()
         waitUntil { shows(then) }
     }
 

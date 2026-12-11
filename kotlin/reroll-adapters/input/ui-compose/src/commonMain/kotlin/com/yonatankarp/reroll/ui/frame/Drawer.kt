@@ -34,7 +34,7 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import com.yonatankarp.reroll.ui.look.BookButton
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
-import com.yonatankarp.reroll.ui.look.Subheading
+import com.yonatankarp.reroll.ui.look.Heading
 
 /**
  * A drawer over the page, headed [title] beside its Close, put away by [onClose]: a sheet that comes up from below on a
@@ -85,7 +85,7 @@ fun Drawer(
                         shape = MaterialTheme.shapes.large,
                         color = Palette.panel,
                         border = BorderStroke(Sizes.line, Palette.edge),
-                        shadowElevation = Sizes.drawerLift,
+                        shadowElevation = Sizes.float,
                     ) {
                         panel(Modifier.padding(Sizes.margin))
                     }
@@ -95,11 +95,11 @@ fun Drawer(
     }
 }
 
-/** A drawer's [title], and its Close, which calls [onClose]. */
+/** A drawer's [title], a folio's heading, and its Close, which calls [onClose]. */
 @Composable
 private fun Header(title: String, onClose: () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalAlignment = Alignment.CenterVertically) {
-        Subheading(title, Modifier.weight(1f))
+        Heading(title, Modifier.weight(1f))
         BookButton("Close", onClose)
     }
 }

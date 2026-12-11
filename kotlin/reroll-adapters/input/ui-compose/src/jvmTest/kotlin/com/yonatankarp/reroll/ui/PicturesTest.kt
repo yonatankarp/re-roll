@@ -270,7 +270,8 @@ class PicturesTest {
     fun `a shelf past a handful with its filter on a desktop`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(*PAST_A_HANDFUL)) }
-        coversDrawn(2)
+        // The right page's first row, the old road's cover and the mill's leather plate; the rest wait on the pages after.
+        coversDrawn(1)
         val expected = "shelf-filter-desktop"
 
         // When

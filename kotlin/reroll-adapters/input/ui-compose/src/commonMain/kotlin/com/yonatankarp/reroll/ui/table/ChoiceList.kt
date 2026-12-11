@@ -5,24 +5,25 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontStyle
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.look.BookCard
 import com.yonatankarp.reroll.ui.look.Palette
+import com.yonatankarp.reroll.ui.look.Seal
 import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.look.Subheading
 
 /**
  * The choices of the decision waited on, each group under its heading where it has one, numbered across the groups
- * in the order drawn, as the number keys pick them. A choice shows its small print under its label, and says so when
- * it ends the adventure ([endsEarly]). Pressing one sends it up ([onChoose]).
+ * in the order drawn, each a slip of vellum with the wax seal of the number key that picks it, where there is one. A
+ * choice shows its small print under its label, and says so when it ends the adventure ([endsEarly]). Pressing one
+ * sends it up ([onChoose]).
  */
 @Composable
 fun ChoiceList(
@@ -45,16 +46,23 @@ fun ChoiceList(
 @Composable
 private fun Choice(number: Int, choice: ChoiceGroup.Choice, ends: Boolean, onClick: () -> Unit) {
     BookCard(onClick, Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(Sizes.apart), verticalAlignment = Alignment.Top) {
-            Text("$number", Modifier.width(Sizes.number), style = MaterialTheme.typography.titleMedium)
-            Column(verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
+        Row(
+            Modifier.heightIn(min = Sizes.choice).padding(start = Sizes.apart, top = Sizes.near, end = Sizes.margin, bottom = Sizes.near),
+            horizontalArrangement = Arrangement.spacedBy(Sizes.margin),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Seal(number.takeIf { it <= KEYED }?.toString())
+            Column(verticalArrangement = Arrangement.spacedBy(Sizes.near / 2)) {
                 Text(choice.label, style = MaterialTheme.typography.bodyLarge)
                 choice.detail?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                if (ends) Text(ENDS_HERE, style = MaterialTheme.typography.bodyMedium, color = Palette.accent, fontStyle = FontStyle.Italic)
+                if (ends) Text(ENDS_HERE, style = MaterialTheme.typography.bodyMedium, color = Palette.accent)
             }
         }
     }
 }
+
+/** The most choices the number keys pick, so the most that carry a seal. */
+private const val KEYED = 9
 
 /** What a choice that ends the adventure early says under its label. */
 const val ENDS_HERE = "Ends the adventure"

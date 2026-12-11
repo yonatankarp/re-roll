@@ -1,20 +1,25 @@
 package com.yonatankarp.reroll.ui.frame
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -23,11 +28,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.ui.look.BookButton
 import com.yonatankarp.reroll.ui.look.ButtonLook
+import com.yonatankarp.reroll.ui.look.Medallion
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
 
 /**
- * The leather bar across the top of every screen: the game's name, the text size a step down and up ([onTextSize]),
+ * The leather bar across the top of every screen, stitched and edged in gilt: the game's name, the text size a step down and up ([onTextSize]),
  * then, on a desktop or a tablet, Sound ([onSound]) and About ([onAbout]); on a phone, where the bar is narrow, the two
  * are one button, Settings ([onSettings]). During a run with a party, the figures the [player]'s sheet keeps in view,
  * such as hit points, stand after the name, the hero's own name before them on a desktop or a tablet and only the first
@@ -46,33 +52,56 @@ fun TopBar(
     onSettings: () -> Unit,
     player: Sheet? = null,
 ) {
-    Column(Modifier.fillMaxWidth().background(Palette.leather)) {
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            Row(
-                Modifier.widthIn(max = Sizes.page).fillMaxWidth().padding(horizontal = Sizes.margin, vertical = Sizes.near),
-                horizontalArrangement = Arrangement.spacedBy(Sizes.near),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                NameAndFigures(player, width, Modifier.weight(1f))
-                val smaller = textSize.smaller
-                val larger = textSize.larger
-                BookButton("A−", { smaller?.let(onTextSize) }, look = ButtonLook.Leather, enabled = smaller != null, description = "A− Smaller text")
-                BookButton("A+", { larger?.let(onTextSize) }, look = ButtonLook.Leather, enabled = larger != null, description = "A+ Larger text")
-                when (width) {
-                    WidthClass.Phone -> BookButton(
-                        "Settings", onSettings, look = ButtonLook.Leather,
-                        description = "Settings: the volume, what is heard, and about the game",
-                    )
-                    WidthClass.Tablet, WidthClass.Desktop -> {
-                        BookButton("Sound", onSound, look = ButtonLook.Leather, description = "Sound: the volume and what is heard")
-                        BookButton("About", onAbout, look = ButtonLook.Leather)
-                    }
+    val phone = width == WidthClass.Phone
+    Box(
+        Modifier.fillMaxWidth().heightIn(min = if (phone) Sizes.phoneBar else Sizes.bar).leather(stitched = !phone),
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = if (width == WidthClass.Desktop) BAR_INSET else Sizes.margin, vertical = Sizes.near / 2),
+            horizontalArrangement = Arrangement.spacedBy(Sizes.near),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            NameAndFigures(player, width, Modifier.weight(1f))
+            val smaller = textSize.smaller
+            val larger = textSize.larger
+            BookButton("A−", { smaller?.let(onTextSize) }, look = ButtonLook.Leather, enabled = smaller != null, description = "A− Smaller text")
+            BookButton("A+", { larger?.let(onTextSize) }, look = ButtonLook.Leather, enabled = larger != null, description = "A+ Larger text")
+            when (width) {
+                WidthClass.Phone -> BookButton(
+                    "Settings", onSettings, look = ButtonLook.Leather,
+                    description = "Settings: the volume, what is heard, and about the game",
+                )
+                WidthClass.Tablet, WidthClass.Desktop -> {
+                    BookButton("Sound", onSound, look = ButtonLook.Leather, description = "Sound: the volume and what is heard")
+                    BookButton("About", onAbout, look = ButtonLook.Leather)
                 }
             }
         }
-        HorizontalDivider(thickness = Sizes.ring, color = Palette.leatherGold)
     }
 }
+
+/**
+ * The bar's tooled leather, darker toward its foot, with a gilt hairline along its foot and, where the bar is tall
+ * enough not to cross what is on it ([stitched]), a line of stitches a little above it.
+ */
+@Composable
+private fun Modifier.leather(stitched: Boolean): Modifier {
+    val scheme = Palette
+    return drawBehind {
+        drawRect(Brush.verticalGradient(listOf(scheme.leather, scheme.leatherDeep)))
+        val line = Sizes.line.toPx()
+        if (stitched) {
+            val y = size.height - Sizes.tooling.toPx() - line
+            val stitches = PathEffect.dashPathEffect(floatArrayOf(Sizes.stitch.toPx(), Sizes.stitchGap.toPx()))
+            drawLine(scheme.stitch, Offset(0f, y), Offset(size.width, y), line, pathEffect = stitches)
+        }
+        drawRect(scheme.gold, Offset(0f, size.height - line), Size(size.width, line))
+    }
+}
+
+/** How far in from the window's sides the bar's content stands on a desktop: in line with the pages' outer edges. */
+private val BAR_INSET = Sizes.bookSide + Sizes.cover
 
 /**
  * The game's name and, after it, the [player]'s figures, which take only the room the name leaves at its full size and
@@ -113,8 +142,9 @@ private fun NameAndFigures(player: Sheet?, width: WidthClass, modifier: Modifier
 }
 
 /**
- * The figures [player]'s sheet keeps in view, read out together: after the hero's name on a desktop or a tablet, and on
- * a phone, where the bar is narrow, only the first figure's value, its label still read out.
+ * The figures [player]'s sheet keeps in view, read out together, in a pill sunk into the leather, after the hero's
+ * medallion on a desktop: after the hero's name on a desktop or a tablet, and on a phone, where the bar is narrow, only the first
+ * figure's value, its label still read out.
  */
 @Composable
 private fun PlayerFigures(player: Sheet, width: WidthClass) {
@@ -126,11 +156,15 @@ private fun PlayerFigures(player: Sheet, width: WidthClass) {
         WidthClass.Phone -> player.summary.take(1).map { it.value }
         WidthClass.Tablet, WidthClass.Desktop -> read
     }
-    Text(
-        shown.joinToString("  "),
-        Modifier.semantics { contentDescription = read.joinToString(", ") },
-        color = Palette.leatherInk,
-        style = MaterialTheme.typography.labelLarge,
-        maxLines = 1,
-    )
+    Row(
+        Modifier.semantics(mergeDescendants = true) { contentDescription = read.joinToString(", ") }
+            .background(Palette.leatherDeep, CircleShape)
+            .border(Sizes.line, Palette.leatherRing, CircleShape)
+            .padding(start = Sizes.near / 2, end = Sizes.margin, top = Sizes.near / 2, bottom = Sizes.near / 2),
+        horizontalArrangement = Arrangement.spacedBy(Sizes.apart),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (width == WidthClass.Desktop) Medallion(player.title, Sizes.smallMedallion)
+        Text(shown.joinToString("  "), color = Palette.leatherInk, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+    }
 }

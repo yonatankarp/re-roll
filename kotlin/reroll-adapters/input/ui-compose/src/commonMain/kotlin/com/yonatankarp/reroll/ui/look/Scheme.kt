@@ -3,108 +3,242 @@ package com.yonatankarp.reroll.ui.look
 import androidx.compose.ui.graphics.Color
 
 /**
- * The colours of a Player's Handbook page: parchment and ink, deep red headings, gold rules, and the leather of the bar
- * across the top, as the page is read by day ([Light]) or with the system's dark scheme ([Dark]). Every colour on
- * screen is one of these, read through [Palette].
+ * The colours of the book, by day ([Light]) or by candlelight ([Dark]): its paper and ink, the oxblood of its titles
+ * and seals, the gilt and brass of its ornament, the vellum of what the player picks, the leather of its cover and bar,
+ * and the table it lies on. Night changes the light alone: the leather and the materials keep their look, and the
+ * paintings are never tinted. Every colour on screen is one of these, read through [Palette].
  */
 class Scheme(
     /** The page. */
     val parchment: Color,
 
-    /** A lighter sheet laid on the page: a card, a drawer, a button. */
+    /** The page where the light falls on it, a little above its middle. */
+    val pageCentre: Color,
+
+    /** The darkest the page falls off to toward its corners; no text is ever written on darker. */
+    val pageDeep: Color,
+
+    /** The page curving down into the spine. */
+    val gutter: Color,
+
+    /** A sheet laid on the page: a folio, a letter. */
     val panel: Color,
+
+    /** The fresh top of a slip of vellum, fading to [panel] below: a choice, a card, a letter. */
+    val vellum: Color,
+
+    /** A slip of vellum pressed, a selected row. */
+    val band: Color,
 
     /** Text. */
     val ink: Color,
 
-    /** Text that matters less: a hint, a credit. */
+    /** Text that matters less: a hint, a credit, a disabled control's words. */
     val muted: Color,
 
-    /** The rules under headings and between the pages. */
-    val gold: Color,
+    /** Small capitals heading a group, and a secondary button's border. */
+    val label: Color,
 
-    /** The border of something to press or to read as a card. */
-    val edge: Color,
-
-    /** Headings, and the button to press when there is one to prefer. */
+    /** Titles, and the words of a secondary button. */
     val accent: Color,
 
-    /** The ring the preferred button wears while it has the keyboard's focus: it stands out on its red and the page alike; in the dark, where the button is a light gold, a dark band inside it. */
-    val brass: Color,
+    /** The fill of the one button to prefer and of a seal; by day the titles' oxblood, by candlelight a brighter red. */
+    val fill: Color,
 
-    /** Text on [accent]. */
+    /** [fill] while it is pressed. */
+    val fillPressed: Color,
+
+    /** The edge of a [fill]: by day the fill itself, by candlelight a gilt line, since the red alone is too dark against a panel. */
+    val fillEdge: Color,
+
+    /** Text and numerals on [fill]. */
     val accentInk: Color,
 
-    /** A [panel] while it is pressed: the parchment darkens. */
-    val pressed: Color,
+    /** A secondary button pressed: the oxblood washed over the page. */
+    val wash: Color,
 
-    /** An [accent] while it is pressed. */
-    val accentPressed: Color,
+    /** What went well: a save kept. */
+    val success: Color,
 
-    /** The bar across the top. */
+    /** The border of a control or a card a player reads. */
+    val edge: Color,
+
+    /** The cut edge of a slip of vellum: paper, not an outline. */
+    val cardEdge: Color,
+
+    /** The ring a control with the keyboard's focus wears on the page: ink by day, gilt by candlelight. */
+    val focus: Color,
+
+    /** The ring a control with the keyboard's focus wears on leather. */
+    val focusDark: Color,
+
+    /** The warm halo of a control with the keyboard's focus, beside its ring. */
+    val glow: Color,
+
+    /** Gold leaf: the rule along the bar's foot and ornament on leather. */
+    val gold: Color,
+
+    /** Ornament on the page: the divider, a medallion's rim; brass by day, gold by candlelight. */
+    val brass: Color,
+
+    /** The outer line of a brass rim. */
+    val brassDeep: Color,
+
+    /** Gilt where the light catches it, on a plate's moulding and the pages' edges. */
+    val giltLight: Color,
+
+    /** Gilt. */
+    val gilt: Color,
+
+    /** Gilt in shade. */
+    val giltDeep: Color,
+
+    /** A wax seal where the light catches it. */
+    val waxLight: Color,
+
+    /** A wax seal. */
+    val wax: Color,
+
+    /** A wax seal in shade. */
+    val waxDeep: Color,
+
+    /** The bar's leather at its top. */
     val leather: Color,
+
+    /** The bar's leather at its foot. */
+    val leatherDeep: Color,
+
+    /** A raised disc or pill on the leather: a button on the bar. */
+    val leatherRaised: Color,
+
+    /** The ring of a button on the leather. */
+    val leatherRing: Color,
 
     /** Text on [leather]. */
     val leatherInk: Color,
 
-    /** [leather] while a button on it is pressed. */
-    val leatherPressed: Color,
+    /** The stitches along the bar. */
+    val stitch: Color,
 
-    /** The rule along the bar's lower edge and the border of a button on it, gold on the leather in either scheme. */
-    val leatherGold: Color,
+    /** The book's cover at its top. */
+    val cover: Color,
 
-    /** The light falling on the page, from its upper left. */
-    val glow: Color,
+    /** The book's cover at its foot. */
+    val coverDeep: Color,
 
-    /** The age gathering in the page's lower right. */
-    val age: Color,
+    /** The dark of the line tooled into the cover. */
+    val tooling: Color,
 
-    /** A sheen in the middle of the page, a little above and right of its centre. */
-    val sheen: Color,
+    /** The light lower lip of the line tooled into the cover. */
+    val toolingLip: Color,
+
+    /** The table the book lies on, at the window's edges. */
+    val table: Color,
+
+    /** The table under the light. */
+    val tableLit: Color,
+
+    /**
+     * Soft shadow: what the player can pick lifts from the page on it. By day elevation 1's deepest layer; by night,
+     * on dark paper, elevation 2's middle one, the only shadow that still reads there.
+     */
+    val shade: Color,
 ) {
     companion object {
-        /** The page by day: parchment and ink. */
+        /** The book by day. */
         val Light = Scheme(
             parchment = Color(0xFFEEE5CE),
+            pageCentre = Color(0xFFF6EEDB),
+            pageDeep = Color(0xFFE4D4AE),
+            gutter = Color(0xFFCDB98E),
             panel = Color(0xFFFBF6E9),
+            vellum = Color(0xFFFDF9EE),
+            band = Color(0xFFE9DBB8),
             ink = Color(0xFF221B12),
             muted = Color(0xFF5E5240),
-            gold = Color(0xFFC9AD6A),
-            edge = Color(0xFF86693A),
+            label = Color(0xFF6B5019),
             accent = Color(0xFF58180D),
+            fill = Color(0xFF58180D),
+            fillPressed = Color(0xFF4A140B),
+            fillEdge = Color(0xFF58180D),
+            accentInk = Color(0xFFF3DCC5),
+            wash = Color(0x2458180D),
+            success = Color(0xFF2F6B22),
+            edge = Color(0xFF86693A),
+            cardEdge = Color(0xFFD9C59C),
+            focus = Color(0xFF221B12),
+            focusDark = Color(0xFFE3C77A),
+            glow = Color(0x66C9AD6A),
+            gold = Color(0xFFC9AD6A),
             brass = Color(0xFF9C7A2E),
-            accentInk = Color(0xFFFBF6E9),
-            pressed = Color(0xFFF2E2BF),
-            accentPressed = Color(0xFF3F1009),
+            brassDeep = Color(0xFF6E5528),
+            giltLight = Color(0xFFE2CB8C),
+            gilt = Color(0xFFB99550),
+            giltDeep = Color(0xFF7C5E28),
+            waxLight = Color(0xFF74261A),
+            wax = Color(0xFF58180D),
+            waxDeep = Color(0xFF3A0E07),
             leather = Color(0xFF2B1D14),
+            leatherDeep = Color(0xFF22170F),
+            leatherRaised = Color(0xFF3A2819),
+            leatherRing = Color(0xFF6B5230),
             leatherInk = Color(0xFFEEE5CE),
-            leatherPressed = Color(0xFF45301F),
-            leatherGold = Color(0xFFC9AD6A),
-            glow = Color(0xB3FFFAEB),
-            age = Color(0x38C9AD6A),
-            sheen = Color(0x40FFFFFF),
+            stitch = Color(0xFF9C7F55),
+            cover = Color(0xFF3E2919),
+            coverDeep = Color(0xFF25170D),
+            tooling = Color(0xFF160D07),
+            toolingLip = Color(0xFF5C432C),
+            table = Color(0xFF150F0A),
+            tableLit = Color(0xFF3A2818),
+            shade = Color(0x404A321A),
         )
 
-        /** The page in the dark: ink-dark paper, light ink, gold headings, the leather darker still. */
+        /** The book by candlelight: the same book, a warmer and dimmer light, the materials unchanged. */
         val Dark = Scheme(
-            parchment = Color(0xFF17130F),
-            panel = Color(0xFF241D16),
+            parchment = Color(0xFF1E1711),
+            pageCentre = Color(0xFF3A2A1D),
+            pageDeep = Color(0xFF17110C),
+            gutter = Color(0xFF110C08),
+            panel = Color(0xFF2A2119),
+            vellum = Color(0xFF30261D),
+            band = Color(0xFF3A2C20),
             ink = Color(0xFFEDE3CC),
-            muted = Color(0xFFB3A688),
-            gold = Color(0xFF5A4630),
-            edge = Color(0xFF9A7D4C),
-            accent = Color(0xFFE0B062),
-            brass = Color(0xFF17130F),
-            accentInk = Color(0xFF1A1408),
-            pressed = Color(0xFF3A2C1C),
-            accentPressed = Color(0xFFC8963F),
-            leather = Color(0xFF0F0C09),
-            leatherInk = Color(0xFFEDE3CC),
-            leatherPressed = Color(0xFF2A2017),
-            leatherGold = Color(0xFFC9AD6A),
-            glow = Color(0x14E0B062),
-            age = Color(0x1A922610),
-            sheen = Color(0x00FFFFFF),
+            muted = Color(0xFFBFAF8F),
+            label = Color(0xFFD4B46A),
+            accent = Color(0xFFE7B08F),
+            fill = Color(0xFFB8432A),
+            fillPressed = Color(0xFFA23A24),
+            fillEdge = Color(0xFFE3C77A),
+            accentInk = Color(0xFFF8EBD8),
+            wash = Color(0x2EE7B08F),
+            success = Color(0xFF6FB257),
+            edge = Color(0xFF9A7F52),
+            cardEdge = Color(0xFF4A3A2A),
+            focus = Color(0xFFE3C77A),
+            focusDark = Color(0xFFE3C77A),
+            glow = Color(0x40E3B86A),
+            gold = Color(0xFFC9AD6A),
+            brass = Color(0xFFC9AD6A),
+            brassDeep = Color(0xFF6E5528),
+            giltLight = Color(0xFFE2CB8C),
+            gilt = Color(0xFFB99550),
+            giltDeep = Color(0xFF7C5E28),
+            waxLight = Color(0xFFB8432A),
+            wax = Color(0xFFA23A24),
+            waxDeep = Color(0xFF7A2817),
+            leather = Color(0xFF2B1D14),
+            leatherDeep = Color(0xFF22170F),
+            leatherRaised = Color(0xFF3A2819),
+            leatherRing = Color(0xFF6B5230),
+            leatherInk = Color(0xFFEEE5CE),
+            stitch = Color(0xFF9C7F55),
+            cover = Color(0xFF3E2919),
+            coverDeep = Color(0xFF25170D),
+            tooling = Color(0xFF160D07),
+            toolingLip = Color(0xFF5C432C),
+            table = Color(0xFF0E0A07),
+            tableLit = Color(0xFF2E1C0E),
+            shade = Color(0x59000000),
         )
     }
 }
