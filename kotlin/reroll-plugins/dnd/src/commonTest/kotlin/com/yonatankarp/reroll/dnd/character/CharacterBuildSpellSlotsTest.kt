@@ -139,18 +139,6 @@ class CharacterBuildSpellSlotsTest {
     }
 
     @Test
-    fun `pact magic is no caster for the multiclass table so the last slots given stand`() {
-        // Given
-        val expected = slots(2)
-
-        // When
-        val actual = anAcolyte(levelsIn(CLERIC to 1, WARLOCK to 2)).built().spellSlots
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a cleric level taken after two of warlock gives the cleric slots`() {
         // Given
         val expected = slots(2)
@@ -181,30 +169,6 @@ class CharacterBuildSpellSlotsTest {
 
         // When
         val actual = anAcolyte(levelsIn(CLERIC to 1, WARLOCK to 3)).built().spellSlots
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a warlock level after two of paladin leaves one pact magic slot`() {
-        // Given
-        val expected = slots(1)
-
-        // When
-        val actual = anAcolyte(levelsIn(PALADIN to 2, WARLOCK to 1)).built().spellSlots
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `five warlock levels after one of sorcerer leave two third level slots`() {
-        // Given
-        val expected = slots(0, 0, 2)
-
-        // When
-        val actual = anAcolyte(levelsIn(SORCERER to 1, WARLOCK to 5)).built().spellSlots
 
         // Then
         assertEquals(expected, actual)

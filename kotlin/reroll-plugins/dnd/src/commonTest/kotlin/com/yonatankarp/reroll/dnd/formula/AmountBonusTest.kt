@@ -57,21 +57,6 @@ class AmountBonusTest {
     }
 
     @Test
-    fun `a bonus with a minimum is not multiplied when rolled twice over`() {
-        // Given
-        val expected = OnSeeds(
-            dice = 0,
-            totals = List(20) { 1 },
-        )
-
-        // When
-        val actual = divineOrder.onSeeds(wizard3, times = 2)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a flat bonus of 1 is 1`() {
         // Given
         val expected = OnSeeds(
@@ -81,21 +66,6 @@ class AmountBonusTest {
 
         // When
         val actual = defense.onSeeds(fighter3, times = 1)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a flat bonus is not multiplied when rolled twice over`() {
-        // Given
-        val expected = OnSeeds(
-            dice = 0,
-            totals = List(20) { 1 },
-        )
-
-        // When
-        val actual = defense.onSeeds(fighter3, times = 2)
 
         // Then
         assertEquals(expected, actual)

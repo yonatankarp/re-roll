@@ -256,10 +256,10 @@ the page rather than blurred across it (U2b's fix round). The caption is the sce
 ending the right page's heading already names it, so the left page has none. The owner judged from the comparison
 shots in U2's scratch folder (`u2-shots/decision7/`: the crop and the whole painting on the road and in the fight).
 
-*R1's fix round (2026-12-11), waiting on the owner's word:* the fallback no longer shows the painting whole. Past
+*R1's fix round (2026-12-11), approved by the owner on 2026-12-11 (relayed by the coordinator):* the fallback no longer shows the painting whole. Past
 1.5 times it is cut to as much of the page as it fills within that limit (`sharpRoom`), as option A's ART-DIRECTION §3
 has it, so the left page does not end in bare paper; the sharpness rule stands. `ui-slices.md`, R1's fix round, has
-the numbers and the owner's question.
+the numbers.
 
 - **What it means for the shipped paintings.** Most are 1200 by 672; the desktop's left page at 1280 by 800 is about
   507 by 700dp, so the height decides: enlarged 1.04 times at one pixel to a dp (cropped), 1.56 at one and a half
@@ -651,3 +651,26 @@ app is made or shipped, and no phone is needed.
 
 **Recommended: A.** It is cheap insurance against the likeliest slips and leaves the engine alone. B's iOS check
 becomes the mobile port's first step.
+
+## Calls made building R2, approved by the owner
+
+R2 (`ui-slices.md`, "R2 in detail") drew the setup, the saved games and the update in option A's look. Where a mock
+or ART-DIRECTION left a choice, it took these; the owner approved them all on 2026-12-11 (relayed by the coordinator),
+the parts left out to stay out until the engine gives what they show.
+
+- **A save is selected, then loaded.** The mock's left page shows one save at a time with Load and Delete, so a press
+  on a row selects it and Return or Load this game loads it, where U3 loaded on the press. Number keys select.
+- **Install is the letter's preferred answer** and holds the keyboard as it opens, as `a-update` draws it. U6 made Not
+  now the prominent one; Esc and a press beside the letter still mean not now.
+- **A number key picks only what is shown.** On a desktop's shelf a card's key picks it only while its page is open;
+  the seals still count across the pages, so each card keeps its number.
+- **New colours.** `danger`, the selected oxblood's stops and `foil` came in with R2 from ART-DIRECTION §2.1, since R1
+  had none for §5.1 and §5.3; every pair is in `ContrastTest`.
+- **Left out for want of the seam**: the setup's switch rows and its option descriptions, "on Normal" and the hero's
+  level on a save's row, See what's new, and Make your hero (Begin the adventure stays).
+- **A seal's wax is decoration.** By night the wax on a vellum tile is under 3 to 1 against it; the number on the wax
+  is what tells the key and is checked at AA, so the disc is not held to WCAG 1.4.11.
+- **A seal is read after the card's words.** A tile, a card or a save's row is read as what it says and then its
+  key's number ("Slow, 1"), so the words come first and the number is there for who wants it.
+- **The old `Confirmation` stays for Play's two questions** (leaving and starting again). R2 drew `Letter` for the
+  saves and the update; Play's questions are R3's, and moving them now would change pictures R2 does not own.

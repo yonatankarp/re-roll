@@ -95,6 +95,9 @@ const val CONTINUE = "Continue"
 /** The title of the saved games. */
 const val LOAD_A_GAME = "Load a game"
 
+/** The saved games' button that loads the save selected. */
+const val LOAD_THIS_GAME = "Load this game"
+
 /** The saves' question's answer that throws a save away, and each save's button that asks it. */
 const val DELETE = "Delete"
 

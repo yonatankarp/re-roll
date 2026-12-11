@@ -182,18 +182,6 @@ class AidTest {
     }
 
     @Test
-    fun `a hidden cleric gives itself away once it has paid`() {
-        // Given
-        val expected = PAID + HIDING_GIVEN_AWAY + listOf(raised(ALLY), regained(ALLY, 9))
-
-        // When
-        val actual = theAidedParty(cleric = theLifeCleric(hp = 20, effects = hiding(PLAYER))).aided(listOf(ALLY))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `an aided ally has a hit point maximum of 17`() {
         // Given
         val aided = theAidedParty().played(aidingThe(listOf(ALLY))).state

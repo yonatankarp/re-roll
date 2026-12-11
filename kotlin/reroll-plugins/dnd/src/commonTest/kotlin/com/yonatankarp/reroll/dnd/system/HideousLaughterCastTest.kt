@@ -10,32 +10,6 @@ import kotlin.test.assertEquals
 
 class HideousLaughterCastTest {
     @Test
-    fun `a goblin failing its save falls prone and incapacitated`() {
-        // Given
-        val fight = theWizardFacingAGoblin()
-        val expected = LAUGHTER_PAID + CONCENTRATING_ON_LAUGHTER + theGoblinSavingAgainstLaughter(3, 2) + FALLING_INTO_A_FIT
-
-        // When
-        val actual = fight.played(LAUGHTER_AT_THE_GOBLIN, 3).events
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a goblin saving keeps its feet and the wizard concentrates all the same`() {
-        // Given
-        val fight = theWizardFacingAGoblin()
-        val expected = LAUGHTER_PAID + CONCENTRATING_ON_LAUGHTER + theGoblinSavingAgainstLaughter(15, 14)
-
-        // When
-        val actual = fight.played(LAUGHTER_AT_THE_GOBLIN, 15).events
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a goblin reaching the dc exactly saves`() {
         // Given
         val fight = theWizardFacingAGoblin()

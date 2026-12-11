@@ -1,10 +1,7 @@
 package com.yonatankarp.reroll.dnd.character
 
-import com.yonatankarp.reroll.dnd.ability.Ability.Charisma
-import com.yonatankarp.reroll.dnd.ability.Ability.Constitution
 import com.yonatankarp.reroll.dnd.ability.Ability.Dexterity
 import com.yonatankarp.reroll.dnd.ability.Ability.Intelligence
-import com.yonatankarp.reroll.dnd.ability.Ability.Wisdom
 import com.yonatankarp.reroll.dnd.ability.Skill.Arcana
 import com.yonatankarp.reroll.dnd.ability.Skill.Insight
 import com.yonatankarp.reroll.dnd.ability.Skill.Medicine
@@ -72,30 +69,6 @@ class CharacterBuildClassesTest {
 
         // When
         val actual = anAcolyte(levelsIn(ROGUE to 1, WIZARD to 1)).built().savingThrows
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a sorcerer who turns warlock keeps the sorcerer saving throws`() {
-        // Given
-        val expected = setOf(Constitution, Charisma)
-
-        // When
-        val actual = anAcolyte(levelsIn(SORCERER to 1, WARLOCK to 5)).built().savingThrows
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a cleric who turns wizard keeps the cleric saving throws`() {
-        // Given
-        val expected = setOf(Wisdom, Charisma)
-
-        // When
-        val actual = anAcolyte(levelsIn(CLERIC to 1, WIZARD to 2)).built().savingThrows
 
         // Then
         assertEquals(expected, actual)

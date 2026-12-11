@@ -22,6 +22,27 @@ enum class Glyph(
     /** A check: something done, such as the game saved. */
     Check(24f, 24f, 1.75f, listOf("M5 12.5l4.5 4.5L19 7.5"), emptyList()),
 
+    /** A bin: what deletes a save. */
+    Trash(24f, 24f, 1.75f, listOf("M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.25 10.5v6.5M13.75 10.5v6.5"), emptyList()),
+
+    /** A chevron pointing back: the way back. */
+    Back(24f, 24f, 1.75f, listOf("M14.5 5.5 8 12l6.5 6.5"), emptyList()),
+
+    /** The minus key, struck into the eleventh seal. */
+    Minus(24f, 24f, 1.75f, listOf("M5 12h14"), emptyList()),
+
+    /** The equals key, struck into the twelfth seal. */
+    Equals(24f, 24f, 1.75f, listOf("M5 9h14M5 15h14"), emptyList()),
+
+    /** The arrow keys, on the keycaps that tell how to move between tiles or rows. */
+    ArrowLeft(24f, 24f, 1.75f, listOf("M19 12H5M10.5 6.5 5 12l5.5 5.5"), emptyList()),
+    ArrowRight(24f, 24f, 1.75f, listOf("M5 12h14M13.5 6.5 19 12l-5.5 5.5"), emptyList()),
+    ArrowUp(24f, 24f, 1.75f, listOf("M12 19V5M6.5 10.5 12 5l5.5 5.5"), emptyList()),
+    ArrowDown(24f, 24f, 1.75f, listOf("M12 5v14M6.5 13.5 12 19l5.5-5.5"), emptyList()),
+
+    /** The Return key, on the keycap that tells what it does. */
+    Return(24f, 24f, 1.75f, listOf("M19.5 5v6.5a2 2 0 0 1-2 2H5M9.5 9 5 13.5 9.5 18"), emptyList()),
+
     /** The fleuron at the middle of a divider: a heart on a stem between two scrolls. */
     Fleuron(
         48f, 24f, 1.25f,

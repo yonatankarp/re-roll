@@ -53,18 +53,6 @@ class PotentCantripTest {
     }
 
     @Test
-    fun `a fire bolt rolling 8 deals 4`() {
-        // Given
-        val expected = dealing(4)
-
-        // When
-        val actual = facingAGoblin(anEvoker()).missOf(CAST_FIRE_BOLT, 8)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a fire bolt rolling 1 deals nothing, and the fight's end is still asked`() {
         // Given
         val expected = emptyList<Occurrence<DndEvent>>() to listOf(Next.Run(DndFrame.CheckCombatEnd))

@@ -1,4 +1,4 @@
-package com.yonatankarp.reroll.ui.table
+package com.yonatankarp.reroll.ui.frame
 
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.input.key.Key
@@ -47,12 +47,61 @@ class NumberKeysTest {
     }
 
     @Test
-    fun `zero picks nothing`() {
+    fun `zero picks the tenth as it follows nine`() {
+        // Given
+        val expected = 10
+
+        // When
+        val actual = numbers.picked(pressed(Key.Zero, '0'))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `zero typed on the number pad picks the tenth`() {
+        // Given
+        val expected = 10
+
+        // When
+        val actual = numbers.picked(pressed(Key.NumPad0, '0'))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the minus key picks the eleventh and the equals key the twelfth`() {
+        // Given
+        val expected = listOf(11, 12)
+
+        // When
+        val actual = listOf(numbers.picked(pressed(Key.Minus, '-')), numbers.picked(pressed(Key.Equals, '=')))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // AZERTY's 6 types a hyphen and its minus key a closing bracket, unshifted.
+    @Test
+    fun `a hyphen typed by the sixth key of the row picks the sixth`() {
+        // Given
+        val expected = listOf(6, 11)
+
+        // When
+        val actual = listOf(numbers.picked(pressed(Key.Six, '-')), numbers.picked(pressed(Key.Minus, ')')))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a key beside the number row picks nothing`() {
         // Given
         val expected = null
 
         // When
-        val actual = numbers.picked(pressed(Key.Zero, '0'))
+        val actual = numbers.picked(pressed(Key.Backspace, '\b'))
 
         // Then
         assertEquals(expected, actual)

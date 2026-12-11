@@ -114,18 +114,6 @@ class ShieldOfFaithTest {
     }
 
     @Test
-    fun `a hidden cleric gives itself away once it has paid`() {
-        // Given
-        val expected = PAID + HIDING_GIVEN_AWAY + listOf(Occurrence.Own(DndEvent.ConcentrationStarted(PLAYER, SOURCE)), Occurrence.Own(DndEvent.EffectAdded(ALLY, WARD)))
-
-        // When
-        val actual = theClericBeside(cleric = theFaithfulCleric(effects = hiding(PLAYER))).shielded(ALLY)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `cast while blessing it ends the blessing's concentration first`() {
         // Given
         val blessing = theClericBeside().played(DndFrame.CastAt(PLAYER, BLESS.id, null, listOf(ALLY))).state

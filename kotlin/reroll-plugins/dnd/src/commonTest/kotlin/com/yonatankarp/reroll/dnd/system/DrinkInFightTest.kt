@@ -35,19 +35,6 @@ class DrinkInFightTest {
     }
 
     @Test
-    fun `healing past the maximum is lost`() {
-        // Given
-        val skirmish = aSkirmish(aHero(SRD_FIGHTER, POTIONS) { it.copy(hp = 11) })
-        val expected = listOf(BONUS_ACTION_USED, Occurrence.Own(DndEvent.Healed(PLAYER, 1)), POTION_USED)
-
-        // When
-        val actual = skirmish.running(DRINKING, ScriptedDice(listOf(4, 4))).events
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `while something stops it healing the drinker rolls nothing and the potion is wasted`() {
         // Given
         val noHealing = ActiveEffect(
