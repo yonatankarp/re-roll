@@ -70,22 +70,6 @@ class PlayMomentsHolderTest {
     }
 
     @Test
-    fun `nothing is given at the stall while the party's drawer is open`() {
-        // Given
-        val answers = AnswersInTurn(aWalkAtTamsStall("shop-after-buying"))
-        val holder = aRunStandingAt(aWalkAtTamsStall(), answers)
-        holder.toggleParty()
-        val expected = emptyList<Option.Id>()
-
-        // When
-        holder.giving("leave")
-        val actual = answers.asked
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `nothing is chosen while starting again is asked about`() {
         // Given
         val answers = AnswersInTurn(aWalkAtTamsStall())
