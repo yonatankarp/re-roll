@@ -99,10 +99,10 @@ class FileSaveStoreTest {
     @Test
     fun `a save named as windows names a device is kept in a file named otherwise`() {
         // Given
-        val names = listOf("con", "prn", "aux", "nul", "com1", "lpt9", "com", "nul-1", "conx")
+        val names = listOf("con", "prn", "aux", "nul", "com0", "com1", "lpt0", "lpt9", "com", "nul-1", "conx")
         val expected = listOf(
-            "%63on.json", "%70rn.json", "%61ux.json", "%6eul.json", "%63om1.json", "%6cpt9.json", "com.json", "nul-1.json",
-            "conx.json",
+            "%63on.json", "%70rn.json", "%61ux.json", "%6eul.json", "%63om0.json", "%63om1.json", "%6cpt0.json",
+            "%6cpt9.json", "com.json", "nul-1.json", "conx.json",
         )
 
         // When

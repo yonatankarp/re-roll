@@ -110,7 +110,7 @@ class AutosavedRunsTest {
     }
 
     @Test
-    fun `an earlier save taken up and answered keeps the autosave further on under the runs next name`() {
+    fun `an earlier save taken up and answered keeps the autosave further on as the runs earlier one`() {
         // Given
         val earlier = started().answered()
         SaveRunService(store)(earlier, "camp")
@@ -118,7 +118,7 @@ class AutosavedRunsTest {
 
         // When
         loaded("camp").answered()
-        val actual = loaded("bot-0-2-autosave").saved()
+        val actual = loaded("bot-0-earlier-autosave").saved()
 
         // Then
         assertEquals(expected, actual)

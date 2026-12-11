@@ -11832,7 +11832,19 @@ save could be lost; T6, the content source opened from two threads; T9, the harn
   to the `EVERY_*` lists after what slices added before. `every-dnd-kind.json` was written anew from `EVERY_KIND`: 846
   lines added, none changed or removed. `EveryNameSavedTest` fails while a value of a listed set is not named in the
   golden. A renamed constant no longer reads the golden; a value added is in `EVERY_KIND` at once and fails the
-  golden's equality until it is written there. The first golden save is untouched.
+  golden's equality until it is written there. The first golden save is untouched. Limit: a name is looked for
+  anywhere in the golden, not under its own set's fields, so a value whose name another set shares (`Prone`, `Action`,
+  `BonusAction`) passes while the other set's value is written.
+- **The closed sets inside a saved value.** `kindsHeldBy` walks `EVERY_KIND` through every field and every list, set
+  and map, stopping at the platform's own values and at the rulebook's content (a class with an `Id` of its own,
+  which the save writes by that id), and `sealedTypesHeldBy` gathers every sealed type a field of the kinds met is
+  declared as or holds in a list, set or map. The test asks every kind of each to be among the kinds met, so a kind
+  added to `ActiveEffect.What`, `Modifier`, `TurnChoice`, `RollReported.Against`, `Against.Check.Made`, `OriginPick`
+  or any other closed set a save holds fails until it has a sample; a second test pins that those six are walked
+  into. It found one gap: `OriginPick.OriginFeat`, listed in `EVERY_ORIGIN_PICK` but never saved in the golden.
+  `EVERY_FRAME` now ends with a `ChooseOriginPicks` holding every origin pick, and `every-dnd-kind.json` gained 117
+  lines, none changed or removed. Left out, as no save writes them: `Passive` and `Formula.Term`, the rulebook's
+  content a hero's build and features hold, read again by id; and `Input`, which save-json's test covers.
 - Not covered: the d6 fixture's kinds (`EveryD6Kind`), a test-only rule system.
 
 ### T5: ways a save could be lost
@@ -11861,15 +11873,27 @@ Each was checked against the old game (`engine/shell/session.ts` and `engine/run
    seed's, so taking up an earlier save of a run and answering once wrote over the run's autosave, which might stand
    further on. Kotlin did the same. Now `LoadRunService`, once a save other than the run's own autosave is loaded,
    looks at that autosave: when it is listed with a card and its text is not the save's (the JSON format writes one
-   run as one text, so a save made where the autosave stands moves nothing), it is written with its card under the
-   run's first free name `<seed>-<n>-autosave` from 2, and only once that is kept is the run's own thrown away, so a
-   save that cannot be moved stays where it was. Taking up the run's own autosave moves nothing. `AutosavedRunsTest`
-   checks both with real files and JSON: a save made where the autosave stands moves nothing, and an earlier one
-   taken up and answered leaves the progress further on in `bot-0-2-autosave`. Loading reads the
-   autosave only when it is listed, so loading a save with none still reads the store once. The moved autosave counts
-   among the five kept, newest by its card's time. Limits: an autosave with no card is not moved (a shortcut in the
-   code); a seed written `<seed>-<n>` would share a name with a moved autosave, which the game's seeds, eight
-   hexadecimal digits, never are. **Departure (rule 7):** the old game wrote over the autosave.
+   run as one text, so a save made where the autosave stands copies nothing), it is copied with its card to the run's
+   earlier autosave, `<seed>-earlier-autosave`, unless that already holds the same text. A run has one earlier
+   autosave at most: taking up a save again writes the newest autosave a load would have written over in its place.
+   Taking up the run's own autosave copies nothing, and neither does taking up its earlier one, which would otherwise
+   write over itself. The run's own autosave is never thrown away on a load, so a copy that is not kept, or is kept
+   without its card (`FileSaveStore.write` says `Kept` when only the card could not be written), loses nothing then;
+   the next autosave writes over the run's own as it always did. `AutosaveService` prunes runs, not files: a run's
+   autosave and its earlier one stay or go together, ranked by the newer card's time, and the autosaves of the five
+   runs kept newest stay, so taking up one save again and again never puts out another run's autosave
+   (`RetryFromASaveTest`: four other runs autosaved, then a fight retried four times from one save, and all four
+   stay). At most ten autosave files are kept, two for each of five runs. Loading reads the autosave only when it is
+   listed, and the earlier one only when it is listed too, so loading a save with neither still reads the store once.
+   `AutosavedRunsTest` checks the copy with real files and JSON: a save made where the autosave stands copies
+   nothing, and an earlier one taken up and answered leaves the progress further on in `bot-0-earlier-autosave`.
+   What the player can still lose: a second retry from an earlier save writes over the earlier autosave the first
+   retry kept, so of the ways played on past a save only the newest one written over and the run's own autosave stay;
+   an autosave with no card, or one that cannot be read, is not copied and is written over (a shortcut in the code);
+   a copy that cannot be written leaves only the run's own autosave, which the next answer writes over; and a seed
+   ending in `-earlier` shares its own autosave's name with the earlier autosave of the seed before it (a shortcut in
+   the code; the game's seeds, eight hexadecimal digits, never do). **Departures (rule 7):** the old game wrote over
+   the autosave, and kept five autosave files where Kotlin keeps the autosaves of five runs.
 
 ### T6: the content source from two threads
 
@@ -11888,16 +11912,18 @@ A third word is still passed over, as the old bot did.
 
 ### Tests and the mutation pass
 
-- `dnd-files`: `EveryKindSampledTest` (4), `EveryNameSavedTest` (1), and every `EVERY_*` test with the new samples;
-  `save-json`: `EveryKindSampledTest` (4), `FileSaveStoreTest` (+2, the device names' files and their reading and
-  listing); `content-yaml`: `OpenTablesTest` (+1, two threads meeting at `WaitingTables`); `usecase`: `SaveRunTest`
-  (+2), `AutosaveTest` (+2), `LoadRunAutosaveTest` (8, with `CrampedChest`, a disk with no room for a new save);
-  `headless`: `AutosavedRunsTest` (+2, the move on real files);
+- `dnd-files`: `EveryKindSampledTest` (6), `EveryNameSavedTest` (1), and every `EVERY_*` test with the new samples;
+  `save-json`: `EveryKindSampledTest` (4), `FileSaveStoreTest` (+2, the device names' files, `com0` and `lpt0`
+  among them, and their reading and listing); `content-yaml`: `OpenTablesTest` (+1, two threads meeting at `WaitingTables`); `usecase`: `SaveRunTest`
+  (+2), `AutosaveTest` (+4), `LoadRunAutosaveTest` (10, with `CrampedChest`, a disk with no room for a new save),
+  `RetryFromASaveTest` (1); `headless`: `AutosavedRunsTest` (+2, the copy on real files);
   `bot`: `CommandLineArgumentsTest` (+1; the test that pinned playing nothing now expects the refusal).
 - Mutants, each killed: a sample left out of `EVERY_EVENT`; a name in the golden changed (`Stunned`) and a set's
   values left out of `EveryName.kt`; the generic save-json test run before `actorDowned` and `levelGained` were added
   (it failed); `open` without `@Synchronized` (killed three runs in three); the bot's check for a named adventure
   weakened, and its `return 2` dropped; the device stem left as it is, and `lpt` left out of the pattern; pruning by
-  name for a carded save; `SaveRun` keeping any name; the text comparison, the check that the move was kept, the
-  first free name, the card's kind and the whole move each taken out of `LoadRunService` (the text comparison and
-  the whole move killed by `AutosavedRunsTest` too).
+  name for a carded save; `SaveRun` keeping any name; in `LoadRunService`, the comparison with the save's text, the
+  check that the earlier autosave holds the same text, the guard against copying over the earlier autosave taken up,
+  and the card's kind; in `AutosaveService`, autosaves grouped by name instead of by run, the run's own left among
+  those ranked, and a run ranked by its older autosave; `com[0-9]` and `lpt[0-9]` narrowed to `[1-9]`; the walk into
+  fields, and into a list's kinds, taken out of `kindsHeldBy`; and `OriginFeat` left out of the samples.

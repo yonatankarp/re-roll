@@ -16,7 +16,8 @@ import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.minutes
 
 // The house from bot-3, saved by the player in the hallway and autosaved past the cellar door a minute later, then
-// taken up again: the autosave further on is kept, so playing on from the hallway never writes over it.
+// taken up again: the autosave further on is kept as the run's earlier one, so playing on from the hallway never
+// writes over it.
 class LoadRunAutosaveTest {
     private val keeping = Keeping()
     private val inTheHallway = keeping.aRunOf(HAUNTED_HOUSE, "bot-3")
@@ -25,6 +26,7 @@ class LoadRunAutosaveTest {
     private val loadRun = LoadRunService(keeping.shelf, keeping.chest)
     private val theAutosave = SaveName(HAUNTED_HOUSE, "bot-3-autosave")
     private val theHallway = SaveName(HAUNTED_HOUSE, "hallway")
+    private val theEarlierAutosave = SaveName(HAUNTED_HOUSE, "bot-3-earlier-autosave")
 
     init {
         SaveRunService(keeping.chest, StoppedClock(NOON))(inTheHallway, "hallway")
@@ -41,26 +43,26 @@ class LoadRunAutosaveTest {
     private fun keptUnder(name: SaveName) = textUnder(name)?.let { keeping.saveOf(it) to keeping.chest.cardOf(name) }
 
     @Test
-    fun `taking up an earlier save keeps the runs autosave under the next name with its card`() {
+    fun `taking up an earlier save keeps the runs autosave as its earlier one with its card`() {
         // Given
         val expected = keptUnder(theAutosave)
 
         // When
         loadRun(theHallway)
-        val actual = keptUnder(SaveName(HAUNTED_HOUSE, "bot-3-2-autosave"))
+        val actual = keptUnder(theEarlierAutosave)
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `taking up an earlier save leaves no autosave of the run under its own name`() {
+    fun `taking up an earlier save leaves the runs own autosave where it is`() {
         // Given
-        val expected = setOf(theHallway, SaveName(HAUNTED_HOUSE, "bot-3-2-autosave"))
+        val expected = keptUnder(theAutosave)
 
         // When
         loadRun(theHallway)
-        val actual = keeping.chest.names
+        val actual = keptUnder(theAutosave)
 
         // Then
         assertEquals(expected, actual)
@@ -73,28 +75,58 @@ class LoadRunAutosaveTest {
 
         // When
         autosave(loadRun(theHallway).session.answering("1"))
-        val actual = keptUnder(SaveName(HAUNTED_HOUSE, "bot-3-2-autosave"))?.first
+        val actual = keptUnder(theEarlierAutosave)?.first
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `the autosave is kept under the first name of its run no save is kept under`() {
+    fun `taking up a save again and again keeps only the newest autosave a load would write over`() {
         // Given
-        keeping.keep(SaveName(HAUNTED_HOUSE, "bot-3-2-autosave"), keeping.saveOf(inTheHallway))
-        val expected = keptUnder(theAutosave)
+        val upstairs = loadRun(theHallway).session.answering("1")
+        autosave(upstairs)
+        val expected = setOf(theHallway, theAutosave, theEarlierAutosave) to keeping.saveOf(upstairs)
+
+        // When
+        autosave(loadRun(theHallway).session.answering("0"))
+        val actual = keeping.chest.names to keptUnder(theEarlierAutosave)?.first
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an autosave already kept as the earlier one is not written again`() {
+        // Given
+        loadRun(theHallway)
+        val expected = keeping.chest.written
 
         // When
         loadRun(theHallway)
-        val actual = keptUnder(SaveName(HAUNTED_HOUSE, "bot-3-3-autosave"))
+        val actual = keeping.chest.written
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `taking up the runs own autosave keeps it where it is`() {
+    fun `taking up the earlier autosave and leaving loses nothing`() {
+        // Given
+        val upstairs = loadRun(theHallway).session.answering("1")
+        autosave(upstairs)
+        val expected = keeping.saveOf(pastTheDoor) to keeping.saveOf(upstairs)
+
+        // When
+        loadRun(theEarlierAutosave)
+        val actual = keptUnder(theEarlierAutosave)?.first to keptUnder(theAutosave)?.first
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `taking up the runs own autosave keeps nothing more`() {
         // Given
         val expected = setOf(theHallway, theAutosave)
 
@@ -107,7 +139,7 @@ class LoadRunAutosaveTest {
     }
 
     @Test
-    fun `taking up a save written as the autosave is keeps the autosave where it is`() {
+    fun `taking up a save written as the autosave is keeps nothing more`() {
         // Given
         keeping.chest.write(SaveName(HAUNTED_HOUSE, "cellar"), requireNotNull(textUnder(theAutosave)), aPlayersCard())
         val expected = setOf(theHallway, theAutosave, SaveName(HAUNTED_HOUSE, "cellar"))
@@ -121,26 +153,26 @@ class LoadRunAutosaveTest {
     }
 
     @Test
-    fun `an autosave there is no room to keep under another name stays where it is`() {
+    fun `an autosave there is no room to keep again stays where it is`() {
         // Given
-        val expected = keptUnder(theAutosave)
+        val expected = setOf(theHallway, theAutosave) to keptUnder(theAutosave)
 
         // When
         LoadRunService(keeping.shelf, CrampedChest(keeping.chest))(theHallway)
-        val actual = keptUnder(theAutosave)
+        val actual = keeping.chest.names to keptUnder(theAutosave)
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `an autosave kept under another name still says the game kept it`() {
+    fun `an earlier autosave still says the game kept it`() {
         // Given
         val expected = SaveCard.Kind.Autosave
 
         // When
         loadRun(theHallway)
-        val actual = keeping.chest.cardOf(SaveName(HAUNTED_HOUSE, "bot-3-2-autosave"))?.kind
+        val actual = keeping.chest.cardOf(theEarlierAutosave)?.kind
 
         // Then
         assertEquals(expected, actual)

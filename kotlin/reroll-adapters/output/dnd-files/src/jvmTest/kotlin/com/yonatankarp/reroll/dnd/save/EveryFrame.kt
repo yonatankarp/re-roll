@@ -124,11 +124,14 @@ val EVERY_FRAME_AS_FIRST_SAVED: List<DndFrame> = listOf(
 /** The hero being made, named "Ash" by the player, as the rules then ask about it. */
 val A_HERO_NAMED: MakeHero = asked(DndFrame.ChangeSheet(A_HERO_BEING_MADE.sheet, SheetChange.Name("Ash")))
 
-/** Every step the rules run, then those added since, and every alternative one holds, every edge among them. */
+/**
+ * Every step the rules run, then those added since, and every alternative one holds, every edge among them, and every
+ * kind of origin pick.
+ */
 val EVERY_FRAME: List<DndFrame> =
     EVERY_FRAME_AS_FIRST_SAVED + listOf(
         DndFrame.SwapInitiative(PLAYER, THE_ROGUE), DndFrame.KeepPlace,
         DndFrame.Attune(srdItem("ring-of-protection"), DndFrame.GearAtRest(1)),
         DndFrame.Unattune(srdItem("ring-of-protection"), DndFrame.GearAtRest(2)),
         DndFrame.ChangeSheet(A_HERO_NAMED.sheet, SheetChange.Name("Bram the Bold")),
-    ) + EVERY_FRAME_OF_EVERY_NAME
+    ) + EVERY_FRAME_OF_EVERY_NAME + DndFrame.ChangeSheet(A_HERO_BEING_MADE.sheet, SheetChange.ChooseOriginPicks("origin", EVERY_ORIGIN_PICK))

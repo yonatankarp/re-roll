@@ -1,9 +1,16 @@
 package com.yonatankarp.reroll.dnd.save
 
+import com.yonatankarp.reroll.dnd.character.OriginPick
+import com.yonatankarp.reroll.dnd.feature.Passive
+import com.yonatankarp.reroll.dnd.formula.Formula
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.dnd.system.DndEffect
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
+import com.yonatankarp.reroll.dnd.system.TurnChoice
+import com.yonatankarp.reroll.run.turn.Input
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -56,5 +63,45 @@ class EveryKindSampledTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `every kind of every closed set a saved value holds is among the values saved`() {
+        // Given
+        val held = kindsHeldBy(EVERY_KIND)
+        val expected = emptyMap<String, Set<String>>()
+
+        // When
+        val actual = (sealedTypesHeldBy(held) - NEVER_WRITTEN)
+            .associate { type -> type.name to (kindsOf(type) - held).map { it.name }.toSet() }
+            .filterValues { it.isNotEmpty() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the closed sets inside what a save holds are walked into`() {
+        // Given
+        val expected = setOf(
+            ActiveEffect.What::class.java, Modifier::class.java, TurnChoice::class.java,
+            DndEvent.RollReported.Against::class.java, DndEvent.RollReported.Against.Check.Made::class.java,
+            OriginPick::class.java,
+        )
+
+        // When
+        val actual = sealedTypesHeldBy(kindsHeldBy(EVERY_KIND)).intersect(expected)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    private companion object {
+        /**
+         * The closed sets a saved value holds that the save never writes: what a hero's features grant and the
+         * formulas of the rulebook, read with the rulebook's content by id; and the run's own inputs, which save-json's
+         * test of every kind covers.
+         */
+        val NEVER_WRITTEN = setOf(Passive::class.java, Formula.Term::class.java, Input::class.java)
     }
 }

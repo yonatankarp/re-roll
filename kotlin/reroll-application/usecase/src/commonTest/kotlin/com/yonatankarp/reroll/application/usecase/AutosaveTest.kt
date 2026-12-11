@@ -144,6 +144,38 @@ class AutosaveTest {
     }
 
     @Test
+    fun `a runs earlier autosave stays as long as the run kept newest does`() {
+        // Given
+        keeping.chest.write(SaveName(HAUNTED_HOUSE, "bot-3-earlier-autosave"), keeping.saves.write(keeping.saveOf(inTheHallway)), anAutosaveCard)
+        (1..4).forEach { minute -> AutosaveService(keeping.chest, StoppedClock(NOON + minute.minutes))(keeping.aRunOf(HAUNTED_HOUSE, "run-$minute")) }
+        AutosaveService(keeping.chest, StoppedClock(NOON + 5.minutes))(inTheHallway)
+        val expected = setOf("bot-3-autosave", "bot-3-earlier-autosave", "run-2-autosave", "run-3-autosave", "run-4-autosave", "run-6-autosave")
+
+        // When
+        AutosaveService(keeping.chest, StoppedClock(NOON + 6.minutes))(keeping.aRunOf(HAUNTED_HOUSE, "run-6"))
+        val actual = keeping.chest.names.map { it.name }.toSet()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a runs earlier autosave goes with the run kept longest ago`() {
+        // Given
+        keeping.chest.write(SaveName(HAUNTED_HOUSE, "bot-3-earlier-autosave"), keeping.saves.write(keeping.saveOf(inTheHallway)), anAutosaveCard)
+        AutosaveService(keeping.chest, StoppedClock(NOON))(inTheHallway)
+        (1..4).forEach { minute -> AutosaveService(keeping.chest, StoppedClock(NOON + minute.minutes))(keeping.aRunOf(HAUNTED_HOUSE, "run-$minute")) }
+        val expected = (1..5).map { "run-$it-autosave" }.toSet()
+
+        // When
+        AutosaveService(keeping.chest, StoppedClock(NOON + 5.minutes))(keeping.aRunOf(HAUNTED_HOUSE, "run-5"))
+        val actual = keeping.chest.names.map { it.name }.toSet()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the oldest autosaves are thrown away whatever adventure they are of`() {
         // Given
         AutosaveService(keeping.chest, StoppedClock(NOON))(keeping.aRunOf(GOBLIN_AMBUSH, "old"))

@@ -5,7 +5,6 @@ import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.save.LoadRun
 import com.yonatankarp.reroll.application.port.input.save.Restored
 import com.yonatankarp.reroll.application.port.input.save.SaveName
-import com.yonatankarp.reroll.application.port.input.save.Saved
 import com.yonatankarp.reroll.application.port.output.ContentSource
 import com.yonatankarp.reroll.application.port.output.Opened
 import com.yonatankarp.reroll.application.port.output.SaveStore
@@ -14,8 +13,9 @@ import com.yonatankarp.reroll.run.start.Seed
 /**
  * [LoadRun] from the texts kept in [saves], at the tables [content] opens. A save taken up that is not its run's own
  * autosave plays on from where it was kept, and the run's next autosave would write over the one kept, which may stand
- * further on: so that autosave, when it holds another run than the save, is first moved to a name of its own with its
- * card, and is thrown away in its turn as autosaves are.
+ * further on: so that autosave, when it holds another run than the save, is first copied with its card to the run's
+ * earlier autosave. A run keeps one earlier autosave at most, the newest of those a load would have written over, so
+ * taking up a save again and again piles up nothing; taking up the earlier autosave itself copies nothing over it.
  */
 class LoadRunService(private val content: ContentSource, private val saves: SaveStore) : LoadRun {
     override operator fun invoke(name: SaveName): Restored {
@@ -26,17 +26,21 @@ class LoadRunService(private val content: ContentSource, private val saves: Save
         }
         return when (val opened = content.open(name.adventure)) {
             is Opened.Ready -> when (val loaded = opened.table.load(text)) {
-                is Loaded.Playing -> Restored.Playing(loaded.session).also { moveAsideTheAutosaveOf(name, loaded.session.seed, text) }
+                is Loaded.Playing -> Restored.Playing(loaded.session).also { keepAsideTheAutosaveOf(name, loaded.session.seed, text) }
                 is Loaded.Refused -> Restored.Refused(loaded.findings)
             }
             is Opened.Refused -> Restored.Unplayable(opened.issues)
         }
     }
 
-    // shortcut: an autosave with no card, or one that cannot be read, stays where it is and is written over; give it a
-    // card of its own here if a store ever keeps saves without one.
-    private fun moveAsideTheAutosaveOf(taken: SaveName, seed: Seed, text: SavedText) {
+    // The run's own autosave is only copied, never thrown away here, so a copy kept without its card loses nothing: the
+    // next autosave writes over the run's own as it always did.
+    // shortcut: an autosave with no card, or one that cannot be read, is not copied and is written over; give it a card
+    // of its own here if a store ever keeps saves without one.
+    private fun keepAsideTheAutosaveOf(taken: SaveName, seed: Seed, text: SavedText) {
         val own = autosaveOf(taken.adventure, seed)
+        val earlier = earlierAutosaveOf(taken.adventure, seed)
+        if (taken == earlier) return
         val listed = saves.list()
         val card = listed.firstNotNullOfOrNull { save ->
             when (save) {
@@ -44,12 +48,13 @@ class LoadRunService(private val content: ContentSource, private val saves: Save
                 is SaveStore.Listed.Bare, is SaveStore.Listed.Unreadable -> null
             }
         } ?: return
-        val kept = when (val read = saves.read(own)) {
-            is SaveStore.Read.Found -> read.text.takeIf { it != text } ?: return
-            SaveStore.Read.Missing, is SaveStore.Read.NotRead -> return
-        }
-        val names = listed.map { it.name }.toSet()
-        val aside = generateSequence(2) { it + 1 }.map { SaveName(taken.adventure, "$seed-$it$AUTOSAVE") }.first { it !in names }
-        if (saves.write(aside, kept, card) == Saved.Kept) saves.delete(own)
+        val kept = textUnder(own)?.takeIf { it != text } ?: return
+        if (listed.any { it.name == earlier } && textUnder(earlier) == kept) return
+        saves.write(earlier, kept, card)
+    }
+
+    private fun textUnder(name: SaveName): SavedText? = when (val read = saves.read(name)) {
+        is SaveStore.Read.Found -> read.text
+        SaveStore.Read.Missing, is SaveStore.Read.NotRead -> null
     }
 }
