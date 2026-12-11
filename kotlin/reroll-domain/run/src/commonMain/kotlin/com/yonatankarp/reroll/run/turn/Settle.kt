@@ -28,11 +28,10 @@ import com.yonatankarp.reroll.story.state.StoryEvent
 
 /**
  * The run carried on from [state], which [events] brought it to, until a decision for the player stops it or its
- * story ends. One piece of work at a time, each folded into the run before the next: the rule system's frame on top
- * runs; else a decision waiting on top, or one the system asks for by its own rules, stops the run when it is the
- * player's and is answered by the system's policy when it is another actor's; else the story's frame on top runs;
- * else the story is asked what its scene offers, and a scene with nothing to offer ends it. Run [untilRolled], it stops
- * waiting on nothing once the play dice have rolled, as when an answer is only tried.
+ * story ends. One piece of [work] at a time, in its order, each folded into the run before the next: a frame runs; a
+ * decision stops the run when it is the player's and is answered by the system's policy when it is another actor's;
+ * the scene asked what it offers stops the run on its decision, and a scene with nothing to offer ends it. Run
+ * [untilRolled], it stops waiting on nothing once the play dice have rolled, as when an answer is only tried.
  */
 fun <
     S : SystemState,
@@ -57,28 +56,20 @@ fun <
         }
     }
     repeat(WORK_LIMIT) {
-        if (now.story.ended != null || untilRolled && now.dice != state.dice) return Turn(now, happened, null)
+        if (untilRolled && now.dice != state.dice) return Turn(now, happened, null)
         val dice = SeededDice(now.dice)
         val rules = SystemRules(system, now.system, dice)
-        when (val top = now.stack.lastOrNull()) {
-            is Stacked.System -> record(worked(dice, StoryResult(system.runFrame(top.frame, now.system, dice))))
-            is Stacked.Waiting ->
-                record(byPolicy(top.decision, now, dice) ?: return Turn(now, happened, Pending.OfSystem(top.decision)))
-            is Stacked.Story -> record(
-                system.nextDecision(now.system)
-                    ?.let { byPolicy(it, now, dice) ?: return Turn(now, happened, Pending.OfSystem(it)) }
-                    ?: worked(dice, adventure.run(top.frame, now.story, rules, dice)),
+        when (val work = work(now)) {
+            null -> return Turn(now, happened, null)
+            is Work.RunSystem -> record(worked(dice, StoryResult(system.runFrame(work.frame, now.system, dice))))
+            is Work.Decide -> record(
+                byPolicy(work.decision, now, dice) ?: return Turn(now, happened, Pending.OfSystem(work.decision)),
             )
-            null -> {
-                system.nextDecision(now.system)?.let {
-                    record(byPolicy(it, now, dice) ?: return Turn(now, happened, Pending.OfSystem(it)))
-                    return@repeat
-                }
-                when (val offered = adventure.offer(now.story, rules)) {
-                    is StoryDecision.Asked -> return Turn(now, happened, offered.pending)
-                    StoryDecision.Ending -> record(listOf(ended(EndReason.Ending)))
-                    StoryDecision.DeadEnd -> record(listOf(ended(EndReason.DeadEnd)))
-                }
+            is Work.RunStory -> record(worked(dice, adventure.run(work.frame, now.story, rules, dice)))
+            Work.AskScene -> when (val offered = adventure.offer(now.story, rules)) {
+                is StoryDecision.Asked -> return Turn(now, happened, offered.pending)
+                StoryDecision.Ending -> record(listOf(ended(EndReason.Ending)))
+                StoryDecision.DeadEnd -> record(listOf(ended(EndReason.DeadEnd)))
             }
         }
     }

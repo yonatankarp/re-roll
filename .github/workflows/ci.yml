@@ -105,6 +105,8 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: gradle
+      # check also fails when THIRD_PARTY_LIBRARIES.md, which the installers ship, no longer lists the desktop game's
+      # libraries (checkNotices), on each OS, so a list that came out differently on one fails.
       # --continue runs every module's tests past a failed one, so a run lists all that fail on its OS.
       - run: ./gradlew check --continue ${{ matrix.args }}
         working-directory: kotlin
