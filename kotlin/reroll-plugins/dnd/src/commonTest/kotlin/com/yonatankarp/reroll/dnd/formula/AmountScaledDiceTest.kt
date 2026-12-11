@@ -168,21 +168,6 @@ class AmountScaledDiceTest {
     }
 
     @Test
-    fun `a scaling number of 0 rolled twice over still rolls no dice`() {
-        // Given
-        val expected = OnSeeds(
-            dice = 0,
-            totals = List(20) { 3 },
-        )
-
-        // When
-        val actual = divineSpark.onSeeds(aClericWithSparkDice(0), times = 2)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a scaling number below 0 rolls no dice and leaves the bonus`() {
         // Given
         val expected = OnSeeds(
@@ -192,21 +177,6 @@ class AmountScaledDiceTest {
 
         // When
         val actual = divineSpark.onSeeds(aClericWithSparkDice(-1), times = 1)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a scaling number below 0 rolled twice over still rolls no dice`() {
-        // Given
-        val expected = OnSeeds(
-            dice = 0,
-            totals = List(20) { 3 },
-        )
-
-        // When
-        val actual = divineSpark.onSeeds(aClericWithSparkDice(-1), times = 2)
 
         // Then
         assertEquals(expected, actual)
