@@ -54,7 +54,8 @@ import com.yonatankarp.reroll.story.state.EndReason
  * [state] the run stands at, the decision [waiting] there, and the [lines] the last input told. Only its table and
  * itself make one, each from a run as it was played or taken up again from its save, so its parts always agree. No
  * list it is handed is copied: each is made for it, or is the log a save already keeps as its own. What the rule
- * system shows of it is asked of the table's view as it is read.
+ * system shows of it is asked of the table's view as it is read; what takes the whole log, or trying the choices, is
+ * worked out at its first read and kept, never changing since the session does not.
  */
 @ConsistentCopyVisibility
 internal data class BoundSession<
@@ -94,16 +95,17 @@ internal data class BoundSession<
 
     override val told: List<String> get() = lines.filter { it.kind == Line.Kind.Scene }.map { it.text }
 
-    // shortcut: the whole log is told again at each read, which a long run makes slow, so it is read off the thread
-    // that draws; keep it on the session as it grows if a long campaign shows it.
-    override val story: List<Line> get() = table.lines(game.told(null, log.flatMap { it.events }))
+    // shortcut: the whole log is told again once for each session, so an answer costs more as the run grows, which is
+    // why it is read off the thread that draws; carry it on from the session before if a long campaign shows it.
+    override val story: List<Line> by lazy { table.lines(game.told(null, log.flatMap { it.events })) }
 
-    override val leads: List<Lead>
-        get() = log.flatMapIndexed { step, entry -> entry.clues.map { it.secret to Lead.Clue(it.text, step) } }
+    override val leads: List<Lead> by lazy {
+        log.flatMapIndexed { step, entry -> entry.clues.map { it.secret to Lead.Clue(it.text, step) } }
             .asReversed()
             .groupBy({ it.first }, { it.second })
             .values
             .map { Lead(it) }
+    }
 
     override val choices: List<ChoiceGroup>
         get() = shown().mapNotNull { group ->
@@ -140,36 +142,39 @@ internal data class BoundSession<
 
     override val creation: Creation? get() = waiting?.let { table.view.creation(it, state.system) }
 
-    // shortcut: the whole log is walked again at each read, as the story is; keep the rolls on the session as it grows
-    // if a long campaign shows it.
-    override val rolls: List<List<Roll>>
-        get() {
-            var before: GameState<S, F, R, E>? = null
-            return log.map { entry ->
-                table.rolls(game.told(before, entry.events)).also {
-                    before = before?.let { entry.events.fold(it, game::apply) } ?: game.fold(listOf(entry))
-                }
+    // shortcut: the whole log is walked again once for each session, as the story is; carry the rolls on from the
+    // session before if a long campaign shows it.
+    override val rolls: List<List<Roll>> by lazy {
+        var before: GameState<S, F, R, E>? = null
+        log.map { entry ->
+            table.rolls(game.told(before, entry.events)).also {
+                before = before?.let { entry.events.fold(it, game::apply) } ?: game.fold(listOf(entry))
             }
         }
+    }
 
     override val playerDied: Boolean get() = table.view.playerDied(state.system)
 
-    // Tried among the choices as drawn: when every one would end the adventure, there is nothing to warn of.
-    override val endsEarly: Set<Option.Id>
-        get() {
-            val decision = pending ?: return emptySet()
-            val offered = choices.flatMap { group -> group.choices.map { it.option } }
-            val ending = offered.filter { game.endsForCertain(state, Input.Answer(decision.id, it)) }
-            return if (ending.size < offered.size) ending.toSet() else emptySet()
+    // Tried among the choices as drawn: when every one would end the adventure, there is nothing to warn of. Only the
+    // scene's own decision can end it, so the system's are never tried.
+    override val endsEarly: Set<Option.Id> by lazy {
+        when (waiting) {
+            is Pending.OfStory -> {
+                val offered = choices.flatMap { group -> group.choices.map { it.option } }
+                val ending = offered.filter { game.endsForCertain(state, Input.Answer(waiting.decision.id, it)) }
+                if (ending.size < offered.size) ending.toSet() else emptySet()
+            }
+            is Pending.OfSystem, null -> emptySet()
         }
+    }
 
     override val ending: String?
         get() = state.story.scene?.takeIf { ended == EndReason.Ending }?.let(table.presentation::title)
 
-    // shortcut: the whole log is told again at each read, as the story is; keep the tally on the session as it grows
-    // if a long campaign shows it.
-    override val tally: List<String>
-        get() = table.view.tally(
+    // shortcut: the whole log is told again once for each session, as the story is; carry the tally on from the
+    // session before if a long campaign shows it.
+    override val tally: List<String> by lazy {
+        table.view.tally(
             game.told(null, log.flatMap { it.events }).mapNotNull { telling ->
                 when (telling) {
                     is Telling.Scene, is Telling.Clue -> null
@@ -177,6 +182,7 @@ internal data class BoundSession<
                 }
             },
         )
+    }
 
     override val picture: PicturePath? get() = state.story.scene?.let(table.presentation::picture)
 
