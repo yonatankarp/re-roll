@@ -8,6 +8,7 @@ The classes of `com.yonatankarp.reroll.blackbox`, in `reroll-adapters/input/blac
 classDiagram
     class `BlackBox` {
         +play(command: Command) Played
+        +resume(adventure: PluginId, name: String, settings: Map#lt;String, String#gt;) Played
     }
     class `Command` {
         <<sealed interface>>

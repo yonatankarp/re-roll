@@ -83,6 +83,21 @@ class PlayArgumentsTest {
     }
 
     @Test
+    fun `a run's autosave named at the start is taken up though as many runs as are kept were played since`() {
+        // Given
+        val saves = Files.createTempDirectory("saves")
+        listOf("a", "b", "c", "d", "e").forEach { seed -> playShipped(listOf("haunted-house", "--seed=$seed", "--script=-"), emptyList(), saves) }
+        val expected = listOf(null) to 0
+
+        // When
+        val written = playShipped(listOf("haunted-house", "--load=a-autosave", "--script=-"), emptyList(), saves)
+        val actual = written.lines.map { (it["error"] as? JsonPrimitive)?.content } to written.code
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a save named at the start that is not there starts nothing`() {
         // Given
         val expected = listOf("There is no save gone") to 1

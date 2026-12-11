@@ -18,6 +18,7 @@ import com.yonatankarp.reroll.application.port.input.save.SaveRun
 import com.yonatankarp.reroll.application.port.input.save.Saved
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.run.start.Seed
 
@@ -106,9 +107,21 @@ class BlackBox(
         is Saved.NotKept -> Played.Stopped(saved.said)
     }
 
-    private fun Playing.load(name: String): Played = when (val restored = loadRun(SaveName(session.adventure, name))) {
-        is Restored.Playing -> Playing(start, restored.session).taken(restored.session.lines)
-        Restored.NoSuchSave -> refused(Refusal.NoSuchSave)
+    /**
+     * The save [name] of [adventure] taken up with no run played before it, as a game just opened takes one up: no run
+     * is kept first, so no autosave is written over or thrown away. A restart starts [adventure] again with [settings].
+     * One not there starts nothing.
+     */
+    fun resume(adventure: PluginId, name: String, settings: Map<String, String>): Played =
+        restore(SaveName(adventure, name), { Command.Start(adventure, it.seed.toString(), settings) }) {
+            Played.Stopped("There is no save $name")
+        }
+
+    private fun Playing.load(name: String): Played = restore(SaveName(session.adventure, name), { start }) { refused(Refusal.NoSuchSave) }
+
+    private fun restore(name: SaveName, start: (Session) -> Command.Start, missing: () -> Played): Played = when (val restored = loadRun(name)) {
+        is Restored.Playing -> Playing(start(restored.session), restored.session).taken(restored.session.lines)
+        Restored.NoSuchSave -> missing()
         is Restored.NotRead -> Played.Stopped(restored.said)
         is Restored.Unplayable -> Played.Stopped(restored.issues.joinToString("\n"))
         is Restored.Refused -> Played.Stopped(restored.findings.joinToString("\n") { it.said })

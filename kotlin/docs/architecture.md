@@ -3377,6 +3377,7 @@ classDiagram
     }
     class `BlackBox` {
         +play(command: Command) Played
+        +resume(adventure: PluginId, name: String, settings: Map#lt;String, String#gt;) Played
     }
     class `Command` {
         <<sealed interface>>

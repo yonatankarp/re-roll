@@ -68,14 +68,10 @@ class PlayCommandLine(
         val opening = if (resume == null) JsonObject(mapOf("start" to JsonObject(start))) else JsonObject(mapOf("load" to JsonPrimitive(resume)))
         val box = blackBox(written["saves"])
         val id = PluginId.parse(adventure)
-        // A save is taken up from a run of its adventure, started on a seed of its own so no autosave it may be is written over.
-        // shortcut: that run keeps an autosave of its own, which counts among those kept; load without a run if one ever can be.
-        val started = if (id == null) {
-            Played.Stopped("Not a plugin id: $adventure")
-        } else {
-            box.play(Command.Start(id, if (resume == null) seed else randomSeed(), settings)).let { first ->
-                if (resume == null || first !is Played.Shown) first else box.play(Command.Load(resume)).refusedAsStopped(Command.Load(resume))
-            }
+        val started = when {
+            id == null -> Played.Stopped("Not a plugin id: $adventure")
+            resume != null -> box.resume(id, resume, settings)
+            else -> box.play(Command.Start(id, seed, settings))
         }
         val script = written["script"]
         val screen = when (started) {
@@ -229,10 +225,6 @@ private fun Played.Shown.told(command: Command): String = when (command) {
     }.ifEmpty { "No saves." }
     is Command.Start, is Command.Choose, is Command.Act, is Command.Load, is Command.Restart -> screen.text()
 }
-
-/** This, but a refusal stopping it: a save taken up at the start that is not there starts nothing. */
-private fun Played.refusedAsStopped(command: Command): Played =
-    if (this is Played.Shown && refused != null) Played.Stopped(refused.said(command)) else this
 
 /** Why the game would not take [command], in words. */
 private fun Refusal.said(command: Command): String {
