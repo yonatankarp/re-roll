@@ -29,4 +29,17 @@ class ReplayedTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a replay keeps an entry its log holds twice`() {
+        // Given
+        val given = theLog() + theLog().last()
+        val expected = given
+
+        // When
+        val actual = Replayed.Played(theEnd(), given).log
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

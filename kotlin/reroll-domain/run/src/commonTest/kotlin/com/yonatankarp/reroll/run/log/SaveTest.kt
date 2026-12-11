@@ -28,4 +28,17 @@ class SaveTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a save keeps an entry its log holds twice`() {
+        // Given
+        val given = theLog() + theLog().last()
+        val expected = given
+
+        // When
+        val actual = aSaveOf(given).log
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
