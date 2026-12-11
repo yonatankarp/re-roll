@@ -47,11 +47,13 @@ class CheckPackProgramTest {
     }
 
     @Test
-    fun `books linked from outside the storage are told and the check does not pass`() {
+    fun `books linked from outside the storage are told, not read, and the check does not pass`() {
         // Given
-        val storage = aStorage().apply {
-            resolve(BOOKS).createSymbolicLinkPointingTo(Files.createTempDirectory("elsewhere").toRealPath())
+        val elsewhere = Files.createTempDirectory("elsewhere").toRealPath().apply {
+            resolve("worlds/lore").createDirectories()
+            resolve("worlds/lore/plugin.yaml").writeText("id: lore\nkind: world\n")
         }
+        val storage = aStorage().apply { resolve(BOOKS).createSymbolicLinkPointingTo(elsewhere) }
         val expected = Checked(
             listOf("Checked 0 plugins: none", "0 issues", "0 not played yet: none"),
             listOf("books is a link outside this folder and is not read; clone it in instead (cp -c -R)"),

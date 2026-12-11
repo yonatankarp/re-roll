@@ -12059,13 +12059,13 @@ Registered in `differences.json` as `plugin-author-words` (`notWithShippedConten
   `lintEntry` over `LintTest`'s seven entries, each the same.
 - **Tests**: content-yaml's `yaml.check` (25): `ArtIndexCheckTest` (8), `PictureCheckTest` (2), `CreditsCheckTest` (5),
   `PluginsCheckTest` (10); dnd-files' `LintTest` (7); headless `CheckPackProgramTest` (4: nothing found passes, not
-  played yet fails, books linked from outside fail, a root outside checks nothing, exit 2). Planted, each killed: the
+  played yet fails, books linked from outside fail and are not read, a root outside checks nothing, exit 2). Planted, each killed: the
   dedup dropped, world plugins untold, a world requirement told as missing, pieces untold, the rulebook's refusal
   untold, art and lint unchecked, libraries untold, unplayed folders kept in the run, the unread list left empty,
-  and each art and credits finding dropped one at a time.
+  and each art and credits finding dropped one at a time, the licence check among them.
 - **Measured** (a local run against a clone of the owner's books, counts only): the old check, 70 plugins, 0
   issues, library coverage 31 books with 0 missing, exit 0. This one, 45 plugins (the other 25 are world plugins,
   told), 38 of them not read for needing a world plugin, themselves or through a plugin they require (so 7 read
   whole: the 3 shipped and 4 of the books), 0 issues, 5498 not played yet (5268 pieces, 149 content
-  folders of kinds not played, 31 libraries, 25 world plugins, 25 plugins needing one), exit 1. Shipped plugins alone
+  folders of kinds not played, 31 libraries, 25 world plugins, 25 requirements of a world plugin), exit 1. Shipped plugins alone
   (`RE_ROLL_ROOTS=plugins`): the old check 0 issues; this one 3 plugins, 0 issues, 5133 pieces not played yet, exit 1.

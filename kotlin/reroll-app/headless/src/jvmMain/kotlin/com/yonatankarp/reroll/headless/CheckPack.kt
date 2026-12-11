@@ -48,7 +48,7 @@ private fun countsOf(found: List<PackFinding.NotPlayedYet>): String =
 private fun kindOf(finding: PackFinding.NotPlayedYet): String = when (finding) {
     is PackFinding.WorldPlugin -> "world plugins"
     is PackFinding.UnplayedFolder -> "content folders of kinds not played"
-    is PackFinding.NeedsWorld -> "plugins needing a world plugin"
+    is PackFinding.NeedsWorld -> "requirements of a world plugin"
     is PackFinding.Piece -> "pieces of content"
     is PackFinding.LibraryCoverage -> "books' libraries"
 }

@@ -129,9 +129,10 @@ private fun lintOf(storage: Path, plugin: Catalog.Plugin, system: SystemDefiniti
 }
 
 // Each folder in [kind] under [roots] of [storage] that [holds] something, by its name and its path, in order of name.
+// A root that leads outside the storage is not read, as the scan reads none of its plugins.
 private fun foldersIn(storage: Path, roots: List<String>, kind: String, holds: (Path) -> Boolean): List<Pair<String, String>> =
     roots.flatMap { root ->
         val folder = storage.resolve(root).resolve(kind)
-        if (!folder.isDirectory()) emptyList()
+        if (!folder.isDirectory() || !folder.toRealPath().startsWith(storage.toRealPath())) emptyList()
         else folder.listDirectoryEntries().filter { it.isDirectory() && holds(it) }.map { it.name }.sorted().map { it to "$root/$kind/$it" }
     }
