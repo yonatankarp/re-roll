@@ -99,6 +99,8 @@ internal data class BoundSession<
     // why it is read off the thread that draws; carry it on from the session before if a long campaign shows it.
     override val story: List<Line> by lazy { table.lines(game.told(null, log.flatMap { it.events })) }
 
+    // shortcut: the whole log's clues are gathered again once for each session, as the story is; carry the leads on
+    // from the session before if a long campaign shows it.
     override val leads: List<Lead> by lazy {
         log.flatMapIndexed { step, entry -> entry.clues.map { it.secret to Lead.Clue(it.text, step) } }
             .asReversed()

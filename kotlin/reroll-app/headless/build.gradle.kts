@@ -50,12 +50,22 @@ tasks.register<JavaExec>("bot") {
     workingDir = repository
 }
 
-// The bot over the D&D adventures as they ship: ./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--seed-prefix=<prefix>] [--difficulty=<option>] [--smart]".
+// The bot over the D&D adventures as they ship: ./gradlew :reroll-app:headless:dndBot --args="[runs] [adventure] [--seed-prefix=<prefix>] [--difficulty=<option>] [--smart] [--rests] [--check]".
 tasks.register<JavaExec>("dndBot") {
     description = "Plays the shipped D&D adventures with the bot and reports what it found."
     group = "application"
     val main = kotlin.jvm().compilations.getByName("main")
     classpath = main.output.allOutputs + main.runtimeDependencyFiles
     mainClass = "com.yonatankarp.reroll.headless.DndBotKt"
+    workingDir = repository
+}
+
+// The D&D plugins checked, those the game ships and the books beside them: ./gradlew :reroll-app:headless:checkPack.
+tasks.register<JavaExec>("checkPack") {
+    description = "Checks the D&D plugins and the books beside them, exiting 1 on anything broken."
+    group = "verification"
+    val main = kotlin.jvm().compilations.getByName("main")
+    classpath = main.output.allOutputs + main.runtimeDependencyFiles
+    mainClass = "com.yonatankarp.reroll.headless.CheckPackKt"
     workingDir = repository
 }

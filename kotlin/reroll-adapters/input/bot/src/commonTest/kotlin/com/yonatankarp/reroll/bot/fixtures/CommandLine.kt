@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.application.port.input.play.AnswerDecision
 import com.yonatankarp.reroll.application.port.input.play.ReplayRun
 import com.yonatankarp.reroll.application.port.input.play.SuggestAnswer
 import com.yonatankarp.reroll.bot.BotCommandLine
+import com.yonatankarp.reroll.bot.DefeatBand
 import com.yonatankarp.reroll.story.state.EndReason
 
 /** What a command line wrote, each line to [out] or to [err], and the [code] it exited with. */
@@ -12,7 +13,7 @@ internal data class Ran(val out: List<String>, val err: List<String>, val code: 
 
 /**
  * The command line run with [args] over the adventures [trails], listed in their order, opened by [opens], with
- * [tactics] to suggest answers.
+ * [tactics] to suggest answers, and `--check` holding them to [bands].
  */
 internal fun ranWith(
     vararg args: String,
@@ -21,10 +22,11 @@ internal fun ranWith(
     answers: AnswerDecision = Answering,
     replays: ReplayRun = ReplaysTheSame,
     tactics: SuggestAnswer = Suggesting(emptyMap()),
+    bands: List<DefeatBand> = emptyList(),
 ): Ran {
     val out = mutableListOf<String>()
     val err = mutableListOf<String>()
-    val code = BotCommandLine(Shelf(trails.keys.toList()), opens, answers, replays, tactics).run(args.toList(), out::add, err::add)
+    val code = BotCommandLine(Shelf(trails.keys.toList()), opens, answers, replays, tactics, bands).run(args.toList(), out::add, err::add)
     return Ran(out, err, code)
 }
 

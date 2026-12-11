@@ -110,6 +110,11 @@ jobs:
       # --continue runs every module's tests past a failed one, so a run lists all that fail on its OS.
       - run: ./gradlew check --continue ${{ matrix.args }}
         working-directory: kotlin
+      # The shipped plugins checked (the old check-pack): anything broken fails; what is not played yet is only counted.
+      - run: ./gradlew :reroll-app:headless:checkPack
+        working-directory: kotlin
+        env:
+          RE_ROLL_ROOTS: plugins
       # Each failed test's message and stack, which the console leaves out.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
