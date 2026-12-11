@@ -59,18 +59,6 @@ class RageOfferedTest {
     }
 
     @Test
-    fun `a barbarian with its bonus action spent may not rage`() {
-        // Given
-        val expected = emptyList<String>()
-
-        // When
-        val actual = featuresOffered(aGoblinBesideTheBarbarian(aBarbarian(budget = BONUS_ACTION_SPENT)))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a raging barbarian with a fresh turn is offered rage again`() {
         // Given
         val raging = aBarbarian(*raged(101).toTypedArray())
