@@ -10,6 +10,9 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import com.yonatankarp.reroll.installed.CONTENT_ROOTS
+import com.yonatankarp.reroll.installed.outsideNotice
+import com.yonatankarp.reroll.installed.rootsOutside
 import com.yonatankarp.reroll.ui.frame.Confirmation
 import com.yonatankarp.reroll.ui.look.BookTheme
 import kotlinx.coroutines.CoroutineScope
@@ -23,7 +26,7 @@ import java.awt.Desktop as Platform
 
 /**
  * The desktop game, in a window of 1280 by 800 that may be made as narrow as a phone, over the adventures it was installed
- * with (Compose's resources folder, which ./gradlew :reroll-app:desktop:run fills too), its saves kept where the
+ * with (Compose's resources folder), or those of the checkout ./gradlew :reroll-app:desktop:run names, its saves kept where the
  * system keeps the player's own data. The window is titled by the adventure and its scene during a run, and by the
  * game's name elsewhere. Closing the window, or quitting the game where the system has a way to (⌘Q on a Mac), asks
  * first while a run goes on that is not kept.
@@ -32,7 +35,10 @@ import java.awt.Desktop as Platform
  * has chosen to install it and its installer runs.
  */
 fun main() {
-    val storage = Path.of(System.getProperty("compose.application.resources.dir") ?: "").toAbsolutePath()
+    // A checkout named by reroll.content is read in place of what was installed, its books beside its plugins.
+    val storage = Path.of(System.getProperty("reroll.content") ?: System.getProperty("compose.application.resources.dir") ?: "").toAbsolutePath()
+    // A root that is a link outside the storage is never read; told where the game was started from, the window has no notice for it yet.
+    rootsOutside(storage, CONTENT_ROOTS).forEach { System.err.println(outsideNotice(it)) }
     val updates = updatesOf(System.getProperty("jpackage.app-version"))
     val file = PreferencesFile(savesFolder().resolveSibling(PREFERENCES))
     val keeper = PreferencesKeeper(file.read(), file::write, CoroutineScope(SupervisorJob() + Dispatchers.IO))

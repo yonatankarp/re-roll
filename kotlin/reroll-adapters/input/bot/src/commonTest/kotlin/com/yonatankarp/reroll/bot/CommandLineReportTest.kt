@@ -137,10 +137,10 @@ class CommandLineReportTest {
     }
 
     @Test
-    fun `an adventure that cannot be opened is told its issues on the error stream`() {
+    fun `an adventure that cannot be opened is told its issues on the error stream after its id`() {
         // Given
-        val issues = listOf(Issue("tale", "tale/scenes.yaml", "unknown scene"), Issue("tale", null, "no ending to come to"))
-        val expected = Ran(emptyList(), listOf("[tale] tale/scenes.yaml: unknown scene", "[tale] no ending to come to"), 1)
+        val issues = listOf(Issue("tale", "tale/scenes.yaml", "unknown scene"), Issue("lore", null, "missing plugin \"lore-world\""))
+        val expected = Ran(emptyList(), listOf("tale: [tale] tale/scenes.yaml: unknown scene", "tale: [lore] missing plugin \"lore-world\""), 1)
 
         // When
         val actual = ranWith("1", trails = mapOf("tale" to aDeadEnd()), opens = { OpensNothing(issues) })
