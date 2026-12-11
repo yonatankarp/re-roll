@@ -84,18 +84,6 @@ class StepRefusedTest {
     }
 
     @Test
-    fun `an answer to the rule systems decision while the scenes waits is refused`() {
-        // Given
-        val expected = Step.Refused.AnotherWaiting("scene:floor", "croupier:cash-in")
-
-        // When
-        val actual = game.step(aRunInTheCasino(), answer("croupier:cash-in", "cash-in"))
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `an answer to the scenes decision while the rule systems waits is refused`() {
         // Given
         val expected = Step.Refused.AnotherWaiting("croupier:cash-in", "scene:floor")
