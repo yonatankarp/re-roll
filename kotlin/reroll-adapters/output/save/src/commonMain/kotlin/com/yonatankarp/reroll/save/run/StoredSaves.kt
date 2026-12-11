@@ -61,19 +61,26 @@ class StoredSaves<S : SystemState, F : SystemFrame, R : Resume<F>, E : SystemEff
     private fun readEntry(fields: Fields) =
         LogEntry(fields.record("input", ::readInput), fields.list("events", Item.record(run::readHappened)))
 
+    private val inputs = KindTable<Input>()
+    private val start = inputs.kind(
+        "start",
+        { input: Input.Start ->
+            listOf(
+                "settings" to Stored.Record(
+                    input.settings.entries.associate { (setting, option) -> setting.value to Stored.Text(option.value) },
+                ),
+            )
+        },
+    ) { fields -> Input.Start(fields.map("settings", SystemSetting::Id, Item.value(Option::Id))) }
+    private val answer = inputs.kind(
+        "answer",
+        { input: Input.Answer -> listOf("decision" to Stored.Text(input.decision), "option" to Stored.Text(input.option.value)) },
+    ) { fields -> Input.Answer(fields.text("decision"), fields.value("option", Option::Id)) }
+
     private fun write(input: Input): Stored.Record = when (input) {
-        is Input.Start -> kind(
-            "start",
-            "settings" to Stored.Record(input.settings.entries.associate { (setting, option) -> setting.value to Stored.Text(option.value) }),
-        )
-        is Input.Answer -> kind("answer", "decision" to Stored.Text(input.decision), "option" to Stored.Text(input.option.value))
+        is Input.Start -> start.write(input)
+        is Input.Answer -> answer.write(input)
     }
 
-    private fun readInput(fields: Fields): Input = fields.ofKind { kind ->
-        when (kind) {
-            "start" -> Input.Start(fields.map("settings", SystemSetting::Id, Item.value(Option::Id)))
-            "answer" -> Input.Answer(fields.text("decision"), fields.value("option", Option::Id))
-            else -> null
-        }
-    }
+    private fun readInput(fields: Fields): Input = fields.ofKind { kind -> inputs.read(kind, fields) }
 }
