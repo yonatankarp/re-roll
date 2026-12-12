@@ -321,6 +321,8 @@ class PlayHolder(
         // While the path stays, so does the picture: never faded in again, nor a missing one asked for again.
         val picture = if (path == painted) shown.value.picture else path?.let { withContext(worker) { pictures.bitmap(it) } }
         painted = path
+        val pieces = next.combat?.let { fight -> listOfNotNull(fight.board?.map?.picture) + fight.fighters.mapNotNull { it.picture } }.orEmpty()
+            .distinct().mapNotNull { piece -> withContext(worker) { pictures.bitmap(piece) }?.let { piece to it } }.toMap()
         accompanist?.follow(next, begun)
         // The run is taken up only once its page is ready, so a page that could not be read leaves the next press
         // (and Try again) on the run the player sees.
@@ -330,7 +332,7 @@ class PlayHolder(
         // keeps its tab while it stays open, Buy again once it is left.
         shown.update { screen ->
             screen.copy(
-                run = PlayScreen.Run.Playing(page), picture = picture, refusal = null, kept = kept, note = note,
+                run = PlayScreen.Run.Playing(page), picture = picture, refusal = null, kept = kept, note = note, pieces = pieces,
                 open = screen.open.takeUnless { it is PlayScreen.Open.EndingEarly || it is PlayScreen.Open.Details },
                 making = Making.AllWaysIn,
                 wares = if (page.shop == null) ShopTab.Buy else screen.wares,

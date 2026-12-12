@@ -136,6 +136,7 @@ classDiagram
         +card(pending: Pending#lt;F, R#gt;, state: S) Card?
         +choices(pending: Pending#lt;F, R#gt;, state: S)* List#lt;ChoiceGroup#gt;
         +clue(text: String) String?
+        +combat(state: S) Combat?
         +creation(pending: Pending#lt;F, R#gt;, state: S) Creation?
         +line(occurrence: Occurrence#lt;V#gt;, before: S)* String?
         +party(state: S)* List#lt;Sheet#gt;

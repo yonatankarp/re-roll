@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntSize
+import com.yonatankarp.reroll.ui.board.Fight
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.look.Plate
@@ -30,11 +31,16 @@ import com.yonatankarp.reroll.ui.look.Plate
 /**
  * The scene's painting, or the adventure's cover, in its gilt plate, filling its place and cut to it; where there is
  * neither, a leather plate with the adventure's title, as a book's cover is. Neither is read out: the page's heading
- * names the adventure. Each painting comes in with the book's quiet turn.
+ * names the adventure. Each painting comes in with the book's quiet turn. While a fight goes on, its board stands in
+ * the painting's place.
  */
 @Composable
 fun Painting(screen: PlayScreen, modifier: Modifier = Modifier) {
-    Plate(modifier) { Painted(screen, Modifier.fillMaxSize()) }
+    when (val fight = screen.page?.combat) {
+        null -> Plate(modifier) { Painted(screen, Modifier.fillMaxSize()) }
+        // One page is a phone's or a tablet's, played by touch.
+        else -> Fight(fight, screen.pieces, touched = true, modifier)
+    }
 }
 
 /** The painting itself, or the leather plate in its place, filling [modifier]. */
@@ -56,10 +62,15 @@ private fun Painted(screen: PlayScreen, framed: Modifier) {
 /**
  * The painting of the open book's left page, in its plate: cut to fill the room it has, as far as it stays sharp on
  * this screen ([sharpRoom]); where filling the room would enlarge it past that, cut to as much of the room as it fills
- * sharply, at the top of its room, so the page holds as much of the painting as it can and as little bare paper.
+ * sharply, at the top of its room, so the page holds as much of the painting as it can and as little bare paper. While
+ * a fight goes on, its board fills the page.
  */
 @Composable
 fun LeftPage(screen: PlayScreen, modifier: Modifier = Modifier) {
+    screen.page?.combat?.let { fight ->
+        Fight(fight, screen.pieces, touched = false, modifier)
+        return
+    }
     BoxWithConstraints(modifier, contentAlignment = Alignment.TopCenter) {
         val picture = screen.picture
         val density = LocalDensity.current

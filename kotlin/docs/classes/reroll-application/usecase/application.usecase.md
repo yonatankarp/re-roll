@@ -20,6 +20,7 @@ classDiagram
         +answer(option: Option.Id) Answered
         +card: Card?
         +choices: List#lt;ChoiceGroup#gt;
+        +combat: Combat?
         +creation: Creation?
         +ended: EndReason?
         +ending: String?

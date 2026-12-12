@@ -1,10 +1,13 @@
 package com.yonatankarp.reroll.ui.fixtures
 
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.shown.Card
+import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.application.port.input.shown.Shop
+import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -23,6 +26,7 @@ class RecordedViewTest {
             "choices" -> view.choices
             "rolls" -> view.rolls
             "inputs" -> view.inputs
+            "combat" -> view.combat
             else -> error("A recorded view no screen reads: $name")
         }
     }
@@ -51,7 +55,7 @@ class RecordedViewTest {
     fun `every recorded moment is read into what a session shows`() {
         // Given
         val expected = listOf(
-            "camp", "camp-after-the-rest", "card-spoils", "card-treasure", "creation-abilities", "creation-background",
+            "camp", "camp-after-the-rest", "card-spoils", "card-treasure", "combat-first-turn", "combat-lit", "creation-abilities", "creation-background",
             "creation-class", "creation-name", "creation-review", "creation-skills", "creation-species", "creation-ways-in",
             "level-up-skill", "level-up-spell", "rolls", "sheet-changing-gear", "sheet-in-a-fight", "shop", "shop-after-buying",
             "short-rest",
@@ -169,6 +173,83 @@ class RecordedViewTest {
 
         // When
         val actual = RecordedView.of("sheet-in-a-fight").party.first().sections.single { it.title == "Saving throws" }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the fight on the road reads its turn order with whose turn it is where each stands and the goblins pictures`() {
+        // Given
+        val expected = listOf(
+            Combat.Fighter(ActorId("companion-2"), "Bram", Combat.Side.Ally, acting = false, listOf("HP 11 of 11"), Combat.Square(5, 6), null),
+            Combat.Fighter(ActorId("companion-1"), "Tobin", Combat.Side.Ally, acting = false, listOf("HP 12 of 12", "concentrating on Bless"), Combat.Square(9, 6), null),
+            Combat.Fighter(ActorId("companion-3"), "Oren", Combat.Side.Ally, acting = false, listOf("HP 12 of 12", "concentrating on Hunter’s Mark"), Combat.Square(4, 5), null),
+            Combat.Fighter(
+                ActorId("rearguard:goblin-warrior-1"), "Goblin Warrior", Combat.Side.Enemy, acting = false, listOf("Down", "dead"), Combat.Square(10, 2),
+                PicturePath.of("plugins/adventures/goblin-ambush/assets/goblin-warrior.webp"),
+            ),
+            Combat.Fighter(
+                ActorId("rearguard:chief-1"), "Goblin Chief", Combat.Side.Enemy, acting = false, listOf("Unhurt"), Combat.Square(10, 7),
+                PicturePath.of("plugins/adventures/goblin-ambush/assets/goblin-chief.webp"),
+            ),
+            Combat.Fighter(ActorId.PLAYER, "Corin Vale", Combat.Side.Ally, acting = true, listOf("HP 8 of 8"), Combat.Square(5, 4), null),
+        )
+
+        // When
+        val actual = RecordedView.of("combat-first-turn").combat.fighters
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the fight on the road reads its board whole on the road map with its pines rocks and brambles`() {
+        // Given
+        val walls = setOf(
+                Combat.Square(0, 0), Combat.Square(0, 1), Combat.Square(0, 2), Combat.Square(0, 8), Combat.Square(0, 9), Combat.Square(0, 10),
+                Combat.Square(1, 0), Combat.Square(1, 1), Combat.Square(1, 9), Combat.Square(1, 10), Combat.Square(2, 0), Combat.Square(2, 10),
+                Combat.Square(3, 0), Combat.Square(3, 10), Combat.Square(6, 0), Combat.Square(7, 0), Combat.Square(7, 10), Combat.Square(8, 0),
+                Combat.Square(8, 1), Combat.Square(8, 10), Combat.Square(9, 0), Combat.Square(9, 1), Combat.Square(9, 10), Combat.Square(10, 10),
+                Combat.Square(13, 0), Combat.Square(13, 9), Combat.Square(13, 10), Combat.Square(14, 0), Combat.Square(14, 1), Combat.Square(14, 8),
+                Combat.Square(14, 9), Combat.Square(14, 10), Combat.Square(15, 0), Combat.Square(15, 1), Combat.Square(15, 8), Combat.Square(15, 9),
+                Combat.Square(15, 10),
+        )
+        val ground = listOf(
+                Combat.Board.Ground(Combat.Square(8, 2), Combat.Board.Ground.Kind.Difficult),
+                Combat.Board.Ground(Combat.Square(9, 2), Combat.Board.Ground.Kind.Difficult),
+                Combat.Board.Ground(Combat.Square(11, 7), Combat.Board.Ground.Kind.Difficult),
+                Combat.Board.Ground(Combat.Square(12, 7), Combat.Board.Ground.Kind.Difficult),
+                Combat.Board.Ground(Combat.Square(4, 9), Combat.Board.Ground.Kind.Difficult),
+                Combat.Board.Ground(Combat.Square(5, 9), Combat.Board.Ground.Kind.Difficult),
+                Combat.Board.Ground(Combat.Square(4, 1), Combat.Board.Ground.Kind.HalfCover),
+                Combat.Board.Ground(Combat.Square(12, 1), Combat.Board.Ground.Kind.HalfCover),
+                Combat.Board.Ground(Combat.Square(1, 3), Combat.Board.Ground.Kind.HalfCover),
+                Combat.Board.Ground(Combat.Square(13, 3), Combat.Board.Ground.Kind.HalfCover),
+                Combat.Board.Ground(Combat.Square(6, 5), Combat.Board.Ground.Kind.HalfCover),
+                Combat.Board.Ground(Combat.Square(7, 5), Combat.Board.Ground.Kind.HalfCover),
+                Combat.Board.Ground(Combat.Square(2, 7), Combat.Board.Ground.Kind.HalfCover),
+                Combat.Board.Ground(Combat.Square(6, 8), Combat.Board.Ground.Kind.HalfCover),
+                Combat.Board.Ground(Combat.Square(9, 9), Combat.Board.Ground.Kind.HalfCover),
+        )
+        val risky = setOf(Combat.Square(10, 9), Combat.Square(11, 9), Combat.Square(11, 10))
+        val map = Combat.Board.BattleMap(PicturePath.of("plugins/adventures/goblin-ambush/assets/road-map.webp"), Combat.Board.BattleMap.Crop(0, 0, 1600, 1100))
+        val expected = Combat.Board(16, 11, map, walls, ground, risky)
+
+        // When
+        val actual = RecordedView.of("combat-first-turn").combat.board
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the light the wizard casts reads as lit squares within its reach as far as the board goes`() {
+        // Given
+        val expected = (0..8).flatMap { y -> (1..9).map { x -> Combat.Square(x, y) } }.toSet()
+
+        // When
+        val actual = RecordedView.of("combat-lit").combat.board?.ground.orEmpty().filter { it.kind == Combat.Board.Ground.Kind.Lit }.map { it.square }.toSet()
 
         // Then
         assertEquals(expected, actual)
