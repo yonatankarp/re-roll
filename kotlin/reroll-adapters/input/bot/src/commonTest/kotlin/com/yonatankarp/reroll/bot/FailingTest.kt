@@ -5,7 +5,6 @@ import com.yonatankarp.reroll.application.port.input.play.ReplayRun
 import com.yonatankarp.reroll.bot.Outcome.Ended.Replay
 import com.yonatankarp.reroll.bot.fixtures.AnswersRefused
 import com.yonatankarp.reroll.bot.fixtures.AnswersThrowing
-import com.yonatankarp.reroll.bot.fixtures.Answering
 import com.yonatankarp.reroll.bot.fixtures.ReplaysElsewhere
 import com.yonatankarp.reroll.bot.fixtures.ReplaysRefused
 import com.yonatankarp.reroll.bot.fixtures.ReplaysThrowing
@@ -18,6 +17,7 @@ import com.yonatankarp.reroll.bot.fixtures.inputs
 import com.yonatankarp.reroll.bot.fixtures.reported
 import com.yonatankarp.reroll.bot.fixtures.scene
 import com.yonatankarp.reroll.bot.fixtures.walkedFrom
+import com.yonatankarp.reroll.fixtures.play.Answering
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.run.start.Seed
 import com.yonatankarp.reroll.run.turn.Step

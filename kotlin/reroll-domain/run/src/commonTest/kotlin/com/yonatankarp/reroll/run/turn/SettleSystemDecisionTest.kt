@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.run.turn
 
+import com.yonatankarp.reroll.fixtures.adventure.goblinAmbush
 import com.yonatankarp.reroll.fixtures.d6.D6System
 import com.yonatankarp.reroll.fixtures.d6.GainLuck
 import com.yonatankarp.reroll.kernel.decision.Next
@@ -19,7 +20,6 @@ import com.yonatankarp.reroll.run.fixtures.cashIn
 import com.yonatankarp.reroll.run.fixtures.casino
 import com.yonatankarp.reroll.run.fixtures.entered
 import com.yonatankarp.reroll.run.fixtures.gainLuck
-import com.yonatankarp.reroll.run.fixtures.goblinAmbush
 import com.yonatankarp.reroll.run.fixtures.goto
 import com.yonatankarp.reroll.run.fixtures.popped
 import com.yonatankarp.reroll.run.fixtures.pushed

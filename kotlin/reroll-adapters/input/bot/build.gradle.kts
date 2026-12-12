@@ -13,7 +13,11 @@ kotlin {
             // The command line writes a run's inputs and where runs stopped as JSON, as the old command line did.
             implementation(libs.kotlinx.serialization.json)
         }
-        commonTest.dependencies { implementation(kotlin("test")) }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+            // The fakes several modules' tests share.
+            implementation(project(":reroll-fixtures:test-kit"))
+        }
     }
 }
 

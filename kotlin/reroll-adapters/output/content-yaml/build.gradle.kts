@@ -17,7 +17,11 @@ kotlin {
         }
         commonTest.dependencies { implementation(kotlin("test")) }
         // The fixture rule system, which a run of scanned plugins is chosen for. Main code names no rule system.
-        jvmTest.dependencies { implementation(project(":reroll-fixtures:system-d6")) }
+        jvmTest.dependencies {
+            implementation(project(":reroll-fixtures:system-d6"))
+            // The fakes several modules' tests share.
+            implementation(project(":reroll-fixtures:test-kit"))
+        }
     }
 }
 

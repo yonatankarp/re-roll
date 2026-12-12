@@ -1,6 +1,5 @@
 package com.yonatankarp.reroll.application.usecase
 
-import com.yonatankarp.reroll.application.fixtures.ECHOING_HALL
 import com.yonatankarp.reroll.application.fixtures.HALL
 import com.yonatankarp.reroll.application.fixtures.HAUNTED_HOUSE
 import com.yonatankarp.reroll.application.fixtures.aRunOf
@@ -8,6 +7,7 @@ import com.yonatankarp.reroll.application.fixtures.aSceneScreen
 import com.yonatankarp.reroll.application.fixtures.answering
 import com.yonatankarp.reroll.application.fixtures.choice
 import com.yonatankarp.reroll.application.fixtures.screen
+import com.yonatankarp.reroll.fixtures.adventure.ECHOING_HALL
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

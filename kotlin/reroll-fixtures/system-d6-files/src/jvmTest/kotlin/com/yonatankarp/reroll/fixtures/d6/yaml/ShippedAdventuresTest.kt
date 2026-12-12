@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.fixtures.d6.yaml
 
 import com.yonatankarp.reroll.fixtures.d6.GainLuck
+import com.yonatankarp.reroll.fixtures.dice.Rolls
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.plugin.PluginId

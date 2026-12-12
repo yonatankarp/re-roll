@@ -49,12 +49,11 @@ fun aWalkAtTheLevel(recorded: String = "level-up-skill"): Walk {
     return aWalkAt(THE_FIGHT_READS, FIGHT_PAINTED, listOf(ChoiceGroup(null, picks))).copy(creation = creation)
 }
 
-/**
- * A walk standing at the camp with the party as recorded as [recorded]: its choices, which the recording after the
- * rest does not hold, as the camp's were before it.
- */
-fun aWalkAtTheCamp(recorded: String = "camp"): Walk =
-    aWalkAt(THE_CAMP_READS, CAMP_PAINTED, RecordedView.of("camp").choices, RecordedView.of(recorded).party)
+/** A walk standing at the camp as recorded: its choices beside the party there. */
+fun aWalkAtTheCamp(): Walk {
+    val camp = RecordedView.of("camp")
+    return aWalkAt(THE_CAMP_READS, CAMP_PAINTED, camp.choices, camp.party)
+}
 
 /** A walk standing in the short rest as recorded: its choices, finishing or changing gear, beside the run's party. */
 fun aWalkInTheShortRest(): Walk = aWalkAt(THE_REST_READS, CAMP_PAINTED, RecordedView.of("short-rest").choices)

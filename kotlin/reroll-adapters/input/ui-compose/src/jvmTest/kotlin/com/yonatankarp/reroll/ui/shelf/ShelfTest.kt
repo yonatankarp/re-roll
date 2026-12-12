@@ -19,6 +19,7 @@ import com.yonatankarp.reroll.ui.fixtures.FILTER
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
 import com.yonatankarp.reroll.ui.fixtures.NO_ADVENTURES
 import com.yonatankarp.reroll.ui.fixtures.OLD_ROAD_PAINTING
+import com.yonatankarp.reroll.ui.fixtures.ONE_MOMENT
 import com.yonatankarp.reroll.ui.fixtures.THE_FERRY
 import com.yonatankarp.reroll.ui.fixtures.THE_LIGHTHOUSE
 import com.yonatankarp.reroll.ui.fixtures.THE_MILL
@@ -117,6 +118,19 @@ class ShelfTest {
 
         // When
         val actual = onAllNodesWithText(NO_ADVENTURES).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone while the adventures are being listed the shelf asks for a moment and does not say there are none`() = onAPhone {
+        // Given
+        setContent { aShelf(ShelfScreen.Listing, WidthClass.Phone) }
+        val expected = listOf(1, 0)
+
+        // When
+        val actual = listOf(ONE_MOMENT, NO_ADVENTURES).map { onAllNodesWithText(it).fetchSemanticsNodes().size }
 
         // Then
         assertEquals(expected, actual)

@@ -1,15 +1,15 @@
 package com.yonatankarp.reroll.bot
 
-import com.yonatankarp.reroll.bot.fixtures.Answering
 import com.yonatankarp.reroll.bot.fixtures.OpensNothing
 import com.yonatankarp.reroll.bot.fixtures.OpensTrail
 import com.yonatankarp.reroll.bot.fixtures.ReplaysTheSame
-import com.yonatankarp.reroll.bot.fixtures.SeedsAfter
 import com.yonatankarp.reroll.bot.fixtures.TRAIL
 import com.yonatankarp.reroll.bot.fixtures.aCrossroadsTo
 import com.yonatankarp.reroll.bot.fixtures.aLineOfForks
 import com.yonatankarp.reroll.bot.fixtures.reported
 import com.yonatankarp.reroll.bot.fixtures.scene
+import com.yonatankarp.reroll.fixtures.play.Answering
+import com.yonatankarp.reroll.fixtures.seed.SeedsAfter
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId

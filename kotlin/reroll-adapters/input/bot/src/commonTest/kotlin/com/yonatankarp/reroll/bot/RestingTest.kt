@@ -1,13 +1,13 @@
 package com.yonatankarp.reroll.bot
 
-import com.yonatankarp.reroll.bot.fixtures.Answering
 import com.yonatankarp.reroll.bot.fixtures.OpensTrail
 import com.yonatankarp.reroll.bot.fixtures.Place
 import com.yonatankarp.reroll.bot.fixtures.ReplaysTheSame
-import com.yonatankarp.reroll.bot.fixtures.SeedsAfter
 import com.yonatankarp.reroll.bot.fixtures.Trail
 import com.yonatankarp.reroll.bot.fixtures.inputs
 import com.yonatankarp.reroll.bot.fixtures.reported
+import com.yonatankarp.reroll.fixtures.play.Answering
+import com.yonatankarp.reroll.fixtures.seed.SeedsAfter
 import com.yonatankarp.reroll.kernel.dice.RngState
 import com.yonatankarp.reroll.kernel.dice.SeededDice
 import com.yonatankarp.reroll.story.state.EndReason
