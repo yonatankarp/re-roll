@@ -2774,11 +2774,15 @@ either.
       beside it.
 
     It adds the squares and foes that answer which option (4.1's "which squares answer which option") to
-    `Combat`. Its owner question is the board's keys, below.
+    `Combat`. It also draws what the old board showed while the player picks a target: the player's reach and a
+    foe's cover against them (the shield). Its owner question is the board's keys, below.
   - **U9c. The die.** Our own Compose d20 (decision 9), drawn in 3D on a canvas in shared code, rolled for the
     player's rolls and still where the system asks for less motion.
   - **U9d. Cues and first sight.** `Session.cues` and `SystemView.cue`: a walk, a roll, a hit, played in order and
-    skippable. Also the foe's first sight and the fog over what the party has not seen.
+    skippable. Also the foe's first sight and the fog over what the party has not seen. And the rest of what the old
+    board showed of how the fight stands, which U9a left out: health rings, the condition badges, the legend, lasting
+    areas other than light (clouds, auras, wall spells, a dim light's faint glow), and the light everywhere else (a dim
+    or dark map shaded all over).
 - **Owner's question for U9b, the board's keys.** The old board zoomed with `+`, `=`, `-` and `0` while it had the
   keyboard. Since decision 18, `0`, `−` and `=` pick the tenth to twelfth choice everywhere a seal shows. Ctrl or ⌘
   with `=`, `-` and `0` set the text size. So the old zoom keys clash with both. U9a zooms only by its buttons
@@ -2845,8 +2849,9 @@ Built on `claude/kotlin-board`.
     - the ground: difficult hatched, cover edged, water washed, dim and dark shaded, lit glowing;
     - the risky squares hatched red;
     - the grid over it all;
-    - each fighter on the board as a `Token`: its picture or its initial, ringed in its side's colour, with gilt for its
-      turn.
+    - each fighter on the board as a `Token`: its picture or its initials (the first letters of its name's first two
+      words, in capitals, as the old board's were), ringed in its side's colour, with gilt for its turn. Tokens and the
+      turn order's entries are keyed by the fighter's id.
   - **Zoom**: pinch zooms and drag pans (`detectTransformGestures`). Zoom in, Zoom out and Fit the map are 48dp
     buttons in its corner, each faded and doing nothing where it would change nothing. The arithmetic is `Framing`, a
     plain class:
@@ -2861,12 +2866,22 @@ Built on `claude/kotlin-board`.
   - **`look`'s `Battle`**, a new file: the board's sizes and colours.
   - **`PlayHolder`** reads the battle map and the tokens' pictures through its `PictureCache` as each session is shown,
     before the page, as it does the painting, into `PlayScreen.pieces`. A picture the source lacks is left out, and its
-    token shows its initial. `Page.combat` is the session's.
-- **Left out on purpose**:
-  - **A battle map's walls are not drawn over it.** The picture shows them, as the old board's did.
-  - **The light everywhere else** (a dim or dark map). Neither shipped fight has one, and the recorder refuses one.
-  - **What the old board drew from data U9b and U9d add**: reach, cover against the player, areas other than light,
-    health rings, the condition badges, the legend, fog.
+    token shows its initials. `Page.combat` is the session's.
+- **Differences from the old board, on purpose**:
+  - **A bare grid fills its walls in.** The old board's plain mat drew no wall squares: a fight's walls showed only in
+    its battle map's picture, and a fight with no map showed none. The Kotlin board fills them in on a bare grid so the
+    player can see where no one can go before U9b lets them move. A battle map's walls are still not drawn over it.
+  - **A lit square is a flat warm wash** where the old board drew a light's area as one radial glow over its squares.
+    The squares are the same (the square of the light's reach around its centre, clipped to the board); only the
+    shading differs, since the board draws ground square by square.
+  - **A dim light's area** would be read by the recorder as `Dim` squares, which the board shades; the old board drew
+    such an area as a faint warm glow. Neither shipped fight has one. U9d draws lasting areas as areas, and then a dim
+    light's glow apart from dim ground.
+- **Left out on purpose**, each owed by the sub-slice named:
+  - **The light everywhere else** (a dim or dark map): U9d. Neither shipped fight has one, and the recorder refuses
+    one.
+  - **Reach and cover against the player**: U9b.
+  - **Areas other than light, health rings, the condition badges, the legend**: U9d. **Fog**: U9d.
   - **Ctrl or ⌘ with the wheel.** Its pointer event is not common code on every platform. Owed with U9b's keys.
 - **Pictures**: `FightPicturesTest`, desktop and phone:
   - the road map with its risky squares (`fight-map-*`);
@@ -2896,6 +2911,14 @@ Built on `claude/kotlin-board`.
   - **Tokens' pictures**: the old game found each creature's token through the art indexes (`looks`, `tokenArt`).
     Nothing in Kotlin gives a creature's token path yet.
   - **Foes the party cannot see** are left out of the old view's order and board. The Kotlin view must do the same.
+- **Validation** (2026-12-12): the two recordings played again from the old game (seed `u8a`, the same inputs and
+  answers) gave the same fighters, squares, pictures, walls, ground, lit squares and risky squares. The validator
+  ported the old tokens' initials, keyed the tokens by fighter, and added `TokenTest` (the initials),
+  `FightTest`'s battle map drawn cropped (the recorded crop is the whole road map, so no picture could catch a crop
+  ignored) and `CombatTest`'s wall and ground off the board. Mutations caught: the acting fighter unmarked (turn order
+  by `FightTest`, the gilt ring and the phone's opening square by the pictures), a square off the board, a crop
+  ignored, a wall, the risky hatching and the light dropped (pictures), the phone not opening at 48dp, the holder not
+  reading the pictures, and `BoundSession` not passing `combat` or passing it after the end.
 
 ### U10. D&D in the window
 

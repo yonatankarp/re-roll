@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -63,7 +64,8 @@ fun FightBoard(
         val side = view.side * Battle.TOKEN_SHARE
         val inset = (view.side - side) / 2
         fighters.forEach { fighter ->
-            fighter.square?.let { square ->
+            val square = fighter.square ?: return@forEach
+            key(fighter.id) {
                 Token(
                     fighter, fighter.picture?.let(pictures::get), with(density) { side.toDp() },
                     Modifier.offset {

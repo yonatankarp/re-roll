@@ -24,7 +24,8 @@ import com.yonatankarp.reroll.ui.look.Battle
 import com.yonatankarp.reroll.ui.look.Palette
 
 /**
- * [fighter]'s token, [size] across: its [picture] in a disc, or its initial where it has none, ringed in its side's
+ * [fighter]'s token, [size] across: its [picture] in a disc, or its initials where it has none (the first letters of
+ * its name's first two words, so "Goblin 1" and "Goblin 2" stay apart), ringed in its side's
  * colour, with a gilt ring outside that while it is its turn. It is not read out: where it stands says who it is.
  */
 @Composable
@@ -43,11 +44,15 @@ fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Mo
     ) {
         when (picture) {
             null -> {
-                // The initial grows with the token, so a zoomed board's stays in proportion.
+                // The initials grow with the token, so a zoomed board's stay in proportion.
                 val letter = with(LocalDensity.current) { (size * Battle.INITIAL_SHARE).toSp() }
-                Text(fighter.name.take(1), style = MaterialTheme.typography.titleMedium.copy(fontSize = letter, lineHeight = letter), color = scheme.parchment)
+                Text(initials(fighter.name), style = MaterialTheme.typography.titleMedium.copy(fontSize = letter, lineHeight = letter), color = scheme.parchment)
             }
             else -> Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         }
     }
 }
+
+/** The first letters of up to the first two words of [name], in capitals. */
+internal fun initials(name: String): String =
+    name.split(' ').filter { it.isNotEmpty() }.take(2).joinToString("") { it.take(1) }.uppercase()

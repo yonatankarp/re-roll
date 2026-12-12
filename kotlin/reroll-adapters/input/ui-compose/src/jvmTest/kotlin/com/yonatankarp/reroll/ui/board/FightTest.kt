@@ -2,7 +2,14 @@ package com.yonatankarp.reroll.ui.board
 
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isDisplayed
@@ -10,12 +17,16 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
+import com.yonatankarp.reroll.application.port.input.shown.Combat
+import com.yonatankarp.reroll.ui.fixtures.ROAD_MAP
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.frame.WidthClass
+import com.yonatankarp.reroll.ui.look.BookTheme
 import com.yonatankarp.reroll.ui.table.PAINTING
 import com.yonatankarp.reroll.ui.table.Page
 import kotlin.test.Test
@@ -149,5 +160,32 @@ class FightTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a battle map is drawn cropped to the part its squares cover`() = inADesktopWindow {
+        // Given
+        val aMapHalfWoodHalfWater = ImageBitmap(2, 1).also { picture ->
+            Canvas(picture).apply {
+                drawRect(0f, 0f, 1f, 1f, Paint().apply { color = WOOD })
+                drawRect(1f, 0f, 2f, 1f, Paint().apply { color = WATER })
+            }
+        }
+        val theWaterHalf = Combat.Board.BattleMap(ROAD_MAP, Combat.Board.BattleMap.Crop(1, 0, 1, 1))
+        val aBoardOfOneSquare = Combat.Board(1, 1, theWaterHalf, emptySet(), emptyList(), emptySet())
+        setContent { BookTheme { FightBoard(aBoardOfOneSquare, emptyList(), mapOf<PicturePath, ImageBitmap>(ROAD_MAP to aMapHalfWoodHalfWater), touched = false) } }
+        val expected = WATER
+
+        // When
+        val drawn = onNodeWithTag(BOARD).captureToImage().toPixelMap()
+        val actual = drawn[drawn.width / 2, drawn.height / 2]
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    private companion object {
+        val WOOD = Color(0xFF7A4A1E)
+        val WATER = Color(0xFF1E5A7A)
     }
 }

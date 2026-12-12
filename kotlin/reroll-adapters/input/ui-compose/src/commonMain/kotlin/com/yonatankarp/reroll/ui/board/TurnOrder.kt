@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,7 +54,9 @@ fun TurnOrder(combat: Combat, pictures: Map<PicturePath, ImageBitmap>, compact: 
             along.scrollTo(((acting + 0.5f) * step - room / 2).roundToInt().coerceIn(0, most))
         }
         Row(Modifier.horizontalScroll(along), horizontalArrangement = Arrangement.spacedBy(Sizes.near)) {
-            combat.fighters.forEach { fighter -> InOrder(fighter, fighter.picture?.let(pictures::get), compact, Modifier.width(entry)) }
+            combat.fighters.forEach { fighter ->
+                key(fighter.id) { InOrder(fighter, fighter.picture?.let(pictures::get), compact, Modifier.width(entry)) }
+            }
         }
     }
 }
