@@ -3862,11 +3862,14 @@ blocked on rules work the other Mac owns, or left out by a decision, as the ledg
   heads, a long rest that never waits, spell slots left out, a dead member previewed (caught once its test was added),
   the camp's preview not drawn, leaving the stall told as a trade, two columns on every width or on none, the fight's
   reason ignored, a potion pictured as gear, a row's picture not drawn, and Undo offered where the run cannot take the
-  trade back (caught once its test was added). Survived, held by the screenshots alone: a shield drawn as a cartouche
-  (same place, same words) and a foe's success in the party's colour (no test reads a colour).
+  trade back (caught once its test was added). A shield drawn as a cartouche survived at first (same place, same words) and is caught
+  since each shield is counted. Survived, held by the screenshots alone: a foe's success in the party's colour (no
+  test reads a colour).
 - **Tests changed with the look.** `RollsTest` and `rolls.json` (attacks read hit or miss), `RecordedViewTest` (the
   same), `JournalRollsTest` (hit or miss in the words read out), the four recorded sheets (shields, Hit Points first),
   the stall's phone tests (the bar in reach), and every picture with a sheet, a roll, the story, the camp or the stall.
+  `SeamPicturesTest` draws what the recordings do not hold, at both sizes: a sheet's pictured gear, a fight's rolls,
+  its story, the camp in full and a trade told.
 
 ## 7. Ownership and parallel work
 

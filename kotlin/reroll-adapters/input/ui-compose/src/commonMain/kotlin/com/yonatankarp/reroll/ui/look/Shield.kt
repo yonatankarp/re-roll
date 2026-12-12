@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -25,7 +26,7 @@ import androidx.compose.ui.unit.dp
 fun Shield(label: String, value: String, note: String?, modifier: Modifier = Modifier) {
     val scheme = Palette
     Column(
-        modifier.semantics(mergeDescendants = true) {}
+        modifier.semantics(mergeDescendants = true) {}.testTag(SHIELD)
             .shadow(Sizes.lift, Heater, ambientColor = scheme.shade, spotColor = scheme.shade)
             .background(Brush.verticalGradient(listOf(scheme.vellum, scheme.panel)), Heater)
             .border(Sizes.rule, scheme.leather, Heater)
@@ -54,3 +55,6 @@ private const val BELLY = 0.88f
 
 /** The room under a shield's words for its point. */
 private val POINT = 22.dp
+
+/** What a shield is found by, for tests. */
+internal const val SHIELD = "shield"

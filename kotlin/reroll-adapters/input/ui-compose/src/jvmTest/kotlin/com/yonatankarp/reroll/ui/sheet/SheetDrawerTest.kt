@@ -34,6 +34,7 @@ import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.frame.WidthClass
+import com.yonatankarp.reroll.ui.look.SHIELD
 import com.yonatankarp.reroll.ui.table.Page
 import com.yonatankarp.reroll.ui.table.PlayScreen
 import kotlin.test.Test
@@ -255,6 +256,19 @@ class SheetDrawerTest {
 
         // When
         val actual = ABILITIES.map { topOf(it) }.distinct()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `each ability is drawn as a shield`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theParty(THE_PARTY_IN_A_FIGHT)) }
+        val expected = ABILITIES.size
+
+        // When
+        val actual = onAllNodes(hasTestTag(SHIELD)).fetchSemanticsNodes().size
 
         // Then
         assertEquals(expected, actual)
