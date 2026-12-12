@@ -45,7 +45,8 @@ class AimArea(val actor: ActorId, val spell: Spell.Id, val slot: Spell.Level?, s
 
     override fun toString(): String = "AimArea(actor=$actor, spell=$spell, slot=$slot, squares=$squares)"
 
-    private companion object {
+    internal companion object {
+        /** Choosing something else. */
         val BACK = Option(Option.Id("back"), "Choose something else")
     }
 }

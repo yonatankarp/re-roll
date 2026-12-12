@@ -6649,6 +6649,29 @@ policy call `policy`. No play change: the check only moved.
   the decision's first option instead of its policy, since `TacticalTest`'s tactical answers are each a first option.
   It is owed to the D&D tactics tests, not to this item.
 
+**#261 N4: answer ids made only by their owner (as built, 2026-12-12).** Each answer id built outside the decision
+that takes it now comes from that decision's factory, and the strings are unchanged, so saved answers still replay.
+`GearChoice`'s companion makes `equipping`, `stowing`, `attuning` and `unattuning` (its changes' options use them, and
+the sheet's attune and end-attunement buttons in `dnd-view/sheet/EquipmentRows.kt` call them instead of spelling
+"attune:" and "unattune:"); `ChangingGear.kt`'s `drinking` makes the between-choices drink, which the sheet's drink
+button calls too. `PickTargets` makes `adding` and `takingBack` and exposes `CAST` and `BACK` (internal), and
+`AimArea` exposes `BACK`, so `pickPolicy` and `aimPolicy` no longer rebuild "+", "cast" and "back". `pickPolicy`
+turns back with `PickTargets.BACK` where it took the last option, which is always that one.
+- Swept: the D&D plugin's other `Option.Id` literals are each made inside the decision that reads them (TurnChoice,
+  SheetChange, ShopChoice, ShortRestChoice, MissedAttack, InitiativeSwap, ChooseCharacter, LevelChoice, MoveTo).
+  dnd-files builds none. The view's other answers come from the decision's own options. `Names.sourceOf` parses an
+  effect's source, not an answer, and belongs to N8.
+- Left, by owner decision: `reroll-app/headless/DndDefeatBands.kt` keeps spelling the difficulty settings' option ids
+  ("story", "normal", "hard") that `DndSystem` owns, since headless main reaches D&D only through `installed`; taking
+  them from D&D is owed to the engine side. The bot (`BotCommandLine.kt`) and the blackbox
+  (`reroll-adapters/input/blackbox/PlayCommandLine.kt`) keep spelling the setting id "difficulty": they name no system,
+  and the flag is what the player types.
+- Tests: `AnswerIdsTest` pins each factory's exact string (and `Square.option`), and that each change of gear, each
+  option of picking and the drink between choices is offered with its factory's answer; `PolicyAnswersTest` pins what
+  the rules' picking and aiming send (a dart, casting, turning back from either). Mutation (`<scratchpad>/n4/mutate.py`):
+  30 and a control. 26 are killed by these two classes; the four on the sheet's buttons are killed by
+  `AttunementRowsTest` and `DrinkRowTest`, whose expected answers spell the strings. The control survived.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

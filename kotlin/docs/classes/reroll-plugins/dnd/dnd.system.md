@@ -7,6 +7,7 @@ The classes of `com.yonatankarp.reroll.dnd.system`, in `reroll-plugins/dnd`. Gen
 ```mermaid
 classDiagram
     class `AimArea` {
+        +BACK: Option$
         +actor: ActorId
         +answered(answer: Option.Id) DndFrame
         +options: List#lt;Option#gt;
@@ -530,12 +531,16 @@ classDiagram
         +exact(arg0: EdgeRule.Roll) Boolean
     }
     class `GearChoice` {
-        +CARRY_ON: Option$
-        +DONE: Option$
+        ~CARRY_ON: Option$
+        ~DONE: Option$
         +answered(answer: Option.Id) DndFrame
+        +attuning(item: ContentId)$ Option.Id
         +changes: List#lt;GearChoice.Change#gt;
+        +equipping(item: ContentId)$ Option.Id
         +options: List#lt;Option#gt;
         +step: DndFrame.ChoosingGear
+        +stowing(item: ContentId)$ Option.Id
+        +unattuning(item: ContentId)$ Option.Id
     }
     class `GearChoice.Change` {
         <<sealed interface>>
@@ -634,7 +639,10 @@ classDiagram
         +picks: List#lt;Pick#gt;
     }
     class `PickTargets` {
+        +BACK: Option$
+        +CAST: Option.Id$
         +actor: ActorId
+        +adding(target: ActorId)$ Option.Id
         +answered(answer: Option.Id) DndFrame
         +candidates: List#lt;PickTargets.Candidate#gt;
         +count: Int
@@ -643,6 +651,7 @@ classDiagram
         +options: List#lt;Option#gt;
         +picked: List#lt;ActorId#gt;
         +picking: Picking
+        +takingBack(target: ActorId)$ Option.Id
     }
     class `PickTargets.Candidate` {
         <<data>>

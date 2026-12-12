@@ -46,31 +46,43 @@ class GearChoice(val step: DndFrame.ChoosingGear, changes: List<Change>) : DndRe
 
         /** Taking it from the pack and putting it on. */
         data class Equip(override val item: ContentId, override val name: String) : Change {
-            override val option: Option get() = Option(Option.Id("equip:$item"), "Equip $name")
+            override val option: Option get() = Option(equipping(item), "Equip $name")
             override val takesARest: Boolean get() = false
         }
 
         /** Putting it, from what is at hand, in the pack. */
         data class Stow(override val item: ContentId, override val name: String) : Change {
-            override val option: Option get() = Option(Option.Id("stow:$item"), "Stow $name")
+            override val option: Option get() = Option(stowing(item), "Stow $name")
             override val takesARest: Boolean get() = false
         }
 
         /** Attuning to the magic item, so its magic works for the character. */
         data class Attune(override val item: ContentId, override val name: String) : Change {
-            override val option: Option get() = Option(Option.Id("attune:$item"), "Attune to $name")
+            override val option: Option get() = Option(attuning(item), "Attune to $name")
             override val takesARest: Boolean get() = true
         }
 
         /** Ending the character's attunement to the magic item. */
         data class Unattune(override val item: ContentId, override val name: String) : Change {
-            override val option: Option get() = Option(Option.Id("unattune:$item"), "End attunement to $name")
+            override val option: Option get() = Option(unattuning(item), "End attunement to $name")
             override val takesARest: Boolean get() = true
         }
     }
 
-    internal companion object {
-        val CARRY_ON = Option(Option.Id("done"), "Carry on")
-        val DONE = Option(Option.Id("done"), "Done")
+    companion object {
+        internal val CARRY_ON = Option(Option.Id("done"), "Carry on")
+        internal val DONE = Option(Option.Id("done"), "Done")
+
+        /** The answer that puts [item] on, from the pack. */
+        fun equipping(item: ContentId): Option.Id = Option.Id("equip:$item")
+
+        /** The answer that puts [item] in the pack. */
+        fun stowing(item: ContentId): Option.Id = Option.Id("stow:$item")
+
+        /** The answer that attunes the character to [item]. */
+        fun attuning(item: ContentId): Option.Id = Option.Id("attune:$item")
+
+        /** The answer that ends the character's attunement to [item]. */
+        fun unattuning(item: ContentId): Option.Id = Option.Id("unattune:$item")
     }
 }
