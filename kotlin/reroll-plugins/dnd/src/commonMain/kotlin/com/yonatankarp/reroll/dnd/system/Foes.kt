@@ -8,10 +8,14 @@ import com.yonatankarp.reroll.dnd.state.DndState
 
 // Who a creature counts as its foe in a fight, and which of those it may attack or harm.
 
-/** Whether a creature is a foe [side] knows of: on the other side, still standing, and one [side] knows of. */
+/** Whether a creature is a standing foe of [side]: on the other side, and still standing, known of or not. */
+internal fun standingFoeOf(side: Actor.Side): (Actor) -> Boolean = { it.side != side && !it.isDown }
+
+/** Whether a creature is a foe [side] knows of: a standing foe of it, and one [side] knows of. */
 internal fun DndState.knownFoeOf(side: Actor.Side, rulebook: Rulebook): (Actor) -> Boolean {
+    val standingFoe = standingFoeOf(side)
     val known = knownBy(side, rulebook)
-    return { it.side != side && !it.isDown && known(it) }
+    return { standingFoe(it) && known(it) }
 }
 
 /**
@@ -22,6 +26,9 @@ internal fun DndState.foeOf(actor: Actor, rulebook: Rulebook): (Actor) -> Boolea
     val knownFoe = knownFoeOf(actor.side, rulebook)
     return { knownFoe(it) && !actor.charmedBy(it) }
 }
+
+/** The standing foes of [side] in the fight, known of or not, in the Initiative order. */
+internal fun DndState.standingFoes(side: Actor.Side): List<Actor> = fighters().filter(standingFoeOf(side))
 
 /** The foes [side] knows of in the fight, in the Initiative order. */
 internal fun DndState.knownFoes(side: Actor.Side, rulebook: Rulebook): List<Actor> = fighters().filter(knownFoeOf(side, rulebook))

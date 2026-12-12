@@ -429,6 +429,106 @@ classDiagram
         +picks: Map#lt;String, List#lt;Pick#gt;#gt;
         +species: Species?
     }
+    class `EdgeRule` {
+        <<enum>>
+        Opened
+        Emboldened
+        UnseenInTheDark
+        UnseenInvisible
+        TargetBlinded
+        TargetOpen
+        ProneBeside
+        FavouredSpell
+        Crowded
+        LongRange
+        ProneAway
+        GrappledElsewhere
+        Hampered
+        Frightened
+        TargetInTheDark
+        AttackerBlinded
+        TargetInvisible
+        Dodged
+        Sapped
+        +estimate(roll: EdgeRule.Roll) Boolean
+        +estimate(roll: EdgeRule.Roll)$ Edge
+        +exact(roll: EdgeRule.Roll)* Boolean
+        +exact(roll: EdgeRule.Roll)$ Edge
+        +gives: Edge
+    }
+    class `EdgeRule.AttackerBlinded` {
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `EdgeRule.Crowded` {
+        +estimate(arg0: EdgeRule.Roll) Boolean
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `EdgeRule.Dodged` {
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `EdgeRule.Emboldened` {
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `EdgeRule.FavouredSpell` {
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `EdgeRule.Frightened` {
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `EdgeRule.GrappledElsewhere` {
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `EdgeRule.Hampered` {
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `EdgeRule.LongRange` {
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `EdgeRule.Opened` {
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `EdgeRule.ProneAway` {
+        +estimate(arg0: EdgeRule.Roll) Boolean
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `EdgeRule.ProneBeside` {
+        +estimate(arg0: EdgeRule.Roll) Boolean
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `EdgeRule.Roll` {
+        +action: KnownAction
+        +attacker: Actor
+        +beside: Boolean
+        +crowdedAmong(foes: List#lt;Actor#gt;) Boolean
+        +feet: Int
+        +likelyBeside: Boolean
+        +rulebook: Rulebook
+        +state: DndState
+        +target: Actor
+    }
+    class `EdgeRule.Sapped` {
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `EdgeRule.TargetBlinded` {
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `EdgeRule.TargetInTheDark` {
+        +estimate(arg0: EdgeRule.Roll) Boolean
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `EdgeRule.TargetInvisible` {
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `EdgeRule.TargetOpen` {
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `EdgeRule.UnseenInTheDark` {
+        +estimate(arg0: EdgeRule.Roll) Boolean
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
+    class `EdgeRule.UnseenInvisible` {
+        +exact(arg0: EdgeRule.Roll) Boolean
+    }
     class `GearChoice` {
         +CARRY_ON: Option$
         +DONE: Option$
@@ -648,6 +748,12 @@ classDiagram
     }
     class `Rulebook.Result.Refused` {
         +findings: List#lt;Rulebook.Finding#gt;
+    }
+    class `SavageDamage` {
+        <<object>>
+        +exact(roll: Function0#lt;Int#gt;) Int
+        +strikes(attacker: Actor, action: KnownAction.Id) Boolean
+        +used: Actor.TurnMark
     }
     class `SavedDamage` {
         <<enum>>
@@ -1130,6 +1236,25 @@ classDiagram
     `DndResume` <|.. `ShopChoice`
     `DndResume` <|.. `ShortRestChoice`
     `DndResume` <|.. `TurnOf`
+    `EdgeRule` <|-- `EdgeRule.AttackerBlinded`
+    `EdgeRule` <|-- `EdgeRule.Crowded`
+    `EdgeRule` <|-- `EdgeRule.Dodged`
+    `EdgeRule` <|-- `EdgeRule.Emboldened`
+    `EdgeRule` <|-- `EdgeRule.FavouredSpell`
+    `EdgeRule` <|-- `EdgeRule.Frightened`
+    `EdgeRule` <|-- `EdgeRule.GrappledElsewhere`
+    `EdgeRule` <|-- `EdgeRule.Hampered`
+    `EdgeRule` <|-- `EdgeRule.LongRange`
+    `EdgeRule` <|-- `EdgeRule.Opened`
+    `EdgeRule` <|-- `EdgeRule.ProneAway`
+    `EdgeRule` <|-- `EdgeRule.ProneBeside`
+    `EdgeRule` <|-- `EdgeRule.Sapped`
+    `EdgeRule` <|-- `EdgeRule.TargetBlinded`
+    `EdgeRule` <|-- `EdgeRule.TargetInTheDark`
+    `EdgeRule` <|-- `EdgeRule.TargetInvisible`
+    `EdgeRule` <|-- `EdgeRule.TargetOpen`
+    `EdgeRule` <|-- `EdgeRule.UnseenInTheDark`
+    `EdgeRule` <|-- `EdgeRule.UnseenInvisible`
     `GameSystem` <|-- `DndSystem` : GameSystem#lt;DndState, DndCheck, DndEncounter, DndFrame, DndEffect, DndPredicate, DndEvent, DndResume#gt;
     `GearChoice.Change` <|.. `GearChoice.Change.Attune`
     `GearChoice.Change` <|.. `GearChoice.Change.Equip`
@@ -1214,6 +1339,7 @@ classDiagram
     `DndFrame.TakeAction` --> `TurnChoice` : choice
     `DndFrame.Unattune` --> `DndFrame.ChoosingGear` : step
     `DndSystem` --> `Rulebook` : rulebook
+    `EdgeRule.Roll` --> `Rulebook` : rulebook
     `GearChoice` *-- `GearChoice.Change` : changes
     `GearChoice` --> `DndFrame.ChoosingGear` : step
     `Judge` --> `Rulebook` : rulebook

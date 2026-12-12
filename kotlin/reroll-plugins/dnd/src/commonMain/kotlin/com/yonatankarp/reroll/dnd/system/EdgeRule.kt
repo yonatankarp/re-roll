@@ -1,0 +1,182 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.dice.Edge
+import com.yonatankarp.reroll.dnd.sight.blindedTo
+import com.yonatankarp.reroll.dnd.sight.feetBetween
+import com.yonatankarp.reroll.dnd.sight.frightenedInSight
+import com.yonatankarp.reroll.dnd.sight.sees
+import com.yonatankarp.reroll.dnd.sight.squareOf
+import com.yonatankarp.reroll.dnd.sight.unseenInvisible
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
+
+/**
+ * A rule that gives an attack roll Advantage or Disadvantage ([gives]), asked of the roll as it is made ([exact]) and
+ * of the roll as a judge of the fight weighs it before anyone moves ([estimate]). The two agree unless a rule says
+ * otherwise.
+ */
+internal enum class EdgeRule(val gives: Edge) {
+    /** Help opened the target to the next attack. */
+    Opened(Edge.Advantage) {
+        override fun exact(roll: Roll): Boolean = roll.target.nextAttackHas(Modifier.OpenToTheNextAttack)
+    },
+
+    /** An effect gives the attacker's next attack Advantage, as Vex does. */
+    Emboldened(Edge.Advantage) {
+        override fun exact(roll: Roll): Boolean = roll.attacker.nextAttackHas(Modifier.AdvantageOnItsNextAttack)
+    },
+
+    /** The target can't see the attacker's square for the light on it. The judge leaves light out. */
+    UnseenInTheDark(Edge.Advantage) {
+        override fun exact(roll: Roll): Boolean = !roll.state.sees(roll.target, roll.state.squareOf(roll.attacker), roll.rulebook)
+
+        override fun estimate(roll: Roll): Boolean = false
+    },
+
+    /** The attacker is Invisible to the target. */
+    UnseenInvisible(Edge.Advantage) {
+        override fun exact(roll: Roll): Boolean = roll.state.unseenInvisible(roll.attacker, roll.target, roll.rulebook)
+    },
+
+    /** The target is Blinded, and its Blindsight, if any, doesn't reach the attacker. */
+    TargetBlinded(Edge.Advantage) {
+        override fun exact(roll: Roll): Boolean = roll.state.blindedTo(roll.target, roll.attacker, roll.rulebook)
+    },
+
+    /**
+     * A condition on the target opens it to attacks. A creature at 0 Hit Points is Unconscious too, but no attack roll
+     * goes at one: the roll passes it over for another foe.
+     */
+    TargetOpen(Edge.Advantage) {
+        override fun exact(roll: Roll): Boolean = roll.target.isOpenToAttacks
+    },
+
+    /** The target is Prone within 5 feet. The judge takes a melee attack reaching 5 feet to step beside it. */
+    ProneBeside(Edge.Advantage) {
+        override fun exact(roll: Roll): Boolean = roll.target.has(Condition.Prone) && roll.beside
+
+        override fun estimate(roll: Roll): Boolean = roll.target.has(Condition.Prone) && roll.likelyBeside
+    },
+
+    /** The spell is one an effect favours the attacker's class's spells with, as Innate Sorcery does. */
+    FavouredSpell(Edge.Advantage) {
+        override fun exact(roll: Roll): Boolean {
+            val id = roll.action.id
+            return id is KnownAction.Id.Cast && roll.attacker.favoured(id.spell)
+        }
+    },
+
+    /**
+     * A ranged attack with a foe beside the attacker that is standing and not Incapacitated. The judge counts only the
+     * foes its side knows of.
+     */
+    Crowded(Edge.Disadvantage) {
+        override fun exact(roll: Roll): Boolean = roll.crowdedAmong(roll.state.standingFoes(roll.attacker.side))
+
+        override fun estimate(roll: Roll): Boolean = roll.crowdedAmong(roll.state.knownFoes(roll.attacker.side, roll.rulebook))
+    },
+
+    /** The target stands past the attack's normal range. */
+    LongRange(Edge.Disadvantage) {
+        override fun exact(roll: Roll): Boolean = roll.action.attack.range.normal?.let { roll.feet > it } ?: false
+    },
+
+    /** The target is Prone further off than 5 feet. The judge takes a melee attack reaching 5 feet to step beside it. */
+    ProneAway(Edge.Disadvantage) {
+        override fun exact(roll: Roll): Boolean = roll.target.has(Condition.Prone) && !roll.beside
+
+        override fun estimate(roll: Roll): Boolean = roll.target.has(Condition.Prone) && !roll.likelyBeside
+    },
+
+    /** The attacker is Grappled, and not by the target. */
+    GrappledElsewhere(Edge.Disadvantage) {
+        override fun exact(roll: Roll): Boolean = roll.attacker.grappledAwayFrom(roll.target)
+    },
+
+    /** A condition on the attacker hampers its attacks. */
+    Hampered(Edge.Disadvantage) {
+        override fun exact(roll: Roll): Boolean = roll.attacker.isHamperedInAttacks
+    },
+
+    /** The attacker is Frightened of something it can see. */
+    Frightened(Edge.Disadvantage) {
+        override fun exact(roll: Roll): Boolean = roll.attacker.frightenedInSight(roll.state)
+    },
+
+    /** The attacker can't see the target's square for the light on it. The judge leaves light out. */
+    TargetInTheDark(Edge.Disadvantage) {
+        override fun exact(roll: Roll): Boolean = !roll.state.sees(roll.attacker, roll.state.squareOf(roll.target), roll.rulebook)
+
+        override fun estimate(roll: Roll): Boolean = false
+    },
+
+    /** The attacker is Blinded, and its Blindsight, if any, doesn't reach the target. */
+    AttackerBlinded(Edge.Disadvantage) {
+        override fun exact(roll: Roll): Boolean = roll.state.blindedTo(roll.attacker, roll.target, roll.rulebook)
+    },
+
+    /** The target is Invisible to the attacker. */
+    TargetInvisible(Edge.Disadvantage) {
+        override fun exact(roll: Roll): Boolean = roll.state.unseenInvisible(roll.target, roll.attacker, roll.rulebook)
+    },
+
+    /** The target is Dodging. */
+    Dodged(Edge.Disadvantage) {
+        override fun exact(roll: Roll): Boolean = roll.target.dodging(roll.rulebook)
+    },
+
+    /** An effect gives the attacker's next attack Disadvantage, as Sap does. */
+    Sapped(Edge.Disadvantage) {
+        override fun exact(roll: Roll): Boolean = roll.attacker.nextAttackHas(Modifier.DisadvantageOnItsNextAttack)
+    },
+    ;
+
+    /** Whether the rule holds for the attack roll as it is made. */
+    abstract fun exact(roll: Roll): Boolean
+
+    /** Whether the rule likely holds for the attack roll, as a judge of the fight weighs it before anyone moves. */
+    open fun estimate(roll: Roll): Boolean = exact(roll)
+
+    /** An attack roll [attacker] makes with its [action] at [target], in [state]. */
+    class Roll(
+        val state: DndState,
+        val attacker: Actor,
+        val target: Actor,
+        val action: KnownAction,
+        val rulebook: Rulebook,
+    ) {
+        /** The feet between the attacker and the target. */
+        val feet: Int = state.feetBetween(attacker, target)
+
+        /** The attacker stands within 5 feet of the target. */
+        val beside: Boolean get() = feet <= BESIDE
+
+        /**
+         * The attacker stands within 5 feet of the target, or will once it steps beside it for a melee attack reaching 5
+         * feet.
+         */
+        val likelyBeside: Boolean get() = beside || (action.attack.range.isMelee && action.attack.range.feet <= BESIDE)
+
+        /** A ranged attack with one of [foes] beside the attacker that is not Incapacitated. */
+        fun crowdedAmong(foes: List<Actor>): Boolean = !action.attack.range.isMelee &&
+            foes.any { !it.isIncapacitated && state.feetBetween(it, attacker) <= BESIDE }
+    }
+
+    companion object {
+        /** The edge the attack roll is made with: Advantage and Disadvantage from every rule that holds. */
+        fun exact(roll: Roll): Edge = edgeWhere { it.exact(roll) }
+
+        /** The edge the attack roll likely has, as a judge of the fight weighs it before anyone moves. */
+        fun estimate(roll: Roll): Edge = edgeWhere { it.estimate(roll) }
+
+        private fun edgeWhere(holds: (EdgeRule) -> Boolean): Edge = Edge.of(
+            advantage = entries.any { it.gives == Edge.Advantage && holds(it) },
+            disadvantage = entries.any { it.gives == Edge.Disadvantage && holds(it) },
+        )
+    }
+}
+
+private const val BESIDE = 5
