@@ -6406,6 +6406,27 @@ answers): seed `u8a` of the goblin ambush through camp.
   ability told again, and an ability read unchecked. All killed, sameness and the order after the tests added for them;
   the control survived.
 
+Potion healing cap (as built, 2026-12-12), from the Kotlin audit of 2026-12-10 (#237). Oracle
+`<scratchpad>/potcap/oracle.ts` (the fighter's potion drunk between choices at 14, 13, 12, 11, 0, -3 and -20 of its 12
+Hit Points, and at 5 with 5 Temporary Hit Points). No main code changes.
+- What the oracle shows: at 0 to the maximum, the old game and this one heal the same, capped at the Hit Points missing.
+  Hit Points below 0 count as 0 in the old game, and can't happen here (`Actor` keeps them at 0 or more). Temporary Hit
+  Points play no part in either. Both cap against the maximum with what effects raise it by.
+- Deliberate difference (an old-engine bug, fixed here): above the maximum, the old game's potion drunk between choices
+  heals a negative amount (`healed` of -2 at 14 of 12), and its fold then lowers the drinker to its maximum, so a potion
+  of healing takes Hit Points away. Its own healing in a fight (the effects' `heal`) keeps the amount at 0 or more, as
+  this game's one cap does for both ways of drinking (`healedBy`): here it heals 0, keeps the drinker at 14, and the
+  potion is still used up. The old game offers that drink hidden, so an answer to the hidden option reaches the bug;
+  here it is not offered at all (D22, "Drink at full health"), so only the effect applied directly reaches it. Here Hit
+  Points can stand above the maximum only once an effect that raised it ends, as the
+  fold doesn't lower them then; that is not this slice's.
+- Tests: `DrinkTest` gains "a potion drunk above the maximum heals nothing and takes nothing away". Mutation
+  (`potcap/mutate.py`, `mutants-{1,2}.out`): 26 and a control against `DrinkTest` alone; 22 killed, one did not compile,
+  and three survived, explained: two are equivalent (Hit Points floored at 0, or kept to the maximum, before the room
+  is taken: here they are never below 0, and above the maximum the floor at 0 gives the same), and the fold keeping the
+  higher of the Hit Points and the healing is killed by the fold's own `HealingTest`. Removing the floor at 0, which
+  every earlier `DrinkTest` case let live, is now killed. The control survived.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
