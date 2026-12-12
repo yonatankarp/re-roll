@@ -148,12 +148,12 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
         add(KnownAction(KnownAction.Id.UnarmedStrike, unarmed, KnownAction.Cost.Action))
         val tier = CantripTier.at(build.level)
         for (spell in spells) {
-            when (spell.resolves) {
+            when (val resolves = spell.resolves) {
                 is Spell.Resolution.Attack -> {
                     val ridden = riders.filter { (_, cantrip) -> cantrip == spell.id }.map { it.first }
                     val further = ridden.mapNotNull { it.range }.sumOf { it.evaluate(numbers) }.takeIf { spell.range > TOUCH } ?: 0
                     val range = Attack.Range(spell.range + further, normal = null)
-                    val damage = ridden.mapNotNull { it.damage }.fold(spell.damageAt(tier)) { dealt, more ->
+                    val damage = ridden.mapNotNull { it.damage }.fold(resolves.damageAt(tier)) { dealt, more ->
                         Damage(dealt.amount.adding(more), dealt.type)
                     }
                     val cast = Attack(spellAttackBonusFor(spell), listOf(damage), range)

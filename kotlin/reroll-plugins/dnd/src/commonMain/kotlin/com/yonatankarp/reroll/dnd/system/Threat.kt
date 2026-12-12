@@ -65,24 +65,21 @@ private fun featureDamage(
 private fun castDamage(caster: Actor, spell: Spell, foes: List<Actor>, rulebook: Rulebook, reckoning: Reckoning): Double =
     when (val resolves = spell.resolves) {
         is Spell.Resolution.Attack -> 0.0
-        is Spell.Resolution.Save -> when (resolves.onFail) {
+        is Spell.Resolution.Save -> when (val failed = resolves.onFail) {
             is Spell.Resolution.Save.OnFail.Damages -> {
-                val damage = caster.saveDamageOf(spell)
+                val damage = caster.saveDamageOf(failed)
                 val onSuccess = caster.savedDamageOf(spell)
                 foes.sumOf { likelySaveDamage(caster, it, resolves.ability, damage, onSuccess, rulebook, reckoning, spell.id) } / foes.size
             }
             is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded -> 0.0
         }
-        is Spell.Resolution.Automatic -> {
+        is Spell.Resolution.Automatic.Darts -> {
             val damage = resolves.damage
-            if (damage == null) {
-                0.0
-            } else {
-                val average = damage.amount.doubledAverage(caster.numbers(rulebook)) / 2.0
-                val each = foes.sumOf { it.damageResponse(rulebook).takenOnAverage(average, damage.type) } / foes.size
-                each * resolves.targets.count
-            }
+            val average = damage.amount.doubledAverage(caster.numbers(rulebook)) / 2.0
+            val each = foes.sumOf { it.damageResponse(rulebook).takenOnAverage(average, damage.type) } / foes.size
+            each * resolves.targets.count
         }
+        is Spell.Resolution.Automatic.Gives -> 0.0
     }
 
 /**

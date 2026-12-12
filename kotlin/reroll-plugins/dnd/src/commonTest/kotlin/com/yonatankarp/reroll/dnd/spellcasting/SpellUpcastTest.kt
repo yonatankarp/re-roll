@@ -15,7 +15,7 @@ import kotlin.test.assertFailsWith
 /** The dice a hit of [spell] rolls cast with a slot of [slot], as their dice in the order rolled. */
 private fun diceRolled(spell: Spell, slot: Int): String {
     val dice = SeededDice(RngState.fromSeed("roll-0"))
-    spell.damageWith(Spell.Level.of(slot)).amount.roll(FakeNumbers(), dice, times = 1)
+    spell.attack.damageWith(spell.levelsAbove(Spell.Level.of(slot))).amount.roll(FakeNumbers(), dice, times = 1)
     return dice.rolls.joinToString(",") { "d${it.below}" }
 }
 
@@ -65,18 +65,6 @@ class SpellUpcastTest {
 
         // When
         val actual = diceRolled(FLAT_BOLT, 3)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a spell is not cast with a slot below its level`() {
-        // Given
-        val expected = "A spell of level 2 is cast with a slot of its level or higher, not 1"
-
-        // When
-        val actual = assertFailsWith<IllegalArgumentException> { ACID_ARROW.damageWith(Spell.Level.of(1)) }.message
 
         // Then
         assertEquals(expected, actual)

@@ -66,7 +66,8 @@ internal class SmallPrint(rulebook: Rulebook, private val words: ContentWords, p
         is Spell.Resolution.Attack -> actions.find { it.id == KnownAction.Id.Cast(spell.id) }?.attack
             ?.let { "${signed(it.bonus)}, ${damage(it.damage)}" }.orEmpty()
         is Spell.Resolution.Save -> "DC ${numbers.spellSaveDc} ${resolves.ability.short}"
-        is Spell.Resolution.Automatic -> resolves.damage?.let { damage(listOf(it)) }.orEmpty()
+        is Spell.Resolution.Automatic.Darts -> damage(listOf(resolves.damage))
+        is Spell.Resolution.Automatic.Gives -> ""
     }
 
     /** An attack the creature knows: its numbers, and for a spell what a higher slot adds and the spell's text. */
@@ -85,12 +86,13 @@ internal class SmallPrint(rulebook: Rulebook, private val words: ContentWords, p
     /** How [spell] lands, at its own level: an attack's numbers, a save's DC and damage, or nothing to roll. */
     private fun resolution(spell: Spell): String? = when (val resolves = spell.resolves) {
         is Spell.Resolution.Attack -> actions.find { it.id == KnownAction.Id.Cast(spell.id) }?.attack?.let(::attack)
-        is Spell.Resolution.Save -> when (resolves.onFail) {
+        is Spell.Resolution.Save -> when (val failed = resolves.onFail) {
             is Spell.Resolution.Save.OnFail.Damages ->
-                "${save(resolves)}, ${damage(listOf(actor.saveDamageOf(spell)))} damage on a failure."
+                "${save(resolves)}, ${damage(listOf(actor.saveDamageOf(failed)))} damage on a failure."
             is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded -> "${save(resolves)}."
         }
-        is Spell.Resolution.Automatic -> resolves.damage?.let { "${damage(listOf(it))} damage, no roll." } ?: NO_ROLL
+        is Spell.Resolution.Automatic.Darts -> "${damage(listOf(resolves.damage))} damage, no roll."
+        is Spell.Resolution.Automatic.Gives -> NO_ROLL
     }
 
     private fun save(resolves: Spell.Resolution.Save) = "DC ${numbers.spellSaveDc} ${resolves.ability.short} save"
@@ -107,7 +109,15 @@ internal class SmallPrint(rulebook: Rulebook, private val words: ContentWords, p
             is Spell.Resolution.Automatic -> if (resolves.moreTargets > 0) {
                 "$above ${resolves.moreTargets} target${if (resolves.moreTargets > 1) "s" else ""}."
             } else {
-                resolves.healing?.let { "$above ${dice(it.upcast)} healing." }
+                when (resolves) {
+                    is Spell.Resolution.Automatic.Darts -> null
+                    is Spell.Resolution.Automatic.Gives -> when (val gift = resolves.gift) {
+                        is Spell.Resolution.Automatic.Healing -> "$above ${dice(gift.upcast)} healing."
+                        is Spell.Resolution.Automatic.Bonuses, is Spell.Resolution.Automatic.Ward,
+                        is Spell.Resolution.Automatic.Toughness, is Spell.Resolution.Automatic.Cure, is Spell.Resolution.Automatic.Mark,
+                        -> null
+                    }
+                }
             }
         }
     }

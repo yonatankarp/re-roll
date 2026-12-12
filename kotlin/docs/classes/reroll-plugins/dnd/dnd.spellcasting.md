@@ -29,11 +29,8 @@ classDiagram
         +beamsAt(tier: CantripTier) Int
         +castingTime: Spell.CastingTime
         +concentration: Int?
-        +damageAt(tier: CantripTier) Damage
-        +damageWith(slot: Spell.Level) Damage
         +id: Spell.Id
         +isCantrip: Boolean
-        +laterDamageWith(slot: Spell.Level) Spell.Resolution.Attack.OnHit.DamageAtItsTurnEnd?
         +level: Spell.Level
         +levelsAbove(slot: Spell.Level) Int
         +range: Int
@@ -52,9 +49,10 @@ classDiagram
     class `Spell.Resolution.Attack` {
         ~average(times: Int) Double
         +beams: Int
-        ~damage(times: Int, more: Function1#lt;Spell.Resolution.Attack, DiceExpression?#gt;) Damage
+        +damageAt(tier: CantripTier) Damage
+        +damageWith(levelsAbove: Int) Damage
         +halvesOnAMiss: Boolean
-        ~laterDamage(levelsAbove: Int) Spell.Resolution.Attack.OnHit.DamageAtItsTurnEnd?
+        +laterDamageWith(levelsAbove: Int) Spell.Resolution.Attack.OnHit.DamageAtItsTurnEnd?
         +moreBeams: Int
         +onHit: Spell.Resolution.Attack.OnHit?
         +upcast: DiceExpression?
@@ -78,33 +76,56 @@ classDiagram
         <<data object>>
     }
     class `Spell.Resolution.Automatic` {
-        +bonuses: List#lt;RollBonus#gt;
-        +cure: Spell.Resolution.Automatic.Cure?
-        +damage: Damage?
-        +healing: Spell.Resolution.Automatic.Healing?
-        +mark: Spell.Resolution.Automatic.Mark?
+        <<sealed interface>>
+        +lingers: Boolean
         +moreTargets: Int
         +side: Spell.Side
         +targets: Spell.Targets
-        +targetsAbove(levelsAbove: Int) Spell.Targets
-        +toughness: Spell.Resolution.Automatic.Toughness?
-        +ward: Spell.Resolution.Automatic.Ward?
+        +targetsAbove(levelsAbove: Int)* Spell.Targets
+    }
+    class `Spell.Resolution.Automatic.Bonuses` {
+        +bonuses: List#lt;RollBonus#gt;
+        +lingers: Boolean
     }
     class `Spell.Resolution.Automatic.Cure` {
         +conditions: Set#lt;Condition#gt;
+        +lingers: Boolean
         +worstOf(has: Function1#lt;Condition, Boolean#gt;) Condition?
+    }
+    class `Spell.Resolution.Automatic.Darts` {
+        +damage: Damage
+        +lingers: Boolean
+        +moreTargets: Int
+        +side: Spell.Side
+        +targets: Spell.Targets.Darts
+        +targetsAbove(levelsAbove: Int) Spell.Targets.Darts
+    }
+    class `Spell.Resolution.Automatic.Gift` {
+        <<sealed interface>>
+        +lingers: Boolean
+    }
+    class `Spell.Resolution.Automatic.Gives` {
+        +gift: Spell.Resolution.Automatic.Gift
+        +lingers: Boolean
+        +moreTargets: Int
+        +side: Spell.Side
+        +targets: Spell.Targets.Creatures
+        +targetsAbove(levelsAbove: Int) Spell.Targets.Creatures
     }
     class `Spell.Resolution.Automatic.Healing` {
         +diceAbove(levelsAbove: Int) DiceExpression
+        +lingers: Boolean
         +upcast: DiceExpression
     }
     class `Spell.Resolution.Automatic.Mark` {
         <<data>>
         +dice: DiceExpression
+        +lingers: Boolean
         +type: DamageType
     }
     class `Spell.Resolution.Automatic.Toughness` {
         <<data>>
+        +lingers: Boolean
         +points: Int
     }
     class `Spell.Resolution.Automatic.Ward` {
@@ -113,14 +134,17 @@ classDiagram
     class `Spell.Resolution.Automatic.Ward.BaseArmorClass` {
         <<data>>
         +base: Int
+        +lingers: Boolean
     }
     class `Spell.Resolution.Automatic.Ward.HeldArmorClass` {
         <<data>>
         +bonus: Int
+        +lingers: Boolean
     }
     class `Spell.Resolution.Automatic.Ward.RaisedArmorClass` {
         <<data>>
         +bonus: Int
+        +lingers: Boolean
     }
     class `Spell.Resolution.Save` {
         value Sphere(radius: Int)
@@ -147,6 +171,7 @@ classDiagram
         Grovel
     }
     class `Spell.Resolution.Save.OnFail.Damages` {
+        +damageAt(tier: CantripTier) Damage
         ~dice: DiceExpression
         ~type: DamageType
         ~upgrade: DiceExpression?
@@ -194,9 +219,17 @@ classDiagram
     `Spell.Resolution.Attack.OnHit` <|.. `Spell.Resolution.Attack.OnHit.NoHealing`
     `Spell.Resolution.Attack.OnHit` <|.. `Spell.Resolution.Attack.OnHit.NoOpportunityAttacks`
     `Spell.Resolution.Attack.OnHit` <|.. `Spell.Resolution.Attack.OnHit.OpenToTheNextAttack`
+    `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Bonuses`
+    `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Cure`
+    `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Healing`
+    `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Mark`
+    `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Toughness`
+    `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Ward`
     `Spell.Resolution.Automatic.Ward` <|.. `Spell.Resolution.Automatic.Ward.BaseArmorClass`
     `Spell.Resolution.Automatic.Ward` <|.. `Spell.Resolution.Automatic.Ward.HeldArmorClass`
     `Spell.Resolution.Automatic.Ward` <|.. `Spell.Resolution.Automatic.Ward.RaisedArmorClass`
+    `Spell.Resolution.Automatic` <|.. `Spell.Resolution.Automatic.Darts`
+    `Spell.Resolution.Automatic` <|.. `Spell.Resolution.Automatic.Gives`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Afflicts`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Commanded`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Damages`
@@ -207,11 +240,11 @@ classDiagram
     `Spell.Targets` <|.. `Spell.Targets.Darts`
     `ListedSpell` ..> `Spell` : id, level
     `Spell.Resolution.Attack` *-- `Spell.Resolution.Attack.OnHit` : onHit
-    `Spell.Resolution.Automatic` *-- `Spell.Resolution.Automatic.Cure` : cure
-    `Spell.Resolution.Automatic` *-- `Spell.Resolution.Automatic.Healing` : healing
-    `Spell.Resolution.Automatic` *-- `Spell.Resolution.Automatic.Mark` : mark
-    `Spell.Resolution.Automatic` *-- `Spell.Resolution.Automatic.Toughness` : toughness
-    `Spell.Resolution.Automatic` *-- `Spell.Resolution.Automatic.Ward` : ward
+    `Spell.Resolution.Automatic.Darts` --> `Spell.Side` : side
+    `Spell.Resolution.Automatic.Darts` --> `Spell.Targets.Darts` : targets
+    `Spell.Resolution.Automatic.Gives` --> `Spell.Resolution.Automatic.Gift` : gift
+    `Spell.Resolution.Automatic.Gives` --> `Spell.Side` : side
+    `Spell.Resolution.Automatic.Gives` --> `Spell.Targets.Creatures` : targets
     `Spell.Resolution.Automatic` --> `Spell.Side` : side
     `Spell.Resolution.Automatic` --> `Spell.Targets` : targets
     `Spell.Resolution.Save.OnFail.Commanded` *-- `Spell.Resolution.Save.OnFail.Commanded.Command` : commands

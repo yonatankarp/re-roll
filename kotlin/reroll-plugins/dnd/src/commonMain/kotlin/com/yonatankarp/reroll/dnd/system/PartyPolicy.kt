@@ -115,8 +115,13 @@ private fun Actor.heals(choice: TurnChoice): Boolean =
 /** Whether this spell heals the creatures it strikes: with its healing, or with its toughness. */
 private val Spell.heals: Boolean
     get() = when (val resolves = resolves) {
-        is Spell.Resolution.Automatic -> resolves.healing != null || resolves.toughness != null
-        is Spell.Resolution.Attack, is Spell.Resolution.Save -> false
+        is Spell.Resolution.Automatic.Gives -> when (resolves.gift) {
+            is Spell.Resolution.Automatic.Healing, is Spell.Resolution.Automatic.Toughness -> true
+            is Spell.Resolution.Automatic.Bonuses, is Spell.Resolution.Automatic.Ward, is Spell.Resolution.Automatic.Cure,
+            is Spell.Resolution.Automatic.Mark,
+            -> false
+        }
+        is Spell.Resolution.Attack, is Spell.Resolution.Save, is Spell.Resolution.Automatic.Darts -> false
     }
 
 /**

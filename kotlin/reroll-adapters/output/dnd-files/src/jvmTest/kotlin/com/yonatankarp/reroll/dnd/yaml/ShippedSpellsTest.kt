@@ -20,9 +20,9 @@ class ShippedSpellsTest {
             "mass healing word heals six allies by two d4 and one more a slot" to ("srd52:spell/mass-healing-word" to (seen(
                 Spell(
                     spellId("mass-healing-word"), Spell.Level.of(3), 60,
-                    Spell.Resolution.Automatic(
-                        Spell.Side.Allies, Spell.Targets.Creatures(6), null, emptyList(),
-                        healing = Spell.Resolution.Automatic.Healing(DiceExpression.of("2d4"), DiceExpression.of("1d4")),
+                    Spell.Resolution.Automatic.Gives(
+                        Spell.Side.Allies, Spell.Targets.Creatures(6),
+                        Spell.Resolution.Automatic.Healing(DiceExpression.of("2d4"), DiceExpression.of("1d4")),
                     ),
                     Spell.CastingTime.BonusAction,
                 ),

@@ -46,8 +46,7 @@ class Spell(
         get() = when (resolves) {
             is Resolution.Attack -> false
             is Resolution.Save -> resolves.onFail is Resolution.Save.OnFail.Afflicts
-            is Resolution.Automatic ->
-                resolves.bonuses.isNotEmpty() || resolves.ward is Resolution.Automatic.Ward.HeldArmorClass || resolves.mark != null
+            is Resolution.Automatic -> resolves.lingers
         }
 
     /** A spell the rules cast always does something. */
@@ -61,7 +60,15 @@ class Spell(
         get() = when (resolves) {
             is Resolution.Attack -> resolves.upcast != null
             is Resolution.Save -> false
-            is Resolution.Automatic -> resolves.moreTargets > 0 || resolves.healing != null
+            is Resolution.Automatic -> resolves.moreTargets > 0 || when (resolves) {
+                is Resolution.Automatic.Darts -> false
+                is Resolution.Automatic.Gives -> when (resolves.gift) {
+                    is Resolution.Automatic.Healing -> true
+                    is Resolution.Automatic.Bonuses, is Resolution.Automatic.Ward, is Resolution.Automatic.Toughness,
+                    is Resolution.Automatic.Cure, is Resolution.Automatic.Mark,
+                    -> false
+                }
+            }
         }
 
     /**
@@ -79,40 +86,10 @@ class Spell(
         is Resolution.Save, is Resolution.Automatic -> 0.0
     }
 
-    /**
-     * The damage a hit of its spell attack, or a failed save against it, deals at [tier]: the upgrade's dice added once
-     * for each time grown.
-     */
-    fun damageAt(tier: CantripTier): Damage = when (resolves) {
-        is Resolution.Attack -> resolves.damage(tier.upgrades) { it.upgrade }
-        is Resolution.Save -> when (val failed = resolves.onFail) {
-            is Resolution.Save.OnFail.Damages -> scaled(failed.dice, failed.upgrade, tier.upgrades, failed.type)
-            is Resolution.Save.OnFail.Afflicts, is Resolution.Save.OnFail.Commanded -> error("$id deals no damage")
-        }
-        is Resolution.Automatic -> error("$id deals no damage that grows")
-    }
-
-    /**
-     * The damage a hit of its spell attack deals cast with a slot of [slot], its own level or higher: the upcast dice
-     * added once for each level above its own.
-     */
-    fun damageWith(slot: Level): Damage = attack().damage(levelsAbove(slot)) { it.upcast }
-
-    /**
-     * What a hit of its spell attack, cast with a slot of [slot], leaves to deal at the end of the target's next turn:
-     * the later dice with the upcast dice added once for each level above its own. None for a spell leaving no damage.
-     */
-    fun laterDamageWith(slot: Level): Resolution.Attack.OnHit.DamageAtItsTurnEnd? = attack().laterDamage(levelsAbove(slot))
-
     /** How many levels a slot of [slot], its own level or higher, is above the spell's. */
     fun levelsAbove(slot: Level): Int {
         require(slot >= level) { "A spell of level ${level.value} is cast with a slot of its level or higher, not ${slot.value}" }
         return slot.value - level.value
-    }
-
-    private fun attack(): Resolution.Attack = when (resolves) {
-        is Resolution.Attack -> resolves
-        is Resolution.Save, is Resolution.Automatic -> error("$id makes no spell attack")
     }
 
     /**
@@ -167,8 +144,11 @@ class Spell(
                 require(moreBeams >= 0) { "A spell attack grows by no fewer beams, not $moreBeams" }
             }
 
-            internal fun damage(times: Int, more: (Attack) -> DiceExpression?): Damage =
-                scaled(dice, more(this), times, type)
+            /** The damage a hit deals at [tier]: the upgrade's dice added once for each time it has grown. */
+            fun damageAt(tier: CantripTier): Damage = scaled(dice, upgrade, tier.upgrades, type)
+
+            /** The damage a hit deals cast [levelsAbove] its own level: the upcast dice added once for each level. */
+            fun damageWith(levelsAbove: Int): Damage = scaled(dice, upcast, levelsAbove, type)
 
             /** What one beam's dice come to on average, grown [times]. */
             internal fun average(times: Int): Double = added(dice, upgrade, times).let { it.count * (it.die.sides + 1) / 2.0 }
@@ -190,9 +170,9 @@ class Spell(
 
             /**
              * What its hit leaves [onHit] deals at the end of the target's turn, cast [levelsAbove] its own level: the
-             * upcast dice added once for each level when they roll the same die.
+             * upcast dice added once for each level when they roll the same die. None for a hit leaving no damage.
              */
-            internal fun laterDamage(levelsAbove: Int): OnHit.DamageAtItsTurnEnd? = when (val later = onHit) {
+            fun laterDamageWith(levelsAbove: Int): OnHit.DamageAtItsTurnEnd? = when (val later = onHit) {
                 is OnHit.DamageAtItsTurnEnd -> later.copy(dice = added(later.dice, upcast, levelsAbove))
                 OnHit.OpenToTheNextAttack, OnHit.NoHealing, OnHit.NoOpportunityAttacks, null -> null
             }
@@ -213,7 +193,10 @@ class Spell(
                     internal val dice: DiceExpression,
                     internal val type: DamageType,
                     internal val upgrade: DiceExpression?,
-                ) : OnFail
+                ) : OnFail {
+                    /** The damage a failure takes at [tier]: the upgrade's dice added once for each time it has grown. */
+                    fun damageAt(tier: CantripTier): Damage = scaled(dice, upgrade, tier.upgrades, type)
+                }
 
                 /**
                  * The creature has each of [conditions] while the caster keeps Concentration. It saves again at the end
@@ -274,55 +257,79 @@ class Spell(
         }
 
         /**
-         * No roll: it strikes creatures on one [side] of the caster as its [targets] say, darts each dealing the
-         * [damage], or creatures each given the [bonuses], which last while its caster keeps Concentration on it, or
-         * each given the [healing], the [ward], the [toughness] or the [cure]. A higher slot adds [moreTargets] for each
-         * level above its own.
+         * No roll: it strikes creatures on one [side] of the caster as its [targets] say, [Darts] each dealing their
+         * damage, or creatures each given one [Gift]. A higher slot adds [moreTargets] for each level above its own.
          */
-        class Automatic(
-            val side: Side,
-            val targets: Targets,
-            val damage: Damage?,
-            bonuses: List<RollBonus>,
-            val moreTargets: Int = 0,
-            val healing: Healing? = null,
-            val ward: Ward? = null,
-            val toughness: Toughness? = null,
-            val cure: Cure? = null,
-            val mark: Mark? = null,
-        ) : Resolution {
-            val bonuses: List<RollBonus> = bonuses.toList()
+        sealed interface Automatic : Resolution {
+            val side: Side
+            val targets: Targets
+            val moreTargets: Int
 
-            init {
-                val gives = listOf(this.bonuses.isNotEmpty(), healing != null, ward != null, toughness != null, cure != null, mark != null)
-                    .count { it }
-                when (targets) {
-                    is Targets.Darts -> require(damage != null && gives == 0) {
-                        "Each dart deals damage, and leaves nothing lasting"
-                    }
-                    is Targets.Creatures -> require(damage == null && gives == 1) {
-                        "A spell that strikes creatures without darts gives them one of bonuses, healing, a ward, toughness, a cure or a mark, and deals no damage"
-                    }
-                }
-                require(moreTargets >= 0) { "A higher slot adds no fewer targets, not $moreTargets" }
-            }
+            /** Whether what it leaves on the creatures it strikes lasts while its caster keeps Concentration. */
+            val lingers: Boolean
 
             /** What it strikes cast [levelsAbove] its own level: [moreTargets] more darts or creatures for each. */
-            fun targetsAbove(levelsAbove: Int): Targets {
-                val count = targets.count + moreTargets * levelsAbove
-                return when (targets) {
-                    is Targets.Darts -> Targets.Darts(count)
-                    is Targets.Creatures -> Targets.Creatures(count)
+            fun targetsAbove(levelsAbove: Int): Targets
+
+            /** Darts at foes, each dealing [damage] and leaving nothing lasting. */
+            class Darts(override val targets: Targets.Darts, val damage: Damage, override val moreTargets: Int = 0) : Automatic {
+                init {
+                    requireMoreTargets(moreTargets)
                 }
+
+                override val side: Side get() = Side.Foes
+
+                override val lingers: Boolean get() = false
+
+                override fun targetsAbove(levelsAbove: Int): Targets.Darts = Targets.Darts(targets.count + moreTargets * levelsAbove)
+            }
+
+            /** Creatures on [side], each given the [gift]. */
+            class Gives(
+                override val side: Side,
+                override val targets: Targets.Creatures,
+                val gift: Gift,
+                override val moreTargets: Int = 0,
+            ) : Automatic {
+                init {
+                    requireMoreTargets(moreTargets)
+                }
+
+                override val lingers: Boolean get() = gift.lingers
+
+                override fun targetsAbove(levelsAbove: Int): Targets.Creatures =
+                    Targets.Creatures(targets.count + moreTargets * levelsAbove)
+            }
+
+            /**
+             * What a spell landing without a roll gives each creature it strikes: [Bonuses], [Healing], a [Ward],
+             * [Toughness], a [Cure] or a [Mark].
+             */
+            sealed interface Gift {
+                /** Whether it lasts while its caster keeps Concentration. */
+                val lingers: Boolean
+            }
+
+            /** Each of [bonuses], added to its rolls while its caster keeps Concentration. */
+            class Bonuses(bonuses: List<RollBonus>) : Gift {
+                val bonuses: List<RollBonus> = bonuses.toList()
+
+                init {
+                    require(this.bonuses.isNotEmpty()) { "A spell's bonuses are at least one" }
+                }
+
+                override val lingers: Boolean get() = true
             }
 
             /** What a spell does to the Armor Class of each creature it strikes. */
-            sealed interface Ward {
+            sealed interface Ward : Gift {
                 /** While it wears no armour its Armor Class is [base] plus its Dexterity modifier, until the fight ends. */
                 data class BaseArmorClass(val base: Int) : Ward {
                     init {
                         require(base >= 10) { "A base Armor Class is at least the 10 of no armour, not $base" }
                     }
+
+                    override val lingers: Boolean get() = false
                 }
 
                 /** Its Armor Class is [bonus] higher until its caster's next turn starts. */
@@ -330,6 +337,8 @@ class Spell(
                     init {
                         require(bonus >= 1) { "A ward raises Armor Class by 1 or more, not $bonus" }
                     }
+
+                    override val lingers: Boolean get() = false
                 }
 
                 /** Its Armor Class is [bonus] higher while its caster keeps Concentration on the spell. */
@@ -337,6 +346,8 @@ class Spell(
                     init {
                         require(bonus >= 1) { "A ward raises Armor Class by 1 or more, not $bonus" }
                     }
+
+                    override val lingers: Boolean get() = true
                 }
             }
 
@@ -344,25 +355,31 @@ class Spell(
              * Its Hit Point maximum rises by [points] until the fight ends, and it regains [points] Hit Points, more
              * with its caster's features for healing cast with a slot, as Aid gives.
              */
-            data class Toughness(val points: Int) {
+            data class Toughness(val points: Int) : Gift {
                 init {
                     require(points >= 1) { "Toughness raises Hit Points by 1 or more, not $points" }
                 }
+
+                override val lingers: Boolean get() = false
             }
 
             /**
              * It is marked: each hit its caster's attack rolls land on it deals [dice] of [type] more while the caster
              * keeps Concentration, and the caster may move the mark with its Bonus Action once it drops.
              */
-            data class Mark(val dice: DiceExpression, val type: DamageType)
+            data class Mark(val dice: DiceExpression, val type: DamageType) : Gift {
+                override val lingers: Boolean get() = true
+            }
 
             /** It is rid of the worst of these [conditions] it has, if any, as Lesser Restoration ends one. */
-            class Cure(conditions: Set<Condition>) {
+            class Cure(conditions: Set<Condition>) : Gift {
                 val conditions: Set<Condition> = conditions.toSet()
 
                 init {
                     require(this.conditions.isNotEmpty()) { "A cure ends at least one condition" }
                 }
+
+                override val lingers: Boolean get() = false
 
                 /** The worst of its conditions among those a creature [has], or null when it has none of them. */
                 fun worstOf(has: (Condition) -> Boolean): Condition? =
@@ -373,10 +390,12 @@ class Spell(
              * Hit Points a creature regains: [dice] plus its caster's spellcasting ability modifier, and [upcast] more
              * dice of the same die for each level of a higher slot.
              */
-            class Healing(private val dice: DiceExpression, val upcast: DiceExpression) {
+            class Healing(private val dice: DiceExpression, val upcast: DiceExpression) : Gift {
                 init {
                     require(upcast.die == dice.die) { "A higher slot heals with dice of the spell's own die" }
                 }
+
+                override val lingers: Boolean get() = false
 
                 /** The dice rolled cast [levelsAbove] its own level. */
                 fun diceAbove(levelsAbove: Int): DiceExpression = DiceExpression(dice.count + upcast.count * levelsAbove, dice.die)
@@ -417,5 +436,10 @@ private fun added(dice: DiceExpression, more: DiceExpression?, times: Int): Dice
 /** [added] dice of [type] as damage. */
 private fun scaled(dice: DiceExpression, more: DiceExpression?, times: Int, type: DamageType): Damage =
     Damage(Amount(Amount.Rolled(added(dice, more, times), null), null), type)
+
+/** A higher slot adds no fewer than no targets. */
+private fun requireMoreTargets(moreTargets: Int) {
+    require(moreTargets >= 0) { "A higher slot adds no fewer targets, not $moreTargets" }
+}
 
 private const val TOUCH = 5

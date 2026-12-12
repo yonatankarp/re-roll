@@ -86,8 +86,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         val known = actor.knownActions(rulebook).single { it.id == actionId }
         val level = actor.slotFor(actionId, slot)
         val action = level?.let { upcast ->
-            val spell = checkNotNull(actor.spellOf(actionId))
-            KnownAction(actionId, Attack(known.attack.bonus, listOf(spell.damageWith(upcast)), known.attack.range), known.cost)
+            KnownAction(actionId, Attack(known.attack.bonus, listOf(actor.spellAttackDamage(actionId, upcast)), known.attack.range), known.cost)
         } ?: known
         val gained = hurtWorth(target, state.likelyDamage(actor, target, action, rulebook) * actor.beamsOf(actionId)) +
             riderWorth(actor, action, target, level)
@@ -110,16 +109,17 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
      */
     private fun riderWorth(actor: Actor, action: KnownAction, target: Actor, level: Spell.Level?): Double {
         val spell = actor.spellOf(action.id) ?: return 0.0
-        val onHit = when (val resolves = spell.resolves) {
-            is Spell.Resolution.Attack -> resolves.onHit
+        val attack = when (val resolves = spell.resolves) {
+            is Spell.Resolution.Attack -> resolves
             is Spell.Resolution.Save, is Spell.Resolution.Automatic -> null
         } ?: return 0.0
+        val onHit = attack.onHit ?: return 0.0
         val source = ActiveEffect.Source.of(action.id.key)
         if (target.effects.any { it.source == source && it.caster == actor.id }) return 0.0
         val worth = when (onHit) {
             Spell.Resolution.Attack.OnHit.OpenToTheNextAttack -> OPENED * maxOf(threat(target), meanFoeThreat) / horizon
             is Spell.Resolution.Attack.OnHit.DamageAtItsTurnEnd -> {
-                val later = checkNotNull(spell.laterDamageWith(checkNotNull(level) { "${action.id} is cast with a slot" }))
+                val later = checkNotNull(attack.laterDamageWith(spell.levelsAbove(checkNotNull(level) { "${action.id} is cast with a slot" })))
                 val average = later.dice.count * (later.dice.die.sides + 1) / 2.0
                 hurtWorth(target, LINGERING * target.damageResponse(rulebook).takenOnAverage(average, later.type))
             }
@@ -146,7 +146,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
                     when (val failed = resolves.onFail) {
                         is Spell.Resolution.Save.OnFail.Damages -> hurtWorth(
                             target,
-                            likelySaveDamage(actor, target, resolves.ability, actor.saveDamageOf(spell), actor.savedDamageOf(spell), rulebook, spell = spell.id),
+                            likelySaveDamage(actor, target, resolves.ability, actor.saveDamageOf(failed), actor.savedDamageOf(spell), rulebook, spell = spell.id),
                         )
                         is Spell.Resolution.Save.OnFail.Afflicts -> {
                             val saved = target.saveChance(resolves.ability, actor.spellSaveDc(spell.id, rulebook), rulebook)
@@ -169,9 +169,9 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
                         worthOn(actor, state.actors.getValue(aim.target), cast.spell, resolves, targets.count, levels)
                     is TurnChoice.Cast.Aim.Choose -> {
                         state.nextPick(actor, cast.spell, cast.slot, emptyList(), rulebook) ?: return null
-                        spread(actor, cast.spell, resolves, reached, targets)
+                        spread(actor, cast.spell, resolves, reached, targets.count)
                     }
-                    TurnChoice.Cast.Aim.LowestHitPoints -> spread(actor, cast.spell, resolves, reached, targets)
+                    TurnChoice.Cast.Aim.LowestHitPoints -> spread(actor, cast.spell, resolves, reached, targets.count)
                     TurnChoice.Cast.Aim.Area -> error("${cast.spell} is aimed at creatures")
                 }
             }
@@ -228,7 +228,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
     }
 
     /**
-     * Several creatures or darts, spent as the caster would pick them: the creatures worth most, each once; or darts at
+     * [count] creatures or darts, spent as the caster would pick them: the creatures worth most, each once; or darts at
      * the creature worth most until it would drop, then the next.
      */
     private fun spread(
@@ -236,14 +236,14 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         spell: Spell.Id,
         automatic: Spell.Resolution.Automatic,
         candidates: List<Actor>,
-        targets: Spell.Targets,
+        count: Int,
     ): Double {
         val ranked = candidates.sortedByDescending { worthOn(actor, it, spell, automatic, 1, 0) }
-        return when (targets) {
-            is Spell.Targets.Creatures ->
-                ranked.take(targets.count).sumOf { maxOf(0.0, worthOn(actor, it, spell, automatic, 1, 0)) }
-            is Spell.Targets.Darts -> {
-                var left = targets.count
+        return when (automatic) {
+            is Spell.Resolution.Automatic.Gives ->
+                ranked.take(count).sumOf { maxOf(0.0, worthOn(actor, it, spell, automatic, 1, 0)) }
+            is Spell.Resolution.Automatic.Darts -> {
+                var left = count
                 var total = 0.0
                 for (target in ranked) {
                     if (left <= 0) break
@@ -278,29 +278,31 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         darts: Int,
         levels: Int,
     ): Double {
-        val hurt = hurtWorth(target, dartDamage(actor, target, automatic) * darts)
         val sources = KnownAction.Id.Cast(spell).key.let { setOf(ActiveEffect.Source.of(it), ActiveEffect.Source.of(it + FREE_CAST)) }
         val already = target.effects.any { it.source in sources && it.caster == actor.id }
         val each = if (already) 0.0 else BLESSED * maxOf(threat(target), HALF * meanFoeThreat)
-        val healing = automatic.healing?.let { healing ->
-            val dice = healing.diceAbove(levels)
-            healWorth(target, dice.count * (dice.die.sides + 1) / 2.0 + actor.spellModifier(rulebook))
-        } ?: 0.0
-        val warded = when (automatic.ward) {
-            is Spell.Resolution.Automatic.Ward.BaseArmorClass -> if (already) 0.0 else ARMOURED * meanFoeThreat
-            is Spell.Resolution.Automatic.Ward.HeldArmorClass -> each
-            is Spell.Resolution.Automatic.Ward.RaisedArmorClass -> error("$spell is cast with the Reaction, never on a turn")
-            null -> 0.0
+        return when (automatic) {
+            is Spell.Resolution.Automatic.Darts -> hurtWorth(target, dartDamage(actor, target, automatic) * darts)
+            is Spell.Resolution.Automatic.Gives -> when (val gift = automatic.gift) {
+                is Spell.Resolution.Automatic.Bonuses -> each * gift.bonuses.size
+                is Spell.Resolution.Automatic.Healing -> {
+                    val dice = gift.diceAbove(levels)
+                    healWorth(target, dice.count * (dice.die.sides + 1) / 2.0 + actor.spellModifier(rulebook))
+                }
+                is Spell.Resolution.Automatic.Ward.BaseArmorClass -> if (already) 0.0 else ARMOURED * meanFoeThreat
+                is Spell.Resolution.Automatic.Ward.HeldArmorClass -> each
+                is Spell.Resolution.Automatic.Ward.RaisedArmorClass -> error("$spell is cast with the Reaction, never on a turn")
+                is Spell.Resolution.Automatic.Toughness ->
+                    (if (already) 0.0 else ARMOURED * meanFoeThreat) + healWorth(target, gift.points.toDouble())
+                is Spell.Resolution.Automatic.Cure ->
+                    gift.worstOf(target::has)?.let { hampering(it) * maxOf(threat(target), HALF * meanFoeThreat) } ?: 0.0
+                is Spell.Resolution.Automatic.Mark -> if (already) {
+                    0.0
+                } else {
+                    hurtWorth(target, target.damageResponse(rulebook).takenOnAverage(gift.dice.average, gift.type) * MARKED * horizon)
+                }
+            }
         }
-        val toughened = automatic.toughness?.let { toughness ->
-            (if (already) 0.0 else ARMOURED * meanFoeThreat) + healWorth(target, toughness.points.toDouble())
-        } ?: 0.0
-        val cured = automatic.cure?.worstOf(target::has)?.let { hampering(it) * maxOf(threat(target), HALF * meanFoeThreat) } ?: 0.0
-        val marked = automatic.mark?.takeUnless { already }?.let { mark ->
-            val each = target.damageResponse(rulebook).takenOnAverage(mark.dice.average, mark.type)
-            hurtWorth(target, each * MARKED * horizon)
-        } ?: 0.0
-        return hurt + each * automatic.bonuses.size + healing + warded + toughened + cured + marked
     }
 
     /** How much [condition] hampers a creature, as a share of its round. */
@@ -316,9 +318,9 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         Condition.Grappled, Condition.Deafened, Condition.Invisible -> SLIGHTLY
     }
 
-    /** A dart's damage on average as [target] takes it; none for a spell without darts. */
-    private fun dartDamage(actor: Actor, target: Actor, automatic: Spell.Resolution.Automatic): Double {
-        val damage = automatic.damage ?: return 0.0
+    /** A dart of [darts]' damage on average as [target] takes it. */
+    private fun dartDamage(actor: Actor, target: Actor, darts: Spell.Resolution.Automatic.Darts): Double {
+        val damage = darts.damage
         return target.damageResponse(rulebook).takenOnAverage(damage.amount.doubledAverage(actor.numbers(rulebook)) / 2.0, damage.type)
     }
 

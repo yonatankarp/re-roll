@@ -6511,6 +6511,42 @@ attack's crowded check (and `LikelyEdge`'s) is N2's.
   35 and a control against those classes and the existing ones that cover the refactored callers (fog, judge, policy,
   help, study, threat, dodge, monster move, spell offers), all killed; the control survived.
 
+**N3 (#261, pattern audit): what a spell resolves to, as a sealed type.** A spell landing without a roll
+(`Spell.Resolution.Automatic`) is now sealed: `Darts` (`Targets.Darts`, their `Damage`, always at foes) or `Gives`
+(a side, `Targets.Creatures` and one `Gift`). `Gift` is sealed too: `Bonuses` (new, at least one), `Healing`, `Ward`
+(its three kinds), `Toughness`, `Cure` and `Mark`, each saying whether it `lingers` while its caster concentrates, which
+the spell's own Concentration check and the YAML reader's both read. The six nullable fields, the `damage` beside them
+and the `init` requiring exactly one are gone, and with them the tests of combinations that can no longer be written.
+A spell attack's damage is on `Resolution.Attack` (`damageAt(tier)`, `damageWith(levelsAbove)`,
+`laterDamageWith(levelsAbove)`) and a failed save's on `Save.OnFail.Damages` (`damageAt(tier)`); `Spell` no longer has
+members that throw for the wrong kind. `saveDamageOf` takes the `Damages`; hitting, missing and the judge's worth of an
+upcast spell attack read it through `spellAttackDamage`, which picks the attack out of the spell the action casts
+(`as?`, refused with a message otherwise), as the dart's strike picks `Darts` out of its spell: a slot is set on an
+attack only for a levelled spell attack, and a dart's frame only comes from a spell of darts, so neither refusal is
+reached.
+Every reader (casting, the dart, picking targets, the judge's worth and spread, threat, the party's healing check, the
+Reaction's ward, an invocation's cantrip prerequisite, the small print, the YAML reader) is an exhaustive `when` over
+the new types or reads a member. No save format changes: `Spell.Targets` and the stored aims are untouched.
+- No behaviour changed. The readers that seemed to disagree (casting took the first gift set, the judge added them all,
+  the party policy read two) could only ever see one gift, since the old `init` refused any other spell, so first,
+  sum and either-of agree on every spell that could be built; the judge's sum added exact zeros (`hurtWorth` of 0 is
+  0.0) to the one term, so its doubles are unchanged. Nothing to compare with the old engine, which has no such split;
+  the replay, black-box and oracle tests stay green and no dice are drawn in another order.
+- Tests: two rows in `InvocationOfferTest` for the invocation prerequisite, a cantrip of darts (meets a damage cantrip,
+  not an attack one) and a cantrip giving a cure (meets neither), on made-up cantrips since no SRD cantrip is either;
+  their expected values were read from the old engine's prerequisite filter (a cantrip's `resolution.damage` not
+  empty, and `kind: attack` for an attack cantrip), not run, as it sits inside the level-up's option list.
+  `SpellRowsTest` (dnd-view): Magic Missile's sheet row says `1d4+1 force` and Shield's nothing, as the recorded
+  `sheet-in-a-fight` view does. `SpellAutomaticTest`: bonuses of none cannot be built, and darts adding none keep
+  their count two levels up. Fourteen tests of combinations the types now refuse, and of the members that threw, were
+  removed.
+- Mutation (`n3/mutate.py`, `mutants.out`): 59 and a control. A refactor has no test classes of its own, so each was
+  run against its whole module's tests (the D&D module's, or the adapter's for the two adapters), on purpose. All
+  killed but one: Threat counting 1.0 for a spell that only gives is masked by `maxOf` with every creature's best
+  attack, which is always more (50.0 is killed). Darts growing by one a level survived until the row for darts adding
+  none, the invocation mutants until the two prerequisite rows, and the small print's darts summary emptied until
+  `SpellRowsTest` (the recorded views in `reroll-app/headless` kill it too).
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

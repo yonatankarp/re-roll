@@ -43,7 +43,7 @@ internal fun DndState.missDealt(
 ): List<Occurrence<DndEvent>> {
     val missing = actors.getValue(attacker)
     val numbers = missing.numbers(rulebook)
-    val damages = slot?.let { listOf(checkNotNull(missing.spellOf(action)) { "$action casts no spell" }.damageWith(it)) }
+    val damages = slot?.let { listOf(missing.spellAttackDamage(action, it)) }
         ?: missing.knownActions(rulebook).single { it.id == action }.attack.damage
     val byType = linkedMapOf<DamageType, Int>()
     damages.forEach { damage ->

@@ -110,7 +110,7 @@ private fun Keys.automaticOf(gift: Gift, cast: Cast, oneFoe: Boolean, level: Spe
     val darts = cast.darts
     return when (gift) {
         is Gift.Darts -> if (oneFoe && darts != null) {
-            Automatic(Spell.Side.Foes, Spell.Targets.Darts(darts), gift.damage, emptyList(), steps.upcastTargets(level))
+            Automatic.Darts(Spell.Targets.Darts(darts), gift.damage, steps.upcastTargets(level))
         } else {
             misaimed(darts == null)
         }
@@ -122,21 +122,22 @@ private fun Keys.automaticOf(gift: Gift, cast: Cast, oneFoe: Boolean, level: Spe
     }
 }
 
-private fun Keys.given(gift: Gift, side: Spell.Side, targets: Spell.Targets, level: Spell.Level, steps: Steps): Automatic? =
-    when (gift) {
+private fun Keys.given(gift: Gift, side: Spell.Side, targets: Spell.Targets.Creatures, level: Spell.Level, steps: Steps): Automatic? {
+    val given = when (gift) {
         is Gift.Heals -> {
             // Healing grows by its own dice with each higher slot.
             val more = steps.upcastDice(level)?.takeIf { it.die == gift.dice.die }
-            more?.let { Automatic(side, targets, null, emptyList(), steps.upcastTargets(level), healing = Automatic.Healing(gift.dice, it)) }
-                ?: tellAt("upcast", "upcast")
+            more?.let { Automatic.Healing(gift.dice, it) } ?: return tellAt("upcast", "upcast")
         }
-        is Gift.Bonuses -> Automatic(side, targets, null, gift.bonuses, steps.upcastTargets(level))
-        is Gift.Wards -> Automatic(side, targets, null, emptyList(), steps.upcastTargets(level), ward = gift.ward)
-        is Gift.Toughens -> Automatic(side, targets, null, emptyList(), steps.upcastTargets(level), toughness = gift.toughness)
-        is Gift.Cures -> Automatic(side, targets, null, emptyList(), steps.upcastTargets(level), cure = gift.cure)
-        is Gift.Marks -> Automatic(side, targets, null, emptyList(), steps.upcastTargets(level), mark = gift.mark)
-        is Gift.Darts -> null
+        is Gift.Bonuses -> Automatic.Bonuses(gift.bonuses)
+        is Gift.Wards -> gift.ward
+        is Gift.Toughens -> gift.toughness
+        is Gift.Cures -> gift.cure
+        is Gift.Marks -> gift.mark
+        is Gift.Darts -> return null
     }
+    return Automatic.Gives(side, targets, given, steps.upcastTargets(level))
+}
 
 // Nothing, with the darts told where they are the piece that does not fit, else whom it reaches.
 private fun Keys.misaimed(byDarts: Boolean): Nothing? =
@@ -149,7 +150,7 @@ private fun lingers(resolves: Spell.Resolution): Boolean = when (resolves) {
         is Save.OnFail.Afflicts -> true
         is Save.OnFail.Damages, is Save.OnFail.Commanded -> false
     }
-    is Automatic -> resolves.bonuses.isNotEmpty() || resolves.ward is Automatic.Ward.HeldArmorClass || resolves.mark != null
+    is Automatic -> resolves.lingers
 }
 
 private fun wholeMinutes(minutes: Double): Int? = minutes.takeIf { it % 1.0 == 0.0 && it >= 1 && it <= Int.MAX_VALUE }?.toInt()
