@@ -108,11 +108,12 @@ fun Play(
     // A question's dialog holds the keyboard, so the key that raised it is let go there, unseen: a new question, or
     // its putting away, starts the keys afresh.
     val numbers = remember(screen.open) { NumberKeys() }
-    // The board's zoom keys are read wherever the keyboard is while the board is on the page and nothing is open over it.
+    // The board's zoom keys are read wherever the page has the keyboard while the board is on it; a drawer or a question
+    // open over the page holds the keyboard itself.
     val zoom = remember { ZoomKeys() }
     val walk: (Combat.Board.Spot) -> Unit = { if (turn.value == 1f) intents.walk(it) }
     val keys = Modifier.onPreviewKeyEvent { event ->
-        if (page?.combat?.board != null && screen.open == null && zoom.read(event)) return@onPreviewKeyEvent true
+        if (page?.combat?.board != null && zoom.read(event)) return@onPreviewKeyEvent true
         val choice = numbers.picked(event)?.let { page?.numbered?.getOrNull(it - 1) }
         choice?.let(pick)
         choice != null

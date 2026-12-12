@@ -2965,7 +2965,7 @@ squares that answer, reach and the cover shield, and the owner's zoom keys. The 
     answers in the log, each taken back by Undo as any answer is). A refusal stops the
     rest, and the run is shown as the answers taken left it, with the refusal said.
 - **The zoom keys** (decision B, the owner's): `ZoomKeys`, read by `Play`'s key handling before the number keys while
-  a board is on the page and nothing is open over it: `]` zooms in, `[` zooms out, `F` fits. With Ctrl, ⌘ or Alt held
+  a board is on the page (a drawer or a question open over it holds the keyboard itself, so they are not read then): `]` zooms in, `[` zooms out, `F` fits. With Ctrl, ⌘ or Alt held
   they are not the board's. The typed character is read first, so another layout's brackets work, and else the key by
   its place. `0`, `−` and `=` still pick the tenth to twelfth choice. `ZoomKeyHint` tells them beside the zoom buttons
   on a desktop, read out as one sentence; a phone played by touch shows none. `BoardKeysTest` holds all of it.
