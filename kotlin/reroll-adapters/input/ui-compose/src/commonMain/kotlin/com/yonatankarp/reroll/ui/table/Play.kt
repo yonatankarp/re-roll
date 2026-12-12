@@ -165,7 +165,7 @@ fun Play(
         val fight = page?.combat?.takeIf { page.making?.hero == null }
         if (fight != null) {
             Battlefield(
-                width, tapped, walk,
+                width, screen.picked, tapped, walk,
                 board = { modifier ->
                     Fight(fight, screen.pieces, touched = width != WidthClass.Desktop, zoom, screen.picked, walk, intents::pickFighter, { tapped = it }, modifier)
                 },

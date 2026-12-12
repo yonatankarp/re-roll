@@ -108,7 +108,7 @@ class FightPicturesTest {
     }
 
     @Test
-    fun `the chief tapped on a phone shows its reach and its cover and narrows the sheet's actions to those aimed at it`() = onAPhone {
+    fun `the chief tapped on a phone shows its reach and its cover and pulls up the sheet narrowed to the actions aimed at it`() = onAPhone {
         pictured("fight-chief-phone", aWalkInTheFight()) {
             press("Fit the map")
             onNodeWithTag(BOARD).performTouchInput { click(fittedMiddleOf(THE_CHIEFS_SQUARE)) }
