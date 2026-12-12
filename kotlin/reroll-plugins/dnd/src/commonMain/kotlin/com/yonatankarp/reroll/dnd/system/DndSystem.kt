@@ -5,7 +5,6 @@ import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.difficulty.Difficulty
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
-import com.yonatankarp.reroll.dnd.fog.knownBy
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -610,8 +609,7 @@ class DndSystem(private val rulebook: Rulebook) :
     private fun whereTo(state: DndState, actor: ActorId): Decision<DndFrame, DndResume> {
         val mover = state.actors.getValue(actor)
         val combat = checkNotNull(state.combat) { "Moving outside a fight" }
-        val known = state.knownBy(mover.side, rulebook)
-        val foes = combat.order.map { state.actors.getValue(it) }.filter { it.side != mover.side && !it.isDown && known(it) }
+        val foes = state.knownFoes(mover.side, rulebook)
             .map { combat.placement.positions[it.id] }
         val nearest = { square: Square -> foes.minOfOrNull { foe -> foe?.let { square.feetTo(it) } ?: 0 } ?: Int.MAX_VALUE }
         val walks = mover.squaresToMove(state, rulebook)

@@ -34,6 +34,32 @@ private fun theFighterBeside(goblin: Actor) = anArena(thePlayer(SRD_FIGHTER) to 
 
 class OpportunityAttackTest {
     @Test
+    fun `a goblin the fighter knocked prone, not charmed, still strikes as it steps away`() {
+        // Given
+        val prone = aGoblin(effects = listOf(given(Condition.Prone, by = PLAYER)))
+        val expected = provoking(PLAYER, Square(5, 7), 10, GOBLIN to SCIMITAR)
+
+        // When
+        val actual = theFighterBeside(prone).walking(PLAYER, Square(5, 7))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin the fighter has charmed lets it step away`() {
+        // Given
+        val charmed = aGoblin(effects = listOf(given(Condition.Charmed, by = PLAYER)))
+        val expected = provoking(PLAYER, Square(5, 7), 10)
+
+        // When
+        val actual = theFighterBeside(charmed).walking(PLAYER, Square(5, 7))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the fighter stepping out of a goblin's reach is slashed at before it gets there`() {
         // Given
         val expected = provoking(PLAYER, Square(5, 7), 10, GOBLIN to SCIMITAR)

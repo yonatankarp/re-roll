@@ -8,10 +8,10 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Where a companion moves: into reach of the attack worth clearly more than any it has from where it stands, on the
-// nearest square it can make it from this turn, or else a step toward that attack's foe; nowhere while a foe stands
-// beside it. A ranged attack counts only from a square no foe stands beside, and nothing through a wall. The
-// companion on 5,5 unless the test says otherwise.
+// Where a companion moves: into reach of the attack worth clearly more than any it has from where it stands, at a foe it
+// may attack, on the nearest square it can make it from this turn, or else a step toward that attack's foe; nowhere
+// while a foe stands beside it. A ranged attack counts only from a square no foe stands beside, and nothing through a
+// wall. The companion on 5,5 unless the test says otherwise.
 
 
 /** A wall along row 5 from column 0 to column [to]. */
@@ -50,6 +50,19 @@ class PartyMoveTest {
 
         // When
         val actual = theCompanionAmong(aCompanion(), aGoblin() to Square(12, 12)).partyMove()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a companion charmed by a goblin walks up to another goblin it may attack`() {
+        // Given
+        val charmed = aCompanion().copy(effects = listOf(given(Condition.Charmed, by = GOBLIN)))
+        val expected = squareAnswer(Square(11, 11))
+
+        // When
+        val actual = theCompanionAmong(charmed, aGoblin() to Square(5, 12), aGoblin(GOBLIN_2) to Square(12, 12)).partyMove()
 
         // Then
         assertEquals(expected, actual)

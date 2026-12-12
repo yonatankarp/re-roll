@@ -4,7 +4,6 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
-import com.yonatankarp.reroll.dnd.fog.knownBy
 import com.yonatankarp.reroll.dnd.grid.ground.Cover
 import com.yonatankarp.reroll.dnd.sight.coverAgainst
 import com.yonatankarp.reroll.dnd.sight.feetBetween
@@ -106,17 +105,15 @@ internal fun DndState.inReachOf(caster: Actor, spell: Spell, side: Spell.Side, r
     inReach(caster, spell.range, side, rulebook)
 
 /**
- * The creatures [caster] can strike on [side] within [feet], in the Initiative order, not behind Total Cover: foes still
- * standing that don't have it Charmed and that its side knows of, or its own side, itself and the dying included, but
- * not the dead.
+ * The creatures [caster] can strike on [side] within [feet], in the Initiative order, not behind Total Cover: the foes
+ * it may harm ([foeOf]), or its own side, itself and the dying included, but not the dead.
  */
 internal fun DndState.inReach(caster: Actor, feet: Int, side: Spell.Side, rulebook: Rulebook): List<Actor> {
-    val charmers = caster.effects.filter { it.what == ActiveEffect.What.Has(Condition.Charmed) }.map { it.caster }.toSet()
-    val known = knownBy(caster.side, rulebook)
+    val foe = foeOf(caster, rulebook)
     return combat?.order.orEmpty().map(actors::getValue)
         .filter {
             when (side) {
-                Spell.Side.Foes -> it.side != caster.side && !it.isDown && it.id !in charmers && known(it)
+                Spell.Side.Foes -> foe(it)
                 Spell.Side.Allies -> it.side == caster.side && !it.isDead
             }
         }
@@ -381,19 +378,16 @@ private fun DndState.runsOutAfter(caster: Actor, spell: Spell): ActiveEffect.Run
 }
 
 /**
- * [frame]'s dart strikes: at the creature it was aimed at, or once that is down at the caster's first foe still
- * standing in the Initiative order; or at the foe with the fewest Hit Points it was sent to find. Its damage is rolled
- * and dealt as any is; with no foe left standing it strikes nothing.
+ * [frame]'s dart strikes: at the creature it was aimed at, or once that is down at the caster's first foe in the
+ * Initiative order it may harm ([foesOf]); or at the foe with the fewest Hit Points it was sent to find. Its damage is
+ * rolled and dealt as any is; with no such foe left it strikes nothing.
  */
 internal fun DndState.dartStruck(frame: DndFrame.Dart, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
     val caster = actors.getValue(frame.caster)
-    val standing = combat?.order.orEmpty().map(actors::getValue).filter { it.side != caster.side && !it.isDown }
+    val foes = foesOf(caster, rulebook)
     val target = when (val aimed = frame.aimed) {
-        is DndFrame.Dart.Aimed.At -> actors.getValue(aimed.target).takeUnless { it.isDown } ?: standing.firstOrNull()
-        DndFrame.Dart.Aimed.LowestHitPoints -> {
-            val charmers = caster.effects.filter { it.what == ActiveEffect.What.Has(Condition.Charmed) }.map { it.caster }
-            standing.filter { it.id !in charmers && coverAgainst(caster, it) != Cover.Total }.minByOrNull { it.hp }
-        }
+        is DndFrame.Dart.Aimed.At -> actors.getValue(aimed.target).takeUnless { it.isDown } ?: foes.firstOrNull()
+        DndFrame.Dart.Aimed.LowestHitPoints -> foes.filter { coverAgainst(caster, it) != Cover.Total }.minByOrNull { it.hp }
     } ?: return emptyList()
     val damage = checkNotNull(caster.automatic(frame.spell).second.damage) { "${frame.spell}'s darts deal damage" }
     val rolled = damage.amount.roll(caster.numbers(rulebook), dice, times = 1)

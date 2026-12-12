@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.srdItem
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -24,6 +25,19 @@ private fun offHandOption(weapon: String, nick: Boolean = false) = Option(
 )
 
 class OffHandOfferTest {
+    @Test
+    fun `a rogue charmed by the goblin may not attack it off-hand`() {
+        // Given
+        val charmed = thePlayer(SRD_ROGUE, effects = listOf(given(Condition.Charmed, by = GOBLIN)))
+        val expected = listOf(MOVE_30_FEET, PASS)
+
+        // When
+        val actual = aPlayerAfterItsAttack(charmed, listOf("shortsword", "shortsword"), SHORTSWORD_SWUNG).offeredTurn()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `a rogue with a second shortsword may attack with it off-hand`() {
         // Given

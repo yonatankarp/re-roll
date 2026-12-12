@@ -24,8 +24,8 @@ import com.yonatankarp.reroll.kernel.dice.Dice
 
 /**
  * [attacker]'s attack roll with its [action] at [target], reported with what came of it, or null when none is made. Nothing happens outside a
- * fight, nor when the attacker is down or dead. A target already down is passed over for the attacker's first foe in
- * the Initiative order still standing, and with none the attack is not made.
+ * fight, nor when the attacker is down or dead. A target already down is passed over for the first foe in the
+ * Initiative order the attacker may attack ([foesOf]), and with none the attack is not made.
  *
  * The d20 has Advantage and Disadvantage from the conditions on either creature, from a target Prone within 5 feet
  * (beyond, Disadvantage), from a ranged attack with a foe beside the attacker or past its normal range, from a creature
@@ -47,14 +47,14 @@ internal fun DndState.attackRoll(
     val attacking = actors.getValue(attacker)
     if (attacking.isDead || attacking.isDown) return null
     val aimed = actors.getValue(target).takeUnless { it.isDown }
-        ?: foesOf(attacking).firstOrNull { !it.isDown }
+        ?: foesOf(attacking, rulebook).firstOrNull()
         ?: return null
     val attack = checkNotNull(attacking.knownActions(rulebook).find { it.id == action }) {
         "${attacker.value} has no action $action"
     }.attack
     val feet = feetBetween(attacking, aimed)
     val close = feet <= WITHIN
-    val crowded = !attack.range.isMelee && foesOf(attacking).any {
+    val crowded = !attack.range.isMelee && otherSideOf(attacking).any {
         !it.isDown && !it.isIncapacitated && feetBetween(it, attacking) <= WITHIN
     }
     val longRange = attack.range.normal?.let { feet > it } ?: false
@@ -97,7 +97,7 @@ internal class AttackRolled(
 )
 
 /** The creatures on the other side from [actor] in the fight, in the Initiative order. */
-private fun DndState.foesOf(actor: Actor): List<Actor> =
+private fun DndState.otherSideOf(actor: Actor): List<Actor> =
     combat?.order.orEmpty().map(actors::getValue).filter { it.side != actor.side }
 
 /** Grappled, and not by [target]: it can only fight well against what holds it. */

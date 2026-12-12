@@ -3,7 +3,6 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.feature.Feature
-import com.yonatankarp.reroll.dnd.fog.knownBy
 import com.yonatankarp.reroll.dnd.sight.feetBetween
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -43,8 +42,7 @@ internal fun DndState.finishedTurn(
     if (move != null && actor.took(Tactic.Dash) > 0 && stepToward(actor, rulebook) != null) return move
     choices.firstOrNull { it.kind == ChoiceKind.Escape }?.let { return it }
     if (TurnChoice.Search in choices) return TurnChoice.Search
-    val known = knownBy(actor.side, rulebook)
-    val standing = combat?.order.orEmpty().map(actors::getValue).filter { it.side != actor.side && !it.isDown && known(it) }
+    val standing = knownFoes(actor.side, rulebook)
     val dash = choices.firstOrNull { it.kind == ChoiceKind.Dash && it.tacticSpending == TurnChoice.Spending.Action }
     if (dash != null && move == null && standing.isNotEmpty()) return dash
     val dodge = choices.firstOrNull { it.kind == ChoiceKind.Dodge && it.tacticSpending == TurnChoice.Spending.Action }

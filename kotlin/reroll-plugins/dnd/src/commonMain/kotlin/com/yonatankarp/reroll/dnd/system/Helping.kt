@@ -3,7 +3,6 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.check.DndCheck
-import com.yonatankarp.reroll.dnd.fog.knownBy
 import com.yonatankarp.reroll.dnd.sight.feetBetween
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -34,10 +33,8 @@ internal fun Actor.dyingBeside(state: DndState): List<TurnChoice> = alliesOf(sta
  * of, for the next attack against it; then each ally still standing within 5 feet, with its next check.
  */
 internal fun Actor.helping(state: DndState, rulebook: Rulebook): List<TurnChoice> {
-    val combat = state.combat ?: return emptyList()
     val friends = alliesOf(state).filter { !it.isDown }
-    val known = state.knownBy(side, rulebook)
-    val foes = combat.order.map(state.actors::getValue).filter { it.side != side && !it.isDown && known(it) }
+    val foes = state.knownFoes(side, rulebook)
     val atFoes = if (friends.isEmpty()) emptyList() else foes.filter { state.feetBetween(this, it) <= BESIDE }
     return atFoes.map { TurnChoice.HelpAttack(it.id) } +
         friends.filter { state.feetBetween(this, it) <= BESIDE }.map { TurnChoice.HelpCheck(it.id) }

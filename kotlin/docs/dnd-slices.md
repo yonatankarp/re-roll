@@ -6488,6 +6488,29 @@ and `camp.ts` (`camp.out`: s10f's party at the camp).
   it (a base other than 10); the control survived. Two guards in the reader that the passive reader's own `allPlayed`
   already holds were taken out.
 
+#261 N1, who a creature may target, as one specification (as built, 2026-12-12). `system/Foes.kt`: `knownFoeOf(side)`
+(on the other side, still standing, one the side knows of) and `foeOf(actor)` (a known foe that doesn't have the actor
+Charmed), with `knownFoes` and `foesOf` for them in the Initiative order, and `Actor.charmedBy`. Attacking, spells'
+foes, the attack roll's retarget, both dart aims, off-hand attacks, Grapple and Shove, Cleave and a party member's
+approach read `foeOf`; Opportunity Attacks read `charmedBy` the other way round (the foe making one, charmed by the
+mover). Threat, the judge, the pressure, outlasting, Help, Study, the turn's Dash and Dodge, stepping toward and the
+monsters' move order read `knownFoeOf`, unchanged. Left as they are on purpose: areas catch foes seen or not
+(`Areas.kt`), Hide, searching and the search step are about every foe, the fight's end counts everyone, and the ranged
+attack's crowded check (and `LikelyEdge`'s) is N2's.
+- Deliberate differences (the old engine has each gap, so no oracle value): the Charmed can't attack the charmer or
+  target it with damaging or magical effects (SRD 5.2 Charmed), so none of these goes to the charmer now: an off-hand
+  attack, a Grapple or Shove (each an Unarmed Strike, an attack), Cleave's attack, an Opportunity Attack, the attack
+  roll's retarget once its target is down, and a dart's retarget once its target is down. In fog, the attack roll's
+  retarget and both dart aims go only to a foe the party knows of (Magic Missile strikes creatures the caster can see).
+  A party member no longer walks up to attack a charmer it can't attack. `AttackTargetsTest`'s charmed fighter loses
+  its Grapple and Shove at the charmer.
+- Not changed: the attack roll's retarget still ignores the action's reach and cover, as before and as the old engine.
+- SmartPlayParityTest's pins are unchanged (no shipped fight charms or retargets in fog on those seeds).
+- Tests: added to `AttackRollTargetTest` (2), `MagicMissileCastTest` (3), `CleaveTest`, `OffHandOfferTest`,
+  `OpportunityAttackTest` (2), `PartyMoveTest`; `AttackTargetsTest` changed. Mutation (`<scratchpad>/n1/mutate.py`):
+  35 and a control against those classes and the existing ones that cover the refactored callers (fog, judge, policy,
+  help, study, threat, dodge, monster move, spell offers), all killed; the control survived.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

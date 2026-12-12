@@ -3,7 +3,6 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.check.DndCheck
-import com.yonatankarp.reroll.dnd.fog.knownBy
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -17,12 +16,8 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
  * The foes [this] creature can study, each with the skill its stat block's creature type calls for: each still standing
  * that its side knows of, in the fight's order.
  */
-internal fun Actor.studying(state: DndState, rulebook: Rulebook): List<TurnChoice> {
-    val combat = state.combat ?: return emptyList()
-    val known = state.knownBy(side, rulebook)
-    return combat.order.map(state.actors::getValue).filter { it.side != side && !it.isDown && known(it) }
-        .map { TurnChoice.Study(it.id, it.statBlock(rulebook).creatureType.studiedWith) }
-}
+internal fun Actor.studying(state: DndState, rulebook: Rulebook): List<TurnChoice> =
+    state.knownFoes(side, rulebook).map { TurnChoice.Study(it.id, it.statBlock(rulebook).creatureType.studiedWith) }
 
 /**
  * [studier] studies [foe] with its action: a check with [skill] against DC 15. What it learns changes nothing the rules

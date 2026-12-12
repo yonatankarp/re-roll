@@ -5,7 +5,6 @@ import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.equipment.Weapon
-import com.yonatankarp.reroll.dnd.fog.knownBy
 import com.yonatankarp.reroll.dnd.sight.feetBetween
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -44,9 +43,9 @@ private val NOTHING = MasteryPlayed(emptyList(), emptyList())
  *   attacker's next turn.
  * - Topple: a target still up and not Prone makes a Constitution save against the attacker's mastery DC or falls Prone.
  * - Push pushes a target still up 10 feet straight away from the attacker.
- * - Cleave, with a melee weapon and once a turn, makes an attack without the ability modifier's damage at the foe still
- *   standing with the fewest Hit Points (the first in the order among equals) that is within 5 feet of the target and
- *   in the weapon's reach.
+ * - Cleave, with a melee weapon and once a turn, makes an attack without the ability modifier's damage at the foe it may
+ *   attack ([foesOf]) with the fewest Hit Points (the first in the order among equals) that is within 5 feet of the
+ *   target and in the weapon's reach.
  * - Graze and Nick add nothing to a hit.
  */
 internal fun DndState.masteryHit(
@@ -110,9 +109,8 @@ internal fun DndState.masteryHit(
 private fun DndState.cleaving(attacker: Actor, action: KnownAction.Id, target: Actor, rulebook: Rulebook): MasteryPlayed {
     val reach = attacker.knownActions(rulebook).single { it.id == action }.attack.range
     if (!reach.isMelee || CLEAVED in attacker.usedThisTurn) return NOTHING
-    val known = knownBy(attacker.side, rulebook)
-    val next = combat?.order.orEmpty().map(actors::getValue)
-        .filter { it.side != attacker.side && !it.isDown && it.id != target.id && known(it) }
+    val next = foesOf(attacker, rulebook)
+        .filter { it.id != target.id }
         .filter { feetBetween(it, target) <= BESIDE && feetBetween(attacker, it) <= reach.feet }
         .minByOrNull { it.hp }
         ?: return NOTHING

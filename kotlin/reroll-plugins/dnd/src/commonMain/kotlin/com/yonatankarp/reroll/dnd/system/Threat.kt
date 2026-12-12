@@ -5,7 +5,6 @@ import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.feature.Feature
-import com.yonatankarp.reroll.dnd.fog.knownBy
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -21,9 +20,7 @@ import com.yonatankarp.reroll.dnd.state.DndState
  */
 internal fun DndState.threat(actor: Actor, rulebook: Rulebook, reckoning: Reckoning = Reckoning.Likely): Double {
     val combat = combat ?: return 0.0
-    val knows = knownBy(actor.side, rulebook)
-    val foes = combat.order.map(actors::getValue).filter { it.side != actor.side && !it.isDown && knows(it) }
-        .take(FOES_WEIGHED)
+    val foes = knownFoes(actor.side, rulebook).take(FOES_WEIGHED)
     if (foes.isEmpty()) return 0.0
     val known = actor.knownActions(rulebook)
     val best = known.filter { actor.canAfford(it) && reckoning.counts(it) }.fold(0.0) { most, action ->

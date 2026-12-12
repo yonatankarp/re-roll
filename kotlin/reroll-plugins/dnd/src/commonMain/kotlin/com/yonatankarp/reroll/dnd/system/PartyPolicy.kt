@@ -3,7 +3,6 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.feature.Feature
-import com.yonatankarp.reroll.dnd.fog.knownBy
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -64,7 +63,7 @@ private fun DndState.chosen(actor: Actor, choices: List<TurnChoice>, rulebook: R
  */
 private fun DndState.outlasted(actor: Actor, rulebook: Rulebook): Boolean {
     val standing = combat?.order.orEmpty().map(actors::getValue)
-    val foes = standing.filter { it.side != actor.side }.filter(knownBy(actor.side, rulebook)).sumOf { it.hp }
+    val foes = knownFoes(actor.side, rulebook).sumOf { it.hp }
     val friends = standing.filter { it.side == actor.side }.sumOf { it.hp }
     return foes > OUTLASTING * friends
 }

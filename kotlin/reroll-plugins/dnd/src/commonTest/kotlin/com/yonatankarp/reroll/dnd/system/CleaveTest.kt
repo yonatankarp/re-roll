@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
@@ -13,9 +14,9 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Cleave: once a turn, a melee hit is followed by an attack without the ability modifier's damage at another foe still
-// standing, within 5 feet of the first and in the weapon's reach, the one with the fewest Hit Points (the first in the
-// order among equals). The fighter mastering a greataxe on 5,5 and a goblin warrior hit on 5,4.
+// Cleave: once a turn, a melee hit is followed by an attack without the ability modifier's damage at another foe the
+// fighter may attack, within 5 feet of the first and in the weapon's reach, the one with the fewest Hit Points (the
+// first in the order among equals). The fighter mastering a greataxe on 5,5 and a goblin warrior hit on 5,4.
 
 private val PLAYER = ActorId.PLAYER
 private val NOTHING = emptyList<Occurrence<DndEvent>>() to emptyList<Next<DndFrame, DndResume>>()
@@ -70,6 +71,21 @@ class CleaveTest {
 
         // When
         val actual = aGreataxeHit(aGoblin(GOBLIN_2, hp = 3) to Square(6, 4), aGoblin(GOBLIN_3) to Square(4, 4))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `it passes over the most hurt goblin when that goblin has the fighter charmed`() {
+        // Given
+        val charmed = theFighterMastering("greataxe").copy(effects = listOf(given(Condition.Charmed, by = GOBLIN_3)))
+        val expected = cleavingTo(GOBLIN_2)
+
+        // When
+        val actual = aGreataxeHit(
+            aGoblin(GOBLIN_2) to Square(6, 4), aGoblin(GOBLIN_3, hp = 3) to Square(4, 4), fighter = charmed,
+        )
 
         // Then
         assertEquals(expected, actual)

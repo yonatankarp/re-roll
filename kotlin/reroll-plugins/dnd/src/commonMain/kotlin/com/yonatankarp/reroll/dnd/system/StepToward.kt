@@ -1,6 +1,5 @@
 package com.yonatankarp.reroll.dnd.system
 
-import com.yonatankarp.reroll.dnd.fog.knownBy
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.ground.Cover
 import com.yonatankarp.reroll.dnd.grid.ground.Terrain
@@ -28,9 +27,7 @@ internal fun DndState.stepToward(actor: Actor, rulebook: Rulebook, toward: Towar
     val positions = combat.placement.positions
     val here = positions[actor.id] ?: return null
     val reach = toward?.reach ?: actor.knownActions(rulebook).maxOfOrNull { it.attack.range.feet } ?: return null
-    val known = knownBy(actor.side, rulebook)
-    val meant = toward?.let { listOf(it.foe) }
-        ?: combat.order.map(actors::getValue).filter { it.side != actor.side && !it.isDown && known(it) }
+    val meant = toward?.let { listOf(it.foe) } ?: knownFoes(actor.side, rulebook)
     val foes = meant.mapNotNull { foe -> positions[foe.id]?.let { foe to it } }
     // With no foe in sight, a party member goes looking for one.
     if (foes.isEmpty()) return if (toward == null) searchStep(actor, rulebook) else null

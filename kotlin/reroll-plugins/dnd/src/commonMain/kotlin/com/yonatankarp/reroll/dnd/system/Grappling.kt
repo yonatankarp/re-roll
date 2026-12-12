@@ -5,7 +5,6 @@ import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.condition.Condition
-import com.yonatankarp.reroll.dnd.fog.knownBy
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.sight.feetBetween
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -55,16 +54,16 @@ internal fun Actor.escaping(state: DndState, rulebook: Rulebook): List<TurnChoic
     grapples().map { TurnChoice.Escape(it.caster, it.source, state.escapeDc(it, rulebook), it.caster in state.actors) }
 
 /**
- * What [this] creature may grapple or shove: each foe still standing within 5 feet, in the order, grappled unless it
- * holds it already, shoved Prone unless it is Prone, and shoved away where it can be pushed.
+ * What [this] creature may grapple or shove, each an Unarmed Strike: each foe it may attack ([foesOf]) within 5 feet,
+ * in the order, grappled unless it holds it already, shoved Prone unless it is Prone, and shoved away where it can be
+ * pushed.
  */
 internal fun Actor.grapplingAndShoving(state: DndState, rulebook: Rulebook): List<TurnChoice> {
     val combat = state.combat ?: return emptyList()
     val dc = unarmedDc(rulebook)
     val from = combat.placement.positions[id]
-    val known = state.knownBy(side, rulebook)
-    return combat.order.map(state.actors::getValue)
-        .filter { it.side != side && !it.isDown && known(it) && state.feetBetween(this, it) <= BESIDE }
+    return state.foesOf(this, rulebook)
+        .filter { state.feetBetween(this, it) <= BESIDE }
         .flatMap { foe ->
             val held = foe.effects.any { it.source == GRAPPLE_SOURCE && it.caster == id }
             val pushable = state.pushedTo(from, foe, SHOVE) != null

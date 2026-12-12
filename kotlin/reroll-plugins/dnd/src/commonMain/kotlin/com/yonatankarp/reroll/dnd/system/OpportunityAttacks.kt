@@ -41,7 +41,8 @@ internal fun DndState.provokedByFleeing(mover: Actor, rulebook: Rulebook): List<
  * The Opportunity Attacks [mover] provokes from each foe it [leaves] the reach of: none once it took the Disengage, nor
  * while it is hidden. A foe makes one with its Reaction, and only on a mover it sees: not while the foe is Blinded
  * beyond its Blindsight, the mover is Invisible to it or stands where it is too dark for it; nor while the foe is down
- * or Incapacitated, nor while an effect bars it from them, nor when it has no square. It attacks with the first action it knows that is not a spell and reaches 10 feet
+ * or Incapacitated, nor while an effect bars it from them, nor while the mover has it Charmed, nor when it has no
+ * square. It attacks with the first action it knows that is not a spell and reaches 10 feet
  * or less, of those whose reach the mover leaves; not with a bare Unarmed Strike when it keeps its Reaction for a spell,
  * as Shield.
  */
@@ -57,7 +58,9 @@ private fun DndState.provoked(
         val unseen = blindedTo(foe, mover, rulebook) || unseenInvisible(mover, foe, rulebook) ||
             !sees(foe, squareOf(mover), rulebook)
         val barred = foe.effects.any { it.modifier == Modifier.NoOpportunityAttacks }
-        if (at == null || !foe.budget.reaction || foe.isDown || foe.isIncapacitated || unseen || barred) {
+        if (at == null || !foe.budget.reaction || foe.isDown || foe.isIncapacitated || unseen || barred ||
+            foe.charmedBy(mover)
+        ) {
             return@mapNotNull null
         }
         val spared = foe.keepsItsReaction(rulebook)

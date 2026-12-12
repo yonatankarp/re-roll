@@ -3,7 +3,6 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.feature.Passive
-import com.yonatankarp.reroll.dnd.fog.knownBy
 import com.yonatankarp.reroll.dnd.sight.feetBetween
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -41,14 +40,13 @@ internal fun Actor.lightAttackMarks(action: KnownAction.Id, rulebook: Rulebook):
 /**
  * The off-hand attacks [this] creature may make: once it attacked with a Light weapon this turn and has made no off-hand
  * attack, an attack with each Light melee weapon it knows (another than the one it attacked with, or a second of the
- * same at hand) at each foe still standing in its reach, in the order. It costs the Bonus Action, or nothing once a turn
+ * same at hand) at each foe in its reach it may attack ([foesOf]), in the order. It costs the Bonus Action, or nothing once a turn
  * with a weapon whose Nick it has mastered.
  */
 internal fun Actor.offHandAttacks(state: DndState, rulebook: Rulebook): List<TurnChoice> {
     val used = usedThisTurn.mapNotNull { it.lightAttack }
     if (used.isEmpty() || OFF_HAND_USED in usedThisTurn) return emptyList()
-    val known = state.knownBy(side, rulebook)
-    val foes = state.combat?.order.orEmpty().map(state.actors::getValue).filter { it.side != side && !it.isDown && known(it) }
+    val foes = state.foesOf(this, rulebook)
     return knownActions(rulebook).flatMap { known ->
         val action = known.id
         val weapon = weaponOf(action, rulebook)

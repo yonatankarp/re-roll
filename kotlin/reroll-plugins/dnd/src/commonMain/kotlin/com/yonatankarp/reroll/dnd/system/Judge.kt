@@ -4,7 +4,6 @@ import com.yonatankarp.reroll.dnd.action.Attack
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.feature.Feature
-import com.yonatankarp.reroll.dnd.fog.knownBy
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -23,7 +22,7 @@ import kotlin.math.ceil
 internal class Judge(private val state: DndState, side: Actor, private val rulebook: Rulebook) {
     private val standing = state.combat?.order.orEmpty().map(state.actors::getValue).filter { !it.isDown }
     private val party = standing.filter { it.side == side.side }
-    private val foes = standing.filter { it.side != side.side }.filter(state.knownBy(side.side, rulebook))
+    private val foes = state.knownFoes(side.side, rulebook)
 
     /** What an average foe deals a round. */
     private val meanFoeThreat =
