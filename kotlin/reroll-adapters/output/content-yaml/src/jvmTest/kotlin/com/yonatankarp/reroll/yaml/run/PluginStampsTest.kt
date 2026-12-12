@@ -114,4 +114,61 @@ class PluginStampsTest {
         // Then
         assertNotEquals(expected, actual)
     }
+
+    @Test
+    fun `story written with windows line endings keeps its adventures fingerprint`() {
+        // Given
+        val scenes = "- id: start\n  text: |\n    The road bends.\n    A lantern swings.\n"
+        val expected = aTaleOfZed { file("main/adventures/tale/scenes.yaml", scenes) }.fingerprints().getValue(tale)
+
+        // When
+        val actual = aTaleOfZed { file("main/adventures/tale/scenes.yaml", scenes.replace("\n", "\r\n")) }
+            .fingerprints().getValue(tale)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a line added to a storys text changes its adventures fingerprint`() {
+        // Given
+        val scenes = "- id: start\n  text: |\n    The road bends.\n"
+        val expected = aTaleOfZed { file("main/adventures/tale/scenes.yaml", scenes) }.fingerprints().getValue(tale)
+
+        // When
+        val actual = aTaleOfZed { file("main/adventures/tale/scenes.yaml", scenes + "    A lantern swings.\n") }
+            .fingerprints().getValue(tale)
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
+
+    @Test
+    fun `a whole number written as a decimal keeps the fingerprint`() {
+        // Given
+        val expected = aTaleOfZed().fingerprints().getValue(zed)
+
+        // When
+        val actual = aTaleOfZed(foes = "- { id: zed:foe/x, menace: 2.0 }\n").fingerprints().getValue(zed)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // What a file says is read by where it lies, a story file's name above all, so the same words elsewhere are a change.
+    @Test
+    fun `the same content in a file of another name changes the fingerprint`() {
+        // Given
+        val expected = aTaleOfZed().fingerprints().getValue(zed)
+
+        // When
+        val actual = aTale {
+            manifest("main/rules/zed")
+            file("main/rules/zed/foes/b.yaml", "- { id: zed:foe/x, menace: 2 }\n")
+            manifest("main/adventures/tale", version = "2.1.0", requires = listOf("zed" to "^1"))
+        }.fingerprints().getValue(zed)
+
+        // Then
+        assertNotEquals(expected, actual)
+    }
 }

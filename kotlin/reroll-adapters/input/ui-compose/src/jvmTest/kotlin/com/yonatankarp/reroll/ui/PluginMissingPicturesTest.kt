@@ -15,6 +15,7 @@ import com.yonatankarp.reroll.ui.fixtures.LOAD_A_GAME
 import com.yonatankarp.reroll.ui.fixtures.LOAD_THIS_GAME
 import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
+import com.yonatankarp.reroll.ui.fixtures.TRY_AGAIN
 import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.assertPicture
@@ -27,7 +28,7 @@ import kotlin.test.assertEquals
 
 /**
  * A save of the old road played with the lost lanterns, which the game no longer has, taken up from the saved games:
- * refused, with the plugin it needs told under Details, at a desktop's 1280 by 800 and a phone's 400 by 860. Each
+ * refused, with the plugin it needs told under Details and no Try again, which could not help, at a desktop's 1280 by 800 and a phone's 400 by 860. Each
  * picture is compared with its committed one when CI verifies; the pictures are made on Linux by CI only.
  */
 @OptIn(ExperimentalTestApi::class)
@@ -61,6 +62,34 @@ class PluginMissingPicturesTest {
         takingUpTheSave()
         waitUntil(timeoutMillis = PATIENCE) { shows(lanterns.said) }
         val actual = onAllNodesWithText(lanterns.said).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save needing a plugin the game lacks offers no try again on a desktop`() = inADesktopWindow {
+        // Given
+        val expected = 0
+
+        // When
+        takingUpTheSave()
+        waitUntil(timeoutMillis = PATIENCE) { shows(lanterns.said) }
+        val actual = onAllNodesWithText(TRY_AGAIN).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save needing a plugin the game lacks offers no try again on a phone`() = onAPhone {
+        // Given
+        val expected = 0
+
+        // When
+        takingUpTheSave()
+        waitUntil(timeoutMillis = PATIENCE) { shows(lanterns.said) }
+        val actual = onAllNodesWithText(TRY_AGAIN).fetchSemanticsNodes().size
 
         // Then
         assertEquals(expected, actual)

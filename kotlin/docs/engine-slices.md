@@ -12195,14 +12195,18 @@ Deliberate differences:
 - The fingerprint is SHA-256 over each YAML file's path and what it says, written one way (keys sorted, every value
   tagged with its shape), in order of path, not the old cyrb128 over its canonical JSON. Kotlin and old saves never
   load each other, so the two need not agree. As before, comments, key order and layout change nothing, and the
-  narration folder is left out. The old hash also left out world plugins' and lore kinds' folders; Kotlin reads no
-  world plugin for a run and its kinds carry no lore mark, so a lore folder a run's plugin holds is fingerprinted, and
-  editing it is told as a change (a warning only, never a refusal).
+  narration folder is left out. The old hash also left out world kinds' and lore kinds' folders. Kotlin needs no such
+  list: a run whose plugin holds a folder of a kind its system does not read is refused as an unknown folder before
+  any table is made, so what is fingerprinted is only what the run reads, its manifests, story files and played kinds.
+  One kind differs: the old `conditions` was a lore kind, left out, where Kotlin's D&D plays its conditions, so a change
+  to them is told. Line endings change nothing either: the YAML reader reads CRLF as LF, even inside a block of text.
 - The old engine also accepted a save made with its earlier, raw-text hash (`legacyPluginHash`), for its own move to
   the canonical one. Kotlin saves start with the canonical fingerprint, so there is nothing to accept.
 - The changed warning is worded for players, as section 3 of `ui-slices.md` asks: `"x" has changed since this game
   was saved, so some of it may play differently now.` The refusal keeps the old words and shows, as every load
   refusal does, under Details of the play screen's notice.
-- Showing the changed warning on the play screen is the `table` package's (`PlayHolder.begin` reads
-  `Restored.Playing.changed`); until it does, a changed save loads silently, as it did before O17.
+- The play screen shows the changed warning as the old status line did: once, above the story, as the note a save or
+  an undo leaves (`PlayScreen.Note.Changed`), gone with the next answer, save or undo. A load the game read and refused
+  (a missing plugin among its findings) or a save no longer there is told without Try again, which could not help
+  (`PlayScreen.Run.Refused.retries`); a save that could not be read, or an adventure that could not be opened, keeps it.
 

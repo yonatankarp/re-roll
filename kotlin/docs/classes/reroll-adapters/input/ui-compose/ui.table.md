@@ -126,6 +126,10 @@ classDiagram
         <<data>>
         +why: String
     }
+    class `PlayScreen.Note.Changed` {
+        <<data>>
+        +said: List#lt;String#gt;
+    }
     class `PlayScreen.Note.Failed` {
         <<data>>
         +why: String
@@ -185,6 +189,7 @@ classDiagram
     class `PlayScreen.Run.Refused` {
         <<data>>
         +notice: Notice
+        +retries: Boolean
     }
     class `RunCases` {
         +answerDecision: AnswerDecision
@@ -203,6 +208,7 @@ classDiagram
     `Opening` <|.. `Opening.New`
     `PlayIntents` <|.. `PlayHolder`
     `PlayScreen.Note` <|.. `PlayScreen.Note.AutosaveFailed`
+    `PlayScreen.Note` <|.. `PlayScreen.Note.Changed`
     `PlayScreen.Note` <|.. `PlayScreen.Note.Failed`
     `PlayScreen.Note` <|.. `PlayScreen.Note.NotSaved`
     `PlayScreen.Note` <|.. `PlayScreen.Note.Saved`

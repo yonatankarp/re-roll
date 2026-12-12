@@ -31,6 +31,7 @@ class LoadPluginsTest {
     private val theBase = PluginStamp(d6, Version.of("1.0.0"), "base")
     private val theStory = PluginStamp(LIGHTHOUSE, Version.of("1.0.0"), "story")
     private val theStoryRewritten = PluginStamp(LIGHTHOUSE, Version.of("1.0.0"), "story rewritten")
+    private val theStoryRenumbered = PluginStamp(LIGHTHOUSE, Version.of("1.1.0"), "story")
     private val theLanterns = PluginStamp(lanterns, Version.of("1.0.0"), "lanterns")
 
     private fun savedOnTheStairs(vararg plugins: PluginStamp): SavedText =
@@ -79,6 +80,19 @@ class LoadPluginsTest {
 
         // When
         val actual = loadedWith(text, theBase, theStoryRewritten).changed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a plugin whose version alone has changed is no change`() {
+        // Given
+        val text = savedOnTheStairs(theBase, theStory)
+        val expected = emptyList<Loaded.Changed>()
+
+        // When
+        val actual = loadedWith(text, theBase, theStoryRenumbered).changed
 
         // Then
         assertEquals(expected, actual)

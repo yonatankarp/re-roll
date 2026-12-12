@@ -142,7 +142,8 @@ fun Play(
                         page = { Column(Modifier.fillMaxWidth().padding(Sizes.margin), verticalArrangement = Arrangement.spacedBy(Sizes.margin), content = leafContent) },
                     )
                 }
-                if (screen.run is PlayScreen.Run.Refused) Pinned { BookButton(TRY_AGAIN, intents::playAgain, Modifier.weight(1f), look = ButtonLook.Filled) }
+                val run = screen.run
+                if (run is PlayScreen.Run.Refused && run.retries) Pinned { BookButton(TRY_AGAIN, intents::playAgain, Modifier.weight(1f), look = ButtonLook.Filled) }
             }
         }
     }
@@ -228,13 +229,14 @@ private fun ColumnScope.Leaf(
         is PlayScreen.Note.AutosaveFailed -> NoticeLine(Notice(AUTOSAVE_FAILED, listOf(note.why)))
         PlayScreen.Note.Undone -> SaveNote(UNDONE)
         is PlayScreen.Note.Failed -> NoticeLine(Notice(DID_NOT_WORK, listOf(note.why)))
+        is PlayScreen.Note.Changed -> NoticeLine(Notice(note.said.joinToString(" ")))
     }
     if (screen.busy) Waiting(if (screen.run == PlayScreen.Run.Opening) OPENING else ONE_MOMENT)
     when (val run = screen.run) {
         PlayScreen.Run.Opening -> Unit
         // On one page Try again is pinned at its foot instead.
         is PlayScreen.Run.Refused -> {
-            NoticeLine(run.notice, onRetry = intents::playAgain.takeIf { width == WidthClass.Desktop })
+            NoticeLine(run.notice, onRetry = intents::playAgain.takeIf { width == WidthClass.Desktop && run.retries })
             BookButton("Back to the menu", onMenu)
         }
         is PlayScreen.Run.Playing -> if (page != null) {
