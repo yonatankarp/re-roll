@@ -211,7 +211,7 @@ class SheetDrawerTest {
         val expected = listOf(true, true, false, false)
 
         // When
-        val actual = listOf("Saving throws" to "Skills", "Senses" to "Attacks and actions", "Combat" to "Equipment", "Equipment" to "Abilities").map { (left, right) ->
+        val actual = listOf("Equipment" to "Saving throws", "Skills" to "Senses", "Combat" to "Abilities", "Abilities" to "Equipment").map { (left, right) ->
             headingTop(left) == headingTop(right)
         }
 

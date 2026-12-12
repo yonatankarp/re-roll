@@ -17,10 +17,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.IntrinsicMeasureScope
@@ -43,6 +49,7 @@ import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.ui.board.Fight
 import com.yonatankarp.reroll.ui.board.ZoomKeys
 import com.yonatankarp.reroll.ui.creation.ChoiceDetails
 import com.yonatankarp.reroll.ui.creation.CreationStep
@@ -55,7 +62,6 @@ import com.yonatankarp.reroll.ui.frame.TRY_AGAIN
 import com.yonatankarp.reroll.ui.frame.Waiting
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.frame.holdsTheKeyboard
-import com.yonatankarp.reroll.ui.look.Battle
 import com.yonatankarp.reroll.ui.look.Book
 import com.yonatankarp.reroll.ui.look.BookButton
 import com.yonatankarp.reroll.ui.look.ButtonLook
@@ -85,8 +91,10 @@ import com.yonatankarp.reroll.ui.sheet.SheetDrawer
  * are asked over the page when the screen has them open. While the game works on an answer for more than a moment the
  * page says so, and a run that could not be begun or taken up says why, with Try again and the way back to the menu.
  * A step of making a hero is drawn in place of the choices, the hero being made on the
- * left page of a desktop, and a pick's details in a drawer. What the player does is sent up to [intents], which decides
- * what is taken.
+ * left page of a desktop, and a pick's details in a drawer. While a fight goes on, its board stands in the book's place,
+ * the page's words and actions beside it on a desktop and in a sheet below it on one page; a fighter picked on it narrows
+ * the actions to those aimed at it, which the number keys then pick, until Esc or the board puts the pick away. What
+ * the player does is sent up to [intents], which decides what is taken.
  * The page takes the keyboard's focus as each page is shown, so the number keys work without a click, and takes no
  * pick, by key or by press, until it has come in, so a second press meant for the page before never lands on a choice
  * the player has not seen.
@@ -112,9 +120,16 @@ fun Play(
     // open over the page holds the keyboard itself.
     val zoom = remember { ZoomKeys() }
     val walk: (Combat.Board.Spot) -> Unit = { if (turn.value == 1f) intents.walk(it) }
+    // A square tapped once by touch waits for Confirm; it is the board's to show, not the run's, so a new page forgets it.
+    var tapped by remember(page) { mutableStateOf<Combat.Board.Spot?>(null) }
     val keys = Modifier.onPreviewKeyEvent { event ->
         if (page?.combat?.board != null && zoom.read(event)) return@onPreviewKeyEvent true
-        val choice = numbers.picked(event)?.let { page?.numbered?.getOrNull(it - 1) }
+        // Esc puts away the pick of a fighter, back to every action.
+        if (screen.picked != null && event.type == KeyEventType.KeyDown && event.key == Key.Escape) {
+            intents.pickFighter(null)
+            return@onPreviewKeyEvent true
+        }
+        val choice = numbers.picked(event)?.let { screen.numbered.getOrNull(it - 1) }
         choice?.let(pick)
         choice != null
     }
@@ -127,13 +142,22 @@ fun Play(
             .holdsTheKeyboard(leaf to screen.open.drawsADrawer),
         contentAlignment = Alignment.TopCenter,
     ) {
-        when (width) {
+        val fight = page?.combat?.takeIf { page.making?.hero == null }
+        if (fight != null) {
+            Battlefield(
+                width, screen.picked, tapped, walk,
+                board = { modifier ->
+                    Fight(fight, screen.pieces, touched = width != WidthClass.Desktop, zoom, screen.picked, walk, intents::pickFighter, { tapped = it }, modifier)
+                },
+                actions = leafContent,
+            )
+        } else when (width) {
             WidthClass.Desktop -> Book(
                 // A hero being made takes the left page while it is; else the painting, with the party under it.
                 left = {
                     when (val hero = page?.making?.hero) {
                         null -> {
-                            LeftPage(screen, zoom, walk, Modifier.weight(1f).fillMaxWidth())
+                            LeftPage(screen, Modifier.weight(1f).fillMaxWidth())
                             page?.party?.takeIf { it.isNotEmpty() }?.let { PartyRow(it, Modifier.padding(top = Sizes.wide)) }
                         }
                         else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { HeroCard(hero) }
@@ -145,8 +169,8 @@ fun Play(
             WidthClass.Tablet, WidthClass.Phone -> Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f)) {
                     OnePage(
-                        if (page?.combat?.board != null) Battle.banner else width.banner,
-                        painting = { Painting(screen, zoom, walk, Modifier.padding(start = Sizes.margin, top = Sizes.near, end = Sizes.margin).fillMaxWidth()) },
+                        width.banner,
+                        painting = { Painting(screen, Modifier.padding(start = Sizes.margin, top = Sizes.near, end = Sizes.margin).fillMaxWidth()) },
                         page = { Column(Modifier.fillMaxWidth().padding(Sizes.margin), verticalArrangement = Arrangement.spacedBy(Sizes.margin), content = leafContent) },
                     )
                 }
@@ -291,7 +315,10 @@ private fun ColumnScope.Leaf(
                                     shop != null -> Unit
                                     levelUp != null -> LevelUp(levelUp, width, screen.open.details, chosen, intents::showDetails)
                                     creation != null -> CreationStep(creation, screen.making, width, onPick, intents::lookAt, intents::showDetails)
-                                    else -> ChoiceList(page.choices, page.endsEarly, onChoose)
+                                    else -> when (val fighter = screen.pickedFighter) {
+                                        null -> ChoiceList(page.choices, page.endsEarly, onChoose)
+                                        else -> AimedAt(fighter, screen.aimed.orEmpty(), page.endsEarly, onChoose, onBack = { intents.pickFighter(null) })
+                                    }
                                 }
                             }
                             else -> Ending(closing, intents::playAgain, onMenu)

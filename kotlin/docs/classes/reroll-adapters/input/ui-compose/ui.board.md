@@ -8,6 +8,7 @@ The classes of `com.yonatankarp.reroll.ui.board`, in `reroll-adapters/input/ui-c
 classDiagram
     class `Framing` {
         <<data>>
+        +centred(view: Framing.View, on: Combat.Square) Framing.View
         +columns: Int
         +fit() Framing.View
         +fitted: Float
@@ -27,6 +28,16 @@ classDiagram
         <<data>>
         +offset: Offset
         +side: Float
+    }
+    class `Step` {
+        <<enum>>
+        Left
+        Right
+        Up
+        Down
+        +across: Int
+        +down: Int
+        +of(key: Key)$ Step?
     }
     class `ZoomKeys` {
         +asked: SharedFlow#lt;ZoomKeys.Zoom#gt;

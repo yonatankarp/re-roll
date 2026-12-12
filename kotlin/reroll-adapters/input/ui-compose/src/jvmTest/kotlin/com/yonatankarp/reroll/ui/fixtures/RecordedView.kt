@@ -122,6 +122,7 @@ private fun fighter(json: JsonObject) = Combat.Fighter(
     ActorId(json.string("id")), json.string("name"), Combat.Side.valueOf(json.string("side")), json.flag("acting"), json.strings("details"),
     json.objectOrNull("square")?.let(::square), json.text("picture")?.let(PicturePath::of),
     json.strings("aimedAt").map(Option::Id), json.numberOrNull("reach"), json.objectOrNull("cover")?.let { Combat.Cover(it.string("mark"), it.string("said")) },
+    json.text("whyNot"),
 )
 
 private fun spot(json: JsonObject) = Combat.Board.Spot(

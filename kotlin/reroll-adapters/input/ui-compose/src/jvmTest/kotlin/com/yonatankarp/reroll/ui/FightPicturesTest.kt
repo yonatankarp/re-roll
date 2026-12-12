@@ -35,6 +35,10 @@ import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.ui.board.BOARD
 import com.yonatankarp.reroll.ui.look.Battle
 import androidx.compose.ui.test.click
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import kotlin.test.Test
 
 /**
@@ -44,7 +48,9 @@ import kotlin.test.Test
  * squares lit, a warband making the turn order longer than the page, and the board zoomed in two notches and, on a
  * phone, which opens zoomed, fitted whole; the route and its cost to a square pointed at or tapped once, red where it
  * gives the chief an Opportunity Attack; the chief pointed at or tapped, its reach and its cover shown; and the squares
- * offered once Move asks where to. Each is compared with its committed picture when CI verifies.
+ * offered once Move asks where to; the chief clicked or tapped, the actions narrowed to those aimed at it; the goblin
+ * warrior out of reach, and the goblins once no attack is left; the keyboard's cursor on the chief; and the phone's sheet
+ * of actions pulled up. Each is compared with its committed picture when CI verifies.
  */
 @OptIn(ExperimentalTestApi::class)
 class FightPicturesTest {
@@ -102,12 +108,53 @@ class FightPicturesTest {
     }
 
     @Test
-    fun `the chief tapped on a phone shows its reach and its cover`() = onAPhone {
+    fun `the chief tapped on a phone shows its reach and its cover and pulls up the sheet narrowed to the actions aimed at it`() = onAPhone {
         pictured("fight-chief-phone", aWalkInTheFight()) {
             press("Fit the map")
             onNodeWithTag(BOARD).performTouchInput { click(fittedMiddleOf(THE_CHIEFS_SQUARE)) }
             waitForIdle()
         }
+    }
+
+    @Test
+    fun `the chief clicked on a desktop narrows the actions to those aimed at it`() = inADesktopWindow {
+        pictured("fight-chief-picked-desktop", aWalkInTheFight()) {
+            onNodeWithTag(BOARD).performMouseInput { click(fittedMiddleOf(THE_CHIEFS_SQUARE)) }
+            waitForIdle()
+        }
+    }
+
+    @Test
+    fun `the goblin warrior clicked on a desktop says it is out of reach`() = inADesktopWindow {
+        pictured("fight-out-of-reach-desktop", aWalkInTheFight()) {
+            onNodeWithTag(BOARD).performMouseInput { click(fittedMiddleOf(THE_WARRIORS_SQUARE)) }
+            waitForIdle()
+        }
+    }
+
+    @Test
+    fun `the goblins clicked once the wizard has cast says no attack is left`() = inADesktopWindow {
+        pictured("fight-no-attack-left-desktop", aWalkInTheFight("combat-lit")) {
+            onNodeWithTag(BOARD).performMouseInput { click(fittedMiddleOf(THE_CHIEFS_SQUARE)) }
+            waitForIdle()
+        }
+    }
+
+    @Test
+    fun `the keyboard's cursor moved onto the chief on a desktop`() = inADesktopWindow {
+        pictured("fight-cursor-desktop", aWalkInTheFight()) {
+            onNodeWithTag(BOARD).requestFocus()
+            onNodeWithTag(BOARD).performKeyInput {
+                repeat(5) { pressKey(Key.DirectionRight) }
+                repeat(3) { pressKey(Key.DirectionDown) }
+            }
+            waitForIdle()
+        }
+    }
+
+    @Test
+    fun `the sheet of actions pulled up on a phone`() = onAPhone {
+        pictured("fight-sheet-raised-phone", aWalkInTheFight()) { press(RAISE_ACTIONS) }
     }
 
     @Test
@@ -171,6 +218,8 @@ class FightPicturesTest {
 
     private companion object {
         val THE_CHIEFS_SQUARE = Combat.Square(10, 7)
+        val THE_WARRIORS_SQUARE = Combat.Square(10, 2)
+        const val RAISE_ACTIONS = "Pull up the actions"
         const val ROAD_COLUMNS = 16
         const val ROAD_ROWS = 11
     }

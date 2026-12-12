@@ -83,3 +83,16 @@ val MOVE = Option.Id("move")
 private const val WHERE_TO = "where to"
 
 private const val FIGHTING = "fighting"
+
+/** The fight on the road as recorded first, with the goblin chief come down to [square], as it would stand otherwise. */
+fun theFightWithTheChiefAt(square: Combat.Square): Combat {
+    val fight = RecordedView.of("combat-first-turn").combat
+    val fighters = fight.fighters.map { fighter ->
+        if (fighter.name != "Goblin Chief") {
+            fighter
+        } else {
+            with(fighter) { Combat.Fighter(id, name, side, acting, details, square, picture, aimedAt, reach, cover, whyNot) }
+        }
+    }
+    return Combat(fight.title, fighters, fight.board)
+}

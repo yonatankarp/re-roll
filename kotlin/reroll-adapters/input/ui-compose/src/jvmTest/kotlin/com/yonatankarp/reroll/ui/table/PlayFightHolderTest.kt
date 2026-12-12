@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.ui.table
 
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.shown.Combat
+import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.fixtures.CHIEF_TOKEN
 import com.yonatankarp.reroll.ui.fixtures.Gallery
@@ -197,7 +198,72 @@ class PlayFightHolderTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `picking the chief narrows what the number keys pick to what is aimed at the chief`() {
+        // Given
+        val holder = aRunStandingAt(aWalkInTheFight())
+        val expected = listOf(
+            "Throw Dagger: Goblin Chief (unhurt)", "Shortbow: Goblin Chief (unhurt)", "Fire Bolt: Goblin Chief (unhurt)",
+            "Ray of Frost: Goblin Chief (unhurt)", "Read Spell Scroll (Magic Missile): Goblin Chief (unhurt)", "Magic Missile: Goblin Chief (unhurt)",
+        )
+
+        // When
+        holder.pickFighter(THE_CHIEF)
+        val actual = holder.screen.value.numbered.map { it.label }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the goblin warrior with nothing aimed at it is picked to say why`() {
+        // Given
+        val holder = aRunStandingAt(aWalkInTheFight())
+        val expected = THE_WARRIOR
+
+        // When
+        holder.pickFighter(THE_WARRIOR)
+        val actual = holder.screen.value.picked
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `bram with nothing aimed at him and nothing to say is not picked`() {
+        // Given
+        val holder = aRunStandingAt(aWalkInTheFight())
+        val expected: ActorId? = null
+
+        // When
+        holder.pickFighter(ActorId("companion-2"))
+        val actual = holder.screen.value.picked
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the pick is put away as the next page is shown`() {
+        // Given
+        val holder = aRunStandingAt(aWalkToASquare("4,0"))
+        holder.pickFighter(THE_CHIEF)
+        val expected: ActorId? = null
+
+        // When
+        holder.walk(theSquareByThePines())
+        table.advanceUntilIdle()
+        val actual = holder.screen.value.picked
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
+
+private val THE_CHIEF = ActorId("rearguard:chief-1")
+
+private val THE_WARRIOR = ActorId("rearguard:goblin-warrior-1")
 
 private const val THE_PINES_BAR_THE_WAY = "The pines bar the way."
 
