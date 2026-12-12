@@ -228,6 +228,20 @@ classDiagram
         +plus: Option.Id?
         +value: String
     }
+    class `Icon` {
+        <<enum>>
+        Hit
+        Miss
+        Spell
+        Success
+        Failure
+        ShortRest
+        LongRest
+        Weapon
+        Armor
+        Potion
+        Gear
+    }
     class `Lead` {
         <<data>>
         +clues: List#lt;Lead.Clue#gt;
@@ -240,7 +254,9 @@ classDiagram
     }
     class `Line` {
         <<data>>
+        +icon: Icon?
         +kind: Line.Kind
+        +round: Int?
         +text: String
     }
     class `Line.Kind` {
@@ -248,17 +264,35 @@ classDiagram
         Scene
         Event
     }
+    class `Rest` {
+        <<data>>
+        +hours: String
+        +icon: Icon
+        +invoke(name: String, hours: String, icon: Icon, preview: List#lt;String#gt;)$ Rest
+        +name: String
+        +preview: List#lt;String#gt;
+    }
     class `Roll` {
         <<data>>
         +actor: String
+        +foe: Boolean
+        +kept: Roll.Kept?
         +label: String
         +math: String
         +outcome: Roll.Outcome
+        +round: Int?
+    }
+    class `Roll.Kept` {
+        <<data>>
+        +face: Int
+        +sides: Int
     }
     class `Roll.Outcome` {
         <<enum>>
         Success
         Failure
+        Hit
+        Miss
         None
     }
     class `Sheet` {
@@ -282,6 +316,7 @@ classDiagram
         <<data>>
         +answer: Sheet.Answer?
         +detail: String?
+        +icon: Icon?
         +label: String
         +marked: Boolean
         +note: String?
@@ -300,6 +335,7 @@ classDiagram
         List
         Boxes
         Marks
+        Shields
     }
     class `Shop` {
         <<data>>
@@ -354,7 +390,11 @@ classDiagram
     `Creation` --> `Sheet.Row` : summary
     `Lead` *-- `Lead.Clue` : clues
     `Line` *-- `Line.Kind` : kind
+    `Line` --> `Icon` : icon
+    `Rest` --> `Icon` : icon
+    `Roll` *-- `Roll.Kept` : kept
     `Roll` *-- `Roll.Outcome` : outcome
+    `Sheet.Row` --> `Icon` : icon
     `Sheet.Row` --> `Sheet.Answer` : answer
     `Sheet.Section` *-- `Sheet.Section.Layout` : layout
     `Sheet.Section` --> `Sheet.Row` : rows

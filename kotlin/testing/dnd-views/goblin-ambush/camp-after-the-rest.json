@@ -45,18 +45,18 @@
           "mark": null,
           "rows": [
             {
-              "label": "Armor Class",
-              "value": "13",
-              "detail": null,
-              "note": null,
-              "marked": false,
-              "answer": null
-            },
-            {
               "label": "Hit Points",
               "value": "14",
               "detail": null,
               "note": "of 14",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Armor Class",
+              "value": "13",
+              "detail": null,
+              "note": null,
               "marked": false,
               "answer": null
             },
@@ -214,7 +214,7 @@
         },
         {
           "title": "Abilities",
-          "layout": "Boxes",
+          "layout": "Shields",
           "mark": null,
           "rows": [
             {
@@ -759,18 +759,18 @@
           "mark": null,
           "rows": [
             {
-              "label": "Armor Class",
-              "value": "18",
-              "detail": null,
-              "note": null,
-              "marked": false,
-              "answer": null
-            },
-            {
               "label": "Hit Points",
               "value": "20",
               "detail": null,
               "note": "of 20",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Armor Class",
+              "value": "18",
+              "detail": null,
+              "note": null,
               "marked": false,
               "answer": null
             },
@@ -891,7 +891,7 @@
         },
         {
           "title": "Abilities",
-          "layout": "Boxes",
+          "layout": "Shields",
           "mark": null,
           "rows": [
             {
@@ -1451,18 +1451,18 @@
           "mark": null,
           "rows": [
             {
-              "label": "Armor Class",
-              "value": "18",
-              "detail": null,
-              "note": null,
-              "marked": false,
-              "answer": null
-            },
-            {
               "label": "Hit Points",
               "value": "19",
               "detail": null,
               "note": "of 19",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Armor Class",
+              "value": "18",
+              "detail": null,
+              "note": null,
               "marked": false,
               "answer": null
             },
@@ -1575,7 +1575,7 @@
         },
         {
           "title": "Abilities",
-          "layout": "Boxes",
+          "layout": "Shields",
           "mark": null,
           "rows": [
             {
@@ -2168,18 +2168,18 @@
           "mark": null,
           "rows": [
             {
-              "label": "Armor Class",
-              "value": "18",
-              "detail": null,
-              "note": null,
-              "marked": false,
-              "answer": null
-            },
-            {
               "label": "Hit Points",
               "value": "20",
               "detail": null,
               "note": "of 20",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Armor Class",
+              "value": "18",
+              "detail": null,
+              "note": null,
               "marked": false,
               "answer": null
             },
@@ -2292,7 +2292,7 @@
         },
         {
           "title": "Abilities",
-          "layout": "Boxes",
+          "layout": "Shields",
           "mark": null,
           "rows": [
             {

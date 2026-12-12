@@ -11,10 +11,13 @@ classDiagram
         +choices(pending: Pending#lt;DndFrame, DndResume#gt;, state: DndState) List#lt;ChoiceGroup#gt;
         +clue(text: String) String
         +creation(pending: Pending#lt;DndFrame, DndResume#gt;, state: DndState) Creation?
+        +icon(occurrence: Occurrence#lt;DndEvent#gt;, before: DndState) Icon?
         +line(occurrence: Occurrence#lt;DndEvent#gt;, before: DndState) String?
         +party(state: DndState) List#lt;Sheet#gt;
         +playerDied(state: DndState) Boolean
+        +rest(option: Option.Id, state: DndState) Rest?
         +roll(event: DndEvent, before: DndState) Roll?
+        +round(state: DndState) Int?
         +shop(pending: Pending#lt;DndFrame, DndResume#gt;, state: DndState) Shop?
         +tally(said: List#lt;Telling.Said#lt;DndState, DndEvent#gt;#gt;) List#lt;String#gt;
     }

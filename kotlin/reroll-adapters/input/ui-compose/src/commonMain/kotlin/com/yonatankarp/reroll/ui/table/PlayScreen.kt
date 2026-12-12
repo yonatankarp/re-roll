@@ -156,6 +156,9 @@ data class PlayScreen(
         /** The last answer was taken back. */
         data object Undone : Note
 
+        /** The last answer traded at a stall, which told what came of it in [said]; told at the stall, not on the page. */
+        data class Traded(val said: String) : Note
+
         /** What the player last asked of the game failed, for what [why] tells whoever can fix it; it may be tried again. */
         data class Failed(val why: String) : Note
 

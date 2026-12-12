@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.view.sheet
 
+import com.yonatankarp.reroll.application.port.input.shown.Icon
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -86,6 +87,19 @@ class AttunementRowsTest {
 
         // When
         val actual = equipmentOf(HOLLIS_CHOSEN.withTheRing().attunedTo(OTHERS)).single { it.first == "Ring of Protection" }.third
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the ring is pictured as other gear`() {
+        // Given
+        val expected = Icon.Gear
+
+        // When
+        val actual = THE_VIEW.party(HOLLIS_CHOSEN.withTheRing()).first().sections.first { it.title == EQUIPMENT }.rows
+            .single { it.label == "Ring of Protection" }.icon
 
         // Then
         assertEquals(expected, actual)

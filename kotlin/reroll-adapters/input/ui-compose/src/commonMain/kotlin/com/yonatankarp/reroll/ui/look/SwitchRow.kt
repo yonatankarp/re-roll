@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
@@ -48,11 +49,14 @@ fun SwitchRow(label: String, on: Boolean, glyph: Glyph, onChange: (Boolean) -> U
             contentAlignment = if (on) Alignment.CenterEnd else Alignment.CenterStart,
         ) {
             Box(Modifier.size(KNOB).background(scheme.panel, CircleShape), contentAlignment = Alignment.Center) {
-                if (on) Icon(Glyph.Check.vector, null, Modifier.size(KNOB_GLYPH), tint = scheme.accent)
+                if (on) Icon(Glyph.Check.vector, null, Modifier.size(KNOB_GLYPH).testTag(KNOB_CHECK), tint = scheme.accent)
             }
         }
     }
 }
+
+/** What the check on a switch's knob is found by. */
+internal const val KNOB_CHECK = "knob check"
 
 /** The switch's track, across and tall. */
 private val TRACK_WIDTH = 52.dp

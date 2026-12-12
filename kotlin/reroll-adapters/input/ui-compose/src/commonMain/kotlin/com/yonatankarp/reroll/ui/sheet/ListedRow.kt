@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +25,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -49,6 +52,7 @@ internal fun ListedRow(row: Sheet.Row, onAnswer: (Sheet.Answer) -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(Sizes.near),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            row.icon?.let { Icon(it.glyph.vector, null, Modifier.size(Sizes.icon).testTag(ROW_ICON), tint = Palette.accent) }
             Column(Modifier.weight(1f)) {
                 Text(
                     if (row.detail == null) row.label else "${if (unfolded) UNFOLDED else FOLDED} ${row.label}",
@@ -102,3 +106,6 @@ internal const val SHOWN = "Shown"
 
 /** What a row with more to it says of that while it is folded away. */
 internal const val HIDDEN = "Hidden"
+
+/** What marks the picture before a row's label, for tests to find. */
+internal const val ROW_ICON = "row icon"

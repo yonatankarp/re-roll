@@ -15,13 +15,19 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Icon
+import com.yonatankarp.reroll.application.port.input.shown.Rest
 import com.yonatankarp.reroll.ui.fixtures.A_LONG_REST
 import com.yonatankarp.reroll.ui.fixtures.A_SHORT_REST
 import com.yonatankarp.reroll.ui.fixtures.LONG_REST
 import com.yonatankarp.reroll.ui.fixtures.RESTORE_EVERYTHING
+import com.yonatankarp.reroll.ui.fixtures.SHORT_REST
 import com.yonatankarp.reroll.ui.fixtures.SPEND_HIT_DICE
+import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
+import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadAt
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -131,5 +137,39 @@ class CampTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `in a fight going on the camp says it is a fight that keeps the party from resting`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadOn(Page.of(aWalkInTheFight()), open = PlayScreen.Open.Camp)) }
+        val expected = listOf(1, 0)
+
+        // When
+        val actual = listOf(NO_REST_IN_A_FIGHT, WHY_NO_REST).map { onAllNodesWithText(it).fetchSemanticsNodes().size }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rest shown in full gives its name, how long it takes and what it comes to for each of the party`() = inADesktopWindow {
+        // Given
+        val page = Page.of(aWalkOnTheOldRoad(at = "road")).copy(camp = mapOf(SHORT_REST to A_FULL_SHORT_REST))
+        setContent { aPlay(theOldRoadOn(page, open = PlayScreen.Open.Camp)) }
+        val expected = listOf("Short rest", "1 hour", SPEND_HIT_DICE) + A_FULL_SHORT_REST.preview + A_LONG_REST
+
+        // When
+        val actual = expected.filter { onAllNodesWithText(it).fetchSemanticsNodes().size == 1 }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    private companion object {
+        val A_FULL_SHORT_REST = Rest(
+            "Short rest", "1 hour", Icon.ShortRest,
+            listOf("Ash, 9 of 12 HP and 2 of 3 Hit Dice (d10)", "Wren, 7 of 7 HP and 1 of 1 Hit Dice (d6)"),
+        )
     }
 }

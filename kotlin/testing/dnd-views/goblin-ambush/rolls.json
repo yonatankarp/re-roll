@@ -32,9 +32,9 @@
     [
       {
         "actor": "Bram",
-        "label": "Guiding Bolt → Goblin Warrior",
+        "label": "Guiding Bolt \u2192 Goblin Warrior",
         "math": "19 + 4 = 23 vs AC 17",
-        "outcome": "Success"
+        "outcome": "Hit"
       },
       {
         "actor": "Goblin Warrior",
@@ -44,31 +44,31 @@
       },
       {
         "actor": "Oren",
-        "label": "Heavy Crossbow → Goblin Chief",
+        "label": "Heavy Crossbow \u2192 Goblin Chief",
         "math": "5 + 5 = 10 vs AC 15",
-        "outcome": "Failure"
+        "outcome": "Miss"
       },
       {
         "actor": "Goblin Chief",
-        "label": "Scimitar → Tobin",
+        "label": "Scimitar \u2192 Tobin",
         "math": "12 + 4 = 16 vs AC 18",
-        "outcome": "Failure"
+        "outcome": "Miss"
       }
     ],
     [
       {
         "actor": "Corin Vale",
-        "label": "Throw Dagger → Goblin Chief",
+        "label": "Throw Dagger \u2192 Goblin Chief",
         "math": "8 + 8 = 16 vs AC 17",
-        "outcome": "Failure"
+        "outcome": "Miss"
       }
     ],
     [
       {
         "actor": "Corin Vale",
-        "label": "Throw Dagger → Goblin Chief",
+        "label": "Throw Dagger \u2192 Goblin Chief",
         "math": "13 + 6 = 19 vs AC 17",
-        "outcome": "Success"
+        "outcome": "Hit"
       },
       {
         "actor": "Goblin Chief",
@@ -80,15 +80,15 @@
     [
       {
         "actor": "Bram",
-        "label": "Guiding Bolt → Goblin Chief",
+        "label": "Guiding Bolt \u2192 Goblin Chief",
         "math": "1 + 5 = 6 vs AC 15, natural 1",
-        "outcome": "Failure"
+        "outcome": "Miss"
       },
       {
         "actor": "Tobin",
-        "label": "Battleaxe → Goblin Chief",
+        "label": "Battleaxe \u2192 Goblin Chief",
         "math": "14 + 6 = 20 vs AC 15",
-        "outcome": "Success"
+        "outcome": "Hit"
       },
       {
         "actor": "Goblin Chief",
@@ -104,23 +104,23 @@
       },
       {
         "actor": "Oren",
-        "label": "Heavy Crossbow → Goblin Chief",
+        "label": "Heavy Crossbow \u2192 Goblin Chief",
         "math": "4 + 5 = 9 vs AC 15",
-        "outcome": "Failure"
+        "outcome": "Miss"
       },
       {
         "actor": "Goblin Chief",
-        "label": "Scimitar → Tobin",
+        "label": "Scimitar \u2192 Tobin",
         "math": "4 + 4 = 8 vs AC 18",
-        "outcome": "Failure"
+        "outcome": "Miss"
       }
     ],
     [
       {
         "actor": "Corin Vale",
-        "label": "Shortbow → Goblin Chief",
+        "label": "Shortbow \u2192 Goblin Chief",
         "math": "12 + 6 = 18 vs AC 17",
-        "outcome": "Success"
+        "outcome": "Hit"
       },
       {
         "actor": "Goblin Chief",
