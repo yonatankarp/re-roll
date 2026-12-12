@@ -56,9 +56,9 @@ data class Framing(val frame: Size, val columns: Int, val rows: Int, val least: 
     /** Whether [view] can be zoomed out further. */
     fun zoomsOut(view: View): Boolean = view.side > fitted
 
-    // Divided rather than multiplied by the step's inverse, so a notch out undoes a notch in exactly.
+    // A side within a rounding error of fitted is fitted, so a notch out after a notch in comes back to it exactly.
     private fun zoomedTo(view: View, wanted: Float, at: Offset): View {
-        val side = wanted.coerceIn(fitted, most)
+        val side = wanted.coerceIn(fitted, most).let { if (it < fitted * SNAP) fitted else it }
         val point = (at - view.offset) / view.side
         return placed(side, at - point * side)
     }
@@ -68,6 +68,11 @@ data class Framing(val frame: Size, val columns: Int, val rows: Int, val least: 
     // A board longer than the frame keeps the frame covered; a shorter one stands in its middle.
     private fun along(offset: Float, board: Float, frame: Float): Float =
         if (board <= frame) (frame - board) / 2 else offset.coerceIn(frame - board, 0f)
+
+    private companion object {
+        /** How near fitted, as a share of it, a side counts as fitted: far finer than a notch, far coarser than rounding. */
+        const val SNAP = 1.0001f
+    }
 
     /** A board as drawn: each square [side] pixels, its top left corner at [offset] in the frame. */
     data class View(val side: Float, val offset: Offset)

@@ -134,6 +134,38 @@ class PlayFightHolderTest {
     }
 
     @Test
+    fun `a refused move walks to no square after it and says why`() {
+        // Given
+        val answers = WatchedAnswers()
+        val holder = aRunStandingAt(aWalkToASquare("4,0", moveRefused = THE_CHIEF_BARS_THE_WAY), answers = answers)
+        val expected = listOf(MOVE) to THE_CHIEF_BARS_THE_WAY
+
+        // When
+        holder.walk(theSquareByThePines())
+        table.advanceUntilIdle()
+        val actual = answers.asked.map { it.first } to holder.screen.value.refusal
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a square whose first answer the page no longer offers is not walked to`() {
+        // Given
+        val answers = WatchedAnswers()
+        val holder = aRunStandingAt(aWalkToASquare("4,0", askedWhereTo = true), answers = answers)
+        val expected = emptyList<Option.Id>()
+
+        // When
+        holder.walk(theSquareByThePines())
+        table.advanceUntilIdle()
+        val actual = answers.asked.map { it.first }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a square is not walked to while the journal is open over the page`() {
         // Given
         val answers = WatchedAnswers()
@@ -168,3 +200,5 @@ class PlayFightHolderTest {
 }
 
 private const val THE_PINES_BAR_THE_WAY = "The pines bar the way."
+
+private const val THE_CHIEF_BARS_THE_WAY = "The chief bars the way."

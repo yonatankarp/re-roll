@@ -135,6 +135,19 @@ class FramingTest {
     }
 
     @Test
+    fun `a notch out after a notch in comes back to fitted where the fitted square is no round number`() {
+        // Given
+        val onAShortPage = Framing(Size(800f, 300f), 16, 11, least = 0f)
+        val expected = onAShortPage.fit()
+
+        // When
+        val actual = onAShortPage.zoomedOut(onAShortPage.zoomedIn(onAShortPage.fit()))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a drag past the boards edge stops at its edge`() {
         // Given
         val expected = Framing.View(100f, Offset(0f, -250f))

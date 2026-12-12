@@ -51,7 +51,7 @@ import kotlin.math.roundToInt
  * The squares a fight is fought on, [board], with each of the [fighters] on the board as a token on its square, drawn
  * from [pictures]. It opens fitted to the room it has, unless, where it is played by [touched], its squares would be too
  * small for a finger, when it opens with them that large around the one whose turn it is. Pinching zooms it, a drag moves it about, and the
- * buttons in its corner zoom it in and out and fit it whole again, as do the [keys] on a desktop, told beside them.
+ * buttons in its corner zoom it in and out and fit it whole again, as do the [keys] on a desktop.
  *
  * The squares that answer what the player is asked are washed faintly. Pointing at one, or tapping it once where it is
  * played by touch, shows the route walked there and what it costs; a click, a second tap, or the hero's token dragged
@@ -96,12 +96,15 @@ fun FightBoard(
                 .pointerInput(framing) {
                     detectTransformGestures { centroid, pan, zoom, _ -> view = framing.panned(framing.zoomed(view, zoom, centroid), pan) }
                 }
-                .pointerInput(framing, board, touched) {
+                .pointerInput(framing, board, fighters, touched) {
                     detectTapGestures { at ->
                         val square = framing.squareAt(view, at)
                         val spot = spotAt(square)
-                        looked = null
+                        // A tap on a token's square beside its disc looks at it, so the whole square is its target.
+                        val there = fighters.firstOrNull { square != null && it.square == square }
+                        looked = there?.id?.takeUnless { it == looked }
                         when {
+                            there != null -> pointed = null
                             spot == null -> pointed = null
                             // By touch the first tap only shows where it leads.
                             touched && pointed != square -> pointed = square
@@ -174,7 +177,6 @@ fun FightBoard(
             horizontalArrangement = Arrangement.spacedBy(Sizes.near),
             verticalAlignment = Alignment.Bottom,
         ) {
-            if (!touched) ZoomKeyHint()
             Column(verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
                 ZoomButton("+", ZOOM_IN, framing.zoomsIn(view)) { view = framing.zoomedIn(view) }
                 ZoomButton("−", ZOOM_OUT, framing.zoomsOut(view)) { view = framing.zoomedOut(view) }

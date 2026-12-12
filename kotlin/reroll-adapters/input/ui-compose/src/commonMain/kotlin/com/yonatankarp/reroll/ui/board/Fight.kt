@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
@@ -14,7 +15,7 @@ import com.yonatankarp.reroll.ui.look.Sizes
  * A fight going on, as [combat] shows it: the turn order, and under it the board, where the fight has one, filling the
  * rest of [modifier]. Its battle map and tokens are drawn from [pictures], those read so far by their paths; a token
  * whose picture is not among them shows its initial. Where it is played by [touched], its squares are never smaller than
- * a fingertip as it opens. Its zoom answers [keys], and a square taken on it goes to [onWalk].
+ * a fingertip as it opens. Its zoom answers [keys], told under it on a desktop, and a square taken on it goes to [onWalk].
  */
 @Composable
 fun Fight(
@@ -27,6 +28,10 @@ fun Fight(
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
         TurnOrder(combat, pictures, compact = touched, Modifier.fillMaxWidth())
-        combat.board?.let { FightBoard(it, combat.fighters, pictures, touched, keys, onWalk, Modifier.weight(1f).fillMaxWidth()) }
+        combat.board?.let {
+            FightBoard(it, combat.fighters, pictures, touched, keys, onWalk, Modifier.weight(1f).fillMaxWidth())
+            // Under the board, so it hides none of its squares.
+            if (!touched) ZoomKeyHint(Modifier.align(Alignment.End))
+        }
     }
 }

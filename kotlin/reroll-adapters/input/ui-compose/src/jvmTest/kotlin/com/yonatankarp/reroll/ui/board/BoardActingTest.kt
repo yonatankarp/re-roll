@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -147,6 +148,52 @@ class BoardActingTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `the chief pointed at reads out the cover it has against the wizard`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theFight) }
+        val expected = 1
+
+        // When
+        onNodeWithTag(BOARD).performMouseInput { moveTo(middleOf(THE_CHIEFS_SQUARE)) }
+        waitForIdle()
+        val actual = onAllNodesWithContentDescription(HALF_COVER).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `tobin pointed at shows no shield since nothing is aimed at him`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theFight) }
+        val expected = 0
+
+        // When
+        onNodeWithTag(BOARD).performMouseInput { moveTo(middleOf(TOBINS_SQUARE)) }
+        waitForIdle()
+        val actual = onAllNodesWithContentDescription(HALF_COVER).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone a tap on the chiefs square beside its disc looks at the chief`() = onAPhone {
+        // Given
+        setContent { aPlay(theFight, WidthClass.Phone) }
+        fitted()
+        val expected = 1
+
+        // When
+        onNodeWithTag(BOARD).performTouchInput { click(cornerOf(THE_CHIEFS_SQUARE)) }
+        waitForIdle()
+        val actual = onAllNodesWithContentDescription(HALF_COVER).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     /** Fits the whole board in view, as a phone opens it zoomed in. */
     private fun ComposeUiTest.fitted() {
         onNodeWithContentDescription(FIT).performClick()
@@ -162,8 +209,19 @@ class BoardActingTest {
         return view.offset + Offset((square.x + 0.5f) * view.side, (square.y + 0.5f) * view.side)
     }
 
+    /** A point just inside [square]'s top left corner on the fight's board fitted whole, off the token standing there. */
+    private fun ComposeUiTest.cornerOf(square: Combat.Square): Offset {
+        val board = requireNotNull(theFight.page?.combat?.board)
+        val size = onNodeWithTag(BOARD).fetchSemanticsNode().size
+        val view = Framing(Size(size.width.toFloat(), size.height.toFloat()), board.columns, board.rows, least = 0f).fit()
+        return view.offset + Offset((square.x + 0.03f) * view.side, (square.y + 0.03f) * view.side)
+    }
+
     private companion object {
         const val STEPS = 10
         const val TWENTY_FEET = "20 ft"
+        const val HALF_COVER = "Half cover: +2 to AC and Dexterity saves"
+        val THE_CHIEFS_SQUARE = Combat.Square(10, 7)
+        val TOBINS_SQUARE = Combat.Square(9, 6)
     }
 }

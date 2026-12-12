@@ -47,19 +47,28 @@ fun theFightWithAWarband(more: Int = 8): Combat {
 }
 
 /**
- * A walk in the fight on the road where Move asks where to, as recorded, and walking to [square] from there goes back
- * to the turn, or is refused in [refused]'s words where given; the turn's choices in [endsEarly] end the adventure early.
+ * A walk in the fight on the road where Move asks where to, as recorded, or is refused in [moveRefused]'s words where
+ * given, and walking to [square] from there goes back to the turn, or is refused in [refused]'s words where given; the
+ * turn's choices in [endsEarly] end the adventure early. It stands at the turn, or where [askedWhereTo], already asked
+ * where to.
  */
-fun aWalkToASquare(square: String, refused: String? = null, endsEarly: Set<Option.Id> = emptySet()): Walk {
+fun aWalkToASquare(
+    square: String,
+    refused: String? = null,
+    endsEarly: Set<Option.Id> = emptySet(),
+    moveRefused: String? = null,
+    askedWhereTo: Boolean = false,
+): Walk {
     val turn = Stop(
-        THE_FIGHT_READS, listOf(Line(Line.Kind.Scene, THE_FIGHT_READS)), RecordedView.of("combat-first-turn").choices, endsEarly, ways = mapOf(MOVE to WHERE_TO),
+        THE_FIGHT_READS, listOf(Line(Line.Kind.Scene, THE_FIGHT_READS)), RecordedView.of("combat-first-turn").choices, endsEarly,
+        ways = if (moveRefused == null) mapOf(MOVE to WHERE_TO) else emptyMap(), refusals = moveRefused?.let { mapOf(MOVE to it) }.orEmpty(),
     )
     val there = Option.Id(square)
     val asked = Stop(
         WHERE_TO_READS, listOf(Line(Line.Kind.Scene, WHERE_TO_READS)), RecordedView.of("combat-moving").choices,
         ways = if (refused == null) mapOf(there to FIGHTING) else emptyMap(), refusals = refused?.let { mapOf(there to it) }.orEmpty(),
     )
-    return Walk(mapOf(FIGHTING to turn, WHERE_TO to asked), Seed("1"), FIGHTING, RecordedView.of("sheet-in-a-fight").party, combat = RecordedView.of("combat-first-turn").combat)
+    return Walk(mapOf(FIGHTING to turn, WHERE_TO to asked), Seed("1"), if (askedWhereTo) WHERE_TO else FIGHTING, RecordedView.of("sheet-in-a-fight").party, combat = RecordedView.of("combat-first-turn").combat)
 }
 
 /** The square by the pines on the road, as the wizard's first turn offers walking there. */

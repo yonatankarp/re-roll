@@ -15,7 +15,7 @@ import com.yonatankarp.reroll.ui.look.Keycap
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
 
-/** The board's zoom keys on a slip of vellum beside its zoom buttons: "[[] []] zoom [F] fit", read out as one sentence. */
+/** The board's zoom keys on a slip of vellum under the board: "[[] []] zoom [F] fit", read out as one sentence. */
 @Composable
 fun ZoomKeyHint(modifier: Modifier = Modifier) {
     Row(

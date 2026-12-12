@@ -19,7 +19,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.unit.Dp
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.ui.look.Battle
@@ -30,7 +33,8 @@ import com.yonatankarp.reroll.ui.look.Sizes
  * [fighter]'s token, [size] across: its [picture] in a disc, or its initials where it has none (the first letters of
  * its name's first two words, so "Goblin 1" and "Goblin 2" stay apart), ringed in its side's
  * colour, with a gilt ring outside that while it is its turn, and the [shield] it has against the player, if it is
- * shown, on its shoulder. It is not read out: where it stands says who it is.
+ * shown, on its shoulder, its cover's words read out as it shows. The token is not read out otherwise: where it stands
+ * says who it is.
  */
 @Composable
 fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Modifier = Modifier, shield: Combat.Cover? = null) {
@@ -40,7 +44,14 @@ fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Mo
         Combat.Side.Enemy -> scheme.danger
     }
     val acting = if (fighter.acting) Modifier.border(Battle.actingRing, scheme.gilt, CircleShape).padding(Battle.actingRing) else Modifier
-    Box(modifier.size(size).clearAndSetSemantics {}) {
+    Box(
+        modifier.size(size).clearAndSetSemantics {
+            shield?.let {
+                contentDescription = it.said
+                liveRegion = LiveRegionMode.Polite
+            }
+        },
+    ) {
         Box(
             Modifier.fillMaxSize().then(acting)
                 .border(Battle.tokenRing, side, CircleShape).padding(Battle.tokenRing)

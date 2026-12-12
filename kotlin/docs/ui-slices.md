@@ -2956,8 +2956,9 @@ squares that answer, reach and the cover shield, and the owner's zoom keys. The 
     marks it stronger, dashes the route from the hero over the squares walked (red where it gives an Opportunity
     Attack), and shows the cost on a dark slip above the square, read out with what the square says. A click, a second
     tap, or the hero's token dragged and dropped on it takes it. A drag anywhere else still moves the map.
-  - A mouse resting on a token, or a tap on it, shows the squares its melee reaches, dashed red, and the shield with
-    its cover's mark on its shoulder while the player has something to aim at it.
+  - A mouse resting on a token, or a tap on it or anywhere on its square, shows the squares its melee reaches, dashed
+    red, and the shield with its cover's mark on its shoulder while the player has something to aim at it, its cover's
+    words read out as it shows.
   - `Framing.squareAt` finds the square under a point.
   - **`PlayIntents.walk`** takes a spot: only one the page's board offers, whose first answer is a choice of the page
     and none that ends the adventure early, with nothing open over the page. `PlayHolder` answers each of its answers
@@ -2966,15 +2967,22 @@ squares that answer, reach and the cover shield, and the owner's zoom keys. The 
     rest, and the run is shown as the answers taken left it, with the refusal said.
 - **The zoom keys** (decision B, the owner's): `ZoomKeys`, read by `Play`'s key handling before the number keys while
   a board is on the page (a drawer or a question open over it holds the keyboard itself, so they are not read then): `]` zooms in, `[` zooms out, `F` fits. With Ctrl, ⌘ or Alt held
-  they are not the board's. The typed character is read first, so another layout's brackets work, and else the key by
-  its place. `0`, `−` and `=` still pick the tenth to twelfth choice. `ZoomKeyHint` tells them beside the zoom buttons
-  on a desktop, read out as one sentence; a phone played by touch shows none. `BoardKeysTest` holds all of it.
+  they are not the board's. The typed character is read first, so a layout that types a bracket without a modifier
+  works, and else the key by its place; a layout that needs Option or AltGr for a bracket (a German or French Mac) has
+  only the zoom buttons and `F`, since a held Alt is never the board's. `0`, `−` and `=` still pick the tenth to twelfth
+  choice. `ZoomKeyHint` tells them under the board on a desktop, so it hides none of its squares, read out as one
+  sentence; a phone played by touch shows none. `BoardKeysTest` holds all of it.
 - **Differences from the old board, on purpose**:
   - **The cost shows for a square of the question of where to as well.** The old board showed the cost slip only with a
     route, so while Move asked, the cost was only in the square's hover title, which a finger never sees.
   - **The first tap previews by touch**, as decision 13 sets it out; the old board took a square at the first click
     everywhere. A mouse still takes it at the first click.
   - **The shield and the reach show on a tap** as well as on hover, since a phone has no hover.
+  - **The shield shows for what the token's menu would hold.** The old board showed it while any option named the
+    fighter, Study among them; the Kotlin board while `aimedAt` holds one, and `aimedAt` leaves Study out, as the old
+    menu did. Cover changes nothing Study does, so a shield beside it only told what no choice used. The recorded fight
+    and three more seeds played through the old game never showed the two apart.
+  - **The shield's words are read out** as it shows; the old board gave them only as a hover title.
 - **Pictures** (`FightPicturesTest`): the route to the pines pointed at (`fight-route-desktop`), a route that gives the
   chief an Opportunity Attack (`fight-risky-route-desktop`), a square tapped once on a phone (`fight-route-phone`), the
   chief pointed at and tapped, with its reach and shield (`fight-chief-desktop`, `fight-chief-phone`), and the squares

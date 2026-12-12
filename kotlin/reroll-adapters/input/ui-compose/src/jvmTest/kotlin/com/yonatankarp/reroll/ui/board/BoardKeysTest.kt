@@ -26,7 +26,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // The board's zoom keys, the owner's: ] zooms in, [ zooms out and F fits the map wherever the keyboard is, while the
-// number keys keep picking the turn's choices and Ctrl keeps its own keys.
+// number keys keep picking the turn's choices and Ctrl, ⌘ and Alt keep their own keys.
 @OptIn(ExperimentalTestApi::class)
 class BoardKeysTest {
     private val theFight = theOldRoadOn(Page.of(aWalkInTheFight()))
@@ -93,6 +93,34 @@ class BoardKeysTest {
     }
 
     @Test
+    fun `the right bracket with the command key held is not the boards`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theFight) }
+        val expected = false
+
+        // When
+        keys { withKeyDown(Key.MetaLeft) { pressKey(Key.RightBracket) } }
+        val actual = zoomsOut()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the right bracket with alt held is not the boards`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theFight) }
+        val expected = false
+
+        // When
+        keys { withKeyDown(Key.AltLeft) { pressKey(Key.RightBracket) } }
+        val actual = zoomsOut()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `beside the board 0 still picks the turns tenth choice`() = inADesktopWindow {
         // Given
         val chosen = mutableListOf<Option.Id>()
@@ -152,7 +180,7 @@ class BoardKeysTest {
     }
 
     @Test
-    fun `the zoom keys are told beside the zoom buttons on a desktop`() = inADesktopWindow {
+    fun `the zoom keys are told under the board on a desktop`() = inADesktopWindow {
         // Given
         setContent { aPlay(theFight) }
         val expected = 1

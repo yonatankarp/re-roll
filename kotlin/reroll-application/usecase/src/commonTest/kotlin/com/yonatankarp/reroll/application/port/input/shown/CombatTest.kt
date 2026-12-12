@@ -181,6 +181,19 @@ class CombatTest {
     }
 
     @Test
+    fun `a square that answers cannot lie past the boards last column`() {
+        // Given
+        val expected = "Squares off a board of 16 by 11: [Square(x=16, y=4)]"
+        val pastTheEdge = Combat.Board.Spot(Combat.Square(16, 4), listOf(Option.Id("move"), Option.Id("16,4")), "30 ft", "30 ft", emptyList())
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { Combat.Board(16, 11, null, emptySet(), emptyList(), emptySet(), listOf(pastTheEdge)) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a square that answers nothing is refused`() {
         // Given
         val expected = "A square answers something, not nothing at Square(x=4, y=0)"
