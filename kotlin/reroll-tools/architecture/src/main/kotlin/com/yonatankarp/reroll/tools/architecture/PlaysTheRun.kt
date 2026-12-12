@@ -88,7 +88,7 @@ private fun suppressed(text: String): Sequence<String> = suppress.findAll(text).
  */
 // shortcut: a name split across a concatenation ("Plays" + "TheRun") is not seen; parse the scripts if one ever is. Nor
 // is a call by reflection, a binary plugin from a repository (buildscript classpath) or an init script outside the
-// repository: no text check can stop these. The rules stop honest mistakes; review catches a deliberate bypass.
+// repository, nor the harness wiring an opted-in test-kit fake into its main code: no text check can stop these. The rules stop honest mistakes; review catches a deliberate bypass.
 fun buildScriptOptIns(scripts: Map<String, String>): List<String> = scripts
     .flatMap { (path, text) ->
         val uncommented = uncommented(text)
