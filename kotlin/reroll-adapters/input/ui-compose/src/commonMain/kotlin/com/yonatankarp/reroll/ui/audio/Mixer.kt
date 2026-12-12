@@ -23,7 +23,6 @@ class Mixer(volume: Float) {
         internal var stopping = false
     }
 
-    // shortcut: once the speakers stop, the sound stays gone until the game is opened again; reopening them is owed.
     private val asked = Channel<() -> Unit>(ASKED_KEPT, BufferOverflow.DROP_OLDEST)
     private val voices = mutableListOf<Voice>()
     private val master = Glide(volume, MASTER_SECONDS)
