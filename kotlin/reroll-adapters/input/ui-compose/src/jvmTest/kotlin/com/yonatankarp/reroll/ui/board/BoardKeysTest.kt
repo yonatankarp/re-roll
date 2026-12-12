@@ -21,6 +21,7 @@ import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.table.Page
+import com.yonatankarp.reroll.ui.table.PlayScreen
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -107,6 +108,50 @@ class BoardKeysTest {
     }
 
     @Test
+    fun `beside the board minus still picks the turns eleventh choice`() = inADesktopWindow {
+        // Given
+        val chosen = mutableListOf<Option.Id>()
+        setContent { aPlay(theFight, onChoose = { chosen += it.option }) }
+        val expected = listOf(requireNotNull(theFight.page).numbered[ELEVENTH].option)
+
+        // When
+        keys { pressKey(Key.Minus) }
+        val actual = chosen.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `beside the board equals still picks the turns twelfth choice`() = inADesktopWindow {
+        // Given
+        val chosen = mutableListOf<Option.Id>()
+        setContent { aPlay(theFight, onChoose = { chosen += it.option }) }
+        val expected = listOf(requireNotNull(theFight.page).numbered[TWELFTH].option)
+
+        // When
+        keys { pressKey(Key.Equals) }
+        val actual = chosen.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the right bracket does not zoom the board under the open journal`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadOn(requireNotNull(theFight.page), open = PlayScreen.Open.Journal)) }
+        val expected = false
+
+        // When
+        keys { pressKey(Key.RightBracket) }
+        val actual = zoomsOut()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the zoom keys are told beside the zoom buttons on a desktop`() = inADesktopWindow {
         // Given
         setContent { aPlay(theFight) }
@@ -144,5 +189,11 @@ class BoardKeysTest {
     private companion object {
         /** Where 0, after 9, falls among the numbered choices. */
         const val TENTH = 9
+
+        /** Where −, after 0, falls. */
+        const val ELEVENTH = 10
+
+        /** Where =, after −, falls. */
+        const val TWELFTH = 11
     }
 }

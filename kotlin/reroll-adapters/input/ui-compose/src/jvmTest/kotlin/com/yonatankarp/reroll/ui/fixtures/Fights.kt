@@ -48,10 +48,12 @@ fun theFightWithAWarband(more: Int = 8): Combat {
 
 /**
  * A walk in the fight on the road where Move asks where to, as recorded, and walking to [square] from there goes back
- * to the turn, or is refused in [refused]'s words where given.
+ * to the turn, or is refused in [refused]'s words where given; the turn's choices in [endsEarly] end the adventure early.
  */
-fun aWalkToASquare(square: String, refused: String? = null): Walk {
-    val turn = Stop(THE_FIGHT_READS, listOf(Line(Line.Kind.Scene, THE_FIGHT_READS)), RecordedView.of("combat-first-turn").choices, ways = mapOf(MOVE to WHERE_TO))
+fun aWalkToASquare(square: String, refused: String? = null, endsEarly: Set<Option.Id> = emptySet()): Walk {
+    val turn = Stop(
+        THE_FIGHT_READS, listOf(Line(Line.Kind.Scene, THE_FIGHT_READS)), RecordedView.of("combat-first-turn").choices, endsEarly, ways = mapOf(MOVE to WHERE_TO),
+    )
     val there = Option.Id(square)
     val asked = Stop(
         WHERE_TO_READS, listOf(Line(Line.Kind.Scene, WHERE_TO_READS)), RecordedView.of("combat-moving").choices,

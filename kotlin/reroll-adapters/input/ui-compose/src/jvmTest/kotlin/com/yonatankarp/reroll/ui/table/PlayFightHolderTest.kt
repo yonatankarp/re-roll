@@ -132,6 +132,39 @@ class PlayFightHolderTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a square is not walked to while the journal is open over the page`() {
+        // Given
+        val answers = WatchedAnswers()
+        val holder = aRunStandingAt(aWalkToASquare("4,0"), answers = answers)
+        holder.toggleJournal()
+        val expected = emptyList<Option.Id>()
+
+        // When
+        holder.walk(theSquareByThePines())
+        table.advanceUntilIdle()
+        val actual = answers.asked.map { it.first }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a square whose first answer ends the adventure early is not walked to unasked`() {
+        // Given
+        val answers = WatchedAnswers()
+        val holder = aRunStandingAt(aWalkToASquare("4,0", endsEarly = setOf(MOVE)), answers = answers)
+        val expected = emptyList<Option.Id>()
+
+        // When
+        holder.walk(theSquareByThePines())
+        table.advanceUntilIdle()
+        val actual = answers.asked.map { it.first }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
 
 private const val THE_PINES_BAR_THE_WAY = "The pines bar the way."

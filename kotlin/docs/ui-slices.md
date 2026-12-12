@@ -2962,7 +2962,7 @@ squares that answer, reach and the cover shield, and the owner's zoom keys. The 
   - **`PlayIntents.walk`** takes a spot: only one the page's board offers, whose first answer is a choice of the page
     and none that ends the adventure early, with nothing open over the page. `PlayHolder` answers each of its answers
     in turn through `AnswerDecision`, each kept under the autosave as any answer is (so Move then the square is two
-    answers in the log, and Undo takes back the square alone, back to the question of where to). A refusal stops the
+    answers in the log, each taken back by Undo as any answer is). A refusal stops the
     rest, and the run is shown as the answers taken left it, with the refusal said.
 - **The zoom keys** (decision B, the owner's): `ZoomKeys`, read by `Play`'s key handling before the number keys while
   a board is on the page and nothing is open over it: `]` zooms in, `[` zooms out, `F` fits. With Ctrl, ⌘ or Alt held

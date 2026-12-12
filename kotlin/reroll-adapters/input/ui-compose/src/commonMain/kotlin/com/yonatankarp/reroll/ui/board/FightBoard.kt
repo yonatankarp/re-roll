@@ -134,8 +134,7 @@ fun FightBoard(
                 val dragging = if (fighter.id != ActorId.PLAYER || board.spots.isEmpty()) {
                     Modifier
                 } else {
-                    Modifier.pointerInput(framing, board) {
-                        val middle = view.corner(square) + Offset(view.side / 2, view.side / 2)
+                    Modifier.pointerInput(framing, board, square) {
                         detectDragGestures(
                             onDragStart = { dragged = Offset.Zero },
                             onDragEnd = {
@@ -151,6 +150,8 @@ fun FightBoard(
                         ) { change, by ->
                             change.consume()
                             dragged += by
+                            // Where the token's middle is now, as the board is drawn now, however it was zoomed or moved.
+                            val middle = view.corner(square) + Offset(view.side / 2, view.side / 2)
                             pointed = framing.squareAt(view, middle + dragged)?.takeIf { spotAt(it) != null }
                         }
                     }

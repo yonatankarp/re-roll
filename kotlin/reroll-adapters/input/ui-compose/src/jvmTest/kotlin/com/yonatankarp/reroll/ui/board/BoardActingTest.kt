@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.ui.board
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
@@ -86,6 +87,31 @@ class BoardActingTest {
     }
 
     @Test
+    fun `the heros token dropped on a square of a board zoomed in walks there`() = inADesktopWindow {
+        // Given
+        val walked = mutableListOf<Combat.Board.Spot>()
+        setContent { aPlay(theFight, onWalk = { walked += it }) }
+        onNodeWithContentDescription(ZOOM_IN).performClick()
+        waitForIdle()
+        val expected = listOf(theSquareByThePines())
+
+        // When
+        onNodeWithTag(BOARD).performMouseInput {
+            val from = middleOf(theHerosSquare, zoomedIn = true)
+            val to = middleOf(expected.single().square, zoomedIn = true)
+            moveTo(from)
+            press()
+            (1..STEPS).forEach { moveTo(from + (to - from) * (it / STEPS.toFloat())) }
+            release()
+        }
+        waitForIdle()
+        val actual = walked.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `on a phone a first tap shows what walking there costs and walks nowhere`() = onAPhone {
         // Given
         val walked = mutableListOf<Combat.Board.Spot>()
@@ -127,13 +153,13 @@ class BoardActingTest {
         waitForIdle()
     }
 
-    /** Where [square]'s middle is drawn on the fight's board fitted whole, in the board's own pixels. */
-    private fun ComposeUiTest.middleOf(square: Combat.Square): Offset {
+    /** Where [square]'s middle is drawn on the fight's board fitted whole, or [zoomedIn] a notch, in the board's own pixels. */
+    private fun ComposeUiTest.middleOf(square: Combat.Square, zoomedIn: Boolean = false): Offset {
         val board = requireNotNull(theFight.page?.combat?.board)
         val size = onNodeWithTag(BOARD).fetchSemanticsNode().size
-        val side = minOf(size.width.toFloat() / board.columns, size.height.toFloat() / board.rows)
-        val corner = Offset((size.width - side * board.columns) / 2, (size.height - side * board.rows) / 2)
-        return corner + Offset((square.x + 0.5f) * side, (square.y + 0.5f) * side)
+        val framing = Framing(Size(size.width.toFloat(), size.height.toFloat()), board.columns, board.rows, least = 0f)
+        val view = if (zoomedIn) framing.zoomedIn(framing.fit()) else framing.fit()
+        return view.offset + Offset((square.x + 0.5f) * view.side, (square.y + 0.5f) * view.side)
     }
 
     private companion object {
