@@ -94,6 +94,46 @@ class PackageGraphPlaysTheRunTest {
     }
 
     @Test
+    fun `a suppress whose names are hidden in a concatenation a constant a template or escapes is refused`() {
+        // Given
+        val bot = mapOf(
+            "reroll-adapters/input/bot" to listOf(
+                aSourceFile("bot.joined", "@Suppress(\"OPT_\" + \"IN_USAGE_ERROR\")\nfun joined() = Unit"),
+                aSourceFile("bot.named", "@Suppress(HIDDEN)\nfun named() = Unit"),
+                aSourceFile("bot.templated", "@Suppress(\"${'$'}{HIDDEN}\")\nfun templated() = Unit"),
+                aSourceFile("bot.escaped", "@Suppress(\"\\u004FPT_IN_USAGE_ERROR\")\nfun escaped() = Unit"),
+            ),
+        )
+        val expected = listOf(
+            OPTS_IN + listOf(
+                "$ROOT.bot.escaped -> OPT_IN_USAGE_ERROR",
+                "$ROOT.bot.joined -> Suppress(\"OPT_\" + \"IN_USAGE_ERROR\")",
+                "$ROOT.bot.named -> Suppress(HIDDEN)",
+                "$ROOT.bot.templated -> Suppress(\"${'$'}{HIDDEN}\")",
+            ).joinToString("; "),
+        )
+
+        // When
+        val actual = PackageGraph(bot).violations
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a suppress of an opt-in error is refused in the use cases too`() {
+        // Given
+        val usecase = mapOf("reroll-application/usecase" to listOf(aSourceFile("application.usecase", "@Suppress(\"OPT_IN_USAGE_ERROR\")\nfun play() = Unit")))
+        val expected = listOf("$OPTS_IN$ROOT.application.usecase -> OPT_IN_USAGE_ERROR")
+
+        // When
+        val actual = PackageGraph(usecase).violations
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a driver that only says the name in a comment or a text is not refused`() {
         // Given
         val bot = mapOf("reroll-adapters/input/bot" to listOf(aSourceFile("bot", "// PlaysTheRun\nval said = \"PlaysTheRun\"")))

@@ -109,6 +109,33 @@ class BuildScriptOptInsTest {
     }
 
     @Test
+    fun `the architecture check refuses java main code and build logic it cannot read`() {
+        // Given
+        val root = createTempDirectory("build").toFile()
+        val bot = "reroll-adapters/input/bot"
+        root.written("settings.gradle.kts", "includeBuild(\"conventions\")\n")
+        root.written("$bot/build.gradle.kts", "kotlin { jvm() }\n")
+        root.written("$bot/src/commonMain/kotlin/Bot.kt", aSourceFile("bot", "fun play() = Unit"))
+        root.written("$bot/src/jvmMain/java/Undo.java", "class Undo {}\n")
+        root.written("$bot/src/jvmTest/java/UndoTest.java", "class UndoTest {}\n")
+        root.written("third-party/opus/src/main/java/Opus.java", "class Opus {}\n")
+        root.written("buildSrc/src/main/groovy/Conventions.groovy", "class Conventions {}\n")
+        root.written("build-logic/src/main/kotlin/Conventions.kt", "class Conventions\n")
+        val edges = root.resolve("edges.txt").apply { writeText("$bot=\n") }
+        val sources = root.resolve("sources.txt").apply { writeText("$bot=$bot/src/commonMain/kotlin\n") }
+        val expected = listOf(
+            "Main code is Kotlin, whose compiler holds it to the opt-in; Java is held to none: $bot/src/jvmMain/java/Undo.java",
+            "The build has no logic in code, which the check cannot read for the opt-in: buildSrc; build-logic; settings.gradle.kts -> includeBuild",
+        )
+
+        // When
+        val actual = violations(root, listOf(bot), edges, sources)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the architecture check refuses a root build script that opts every module in`() {
         // Given
         val root = createTempDirectory("build").toFile()

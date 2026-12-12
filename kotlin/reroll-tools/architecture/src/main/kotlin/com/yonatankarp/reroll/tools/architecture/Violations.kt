@@ -9,7 +9,7 @@ import java.io.File
  * [sources] ([MainSources]); none when they keep every rule.
  */
 fun violations(root: File, modules: List<String>, edges: File, sources: File): List<String> =
-    packageGraph(root, modules).violations + buildScriptOptIns(buildScripts(root)) +
+    packageGraph(root, modules).violations + buildScriptOptIns(buildScripts(root)) + unreadable(root) +
         gradleModelViolations(modules, moduleLists(edges.readText()), moduleLists(sources.readText()))
 
 /**
@@ -21,6 +21,27 @@ fun buildScripts(root: File): Map<String, String> = root.walkTopDown()
     .onEnter { it.name !in WRITTEN }
     .filter { it.isFile && (it.name.endsWith(".gradle.kts") || it.name.endsWith(".gradle") || it.name == "gradle.properties") }
     .associate { it.relativeTo(root).invariantSeparatorsPath to it.readText() }
+
+/**
+ * What under [root] the opt-in rules could not read, refused: a Java source in main code, which the compiler holds to
+ * no opt-in, but the vendored `third-party/`, which depends on none of ours; and build logic in code, which
+ * [buildScripts] does not read: a `buildSrc` or `build-logic` folder, or a build the settings include.
+ */
+fun unreadable(root: File): List<String> {
+    val java = root.walkTopDown().onEnter { it.name !in WRITTEN && it.name != "third-party" }
+        .map { it.relativeTo(root).invariantSeparatorsPath }
+        .filter { it.endsWith(".java") && mainSource.containsMatchIn(it) }.sorted().toList()
+    val logic = listOf("buildSrc", "build-logic").filter { root.resolve(it).exists() } +
+        listOf("settings.gradle.kts", "settings.gradle").filter { root.resolve(it).isFile && "includeBuild" in uncommented(root.resolve(it).readText()) }
+            .map { "$it -> includeBuild" }
+    return listOfNotNull(
+        java.takeIf { it.isNotEmpty() }?.let { "Main code is Kotlin, whose compiler holds it to the opt-in; Java is held to none: " + it.joinToString("; ") },
+        logic.takeIf { it.isNotEmpty() }?.let { "The build has no logic in code, which the check cannot read for the opt-in: " + it.joinToString("; ") },
+    )
+}
+
+/** A main source set's folder: `src/main` or `src/<target>Main`. */
+private val mainSource = Regex("""(^|/)src/(main|\w+Main)/""")
 
 /** The folders a build writes, which hold no script of its own. */
 private val WRITTEN = setOf("build", ".gradle", ".kotlin")

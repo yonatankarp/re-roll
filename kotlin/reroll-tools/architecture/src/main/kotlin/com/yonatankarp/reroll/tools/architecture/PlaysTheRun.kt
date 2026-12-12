@@ -37,19 +37,43 @@ private val playsTheRunNamed = Regex("""\b$PLAYS_THE_RUN\b""")
 /** A compiler diagnostic of opting in (`OPT_IN_USAGE_ERROR` and its kin), as a suppress or a compiler argument names it. */
 private val optInDiagnostic = Regex("""\bOPT_IN_\w*""")
 
+/** A character written as its Unicode escape, `\\u` and four hex digits. */
+private val unicodeEscape = Regex("""\\u([0-9a-fA-F]{4})""")
+
+/** Where a suppress's arguments open. */
+private val suppress = Regex("""@(?:file:)?(?:kotlin\.)?Suppress\s*\(""")
+
+/** What a suppress's arguments hold besides plain string literals, its `names =` and an array's brackets and commas. */
+private val plain = Regex("""names\s*=|"\w*"|[\[\],\s]""")
+
 /**
  * What the main code of [graph] names that plays a session's run on, as `package -> name`, sorted: [PLAYS_THE_RUN]
- * where [mayPlayTheRun] does not let it, in its code, and anywhere an `OPT_IN_` diagnostic, which only a suppress names,
- * in a text, so turning the compiler's opt-in errors off.
+ * where [mayPlayTheRun] does not let it, in its code; anywhere an `OPT_IN_` diagnostic, which only a suppress names, in
+ * a text, its Unicode escapes read, so turning the compiler's opt-in errors off; and anywhere a suppress whose arguments
+ * are not plain string literals (a concatenation, a constant, a template), which would hide the name it suppresses.
  */
 internal fun playsTheRunNamed(graph: PackageGraph): List<String> = graph.uncommented.flatMap { (module, texts) ->
-    texts.flatMap { text ->
-        val code = code(text)
+    texts.flatMap { written ->
+        val text = unicodeEscape.replace(written) { it.groupValues[1].toInt(16).toChar().toString() }
+        val code = code(written)
         val inPackage = parse(code).first
-        val opts = if (mayPlayTheRun(module, inPackage)) emptySequence() else playsTheRunNamed.findAll(code)
-        (opts + optInDiagnostic.findAll(text)).map { "$inPackage -> ${it.value}" }
+        val opts = if (mayPlayTheRun(module, inPackage)) emptySequence() else playsTheRunNamed.findAll(code).map { it.value }
+        val hidden = suppressed(text).filter { plain.replace(it, "").isNotEmpty() }.map { "Suppress($it)" }
+        (opts + optInDiagnostic.findAll(text).map { it.value } + hidden).map { "$inPackage -> $it" }
     }
 }.distinct().sorted()
+
+/** The arguments of each suppress in [text], up to the parenthesis that closes it. */
+private fun suppressed(text: String): Sequence<String> = suppress.findAll(text).map { opened ->
+    var depth = 1
+    var at = opened.range.last + 1
+    while (at < text.length && depth > 0) {
+        if (text[at] == '(') depth++
+        if (text[at] == ')') depth--
+        at++
+    }
+    text.substring(opened.range.last + 1, at - 1)
+}
 
 /**
  * What the build scripts name that plays a session's run on, [scripts] being each script's text by its path under the build's root
@@ -57,7 +81,8 @@ internal fun playsTheRunNamed(graph: PackageGraph): List<String> = graph.uncomme
  * [PLAYS_THE_RUN], and any naming an `OPT_IN_` diagnostic, comments left out, as `path -> name`, sorted; none when only
  * the use cases opt in.
  */
-// shortcut: a name split across a concatenation ("Plays" + "TheRun") is not seen; parse the scripts if one ever is.
+// shortcut: a name split across a concatenation ("Plays" + "TheRun") is not seen; parse the scripts if one ever is. Nor
+// is a call by reflection, which no compile-time rule stops: the rules stop honest mistakes, review a deliberate bypass.
 fun buildScriptOptIns(scripts: Map<String, String>): List<String> = scripts
     .flatMap { (path, text) ->
         val uncommented = uncommented(text)
