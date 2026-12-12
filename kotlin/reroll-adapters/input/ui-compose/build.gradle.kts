@@ -71,6 +71,8 @@ val covers = listOf("goblin-ambush", "haunted-house").map { "plugins/adventures/
 
 tasks.withType<Test> {
     useJUnitPlatform()
+    // The bar's keys are tested with the X key code a key event carries, which only the toolkit itself can set.
+    jvmArgs("--add-opens=java.desktop/java.awt.event=ALL-UNNAMED")
     systemProperty("reroll.repository", repository.path)
     inputs.files(covers.map(repository::resolve))
     inputs.dir(repository.resolve("kotlin/testing/dnd-views"))

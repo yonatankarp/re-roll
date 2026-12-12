@@ -1301,8 +1301,7 @@ its new test. The validator's probe of the race passes. No screenshot changes (C
   in over a quarter of a second (`turnsIn`, `TURN_MILLIS`). One fade in place, not a crossfade, so the page is never
   in the tree twice. Reduced motion: Compose on Android scales every animation by the system's animator duration
   scale, which Android's "Remove animations" sets to nothing, so the fade is then skipped (from Compose's documented
-  behaviour, not checked on a device); the JVM gives the desktop no portable setting, so the desktop fades until U5's
-  motion preference (decision 9) can turn it off. iOS is the port's.
+  behaviour, not checked on a device); the desktop follows each system's own setting since gap C32. iOS is the port's.
 - **A two-line drop cap.** The scene's first letter in the title face stands two lines tall, the first two lines set
   beside it and the rest under it the page's full width, as the old page's `initial-letter: 2`. The split is measured
   at the page's width, so it holds at every text size; the scene is read out as one text. A scene that takes fewer
@@ -1550,6 +1549,41 @@ would have to account for it.
 Owner's question left open: Back to the menu asks first over a run that is not kept ("Leave this adventure?"), a
 question the old game never put since it autosaved every run from its start, but loading another save over such a run
 does not ask, as the old game's load never did. Asking there too is a one-line change if wanted.
+
+**Shortcuts on keyboards whose letters are not Latin** (gap C10). The old game read a shortcut's letter from the
+character the layout typed when it was a Latin letter, and otherwise from the key's place (`event.code`, `KeyS`), so
+Ctrl+S saved on a Hebrew, Cyrillic or Greek keyboard (`letterOf` in `engine/shell/keys.ts`); the number keys took the
+digit typed, else the number row's place (`DigitN`), and the text size's keys went by place alone. Compose's `Key` on
+the desktop is AWT's key code, so what happens there is the JDK's (jdk21u's own sources read): a Mac names a Latin
+letter by its character and any other by the key's place (`NsCharToJavaVirtualKeyCode` in `AWTEvent.m`), the old rule
+exactly; Windows names letters by their virtual keys, which these layouts keep on QWERTY's places; Linux names every
+key by its keysym in the first configured layout (`XKeysym.getLegacyJavaKeycodeOnly`), and with no Hebrew, Cyrillic or
+Greek keysym in AWT's table a player whose first layout is one of them got `Key.Unknown`, and no shortcut. Built:
+`barKeys` reads an unknown key by its place (`KeyEvent.place`, an `expect`; the desktop's `actual` takes the X key code,
+AWT's raw code, from the event's public description, since the field is private; Android names hardware keys by place
+already and answers none). A Mac carries no raw code and Windows' raw codes for the keys it cannot name are none of the
+five letters, so the read never fires there. The number keys need nothing: these layouts type digits on the number row,
+and the digit path already reads them; the text size's `=`, `-` and `0` are the same on them. Not matched: Linux with
+AZERTY first names the number row by `&`, `é` and the rest, so the number keys pick there only by the digit typed with
+Shift, which they refuse; the old game picked by place. Tests: `BarKeysLayoutsTest` (a Mac's Hebrew ⌘+ד saves, Linux's
+unknown key at S's X key code saves, one at a place no shortcut has is not taken).
+
+**Reduced motion** (gap C32). The old game followed the system's `prefers-reduced-motion` and had no setting of its
+own: under it every CSS animation and transition was off (the page's and the painting's fade, the drawers', the
+moment card's rise and glint, the camp's fade), the camp closed at once and a deleted save's card folded away at once.
+Its one exception, the "Saved" flash, which only fades and would otherwise never show, has nothing to port: the Kotlin
+game's notice does not animate. Built: `LocalStill` in `look`, provided by `BookTheme(still)` from `ReRoll(still)`;
+under it `turnsIn` and the moment card start whole (their `Animatable` begun at its end, so no frame is drawn at
+nothing), the desktop's drawer starts in place, and Material's components (the phone's sheet and its scrim, the boxes and
+the slider) move by `StillMotion`, a `MotionScheme` of snaps. The setting is read by the desktop's composition root
+off the drawing thread at launch (`stillAsked`): a Mac's `defaults read com.apple.universalaccess reduceMotion` (1),
+Windows' `SPI_GETCLIENTAREAANIMATION` through PowerShell and WPF's `SystemParameters.ClientAreaAnimation` (False),
+GNOME's `gsettings get org.gnome.desktop.interface enable-animations` (false); anything else, or a question that fails,
+asks for none. A change applies at the next launch; Windows' answer takes a moment, so its first frames may move.
+Android needs no code: Compose there scales every animation by the animator duration scale, which "Remove animations"
+sets to nothing. The screens themselves never fade: the navigation library's transitions are none on the desktop. Decision 9's in-game setting to turn motion down is still open; the old game had none to port. Tests:
+`StillTest` (each thing drawn in its first frames as it is settled), `StillnessTest`
+(each system's answer, the inverted ones among them).
 
 ### The session layer: what the UI owes
 
@@ -1811,8 +1845,8 @@ Owed:
 - **A fight's music and ducking, and the level-up, rest and shop sounds**: with the screens that show them (U9, U10).
   The old D&D fight sounds (`plugins/systems/dnd5.5e/ui/sounds`: six M4A, three already Ogg Opus) are converted then,
   as the game's own sounds; the Kotlin game plays none of them yet.
-- **The motion preference** (decision 9's reduced motion on the desktop, U2's note): not in this slice's scope;
-  the desktop still fades.
+- ~~**The motion preference** (decision 9's reduced motion on the desktop, U2's note)~~: the system's own setting is
+  followed since gap C32; an in-game setting is still open.
 - **A Kotlin narration tool** (#240), writing Ogg Opus from the start.
 
 Tests (each important one proved by planting its defect and seeing it fail; the last round planted 47 defects in
