@@ -1,7 +1,9 @@
 package com.yonatankarp.reroll.ui.fixtures
 
 import com.yonatankarp.reroll.application.port.input.shown.Card
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
@@ -38,6 +40,11 @@ class RecordedView private constructor(private val json: JsonObject) {
     val creation: Creation get() = creationOf(json.getValue("creation").jsonObject)
 
     val party: List<Sheet> get() = json.list("party", ::sheet)
+
+    /** The fight: its turn order and the board it is fought on. */
+    val combat: Combat get() = json.getValue("combat").jsonObject.let { fight ->
+        Combat(fight.string("title"), fight.list("fighters", ::fighter), fight.objectOrNull("board")?.let(::board))
+    }
 
     /** The rests offered apart from the choices, each as the option it is. */
     val rests: List<ChoiceGroup.Choice> get() = json.list("rests", ::choice)
@@ -111,6 +118,24 @@ private fun row(json: JsonObject) = Sheet.Row(
 
 private fun ware(json: JsonObject) = Shop.Ware(json.string("name"), json.string("summary"), json.string("price"), json.text("note"), json.optionOrNull("option"))
 
+private fun fighter(json: JsonObject) = Combat.Fighter(
+    ActorId(json.string("id")), json.string("name"), Combat.Side.valueOf(json.string("side")), json.flag("acting"), json.strings("details"),
+    json.objectOrNull("square")?.let(::square), json.text("picture")?.let(PicturePath::of),
+)
+
+private fun board(json: JsonObject) = Combat.Board(
+    json.number("columns"), json.number("rows"),
+    json.objectOrNull("map")?.let { map ->
+        val crop = map.getValue("crop").jsonObject
+        Combat.Board.BattleMap(PicturePath.of(map.string("picture")), Combat.Board.BattleMap.Crop(crop.number("x"), crop.number("y"), crop.number("width"), crop.number("height")))
+    },
+    json.list("walls", ::square).toSet(),
+    json.list("ground") { Combat.Board.Ground(square(it.getValue("square").jsonObject), Combat.Board.Ground.Kind.valueOf(it.string("kind"))) },
+    json.list("risky", ::square).toSet(),
+)
+
+private fun square(json: JsonObject) = Combat.Square(json.number("x"), json.number("y"))
+
 private fun choice(json: JsonObject) = ChoiceGroup.Choice(json.option("option"), json.string("label"), json.text("detail"))
 
 private fun roll(json: JsonObject) = Roll(json.string("actor"), json.string("label"), json.string("math"), Roll.Outcome.valueOf(json.string("outcome")))
@@ -121,6 +146,8 @@ private fun JsonObject.field(name: String): JsonElement = requireNotNull(this[na
 private fun JsonObject.text(name: String): String? = field(name).takeUnless { it is JsonNull }?.jsonPrimitive?.content
 
 private fun JsonObject.string(name: String): String = requireNotNull(text(name)) { "No $name in $this" }
+
+private fun JsonObject.number(name: String): Int = field(name).jsonPrimitive.int
 
 private fun JsonObject.flag(name: String): Boolean = field(name).jsonPrimitive.boolean
 

@@ -1,0 +1,53 @@
+package com.yonatankarp.reroll.ui.board
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.Dp
+import com.yonatankarp.reroll.application.port.input.shown.Combat
+import com.yonatankarp.reroll.ui.look.Battle
+import com.yonatankarp.reroll.ui.look.Palette
+
+/**
+ * [fighter]'s token, [size] across: its [picture] in a disc, or its initial where it has none, ringed in its side's
+ * colour, with a gilt ring outside that while it is its turn. It is not read out: where it stands says who it is.
+ */
+@Composable
+fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Modifier = Modifier) {
+    val scheme = Palette
+    val side = when (fighter.side) {
+        Combat.Side.Ally -> Battle.ally
+        Combat.Side.Enemy -> scheme.danger
+    }
+    val acting = if (fighter.acting) Modifier.border(Battle.actingRing, scheme.gilt, CircleShape).padding(Battle.actingRing) else Modifier
+    Box(
+        modifier.size(size).clearAndSetSemantics {}.then(acting)
+            .border(Battle.tokenRing, side, CircleShape).padding(Battle.tokenRing)
+            .clip(CircleShape).background(if (picture == null) side else scheme.vellum),
+        contentAlignment = Alignment.Center,
+    ) {
+        when (picture) {
+            null -> {
+                // The initial grows with the token, so a zoomed board's stays in proportion.
+                val letter = with(LocalDensity.current) { (size * Battle.INITIAL_SHARE).toSp() }
+                Text(fighter.name.take(1), style = MaterialTheme.typography.titleMedium.copy(fontSize = letter, lineHeight = letter), color = scheme.parchment)
+            }
+            else -> Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        }
+    }
+}

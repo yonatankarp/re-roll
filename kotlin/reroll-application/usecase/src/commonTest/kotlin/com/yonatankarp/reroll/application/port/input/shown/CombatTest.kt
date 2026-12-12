@@ -1,0 +1,140 @@
+package com.yonatankarp.reroll.application.port.input.shown
+
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+
+class CombatTest {
+    private val theRoad = Combat.Board(16, 11, null, emptySet(), emptyList(), emptySet())
+
+    private fun theHeroOn(square: Combat.Square?) = Combat.Fighter(ActorId.PLAYER, "Corin Vale", Combat.Side.Ally, acting = true, listOf("HP 8 of 8"), square, null)
+
+    @Test
+    fun `a fight keeps its fighters as they were whatever becomes of the list given`() {
+        // Given
+        val fighters = mutableListOf(theHeroOn(Combat.Square(5, 4)))
+        val fight = Combat("Initiative, round 1", fighters, theRoad)
+        val expected = listOf(theHeroOn(Combat.Square(5, 4)))
+
+        // When
+        fighters += theHeroOn(Combat.Square(6, 4))
+        val actual = fight.fighters
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a board keeps its walls as they were whatever becomes of the set given`() {
+        // Given
+        val walls = mutableSetOf(Combat.Square(0, 0))
+        val board = Combat.Board(16, 11, null, walls, emptyList(), emptySet())
+        val expected = setOf(Combat.Square(0, 0))
+
+        // When
+        walls += Combat.Square(1, 0)
+        val actual = board.walls
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fighter cannot stand past the boards last column`() {
+        // Given
+        val expected = "Fighters stand off the board: [Square(x=16, y=4)]"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { Combat("Initiative, round 1", listOf(theHeroOn(Combat.Square(16, 4))), theRoad) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fighter cannot stand on a square in a fight with no board`() {
+        // Given
+        val expected = "Fighters stand off the board: [Square(x=0, y=0)]"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { Combat("Initiative, round 1", listOf(theHeroOn(Combat.Square(0, 0))), null) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fighter off the board stands on no square`() {
+        // Given
+        val expected = listOf(theHeroOn(null))
+
+        // When
+        val actual = Combat("Initiative, round 1", listOf(theHeroOn(null)), null).fighters
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a risky square cannot lie past the boards last row`() {
+        // Given
+        val expected = "Squares off a board of 16 by 11: [Square(x=3, y=11)]"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> {
+            Combat.Board(16, 11, null, emptySet(), emptyList(), setOf(Combat.Square(3, 11)))
+        }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a board has at least one row`() {
+        // Given
+        val expected = "A board is at least one square, not 16 by 0"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { Combat.Board(16, 0, null, emptySet(), emptyList(), emptySet()) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a board has at least one column`() {
+        // Given
+        val expected = "A board is at least one square, not 0 by 11"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { Combat.Board(0, 11, null, emptySet(), emptyList(), emptySet()) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a square is counted from nought`() {
+        // Given
+        val expected = "A square is counted from 0, not (-1, 0)"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { Combat.Square(-1, 0) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a battle maps crop is at least a pixel wide`() {
+        // Given
+        val expected = "Not a part of a picture: 0 by 1100 at (0, 0)"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { Combat.Board.BattleMap.Crop(0, 0, 0, 1100) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

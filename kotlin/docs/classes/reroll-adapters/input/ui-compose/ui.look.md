@@ -6,6 +6,33 @@ The classes of `com.yonatankarp.reroll.ui.look`, in `reroll-adapters/input/ui-co
 
 ```mermaid
 classDiagram
+    class `Battle` {
+        <<object>>
+        +INITIAL_SHARE: Float
+        +MOST_ZOOM: Float
+        +TOKEN_SHARE: Float
+        +UNOFFERED: Float
+        +ZOOM_STEP: Float
+        +actingRing: Dp
+        +ally: Color
+        +banner: Dp
+        +cover: Color
+        +dark: Color
+        +difficult: Color
+        +dim: Color
+        +grid(onMap: Boolean) Color
+        +gridLine: Dp
+        +hatch: Dp
+        +leastSquare: Dp
+        +lit: Color
+        +markLine: Dp
+        +orderEntry: Dp
+        +orderToken: Dp
+        +risky: Color
+        +tokenRing: Dp
+        +wall: Color
+        +water: Color
+    }
     class `ButtonLook` {
         <<enum>>
         Filled

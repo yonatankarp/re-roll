@@ -684,8 +684,8 @@ nothing, as today's d6 stub does.
 | `rolls: List<List<Roll>>` | each roll for the journal's Rolls tab, a list for each input | `SystemView.roll` | not in `blackbox/1` | U8a ✓ (drawn U8b ✓) |
 | `tally: List<String>` | what the ending counts, in words ("4 foes defeated", "1 level gained"), over everything the system said since the run began | `SystemView.tally` (none unless the system counts; D&D's beside `DndView` until U10a lands) | not in `blackbox/1` | U10b (tests); drawn by R1 |
 | `undoable: Boolean`, `undone(): Undone` | whether the last answer can be taken back, and the run as it stood before it | the session, from the log, the start's settings and `Decision.revisable` | not in `blackbox/1` | the session layer built it; no screen reads it yet |
-| `combat: Combat?` | the turn order and, for a board, its grid, tokens, walls, light and which squares answer which option | `SystemView.combat` | `combat` | U9 |
-| `cues: List<Cue>` | what the board animates since the last input: a walk, a roll, a hit | `SystemView.cue` | not compared (animation) | U9 |
+| `combat: Combat?` | the turn order and, for a board, its grid, tokens, walls, light and which squares answer which option | `SystemView.combat` | `combat` | U9a ✓ (all but which squares answer which option, U9b; `DndView`'s owed, "U9a in detail") |
+| `cues: List<Cue>` | what the board animates since the last input: a walk, a roll, a hit | `SystemView.cue` | not compared (animation) | U9d |
 
 Glossary terms (`SystemUi.terms`) are Later, with the library (U11).
 
@@ -2749,6 +2749,153 @@ either.
   Confirm acts; on a phone the actions in a sheet pulled up below the map.
 - **Before**: `19` to `26`, `44` to `46b`.
 - **Owner's question**: none beyond decision 13; the die is decided.
+- **Split** (2026-12-12): U9 is XL, so it is built in four sub-slices. Each is merged on its own and sends its own
+  pictures, desktop and phone. Every one is drawn against view data recorded from the old game (`testing/dnd-views`).
+  Wiring the real D&D game is U10's.
+  - **U9a. The board, read-only.** The seam (`shown.Combat`, `Session.combat`, `SystemView.combat`), the fight
+    recorded from the old game, and the board drawn in place of the painting. It draws:
+    - the battle map or a bare grid, with walls;
+    - the ground: difficult, cover, water, dim, dark and lit squares;
+    - the squares that give a foe an Opportunity Attack;
+    - tokens with their pictures, or initials where there are none;
+    - the turn order, with the one whose turn it is scrolled to;
+    - zoom and fit, by buttons, pinch and drag, with a 48dp least square where it is played by touch.
+
+    Nothing on it answers a decision yet. Built ("U9a in detail").
+  - **U9b. Acting.** Moving by click, tap and drag, with the route and its cost. Also:
+    - the token's menu;
+    - acting on a foe;
+    - the actions beside the map, numbered, with the number keys picking them as they pick a story's choices (decision
+      13 says "the same number keys as story choices", which answers U2b's question);
+    - the keyboard cursor (decision 8: arrows over the squares, Enter, Tab through the tokens);
+    - touch as decision 13 sets it out: a tap previews, and a second tap or Confirm acts;
+    - the phone's sheet of actions pulled up below the map;
+    - the mocks' layout (`a-fight`, `a-fight-target`, `a-fight-phone`): the map wide, with the actions in a panel
+      beside it.
+
+    It adds the squares and foes that answer which option (4.1's "which squares answer which option") to
+    `Combat`. Its owner question is the board's keys, below.
+  - **U9c. The die.** Our own Compose d20 (decision 9), drawn in 3D on a canvas in shared code, rolled for the
+    player's rolls and still where the system asks for less motion.
+  - **U9d. Cues and first sight.** `Session.cues` and `SystemView.cue`: a walk, a roll, a hit, played in order and
+    skippable. Also the foe's first sight and the fog over what the party has not seen.
+- **Owner's question for U9b, the board's keys.** The old board zoomed with `+`, `=`, `-` and `0` while it had the
+  keyboard. Since decision 18, `0`, `−` and `=` pick the tenth to twelfth choice everywhere a seal shows. Ctrl or ⌘
+  with `=`, `-` and `0` set the text size. So the old zoom keys clash with both. U9a zooms only by its buttons
+  (reachable by Tab), a pinch and a drag. The options:
+  - **A. The old keys while the board has the keyboard.** Once Tab or a click puts the keyboard on the board, `+` and
+    `−` zoom and `0` fits it. There, `0`, `−` and `=` no longer pick the tenth to twelfth action; the number keys 1
+    to 9 still do.
+  - **B. Keys that clash with nothing.** `[` and `]` zoom out and in, and `F` fits the board, whether or not the board
+    has the keyboard. Every number key keeps picking an action.
+  - **C. No zoom keys.** Zoom by the buttons, which Tab reaches, a pinch, and the mouse wheel with Ctrl or ⌘.
+  - **Recommended: B.** No key changes meaning with where the keyboard is, and decision 18's keys stay whole.
+
+### U9a in detail
+
+Built on `claude/kotlin-board`.
+
+- **The seam** (`application.port.input.shown`):
+  - **`Combat`**: a fight's title, its fighters in turn order, and its board, none for a fight with no board. Its
+    lists are copied in. Every fighter's square lies on the board, and a fight with no board has no squares.
+  - **`Combat.Fighter`**: id, name, side (`Ally` or `Enemy`), whether it is its turn (`acting`), the system's words for
+    how it stands (`details`), its square (none while off the board) and its token's picture.
+  - **`Combat.Board`**: columns and rows, the battle map (its picture and the crop of it the squares cover), the wall
+    squares, the `Ground` (`Difficult`, `HalfCover`, `ThreeQuartersCover`, `Water`, `Dim`, `Dark`, `Lit`), and the
+    risky squares, those the player could walk to only by giving a foe an Opportunity Attack. Every square named lies on
+    the board.
+  - **`SystemView.combat(state)`** answers none unless a system draws fights. **`Session.combat`** is the view's, while
+    a decision is waited on: none once the story has ended. `BoundSession` gives it. The d6 showcase view in the use
+    cases' tests draws a duel to check that it reaches the session.
+- **The recorded fight**: the old game played headless, as U8a's recordings were. Recording twice gave the same
+  bytes.
+  - **How it was played**:
+    - Node 26, `app/cli/headless-game.ts`'s `openHeadless`, with `plugins` as the only root.
+    - The shipped `goblin-ambush` from seed `u8a` at normal difficulty.
+    - Inputs: `srd52:pregen/wizard`, `0`, `done`, `0`.
+    - Then the fight, answered as U8a's was: the first choice in the `Attacks` group, else `pass`, else the first that
+      is neither `move` nor `flee`.
+  - **`combat-first-turn`**: the first decision starting `dnd5.5e:turn:player`, in the rearguard's fight on the road
+    map, round 1.
+  - **`combat-lit`**: the wizard then answers `spell:srd52:spell/light|player`. This is the next player decision with
+    an area on the board.
+  - **The mapping**:
+    - The combat view's combatants as fighters: `active` as `acting`, its `side` as given.
+    - Each one's square from the state's `actors[id].position`, and its picture from `tokenArt[id].path`.
+    - The grid and walls from the state's `combat.grid` and `combat.walls`.
+    - The map from the view's `board.map`, its image under the adventure's root.
+    - The ground from `board.terrain`.
+    - A light area as `Lit` squares and a dim one as `Dim`: every square within the area's reach of its centre, as far
+      as the board goes, as the old board drew it. The recorder refuses any other area, and a light everywhere else
+      that is not bright.
+    - The risky squares: the view's `board.moves` with `provokes` above 0.
+    - The decision's option groups as `choices`, mapped as U8a's were.
+  - **Read** by `RecordedView.combat`. `RecordedViewTest` reads the first turn's fighters and board whole, and the
+    light's lit squares.
+- **The board** (`ui.board`, a package of its own):
+  - **`Fight`**: the turn order over the board. It is drawn by `table`'s `LeftPage` on a desktop, filling the left
+    page, and by `Painting` on one page in the painting's place. On one page the band is `Battle.banner` tall while
+    the fight has a board, the only change to `Play`.
+  - **`TurnOrder`**: each fighter's token, and on a desktop their name and details. On one page (a phone or a tablet)
+    the tokens alone, each read out with its name and details. The one whose turn it is is marked, read as "Their
+    turn", and scrolled to the middle of the row.
+  - **`FightBoard`** draws the board on a canvas (`Squares`):
+    - the battle map cropped to the board, or parchment with the walls filled in where there is none or its picture
+      is not read;
+    - the ground: difficult hatched, cover edged, water washed, dim and dark shaded, lit glowing;
+    - the risky squares hatched red;
+    - the grid over it all;
+    - each fighter on the board as a `Token`: its picture or its initial, ringed in its side's colour, with gilt for its
+      turn.
+  - **Zoom**: pinch zooms and drag pans (`detectTransformGestures`). Zoom in, Zoom out and Fit the map are 48dp
+    buttons in its corner, each faded and doing nothing where it would change nothing. The arithmetic is `Framing`, a
+    plain class:
+    - fitted whole;
+    - up to four times fitted, or a fingertip where that is more;
+    - never smaller than fitted;
+    - never moved off its frame, and centred when smaller than it.
+
+    Where it is played by touch (one page), a board whose fitted squares are under 48dp opens with them 48dp across,
+    around the one whose turn it is. The zoom is the composable's own remembered state, kept while the frame keeps its
+    size. It is not the holder's: it is how the board is looked at, not what the run is.
+  - **`look`'s `Battle`**, a new file: the board's sizes and colours.
+  - **`PlayHolder`** reads the battle map and the tokens' pictures through its `PictureCache` as each session is shown,
+    before the page, as it does the painting, into `PlayScreen.pieces`. A picture the source lacks is left out, and its
+    token shows its initial. `Page.combat` is the session's.
+- **Left out on purpose**:
+  - **A battle map's walls are not drawn over it.** The picture shows them, as the old board's did.
+  - **The light everywhere else** (a dim or dark map). Neither shipped fight has one, and the recorder refuses one.
+  - **What the old board drew from data U9b and U9d add**: reach, cover against the player, areas other than light,
+    health rings, the condition badges, the legend, fog.
+  - **Ctrl or ⌘ with the wheel.** Its pointer event is not common code on every platform. Owed with U9b's keys.
+- **Pictures**: `FightPicturesTest`, desktop and phone:
+  - the road map with its risky squares (`fight-map-*`);
+  - a bare grid, the same fight with no map (`fight-bare-grid-*`);
+  - the Light lit (`fight-lit-*`);
+  - eight more goblins making the turn order run past the page (`fight-warband-*`);
+  - zoomed in two notches (`fight-zoomed-*`);
+  - on a phone, which opens zoomed, fitted (`fight-fitted-phone`).
+
+  The bare grid and the warband are made from the recorded fight in the tests' fixtures (`theFightOnABareGrid`,
+  `theFightWithAWarband`). Neither shipped adventure fights on a bare grid or fields that many.
+- **Typed findings: what `DndView.combat` needs.** These are held for the D&D track (the other Mac) and U10. No D&D
+  rules code was changed here.
+  - **`DndView.combat` is not built.** D&D answers none, so the window shows no board until it is. Already in the
+    Kotlin D&D state: the order and round, `placement` (each creature's square), and `Terrain`'s walls, difficult,
+    half and three-quarters cover, dim and dark squares.
+  - **The battle map's picture and crop are not kept for the view.** `grid.battlemap.Picture` holds an id made of the
+    image and the cell size, for fog, not the image's path and crop the board draws.
+  - **Risky squares need a view rule.** The player's walkable squares (`Terrain.reachable` or `walksFrom`), each with
+    the Opportunity Attacks it would provoke (`OpportunityAttacks`), counted as the old view's `provokers` did, foes
+    unseen left out.
+  - **Lit squares need lasting light areas.** The Kotlin state has no lasting areas of light (the old `areas` of kind
+    `light`, `sunlight` and `dim`), so a Light spell gives no lit squares yet.
+  - **Water has no terrain.** `Terrain` has no water squares.
+  - **The fighters' words**: HP for allies and a wound word for foes, temp HP, status, conditions, riding,
+    Legendary Resistance and concentration, as the old view's `details` gave them.
+  - **Tokens' pictures**: the old game found each creature's token through the art indexes (`looks`, `tokenArt`).
+    Nothing in Kotlin gives a creature's token path yet.
+  - **Foes the party cannot see** are left out of the old view's order and board. The Kotlin view must do the same.
 
 ### U10. D&D in the window
 

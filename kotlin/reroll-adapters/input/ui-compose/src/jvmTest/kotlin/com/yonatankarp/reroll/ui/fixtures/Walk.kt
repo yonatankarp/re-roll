@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.play.Undone
 import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.application.port.input.shown.Line
@@ -50,6 +51,7 @@ data class Walk(
     override val creation: Creation? = null,
     override val rolls: List<List<Roll>> = emptyList(),
     override val tally: List<String> = emptyList(),
+    override val combat: Combat? = null,
     val forgiving: Boolean = false,
     val before: Walk? = null,
 ) : Session {

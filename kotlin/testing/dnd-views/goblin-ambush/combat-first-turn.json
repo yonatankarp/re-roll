@@ -1,0 +1,561 @@
+{
+  "decision": {
+    "id": "dnd5.5e:turn:player:1:ab0",
+    "actor": "player",
+    "options": [
+      "throw:srd52:item/dagger|rearguard:chief-1",
+      "weapon:srd52:item/shortbow|rearguard:chief-1",
+      "item:srd52:item/spell-scroll-magic-missile|rearguard:chief-1",
+      "item:srd52:item/spell-scroll-magic-missile|pick",
+      "item:srd52:item/spell-scroll-magic-missile|all",
+      "spell:srd52:spell/fire-bolt|rearguard:chief-1",
+      "spell:srd52:spell/ray-of-frost|rearguard:chief-1",
+      "spell:srd52:spell/light|player",
+      "spell:srd52:spell/magic-missile|rearguard:chief-1",
+      "spell:srd52:spell/magic-missile|pick",
+      "spell:srd52:spell/magic-missile|all",
+      "spell:srd52:spell/sleep|aim",
+      "spell:srd52:spell/mage-armor|companion-3",
+      "spell:srd52:spell/mage-armor|player",
+      "move",
+      "tactic:dash",
+      "tactic:dodge",
+      "tactic:disengage",
+      "tactic:study|rearguard:chief-1",
+      "tactic:help|companion-3",
+      "tactic:ready|weapon:srd52:item/dagger",
+      "tactic:ready|unarmed-strike",
+      "flee",
+      "pass"
+    ],
+    "typedAnswers": false
+  },
+  "choices": [
+    {
+      "title": "Attacks",
+      "choices": [
+        {
+          "option": "throw:srd52:item/dagger|rearguard:chief-1",
+          "label": "Throw Dagger: Goblin Chief (unhurt)",
+          "detail": "+4 to hit, 1d4+2 piercing damage on a hit."
+        },
+        {
+          "option": "weapon:srd52:item/shortbow|rearguard:chief-1",
+          "label": "Shortbow: Goblin Chief (unhurt)",
+          "detail": "+4 to hit, 1d6+2 piercing damage on a hit."
+        }
+      ]
+    },
+    {
+      "title": "Cantrips",
+      "choices": [
+        {
+          "option": "spell:srd52:spell/fire-bolt|rearguard:chief-1",
+          "label": "Fire Bolt: Goblin Chief (unhurt)",
+          "detail": "+5 to hit, 1d10 fire damage on a hit.\n\nYou hurl a mote of fire at a creature or an object within range. Make a ranged spell attack against the target. On a hit, the target takes 1d10 Fire damage. A flammable object hit by this spell starts burning if it isn’t being worn or carried. Cantrip Upgrade. The damage increases by 1d10 when you reach levels 5 (2d10), 11 (3d10), and 17 (4d10)."
+        },
+        {
+          "option": "spell:srd52:spell/ray-of-frost|rearguard:chief-1",
+          "label": "Ray of Frost: Goblin Chief (unhurt)",
+          "detail": "+5 to hit, 1d8 cold damage on a hit.\n\nA frigid beam of blue-white light streaks toward a creature within range. Make a ranged spell attack against the target. On a hit, it takes 1d8 Cold damage, and its Speed is reduced by 10 feet until the start of your next turn. Cantrip Upgrade. The damage increases by 1d8 when you reach levels 5 (2d8), 11 (3d8), and 17 (4d8)."
+        },
+        {
+          "option": "spell:srd52:spell/light|player",
+          "label": "Light",
+          "detail": "No roll needed.\n\nYou touch one Large or smaller object that isn’t being worn or carried by someone else. Until the spell ends, the object sheds Bright Light in a 20-foot radius and Dim Light for an additional 20 feet. The light can be colored as you like. Covering the object with something opaque blocks the light. The spell ends if you cast it again."
+        }
+      ]
+    },
+    {
+      "title": "Actions",
+      "choices": [
+        {
+          "option": "tactic:dash",
+          "label": "Dash (30 ft more this turn)",
+          "detail": "Gain extra movement equal to your Speed for the rest of this turn."
+        },
+        {
+          "option": "tactic:dodge",
+          "label": "Dodge (attacks against you have Disadvantage)",
+          "detail": "Until your next turn, attacks against you have Disadvantage and you have Advantage on Dexterity saving throws."
+        },
+        {
+          "option": "tactic:disengage",
+          "label": "Disengage (no Opportunity Attacks this turn)",
+          "detail": "Your movement doesn't provoke Opportunity Attacks for the rest of this turn."
+        },
+        {
+          "option": "tactic:study|rearguard:chief-1",
+          "label": "Study Goblin Chief (Arcana)",
+          "detail": "A check to recall what you know about a creature. On a DC 15 success you learn its AC and what damage it resists."
+        },
+        {
+          "option": "tactic:help|companion-3",
+          "label": "Help Oren with a check",
+          "detail": "On a foe beside you, the next attack against it before your next turn has Advantage. On an ally, their next check has Advantage. On a dying ally beside you, a DC 10 Wisdom (Medicine) check makes them Stable."
+        },
+        {
+          "option": "tactic:ready|weapon:srd52:item/dagger",
+          "label": "Ready Dagger for a foe stepping into reach",
+          "detail": "Hold an attack. When a foe steps into your reach before your next turn, you attack it with your Reaction."
+        },
+        {
+          "option": "tactic:ready|unarmed-strike",
+          "label": "Ready Unarmed Strike for a foe stepping into reach",
+          "detail": "Hold an attack. When a foe steps into your reach before your next turn, you attack it with your Reaction."
+        }
+      ]
+    },
+    {
+      "title": "Items",
+      "choices": [
+        {
+          "option": "item:srd52:item/spell-scroll-magic-missile|rearguard:chief-1",
+          "label": "Read Spell Scroll (Magic Missile): Goblin Chief (unhurt)",
+          "detail": "1d4+1 force damage, no roll.\n\nReading it casts Magic Missile without a spell slot, and the scroll crumbles to dust."
+        },
+        {
+          "option": "item:srd52:item/spell-scroll-magic-missile|pick",
+          "label": "Read Spell Scroll (Magic Missile): choose where 3 go",
+          "detail": "1d4+1 force damage, no roll.\n\nReading it casts Magic Missile without a spell slot, and the scroll crumbles to dust."
+        },
+        {
+          "option": "item:srd52:item/spell-scroll-magic-missile|all",
+          "label": "Read Spell Scroll (Magic Missile): lowest HP first",
+          "detail": "1d4+1 force damage, no roll.\n\nReading it casts Magic Missile without a spell slot, and the scroll crumbles to dust."
+        }
+      ]
+    },
+    {
+      "title": "Level 1 spells",
+      "choices": [
+        {
+          "option": "spell:srd52:spell/magic-missile|rearguard:chief-1",
+          "label": "Magic Missile: Goblin Chief (unhurt)",
+          "detail": "1d4+1 force damage, no roll.\n\nEach slot level above 1 adds 1 target.\n\nYou create three glowing darts of magical force. Each dart strikes a creature of your choice that you can see within range. A dart deals 1d4 + 1 Force damage to its target. The darts all strike simultaneously, and you can direct them to hit one creature or several. Using a Higher-Level Spell Slot. The spell creates one more dart for each spell slot level above 1."
+        },
+        {
+          "option": "spell:srd52:spell/magic-missile|pick",
+          "label": "Magic Missile: choose where 3 go",
+          "detail": "1d4+1 force damage, no roll.\n\nEach slot level above 1 adds 1 target.\n\nYou create three glowing darts of magical force. Each dart strikes a creature of your choice that you can see within range. A dart deals 1d4 + 1 Force damage to its target. The darts all strike simultaneously, and you can direct them to hit one creature or several. Using a Higher-Level Spell Slot. The spell creates one more dart for each spell slot level above 1."
+        },
+        {
+          "option": "spell:srd52:spell/magic-missile|all",
+          "label": "Magic Missile: lowest HP first",
+          "detail": "1d4+1 force damage, no roll.\n\nEach slot level above 1 adds 1 target.\n\nYou create three glowing darts of magical force. Each dart strikes a creature of your choice that you can see within range. A dart deals 1d4 + 1 Force damage to its target. The darts all strike simultaneously, and you can direct them to hit one creature or several. Using a Higher-Level Spell Slot. The spell creates one more dart for each spell slot level above 1."
+        },
+        {
+          "option": "spell:srd52:spell/sleep|aim",
+          "label": "Sleep: aim it",
+          "detail": "DC 13 WIS save.\n\nEach creature of your choice in a 5-foot-radius Sphere centered on a point within range must succeed on a Wisdom saving throw or have the Incapacitated condition until the end of its next turn, at which point it must repeat the save. If the target fails the second save, the target has the Unconscious condition for the duration. The spell ends on a target if it takes damage or someone within 5 feet of it takes an action to shake it out of the spell’s effect. Creatures that don’t sleep, such as elves, or that have Immunity to the Exhaustion condition automatically succeed on saves against this spell."
+        },
+        {
+          "option": "spell:srd52:spell/mage-armor|companion-3",
+          "label": "Mage Armor: Oren (12 HP)",
+          "detail": "No roll needed.\n\nYou touch a willing creature who isn’t wearing armor. Until the spell ends, the target’s base AC becomes 13 plus its Dexterity modifier. The spell ends early if the target dons armor."
+        },
+        {
+          "option": "spell:srd52:spell/mage-armor|player",
+          "label": "Mage Armor: Corin Vale (8 HP)",
+          "detail": "No roll needed.\n\nYou touch a willing creature who isn’t wearing armor. Until the spell ends, the target’s base AC becomes 13 plus its Dexterity modifier. The spell ends early if the target dons armor."
+        }
+      ]
+    },
+    {
+      "title": "Other",
+      "choices": [
+        {
+          "option": "move",
+          "label": "Move (30 ft left)",
+          "detail": null
+        },
+        {
+          "option": "flee",
+          "label": "Flee the fight",
+          "detail": null
+        },
+        {
+          "option": "pass",
+          "label": "End your turn",
+          "detail": null
+        }
+      ]
+    }
+  ],
+  "combat": {
+    "title": "Initiative, round 1",
+    "fighters": [
+      {
+        "id": "companion-2",
+        "name": "Bram",
+        "side": "Ally",
+        "acting": false,
+        "details": [
+          "HP 11 of 11"
+        ],
+        "square": {
+          "x": 5,
+          "y": 6
+        },
+        "picture": null
+      },
+      {
+        "id": "companion-1",
+        "name": "Tobin",
+        "side": "Ally",
+        "acting": false,
+        "details": [
+          "HP 12 of 12",
+          "concentrating on Bless"
+        ],
+        "square": {
+          "x": 9,
+          "y": 6
+        },
+        "picture": null
+      },
+      {
+        "id": "companion-3",
+        "name": "Oren",
+        "side": "Ally",
+        "acting": false,
+        "details": [
+          "HP 12 of 12",
+          "concentrating on Hunter’s Mark"
+        ],
+        "square": {
+          "x": 4,
+          "y": 5
+        },
+        "picture": null
+      },
+      {
+        "id": "rearguard:goblin-warrior-1",
+        "name": "Goblin Warrior",
+        "side": "Enemy",
+        "acting": false,
+        "details": [
+          "Down",
+          "dead"
+        ],
+        "square": {
+          "x": 10,
+          "y": 2
+        },
+        "picture": "plugins/adventures/goblin-ambush/assets/goblin-warrior.webp"
+      },
+      {
+        "id": "rearguard:chief-1",
+        "name": "Goblin Chief",
+        "side": "Enemy",
+        "acting": false,
+        "details": [
+          "Unhurt"
+        ],
+        "square": {
+          "x": 10,
+          "y": 7
+        },
+        "picture": "plugins/adventures/goblin-ambush/assets/goblin-chief.webp"
+      },
+      {
+        "id": "player",
+        "name": "Corin Vale",
+        "side": "Ally",
+        "acting": true,
+        "details": [
+          "HP 8 of 8"
+        ],
+        "square": {
+          "x": 5,
+          "y": 4
+        },
+        "picture": null
+      }
+    ],
+    "board": {
+      "columns": 16,
+      "rows": 11,
+      "map": {
+        "picture": "plugins/adventures/goblin-ambush/assets/road-map.webp",
+        "crop": {
+          "x": 0,
+          "y": 0,
+          "width": 1600,
+          "height": 1100
+        }
+      },
+      "walls": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 1,
+          "y": 0
+        },
+        {
+          "x": 2,
+          "y": 0
+        },
+        {
+          "x": 3,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 0
+        },
+        {
+          "x": 7,
+          "y": 0
+        },
+        {
+          "x": 8,
+          "y": 0
+        },
+        {
+          "x": 9,
+          "y": 0
+        },
+        {
+          "x": 13,
+          "y": 0
+        },
+        {
+          "x": 14,
+          "y": 0
+        },
+        {
+          "x": 15,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 8,
+          "y": 1
+        },
+        {
+          "x": 9,
+          "y": 1
+        },
+        {
+          "x": 14,
+          "y": 1
+        },
+        {
+          "x": 15,
+          "y": 1
+        },
+        {
+          "x": 0,
+          "y": 2
+        },
+        {
+          "x": 0,
+          "y": 8
+        },
+        {
+          "x": 14,
+          "y": 8
+        },
+        {
+          "x": 15,
+          "y": 8
+        },
+        {
+          "x": 0,
+          "y": 9
+        },
+        {
+          "x": 1,
+          "y": 9
+        },
+        {
+          "x": 13,
+          "y": 9
+        },
+        {
+          "x": 14,
+          "y": 9
+        },
+        {
+          "x": 15,
+          "y": 9
+        },
+        {
+          "x": 0,
+          "y": 10
+        },
+        {
+          "x": 1,
+          "y": 10
+        },
+        {
+          "x": 2,
+          "y": 10
+        },
+        {
+          "x": 3,
+          "y": 10
+        },
+        {
+          "x": 7,
+          "y": 10
+        },
+        {
+          "x": 8,
+          "y": 10
+        },
+        {
+          "x": 9,
+          "y": 10
+        },
+        {
+          "x": 10,
+          "y": 10
+        },
+        {
+          "x": 13,
+          "y": 10
+        },
+        {
+          "x": 14,
+          "y": 10
+        },
+        {
+          "x": 15,
+          "y": 10
+        }
+      ],
+      "ground": [
+        {
+          "square": {
+            "x": 8,
+            "y": 2
+          },
+          "kind": "Difficult"
+        },
+        {
+          "square": {
+            "x": 9,
+            "y": 2
+          },
+          "kind": "Difficult"
+        },
+        {
+          "square": {
+            "x": 11,
+            "y": 7
+          },
+          "kind": "Difficult"
+        },
+        {
+          "square": {
+            "x": 12,
+            "y": 7
+          },
+          "kind": "Difficult"
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 9
+          },
+          "kind": "Difficult"
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 9
+          },
+          "kind": "Difficult"
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 1
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 12,
+            "y": 1
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 3
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 13,
+            "y": 3
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 5
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 5
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 7
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 8
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 9,
+            "y": 9
+          },
+          "kind": "HalfCover"
+        }
+      ],
+      "risky": [
+        {
+          "x": 10,
+          "y": 9
+        },
+        {
+          "x": 11,
+          "y": 9
+        },
+        {
+          "x": 11,
+          "y": 10
+        }
+      ]
+    }
+  }
+}

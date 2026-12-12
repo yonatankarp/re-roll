@@ -1,0 +1,153 @@
+package com.yonatankarp.reroll.ui.board
+
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.isDisplayed
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import com.yonatankarp.reroll.ui.fixtures.aPlay
+import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
+import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
+import com.yonatankarp.reroll.ui.frame.WidthClass
+import com.yonatankarp.reroll.ui.table.PAINTING
+import com.yonatankarp.reroll.ui.table.Page
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// The fight on the road as the old game recorded it, the wizard Corin Vale's first turn, drawn on the game's page.
+@OptIn(ExperimentalTestApi::class)
+class FightTest {
+    private val theFight = theOldRoadOn(Page.of(aWalkInTheFight()))
+
+    private val theirTurn = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, THEIR_TURN)
+
+    private fun androidx.compose.ui.test.ComposeUiTest.fitted(): Boolean =
+        onNodeWithContentDescription(FIT).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Disabled) != null
+
+    @Test
+    fun `the turn order says it is the wizards turn and how he stands`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theFight) }
+        val expected = listOf("Corin Vale", "HP 8 of 8")
+
+        // When
+        val actual = onNode(theirTurn).fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the turn order lists the fighters left to right in the order they act`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theFight) }
+        val expected = listOf("Bram", "Tobin", "Oren", "Goblin Warrior", "Goblin Chief", "Corin Vale")
+
+        // When
+        val actual = expected.sortedBy { onNodeWithText(it).getUnclippedBoundsInRoot().left }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the board stands in place of the painting while the fight goes on`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theFight) }
+        val expected = listOf(1, 0)
+
+        // When
+        val actual = listOf(onAllNodesWithTag(BOARD).fetchSemanticsNodes().size, onAllNodesWithTag(PAINTING).fetchSemanticsNodes().size)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a board on a desktop opens fitted whole`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theFight) }
+        val expected = true
+
+        // When
+        val actual = fitted()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a board zoomed in can be fitted whole again`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theFight) }
+        val expected = false
+
+        // When
+        onNodeWithContentDescription(ZOOM_IN).performClick()
+        val actual = fitted()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `fitting a zoomed board fits it whole`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theFight) }
+        onNodeWithContentDescription(ZOOM_IN).performClick()
+        val expected = true
+
+        // When
+        onNodeWithContentDescription(FIT).performClick()
+        val actual = fitted()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a board on a phone opens zoomed in with squares a fingertip across`() = onAPhone {
+        // Given
+        setContent { aPlay(theFight, WidthClass.Phone) }
+        val expected = false
+
+        // When
+        val actual = fitted()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the turn order scrolls along to the wizard whose turn it is`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theFight) }
+        val expected = true
+
+        // When
+        val actual = onNode(theirTurn).isDisplayed()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone the turn order reads each token as its fighter and how they stand`() = onAPhone {
+        // Given
+        setContent { aPlay(theFight, WidthClass.Phone) }
+        val expected = listOf("Corin Vale, HP 8 of 8")
+
+        // When
+        val actual = onNode(theirTurn).fetchSemanticsNode().config[SemanticsProperties.ContentDescription]
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}
