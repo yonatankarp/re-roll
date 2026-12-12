@@ -60,25 +60,18 @@ internal class Names(private val rulebook: Rulebook, private val words: ContentW
     fun nameOf(entry: ContentId): String = words.name(entry) ?: entry.toString()
 
     /**
-     * What an effect's [source] is called: a tactic or a weapon's mastery by its own word, a monster's aura or burst by
-     * its trait, a spell or a feature by its name, and "an effect" when the content names none of these.
+     * What an effect's [source] is called: a tactic or a weapon's mastery by its own word, a spell or a feature by its
+     * name, and "an effect" when the content names none of these.
      */
-    fun sourceOf(source: ActiveEffect.Source): String {
-        val text = source.toString()
-        TACTIC_KINDS.firstOrNull { text.startsWith(it) }?.let { kind ->
-            val word = text.removePrefix(kind)
-            if (word.isNotEmpty()) return word.replaceFirstChar(Char::uppercaseChar)
-        }
-        TRAIT.matchEntire(text)?.let { return it.groupValues[1] }
-        val entry = text.replace(KIND, "").replace(USE, "")
-        return ContentId.parse(entry)?.let(words::name) ?: "an effect"
-    }
+    fun sourceOf(source: ActiveEffect.Source): String = when (val origin = source.origin) {
+        is ActiveEffect.Source.Origin.Tactic -> origin.word.replaceFirstChar(Char::uppercaseChar)
+        is ActiveEffect.Source.Origin.Mastery -> origin.word.replaceFirstChar(Char::uppercaseChar)
+        is ActiveEffect.Source.Origin.Entry -> words.name(origin.id)
+        ActiveEffect.Source.Origin.Unnamed -> null
+    } ?: AN_EFFECT
 
     private companion object {
-        val TACTIC_KINDS = listOf("tactic:", "mastery:")
-        val TRAIT = Regex("^(?:aura|burst):(.+)$")
-        val KIND = Regex("^(spell|feature):")
-        val USE = Regex("(?::(?:\\d+|free|lethargy))+$")
+        const val AN_EFFECT = "an effect"
     }
 }
 

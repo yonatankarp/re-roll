@@ -1500,7 +1500,7 @@ dnd.view.roll -> application.port.input.shown, dnd.dice, dnd.state, dnd.view.wor
 dnd.view.sheet -> application.port.input.shown, dnd.ability, dnd.action, dnd.character, dnd.spellcasting, dnd.state,
                   dnd.system, dnd.view.choice, dnd.view.words, kernel.actor, kernel.content
 dnd.view.shop -> application.port.input.shown, dnd.formula, dnd.state, dnd.system, dnd.view.words, kernel.actor,
-                 kernel.content, run.turn
+                 kernel.content, kernel.decision, run.turn
 dnd.view.words -> dnd.ability, dnd.action, dnd.character, dnd.condition, dnd.damage, dnd.equipment, dnd.fog, dnd.formula,
                   dnd.state, dnd.system, dnd.treasure, kernel.actor, kernel.content
 dnd.yaml -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.damage, dnd.dice, dnd.encounter,

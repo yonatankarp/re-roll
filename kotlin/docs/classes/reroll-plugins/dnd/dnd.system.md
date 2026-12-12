@@ -10,6 +10,7 @@ classDiagram
         +BACK: Option$
         +actor: ActorId
         +answered(answer: Option.Id) DndFrame
+        +offered: List#lt;Offering#lt;AimArea.Aimed#gt;#gt;
         +options: List#lt;Option#gt;
         +slot: Spell.Level?
         +spell: Spell.Id
@@ -18,6 +19,16 @@ classDiagram
     class `AimArea.Aim` {
         +caught: List#lt;ActorId#gt;
         +square: Square
+    }
+    class `AimArea.Aimed` {
+        <<sealed interface>>
+    }
+    class `AimArea.Aimed.At` {
+        <<data>>
+        +aim: AimArea.Aim
+    }
+    class `AimArea.Aimed.Back` {
+        <<data object>>
     }
     class `AreaAim` {
         +caught: List#lt;Actor#gt;
@@ -61,13 +72,29 @@ classDiagram
     class `ChooseCharacter` {
         +answered(answer: Option.Id) DndFrame
         +classes: List#lt;CharacterClass#gt;
+        +offered: List#lt;Offering#lt;ChooseCharacter.Way#gt;#gt;
         +options: List#lt;Option#gt;
         +pregens: List#lt;Pregen#gt;
+    }
+    class `ChooseCharacter.Way` {
+        <<sealed interface>>
+    }
+    class `ChooseCharacter.Way.Build` {
+        <<data object>>
+    }
+    class `ChooseCharacter.Way.OfPregen` {
+        <<data>>
+        +pregen: Pregen
+    }
+    class `ChooseCharacter.Way.Ready` {
+        <<data>>
+        +characterClass: CharacterClass
     }
     class `ChooseCommand` {
         +answered(answer: Option.Id) DndFrame
         +caster: ActorId
         +commands: List#lt;Spell.Resolution.Save.OnFail.Commanded.Command#gt;
+        +offered: List#lt;Offering#lt;Spell.Resolution.Save.OnFail.Commanded.Command#gt;#gt;
         +options: List#lt;Option#gt;
         +spell: Spell.Id
         +target: ActorId
@@ -541,6 +568,7 @@ classDiagram
         +answered(answer: Option.Id) DndFrame
         +attuning(item: ContentId)$ Option.Id
         +changes: List#lt;GearChoice.Change#gt;
+        +done: Option
         +equipping(item: ContentId)$ Option.Id
         +options: List#lt;Option#gt;
         +step: DndFrame.ChoosingGear
@@ -583,10 +611,22 @@ classDiagram
         +takesARest: Boolean
     }
     class `InitiativeSwap` {
+        +KEEP: Option$
         +actor: ActorId
         +allies: List#lt;ActorId#gt;
         +answered(answer: Option.Id) DndFrame
+        +offered: List#lt;Offering#lt;InitiativeSwap.Place#gt;#gt;
         +options: List#lt;Option#gt;
+    }
+    class `InitiativeSwap.Place` {
+        <<sealed interface>>
+    }
+    class `InitiativeSwap.Place.Keep` {
+        <<data object>>
+    }
+    class `InitiativeSwap.Place.SwapWith` {
+        <<data>>
+        +ally: ActorId
     }
     class `Judge` {
         +attackWorth(actor: Actor, actionId: KnownAction.Id, target: Actor, slot: Spell.Level?) Double
@@ -601,6 +641,7 @@ classDiagram
         +key: String
         +level: Level
         +nth: Int
+        +offered: List#lt;Offering#lt;Pick#gt;#gt;
         +options: List#lt;Option#gt;
         +picks: List#lt;Pick#gt;
         +prompt: String
@@ -617,20 +658,44 @@ classDiagram
     }
     class `MissedAttack` {
         <<data>>
+        +KEEP: Option$
+        +REROLL: Option$
         +action: KnownAction.Id
         +answered(answer: Option.Id) DndFrame
         +attacker: ActorId
+        +offered: List#lt;Offering#lt;MissedAttack.Answer#gt;#gt;
         +options: List#lt;Option#gt;
         +slot: Spell.Level?
         +target: ActorId
         +withoutModifier: Boolean
     }
+    class `MissedAttack.Answer` {
+        <<enum>>
+        Reroll
+        Keep
+    }
     class `MoveTo` {
         +actor: ActorId
         +answered(answer: Option.Id) DndFrame
+        +offered: List#lt;Offering#lt;MoveTo.Step#gt;#gt;
         +options: List#lt;Option#gt;
         ~toward(square: Square?) Option.Id
         +walks: List#lt;Walk#gt;
+    }
+    class `MoveTo.Step` {
+        <<sealed interface>>
+    }
+    class `MoveTo.Step.Stay` {
+        <<data object>>
+    }
+    class `MoveTo.Step.Walking` {
+        <<data>>
+        +walk: Walk
+    }
+    class `Offering`~out T~ {
+        <<data>>
+        +option: Option
+        +what: T
     }
     class `OpportunityAttack` {
         +action: KnownAction.Id
@@ -652,7 +717,7 @@ classDiagram
         +candidates: List#lt;PickTargets.Candidate#gt;
         +count: Int
         +darts: Boolean
-        +offered: List#lt;PickTargets.Offered#gt;
+        +offered: List#lt;Offering#lt;PickTargets.Offered#gt;#gt;
         +options: List#lt;Option#gt;
         +picked: List#lt;ActorId#gt;
         +picking: Picking
@@ -802,6 +867,7 @@ classDiagram
         +name: String?
         +offers: Map#lt;String, List#lt;Pick#gt;#gt;
         +originOffers: Map#lt;String, List#lt;OriginPick#gt;#gt;
+        +originOwners: Map#lt;String, ContentId#gt;
         +originPicks: Map#lt;String, List#lt;OriginPick#gt;#gt;
         +picks: Map#lt;String, List#lt;Pick#gt;#gt;
         +species: Species
@@ -889,6 +955,7 @@ classDiagram
         +LEAVE: Option$
         +answered(answer: Option.Id) DndFrame
         +buys: List#lt;ShopChoice.Offer#gt;
+        +offered: List#lt;Offering#lt;ShopChoice.Trade#gt;#gt;
         +options: List#lt;Option#gt;
         +sells: List#lt;ShopChoice.Offer#gt;
         +step: DndFrame.ShopStep
@@ -899,6 +966,20 @@ classDiagram
         +name: String
         +price: Coins
     }
+    class `ShopChoice.Trade` {
+        <<sealed interface>>
+    }
+    class `ShopChoice.Trade.Buy` {
+        <<data>>
+        +offer: ShopChoice.Offer
+    }
+    class `ShopChoice.Trade.Leave` {
+        <<data object>>
+    }
+    class `ShopChoice.Trade.Sell` {
+        <<data>>
+        +offer: ShopChoice.Offer
+    }
     class `ShortRestChoice` {
         <<data>>
         +CHANGE_GEAR: Option$
@@ -907,7 +988,21 @@ classDiagram
         +answered(answer: Option.Id) DndFrame
         +die: CharacterClass.HitDie?
         +gear: Boolean
+        +offered: List#lt;Offering#lt;ShortRestChoice.Next#gt;#gt;
         +options: List#lt;Option#gt;
+    }
+    class `ShortRestChoice.Next` {
+        <<sealed interface>>
+    }
+    class `ShortRestChoice.Next.ChangeGear` {
+        <<data object>>
+    }
+    class `ShortRestChoice.Next.Finish` {
+        <<data object>>
+    }
+    class `ShortRestChoice.Next.Spend` {
+        <<data>>
+        +die: CharacterClass.HitDie
     }
     class `SpellCast` {
         +commands: List#lt;Decision#lt;DndFrame, DndResume#gt;#gt;
@@ -1171,6 +1266,11 @@ classDiagram
     class `Walked.Through` {
         +taken: Int
     }
+    `AimArea.Aimed` <|.. `AimArea.Aimed.At`
+    `AimArea.Aimed` <|.. `AimArea.Aimed.Back`
+    `ChooseCharacter.Way` <|.. `ChooseCharacter.Way.Build`
+    `ChooseCharacter.Way` <|.. `ChooseCharacter.Way.OfPregen`
+    `ChooseCharacter.Way` <|.. `ChooseCharacter.Way.Ready`
     `DndEffect` <|.. `DndEffect.AwardXp`
     `DndEffect` <|.. `DndEffect.ChangeGear`
     `DndEffect` <|.. `DndEffect.Drink`
@@ -1275,6 +1375,10 @@ classDiagram
     `GearChoice.Change` <|.. `GearChoice.Change.Equip`
     `GearChoice.Change` <|.. `GearChoice.Change.Stow`
     `GearChoice.Change` <|.. `GearChoice.Change.Unattune`
+    `InitiativeSwap.Place` <|.. `InitiativeSwap.Place.Keep`
+    `InitiativeSwap.Place` <|.. `InitiativeSwap.Place.SwapWith`
+    `MoveTo.Step` <|.. `MoveTo.Step.Stay`
+    `MoveTo.Step` <|.. `MoveTo.Step.Walking`
     `PickTargets.Offered` <|.. `PickTargets.Offered.Add`
     `PickTargets.Offered` <|.. `PickTargets.Offered.Back`
     `PickTargets.Offered` <|.. `PickTargets.Offered.Done`
@@ -1301,6 +1405,12 @@ classDiagram
     `SheetChange` <|.. `SheetChange.Look`
     `SheetChange` <|.. `SheetChange.Name`
     `SheetChange` <|.. `SheetChange.Next`
+    `ShopChoice.Trade` <|.. `ShopChoice.Trade.Buy`
+    `ShopChoice.Trade` <|.. `ShopChoice.Trade.Leave`
+    `ShopChoice.Trade` <|.. `ShopChoice.Trade.Sell`
+    `ShortRestChoice.Next` <|.. `ShortRestChoice.Next.ChangeGear`
+    `ShortRestChoice.Next` <|.. `ShortRestChoice.Next.Finish`
+    `ShortRestChoice.Next` <|.. `ShortRestChoice.Next.Spend`
     `SystemEffect` <|.. `DndEffect`
     `SystemFrame` <|.. `DndFrame`
     `SystemPredicate` <|.. `DndPredicate`
@@ -1340,7 +1450,13 @@ classDiagram
     `TurnChoice` <|.. `TurnChoice.Use`
     `Walked` <|.. `Walked.Ahead` : Walked#lt;C, P#gt;
     `Walked` <|.. `Walked.Through` : Walked#lt;Nothing, Nothing#gt;
+    `AimArea.Aimed.At` --> `AimArea.Aim` : aim
     `AimArea` *-- `AimArea.Aim` : squares
+    `AimArea` *-- `AimArea.Aimed` : offered
+    `AimArea` --> `Offering` : offered
+    `ChooseCharacter` *-- `ChooseCharacter.Way` : offered
+    `ChooseCharacter` --> `Offering` : offered
+    `ChooseCommand` --> `Offering` : offered
     `DndEffect.ChangeGear` --> `GearChoice.Change` : change
     `DndFrame.Attune` --> `DndFrame.ChoosingGear` : step
     `DndFrame.Buy` --> `DndFrame.ShopStep` : step
@@ -1357,23 +1473,38 @@ classDiagram
     `EdgeRule.Roll` --> `Rulebook` : rulebook
     `GearChoice` *-- `GearChoice.Change` : changes
     `GearChoice` --> `DndFrame.ChoosingGear` : step
+    `InitiativeSwap` *-- `InitiativeSwap.Place` : offered
+    `InitiativeSwap` --> `Offering` : offered
     `Judge` --> `Rulebook` : rulebook
+    `LevelChoice` --> `Offering` : offered
     `MakeHero` --> `SheetChange` : changes
     `MakeHero` --> `Sheet` : sheet
     `MasteryPlayed` --> `DndFrame` : next
+    `MissedAttack` *-- `MissedAttack.Answer` : offered
+    `MissedAttack` --> `Offering` : offered
+    `MoveTo.Step.Walking` --> `Walk` : walk
+    `MoveTo` *-- `MoveTo.Step` : offered
+    `MoveTo` --> `Offering` : offered
     `MoveTo` --> `Walk` : walks
     `PickTargets.Offered.Add` --> `PickTargets.Candidate` : candidate
     `PickTargets.Offered.TakeBack` --> `PickTargets.Candidate` : candidate
     `PickTargets` *-- `PickTargets.Candidate` : candidates
-    `PickTargets` *-- `PickTargets.Offered` : offered
+    `PickTargets` *-- `PickTargets.Offered` : choices, offered
+    `PickTargets` --> `Offering` : offered
     `PickTargets` --> `Picking` : picking
     `Rulebook.Result.Built` --> `Rulebook` : rulebook
     `Rulebook.Result.Refused` --> `Rulebook.Finding` : findings
     `SheetChange.Look` --> `Sheet.Section` : section
     `SheetChange.Next` --> `Sheet.Section` : section
     `Sheet` *-- `Sheet.Section` : at
+    `ShopChoice.Trade.Buy` --> `ShopChoice.Offer` : offer
+    `ShopChoice.Trade.Sell` --> `ShopChoice.Offer` : offer
     `ShopChoice` *-- `ShopChoice.Offer` : buys, sells
+    `ShopChoice` *-- `ShopChoice.Trade` : offered
     `ShopChoice` --> `DndFrame.ShopStep` : step
+    `ShopChoice` --> `Offering` : offered
+    `ShortRestChoice` *-- `ShortRestChoice.Next` : offered
+    `ShortRestChoice` --> `Offering` : offered
     `SpellCast` --> `DndFrame.Dart` : darts
     `SpellCast` --> `DndFrame` : commands
     `SpellCast` --> `DndResume` : commands

@@ -21,13 +21,16 @@ import com.yonatankarp.reroll.kernel.decision.Option
  */
 internal class WaysIn(private val rulebook: Rulebook, private val names: Names) {
     fun of(choice: ChooseCharacter, state: DndState): Creation {
-        val pregens = choice.pregens.zip(choice.options) { pregen, option -> pregen(option.id, pregen) }
-        if (choice.classes.isEmpty()) return creation("", pregens, emptyList())
+        val pregens = choice.offered.mapNotNull { (way, option) ->
+            (way as? ChooseCharacter.Way.OfPregen)?.let { pregen(option.id, it.pregen) }
+        }
+        val ready = choice.offered.mapNotNull { (way, option) ->
+            (way as? ChooseCharacter.Way.Ready)?.let { it.characterClass to ready(option.id, it.characterClass) }
+        }
+        val build = choice.offered.firstOrNull { it.what == ChooseCharacter.Way.Build }?.option?.id
+            ?: return creation("", pregens, emptyList())
         val worded = AskedWords(names, state).of(choice)
         val plain = choice.options.map { card(it.id, worded.getValue(it.id), null, null) }
-        val ready = choice.classes.zip(choice.options.drop(choice.pregens.size)) { characterClass, option ->
-            characterClass to ready(option.id, characterClass)
-        }
         val answers = STYLES.mapNotNull { style ->
             val fitting = style.classes.mapNotNull { wanted -> ready.find { it.first.id.content.name == wanted }?.second }
             fitting.takeIf { it.isNotEmpty() }?.let { heroes ->
@@ -36,7 +39,6 @@ internal class WaysIn(private val rulebook: Rulebook, private val names: Names) 
                 )
             }
         }
-        val build = choice.options.last().id
         val doors = listOfNotNull(
             Creation.Door("Pick a ready hero", "One click, and you're playing.", null, pregens + ready.map { it.second }, null),
             answers.takeIf { it.isNotEmpty() }?.let {

@@ -402,7 +402,7 @@ class DndSystem(private val rulebook: Rulebook) :
      * The choice of character is never the policy's: only the player makes it. On the hero's sheet it begins the
      * adventure as the sheet stands, a sound build as offered. A monster plays its turn and its moves
      * by the monsters' rules ([monsterTurn], [monsterMove]); a party member, the player too when a bot plays it, by the
-     * party's ([partyTurn], [partyMove]). A miss is kept or rerolled as first offered, and Initiative kept rather than swapped. After a find it puts on what
+     * party's ([partyTurn], [partyMove]). A miss is rerolled, the first command offered given, and Initiative kept rather than swapped. After a find it puts on what
      * makes its character better, and at a shop it leaves; in a Short Rest it spends Hit Dice while hurt, then changes
      * gear when that makes its character better. Going up a level, it makes each pick as a companion makes it.
      * The policy draws no dice in a fight.
@@ -415,11 +415,11 @@ class DndSystem(private val rulebook: Rulebook) :
             is MakeHero -> SheetChange.Accept.option.id
             is TurnOf -> (if (monster) state.monsterTurn(asked, rulebook) else state.partyTurn(asked, rulebook)).option.id
             is MoveTo -> if (monster) state.monsterMove(asked, rulebook) else state.partyMove(asked, rulebook)
-            is MissedAttack -> asked.options.first().id
-            is InitiativeSwap -> asked.options.first().id
+            is MissedAttack -> MissedAttack.REROLL.id
+            is InitiativeSwap -> InitiativeSwap.KEEP.id
             is PickTargets -> state.pickPolicy(asked, rulebook)
             is AimArea -> state.aimPolicy(asked, rulebook)
-            is ChooseCommand -> asked.options.first().id
+            is ChooseCommand -> asked.offered.first().option.id
             is GearChoice -> gearPolicy(asked, state, rulebook)
             is ShopChoice -> ShopChoice.LEAVE.id
             is ShortRestChoice -> shortRestPolicy(asked, state, rulebook)

@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.dnd.feature.Feat
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.decision.TextAnswer
@@ -117,6 +118,7 @@ internal fun Rulebook.completed(draft: Draft, method: ScoreMethod, at: Sheet.Sec
     val classAnswers = answers.toList()
     val originPicks = linkedMapOf<String, List<OriginPick>>()
     val originOffers = linkedMapOf<String, List<OriginPick>>()
+    val originOwners = linkedMapOf<String, ContentId>()
     while (true) {
         val ahead = nextOriginPick(answers.drop(classAnswers.size)) { answering(classAnswers + it) } ?: break
         val feats = listOfNotNull(background.feat) + originPicks.values.flatten().mapNotNull { it.feat }
@@ -126,11 +128,12 @@ internal fun Rulebook.completed(draft: Draft, method: ScoreMethod, at: Sheet.Sec
         val pick = draft.originPicks[slot]?.firstOrNull { it in ahead.picks } ?: recommendedOrigin(ahead, characterClass)
         originPicks[slot] = taken + pick
         originOffers.getOrPut(slot) { ahead.picks }
+        originOwners.getOrPut(slot) { originOwner(ahead.choice, species, feats) }
         answers += pick.answer
     }
     return Sheet(
-        at, method, characterClass, species, background, base, increase, picks, originPicks, offers, originOffers, answers,
-        draft.name,
+        at, method, characterClass, species, background, base, increase, picks, originPicks, offers, originOffers, originOwners,
+        answers, draft.name,
     )
 }
 

@@ -41,6 +41,24 @@ classDiagram
         +atItsTurnEnd: Boolean
         +round: Int
     }
+    class `ActiveEffect.Source.Origin` {
+        <<sealed interface>>
+    }
+    class `ActiveEffect.Source.Origin.Entry` {
+        <<data>>
+        +id: ContentId
+    }
+    class `ActiveEffect.Source.Origin.Mastery` {
+        <<data>>
+        +word: String
+    }
+    class `ActiveEffect.Source.Origin.Tactic` {
+        <<data>>
+        +word: String
+    }
+    class `ActiveEffect.Source.Origin.Unnamed` {
+        <<data object>>
+    }
     class `ActiveEffect.What` {
         <<sealed interface>>
     }
@@ -583,6 +601,10 @@ classDiagram
         +bonus: Int
         +characterClass: CharacterClass.Id
     }
+    `ActiveEffect.Source.Origin` <|.. `ActiveEffect.Source.Origin.Entry`
+    `ActiveEffect.Source.Origin` <|.. `ActiveEffect.Source.Origin.Mastery`
+    `ActiveEffect.Source.Origin` <|.. `ActiveEffect.Source.Origin.Tactic`
+    `ActiveEffect.Source.Origin` <|.. `ActiveEffect.Source.Origin.Unnamed`
     `ActiveEffect.What` <|.. `ActiveEffect.What.Changes`
     `ActiveEffect.What` <|.. `ActiveEffect.What.Has`
     `ActiveEffect.What` <|.. `ActiveEffect.What.Hidden`

@@ -48,7 +48,7 @@ internal class Creations(rulebook: Rulebook, names: Names, words: ContentWords) 
         steps = emptyList(),
         heading = "Level ${choice.level.value}",
         intro = null,
-        choices = choice.options.zip(choice.picks) { option, pick -> cards.of(option.id, pick) },
+        choices = choice.offered.map { (pick, option) -> cards.of(option.id, pick) },
         summary = emptyList(),
         doors = emptyList(),
         groups = emptyList(),

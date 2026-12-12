@@ -6760,6 +6760,47 @@ carried (`itemBonus`), so two Rings of Protection add 1.
   Armor Class's such mutant is killed by the two clerics). SmartPlayParityTest (119/118/117) and
   DndBlackBoxPartsTest are unchanged; the full check passes (Android's compile left out, this Mac has no SDK).
 
+**#261 N8: offers carry their options (as built, 2026-12-12).** dnd-view no longer pairs a decision's options with what
+they do by position, parses an effect's source, or reads a label to tell picks apart. No port field was needed: every
+link reaches the view through the decision's resume or the state, both the plugin's own types, so `SystemView` and the
+engine modules are untouched.
+- `system/Offering.kt`: `Offering<T>(what, option)`, an option with what taking it does. `ShopChoice`
+  (`Trade`: `Leave`, `Buy`, `Sell`), `ChooseCharacter` (`Way`: `OfPregen`, `Ready`, `Build`), `LevelChoice` (its
+  `Pick`s), `MissedAttack` (`Answer`), `InitiativeSwap` (`Place`), `MoveTo` (`Step`), `PickTargets` (its `Offered`),
+  `ShortRestChoice` (`Next`), `ChooseCommand` (its commands) and `AimArea` (`Aimed`) each give `offered`, their
+  `options` are made from it, and `answered` finds the answer there. `GearChoice` exposes `done`; `MakeHero`'s and
+  `GearChoice`'s changes already carried their options. Option ids, labels and order are unchanged.
+- The view words each decision from `offered` (`AskedWords`, whose size check went), and `Stalls`, `Choices`, `WaysIn`
+  and `Creations` read wares, ways in and picks from it, not from `drop`, `zip`, `first` and `last`.
+- `ActiveEffect.Source.origin` (`Tactic`, `Mastery`, `Entry`, `Unnamed`) reads the source's name in the plugin, which
+  writes it; `Names.sourceOf` names the origin. The saved name is the same string.
+- `Sheet.originOwners`: who asks each origin choice (the species, or the feat), kept where `completed` makes the
+  choice's key; `PickGroups` names the group by it, not by the key's prefix. It is worked out again when a save is
+  loaded (`sheetOf`), so nothing new is saved. `PickGroups` folds the story-only spells by the pick
+  (`Pick.LearnedSpell` of a `StorySpell`), not by the " (story only)" its card's label ends with. Origin groups never
+  folded (no origin pick's card is marked) and are no longer passed through the fold.
+- The plugin's own positional reads, the same pattern: the policy rerolls a miss with `MissedAttack.REROLL` and keeps
+  its place with `InitiativeSwap.KEEP` (both were the first option), gives the first command offered from `offered`,
+  `levelPolicy` finds its pick's option in `offered` (it indexed the options by the pick's place), and `gearPolicy`
+  is done with `done` (it took the last option).
+- Deliberate difference: the `aura:` and `burst:` source names and the `:lethargy` suffix are no longer read. Nothing
+  in the Kotlin game writes them, and no golden save, fixture or every-kind sample holds them (grep); the test that
+  named a monster's aura by its trait went. A source of that form would now be "an effect".
+- Owed: `OwnLines` still words a resource pool by its name with "-", "_" and ":" turned to spaces ("uses second wind").
+  Naming the feature that counts in the pool would read "uses Second Wind", a change of wording, so it is left.
+- Saves: the new members are derived, records and `equals` are unchanged, and the golden saves and every-kind samples
+  load and write the same bytes.
+- Tests: `OfferedOptionsTest` (each resume's `what` under its option, in order), `OfferedPolicyTest` (reroll, keep the
+  place, the first command), `EffectSourceOriginTest`, `OriginOwnersTest`; in the view, `OfferedDrawnTest` (a stall's
+  sales and leaving, the ways in's cards and doors, a level's cards), `StoryPicksFoldedTest`, `OriginPickGroupsTest` and
+  `EffectSourceTagsTest`. The four view classes also pass against the view as it was before this change, so the words
+  and groups are unchanged. Mutation (`<scratchpad>/n8mut/mutate.py`, `muts.json`): 52 and two controls (both
+  survived). The plugin's 26 are run against the four plugin classes with `GearPolicyTest`, `LevelPolicyTest` and
+  `PickTargetsTest`, which kill the three on `gearPolicy`, `levelPolicy` and `PickTargets.answered`. The view's 26 are
+  run against dnd-view's tests. 51 are killed. The survivor swaps the two halves of an unfolded group, one of which is
+  always empty there, so it plays the same. SmartPlayParityTest (119/118/117) and DndBlackBoxPartsTest are unchanged;
+  the full check passes (Android's compile left out, this Mac has no SDK).
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

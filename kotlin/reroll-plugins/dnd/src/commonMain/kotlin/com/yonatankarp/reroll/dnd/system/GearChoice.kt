@@ -12,7 +12,7 @@ class GearChoice(val step: DndFrame.ChoosingGear, changes: List<Change>) : DndRe
     val options: List<Option> get() = changes.map { it.option } + done
 
     /** Being done: carrying on after a find, done with the gear at rest. */
-    private val done: Option
+    val done: Option
         get() = when (step) {
             is DndFrame.GearStep -> CARRY_ON
             is DndFrame.GearAtRest -> DONE
