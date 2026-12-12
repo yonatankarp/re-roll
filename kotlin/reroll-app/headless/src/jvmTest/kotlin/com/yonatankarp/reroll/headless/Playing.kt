@@ -43,12 +43,12 @@ internal fun Case.playedWatched(): List<Pair<Played, Session?>> {
     val content = adventuresOf(listed.pack)
     val store = FileSaveStore(Files.createTempDirectory("saves"))
     val watch = SessionWatch()
+    val autosave = AutosaveService(store)
     val box = BlackBox(
-        { WatchedStart(StartRunService(content, OneSeed(it.toString())), watch) },
-        WatchedAnswers(AnswerDecisionService, watch),
+        { WatchedStart(StartRunService(content, OneSeed(it.toString()), autosave), watch) },
+        WatchedAnswers(AnswerDecisionService(autosave), watch),
         SaveRunService(store),
         WatchedLoads(LoadRunService(content, store), watch),
-        AutosaveService(store),
         ListSavesService(content, store),
         DeleteSaveService(store),
     )

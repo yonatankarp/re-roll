@@ -14,6 +14,7 @@ classDiagram
         <<sealed interface>>
     }
     class `Answered.Next` {
+        +autosaved: Saved?
         +session: Session
     }
     class `Answered.Refused` {
@@ -59,6 +60,9 @@ classDiagram
     class `Loaded.Refused` {
         +findings: List#lt;Loaded.Finding#gt;
     }
+    class `PlaysTheRun` {
+        <<interface>>
+    }
     class `ReplayRun` {
         <<interface>>
         +invoke(session: Session)* Replayed
@@ -67,6 +71,7 @@ classDiagram
         <<sealed interface>>
     }
     class `Replayed.Again` {
+        +same: Boolean
         +session: Session
     }
     class `Replayed.Refused` {
@@ -105,6 +110,19 @@ classDiagram
         <<data>>
         +at: String
         +kind: String
+        +said: String
+    }
+    class `Saved` {
+        <<sealed interface>>
+    }
+    class `Saved.Kept` {
+        <<data object>>
+    }
+    class `Saved.NameTooLong` {
+        <<data object>>
+    }
+    class `Saved.NotKept` {
+        <<data>>
         +said: String
     }
     class `SavedText` {
@@ -168,6 +186,7 @@ classDiagram
     }
     class `Undone.Back` {
         <<data>>
+        +autosaved: Saved?
         +session: Session
     }
     class `Undone.Reason` {
@@ -196,14 +215,19 @@ classDiagram
     `SaveFlaw` <|.. `SaveFlaw.NewerFormat`
     `SaveFlaw` <|.. `SaveFlaw.UnknownFormat`
     `SaveFlaw` <|.. `SaveFlaw.UnknownKind`
+    `Saved` <|.. `Saved.Kept`
+    `Saved` <|.. `Saved.NameTooLong`
+    `Saved` <|.. `Saved.NotKept`
     `Undone` <|.. `Undone.Back`
     `Undone` <|.. `Undone.Refused`
+    `Answered.Next` --> `Saved` : autosaved
     `Answered.Next` --> `Session` : session
     `Loaded.Finding.Unreadable` --> `SaveFlaw` : flaw
     `Loaded.Playing` --> `Loaded.Changed` : changed
     `Loaded.Playing` --> `Session` : session
     `Loaded.Refused` --> `Loaded.Finding` : findings
     `Replayed.Again` --> `Session` : session
+    `Undone.Back` --> `Saved` : autosaved
     `Undone.Back` --> `Session` : session
     `Undone.Refused` --> `Undone.Reason` : reason
 ```

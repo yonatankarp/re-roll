@@ -20,9 +20,11 @@ import java.nio.file.Path
  */
 fun blackBox(content: ContentSource, saves: Path): BlackBox {
     val store = FileSaveStore(saves)
+    // One autosave for every start and answer, so its pruning and its one write at a time cover them all.
+    val autosave = AutosaveService(store)
     return BlackBox(
-        { StartRunService(content, CaseSeed(it)) }, AnswerDecisionService, SaveRunService(store), LoadRunService(content, store),
-        AutosaveService(store), ListSavesService(content, store), DeleteSaveService(store),
+        { StartRunService(content, CaseSeed(it), autosave) }, AnswerDecisionService(autosave), SaveRunService(store),
+        LoadRunService(content, store), ListSavesService(content, store), DeleteSaveService(store),
     )
 }
 

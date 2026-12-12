@@ -1,4 +1,4 @@
-package com.yonatankarp.reroll.application.port.input.save
+package com.yonatankarp.reroll.application.port.input.play
 
 /** What came of saving a run under a name. */
 sealed interface Saved {

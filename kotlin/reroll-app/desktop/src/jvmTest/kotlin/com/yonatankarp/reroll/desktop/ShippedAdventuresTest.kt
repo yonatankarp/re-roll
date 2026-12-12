@@ -96,13 +96,13 @@ class ShippedAdventuresTest {
 
     /** The run of [adventure] at [difficulty] from seed bot-0, each of [answers] given in turn: the session at each step, the start's first. */
     private fun played(adventure: PluginId, difficulty: String, vararg answers: String): List<Session> {
-        val started = StartRunService(adventures, OneSeed(SEED))(adventure, mapOf(DIFFICULTY to Option.Id(difficulty)))
+        val started = StartRunService(adventures, OneSeed(SEED), autosave = null)(adventure, mapOf(DIFFICULTY to Option.Id(difficulty)))
         val start = when (started) {
             is Started.Playing -> started.session
             is Started.Refused -> error("The adventure is refused: ${started.issues}")
         }
         return answers.runningFold(start) { session, answer ->
-            when (val answered = AnswerDecisionService(session, Option.Id(answer))) {
+            when (val answered = AnswerDecisionService(autosave = null)(session, Option.Id(answer))) {
                 is Answered.Next -> answered.session
                 is Answered.Refused -> error("The answer $answer is refused: ${answered.reason.said}")
             }

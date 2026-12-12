@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.application.port.input.content.SettingsFor
 import com.yonatankarp.reroll.application.port.input.content.StartRun
 import com.yonatankarp.reroll.application.port.input.picture.ReadPicture
 import com.yonatankarp.reroll.application.port.input.play.AnswerDecision
+import com.yonatankarp.reroll.application.port.input.save.Autosave
 import com.yonatankarp.reroll.application.port.input.sound.ReadSound
 import com.yonatankarp.reroll.application.usecase.ReadPictureService
 import com.yonatankarp.reroll.application.usecase.SettingsForService
@@ -52,9 +53,10 @@ fun theGallery(gallery: Gallery = Gallery()): ReadPicture = ReadPictureService(g
 fun thePictures(gallery: Gallery = Gallery()): PictureCache = PictureCache(theGallery(gallery))
 
 /**
- * The use cases of the tests' runs: started through [starts], all on the old road, answered through [answers], kept,
- * saved, loaded and listed in [chest], started again through [restarts], their pictures read through [pictures],
- * their recordings through [sounds], and their last answer taken back by the session itself.
+ * The use cases of the tests' runs: started through [starts], all on the old road, answered through [answers], saved,
+ * loaded and listed in [chest], started again through [restarts], their pictures read through [pictures], their
+ * recordings through [sounds], and their last answer taken back by the session itself, each answer and each taking
+ * back kept by [autosave], the chest unless given.
  */
 fun theRuns(
     starts: StartRun = WatchedStarts(),
@@ -63,7 +65,8 @@ fun theRuns(
     restarts: RestartRun = WatchedRestarts(),
     pictures: ReadPicture = theGallery(),
     sounds: ReadSound = Recordings(),
-) = RunCases(starts, chest, answers, chest, chest, restarts, pictures, sounds, UndoAnswerService)
+    autosave: Autosave = chest,
+) = RunCases(starts, chest, AutosavedIn(answers, autosave), chest, restarts, pictures, sounds, UndoAnswerService(autosave))
 
 /**
  * The game in its screens, over [listing], with [settings] for each adventure, the tests' gallery of covers, and its

@@ -3,17 +3,16 @@ package com.yonatankarp.reroll.bot
 import com.yonatankarp.reroll.bot.fixtures.AnswersRefused
 import com.yonatankarp.reroll.bot.fixtures.BEFORE_ANY_SCENE
 import com.yonatankarp.reroll.bot.fixtures.Place
+import com.yonatankarp.reroll.bot.fixtures.ReplaysDiverged
 import com.yonatankarp.reroll.bot.fixtures.Trail
 import com.yonatankarp.reroll.bot.fixtures.OpensNothing
 import com.yonatankarp.reroll.bot.fixtures.Ran
-import com.yonatankarp.reroll.bot.fixtures.ReplaysElsewhere
 import com.yonatankarp.reroll.bot.fixtures.ReplaysRefused
 import com.yonatankarp.reroll.bot.fixtures.aCrossroadsTo
 import com.yonatankarp.reroll.bot.fixtures.aDeadEnd
 import com.yonatankarp.reroll.bot.fixtures.aLoop
 import com.yonatankarp.reroll.bot.fixtures.deadEndFailure
 import com.yonatankarp.reroll.bot.fixtures.ranWith
-import com.yonatankarp.reroll.bot.fixtures.walkedFrom
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.run.turn.Step
@@ -113,7 +112,7 @@ class CommandLineReportTest {
 
         // When
         val actual = listOf(
-            ranWith("1", trails = trails, replays = ReplaysElsewhere(aLoop().walkedFrom("elsewhere"))),
+            ranWith("1", trails = trails, replays = ReplaysDiverged),
             ranWith("1", trails = trails, replays = ReplaysRefused(Step.Refused.NothingWaiting)),
         ).map { it.err }
 
