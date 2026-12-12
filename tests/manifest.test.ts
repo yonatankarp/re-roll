@@ -105,6 +105,26 @@ describe("book manifest", () => {
     expect(statuses().boots).toBe("missing item");
   });
 
+  it("counts another book's entity where the rule names that book, and takes a whole id", () => {
+    const [named, whole] = classifyItems(
+      "hb",
+      "new",
+      [
+        item("boots", "row", ["Gear"], "Mud Boots", { table: "Gear" }),
+        item("boots-2", "row", ["Gear"], "Mud Boots", { table: "Kit" }),
+      ],
+      ManifestRulesSchema.parse({
+        rules: [
+          { table: "^Gear$", is: "item", from: ["ob"] },
+          { table: "^Kit$", is: "item", id: "ob:item/{name}" },
+        ],
+      }),
+      index,
+    );
+    expect(named?.entity).toBe("ob:item/mud-boots");
+    expect(whole?.entity).toBe("ob:item/mud-boots");
+  });
+
   it("follows an explicit link before any rule", () => {
     const [verdict] = classifyItems(
       "hb",

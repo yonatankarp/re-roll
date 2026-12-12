@@ -48,7 +48,9 @@ export const ManifestRuleSchema = z
     match: z.array(z.string()).optional(), // kinds to look in, when not only `is`
     // The entity's exact id after its kind, such as "{path1}-{name}": {name} is the item's name without a level
     // label or trailing group, {table} a row's table, {pathN} the Nth heading above it, all as id slugs.
-    id: z.string().optional(),
+    id: z.string().optional(), // with a ":", the whole id, as "mm:monster/{name}"
+    // Other books or plugins whose entities count for this book's items, as an adventure's monsters from a bestiary.
+    from: z.array(z.string()).optional(),
     reason: z.string().optional(), // why a not-played item isn't played
   })
   .refine((rule) => rule.is !== NOT_PLAYED || rule.reason !== undefined, {
@@ -136,7 +138,9 @@ export function classifyItems(
       return { item, status: rule.is, kind: rule.is };
     if (rule.id !== undefined) {
       const exact = templateIds(rule.id, item)
-        .map((id) => index.byId.get(`${book}:${rule.is}/${id}`))
+        .map((id) =>
+          index.byId.get(id.includes(":") ? id : `${book}:${rule.is}/${id}`),
+        )
         .find((entity) => entity !== undefined);
       return exact ? linked(exact) : { item, status: "missing", kind: rule.is };
     }
@@ -147,8 +151,13 @@ export function classifyItems(
       asked: true,
       adventure: null,
     });
-    // Only the book's own entity counts: another book's says nothing about this one's import.
-    return hit && bookOf(hit) === book
+    // Only the book's own entity counts, or one of the books the rule names: another's says nothing of this import.
+    const counts = (entity: Entity) =>
+      bookOf(entity) === book ||
+      (rule.from ?? []).some(
+        (other) => other === bookOf(entity) || other === entity.plugin,
+      );
+    return hit && counts(hit)
       ? linked(hit)
       : { item, status: "missing", kind: rule.is };
   });
