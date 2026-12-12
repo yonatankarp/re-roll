@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.application.fixtures
 
 import com.yonatankarp.reroll.application.port.input.shown.Card
+import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Shop
 import com.yonatankarp.reroll.application.port.output.SystemView
@@ -15,7 +16,8 @@ import com.yonatankarp.reroll.run.turn.Pending
 /**
  * A view of d6 that words, gathers and shows the party as the chronicle does, and draws its decisions too: above the
  * cost of winning through, the goblin's purse with the luck there is; the cost itself as a step of making the hero;
- * and every story choice as a pedlar's stall, its purse the luck there is, each choice a ware.
+ * every story choice as a pedlar's stall, its purse the luck there is, each choice a ware; and the hero standing alone
+ * on a duelling ground, the luck there is beside their name, whatever is waited on.
  */
 internal object Showcase : SystemView<D6State, D6Frame, ChooseCost, LuckChanged> by Chronicle {
     override fun card(pending: Pending<D6Frame, ChooseCost>, state: D6State): Card? = when (pending) {
@@ -32,6 +34,8 @@ internal object Showcase : SystemView<D6State, D6Frame, ChooseCost, LuckChanged>
         is Pending.OfStory -> null
         is Pending.OfSystem -> theCostAsAStep(pending.decision.options)
     }
+
+    override fun combat(state: D6State): Combat = theDuel(state.luckOfTheHero())
 
     private fun D6State.luckOfTheHero(): Long = luck[ActorId.PLAYER] ?: 0L
 }
@@ -61,4 +65,11 @@ internal fun theCostAsAStep(costs: List<Option>) = Creation(
     hero = null,
     review = emptyList(),
     next = null,
+)
+
+/** The hero alone on a duelling ground two squares wide, the [luck] there is beside their name. */
+internal fun theDuel(luck: Long) = Combat(
+    "Round 1",
+    listOf(Combat.Fighter(ActorId.PLAYER, "The hero", Combat.Side.Ally, acting = true, listOf("$luck luck"), Combat.Square(0, 0), null)),
+    Combat.Board(2, 1, null, emptySet(), emptyList(), emptySet()),
 )

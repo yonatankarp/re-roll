@@ -30,6 +30,72 @@ classDiagram
         +label: String
         +option: Option.Id
     }
+    class `Combat` {
+        <<data>>
+        +board: Combat.Board?
+        +fighters: List#lt;Combat.Fighter#gt;
+        +invoke(title: String, fighters: List#lt;Combat.Fighter#gt;, board: Combat.Board?)$ Combat
+        +title: String
+    }
+    class `Combat.Board` {
+        <<data>>
+        +columns: Int
+        +ground: List#lt;Combat.Board.Ground#gt;
+        +holds(square: Combat.Square) Boolean
+        +invoke(columns: Int, rows: Int, map: Combat.Board.BattleMap?, walls: Set#lt;Combat.Square#gt;, ground: List#lt;Combat.Board.Ground#gt;, risky: Set#lt;Combat.Square#gt;)$ Combat.Board
+        +map: Combat.Board.BattleMap?
+        +risky: Set#lt;Combat.Square#gt;
+        +rows: Int
+        +walls: Set#lt;Combat.Square#gt;
+    }
+    class `Combat.Board.BattleMap` {
+        <<data>>
+        +crop: Combat.Board.BattleMap.Crop
+        +picture: PicturePath
+    }
+    class `Combat.Board.BattleMap.Crop` {
+        <<data>>
+        +height: Int
+        +width: Int
+        +x: Int
+        +y: Int
+    }
+    class `Combat.Board.Ground` {
+        <<data>>
+        +kind: Combat.Board.Ground.Kind
+        +square: Combat.Square
+    }
+    class `Combat.Board.Ground.Kind` {
+        <<enum>>
+        Difficult
+        HalfCover
+        ThreeQuartersCover
+        Water
+        Dim
+        Dark
+        Lit
+    }
+    class `Combat.Fighter` {
+        <<data>>
+        +acting: Boolean
+        +details: List#lt;String#gt;
+        +id: ActorId
+        +invoke(id: ActorId, name: String, side: Combat.Side, acting: Boolean, details: List#lt;String#gt;, square: Combat.Square?, picture: PicturePath?)$ Combat.Fighter
+        +name: String
+        +picture: PicturePath?
+        +side: Combat.Side
+        +square: Combat.Square?
+    }
+    class `Combat.Side` {
+        <<enum>>
+        Ally
+        Enemy
+    }
+    class `Combat.Square` {
+        <<data>>
+        +x: Int
+        +y: Int
+    }
     class `Creation` {
         <<data>>
         +choices: List#lt;Creation.Choice#gt;
@@ -236,6 +302,16 @@ classDiagram
     }
     `Card` *-- `Card.Icon` : icon
     `ChoiceGroup` *-- `ChoiceGroup.Choice` : choices
+    `Combat.Board.BattleMap` *-- `Combat.Board.BattleMap.Crop` : crop
+    `Combat.Board.Ground` *-- `Combat.Board.Ground.Kind` : kind
+    `Combat.Board.Ground` --> `Combat.Square` : square
+    `Combat.Board` *-- `Combat.Board.BattleMap` : map
+    `Combat.Board` *-- `Combat.Board.Ground` : ground
+    `Combat.Board` --> `Combat.Square` : risky, walls
+    `Combat.Fighter` --> `Combat.Side` : side
+    `Combat.Fighter` --> `Combat.Square` : square
+    `Combat` *-- `Combat.Board` : board
+    `Combat` *-- `Combat.Fighter` : fighters
     `Creation.Door` --> `Creation.Choice` : choices
     `Creation.Door` --> `Creation.Question` : question
     `Creation.Group` *-- `Creation.Group.Layout` : layout

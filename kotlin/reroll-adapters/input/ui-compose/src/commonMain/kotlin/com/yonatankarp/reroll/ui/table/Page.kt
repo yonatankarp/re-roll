@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.ui.table
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.application.port.input.shown.Line
@@ -23,7 +24,8 @@ import com.yonatankarp.reroll.ui.creation.makesAHero
  * number key picks one unseen; any other is read as the choices it lists. A moment of the rule system's is drawn above
  * the choices ([card]), and a merchant's stall ([shop]) or a level's choice ([levelUp]) in their place, each answer
  * there one of the choices. The [rests] the scene offers apart from its choices are taken at the bar's Rest, and
- * whether the last answer can be taken back ([undoable]) is said by its Undo.
+ * whether the last answer can be taken back ([undoable]) is said by its Undo. A fight going on ([combat]) is drawn in
+ * place of the painting.
  */
 data class Page(
     val lines: List<Line>,
@@ -40,6 +42,7 @@ data class Page(
     val shop: Shop? = null,
     val rests: List<ChoiceGroup.Choice> = emptyList(),
     val undoable: Boolean = false,
+    val combat: Combat? = null,
 ) {
     /** The level's choice drawn in place of the choices, if the step of [creation] makes no hero. */
     val levelUp: Creation? get() = creation?.takeUnless { it.makesAHero }
@@ -91,6 +94,7 @@ data class Page(
                 session.shop,
                 session.rests,
                 session.undoable,
+                session.combat,
             )
         }
 

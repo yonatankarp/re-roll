@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.application.port.input.play
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.application.port.input.shown.Line
@@ -118,6 +119,12 @@ interface Session {
      * played again, lists them all again.
      */
     val rolls: List<List<Roll>>
+
+    /**
+     * The fight going on, as the rule system shows it: the turn order and the board it is fought on; none outside a
+     * fight, once the story has ended, or for a system that shows none.
+     */
+    val combat: Combat? get() = null
 
     /** Whether the player's hero is dead, for the title of a defeat. */
     val playerDied: Boolean
