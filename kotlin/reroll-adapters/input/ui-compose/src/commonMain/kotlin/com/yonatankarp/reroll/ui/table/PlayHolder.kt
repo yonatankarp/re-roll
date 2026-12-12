@@ -72,9 +72,14 @@ class PlayHolder(
 ) : ViewModel(scope), PlayIntents {
     private val shown = MutableStateFlow(PlayScreen(adventure))
     private var session: Session? = null
-    private var working = false
-    private var answering = false
-    private var waiting: (suspend () -> Unit)? = null
+    private var doing: Work = Work.Idle
+
+    /** Whether the game works on anything, so a press is not taken. */
+    private val working: Boolean
+        get() = when (doing) {
+            Work.Idle -> false
+            Work.Other, Work.Answer, is Work.AnswerThen -> true
+        }
     private var painted: PicturePath? = null
 
     val screen: StateFlow<PlayScreen> = shown.asStateFlow()
@@ -296,22 +301,14 @@ class PlayHolder(
 
     // The run is kept under its autosave as each answer is shown, in the same work, so the player's next press waits
     // for it and leaving after an answer never loses it.
-    private fun answer(option: Option.Id) {
-        if (working) return
-        answering = true
-        work {
-            try {
-                val now = session ?: return@work
-                when (val answered = withContext(worker) { cases.answerDecision(now, option) }) {
-                    is Answered.Next -> {
-                        val why = withContext(worker) { cases.autosave(answered.session) }.why
-                        show(answered.session, kept = why == null, note = why?.let(PlayScreen.Note::AutosaveFailed))
-                    }
-                    is Answered.Refused -> shown.update { it.copy(refusal = answered.reason.said) }
-                }
-            } finally {
-                answering = false
+    private fun answer(option: Option.Id) = work(Work.Answer) {
+        val now = session ?: return@work
+        when (val answered = withContext(worker) { cases.answerDecision(now, option) }) {
+            is Answered.Next -> {
+                val why = withContext(worker) { cases.autosave(answered.session) }.why
+                show(answered.session, kept = why == null, note = why?.let(PlayScreen.Note::AutosaveFailed))
             }
+            is Answered.Refused -> shown.update { it.copy(refusal = answered.reason.said) }
         }
     }
 
@@ -342,18 +339,24 @@ class PlayHolder(
         }
     }
 
-    // Only an answer is waited for: a press while anything else is worked on, such as a second Save while the first
-    // is written, is not taken, so it is done once.
+    // Only an answer is waited for, a later press taking the place of an earlier one: a press while anything else is
+    // worked on, such as a second Save while the first is written, is not taken, so it is done once.
     private fun afterAnswer(job: suspend () -> Unit) {
-        if (answering) waiting = job else work(job)
+        when (doing) {
+            Work.Idle -> work(job = job)
+            Work.Other -> Unit
+            Work.Answer, is Work.AnswerThen -> doing = Work.AnswerThen(job)
+        }
     }
 
     // Work that runs long enough to be seen waiting shows the screen busy; what a use case throws past what it tells is
     // told, never left to end the game: a run not yet shown as refused to open, a press on a page as failed, to try
-    // again. A cancel still cancels.
-    private fun work(job: suspend () -> Unit) {
-        if (working) return
-        working = true
+    // again. A cancel still cancels. What waited for an answer is begun once the answer is done, however it ended.
+    private fun work(kind: Work = Work.Other, job: suspend () -> Unit) {
+        when (doing) {
+            Work.Idle -> doing = kind
+            Work.Other, Work.Answer, is Work.AnswerThen -> return
+        }
         viewModelScope.launch {
             val slow = launch {
                 delay(BUSY_AFTER)
@@ -368,11 +371,12 @@ class PlayHolder(
             } finally {
                 slow.cancel()
                 shown.update { it.copy(busy = false) }
-                working = false
-                waiting?.let { next ->
-                    waiting = null
-                    work(next)
+                val next = when (val done = doing) {
+                    Work.Idle, Work.Other, Work.Answer -> null
+                    is Work.AnswerThen -> done.next
                 }
+                doing = Work.Idle
+                next?.let { work(job = it) }
             }
         }
     }
@@ -393,6 +397,21 @@ class PlayHolder(
     /** This screen once the journal's leads, if shown, are put away: every clue found so far has been seen. */
     private fun PlayScreen.leavingLeads(): PlayScreen =
         if (open == PlayScreen.Open.Journal && tab == PlayScreen.JournalTab.Leads) copy(leadsSeen = session?.inputs?.size ?: leadsSeen) else this
+
+    /** What the game works on, so a press while it does is dropped, or, while it answers, waits for the answer. */
+    private sealed interface Work {
+        /** Nothing: a press is taken. */
+        data object Idle : Work
+
+        /** Something but an answer: a start, Try again, an undo, a save, a start again, or a job that waited for an answer. */
+        data object Other : Work
+
+        /** An answer, with nothing waiting for it. */
+        data object Answer : Work
+
+        /** An answer, with [next] to be begun once it is done. */
+        class AnswerThen(val next: suspend () -> Unit) : Work
+    }
 
     /** The plugins changed since the save was kept, told as a note, or none when none has. */
     private val Restored.Playing.changedNote: PlayScreen.Note?

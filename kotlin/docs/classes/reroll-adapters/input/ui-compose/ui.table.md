@@ -77,6 +77,18 @@ classDiagram
         +toggleParty() Unit
         +undo() Unit
     }
+    class `PlayHolder.Work.Answer` {
+        <<data object>>
+    }
+    class `PlayHolder.Work.AnswerThen` {
+        +next: Function1#lt;Unit#gt;
+    }
+    class `PlayHolder.Work.Idle` {
+        <<data object>>
+    }
+    class `PlayHolder.Work.Other` {
+        <<data object>>
+    }
     class `PlayIntents` {
         <<interface>>
         +choose(choice: ChoiceGroup.Choice)* Unit
@@ -206,6 +218,10 @@ classDiagram
     `CreationIntents` <|.. `PlayIntents`
     `Opening` <|.. `Opening.Load`
     `Opening` <|.. `Opening.New`
+    `PlayHolder.Work` <|.. `PlayHolder.Work.AnswerThen`
+    `PlayHolder.Work` <|.. `PlayHolder.Work.Answer`
+    `PlayHolder.Work` <|.. `PlayHolder.Work.Idle`
+    `PlayHolder.Work` <|.. `PlayHolder.Work.Other`
     `PlayIntents` <|.. `PlayHolder`
     `PlayScreen.Note` <|.. `PlayScreen.Note.AutosaveFailed`
     `PlayScreen.Note` <|.. `PlayScreen.Note.Changed`
