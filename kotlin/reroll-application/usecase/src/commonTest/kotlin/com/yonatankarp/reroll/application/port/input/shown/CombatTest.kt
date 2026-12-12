@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.application.port.input.shown
 
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Option
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -161,6 +162,60 @@ class CombatTest {
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> { Combat.Board.BattleMap.Crop(0, 0, 0, 1100) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a square that answers cannot be walked to over a square past the boards last row`() {
+        // Given
+        val expected = "Squares off a board of 16 by 11: [Square(x=5, y=11)]"
+        val throughTheEdge = Combat.Board.Spot(Combat.Square(5, 10), listOf(Option.Id("move"), Option.Id("5,10")), "30 ft", "30 ft", listOf(Combat.Square(5, 11), Combat.Square(5, 10)))
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { Combat.Board(16, 11, null, emptySet(), emptyList(), emptySet(), listOf(throughTheEdge)) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a square that answers nothing is refused`() {
+        // Given
+        val expected = "A square answers something, not nothing at Square(x=4, y=0)"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { Combat.Board.Spot(Combat.Square(4, 0), emptyList(), "20 ft", "20 ft", emptyList()) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fighter whose melee reaches no square has no reach rather than none`() {
+        // Given
+        val expected = "A reach is at least a square, not 0"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> {
+            Combat.Fighter(ActorId("rearguard:chief-1"), "Goblin Chief", Combat.Side.Enemy, acting = false, listOf("Unhurt"), Combat.Square(10, 7), null, reach = 0)
+        }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a square that answers keeps its route as it was whatever becomes of the list given`() {
+        // Given
+        val route = mutableListOf(Combat.Square(4, 3))
+        val spot = Combat.Board.Spot(Combat.Square(4, 3), listOf(Option.Id("move"), Option.Id("4,3")), "5 ft", "5 ft", route)
+        val expected = listOf(Combat.Square(4, 3))
+
+        // When
+        route += Combat.Square(4, 2)
+        val actual = spot.route
 
         // Then
         assertEquals(expected, actual)

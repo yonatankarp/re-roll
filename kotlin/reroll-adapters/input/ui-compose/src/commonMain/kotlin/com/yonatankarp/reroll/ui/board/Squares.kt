@@ -66,7 +66,7 @@ internal fun DrawScope.drawBoard(board: Combat.Board, map: Pair<Combat.Board.Bat
 }
 
 /** Where [square]'s top left corner is drawn. */
-private fun Framing.View.corner(square: Combat.Square) = Offset(offset.x + square.x * side, offset.y + square.y * side)
+internal fun Framing.View.corner(square: Combat.Square) = Offset(offset.x + square.x * side, offset.y + square.y * side)
 
 /** One square, as drawn. */
 private val Framing.View.square: Size get() = Size(side, side)

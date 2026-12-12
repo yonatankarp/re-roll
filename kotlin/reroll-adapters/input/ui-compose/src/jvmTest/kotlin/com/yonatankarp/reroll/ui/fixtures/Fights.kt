@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.run.start.Seed
 
 /** The goblin ambush's battle map of the road, its pines, rocks and brambles. */
@@ -44,5 +45,30 @@ fun theFightWithAWarband(more: Int = 8): Combat {
     }
     return Combat(fight.title, fight.fighters + warband, fight.board)
 }
+
+/**
+ * A walk in the fight on the road where Move asks where to, as recorded, and walking to [square] from there goes back
+ * to the turn, or is refused in [refused]'s words where given.
+ */
+fun aWalkToASquare(square: String, refused: String? = null): Walk {
+    val turn = Stop(THE_FIGHT_READS, listOf(Line(Line.Kind.Scene, THE_FIGHT_READS)), RecordedView.of("combat-first-turn").choices, ways = mapOf(MOVE to WHERE_TO))
+    val there = Option.Id(square)
+    val asked = Stop(
+        WHERE_TO_READS, listOf(Line(Line.Kind.Scene, WHERE_TO_READS)), RecordedView.of("combat-moving").choices,
+        ways = if (refused == null) mapOf(there to FIGHTING) else emptyMap(), refusals = refused?.let { mapOf(there to it) }.orEmpty(),
+    )
+    return Walk(mapOf(FIGHTING to turn, WHERE_TO to asked), Seed("1"), FIGHTING, RecordedView.of("sheet-in-a-fight").party, combat = RecordedView.of("combat-first-turn").combat)
+}
+
+/** The square by the pines on the road, as the wizard's first turn offers walking there. */
+fun theSquareByThePines(): Combat.Board.Spot = requireNotNull(RecordedView.of("combat-first-turn").combat.board).spots.first { it.square == Combat.Square(4, 0) }
+
+/** What the scene says while Move asks where to. */
+const val WHERE_TO_READS = "Where to?"
+
+/** The turn's option that asks where to walk. */
+val MOVE = Option.Id("move")
+
+private const val WHERE_TO = "where to"
 
 private const val FIGHTING = "fighting"

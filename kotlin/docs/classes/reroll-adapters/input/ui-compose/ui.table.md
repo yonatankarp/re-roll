@@ -77,6 +77,7 @@ classDiagram
         +toggleMore() Unit
         +toggleParty() Unit
         +undo() Unit
+        +walk(spot: Combat.Board.Spot) Unit
     }
     class `PlayHolder.Work.Answer` {
         <<data object>>
@@ -101,6 +102,7 @@ classDiagram
         +showWares(tab: ShopTab)* Unit
         +startAgain()* Unit
         +takeRest(rest: ChoiceGroup.Choice)* Unit
+        +walk(spot: Combat.Board.Spot)* Unit
     }
     class `PlayScreen` {
         <<data>>

@@ -40,6 +40,13 @@ data class Framing(val frame: Size, val columns: Int, val rows: Int, val least: 
     /** [view] zoomed out one notch, about the middle of the frame. */
     fun zoomedOut(view: View): View = zoomedTo(view, view.side / Battle.ZOOM_STEP, frame.center)
 
+    /** The square drawn under [point] in the frame as [view] places the board, none off the board. */
+    fun squareAt(view: View, point: Offset): Combat.Square? {
+        val x = kotlin.math.floor((point.x - view.offset.x) / view.side).toInt()
+        val y = kotlin.math.floor((point.y - view.offset.y) / view.side).toInt()
+        return if (x in 0..<columns && y in 0..<rows) Combat.Square(x, y) else null
+    }
+
     /** [view] moved [by] so much, as a finger drags the map. */
     fun panned(view: View, by: Offset): View = placed(view.side, view.offset + by)
 
