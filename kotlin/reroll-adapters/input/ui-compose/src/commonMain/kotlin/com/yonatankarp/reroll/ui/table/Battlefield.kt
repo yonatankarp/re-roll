@@ -1,0 +1,123 @@
+package com.yonatankarp.reroll.ui.table
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import com.yonatankarp.reroll.application.port.input.shown.Combat
+import com.yonatankarp.reroll.ui.frame.WidthClass
+import com.yonatankarp.reroll.ui.look.Battle
+import com.yonatankarp.reroll.ui.look.BookButton
+import com.yonatankarp.reroll.ui.look.ButtonLook
+import com.yonatankarp.reroll.ui.look.Palette
+import com.yonatankarp.reroll.ui.look.Pinned
+import com.yonatankarp.reroll.ui.look.Sizes
+import com.yonatankarp.reroll.ui.look.focusRing
+import com.yonatankarp.reroll.ui.look.paper
+
+/**
+ * The game screen while a fight goes on, as the mocks lay it out. On a desktop the [board] wide on the table and the
+ * [actions] in a panel of page beside it. On a tablet or a phone the board above, and the actions in a sheet at the foot,
+ * pulled up by its handle (a tap or a drag) to show more of them and let down again; a square tapped once on the board
+ * ([tapped]) is offered there with Confirm, which takes it ([onConfirm]).
+ */
+@Composable
+internal fun Battlefield(
+    width: WidthClass,
+    tapped: Combat.Board.Spot?,
+    onConfirm: (Combat.Board.Spot) -> Unit,
+    board: @Composable (Modifier) -> Unit,
+    actions: @Composable ColumnScope.() -> Unit,
+) {
+    when (width) {
+        WidthClass.Desktop -> Row(Modifier.fillMaxSize().background(Palette.table)) {
+            board(Modifier.weight(1f).fillMaxHeight().padding(Sizes.margin))
+            Column(
+                Modifier.width(Battle.panel).fillMaxHeight().shadow(Sizes.lift).paper().padding(Sizes.margin),
+                verticalArrangement = Arrangement.spacedBy(Sizes.margin),
+                content = actions,
+            )
+        }
+        WidthClass.Tablet, WidthClass.Phone -> BoxWithConstraints(Modifier.fillMaxSize()) {
+            var raised by remember { mutableStateOf(false) }
+            val room = maxHeight
+            Column(Modifier.fillMaxSize()) {
+                board(Modifier.weight(1f).fillMaxWidth().padding(start = Sizes.margin, top = Sizes.near, end = Sizes.margin))
+                Column(Modifier.fillMaxWidth().height(room * if (raised) Battle.SHEET_RAISED else Battle.SHEET_LOWERED).shadow(Sizes.lift).paper()) {
+                    Handle(raised) { raised = it }
+                    Column(
+                        Modifier.weight(1f).fillMaxWidth().padding(horizontal = Sizes.phoneMargin),
+                        verticalArrangement = Arrangement.spacedBy(Sizes.margin),
+                        content = actions,
+                    )
+                    tapped?.let { spot ->
+                        Pinned { BookButton("$CONFIRM: ${spot.said}", { onConfirm(spot) }, Modifier.weight(1f), look = ButtonLook.Filled) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The sheet's handle, a fingertip tall across its top: a tap, Enter or a drag up pulls the sheet up ([onRaise] with
+ * true), and a tap or a drag down lets it down again; read out as what it would do.
+ */
+@Composable
+private fun Handle(raised: Boolean, onRaise: (Boolean) -> Unit) {
+    val presses = remember { MutableInteractionSource() }
+    val focused by presses.collectIsFocusedAsState()
+    val said = if (raised) LOWER_ACTIONS else RAISE_ACTIONS
+    Box(
+        Modifier.fillMaxWidth().height(Sizes.fingertip)
+            .focusRing(focused, MaterialTheme.shapes.small, Palette.focus)
+            .clickable(presses, null, role = Role.Button) { onRaise(!raised) }
+            .pointerInput(raised) { detectVerticalDragGestures { change, by -> change.consume(); if (by < 0) onRaise(true) else if (by > 0) onRaise(false) } }
+            .clearAndSetSemantics {
+                contentDescription = said
+                role = Role.Button
+                onClick { onRaise(!raised); true }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(Modifier.size(Battle.handle).background(Palette.label, MaterialTheme.shapes.small))
+    }
+}
+
+/** What Confirm, taking the square tapped once, says. */
+internal const val CONFIRM = "Confirm"
+
+/** What the handle of the lowered sheet of actions is read out as. */
+internal const val RAISE_ACTIONS = "Pull up the actions"
+
+/** What the handle of the pulled-up sheet of actions is read out as. */
+internal const val LOWER_ACTIONS = "Let the actions down"

@@ -194,7 +194,7 @@ class RecordedViewTest {
             ),
             Combat.Fighter(
                 ActorId("rearguard:goblin-warrior-1"), "Goblin Warrior", Combat.Side.Enemy, acting = false, listOf("Down", "dead"), Combat.Square(10, 2),
-                PicturePath.of("plugins/adventures/goblin-ambush/assets/goblin-warrior.webp"),
+                PicturePath.of("plugins/adventures/goblin-ambush/assets/goblin-warrior.webp"), whyNot = "Goblin Warrior is out of reach. Move closer first.",
             ),
             Combat.Fighter(
                 ActorId("rearguard:chief-1"), "Goblin Chief", Combat.Side.Enemy, acting = false, listOf("Unhurt"), Combat.Square(10, 7),
@@ -270,6 +270,34 @@ class RecordedViewTest {
 
         // When
         val actual = RecordedView.of("combat-lit").combat.board?.ground.orEmpty().filter { it.kind == Combat.Board.Ground.Kind.Lit }.map { it.square }.toSet()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `once the wizard has cast the light each goblin reads that no attack is left this turn`() {
+        // Given
+        val expected = listOf("You have no attack left this turn.", "You have no attack left this turn.")
+
+        // When
+        val actual = RecordedView.of("combat-lit").combat.fighters.filter { it.side == Combat.Side.Enemy }.map { it.whyNot }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `every option aimed at a fighter is one of the choices drawn so a narrowed list loses none`() {
+        // Given
+        val recordings = listOf("combat-first-turn", "combat-lit", "combat-moving")
+        val expected = emptyList<Option.Id>()
+
+        // When
+        val actual = recordings.flatMap { recorded ->
+            val drawn = RecordedView.of(recorded).choices.flatMap { group -> group.choices.map { it.option } }.toSet()
+            RecordedView.of(recorded).combat.fighters.flatMap { it.aimedAt }.filterNot { it in drawn }
+        }
 
         // Then
         assertEquals(expected, actual)

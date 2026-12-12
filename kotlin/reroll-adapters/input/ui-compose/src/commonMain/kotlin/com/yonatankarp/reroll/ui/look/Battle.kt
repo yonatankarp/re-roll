@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.ui.look
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 
 /**
@@ -17,8 +18,17 @@ object Battle {
     /** How much of its square a token fills, leaving the grid line and its neighbour's ring clear. */
     const val TOKEN_SHARE = 0.84f
 
-    /** How tall a fight's turn order and board stand across the top of one page, in place of the painting. */
-    val banner = 420.dp
+    /** How wide the panel of actions beside a desktop's board is, as the mocks draw it. */
+    val panel = 400.dp
+
+    /** How much of a phone's room under the bars the sheet of actions takes while it is lowered. */
+    const val SHEET_LOWERED = 0.45f
+
+    /** How much of a phone's room under the bars the sheet of actions takes once it is pulled up. */
+    const val SHEET_RAISED = 0.8f
+
+    /** The bar drawn on the sheet's handle, a thumb's width across. */
+    val handle = DpSize(40.dp, 4.dp)
 
     /** How tall a token's initial is beside the token. */
     const val INITIAL_SHARE = 0.4f

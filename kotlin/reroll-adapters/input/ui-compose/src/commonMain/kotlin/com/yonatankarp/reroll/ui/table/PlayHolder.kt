@@ -120,6 +120,13 @@ class PlayHolder(
         answer(spot.answers)
     }
 
+    // Only a view of the page's choices: nothing is answered, so it is taken whatever the game is working on.
+    override fun pickFighter(fighter: ActorId?) {
+        val found = shown.value.page?.combat?.fighters?.firstOrNull { it.id == fighter }
+        val picks = found != null && (found.aimedAt.isNotEmpty() || found.whyNot != null)
+        shown.update { it.copy(picked = fighter.takeIf { picks }) }
+    }
+
     override fun endHere() {
         val open = shown.value.open
         if (open !is PlayScreen.Open.EndingEarly) return
@@ -357,7 +364,7 @@ class PlayHolder(
         // keeps its tab while it stays open, Buy again once it is left.
         shown.update { screen ->
             screen.copy(
-                run = PlayScreen.Run.Playing(page), picture = picture, refusal = null, kept = kept, note = note, pieces = pieces,
+                run = PlayScreen.Run.Playing(page), picture = picture, refusal = null, kept = kept, note = note, pieces = pieces, picked = null,
                 open = screen.open.takeUnless { it is PlayScreen.Open.EndingEarly || it is PlayScreen.Open.Details },
                 making = Making.AllWaysIn,
                 wares = if (page.shop == null) ShopTab.Buy else screen.wares,

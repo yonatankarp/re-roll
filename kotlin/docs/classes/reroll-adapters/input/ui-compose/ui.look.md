@@ -10,12 +10,13 @@ classDiagram
         <<object>>
         +INITIAL_SHARE: Float
         +MOST_ZOOM: Float
+        +SHEET_LOWERED: Float
+        +SHEET_RAISED: Float
         +TOKEN_SHARE: Float
         +UNOFFERED: Float
         +ZOOM_STEP: Float
         +actingRing: Dp
         +ally: Color
-        +banner: Dp
         +cover: Color
         +dark: Color
         +dash: Dp
@@ -23,12 +24,14 @@ classDiagram
         +dim: Color
         +grid(onMap: Boolean) Color
         +gridLine: Dp
+        +handle: DpSize
         +hatch: Dp
         +leastSquare: Dp
         +lit: Color
         +markLine: Dp
         +orderEntry: Dp
         +orderToken: Dp
+        +panel: Dp
         +pointed: Color
         +reach: Color
         +reachEdge: Color
