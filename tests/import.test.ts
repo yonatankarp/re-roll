@@ -422,7 +422,7 @@ describe("parsing a monster stat block", () => {
           onFail: [
             {
               condition: "frightened",
-              duration: { until: "yourNextTurnStart" },
+              duration: { until: "itsNextTurnEnd" },
             },
           ],
         },
@@ -625,8 +625,16 @@ describe("parsing a monster stat block", () => {
       ]),
     ).toEqual([
       ["Spike", 5],
-      ["Spike (ranged)", 20],
+      ["Spike (ranged)", 60],
     ]);
+    // Beyond its normal range of 20 feet the throw has Disadvantage; up close it has none.
+    const attacks = entry.actions.map((item) => {
+      const { resolution } = item.activation;
+      return resolution.kind === "attack"
+        ? resolution.attack.normalRange
+        : null;
+    });
+    expect(attacks).toEqual([undefined, 20]);
   });
 
   it("gives an X/Day action a resource with that many uses", () => {

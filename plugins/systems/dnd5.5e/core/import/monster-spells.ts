@@ -168,15 +168,20 @@ function upcast(
   const [first, ...rest] = "damage" in resolution ? resolution.damage : [];
   if (first?.amount.dice) {
     const dice = moreDice(first.amount.dice, step.addDice, times);
-    return dice
-      ? {
-          ...activation,
-          resolution: {
-            ...resolution,
-            damage: [{ ...first, amount: { ...first.amount, dice } }, ...rest],
-          },
-        }
-      : null;
+    if (!dice) return null;
+    // Damage that lingers grows as a caster's slot grows it, unless only the initial damage does, as Acid Arrow's.
+    const riders = scaleActivation(
+      { ...activation, resolution: { ...resolution, damage: [] } },
+      step,
+      times,
+    );
+    return {
+      ...riders,
+      resolution: {
+        ...riders.resolution,
+        damage: [{ ...first, amount: { ...first.amount, dice } }, ...rest],
+      },
+    };
   }
   if (resolution.kind !== "automatic") return null;
   const [heal, ...others] = resolution.effects;
@@ -258,7 +263,11 @@ function spellAction(
   const scaled = higher ?? activation;
   const mod = caster.mod ?? 0;
   const dc = caster.dc ?? 8 + mod;
-  const numbered = withNumbers(scaled, dc, mod) as Activation;
+  const numbered = withNumbers(
+    chosenType(scaled, aside),
+    dc,
+    mod,
+  ) as Activation;
   const { resolution } = numbered;
   return {
     name: spell.name,
@@ -277,6 +286,33 @@ function spellAction(
               attack: { type: "spell", flatBonus: caster.toHit ?? dc - 8 },
             }
           : resolution,
+    },
+  };
+}
+
+// "Destructive Wave (Necrotic)": the type named of a damage the caster picks a type for.
+function chosenType(activation: Activation, aside: string): Activation {
+  const named = aside.trim().toLowerCase();
+  const { resolution } = activation;
+  if (
+    !("damage" in resolution) ||
+    !resolution.damage.some((item) =>
+      item.types?.some((type) => type === named),
+    )
+  ) {
+    return activation;
+  }
+  return {
+    ...activation,
+    resolution: {
+      ...resolution,
+      damage: resolution.damage.map((item) => {
+        const type = item.types?.find((choice) => choice === named);
+        if (!type) return item;
+        const fixed = { ...item, type };
+        delete fixed.types;
+        return fixed;
+      }),
     },
   };
 }

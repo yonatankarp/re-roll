@@ -13241,13 +13241,14 @@
           - action
         targeting:
           creatures: 1
-          range: 60
+          range: 240
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 8
+            normalRange: 60
           damage:
             - amount:
                 dice: 2d10
@@ -13259,7 +13260,7 @@
             - kind: applyCondition
               condition: poisoned
               duration:
-                until: yourNextTurnStart
+                until: itsNextTurnEnd
               repeatSave: false
               endsOnDamage: false
           onMiss: []
@@ -13837,7 +13838,26 @@
             - amount:
                 dice: 3d6
               type: cold
-          onHit: []
+          onHit:
+            # shortcut: oneThing leaves it one of moving, an action and a Bonus Action, so a Bonus Action alone stays open.
+            - kind: modifier
+              modifier:
+                kind: actionLimit
+                noReactions: true
+                oneThing: true
+              duration:
+                until: itsNextTurnEnd
+            - kind: modifier
+              modifier:
+                kind: bonus
+                to: speed
+                amount:
+                  bonus:
+                    base: 10
+                    add: []
+                subtract: true
+              duration:
+                until: itsNextTurnEnd
           onMiss: []
     - name: Ice Spear (ranged)
       activation:
@@ -13845,13 +13865,14 @@
           - action
         targeting:
           creatures: 1
-          range: 30
+          range: 120
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 10
+            normalRange: 30
           damage:
             - amount:
                 dice: 2d8
@@ -13862,7 +13883,25 @@
             - amount:
                 dice: 3d6
               type: cold
-          onHit: []
+          onHit:
+            - kind: modifier
+              modifier:
+                kind: actionLimit
+                noReactions: true
+                oneThing: true
+              duration:
+                until: itsNextTurnEnd
+            - kind: modifier
+              modifier:
+                kind: bonus
+                to: speed
+                amount:
+                  bonus:
+                    base: 10
+                    add: []
+                subtract: true
+              duration:
+                until: itsNextTurnEnd
           onMiss: []
     - name: Tail
       activation:
@@ -23460,6 +23499,7 @@
       condition: poisoned
     - kind: conditionImmunity
       condition: prone
+    - kind: noExhaustion
     - kind: conditionImmunity
       condition: restrained
     - kind: conditionImmunity
@@ -34376,6 +34416,7 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+              maxSize: large
           onMiss: []
   text: |-
     Large Beast, Unaligned

@@ -3300,7 +3300,8 @@
     and it returns to normal.
   # shortcut: a creature made an object is gone from the fight; an object made a creature is the story's.
   automation: full
-  # shortcut: a creature into another creature only; objects wait on re-roll#144.
+  # shortcut: a creature turned into an object is shut away while Concentration lasts; an object into a creature waits
+  # on re-roll#144.
   activation:
     cost:
       - action
@@ -3337,7 +3338,15 @@
           damage: *a8
           onSuccessDamage: none
           onFail:
-            - kind: sendAway
+            - kind: applyCondition
+              condition: incapacitated
+              duration: &a10
+                concentration: true
+                minutes: 60
+            - kind: modifier
+              modifier:
+                kind: sealed
+              duration: *a10
           onSuccess: *a9
 - id: srd52:spell/unseen-servant
   name: Unseen Servant
@@ -5505,45 +5514,60 @@
     Cylinder and protecting targets outside it. Using a Higher-Level Spell Slot.
     The duration increases by 1 hour for each spell slot level above 3."
   automation: full
-  # shortcut: the circle bars all five types, round its caster as the next fight here starts.
+  # shortcut: the circle bars all five types, round its caster as the next fight here starts, and possession isn't held off.
   scene:
     cost: [action, slot]
     targeting: { self: true }
     resolution:
       kind: automatic
       effects:
-        - {
-            kind: modifier,
-            modifier:
-              {
-                kind: prepared,
-                activation:
-                  {
-                    cost: [],
-                    targeting: { self: true },
-                    resolution:
-                      {
-                        kind: automatic,
-                        effects:
-                          [
-                            {
-                              kind: zone,
-                              zone: area,
-                              radius: 10,
-                              duration: { minutes: 480 },
-                            },
-                          ],
-                      },
-                    area:
-                      {
+        - kind: modifier
+          modifier:
+            kind: prepared
+            activation:
+              cost: []
+              targeting: { self: true }
+              resolution:
+                kind: automatic
+                effects:
+                  - {
+                      kind: zone,
+                      zone: area,
+                      radius: 10,
+                      part: 0,
+                      duration: { minutes: 60 },
+                    }
+                  - {
+                      kind: zone,
+                      zone: area,
+                      radius: 10,
+                      part: 1,
+                      duration: { minutes: 60 },
+                    }
+              areas:
+                - {
+                    creatureTypes: [celestial, elemental, fey, fiend, undead],
+                    barrier: true,
+                  }
+                - places:
+                    - {
+                        kind: disadvantage,
+                        on: attacksAgainst,
+                        attackers: [celestial, elemental, fey, fiend, undead],
+                      }
+                    - {
+                        kind: conditionImmunity,
+                        condition: charmed,
                         creatureTypes:
                           [celestial, elemental, fey, fiend, undead],
-                        barrier: true,
-                      },
-                  },
-              },
-            duration: { minutes: 60 },
-          }
+                      }
+                    - {
+                        kind: conditionImmunity,
+                        condition: frightened,
+                        creatureTypes:
+                          [celestial, elemental, fey, fiend, undead],
+                      }
+          duration: { minutes: 60 }
   outOfCombat: castingTime
 - id: srd52:spell/magnificent-mansion
   name: Magnificent Mansion

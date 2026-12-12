@@ -223,6 +223,7 @@ function modifiersIn(text: string): LeafEffect[] {
     );
   return [
     ...actionLimitIn(text),
+    ...nextAttackIn(text),
     ...(unhealed
       ? [
           {
@@ -249,6 +250,32 @@ function modifiersIn(text: string): LeafEffect[] {
   ];
 }
 
+// "and the target has Disadvantage on its next attack roll before the end of its next turn": once, until then.
+function nextAttackIn(text: string): LeafEffect[] {
+  const [, edge = "", whose = ""] =
+    /\b(?:has|have) Disadvantage on (?:its|the) next attack roll(?: it makes)? before the (start|end) of ([^.;]*?)\s*next turn\b/i.exec(
+      text,
+    ) ?? [];
+  if (!edge) return [];
+  const theirs = /^(?:its|the target[’']s|their)$/i.test(whose.trim());
+  const start = edge.toLowerCase() === "start";
+  return [
+    {
+      kind: "modifier",
+      modifier: { kind: "disadvantage", on: "attacks", once: true },
+      duration: {
+        until: theirs
+          ? start
+            ? "itsNextTurnStart"
+            : "itsNextTurnEnd"
+          : start
+            ? "yourNextTurnStart"
+            : "yourNextTurnEnd",
+      },
+    },
+  ];
+}
+
 // "can't take Reactions; its Speed is halved; and it can take either an action or a Bonus Action on its turn, not
 // both", as a copper dragon's Slowing Breath: Slow's limits, until its next turn or for a minute of repeated saves.
 function actionLimitIn(text: string): LeafEffect[] {
@@ -257,9 +284,14 @@ function actionLimitIn(text: string): LeafEffect[] {
       text,
     );
   const noReactions = /\bcan[’']t take Reactions\b/i.test(text);
+  // "and the target's Speed is reduced to 0 until the end of its next turn" alone is a limit too.
+  const slowed =
+    /\btarget[’']s Speed is (?:halved|reduced to 0(?: feet)?) until the (?:start|end) of\b/i.test(
+      text,
+    );
   // A roll for what it does instead, as an umber hulk's Confusing Gaze, is more than these limits.
   if (
-    (!oneAction && !noReactions) ||
+    (!oneAction && !noReactions && !slowed) ||
     /\bto determine what it does\b/i.test(text)
   ) {
     return [];
@@ -309,14 +341,18 @@ function conditionsIn(text: string, left: string[]): LeafEffect[] {
   return sentencesOf(text).flatMap((sentence) => {
     const whileHeld = WHILE_CONDITION.exec(sentence)?.[1]?.toLowerCase();
     const parent = whileHeld ? applied.get(whileHeld) : undefined;
-    // "until the end of the spy's next turn" outlasts the spy's next turn, and the end of the target's own comes before it.
+    // "until the end of the spy's next turn" counts the spy's turns, and "of its next turn" the target's own.
     const [, edge, whose = ""] =
       /until the (start|end) of ([^.]*?)\s*next turn/i.exec(sentence) ?? [];
-    const until =
-      edge?.toLowerCase() === "end" &&
-      !/^(?:its|the target’s|the target's|their)$/i.test(whose)
-        ? ("yourNextTurnEnd" as const)
-        : ("yourNextTurnStart" as const);
+    const theirs = /^(?:its|the target[’']s|their)$/i.test(whose.trim());
+    const start = edge?.toLowerCase() === "start";
+    const until = theirs
+      ? start
+        ? ("itsNextTurnStart" as const)
+        : ("itsNextTurnEnd" as const)
+      : start
+        ? ("yourNextTurnStart" as const)
+        : ("yourNextTurnEnd" as const);
     // "for 10 minutes" or "for 1 hour"; with no time printed, it lasts the fight.
     const [, count, unit = ""] =
       /\bfor (\d+) (minute|hour)s?\b/i.exec(sentence) ?? [];
@@ -326,11 +362,10 @@ function conditionsIn(text: string, left: string[]): LeafEffect[] {
     // "While swallowed, a creature has …" describes the state the failure itself caused.
     const stated = sentence.replace(STATE_LEAD, "");
     // "which is no longer Grappled", or "and the Grappled condition ends": swallowing replaces the grapple.
-    const released = [
-      ...stated.matchAll(
-        /\bno longer (Grappled)\b|\bthe (Grappled) condition ends\b|\bisn[’']t (Grappled)\b/g,
-      ),
-    ].map((match) => ({
+    // "The target no longer has the Grappled condition" lets go of it too.
+    const releasing =
+      /\bno longer (?:has the )?(Grappled)\b(?: condition\b)?|\bthe (Grappled) condition ends\b|\bisn[’']t (Grappled)\b/g;
+    const released = [...stated.matchAll(releasing)].map((match) => ({
       kind: "removeCondition" as const,
       condition: (
         match[1] ??
@@ -339,18 +374,19 @@ function conditionsIn(text: string, left: string[]): LeafEffect[] {
         ""
       ).toLowerCase() as Condition,
     }));
+    const held = stated.replace(releasing, "");
     return [
       ...released,
       // "has the Blinded condition", or "has the Blinded and Restrained conditions".
       ...[
-        ...stated.matchAll(
+        ...held.matchAll(
           /\b(?:has|have) the ((?:\w+(?:,? and |, ))*\w+) conditions?\b/g,
         ),
       ].flatMap((match) => {
-        const [after = ""] = stated
+        const [after = ""] = held
           .slice(match.index + match[0].length)
           .split(/,|\band\b/);
-        const limit = limitOn(stated.slice(0, match.index)) ?? limitOn(after);
+        const limit = limitOn(held.slice(0, match.index)) ?? limitOn(after);
         const conditions = (match[1] ?? "")
           .split(/,? and |, /)
           .flatMap((word) => {
@@ -472,6 +508,14 @@ interface ParsedAction {
   readonly resolution: Resolution;
   readonly advantageDice?: readonly string[];
   readonly thrownRange?: number; // a "Melee or Ranged" attack's range, for a second, ranged action
+  readonly thrownNormalRange?: number; // and its normal range, when it prints a long one
+}
+
+// A thrown attack's copy with the Disadvantage of its long range.
+function thrown(resolution: Resolution, normalRange?: number): Resolution {
+  return normalRange !== undefined && resolution.kind === "attack"
+    ? { ...resolution, attack: { ...resolution.attack, normalRange } }
+    : resolution;
 }
 
 function parseAttack(text: string, left: string[]): ParsedAction | null {
@@ -497,21 +541,32 @@ function parseAttack(text: string, left: string[]): ParsedAction | null {
   const advantageDice: string[] = [];
   const damage = damageIn(sentences[0] ?? "", left, advantageDice);
   noteLaterDamage(sentences, left);
-  const onHit = [...conditionsIn(hit, left), ...riderEffects(hit)];
+  const onHit = [
+    ...conditionsIn(hit, left),
+    ...actionLimitIn(hit),
+    ...nextAttackIn(hit),
+    ...riderEffects(hit),
+  ];
   if (
     damage.length === 0 &&
     (onHit.length === 0 || hit.search(DICE_DAMAGE) >= 0)
   ) {
     return null;
   }
-  const reach = /reach (\d+) ft/.exec(text)?.[1];
-  const range = /range (\d+)(?:\/\d+)? ft/.exec(text)?.[1];
+  // "range 30/120 ft." shoots out to 120 feet, with Disadvantage beyond 30. Some printings spell out "feet".
+  const reach = /reach (\d+) (?:ft|feet)\b/.exec(text)?.[1];
+  const [, normal, long] =
+    /range (\d+)(?:\/(\d+))? (?:ft|feet)\b/.exec(text) ?? [];
+  const range = long ?? normal;
   const both = text.startsWith("Melee or Ranged") && reach && range;
   const distances = [reach, range].flatMap((item) =>
     item ? [Number(item)] : [],
   );
+  // The normal range applies to the ranged attack only, which is the thrown copy of a "Melee or Ranged" one.
+  const normalRange = long && !both ? { normalRange: Number(normal) } : {};
   return {
     ...(both ? { thrownRange: Number(range) } : {}),
+    ...(both && long ? { thrownNormalRange: Number(normal) } : {}),
     ...(advantageDice.length > 0 ? { advantageDice } : {}),
     targeting: {
       creatures: 1,
@@ -521,10 +576,12 @@ function parseAttack(text: string, left: string[]): ParsedAction | null {
     resolution: {
       kind: "attack",
       attack: {
-        type: "weapon",
+        // Older books print "Ranged Spell Attack" for a spell's bolt, as the newer print "Attack Roll" for both.
+        type: /^[\w ]*? Spell Attack\b/.test(text) ? "spell" : "weapon",
         flatBonus: Number(
           (match[1] ?? "0").replace("−", "-").replace(/\s/g, ""),
         ),
+        ...normalRange,
       },
       // shortcut: the schema needs a damage entry, so a hit that only grapples deals 0, which raises no damage event.
       damage:
@@ -742,11 +799,12 @@ function parseSaveFrom(
     "",
   );
   const eitherResult = /\s*Failure or Success:.*$/s;
+  const eitherText =
+    /\s*Failure or Success:\s*(.*)$/s.exec(firstStage)?.[1] ?? "";
   // A curse or a mark on either result goes on both, as an arch-hag's Crackling Wave's.
-  const both = eitherEffects(
-    /\s*Failure or Success:\s*(.*)$/s.exec(firstStage)?.[1] ?? "",
-  );
-  if (eitherResult.test(firstStage) && both.length === 0) {
+  const both = eitherEffects(eitherText);
+  const drainsEither = DRAIN.test(eitherText);
+  if (eitherResult.test(firstStage) && both.length === 0 && !drainsEither) {
     left.push("an effect on either result");
   }
   const match =
@@ -780,6 +838,11 @@ function parseSaveFrom(
   const sentences = sentencesOf(failure.replace(threshold, ""));
   const damage = damageIn(sentences[0] ?? "", left);
   noteLaterDamage(sentences, left);
+  const drained = drainOf(drainsEither ? eitherText : failure, damage, left);
+  // shortcut: the drain follows a failed save only, so a success's half damage leaves the maximum whole.
+  if (drainsEither && drained.length > 0) {
+    left.push("the Hit Point maximum drain on a success");
+  }
   const onFail = withSecondFailure(
     [
       ...conditionsIn(failure, left),
@@ -787,6 +850,7 @@ function parseSaveFrom(
       ...modifiersIn(failure),
       ...riderEffects(failure),
       ...both,
+      ...drained,
     ],
     second,
   );
@@ -822,6 +886,29 @@ function parseSaveFrom(
       onSuccess: both,
     },
   };
+}
+
+// "the target's Hit Point maximum decreases by an amount equal to the damage taken" after a failed save, as Harm's.
+const DRAIN =
+  /\bHit Point maximum decreases by an amount equal to the (?:(\w+) )?damage taken\b/i;
+
+function drainOf(
+  text: string,
+  damage: readonly Damage[],
+  left: string[],
+): LeafEffect[] {
+  const drain = DRAIN.exec(text);
+  if (!drain) return [];
+  if (/\bregains? Hit Points equal to that amount\b/i.test(text)) {
+    left.push("regaining Hit Points by the drain");
+  }
+  // drainMaxHp takes all the save's damage, so "the Necrotic damage taken" of a bite that also pierces can't be told.
+  const type = drain[1]?.toLowerCase();
+  if (type && damage.some((item) => item.type !== type)) {
+    left.push("a Hit Point maximum drain by one damage type");
+    return [];
+  }
+  return [{ kind: "drainMaxHp" }];
 }
 
 // "First Failure: Restrained, and it repeats the save … Second Failure: Petrified instead": the one condition that's
@@ -860,9 +947,10 @@ function withSecondFailure(
 function multiattackCount(text: string): number | null {
   const [first = ""] = sentencesOf(text);
   // "..., or it makes three Y attacks" is a different routine, not more attacks.
+  // "…, or it uses Eye Ray three times" is one too.
   const [routine = ""] = first.split(
     new RegExp(
-      `,?\\s+or\\s+(?:it\\s+makes\\s+)?(?:(?=(?:${NUMBER})\\b)|uses\\b)`,
+      `,?\\s+or\\s+(?:it\\s+)?(?:(?:makes\\s+)?(?=(?:${NUMBER})\\b)|uses\\b)`,
     ),
   );
   const counts = [
@@ -1157,6 +1245,8 @@ function defencesOf(lines: readonly string[]): Passive[] {
         passives.push({ kind: "conditionImmunity", condition: condition.data });
       }
     }
+    // Exhaustion isn't a condition the schema lists, so its immunity is a passive of its own.
+    if (words.has("exhaustion")) passives.push({ kind: "noExhaustion" });
   }
   return passives;
 }
@@ -1173,7 +1263,7 @@ function guardOf(text: string): {
     /^Trigger: [^.:]*? is hit by an? (melee )?attack roll(?: while holding a weapon)?[.:]\s*Response: (.*)$/s.exec(
       text.trim(),
     );
-  if (!trigger) return null;
+  if (!trigger) return olderGuardOf(text.trim());
   const [, melee, response = ""] = trigger;
   const ac =
     /^[^.]*? adds (\d+) to (?:its|his|her|their) AC against (?:that attack|melee attack rolls \(including the triggering attack\)[^.]*), (?:possibly|potentially) causing (?:it|the attacks) to miss\.\s*(.*)$/s.exec(
@@ -1196,6 +1286,34 @@ function guardOf(text: string): {
   )
     ? {
         melee: Boolean(melee),
+        effect: { kind: "reduceDamage", halve: true },
+        left: null,
+      }
+    : null;
+}
+
+// Older books: "The knight adds 3 to its AC against one melee attack that would hit it. To do so, the knight must see
+// the attacker and be wielding a melee weapon.", or "The thief halves the damage that it takes from an attack that hits
+// it. The thief must be able to see the attacker." shortcut: the attacker is taken to be seen, as a hit's usually is.
+function olderGuardOf(text: string): ReturnType<typeof guardOf> {
+  const ac =
+    /^[^.]*? adds (\d+) to (?:its|his|her|their) AC against one (melee )?attack that would hit (?:it|him|her|them)\.(?:\s+To do so, [^.]*? must see the attacker(?: and be wielding a melee weapon)?\.)?$/.exec(
+      text,
+    );
+  if (ac) {
+    return {
+      melee: Boolean(ac[2]),
+      effect: { kind: "acAgainstHit", bonus: Number(ac[1]) },
+      left: null,
+    };
+  }
+  const halves =
+    /^[^.]*? halves the damage that (?:it|he|she|they) takes? from (?:an|a) (melee )?attack that hits (?:it|him|her|them)\.(?:\s+[^.]*? must be able to see the attacker\.)?$/.exec(
+      text,
+    );
+  return halves
+    ? {
+        melee: Boolean(halves[1]),
         effect: { kind: "reduceDamage", halve: true },
         left: null,
       }
@@ -1962,7 +2080,8 @@ export function traitPassive(label: string, text: string): Passive | null {
       : { kind: "jump", feet: Number(leap[1]), runUp: 0 };
   }
   if (label === "Undead Fortitude") return { kind: "undeadFortitude" };
-  const regains = /\b(?:re)?gains (\d+) Hit Points\b/.exec(text)?.[1];
+  // Older books print "hit points" in lowercase.
+  const regains = /\b(?:re)?gains (\d+) Hit Points\b/i.exec(text)?.[1];
   if (!/^Regeneration\b/.test(label) || !regains) return null;
   const words = new Set(text.toLowerCase().match(/[a-z]+/g) ?? []);
   return {
@@ -2113,8 +2232,13 @@ function parseBlock(
   let section = "";
   // "using the same spellcasting ability as Spellcasting" points at the block's own Spellcasting entry.
   const proficiency = Number(field(/\b(?:PB|Proficiency Bonus) \+(\d+)/) ?? 2);
+  // An entry printed before it, as "casts Fireball … using the same spellcasting ability as Spellcasting", names none.
   const blockCaster = casterIn(
-    lines.find((line) => /spellcasting ability/i.test(line)) ?? "",
+    lines.find(
+      (line) =>
+        /spellcasting ability/i.test(line) &&
+        casterIn(line, scores, proficiency).dc !== null,
+    ) ?? "",
     scores,
     proficiency,
   );
@@ -2517,7 +2641,7 @@ function parseBlock(
               ...(parsed.targeting as object),
               range: parsed.thrownRange,
             },
-            resolution: parsed.resolution,
+            resolution: thrown(parsed.resolution, parsed.thrownNormalRange),
           },
         });
       }
