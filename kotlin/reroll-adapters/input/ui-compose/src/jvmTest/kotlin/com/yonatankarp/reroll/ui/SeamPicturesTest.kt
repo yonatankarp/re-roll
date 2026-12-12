@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performScrollTo
 import com.yonatankarp.reroll.application.port.input.shown.Icon
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Rest
@@ -23,6 +26,7 @@ import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.fixtures.window
 import com.yonatankarp.reroll.ui.frame.WidthClass
+import com.yonatankarp.reroll.ui.look.SHIELD
 import com.yonatankarp.reroll.ui.look.paper
 import com.yonatankarp.reroll.ui.table.Page
 import com.yonatankarp.reroll.ui.table.PlayScreen
@@ -30,7 +34,7 @@ import kotlin.test.Test
 
 /**
  * What the seam teaches the screens, as pictures at a desktop's 1280 by 800 and a phone's 400 by 860: the party's sheet
- * with each thing carried pictured, a fight's rolls led by their dice under round heads, the story with each event's
+ * with each thing carried pictured and its abilities on their shields, a fight's rolls led by their dice under round heads, the story with each event's
  * picture, the camp with its rests in full, and a trade told at the stall with Undo. The screens are built by hand on
  * the recorded data, since the recordings hold none of it. Each is compared with its committed picture when CI verifies.
  */
@@ -59,6 +63,34 @@ class SeamPicturesTest {
 
         // When
         drawn(PICTURED_SHEET, WidthClass.Phone)
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `the abilities on their shields on a desktop`() = inADesktopWindow {
+        // Given
+        val expected = "seam-shields-desktop"
+
+        // When
+        drawn(PICTURED_SHEET, WidthClass.Desktop)
+        onAllNodesWithTag(SHIELD).onFirst().performScrollTo()
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `the abilities on their shields on a phone`() = onAPhone {
+        // Given
+        val expected = "seam-shields-phone"
+
+        // When
+        drawn(PICTURED_SHEET, WidthClass.Phone)
+        onAllNodesWithTag(SHIELD).onFirst().performScrollTo()
         val actual = window()
 
         // Then

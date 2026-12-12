@@ -3961,7 +3961,8 @@ blocked on rules work the other Mac owns, or left out by a decision, as the ledg
 - **Tests changed with the look.** `RollsTest` and `rolls.json` (attacks read hit or miss), `RecordedViewTest` (the
   same), `JournalRollsTest` (hit or miss in the words read out), the four recorded sheets (shields, Hit Points first),
   the stall's phone tests (the bar in reach), and every picture with a sheet, a roll, the story, the camp or the stall.
-  `SeamPicturesTest` draws what the recordings do not hold, at both sizes: a sheet's pictured gear, a fight's rolls,
+  `SeamPicturesTest` draws what the recordings do not hold, at both sizes: a sheet's pictured gear, its abilities on
+  their shields (scrolled to, drawn with their own shade, since the platform's shadow of a drawn shape fell as a box), a fight's rolls,
   its story, the camp in full and a trade told.
 
 ## 7. Ownership and parallel work

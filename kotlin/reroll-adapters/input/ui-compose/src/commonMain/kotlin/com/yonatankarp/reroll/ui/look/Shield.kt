@@ -10,8 +10,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -27,7 +29,8 @@ fun Shield(label: String, value: String, note: String?, modifier: Modifier = Mod
     val scheme = Palette
     Column(
         modifier.semantics(mergeDescendants = true) {}.testTag(SHIELD)
-            .shadow(Sizes.lift, Heater, ambientColor = scheme.shade, spotColor = scheme.shade)
+            // Its own shade, the shield's shape let down by its lift: the platform's shadow of a drawn shape falls as a box.
+            .drawBehind { translate(top = Sizes.lift.toPx()) { drawOutline(Heater.createOutline(size, layoutDirection, this), scheme.shade) } }
             .background(Brush.verticalGradient(listOf(scheme.vellum, scheme.panel)), Heater)
             .border(Sizes.rule, scheme.leather, Heater)
             .padding(start = Sizes.line, end = Sizes.line, top = Sizes.near, bottom = POINT),
