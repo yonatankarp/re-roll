@@ -3,8 +3,12 @@ package com.yonatankarp.reroll.dnd.view.rest
 import com.yonatankarp.reroll.application.port.input.shown.Icon
 import com.yonatankarp.reroll.application.port.input.shown.Rest
 import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.system.ALLY
 import com.yonatankarp.reroll.dnd.system.SRD_WIZARD
 import com.yonatankarp.reroll.dnd.system.aRunAs
+import com.yonatankarp.reroll.dnd.system.fighter
+import com.yonatankarp.reroll.dnd.system.player
 import com.yonatankarp.reroll.dnd.view.HOLLIS_CHOSEN
 import com.yonatankarp.reroll.dnd.view.THE_ROADSIDE
 import com.yonatankarp.reroll.dnd.view.THE_VIEW
@@ -77,6 +81,19 @@ class RestPlansTest {
 
         // When
         val actual = listOf(THE_VIEW.rest(SHORT, THE_ROADSIDE), THE_VIEW.rest(Option.Id("0"), HOLLIS_CHOSEN))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the player rests first, ahead of a companion the party lists before it`() {
+        // Given
+        val state = DndState(listOf(fighter(ALLY), aRunAs(SRD_WIZARD).player))
+        val expected = listOf("Corin Vale, 8 of 8 HP and 1 of 1 Hit Dice (d6)", "Hollis Brand, 12 of 12 HP and 1 of 1 Hit Dice (d10)")
+
+        // When
+        val actual = THE_VIEW.rest(SHORT, state)?.preview
 
         // Then
         assertEquals(expected, actual)

@@ -113,6 +113,43 @@ class PlayMomentsTest {
     }
 
     @Test
+    fun `a trade the run cannot take back is still told at the stall`() = inADesktopWindow {
+        // Given
+        val traded = PlayScreen.Note.Traded(BOUGHT_A_DAGGER)
+        showing { screenAt(aWalkAtTamsStall("shop-after-buying")).copy(note = traded) }
+        val expected = 1
+
+        // When
+        val actual = onAllNodesWithText(BOUGHT_A_DAGGER).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `undo at the stall takes the trade back`() = inADesktopWindow {
+        // Given
+        var undone = 0
+        val traded = screenAt(aWalkAtTamsStall("shop-after-buying")).let {
+            it.copy(run = PlayScreen.Run.Playing(requireNotNull(it.page).copy(undoable = true)), note = PlayScreen.Note.Traded(BOUGHT_A_DAGGER))
+        }
+        setContent {
+            BookTheme {
+                Play(traded, WidthClass.Desktop, SentUp(onChoose = { chosen += it }, onEndHere = {}, onPlayAgain = {}, onParty = {}, onClose = {}, onUndo = { undone += 1 }), onMenu = {})
+            }
+        }
+        val expected = 1
+
+        // When
+        onNodeWithContentDescription("$UNDO_TRADE: $BOUGHT_A_DAGGER").performClick()
+        waitForIdle()
+        val actual = undone
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a ware's number key at a stall gives the ware`() = inADesktopWindow {
         // Given
         showing { screenAt(aWalkAtTamsStall()) }

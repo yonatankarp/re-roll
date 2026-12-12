@@ -208,10 +208,10 @@ class SheetDrawerTest {
     fun `on a desktop two lists or marks one after the other stand side by side`() = inADesktopWindow {
         // Given
         setContent { aPlay(theParty(THE_PARTY_IN_A_FIGHT)) }
-        val expected = listOf(true, true, false)
+        val expected = listOf(true, true, false, false)
 
         // When
-        val actual = listOf("Saving throws" to "Skills", "Senses" to "Attacks and actions", "Combat" to "Equipment").map { (left, right) ->
+        val actual = listOf("Saving throws" to "Skills", "Senses" to "Attacks and actions", "Combat" to "Equipment", "Equipment" to "Abilities").map { (left, right) ->
             headingTop(left) == headingTop(right)
         }
 
