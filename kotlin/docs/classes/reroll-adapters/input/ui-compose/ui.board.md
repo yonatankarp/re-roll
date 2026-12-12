@@ -28,6 +28,16 @@ classDiagram
         +offset: Offset
         +side: Float
     }
+    class `Step` {
+        <<enum>>
+        Left
+        Right
+        Up
+        Down
+        +across: Int
+        +down: Int
+        +of(key: Key)$ Step?
+    }
     class `ZoomKeys` {
         +asked: SharedFlow#lt;ZoomKeys.Zoom#gt;
         +read(event: KeyEvent) Boolean

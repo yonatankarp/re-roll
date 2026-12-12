@@ -173,7 +173,7 @@ class FightTest {
         }
         val theWaterHalf = Combat.Board.BattleMap(ROAD_MAP, Combat.Board.BattleMap.Crop(1, 0, 1, 1))
         val aBoardOfOneSquare = Combat.Board(1, 1, theWaterHalf, emptySet(), emptyList(), emptySet())
-        setContent { BookTheme { FightBoard(aBoardOfOneSquare, emptyList(), mapOf<PicturePath, ImageBitmap>(ROAD_MAP to aMapHalfWoodHalfWater), touched = false, ZoomKeys(), onWalk = {}) } }
+        setContent { BookTheme { FightBoard(aBoardOfOneSquare, emptyList(), mapOf<PicturePath, ImageBitmap>(ROAD_MAP to aMapHalfWoodHalfWater), touched = false, ZoomKeys(), picked = null, onWalk = {}, onPick = {}, onPreview = {}) } }
         val expected = WATER
 
         // When

@@ -18,6 +18,7 @@ import com.yonatankarp.reroll.ui.look.Battle.route
 import com.yonatankarp.reroll.ui.look.Battle.spot
 import com.yonatankarp.reroll.ui.look.Battle.spotEdge
 import com.yonatankarp.reroll.ui.look.Scheme
+import com.yonatankarp.reroll.ui.look.Sizes
 
 /**
  * What the board shows of what the player could do, as [view] places it, in [scheme]'s colours: each of [board]'s
@@ -66,6 +67,12 @@ internal fun DrawScope.drawPointing(
     drawRect(scheme.reach, corner, size)
     val dash = Battle.dash.toPx()
     drawRect(scheme.reachEdge, corner, size, style = Stroke(Battle.markLine.toPx() * 2, pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash))))
+}
+
+/** The keyboard's cursor on [square], as [view] places it: a ring of [scheme]'s focus colour inside the square's edge. */
+internal fun DrawScope.drawCursor(view: Framing.View, square: Combat.Square, scheme: Scheme) {
+    val ring = Sizes.ring.toPx()
+    drawRect(scheme.focus, view.corner(square) + Offset(ring / 2, ring / 2), Size(view.side - ring, view.side - ring), style = Stroke(ring))
 }
 
 /** Where [square]'s middle is drawn. */

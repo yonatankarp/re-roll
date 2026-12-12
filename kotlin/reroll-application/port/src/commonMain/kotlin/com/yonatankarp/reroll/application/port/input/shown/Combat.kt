@@ -22,7 +22,8 @@ data class Combat private constructor(val title: String, val fighters: List<Figh
      * [square] it stands on, none while it is off the board, and its token's [picture], none to draw its initials. While the
      * player is asked what to do, the options of the decision aimed at it ([aimedAt]; for the player's own token, those
      * aimed at no one in particular), how many squares round it its melee reaches ([reach], none where it has none to
-     * show), and the [cover] it has against the player, none where it has none.
+     * show), the [cover] it has against the player, none where it has none, and, where nothing can be aimed at it now,
+     * the system's words for why ([whyNot], such as its being out of reach), none where it has none to say.
      */
     @ConsistentCopyVisibility
     data class Fighter private constructor(
@@ -36,6 +37,7 @@ data class Combat private constructor(val title: String, val fighters: List<Figh
         val aimedAt: List<Option.Id>,
         val reach: Int?,
         val cover: Cover?,
+        val whyNot: String?,
     ) {
         init {
             require(reach == null || reach > 0) { "A reach is at least a square, not $reach" }
@@ -53,7 +55,8 @@ data class Combat private constructor(val title: String, val fighters: List<Figh
                 aimedAt: List<Option.Id> = emptyList(),
                 reach: Int? = null,
                 cover: Cover? = null,
-            ): Fighter = Fighter(id, name, side, acting, details.toList(), square, picture, aimedAt.toList(), reach, cover)
+                whyNot: String? = null,
+            ): Fighter = Fighter(id, name, side, acting, details.toList(), square, picture, aimedAt.toList(), reach, cover, whyNot)
         }
     }
 

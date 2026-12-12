@@ -200,6 +200,7 @@
         "picture": null,
         "aimedAt": [],
         "reach": 1,
+        "whyNot": null,
         "cover": null
       },
       {
@@ -218,6 +219,7 @@
         "picture": null,
         "aimedAt": [],
         "reach": 1,
+        "whyNot": null,
         "cover": {
           "mark": "+2",
           "said": "Half cover: +2 to AC and Dexterity saves"
@@ -242,6 +244,7 @@
           "tactic:help|companion-3"
         ],
         "reach": 1,
+        "whyNot": null,
         "cover": null
       },
       {
@@ -260,6 +263,7 @@
         "picture": "plugins/adventures/goblin-ambush/assets/goblin-warrior.webp",
         "aimedAt": [],
         "reach": null,
+        "whyNot": "Goblin Warrior is out of reach. Move closer first.",
         "cover": null
       },
       {
@@ -284,6 +288,7 @@
           "spell:srd52:spell/magic-missile|rearguard:chief-1"
         ],
         "reach": 1,
+        "whyNot": null,
         "cover": {
           "mark": "+2",
           "said": "Half cover: +2 to AC and Dexterity saves"
@@ -317,6 +322,7 @@
           "pass"
         ],
         "reach": null,
+        "whyNot": null,
         "cover": null
       }
     ],

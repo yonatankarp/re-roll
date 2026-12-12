@@ -62,6 +62,7 @@ classDiagram
         +lookAt(making: Making) Unit
         #onCleared() Unit
         +pick(option: Option.Id) Unit
+        +pickFighter(fighter: ActorId?) Unit
         +playAgain() Unit
         +restart() Unit
         +save() Unit
@@ -97,6 +98,7 @@ classDiagram
         +choose(choice: ChoiceGroup.Choice)* Unit
         +endHere()* Unit
         +giveAnswer(answer: Sheet.Answer)* Unit
+        +pickFighter(fighter: ActorId?)* Unit
         +playAgain()* Unit
         +showSheet(actor: ActorId)* Unit
         +showTab(tab: PlayScreen.JournalTab)* Unit
@@ -108,6 +110,7 @@ classDiagram
     class `PlayScreen` {
         <<data>>
         +adventure: AdventureCard
+        +aimed: List#lt;ChoiceGroup#gt;?
         +asking: Boolean
         +busy: Boolean
         +isNew(clue: Lead.Clue) Boolean
@@ -116,8 +119,11 @@ classDiagram
         +making: Making
         +newLeads: Boolean
         +note: PlayScreen.Note?
+        +numbered: List#lt;ChoiceGroup.Choice#gt;
         +open: PlayScreen.Open?
         +page: Page?
+        +picked: ActorId?
+        +pickedFighter: Combat.Fighter?
         +picture: ImageBitmap?
         +pieces: Map#lt;PicturePath, ImageBitmap#gt;
         +refusal: String?
