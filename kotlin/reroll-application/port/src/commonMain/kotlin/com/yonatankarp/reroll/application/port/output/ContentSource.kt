@@ -10,4 +10,7 @@ interface ContentSource {
 
     /** The [adventure], set out ready to play, or why it cannot be. */
     fun open(adventure: PluginId): Opened
+
+    /** The roots content is read from that are links to a folder outside it, and so are never read, in the order they are read in. */
+    fun rootsOutside(): List<String>
 }

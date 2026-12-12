@@ -216,4 +216,18 @@ class ShelfHolderTest {
     private companion object {
         const val WORKER = "the shelf's worker"
     }
+
+    @Test
+    fun `a books folder linked from elsewhere is told on the shelf beside the adventures that are read`() {
+        // Given
+        val holder = ShelfHolder(aShelfOf(THE_OLD_ROAD, outside = listOf("books")), theGallery(), Chest(), table, worker)
+        val expected = listOf(linkedAway("books"))
+
+        // When
+        table.advanceUntilIdle()
+        val actual = (holder.screen.value as? ShelfScreen.Listed)?.unread
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

@@ -3,7 +3,7 @@ package com.yonatankarp.reroll.headless
 import com.yonatankarp.reroll.installed.BOOKS
 import com.yonatankarp.reroll.installed.CONTENT_ROOTS
 import com.yonatankarp.reroll.installed.DND_PLUGINS
-import com.yonatankarp.reroll.installed.rootsOutside
+import com.yonatankarp.reroll.yaml.plugin.rootsOutside
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.io.path.createDirectories

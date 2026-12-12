@@ -75,6 +75,7 @@ classDiagram
     }
     class `ListAdventuresService` {
         +invoke() List#lt;AdventureCard#gt;
+        +rootsOutside() List#lt;String#gt;
     }
     class `ListSavesService` {
         +invoke(playing: Session?) List#lt;ListedSave#gt;

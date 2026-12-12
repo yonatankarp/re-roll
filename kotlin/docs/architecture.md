@@ -1505,7 +1505,7 @@ github.release -> application.port.input.update, application.port.output, kernel
 headless -> application.port.input.play, application.port.input.save, application.port.output, application.usecase,
             blackbox, bot, fixtures.d6, fixtures.d6.save, fixtures.d6.view, fixtures.d6.yaml, installed, json.store,
             kernel.decision, kernel.plugin, run.start, run.turn, story.adventure, yaml.adventure, yaml.check,
-            yaml.content
+            yaml.content, yaml.plugin
 installed -> application.port.output, application.usecase, dnd.check, dnd.encounter, dnd.rulebook, dnd.save, dnd.state,
              dnd.system, dnd.view, dnd.view.words, dnd.yaml, json.save, kernel.check, kernel.content, kernel.decision,
              kernel.encounter, kernel.event, kernel.frame, kernel.library, kernel.plugin, kernel.system, save.system,
@@ -2563,6 +2563,7 @@ classDiagram
         <<interface>>
         +adventures()* List#lt;AdventureCard#gt;
         +open(adventure: PluginId)* Opened
+        +rootsOutside()* List#lt;String#gt;
     }
     class `Line` {
         <<data>>
@@ -2577,9 +2578,11 @@ classDiagram
     class `ListAdventures` {
         <<interface>>
         +invoke()* List#lt;AdventureCard#gt;
+        +rootsOutside()* List#lt;String#gt;
     }
     class `ListAdventuresService` {
         +invoke() List#lt;AdventureCard#gt;
+        +rootsOutside() List#lt;String#gt;
     }
     class `LoadRun` {
         <<interface>>
@@ -3241,6 +3244,7 @@ classDiagram
     class `ListAdventures` {
         <<interface>>
         +invoke()* List#lt;AdventureCard#gt;
+        +rootsOutside()* List#lt;String#gt;
     }
     class `NumberedSeeds` {
         +next() Seed
@@ -3602,6 +3606,7 @@ classDiagram
         <<interface>>
         +adventures()* List#lt;AdventureCard#gt;
         +open(adventure: PluginId)* Opened
+        +rootsOutside()* List#lt;String#gt;
     }
     class `FilePictureSource` {
         +read(path: PicturePath) Picture
@@ -3609,9 +3614,11 @@ classDiagram
     class `ListAdventures` {
         <<interface>>
         +invoke()* List#lt;AdventureCard#gt;
+        +rootsOutside()* List#lt;String#gt;
     }
     class `ListAdventuresService` {
         +invoke() List#lt;AdventureCard#gt;
+        +rootsOutside() List#lt;String#gt;
     }
     class `Offered` {
         <<sealed interface>>
@@ -3664,6 +3671,7 @@ classDiagram
     class `YamlContentSource`~T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Encounter~ {
         +adventures() List#lt;AdventureCard#gt;
         +open(adventure: PluginId) Opened
+        +rootsOutside() List#lt;String#gt;
     }
     `ContentSource` <|.. `YamlContentSource`
     `ListAdventures` <|.. `ListAdventuresService`

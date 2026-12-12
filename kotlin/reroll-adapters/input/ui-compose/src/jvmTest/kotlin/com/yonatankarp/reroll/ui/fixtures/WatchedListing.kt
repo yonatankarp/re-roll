@@ -12,4 +12,6 @@ class WatchedListing(private vararg val adventures: String) : ListAdventures {
         askedOn += Thread.currentThread().name.substringBefore(" @")
         return adventures.map(::cardOf)
     }
+
+    override fun rootsOutside(): List<String> = emptyList()
 }

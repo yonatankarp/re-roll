@@ -3,7 +3,7 @@ package com.yonatankarp.reroll.headless
 import com.yonatankarp.reroll.installed.contentRoots
 import com.yonatankarp.reroll.installed.dndAdventures
 import com.yonatankarp.reroll.installed.outsideNotice
-import com.yonatankarp.reroll.installed.rootsOutside
+import com.yonatankarp.reroll.yaml.plugin.rootsOutside
 import java.nio.file.Path
 import kotlin.system.exitProcess
 

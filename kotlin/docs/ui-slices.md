@@ -2971,10 +2971,15 @@ touched. What it now has, and what it owes:
   (as for any refused adventure here), each refusal after the adventure's id; the old bot stopped at the first load
   that threw. A root that is a link to a folder outside the storage (a worktree's `books` linked to the main
   checkout's) lists nothing, since the scan reads no file whose real path leaves the storage; `rootsOutside`
-  (`reroll-app/installed`) finds such a root, and `DndBot` tells it on the error stream ("books is a link outside this
+  (`reroll-adapters/output/content-yaml`, moved there from `reroll-app/installed` so the content source can answer
+  `ContentSource.rootsOutside`) finds such a root, and `DndBot` tells it on the error stream ("books is a link outside this
   folder and is not read; clone it in instead (cp -c -R)"), plays the rest and exits at least 1, so a run never passes
-  having left the books out unseen; the desktop's `main` tells it on its error stream, the window having no notice for
-  it yet. A missing root stays silent. The old bot and check-pack threw on such a link ("path escapes storage root");
+  having left the books out unseen. The window tells it on the shelf, above the adventures: `ListAdventures.rootsOutside`
+  passes the content's on, and the shelf holder, asking it with the adventures off the thread that draws, shows a
+  notice for each such folder ("Your books folder is a link to a folder elsewhere, so its adventures aren't read. Copy
+  the folder in instead of linking it."), worded for every platform since only a Mac copies with `cp -c -R`; the
+  desktop's `main` no longer writes it to its error stream, which a player never sees (`ShelfHolderTest`,
+  `SourceRootsTest`, `ListAdventuresTest`, pictures `shelf-books-linked-desktop` and `-phone`). A missing root stays silent. The old bot and check-pack threw on such a link ("path escapes storage root");
   only the old text game's play storage followed it.
 - **Tests**: `ContentRootsTest` (`reroll-app/headless`, 4, over temp folders holding the d6 packs): no roots written
   reads the books beside the plugins; no books lists the plugins alone; the roots written replace both (`plugins`

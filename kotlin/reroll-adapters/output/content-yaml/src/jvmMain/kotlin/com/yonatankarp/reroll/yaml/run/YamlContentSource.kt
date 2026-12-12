@@ -21,6 +21,7 @@ import com.yonatankarp.reroll.yaml.content.Content
 import com.yonatankarp.reroll.yaml.content.SystemFiles
 import com.yonatankarp.reroll.yaml.content.readContent
 import com.yonatankarp.reroll.yaml.plugin.checkRoots
+import com.yonatankarp.reroll.yaml.plugin.rootsOutside
 import com.yonatankarp.reroll.yaml.plugin.scanPlugins
 import com.yonatankarp.reroll.yaml.plugin.yamlAt
 import java.nio.file.Path
@@ -60,6 +61,8 @@ class YamlContentSource<T : ContentEntry, E : SystemEffect, P : SystemPredicate,
             cardOf(id, yamlAt(storage, "$root/adventure.yaml"), covers[id.value])
         }
     }
+
+    override fun rootsOutside(): List<String> = rootsOutside(storage, roots)
 
     // One open at a time, from whatever thread asks: two at once would each read the adventure and set it out at a
     // table of its own, and the tables kept could be lost. shortcut: an adventure being read holds up opening another;
