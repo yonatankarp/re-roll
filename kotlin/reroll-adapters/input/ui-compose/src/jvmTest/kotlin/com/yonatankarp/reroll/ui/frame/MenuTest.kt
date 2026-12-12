@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.ui.frame
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -13,6 +14,9 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import com.yonatankarp.reroll.ui.fixtures.turnToAbout
+import com.yonatankarp.reroll.ui.fixtures.ABOUT
 import com.yonatankarp.reroll.ui.fixtures.BACK_TO_THE_MENU
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.LARGER
@@ -53,7 +57,7 @@ class MenuTest {
             onAllNodesWithText(SMALLER).fetchSemanticsNodes().size,
             onAllNodesWithText(LARGER).fetchSemanticsNodes().size,
             onAllNodesWithContentDescription(VOLUME).fetchSemanticsNodes().size,
-            onAllNodesWithText(SOLBERA, substring = true).fetchSemanticsNodes().size,
+            onAllNodesWithText(ABOUT).fetchSemanticsNodes().size,
             onAllNodesWithText(UNDO).fetchSemanticsNodes().size,
             onAllNodesWithText(RESTART).fetchSemanticsNodes().size,
         )
@@ -132,7 +136,8 @@ class MenuTest {
         val expected = 0
 
         // When
-        onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
+        // The folio covers the shelf's right page, so the card is pressed as a screen reader presses it.
+        onNodeWithText(titleOf(THE_OLD_ROAD)).performSemanticsAction(SemanticsActions.OnClick)
         waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         val actual = menusOpen()
 
@@ -174,16 +179,18 @@ class MenuTest {
     }
 
     @Test
-    fun `in the menu about comes below the sound`() = onAPhone {
+    fun `in the menu about is a ribbon of its own beside the sound`() = onAPhone {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         settled()
-        val expected = true
+        val expected = listOf(0, 1, 1, 0)
 
         // When
         openTheMenu()
-        val actual = onNodeWithText(SOLBERA, substring = true).getUnclippedBoundsInRoot().top >
-            onNodeWithContentDescription(VOLUME).getUnclippedBoundsInRoot().bottom
+        val beforeAbout = listOf(onAllNodesWithText(SOLBERA, substring = true), onAllNodesWithContentDescription(VOLUME)).map { it.fetchSemanticsNodes().size }
+        turnToAbout()
+        val afterAbout = listOf(onAllNodesWithText(SOLBERA, substring = true), onAllNodesWithContentDescription(VOLUME)).map { it.fetchSemanticsNodes().size }
+        val actual = beforeAbout + afterAbout
 
         // Then
         assertEquals(expected, actual)

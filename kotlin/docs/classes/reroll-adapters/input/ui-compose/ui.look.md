@@ -83,6 +83,13 @@ classDiagram
         Menu
         Undo
         Story
+        Close
+        Quiet
+        Loud
+        Ambience
+        Music
+        Effects
+        Narration
         More
         Fleuron
         +vector: ImageVector
@@ -148,6 +155,7 @@ classDiagram
         +tableLit: Color
         +tooling: Color
         +toolingLip: Color
+        +trackOff: Color
         +vellum: Color
         +wash: Color
         +wax: Color

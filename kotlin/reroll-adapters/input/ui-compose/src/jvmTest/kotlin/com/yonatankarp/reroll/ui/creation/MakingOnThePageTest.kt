@@ -239,7 +239,7 @@ class MakingOnThePageTest {
         val expected = 1
 
         // When
-        onNodeWithText("Close").performClick()
+        onNodeWithContentDescription("Close").performClick()
         val actual = closed
 
         // Then

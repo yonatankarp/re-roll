@@ -77,7 +77,8 @@ fun main() {
             if (asking) {
                 BookTheme(isSystemInDarkTheme(), still) {
                     Confirmation(
-                        "Quit the game? Where this run stands isn't saved, so it can't be taken up again from here.",
+                        "Quit the game?",
+                        "Where this run stands isn't saved, so it can't be taken up again from here.",
                         keep = "Keep playing", leave = "Quit", onKeep = { asking = false }, onLeave = quit,
                     )
                 }

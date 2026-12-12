@@ -41,6 +41,12 @@ classDiagram
         Menu
         More
     }
+    class `MenuTab` {
+        <<enum>>
+        Sound
+        About
+        +label: String
+    }
     class `Notice` {
         <<data>>
         +details: List#lt;String#gt;

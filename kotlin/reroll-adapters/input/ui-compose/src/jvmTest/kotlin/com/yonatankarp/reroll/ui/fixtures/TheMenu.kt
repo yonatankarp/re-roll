@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.ui.fixtures
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -26,7 +27,7 @@ fun ComposeUiTest.openTheMenu() = pressOnTheBar(MENU)
 fun ComposeUiTest.largerBy(steps: Int) {
     openTheMenu()
     repeat(steps) { onNodeWithText(LARGER).performClick() }
-    onNodeWithText(CLOSE).performClick()
+    onNodeWithContentDescription(CLOSE).performClick()
     waitForIdle()
 }
 
@@ -43,5 +44,19 @@ fun ComposeUiTest.leaveByTheMenu() {
 fun ComposeUiTest.restartByTheMenu() {
     openTheMenu()
     onNodeWithText(RESTART).performClick()
+    waitForIdle()
+}
+
+/** Opens the bar's Menu and turns to its About. */
+@OptIn(ExperimentalTestApi::class)
+fun ComposeUiTest.openAbout() {
+    openTheMenu()
+    turnToAbout()
+}
+
+/** Turns the open Menu to its About ribbon. */
+@OptIn(ExperimentalTestApi::class)
+fun ComposeUiTest.turnToAbout() {
+    onNode(hasText(ABOUT) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).performClick()
     waitForIdle()
 }

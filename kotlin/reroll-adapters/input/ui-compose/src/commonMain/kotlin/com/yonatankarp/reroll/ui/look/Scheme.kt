@@ -83,6 +83,9 @@ class Scheme(
     /** The cut edge of a slip of vellum: paper, not an outline. */
     val cardEdge: Color,
 
+    /** The track of a switch that is off and the part of a slider's track not yet filled. */
+    val trackOff: Color,
+
     /** The ring a control with the keyboard's focus wears on the page: ink by day, gilt by candlelight. */
     val focus: Color,
 
@@ -190,6 +193,7 @@ class Scheme(
             foil = Color(0xFFE3C77A),
             edge = Color(0xFF86693A),
             cardEdge = Color(0xFFD9C59C),
+            trackOff = Color(0xFF7D6E52),
             focus = Color(0xFF221B12),
             focusDark = Color(0xFFE3C77A),
             glow = Color(0x66C9AD6A),
@@ -245,6 +249,7 @@ class Scheme(
             foil = Color(0xFFE3C77A),
             edge = Color(0xFF9A7F52),
             cardEdge = Color(0xFF4A3A2A),
+            trackOff = Color(0xFF8A7A5C),
             focus = Color(0xFFE3C77A),
             focusDark = Color(0xFFE3C77A),
             glow = Color(0x40E3B86A),

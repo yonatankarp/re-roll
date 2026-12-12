@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.ui.frame
 
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.KeyInjectionScope
@@ -162,7 +163,7 @@ class TextSizeKeysTest {
         val height = choiceHeight()
         openTheMenu()
         onNodeWithText(SMALLER).performClick()
-        onNodeWithText(CLOSE).performClick()
+        onNodeWithContentDescription(CLOSE).performClick()
         settled()
         return height
     }

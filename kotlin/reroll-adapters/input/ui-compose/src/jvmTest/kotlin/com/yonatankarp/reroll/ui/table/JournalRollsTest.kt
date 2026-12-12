@@ -60,13 +60,13 @@ class JournalRollsTest {
     }
 
     @Test
-    fun `a roll reads who rolled, what, the arithmetic and a tick for a success`() = inADesktopWindow {
+    fun `a roll shows who rolled and what over the arithmetic, then how it came out`() = inADesktopWindow {
         // Given
         setContent { aPlay(theRolls()) }
-        val expected = 1
+        val expected = listOf("Corin Vale Perception check", "11 + 3 = 14 vs DC 12", "Success")
 
         // When
-        val actual = onAllNodesWithText("Corin Vale · Perception check · 11 + 3 = 14 vs DC 12 ✓").fetchSemanticsNodes().size
+        val actual = onNodeWithText("Perception check", substring = true).fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text }
 
         // Then
         assertEquals(expected, actual)
@@ -83,7 +83,7 @@ class JournalRollsTest {
         )
 
         // When
-        val actual = listOf("Perception check", "Heavy Crossbow → Goblin Chief · 5 + 5", "13 radiant").map {
+        val actual = listOf("Perception check", "5 + 5 = 10", "13 radiant").map {
             onNodeWithText(it, substring = true).fetchSemanticsNode().config[SemanticsProperties.ContentDescription].single()
         }
 
@@ -110,7 +110,7 @@ class JournalRollsTest {
         val perception = THE_AMBUSH_ROLLS.first { answer -> answer.any { it.label == "Perception check" } }
         val missed = THE_AMBUSH_ROLLS.first { answer -> answer.any { it.math == "8 + 8 = 16 vs AC 17" } }
         setContent { aPlay(theRolls(listOf(perception, missed))) }
-        val expected = Sizes.apart + Sizes.line + Sizes.apart
+        val expected = Sizes.apart + Sizes.rule + Sizes.apart
 
         // When
         val actual = boundsOf("Perception check").top - boundsOf("8 + 8 = 16").bottom
