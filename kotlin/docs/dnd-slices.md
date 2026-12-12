@@ -2097,8 +2097,8 @@ worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d17a.py`, outputs `mu
   - A hit rolls each part's dice, all of them twice over on a Critical Hit. A stat block's `extraDamage` "when
     advantage" (the goblin warrior's 1d4) is rolled first, only when the roll kept Advantage, and added to the first
     part. Savage Attacker (the fighter's Soldier feat, the rogue's Versatile feat) marks `savage-attacker` once a turn
-    and rolls a weapon's first part twice, keeping the higher; it is spent on an Unarmed Strike too, and never on a
-    spell. Each part counts at least 0; parts of one type are added and dealt once, type by type in the order listed.
+    and rolls a weapon's first part twice, keeping the higher; it is spent on an Unarmed Strike too (no longer: see
+    #261 N2, Savage Attacker skips the Unarmed Strike), and never on a spell. Each part counts at least 0; parts of one type are added and dealt once, type by type in the order listed.
   - Each type meets the target's defences (D3's `DamageResponse`; Petrified adds Resistance to all), absorbed damage
     heals up to the maximum unless the creature can't heal, then a party member takes the share (`max(1,
     round(x * share))`), then `damaged(amount, critical, massive)`. An enemy dropping from above 0 is
