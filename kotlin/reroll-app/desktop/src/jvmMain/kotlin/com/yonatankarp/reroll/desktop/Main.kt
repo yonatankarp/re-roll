@@ -19,6 +19,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.withContext
 import java.awt.GraphicsEnvironment
 import java.nio.file.Path
 import kotlin.math.roundToInt
@@ -32,7 +33,7 @@ import java.awt.Desktop as Platform
  * first while a run goes on that is not kept.
  * The player's preferences, the window's size among them, are kept beside the saves from one time to the next. An
  * installed game (one whose launcher tells its version) looks for a newer release once, and closes once the player
- * has chosen to install it and its installer runs.
+ * has chosen to install it and its installer runs. Nothing moves where the system's own setting asks for less motion.
  */
 fun main() {
     // A checkout named by reroll.content is read in place of what was installed, its books beside its plugins.
@@ -51,6 +52,9 @@ fun main() {
         var unkept by remember { mutableStateOf(false) }
         var asking by remember { mutableStateOf(false) }
         val quit = { keeper.quit { exitApplication() } }
+        // Asked off the drawing thread, since Windows' answer takes a moment; until it comes, things move.
+        var still by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) { still = withContext(Dispatchers.IO) { stillAsked() } }
         val size = rememberWindowState(size = room.opening(starting.window))
         Window({ if (unkept) asking = true else quit() }, size, title = playing ?: GAME) {
             LaunchedEffect(size) {
@@ -73,10 +77,10 @@ fun main() {
             }
             Desktop(
                 storage, RandomSeeds, savesFolder(), onTitle = { playing = it }, onUnkept = { unkept = it },
-                preferences = starting, onPreferences = keeper::chosen, updates = updates, onHandedOver = quit,
+                preferences = starting, onPreferences = keeper::chosen, updates = updates, onHandedOver = quit, still = still,
             )
             if (asking) {
-                BookTheme(isSystemInDarkTheme()) {
+                BookTheme(isSystemInDarkTheme(), still) {
                     Confirmation(
                         "Quit the game? Where this run stands isn't saved, so it can't be taken up again from here.",
                         keep = "Keep playing", leave = "Quit", onKeep = { asking = false }, onLeave = quit,
