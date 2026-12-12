@@ -104,11 +104,11 @@ internal fun aRunOf(
     seed: String,
     settings: Map<SystemSetting.Id, Option.Id> = emptyMap(),
     shelf: ContentSource = theShelf(),
-): Session = StartRunService(shelf, FixedSeeds(seed))(adventure, settings).session
+): Session = StartRunService(shelf, FixedSeeds(seed), autosave = null)(adventure, settings).session
 
 /** This session carried on by answering with each of [options] in turn. */
 internal fun Session.answering(vararg options: String): Session = options.fold(this) { session, option ->
-    when (val answered = AnswerDecisionService(session, Option.Id(option))) {
+    when (val answered = AnswerDecisionService(autosave = null)(session, Option.Id(option))) {
         is Answered.Next -> answered.session
         is Answered.Refused -> error("The answer $option was refused: ${answered.reason.said}")
     }

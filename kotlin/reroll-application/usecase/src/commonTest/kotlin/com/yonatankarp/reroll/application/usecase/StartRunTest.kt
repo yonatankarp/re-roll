@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.application.usecase
 
+import com.yonatankarp.reroll.application.fixtures.Autosaves
 import com.yonatankarp.reroll.application.fixtures.FixedSeeds
 import com.yonatankarp.reroll.application.fixtures.LIGHTHOUSE
 import com.yonatankarp.reroll.application.fixtures.PACE
@@ -9,6 +10,7 @@ import com.yonatankarp.reroll.application.fixtures.pace
 import com.yonatankarp.reroll.application.fixtures.session
 import com.yonatankarp.reroll.application.fixtures.theShelf
 import com.yonatankarp.reroll.application.port.input.content.Started
+import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.output.Opened
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.run.start.Seed
@@ -26,7 +28,7 @@ class StartRunTest {
     @Test
     fun `a run starts from the next seed`() {
         // Given
-        val startRun = StartRunService(theShelf(), FixedSeeds("bot-0", "bot-1"))
+        val startRun = StartRunService(theShelf(), FixedSeeds("bot-0", "bot-1"), autosave = null)
         val expected = Seed("bot-0")
 
         // When
@@ -39,7 +41,7 @@ class StartRunTest {
     @Test
     fun `each run takes the seed after the one before`() {
         // Given
-        val startRun = StartRunService(theShelf(), FixedSeeds("bot-0", "bot-1", "bot-2"))
+        val startRun = StartRunService(theShelf(), FixedSeeds("bot-0", "bot-1", "bot-2"), autosave = null)
         startRun(LIGHTHOUSE, emptyMap())
         val expected = Seed("bot-1")
 
@@ -57,7 +59,7 @@ class StartRunTest {
         val expected = listOf(PARLOUR)
 
         // When
-        StartRunService(shelf, FixedSeeds("tea"))(PARLOUR, emptyMap())
+        StartRunService(shelf, FixedSeeds("tea"), autosave = null)(PARLOUR, emptyMap())
         val actual = shelf.opened
 
         // Then
@@ -70,7 +72,7 @@ class StartRunTest {
         val expected = "The parlour clock ticks."
 
         // When
-        val actual = StartRunService(theShelf(), FixedSeeds("tea"))(PARLOUR, emptyMap()).session.scene
+        val actual = StartRunService(theShelf(), FixedSeeds("tea"), autosave = null)(PARLOUR, emptyMap()).session.scene
 
         // Then
         assertEquals(expected, actual)
@@ -84,7 +86,7 @@ class StartRunTest {
         val expected = 0
 
         // When
-        StartRunService(shelf, seeds)(LIGHTHOUSE, emptyMap())
+        StartRunService(shelf, seeds, autosave = null)(LIGHTHOUSE, emptyMap())
         val actual = seeds.drawn
 
         // Then
@@ -98,7 +100,7 @@ class StartRunTest {
         val expected = broken
 
         // When
-        val actual = when (val started = StartRunService(shelf, FixedSeeds("bot-0"))(LIGHTHOUSE, emptyMap())) {
+        val actual = when (val started = StartRunService(shelf, FixedSeeds("bot-0"), autosave = null)(LIGHTHOUSE, emptyMap())) {
             is Started.Refused -> started.issues
             is Started.Playing -> emptyList()
         }
@@ -113,7 +115,7 @@ class StartRunTest {
         val expected = "The parlour clock races."
 
         // When
-        val actual = StartRunService(theShelf(), FixedSeeds("tea"))(PARLOUR, mapOf(PACE to pace("swift"))).session.scene
+        val actual = StartRunService(theShelf(), FixedSeeds("tea"), autosave = null)(PARLOUR, mapOf(PACE to pace("swift"))).session.scene
 
         // Then
         assertEquals(expected, actual)
@@ -126,7 +128,35 @@ class StartRunTest {
         val expected = listOf(Input.Start(chosen))
 
         // When
-        val actual = StartRunService(theShelf(), FixedSeeds("tea"))(PARLOUR, chosen).session.inputs
+        val actual = StartRunService(theShelf(), FixedSeeds("tea"), autosave = null)(PARLOUR, chosen).session.inputs
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run started is kept under its autosave where the game keeps one at the start`() {
+        // Given
+        val autosaves = Autosaves()
+        val expected = listOf(Seed("bot-0") to listOf(Input.Start(emptyMap())))
+
+        // When
+        StartRunService(theShelf(), FixedSeeds("bot-0"), autosaves)(LIGHTHOUSE, emptyMap())
+        val actual = autosaves.kept.map { it.seed to it.inputs }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an adventure that cannot be opened keeps nothing`() {
+        // Given
+        val autosaves = Autosaves()
+        val expected = emptyList<Session>()
+
+        // When
+        StartRunService(Shelf(LIGHTHOUSE to Opened.Refused(broken)), FixedSeeds("bot-0"), autosaves)(LIGHTHOUSE, emptyMap())
+        val actual = autosaves.kept
 
         // Then
         assertEquals(expected, actual)

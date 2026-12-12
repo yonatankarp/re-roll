@@ -5,18 +5,15 @@ import com.yonatankarp.reroll.application.port.input.play.ReplayRun
 import com.yonatankarp.reroll.bot.Outcome.Ended.Replay
 import com.yonatankarp.reroll.bot.fixtures.AnswersRefused
 import com.yonatankarp.reroll.bot.fixtures.AnswersThrowing
-import com.yonatankarp.reroll.bot.fixtures.ReplaysElsewhere
+import com.yonatankarp.reroll.bot.fixtures.ReplaysDiverged
 import com.yonatankarp.reroll.bot.fixtures.ReplaysRefused
 import com.yonatankarp.reroll.bot.fixtures.ReplaysThrowing
 import com.yonatankarp.reroll.bot.fixtures.ReplaysTheSame
-import com.yonatankarp.reroll.bot.fixtures.ReplaysUntold
-import com.yonatankarp.reroll.bot.fixtures.Walk
 import com.yonatankarp.reroll.bot.fixtures.aBotOn
 import com.yonatankarp.reroll.bot.fixtures.aLineOfForks
 import com.yonatankarp.reroll.bot.fixtures.inputs
 import com.yonatankarp.reroll.bot.fixtures.reported
 import com.yonatankarp.reroll.bot.fixtures.scene
-import com.yonatankarp.reroll.bot.fixtures.walkedFrom
 import com.yonatankarp.reroll.fixtures.play.Answering
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.run.start.Seed
@@ -38,38 +35,12 @@ class FailingTest {
     private fun endedWith(replay: Replay) = Outcome.Ended(EndReason.Ending, scene("end"), walked, replay)
 
     @Test
-    fun `a run played again to anywhere else diverged`() {
+    fun `a run played again to another run diverged`() {
         // Given
-        val elsewhere = ReplaysElsewhere(line.walkedFrom("bot-0"))
         val expected = endedWith(Replay.Diverged)
 
         // When
-        val actual = played(replays = elsewhere).outcome
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a run played again by the same answers to the same ending through other scenes diverged`() {
-        // Given
-        val elsewhere = ReplaysElsewhere(Walk(line, Seed("bot-0"), inputs("fork-1" to "1a", "fork-2" to "2b"), "end", listOf("fork-2", "end")))
-        val expected = endedWith(Replay.Diverged)
-
-        // When
-        val actual = played(replays = elsewhere).outcome
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a run played again that tells nothing of its last scene is the same run`() {
-        // Given
-        val expected = endedWith(Replay.Same)
-
-        // When
-        val actual = played(replays = ReplaysUntold).outcome
+        val actual = played(replays = ReplaysDiverged).outcome
 
         // Then
         assertEquals(expected, actual)

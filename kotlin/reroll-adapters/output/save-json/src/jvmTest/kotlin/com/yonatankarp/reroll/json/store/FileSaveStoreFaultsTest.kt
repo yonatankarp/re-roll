@@ -1,10 +1,10 @@
 package com.yonatankarp.reroll.json.store
 
+import com.yonatankarp.reroll.application.port.input.play.Saved
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.save.Deleted
 import com.yonatankarp.reroll.application.port.input.save.SaveCard
 import com.yonatankarp.reroll.application.port.input.save.SaveName
-import com.yonatankarp.reroll.application.port.input.save.Saved
 import com.yonatankarp.reroll.application.port.output.SaveStore
 import com.yonatankarp.reroll.json.fixtures.A_PLAYERS_CARD
 import com.yonatankarp.reroll.json.fixtures.NOON

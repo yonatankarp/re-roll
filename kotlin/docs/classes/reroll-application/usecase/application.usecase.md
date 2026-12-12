@@ -7,7 +7,6 @@ The classes of `com.yonatankarp.reroll.application.usecase`, in `reroll-applicat
 ```mermaid
 classDiagram
     class `AnswerDecisionService` {
-        <<object>>
         +invoke(session: Session, option: Option.Id) Answered
     }
     class `AutosaveService` {
@@ -111,7 +110,6 @@ classDiagram
         +invoke(session: Session, dice: Dice) Option.Id?
     }
     class `UndoAnswerService` {
-        <<object>>
         +invoke(session: Session) Undone
     }
     `AnswerDecision` <|.. `AnswerDecisionService`

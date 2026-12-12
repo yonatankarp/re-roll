@@ -5,6 +5,8 @@ plugins {
 kotlin {
     jvmToolchain(libs.versions.jdk.get().toInt())
     jvm()
+    // Only the use cases play a session's run on (its PlaysTheRun members): the drivers call them to.
+    compilerOptions { optIn.add("com.yonatankarp.reroll.application.port.input.play.PlaysTheRun") }
     sourceSets {
         // The use cases implement the ports. Only a composition root (reroll-app/) depends on this module in main code.
         commonMain.dependencies { api(project(":reroll-application:port")) }

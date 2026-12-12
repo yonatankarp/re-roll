@@ -20,7 +20,7 @@ class ReplayedOtherwiseTest {
     @Test
     fun `a goblin ambush played again whose one die falls one face otherwise has diverged`() {
         // Given
-        val bot = RandomBot(StartRunService(theD6Packs(), OneSeed("bot-3")), AnswerDecisionService, RollsOneFaceOtherwise, limit = 300)
+        val bot = RandomBot(StartRunService(theD6Packs(), OneSeed("bot-3"), autosave = null), AnswerDecisionService(autosave = null), RollsOneFaceOtherwise, limit = 300)
         val expected = listOf(
             Outcome.Ended(EndReason.Ending, scene("safe-road"), setOf("road", "fight", "safe-road").map(::scene).toSet(), Outcome.Ended.Replay.Diverged),
         )

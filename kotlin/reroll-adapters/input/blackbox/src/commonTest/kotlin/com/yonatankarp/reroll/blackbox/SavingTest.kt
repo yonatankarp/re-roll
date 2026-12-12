@@ -1,10 +1,10 @@
 package com.yonatankarp.reroll.blackbox
 
 import com.yonatankarp.reroll.application.port.input.play.Loaded
+import com.yonatankarp.reroll.application.port.input.play.Saved
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.save.Restored
 import com.yonatankarp.reroll.application.port.input.save.SaveName
-import com.yonatankarp.reroll.application.port.input.save.Saved
 import com.yonatankarp.reroll.blackbox.fixtures.LANDS
 import com.yonatankarp.reroll.blackbox.fixtures.Loading
 import com.yonatankarp.reroll.blackbox.fixtures.Opening

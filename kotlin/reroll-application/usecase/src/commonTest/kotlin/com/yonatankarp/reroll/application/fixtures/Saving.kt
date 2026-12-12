@@ -53,7 +53,7 @@ internal class Keeping {
 
     /** A run of [adventure] from this shelf, started from [seed] with the options [settings] chose. */
     fun aRunOf(adventure: PluginId, seed: String, settings: Map<SystemSetting.Id, Option.Id> = emptyMap()): Session =
-        StartRunService(shelf, FixedSeeds(seed))(adventure, settings).session
+        StartRunService(shelf, FixedSeeds(seed), autosave = null)(adventure, settings).session
 
     /** What [session] holds as a save. */
     fun saveOf(session: Session): Save<D6State, D6Frame, ChooseCost, GainLuck, LuckChanged> = saveOf(session.saved())

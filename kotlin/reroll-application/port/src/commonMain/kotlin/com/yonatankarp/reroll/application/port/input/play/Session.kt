@@ -23,7 +23,8 @@ import com.yonatankarp.reroll.story.state.EndReason
 /**
  * A run being played, as whoever plays it sees it: where the story stands, what was told on the way there, and the
  * decision it waits on. Answering gives the next session and leaves this one as it is. Two sessions of the same
- * table that stand in the same place, got there the same way, are equal.
+ * table that stand in the same place, got there the same way, are equal. Its run is played on only through the use
+ * cases ([PlaysTheRun]): a driver reads it.
  */
 interface Session {
     /** The adventure the run is of. */
@@ -170,20 +171,25 @@ interface Session {
      * The run as it stood before the last answer, its dice as they were, so the same answer rolls the same again, and
      * telling again what the input before it told; or why the answer cannot be taken back.
      */
+    @PlaysTheRun
     fun undone(): Undone = Undone.Refused(Undone.Reason.NothingToUndo)
 
     /** The decision waiting answered with [option]: the session it carries the run on to, or why it was refused. */
+    @PlaysTheRun
     fun answer(option: Option.Id): Answered
 
     /**
      * The answer the rule system's tactics suggest to the decision waiting, drawing on [dice], which are the asker's;
      * null where they suggest none. The session and its run stay as they were.
      */
+    @PlaysTheRun
     fun suggested(dice: Dice): Option.Id?
 
     /** The session its seed and inputs play to when played again from the start, or the answer refused on the way. */
+    @PlaysTheRun
     fun replayed(): Replayed
 
     /** The run as it stands, written to be taken up again: what happened in it, so it is never rolled again. */
+    @PlaysTheRun
     fun saved(): SavedText
 }
