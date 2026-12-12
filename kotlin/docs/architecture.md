@@ -1597,7 +1597,7 @@ flowchart LR
         uid["ReRoll and its screens<br/>reroll-adapters/input/ui-compose · built in part<br/>the player's screens: the menu's shelf so far"]
         bbd["BlackBox<br/>reroll-adapters/input/blackbox · built<br/>speaks the black-box contract: commands in, observable screens out"]
         bbr["black-box runner<br/>reroll-app/headless test · built<br/>replays each recorded d6 case through the adapter"]
-        root["reroll-app/headless<br/>composition root · built<br/>one line a system binds its eight types"]
+        root["reroll-app/installed<br/>shared by both composition roots · built<br/>one line binds a system's eight types and the content entry; headless supplies InstalledD6"]
         seeds["NumberedSeeds<br/>reroll-app/headless · built<br/>bot-0, bot-1, …"]
     end
     subgraph inports["Driving ports · application.port.input (reroll-application/port) · built"]
