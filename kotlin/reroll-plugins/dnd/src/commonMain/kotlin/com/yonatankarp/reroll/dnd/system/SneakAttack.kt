@@ -56,7 +56,7 @@ private const val BESIDE = 5
 private val Passive.sneakAttack: Passive.SneakAttack?
     get() = when (this) {
         is Passive.SneakAttack -> this
-        is Passive.ArmorClassInArmor, is Passive.InspirationAfterRest, is Passive.CriticalRange, is Passive.Darkvision,
+        is Passive.ArmorClassInArmor, is Passive.UnarmoredDefense, is Passive.InspirationAfterRest, is Passive.CriticalRange, is Passive.Darkvision,
         is Passive.Resistance, is Passive.SpeedBonus, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
         is Passive.BonusTactics, is Passive.SlotRecovery, is Passive.CheckBonus, is Passive.SlotHealing,
         is Passive.PreparedSpells, is Passive.FreeCasts, is Passive.ArmorTraining, Passive.ProficiencyToInitiative, Passive.SavageAttacker,

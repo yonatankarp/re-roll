@@ -18,7 +18,7 @@ internal fun Actor.senses(rulebook: Rulebook): Senses {
 private val Passive.darkvisionFeet: Int?
     get() = when (this) {
         is Passive.Darkvision -> feet
-        is Passive.ArmorClassInArmor, is Passive.InspirationAfterRest, is Passive.CriticalRange, is Passive.Resistance,
+        is Passive.ArmorClassInArmor, is Passive.UnarmoredDefense, is Passive.InspirationAfterRest, is Passive.CriticalRange, is Passive.Resistance,
         is Passive.SpeedBonus, is Passive.AdvantageOnChecks, is Passive.RescuedCheck, is Passive.SneakAttack,
         is Passive.BonusTactics, is Passive.SlotRecovery, is Passive.CheckBonus, is Passive.SlotHealing,
         is Passive.PreparedSpells, is Passive.FreeCasts, is Passive.ArmorTraining, Passive.ProficiencyToInitiative, Passive.SavageAttacker,

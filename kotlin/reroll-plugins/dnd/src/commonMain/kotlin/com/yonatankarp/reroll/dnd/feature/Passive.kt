@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.feature
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.damage.DamageType
@@ -15,6 +16,13 @@ import com.yonatankarp.reroll.dnd.spellcasting.Spell
 sealed interface Passive {
     /** A bonus to Armor Class while wearing armour of any type, as the Defense fighting style's +1. */
     data class ArmorClassInArmor(val bonus: Int) : Passive
+
+    /**
+     * While wearing no armour, a base Armor Class of [base] plus the modifiers of [added], as Unarmored Defense's 10 plus
+     * the Dexterity and Constitution modifiers; while a Shield is held too only [withShield], as the Barbarian's and not
+     * the Monk's.
+     */
+    data class UnarmoredDefense(val base: Int, val added: List<Ability>, val withShield: Boolean) : Passive
 
     /** The proficiency bonus added to Initiative, as Alert's. */
     data object ProficiencyToInitiative : Passive

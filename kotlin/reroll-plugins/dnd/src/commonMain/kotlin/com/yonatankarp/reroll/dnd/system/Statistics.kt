@@ -80,7 +80,7 @@ internal val Actor.criticalFrom: D20Face
     get() = build?.passives.orEmpty().mapNotNull { passive ->
         when (passive) {
             is Passive.CriticalRange -> passive.from
-            is Passive.ArmorClassInArmor, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
+            is Passive.ArmorClassInArmor, is Passive.UnarmoredDefense, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
             Passive.TwoWeaponFighting,
             is Passive.InspirationAfterRest, Passive.InitiativeAdvantage, Passive.InitiativeSwap, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
             is Passive.SneakAttack, is Passive.BonusTactics, Passive.JumpsByDexterity, Passive.ClimbSpeed,
@@ -191,7 +191,7 @@ private val Modifier.resisted: DamageType?
 private val Passive.resisted: DamageType?
     get() = when (this) {
         is Passive.Resistance -> type
-        is Passive.ArmorClassInArmor, is Passive.InspirationAfterRest, is Passive.CriticalRange, is Passive.Darkvision,
+        is Passive.ArmorClassInArmor, is Passive.UnarmoredDefense, is Passive.InspirationAfterRest, is Passive.CriticalRange, is Passive.Darkvision,
         is Passive.SpeedBonus, is Passive.AdvantageOnChecks, is Passive.RescuedCheck, is Passive.SneakAttack,
         is Passive.BonusTactics, is Passive.SlotRecovery, is Passive.CheckBonus, is Passive.SlotHealing,
         is Passive.PreparedSpells, is Passive.FreeCasts, is Passive.ArmorTraining, Passive.ProficiencyToInitiative, Passive.SavageAttacker,

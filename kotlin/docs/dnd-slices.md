@@ -955,7 +955,8 @@ mutants `mutate-dnd-d9a.py`, outputs `mutate-dnd-d9a-*.out`):
   - `Item` and `Item.Id`, the Rulebook's lookups by id with `Background.Id` and `Monster.Id`: the YAML adapter slice
     or D14, whichever first resolves an id.
   - `armorDexMax` passives, `acFormula`s (Mage Armor, Unarmored Defense) and other flat AC bonuses: the slice that plays
-    the first feature or effect granting one (D21 for Mage Armor).
+    the first feature or effect granting one (D21 for Mage Armor). Unarmored Defense: done ("Unarmored Defense",
+    2026-12-12).
   - Armour and weapon training from feats (Lightly/Moderately/Heavily Armored, Martial Weapon Training): the slice
     that models those feats.
   - Armour training from a class feature: Divine Order's Protector, which trains a cleric with heavy armour, is not
@@ -6426,6 +6427,32 @@ Hit Points, and at 5 with 5 Temporary Hit Points). No main code changes.
   is taken: here they are never below 0, and above the maximum the floor at 0 gives the same), and the fold keeping the
   higher of the Hit Points and the healing is killed by the fold's own `HealingTest`. Removing the floor at 0, which
   every earlier `DrinkTest` case let live, is now killed. The control survived.
+
+Unarmored Defense (as built, 2026-12-12), the AC formulas D9a left owed, for the Barbarian's and the Monk's. Oracles
+`<scratchpad>/unarmored/oracle.ts` (`.out`: the old game's `bestAc` with the shipped features' passives, in and out of
+armour, with a shield trained and not, a low Constitution or Wisdom, Mage Armor beside it, and the test's own numbers)
+and `camp.ts` (`camp.out`: s10f's party at the camp).
+- Read: a feature's `acFormula` modifier with `unarmored: true` plays as `Passive.UnarmoredDefense(base, added,
+  withShield)`, its base and the abilities whose modifiers it adds; `noShield` makes `withShield` false. Any term but
+  an ability modifier and a `min` are told, and the modifier left out whole; one without `unarmored` (Armor of Shadows,
+  Draconic Resilience) is told whole, as before.
+- Played: wearing no armour, a character's Armor Class is the best of 10 plus Dexterity and each Unarmored Defense, the
+  Monk's only with no shield held, the Barbarian's with one; a trained shield's bonus is added to either. In armour the
+  armour's, however good the formula would be. Effects' bases (Mage Armor) are still weighed against it.
+- Deliberate difference (an old-engine bug, fixed here): the old game applies an `acFormula` written without
+  `unarmored` over armour too (its own "shortcut" note: Mage Armor's rule is not checked). Seed s10f's companion-1, Sera,
+  a level 2 warlock in studded leather with Armor of Shadows, has 15 there (13 plus Dexterity) where the armour gives
+  14; here 14, and the invocation is still told, not played (the D30 note above). This was #237's "s10f camp
+  companion-1 AC 14 vs 15", not the monk's.
+- The level 2 wizard's Armor Class on smart-hard-bot-0 (12 against 13) already agrees since S10's Ring of Protection;
+  its party pin is null.
+- #237: the monk companion's Armor Class is 15, as recorded, so the party agrees to the end in answer-forms,
+  not-a-choice, rest-and-sheet, haunted-house random-hard-bot-2 and restart, and in random-normal-bot-2, map-move and
+  save-load-in-combat it first differs only after the log does (steps 14, 7 and 9).
+- Tests: `CharacterUnarmoredDefenseTest` (8), `UnarmoredDefenseReadTest` (4). Mutation (`unarmored/mutate.py`,
+  `mutants-{1,2}.out`): 26 and a control against those two classes alone, all killed, the base after a test added for
+  it (a base other than 10); the control survived. Two guards in the reader that the passive reader's own `allPlayed`
+  already holds were taken out.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 

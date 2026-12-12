@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.formula.Formula
 import com.yonatankarp.reroll.yaml.system.Keys
@@ -8,7 +9,8 @@ import com.yonatankarp.reroll.yaml.system.Values
 
 /**
  * A modifier a feature has all the time, by its `kind`, as the passives the rules play: Resistance to a damage type,
- * Advantage on checks with some skills (one passive for each), a Climb Speed, and a bonus to Armor Class in armour, to
+ * Advantage on checks with some skills (one passive for each), a Climb Speed, a base Armor Class without armour (as
+ * Unarmored Defense's), and a bonus to Armor Class in armour, to
  * Initiative by the Proficiency Bonus, to Speed, to the Hit Point maximum by the character level, or to checks with a
  * skill. A modifier with any piece the rules do not play is left out whole, and each piece told.
  */
@@ -18,6 +20,7 @@ internal val PASSIVE_MODIFIER: Reads<List<Passive>> = kinded(
         "resistance" to { required("damage", Values.oneOf(Words.damageTypes))?.let { listOf(Passive.Resistance(it)) } },
         "advantage" to { advantage() },
         "movementMode" to { movementMode() },
+        "acFormula" to { unarmoredDefense() },
     ),
     KnownKinds.modifiers,
 )
@@ -86,4 +89,29 @@ private fun Keys.movementMode(): List<Passive>? {
     notPlayed("feet", "times")
     notPlayedWhenTrue("hover", "ceiling")
     return climb?.let { listOf(Passive.ClimbSpeed) }?.takeIf { allPlayed }
+}
+
+// An ability modifier a base Armor Class adds; any other term is told.
+private val ABILITY_TERM: Reads<Ability> = kinded(
+    mapOf("abilityMod" to { required("ability", Values.oneOf(Words.abilities)) }),
+    setOf("proficiency", "classLevel", "scaling", "spellSaveDc", "level", "bestAbilityMod", "spellMod", "abilityScore", "maxHp", "dealt", "slotLevel"),
+)
+
+// A base Armor Class and the ability modifiers it adds; a least, or any other term, is told, and the modifier left
+// out whole by its reader.
+private val UNARMORED_FORMULA: Reads<Pair<Int, List<Ability>>> = Keys.map {
+    val base = optional("base", Values.whole()) ?: 0
+    val added = optional("add", Values.list(ABILITY_TERM)).orEmpty()
+    notPlayed("min")
+    base to added
+}
+
+// A base Armor Class while wearing no armour, as Unarmored Defense's, held with a Shield too unless `noShield`. One
+// that holds in armour too (`unarmored` not written) is told whole.
+private fun Keys.unarmoredDefense(): List<Passive>? {
+    val formula = required("formula", UNARMORED_FORMULA)
+    val unarmored = optional("unarmored", Values.trueOrFalse) == true
+    val noShield = optional("noShield", Values.trueOrFalse) == true
+    if (formula != null && !unarmored) tellWhole("acFormula")
+    return formula?.let { (base, added) -> listOf(Passive.UnarmoredDefense(base, added, withShield = !noShield)) }
 }

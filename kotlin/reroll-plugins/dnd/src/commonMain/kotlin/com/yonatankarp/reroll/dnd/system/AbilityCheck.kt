@@ -68,7 +68,7 @@ private fun Actor.rescued(rolled: Int, dc: Int, rulebook: Rulebook, dice: Dice):
     val rescue = build?.passives.orEmpty().mapNotNull { passive ->
         when (passive) {
             is Passive.RescuedCheck -> passive
-            is Passive.ArmorClassInArmor, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
+            is Passive.ArmorClassInArmor, is Passive.UnarmoredDefense, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
             is Passive.InspirationAfterRest, is Passive.CriticalRange, Passive.TwoWeaponFighting,
             Passive.InitiativeAdvantage, Passive.InitiativeSwap, is Passive.AdvantageOnChecks,
             is Passive.SneakAttack, is Passive.BonusTactics, Passive.JumpsByDexterity, Passive.ClimbSpeed,
@@ -131,7 +131,7 @@ private fun Actor.checkBonus(build: CharacterBuild, ability: Ability, skill: Ski
     val added = build.passives.sumOf { passive ->
         when (passive) {
             is Passive.CheckBonus -> if (passive.skill == skill) passive.bonus.evaluate(numbers(rulebook)) else 0
-            is Passive.ArmorClassInArmor, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
+            is Passive.ArmorClassInArmor, is Passive.UnarmoredDefense, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
             is Passive.InspirationAfterRest, is Passive.CriticalRange, Passive.TwoWeaponFighting,
             Passive.InitiativeAdvantage, Passive.InitiativeSwap, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
             is Passive.SneakAttack, is Passive.BonusTactics, Passive.JumpsByDexterity, Passive.ClimbSpeed,

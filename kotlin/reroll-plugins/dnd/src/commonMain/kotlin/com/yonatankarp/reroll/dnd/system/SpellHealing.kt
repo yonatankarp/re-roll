@@ -68,7 +68,7 @@ internal fun DndState.toughened(
 private val Passive.slotHealing: Passive.SlotHealing?
     get() = when (this) {
         is Passive.SlotHealing -> this
-        is Passive.ArmorClassInArmor, is Passive.InspirationAfterRest, is Passive.CriticalRange, is Passive.Darkvision,
+        is Passive.ArmorClassInArmor, is Passive.UnarmoredDefense, is Passive.InspirationAfterRest, is Passive.CriticalRange, is Passive.Darkvision,
         is Passive.Resistance, is Passive.SpeedBonus, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
         is Passive.SneakAttack, is Passive.BonusTactics, is Passive.SlotRecovery, is Passive.CheckBonus,
         is Passive.PreparedSpells, is Passive.FreeCasts, is Passive.ArmorTraining, Passive.ProficiencyToInitiative, Passive.SavageAttacker,

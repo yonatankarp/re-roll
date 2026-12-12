@@ -245,6 +245,12 @@ classDiagram
     class `Passive.TwoWeaponFighting` {
         <<data object>>
     }
+    class `Passive.UnarmoredDefense` {
+        <<data>>
+        +added: List#lt;Ability#gt;
+        +base: Int
+        +withShield: Boolean
+    }
     class `Pool` {
         <<value>>
         +name: String
@@ -299,6 +305,7 @@ classDiagram
     `Passive` <|.. `Passive.SneakAttack`
     `Passive` <|.. `Passive.SpeedBonus`
     `Passive` <|.. `Passive.TwoWeaponFighting`
+    `Passive` <|.. `Passive.UnarmoredDefense`
     `Feat` --> `Feature` : grant
     `Feat` --> `OriginChoice` : choices
     `Feature.Activation.Effect.Lasting` *-- `Feature.Activation.Effect.Lasting.Change` : changes

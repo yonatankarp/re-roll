@@ -285,7 +285,7 @@ class CharacterBuild private constructor(
     /** The Dexterity modifier, and the proficiency bonus for each feature that adds it, as Alert. */
     val initiative: Int get() = abilities[Ability.Dexterity].modifier + passives.sumOf { passive ->
         when (passive) {
-            is Passive.ArmorClassInArmor, is Passive.CriticalRange, Passive.SavageAttacker, Passive.TwoWeaponFighting,
+            is Passive.ArmorClassInArmor, is Passive.UnarmoredDefense, is Passive.CriticalRange, Passive.SavageAttacker, Passive.TwoWeaponFighting,
             is Passive.InspirationAfterRest, Passive.InitiativeAdvantage, Passive.InitiativeSwap, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
             is Passive.SneakAttack, is Passive.BonusTactics, Passive.JumpsByDexterity, Passive.ClimbSpeed,
             is Passive.SlotRecovery, Passive.PotentCantrip,
@@ -505,7 +505,7 @@ private fun raised(
 private val Passive.preparedSpells: List<Spell>
     get() = when (this) {
         is Passive.PreparedSpells -> spells
-        is Passive.ArmorClassInArmor, is Passive.InspirationAfterRest, is Passive.CriticalRange, is Passive.Darkvision,
+        is Passive.ArmorClassInArmor, is Passive.UnarmoredDefense, is Passive.InspirationAfterRest, is Passive.CriticalRange, is Passive.Darkvision,
         is Passive.Resistance, is Passive.SpeedBonus, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
         is Passive.SneakAttack, is Passive.BonusTactics, is Passive.SlotRecovery, is Passive.CheckBonus,
         is Passive.SlotHealing, is Passive.ArmorTraining, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
@@ -518,7 +518,7 @@ private val Passive.preparedSpells: List<Spell>
 private val Passive.armourTrained: Set<Armor.Type>?
     get() = when (this) {
         is Passive.ArmorTraining -> types
-        is Passive.ArmorClassInArmor, is Passive.InspirationAfterRest, is Passive.CriticalRange, is Passive.Darkvision,
+        is Passive.ArmorClassInArmor, is Passive.UnarmoredDefense, is Passive.InspirationAfterRest, is Passive.CriticalRange, is Passive.Darkvision,
         is Passive.Resistance, is Passive.SpeedBonus, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
         is Passive.SneakAttack, is Passive.BonusTactics, is Passive.SlotRecovery, is Passive.CheckBonus,
         is Passive.SlotHealing, is Passive.PreparedSpells, is Passive.FreeCasts, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
@@ -531,7 +531,7 @@ private val Passive.armourTrained: Set<Armor.Type>?
 private val Passive.speedBonus: Int
     get() = when (this) {
         is Passive.SpeedBonus -> feet
-        is Passive.ArmorClassInArmor, is Passive.InspirationAfterRest, is Passive.CriticalRange, is Passive.Darkvision,
+        is Passive.ArmorClassInArmor, is Passive.UnarmoredDefense, is Passive.InspirationAfterRest, is Passive.CriticalRange, is Passive.Darkvision,
         is Passive.Resistance, is Passive.AdvantageOnChecks, is Passive.RescuedCheck, is Passive.SneakAttack,
         is Passive.BonusTactics, is Passive.SlotRecovery, is Passive.CheckBonus, is Passive.SlotHealing,
         is Passive.PreparedSpells, is Passive.FreeCasts, is Passive.ArmorTraining, Passive.ProficiencyToInitiative, Passive.SavageAttacker,

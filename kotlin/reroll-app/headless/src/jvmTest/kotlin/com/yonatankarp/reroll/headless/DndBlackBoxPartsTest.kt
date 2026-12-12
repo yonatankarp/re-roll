@@ -104,9 +104,8 @@ class DndBlackBoxPartsTest {
         assertEquals(expected, actual)
     }
 
-    // - Unarmored Defense (the D&D track's, owed since D9a): a monk companion's Armor Class is 13 here, 15 recorded.
     // - After the log differs: Hit Points (smart-story-bot-0, smart-normal-bot-0), a companion stable or dying
-    //   (random-hard-bot-45), and smart-normal-bot-1's party, which agrees through its ranger's free Hunter's Mark. The level 2 wizard's Armor Class once attuned to the Ring of Protection agrees since S10
+    //   (random-hard-bot-45), random-normal-bot-2, map-move and save-load-in-combat, and smart-normal-bot-1's party, which agrees through its ranger's free Hunter's Mark. The level 2 wizard's Armor Class once attuned to the Ring of Protection agrees since S10
     //   (smart-hard-bot-0).
     @Test
     fun `every dnd case shows its recorded party up to the step it waits at`() {
@@ -117,18 +116,18 @@ class DndBlackBoxPartsTest {
             "goblin-ambush/smart-hard-bot-0" to null,
             "goblin-ambush/smart-normal-bot-1" to 14, // after the log differs
             "goblin-ambush/random-story-bot-1" to null,
-            "goblin-ambush/random-normal-bot-2" to 2, // Unarmored Defense
+            "goblin-ambush/random-normal-bot-2" to 14, // after the log differs
             "goblin-ambush/random-hard-bot-45" to 5, // after the log differs
             "goblin-ambush/random-normal-bot-21" to null,
-            "goblin-ambush/answer-forms" to 1, // Unarmored Defense
-            "goblin-ambush/not-a-choice" to 4, // Unarmored Defense
-            "goblin-ambush/map-move" to 1, // Unarmored Defense
-            "goblin-ambush/save-load-in-combat" to 1, // Unarmored Defense
-            "goblin-ambush/rest-and-sheet" to 1, // Unarmored Defense
+            "goblin-ambush/answer-forms" to null,
+            "goblin-ambush/not-a-choice" to null,
+            "goblin-ambush/map-move" to 7, // after the log differs
+            "goblin-ambush/save-load-in-combat" to 9, // after the log differs
+            "goblin-ambush/rest-and-sheet" to null,
             "haunted-house/smart-normal-bot-0" to null,
             "haunted-house/random-story-bot-1" to null,
-            "haunted-house/random-hard-bot-2" to 2, // Unarmored Defense
-            "haunted-house/restart" to 1, // Unarmored Defense
+            "haunted-house/random-hard-bot-2" to null,
+            "haunted-house/restart" to null,
         )
 
         // When
