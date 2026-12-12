@@ -202,7 +202,7 @@ internal fun DndState.cast(
         is Spell.Resolution.Save -> when (val failed = resolves.onFail) {
             is Spell.Resolution.Save.OnFail.Damages -> {
                 // One roll of the damage, at the caster's tier, for every creature it strikes, before any of them saves.
-                val damage = casting.saveDamageOf(known)
+                val damage = casting.saveDamageOf(failed)
                 val rolled = mapOf(damage.type to damage.amount.roll(casting.numbers(rulebook), dice, times = 1))
                 val onSuccess = casting.savedDamageOf(known)
                 SpellCast(
@@ -234,25 +234,17 @@ internal fun DndState.cast(
                 )
             }
         }
-        is Automatic -> when (resolves.targets) {
-            is Spell.Targets.Darts ->
-                SpellCast(paid, aims.map { DndFrame.Dart(caster, spell, it) })
-            is Spell.Targets.Creatures -> {
-                val healing = resolves.healing
-                val ward = resolves.ward
-                val toughness = resolves.toughness
-                val cure = resolves.cure
-                val mark = resolves.mark
-                val struck = when {
-                    healing != null -> chosenTargets().flatMap { healedBy(casting, healing, levels, slot, it, rulebook, dice) }
-                    ward != null -> warded(casting, known, ward, chosenTargets())
-                    toughness != null -> chosenTargets().flatMap { toughened(casting, known, toughness, slot, it, rulebook) }
-                    cure != null -> chosenTargets().mapNotNull { target -> curedOf(cure, target) }
-                    mark != null -> marked(casting, source, mark, known, chosenTargets())
-                    else -> blessed(casting, known, resolves, chosenTargets())
-                }
-                SpellCast(paid + struck.map { Occurrence.Own(it) }, emptyList())
+        is Automatic.Darts -> SpellCast(paid, aims.map { DndFrame.Dart(caster, spell, it) })
+        is Automatic.Gives -> {
+            val struck = when (val gift = resolves.gift) {
+                is Automatic.Healing -> chosenTargets().flatMap { healedBy(casting, gift, levels, slot, it, rulebook, dice) }
+                is Automatic.Ward -> warded(casting, known, gift, chosenTargets())
+                is Automatic.Toughness -> chosenTargets().flatMap { toughened(casting, known, gift, slot, it, rulebook) }
+                is Automatic.Cure -> chosenTargets().mapNotNull { target -> curedOf(gift, target) }
+                is Automatic.Mark -> marked(casting, source, gift, known, chosenTargets())
+                is Automatic.Bonuses -> blessed(casting, known, gift, chosenTargets())
             }
+            SpellCast(paid + struck.map { Occurrence.Own(it) }, emptyList())
         }
     }
 }
@@ -308,11 +300,11 @@ private fun DndState.paidFor(caster: Actor, spell: Spell, slot: Spell.Level?): L
  * [caster] begins to concentrate on its [spell], ending any Concentration it had, and gives each of the [targets] each
  * of its bonuses, attack rolls first, for as long as it keeps Concentration, at most the spell's minutes.
  */
-private fun DndState.blessed(caster: Actor, spell: Spell, automatic: Automatic, targets: List<ActorId>): List<DndEvent> {
+private fun DndState.blessed(caster: Actor, spell: Spell, bonuses: Automatic.Bonuses, targets: List<ActorId>): List<DndEvent> {
     val source = ActiveEffect.Source.of(KnownAction.Id.Cast(spell.id).key)
     val runsOut = runsOutAfter(caster, spell)
     return concentrationBegun(caster, source) + targets.flatMap { target ->
-        automatic.bonuses.map { bonus ->
+        bonuses.bonuses.map { bonus ->
             val effect = ActiveEffect(
                 source, caster.id, ActiveEffect.What.Changes(Modifier.Adds(bonus)), ActiveEffect.Lasts.WhileConcentrating,
                 runsOut,
@@ -395,7 +387,7 @@ internal fun DndState.dartStruck(frame: DndFrame.Dart, rulebook: Rulebook, dice:
             standing.filter { it.id !in charmers && coverAgainst(caster, it) != Cover.Total }.minByOrNull { it.hp }
         }
     } ?: return emptyList()
-    val damage = checkNotNull(caster.automatic(frame.spell).second.damage) { "${frame.spell}'s darts deal damage" }
+    val damage = checkNotNull(caster.automatic(frame.spell).second as? Automatic.Darts) { "${frame.spell} makes no darts" }.damage
     val rolled = damage.amount.roll(caster.numbers(rulebook), dice, times = 1)
     return dealt(target.id, mapOf(damage.type to rolled), critical = false, rulebook, dice)
 }

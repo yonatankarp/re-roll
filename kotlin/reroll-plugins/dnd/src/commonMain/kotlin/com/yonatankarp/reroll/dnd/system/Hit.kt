@@ -39,8 +39,7 @@ internal fun DndState.hit(
     val hitting = actors.getValue(attacker)
     val known = hitting.knownActions(rulebook).single { it.id == action }.attack.damage
     // A levelled spell deals the damage of the slot it was cast with.
-    val damages = slot?.let { listOf(checkNotNull(hitting.spellOf(action)) { "$action casts no spell" }.damageWith(it)) }
-        ?: known
+    val damages = slot?.let { listOf(hitting.spellAttackDamage(action, it)) } ?: known
     val numbers = hitting.numbers(rulebook)
     val times = if (critical) CRITICAL else 1
     val advantageDamage = hitting.monster?.let { statBlock -> rulebook.monster(statBlock)?.advantageDamage }

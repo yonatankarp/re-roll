@@ -21,7 +21,7 @@ class SpellSaveTest {
         val expected = "d8,d8"
 
         // When
-        SACRED_FLAME.damageAt(CantripTier.FromFive).amount.roll(FakeNumbers(), dice, times = 1)
+        SACRED_FLAME.failedSaveDamage.damageAt(CantripTier.FromFive).amount.roll(FakeNumbers(), dice, times = 1)
         val actual = dice.rolls.joinToString(",") { "d${it.below}" }
 
         // Then
@@ -35,7 +35,7 @@ class SpellSaveTest {
         val expected = "d8"
 
         // When
-        SACRED_FLAME.damageAt(CantripTier.BelowFive).amount.roll(FakeNumbers(), dice, times = 1)
+        SACRED_FLAME.failedSaveDamage.damageAt(CantripTier.BelowFive).amount.roll(FakeNumbers(), dice, times = 1)
         val actual = dice.rolls.joinToString(",") { "d${it.below}" }
 
         // Then
@@ -57,18 +57,6 @@ class SpellSaveTest {
                 ),
             )
         }.message
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a spell saved against makes no spell attack`() {
-        // Given
-        val expected = "srd52:spell/sacred-flame makes no spell attack"
-
-        // When
-        val actual = assertFailsWith<IllegalStateException> { SACRED_FLAME.damageWith(Spell.Level.of(1)) }.message
 
         // Then
         assertEquals(expected, actual)

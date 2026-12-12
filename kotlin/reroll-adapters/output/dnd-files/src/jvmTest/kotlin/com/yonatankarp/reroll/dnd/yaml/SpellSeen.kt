@@ -32,9 +32,9 @@ private const val HIGHER = 3
 private fun resolves(spell: Spell): List<Any?> = when (val resolves = spell.resolves) {
     is Spell.Resolution.Attack -> listOf(
         "attack",
-        CantripTier.entries.map { seen(spell.damageAt(it)) },
-        slots(spell).map { seen(spell.damageWith(it)) },
-        slots(spell).map { spell.laterDamageWith(it) },
+        CantripTier.entries.map { seen(resolves.damageAt(it)) },
+        slots(spell).map { seen(resolves.damageWith(spell.levelsAbove(it))) },
+        slots(spell).map { resolves.laterDamageWith(spell.levelsAbove(it)) },
         resolves.onHit,
         resolves.halvesOnAMiss,
     )
@@ -44,21 +44,28 @@ private fun resolves(spell: Spell): List<Any?> = when (val resolves = spell.reso
         resolves.area,
         when (val failed = resolves.onFail) {
             is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded -> failed
-            is Spell.Resolution.Save.OnFail.Damages -> CantripTier.entries.map { seen(spell.damageAt(it)) }
+            is Spell.Resolution.Save.OnFail.Damages -> CantripTier.entries.map { seen(failed.damageAt(it)) }
         },
     )
-    is Spell.Resolution.Automatic -> listOf(
-        "automatic",
+    is Spell.Resolution.Automatic.Darts -> listOf(
+        "darts",
         resolves.side,
         (0..HIGHER).map(resolves::targetsAbove),
-        resolves.damage?.let(::seen),
-        resolves.bonuses,
-        resolves.healing?.let { healing -> (0..HIGHER).map(healing::diceAbove) },
-        resolves.ward,
-        resolves.toughness,
-        resolves.cure?.conditions,
-        resolves.mark,
+        seen(resolves.damage),
     )
+    is Spell.Resolution.Automatic.Gives -> listOf(
+        "gives",
+        resolves.side,
+        (0..HIGHER).map(resolves::targetsAbove),
+        seen(resolves.gift),
+    )
+}
+
+private fun seen(gift: Spell.Resolution.Automatic.Gift): Any = when (gift) {
+    is Spell.Resolution.Automatic.Bonuses -> gift.bonuses
+    is Spell.Resolution.Automatic.Healing -> (0..HIGHER).map(gift::diceAbove)
+    is Spell.Resolution.Automatic.Cure -> gift.conditions
+    is Spell.Resolution.Automatic.Ward, is Spell.Resolution.Automatic.Toughness, is Spell.Resolution.Automatic.Mark -> gift
 }
 
 private fun slots(spell: Spell): List<Spell.Level> = (spell.level.value..9).map(Spell.Level::of)

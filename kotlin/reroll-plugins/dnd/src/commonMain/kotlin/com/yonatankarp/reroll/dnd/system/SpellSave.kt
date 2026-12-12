@@ -14,9 +14,9 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.event.Occurrence
 
-/** The damage a failed save against [this] caster's [spell] takes, at the caster's tier for a cantrip. */
-fun Actor.saveDamageOf(spell: Spell): Damage =
-    spell.damageAt(CantripTier.at(checkNotNull(build) { "${id.value} casts no spell" }.level))
+/** The damage a failed save against [this] caster's spell that [damages] takes, at the caster's tier for a cantrip. */
+fun Actor.saveDamageOf(damages: Spell.Resolution.Save.OnFail.Damages): Damage =
+    damages.damageAt(CantripTier.at(checkNotNull(build) { "${id.value} casts no spell" }.level))
 
 /**
  * [target]'s saving throw of [ability] against [caster]'s spell save DC (for its [spell], when a spell forces it), a Dexterity save with what its cover from the

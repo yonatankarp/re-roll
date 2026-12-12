@@ -53,10 +53,12 @@ internal fun Actor.keepsItsReaction(rulebook: Rulebook): Boolean =
 private fun raisedBy(spell: Spell): Ward.RaisedArmorClass? {
     if (spell.castingTime != Spell.CastingTime.Reaction) return null
     return when (val resolves = spell.resolves) {
-        is Spell.Resolution.Automatic -> when (val ward = resolves.ward) {
-            is Ward.RaisedArmorClass -> ward
-            is Ward.BaseArmorClass, is Ward.HeldArmorClass, null -> null
+        is Spell.Resolution.Automatic.Gives -> when (val gift = resolves.gift) {
+            is Ward.RaisedArmorClass -> gift
+            is Ward.BaseArmorClass, is Ward.HeldArmorClass, is Spell.Resolution.Automatic.Bonuses, is Spell.Resolution.Automatic.Healing,
+            is Spell.Resolution.Automatic.Toughness, is Spell.Resolution.Automatic.Cure, is Spell.Resolution.Automatic.Mark,
+            -> null
         }
-        is Spell.Resolution.Attack, is Spell.Resolution.Save -> null
+        is Spell.Resolution.Attack, is Spell.Resolution.Save, is Spell.Resolution.Automatic.Darts -> null
     }
 }

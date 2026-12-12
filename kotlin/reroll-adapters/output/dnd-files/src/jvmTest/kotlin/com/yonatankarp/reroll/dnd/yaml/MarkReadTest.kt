@@ -28,9 +28,9 @@ class MarkReadTest {
         val expected = seen(
             Spell(
                 spellId("hunter-s-mark"), Spell.Level.of(1), 90,
-                Spell.Resolution.Automatic(
-                    Spell.Side.Foes, Spell.Targets.Creatures(1), null, emptyList(),
-                    mark = Spell.Resolution.Automatic.Mark(DiceExpression.of("1d6"), DamageType.Force),
+                Spell.Resolution.Automatic.Gives(
+                    Spell.Side.Foes, Spell.Targets.Creatures(1),
+                    Spell.Resolution.Automatic.Mark(DiceExpression.of("1d6"), DamageType.Force),
                 ),
                 Spell.CastingTime.BonusAction,
                 concentration = 60,

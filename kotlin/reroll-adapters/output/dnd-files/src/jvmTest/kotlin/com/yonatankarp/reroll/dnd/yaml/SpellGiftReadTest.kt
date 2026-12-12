@@ -55,7 +55,7 @@ class SpellGiftReadTest {
     @Test
     fun `a ward on its caster alone strikes one of its side`() {
         // Given
-        val expected = listOf("automatic", Spell.Side.Allies, listOf(Spell.Targets.Creatures(1), Spell.Targets.Creatures(1), Spell.Targets.Creatures(1), Spell.Targets.Creatures(1)))
+        val expected = listOf("gives", Spell.Side.Allies, listOf(Spell.Targets.Creatures(1), Spell.Targets.Creatures(1), Spell.Targets.Creatures(1), Spell.Targets.Creatures(1)))
 
         // When
         val actual = aSpellWith("level: 1, duration: instantaneous, activation: { cost: [action, slot], targeting: { self: true }, resolution: { kind: automatic, effects: [{ kind: modifier, modifier: { kind: bonus, to: ac, amount: { bonus: { base: 5 } } }, duration: { until: yourNextTurnStart } }] } }").spell?.let { seen(it).resolves.take(3) }

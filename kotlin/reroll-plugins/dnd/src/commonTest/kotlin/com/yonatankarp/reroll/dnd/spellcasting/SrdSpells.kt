@@ -36,6 +36,23 @@ fun spellAttack(
     halvesOnAMiss: Boolean = false,
 ) = Spell(id, level, range, Spell.Resolution.Attack(dice, type, upgrade, upcast, onHit, halvesOnAMiss))
 
+/** The spell attack [this] spell makes. */
+val Spell.attack: Spell.Resolution.Attack
+    get() = when (val resolves = resolves) {
+        is Spell.Resolution.Attack -> resolves
+        is Spell.Resolution.Save, is Automatic -> error("$id makes no spell attack")
+    }
+
+/** The damage a failed save against [this] spell takes. */
+val Spell.failedSaveDamage: Spell.Resolution.Save.OnFail.Damages
+    get() = when (val resolves = resolves) {
+        is Spell.Resolution.Save -> when (val failed = resolves.onFail) {
+            is Spell.Resolution.Save.OnFail.Damages -> failed
+            is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded -> error("$id deals no damage")
+        }
+        is Spell.Resolution.Attack, is Automatic -> error("$id is saved against by no one")
+    }
+
 /** The id of a spell made up for a test. */
 fun testSpellId(name: String) = Spell.Id(requireNotNull(ContentId.parse("test:spell/$name")))
 
@@ -99,9 +116,9 @@ val SACRED_FLAME = Spell(
 /** Level 1, a touch: one of the caster's side regains 2d8 and the spellcasting modifier, 2d8 more for each higher slot. */
 val CURE_WOUNDS = Spell(
     spellId("cure-wounds"), Spell.Level.of(1), 5,
-    Automatic(
-        Spell.Side.Allies, Spell.Targets.Creatures(1), null, emptyList(),
-        healing = Automatic.Healing(DiceExpression.of("2d8"), DiceExpression.of("2d8")),
+    Automatic.Gives(
+        Spell.Side.Allies, Spell.Targets.Creatures(1),
+        Automatic.Healing(DiceExpression.of("2d8"), DiceExpression.of("2d8")),
     ),
 )
 
@@ -111,9 +128,9 @@ val CURE_WOUNDS = Spell(
  */
 val HEALING_WORD = Spell(
     spellId("healing-word"), Spell.Level.of(1), 60,
-    Automatic(
-        Spell.Side.Allies, Spell.Targets.Creatures(1), null, emptyList(),
-        healing = Automatic.Healing(DiceExpression.of("2d4"), DiceExpression.of("2d4")),
+    Automatic.Gives(
+        Spell.Side.Allies, Spell.Targets.Creatures(1),
+        Automatic.Healing(DiceExpression.of("2d4"), DiceExpression.of("2d4")),
     ),
     Spell.CastingTime.BonusAction,
 )
@@ -131,21 +148,23 @@ val FLAT_BOLT =
 /** Level 1, 120 feet: three darts of 1d4 + 1 Force at foes, one more for each higher slot level. */
 val MAGIC_MISSILE = Spell(
     spellId("magic-missile"), Spell.Level.of(1), 120,
-    Automatic(
-        Spell.Side.Foes, Spell.Targets.Darts(3),
+    Automatic.Darts(
+        Spell.Targets.Darts(3),
         Damage(Amount(Amount.Rolled(DiceExpression.of("1d4"), null), Formula(1, emptyList(), null)), DamageType.Force),
-        emptyList(), moreTargets = 1,
+        moreTargets = 1,
     ),
 )
 
 /** Level 1, 30 feet: up to three of the caster's side add 1d4 to attack rolls and saves, one more for each higher slot. */
 val BLESS = Spell(
     spellId("bless"), Spell.Level.of(1), 30,
-    Automatic(
-        Spell.Side.Allies, Spell.Targets.Creatures(3), null,
-        listOf(
-            RollBonus(RollBonus.Roll.AttackRolls, DiceExpression.of("1d4")),
-            RollBonus(RollBonus.Roll.SavingThrows, DiceExpression.of("1d4")),
+    Automatic.Gives(
+        Spell.Side.Allies, Spell.Targets.Creatures(3),
+        Automatic.Bonuses(
+            listOf(
+                RollBonus(RollBonus.Roll.AttackRolls, DiceExpression.of("1d4")),
+                RollBonus(RollBonus.Roll.SavingThrows, DiceExpression.of("1d4")),
+            ),
         ),
         moreTargets = 1,
     ),
@@ -198,9 +217,9 @@ val COMMAND = Spell(
 /** Level 1, a Reaction to being hit by an attack roll: the caster's Armor Class is 5 higher until its next turn starts. */
 val SHIELD = Spell(
     spellId("shield"), Spell.Level.of(1), 5,
-    Automatic(
-        Spell.Side.Allies, Spell.Targets.Creatures(1), null, emptyList(),
-        ward = Automatic.Ward.RaisedArmorClass(5),
+    Automatic.Gives(
+        Spell.Side.Allies, Spell.Targets.Creatures(1),
+        Automatic.Ward.RaisedArmorClass(5),
     ),
     Spell.CastingTime.Reaction,
 )
@@ -208,9 +227,9 @@ val SHIELD = Spell(
 /** Level 1, a touch: one of the caster's side wearing no armour has a base Armor Class of 13 plus its Dexterity modifier. */
 val MAGE_ARMOR = Spell(
     spellId("mage-armor"), Spell.Level.of(1), 5,
-    Automatic(
-        Spell.Side.Allies, Spell.Targets.Creatures(1), null, emptyList(),
-        ward = Automatic.Ward.BaseArmorClass(13),
+    Automatic.Gives(
+        Spell.Side.Allies, Spell.Targets.Creatures(1),
+        Automatic.Ward.BaseArmorClass(13),
     ),
 )
 
@@ -220,15 +239,15 @@ val MAGE_ARMOR = Spell(
  */
 val AID = Spell(
     spellId("aid"), Spell.Level.of(2), 30,
-    Automatic(Spell.Side.Allies, Spell.Targets.Creatures(3), null, emptyList(), toughness = Automatic.Toughness(5)),
+    Automatic.Gives(Spell.Side.Allies, Spell.Targets.Creatures(3), Automatic.Toughness(5)),
 )
 
 /** Level 2, a touch, the Bonus Action: one of the caster's side is rid of Blinded, Deafened, Paralyzed or Poisoned. */
 val LESSER_RESTORATION = Spell(
     spellId("lesser-restoration"), Spell.Level.of(2), 5,
-    Automatic(
-        Spell.Side.Allies, Spell.Targets.Creatures(1), null, emptyList(),
-        cure = Automatic.Cure(setOf(Condition.Blinded, Condition.Deafened, Condition.Paralyzed, Condition.Poisoned)),
+    Automatic.Gives(
+        Spell.Side.Allies, Spell.Targets.Creatures(1),
+        Automatic.Cure(setOf(Condition.Blinded, Condition.Deafened, Condition.Paralyzed, Condition.Poisoned)),
     ),
     Spell.CastingTime.BonusAction,
 )
@@ -236,7 +255,7 @@ val LESSER_RESTORATION = Spell(
 /** Level 1, 60 feet, the Bonus Action: one of the caster's side has an Armor Class 2 higher while the caster concentrates. */
 val SHIELD_OF_FAITH = Spell(
     spellId("shield-of-faith"), Spell.Level.of(1), 60,
-    Automatic(Spell.Side.Allies, Spell.Targets.Creatures(1), null, emptyList(), ward = Automatic.Ward.HeldArmorClass(2)),
+    Automatic.Gives(Spell.Side.Allies, Spell.Targets.Creatures(1), Automatic.Ward.HeldArmorClass(2)),
     Spell.CastingTime.BonusAction,
     concentration = 10,
 )
@@ -247,9 +266,9 @@ val SHIELD_OF_FAITH = Spell(
  */
 val HUNTERS_MARK = Spell(
     spellId("hunter-s-mark"), Spell.Level.of(1), 90,
-    Automatic(
-        Spell.Side.Foes, Spell.Targets.Creatures(1), null, emptyList(),
-        mark = Automatic.Mark(DiceExpression.of("1d6"), DamageType.Force),
+    Automatic.Gives(
+        Spell.Side.Foes, Spell.Targets.Creatures(1),
+        Automatic.Mark(DiceExpression.of("1d6"), DamageType.Force),
     ),
     Spell.CastingTime.BonusAction,
     concentration = 60,

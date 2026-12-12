@@ -17,10 +17,11 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
  */
 internal fun DndState.riderOf(caster: Actor, action: KnownAction.Id, target: ActorId, slot: Spell.Level?): List<DndEvent> {
     val spell = caster.spellOf(action) ?: return emptyList()
-    val onHit = when (val resolves = spell.resolves) {
-        is Spell.Resolution.Attack -> resolves.onHit
+    val attack = when (val resolves = spell.resolves) {
+        is Spell.Resolution.Attack -> resolves
         is Spell.Resolution.Save, is Spell.Resolution.Automatic -> null
     } ?: return emptyList()
+    val onHit = attack.onHit ?: return emptyList()
     val source = ActiveEffect.Source.of(action.key)
     val untilCastersNextTurnEnds = { modifier: Modifier ->
         ActiveEffect(source, caster.id, ActiveEffect.What.Changes(modifier), ActiveEffect.Lasts.UntilCastersNextTurnEnds)
@@ -28,7 +29,7 @@ internal fun DndState.riderOf(caster: Actor, action: KnownAction.Id, target: Act
     val effect = when (onHit) {
         OnHit.OpenToTheNextAttack -> untilCastersNextTurnEnds(Modifier.OpenToTheNextAttack)
         is OnHit.DamageAtItsTurnEnd -> {
-            val later = checkNotNull(spell.laterDamageWith(checkNotNull(slot) { "$action is cast with a slot" }))
+            val later = checkNotNull(attack.laterDamageWith(spell.levelsAbove(checkNotNull(slot) { "$action is cast with a slot" })))
             untilCastersNextTurnEnds(Modifier.DamageAtTurnEnd(later.dice, later.type))
         }
         OnHit.NoHealing -> untilCastersNextTurnEnds(Modifier.NoHealing)
