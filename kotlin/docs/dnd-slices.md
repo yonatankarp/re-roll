@@ -6811,6 +6811,64 @@ engine modules are untouched.
   run against `EffectSourceOriginTest`, all killed; 7 on the producers, run against the plugin's tests, all killed (the
   one on a feature's way of use after that test was added); the control survived.
 
+**#261 item 10: paying for a turn choice in one place (as built, 2026-12-12).** The part of the turn a choice spends was
+emitted by `DndSystem` for some choices and by the handler for others, and the movement Standing Up spends by its
+handler. `system/TurnCost.kt` now holds it: `TurnCost` (`Free`, `Part(part)`, `Movement(feet)`), `TurnChoice.cost(taker)`,
+one exhaustive `when` that every choice must declare a row in, and the template `TurnCost.paidAround(payer, state, done)`,
+which pays a part of the turn before what the choice did and movement after it, on the payer's square (none without
+one), and keeps what follows. `DndSystem` runs every `TakeAction` through it (`taken` holds the handlers, each returning
+a `SystemResult`), and so the three frames that finish a choice whose creatures or area are chosen next: `CastAt` and
+`CastInArea` pay `castingCost` (the spell's casting time), `UseFeatureOn` the activation's `Cost.turnCost`. No handler
+emits `BudgetSpent` for its chooser any more; the slot, a pool's use and the hiding given away stay with the cast and
+the feature, after the part of the turn, as before. The handlers' steps had four shapes (`List<DndEvent>` from
+`grappled`, `shoved` and `extended`, occurrences from the rest, a `Pair` from `offHand`, and `SpellCast` from `cast`).
+Now a step that only happens gives its occurrences, and one that also runs or asks something next (`offHand`'s attack,
+`cast`'s darts and commands) gives a `SystemResult`, the handlers' own shape; `SpellCast` went, and `thenDoneActing`
+adds what follows an action to either.
+
+| Choice | Costs | Paid before this change | Paid now |
+|---|---|---|---|
+| Pass, Death Save | nothing | nobody | template (`Free`) |
+| Move | nothing at the choice; the walk spends its feet (`Move`, `FinishMove`) | the walk | the same |
+| Stand Up | movement, after `ConditionRemoved`, only on a square | handler (`standUp`) | template (`Movement`) |
+| Dash, Disengage, Dodge | its `spending` (action or Bonus Action) | handler (`took`) | template |
+| Hide | its `spending` | `DndSystem` | template |
+| Search, Study | action | handler (`searched`, `studied`) | template |
+| Help (attack, check), Stabilise, Shake, Grapple, Shove, Escape | action | `DndSystem` (`spentAction`) | template |
+| Use (weapon, monster action, spell attack) | action | `DndSystem` (`spentAction`); slot in `DndSystem` | template; slot unchanged |
+| Off-hand attack | Bonus Action; with Nick nothing (Nick's once-a-turn mark is the attack's own) | handler (`offHand`) | template; Nick's mark stays in `offHand` |
+| Pick Up | nothing | nobody | template (`Free`) |
+| Flee | nothing for the runner (the foes left spend their Reactions) | Reactions in `DndSystem` | runner `Free`; Reactions unchanged |
+| Drink | Bonus Action | handler (`drunkInFight`) | template |
+| Extend | Bonus Action | handler (`extended`) | template |
+| Use Feature on itself or one creature | activation cost (action, Bonus Action or free) | handler (`paidFor`) | template |
+| Use Feature on creatures chosen next | nothing until chosen; then the activation cost in `UseFeatureOn` | `featureUsedOn` | template on `UseFeatureOn` |
+| Cast at one creature, darts at the weakest | casting time | handler (`cast`'s `paidFor`/`paidFreely`) | template |
+| Cast at creatures chosen next, or an area | nothing until chosen; then the casting time in `CastAt`/`CastInArea` | `cast`, `castInArea` | template on those frames |
+
+Not a turn choice, left where they are: a foe's Reaction on its Opportunity Attack (`Move`, `Flee`) and a Reaction spell
+cast as a ward (`Wards.kt`).
+- No double or missed charge was found, against the old game either: every choice paid exactly once before and does
+  now. Event order and content are unchanged. Proof: `runFrame`'s result for every `TakeAction`, `CastAt`,
+  `CastInArea`, `UseFeatureOn` and `ChooseSomethingElse` run by the plugin's, dnd-files' and headless's tests (26,219
+  runs, all choices, Nick and Bonus Action, free and slotted casts, every deferred path) was logged before and after
+  and is byte-identical (`<scratchpad>/pay261/before.txt`, `after.txt`); the golden saves, every-kind samples, fight
+  replays, `SmartPlayParityTest` (119/118/117) and `DndBlackBoxPartsTest` pass unchanged. Standing Up's movement is the
+  one payment after the handler's events; the template keeps it there, as before.
+- Checked and not reachable: a free cast (`free`) is offered only aimed at one creature (`Aim.At`, for a spell that
+  strikes one creature), so `CastAt`, `CastInArea` and the darts' `LowestHitPoints`, which do not carry `free`, never
+  meet one.
+- Owed: `Use` costs the action whatever the action is. A spell attack cast with a Bonus Action (the old game pays the
+  activation's own cost) would be paid with the action, and is offered only while the action is left. No shipped spell
+  loads as one (Spiritual Weapon and Produce Flame do not play yet); playing one needs both its offer and its cost.
+- Tests: `TurnCostTest` (each choice offered to the fighter, the cleric's and the wizard's spells, a goblin's turn, a
+  potion, help on a dying ally, escape, search, the off-hand with and without Nick, flee, Extend, Stand Up on and off
+  a square, each finishing frame, Back, Preserve Life before its creatures are chosen, the bonus tactics' and the free
+  choices' costs, and what follows kept), values from `<scratchpad>/pay261/oracle.ts` (`oracle.out`); Extend's from the
+  rule's text, as D30j2 records. Mutation (`<scratchpad>/pay261/mutate.py`, `mutants.out`): 37 and a control, run
+  against `TurnCostTest` alone; all 37 killed, the control survived. The event log was compared again after the shapes
+  were brought together (`after2.txt`), byte-identical.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

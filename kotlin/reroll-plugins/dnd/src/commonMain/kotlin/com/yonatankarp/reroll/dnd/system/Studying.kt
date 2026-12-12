@@ -32,7 +32,7 @@ internal fun DndState.studied(
 ): List<Occurrence<DndEvent>> {
     val made = DndEvent.RollReported.Against.Check.Made.ToStudy(skill, foe)
     val rolled = checkedInAFight(actors.getValue(studier), DndCheck.OfSkill(skill, STUDY_DC), rulebook, dice, made)
-    return listOf(Occurrence.Own(DndEvent.BudgetSpent(studier, Actor.Budget.Part.Action))) + rolled.events
+    return rolled.events
 }
 
 private val STUDY_DC = Dc.of(15)

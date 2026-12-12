@@ -58,19 +58,12 @@ internal fun Actor.tactics(state: DndState, rulebook: Rulebook): List<TurnChoice
     return choices + studying(state, rulebook) + helping(state, rulebook) + grapplingAndShoving(state, rulebook)
 }
 
-/**
- * [actor] stands up from Prone: no longer Prone, having spent half its speed, rounded up to the square, on the square
- * it stands on (with no square, nothing is spent).
- */
-internal fun DndState.standUp(actor: ActorId, feet: Int): List<Occurrence<DndEvent>> {
-    val stood = Occurrence.Own(DndEvent.ConditionRemoved(actor, Condition.Prone))
-    val square = combat?.placement?.positions?.get(actor) ?: return listOf(stood)
-    return listOf(stood, Occurrence.Own(DndEvent.Moved(actor, square, feet)))
-}
+/** [actor] stands up from Prone: no longer Prone. The movement it spends is its choice's cost ([TurnCost.Movement]). */
+internal fun standUp(actor: ActorId): List<Occurrence<DndEvent>> =
+    listOf(Occurrence.Own(DndEvent.ConditionRemoved(actor, Condition.Prone)))
 
-/** [actor] takes [tactic] with [spending]: it spends that part of its turn and is marked until its next turn. */
+/** [actor] takes [tactic] with [spending]: it is marked until its next turn. */
 internal fun took(actor: ActorId, tactic: Tactic, spending: TurnChoice.Spending) = listOf(
-    Occurrence.Own(DndEvent.BudgetSpent(actor, spending.part)),
     Occurrence.Own(
         DndEvent.EffectAdded(
             actor,

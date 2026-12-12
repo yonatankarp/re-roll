@@ -1004,11 +1004,6 @@ classDiagram
         <<data>>
         +die: CharacterClass.HitDie
     }
-    class `SpellCast` {
-        +commands: List#lt;Decision#lt;DndFrame, DndResume#gt;#gt;
-        +darts: List#lt;DndFrame.Dart#gt;
-        +events: List#lt;Occurrence#lt;DndEvent#gt;#gt;
-    }
     class `Toward` {
         <<data>>
         +foe: Actor
@@ -1241,6 +1236,21 @@ classDiagram
     class `TurnChoice.UseFeature.Aim.Itself` {
         <<data object>>
     }
+    class `TurnCost` {
+        <<sealed interface>>
+        +paidAround(payer: ActorId, state: DndState, done: SystemResult#lt;DndEvent, DndFrame, DndResume#gt;) SystemResult#lt;DndEvent, DndFrame, DndResume#gt;
+    }
+    class `TurnCost.Free` {
+        <<data object>>
+    }
+    class `TurnCost.Movement` {
+        <<data>>
+        +feet: Int
+    }
+    class `TurnCost.Part` {
+        <<data>>
+        +part: Actor.Budget.Part
+    }
     class `TurnOf` {
         +actor: ActorId
         +answered(answer: Option.Id) DndFrame
@@ -1449,6 +1459,9 @@ classDiagram
     `TurnChoice` <|.. `TurnChoice.Study`
     `TurnChoice` <|.. `TurnChoice.UseFeature`
     `TurnChoice` <|.. `TurnChoice.Use`
+    `TurnCost` <|.. `TurnCost.Free`
+    `TurnCost` <|.. `TurnCost.Movement`
+    `TurnCost` <|.. `TurnCost.Part`
     `Walked` <|.. `Walked.Ahead` : Walked#lt;C, P#gt;
     `Walked` <|.. `Walked.Through` : Walked#lt;Nothing, Nothing#gt;
     `AimArea.Aimed.At` --> `AimArea.Aim` : aim
@@ -1506,9 +1519,6 @@ classDiagram
     `ShopChoice` --> `Offering` : offered
     `ShortRestChoice` *-- `ShortRestChoice.Next` : offered
     `ShortRestChoice` --> `Offering` : offered
-    `SpellCast` --> `DndFrame.Dart` : darts
-    `SpellCast` --> `DndFrame` : commands
-    `SpellCast` --> `DndResume` : commands
     `TurnChoice.Cast.Aim.At` --> `TurnChoice.Use.Looks` : looks
     `TurnChoice.Cast` *-- `TurnChoice.Cast.Aim` : aim
     `TurnChoice.Dash` --> `TurnChoice.Spending` : spending
