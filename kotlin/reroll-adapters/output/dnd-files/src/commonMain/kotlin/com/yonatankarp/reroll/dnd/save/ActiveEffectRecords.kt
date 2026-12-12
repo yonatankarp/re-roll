@@ -23,7 +23,9 @@ internal val ActiveEffect.stored: Stored.Record
         "caster" to caster.value.stored,
         "what" to what.stored,
         "lasts" to lasts.name.stored,
-        "runsOut" to runsOut?.let { fieldsOf("actor" to it.actor.value.stored, "round" to it.round.stored) },
+        "runsOut" to runsOut?.let {
+            fieldsOf("actor" to it.actor.value.stored, "round" to it.round.stored, "atItsTurnEnd" to it.atItsTurnEnd.takeIf { at -> at }?.stored)
+        },
         "endsOnDamage" to endsOnDamage.stored,
         "shaken" to shaken.stored,
         "repeats" to repeats?.let {
@@ -38,7 +40,9 @@ internal fun Fields.activeEffect(): ActiveEffect = ActiveEffect(
     value("caster", ::storedActorId),
     record("what") { it.oneOf(WHAT) },
     value("lasts") { named(ActiveEffect.Lasts.entries, it) },
-    recordOrNull("runsOut") { ActiveEffect.RunsOut(it.value("actor", ::storedActorId), it.whole("round")) },
+    recordOrNull("runsOut") {
+        ActiveEffect.RunsOut(it.value("actor", ::storedActorId), it.whole("round"), it.truthOrNull("atItsTurnEnd") ?: false)
+    },
     truth("endsOnDamage"),
     truth("shaken"),
     recordOrNull("repeats") {
@@ -73,6 +77,7 @@ private val Modifier.stored: Stored.Record
         Modifier.DisadvantageOnItsNextAttack -> tagged("disadvantageOnItsNextAttack")
         Modifier.Slowed -> tagged("slowed")
         Modifier.CannotMove -> tagged("cannotMove")
+        Modifier.Halted -> tagged("halted")
         is Modifier.Adds -> tagged("adds", "to" to bonus.to.name.stored, "dice" to bonus.dice.stored)
         is Modifier.ArmorClassBase -> tagged("armorClassBase", "base" to base.stored)
         is Modifier.ArmorClassBonus -> tagged("armorClassBonus", "bonus" to bonus.stored)
@@ -98,6 +103,7 @@ private val MODIFIERS: Map<String, (Fields) -> Modifier> = mapOf(
     "disadvantageOnItsNextAttack" to { _ -> Modifier.DisadvantageOnItsNextAttack },
     "slowed" to { _ -> Modifier.Slowed },
     "cannotMove" to { _ -> Modifier.CannotMove },
+    "halted" to { _ -> Modifier.Halted },
     "adds" to { fields ->
         Modifier.Adds(RollBonus(fields.value("to") { named(RollBonus.Roll.entries, it) }, fields.value("dice", DiceExpression::parse)))
     },

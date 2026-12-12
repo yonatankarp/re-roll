@@ -38,6 +38,7 @@ classDiagram
     class `ActiveEffect.RunsOut` {
         <<data>>
         +actor: ActorId
+        +atItsTurnEnd: Boolean
         +round: Int
     }
     class `ActiveEffect.What` {
@@ -300,6 +301,11 @@ classDiagram
         <<data>>
         +gold: Coins
     }
+    class `DndEvent.HaltEnded` {
+        <<data>>
+        +actor: ActorId
+        +caster: ActorId
+    }
     class `DndEvent.Healed` {
         <<data>>
         +actor: ActorId
@@ -539,6 +545,9 @@ classDiagram
     class `Modifier.DisadvantageOnItsNextAttack` {
         <<data object>>
     }
+    class `Modifier.Halted` {
+        <<data object>>
+    }
     class `Modifier.Marked` {
         <<data>>
         +dice: DiceExpression
@@ -605,6 +614,7 @@ classDiagram
     `DndEvent.ToActor` <|.. `DndEvent.ExhaustedToDeath`
     `DndEvent.ToActor` <|.. `DndEvent.ExhaustionChanged`
     `DndEvent.ToActor` <|.. `DndEvent.GearChanged`
+    `DndEvent.ToActor` <|.. `DndEvent.HaltEnded`
     `DndEvent.ToActor` <|.. `DndEvent.Healed`
     `DndEvent.ToActor` <|.. `DndEvent.InspirationGranted`
     `DndEvent.ToActor` <|.. `DndEvent.InspirationSpent`
@@ -646,6 +656,7 @@ classDiagram
     `Modifier` <|.. `Modifier.DamageAtTurnEnd`
     `Modifier` <|.. `Modifier.DamageBonus`
     `Modifier` <|.. `Modifier.DisadvantageOnItsNextAttack`
+    `Modifier` <|.. `Modifier.Halted`
     `Modifier` <|.. `Modifier.Marked`
     `Modifier` <|.. `Modifier.MaxHpBonus`
     `Modifier` <|.. `Modifier.NoHealing`

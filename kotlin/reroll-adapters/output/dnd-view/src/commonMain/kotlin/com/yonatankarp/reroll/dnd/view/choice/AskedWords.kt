@@ -1,7 +1,9 @@
 package com.yonatankarp.reroll.dnd.view.choice
 
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.system.AimArea
+import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.GearChoice
@@ -92,6 +94,17 @@ internal class AskedWords(private val names: Names, private val state: DndState)
     )
 
     /** Each square by its name on the map, with whom the area catches there by name. */
+    /** Each command by what it has the creature do on its next turn. */
+    fun of(resume: ChooseCommand): Map<Option.Id, String> = worded(
+        resume.options,
+        resume.commands.map { command ->
+            when (command) {
+                Spell.Resolution.Save.OnFail.Commanded.Command.Halt -> "Halt: ${names.of(resume.target, state)} neither moves nor acts"
+                Spell.Resolution.Save.OnFail.Commanded.Command.Grovel -> "Grovel: ${names.of(resume.target, state)} falls prone and does nothing more"
+            }
+        },
+    )
+
     fun of(resume: AimArea): Map<Option.Id, String> =
         worded(resume.options, resume.squares.map { "${it.square.name}: ${catches(it.caught)}" } + SOMETHING_ELSE)
 

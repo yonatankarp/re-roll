@@ -88,7 +88,7 @@ internal class SmallPrint(rulebook: Rulebook, private val words: ContentWords, p
         is Spell.Resolution.Save -> when (resolves.onFail) {
             is Spell.Resolution.Save.OnFail.Damages ->
                 "${save(resolves)}, ${damage(listOf(actor.saveDamageOf(spell)))} damage on a failure."
-            is Spell.Resolution.Save.OnFail.Afflicts -> "${save(resolves)}."
+            is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded -> "${save(resolves)}."
         }
         is Spell.Resolution.Automatic -> resolves.damage?.let { "${damage(listOf(it))} damage, no roll." } ?: NO_ROLL
     }

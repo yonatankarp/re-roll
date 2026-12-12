@@ -29,7 +29,7 @@ class Spell(
             is Resolution.Attack -> resolves.upgrade != null || resolves.moreBeams > 0
             is Resolution.Save -> when (val failed = resolves.onFail) {
                 is Resolution.Save.OnFail.Damages -> failed.upgrade != null
-                is Resolution.Save.OnFail.Afflicts -> false
+                is Resolution.Save.OnFail.Afflicts, is Resolution.Save.OnFail.Commanded -> false
             }
             is Resolution.Automatic -> false
         }
@@ -87,7 +87,7 @@ class Spell(
         is Resolution.Attack -> resolves.damage(tier.upgrades) { it.upgrade }
         is Resolution.Save -> when (val failed = resolves.onFail) {
             is Resolution.Save.OnFail.Damages -> scaled(failed.dice, failed.upgrade, tier.upgrades, failed.type)
-            is Resolution.Save.OnFail.Afflicts -> error("$id deals no damage")
+            is Resolution.Save.OnFail.Afflicts, is Resolution.Save.OnFail.Commanded -> error("$id deals no damage")
         }
         is Resolution.Automatic -> error("$id deals no damage that grows")
     }
@@ -241,6 +241,26 @@ class Spell(
                         other.savesOnDamage == savesOnDamage
 
                     override fun hashCode(): Int = listOf(conditions, worse, endsOnDamage, shaken, savesOnDamage).hashCode()
+                }
+
+                /** The creature follows one of the [commands] on its next turn, whichever its caster picks. */
+                class Commanded(commands: List<Command>) : OnFail {
+                    val commands: List<Command> = commands.toList()
+
+                    init {
+                        require(this.commands.isNotEmpty()) { "A command is picked from at least one" }
+                        require(this.commands.distinct() == this.commands) { "Each command is offered once" }
+                    }
+
+                    override fun equals(other: Any?): Boolean = other is Commanded && other.commands == commands
+
+                    override fun hashCode(): Int = commands.hashCode()
+
+                    /**
+                     * A command a creature follows on its next turn: to halt, taking no action or Bonus Action and not
+                     * moving, or to grovel, falling Prone and then doing the same.
+                     */
+                    enum class Command { Halt, Grovel }
                 }
             }
 

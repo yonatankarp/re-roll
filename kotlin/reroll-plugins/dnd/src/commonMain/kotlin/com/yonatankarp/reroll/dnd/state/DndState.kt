@@ -162,7 +162,8 @@ class DndState(
     // The turn goes to the next in the order who is neither dead nor Stable, at most once round; whoever's turn it is
     // has its whole turn to spend. An effect lasting until its caster's next turn ends as that turn starts, one lasting
     // until the end of its caster's turn as that turn ends, and either when the caster's turn was passed over or, as a
-    // round begins, when the caster has no place in the order. One that runs out ends as its turn starts.
+    // round begins, when the caster has no place in the order. One that runs out ends as its turn starts; one that runs
+    // out at its turn's end is ended by the rules as that turn ends, never here.
     private fun advanced(combat: Combat): DndState {
         val count = combat.order.size
         var index = combat.index
@@ -182,7 +183,9 @@ class DndState(
         val missed = { caster: ActorId -> caster in passed || (round > combat.round && caster !in combat.order) }
         val ending = combat.current
         val runOut = { effect: ActiveEffect ->
-            effect.runsOut?.let { (actor, last) -> (actor == turn.current && turn.round >= last) || turn.round > last } ?: false
+            effect.runsOut?.takeUnless { it.atItsTurnEnd }?.let { (actor, last) ->
+                (actor == turn.current && turn.round >= last) || turn.round > last
+            } ?: false
         }
         val ends = { effect: ActiveEffect ->
             runOut(effect) || when (effect.lasts) {
@@ -259,6 +262,11 @@ class DndState(
             is DndEvent.EffectEnded -> actor.copy(
                 effects = actor.effects.filterNot {
                     it.source == event.source && (event.caster == null || it.caster == event.caster)
+                },
+            )
+            is DndEvent.HaltEnded -> actor.copy(
+                effects = actor.effects.filterNot {
+                    it.caster == event.caster && it.what == ActiveEffect.What.Changes(Modifier.Halted)
                 },
             )
             is DndEvent.EffectExtended -> actor.copy(

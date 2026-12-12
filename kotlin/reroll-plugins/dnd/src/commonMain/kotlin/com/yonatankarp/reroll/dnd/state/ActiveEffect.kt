@@ -40,8 +40,11 @@ data class ActiveEffect(
             is What.Has, is What.Took, is What.Hidden -> null
         }
 
-    /** It runs out as [actor]'s turn in [round] starts, or as any later round starts. */
-    data class RunsOut(val actor: ActorId, val round: Int) {
+    /**
+     * It runs out as [actor]'s turn in [round] starts, or as it ends when it runs out [atItsTurnEnd], or as any later
+     * round starts.
+     */
+    data class RunsOut(val actor: ActorId, val round: Int, val atItsTurnEnd: Boolean = false) {
         init {
             require(round >= 1) { "A fight's rounds count from 1, not $round" }
         }

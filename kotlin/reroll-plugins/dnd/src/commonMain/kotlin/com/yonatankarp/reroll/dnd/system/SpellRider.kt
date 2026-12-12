@@ -44,7 +44,7 @@ internal fun DndState.riderOf(caster: Actor, action: KnownAction.Id, target: Act
  * The start of [target]'s next turn in the fight: in this round when its place in the order is still to come, else in
  * the next. None outside a fight.
  */
-private fun DndState.nextTurnOf(target: ActorId): ActiveEffect.RunsOut? {
+internal fun DndState.nextTurnOf(target: ActorId): ActiveEffect.RunsOut? {
     val combat = combat ?: return null
     val round = if (combat.order.indexOf(target) > combat.index) combat.round else combat.round + 1
     return ActiveEffect.RunsOut(target, round)

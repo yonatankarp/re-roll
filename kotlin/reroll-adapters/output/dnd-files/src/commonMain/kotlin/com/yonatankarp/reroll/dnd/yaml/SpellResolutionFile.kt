@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.yaml
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Attack.OnHit
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Afflicts
+import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Commanded
 import com.yonatankarp.reroll.yaml.system.Keys
 import com.yonatankarp.reroll.yaml.system.Reads
 import com.yonatankarp.reroll.yaml.system.Values
@@ -17,6 +18,9 @@ internal sealed interface SpellResolved {
 
     /** A save of [ability] against the spell save DC, whose failure [afflicts]. */
     class SaveAffliction(val ability: Ability, val afflicts: Afflicts) : SpellResolved
+
+    /** A save of [ability] against the spell save DC, whose failure leaves a command for the caster to pick. */
+    class SaveCommand(val ability: Ability, val commanded: Commanded) : SpellResolved
 
     /** No roll: it [gives] each creature it strikes something. */
     class Automatic(val gives: Gift) : SpellResolved
@@ -84,13 +88,20 @@ private fun Keys.save(): SpellResolved? {
         notPlayedWhenTrue("advantage", "willing", "heard")
         notPlayed("hpAtMost", "slayAtMost", "chosen", "damageWithin", "burst", "fissure")
     }
-    // With no damage, the failure's conditions are what it does; with damage, what a failure leaves besides is told.
-    val afflicts = if (damage?.isEmpty() == true) afflicts() else null.also { notPlayed("onFail") }
+    // With no damage, the failure's conditions or commands are what it does; with damage, what a failure leaves besides
+    // is told.
+    val dealsNothing = damage?.isEmpty() == true
+    val commanded = if (dealsNothing && givesCommands(written("onFail"))) required("onFail", COMMANDS) else null
+    val afflicts = when {
+        !dealsNothing -> null.also { notPlayed("onFail") }
+        givesCommands(written("onFail")) -> null
+        else -> afflicts()
+    }
     val nothingOnSuccess = noneOnSuccess != null || !has("onSuccessDamage")
     return when {
         ability == null || dc == null || damage == null || !nothingOnSuccess || other -> null
         damage.size == 1 -> SpellResolved.SaveDamage(ability, damage.single())
-        damage.isEmpty() -> afflicts?.let { SpellResolved.SaveAffliction(ability, it) }
+        damage.isEmpty() -> commanded?.let { SpellResolved.SaveCommand(ability, it) } ?: afflicts?.let { SpellResolved.SaveAffliction(ability, it) }
         else -> tellAt("damage", "damage")
     }
 }

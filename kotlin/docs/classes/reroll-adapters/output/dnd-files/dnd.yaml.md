@@ -460,6 +460,10 @@ classDiagram
         +ability: Ability
         +afflicts: Spell.Resolution.Save.OnFail.Afflicts
     }
+    class `SpellResolved.SaveCommand` {
+        +ability: Ability
+        +commanded: Spell.Resolution.Save.OnFail.Commanded
+    }
     class `SpellResolved.SaveDamage` {
         +ability: Ability
         +damage: DiceDamage
@@ -591,6 +595,7 @@ classDiagram
     `SpellResolved` <|.. `SpellResolved.Attack`
     `SpellResolved` <|.. `SpellResolved.Automatic`
     `SpellResolved` <|.. `SpellResolved.SaveAffliction`
+    `SpellResolved` <|.. `SpellResolved.SaveCommand`
     `SpellResolved` <|.. `SpellResolved.SaveDamage`
     `Step` <|.. `Step.AddDice`
     `Step` <|.. `Step.AddTargets`

@@ -148,7 +148,7 @@ private val Modifier.armorClassBase: Int?
         is Modifier.ArmorClassBase -> base
         is Modifier.Adds, is Modifier.ArmorClassBonus, is Modifier.MaxHpBonus, is Modifier.DamageAtTurnEnd,
         Modifier.NoHealing, Modifier.OpenToTheNextAttack, Modifier.AdvantageOnChecks, Modifier.AdvantageOnItsNextAttack,
-        Modifier.NoOpportunityAttacks, Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove, is Modifier.Resists, is Modifier.Marked,
+        Modifier.NoOpportunityAttacks, Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove, Modifier.Halted, is Modifier.Resists, is Modifier.Marked,
         is Modifier.DamageBonus, is Modifier.AdvantageOnChecksWith, is Modifier.AdvantageOnSavesWith, Modifier.NoSpells, is Modifier.AdvantageOnSpellAttacksOf, is Modifier.SpellSaveDcBonusFor,
         -> null
     }
@@ -159,7 +159,7 @@ private val Modifier.armorClassBonus: Int
         is Modifier.ArmorClassBonus -> bonus
         is Modifier.Adds, is Modifier.ArmorClassBase, is Modifier.MaxHpBonus, is Modifier.DamageAtTurnEnd,
         Modifier.NoHealing, Modifier.OpenToTheNextAttack, Modifier.AdvantageOnChecks, Modifier.AdvantageOnItsNextAttack,
-        Modifier.NoOpportunityAttacks, Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove, is Modifier.Resists, is Modifier.Marked,
+        Modifier.NoOpportunityAttacks, Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove, Modifier.Halted, is Modifier.Resists, is Modifier.Marked,
         is Modifier.DamageBonus, is Modifier.AdvantageOnChecksWith, is Modifier.AdvantageOnSavesWith, Modifier.NoSpells, is Modifier.AdvantageOnSpellAttacksOf, is Modifier.SpellSaveDcBonusFor,
         -> 0
     }
@@ -170,7 +170,7 @@ private val Modifier.maxHpBonus: Int?
         is Modifier.MaxHpBonus -> bonus
         is Modifier.Adds, is Modifier.ArmorClassBase, is Modifier.ArmorClassBonus, is Modifier.DamageAtTurnEnd,
         Modifier.NoHealing, Modifier.OpenToTheNextAttack, Modifier.AdvantageOnChecks, Modifier.AdvantageOnItsNextAttack,
-        Modifier.NoOpportunityAttacks, Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove, is Modifier.Resists, is Modifier.Marked,
+        Modifier.NoOpportunityAttacks, Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove, Modifier.Halted, is Modifier.Resists, is Modifier.Marked,
         is Modifier.DamageBonus, is Modifier.AdvantageOnChecksWith, is Modifier.AdvantageOnSavesWith, Modifier.NoSpells, is Modifier.AdvantageOnSpellAttacksOf, is Modifier.SpellSaveDcBonusFor,
         -> null
     }
@@ -183,7 +183,7 @@ private val Modifier.resisted: DamageType?
         is Modifier.DamageAtTurnEnd, is Modifier.DamageBonus, is Modifier.Marked, is Modifier.AdvantageOnChecksWith,
         is Modifier.AdvantageOnSavesWith, Modifier.NoSpells, is Modifier.AdvantageOnSpellAttacksOf, is Modifier.SpellSaveDcBonusFor, Modifier.NoHealing, Modifier.OpenToTheNextAttack,
         Modifier.AdvantageOnChecks, Modifier.AdvantageOnItsNextAttack, Modifier.DisadvantageOnItsNextAttack,
-        Modifier.Slowed, Modifier.CannotMove, Modifier.NoOpportunityAttacks,
+        Modifier.Slowed, Modifier.CannotMove, Modifier.Halted, Modifier.NoOpportunityAttacks,
         -> null
     }
 

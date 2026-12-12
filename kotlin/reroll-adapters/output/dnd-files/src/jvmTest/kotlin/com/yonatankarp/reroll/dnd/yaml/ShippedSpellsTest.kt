@@ -93,6 +93,45 @@ class ShippedSpellsTest {
     }
 
     @Test
+    fun `command is a wisdom save whose failure leaves its caster to pick halt or grovel`() {
+        // Given
+        val expected = seen(
+            Spell(
+                spellId("command"), Spell.Level.of(1), 60,
+                Spell.Resolution.Save(
+                    Ability.Wisdom,
+                    Spell.Resolution.Save.OnFail.Commanded(
+                        listOf(Spell.Resolution.Save.OnFail.Commanded.Command.Halt, Spell.Resolution.Save.OnFail.Commanded.Command.Grovel),
+                    ),
+                ),
+            ),
+        )
+
+        // When
+        val actual = seen(shipped<SpellEntry>("srd52:spell/command"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `command's approach, flee and drop and its added target for each higher slot are told`() {
+        // Given
+        val expected = listOf(
+            NotPlayedYet("activation.resolution.onFail.3.modifier", "compelled"),
+            NotPlayedYet("activation.resolution.onFail.4.modifier", "compelled"),
+            NotPlayedYet("activation.resolution.onFail.5", "drop"),
+            NotPlayedYet("upcast.perSlotLevel", "addTargets"),
+        )
+
+        // When
+        val actual = shipped<SpellEntry>("srd52:spell/command").notPlayed.drop(2)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `eldritch blast is a cantrip's spell attack of a d10 of force from 120 feet, one beam more at each tier`() {
         // Given
         val expected = listOf(1, 2, 3, 4) to seen(

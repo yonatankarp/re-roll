@@ -138,6 +138,14 @@ classDiagram
         +shaken: Boolean
         +worse: Condition?
     }
+    class `Spell.Resolution.Save.OnFail.Commanded` {
+        +commands: List#lt;Spell.Resolution.Save.OnFail.Commanded.Command#gt;
+    }
+    class `Spell.Resolution.Save.OnFail.Commanded.Command` {
+        <<enum>>
+        Halt
+        Grovel
+    }
     class `Spell.Resolution.Save.OnFail.Damages` {
         ~dice: DiceExpression
         ~type: DamageType
@@ -190,6 +198,7 @@ classDiagram
     `Spell.Resolution.Automatic.Ward` <|.. `Spell.Resolution.Automatic.Ward.HeldArmorClass`
     `Spell.Resolution.Automatic.Ward` <|.. `Spell.Resolution.Automatic.Ward.RaisedArmorClass`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Afflicts`
+    `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Commanded`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Damages`
     `Spell.Resolution` <|.. `Spell.Resolution.Attack`
     `Spell.Resolution` <|.. `Spell.Resolution.Automatic`
@@ -205,6 +214,7 @@ classDiagram
     `Spell.Resolution.Automatic` *-- `Spell.Resolution.Automatic.Ward` : ward
     `Spell.Resolution.Automatic` --> `Spell.Side` : side
     `Spell.Resolution.Automatic` --> `Spell.Targets` : targets
+    `Spell.Resolution.Save.OnFail.Commanded` *-- `Spell.Resolution.Save.OnFail.Commanded.Command` : commands
     `Spell.Resolution.Save` *-- `Spell.Resolution.Save.OnFail` : onFail
     `SpellSlots.Caster` --> `SpellSlots` : slots
     `Spell` *-- `Spell.CastingTime` : castingTime

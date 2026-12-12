@@ -78,6 +78,12 @@ sealed interface DndEvent : SystemEvent {
         ToActor
 
     /**
+     * The halt [caster]'s command left on the [actor] ended, as the turn it held ended; anything else the command left,
+     * as a grovelling creature's Prone, stays.
+     */
+    data class HaltEnded(override val actor: ActorId, val caster: ActorId) : ToActor
+
+    /**
      * The effects [source] left on the [actor], which it extends turn by turn itself, as Rage, last until the end of its
      * next turn again.
      */

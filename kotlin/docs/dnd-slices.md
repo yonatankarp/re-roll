@@ -6145,6 +6145,58 @@ companion's Command picked Halt), `oracle-dnd-d30l-laughter.ts` (`.out`: the sce
   Sleep's (whose path this changes); the control survived, all 34 were killed, three after new tests (four goblins,
   where the rounds the saves take fall short of the fight; two conditions each with a worse condition).
 
+D30l2, Command (as built, 2026-12-12). Oracles in `<scratchpad>/d30l/`: `census.ts` and `census2-normal.out` (D30l's:
+every companion's Command picked Halt, none with a higher slot), `oracle-dnd-d30l-command.ts` (`.out`: the cast, the
+pick, the halted goblin's turn and its end, and the party's price of each command, a goblin with no attack among
+them); mutants `mutate-dnd-d30l2.py` (`mutants-d30l2-{a,b,c,d}.out`).
+- Command plays as a save spell at one foe whose failure leaves a command to pick (`Save.OnFail.Commanded`, read from
+  an `onFail` whose effects each carry an `option`): the caster pays, the foe makes its Wisdom save, and for each foe
+  that failed the caster is asked which command it follows (`ChooseCommand`, decision `dnd5.5e:option:<target>`, asked
+  after any darts and before the fight is looked at), answered as `GiveCommand`. Halt leaves `Modifier.Halted` until
+  the end of the foe's next turn (`RunsOut.atItsTurnEnd`): on that turn it may only end it, though it may still react.
+  Grovel leaves Prone first, then the same halt. The party policy and the bots pick the first offered, Halt, as every
+  companion of the old game did.
+- The party policy prices the command it would pick (owner's decision, a deliberate difference): the chance the save
+  fails times, for Halt, 0.9 of the foe's round for the one turn of the fight's likely rounds, nothing where the
+  caster's own Command already holds it; for Grovel, that and Prone's share of the greater of the foe's round and a
+  quarter of an average foe's, for half a round, nothing on a foe already Prone. The old game summed every command the
+  spell lists, so it priced Command at about six times its worth (3.81 against 0.59 at an unhurt goblin). Its halt
+  price has no floor, so a foe with no attack is worth nothing to halt.
+- Deliberate differences (old-engine bugs, the owner's standing rule):
+  - Grovel's Prone stays until the creature stands. The old game ended it with the halt at the end of the creature's
+    turn, since it ended every effect of the spell at once; the rule says the creature falls Prone, nothing ends it.
+    The test's expected value (`a grovelling goblin stays prone once its halt ends`) comes from the rule's text.
+  - The pricing above.
+- The halt's end is told by an event of its own (the owner, 2026-12-12, after the fold first ended it silently):
+  `HaltEnded`, made by the rules as the halted creature's turn ends, after the saves it makes again and before the turn
+  passes (where the old game told its `effectEnded`), for each halt on it held until its turn's end in this round or
+  an earlier one (its turn then passed over). It ends the caster's halt only, where the old `effectEnded` ends every
+  effect of the source, Prone too. The fold no longer ends an effect that runs out at its turn's end.
+- Deliberate differences (how it is told): the halted creature's turn spends nothing: it is offered only the end of its turn, where
+  the old game spent its action and Bonus Action as the turn began (`budgetSpent`, its reaction kept). Play is the same;
+  the log has those events fewer. DndView words the picks by what they do ("Halt: Goblin Warrior 1 neither moves nor
+  acts", "Grovel: … falls prone and does nothing more") where the old game showed the bare names, and tells the effect
+  as "is halted".
+- Owed: Approach, Flee and Drop (owner's decision: only Halt and Grovel offered). Each is told under its name
+  (`NotPlayedYet`) and left off, and the spell plays with the rest; Approach and Flee need a `compelled` move toward
+  or away, Drop the dropping of what is held. Command's added target for each higher slot is told, as for every save
+  spell; the census shows no upcast.
+- Saves: new kinds `giveCommand` (frame), `chooseCommand` (resume) and `haltEnded` (event: the actor and the caster),
+  the modifier `halted`, and a run-out's `atItsTurnEnd`, written only when true. The golden JSON gains them only; the first golden save reads as before.
+- Measured: defeats, 200 smart runs (`dndBot --check`, `RE_ROLL_ROOTS=plugins`, `d30l/kt-bot-check-d30l2.out`):
+  goblin ambush Story 0%, Normal 0.5%, Hard 4.5%, haunted house 0% at each, no failures, inside the bands.
+- Tests: `CommandCastTest` (11), `CommandedTest` (11), `PartyCommandTest` (10), `CommandReadTest` (8), `CommandChoicesTest`,
+  `EffectLinesTest` (halted); `ShippedSpellsTest` (Command as read), and the save tests (`EveryKind*`,
+  `StateSavedTest`, `EveryNameSavedTest`, `DndSavedAsJsonTest`). Mutation: a control and 38 mutants against these
+  classes; the control survived, all 38 were killed, two after new tests (a foe with no attack, where the halt has no
+  floor; a foe held in place by the same spell but not halted). The save mutants (stored names, the run-out's turn
+  end, the halted modifier) were killed by the save tests named. The halt's end (`mutate-dnd-d30l2b.py`,
+  `mutants-d30l2-{e,f}.out`): a control and 15 mutants; the control survived, 13 were killed, one after a new test (a
+  halted turn passed over, ended with the creature's next). Two survive as equivalent: ending a halt with no run-out
+  (every halt cast in a fight has one) and ending any change that has run out (every other run-out ends as its turn
+  starts, so none is left at its end). Three first-round survivors were removed with the code they mutated: checks of
+  the run-out's turn end and holder, which every halt meets, and the event's source, which only Command gives.
+
 D30j2, Rage fixed by the rules (as built, 2026-12-08). Two old-game bugs fixed under the owner's standing rule, each a
 deliberate difference; this supersedes D30j1's "kept as the old game, not fixed". Oracle `d30j2/oracle-dnd-d30j2.ts` (`.out`), for the judge's values only: the old game has no
 early end and no extending, so those tests take their expected values from the rule's text.

@@ -81,6 +81,10 @@ internal class FrameRecords(
             "castInArea", "actor" to frame.actor.stored, "spell" to frame.spell.toString().stored, "slot" to frame.slot?.stored,
             "square" to frame.square.stored,
         )
+        is DndFrame.GiveCommand -> kinded(
+            "giveCommand", "caster" to frame.caster.stored, "spell" to frame.spell.toString().stored,
+            "target" to frame.target.stored, "command" to frame.command.name.stored,
+        )
         is DndFrame.Dart -> kinded(
             "dart", "caster" to frame.caster.stored, "spell" to frame.spell.toString().stored,
             "aimed" to when (val aimed = frame.aimed) {
@@ -196,6 +200,12 @@ internal class FrameRecords(
         "castInArea" to { fields ->
             DndFrame.CastInArea(
                 fields.actor("actor"), fields.value("spell", ::spellId), fields.slot(), fields.record("square") { it.square() },
+            )
+        },
+        "giveCommand" to { fields ->
+            DndFrame.GiveCommand(
+                fields.actor("caster"), fields.value("spell", ::spellId), fields.actor("target"),
+                fields.value("command") { named(Spell.Resolution.Save.OnFail.Commanded.Command.entries, it) },
             )
         },
         "dart" to { fields ->

@@ -35,6 +35,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         is DndEvent.EffectEnded -> kinded(
             "effectEnded", event.actor, "source" to event.source.toString().stored, "caster" to event.caster?.value?.stored,
         )
+        is DndEvent.HaltEnded -> kinded("haltEnded", event.actor, "caster" to event.caster.value.stored)
         is DndEvent.EffectExtended -> kinded("effectExtended", event.actor, "source" to event.source.toString().stored)
         is DndEvent.ConcentrationStarted ->
             kinded("concentrationStarted", event.actor, "source" to event.source.toString().stored)
@@ -144,6 +145,9 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         "effectAdded" to { fields -> DndEvent.EffectAdded(fields.actor(), fields.record("effect") { it.activeEffect() }) },
         "effectEnded" to { fields ->
             DndEvent.EffectEnded(fields.actor(), fields.value("source", ::storedSource), fields.valueOrNull("caster", ::storedActorId))
+        },
+        "haltEnded" to { fields ->
+            DndEvent.HaltEnded(fields.actor(), fields.value("caster", ::storedActorId))
         },
         "effectExtended" to { fields ->
             DndEvent.EffectExtended(fields.actor(), fields.value("source", ::storedSource))

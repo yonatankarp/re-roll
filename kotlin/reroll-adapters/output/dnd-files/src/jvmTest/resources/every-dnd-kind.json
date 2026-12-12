@@ -457,6 +457,24 @@
                                             },
                                             "endsOnDamage": false,
                                             "shaken": false
+                                        },
+                                        {
+                                            "source": "spell:srd52:spell/command",
+                                            "caster": "player",
+                                            "what": {
+                                                "is": "changes",
+                                                "modifier": {
+                                                    "is": "halted"
+                                                }
+                                            },
+                                            "lasts": "UntilEnded",
+                                            "runsOut": {
+                                                "actor": "rearguard:goblin-warrior-1",
+                                                "round": 3,
+                                                "atItsTurnEnd": true
+                                            },
+                                            "endsOnDamage": false,
+                                            "shaken": false
                                         }
                                     ],
                                     "exhaustion": 2,
@@ -2814,6 +2832,26 @@
                                 }
                             ]
                         }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:giveCommand",
+                        "caster": "player",
+                        "spell": "srd52:spell/magic-missile",
+                        "target": "rearguard:goblin-warrior-1",
+                        "command": "Halt"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:giveCommand",
+                        "caster": "player",
+                        "spell": "srd52:spell/magic-missile",
+                        "target": "rearguard:goblin-warrior-1",
+                        "command": "Grovel"
                     }
                 },
                 {
@@ -5628,6 +5666,33 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-35",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:chooseCommand",
+                                "caster": "player",
+                                "spell": "srd52:spell/magic-missile",
+                                "target": "rearguard:goblin-warrior-1",
+                                "commands": [
+                                    "Halt",
+                                    "Grovel"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "applyEffects",
                         "effects": [
                             {
@@ -6630,6 +6695,11 @@
                     "kind": "dnd5.5e:effectExtended",
                     "actor": "player",
                     "source": "feature:srd52:feature/rage:0"
+                },
+                {
+                    "kind": "dnd5.5e:haltEnded",
+                    "actor": "player",
+                    "caster": "ally"
                 },
                 {
                     "kind": "dnd5.5e:rollReported",

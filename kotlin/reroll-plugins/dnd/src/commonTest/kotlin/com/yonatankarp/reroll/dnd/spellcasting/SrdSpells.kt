@@ -14,7 +14,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 // The spells of plugins/rules/srd52/spells/core.yaml that the cleric and wizard pregens know through level 3 and that
 // play, the touch cantrips Chill Touch and Shocking Grasp, and the warlock's Eldritch Blast and Poison Spray: the spell attacks (level, damage on a hit, a cantrip's dice added at each tier, range, a levelled spell's dice
 // added for each level of a higher slot, what a hit leaves and what a miss deals), Sacred Flame, Magic Missile, Bless,
-// Cure Wounds and Healing Word, Sleep, Hideous Laughter, Shield and Mage Armor; the Life Domain's Aid and Lesser Restoration, and Shield
+// Cure Wounds and Healing Word, Sleep, Hideous Laughter, Command, Shield and Mage Armor; the Life Domain's Aid and Lesser Restoration, and Shield
 // of Faith, which a cleric may learn; and the ranger's Hunter's Mark.
 
 fun spellId(name: String) = Spell.Id(requireNotNull(ContentId.parse("srd52:spell/$name")))
@@ -179,6 +179,20 @@ val HIDEOUS_LAUGHTER = Spell(
         Spell.Resolution.Save.OnFail.Afflicts(listOf(Condition.Prone, Condition.Incapacitated), savesOnDamage = true),
     ),
     concentration = 1,
+)
+
+/**
+ * Level 1, 60 feet: a foe makes a Wisdom save or follows the command its caster picks on its next turn: to halt, or to
+ * grovel.
+ */
+val COMMAND = Spell(
+    spellId("command"), Spell.Level.of(1), 60,
+    Spell.Resolution.Save(
+        Ability.Wisdom,
+        Spell.Resolution.Save.OnFail.Commanded(
+            listOf(Spell.Resolution.Save.OnFail.Commanded.Command.Halt, Spell.Resolution.Save.OnFail.Commanded.Command.Grovel),
+        ),
+    ),
 )
 
 /** Level 1, a Reaction to being hit by an attack roll: the caster's Armor Class is 5 higher until its next turn starts. */

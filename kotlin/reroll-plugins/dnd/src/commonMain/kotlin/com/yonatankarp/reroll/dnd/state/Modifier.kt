@@ -32,6 +32,9 @@ sealed interface Modifier {
     /** It can't move: its speed is 0 while the effect lasts. */
     data object CannotMove : Modifier
 
+    /** Halted by a command: on its turn it takes no action or Bonus Action and does not move; it may still react. */
+    data object Halted : Modifier
+
     /** Its rolls of one kind add the [bonus]'s dice while the effect lasts. */
     data class Adds(val bonus: RollBonus) : Modifier
 

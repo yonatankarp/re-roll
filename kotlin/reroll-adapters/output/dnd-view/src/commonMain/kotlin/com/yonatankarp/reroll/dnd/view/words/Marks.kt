@@ -28,6 +28,7 @@ internal val ActiveEffect.mark: String?
         is ActiveEffect.What.Has -> what.condition.reads
         is ActiveEffect.What.Changes -> when (what.modifier) {
             Modifier.Slowed -> "slowed"
+            Modifier.Halted -> "halted"
             Modifier.NoHealing, Modifier.OpenToTheNextAttack, Modifier.AdvantageOnChecks,
             Modifier.NoOpportunityAttacks, Modifier.AdvantageOnItsNextAttack, Modifier.DisadvantageOnItsNextAttack, Modifier.CannotMove,
             is Modifier.Adds, is Modifier.ArmorClassBase, is Modifier.ArmorClassBonus, is Modifier.MaxHpBonus,
