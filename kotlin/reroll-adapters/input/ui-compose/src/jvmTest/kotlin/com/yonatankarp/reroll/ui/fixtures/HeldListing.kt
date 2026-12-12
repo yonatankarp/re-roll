@@ -13,5 +13,7 @@ class HeldListing : ListAdventures, AutoCloseable {
         return emptyList()
     }
 
+    override fun rootsOutside(): List<String> = emptyList()
+
     override fun close() = held.countDown()
 }

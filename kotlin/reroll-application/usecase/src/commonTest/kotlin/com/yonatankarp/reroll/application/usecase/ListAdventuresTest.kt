@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.application.usecase
 
+import com.yonatankarp.reroll.application.fixtures.Shelf
 import com.yonatankarp.reroll.application.fixtures.aShelfOfTitles
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -57,6 +58,19 @@ class ListAdventuresTest {
         // When
         ListAdventuresService(shelf)()
         val actual = shelf.listed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the folders of adventures that are links elsewhere are the content's roots outside`() {
+        // Given
+        val shelf = Shelf(emptyList(), emptyMap(), outside = listOf("books"))
+        val expected = listOf("books")
+
+        // When
+        val actual = ListAdventuresService(shelf).rootsOutside()
 
         // Then
         assertEquals(expected, actual)

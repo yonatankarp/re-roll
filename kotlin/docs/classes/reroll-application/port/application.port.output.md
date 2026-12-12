@@ -10,6 +10,7 @@ classDiagram
         <<interface>>
         +adventures()* List#lt;AdventureCard#gt;
         +open(adventure: PluginId)* Opened
+        +rootsOutside()* List#lt;String#gt;
     }
     class `Downloaded` {
         <<sealed interface>>

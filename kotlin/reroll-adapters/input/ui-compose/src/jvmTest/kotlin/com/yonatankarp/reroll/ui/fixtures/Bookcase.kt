@@ -15,14 +15,18 @@ import com.yonatankarp.reroll.run.start.Seed
 
 /**
  * Content held in memory: the adventures [shelved], in the order they were put there, each opening at a table whose
- * rule system asks for [settings], but those [refused], which do not open. Nothing is played at a table.
+ * rule system asks for [settings], but those [refused], which do not open; its roots [outside] are never read. Nothing
+ * is played at a table.
  */
 class Bookcase(
     private val shelved: List<AdventureCard>,
     private val settings: List<SystemSetting> = emptyList(),
     private val refused: Set<PluginId> = emptySet(),
+    private val outside: List<String> = emptyList(),
 ) : ContentSource {
     override fun adventures(): List<AdventureCard> = shelved
+
+    override fun rootsOutside(): List<String> = outside
 
     override fun open(adventure: PluginId): Opened =
         if (adventure in refused) Opened.Refused(listOf(Issue(adventure.value, "scenes.yaml", "unknown scene \"attic\"")))

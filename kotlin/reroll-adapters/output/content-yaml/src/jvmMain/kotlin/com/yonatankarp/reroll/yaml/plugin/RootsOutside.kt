@@ -1,4 +1,4 @@
-package com.yonatankarp.reroll.installed
+package com.yonatankarp.reroll.yaml.plugin
 
 import java.nio.file.Path
 import kotlin.io.path.exists
@@ -12,6 +12,3 @@ fun rootsOutside(storage: Path, roots: List<String>): List<String> {
     val inside = storage.toRealPath()
     return roots.filter { root -> storage.resolve(root).let { it.exists() && !it.toRealPath().startsWith(inside) } }
 }
-
-/** What is told of a [root] that leads outside the storage, and how to have it read. */
-fun outsideNotice(root: String): String = "$root is a link outside this folder and is not read; clone it in instead (cp -c -R)"

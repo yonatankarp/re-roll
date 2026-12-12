@@ -9,6 +9,7 @@ classDiagram
     class `YamlContentSource`~T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Encounter~ {
         +adventures() List#lt;AdventureCard#gt;
         +open(adventure: PluginId) Opened
+        +rootsOutside() List#lt;String#gt;
     }
     `ContentSource` <|.. `YamlContentSource`
 ```

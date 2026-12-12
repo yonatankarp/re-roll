@@ -18,9 +18,9 @@ import com.yonatankarp.reroll.installed.DND_PLUGINS
 import com.yonatankarp.reroll.installed.contentRoots
 import com.yonatankarp.reroll.installed.dndAdventures
 import com.yonatankarp.reroll.installed.outsideNotice
-import com.yonatankarp.reroll.installed.rootsOutside
 import com.yonatankarp.reroll.json.store.FileSaveStore
 import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.yaml.plugin.rootsOutside
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.system.exitProcess

@@ -17,4 +17,6 @@ class BrokenListing(private val said: String, private val listing: ListAdventure
         if (!mended) throw IllegalStateException(said)
         return listing()
     }
+
+    override fun rootsOutside(): List<String> = listing.rootsOutside()
 }

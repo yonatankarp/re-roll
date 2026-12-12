@@ -26,6 +26,7 @@ import kotlin.time.Instant
 
 /**
  * Holds the shelf's [screen]: [ShelfScreen.Listing] at first, then the adventures [listAdventures] gives, asked once,
+ * with a notice for each of its folders that is a link elsewhere and is not read,
  * and once they are shown, their covers, decoded through [pictures], and the saves [listSaves] gives, asked again each
  * time the shelf is shown ([showSaves]), the newest that plays on told by when it was kept as [clock] and [zone] have
  * it, and its scene's painting then read; each in [scope], on [worker], off the thread that draws. A cover that is
@@ -54,10 +55,13 @@ class ShelfHolder(
 
     private fun listTheAdventures() {
         viewModelScope.launch {
-            val adventures = told({ said -> failed(said); return@launch }) { withContext(worker) { listAdventures() } }
+            val (adventures, outside) = told({ said -> failed(said); return@launch }) {
+                withContext(worker) { listAdventures() to listAdventures.rootsOutside() }
+            }
+            val unread = outside.map(::linkedAway)
             shown.update { screen ->
                 when (screen) {
-                    ShelfScreen.Listing, is ShelfScreen.Listed -> ShelfScreen.Listed(adventures, saves = saves, continuing = continuing)
+                    ShelfScreen.Listing, is ShelfScreen.Listed -> ShelfScreen.Listed(adventures, saves = saves, continuing = continuing, unread = unread)
                     is ShelfScreen.Failed -> screen
                 }
             }

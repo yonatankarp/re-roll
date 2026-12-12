@@ -1,7 +1,9 @@
 package com.yonatankarp.reroll.ui.shelf
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -258,6 +260,20 @@ class ShelfTest {
         // The third starts the next row, or the next page where the right page has no room for a second row.
         val third = onAllNodesWithText(titleOf(THE_LIGHTHOUSE)).fetchSemanticsNodes().isEmpty() || boundsOf(THE_LIGHTHOUSE).top >= first.bottom
         val actual = listOf(second.top == first.top, third)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a folder of adventures linked from elsewhere is told at once to a screen reader`() = inADesktopWindow {
+        // Given
+        val notice = linkedAway("books")
+        setContent { aShelf(ShelfScreen.Listed(listOf(cardOf(THE_OLD_ROAD)), unread = listOf(notice))) }
+        val expected = LiveRegionMode.Assertive
+
+        // When
+        val actual = onNodeWithText(notice.words).fetchSemanticsNode().config.getOrNull(SemanticsProperties.LiveRegion)
 
         // Then
         assertEquals(expected, actual)
