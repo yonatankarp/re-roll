@@ -192,6 +192,21 @@ class ShelfHolderTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `each folder of adventures linked from elsewhere is told on the shelf`() {
+        // Given
+        val outside = listOf("plugins", "books")
+        val holder = ShelfHolder(aShelfOf(THE_OLD_ROAD, outside = outside), theGallery(), Chest(), table, worker)
+        val expected = outside.map(::linkedAway)
+
+        // When
+        table.advanceUntilIdle()
+        val actual = (holder.screen.value as? ShelfScreen.Listed)?.unread
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     /** The adventures the shelf shows, none while it is listing. */
     private val ShelfScreen.adventures
         get() = when (this) {

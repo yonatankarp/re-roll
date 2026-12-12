@@ -5,7 +5,7 @@ import com.yonatankarp.reroll.blackbox.PlayCommandLine
 import com.yonatankarp.reroll.installed.contentRoots
 import com.yonatankarp.reroll.installed.dndAdventures
 import com.yonatankarp.reroll.installed.outsideNotice
-import com.yonatankarp.reroll.installed.rootsOutside
+import com.yonatankarp.reroll.yaml.plugin.rootsOutside
 import java.nio.file.Path
 import java.util.UUID
 import kotlin.io.path.readText

@@ -22,8 +22,9 @@ sealed interface ShelfScreen {
 
     /**
      * The [adventures] there are to play, in the order they were listed, none if there are none; the [covers] read so
-     * far, by adventure; the [filter] the player has typed; the [saves] kept, newest first, as last listed; and the
-     * newest of them that can be played on, to continue ([continuing]).
+     * far, by adventure; the [filter] the player has typed; the [saves] kept, newest first, as last listed; the
+     * newest of them that can be played on, to continue ([continuing]); and a notice for each folder of adventures
+     * that is a link elsewhere and so is never read ([unread]).
      */
     data class Listed(
         val adventures: List<AdventureCard>,
@@ -31,6 +32,7 @@ sealed interface ShelfScreen {
         val filter: String = "",
         val saves: List<ListedSave> = emptyList(),
         val continuing: Continuing? = null,
+        val unread: List<Notice> = emptyList(),
     ) : ShelfScreen {
         /** Whether the shelf offers a filter: only past a handful of adventures, where one helps. */
         val filterable: Boolean get() = adventures.size > HANDFUL

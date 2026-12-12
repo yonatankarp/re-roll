@@ -258,11 +258,12 @@ private fun Listed(
 }
 
 /**
- * Where there are no adventures, words saying so; past a handful of them, the filter by title, and, where it matches
- * none, words saying so.
+ * First what is told of each folder of adventures that is not read; then, where there are no adventures, words saying
+ * so; past a handful of them, the filter by title, and, where it matches none, words saying so.
  */
 @Composable
 private fun Finding(screen: ShelfScreen.Listed, onFilter: (String) -> Unit) {
+    screen.unread.forEach { NoticeLine(it) }
     when {
         screen.adventures.isEmpty() -> Text("There are no adventures to play yet.", style = MaterialTheme.typography.bodyLarge)
         else -> {
