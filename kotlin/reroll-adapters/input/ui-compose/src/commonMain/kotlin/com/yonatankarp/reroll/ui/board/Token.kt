@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -55,8 +56,8 @@ fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Mo
                 else -> Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             }
         }
-        // On the token's shoulder, standing out past its ring so the face stays in view.
-        shield?.let { Shield(it, Modifier.align(Alignment.TopEnd).offset(x = Battle.shieldOut, y = -Battle.shieldOut)) }
+        // On the token's shoulder, standing out past its ring so the face stays in view, and whole however small the token is.
+        shield?.let { Shield(it, Modifier.align(Alignment.TopEnd).offset(x = Battle.shieldOut, y = -Battle.shieldOut).wrapContentSize(unbounded = true)) }
     }
 }
 
@@ -68,7 +69,7 @@ private fun Shield(cover: Combat.Cover, modifier: Modifier) {
             .padding(horizontal = Sizes.near / 2),
         contentAlignment = Alignment.Center,
     ) {
-        Text(cover.mark, style = MaterialTheme.typography.labelSmall, color = Palette.vellum)
+        Text(cover.mark, style = MaterialTheme.typography.labelSmall, color = Palette.vellum, softWrap = false)
     }
 }
 
