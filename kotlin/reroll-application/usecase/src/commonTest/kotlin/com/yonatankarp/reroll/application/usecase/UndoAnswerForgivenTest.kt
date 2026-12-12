@@ -16,7 +16,7 @@ class UndoAnswerForgivenTest {
     private val lists = theLists()
     private val begun = aDayAtTheLists("lenient", lists)
 
-    private fun Session.undoneOnce(): Session = when (val undone = UndoAnswerService()(this)) {
+    private fun Session.undoneOnce(): Session = when (val undone = UndoAnswerService(autosave = null)(this)) {
         is Undone.Back -> undone.session
         is Undone.Refused -> error("Refused: ${undone.reason}")
     }
@@ -45,7 +45,7 @@ class UndoAnswerForgivenTest {
         val expected = Undone.Back(begun)
 
         // When
-        val actual = UndoAnswerService()(begun.swearing("fealty"))
+        val actual = UndoAnswerService(autosave = null)(begun.swearing("fealty"))
 
         // Then
         assertEquals(expected, actual)
@@ -58,7 +58,7 @@ class UndoAnswerForgivenTest {
         val expected = Undone.Back(inTheLists)
 
         // When
-        val actual = UndoAnswerService()(inTheLists.swearing("0"))
+        val actual = UndoAnswerService(autosave = null)(inTheLists.swearing("0"))
 
         // Then
         assertEquals(expected, actual)

@@ -2,12 +2,12 @@ package com.yonatankarp.reroll.bot
 
 import com.yonatankarp.reroll.bot.fixtures.AnswersRefused
 import com.yonatankarp.reroll.bot.fixtures.BEFORE_ANY_SCENE
-import com.yonatankarp.reroll.bot.fixtures.OpensNothing
 import com.yonatankarp.reroll.bot.fixtures.Place
-import com.yonatankarp.reroll.bot.fixtures.Ran
 import com.yonatankarp.reroll.bot.fixtures.ReplaysDiverged
-import com.yonatankarp.reroll.bot.fixtures.ReplaysRefused
 import com.yonatankarp.reroll.bot.fixtures.Trail
+import com.yonatankarp.reroll.bot.fixtures.OpensNothing
+import com.yonatankarp.reroll.bot.fixtures.Ran
+import com.yonatankarp.reroll.bot.fixtures.ReplaysRefused
 import com.yonatankarp.reroll.bot.fixtures.aCrossroadsTo
 import com.yonatankarp.reroll.bot.fixtures.aDeadEnd
 import com.yonatankarp.reroll.bot.fixtures.aLoop

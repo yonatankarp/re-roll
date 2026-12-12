@@ -25,9 +25,9 @@ import com.yonatankarp.reroll.ui.table.RunCases
 import com.yonatankarp.reroll.ui.update.UpdateCases
 import com.yonatankarp.reroll.yaml.art.FilePictureSource
 import com.yonatankarp.reroll.yaml.sound.FileSoundSource
+import kotlinx.coroutines.Dispatchers
 import java.nio.file.Path
 import kotlin.coroutines.CoroutineContext
-import kotlinx.coroutines.Dispatchers
 
 /**
  * The game's screens over the adventures [storage] ships ([shippedAdventures]), their pictures and recordings read from it, each
@@ -56,7 +56,7 @@ fun Desktop(
     val content = remember(storage) { shippedAdventures(storage) }
     val store = remember(saves) { FileSaveStore(saves) }
     val runs = remember(storage, content, seeds, store) {
-        val starts = StartRunService(content, seeds)
+        val starts = StartRunService(content, seeds, autosave = null)
         // One autosave for every answer and every one taken back, so its pruning and its one write at a time cover both.
         val autosave = AutosaveService(store)
         RunCases(

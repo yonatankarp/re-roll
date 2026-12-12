@@ -62,7 +62,7 @@ private val THE_DAMAGED_FINDING = listOf(Loaded.Finding.Unresumable(Resumption.F
 
 /** The goblin ambush with the fighter pregen, in the roadside fight, the fighter swapped with the first companion. */
 private fun aFighterInTheRoadsideFight(): Session {
-    val started = when (val opened = StartRunService(theDndAdventures(), NumberedSeeds("bot"))(GOBLIN_AMBUSH, emptyMap())) {
+    val started = when (val opened = StartRunService(theDndAdventures(), NumberedSeeds("bot"), autosave = null)(GOBLIN_AMBUSH, emptyMap())) {
         is Started.Playing -> opened.session
         is Started.Refused -> error("Refused: ${opened.issues}")
     }

@@ -29,9 +29,9 @@ import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.kernel.system.SystemState
 import com.yonatankarp.reroll.run.log.LogEntry
-import com.yonatankarp.reroll.run.log.Replayed as PlayedAgain
 import com.yonatankarp.reroll.run.log.Telling
 import com.yonatankarp.reroll.run.log.clues
+import com.yonatankarp.reroll.run.log.Replayed as PlayedAgain
 import com.yonatankarp.reroll.run.log.fold
 import com.yonatankarp.reroll.run.log.replay
 import com.yonatankarp.reroll.run.log.save

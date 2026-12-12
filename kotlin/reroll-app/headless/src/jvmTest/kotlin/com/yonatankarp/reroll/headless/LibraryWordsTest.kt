@@ -27,7 +27,7 @@ class LibraryWordsTest {
     private fun firstTurnOf(pregen: String): Session = answered(fightBegunWith(pregen), "decline")
 
     private fun started(): Session =
-        when (val run = StartRunService(dndAdventures(repository, listOf(DND_PLUGINS)), NumberedSeeds("p1"))(PluginId.of("goblin-ambush"), emptyMap())) {
+        when (val run = StartRunService(dndAdventures(repository, listOf(DND_PLUGINS)), NumberedSeeds("p1"), autosave = null)(PluginId.of("goblin-ambush"), emptyMap())) {
             is Started.Playing -> run.session
             is Started.Refused -> error("Refused: ${run.issues}")
         }

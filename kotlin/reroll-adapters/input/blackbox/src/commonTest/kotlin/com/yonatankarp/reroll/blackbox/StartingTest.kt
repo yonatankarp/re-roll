@@ -1,11 +1,11 @@
 package com.yonatankarp.reroll.blackbox
 
-import com.yonatankarp.reroll.blackbox.fixtures.Closed
 import com.yonatankarp.reroll.blackbox.fixtures.Deleting
+import com.yonatankarp.reroll.blackbox.fixtures.Listing
+import com.yonatankarp.reroll.blackbox.fixtures.Closed
 import com.yonatankarp.reroll.blackbox.fixtures.Fetching
 import com.yonatankarp.reroll.blackbox.fixtures.Keeping
 import com.yonatankarp.reroll.blackbox.fixtures.LANDS
-import com.yonatankarp.reroll.blackbox.fixtures.Listing
 import com.yonatankarp.reroll.blackbox.fixtures.Opening
 import com.yonatankarp.reroll.blackbox.fixtures.aBlackBox
 import com.yonatankarp.reroll.blackbox.fixtures.aStart

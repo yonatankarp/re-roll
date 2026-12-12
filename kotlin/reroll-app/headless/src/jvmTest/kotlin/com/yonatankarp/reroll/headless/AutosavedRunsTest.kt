@@ -31,7 +31,7 @@ class AutosavedRunsTest {
     private val content = theD6Packs()
     private val root = Files.createTempDirectory("saves")
     private val store = FileSaveStore(root)
-    private val starts = StartRunService(content, NumberedSeeds("bot"))
+    private val starts = StartRunService(content, NumberedSeeds("bot"), autosave = null)
     private val autosave = AutosaveService(store, TickingClock())
 
     private fun started(): Session = when (val started = starts(ambush, emptyMap())) {
@@ -41,7 +41,7 @@ class AutosavedRunsTest {
 
     /** The run on after [times] answers, each the first choice offered, each autosaved. */
     private fun Session.answered(times: Int = 1): Session = (1..times).fold(this) { session, _ ->
-        when (val answered = AnswerDecisionService()(session, session.choices.first().choices.first().option)) {
+        when (val answered = AnswerDecisionService(autosave = null)(session, session.choices.first().choices.first().option)) {
             is Answered.Next -> answered.session.also(autosave::invoke)
             is Answered.Refused -> error("Refused: ${answered.reason.said}")
         }

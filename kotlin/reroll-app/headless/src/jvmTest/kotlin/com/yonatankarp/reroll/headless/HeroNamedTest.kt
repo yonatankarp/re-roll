@@ -20,7 +20,7 @@ import kotlin.test.assertEquals
 // hero is greeted and shown under it; typed text the sheet cannot take is refused before it reaches the rules.
 class HeroNamedTest {
     private fun started(): Session =
-        when (val run = StartRunService(dndAdventures(repository, listOf(DND_PLUGINS)), NumberedSeeds("p1"))(PluginId.of("goblin-ambush"), emptyMap())) {
+        when (val run = StartRunService(dndAdventures(repository, listOf(DND_PLUGINS)), NumberedSeeds("p1"), autosave = null)(PluginId.of("goblin-ambush"), emptyMap())) {
             is Started.Playing -> run.session
             is Started.Refused -> error("Refused: ${run.issues}")
         }

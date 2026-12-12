@@ -17,7 +17,7 @@ import com.yonatankarp.reroll.kernel.system.SystemSetting
 class StartRunService(
     private val content: ContentSource,
     private val seeds: SeedSource,
-    private val autosave: Autosave? = null,
+    private val autosave: Autosave?,
 ) : StartRun {
     override operator fun invoke(adventure: PluginId, settings: Map<SystemSetting.Id, Option.Id>): Started =
         when (val opened = content.open(adventure)) {

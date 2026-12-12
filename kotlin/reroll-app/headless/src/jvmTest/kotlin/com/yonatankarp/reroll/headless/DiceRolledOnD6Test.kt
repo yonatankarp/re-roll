@@ -41,13 +41,13 @@ class DiceRolledOnD6Test {
     private val content = theD6Packs()
 
     private fun played(run: Recorded): Session {
-        val start = when (val started = StartRunService(content, OneSeed(run.seed))(PluginId.of(run.adventure), emptyMap())) {
+        val start = when (val started = StartRunService(content, OneSeed(run.seed), autosave = null)(PluginId.of(run.adventure), emptyMap())) {
             is Started.Playing -> started.session
             is Started.Refused -> error("Refused: ${started.issues}")
         }
         return run.answers.fold(start) { session, (decision, option) ->
             check(session.pending?.id == decision) { "${run.seed} waits on ${session.pending?.id}, not $decision" }
-            when (val answered = AnswerDecisionService()(session, Option.Id(option))) {
+            when (val answered = AnswerDecisionService(autosave = null)(session, Option.Id(option))) {
                 is Answered.Next -> answered.session
                 is Answered.Refused -> error("Refused: ${answered.reason.said}")
             }

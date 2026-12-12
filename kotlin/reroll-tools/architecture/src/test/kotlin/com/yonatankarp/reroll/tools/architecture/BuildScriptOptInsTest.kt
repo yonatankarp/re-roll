@@ -1,0 +1,116 @@
+package com.yonatankarp.reroll.tools.architecture
+
+import java.io.File
+import kotlin.io.path.createTempDirectory
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// Only the use cases' build script opts their main code into playing a session's run on; any other script Gradle reads,
+// the root's and the settings among them, that opts in or turns the compiler's opt-in errors off is refused.
+class BuildScriptOptInsTest {
+    private companion object {
+        const val REFUSED = "Only reroll-application/usecase/build.gradle.kts may opt into PlaysTheRun, and no build script may turn off an opt-in error: "
+        const val OPT_IN = "kotlin { compilerOptions { optIn.add(\"com.yonatankarp.reroll.application.port.input.play.PlaysTheRun\") } }\n"
+    }
+
+    private fun File.written(path: String, text: String) = resolve(path).apply { parentFile.mkdirs() }.writeText(text)
+
+    @Test
+    fun `the use cases' build script opting in is not refused`() {
+        // Given
+        val scripts = mapOf("reroll-application/usecase/build.gradle.kts" to OPT_IN)
+        val expected = emptyList<String>()
+
+        // When
+        val actual = buildScriptOptIns(scripts)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the root's script the settings and another application module's script opting in are refused`() {
+        // Given
+        val scripts = mapOf(
+            "build.gradle.kts" to "subprojects { $OPT_IN}",
+            "settings.gradle.kts" to "gradle.beforeProject { $OPT_IN}",
+            "reroll-application/port/build.gradle.kts" to OPT_IN,
+        )
+        val expected = listOf(
+            REFUSED + "build.gradle.kts -> PlaysTheRun; reroll-application/port/build.gradle.kts -> PlaysTheRun; " +
+                "settings.gradle.kts -> PlaysTheRun",
+        )
+
+        // When
+        val actual = buildScriptOptIns(scripts)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a script that turns an opt-in error off is refused even the use cases'`() {
+        // Given
+        val scripts = mapOf("reroll-application/usecase/build.gradle.kts" to "kotlin { compilerOptions { freeCompilerArgs.add(\"-Xwarning-level=OPT_IN_USAGE_ERROR:disabled\") } }\n")
+        val expected = listOf(REFUSED + "reroll-application/usecase/build.gradle.kts -> OPT_IN_USAGE_ERROR")
+
+        // When
+        val actual = buildScriptOptIns(scripts)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a script that only names it in a comment is not refused`() {
+        // Given
+        val scripts = mapOf("build.gradle.kts" to "// No module but the use cases opts into PlaysTheRun.\n/* OPT_IN_USAGE_ERROR */\n")
+        val expected = emptyList<String>()
+
+        // When
+        val actual = buildScriptOptIns(scripts)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `every script gradle reads is read and what a build writes is not`() {
+        // Given
+        val root = createTempDirectory("build").toFile()
+        listOf(
+            "settings.gradle.kts", "build.gradle.kts", "gradle.properties", "reroll-adapters/input/bot/build.gradle.kts",
+            "buildSrc/build.gradle.kts", "build-logic/conventions/src/main/kotlin/reroll.gradle.kts", "reroll-plugins/old/build.gradle",
+            "build/generated.gradle.kts", ".gradle/cached.gradle.kts", "reroll-adapters/input/bot/src/commonMain/kotlin/Bot.kt",
+        ).forEach { root.written(it, it) }
+        val expected = listOf(
+            "build-logic/conventions/src/main/kotlin/reroll.gradle.kts", "build.gradle.kts", "buildSrc/build.gradle.kts",
+            "gradle.properties", "reroll-adapters/input/bot/build.gradle.kts", "reroll-plugins/old/build.gradle", "settings.gradle.kts",
+        )
+
+        // When
+        val actual = buildScripts(root).keys.sorted()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the architecture check refuses a root build script that opts every module in`() {
+        // Given
+        val root = createTempDirectory("build").toFile()
+        val bot = "reroll-adapters/input/bot"
+        root.written("build.gradle.kts", "subprojects { $OPT_IN}")
+        root.written("$bot/build.gradle.kts", "kotlin { jvm() }\n")
+        root.written("$bot/src/commonMain/kotlin/Bot.kt", aSourceFile("bot", "fun play() = Unit"))
+        val edges = root.resolve("edges.txt").apply { writeText("$bot=\n") }
+        val sources = root.resolve("sources.txt").apply { writeText("$bot=$bot/src/commonMain/kotlin\n") }
+        val expected = listOf(REFUSED + "build.gradle.kts -> PlaysTheRun")
+
+        // When
+        val actual = violations(root, listOf(bot), edges, sources)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

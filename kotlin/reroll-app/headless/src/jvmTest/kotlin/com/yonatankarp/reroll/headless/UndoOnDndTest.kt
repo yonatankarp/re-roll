@@ -11,11 +11,11 @@ import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.play.Undone
 import com.yonatankarp.reroll.application.port.input.save.Restored
 import com.yonatankarp.reroll.application.port.input.save.SaveCard
-import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.application.usecase.LoadRunService
 import com.yonatankarp.reroll.application.usecase.SaveRunService
 import com.yonatankarp.reroll.application.usecase.StartRunService
 import com.yonatankarp.reroll.application.usecase.UndoAnswerService
+import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.json.store.FileSaveStore
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
@@ -43,7 +43,7 @@ private val NOTHING = Undone.Reason.NothingToUndo
 private val NOT_ALLOWED = Undone.Reason.NotAllowed
 
 private fun anAmbush(difficulty: String?): Session =
-    when (val started = StartRunService(theDndAdventures(), OneSeed("bot-0"))(GOBLIN_AMBUSH, difficulty?.let { mapOf(SystemSetting.Id("difficulty") to Option.Id(it)) }.orEmpty())) {
+    when (val started = StartRunService(theDndAdventures(), OneSeed("bot-0"), autosave = null)(GOBLIN_AMBUSH, difficulty?.let { mapOf(SystemSetting.Id("difficulty") to Option.Id(it)) }.orEmpty())) {
         is Started.Playing -> started.session
         is Started.Refused -> error("Refused: ${started.issues}")
     }
@@ -53,7 +53,7 @@ private fun Session.walked(vararg steps: String): List<Any> {
     var now = this
     return listOf<Any>(Standing(now.undoable, now.pending?.id)) + steps.map { step ->
         if (step == "undo") {
-            when (val undone = UndoAnswerService()(now)) {
+            when (val undone = UndoAnswerService(autosave = null)(now)) {
                 is Undone.Back -> undone.session.also { now = it }.let { Standing(it.undoable, it.pending?.id) }
                 is Undone.Refused -> undone.reason
             }

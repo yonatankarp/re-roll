@@ -7,29 +7,63 @@ package com.yonatankarp.reroll.tools.architecture
  */
 internal const val PLAYS_THE_RUN = "PlaysTheRun"
 
+/** The build script that may opt into [PLAYS_THE_RUN] for its module's main code: the use cases'. */
+internal const val USE_CASES_BUILD = "$USE_CASES/build.gradle.kts"
+
+/** Where main code may name [PLAYS_THE_RUN]: all of [module], or only its package [inPackage]; [why] says why. */
+internal class MayPlay(val module: String, val inPackage: String?, val why: String)
+
 /**
- * The modules whose main code may name [PLAYS_THE_RUN], each with why: a key ending in `/` is a folder of modules.
- * Every other module's main code is refused it; tests may opt in, to play the sessions they fake by hand.
+ * Where main code may name [PLAYS_THE_RUN]. Everywhere else it is refused, and so is turning off the compiler's
+ * opt-in errors (an `OPT_IN_` diagnostic suppressed). Tests may opt in, to play the sessions they fake by hand.
  */
-internal val playsTheRun = mapOf(
-    "reroll-application/port" to "declares it, on the session's members it marks",
-    USE_CASES to "the use cases play a run on; the drivers call them to",
-    HARNESS to "its determinism check compares a run's save with the save of the run taken up again, and it never ships",
-    "reroll-fixtures/" to "test rule systems and fakes, which tests play by hand; nothing that ships depends on them",
+internal val playsTheRun = listOf(
+    MayPlay("reroll-application/port", null, "declares it, on the session's members it marks"),
+    MayPlay(USE_CASES, null, "the use cases play a run on; the drivers call them to"),
+    MayPlay(
+        HARNESS, "$ROOT.headless.replay",
+        "ReloadedAndReplayed, the harness's determinism check, compares a run's save with the save of the run taken up again; the harness never ships",
+    ),
+    MayPlay("reroll-fixtures/test-kit", null, "the fakes tests answer their hand-made sessions with; nothing that ships depends on it"),
 )
 
-/** Whether [module]'s main code may name [PLAYS_THE_RUN]. */
-internal fun mayPlayTheRun(module: String): Boolean =
-    playsTheRun.keys.any { module == it || (it.endsWith("/") && module.startsWith(it)) }
+/** Whether main code of [module] in package [inPackage] may name [PLAYS_THE_RUN]. */
+internal fun mayPlayTheRun(module: String, inPackage: String): Boolean =
+    playsTheRun.any { it.module == module && (it.inPackage == null || it.inPackage == inPackage) }
+
+/** The opt-in's name, as code names it: an annotation, an import, a class reference. */
+private val playsTheRunNamed = Regex("""\b$PLAYS_THE_RUN\b""")
+
+/** A compiler diagnostic of opting in (`OPT_IN_USAGE_ERROR` and its kin), as a suppress or a compiler argument names it. */
+private val optInDiagnostic = Regex("""\bOPT_IN_\w*""")
 
 /**
- * The build files that opt into [PLAYS_THE_RUN], [buildFiles] being each module's build file's text: any but the
- * [USE_CASES]' own, as `module -> PlaysTheRun`, sorted; none when only the use cases opt in. A build file's opt-in
- * covers the module's main code, which [playsTheRun] keeps to the use cases, so every other module opts in file by
- * file, and in tests only.
+ * What the main code of [graph] names that plays a session's run on, as `package -> name`, sorted: [PLAYS_THE_RUN]
+ * where [mayPlayTheRun] does not let it, in its code, and anywhere an `OPT_IN_` diagnostic, which only a suppress names,
+ * in a text, so turning the compiler's opt-in errors off.
  */
-fun buildFileOptIns(buildFiles: Map<String, String>): List<String> = buildFiles
-    .filter { (module, text) -> module != USE_CASES && PLAYS_THE_RUN in text }
-    .keys.sorted()
-    .map { "$it -> $PLAYS_THE_RUN" }
-    .let { if (it.isEmpty()) emptyList() else listOf("Only $USE_CASES's build file may opt into $PLAYS_THE_RUN: " + it.joinToString("; ")) }
+internal fun playsTheRunNamed(graph: PackageGraph): List<String> = graph.uncommented.flatMap { (module, texts) ->
+    texts.flatMap { text ->
+        val code = code(text)
+        val inPackage = parse(code).first
+        val opts = if (mayPlayTheRun(module, inPackage)) emptySequence() else playsTheRunNamed.findAll(code)
+        (opts + optInDiagnostic.findAll(text)).map { "$inPackage -> ${it.value}" }
+    }
+}.distinct().sorted()
+
+/**
+ * What the build scripts name that plays a session's run on, [scripts] being each script's text by its path under the build's root
+ * (`settings.gradle.kts`, `build.gradle.kts`, each module's, `gradle.properties`): any but [USE_CASES_BUILD] naming
+ * [PLAYS_THE_RUN], and any naming an `OPT_IN_` diagnostic, comments left out, as `path -> name`, sorted; none when only
+ * the use cases opt in.
+ */
+// shortcut: a name split across a concatenation ("Plays" + "TheRun") is not seen; parse the scripts if one ever is.
+fun buildScriptOptIns(scripts: Map<String, String>): List<String> = scripts
+    .flatMap { (path, text) ->
+        val uncommented = uncommented(text)
+        val opts = if (path == USE_CASES_BUILD) emptySequence() else playsTheRunNamed.findAll(uncommented)
+        (opts + optInDiagnostic.findAll(uncommented))
+            .map { "$path -> ${it.value}" }
+    }
+    .distinct().sorted()
+    .let { if (it.isEmpty()) emptyList() else listOf("Only $USE_CASES_BUILD may opt into $PLAYS_THE_RUN, and no build script may turn off an opt-in error: " + it.joinToString("; ")) }

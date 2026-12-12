@@ -1,7 +1,7 @@
 // A harness's determinism check, not a player: it compares the save texts of a run and of the run taken up again.
 @file:OptIn(PlaysTheRun::class)
 
-package com.yonatankarp.reroll.headless
+package com.yonatankarp.reroll.headless.replay
 
 import com.yonatankarp.reroll.application.port.input.play.PlaysTheRun
 import com.yonatankarp.reroll.application.port.input.play.ReplayRun

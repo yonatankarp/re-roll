@@ -3,15 +3,27 @@ package com.yonatankarp.reroll.tools.architecture
 import java.io.File
 
 /**
- * Each architecture rule [modules] under [root] break, in their main code ([PackageGraph]), in their build files
- * ([buildFileOptIns]) and in their main code as Gradle's model holds it, which the `moduleEdges` task writes: the
- * project dependencies to [edges] ([ModuleGraph]) and the source directories to [sources] ([MainSources]); none when
- * they keep every rule.
+ * Each architecture rule [modules] under [root] break, in their main code ([PackageGraph]), in the build's scripts
+ * ([buildScriptOptIns], every one under [root]: [buildScripts]) and in their main code as Gradle's model holds it,
+ * which the `moduleEdges` task writes: the project dependencies to [edges] ([ModuleGraph]) and the source directories to
+ * [sources] ([MainSources]); none when they keep every rule.
  */
 fun violations(root: File, modules: List<String>, edges: File, sources: File): List<String> =
-    packageGraph(root, modules).violations +
-        buildFileOptIns(modules.associateWith { root.resolve(it).resolve("build.gradle.kts").takeIf(File::isFile)?.readText().orEmpty() }) +
+    packageGraph(root, modules).violations + buildScriptOptIns(buildScripts(root)) +
         gradleModelViolations(modules, moduleLists(edges.readText()), moduleLists(sources.readText()))
+
+/**
+ * Every script under [root] Gradle may read for the build, by its path under [root]: the settings, the root's and each
+ * module's build script (Kotlin or Groovy), and `gradle.properties`, convention plugins in `buildSrc` or `build-logic`
+ * among them; what a build writes (`build`, `.gradle`, `.kotlin`) is not read.
+ */
+fun buildScripts(root: File): Map<String, String> = root.walkTopDown()
+    .onEnter { it.name !in WRITTEN }
+    .filter { it.isFile && (it.name.endsWith(".gradle.kts") || it.name.endsWith(".gradle") || it.name == "gradle.properties") }
+    .associate { it.relativeTo(root).invariantSeparatorsPath to it.readText() }
+
+/** The folders a build writes, which hold no script of its own. */
+private val WRITTEN = setOf("build", ".gradle", ".kotlin")
 
 /**
  * Each architecture rule [modules] break in their main code as Gradle's model holds it: what was read missing a module

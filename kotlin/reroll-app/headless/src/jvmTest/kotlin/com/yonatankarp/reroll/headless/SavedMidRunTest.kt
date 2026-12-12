@@ -35,13 +35,13 @@ class SavedMidRunTest {
     private val content = theD6Packs()
     private val store = FileSaveStore(Files.createTempDirectory("saves"))
 
-    private fun startedFrom(seed: String): Session = when (val started = StartRunService(content, OneSeed(seed))(PluginId.of("goblin-ambush"), emptyMap())) {
+    private fun startedFrom(seed: String): Session = when (val started = StartRunService(content, OneSeed(seed), autosave = null)(PluginId.of("goblin-ambush"), emptyMap())) {
         is Started.Playing -> started.session
         is Started.Refused -> error("Refused: ${started.issues}")
     }
 
     private fun Session.answered(vararg options: String): Session = options.fold(this) { session, option ->
-        when (val answered = AnswerDecisionService()(session, Option.Id(option))) {
+        when (val answered = AnswerDecisionService(autosave = null)(session, Option.Id(option))) {
             is Answered.Next -> answered.session
             is Answered.Refused -> error("Refused: ${answered.reason.said}")
         }
@@ -69,7 +69,7 @@ class SavedMidRunTest {
     fun `a goblin ambush saved at its ending and loaded is played again by the bot as the same run`() {
         // Given
         SaveRunService(store)(startedFrom("bot-4").answered("0", "takeTime", "spendLuck", "0"), "ended")
-        val bot = RandomBot(HandsOver(loaded("ended")), AnswerDecisionService(), ReplayRunService, limit = 0)
+        val bot = RandomBot(HandsOver(loaded("ended")), AnswerDecisionService(autosave = null), ReplayRunService, limit = 0)
         val expected = emptyList<BotRun>()
 
         // When
@@ -90,7 +90,7 @@ class SavedMidRunTest {
         val expected: Step.Refused = Step.Refused.Unplayable("Not a cost: takeTim")
 
         // When
-        val actual = when (val answered = AnswerDecisionService()(loaded("damaged"), Option.Id("takeTim"))) {
+        val actual = when (val answered = AnswerDecisionService(autosave = null)(loaded("damaged"), Option.Id("takeTim"))) {
             is Answered.Refused -> answered.reason
             is Answered.Next -> answered.session
         }

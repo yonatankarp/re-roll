@@ -52,7 +52,7 @@ class AutosaveOnAnswerTest {
         val expected: Pair<Session, Saved?>? = begun.answering("0") to null
 
         // When
-        val actual = keptAndTold(AnswerDecisionService()(begun, Option.Id("0")))
+        val actual = keptAndTold(AnswerDecisionService(autosave = null)(begun, Option.Id("0")))
 
         // Then
         assertEquals(expected, actual)

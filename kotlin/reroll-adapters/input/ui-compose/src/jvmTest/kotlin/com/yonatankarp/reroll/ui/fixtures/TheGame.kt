@@ -21,9 +21,9 @@ import com.yonatankarp.reroll.ui.frame.PictureCache
 import com.yonatankarp.reroll.ui.preferences.Preferences
 import com.yonatankarp.reroll.ui.table.RunCases
 import com.yonatankarp.reroll.ui.update.UpdateCases
+import kotlinx.datetime.TimeZone
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
-import kotlinx.datetime.TimeZone
 
 /** The pace a house's rules play at, steady unless chosen: a rule system's setting of three options. */
 val PACE = SystemSetting(

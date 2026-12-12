@@ -18,7 +18,7 @@ class RandomBotOnDndTest {
     private val goblinAmbush = PluginId.of("goblin-ambush")
 
     private fun failures(runs: Int): List<Pair<String, Outcome>> {
-        val bot = RandomBot(StartRunService(dndAdventures(repository, listOf(DND_PLUGINS)), NumberedSeeds("bot")), AnswerDecisionService(), ReplayRunService, limit = 5000)
+        val bot = RandomBot(StartRunService(dndAdventures(repository, listOf(DND_PLUGINS)), NumberedSeeds("bot"), autosave = null), AnswerDecisionService(autosave = null), ReplayRunService, limit = 5000)
         return when (val tested = bot.test(goblinAmbush, runs)) {
             is Tested.Reported -> tested.report.failures.map { it.seed.toString() to it.outcome }
             is Tested.Refused -> error("Refused: ${tested.issues}")

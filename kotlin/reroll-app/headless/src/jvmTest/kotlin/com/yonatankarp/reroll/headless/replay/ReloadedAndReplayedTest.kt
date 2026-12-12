@@ -1,7 +1,7 @@
 // A test plays the sessions it makes on by hand, which only the use cases may in main code.
 @file:OptIn(PlaysTheRun::class)
 
-package com.yonatankarp.reroll.headless
+package com.yonatankarp.reroll.headless.replay
 
 import com.yonatankarp.reroll.application.port.input.content.Started
 import com.yonatankarp.reroll.application.port.input.play.PlaysTheRun
@@ -13,6 +13,10 @@ import com.yonatankarp.reroll.application.usecase.LoadRunService
 import com.yonatankarp.reroll.application.usecase.ReplayRunService
 import com.yonatankarp.reroll.application.usecase.SaveRunService
 import com.yonatankarp.reroll.application.usecase.StartRunService
+import com.yonatankarp.reroll.headless.OneSeed
+import com.yonatankarp.reroll.headless.Restores
+import com.yonatankarp.reroll.headless.ShownOtherwise
+import com.yonatankarp.reroll.headless.theD6Packs
 import com.yonatankarp.reroll.json.store.FileSaveStore
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import java.nio.file.Files
@@ -25,7 +29,7 @@ class ReloadedAndReplayedTest {
     private val content = theD6Packs()
     private val store = FileSaveStore(Files.createTempDirectory("saves"))
 
-    private fun startedFrom(seed: String): Session = when (val started = StartRunService(content, OneSeed(seed))(PluginId.of("goblin-ambush"), emptyMap())) {
+    private fun startedFrom(seed: String): Session = when (val started = StartRunService(content, OneSeed(seed), autosave = null)(PluginId.of("goblin-ambush"), emptyMap())) {
         is Started.Playing -> started.session
         is Started.Refused -> error("Refused: ${started.issues}")
     }

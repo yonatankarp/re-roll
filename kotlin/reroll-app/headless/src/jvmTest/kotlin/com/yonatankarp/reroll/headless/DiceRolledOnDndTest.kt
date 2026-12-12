@@ -64,12 +64,12 @@ class DiceRolledOnDndTest {
 
     // The session after the start and after each answer in turn.
     private fun sessions(): List<Session> {
-        val start = when (val started = StartRunService(theDndAdventures(), OneSeed("u8a"))(PluginId.of("goblin-ambush"), emptyMap())) {
+        val start = when (val started = StartRunService(theDndAdventures(), OneSeed("u8a"), autosave = null)(PluginId.of("goblin-ambush"), emptyMap())) {
             is Started.Playing -> started.session
             is Started.Refused -> error("Refused: ${started.issues}")
         }
         return recorded.runningFold(start) { session, (option, _) ->
-            when (val answered = AnswerDecisionService()(session, Option.Id(option))) {
+            when (val answered = AnswerDecisionService(autosave = null)(session, Option.Id(option))) {
                 is Answered.Next -> answered.session
                 is Answered.Refused -> error("Refused $option at ${session.pending?.id}: ${answered.reason.said}")
             }

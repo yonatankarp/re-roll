@@ -26,7 +26,7 @@ import kotlin.test.assertEquals
 // Content the rules cannot play is refused, for what keeps it from playing.
 class DndAdventuresTest {
     private fun aGoblinAmbush(): Session =
-        when (val started = StartRunService(dndAdventures(repository, listOf(DND_PLUGINS)), NumberedSeeds("bot"))(PluginId.of("goblin-ambush"), emptyMap())) {
+        when (val started = StartRunService(dndAdventures(repository, listOf(DND_PLUGINS)), NumberedSeeds("bot"), autosave = null)(PluginId.of("goblin-ambush"), emptyMap())) {
             is Started.Playing -> started.session
             is Started.Refused -> error("Refused: ${started.issues}")
         }

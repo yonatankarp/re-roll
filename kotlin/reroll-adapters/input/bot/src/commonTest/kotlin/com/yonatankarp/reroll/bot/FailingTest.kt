@@ -7,8 +7,8 @@ import com.yonatankarp.reroll.bot.fixtures.AnswersRefused
 import com.yonatankarp.reroll.bot.fixtures.AnswersThrowing
 import com.yonatankarp.reroll.bot.fixtures.ReplaysDiverged
 import com.yonatankarp.reroll.bot.fixtures.ReplaysRefused
-import com.yonatankarp.reroll.bot.fixtures.ReplaysTheSame
 import com.yonatankarp.reroll.bot.fixtures.ReplaysThrowing
+import com.yonatankarp.reroll.bot.fixtures.ReplaysTheSame
 import com.yonatankarp.reroll.bot.fixtures.aBotOn
 import com.yonatankarp.reroll.bot.fixtures.aLineOfForks
 import com.yonatankarp.reroll.bot.fixtures.inputs
