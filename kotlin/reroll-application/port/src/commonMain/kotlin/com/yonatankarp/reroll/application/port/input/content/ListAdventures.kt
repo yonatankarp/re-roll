@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.application.port.input.content
 
-/** The adventures there are to play, a card each, sorted by title. */
+/** The adventures there are to play, a card each, sorted by title, and the folders of them that are not read. */
 interface ListAdventures {
     operator fun invoke(): List<AdventureCard>
 
