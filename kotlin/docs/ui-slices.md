@@ -3569,8 +3569,9 @@ numbered wares; and the text size as a slider with A− and A+ at its ends.
   each read out as a tab, selected or not, by the words it was before ("Leads, with new clues"). **New:** the left and
   right arrows, and Ctrl with Tab (Shift, back), open the ribbon beside and take the keyboard to it, round from the
   last to the first, where only the stall's tabs had arrows before.
-- **The party's sheets** (`a-sheet`). A box section is drawn as cartouches, six to a row on a page and three on a
-  phone, each its label, its figure large and its note, read out as one, where it was three tiles to a row. A list's
+- **The party's sheets** (`a-sheet`). A box section is drawn as cartouches, three to a row (six to a row on a folio
+  broke Proficiency), each its label, its figure large and its note, read out as one, where it was three tiles to a
+  row. Ribbons that outrun a narrow folio scroll sideways rather than break a name. A list's
   row stands on a hairline, its value in small print under its label rather than beside it, its answer a plain pill.
   **Waiting on the seam** (the owner's answer): the abilities as heater shields and Hit Points first, a separate slice
   after R4 teaching `Sheet.Section.Layout` a generic entry `DndView` sets. **Left out for want of the seam:** Print and

@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.ui.look
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.GenericShape
@@ -53,7 +55,8 @@ fun <T> Ribbons(
 ) {
     val focus = remember(tabs) { tabs.associateWith { FocusRequester() } }
     Row(
-        modifier.selectableGroup().onPreviewKeyEvent { event ->
+        // A narrow folio scrolls its ribbons rather than breaking a name.
+        modifier.horizontalScroll(rememberScrollState()).selectableGroup().onPreviewKeyEvent { event ->
             val step = stepOf(event)
             if (step != 0) {
                 val next = tabs[(tabs.indexOf(open) + step).mod(tabs.size)]
@@ -102,7 +105,7 @@ private fun Ribbon(label: String, description: String, open: Boolean, modifier: 
             .padding(start = Sizes.margin, end = Sizes.margin, bottom = TAIL),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, style = MaterialTheme.typography.titleMedium, color = if (open) scheme.accentInk else scheme.accent)
+        Text(label, maxLines = 1, softWrap = false, style = MaterialTheme.typography.titleMedium, color = if (open) scheme.accentInk else scheme.accent)
     }
 }
 

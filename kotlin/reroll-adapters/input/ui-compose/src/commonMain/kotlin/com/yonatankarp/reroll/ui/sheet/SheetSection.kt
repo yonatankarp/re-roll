@@ -15,7 +15,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
-import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.Cartouche
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
@@ -28,14 +27,14 @@ import com.yonatankarp.reroll.ui.look.Subheading
  * A row's answer is given by [onAnswer].
  */
 @Composable
-internal fun SheetSection(section: Sheet.Section, width: WidthClass, onAnswer: (Sheet.Answer) -> Unit) {
+internal fun SheetSection(section: Sheet.Section, onAnswer: (Sheet.Answer) -> Unit) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
         Subheading(section.title)
         when (section.layout) {
             Sheet.Section.Layout.Boxes -> FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(Sizes.near),
                 verticalArrangement = Arrangement.spacedBy(Sizes.near),
-                maxItemsInEachRow = if (width == WidthClass.Phone) ON_A_PHONE else ON_A_PAGE,
+                maxItemsInEachRow = IN_A_ROW,
             ) {
                 section.rows.forEach { Cartouche(it.label, it.value, it.note, Modifier.weight(1f)) }
             }
@@ -66,9 +65,8 @@ private fun Marked(row: Sheet.Row, mark: String?) {
     }
 }
 
-/** How many cartouches stand side by side on a phone, and on a page, each as wide as the others in its row. */
-private const val ON_A_PHONE = 3
-private const val ON_A_PAGE = 6
+/** How many cartouches stand side by side, each as wide as the others in its row, so a long label like Proficiency keeps whole on a folio. */
+private const val IN_A_ROW = 3
 
 /** The dot of a marked row. */
 internal const val MARKED = "●"

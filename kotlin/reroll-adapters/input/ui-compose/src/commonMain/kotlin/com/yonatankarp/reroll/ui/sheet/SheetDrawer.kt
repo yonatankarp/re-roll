@@ -51,7 +51,7 @@ fun SheetDrawer(
             sheet.subtitle?.let { Text(it, style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic) }
             if (sheet.tags.isNotEmpty()) Text(sheet.tags.joinToString(" · "), style = MaterialTheme.typography.bodyLarge)
         }
-        sheet.sections.filter { it.rows.isNotEmpty() }.forEach { SheetSection(it, width, onAnswer) }
+        sheet.sections.filter { it.rows.isNotEmpty() }.forEach { SheetSection(it, onAnswer) }
     }
 }
 
