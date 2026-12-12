@@ -1,6 +1,9 @@
 package com.yonatankarp.reroll.ui.frame
 
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -11,6 +14,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.unit.dp
+import com.yonatankarp.reroll.ui.fixtures.MENU
+import com.yonatankarp.reroll.ui.fixtures.openAbout
 import com.yonatankarp.reroll.ui.fixtures.BSD_DISCLAIMER
 import com.yonatankarp.reroll.ui.fixtures.CHOOSE_AN_ADVENTURE
 import com.yonatankarp.reroll.ui.fixtures.CLOSE
@@ -41,7 +46,7 @@ class DrawerTest {
         val expected = 1
 
         // When
-        openTheMenu()
+        openAbout()
         settled()
         val actual = onAllNodesWithText(SOLBERA, substring = true).fetchSemanticsNodes().size
 
@@ -56,7 +61,7 @@ class DrawerTest {
         val expected = 1
 
         // When
-        openTheMenu()
+        openAbout()
         settled()
         val actual = onAllNodesWithText(BSD_DISCLAIMER, substring = true).fetchSemanticsNodes().size
 
@@ -65,7 +70,7 @@ class DrawerTest {
     }
 
     @Test
-    fun `on a desktop the drawer opens at the right`() = inADesktopWindow {
+    fun `on a desktop the folio covers the right page`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
         val expected = true
@@ -73,7 +78,7 @@ class DrawerTest {
         // When
         openTheMenu()
         settled()
-        val actual = onNodeWithText(SOLBERA, substring = true).getUnclippedBoundsInRoot().left >= BESIDE_THE_PAGE
+        val actual = onNode(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, MENU)).getUnclippedBoundsInRoot().left == THE_RIGHT_PAGE
 
         // Then
         assertEquals(expected, actual)
@@ -122,11 +127,11 @@ class DrawerTest {
         val expected = listOf(0, 0, 0)
 
         // When
-        onNodeWithText(CLOSE).performClick()
+        onNodeWithContentDescription(CLOSE).performClick()
         settled()
         val actual = listOf(
             onAllNodesWithText(SOLBERA, substring = true).fetchSemanticsNodes().size,
-            onAllNodesWithText(CLOSE).fetchSemanticsNodes().size,
+            onAllNodesWithContentDescription(CLOSE).fetchSemanticsNodes().size,
             onAllNodesWithContentDescription(VOLUME).fetchSemanticsNodes().size,
         )
 
@@ -161,7 +166,7 @@ class DrawerTest {
         val expected = 0
 
         // When
-        onNodeWithText(CLOSE).performClick()
+        onNodeWithContentDescription(CLOSE).performClick()
         settled()
         val actual = onAllNodesWithText(SOLBERA, substring = true).fetchSemanticsNodes().size
 
@@ -224,7 +229,8 @@ class DrawerTest {
 
     private companion object {
         /** The left edge of a desktop drawer beside the page: the window's width less the drawer's. */
-        val BESIDE_THE_PAGE = 1280.dp - 360.dp
+        val BESIDE_THE_PAGE = 1280.dp / 2
+        val THE_RIGHT_PAGE = 1280.dp / 2
 
         /** Four frames into the sheet's rise, in milliseconds: it has begun to come up and has not yet come far. */
         const val EARLY_IN_ITS_RISE = 64L

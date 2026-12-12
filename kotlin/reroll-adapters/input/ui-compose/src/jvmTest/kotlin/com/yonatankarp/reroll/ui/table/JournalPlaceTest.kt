@@ -9,6 +9,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.yonatankarp.reroll.application.port.input.shown.Line
@@ -52,7 +53,7 @@ class JournalPlaceTest {
 
         // When
         waitForIdle()
-        val actual = listOf(CLOSE, STORY).map { onNodeWithText(it).isDisplayed() }
+        val actual = listOf(onNodeWithContentDescription(CLOSE), onNodeWithText(STORY)).map { it.isDisplayed() }
 
         // Then
         assertEquals(expected, actual)
@@ -80,7 +81,7 @@ class JournalPlaceTest {
 
         // When
         waitForIdle()
-        val actual = listOf(CLOSE, STORY).map { onNodeWithText(it).isDisplayed() }
+        val actual = listOf(onNodeWithContentDescription(CLOSE), onNodeWithText(STORY)).map { it.isDisplayed() }
 
         // Then
         assertEquals(expected, actual)
