@@ -1,7 +1,6 @@
 package com.yonatankarp.reroll.fixtures.adventure
 
 import com.yonatankarp.reroll.fixtures.d6.GainLuck
-import com.yonatankarp.reroll.story.scene.Slug
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.story.scene.Clock
@@ -10,6 +9,7 @@ import com.yonatankarp.reroll.story.scene.FlagId
 import com.yonatankarp.reroll.story.scene.Npc
 import com.yonatankarp.reroll.story.scene.Scene
 import com.yonatankarp.reroll.story.scene.Secret
+import com.yonatankarp.reroll.story.scene.Slug
 import com.yonatankarp.reroll.story.scene.StoryEffect
 
 // What the adventures here say happens, each by the slugs the adventure writes.
