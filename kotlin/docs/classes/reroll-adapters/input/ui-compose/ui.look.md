@@ -18,6 +18,7 @@ classDiagram
         +banner: Dp
         +cover: Color
         +dark: Color
+        +dash: Dp
         +difficult: Color
         +dim: Color
         +grid(onMap: Boolean) Color
@@ -28,7 +29,19 @@ classDiagram
         +markLine: Dp
         +orderEntry: Dp
         +orderToken: Dp
+        +pointed: Color
+        +reach: Color
+        +reachEdge: Color
         +risky: Color
+        +riskyRoute: Color
+        +route: Color
+        +routeLine: Dp
+        +shield: Color
+        +shieldOut: Dp
+        +shieldShape: RoundedCornerShape
+        +slip: Color
+        +spot: Color
+        +spotEdge: Color
         +tokenRing: Dp
         +wall: Color
         +water: Color

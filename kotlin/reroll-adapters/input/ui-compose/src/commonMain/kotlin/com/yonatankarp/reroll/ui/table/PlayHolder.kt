@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.play.Undone
 import com.yonatankarp.reroll.application.port.input.save.Restored
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
@@ -104,16 +105,27 @@ class PlayHolder(
             choice.option in page.endsEarly -> shown.update { it.copy(open = PlayScreen.Open.EndingEarly(choice)) }
             else -> {
                 if (screen.open != null) shown.update { it.copy(open = null) }
-                answer(choice.option)
+                answer(listOf(choice.option))
             }
         }
+    }
+
+    // A square is taken only with nothing open over the page, its first answer one the page offers and none that ends
+    // the adventure, which is only ever asked about first.
+    override fun walk(spot: Combat.Board.Spot) {
+        val screen = shown.value
+        val page = screen.page ?: return
+        val first = spot.answers.first()
+        val offered = spot in page.combat?.board?.spots.orEmpty() && page.choiceOf(first) != null && first !in page.endsEarly
+        if (working || screen.open != null || !offered) return
+        answer(spot.answers)
     }
 
     override fun endHere() {
         val open = shown.value.open
         if (open !is PlayScreen.Open.EndingEarly) return
         shown.update { it.copy(open = null) }
-        answer(open.choice.option)
+        answer(listOf(open.choice.option))
     }
 
     // A run that never began is begun again as it was meant to; one that did is started afresh with its own options.
@@ -137,7 +149,7 @@ class PlayHolder(
         val screen = shown.value
         if (screen.open != PlayScreen.Open.Camp || rest !in screen.page?.rests.orEmpty() || working) return
         shown.update { it.copy(open = null) }
-        answer(rest.option)
+        answer(listOf(rest.option))
     }
 
     // Asked of the session itself, so a choice that cannot be taken back is told why. The Menu or More it was pressed
@@ -200,7 +212,7 @@ class PlayHolder(
         val creation = screen.page?.making ?: return
         if (!screen.takes(option) || option !in creation.answers) return
         if (screen.open != null) shown.update { it.copy(open = null) }
-        answer(option)
+        answer(listOf(option))
     }
 
     override fun lookAt(making: Making) {
@@ -229,7 +241,7 @@ class PlayHolder(
     override fun giveAnswer(answer: Sheet.Answer) {
         val screen = shown.value
         val page = screen.page ?: return
-        if (screen.open == PlayScreen.Open.Party && answer in page.offered) answer(answer.option)
+        if (screen.open == PlayScreen.Open.Party && answer in page.offered) answer(listOf(answer.option))
     }
 
     override fun onCleared() {
@@ -302,20 +314,35 @@ class PlayHolder(
 
     // The answer keeps the run under its autosave before it is shown, in the same work, so the player's next press
     // waits for it and leaving after an answer never loses it.
+    // Answers given in turn, as a square that walks there, are each answered to the decision the one before led to; the
+    // run is shown as the last that was taken left it, with the refusal that stopped the rest, if one did.
     // A ware's trade is told at the stall in the words the rule system told it in; leaving the stall is no trade.
-    private fun answer(option: Option.Id) = work(Work.Answer) {
-        val now = session ?: return@work
-        val trades = shown.value.page?.shop?.let { option != it.leave } == true
-        when (val answered = withContext(worker) { cases.answerDecision(now, option) }) {
-            is Answered.Next -> show(
-                answered.session, kept = answered.autosaved == Saved.Kept,
-                note = answered.autosaved?.why?.let(PlayScreen.Note::AutosaveFailed)
-                    ?: answered.session.lines.filter { trades && it.kind == Line.Kind.Event }.takeIf { it.isNotEmpty() }
-                        ?.let { told -> PlayScreen.Note.Traded(told.joinToString(" ") { it.text }) },
-            )
-            is Answered.Refused -> shown.update { it.copy(refusal = answered.reason.said) }
+    private fun answer(options: List<Option.Id>) = work(Work.Answer) {
+        var now = session ?: return@work
+        val trades = shown.value.page?.shop?.let { shop -> options.none { it == shop.leave } } == true
+        var taken: Answered.Next? = null
+        for (option in options) {
+            when (val answered = withContext(worker) { cases.answerDecision(now, option) }) {
+                is Answered.Next -> {
+                    taken = answered
+                    now = answered.session
+                }
+                is Answered.Refused -> {
+                    taken?.let { show(it, trades) }
+                    shown.update { it.copy(refusal = answered.reason.said) }
+                    return@work
+                }
+            }
         }
+        taken?.let { show(it, trades) }
     }
+
+    private suspend fun show(answered: Answered.Next, trades: Boolean) = show(
+        answered.session, kept = answered.autosaved == Saved.Kept,
+        note = answered.autosaved?.why?.let(PlayScreen.Note::AutosaveFailed)
+            ?: answered.session.lines.filter { trades && it.kind == Line.Kind.Event }.takeIf { it.isNotEmpty() }
+                ?.let { told -> PlayScreen.Note.Traded(told.joinToString(" ") { it.text }) },
+    )
 
     // The page is read on the worker too: the choices that end early are found by trying each. A new painting is read
     // before the page is shown, so a scene's words and its painting arrive together. The leads of a run just begun, or

@@ -39,9 +39,11 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.ui.board.ZoomKeys
 import com.yonatankarp.reroll.ui.creation.ChoiceDetails
 import com.yonatankarp.reroll.ui.creation.CreationStep
 import com.yonatankarp.reroll.ui.creation.HeroCard
@@ -106,7 +108,12 @@ fun Play(
     // A question's dialog holds the keyboard, so the key that raised it is let go there, unseen: a new question, or
     // its putting away, starts the keys afresh.
     val numbers = remember(screen.open) { NumberKeys() }
+    // The board's zoom keys are read wherever the page has the keyboard while the board is on it; a drawer or a question
+    // open over the page holds the keyboard itself.
+    val zoom = remember { ZoomKeys() }
+    val walk: (Combat.Board.Spot) -> Unit = { if (turn.value == 1f) intents.walk(it) }
     val keys = Modifier.onPreviewKeyEvent { event ->
+        if (page?.combat?.board != null && zoom.read(event)) return@onPreviewKeyEvent true
         val choice = numbers.picked(event)?.let { page?.numbered?.getOrNull(it - 1) }
         choice?.let(pick)
         choice != null
@@ -126,7 +133,7 @@ fun Play(
                 left = {
                     when (val hero = page?.making?.hero) {
                         null -> {
-                            LeftPage(screen, Modifier.weight(1f).fillMaxWidth())
+                            LeftPage(screen, zoom, walk, Modifier.weight(1f).fillMaxWidth())
                             page?.party?.takeIf { it.isNotEmpty() }?.let { PartyRow(it, Modifier.padding(top = Sizes.wide)) }
                         }
                         else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { HeroCard(hero) }
@@ -139,7 +146,7 @@ fun Play(
                 Box(Modifier.weight(1f)) {
                     OnePage(
                         if (page?.combat?.board != null) Battle.banner else width.banner,
-                        painting = { Painting(screen, Modifier.padding(start = Sizes.margin, top = Sizes.near, end = Sizes.margin).fillMaxWidth()) },
+                        painting = { Painting(screen, zoom, walk, Modifier.padding(start = Sizes.margin, top = Sizes.near, end = Sizes.margin).fillMaxWidth()) },
                         page = { Column(Modifier.fillMaxWidth().padding(Sizes.margin), verticalArrangement = Arrangement.spacedBy(Sizes.margin), content = leafContent) },
                     )
                 }

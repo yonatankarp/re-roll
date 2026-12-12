@@ -39,6 +39,8 @@ class RecordedViewTest {
             "party" -> view.party.flatMap { sheet -> sheet.sections.flatMap { it.rows } }.mapNotNull { it.answer?.takeIf(Sheet.Answer::offered)?.option }
             "rests" -> view.rests.map { it.option }
             "choices" -> view.choices.flatMap { group -> group.choices.map { it.option } }
+            // A square's first answer is the decision's; those after it answer the decisions that follow.
+            "combat" -> view.combat.fighters.flatMap { it.aimedAt } + view.combat.board?.spots.orEmpty().map { it.answers.first() }
             else -> emptyList()
         }
     }
@@ -55,7 +57,7 @@ class RecordedViewTest {
     fun `every recorded moment is read into what a session shows`() {
         // Given
         val expected = listOf(
-            "camp", "camp-after-the-rest", "card-spoils", "card-treasure", "combat-first-turn", "combat-lit", "creation-abilities", "creation-background",
+            "camp", "camp-after-the-rest", "card-spoils", "card-treasure", "combat-first-turn", "combat-lit", "combat-moving", "creation-abilities", "creation-background",
             "creation-class", "creation-name", "creation-review", "creation-skills", "creation-species", "creation-ways-in",
             "level-up-skill", "level-up-spell", "rolls", "sheet-changing-gear", "sheet-in-a-fight", "shop", "shop-after-buying",
             "short-rest",
@@ -179,12 +181,17 @@ class RecordedViewTest {
     }
 
     @Test
-    fun `the fight on the road reads its turn order with whose turn it is where each stands and the goblins pictures`() {
+    fun `the fight on the road reads its turn order with whose turn it is where each stands the goblins pictures and what can be done to each`() {
         // Given
+        val halfCover = HALF_COVER
         val expected = listOf(
-            Combat.Fighter(ActorId("companion-2"), "Bram", Combat.Side.Ally, acting = false, listOf("HP 11 of 11"), Combat.Square(5, 6), null),
-            Combat.Fighter(ActorId("companion-1"), "Tobin", Combat.Side.Ally, acting = false, listOf("HP 12 of 12", "concentrating on Bless"), Combat.Square(9, 6), null),
-            Combat.Fighter(ActorId("companion-3"), "Oren", Combat.Side.Ally, acting = false, listOf("HP 12 of 12", "concentrating on Hunter’s Mark"), Combat.Square(4, 5), null),
+            Combat.Fighter(ActorId("companion-2"), "Bram", Combat.Side.Ally, acting = false, listOf("HP 11 of 11"), Combat.Square(5, 6), null, reach = 1),
+            Combat.Fighter(ActorId("companion-1"), "Tobin", Combat.Side.Ally, acting = false, listOf("HP 12 of 12", "concentrating on Bless"), Combat.Square(9, 6), null,
+                reach = 1, cover = halfCover,
+            ),
+            Combat.Fighter(ActorId("companion-3"), "Oren", Combat.Side.Ally, acting = false, listOf("HP 12 of 12", "concentrating on Hunter’s Mark"), Combat.Square(4, 5), null,
+                options("spell:srd52:spell/mage-armor|companion-3", "tactic:help|companion-3"), reach = 1,
+            ),
             Combat.Fighter(
                 ActorId("rearguard:goblin-warrior-1"), "Goblin Warrior", Combat.Side.Enemy, acting = false, listOf("Down", "dead"), Combat.Square(10, 2),
                 PicturePath.of("plugins/adventures/goblin-ambush/assets/goblin-warrior.webp"),
@@ -192,8 +199,21 @@ class RecordedViewTest {
             Combat.Fighter(
                 ActorId("rearguard:chief-1"), "Goblin Chief", Combat.Side.Enemy, acting = false, listOf("Unhurt"), Combat.Square(10, 7),
                 PicturePath.of("plugins/adventures/goblin-ambush/assets/goblin-chief.webp"),
+                options(
+                    "throw:srd52:item/dagger|rearguard:chief-1", "weapon:srd52:item/shortbow|rearguard:chief-1",
+                    "item:srd52:item/spell-scroll-magic-missile|rearguard:chief-1", "spell:srd52:spell/fire-bolt|rearguard:chief-1",
+                    "spell:srd52:spell/ray-of-frost|rearguard:chief-1", "spell:srd52:spell/magic-missile|rearguard:chief-1",
+                ),
+                reach = 1, cover = halfCover,
             ),
-            Combat.Fighter(ActorId.PLAYER, "Corin Vale", Combat.Side.Ally, acting = true, listOf("HP 8 of 8"), Combat.Square(5, 4), null),
+            Combat.Fighter(
+                ActorId.PLAYER, "Corin Vale", Combat.Side.Ally, acting = true, listOf("HP 8 of 8"), Combat.Square(5, 4), null,
+                options(
+                    "item:srd52:item/spell-scroll-magic-missile|pick", "item:srd52:item/spell-scroll-magic-missile|all", "spell:srd52:spell/light|player",
+                    "spell:srd52:spell/magic-missile|pick", "spell:srd52:spell/magic-missile|all", "spell:srd52:spell/sleep|aim",
+                    "spell:srd52:spell/mage-armor|player", "tactic:dash", "tactic:dodge", "tactic:disengage", "flee", "pass",
+                ),
+            ),
         )
 
         // When
@@ -237,7 +257,7 @@ class RecordedViewTest {
         val expected = Combat.Board(16, 11, map, walls, ground, risky)
 
         // When
-        val actual = RecordedView.of("combat-first-turn").combat.board
+        val actual = RecordedView.of("combat-first-turn").combat.board?.let { Combat.Board(it.columns, it.rows, it.map, it.walls, it.ground, it.risky) }
 
         // Then
         assertEquals(expected, actual)
@@ -254,4 +274,34 @@ class RecordedViewTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `on the wizards turn the square by the pines answers move and then the square by the route walked there`() {
+        // Given
+        val expected = Combat.Board.Spot(
+            Combat.Square(4, 0), options("move", "4,0"), "20 ft", "20 ft", listOf(Combat.Square(4, 3), Combat.Square(3, 2), Combat.Square(3, 1), Combat.Square(4, 0)),
+        )
+
+        // When
+        val actual = RecordedView.of("combat-first-turn").combat.board?.spots?.first { it.square == expected.square }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `asked where to move each square answers itself alone`() {
+        // Given
+        val expected = Combat.Board.Spot(Combat.Square(9, 7), options("9,7"), "J8 (20 ft)", "20 ft", emptyList())
+
+        // When
+        val actual = RecordedView.of("combat-moving").combat.board?.spots?.first()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    private fun options(vararg ids: String): List<Option.Id> = ids.map(Option::Id)
 }
+
+private val HALF_COVER = Combat.Cover("+2", "Half cover: +2 to AC and Dexterity saves")
