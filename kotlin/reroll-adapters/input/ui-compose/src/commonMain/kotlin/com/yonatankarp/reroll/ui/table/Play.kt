@@ -156,11 +156,18 @@ fun Play(
         }
     }
     // One folio at a time: a stall gives way to a drawer the bar opens over it.
-    if (!screen.open.drawsADrawer) page?.shop?.let { shop -> Stall(shop, screen.wares, width, intents::showWares) { option -> page.choiceOf(option)?.let(pick) } }
+    if (!screen.open.drawsADrawer) {
+        page?.shop?.let { shop ->
+            Stall(
+                shop, screen.wares, width, intents::showWares, { option -> page.choiceOf(option)?.let(pick) },
+                told = (screen.note as? PlayScreen.Note.Traded)?.said, onUndo = intents::undo.takeIf { page.undoable },
+            )
+        }
+    }
     when (val open = screen.open) {
         // The bar's Menu and the phone's More are the frame's to draw.
         null, PlayScreen.Open.Menu, PlayScreen.Open.More -> Unit
-        PlayScreen.Open.Camp -> if (page != null) Camp(page.rests, intents::takeRest, intents::close)
+        PlayScreen.Open.Camp -> if (page != null) Camp(page.rests, page.camp, page.combat != null, intents::takeRest, intents::close)
         PlayScreen.Open.Party -> if (page != null) {
             SheetDrawer(page.party, screen.sheet, width, intents::showSheet, intents::giveAnswer, intents::close)
         }
@@ -241,6 +248,8 @@ private fun ColumnScope.Leaf(
         is PlayScreen.Note.NotSaved -> NoticeLine(Notice(NOT_SAVED, listOf(note.why)))
         is PlayScreen.Note.AutosaveFailed -> NoticeLine(Notice(AUTOSAVE_FAILED, listOf(note.why)))
         PlayScreen.Note.Undone -> SaveNote(UNDONE)
+        // Told at the stall the trade was made at.
+        is PlayScreen.Note.Traded -> Unit
         is PlayScreen.Note.Failed -> NoticeLine(Notice(DID_NOT_WORK, listOf(note.why)))
         // A changed adventure is told, not raised as an error: the game still loads.
         is PlayScreen.Note.Changed -> Text(

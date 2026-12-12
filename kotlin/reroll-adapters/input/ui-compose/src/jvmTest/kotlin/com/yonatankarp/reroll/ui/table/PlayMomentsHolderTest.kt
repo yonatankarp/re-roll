@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.fixtures.AnswersInTurn
+import com.yonatankarp.reroll.ui.fixtures.Chest
 import com.yonatankarp.reroll.ui.fixtures.StartsAt
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTamsStall
@@ -26,8 +27,8 @@ class PlayMomentsHolderTest {
     private val table = TestScope()
     private val worker = StandardTestDispatcher(table.testScheduler)
 
-    private fun aRunStandingAt(start: Session, answers: AnswersInTurn = AnswersInTurn()) =
-        playHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(StartsAt(start), answers), table, worker).also { table.advanceUntilIdle() }
+    private fun aRunStandingAt(start: Session, answers: AnswersInTurn = AnswersInTurn(), chest: Chest = Chest()) =
+        playHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(StartsAt(start), answers, chest), table, worker).also { table.advanceUntilIdle() }
 
     // A ware or a pick pressed is the page's choice that gives its option; one the page does not give is pressed as a
     // choice of its own, as a press meant for another page would be.
@@ -50,6 +51,51 @@ class PlayMomentsHolderTest {
         // When
         holder.giving("buy:srd52:item/dagger")
         val actual = answers.asked
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a ware traded is told at the stall in the words the trade was told in`() {
+        // Given
+        val answers = AnswersInTurn(aWalkAtTamsStall("shop-after-buying", told = listOf(BOUGHT_A_DAGGER)))
+        val holder = aRunStandingAt(aWalkAtTamsStall(), answers)
+        val expected = PlayScreen.Note.Traded(BOUGHT_A_DAGGER)
+
+        // When
+        holder.giving("buy:srd52:item/dagger")
+        val actual = holder.screen.value.note
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a ware traded whose autosave fails tells the failure, not the trade`() {
+        // Given
+        val answers = AnswersInTurn(aWalkAtTamsStall("shop-after-buying", told = listOf(BOUGHT_A_DAGGER)))
+        val holder = aRunStandingAt(aWalkAtTamsStall(), answers, Chest(refusal = DISK_FULL))
+        val expected = PlayScreen.Note.AutosaveFailed(DISK_FULL)
+
+        // When
+        holder.giving("buy:srd52:item/dagger")
+        val actual = holder.screen.value.note
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `leaving the stall is told as no trade`() {
+        // Given
+        val answers = AnswersInTurn(aWalkAtTamsStall("shop-after-buying", told = listOf(BOUGHT_A_DAGGER)))
+        val holder = aRunStandingAt(aWalkAtTamsStall(), answers)
+        val expected = null
+
+        // When
+        holder.giving(requireNotNull(holder.page().shop).leave.value)
+        val actual = holder.screen.value.note
 
         // Then
         assertEquals(expected, actual)
@@ -195,5 +241,10 @@ class PlayMomentsHolderTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    private companion object {
+        const val BOUGHT_A_DAGGER = "Corin Vale buys Dagger for 2 gp."
+        const val DISK_FULL = "the disk is full"
     }
 }

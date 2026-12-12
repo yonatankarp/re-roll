@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.view.sheet
 
+import com.yonatankarp.reroll.application.port.input.shown.Icon
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
@@ -22,7 +23,8 @@ import kotlin.math.roundToInt
 /**
  * What a character carries, as its sheet lists it: the party's gold on the player's sheet, the weight carried against
  * what its Strength allows, how many magic items it is attuned to once it carries one that needs it, then each item
- * once, in the order it came by it, saying whether it is worn or attuned, and on the player's sheet the change its rules
+ * once, in the order it came by it, pictured as a weapon, armour, a potion or other gear, saying whether it is worn or
+ * attuned, and on the player's sheet the change its rules
  * allow to it, putting on before taking off, attuning or ending that, and drinking a potion, each with when it can be
  * made.
  */
@@ -40,7 +42,8 @@ internal class EquipmentRows(private val rulebook: Rulebook, private val names: 
                 val answer = changes.firstOrNull { it.item == item }?.let { change ->
                     Sheet.Answer(change.option.id, change.label, GEAR_HINT)
                 }
-                Sheet.Row(label, if (item in atHand) "Equipped" else "In pack", words.text(item), answer = answer)
+                val icon = if (rulebook.weapon(item) != null) Icon.Weapon else Icon.Armor
+                Sheet.Row(label, if (item in atHand) "Equipped" else "In pack", words.text(item), answer = answer, icon = icon)
             } else if (attunes) {
                 val attuned = item in actor.attuned
                 val answer = when {
@@ -49,14 +52,15 @@ internal class EquipmentRows(private val rulebook: Rulebook, private val names: 
                     actor.attuned.size < ATTUNEMENT_LIMIT -> Sheet.Answer(GearChoice.attuning(item), "Attune", ATTUNE_HINT)
                     else -> Sheet.Answer(GearChoice.attuning(item), "Attune", "Already attuned to $ATTUNEMENT_LIMIT items")
                 }
-                Sheet.Row(label, if (attuned) "Attuned" else "Not attuned", words.text(item), answer = answer)
+                Sheet.Row(label, if (attuned) "Attuned" else "Not attuned", words.text(item), answer = answer, icon = Icon.Gear)
             } else {
-                val answer = if (player && rulebook.item(item)?.healing != null) {
+                val potion = rulebook.item(item)?.healing != null
+                val answer = if (player && potion) {
                     Sheet.Answer(drinking(item), "Drink", if (actor.hp >= actor.maxHp(rulebook)) FULL_HINT else DRINK_HINT)
                 } else {
                     null
                 }
-                Sheet.Row(label, "", words.text(item), answer = answer)
+                Sheet.Row(label, "", words.text(item), answer = answer, icon = if (potion) Icon.Potion else Icon.Gear)
             }
         }
         val attuning = actor.attuned.isNotEmpty() || actor.inventory.items.any { rulebook.item(it)?.attunement == true }

@@ -14,6 +14,7 @@ import com.yonatankarp.reroll.application.port.input.save.Restored
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
+import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.Issue
@@ -315,8 +316,10 @@ class PlayHolder(
     // waits for it and leaving after an answer never loses it.
     // Answers given in turn, as a square that walks there, are each answered to the decision the one before led to; the
     // run is shown as the last that was taken left it, with the refusal that stopped the rest, if one did.
+    // A ware's trade is told at the stall in the words the rule system told it in; leaving the stall is no trade.
     private fun answer(options: List<Option.Id>) = work(Work.Answer) {
         var now = session ?: return@work
+        val trades = shown.value.page?.shop?.let { shop -> options.none { it == shop.leave } } == true
         var taken: Answered.Next? = null
         for (option in options) {
             when (val answered = withContext(worker) { cases.answerDecision(now, option) }) {
@@ -325,17 +328,21 @@ class PlayHolder(
                     now = answered.session
                 }
                 is Answered.Refused -> {
-                    taken?.let { show(it) }
+                    taken?.let { show(it, trades) }
                     shown.update { it.copy(refusal = answered.reason.said) }
                     return@work
                 }
             }
         }
-        taken?.let { show(it) }
+        taken?.let { show(it, trades) }
     }
 
-    private suspend fun show(answered: Answered.Next) =
-        show(answered.session, kept = answered.autosaved == Saved.Kept, note = answered.autosaved?.why?.let(PlayScreen.Note::AutosaveFailed))
+    private suspend fun show(answered: Answered.Next, trades: Boolean) = show(
+        answered.session, kept = answered.autosaved == Saved.Kept,
+        note = answered.autosaved?.why?.let(PlayScreen.Note::AutosaveFailed)
+            ?: answered.session.lines.filter { trades && it.kind == Line.Kind.Event }.takeIf { it.isNotEmpty() }
+                ?.let { told -> PlayScreen.Note.Traded(told.joinToString(" ") { it.text }) },
+    )
 
     // The page is read on the worker too: the choices that end early are found by trying each. A new painting is read
     // before the page is shown, so a scene's words and its painting arrive together. The leads of a run just begun, or

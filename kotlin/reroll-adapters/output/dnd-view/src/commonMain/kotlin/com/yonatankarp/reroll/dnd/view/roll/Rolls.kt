@@ -2,6 +2,8 @@ package com.yonatankarp.reroll.dnd.view.roll
 
 import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.dnd.dice.D20Face
+import com.yonatankarp.reroll.dnd.dice.Die
+import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.view.words.Names
@@ -9,21 +11,23 @@ import com.yonatankarp.reroll.dnd.view.words.words
 import com.yonatankarp.reroll.kernel.actor.ActorId
 
 /**
- * The rolls of the dice the journal lists, each told against the run before it: a check, an attack, a saving throw and
- * a Death Saving Throw with the d20, what was added and what it had to reach, and damage taken with its amount and type;
- * nothing for any other event.
+ * The rolls of the dice the journal lists, each told against the run before it, and whether a foe of the party rolled
+ * it (for damage, took it): a check, an attack, a saving throw and a Death Saving Throw with the d20 that counted, what
+ * was added and what it had to reach, an attack as a hit or a miss; damage taken with its amount and type; nothing for
+ * any other event.
  */
 internal class Rolls(private val names: Names) {
     fun of(event: DndEvent, before: DndState): Roll? = when (event) {
         is DndEvent.RollReported -> reported(event, before)
         is DndEvent.DeathSaveRolled -> Roll(
-            names.of(event.actor, before), "Death save", "${event.total} vs $DEATH_SAVE_DC", saved(event).outcome,
+            names.of(event.actor, before), "Death save", "${event.total} vs $DEATH_SAVE_DC", event.saved.outcome,
+            Roll.Kept(Die.D20.sides, event.counts.value), foe(event.actor, before),
         )
         is DndEvent.Damaged -> Roll(
             names.of(event.actor, before), "Damage taken",
             listOfNotNull("${event.amount}", event.type?.words).joinToString(" ") +
                 if (event.critical) ", critical hit" else "",
-            Roll.Outcome.None,
+            Roll.Outcome.None, foe = foe(event.actor, before),
         )
         is DndEvent.CharacterChosen, is DndEvent.XpAwarded, is DndEvent.Rested, is DndEvent.ResourceSpent,
         is DndEvent.Healed, is DndEvent.TempHpGained, is DndEvent.EffectAdded, is DndEvent.EffectEnded, is DndEvent.HaltEnded,
@@ -42,14 +46,16 @@ internal class Rolls(private val names: Names) {
     private fun reported(event: DndEvent.RollReported, before: DndState): Roll {
         val actor = names.of(event.actor, before)
         val outcome = event.success.outcome
+        val kept = Roll.Kept(Die.D20.sides, event.natural.value)
+        val foe = foe(event.actor, before)
         return when (val against = event.against) {
             is DndEvent.RollReported.Against.Check -> Roll(
                 actor, against.made?.let { "${madeWith(it)} check" } ?: "Check",
-                math(event.natural, event.total, "DC ${against.dc.value}"), outcome,
+                math(event.natural, event.total, "DC ${against.dc.value}"), outcome, kept, foe,
             )
             is DndEvent.RollReported.Against.Save -> Roll(
                 actor, "${against.ability.words} save", math(event.natural, event.total, "DC ${against.dc.value}"),
-                outcome,
+                outcome, kept, foe,
             )
             is DndEvent.RollReported.Against.Attack -> {
                 val with = against.action?.let { names.actionOf(event.actor, it, before) } ?: "Attack"
@@ -57,7 +63,8 @@ internal class Rolls(private val names: Names) {
                 val natural = event.natural.takeIf { it == D20Face.ONE || it == D20Face.TWENTY }?.let { ", natural $it" }
                 Roll(
                     actor, "$with → ${names.of(against.target, before)}",
-                    math(event.natural, event.total, "AC ${against.armorClass}") + natural.orEmpty(), outcome,
+                    math(event.natural, event.total, "AC ${against.armorClass}") + natural.orEmpty(),
+                    if (event.success) Roll.Outcome.Hit else Roll.Outcome.Miss, kept, foe,
                 )
             }
         }
@@ -71,19 +78,22 @@ internal class Rolls(private val names: Names) {
         is DndEvent.RollReported.Against.Check.Made.ToStudy -> made.skill.words
     }
 
-    /** Whether a Death Saving Throw succeeded: a natural 20 always, a natural 1 never, else a total of 10 or more. */
-    private fun saved(event: DndEvent.DeathSaveRolled): Boolean = when (event.counts) {
-        D20Face.TWENTY -> true
-        D20Face.ONE -> false
-        else -> event.total >= DEATH_SAVE_DC
-    }
+    /** Whether [actor] stood against the party just before it rolled. */
+    private fun foe(actor: ActorId, before: DndState): Boolean = before.actors[actor]?.side == Actor.Side.Enemy
 
     private val Boolean.outcome: Roll.Outcome get() = if (this) Roll.Outcome.Success else Roll.Outcome.Failure
-
-    private companion object {
-        const val DEATH_SAVE_DC = 10
-    }
 }
+
+/** What a Death Saving Throw has to reach. */
+private const val DEATH_SAVE_DC = 10
+
+/** Whether a Death Saving Throw succeeded: a natural 20 always, a natural 1 never, else a total of 10 or more. */
+internal val DndEvent.DeathSaveRolled.saved: Boolean
+    get() = when (counts) {
+        D20Face.TWENTY -> true
+        D20Face.ONE -> false
+        else -> total >= DEATH_SAVE_DC
+    }
 
 /** "14 + 5 = 19 vs AC 15": the die, what was added to it, unless nothing was, and what it had to reach. */
 private fun math(natural: D20Face, total: Int, against: String): String {

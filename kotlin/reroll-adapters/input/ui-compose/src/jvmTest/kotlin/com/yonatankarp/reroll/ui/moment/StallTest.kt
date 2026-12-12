@@ -49,7 +49,9 @@ class StallTest {
         tab: ShopTab = ShopTab.Buy,
         onTab: (ShopTab) -> Unit = {},
         onAnswer: (Option.Id) -> Unit = {},
-    ) = setContent { BookTheme { Stall(shop, tab, WidthClass.Desktop, onTab, onAnswer) } }
+        told: String? = null,
+        onUndo: (() -> Unit)? = null,
+    ) = setContent { BookTheme { Stall(shop, tab, WidthClass.Desktop, onTab, onAnswer, told, onUndo) } }
 
     @Test
     fun `the stall is the decision waited on, so it has no close`() = inADesktopWindow {
@@ -417,5 +419,38 @@ class StallTest {
     private fun ComposeUiTest.pixelsOf(label: String): IntArray {
         val drawn = ribbon(label).captureToImage()
         return IntArray(drawn.width * drawn.height).also { drawn.readPixels(it) }
+    }
+
+    @Test
+    fun `what the last trade came to is told at the stall, and its undo takes it back`() = inADesktopWindow {
+        // Given
+        var undone = 0
+        aStall(afterTheDagger, told = BOUGHT_A_DAGGER, onUndo = { undone++ })
+        val expected = 1 to 1
+
+        // When
+        val told = onAllNodesWithText(BOUGHT_A_DAGGER).fetchSemanticsNodes().size
+        onNodeWithContentDescription("$UNDO_TRADE: $BOUGHT_A_DAGGER").performClick()
+        val actual = told to undone
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a trade that cannot be taken back is told with no undo`() = inADesktopWindow {
+        // Given
+        aStall(afterTheDagger, told = BOUGHT_A_DAGGER)
+        val expected = 0
+
+        // When
+        val actual = onAllNodesWithContentDescription("$UNDO_TRADE: $BOUGHT_A_DAGGER").fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    private companion object {
+        const val BOUGHT_A_DAGGER = "Corin Vale buys Dagger for 2 gp."
     }
 }
