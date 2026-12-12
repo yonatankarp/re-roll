@@ -115,7 +115,7 @@ class PartySpellTest {
     fun `guiding bolt is worth what it likely deals and its advantage less its slot's price`() {
         // Given
         val fight = theCompanionAmong(aCleric(), aGoblin() to Square(5, 4))
-        val expected = 0.8056237071093753
+        val expected = 0.813071904796143
 
         // When
         val actual = fight.worthOfTheTurns(aBolt())
@@ -134,7 +134,7 @@ class PartySpellTest {
             aFreshChief(ActorId("chief")) to Square(6, 4),
             playerHp = 3,
         )
-        val expected = 0.9751145301562503
+        val expected = 0.9772425866381839
 
         // When
         val actual = fight.worthOfTheTurns(aBolt())
@@ -146,7 +146,7 @@ class PartySpellTest {
     @Test
     fun `in a fight that presses the party a second level slot's die is worth more than its price`() {
         // Given
-        val expected = 1.2033346668750002
+        val expected = 1.2054627233569337
 
         // When
         val actual = aPressedLevelThreeCleric().worthOfTheTurns(aBolt(Spell.Level.of(2)))
@@ -211,7 +211,7 @@ class PartySpellTest {
     fun `at a goblin holding only something else of the cleric's, the bolt is worth its advantage`() {
         // Given
         val fight = theCompanionAmong(aCleric(), aGoblin(effects = listOf(A_HELP)) to Square(5, 4))
-        val expected = 0.8056237071093753
+        val expected = 0.813071904796143
 
         // When
         val actual = fight.worthOfTheTurns(aBolt())

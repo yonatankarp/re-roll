@@ -751,6 +751,7 @@ classDiagram
     }
     class `SavageDamage` {
         <<object>>
+        +estimate(amount: Amount, numbers: Numbers) Double
         +exact(roll: Function0#lt;Int#gt;) Int
         +strikes(attacker: Actor, action: KnownAction.Id) Boolean
         +used: Actor.TurnMark

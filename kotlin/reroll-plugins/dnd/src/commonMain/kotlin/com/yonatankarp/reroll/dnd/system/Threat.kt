@@ -149,7 +149,8 @@ internal enum class Reckoning {
 /**
  * The damage [attacker]'s [action] is likely to deal [target]: the chance it hits, on a d20 with the likely edge (every
  * time when the [reckoning] is sure), times the average of each part of its damage as the target takes it, with a
- * twentieth more for Critical Hits. A stat block's extra dice on a roll with Advantage, and Sneak Attack's dice where
+ * twentieth more for Critical Hits; Savage Attacker's first damage counts the higher of two rolls ([SavageDamage]). A
+ * stat block's extra dice on a roll with Advantage, and Sneak Attack's dice where
  * the hit would deal them, are added as they are, past the target's defences, and so is what the attacker's effects add
  * to its damage ([damageBonus]). Each mark the attacker left on the target adds its average as the target takes it.
  */
@@ -168,8 +169,14 @@ internal fun DndState.likelyDamage(
     }
     val numbers = attacker.numbers(rulebook)
     val response = target.damageResponse(rulebook)
-    val dealt = attack.damage.fold(0.0) { total, damage ->
-        total + response.takenOnAverage(damage.amount.doubledAverage(numbers) / 2.0, damage.type)
+    val savage = SavageDamage.strikes(attacker, action.id)
+    val dealt = attack.damage.foldIndexed(0.0) { index, total, damage ->
+        val average = if (savage && index == 0) {
+            SavageDamage.estimate(damage.amount, numbers)
+        } else {
+            damage.amount.doubledAverage(numbers) / 2.0
+        }
+        total + response.takenOnAverage(average, damage.type)
     }
     val extra = attacker.monster?.let { rulebook.monster(it)?.advantageDamage }
         ?.takeIf { edge == Edge.Advantage }

@@ -51,7 +51,7 @@ class PartyCommandTest {
     fun `command at an unhurt goblin is worth halting it for a turn`() {
         // Given
         val fight = theClericBeforeAGoblin()
-        val expected = 0.5901395800781253
+        val expected = 0.686165930419922
 
         // When
         val actual = checkNotNull(fight.worthOfTheTurns(COMMAND_AT_G1))
@@ -106,7 +106,7 @@ class PartyCommandTest {
             aCommandingCompanion(GROVEL_ONLY),
             aGoblin(goblinNumbered(1), statBlock = HARMLESS) to Square(5, 1),
         )
-        val expected = -0.1044791015625
+        val expected = -0.1035553271484375
 
         // When
         val actual = checkNotNull(fight.worthOfTheTurns(COMMAND_AT_G1))
@@ -135,7 +135,7 @@ class PartyCommandTest {
     fun `a command to grovel adds half a round of prone to the halt`() {
         // Given
         val fight = theClericBeforeAGoblin(command = GROVEL_ONLY)
-        val expected = 0.659620612792969
+        val expected = 0.7636491589965821
 
         // When
         val actual = checkNotNull(fight.worthOfTheTurns(COMMAND_AT_G1))
@@ -148,7 +148,7 @@ class PartyCommandTest {
     fun `a command to grovel at a goblin already prone is worth only the halt`() {
         // Given
         val fight = theClericBeforeAGoblin(command = GROVEL_ONLY, effects = listOf(given(Condition.Prone, goblinNumbered(1))))
-        val expected = 0.308353665375
+        val expected = 0.32930296875
 
         // When
         val actual = checkNotNull(fight.worthOfTheTurns(COMMAND_AT_G1))
@@ -161,7 +161,7 @@ class PartyCommandTest {
     fun `a command to grovel at a goblin the cleric already holds is worth its prone, less the slot`() {
         // Given
         val fight = theClericBeforeAGoblin(command = GROVEL_ONLY, effects = listOf(HALTED_BY_THE_CLERIC))
-        val expected = -0.17415177978515628
+        val expected = -0.1661495839233399
 
         // When
         val actual = checkNotNull(fight.worthOfTheTurns(COMMAND_AT_G1))
@@ -174,7 +174,7 @@ class PartyCommandTest {
     fun `command at a goblin another caster halted is worth halting it all the same`() {
         // Given
         val fight = theClericBeforeAGoblin(effects = listOf(HALTED_BY_THE_CLERIC.copy(caster = ActorId.PLAYER)))
-        val expected = 0.5901395800781253
+        val expected = 0.686165930419922
 
         // When
         val actual = checkNotNull(fight.worthOfTheTurns(COMMAND_AT_G1))

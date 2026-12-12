@@ -16,6 +16,21 @@ data class DiceExpression(val count: Int, val die: Die) {
         return (1..rolled.toInt()).sumOf { dice.roll(die.sides) }
     }
 
+    /** What the higher of two rolls of these dice comes to on average. */
+    val higherOfTwoAverage: Double
+        get() {
+            val chances = (1..count).fold(listOf(1.0)) { totals, _ ->
+                List(totals.size + die.sides - 1) { total ->
+                    (1..die.sides).sumOf { face -> totals.getOrNull(total - face + 1) ?: 0.0 } / die.sides
+                }
+            }
+            var below = 0.0
+            return chances.withIndex().sumOf { (index, chance) ->
+                val atMost = below + chance
+                ((index + count) * (atMost * atMost - below * below)).also { below = atMost }
+            }
+        }
+
     companion object {
         private val PATTERN = Regex("([1-9][0-9]*)d([1-9][0-9]*)")
 

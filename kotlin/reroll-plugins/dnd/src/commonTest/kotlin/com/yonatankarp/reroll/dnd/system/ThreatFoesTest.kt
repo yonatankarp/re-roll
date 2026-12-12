@@ -26,7 +26,7 @@ class ThreatFoesTest {
     fun `of two goblins, one prone, the fighter's threat is the mean of the two`() {
         // Given
         val fight = theFighterFacing(aFarGoblin(), aGoblin(GOBLIN_2, effects = listOf(given(Condition.Prone, by = PLAYER))) to Square(6, 15))
-        val expected = 5.305781250000001
+        val expected = 6.234292968750001
 
         // When
         val actual = fight.threatOf()
@@ -39,7 +39,7 @@ class ThreatFoesTest {
     fun `a restrained goblin first of seven counts`() {
         // Given
         val fight = theFighterFacing(restrained(SEVENTH) to Square(7, 15), *goblins(1..6))
-        val expected = 4.656093750000001
+        val expected = 5.47091015625
 
         // When
         val actual = fight.threatOf()
@@ -52,7 +52,7 @@ class ThreatFoesTest {
     fun `a restrained goblin sixth of seven counts`() {
         // Given
         val fight = theFighterFacing(*goblins(1..5), restrained(SEVENTH) to Square(7, 15), *goblins(6..6))
-        val expected = 4.656093750000001
+        val expected = 5.47091015625
 
         // When
         val actual = fight.threatOf()
@@ -65,7 +65,7 @@ class ThreatFoesTest {
     fun `a restrained goblin seventh of seven is past the six weighed`() {
         // Given
         val fight = theFighterFacing(*goblins(1..6), restrained(SEVENTH) to Square(7, 15))
-        val expected = 4.331250000000001
+        val expected = 5.089218750000001
 
         // When
         val actual = fight.threatOf()
@@ -78,7 +78,7 @@ class ThreatFoesTest {
     fun `a goblin down is no foe to weigh`() {
         // Given
         val fight = theFighterFacing(aGoblin(hp = 0) to Square(5, 15), restrained(GOBLIN_2) to Square(6, 15))
-        val expected = 6.280312500000001
+        val expected = 7.3793671875000015
 
         // When
         val actual = fight.threatOf()

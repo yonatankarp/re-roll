@@ -6532,13 +6532,8 @@ holds Savage Attacker's turn mark, when it strikes, and its exact roll (the high
   the condition. No roll goes at one (it passes it over for another foe), and no estimate is asked of one (threat,
   the attack options and the approach weigh only standing foes), so both now read the condition; only the roll's
   Critical Hit from within 5 feet still counts 0 Hit Points.
-- Owed, for the owner: Savage Attacker's estimate (the judge counts one roll of the first damage, the roll the higher of
-  two). Every SRD fighter pregen has it, so closing it raises the fighter's threat by about a sixth and moves 125 dnd
-  pins (the fight's share at its start is weighed from threat, so shipped fighter fights deal other damage) and
-  `LoadedFightReplayTest`; SmartPlayParityTest and DndBlackBoxPartsTest hold. The TypeScript's exact hit over every pair
-  of faces gives the value (longsword 1d8+3: 8.8125 on average). Left for an owner-approved slice. Attacks without the
-  ability modifier (off-hand, Cleave) keep an exact-only rule: the judge never weighs one (an off-hand attack is worth
-  nothing to it and Cleave rides on a hit), so an estimate would have no reader.
+- Attacks without the ability modifier (off-hand, Cleave) keep an exact-only rule: the judge never weighs one (an
+  off-hand attack is worth nothing to it and Cleave rides on a hit), so an estimate would have no reader.
 - Owed, outside the issue's six: the estimate's Critical Hits stay a twentieth more for any attack, the old judge's
   too, while a hit from within 5 feet on a Paralyzed or Unconscious target is always one on the roll. Counting it needs
   the estimate to double the dice and not the bonus, which it doesn't split today; a slice of its own.
@@ -6550,6 +6545,37 @@ holds Savage Attacker's turn mark, when it strikes, and its exact roll (the high
   parts, sneak attack, mastery hit, grapple, rogue policy): 64 killed, the control survived; 2 equivalent survivors,
   `isOpenToAttacks` also counting 0 Hit Points (no roll or estimate is asked of such a target) and Savage Attacker's
   exact taking the second roll first (the same higher of the two, drawn in the same order).
+
+#261 N2, Savage Attacker in the estimate (as built, 2026-12-12; the owner called the gap a bug). `SavageDamage.estimate`
+is what the higher of two rolls of a weapon's first damage comes to on average (its bonus, and
+`DiceExpression.higherOfTwoAverage` over the dice's every total), and `likelyDamage` counts it for the first damage of a
+weapon attack by a creature with Savage Attacker that hasn't used it this turn, as the roll keeps it. A character's
+routine repeats only a spell's beams, which Savage Attacker never rolls, so it counts once a routine.
+- Deliberate difference (the old judge counts one roll): every SRD fighter pregen has Savage Attacker, so its threat
+  is 47/40 of what it was with a weapon whose damage is 1d8+3 (8.8125 for 7.5 on average, which the TypeScript's own hit
+  over every pair of faces gives; a 1d6+1 shortbow 5.47 for 4.5; 2d6 8.37 for 7). Pins moved to the Kotlin values,
+  each family checked by hand against those averages and the hit chances: the fighter's threat (0.55 x 8.8125 x 1.05 =
+  5.0892), with Advantage (0.7975), Disadvantage (0.3025), two levels of Exhaustion (0.35), vulnerable (double),
+  petrified (half, rounded down, with Advantage), and the shares weighed from it (every fighter fight's share 47/40 of
+  what it was: Normal's 0.6 to 0.705, 0.48 to 0.564, 0.75 to 0.88125, 0.12 to 0.141). In ThreatDamageTest, the WeighedShare,
+  ShareReweighed, FightStart and ReplayShare tests, the Party* policy tests, Rage, Fog judge and the Threat* tests;
+  in the view's ShownFightTest the fighter ends its hard rearguard on 2 Hit Points, not 3, at the higher share.
+- What it changes in play: a fighter at a goblin resisting or immune to slashing now likes its shortbow best, no longer
+  its Unarmed Strike (the "last of its actions" row of ThreatDamageTest goes with it); Lesser Restoration on a deafened
+  fighter is now worth a little more than its slot; a companion with a goblin on 3 Hit Points 35 feet off now stays to
+  shoot it, its shortbow likely enough to finish it (PartyMoveTest's three hurt-goblin rows now put it on 4, where the
+  old engine and this one both walk up to it, and a new row keeps the 3); ShareReweighedTest's "just above" row starts
+  at 0.1129 above the new 0.1128. Fighter fights start at a higher share of the party's damage, as the party is weighed
+  stronger.
+- The replays (`ShippedFightReplays`, the policy and party replays, `LoadedFightReplayTest`) now play on from the share
+  each was recorded at rather than the one the fight is weighed at today, so their logs stay the old engine's; the share
+  each fight begins at is `ReplayShareTest`'s and `FightStartTest`'s.
+- SmartPlayParityTest's pins are unchanged (119/118/117), and so is DndBlackBoxPartsTest. `dndBot --check` and
+  `dndBot --smart --check`, before and after: goblin-ambush story 0.0% and normal 0.6% both times, hard 3.2% before and
+  3.0% after; haunted-house 0.0% at each.
+- Tests: `HigherOfTwoRollsTest` (2), added to `ThreatDamageTest` (used this turn) and `PartyMoveTest` (stays at 3 Hit
+  Points). Mutation (`<scratchpad>/n2/mutate.py`, 67 to 74): 8 and a control, 7 killed; the survivor, Savage Attacker's
+  estimate on every damage part rather than the first, behaves the same on every weapon a character can wield: none deals a second part.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 

@@ -82,7 +82,7 @@ class PartyClericSpellsTest {
     fun `aid with the player at 8 is worth a little more, still less than the slot`() {
         // Given
         val fight = theFight(aClericCompanion(spent = usesAnd(1 to 4)), playerHp = 8)
-        val expected = -0.19851562500000003
+        val expected = -0.1858828125
 
         // When
         val actual = fight.worthOfTheTurns(AIDING)
@@ -108,7 +108,7 @@ class PartyClericSpellsTest {
     fun `aid with the player down is worth getting it back up`() {
         // Given
         val fight = theFight(aClericCompanion(spent = usesAnd(1 to 4)), playerHp = 0)
-        val expected = 8.391571875000002
+        val expected = 9.907509375000002
 
         // When
         val actual = fight.worthOfTheTurns(AIDING)
@@ -139,7 +139,7 @@ class PartyClericSpellsTest {
     fun `aid on a player its own aid already raises adds only the healing`() {
         // Given
         val fight = theFight(aClericCompanion(spent = usesAnd(1 to 4)), playerHp = 8, onThePlayer = AIDED_BY_THE_COMPANION)
-        val expected = -0.3152895220588236
+        val expected = -0.3041429227941177
 
         // When
         val actual = fight.worthOfTheTurns(AIDING)
@@ -152,7 +152,7 @@ class PartyClericSpellsTest {
     fun `lesser restoration on the poisoned player is worth a quarter of its round, less the slot`() {
         // Given
         val fight = theFight(aClericCompanion(spent = Actor.Spent.Nothing.plus(CHANNEL_DIVINITY_POOL, 2)), onThePlayer = ailing(Condition.Poisoned))
-        val expected = 0.10828125000000005
+        val expected = 0.21250195312500003
 
         // When
         val actual = fight.worthOfTheTurns(restoring(PLAYER))
@@ -165,7 +165,7 @@ class PartyClericSpellsTest {
     fun `on the blinded player it is worth more`() {
         // Given
         val fight = theFight(aClericCompanion(spent = Actor.Spent.Nothing.plus(CHANNEL_DIVINITY_POOL, 2)), onThePlayer = ailing(Condition.Blinded))
-        val expected = 0.17856562500000006
+        val expected = 0.34531875
 
         // When
         val actual = fight.worthOfTheTurns(restoring(PLAYER))
@@ -178,7 +178,7 @@ class PartyClericSpellsTest {
     fun `on the paralyzed player it is worth most`() {
         // Given
         val fight = theFight(aClericCompanion(spent = Actor.Spent.Nothing.plus(CHANNEL_DIVINITY_POOL, 2)), onThePlayer = ailing(Condition.Paralyzed))
-        val expected = 4.423190625
+        val expected = 5.332753125
 
         // When
         val actual = fight.worthOfTheTurns(restoring(PLAYER))
@@ -188,10 +188,10 @@ class PartyClericSpellsTest {
     }
 
     @Test
-    fun `on the deafened player it is worth less than the slot`() {
+    fun `on the deafened player it is worth only a little more than the slot, the fighter's round weighed with savage attacker`() {
         // Given
         val fight = theFight(aClericCompanion(spent = Actor.Spent.Nothing.plus(CHANNEL_DIVINITY_POOL, 2)), onThePlayer = ailing(Condition.Deafened))
-        val expected = -0.054140625
+        val expected = 0.021656249999999988
 
         // When
         val actual = fight.worthOfTheTurns(restoring(PLAYER))
@@ -217,7 +217,7 @@ class PartyClericSpellsTest {
     fun `on the dying poisoned player, whose round is nothing, it is worth a quarter of half an average foe's`() {
         // Given
         val fight = theFight(aClericCompanion(spent = Actor.Spent.Nothing.plus(CHANNEL_DIVINITY_POOL, 2)), playerHp = 0, onThePlayer = ailing(Condition.Poisoned))
-        val expected = 0.0647437500000001
+        val expected = 0.16896445312500008
 
         // When
         val actual = fight.worthOfTheTurns(restoring(PLAYER))
@@ -262,7 +262,7 @@ class PartyClericSpellsTest {
     fun `shield of faith on the player is worth a twelfth or so of half an average foe's round, less the slot`() {
         // Given
         val fight = theFight(aFaithfulCompanion())
-        val expected = 0.2761171875
+        val expected = 0.3670734375
 
         // When
         val actual = fight.worthOfTheTurns(shielding(PLAYER))

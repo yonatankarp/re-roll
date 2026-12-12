@@ -15,7 +15,7 @@ class WeighedShareTest {
     fun `the fighter and a full ally against two goblins are pressed under 1`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), anAlly() to Square(4, 5), aGoblin() to Square(5, 15), aGoblin(GOBLIN_2) to Square(6, 15))
-        val expected = 0.7246376811594202
+        val expected = 0.6504065040650406
 
         // When
         val actual = fight.pressure(JUDGE_RULEBOOK)
@@ -41,7 +41,7 @@ class WeighedShareTest {
     fun `a fighter on 2 hit points leaning on a full ally is pressed three and a half times as hard`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER, hp = 2) to Square(5, 5), anAlly() to Square(4, 5), aGoblin() to Square(5, 15), aGoblin(GOBLIN_2) to Square(6, 15))
-        val expected = 0.18400000000000005
+        val expected = 0.20500000000000007
 
         // When
         val actual = fight.weighedShare(JUDGE_RULEBOOK)?.fraction
@@ -54,7 +54,7 @@ class WeighedShareTest {
     fun `a fighter on 2 hit points alone is pressed by its hit points only`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER, hp = 2) to Square(5, 5), aGoblin() to Square(5, 15), aGoblin(GOBLIN_2) to Square(6, 15))
-        val expected = 0.1
+        val expected = 0.11750000000000001
 
         // When
         val actual = fight.weighedShare(JUDGE_RULEBOOK)?.fraction
@@ -67,7 +67,7 @@ class WeighedShareTest {
     fun `an ally down counts for nothing`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 5), anAlly(hp = 0) to Square(4, 5), aGoblin() to Square(5, 15), aGoblin(GOBLIN_2) to Square(6, 15))
-        val expected = 0.6
+        val expected = 0.705
 
         // When
         val actual = fight.weighedShare(JUDGE_RULEBOOK)?.fraction
@@ -83,7 +83,7 @@ class WeighedShareTest {
             thePlayer(SRD_FIGHTER) to Square(5, 5),
             *(1..4).map { aGoblin(ActorId("goblin-$it")) to Square(it, 15) }.toTypedArray(),
         )
-        val expected = 0.15
+        val expected = 0.17625
 
         // When
         val actual = fight.weighedShare(JUDGE_RULEBOOK)?.fraction
@@ -138,7 +138,7 @@ class WeighedShareTest {
             thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin() to Square(5, 15), aGoblin(GOBLIN_2) to Square(6, 15),
             aGoblin(GOBLIN_3) to Square(7, 15),
         ).at(Difficulty.Story)
-        val expected = 0.06666666666666668
+        val expected = 0.07833333333333334
 
         // When
         val actual = fight.weighedShare(JUDGE_RULEBOOK)?.fraction
@@ -154,7 +154,7 @@ class WeighedShareTest {
             thePlayer(SRD_FIGHTER) to Square(5, 5), aGoblin() to Square(5, 15), aGoblin(GOBLIN_2) to Square(6, 15),
             aGoblin(GOBLIN_3) to Square(7, 15),
         ).at(Difficulty.Hard)
-        val expected = 0.3333333333333333
+        val expected = 0.39166666666666666
 
         // When
         val actual = fight.weighedShare(JUDGE_RULEBOOK)?.fraction
@@ -206,7 +206,7 @@ class WeighedShareTest {
     fun `a goblin dealing under 1 a round on story is weighed as dealing 1`() {
         // Given
         val fight = theFighterFacing(aFarGoblin()).at(Difficulty.Story)
-        val expected = 0.19240019240019238
+        val expected = 0.1637448445959084
 
         // When
         val actual = fight.pressure(JUDGE_RULEBOOK)
