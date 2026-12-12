@@ -2285,6 +2285,8 @@
   level: 2
   school: illusion
   classes:
+    - srd52:class/bard
+    - srd52:class/sorcerer
     - srd52:class/wizard
   castingTime: Action
   ritual: false
@@ -12538,6 +12540,7 @@
   level: 2
   school: divination
   classes:
+    - srd52:class/sorcerer
     - srd52:class/warlock
     - srd52:class/wizard
   castingTime: Action
