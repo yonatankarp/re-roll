@@ -360,7 +360,13 @@ export function shapeProblems(
         ? [...resolution.onHit, ...resolution.onMiss]
         : [...resolution.onFail, ...resolution.onSuccess];
   const problems: string[] = [];
-  if (damage.length > 0 && duration !== "instantaneous") {
+  // A spell of one round, as Mind Sliver, deals its damage on casting; only its riders wait for the next turn.
+  const oneRound =
+    typeof duration === "object" &&
+    "until" in duration &&
+    duration.until !== "rest" &&
+    duration.until !== "longRest";
+  if (damage.length > 0 && duration !== "instantaneous" && !oneRound) {
     problems.push("Damage that lasts over several turns can't be encoded.");
   }
   if (damage.length === 0 && effects.length === 0) {

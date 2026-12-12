@@ -1133,6 +1133,14 @@ describe("limiting encodings to what the format can say", () => {
 
   it("rejects lasting damage, like a wall that hurts on later turns", () => {
     expect(shapeProblems(damage, tenMinutes).join()).toContain("several turns");
+    expect(shapeProblems(damage, { until: "rest" }).join()).toContain(
+      "several turns",
+    );
+  });
+
+  it("accepts damage on casting from a spell that lasts one round, as Mind Sliver", () => {
+    expect(shapeProblems(damage, { until: "yourNextTurnStart" })).toEqual([]);
+    expect(shapeProblems(damage, { until: "yourNextTurnEnd" })).toEqual([]);
   });
 
   it("rejects a bonus to checks, which can't be limited to one skill", () => {
