@@ -18,9 +18,9 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 // Grappling and shoving with an Unarmed Strike, and escaping a grapple.
 
 /** What a grapple made with an Unarmed Strike comes from. */
-internal val GRAPPLE_SOURCE: ActiveEffect.Source = ActiveEffect.Source.of("tactic:grapple")
+internal val GRAPPLE_SOURCE: ActiveEffect.Source = ActiveEffect.Source.ofTactic("grapple")
 
-private val SHOVE_SOURCE = ActiveEffect.Source.of("tactic:shove")
+private val SHOVE_SOURCE = ActiveEffect.Source.ofTactic("shove")
 
 /**
  * The grapples holding [this] creature, one for each grappler and source: the effects that give it the Grappled

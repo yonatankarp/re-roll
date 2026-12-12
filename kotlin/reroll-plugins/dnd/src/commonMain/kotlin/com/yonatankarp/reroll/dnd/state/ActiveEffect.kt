@@ -4,6 +4,9 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.equipment.Weapon
+import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.jvm.JvmInline
@@ -98,10 +101,25 @@ data class ActiveEffect(
 
             fun of(name: String): Source = requireNotNull(parse(name)) { "An effect's source has a name" }
 
+            /** What casting [spell] leaves, cast with a slot or, when [free], without one. */
+            fun ofSpell(spell: Spell.Id, free: Boolean = false): Source = of("$SPELL$spell${if (free) FREE else ""}")
+
+            /** What using [feature] in its way at [activation] leaves. */
+            fun ofFeature(feature: Feature.Id, activation: Int): Source = of("$FEATURE$feature:$activation")
+
+            /** What taking the tactic [word] names leaves, as "help" or "bonus-dash". */
+            fun ofTactic(word: String): Source = of("$TACTIC$word")
+
+            /** What a hit with a weapon's [mastery] leaves. */
+            fun ofMastery(mastery: Weapon.Mastery): Source = of("$MASTERY${mastery.name.lowercase()}")
+
+            private const val SPELL = "spell:"
+            private const val FEATURE = "feature:"
+            private const val FREE = ":free"
             private const val TACTIC = "tactic:"
             private const val MASTERY = "mastery:"
-            private val KIND = Regex("^(spell|feature):")
-            private val USE = Regex("(?::(?:\\d+|free))+$")
+            private val KIND = Regex("^($SPELL|$FEATURE)")
+            private val USE = Regex("(?::\\d+|$FREE)+$")
         }
     }
 

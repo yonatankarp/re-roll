@@ -114,7 +114,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
             is Spell.Resolution.Save, is Spell.Resolution.Automatic -> null
         } ?: return 0.0
         val onHit = attack.onHit ?: return 0.0
-        val source = ActiveEffect.Source.of(action.id.key)
+        val source = ActiveEffect.Source.ofSpell(spell.id)
         if (target.effects.any { it.source == source && it.caster == actor.id }) return 0.0
         val worth = when (onHit) {
             Spell.Resolution.Attack.OnHit.OpenToTheNextAttack -> OPENED * maxOf(threat(target), meanFoeThreat) / horizon
@@ -215,7 +215,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
      * Prone.
      */
     private fun commandWorth(actor: Actor, foe: Actor, spell: Spell.Id, command: Spell.Resolution.Save.OnFail.Commanded.Command): Double {
-        val source = ActiveEffect.Source.of(KnownAction.Id.Cast(spell).key)
+        val source = ActiveEffect.Source.ofSpell(spell)
         val held = foe.effects.any { it.source == source && it.caster == actor.id }
         val halted = if (held) 0.0 else HALTED * threat(foe) * (minOf(1.0, horizon) / horizon)
         return when (command) {
@@ -278,7 +278,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         darts: Int,
         levels: Int,
     ): Double {
-        val sources = KnownAction.Id.Cast(spell).key.let { setOf(ActiveEffect.Source.of(it), ActiveEffect.Source.of(it + FREE_CAST)) }
+        val sources = setOf(ActiveEffect.Source.ofSpell(spell), ActiveEffect.Source.ofSpell(spell, free = true))
         val already = target.effects.any { it.source in sources && it.caster == actor.id }
         val each = if (already) 0.0 else BLESSED * maxOf(threat(target), HALF * meanFoeThreat)
         return when (automatic) {

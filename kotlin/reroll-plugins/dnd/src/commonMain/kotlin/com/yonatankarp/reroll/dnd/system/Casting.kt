@@ -185,7 +185,7 @@ internal fun DndState.cast(
     val levels = slot?.let(known::levelsAbove) ?: 0
     val aims = aimed(known.targetsAbove(levels).count)
     val paid = if (free) paidFreely(casting, known) else paidFor(casting, known, slot)
-    val source = ActiveEffect.Source.of(KnownAction.Id.Cast(spell).key + if (free) FREE_CAST else "")
+    val source = ActiveEffect.Source.ofSpell(spell, free)
     val chosenTargets = {
         aims.map { aim ->
             when (aim) {
@@ -208,7 +208,7 @@ internal fun DndState.cast(
                 )
             }
             is Spell.Resolution.Save.OnFail.Afflicts -> {
-                val source = ActiveEffect.Source.of(KnownAction.Id.Cast(spell).key)
+                val source = ActiveEffect.Source.ofSpell(spell)
                 val dc = Dc.of(casting.spellSaveDc(spell, rulebook))
                 val runsOut = runsOutAfter(casting, known)
                 val begun = concentrationBegun(casting, source).map { Occurrence.Own(it) }
@@ -274,7 +274,7 @@ private fun commandToChoose(
  * next turn ends; grovelling, it falls Prone first, until it stands, then halts the same way.
  */
 internal fun DndState.commanded(frame: DndFrame.GiveCommand): List<Occurrence<DndEvent>> {
-    val source = ActiveEffect.Source.of(KnownAction.Id.Cast(frame.spell).key)
+    val source = ActiveEffect.Source.ofSpell(frame.spell)
     val halted = ActiveEffect(
         source, frame.caster, ActiveEffect.What.Changes(Modifier.Halted), ActiveEffect.Lasts.UntilEnded,
         nextTurnOf(frame.target)?.copy(atItsTurnEnd = true),
@@ -298,7 +298,7 @@ private fun DndState.paidFor(caster: Actor, spell: Spell, slot: Spell.Level?): L
  * of its bonuses, attack rolls first, for as long as it keeps Concentration, at most the spell's minutes.
  */
 private fun DndState.blessed(caster: Actor, spell: Spell, bonuses: Automatic.Bonuses, targets: List<ActorId>): List<DndEvent> {
-    val source = ActiveEffect.Source.of(KnownAction.Id.Cast(spell.id).key)
+    val source = ActiveEffect.Source.ofSpell(spell.id)
     val runsOut = runsOutAfter(caster, spell)
     return concentrationBegun(caster, source) + targets.flatMap { target ->
         bonuses.bonuses.map { bonus ->
@@ -342,7 +342,7 @@ private fun markOf(caster: ActorId, source: ActiveEffect.Source, mark: Automatic
 private fun DndState.warded(caster: Actor, spell: Spell, ward: Automatic.Ward, targets: List<ActorId>): List<DndEvent> =
     when (ward) {
         is Automatic.Ward.HeldArmorClass -> {
-            val source = ActiveEffect.Source.of(KnownAction.Id.Cast(spell.id).key)
+            val source = ActiveEffect.Source.ofSpell(spell.id)
             val runsOut = runsOutAfter(caster, spell)
             concentrationBegun(caster, source) + targets.map { DndEvent.EffectAdded(it, wardOf(caster, spell, ward, runsOut)) }
         }
@@ -423,7 +423,7 @@ internal fun DndState.castInArea(frame: DndFrame.CastInArea, rulebook: Rulebook,
     val caster = actors.getValue(frame.actor)
     val area = caster.areaSpell(frame.spell)
     val slot = caster.slotFor(KnownAction.Id.Cast(frame.spell), frame.slot)
-    val source = ActiveEffect.Source.of(KnownAction.Id.Cast(frame.spell).key)
+    val source = ActiveEffect.Source.ofSpell(frame.spell)
     val begun = paidFor(caster, area.spell, slot) + concentrationBegun(caster, source).map { Occurrence.Own(it) }
     val dc = Dc.of(caster.spellSaveDc(frame.spell, rulebook))
     val runsOut = runsOutAfter(caster, area.spell)

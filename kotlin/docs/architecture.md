@@ -691,6 +691,7 @@ flowchart BT
             package_dnd_state --> package_dnd_dice
             package_dnd_state --> package_dnd_difficulty
             package_dnd_state --> package_dnd_encounter
+            package_dnd_state --> package_dnd_equipment
             package_dnd_state --> package_dnd_feature
             package_dnd_state --> package_dnd_grid
             package_dnd_state --> package_dnd_grid_battlemap
@@ -1472,9 +1473,9 @@ dnd.shop -> dnd.equipment, dnd.treasure, kernel.content
 dnd.sight -> dnd.condition, dnd.creature, dnd.grid, dnd.grid.ground, dnd.state, kernel.actor
 dnd.spellcasting -> dnd.ability, dnd.condition, dnd.damage, dnd.dice, dnd.formula, dnd.progression, kernel.content
 dnd.state -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.damage, dnd.dice, dnd.difficulty,
-             dnd.encounter, dnd.feature, dnd.grid, dnd.grid.battlemap, dnd.grid.ground, dnd.health, dnd.monster,
-             dnd.progression, dnd.rest, dnd.shop, dnd.spellcasting, dnd.treasure, kernel.actor, kernel.content,
-             kernel.encounter, kernel.event, kernel.system
+             dnd.encounter, dnd.equipment, dnd.feature, dnd.grid, dnd.grid.battlemap, dnd.grid.ground, dnd.health,
+             dnd.monster, dnd.progression, dnd.rest, dnd.shop, dnd.spellcasting, dnd.treasure, kernel.actor,
+             kernel.content, kernel.encounter, kernel.event, kernel.system
 dnd.system -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.creature, dnd.damage, dnd.dice,
               dnd.difficulty, dnd.encounter, dnd.equipment, dnd.feature, dnd.fog, dnd.formula, dnd.grid,
               dnd.grid.battlemap, dnd.grid.ground, dnd.health, dnd.monster, dnd.progression, dnd.rest, dnd.shop,

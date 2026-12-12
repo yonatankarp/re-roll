@@ -146,7 +146,7 @@ internal val TurnChoice.UseFeature.source: ActiveEffect.Source
 
 /** What the effects [feature] leaves when used in its way at [activation] came from. */
 internal fun featureSource(feature: Feature.Id, activation: Int): ActiveEffect.Source =
-    ActiveEffect.Source.of("feature:$feature:$activation")
+    ActiveEffect.Source.ofFeature(feature, activation)
 
 /** What [this] creature pays to use a feature in its way of being used [activation]: the part of its turn, a use, and its hiding. */
 private fun Actor.paidFor(activation: Feature.Activation): List<Occurrence<DndEvent>> {

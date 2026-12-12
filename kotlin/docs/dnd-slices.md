@@ -6800,6 +6800,16 @@ engine modules are untouched.
   run against dnd-view's tests. 51 are killed. The survivor swaps the two halves of an unfolded group, one of which is
   always empty there, so it plays the same. SmartPlayParityTest (119/118/117) and DndBlackBoxPartsTest are unchanged;
   the full check passes (Android's compile left out, this Mac has no SDK).
+- Effect sources made by typed factories (from the validator's finding, a second commit). `ActiveEffect.Source` makes
+  every source the game leaves: `ofSpell(spell, free)`, `ofFeature(feature, activation)`, `ofTactic(word)` and
+  `ofMastery(mastery)`, from the same constants `origin` reads them with. Every producer (casting, wards, healing,
+  riders, the judge's worth of a rider, a command, Bless and Hunter's Mark, a feature's use, help, hiding, grappling,
+  shoving, a tactic taken and a weapon's mastery) calls them instead of spelling "spell:", "feature:", "tactic:" and
+  "mastery:". A tactic's option and the source of the mark it leaves share `Spending.word`. The saved strings are the
+  same: `EffectSourceOriginTest` pins each factory's exact string and reads it back (factory, string, origin), and a
+  feature's second way of use. Mutation (`<scratchpad>/n8mut/mutate-src.py`, `muts-src.json`): 12 on the factories,
+  run against `EffectSourceOriginTest`, all killed; 7 on the producers, run against the plugin's tests, all killed (the
+  one on a feature's way of use after that test was added); the control survived.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 

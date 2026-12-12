@@ -17,7 +17,7 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 // a dying ally Stable.
 
 /** What Help's effects come from. */
-internal val HELP_SOURCE: ActiveEffect.Source = ActiveEffect.Source.of("tactic:help")
+internal val HELP_SOURCE: ActiveEffect.Source = ActiveEffect.Source.ofTactic("help")
 
 /**
  * The dying allies [this] creature can make Stable: each other party member in the order, within 5 feet, at 0 Hit

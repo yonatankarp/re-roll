@@ -1,6 +1,5 @@
 package com.yonatankarp.reroll.dnd.system
 
-import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Automatic.Ward
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -16,7 +15,7 @@ import com.yonatankarp.reroll.dnd.state.Modifier
  * the caster's next turn starts, or one while the caster keeps Concentration, running out as [runsOut] says.
  */
 internal fun wardOf(caster: Actor, spell: Spell, ward: Ward, runsOut: ActiveEffect.RunsOut? = null): ActiveEffect {
-    val source = ActiveEffect.Source.of(KnownAction.Id.Cast(spell.id).key)
+    val source = ActiveEffect.Source.ofSpell(spell.id)
     val (modifier, lasts) = when (ward) {
         is Ward.BaseArmorClass -> Modifier.ArmorClassBase(ward.base) to ActiveEffect.Lasts.UntilEnded
         is Ward.RaisedArmorClass -> Modifier.ArmorClassBonus(ward.bonus) to ActiveEffect.Lasts.UntilCastersNextTurn

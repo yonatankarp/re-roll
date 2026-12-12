@@ -1177,6 +1177,7 @@ classDiagram
         ~id(tactic: Tactic) Option.Id
         ~label(tactic: Tactic, what: String) String
         +part: Actor.Budget.Part
+        ~word(tactic: Tactic) String
     }
     class `TurnChoice.Stabilise` {
         <<data>>

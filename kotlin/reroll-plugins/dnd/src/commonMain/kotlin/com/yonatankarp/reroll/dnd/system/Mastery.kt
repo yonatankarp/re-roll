@@ -60,7 +60,7 @@ internal fun DndState.masteryHit(
     val hitting = actors[attacker] ?: return NOTHING
     val hit = actors[target] ?: return NOTHING
     val mastery = hitting.masteryOf(action, rulebook) ?: return NOTHING
-    val source = ActiveEffect.Source.of("mastery:${mastery.name.lowercase()}")
+    val source = ActiveEffect.Source.ofMastery(mastery)
     val unused = { actor: Actor -> actor.effects.none { it.source == source } }
     val effect = { on: ActorId, what: ActiveEffect.What, lasts: ActiveEffect.Lasts ->
         MasteryPlayed(listOf(DndEvent.EffectAdded(on, ActiveEffect(source, attacker, what, lasts))), emptyList())
