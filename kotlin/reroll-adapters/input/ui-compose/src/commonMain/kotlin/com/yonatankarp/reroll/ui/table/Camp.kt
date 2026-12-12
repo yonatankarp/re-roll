@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.text.style.TextAlign
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Rest
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -73,9 +74,10 @@ private fun RestCard(rest: ChoiceGroup.Choice, full: Rest?, number: Int, onClick
         Row(Modifier.padding(horizontal = Sizes.wide, vertical = Sizes.margin), horizontalArrangement = Arrangement.spacedBy(Sizes.apart)) {
             full?.let { Icon(it.icon.glyph.vector, null, Modifier.size(Sizes.icon), tint = Palette.accent) }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Sizes.near / 2)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(full?.name ?: rest.label, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, color = Palette.accent)
-                    full?.let { Text(it.hours, style = MaterialTheme.typography.bodyMedium, color = Palette.muted) }
+                // The name keeps its line; a long wait wraps at the trailing side instead.
+                Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalAlignment = Alignment.Top) {
+                    Text(full?.name ?: rest.label, style = MaterialTheme.typography.titleSmall, color = Palette.accent)
+                    full?.let { Text(it.hours, Modifier.weight(1f), textAlign = TextAlign.End, style = MaterialTheme.typography.bodyMedium, color = Palette.muted) }
                 }
                 rest.detail?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                 if (full != null && full.preview.isNotEmpty()) {
