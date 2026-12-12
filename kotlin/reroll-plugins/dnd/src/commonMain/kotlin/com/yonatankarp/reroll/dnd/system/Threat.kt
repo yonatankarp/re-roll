@@ -149,9 +149,10 @@ internal enum class Reckoning {
 /**
  * The damage [attacker]'s [action] is likely to deal [target]: the chance it hits, on a d20 with the likely edge (every
  * time when the [reckoning] is sure), times the average of each part of its damage as the target takes it, with a
- * twentieth more for Critical Hits; Savage Attacker's first damage counts the higher of two rolls ([SavageDamage]). A
- * stat block's extra dice on a roll with Advantage, and Sneak Attack's dice where
- * the hit would deal them, are added as they are, past the target's defences, and so is what the attacker's effects add
+ * twentieth more for Critical Hits, or every die twice over where every hit is one ([CertainCritical]); Savage
+ * Attacker's first damage counts the higher of two rolls ([SavageDamage]), once a turn, so once in a routine, as a
+ * character's repeats only a spell's beams. A stat block's extra dice on a roll with Advantage, and Sneak Attack's dice
+ * where the hit would deal them, are added as they are, past the target's defences, and so is what the attacker's effects add
  * to its damage ([damageBonus]). Each mark the attacker left on the target adds its average as the target takes it.
  */
 internal fun DndState.likelyDamage(
@@ -162,29 +163,34 @@ internal fun DndState.likelyDamage(
     reckoning: Reckoning = Reckoning.Likely,
 ): Double {
     val attack = action.attack
-    val edge = likelyEdge(attacker, target, action, rulebook)
+    val roll = EdgeRule.Roll(this, attacker, target, action, rulebook)
+    val edge = EdgeRule.estimate(roll)
     val hit = when (reckoning) {
         Reckoning.Sure -> 1.0
         Reckoning.Likely, Reckoning.Free -> hitChance(attacker, target, action, rulebook)
     }
+    // Every hit a Critical Hit, its dice rolled twice over; otherwise a twentieth more for the ones the d20 makes.
+    val certain = CertainCritical.estimate(roll)
+    val times = if (certain) CRITICAL else 1
+    val weight = if (certain) 1.0 else CRITICAL_WEIGHT
     val numbers = attacker.numbers(rulebook)
     val response = target.damageResponse(rulebook)
     val savage = SavageDamage.strikes(attacker, action.id)
     val dealt = attack.damage.foldIndexed(0.0) { index, total, damage ->
         val average = if (savage && index == 0) {
-            SavageDamage.estimate(damage.amount, numbers)
+            SavageDamage.estimate(damage.amount, numbers, times)
         } else {
-            damage.amount.doubledAverage(numbers) / 2.0
+            damage.amount.averageAt(numbers, times)
         }
         total + response.takenOnAverage(average, damage.type)
     }
     val extra = attacker.monster?.let { rulebook.monster(it)?.advantageDamage }
         ?.takeIf { edge == Edge.Advantage }
-        ?.let { it.count * (it.die.sides + 1) / 2.0 } ?: 0.0
-    val sneak = sneakAttack(attacker, action.id, target, edge, rulebook)?.dice?.doubledAverage(numbers)?.div(2.0) ?: 0.0
+        ?.let { it.average * times } ?: 0.0
+    val sneak = sneakAttack(attacker, action.id, target, edge, rulebook)?.dice?.averageAt(numbers, times) ?: 0.0
     val bonus = attacker.damageBonus(action.id, rulebook)
-    val marks = target.marksBy(attacker.id).sumOf { response.takenOnAverage(it.dice.average, it.type) }
-    return hit * ((dealt + marks + extra + sneak + bonus) * CRITICAL_WEIGHT)
+    val marks = target.marksBy(attacker.id).sumOf { response.takenOnAverage(it.dice.average * times, it.type) }
+    return hit * ((dealt + marks + extra + sneak + bonus) * weight)
 }
 
 /**
@@ -215,3 +221,5 @@ private const val LEAST_CHANCE = 0.05
 private const val MOST_CHANCE = 0.95
 
 private const val CRITICAL_WEIGHT = 1.05
+
+private const val CRITICAL = 2

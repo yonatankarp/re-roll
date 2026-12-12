@@ -6534,9 +6534,8 @@ holds Savage Attacker's turn mark, when it strikes, and its exact roll (the high
   Critical Hit from within 5 feet still counts 0 Hit Points.
 - Attacks without the ability modifier (off-hand, Cleave) keep an exact-only rule: the judge never weighs one (an
   off-hand attack is worth nothing to it and Cleave rides on a hit), so an estimate would have no reader.
-- Owed, outside the issue's six: the estimate's Critical Hits stay a twentieth more for any attack, the old judge's
-  too, while a hit from within 5 feet on a Paralyzed or Unconscious target is always one on the roll. Counting it needs
-  the estimate to double the dice and not the bonus, which it doesn't split today; a slice of its own.
+- The estimate's Critical Hits were a twentieth more for any attack, while a hit from within 5 feet on a Paralyzed or
+  Unconscious target is always one on the roll; the owner called it a bug, closed below with Savage Attacker.
 - SmartPlayParityTest's pins are unchanged (119/118/117); `dndBot --check` is the same before and after (goblin-ambush
   story 0.0%, normal 0.6%, hard 3.2%; haunted-house 0.0% at each).
 - Tests: `LikelyEdgeTest` (4), added to `ThreatAttackerEdgeTest` (2) and `AttackRollRangeTest` (1). Mutation
@@ -6546,7 +6545,8 @@ holds Savage Attacker's turn mark, when it strikes, and its exact roll (the high
   `isOpenToAttacks` also counting 0 Hit Points (no roll or estimate is asked of such a target) and Savage Attacker's
   exact taking the second roll first (the same higher of the two, drawn in the same order).
 
-#261 N2, Savage Attacker in the estimate (as built, 2026-12-12; the owner called the gap a bug). `SavageDamage.estimate`
+#261 N2, Savage Attacker and certain Critical Hits in the estimate (as built, 2026-12-12; the owner called both gaps
+bugs). `SavageDamage.estimate`
 is what the higher of two rolls of a weapon's first damage comes to on average (its bonus, and
 `DiceExpression.higherOfTwoAverage` over the dice's every total), and `likelyDamage` counts it for the first damage of a
 weapon attack by a creature with Savage Attacker that hasn't used it this turn, as the roll keeps it. A character's
@@ -6571,10 +6571,25 @@ routine repeats only a spell's beams, which Savage Attacker never rolls, so it c
   each was recorded at rather than the one the fight is weighed at today, so their logs stay the old engine's; the share
   each fight begins at is `ReplayShareTest`'s and `FightStartTest`'s.
 - SmartPlayParityTest's pins are unchanged (119/118/117), and so is DndBlackBoxPartsTest. `dndBot --check` and
-  `dndBot --smart --check`, before and after: goblin-ambush story 0.0% and normal 0.6% both times, hard 3.2% before and
-  3.0% after; haunted-house 0.0% at each.
-- Tests: `HigherOfTwoRollsTest` (2), added to `ThreatDamageTest` (used this turn) and `PartyMoveTest` (stays at 3 Hit
-  Points). Mutation (`<scratchpad>/n2/mutate.py`, 67 to 74): 8 and a control, 7 killed; the survivor, Savage Attacker's
+  `dndBot --smart --check`, before and after: goblin-ambush story 0.0% and normal 0.6% both times, hard 3.2% before,
+  3.0% with Savage Attacker and 3.2% again with the certain Critical Hits; haunted-house 0.0% at each.
+- Certain Critical Hits: `CertainCritical` holds the rule that a hit from within 5 feet on a Paralyzed or Unconscious
+  target is a Critical Hit, `exact` for the roll (unchanged) and `estimate` for the judge, which takes a melee attack
+  reaching 5 feet to step beside it, as for Prone. Where it holds, `likelyDamage` counts every die twice over (the
+  weapon's, Savage Attacker's higher of two rolls of the doubled dice, a stat block's Advantage dice, Sneak Attack's,
+  each mark's), never the bonus, and no twentieth more. Deliberate difference (the old judge counts a twentieth more
+  for any attack): the fighter at a paralyzed or unconscious goblin far off is likely to deal 11.0419 a round, not
+  7.3794 (0.7975 x 13.8457, the TypeScript's own critical hit with Savage Attacker over every four faces of 2d8); a
+  goblin archer beside a paralyzed fighter 7.14, not 4.284 (its critical hit with Advantage 14 for 8 on average, over
+  every face); from far off it stays 4.284; the rogue beside a paralyzed goblin 14.6516 (0.7975 x 18.3719, its
+  critical with Savage Attacker and Sneak Attack); a goblin beside the paralyzed fighter it marked 10.71 (its critical
+  with its Advantage die and the mark, 21 for 11.5). Pins moved: those two of ThreatTargetEdgeTest, PartyClericSpellsTest's
+  paralyzed player, PartySleepTest's unconscious goblin. This part came as its own commit after the Savage one.
+  Mutation (`<scratchpad>/n2/mutate.py`, 75 to 87): 13 and a control, 12 killed; the survivor, the roll's own certain
+  Critical Hit asking whether a melee attack reaching 5 feet would step beside, is the same in play, as such an attack
+  is made only from beside its target.
+- Tests: `HigherOfTwoRollsTest` (2), added to `ThreatDamageTest` (used this turn), `PartyMoveTest` (stays at 3 Hit
+  Points) and `ThreatTargetEdgeTest` (the archer far off and beside, the rogue's sneak attack, the goblin's mark). Mutation (`<scratchpad>/n2/mutate.py`, 67 to 74): 8 and a control, 7 killed; the survivor, Savage Attacker's
   estimate on every damage part rather than the first, behaves the same on every weapon a character can wield: none deals a second part.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)

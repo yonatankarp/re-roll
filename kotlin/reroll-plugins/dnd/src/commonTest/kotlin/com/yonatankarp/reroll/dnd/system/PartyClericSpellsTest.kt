@@ -178,7 +178,7 @@ class PartyClericSpellsTest {
     fun `on the paralyzed player it is worth most`() {
         // Given
         val fight = theFight(aClericCompanion(spent = Actor.Spent.Nothing.plus(CHANNEL_DIVINITY_POOL, 2)), onThePlayer = ailing(Condition.Paralyzed))
-        val expected = 5.332753125
+        val expected = 5.011453125
 
         // When
         val actual = fight.worthOfTheTurns(restoring(PLAYER))

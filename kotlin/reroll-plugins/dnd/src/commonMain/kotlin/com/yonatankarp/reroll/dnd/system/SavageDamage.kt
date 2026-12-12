@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.formula.Numbers
@@ -21,7 +22,11 @@ internal object SavageDamage {
     /** The higher of two rolls, one after the other. */
     fun exact(roll: () -> Int): Int = maxOf(roll(), roll())
 
-    /** What the higher of two rolls of [amount] by a creature with [numbers] comes to on average. */
-    fun estimate(amount: Amount, numbers: Numbers): Double =
-        amount.bonusFor(numbers) + (amount.diceFor(numbers)?.higherOfTwoAverage ?: 0.0)
+    /**
+     * What the higher of two rolls of [amount] by a creature with [numbers], its dice rolled [times] over, comes to on
+     * average.
+     */
+    fun estimate(amount: Amount, numbers: Numbers, times: Int): Double =
+        amount.bonusFor(numbers) +
+            (amount.diceFor(numbers)?.let { DiceExpression(it.count * times, it.die).higherOfTwoAverage } ?: 0.0)
 }

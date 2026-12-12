@@ -200,7 +200,7 @@ class PartySleepTest {
     fun `an unconscious goblin still counts, as it is not incapacitated by name`() {
         // Given
         val fight = theWizardBefore(Square(4, 1), Square(5, 1), Square(6, 1), effects = mapOf(1 to theWizardsSleep(Condition.Unconscious)))
-        val expected = 2.4123335960980867
+        val expected = 2.5629341070502125
 
         // When
         val actual = fight.worthOfTheTurns(SLEEP_AIMED)

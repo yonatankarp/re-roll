@@ -35,6 +35,11 @@ classDiagram
         +spent: List#lt;DndEvent#gt;
         +target: ActorId
     }
+    class `CertainCritical` {
+        <<object>>
+        +estimate(roll: EdgeRule.Roll) Boolean
+        +exact(roll: EdgeRule.Roll) Boolean
+    }
     class `CheckInAFight` {
         +events: List#lt;Occurrence#lt;DndEvent#gt;#gt;
         +success: Boolean
@@ -751,7 +756,7 @@ classDiagram
     }
     class `SavageDamage` {
         <<object>>
-        +estimate(amount: Amount, numbers: Numbers) Double
+        +estimate(amount: Amount, numbers: Numbers, times: Int) Double
         +exact(roll: Function0#lt;Int#gt;) Int
         +strikes(attacker: Actor, action: KnownAction.Id) Boolean
         +used: Actor.TurnMark
