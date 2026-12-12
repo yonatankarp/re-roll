@@ -26,8 +26,8 @@ private fun DndState.attunedTo(vararg items: ContentId): DndState =
 
 // Attunement, as far as the rules play it: at rest a character attunes to a magic item that needs it, while attuned
 // to fewer than three, or ends that; a magic item it carries adds its bonuses to its Armor Class and saving throws only
-// while it is attuned to it, when the item needs attunement, its Death Saving Throws among them. Curses, attuning by
-// class, attunement saves and an item's passives wait on D36.
+// while it is attuned to it, when the item needs attunement, its Death Saving Throws among them, each item once however
+// many copies it carries. Curses, attuning by class, attunement saves and an item's passives wait on D36.
 class AttunementTest {
     @Test
     fun `at rest a magic item that needs attunement can be attuned to after the gear, and the count is told`() {
@@ -125,6 +125,18 @@ class AttunementTest {
         // When
         val attuned = aWizardWithTheRing().attunedTo(RING).player
         val actual = attuned.armorClass(SRD_RULEBOOK) to Ability.entries.map { attuned.saveBonus(it, SRD_RULEBOOK) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `two rings carried and attuned to add one to the wizard's armor class of 12 between them`() {
+        // Given
+        val expected = 13
+
+        // When
+        val actual = aRunAs(SRD_WIZARD).withFound(listOf(RING, RING)).attunedTo(RING).player.armorClass(SRD_RULEBOOK)
 
         // Then
         assertEquals(expected, actual)

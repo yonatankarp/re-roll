@@ -77,6 +77,9 @@ sealed interface Modifier {
     /** The attack rolls of its spells of [characterClass] have Advantage while the effect lasts, as Innate Sorcery's. */
     data class AdvantageOnSpellAttacksOf(val characterClass: CharacterClass.Id) : Modifier
 
-    /** The save DC of its spells of [characterClass] is [bonus] higher while the effect lasts, as Innate Sorcery's. */
+    /**
+     * The save DC of its spells of [characterClass] is [bonus] higher while the effect lasts, as Innate Sorcery's, once
+     * however many such effects one source leaves.
+     */
     data class SpellSaveDcBonusFor(val characterClass: CharacterClass.Id, val bonus: Int) : Modifier
 }

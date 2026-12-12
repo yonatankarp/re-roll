@@ -3302,6 +3302,8 @@ Deviations (D21e as built, local branch `claude/kotlin-dnd-rules-lane2`; oracles
   (13 plus Dexterity, the shield's bonus as ever); in armour the base is ignored (the rogue in leather keeps 14); then
   each raise is added. TS adds a raise once per source; no source played leaves two raises on one creature (a second
   Shield needs a Reaction the first's turn gives back only as it ends), so the sum is plain (its mutant was equivalent).
+  Corrected by #261 item 13 below: two clerics' Shield of Faith on one creature are two raises from one source, and
+  Armor Class now counts a source once.
   The attack roll, the threat and the gear policy all read it, so foes' threat and every worth follow a ward (TS too).
 - Mage Armor (TS `castAction`, leaf `modifier`): offered and cast as Cure Wounds is, a touch at each of the caster's side
   in reach, the dying included, armoured or already warded or not (TS checks neither), no higher slot offered. It
@@ -6701,6 +6703,39 @@ hit a target with a weapon"), for the roll and the estimate alike.
   longsword is best with its Unarmed Strike, the last of its actions, at a goblin immune to slashing, which restores
   that row). Mutation: leaving the Unarmed Strike to Savage Attacker, and dropping the last action from the threat's
   choice (which the new ThreatDamageTest row kills, among others), both killed.
+
+#261 item 13, each source counts once for Armor Class and the spell save DC (as built, 2026-12-12). The rule, as the
+lead gave it from the 2024 rules on combining effects (the rules text is not in this repository: `plugins/rules/srd52`
+holds no rules glossary or chapter on it): the effects of different spells or features add together, but the same one
+cast or used more than once applies only once, its most potent. `armorClass` (`Statistics.kt`) and `spellSaveDc` (`ClassSpells.kt`) now count an effect's bonus once
+for each source, as `maxHp`, `damageBonus`, `rolledBonus` and `marksBy` already did, by the same means: the effects
+that give the bonus, `distinctBy` their source, summed. A magic item already counted once however many copies are
+carried (`itemBonus`), so two Rings of Protection add 1.
+- Armor Class was a Kotlin bug alone: the oracle (`<scratchpad>/once261/oracle2.ts`, `oracle2.out`) counts two
+  clerics' Shield of Faith on the fighter ally once (13, not 15) and a different source beside it in full (Shield of
+  Faith and Shield, 18). `Modifier.ArmorClassBonus`'s own doc already said once a source.
+- Deliberate difference (the old engine adds every spell save DC raise): Innate Sorcery on the sorcerer twice over
+  gives a spell save DC of 11, where the oracle gives 12; a raise from another source still adds (12, as the oracle).
+- Like the other four, the first effect of a source counts, not its most potent. What the readers can produce: an
+  Armor Class raise is a spell's fixed number (`GiftFile` to `Ward.RaisedArmorClass`/`HeldArmorClass`, `Wards.kt`), so
+  one source always gives the same; a spell save DC raise is a feature's formula over its user's numbers
+  (`FeatureUse.kt`), so one source gives two different raises only if the user's numbers changed between two uses
+  while the first still lasts (Innate Sorcery's is a flat 1). No test pins which of two different raises from one
+  source counts.
+- Owed, for the owner to decide (with the other four): the most potent effect of a source rather than its first.
+- Owed (not this item): `Judge.worthOn` still values a second caster's Shield of Faith on a creature another's already
+  wards, as it does a second Bless.
+- Tests: added to `ShieldOfFaithTest` (two clerics' wards, 13; the ally's own Shield of Faith and Shield, 18; a
+  Haste-like source leaving another change before its raise, 13; that source and the cleric's ward, the same bonus held
+  as long, 15; one cleric's concentration ending leaves the other's ward, 13), `InnateSorceryRollsTest` (unleashed
+  twice, 11; another feature's raise too, 12) and `AttunementTest` (two rings, 13). Mutation
+  (`<scratchpad>/once261/mutate.py`, `mutants-4.out`): 31 and a control, against those three classes: 30 killed, the
+  control survived. From the validator's findings: counting the Armor Class once for each bonus or each duration, and
+  the DC once for each source's prefix, are killed. The survivor (its label corrected after the run to "source+what": the mutant counts
+  the DC once for each source and change, not each source) is the same in play for the reason above. Counting the DC
+  once for each source and caster was not run: it would survive, as Innate Sorcery is only ever on its own user (the
+  Armor Class's such mutant is killed by the two clerics). SmartPlayParityTest (119/118/117) and
+  DndBlackBoxPartsTest are unchanged; the full check passes (Android's compile left out, this Mac has no SDK).
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
