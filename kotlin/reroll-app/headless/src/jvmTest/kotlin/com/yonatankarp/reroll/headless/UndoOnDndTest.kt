@@ -1,7 +1,11 @@
+// A test plays the sessions it makes on by hand, which only the use cases may in main code.
+@file:OptIn(PlaysTheRun::class)
+
 package com.yonatankarp.reroll.headless
 
 import com.yonatankarp.reroll.application.port.input.content.Started
 import com.yonatankarp.reroll.application.port.input.play.Answered
+import com.yonatankarp.reroll.application.port.input.play.PlaysTheRun
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.play.Undone
@@ -39,7 +43,7 @@ private val NOTHING = Undone.Reason.NothingToUndo
 private val NOT_ALLOWED = Undone.Reason.NotAllowed
 
 private fun anAmbush(difficulty: String?): Session =
-    when (val started = StartRunService(theDndAdventures(), OneSeed("bot-0"))(GOBLIN_AMBUSH, difficulty?.let { mapOf(SystemSetting.Id("difficulty") to Option.Id(it)) }.orEmpty())) {
+    when (val started = StartRunService(theDndAdventures(), OneSeed("bot-0"), autosave = null)(GOBLIN_AMBUSH, difficulty?.let { mapOf(SystemSetting.Id("difficulty") to Option.Id(it)) }.orEmpty())) {
         is Started.Playing -> started.session
         is Started.Refused -> error("Refused: ${started.issues}")
     }
@@ -49,7 +53,7 @@ private fun Session.walked(vararg steps: String): List<Any> {
     var now = this
     return listOf<Any>(Standing(now.undoable, now.pending?.id)) + steps.map { step ->
         if (step == "undo") {
-            when (val undone = UndoAnswerService(now)) {
+            when (val undone = UndoAnswerService(autosave = null)(now)) {
                 is Undone.Back -> undone.session.also { now = it }.let { Standing(it.undoable, it.pending?.id) }
                 is Undone.Refused -> undone.reason
             }

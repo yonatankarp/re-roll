@@ -16,7 +16,7 @@ import kotlin.system.exitProcess
  * prefix, its tactics under `--smart` the rule system's own, and `--check` holding them to [bands].
  */
 fun botCommandLine(content: ContentSource, bands: List<DefeatBand> = emptyList()): BotCommandLine =
-    BotCommandLine(ListAdventuresService(content), { StartRunService(content, NumberedSeeds(it)) }, AnswerDecisionService, ReplayRunService, SuggestAnswerService, bands)
+    BotCommandLine(ListAdventuresService(content), { StartRunService(content, NumberedSeeds(it), autosave = null) }, AnswerDecisionService(autosave = null), ReplayRunService, SuggestAnswerService, bands)
 
 /** The random bot over the d6 packs, run from the repository's folder: `[runs] [adventure] [--seed-prefix=<prefix>]`. */
 fun main(args: Array<String>) {

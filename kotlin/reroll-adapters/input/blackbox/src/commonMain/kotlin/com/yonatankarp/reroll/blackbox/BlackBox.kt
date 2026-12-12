@@ -4,8 +4,8 @@ import com.yonatankarp.reroll.application.port.input.content.StartRun
 import com.yonatankarp.reroll.application.port.input.content.Started
 import com.yonatankarp.reroll.application.port.input.play.AnswerDecision
 import com.yonatankarp.reroll.application.port.input.play.Answered
+import com.yonatankarp.reroll.application.port.input.play.Saved
 import com.yonatankarp.reroll.application.port.input.play.Session
-import com.yonatankarp.reroll.application.port.input.save.Autosave
 import com.yonatankarp.reroll.application.port.input.save.DeleteSave
 import com.yonatankarp.reroll.application.port.input.save.Deleted
 import com.yonatankarp.reroll.application.port.input.save.ListSaves
@@ -15,7 +15,6 @@ import com.yonatankarp.reroll.application.port.input.save.Restored
 import com.yonatankarp.reroll.application.port.input.save.SaveCard
 import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.application.port.input.save.SaveRun
-import com.yonatankarp.reroll.application.port.input.save.Saved
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
@@ -26,8 +25,9 @@ import com.yonatankarp.reroll.run.start.Seed
  * The game as a black-box case plays it: each command is played through the application's use cases, and what the
  * player can then observe is shown. A run is started from the seed the case names by the [StartRun] that [startRun]
  * gives for that seed; answers go through [answerDecision], saves through [saveRun] and [loadRun], and are listed and
- * deleted through [listSaves] and [deleteSave]. As the game keeps a run while it is played, each start and each
- * answer is kept by [autosave], never a save taken up, and an autosave that fails leaves the run playing. It holds
+ * deleted through [listSaves] and [deleteSave]. As the game keeps a run while it is played, the start and the
+ * answer use cases it is given keep each start and each answer under its autosave, never a save taken up, and an
+ * autosave that fails leaves the run playing. It holds
  * the run it plays, as a player at the screen does, so a case's commands are played one after another, its start
  * first.
  */
@@ -36,7 +36,6 @@ class BlackBox(
     private val answerDecision: AnswerDecision,
     private val saveRun: SaveRun,
     private val loadRun: LoadRun,
-    private val autosave: Autosave,
     private val listSaves: ListSaves,
     private val deleteSave: DeleteSave,
 ) {
@@ -61,7 +60,7 @@ class BlackBox(
     private fun start(start: Command.Start, seed: String): Played {
         val parsed = Seed.parse(seed) ?: return Played.Stopped("A seed needs at least one character")
         return when (val started = startRun(parsed)(start.adventure, start.settings.chosen())) {
-            is Started.Playing -> Playing(start, started.session).kept().taken(started.session.lines)
+            is Started.Playing -> Playing(start, started.session).taken(started.session.lines)
             is Started.Refused -> Played.Stopped(started.issues.joinToString("\n"))
         }
     }
@@ -78,7 +77,7 @@ class BlackBox(
         return when (named.size) {
             0 -> refused(Refusal.NotAChoice)
             1 -> when (val answered = answerDecision(session, named.single().id)) {
-                is Answered.Next -> Playing(start, answered.session).kept().taken(answered.session.lines)
+                is Answered.Next -> Playing(start, answered.session).taken(answered.session.lines)
                 is Answered.Refused -> Played.Stopped(answered.reason.said)
             }
             else -> refused(Refusal.Ambiguous)
@@ -93,7 +92,7 @@ class BlackBox(
             val option = now.session.pending?.options.orEmpty().find { it.id.value == id }
                 ?: return now.taken(told, Refusal.NotAChoice)
             now = when (val answered = answerDecision(now.session, option.id)) {
-                is Answered.Next -> Playing(start, answered.session).kept()
+                is Answered.Next -> Playing(start, answered.session)
                 is Answered.Refused -> return Played.Stopped(answered.reason.said).also { playing = now }
             }
             told += now.session.lines
@@ -154,9 +153,6 @@ class BlackBox(
             is Deleted.NotDeleted -> Played.Stopped(deleted.said)
         }
     }
-
-    // A run the game keeps as it is played; one it could not keep plays on all the same.
-    private fun Playing.kept(): Playing = also { autosave(session) }
 
     // The run goes on from here, and shows what it told since the command before; a refusal tells nothing new.
     private fun Playing.taken(told: List<Line>, refused: Refusal? = null): Played {

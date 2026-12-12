@@ -1310,7 +1310,7 @@ What the fixes to slice 28 changed, after slice 30. Apply it after everything ab
 | `pending` with nothing on top asked the scene what it offers, even in none | asks only when the run stands in a scene; otherwise waits on none |
 | `replay(seed, inputs): Replayed`, a refused answer thrown as an `IllegalArgumentException` | `replay(seed, inputs): Replayed`, now sealed: `Replayed.Played(state, log)` (the old `Replayed`) or `Replayed.Refused(reason: Step.Refused)` |
 | `Session.replayed(): Session`, `ReplayRun(session): Session`, throwing | `Session.replayed(): Replayed`, `ReplayRun(session): Replayed` (`port.input.play.Replayed`: `Again(session)`, `Refused(reason)`) |
-| `SaveStore.write(name, text)`, `SaveRun(session, name)`, nothing given back, an `IOException` thrown | each gives `Saved` (`port.input.save.Saved`: `Kept`, `NameTooLong`, `NotKept(said)`) |
+| `SaveStore.write(name, text)`, `SaveRun(session, name)`, nothing given back, an `IOException` thrown | each gives `Saved` (`port.input.play.Saved`, in `save` until pattern audit #4: `Kept`, `NameTooLong`, `NotKept(said)`) |
 | `SaveStore.read(name): SavedText?`, an `IOException` thrown | `SaveStore.read(name): SaveStore.Read` (`Found(text)`, `Missing`, `NotRead(said)`); `Restored.NotRead(said)` added |
 | `FileSaveStore.read` checked the adventure's folder | checks the save file's own real path too |
 | `SaveFlaw.NewerFormat(version: Int)`, `UnknownFormat(version: Int)`, `AnotherSystem(saved: PluginId, reading)` | `NewerFormat(version: String)`, `UnknownFormat(version: String)`, `AnotherSystem(saved: String, reading)`: what the save writes |
@@ -1374,7 +1374,7 @@ What the fixes to slices 30 and 28 changed, after slice 31. Apply it after every
 | `Code` read a backticked name as code, so a quote in it opened a text | reads it whole as the name, up to its closing backtick or the line's end |
 | `NumberedSeeds` (`bot`, `adapters/input/bot`) | `NumberedSeeds` (`headless`, `app/headless`) |
 | `BotCommandLine(listAdventures, startRun: (SeedSource) -> StartRun, …)` | `BotCommandLine(listAdventures, startRun: (prefix: String) -> StartRun, …)`: the wiring gives each prefix its seeds |
-| `RandomBot` compared the session played again with its own (`==`) | compares what each would save (`saved()`) |
+| `RandomBot` compared the session played again with its own (`==`) | compares the replay's log with the run's, which the session does itself (`Replayed.Again.same`, pattern audit #4; at first it compared what each would save): a save is the header (system, adventure, seed) and the log, written with the run's plugins; the header and the plugins are the same for a replay, so equal logs give equal saves, and comparing the save texts was stricter only where a writer drops something. The risk it leaves: a system type in the log without value equality would read every replay as diverged |
 | `RandomBot` caught an `IllegalArgumentException` from an answer as `Broke` | catches nothing of the kind: `step` gives the refusal |
 | `Game.step`: an answer the rules cannot play threw an `IllegalArgumentException` | `Step.Refused.Unplayable(said)`, in the rules' words, nothing happened |
 | `FileSaveStore.read`: a folder or file that `exists()` denied was `Missing` | only a save not there is `Missing`; one that cannot be searched or read, or a link to itself, is `NotRead`; a name too long to be kept is `Missing` without a look |

@@ -6665,7 +6665,7 @@ fixtures only, and the five mutants it found alive all die (`slice20v/five.out`)
 | 22 | `Session` keeps the log (`LogEntry` per input) and compares by value; `ReplayRun` is `replay`; the session renders a refusal (`replay`'s words are the old engine's). |
 | 23 | `Session.saved()` builds the `Save`; `LoadRun` opens the adventure the save's name gives and refuses another adventure's save; `Table.load` is `resume`, its findings with the `SaveFormat`'s. Built (section 30). |
 | 28 | The JSON of `Save`: what the old format held beyond the domain's header (versions, plugins and hashes) is 28's to decide; a blank answer or option read from a file is a finding of an unreadable save. |
-| 30 | The bot's check: `replay` of the session's inputs equals the session (`Replayed` compared whole); a thrown replay is the run's failure, in its words. Built (section 38): `Outcome.Ended.Replay`, `Same`, `Diverged` or `Refused(said)`; compared by what each would save since slice 30's validator round (section 39). |
+| 30 | The bot's check: `replay` of the session's inputs equals the session (`Replayed` compared whole); a thrown replay is the run's failure, in its words. Built (section 38): `Outcome.Ended.Replay`, `Same`, `Diverged` or `Refused(said)`; compared by what each would save since slice 30's validator round (section 39). Since pattern audit #4 the bot compares the replay's log with the run's, which the session does itself (`Replayed.Again.same`): a save is the header (system, adventure, seed) and the log, written with the run's plugins; the header and the plugins are the same for a replay, so equal logs give equal saves, and comparing the save texts was stricter only where a writer drops something. The risk it leaves: a system type in the log without value equality would read every replay as diverged. |
 
 ### For the D&D track, when it merges this
 
@@ -9176,7 +9176,7 @@ and a row of 14.4 out of step. Fixed after slice 30 (section 38), in a commit of
    `FileSaveStore` turns any `IOException` of a read (a link out, a folder where the file is, a failing disk) into
    `NotRead` in its words, and `LoadRun` hands it on as `Restored.NotRead(said)`, opening no adventure.
    `FileSaveStoreLimitsTest`, `FileSaveStoreTest`, `LoadRunRefusedTest` (through `RefusingChest`).
-4. **Saving is typed** (`port.input.save.Saved`: `Kept`, `NameTooLong`, `NotKept(said)`), given by `SaveStore.write`
+4. **Saving is typed** (`port.input.play.Saved`, in `save` until pattern audit #4: `Kept`, `NameTooLong`, `NotKept(said)`), given by `SaveStore.write`
    and handed on by `SaveRun`, so no exception reaches a driver. `FileSaveStore` refuses a name whose file name,
    `.json` and all, would pass 255 bytes (84 capitals, 42 accented letters, 28 CJK characters already do), as
    `NameTooLong`, before touching the disk, and turns any `IOException` of a write (a folder that a link leads out of

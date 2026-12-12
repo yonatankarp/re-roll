@@ -1,7 +1,11 @@
+// A test plays the sessions it makes on by hand, which only the use cases may in main code.
+@file:OptIn(PlaysTheRun::class)
+
 package com.yonatankarp.reroll.headless
 
 import com.yonatankarp.reroll.application.port.input.content.Started
 import com.yonatankarp.reroll.application.port.input.play.Answered
+import com.yonatankarp.reroll.application.port.input.play.PlaysTheRun
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.output.Opened
 import com.yonatankarp.reroll.application.usecase.StartRunService
@@ -22,7 +26,7 @@ import kotlin.test.assertEquals
 // Content the rules cannot play is refused, for what keeps it from playing.
 class DndAdventuresTest {
     private fun aGoblinAmbush(): Session =
-        when (val started = StartRunService(dndAdventures(repository, listOf(DND_PLUGINS)), NumberedSeeds("bot"))(PluginId.of("goblin-ambush"), emptyMap())) {
+        when (val started = StartRunService(dndAdventures(repository, listOf(DND_PLUGINS)), NumberedSeeds("bot"), autosave = null)(PluginId.of("goblin-ambush"), emptyMap())) {
             is Started.Playing -> started.session
             is Started.Refused -> error("Refused: ${started.issues}")
         }

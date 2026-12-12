@@ -2,8 +2,11 @@ package com.yonatankarp.reroll.application.port.input.play
 
 /** What came of taking back the last answer. */
 sealed interface Undone {
-    /** The run stands at [session], as it stood before the answer taken back. */
-    data class Back(val session: Session) : Undone
+    /**
+     * The run stands at [session], as it stood before the answer taken back; what came of keeping it under its
+     * autosave after, or none where the game keeps no autosave of it.
+     */
+    data class Back(val session: Session, val autosaved: Saved? = null) : Undone
 
     /** The answer stands, for [reason]. */
     data class Refused(val reason: Reason) : Undone
