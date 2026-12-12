@@ -3,6 +3,8 @@ package com.yonatankarp.reroll.desktop
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.measureTimedValue
 
 // Each system's own setting for less motion, by what its question answers; a question it is not asked answers nothing.
 class StillnessTest {
@@ -43,5 +45,33 @@ class StillnessTest {
 
         // Then
         assertNull(actual)
+    }
+
+    @Test
+    fun `a question that hangs is answered by nothing once its time is up`() {
+        // Given
+        val java = System.getProperty("java.home") + "/bin/java"
+        val hanging = listOf(java, "-cp", System.getProperty("java.class.path"), Sleeper::class.java.name)
+
+        // When
+        val (actual, took) = measureTimedValue { answered(hanging, seconds = 1) }
+
+        // Then
+        assertNull(actual)
+        assertTrue(took.inWholeSeconds < 20, "waited $took")
+    }
+
+    @Test
+    fun `a warning beside the answer does not hide it`() {
+        // Given
+        val java = System.getProperty("java.home") + "/bin/java"
+        val warned = listOf(java, "-cp", System.getProperty("java.class.path"), Warned::class.java.name)
+        val expected = "false"
+
+        // When
+        val actual = answered(warned)
+
+        // Then
+        assertEquals(expected, actual)
     }
 }

@@ -3,8 +3,11 @@ package com.yonatankarp.reroll.ui.frame
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
+import com.yonatankarp.reroll.ui.fixtures.JOURNAL
+import com.yonatankarp.reroll.ui.fixtures.PARTY
 import com.yonatankarp.reroll.ui.fixtures.PressedOnTheBar
 import com.yonatankarp.reroll.ui.fixtures.SAVE
+import com.yonatankarp.reroll.ui.fixtures.UNDO
 import java.awt.Component
 import java.awt.event.InputEvent
 import java.awt.event.KeyEvent
@@ -19,7 +22,7 @@ class BarKeysLayoutsTest {
     private val intents = PressedOnTheBar()
     private val aRun = GameBar(
         player = null, making = false, shown = true, party = false, rests = false, undoable = false, underWay = true,
-        open = null, intents = intents, onSaves = {}, onLeave = {},
+        open = null, intents = intents, onSaves = { intents.pressed += SAVES }, onLeave = {},
     )
     private val window = object : Component() {}
 
@@ -74,5 +77,24 @@ class BarKeysLayoutsTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `ctrl with each shortcut's key unnamed is read by its place`() {
+        // Given (the X key codes are Linux's own, from input-event-codes.h, plus eight)
+        val places = mapOf(39L to 'ד', 44L to 'ח', 31L to 'ן', 52L to 'ז', 46L to 'ך')
+        val expected = listOf(SAVE, JOURNAL, PARTY, UNDO, SAVES)
+
+        // When
+        places.forEach { (rawCode, typing) -> barKeys(pressed(InputEvent.CTRL_DOWN_MASK, KeyEvent.VK_UNDEFINED, typing, rawCode), aRun) }
+        val actual = intents.pressed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    private companion object {
+        // What the saved games' opening is kept as, the bar handing it on and not to its intents.
+        const val SAVES = "Saved games"
     }
 }

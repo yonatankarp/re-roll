@@ -16,15 +16,18 @@ internal fun stillAsked(system: String = System.getProperty("os.name"), ask: (Li
     else -> false
 }
 
-/** What [command] writes, if it runs and ends well within a few seconds; none otherwise. */
-internal fun answered(command: List<String>): String? = runCatching {
-    val process = ProcessBuilder(command).redirectErrorStream(true).start()
+/**
+ * What [command] writes, if it runs and ends well within [seconds]; none otherwise, the program then killed. What it
+ * writes as warnings is passed over, so a warning beside the answer never hides it.
+ */
+internal fun answered(command: List<String>, seconds: Long = ASKING_SECONDS): String? = runCatching {
+    val process = ProcessBuilder(command).redirectError(ProcessBuilder.Redirect.DISCARD).start()
     process.outputStream.close()
-    if (!process.waitFor(ASKING_SECONDS, TimeUnit.SECONDS)) {
-        process.destroy()
+    if (!process.waitFor(seconds, TimeUnit.SECONDS)) {
+        process.destroyForcibly()
         null
     } else {
-        process.inputStream.bufferedReader().readText().takeIf { process.exitValue() == 0 }
+        process.inputStream.use { it.bufferedReader().readText() }.takeIf { process.exitValue() == 0 }
     }
 }.getOrNull()
 
