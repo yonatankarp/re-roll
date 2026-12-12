@@ -18,6 +18,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.look.BookTheme
+import com.yonatankarp.reroll.ui.look.Scheme
+import com.yonatankarp.reroll.ui.fixtures.colours
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -121,6 +125,19 @@ class ConfirmationTest {
 
         // When
         val actual = onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, QUESTION)).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the answer that leaves is drawn in the colour of danger`() = inADesktopWindow {
+        // Given
+        setContent { BookTheme { anEndingQuestion(mutableListOf()) } }
+        val expected = true
+
+        // When
+        val actual = Scheme.Light.danger in onNode(hasText(LEAVE) and hasClickAction()).colours()
 
         // Then
         assertEquals(expected, actual)

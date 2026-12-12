@@ -15,6 +15,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -29,6 +30,7 @@ import com.yonatankarp.reroll.ui.fixtures.PlatformBack
 import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import com.yonatankarp.reroll.ui.fixtures.focusedLabel
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.frame.CLOSE
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.BookTheme
 import com.yonatankarp.reroll.ui.look.Sizes
@@ -48,6 +50,19 @@ class StallTest {
         onTab: (ShopTab) -> Unit = {},
         onAnswer: (Option.Id) -> Unit = {},
     ) = setContent { BookTheme { Stall(shop, tab, WidthClass.Desktop, onTab, onAnswer) } }
+
+    @Test
+    fun `the stall is the decision waited on, so it has no close`() = inADesktopWindow {
+        // Given
+        aStall()
+        val expected = 0
+
+        // When
+        val actual = onAllNodesWithContentDescription(CLOSE).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
 
     @Test
     fun `a ware's button gives the option that buys it`() = inADesktopWindow {

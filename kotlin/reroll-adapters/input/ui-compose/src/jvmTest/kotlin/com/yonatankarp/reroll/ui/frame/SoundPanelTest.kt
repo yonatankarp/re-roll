@@ -193,6 +193,62 @@ class SoundPanelTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `at its loudest an arrow sends the volume no louder`() = inADesktopWindow {
+        // Given
+        val loudest = reading.copy(sound = reading.sound.copy(volume = 1f))
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), preferences = loudest, onPreferences = { sent += it }) }
+        settled()
+        openTheMenu()
+        settled()
+        onNodeWithContentDescription(VOLUME).requestFocus()
+        val expected = emptyList<Float>()
+
+        // When
+        onNodeWithContentDescription(VOLUME).performKeyInput { pressKey(Key.DirectionRight) }
+        settled()
+        val actual = sent.map { it.sound.volume }.filter { it > 1f }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `at the largest text an arrow sends nothing larger`() = inADesktopWindow {
+        // Given
+        val largest = TextSize.Largest
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), preferences = reading.copy(textSize = largest), onPreferences = { sent += it }) }
+        settled()
+        openTheMenu()
+        settled()
+        onNodeWithContentDescription(TEXT_SIZE).requestFocus()
+        val expected = emptyList<Preferences>()
+
+        // When
+        onNodeWithContentDescription(TEXT_SIZE).performKeyInput { pressKey(Key.DirectionRight) }
+        settled()
+        val actual = sent
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the text size is read out by its step and share in words`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), preferences = reading.copy(textSize = TextSize.Larger)) }
+        settled()
+        val expected = "Larger, 130 percent"
+
+        // When
+        openTheMenu()
+        settled()
+        val actual = onNodeWithContentDescription(TEXT_SIZE).fetchSemanticsNode().config[SemanticsProperties.StateDescription]
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     private companion object {
         const val QUIET = 30f
         const val LOUDER = 75f

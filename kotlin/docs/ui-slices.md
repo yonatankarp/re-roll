@@ -3607,7 +3607,8 @@ numbered wares; and the text size as a slider with A− and A+ at its ends.
   cannot be traded taking nothing; Esc and the platform's back leave the stall (Done trading, the stall's way out),
   where Esc asked to leave the adventure; Leave reads "Done trading" ("Done trading with Tam the Peddler"); the open
   ribbon takes the keyboard as the stall opens, so its number keys work at once; and the folio gives way while the
-  bar opens the party's sheets, the journal or the Menu over it, one folio at a time. A ware that cannot be traded
+  bar opens the party's sheets, the journal or the Menu over it, one folio at a time. On a phone the stall's sheet does not
+  hide at a tap above it or a swipe down (the validator's finding: either left the stall); Back still leaves it. A ware that cannot be traded
   keeps its button, not pressable, so its note is read where the keyboard reaches it, where the mock shows the note
   alone. **Left out:** Buying for (the seam has no buyer to choose) and the toast after a trade (§5.12, no slice yet).
 - **Left out of the materials pass** R1 offered: the paper's fibre, the focus ring's glow and the drop cap's rule.

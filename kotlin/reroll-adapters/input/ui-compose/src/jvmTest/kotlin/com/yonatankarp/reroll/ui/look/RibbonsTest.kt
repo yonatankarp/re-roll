@@ -9,6 +9,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
@@ -100,6 +101,34 @@ class RibbonsTest {
         // When
         onNodeWithText(ROLLS).performKeyInput { withKeyDown(Key.CtrlLeft) { withKeyDown(Key.ShiftLeft) { pressKey(Key.Tab) } } }
         val actual = shown()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `tab alone opens no ribbon, so it still leaves the ribbons`() = inADesktopWindow {
+        // Given
+        val shown = theJournalsRibbons()
+        onNodeWithText(STORY).requestFocus()
+        val expected = STORY
+
+        // When
+        onNodeWithText(STORY).performKeyInput { pressKey(Key.Tab) }
+        val actual = shown()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the ribbons are read out as one group`() = inADesktopWindow {
+        // Given
+        theJournalsRibbons()
+        val expected = 1
+
+        // When
+        val actual = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.SelectableGroup)).fetchSemanticsNodes().size
 
         // Then
         assertEquals(expected, actual)

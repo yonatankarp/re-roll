@@ -31,6 +31,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -90,10 +91,14 @@ fun Drawer(
         // open, a long drawer would show neither its header nor the end of what it holds.
         WidthClass.Phone -> ModalBottomSheet(
             onDismissRequest = onClose,
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            // A folio that is the decision waited on is not put away by a stray tap above it or a swipe: only Back
+            // and its own way out answer it.
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { closes || it != SheetValue.Hidden }),
             containerColor = Palette.panel,
             dragHandle = null,
         ) {
+            // The sheet, which refuses to hide, would take Back first and do nothing; here Back is the folio's again.
+            if (!closes) NavigationBackHandler(state = rememberNavigationEventState(NavigationEventInfo.None), onBackCompleted = onClose)
             panel(Modifier.padding(start = Sizes.margin, end = Sizes.margin, bottom = Sizes.sheetFoot))
         }
         WidthClass.Tablet, WidthClass.Desktop -> {
