@@ -88,8 +88,19 @@ class DndState(
                 surprise = null,
                 actors = actors.values.toList() + event.monsters,
                 combat = Combat(
-                    event.encounter, event.order, 0, 1, event.placement, event.terrain, event.options, event.loot, 0,
-                    emptyMap(), event.partyShare, emptyList(), event.picture,
+                    encounter = event.encounter,
+                    order = event.order,
+                    index = 0,
+                    round = 1,
+                    placement = event.placement,
+                    terrain = event.terrain,
+                    options = event.options,
+                    loot = event.loot,
+                    calmRounds = 0,
+                    moved = emptyMap(),
+                    partyShare = event.partyShare,
+                    dropped = emptyList(),
+                    picture = event.picture,
                 ),
             ).also {
                 if (!it.ordersEveryoneInItsFight) throw Refusal("A fight's order is not everyone in it once")
@@ -157,7 +168,17 @@ class DndState(
         surprise: Actor.Side? = this.surprise,
         revealed: Map<Picture.Id, Set<Square>> = this.revealed,
         xp: Xp = this.xp,
-    ) = DndState(actors, gold, difficulty, combat, shopBought, sinceLongRest, surprise, revealed, xp)
+    ) = DndState(
+        actors = actors,
+        gold = gold,
+        difficulty = difficulty,
+        combat = combat,
+        shopBought = shopBought,
+        sinceLongRest = sinceLongRest,
+        surprise = surprise,
+        revealed = revealed,
+        xp = xp,
+    )
 
     // The turn goes to the next in the order who is neither dead nor Stable, at most once round; whoever's turn it is
     // has its whole turn to spend. An effect lasting until its caster's next turn ends as that turn starts, one lasting

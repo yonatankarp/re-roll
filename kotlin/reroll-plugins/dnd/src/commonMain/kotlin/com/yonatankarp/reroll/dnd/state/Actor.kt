@@ -78,8 +78,24 @@ class Actor(
         attuned: List<ContentId> = this.attuned,
         name: String? = this.name,
     ) = Actor(
-        id, side, hp, tempHp, deathSaves, effects, exhaustion, budget, usedThisTurn, spent, inventory, build,
-        heroicInspiration, monster, concentratingOn, pregen, attuned, name,
+        id = id,
+        side = side,
+        hp = hp,
+        tempHp = tempHp,
+        deathSaves = deathSaves,
+        effects = effects,
+        exhaustion = exhaustion,
+        budget = budget,
+        usedThisTurn = usedThisTurn,
+        spent = spent,
+        inventory = inventory,
+        build = build,
+        heroicInspiration = heroicInspiration,
+        monster = monster,
+        concentratingOn = concentratingOn,
+        pregen = pregen,
+        attuned = attuned,
+        name = name,
     )
 
     enum class Side { Party, Enemy }

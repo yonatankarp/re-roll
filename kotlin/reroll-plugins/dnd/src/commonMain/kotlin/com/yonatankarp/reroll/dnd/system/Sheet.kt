@@ -67,8 +67,19 @@ class Sheet internal constructor(
     internal fun draft(): Draft = Draft(characterClass, species, background, base, increase, picks, originPicks, name)
 
     internal fun lookingAt(section: Section): Sheet = Sheet(
-        section, method, characterClass, species, background, base, increase, picks, originPicks, offers, originOffers,
-        answers, name,
+        at = section,
+        method = method,
+        characterClass = characterClass,
+        species = species,
+        background = background,
+        base = base,
+        increase = increase,
+        picks = picks,
+        originPicks = originPicks,
+        offers = offers,
+        originOffers = originOffers,
+        answers = answers,
+        name = name,
     )
 
     /** What the offers and answers follow from is compared; they are the same whenever the rest is. */

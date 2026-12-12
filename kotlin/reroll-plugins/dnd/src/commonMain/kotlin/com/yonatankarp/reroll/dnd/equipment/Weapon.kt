@@ -36,7 +36,9 @@ class Weapon(
         val ability = abilityFor(abilities)
         val damage = baseDamage.dealt(ability, larger = twoHanded && Property.Versatile in properties)
         val fired = range.takeIf { Property.Ammunition in properties }
-        if (fired != null) return Attack(ability, proficient, fired.long, fired.disadvantagePast, damage)
+        if (fired != null) {
+            return Attack(ability, proficient, range = fired.long, normalRange = fired.disadvantagePast, damage = damage)
+        }
         val reach = if (Property.Reach in properties) REACH else MELEE
         return Attack(ability, proficient, reach, normalRange = null, damage = damage)
     }
@@ -45,7 +47,13 @@ class Weapon(
     fun thrown(abilities: AbilityScores, proficient: Boolean): Attack? {
         val thrown = range.takeIf { Property.Thrown in properties } ?: return null
         val ability = abilityFor(abilities)
-        return Attack(ability, proficient, thrown.long, thrown.disadvantagePast, baseDamage.dealt(ability, larger = false))
+        return Attack(
+            ability,
+            proficient,
+            range = thrown.long,
+            normalRange = thrown.disadvantagePast,
+            damage = baseDamage.dealt(ability, larger = false),
+        )
     }
 
     /** The damage a hit deals on average before any modifier: each die's middle, or the flat number. */
