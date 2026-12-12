@@ -74,6 +74,18 @@ class FramingTest {
     }
 
     @Test
+    fun `a board on a phone centred on its far corner square keeps the frame covered`() {
+        // Given
+        val expected = Framing.View(48f, Offset(-368f, -228f))
+
+        // When
+        val actual = onAPhone.centred(Framing.View(48f, Offset.Zero), Combat.Square(15, 10))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `zooming keeps the point zoomed about where it was`() {
         // Given
         val expected = Framing.View(100f, Offset(-400f, -250f))

@@ -6,6 +6,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -17,6 +19,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -242,6 +245,27 @@ class PlayAimedTest {
         screen = theFight.copy(picked = OREN)
         waitForIdle()
         val actual = onAllNodesWithContentDescription(LOWER_ACTIONS).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone enter picking the chief under the cursor pulls the sheet up and leaves the keyboard on the board`() = onAPhone {
+        // Given
+        var screen by mutableStateOf(theFight)
+        setContent { aPlay(screen, WidthClass.Phone, onPickFighter = { screen = screen.copy(picked = it) }) }
+        val expected = listOf(1, 1)
+
+        // When
+        onNodeWithTag(BOARD).requestFocus()
+        waitForIdle()
+        onNodeWithTag(BOARD).performKeyInput { repeat(5) { pressKey(Key.DirectionRight) }; repeat(3) { pressKey(Key.DirectionDown) }; pressKey(Key.Enter) }
+        waitForIdle()
+        val actual = listOf(
+            onAllNodesWithContentDescription(LOWER_ACTIONS).fetchSemanticsNodes().size,
+            onAllNodes(isFocused() and hasTestTag(BOARD)).fetchSemanticsNodes().size,
+        )
 
         // Then
         assertEquals(expected, actual)
