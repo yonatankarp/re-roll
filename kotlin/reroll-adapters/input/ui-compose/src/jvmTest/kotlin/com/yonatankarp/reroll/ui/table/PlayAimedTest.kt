@@ -4,7 +4,9 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -77,6 +79,25 @@ class PlayAimedTest {
     }
 
     @Test
+    fun `the chief picked with actions aimed at it shows no words for why not`() = inADesktopWindow {
+        // Given
+        val fight = requireNotNull(theFight.page?.combat)
+        val chief = fight.fighters.first { it.id == THE_CHIEF }
+        val saidWhyNot = Combat.Fighter(
+            chief.id, chief.name, chief.side, chief.acting, chief.details, chief.square, chief.picture, chief.aimedAt, chief.reach, chief.cover, whyNot = NO_ATTACK_LEFT,
+        )
+        val combat = Combat(fight.title, fight.fighters.map { if (it.id == THE_CHIEF) saidWhyNot else it }, fight.board)
+        setContent { aPlay(theOldRoadOn(Page.of(aWalkInTheFight(combat = combat))).copy(picked = THE_CHIEF)) }
+        val expected = 0
+
+        // When
+        val actual = onAllNodesWithText(NO_ATTACK_LEFT).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `all actions puts the pick away`() = inADesktopWindow {
         // Given
         val picks = mutableListOf<ActorId?>()
@@ -127,12 +148,28 @@ class PlayAimedTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `on a phone the sheet pulled up by its handle offers to let it down again`() = onAPhone {
+        // Given
+        setContent { aPlay(theFight, WidthClass.Phone) }
+        val expected = 1
+
+        // When
+        onNodeWithContentDescription(RAISE_ACTIONS).performClick()
+        waitForIdle()
+        val actual = onAllNodesWithContentDescription(LOWER_ACTIONS).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     private companion object {
         val OREN = ActorId("companion-3")
         val THE_CHIEF = ActorId("rearguard:chief-1")
         val THE_WARRIOR = ActorId("rearguard:goblin-warrior-1")
         const val FIRE_BOLT_AT_THE_CHIEF = "Fire Bolt: Goblin Chief (unhurt)"
         const val DASH = "Dash (30 ft more this turn)"
+        const val NO_ATTACK_LEFT = "You have no attack left this turn."
         const val OUT_OF_REACH = "Goblin Warrior is out of reach. Move closer first."
     }
 }

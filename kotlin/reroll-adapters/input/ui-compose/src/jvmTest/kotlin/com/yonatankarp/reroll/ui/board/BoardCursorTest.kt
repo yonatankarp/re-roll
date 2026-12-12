@@ -70,6 +70,21 @@ class BoardCursorTest {
     }
 
     @Test
+    fun `the cursor held at the top and right edges comes back onto the chief by the squares counted from there`() = inADesktopWindow {
+        // Given
+        val picks = mutableListOf<ActorId?>()
+        setContent { aPlay(theFight, onPickFighter = { picks += it }) }
+        val expected = listOf<ActorId?>(ActorId("rearguard:chief-1"))
+
+        // When
+        onTheBoard(Key.DirectionUp to 9, Key.DirectionRight to 20, Key.DirectionDown to 7, Key.DirectionLeft to 5, Key.Enter to 1)
+        val actual = picks.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the cursor on the chief says who stands there and how`() = inADesktopWindow {
         // Given
         setContent { aPlay(theFight) }

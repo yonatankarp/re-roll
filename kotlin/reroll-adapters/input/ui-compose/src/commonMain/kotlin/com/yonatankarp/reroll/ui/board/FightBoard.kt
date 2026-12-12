@@ -163,25 +163,24 @@ fun FightBoard(
                 .onKeyEvent { event ->
                     val at = cursor
                     if (event.type != KeyEventType.KeyDown || at == null) return@onKeyEvent false
-                    when (val step = Step.of(event.key)) {
-                        null -> when (event.key) {
-                            Key.Enter, Key.NumPadEnter, Key.Spacebar -> {
-                                val there = fighterAt(at)
-                                val spot = spotAt(at)
-                                when {
-                                    there != null -> toggle(there.id)
-                                    spot != null -> walk(spot)
-                                }
-                                there != null || spot != null
+                    val step = Step.of(event.key)
+                    if (step != null) {
+                        val next = Combat.Square((at.x + step.across).coerceIn(0, board.columns - 1), (at.y + step.down).coerceIn(0, board.rows - 1))
+                        cursor = next
+                        pointed = next.takeIf { spotAt(it) != null }
+                        return@onKeyEvent true
+                    }
+                    when (event.key) {
+                        Key.Enter, Key.NumPadEnter, Key.Spacebar -> {
+                            val there = fighterAt(at)
+                            val spot = spotAt(at)
+                            when {
+                                there != null -> toggle(there.id)
+                                spot != null -> walk(spot)
                             }
-                            else -> false
+                            there != null || spot != null
                         }
-                        else -> {
-                            val next = Combat.Square((at.x + step.across).coerceIn(0, board.columns - 1), (at.y + step.down).coerceIn(0, board.rows - 1))
-                            cursor = next
-                            pointed = next.takeIf { spotAt(it) != null }
-                            true
-                        }
+                        else -> false
                     }
                 }
                 .focusable()
