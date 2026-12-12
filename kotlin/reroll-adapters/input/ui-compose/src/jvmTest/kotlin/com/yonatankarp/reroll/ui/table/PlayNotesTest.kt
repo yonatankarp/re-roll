@@ -103,6 +103,19 @@ class PlayNotesTest {
     }
 
     @Test
+    fun `an adventure changed since the save is told when the reader is next free`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadAt("road").copy(note = PlayScreen.Note.Changed(listOf(CHANGED)))) }
+        val expected = LiveRegionMode.Polite
+
+        // When
+        val actual = onNodeWithText(CHANGED).fetchSemanticsNode().config.getOrNull(SemanticsProperties.LiveRegion)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an answer that failed says so plainly, what went wrong folded under details`() = inADesktopWindow {
         // Given
         setContent { aPlay(theOldRoadAt("road").copy(note = PlayScreen.Note.Failed(WHAT_WENT_WRONG))) }
@@ -153,5 +166,6 @@ class PlayNotesTest {
 
     private companion object {
         const val WHAT_WENT_WRONG = "the disk could not be read"
+        const val CHANGED = "The old road has changed since this game was saved."
     }
 }
