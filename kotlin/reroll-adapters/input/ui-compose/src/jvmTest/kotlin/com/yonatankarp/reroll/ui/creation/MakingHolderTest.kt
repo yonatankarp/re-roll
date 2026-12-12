@@ -10,6 +10,7 @@ import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.WatchedAnswers
 import com.yonatankarp.reroll.ui.fixtures.cardOf
 import com.yonatankarp.reroll.ui.fixtures.makingAHero
+import com.yonatankarp.reroll.ui.fixtures.playHolder
 import com.yonatankarp.reroll.ui.fixtures.theRuns
 import com.yonatankarp.reroll.ui.table.Opening
 import com.yonatankarp.reroll.ui.table.Page
@@ -28,7 +29,7 @@ class MakingHolderTest {
     private val worker = StandardTestDispatcher(table.testScheduler)
 
     private fun aHeroMadeFrom(starts: StartRun, answers: WatchedAnswers = WatchedAnswers()) =
-        PlayHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(starts, answers), table, worker).also { table.advanceUntilIdle() }
+        playHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(starts, answers), table, worker).also { table.advanceUntilIdle() }
 
     private fun PlayHolder.page(): Page = requireNotNull(screen.value.page)
 

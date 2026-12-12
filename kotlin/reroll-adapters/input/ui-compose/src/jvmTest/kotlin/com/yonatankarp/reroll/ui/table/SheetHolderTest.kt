@@ -11,6 +11,7 @@ import com.yonatankarp.reroll.ui.fixtures.THE_PARTY_CHANGING_GEAR
 import com.yonatankarp.reroll.ui.fixtures.WatchedAnswers
 import com.yonatankarp.reroll.ui.fixtures.answerOf
 import com.yonatankarp.reroll.ui.fixtures.cardOf
+import com.yonatankarp.reroll.ui.fixtures.playHolder
 import com.yonatankarp.reroll.ui.fixtures.theRuns
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -28,7 +29,7 @@ class SheetHolderTest {
     private val tobin = ActorId("companion-1")
 
     private fun aRunChangingGear(answers: WatchedAnswers = WatchedAnswers()) =
-        PlayHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(StartsChangingGear(), answers), table, worker).also { table.advanceUntilIdle() }
+        playHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(StartsChangingGear(), answers), table, worker).also { table.advanceUntilIdle() }
 
     @Test
     fun `the party's drawer opens at the player's sheet`() {

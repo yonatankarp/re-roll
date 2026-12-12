@@ -12,9 +12,9 @@ private val repository: Path = Path.of(requireNotNull(System.getProperty("reroll
 /**
  * Pictures held in memory: the shipped adventures' covers and four of the old road's paintings, as their files hold
  * them, and at [TORN_COVER] bytes that are no picture; reading [JAMMED_COVER] throws. Every path asked for is kept, in
- * order, with the thread it was asked on.
+ * order, with the thread it was asked on. The pictures at [lost] it has nothing at.
  */
-class Gallery : PictureSource {
+class Gallery(private val lost: Set<PicturePath> = emptySet()) : PictureSource {
     private val hung = listOf(OLD_ROAD_COVER, MERE_LANE_COVER, ROAD_PAINTED, SAFE_ROAD_PAINTED, CAMP_PAINTED, FIGHT_PAINTED)
         .associateWith { repository.resolve(it.value).readBytes() } +
         (TORN_COVER to "not a picture".encodeToByteArray())
@@ -24,6 +24,6 @@ class Gallery : PictureSource {
     override fun read(path: PicturePath): Picture {
         asked += path to Thread.currentThread().name.substringBefore(" @")
         check(path != JAMMED_COVER) { "The gallery cannot reach $path" }
-        return hung[path]?.let(Picture::Found) ?: Picture.Missing
+        return hung[path]?.takeIf { path !in lost }?.let(Picture::Found) ?: Picture.Missing
     }
 }

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.input.content.Started
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.play.Answered
 import com.yonatankarp.reroll.application.port.input.play.Loaded
 import com.yonatankarp.reroll.application.port.input.play.Session
@@ -67,13 +68,14 @@ class PlayHolder(
     private val worker: CoroutineContext = Dispatchers.Default,
     private val clock: Clock = Clock.System,
     private val accompanist: Accompanist? = null,
-    private val pictures: PictureCache = PictureCache(cases.readPicture),
+    private val pictures: PictureCache,
 ) : ViewModel(scope), PlayIntents {
     private val shown = MutableStateFlow(PlayScreen(adventure))
     private var session: Session? = null
     private var working = false
     private var answering = false
     private var waiting: (suspend () -> Unit)? = null
+    private var painted: PicturePath? = null
 
     val screen: StateFlow<PlayScreen> = shown.asStateFlow()
 
@@ -319,7 +321,9 @@ class PlayHolder(
     private suspend fun show(next: Session, kept: Boolean, note: PlayScreen.Note? = null, begun: Boolean = false) {
         val page = withContext(worker) { Page.of(next) }
         val path = next.picture ?: adventure.cover
-        val picture = path?.let { withContext(worker) { pictures.bitmap(it) } }
+        // While the path stays, so does the picture: never faded in again, nor a missing one asked for again.
+        val picture = if (path == painted) shown.value.picture else path?.let { withContext(worker) { pictures.bitmap(it) } }
+        painted = path
         accompanist?.follow(next, begun)
         // The run is taken up only once its page is ready, so a page that could not be read leaves the next press
         // (and Try again) on the run the player sees.

@@ -1189,7 +1189,7 @@ the way back from a run is the shelf. `PlayHolder` starts the run through `Start
 `AnswerDecision`, both on its worker; the page is worked out there too (`Page.of`: the lines told, the choices, those
 that end early, the closing and the party), since finding the choices that end early tries each. A scene's painting,
 or else the adventure's cover, is read before the page is shown, so its words and its painting arrive together, and
-is decoded again only when it has left `PictureCache`, the cache of decoded pictures every screen shares (the most recently drawn 32 kept; one missing or not a picture never kept), so a cover the shelf decoded is not decoded again for the setup, the saves or the run. While the game works on one answer a second press is dropped, so a double press
+is read again only when it changes, and then through `PictureCache`, the cache of decoded pictures every screen shares (the 32 most recently asked for kept; one missing or not a picture never kept), so a cover or painting one screen decoded is not decoded again for the setup, the saves or the run. While the game works on one answer a second press is dropped, so a double press
 answers once. `Play` draws an open book on a desktop (decision 7): the painting on the left page, cut to fill it, a
 gold rule, and the right page with the adventure's title, a Party button when the run has a party, the scene's lines
 (the first scene's first letter large in the title face, a system's lines smaller and in italics under it), then the

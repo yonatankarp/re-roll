@@ -106,7 +106,7 @@ class SavesHolder(
         }
         val saves = listedSaves.map { entryOf(it, now) }.groupBy { it.name.adventure }.values.flatten()
         val before = shown.value
-        // The paintings shown so far stay while the saves' are decoded again, so a save thrown away blanks none.
+        // The paintings shown so far stay while the saves are listed again, so a save thrown away blanks none.
         val (shownPictures, selected) = when (before) {
             SavesScreen.Listing, is SavesScreen.Failed -> emptyMap<PicturePath, ImageBitmap>() to null
             is SavesScreen.Listed -> before.pictures to before.selected
@@ -120,8 +120,10 @@ class SavesHolder(
                 is SaveEntry.Damaged -> null
             }
         }.distinct()
-        val read = withContext(worker) { wanted.mapNotNull { path -> pictures.bitmap(path)?.let { path to it } }.toMap() }
-        listed { it.copy(pictures = read) }
+        val unread = wanted.filter { it !in shownPictures }
+        val read = withContext(worker) { unread.mapNotNull { path -> pictures.bitmap(path)?.let { path to it } }.toMap() }
+        // What another listing read meanwhile stays, and only the paintings of the saves listed are kept.
+        listed { screen -> screen.copy(pictures = (screen.pictures + read).filterKeys { it in wanted }) }
     }
 
     private fun entryOf(save: ListedSave, now: Instant): SaveEntry = when (save) {

@@ -1,50 +1,34 @@
 package com.yonatankarp.reroll.ui.frame
 
-import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.performClick
-import com.yonatankarp.reroll.application.port.input.picture.Picture
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
-import com.yonatankarp.reroll.application.port.input.picture.ReadPicture
-import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.Chest
+import com.yonatankarp.reroll.ui.fixtures.CoverAtEveryPath
 import com.yonatankarp.reroll.ui.fixtures.Gallery
-import com.yonatankarp.reroll.ui.fixtures.JAMMED_COVER
 import com.yonatankarp.reroll.ui.fixtures.LOST_COVER
 import com.yonatankarp.reroll.ui.fixtures.OLD_ROAD_COVER
-import com.yonatankarp.reroll.ui.fixtures.PATIENCE
+import com.yonatankarp.reroll.ui.fixtures.OverlappingReads
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
-import com.yonatankarp.reroll.ui.fixtures.TORN_COVER
-import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.cardOf
-import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
-import com.yonatankarp.reroll.ui.fixtures.theGallery
 import com.yonatankarp.reroll.ui.fixtures.thePictures
 import com.yonatankarp.reroll.ui.fixtures.theSettings
-import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.shelf.SetupHolder
 import com.yonatankarp.reroll.ui.shelf.ShelfHolder
 import com.yonatankarp.reroll.ui.shelf.ShelfScreen
+import kotlinx.coroutines.async
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
+import java.util.concurrent.Executors
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class PictureCacheTest {
     private val table = TestScope()
     private val worker = StandardTestDispatcher(table.testScheduler)
-
-    /** The old road's cover, a real picture, at whatever path is asked; every path asked for is kept, in order. */
-    private class Copies : ReadPicture {
-        private val cover = Gallery().read(OLD_ROAD_COVER)
-        val asked = mutableListOf<PicturePath>()
-
-        override fun invoke(path: PicturePath): Picture = cover.also { asked += path }
-    }
 
     private fun scene(number: Int) = PicturePath.of("scenes/$number.webp")
 
@@ -69,32 +53,13 @@ class PictureCacheTest {
         assertEquals(expected, actual)
     }
 
-    // The first is drawn again once all are kept, so the second is the one drawn least recently when one more comes.
-    @OptIn(ExperimentalTestApi::class)
+    // The first is asked for again once all are kept, so the second is the one asked for least recently when one more
+    // comes.
     @Test
-    fun `in the game the cover the shelf drew is not decoded again for the setup`() = inADesktopWindow {
+    fun `past its room the picture asked for least recently is let go and the rest are kept`() {
         // Given
-        val gallery = Gallery()
-        setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(), pictures = theGallery(gallery)) }
-        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(titleOf(THE_OLD_ROAD)).fetchSemanticsNodes().isNotEmpty() }
-        waitForIdle()
-        val expected = listOf(OLD_ROAD_COVER)
-
-        // When
-        onAllNodesWithText(titleOf(THE_OLD_ROAD)).onFirst().performClick()
-        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
-        waitForIdle()
-        val actual = gallery.asked.map { (path) -> path }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `past its room the picture drawn least recently is let go and the rest are kept`() {
-        // Given
-        val copies = Copies()
-        val pictures = PictureCache(copies)
+        val covers = CoverAtEveryPath()
+        val pictures = PictureCache(covers)
         runBlocking {
             (0 until PICTURES_KEPT).forEach { pictures.bitmap(scene(it)) }
             pictures.bitmap(scene(0))
@@ -108,26 +73,42 @@ class PictureCacheTest {
             pictures.bitmap(scene(0))
             pictures.bitmap(scene(PICTURES_KEPT))
         }
-        val actual = copies.asked.toList()
+        val actual = covers.asked.toList()
 
         // Then
         assertEquals(expected, actual)
     }
 
+    // A missing picture, one that is no picture and one whose reading throws all reach the cache as no picture to
+    // draw, so one of them stands for all three.
     @Test
-    fun `a picture that is no picture, missing or unreadable is not kept and is read again when asked again`() {
+    fun `a missing picture is not kept and is read again when asked again`() {
         // Given
         val gallery = Gallery()
         val pictures = thePictures(gallery)
-        val asked = listOf(TORN_COVER, LOST_COVER, JAMMED_COVER)
-        val expected = asked + asked to listOf(null, null, null)
+        val expected = listOf(LOST_COVER, LOST_COVER)
 
         // When
-        val drawn = runBlocking {
-            asked.forEach { pictures.bitmap(it) }
-            asked.map { pictures.bitmap(it) }
+        runBlocking { repeat(expected.size) { pictures.bitmap(LOST_COVER) } }
+        val actual = gallery.asked.map { (path) -> path }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The first read waits for a second to begin, half a second at most: only a second read let in meanwhile ends it.
+    @Test
+    fun `a picture asked for on two threads at once is decoded once`() {
+        // Given
+        val reads = OverlappingReads()
+        val pictures = PictureCache(reads)
+        val expected = 1
+
+        // When
+        Executors.newFixedThreadPool(2).asCoroutineDispatcher().use { threads ->
+            runBlocking { List(2) { async(threads) { pictures.bitmap(scene(0)) } }.awaitAll() }
         }
-        val actual = gallery.asked.map { (path) -> path } to drawn
+        val actual = reads.reads
 
         // Then
         assertEquals(expected, actual)

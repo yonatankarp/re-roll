@@ -11,13 +11,14 @@ import com.yonatankarp.reroll.ui.fixtures.aWalkAtTamsStall
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheCamp
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheLevel
 import com.yonatankarp.reroll.ui.fixtures.cardOf
+import com.yonatankarp.reroll.ui.fixtures.playHolder
 import com.yonatankarp.reroll.ui.fixtures.theRuns
 import com.yonatankarp.reroll.ui.moment.ShopTab
-import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 // The game screen's holder at Tam's stall and at a level's choice: what is given as the answer, which tab of the
 // stall is shown, and a pick chosen from its details.
@@ -26,7 +27,7 @@ class PlayMomentsHolderTest {
     private val worker = StandardTestDispatcher(table.testScheduler)
 
     private fun aRunStandingAt(start: Session, answers: AnswersInTurn = AnswersInTurn()) =
-        PlayHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(StartsAt(start), answers), table, worker).also { table.advanceUntilIdle() }
+        playHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(StartsAt(start), answers), table, worker).also { table.advanceUntilIdle() }
 
     // A ware or a pick pressed is the page's choice that gives its option; one the page does not give is pressed as a
     // choice of its own, as a press meant for another page would be.

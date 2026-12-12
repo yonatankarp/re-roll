@@ -10,7 +10,7 @@ import kotlinx.coroutines.sync.withLock
 internal const val PICTURES_KEPT = 32
 
 /**
- * The pictures read through [read], each decoded once and kept, the most recently drawn [PICTURES_KEPT] of them, so
+ * The pictures read through [read], each decoded once and kept, the [PICTURES_KEPT] most recently asked for, so
  * the screens that show the same cover or painting share it. A picture that is missing or cannot be drawn is not
  * kept, so one that appears later is still found. Safe to ask from any thread.
  */
@@ -18,7 +18,7 @@ class PictureCache(private val read: ReadPicture) {
     private val lock = Mutex()
     private val kept = LinkedHashMap<PicturePath, ImageBitmap>()
 
-    /** The picture at [path], ready to draw, or null as [bitmap] has it. */
+    /** The picture at [path], ready to draw, or null as [ReadPicture.bitmap] has it. */
     suspend fun bitmap(path: PicturePath): ImageBitmap? = lock.withLock {
         kept.remove(path)?.also { kept[path] = it }
             ?: read.bitmap(path)?.also { decoded ->
