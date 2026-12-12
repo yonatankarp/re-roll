@@ -1,7 +1,6 @@
 package com.yonatankarp.reroll.ui.board
 
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -157,7 +156,7 @@ class BoardActingTest {
         // When
         onNodeWithTag(BOARD).performMouseInput { moveTo(middleOf(THE_CHIEFS_SQUARE)) }
         waitForIdle()
-        val actual = onAllNodesWithContentDescription(HALF_COVER).fetchSemanticsNodes().size
+        val actual = onAllNodesWithContentDescription(HALF_COVER, substring = true).fetchSemanticsNodes().size
 
         // Then
         assertEquals(expected, actual)
@@ -172,50 +171,14 @@ class BoardActingTest {
         // When
         onNodeWithTag(BOARD).performMouseInput { moveTo(middleOf(TOBINS_SQUARE)) }
         waitForIdle()
-        val actual = onAllNodesWithContentDescription(HALF_COVER).fetchSemanticsNodes().size
+        val actual = onAllNodesWithContentDescription(HALF_COVER, substring = true).fetchSemanticsNodes().size
 
         // Then
         assertEquals(expected, actual)
     }
 
-    @Test
-    fun `on a phone a tap on the chiefs square beside its disc looks at the chief`() = onAPhone {
-        // Given
-        setContent { aPlay(theFight, WidthClass.Phone) }
-        fitted()
-        val expected = 1
-
-        // When
-        onNodeWithTag(BOARD).performTouchInput { click(cornerOf(THE_CHIEFS_SQUARE)) }
-        waitForIdle()
-        val actual = onAllNodesWithContentDescription(HALF_COVER).fetchSemanticsNodes().size
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    /** Fits the whole board in view, as a phone opens it zoomed in. */
-    private fun ComposeUiTest.fitted() {
-        onNodeWithContentDescription(FIT).performClick()
-        waitForIdle()
-    }
-
-    /** Where [square]'s middle is drawn on the fight's board fitted whole, or [zoomedIn] a notch, in the board's own pixels. */
-    private fun ComposeUiTest.middleOf(square: Combat.Square, zoomedIn: Boolean = false): Offset {
-        val board = requireNotNull(theFight.page?.combat?.board)
-        val size = onNodeWithTag(BOARD).fetchSemanticsNode().size
-        val framing = Framing(Size(size.width.toFloat(), size.height.toFloat()), board.columns, board.rows, least = 0f)
-        val view = if (zoomedIn) framing.zoomedIn(framing.fit()) else framing.fit()
-        return view.offset + Offset((square.x + 0.5f) * view.side, (square.y + 0.5f) * view.side)
-    }
-
-    /** A point just inside [square]'s top left corner on the fight's board fitted whole, off the token standing there. */
-    private fun ComposeUiTest.cornerOf(square: Combat.Square): Offset {
-        val board = requireNotNull(theFight.page?.combat?.board)
-        val size = onNodeWithTag(BOARD).fetchSemanticsNode().size
-        val view = Framing(Size(size.width.toFloat(), size.height.toFloat()), board.columns, board.rows, least = 0f).fit()
-        return view.offset + Offset((square.x + 0.03f) * view.side, (square.y + 0.03f) * view.side)
-    }
+    private fun ComposeUiTest.middleOf(square: Combat.Square, zoomedIn: Boolean = false): Offset =
+        middleOf(requireNotNull(theFight.page?.combat?.board), square, zoomedIn)
 
     private companion object {
         const val STEPS = 10

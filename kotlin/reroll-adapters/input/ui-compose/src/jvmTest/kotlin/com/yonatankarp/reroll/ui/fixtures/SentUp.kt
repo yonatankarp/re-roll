@@ -35,8 +35,11 @@ class SentUp(
     private val onMore: () -> Unit = {},
     private val onUndo: () -> Unit = {},
     private val onWalk: (Combat.Board.Spot) -> Unit = {},
+    private val onPickFighter: (ActorId?) -> Unit = {},
 ) : PlayIntents {
     override fun walk(spot: Combat.Board.Spot) = onWalk(spot)
+
+    override fun pickFighter(fighter: ActorId?) = onPickFighter(fighter)
 
     override fun choose(choice: ChoiceGroup.Choice) = onChoose(choice)
 
