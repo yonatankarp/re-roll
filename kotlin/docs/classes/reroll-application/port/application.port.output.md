@@ -138,10 +138,12 @@ classDiagram
         +clue(text: String) String?
         +combat(state: S) Combat?
         +creation(pending: Pending#lt;F, R#gt;, state: S) Creation?
+        +icon(occurrence: Occurrence#lt;V#gt;, before: S) Icon?
         +line(occurrence: Occurrence#lt;V#gt;, before: S)* String?
         +party(state: S)* List#lt;Sheet#gt;
         +playerDied(state: S)* Boolean
         +roll(event: V, before: S) Roll?
+        +round(state: S) Int?
         +shop(pending: Pending#lt;F, R#gt;, state: S) Shop?
         +tally(said: List#lt;Telling.Said#lt;S, V#gt;#gt;) List#lt;String#gt;
     }

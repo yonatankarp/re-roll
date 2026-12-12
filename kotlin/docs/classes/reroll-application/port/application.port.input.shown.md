@@ -210,6 +210,14 @@ classDiagram
         +plus: Option.Id?
         +value: String
     }
+    class `Icon` {
+        <<enum>>
+        Hit
+        Miss
+        Spell
+        Success
+        Failure
+    }
     class `Lead` {
         <<data>>
         +clues: List#lt;Lead.Clue#gt;
@@ -222,7 +230,9 @@ classDiagram
     }
     class `Line` {
         <<data>>
+        +icon: Icon?
         +kind: Line.Kind
+        +round: Int?
         +text: String
     }
     class `Line.Kind` {
@@ -233,14 +243,24 @@ classDiagram
     class `Roll` {
         <<data>>
         +actor: String
+        +foe: Boolean
+        +kept: Roll.Kept?
         +label: String
         +math: String
         +outcome: Roll.Outcome
+        +round: Int?
+    }
+    class `Roll.Kept` {
+        <<data>>
+        +face: Int
+        +sides: Int
     }
     class `Roll.Outcome` {
         <<enum>>
         Success
         Failure
+        Hit
+        Miss
         None
     }
     class `Sheet` {
@@ -334,6 +354,8 @@ classDiagram
     `Creation` --> `Sheet.Row` : summary
     `Lead` *-- `Lead.Clue` : clues
     `Line` *-- `Line.Kind` : kind
+    `Line` --> `Icon` : icon
+    `Roll` *-- `Roll.Kept` : kept
     `Roll` *-- `Roll.Outcome` : outcome
     `Sheet.Row` --> `Sheet.Answer` : answer
     `Sheet.Section` *-- `Sheet.Section.Layout` : layout

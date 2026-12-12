@@ -124,14 +124,14 @@ class RecordedViewTest {
     }
 
     @Test
-    fun `the rolls read each roll at the input it came in with whether it succeeded`() {
+    fun `the rolls read each roll at the input it came in with whether it succeeded or hit`() {
         // Given
         val firstVolley = 5
         val expected = listOf(
-            Roll("Bram", "Guiding Bolt → Goblin Warrior", "19 + 4 = 23 vs AC 17", Roll.Outcome.Success),
+            Roll("Bram", "Guiding Bolt → Goblin Warrior", "19 + 4 = 23 vs AC 17", Roll.Outcome.Hit),
             Roll("Goblin Warrior", "Damage taken", "13 radiant", Roll.Outcome.None),
-            Roll("Oren", "Heavy Crossbow → Goblin Chief", "5 + 5 = 10 vs AC 15", Roll.Outcome.Failure),
-            Roll("Goblin Chief", "Scimitar → Tobin", "12 + 4 = 16 vs AC 18", Roll.Outcome.Failure),
+            Roll("Oren", "Heavy Crossbow → Goblin Chief", "5 + 5 = 10 vs AC 15", Roll.Outcome.Miss),
+            Roll("Goblin Chief", "Scimitar → Tobin", "12 + 4 = 16 vs AC 18", Roll.Outcome.Miss),
         )
 
         // When

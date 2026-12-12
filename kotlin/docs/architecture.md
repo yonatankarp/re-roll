@@ -433,6 +433,7 @@ flowchart BT
             package_dnd_view_creation --> package_dnd_view_choice
             package_dnd_view_creation --> package_dnd_view_sheet
             package_dnd_view_creation --> package_dnd_view_words
+            package_dnd_view_line --> package_dnd_view_roll
             package_dnd_view_line --> package_dnd_view_words
             package_dnd_view_roll --> package_dnd_view_words
             package_dnd_view_sheet --> package_dnd_view_choice
@@ -1488,7 +1489,8 @@ dnd.view.creation -> application.port.input.shown, dnd.ability, dnd.character, d
                      dnd.progression, dnd.spellcasting, dnd.state, dnd.system, dnd.view.choice, dnd.view.sheet,
                      dnd.view.words, kernel.actor, kernel.content, kernel.decision, run.turn
 dnd.view.ending -> dnd.state, kernel.actor, kernel.event, run.log
-dnd.view.line -> dnd.state, dnd.system, dnd.view.words, kernel.actor, kernel.encounter, kernel.event
+dnd.view.line -> application.port.input.shown, dnd.state, dnd.system, dnd.view.roll, dnd.view.words, kernel.actor,
+                 kernel.encounter, kernel.event
 dnd.view.roll -> application.port.input.shown, dnd.dice, dnd.state, dnd.view.words, kernel.actor
 dnd.view.sheet -> application.port.input.shown, dnd.ability, dnd.action, dnd.character, dnd.spellcasting, dnd.state,
                   dnd.system, dnd.view.choice, dnd.view.words, kernel.actor, kernel.content, kernel.decision
@@ -2581,7 +2583,9 @@ classDiagram
     }
     class `Line` {
         <<data>>
+        +icon: Icon?
         +kind: Line.Kind
+        +round: Int?
         +text: String
     }
     class `Line.Kind` {
@@ -2894,10 +2898,12 @@ classDiagram
         +clue(text: String) String?
         +combat(state: S) Combat?
         +creation(pending: Pending#lt;F, R#gt;, state: S) Creation?
+        +icon(occurrence: Occurrence#lt;V#gt;, before: S) Icon?
         +line(occurrence: Occurrence#lt;V#gt;, before: S)* String?
         +party(state: S)* List#lt;Sheet#gt;
         +playerDied(state: S)* Boolean
         +roll(event: V, before: S) Roll?
+        +round(state: S) Int?
         +shop(pending: Pending#lt;F, R#gt;, state: S) Shop?
         +tally(said: List#lt;Telling.Said#lt;S, V#gt;#gt;) List#lt;String#gt;
     }

@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
+import com.yonatankarp.reroll.application.port.input.shown.Icon
 import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.application.port.input.shown.Shop
@@ -28,6 +29,12 @@ interface SystemView<S : SystemState, F : SystemFrame, R : Resume<F>, V : System
      * [before] it happened, so whoever it took away still has a name; none when the player is told nothing of it.
      */
     fun line(occurrence: Occurrence<V>, before: S): String?
+
+    /** The picture the line for [occurrence] wears, read against its state [before] it; none for a system that draws none. */
+    fun icon(occurrence: Occurrence<V>, before: S): Icon? = null
+
+    /** The round of the fight going on at [state], counted from 1; none outside a fight or for a system with no rounds. */
+    fun round(state: S): Int? = null
 
     /** The options of [pending], of the story or of the system, gathered under headings in the order they are drawn, at [state]. */
     fun choices(pending: Pending<F, R>, state: S): List<ChoiceGroup>

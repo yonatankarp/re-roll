@@ -91,6 +91,10 @@ classDiagram
         Effects
         Narration
         More
+        Hit
+        Miss
+        Spell
+        D20
         Fleuron
         +vector: ImageVector
     }
