@@ -12167,7 +12167,6 @@ parts (log, small print, party, death), so each is held here:
   view draws it in; a save taken up by `--load` showing the screen it was kept at, a run's autosave taken up though five
   runs were played since (it fails when a run is started to load from), and one not there starting nothing, exit 1; a save kept in words with no name named by the time.
 
-<<<<<<< HEAD
 ## Plugins a save was played with (O17)
 
 Gap O17 of the Kotlin audit (2026-12-12): the old save recorded the plugins of its run, each `{ id, version, hash }`,
@@ -12211,7 +12210,7 @@ Deliberate differences:
   (a missing plugin among its findings) or a save no longer there is told without Try again, which could not help
   (`PlayScreen.Run.Refused.retries`); a save that could not be read, or an adventure that could not be opened, keeps it.
 
-=======
+
 ## 59. T34, the soak, in detail
 
 The old `npm run test:soak` ran the whole unit suite with `RE_ROLL_SOAK=1`, which only raised the seed counts of a few
@@ -12256,4 +12255,3 @@ test does: a D&D run that ended saved, loaded and compared, the haunted house pl
 It also shows that a shipped adventure that cannot be opened fails the soak and a book's is only told.
 `ReloadedAndReplayedTest` shows the round trip passing a run taken up as itself and refusing one taken up as another,
 as the same text showing another run, or not found.
->>>>>>> origin/main
