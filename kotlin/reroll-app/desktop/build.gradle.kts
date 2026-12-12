@@ -67,6 +67,10 @@ val packs = tasks.register<Sync>("packs") {
 // Maven libraries; Concentus is in THIRD_PARTY_NOTICES.md.
 //   ./gradlew :reroll-app:desktop:notices        rewrite it
 //   ./gradlew :reroll-app:desktop:checkNotices   fail if it would change (part of check, so CI runs it)
+// The skiko version the native list below and the licence texts About shows were reviewed for.
+val reviewedSkiko: File =
+    rootDir.resolve("reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/licences/skiko-version.txt")
+val aboutLicences: String = reviewedSkiko.parentFile.relativeTo(rootDir).path
 val runtimeJars = configurations.named("jvmRuntimeClasspath").flatMap { runtime ->
     // Of Maven modules only, so the game's own modules need not be built first.
     runtime.incoming.artifactView { componentFilter { it is ModuleComponentIdentifier } }.artifacts.resolvedArtifacts
@@ -98,10 +102,14 @@ val libraries = runtimeJars.map { jars ->
     // The native code inside skiko's runtime jar, which no POM describes: Skia and the libraries it builds in, as
     // pinned by the DEPS of the Skia commit skiko's build names (its gradle.properties' dependencies.skia), each seen
     // in the jar's binaries (their version and copyright strings, or their symbols where a binary keeps them).
-    // Reviewed for one skiko version, so a new one fails here until someone reviews what it bundles and updates both.
+    // Reviewed for one skiko version, the one the licence texts About shows were taken for, so a new one fails here
+    // until someone reviews what it bundles and updates this list, those texts and their version.
     val skiko = ids.single { it.group == "org.jetbrains.skiko" && it.module == "skiko-awt-runtime-all" }.version
-    if (skiko != "0.156.1") {
-        throw GradleException("notices: skiko is $skiko; review the native libraries it bundles and update the list")
+    if (skiko != reviewedSkiko.readText().trim()) {
+        throw GradleException(
+            "notices: skiko is $skiko; review the native libraries it bundles, update the list here and the licence " +
+                "texts About shows in $aboutLicences, then write $skiko to ${reviewedSkiko.name}",
+        )
     }
     val googlesource = "googlesource.com"
     val natives = listOf(

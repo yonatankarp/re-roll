@@ -77,7 +77,14 @@ fun BookButton(
         glyph?.let { Icon(it.vector, null, Modifier.padding(end = Sizes.near).size(Sizes.icon)) }
         // A text button's words are a quiet line, not a button's capitals.
         val words = if (look == ButtonLook.Text) MaterialTheme.typography.bodyMedium.copy(color = Color.Unspecified) else MaterialTheme.typography.labelLarge
-        Text(label, style = words, textAlign = TextAlign.Center)
+        // A text button's short words keep to its start, as a column of them lines up; another's sit in its middle.
+        val start = look == ButtonLook.Text && glyph == null
+        Text(
+            label,
+            if (start) Modifier.widthIn(min = look.least - look.inset * 2) else Modifier,
+            style = words,
+            textAlign = if (start) TextAlign.Start else TextAlign.Center,
+        )
         keycap?.let { Keycap(name = it, modifier = Modifier.padding(start = Sizes.apart)) }
     }
 }

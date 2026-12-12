@@ -32,6 +32,15 @@ const val SOLBERA = "Solbera"
 /** The words that open the disclaimer of the BSD licence the Opus decoder's code is under, which About carries. */
 const val BSD_DISCLAIMER = "THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS"
 
+/** The native library About names first, whose name opens its licence. */
+const val SKIA = "Skia"
+
+/** The first line of Skia's licence, which its name opens in About. */
+const val SKIAS_COPYRIGHT = "Copyright (c) 2011 Google Inc. All rights reserved."
+
+/** The last licence About names, the Apache License 2.0's, that of the Java libraries. */
+const val APACHE_LICENCE = "Apache License 2.0"
+
 /** The game's name, on the bar. */
 const val RE_ROLL = "Re-roll"
 
