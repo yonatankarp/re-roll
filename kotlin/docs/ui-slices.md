@@ -2768,6 +2768,8 @@ either.
     - the actions beside the map, numbered, with the number keys picking them as they pick a story's choices (decision
       13 says "the same number keys as story choices", which answers U2b's question);
     - the keyboard cursor (decision 8: arrows over the squares, Enter, Tab through the tokens);
+    - the board's zoom keys, as the owner decided (below): `[` zooms out, `]` zooms in and `F` fits the map while the
+      board is on screen, whether or not it has the keyboard, with a `KeyHint` beside the zoom buttons and a test;
     - touch as decision 13 sets it out: a tap previews, and a second tap or Confirm acts;
     - the phone's sheet of actions pulled up below the map;
     - the mocks' layout (`a-fight`, `a-fight-target`, `a-fight-phone`): the map wide, with the actions in a panel
@@ -2775,7 +2777,7 @@ either.
 
     It adds the squares and foes that answer which option (4.1's "which squares answer which option") to
     `Combat`. It also draws what the old board showed while the player picks a target: the player's reach and a
-    foe's cover against them (the shield). Its owner question is the board's keys, below.
+    foe's cover against them (the shield). The board's keys are decided, below.
   - **U9c. The die.** Our own Compose d20 (decision 9), drawn in 3D on a canvas in shared code, rolled for the
     player's rolls and still where the system asks for less motion.
   - **U9d. Cues and first sight.** `Session.cues` and `SystemView.cue`: a walk, a roll, a hit, played in order and
@@ -2783,7 +2785,11 @@ either.
     board showed of how the fight stands, which U9a left out: health rings, the condition badges, the legend, lasting
     areas other than light (clouds, auras, wall spells, a dim light's faint glow), and the light everywhere else (a dim
     or dark map shaded all over).
-- **Owner's question for U9b, the board's keys.** The old board zoomed with `+`, `=`, `-` and `0` while it had the
+- **The board's keys: B, decided by the owner, 2026-12-12.** `[` zooms out, `]` zooms in and `F` fits the map. The
+  old `0`, `−` and `=` keep picking the tenth to twelfth choice, and Ctrl or ⌘ with them keeps setting the text size.
+  Built with U9b's keyboard cursor: U9a's zoom is the board composable's own state, and keys read whether or not the
+  board has the keyboard go through the game screen's key handling, which U9b reworks for the cursor. The question as
+  it was put: The old board zoomed with `+`, `=`, `-` and `0` while it had the
   keyboard. Since decision 18, `0`, `−` and `=` pick the tenth to twelfth choice everywhere a seal shows. Ctrl or ⌘
   with `=`, `-` and `0` set the text size. So the old zoom keys clash with both. U9a zooms only by its buttons
   (reachable by Tab), a pinch and a drag. The options:
