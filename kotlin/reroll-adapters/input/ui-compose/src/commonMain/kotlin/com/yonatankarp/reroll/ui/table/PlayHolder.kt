@@ -403,7 +403,7 @@ class PlayHolder(
         /** Nothing: a press is taken. */
         data object Idle : Work
 
-        /** Something but an answer: a start, an undo, a save, a start again. */
+        /** Something but an answer: a start, Try again, an undo, a save, a start again, or a job that waited for an answer. */
         data object Other : Work
 
         /** An answer, with nothing waiting for it. */
