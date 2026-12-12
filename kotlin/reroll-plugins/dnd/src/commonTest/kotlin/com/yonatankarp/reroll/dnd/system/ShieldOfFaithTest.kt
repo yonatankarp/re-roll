@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.character.clericPregen
 import com.yonatankarp.reroll.dnd.dice.ScriptedDice
@@ -23,12 +24,14 @@ import kotlin.test.assertEquals
 // Shield of Faith, for a cleric that learned it: offered with the Bonus Action and a level 1 slot left, the turn's slot
 // not yet spent, at each of the cleric's side within 60 feet; cast, it spends the Bonus Action, the slot and the turn's
 // slot, gives the cleric's hiding away, begins Concentration on it (ending any other), and raises the creature's Armor
-// Class by 2 while the cleric keeps it, ten minutes at most. The level 1 cleric pregen knowing it after its other
-// levelled spells on 5,5 at its 10 Hit Points, a fighter ally on 6,5, others where the test says, and a goblin on 5,3.
+// Class by 2 while the cleric keeps it, ten minutes at most. The same spell's bonus counts once however many cast it,
+// while a bonus from another source adds to it. The level 1 cleric pregen knowing it after its other levelled spells
+// on 5,5 at its 10 Hit Points, a fighter ally on 6,5, others where the test says, and a goblin on 5,3.
 
 private val PLAYER = ActorId.PLAYER
 private val FAR = ActorId("far")
 private val FARTHER = ActorId("farther")
+private val SECOND_CLERIC = ActorId("cleric-2")
 
 private const val SOF_KEY = "spell:srd52:spell/shield-of-faith"
 
@@ -53,6 +56,32 @@ private fun theClericBeside(vararg others: Pair<Actor, Square>, cleric: Actor = 
 private val WARD = ActiveEffect(
     SOURCE, PLAYER, ActiveEffect.What.Changes(Modifier.ArmorClassBonus(2)), ActiveEffect.Lasts.WhileConcentrating,
     ActiveEffect.RunsOut(PLAYER, 101),
+)
+
+/** The same ward from a second cleric. */
+private val SECOND_WARD = WARD.copy(caster = SECOND_CLERIC)
+
+/** The ally's own Shield, cast with its Reaction: Armor Class 5 higher until its next turn starts. */
+private val ITS_SHIELD = ActiveEffect(
+    ActiveEffect.Source.of("spell:srd52:spell/shield"), ALLY, ActiveEffect.What.Changes(Modifier.ArmorClassBonus(5)),
+    ActiveEffect.Lasts.UntilCastersNextTurn,
+)
+
+/**
+ * A spell's two changes on the ally, as Haste leaves: Advantage on Dexterity saves, then Armor Class 2 higher, held as
+ * long as the cleric's ward.
+ */
+private val HASTENED = listOf(Modifier.AdvantageOnSavesWith(Ability.Dexterity), Modifier.ArmorClassBonus(2)).map {
+    ActiveEffect(
+        ActiveEffect.Source.of("spell:srd52:spell/haste"), PLAYER, ActiveEffect.What.Changes(it), ActiveEffect.Lasts.WhileConcentrating,
+        ActiveEffect.RunsOut(PLAYER, 101),
+    )
+}
+
+/** The cleric and a second cleric beside it, the ally with [wards] on it, and a goblin beside the ally. */
+private fun theWardedAlly(vararg wards: ActiveEffect) = anArena(
+    theFaithfulCleric() to Square(5, 5), anAlly().copy(effects = wards.toList()) to Square(6, 5),
+    anAlly(SECOND_CLERIC) to Square(7, 5), aGoblin() to Square(6, 4),
 )
 
 private fun faithOffered(fight: DndState) =
@@ -160,6 +189,71 @@ class ShieldOfFaithTest {
 
         // When
         val actual = ARENA_RULES.applyEvent(fight, DndEvent.ConcentrationEnded(PLAYER)).actors.getValue(ALLY).effects
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `warded by two clerics the ally's armor class is still 13, so a goblin's 13 hits`() {
+        // Given
+        val fight = theWardedAlly(WARD, SECOND_WARD)
+        val expected = listOf(reported(GOBLIN, SCIMITAR, 9, 13, ALLY, 13, A_HIT))
+
+        // When
+        val actual = attacked(fight, GOBLIN, SCIMITAR, ALLY, 9).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `warded by its own shield of faith and shield the ally's armor class is 18, so a goblin's 17 misses`() {
+        // Given
+        val fight = theWardedAlly(WARD.copy(caster = ALLY), ITS_SHIELD)
+        val expected = listOf(reported(GOBLIN, SCIMITAR, 13, 17, ALLY, 18, A_MISS))
+
+        // When
+        val actual = attacked(fight, GOBLIN, SCIMITAR, ALLY, 13).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a spell raising the ally's armor class beside another change still raises it to 13, so a goblin's 12 misses`() {
+        // Given
+        val fight = theWardedAlly(*HASTENED.toTypedArray())
+        val expected = listOf(reported(GOBLIN, SCIMITAR, 8, 12, ALLY, 13, A_MISS))
+
+        // When
+        val actual = attacked(fight, GOBLIN, SCIMITAR, ALLY, 8).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `warded by the cleric and a spell raising its armor class as much, the ally's armor class is 15, so a goblin's 14 misses`() {
+        // Given
+        val fight = theWardedAlly(WARD, *HASTENED.toTypedArray())
+        val expected = listOf(reported(GOBLIN, SCIMITAR, 10, 14, ALLY, 15, A_MISS))
+
+        // When
+        val actual = attacked(fight, GOBLIN, SCIMITAR, ALLY, 10).events
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `warded by two clerics, the second's ward keeps the ally's armor class at 13 once the first's concentration ends`() {
+        // Given
+        val fight = ARENA_RULES.applyEvent(theWardedAlly(WARD, SECOND_WARD), DndEvent.ConcentrationEnded(PLAYER))
+        val expected = listOf(reported(GOBLIN, SCIMITAR, 8, 12, ALLY, 13, A_MISS))
+
+        // When
+        val actual = attacked(fight, GOBLIN, SCIMITAR, ALLY, 8).events
 
         // Then
         assertEquals(expected, actual)

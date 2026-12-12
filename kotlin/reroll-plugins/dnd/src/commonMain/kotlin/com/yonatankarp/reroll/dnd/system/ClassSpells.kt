@@ -14,10 +14,12 @@ internal fun Actor.favoured(spell: Spell.Id): Boolean =
 
 /**
  * [this] creature's spell save DC for [spell]: its own, and what its effects add for the spells of the class [spell] is
- * of; for no spell, as a feature's save, its own.
+ * of, once for each source however many such effects that source leaves; for no spell, as a feature's save, its own.
  */
 internal fun Actor.spellSaveDc(spell: Spell.Id?, rulebook: Rulebook): Int = numbers(rulebook).spellSaveDc +
-    effects.mapNotNull { it.modifier?.raisedDc }.filter { spell != null && spell in classSpells(it.characterClass) }.sumOf { it.bonus }
+    effects.filter { effect -> effect.modifier?.raisedDc?.let { spell != null && spell in classSpells(it.characterClass) } == true }
+        .distinctBy { it.source }
+        .sumOf { it.modifier?.raisedDc?.bonus ?: 0 }
 
 private fun Actor.classSpells(characterClass: CharacterClass.Id): Set<Spell.Id> = build?.spellsAnsweredAt(characterClass).orEmpty()
 

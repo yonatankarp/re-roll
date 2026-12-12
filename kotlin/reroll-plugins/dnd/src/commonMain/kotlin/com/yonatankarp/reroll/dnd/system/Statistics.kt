@@ -56,14 +56,16 @@ fun Actor.knownActions(rulebook: Rulebook): List<KnownAction> =
 
 /**
  * Its Armor Class: its character's in its gear at hand, or its stat block's; for a character wearing no armour, the
- * better of that and each base its effects give it, as Mage Armor's. Then what its effects raise it by.
+ * better of that and each base its effects give it, as Mage Armor's. Then what its effects raise it by, once for each
+ * source however many such effects that source leaves, as two clerics' Shield of Faith raise it by 2 between them.
  */
 fun Actor.armorClass(rulebook: Rulebook): Int {
     val character = character(rulebook)
     val own = character?.armorClass ?: statBlock(rulebook).stats().armorClass
     val modifiers = effects.mapNotNull { it.modifier }
     val bases = modifiers.mapNotNull { it.armorClassBase }.mapNotNull { character?.armorClassUnarmored(it) }
-    val raised = modifiers.sumOf { it.armorClassBonus }
+    val raised = effects.filter { it.modifier?.armorClassBonus != null }.distinctBy { it.source }
+        .sumOf { it.modifier?.armorClassBonus ?: 0 }
     return (bases + own).max() + raised + itemBonus(Item.Bonus.To.ArmorClass, rulebook)
 }
 
@@ -153,15 +155,15 @@ private val Modifier.armorClassBase: Int?
         -> null
     }
 
-/** What this modifier adds to Armor Class: 0 for any other modifier. */
-private val Modifier.armorClassBonus: Int
+/** What this modifier adds to Armor Class; null for any other modifier. */
+private val Modifier.armorClassBonus: Int?
     get() = when (this) {
         is Modifier.ArmorClassBonus -> bonus
         is Modifier.Adds, is Modifier.ArmorClassBase, is Modifier.MaxHpBonus, is Modifier.DamageAtTurnEnd,
         Modifier.NoHealing, Modifier.OpenToTheNextAttack, Modifier.AdvantageOnChecks, Modifier.AdvantageOnItsNextAttack,
         Modifier.NoOpportunityAttacks, Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove, Modifier.Halted, is Modifier.Resists, is Modifier.Marked,
         is Modifier.DamageBonus, is Modifier.AdvantageOnChecksWith, is Modifier.AdvantageOnSavesWith, Modifier.NoSpells, is Modifier.AdvantageOnSpellAttacksOf, is Modifier.SpellSaveDcBonusFor,
-        -> 0
+        -> null
     }
 
 /** What this modifier adds to the Hit Point maximum; null for any other modifier. */
