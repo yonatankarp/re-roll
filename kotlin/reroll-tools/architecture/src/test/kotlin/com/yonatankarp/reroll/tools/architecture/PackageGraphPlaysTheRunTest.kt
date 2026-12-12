@@ -121,6 +121,24 @@ class PackageGraphPlaysTheRunTest {
     }
 
     @Test
+    fun `suppress renamed by an import alias or a typealias is refused`() {
+        // Given
+        val bot = mapOf(
+            "reroll-adapters/input/bot" to listOf(
+                "@file:Q(\"OPT_\" + \"IN_USAGE_ERROR\")\n\npackage $ROOT.bot\n\nimport kotlin.Suppress as Q\n\nfun play() = Unit\n",
+                aSourceFile("bot.quiet", "typealias Quiet = Suppress\n\n@Quiet(\"OPT_\" + \"IN_USAGE_ERROR\")\nfun quiet() = Unit"),
+            ),
+        )
+        val expected = listOf("$OPTS_IN$ROOT.bot -> import kotlin.Suppress as Q; $ROOT.bot.quiet -> typealias Quiet = Suppress")
+
+        // When
+        val actual = PackageGraph(bot).violations
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a suppress of an opt-in error is refused in the use cases too`() {
         // Given
         val usecase = mapOf("reroll-application/usecase" to listOf(aSourceFile("application.usecase", "@Suppress(\"OPT_IN_USAGE_ERROR\")\nfun play() = Unit")))

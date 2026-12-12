@@ -24,21 +24,39 @@ fun buildScripts(root: File): Map<String, String> = root.walkTopDown()
 
 /**
  * What under [root] the opt-in rules could not read, refused: a Java source in main code, which the compiler holds to
- * no opt-in, but the vendored `third-party/`, which depends on none of ours; and build logic in code, which
- * [buildScripts] does not read: a `buildSrc` or `build-logic` folder, or a build the settings include.
+ * no opt-in, but the vendored top-level `third-party/`, which depends on none of ours; build logic in code, which
+ * [buildScripts] does not read: a `buildSrc` or `build-logic` folder holding files, or a build the settings include;
+ * and a script applied by anything but a plain path inside [root], which the walk would not reach.
  */
 fun unreadable(root: File): List<String> {
-    val java = root.walkTopDown().onEnter { it.name !in WRITTEN && it.name != "third-party" }
+    val java = root.walkTopDown().onEnter { it.name !in WRITTEN && it != root.resolve("third-party") }
         .map { it.relativeTo(root).invariantSeparatorsPath }
         .filter { it.endsWith(".java") && mainSource.containsMatchIn(it) }.sorted().toList()
-    val logic = listOf("buildSrc", "build-logic").filter { root.resolve(it).exists() } +
+    val logic = listOf("buildSrc", "build-logic").filter { name ->
+        root.resolve(name).walkTopDown().onEnter { it.name !in WRITTEN }.any { it.isFile }
+    } +
         listOf("settings.gradle.kts", "settings.gradle").filter { root.resolve(it).isFile && "includeBuild" in uncommented(root.resolve(it).readText()) }
             .map { "$it -> includeBuild" }
     return listOfNotNull(
         java.takeIf { it.isNotEmpty() }?.let { "Main code is Kotlin, whose compiler holds it to the opt-in; Java is held to none: " + it.joinToString("; ") },
         logic.takeIf { it.isNotEmpty() }?.let { "The build has no logic in code, which the check cannot read for the opt-in: " + it.joinToString("; ") },
+        appliedFromOutside(root).takeIf { it.isNotEmpty() }?.let { "A script applies only scripts inside the build, by a plain path: " + it.joinToString("; ") },
     )
 }
+
+/** Where a script applies another: `apply(from = …)` or Groovy's `apply from: …`, up to the end of the line. */
+private val applied = Regex("""\bapply\s*\(?\s*from\s*[=:]\s*([^\n]*)""")
+
+/** A plain path in quotes, as the start of what [applied] reads. */
+private val plainPath = Regex("""^(["'])([^"'$]*)\1""")
+
+/** Each `path -> from` of a script under [root] applying one by anything but a plain path that stays inside [root]. */
+private fun appliedFromOutside(root: File): List<String> = buildScripts(root).flatMap { (path, text) ->
+    applied.findAll(uncommented(text)).map { it.groupValues[1].trim() }.filter { from ->
+        val plain = plainPath.find(from)?.groupValues?.get(2)
+        plain == null || "://" in plain || !root.resolve(path).parentFile.resolve(plain).normalize().startsWith(root.normalize())
+    }.map { "$path -> $it" }
+}.sorted()
 
 /** A main source set's folder: `src/main` or `src/<target>Main`. */
 private val mainSource = Regex("""(^|/)src/(main|\w+Main)/""")

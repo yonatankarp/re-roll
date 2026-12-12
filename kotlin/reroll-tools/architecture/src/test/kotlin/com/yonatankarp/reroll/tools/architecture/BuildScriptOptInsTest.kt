@@ -136,6 +136,32 @@ class BuildScriptOptInsTest {
     }
 
     @Test
+    fun `the architecture check refuses java in a nested third-party folder and a script applied from outside the build`() {
+        // Given
+        val root = createTempDirectory("build").toFile()
+        val bot = "reroll-adapters/input/bot"
+        root.written("$bot/build.gradle.kts", "apply(from = \"../../../../zz-optin.gradle\")\napply(from = \"https://example.com/x.gradle\")\napply(from = \"inside.gradle\")\n")
+        root.written("$bot/inside.gradle", "\n")
+        root.written("$bot/src/commonMain/kotlin/Bot.kt", aSourceFile("bot", "fun play() = Unit"))
+        root.written("$bot/src/jvmMain/java/third-party/ZzJ.java", "class ZzJ {}\n")
+        root.written("buildSrc/build/leftover.txt", "\n")
+        root.resolve("build-logic").mkdirs()
+        val edges = root.resolve("edges.txt").apply { writeText("$bot=\n") }
+        val sources = root.resolve("sources.txt").apply { writeText("$bot=$bot/src/commonMain/kotlin\n") }
+        val expected = listOf(
+            "Main code is Kotlin, whose compiler holds it to the opt-in; Java is held to none: $bot/src/jvmMain/java/third-party/ZzJ.java",
+            "A script applies only scripts inside the build, by a plain path: " +
+                "$bot/build.gradle.kts -> \"../../../../zz-optin.gradle\"); $bot/build.gradle.kts -> \"https://example.com/x.gradle\")",
+        )
+
+        // When
+        val actual = violations(root, listOf(bot), edges, sources)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the architecture check refuses a root build script that opts every module in`() {
         // Given
         val root = createTempDirectory("build").toFile()

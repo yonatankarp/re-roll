@@ -43,6 +43,9 @@ private val unicodeEscape = Regex("""\\u([0-9a-fA-F]{4})""")
 /** Where a suppress's arguments open. */
 private val suppress = Regex("""@(?:file:)?(?:kotlin\.)?Suppress\s*\(""")
 
+/** `Suppress` under another name, an import alias or a typealias, which [suppress] would not find. */
+private val suppressRenamed = Regex("""\bimport\s+kotlin\.Suppress\s+as\s+\w+|\btypealias\s+\w+\s*=\s*(?:kotlin\.)?Suppress\b""")
+
 /** What a suppress's arguments hold besides plain string literals, its `names =` and an array's brackets and commas. */
 private val plain = Regex("""names\s*=|"\w*"|[\[\],\s]""")
 
@@ -50,7 +53,8 @@ private val plain = Regex("""names\s*=|"\w*"|[\[\],\s]""")
  * What the main code of [graph] names that plays a session's run on, as `package -> name`, sorted: [PLAYS_THE_RUN]
  * where [mayPlayTheRun] does not let it, in its code; anywhere an `OPT_IN_` diagnostic, which only a suppress names, in
  * a text, its Unicode escapes read, so turning the compiler's opt-in errors off; and anywhere a suppress whose arguments
- * are not plain string literals (a concatenation, a constant, a template), which would hide the name it suppresses.
+ * are not plain string literals (a concatenation, a constant, a template), which would hide the name it suppresses, or
+ * that renames `Suppress` (an import alias, a typealias), so such a suppress would go unseen.
  */
 internal fun playsTheRunNamed(graph: PackageGraph): List<String> = graph.uncommented.flatMap { (module, texts) ->
     texts.flatMap { written ->
@@ -59,7 +63,8 @@ internal fun playsTheRunNamed(graph: PackageGraph): List<String> = graph.uncomme
         val inPackage = parse(code).first
         val opts = if (mayPlayTheRun(module, inPackage)) emptySequence() else playsTheRunNamed.findAll(code).map { it.value }
         val hidden = suppressed(text).filter { plain.replace(it, "").isNotEmpty() }.map { "Suppress($it)" }
-        (opts + optInDiagnostic.findAll(text).map { it.value } + hidden).map { "$inPackage -> $it" }
+        val renamed = suppressRenamed.findAll(code).map { it.value }
+        (opts + optInDiagnostic.findAll(text).map { it.value } + hidden + renamed).map { "$inPackage -> $it" }
     }
 }.distinct().sorted()
 
@@ -82,7 +87,8 @@ private fun suppressed(text: String): Sequence<String> = suppress.findAll(text).
  * the use cases opt in.
  */
 // shortcut: a name split across a concatenation ("Plays" + "TheRun") is not seen; parse the scripts if one ever is. Nor
-// is a call by reflection, which no compile-time rule stops: the rules stop honest mistakes, review a deliberate bypass.
+// is a call by reflection, a binary plugin from a repository (buildscript classpath) or an init script outside the
+// repository: no text check can stop these. The rules stop honest mistakes; review catches a deliberate bypass.
 fun buildScriptOptIns(scripts: Map<String, String>): List<String> = scripts
     .flatMap { (path, text) ->
         val uncommented = uncommented(text)
