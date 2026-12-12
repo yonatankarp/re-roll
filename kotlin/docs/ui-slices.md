@@ -3992,6 +3992,9 @@ blocked on rules work the other Mac owns, or left out by a decision, as the ledg
   `look`). The combat section starts with Hit Points, then Armor Class. **Deliberate difference** (the owner's answer
   to R4's question, as `a-sheet` draws it): the old sheet put Armor Class first; the recorded views in
   `testing/dnd-views` are changed to match.
+- **The shields moved up** (the owner, 2026-12-12: "Yes, move them up"). The abilities stand right under the combat
+  section, as `a-sheet` draws them, no longer after the equipment; a desktop's columns now pair equipment with saving
+  throws and skills with senses.
 - **Each thing carried pictured.** An equipment row is pictured as a weapon, as armour (a shield too), as a potion (an
   item that heals) or as other gear, the picture before its label. The mock's separate ranged picture is not drawn:
   a bow is a weapon.
