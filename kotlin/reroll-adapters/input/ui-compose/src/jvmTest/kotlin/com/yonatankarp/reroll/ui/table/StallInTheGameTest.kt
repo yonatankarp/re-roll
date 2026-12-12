@@ -3,7 +3,9 @@ package com.yonatankarp.reroll.ui.table
 import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.isRoot
@@ -111,7 +113,42 @@ class StallInTheGameTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `on a phone the party's place at a stall opens the party's sheets over it`() = onAPhone {
+        // Given
+        atTamsStall()
+        val expected = 1
+
+        // When
+        onNodeWithContentDescription(PARTY).performClick()
+        settled()
+        val actual = onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, PARTY)).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone the party's sheets put away at a stall show the stall again and leave nothing`() = onAPhone {
+        // Given
+        atTamsStall()
+        onNodeWithContentDescription(PARTY).performClick()
+        settled()
+        val expected = 1 to emptyList<Option.Id>()
+
+        // When
+        onNodeWithContentDescription(CLOSE).performClick()
+        settled()
+        val actual = onAllNodesWithText(DONE_TRADING).fetchSemanticsNodes().size to given
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     private companion object {
+        /** The stall's way out. */
+        const val DONE_TRADING = "Done trading"
+
         /** A height on a phone's window above the stall's sheet, over the page and the bar. */
         const val ABOVE_THE_SHEET = 120f
     }
