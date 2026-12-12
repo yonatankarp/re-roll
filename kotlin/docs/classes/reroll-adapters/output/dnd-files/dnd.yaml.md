@@ -216,10 +216,13 @@ classDiagram
         +activation: Array#lt;String#gt;
         +advantage: Array#lt;String#gt;
         +advantageWhenTrue: Array#lt;String#gt;
+        +bonusModifier: Array#lt;String#gt;
+        +bonusModifierWhenTrue: Array#lt;String#gt;
         +creatures: Array#lt;String#gt;
         +creaturesWhenTrue: Array#lt;String#gt;
         +damage: Array#lt;String#gt;
         +extraDamage: Array#lt;String#gt;
+        +extraDamageRolled: Array#lt;String#gt;
         +modifierEffect: Array#lt;String#gt;
         +passiveModifier: Array#lt;String#gt;
         +passiveModifierWhenTrue: Array#lt;String#gt;
@@ -247,7 +250,8 @@ classDiagram
         <<data object>>
     }
     class `Lasts.Minutes` {
-        <<data object>>
+        <<data>>
+        +minutes: Double
     }
     class `Lasts.Until` {
         <<data>>

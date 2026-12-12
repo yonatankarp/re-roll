@@ -5150,10 +5150,9 @@ damage, a targeting of creatures, the `advantage` and `actionLimit` modifiers, a
 `modifier` and extra damage, each reader leaving out (`without`) those it reads itself, as a cast reads
 `projectiles` for its darts; a `bonusTactics` passive is read once (`tactics`) for characters and monsters. What each
 reader accepts, tells and refuses is as before, but for one order: a feature's choice of no kind the content knows
-lists the kinds with `feat` third rather than last, as a class's does. Left as they are, for the owner: a `bonus`
-modifier's keys, since a spell's (`armor`, `concentration`) and a passive's differ from an activation's, which refuses
-both; and an activation's `modifier` effect, whose duration is read its own way (`MINUTES`, `DURATION`) rather than
-as `modifierEffect` reads one (`LASTS`), so only its keys are shared.
+lists the kinds with `feat` third rather than last, as a class's does. The two left here for the owner (a `bonus`
+modifier's keys, and an activation's `modifier` effect reading its duration its own way) were settled by #261 item 1,
+one content format, below N3.
 
 **D29c. DndRecords: D&D saved as records.** Size M.
 Scope: `DndRecords`, D&D's `SystemRecords` (engine slice 32), in `adapters/output/dnd-files` beside `DndFiles`
@@ -6546,6 +6545,53 @@ the new types or reads a member. No save format changes: `Spell.Targets` and the
   attack, which is always more (50.0 is killed). Darts growing by one a level survived until the row for darts adding
   none, the invocation mutants until the two prerequisite rows, and the small print's darts summary emptied until
   `SpellRowsTest` (the recorded views in `reroll-app/headless` kill it too).
+
+**#261 item 1: one D&D content format (as built, 2026-12-12).** The owner chose the format the content already
+writes (Option A): no YAML, TypeScript or books file changes, and the readers converge on it. The schema, as the
+readers now hold it:
+- *Duration*, one grammar (`LastsFile.kt`, `LASTS`): `instantaneous`, `{ concentration: true, minutes }`,
+  `{ until: <moment> }` (`yourNextTurnStart`, `yourNextTurnEnd`, `itsNextTurnStart`, `itsNextTurnEnd`, `turnEnd`, `rest`,
+  `longRest`), `{ minutes }` or `{ text }`. `Lasts.Minutes` now carries its minutes, and whole minutes of a fight are
+  `wholeMinutes` in the same file. A spell, what it leaves, a command and an activation's `modifier` effect all read
+  it; the effect's own `DURATION` and `MINUTES` are gone. The effect plays whole minutes (at least 1) and `turnEnd` as
+  before, and tells any other piece where it is written (`tellDuration`): `duration.concentration`, `duration.until`
+  (by its moment), `duration.minutes`, `duration.text`, or `duration` for an instant one.
+- *An added amount* is a formula (`{ base, add, min }`, `FORMULA`) everywhere; an amount that rolls no dice is
+  `{ bonus: <formula> }`, read once (`FLAT_AMOUNT`, `AmountFile.kt`) by a lasting `bonus` or `damageBonus` change and a
+  passive check bonus (the passive's own `CHECK_BONUS` is gone). The whole number of a flat amount, or one term alone,
+  stays `AmountShapes`.
+- *A `bonus` modifier* (`to`, `amount`) has its other keys and options in `KnownKeys.bonusModifier` (`skill`, `tool`,
+  `ability`, `modes`, `armor`) and `bonusModifierWhenTrue` (`once`, `subtract`, `melee`, `ranged`, `weapon`,
+  `concentration`), read by a spell's gift, an activation's lasting change and a passive, each leaving out what it
+  reads itself (a passive its `skill` and `armor`). What each plays of `to` stays its own.
+- *An item's +N* is a whole number of at least 1 (`PLUS_N`, `EquipmentFile.kt`): a shield's `bonus` and a magic item's
+  `bonuses[].amount`. It keeps its own keys, a different meaning from a modifier's bonus, as #261 allows.
+- *Extra damage* tells its keys in one order, `KnownKeys.extraDamageRolled` (`diceCount`, `dieSize`, `bonus`) then
+  `KnownKeys.extraDamage` (`with`, `type`, `types`, then when and against whom), for a feature's and a stat block's
+  alike; a stat block's `oncePerTurn` comes last.
+- By owner decision, `acAgainstHit.bonus` (a number or a formula) and `thrownDamage.bonus` (a number) stay as the
+  content writes them: the Kotlin rules read neither (both kinds are told as not played), and making them formulas
+  would mean editing the TypeScript schemas, readers and importer and 24 book files. Shipped `plugins/` and the books
+  need no migration: every duration and every added amount they write already fits the grammar above.
+- No play change. What the shipped SRD and both shipped adventures read (every entry, field by field, and every piece
+  told, in order) was dumped before and after the change and is byte-identical (a scratch reflection dump, not
+  committed). The first golden save and SmartPlayParityTest (119/118/117) are unchanged.
+- Deliberate differences, all on content the TypeScript schema refuses or none ships: an effect's duration of minutes
+  that are not whole, or under 1, was refused and is now told at its minutes, as a spell's is; one written as other
+  words than `instantaneous`, or as a list or a number, was told and is now refused, as everywhere else; words
+  (`{ text }`) were told twice (at `text` and at the duration) and are told once. A lasting spell save DC bonus with
+  `armor` or `concentration` was refused and is now told; a passive bonus's `weapon` is an option, as the other
+  readers read it, so `weapon: false` is no longer told and a value that is not true or false is refused.
+- Order: within one lasting effect the duration is told before the modifier's own pieces, as before. On the turn's
+  path the duration is now read (`LASTS`) before the modifier, so where both are refused the duration's flaw is listed
+  first; tells are unaffected, since that path tells its duration only after reading the modifier.
+- Tests: `EffectDurationsTest` (5), `ItemPlusTest` (4), and in `SharedKeysToldTest` the keys of a lasting bonus, a
+  passive bonus, a spell's bonus and a feature's extra damage, an amount with no bonus refused by both its readers, the passive's own `skill` and `armor`, and the two
+  fixed-order tests of extra damage; its stat block extra damage row now lists every key. Mutation
+  (`<scratchpad>/d261/mutate.py`, `mutants.txt`): 34 and a control (M0, no change), against these three test
+  classes, on the code as committed: all 34 killed, the control survived. A first pass found one equivalent mutant,
+  a turn's modifier played whatever its duration (any other duration is already told, so it never plays), and that
+  guard was taken out.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
