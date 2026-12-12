@@ -3855,6 +3855,15 @@ blocked on rules work the other Mac owns, or left out by a decision, as the ledg
   who rolled), and so the filter chips (a damage roll's actor is who took it). **Left for U11:** Print and Fill
   official sheet (a print port and a PDF library, and the official sheet's PDF lives with the books). **Left out by
   decision:** the narrator's voice (decision 11) and the text size's preview band.
+- **Mutation pass.** 28 defects planted, one at a time, each run against the tests that should catch it. Caught: the
+  small ribbons off on a phone, the old modal stall on a phone (both stall tests), the knob's tick gone, the folio short
+  of the foot, the abilities laid out as boxes and Armor Class first (the recorded views), attacks read as success or
+  failure, no die kept, nobody a foe, a spell pictured as a hit, lines or rolls without their round, no Now, no round
+  heads, a long rest that never waits, spell slots left out, a dead member previewed (caught once its test was added),
+  the camp's preview not drawn, leaving the stall told as a trade, two columns on every width or on none, the fight's
+  reason ignored, a potion pictured as gear, a row's picture not drawn, and Undo offered where the run cannot take the
+  trade back (caught once its test was added). Survived, held by the screenshots alone: a shield drawn as a cartouche
+  (same place, same words) and a foe's success in the party's colour (no test reads a colour).
 - **Tests changed with the look.** `RollsTest` and `rolls.json` (attacks read hit or miss), `RecordedViewTest` (the
   same), `JournalRollsTest` (hit or miss in the words read out), the four recorded sheets (shields, Hit Points first),
   the stall's phone tests (the bar in reach), and every picture with a sheet, a roll, the story, the camp or the stall.

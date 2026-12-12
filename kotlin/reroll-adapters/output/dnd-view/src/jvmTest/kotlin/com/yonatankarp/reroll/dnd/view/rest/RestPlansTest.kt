@@ -59,6 +59,18 @@ class RestPlansTest {
     }
 
     @Test
+    fun `a member of the party who is dead rests with nothing to show`() {
+        // Given
+        val expected = Rest("Short rest", "1 hour", Icon.ShortRest, emptyList())
+
+        // When
+        val actual = THE_VIEW.rest(SHORT, HOLLIS_CHOSEN.withHollis(hp = 0, failures = 3))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `no rest is shown in full in a fight, nor for an option that is not a rest`() {
         // Given
         val expected = listOf<Rest?>(null, null)

@@ -40,6 +40,7 @@ import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.BookTheme
 import com.yonatankarp.reroll.ui.moment.ShopTab
+import com.yonatankarp.reroll.ui.moment.UNDO_TRADE
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -88,6 +89,24 @@ class PlayMomentsTest {
         // When
         pressOne()
         val actual = chosen
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a trade the run can take back is told at the stall with undo, and one it cannot without`() = inADesktopWindow {
+        // Given
+        val traded = PlayScreen.Note.Traded(BOUGHT_A_DAGGER)
+        var undoable by mutableStateOf(true)
+        showing { screenAt(aWalkAtTamsStall("shop-after-buying")).let { it.copy(run = PlayScreen.Run.Playing(requireNotNull(it.page).copy(undoable = undoable)), note = traded) } }
+        val expected = listOf(1, 0)
+
+        // When
+        val withUndo = onAllNodesWithContentDescription("$UNDO_TRADE: $BOUGHT_A_DAGGER").fetchSemanticsNodes().size
+        undoable = false
+        waitForIdle()
+        val actual = listOf(withUndo, onAllNodesWithContentDescription("$UNDO_TRADE: $BOUGHT_A_DAGGER").fetchSemanticsNodes().size)
 
         // Then
         assertEquals(expected, actual)
@@ -293,6 +312,9 @@ class PlayMomentsTest {
             onNodeWithText(label).getUnclippedBoundsInRoot().let { it.right > it.left && it.left < DESKTOP_WIDTH }
 
     private companion object {
+        /** A trade as the rule system told it. */
+        const val BOUGHT_A_DAGGER = "Corin Vale buys Dagger for 2 gp."
+
         /** How far inside its left edge a button is touched, in pixels. */
         const val TOUCHED_IN = 4f
 
