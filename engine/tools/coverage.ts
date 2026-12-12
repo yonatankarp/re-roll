@@ -63,6 +63,8 @@ export const CoverageFileSchema = z.strictObject({
   links: z.record(z.string(), z.array(z.string())).optional(), // heading id -> entity ids
   // family id -> its stat blocks, where its section names them only in prose or in another book (#188)
   members: z.record(z.string(), z.array(z.string())).optional(),
+  // How to read the book's manifest of items: engine/tools/manifest.ts checks it.
+  manifest: z.unknown().optional(),
 });
 export type CoverageFile = z.infer<typeof CoverageFileSchema>;
 

@@ -7,6 +7,11 @@ import {
   coverageFails,
   formatCoverage,
 } from "../../engine/tools/coverage.ts";
+import {
+  checkManifests,
+  formatManifests,
+  manifestFails,
+} from "../../engine/tools/manifest.ts";
 import { scanPlugins } from "../../engine/run/loader.ts";
 
 export async function runCheckPack(
@@ -38,4 +43,11 @@ export async function runCheckPack(
   for (const issue of coverage.issues) log(formatIssue(issue));
   for (const line of formatCoverage(coverage)) log(line);
   if (fails) process.exitCode = 1;
+
+  const manifests = await checkManifests(storage, roots, coverage);
+  const manifestFailed = manifestFails(manifests);
+  const say = manifestFailed ? console.error : console.log;
+  for (const issue of manifests.issues) say(formatIssue(issue));
+  for (const line of formatManifests(manifests)) say(line);
+  if (manifestFailed) process.exitCode = 1;
 }
