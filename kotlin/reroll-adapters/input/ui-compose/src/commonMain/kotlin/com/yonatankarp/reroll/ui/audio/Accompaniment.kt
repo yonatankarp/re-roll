@@ -58,8 +58,10 @@ class Accompaniment(
         apply()
     }
 
-    override fun leave() {
-        session = null
+    override fun leave(session: Session?) {
+        // The very session, not an equal one: a save loaded over its own run brings an equal session.
+        if (session !== this.session) return
+        this.session = null
         playPlace(Ambience.None, AT_ONCE)
         playMood(Mood.None, AT_ONCE)
         read(null)

@@ -8,13 +8,13 @@ The classes of `com.yonatankarp.reroll.ui.audio`, in `reroll-adapters/input/ui-c
 classDiagram
     class `Accompaniment` {
         +follow(session: Session, begun: Boolean) Unit
-        +leave() Unit
+        +leave(session: Session?) Unit
         +settle(next: SoundSettings) Unit
     }
     class `Accompanist` {
         <<interface>>
         +follow(session: Session, begun: Boolean)* Unit
-        +leave()* Unit
+        +leave(session: Session?)* Unit
     }
     class `Biquad` {
         +frequency: Float

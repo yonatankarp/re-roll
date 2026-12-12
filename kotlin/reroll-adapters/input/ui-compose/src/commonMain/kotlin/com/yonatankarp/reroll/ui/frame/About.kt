@@ -5,9 +5,24 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import com.yonatankarp.reroll.ui.look.BookButton
+import com.yonatankarp.reroll.ui.look.ButtonLook
 import com.yonatankarp.reroll.ui.look.Sizes
+import com.yonatankarp.reroll.ui.look.resources.Res
 
-/** What the game is made with, and the credit the book's fonts, the game's own sounds and the code it decodes them with ask for. */
+/**
+ * What the game is made with, and the credit the book's fonts, the game's own sounds, the code it decodes them with and
+ * the native code it draws with ask for. Each licence text the native code asks to be carried is folded under its
+ * name, so the list stays short on a phone.
+ */
 @Composable
 fun About() {
     Column(verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
@@ -16,15 +31,78 @@ fun About() {
         Text(
             "Bookinsanity, Mr Eaves Small Caps, Nodesto Caps Condensed, Scaly Sans and Scaly Sans Caps are Solbera's " +
                 "recreations of the fonts of the books the game is played from, with fixes by Ryrok, Ners and " +
-                "LUCASTUCIOUS, shared under the CC BY-SA 4.0 licence, which comes with the game.",
+                "LUCASTUCIOUS, shared under the CC BY-SA 4.0 licence, which comes with the game. The game's copies of " +
+                "Bookinsanity, Nodesto Caps Condensed, Scaly Sans and Scaly Sans Caps set one OS/2 flag, " +
+                "USE_TYPO_METRICS (modified 2026-12-11), so Windows sets their lines as other systems do. Mr Eaves Small " +
+                "Caps is unchanged.",
             style = MaterialTheme.typography.bodyMedium,
         )
         Text("Sounds", style = MaterialTheme.typography.labelMedium)
         SOUND_CREDITS.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
         Text("Code", style = MaterialTheme.typography.labelMedium)
         CODE_CREDITS.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        NATIVE_CREDITS.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        NATIVE_LICENCES.forEach { (name, file) -> Licence(name, file) }
+        Text(
+            "The Java libraries the game runs on are listed with their licences in THIRD_PARTY_LIBRARIES.md, which comes " +
+                "with the game; those under the Apache License 2.0 are under this text:",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Licence(APACHE, APACHE_FILE)
     }
 }
+
+/**
+ * A licence's [name], pressed to unfold its text, read from [file] in the game's licences and shown flowing to the
+ * page's width, and pressed again to fold it, read out as shown or hidden. Whether it is unfolded is About's own,
+ * like a scroll.
+ */
+@Composable
+private fun Licence(name: String, file: String) {
+    var unfolded by rememberSaveable(name) { mutableStateOf(false) }
+    BookButton(
+        name,
+        { unfolded = !unfolded },
+        Modifier.semantics { stateDescription = if (unfolded) SHOWN else HIDDEN },
+        look = ButtonLook.Text,
+    )
+    if (unfolded) {
+        val text by produceState("", file) { value = flowing(Res.readBytes("files/licences/$file.txt").decodeToString()) }
+        Text(text, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+/** The licence most of the Java libraries and two of the native ones are under. */
+private const val APACHE = "Apache License 2.0"
+
+/** The file the Apache License 2.0's text is in. */
+private const val APACHE_FILE = "apache-2.0"
+
+/** The native code the game draws its pages with, and the credit sentences its licences ask for in so many words. */
+private val NATIVE_CREDITS = listOf(
+    "The game draws its pages with Skia, through skiko, built with the libraries below; each name opens its licence.",
+    "Portions of this software are copyright © 1996-2026 The FreeType Project (https://freetype.org). All rights " +
+        "reserved.",
+    "This software is based in part on the work of the Independent JPEG Group.",
+    "This product includes DNG technology under license by Adobe Systems Incorporated.",
+)
+
+/** Each native library the game carries, by name, and the file in the game's licences its licence text is in. */
+private val NATIVE_LICENCES = listOf(
+    "Skia" to "skia",
+    "ICU" to "icu",
+    "HarfBuzz" to "harfbuzz",
+    "FreeType" to "freetype",
+    "libpng" to "libpng",
+    "zlib" to "zlib",
+    "libjpeg-turbo" to "libjpeg-turbo",
+    "libwebp" to "libwebp",
+    "Expat" to "expat",
+    "Wuffs" to APACHE_FILE,
+    "Piex" to APACHE_FILE,
+    "DNG SDK" to "dng-sdk",
+    "Spider Symbol, a font Skia embeds" to "spider-symbol",
+)
 
 /** The notice of the code the game is built with that asks to be carried with it: Concentus's, under its BSD licence. */
 private val CODE_CREDITS = listOf(
