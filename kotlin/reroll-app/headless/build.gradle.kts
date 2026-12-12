@@ -80,3 +80,14 @@ tasks.register<JavaExec>("checkPack") {
     mainClass = "com.yonatankarp.reroll.headless.CheckPackKt"
     workingDir = repository
 }
+
+// The soak, outside check: many seeds of every D&D adventure, shipped and in the books beside them, each run ended saved,
+// taken up again and played again: ./gradlew :reroll-app:headless:soak.
+tasks.register<JavaExec>("soak") {
+    description = "Plays many seeds of every D&D adventure, saving, loading and replaying each, exiting 1 on any failure."
+    group = "verification"
+    val main = kotlin.jvm().compilations.getByName("main")
+    classpath = main.output.allOutputs + main.runtimeDependencyFiles
+    mainClass = "com.yonatankarp.reroll.headless.SoakKt"
+    workingDir = repository
+}

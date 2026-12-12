@@ -2874,7 +2874,7 @@ Could not place, because each waits on something no slice here brings:
 - **What only the UI reads**: `Distribution`, adventure `title`, `blurb`, `levels`, scene `art` with "missing
   asset", `ambience`, NPC names, clock labels, faction names, secrets' truths, `Option.hidden`, the companions in
   the game state.
-- **Tooling**: ~~check-pack, lint~~ (T22, section 57), coverage (with world plugins and the library), the importer, narration.
+- **Tooling**: ~~check-pack, lint~~ (T22, section 57), ~~the soak~~ (T34, section 59), coverage (with world plugins and the library), the importer, narration.
 - **`suspend` ports**, when a browser target is added.
 - **`adapters/input/compose-ui`, `app/desktop`.**
 
@@ -12165,3 +12165,48 @@ parts (log, small print, party, death), so each is held here:
   0 with no screen, exit 1; a script file that is not a list refused at step 1; a ready hero picked by the words the
   view draws it in; a save taken up by `--load` showing the screen it was kept at, a run's autosave taken up though five
   runs were played since (it fails when a run is started to load from), and one not there starting nothing, exit 1; a save kept in words with no name named by the time.
+
+## 59. T34, the soak, in detail
+
+The old `npm run test:soak` ran the whole unit suite with `RE_ROLL_SOAK=1`, which only raised the seed counts of a few
+tests, over `plugins` and `books` when present. It ran nightly in this repository's CI on a GitHub-hosted runner (the
+`nightly` job, about 290 s for the whole suite on 2026-12-11), and nightly in the private books repository on its own
+runner with `books/`. What it played at depth, and where each went:
+
+- `goblin-ambush` and `haunted-house`, 120 random runs each from `bot-0`: every run ends (an ending or a defeat), plays
+  again from its seed and inputs to the same state and log, and every scene is entered. Ported: `soak`'s random pass,
+  failing on any of the three.
+- `goblin-ambush`, 40 runs with the tactics, rests and endings avoided: no run fails. Ported for every shipped
+  adventure as the smart pass (tactics and rests); avoiding endings is still refused by the bot (section 14.5), so it is
+  left out.
+- A created character playing the goblin ambush, 40 runs: covered by the random pass, which makes its hero as the
+  random bot does.
+- The screen-driven random play of `headless.test.ts`, 8 seeds of each shipped adventure and one of each book
+  adventure, a book run still going after the most decisions passing: the books' pass, 8 random runs each, the same
+  failures with a run still going after 5000 decisions passing. A book adventure the game cannot open yet (each needs
+  world plugins, not played yet) is told and counted and passes, as check-pack passes it.
+- Not ported: the state frozen and parsed as JSON at every step (25 runs; a run's state here is typed and never JSON),
+  and the outcomes adventure built in the test (80 and 40 runs), a test-only adventure. The fight invariants over
+  `fight-0` to `fight-119` (a fight deals damage unless the party flees, a defeat logs the party's defeat and never ends
+  in the safe road) read D&D's events, which the soak, playing through the generic `Session`, does not see; a fight
+  that never ends fails it as a run still going, and D&D's own tests hold damage and defeat.
+- Added: every run that ended is saved through `SaveRun` into a folder of its own, taken up through `LoadRun` and must
+  come back as the very run (`ReloadedAndReplayed`, around the `ReplayRun` the bot calls), so a save the load refuses as
+  damaged, or reads back otherwise, fails. As the old load test compared the view, the run taken up must also show what
+  the run showed (the decision, the scene, the choices, the party's sheets and the rest the state gives, leaving out
+  what was told on the way): a save that loses an outcome on writing reads back as the same text, and only this sees it.
+
+`./gradlew :reroll-app:headless:soak` is a `JavaExec` task, outside `check`; the nightly job runs it over the shipped
+plugins (`RE_ROLL_ROOTS=plugins`). Measured 2026-12-12 on the owner's Mac, about 60 s with or without books. Counts on the
+same seeds, the old bot (`npm run bot`, `RE_ROLL_ROOTS=plugins`) against the soak: goblin ambush random, 120 runs,
+endings safe road 46, village 69, fight 4, road 1, 5 defeats, against safe road 30, village 87, fight 3, 3 defeats;
+smart with rests, 40 runs, safe road 15, village 25, 0 defeats, against 16, 23, fight 1, 1 defeat; haunted house random,
+escape 83, doors seal 37, against 84 and 36; smart, 31 and 9 against 27 and 13; no failures and no scene unentered on
+either side. The runs differ seed for seed as `dnd-slices.md` (D30c) records: the bot's draws and the
+making of companions are not trace-equal.
+
+`SoakProgramTest` plays the soak in 20 random and 4 smart runs of each shipped adventure (about 13 s), which no other
+test does: a D&D run that ended saved, loaded and compared, the haunted house played at random, and every scene entered.
+It also shows that a shipped adventure that cannot be opened fails the soak and a book's is only told.
+`ReloadedAndReplayedTest` shows the round trip passing a run taken up as itself and refusing one taken up as another,
+as the same text showing another run, or not found.
