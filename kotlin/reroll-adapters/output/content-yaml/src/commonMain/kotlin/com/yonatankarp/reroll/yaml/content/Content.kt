@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.yaml.content
 
+import com.yonatankarp.reroll.application.port.output.PluginStamp
 import com.yonatankarp.reroll.application.port.output.Presentation
 import com.yonatankarp.reroll.kernel.check.Check
 import com.yonatankarp.reroll.kernel.content.ContentEntry
@@ -33,6 +34,9 @@ sealed interface Content<
      * [notPlayed] holds each piece of the content its rule system reads and does not play yet: plugin by plugin as
      * they load, each one's entries file by file and item by item, then its adventure's story, in the order the system
      * is asked for its parts; then those of the entries that play as another, in the order they are read.
+     *
+     * [plugins] stamps each plugin of the run, in the order they load, worked out the first time it is asked for, as
+     * only a run that is played records them.
      */
     class Read<
         out T : ContentEntry,
@@ -46,7 +50,9 @@ sealed interface Content<
         presentations: Map<PluginId, Presentation>,
         entries: List<T>,
         notPlayed: List<NotPlayed>,
+        stamps: () -> List<PluginStamp>,
     ) : Content<T, E, P, C, N> {
+        val plugins: List<PluginStamp> by lazy(stamps)
         val adventures: Map<PluginId, Adventure<E, P, C, N>> = adventures.toMap()
         val presentations: Map<PluginId, Presentation> = presentations.toMap()
         val entries: List<T> = entries.toList()

@@ -247,11 +247,13 @@ class PlayHolder(
         when (opening) {
             is Opening.New -> started(withContext(worker) { cases.startRun(adventure.id, opening.settings) })
             is Opening.Load -> when (val restored = withContext(worker) { cases.loadRun(opening.name) }) {
-                is Restored.Playing -> show(restored.session, kept = true, begun = true)
-                Restored.NoSuchSave -> refused(Notice("This save is no longer there."))
+                // Told once: the next answer, save or undo shows its own note in its place.
+                is Restored.Playing -> show(restored.session, kept = true, begun = true, note = restored.changedNote)
+                // Neither can come out otherwise when tried again.
+                Restored.NoSuchSave -> refused(Notice("This save is no longer there."), retries = false)
                 is Restored.NotRead -> refused(Notice(CANT_LOAD, listOf(restored.said)))
                 is Restored.Unplayable -> refused(Notice(CANT_OPEN, restored.issues.map(Issue::toString)))
-                is Restored.Refused -> refused(Notice(CANT_LOAD, restored.findings.map(Loaded.Finding::said)))
+                is Restored.Refused -> refused(Notice(CANT_LOAD, restored.findings.map(Loaded.Finding::said)), retries = false)
             }
         }
     }
@@ -267,9 +269,9 @@ class PlayHolder(
         }
     }
 
-    private suspend fun refused(notice: Notice) {
+    private suspend fun refused(notice: Notice, retries: Boolean = true) {
         val cover = cover()
-        shown.update { it.copy(run = PlayScreen.Run.Refused(notice), picture = cover) }
+        shown.update { it.copy(run = PlayScreen.Run.Refused(notice, retries), picture = cover) }
     }
 
     private fun failed(why: String) {
@@ -389,6 +391,10 @@ class PlayHolder(
     /** This screen once the journal's leads, if shown, are put away: every clue found so far has been seen. */
     private fun PlayScreen.leavingLeads(): PlayScreen =
         if (open == PlayScreen.Open.Journal && tab == PlayScreen.JournalTab.Leads) copy(leadsSeen = session?.inputs?.size ?: leadsSeen) else this
+
+    /** The plugins changed since the save was kept, told as a note, or none when none has. */
+    private val Restored.Playing.changedNote: PlayScreen.Note?
+        get() = changed.takeIf { it.isNotEmpty() }?.let { PlayScreen.Note.Changed(it.map(Loaded.Changed::said)) }
 
     /** Why the run was not kept, in the words the player is told, or none when it was. */
     private val Saved.why: String?

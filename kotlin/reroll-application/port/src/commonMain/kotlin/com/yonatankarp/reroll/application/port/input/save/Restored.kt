@@ -6,8 +6,13 @@ import com.yonatankarp.reroll.kernel.content.Issue
 
 /** What came of loading the run saved under a name. */
 sealed interface Restored {
-    /** The run is taken up again, at [session], where it stood when it was saved. */
-    class Playing(val session: Session) : Restored
+    /**
+     * The run is taken up again, at [session], where it stood when it was saved, under content [changed] since, kept as
+     * they are now whatever becomes of the list.
+     */
+    class Playing(val session: Session, changed: List<Loaded.Changed> = emptyList()) : Restored {
+        val changed: List<Loaded.Changed> = changed.toList()
+    }
 
     /** Nothing is saved under the name. */
     data object NoSuchSave : Restored

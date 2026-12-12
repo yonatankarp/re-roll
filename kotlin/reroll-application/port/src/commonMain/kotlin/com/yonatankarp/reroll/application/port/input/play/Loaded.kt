@@ -5,8 +5,19 @@ import com.yonatankarp.reroll.run.log.Resumption
 
 /** What came of loading a saved run at a table. */
 sealed interface Loaded {
-    /** The run is taken up again, at [session], where it stood when it was saved. */
-    class Playing(val session: Session) : Loaded
+    /**
+     * The run is taken up again, at [session], where it stood when it was saved, under content [changed] since, each
+     * plugin once, kept as they are now whatever becomes of the list.
+     */
+    class Playing(val session: Session, changed: List<Changed> = emptyList()) : Loaded {
+        val changed: List<Changed> = changed.toList()
+    }
+
+    /** The [plugin] a save was played with has changed since: the run goes on, under the content as it is now. */
+    data class Changed(val plugin: PluginId) {
+        /** The change, in the words a player is told. */
+        val said: String get() = "\"$plugin\" has changed since this game was saved, so some of it may play differently now."
+    }
 
     /** The save cannot be played, for each of [findings], kept as they are now whatever becomes of the list. */
     class Refused(findings: List<Finding>) : Loaded {
@@ -34,6 +45,11 @@ sealed interface Loaded {
             }
 
             override val said: String get() = "This save is of the adventure \"$saved\", not \"$playing\""
+        }
+
+        /** The save was played with the [plugin], which is not among those the adventure is played with now. */
+        data class MissingPlugin(val plugin: PluginId) : Finding {
+            override val said: String get() = "This save needs the plugin \"$plugin\", which isn't loaded"
         }
 
         /** The run the save holds cannot be taken up again, for [finding]. */

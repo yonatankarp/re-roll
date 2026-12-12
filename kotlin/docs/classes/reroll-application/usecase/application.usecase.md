@@ -56,6 +56,7 @@ classDiagram
         ~game: Game#lt;S, C, N, F, E, P, V, R#gt;
         ~lines(tellings: List#lt;Telling#lt;S, V#gt;#gt;) List#lt;Line#gt;
         +load(text: SavedText) Loaded
+        ~plugins: List#lt;PluginStamp#gt;
         ~presentation: Presentation
         ~rolls(tellings: List#lt;Telling#lt;S, V#gt;#gt;) List#lt;Roll#gt;
         ~saves: SaveFormat#lt;S, F, R, E, V#gt;

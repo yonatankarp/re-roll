@@ -8,7 +8,7 @@ The classes of `com.yonatankarp.reroll.json.save`, in `reroll-adapters/output/sa
 classDiagram
     class `JsonSaveFormat`~S : SystemState, F : SystemFrame, R : Resume#lt;F#gt;, E : SystemEffect, V : SystemEvent~ {
         +read(text: SavedText) SaveFormat.Read#lt;S, F, R, E, V#gt;
-        +write(save: Save#lt;S, F, R, E, V#gt;) SavedText
+        +write(save: Save#lt;S, F, R, E, V#gt;, plugins: List#lt;PluginStamp#gt;) SavedText
     }
     class `JsonValues` {
         <<object>>

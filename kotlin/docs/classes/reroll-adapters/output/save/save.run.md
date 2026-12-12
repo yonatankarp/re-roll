@@ -19,7 +19,7 @@ classDiagram
     }
     class `StoredSaves`~S : SystemState, F : SystemFrame, R : Resume#lt;F#gt;, E : SystemEffect, V : SystemEvent~ {
         +read(record: Stored.Record) SaveFormat.Read#lt;S, F, R, E, V#gt;
-        +write(save: Save#lt;S, F, R, E, V#gt;) Stored.Record
+        +write(save: Save#lt;S, F, R, E, V#gt;, plugins: List#lt;PluginStamp#gt;) Stored.Record
     }
     class `StoryRecords`~E : SystemEffect~ {
         +readEvent(kind: String, fields: Fields) StoryEvent?
