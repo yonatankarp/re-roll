@@ -13,6 +13,7 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.ui.audio.Accompanist
+import com.yonatankarp.reroll.ui.creation.Making
 import com.yonatankarp.reroll.ui.frame.GameBar
 import com.yonatankarp.reroll.ui.frame.LocalWidthClass
 import com.yonatankarp.reroll.ui.frame.PictureCache
@@ -69,7 +70,8 @@ fun PlayRoute(
     val leave = remember(unkept) { { if (unkept) holder.leave() else menu() } }
     val saves by rememberUpdatedState(onSaves)
     val toTheSaves = remember(holder) { { saves(holder.toTheSaves()) } }
-    val bar = screen.bar(holder, toTheSaves, leave)
+    val toTheWaysIn = remember(holder) { { holder.lookAt(Making.AllWaysIn) } }
+    val bar = screen.bar(holder, toTheSaves, holder::pick, toTheWaysIn, leave)
     DisposableEffect(bar) {
         onBar(bar)
         onDispose { onBar(null) }

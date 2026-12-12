@@ -17,15 +17,19 @@ import androidx.compose.ui.focus.focusRequester
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.creation.Grid
+import com.yonatankarp.reroll.ui.creation.Making
 import com.yonatankarp.reroll.ui.creation.PickCard
 import com.yonatankarp.reroll.ui.creation.cardColumns
+import com.yonatankarp.reroll.ui.creation.keyed
+import com.yonatankarp.reroll.ui.creation.numberOf
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.Sizes
-import com.yonatankarp.reroll.ui.look.Subheading
+import com.yonatankarp.reroll.ui.look.Heading
 
 /**
  * A level's choice, a step that makes no hero, drawn in place of the choices: its heading, the words under it, and its
- * picks as cards, each sent up as pressed ([onPick]); a pick with more to it has Details under its card, which opens it
+ * picks as tiles, each with the seal of the number key that takes it where every pick has one, each sent up as pressed
+ * ([onPick]); a pick with more to it has Details under its card, which opens it
  * ([onDetails]). As the details shown ([details]) are put away, the keyboard's focus goes back to the Details they were
  * opened by.
  */
@@ -37,12 +41,13 @@ fun LevelUp(creation: Creation, width: WidthClass, details: Creation.Choice?, on
         if (details == null) lastShown?.let { opened[it]?.requestFocus() }
         lastShown = details
     }
+    val keys = creation.keyed(Making.AllWaysIn)
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Sizes.apart)) {
-        Subheading(creation.heading)
+        Heading(creation.heading)
         creation.intro?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
         Grid(creation.choices, width.cardColumns) { choice, room ->
             PickCard(
-                choice, { onPick(choice.option) }, { onDetails(choice) }, room, toggles = false,
+                choice, { onPick(choice.option) }, { onDetails(choice) }, room, toggles = false, number = keys.numberOf(choice.option),
                 details = Modifier.focusRequester(opened.getValue(choice)),
             )
         }

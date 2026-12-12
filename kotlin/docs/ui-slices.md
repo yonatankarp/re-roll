@@ -1599,7 +1599,7 @@ is rewritten by the restyle slice, so nothing here touched the UI. What the wind
   `Session.undoable`, through the same `UndoAnswer`: D&D's choice of character and its sheet are revisable, so Back
   walks the sheet's steps back to the choice of how to make a hero, under any difficulty. R3a's bar draws Back while a
   hero is made and takes back the last step where the session allows, else leaves; the step track beside it and the
-  sheet's Undo are R5's.
+  sheet's Undo are built with R5 ("R5 in detail").
 - ~~**Deleting a save** on the saves screen asks first with the restyled confirmation of
   `kotlin/docs/ui-mocks/screens/a-saves-delete.webp`, then calls `DeleteSave`, as U3's screen does today.~~ Built
   with R2 ("R2 in detail").
@@ -3316,8 +3316,9 @@ not touched. What it now has, and what it owes:
 
 ### S8. What the UI owes for the hero's name
 
-The engine and D&D sides of S8 are built (`engine-slices.md` section 54, `dnd-slices.md` "S8 in D&D"); the UI was not
-touched. What it now has, and what it owes:
+The engine and D&D sides of S8 are built (`engine-slices.md` section 54, `dnd-slices.md` "S8 in D&D"); the UI's side is
+built with R5 ("R5 in detail"), the phone's picture with its keyboard up left out, as no test window draws one. What it
+had, and what it owed:
 
 - **What the session gives.** `Creation.name` (`port/input/shown`), on the name part of the hero sheet only, else
   null: `value`, the name the hero goes by now (the one typed, else the one its class suggests, "Edric Quill" for the
@@ -3428,7 +3429,7 @@ R slice touches them.
 | **R2** Setup, saves and the update | `a-setup`, `a-saves`, `a-saves-delete`, `a-update` | `shelf` (`Setup`), `saves` (`Saves`), `update` (`UpdateOffer`); tiles with corner seals (§5.3), the switch rows (§5.7), save rows as picture tiles (§5.18), a destructive button (§5.1) |
 | **R3** The bar's three states and the phone's bottom bar | the bars of every mock (§5.14) | `frame` (`Frame`, `TopBar`), `table` (`Play`): A−, A+, Sound and About behind Menu; Party, Journal and Save on the game bar; Rest; the vitals pill with its medallion; the phone's Story, Party, Journal and More. Split in two: R3a, the bar, Rest, Undo and the game page's failures ("R3a in detail"), and R3b, the shelf's errors and the saves' labels |
 | **R4** The drawers and letters | `a-sheet`, `a-journal`, `a-journal-rolls`, `a-sound`, `a-rest`, `a-confirm`, `a-shop` | `sheet` (`SheetDrawer`, `SheetSection`, `ListedRow`, `RollList`), `table` (`JournalDrawer`), `frame` (`SoundPanel`, `About`), `moment` (`Stall`, `ShopTab`, `MomentCard`); ribbon tabs (§5.9), the stat strip's cartouches and shields (§5.5), sliders and switches (§5.7, §5.8), the roll row (§5.17) |
-| **R5** Making a hero and levelling up | `a-ways-in`, `a-question`, `a-ready-heroes`, `a-species`, `a-class`, `a-class-phone`, `a-abilities`, `a-skills`, `a-review`, `a-level-up` | `creation` (`CreationStep`, `WaysIn`, `PickCard`, `PickGroup`, `StepperRows`, `HeroCard`, `StepsAlong`, `ChoiceDetails`), `moment` (`LevelUp`, `PickDetails`); the step track in the bar (§5.14), tiles with the selected foil (§5.3), steppers (§5.6), inline details (§5.3) |
+| **R5** Making a hero and levelling up | `a-ways-in`, `a-question`, `a-ready-heroes`, `a-species`, `a-class`, `a-class-phone`, `a-abilities`, `a-skills`, `a-review`, `a-level-up` | `creation` (`CreationStep`, `WaysIn`, `PickCard`, `PickGroup`, `StepperRows`, `HeroCard`, `StepsAlong` (now `frame`'s `StepTrack`), `ChoiceDetails`), `moment` (`LevelUp`, `PickDetails`); the step track in the bar (§5.14), tiles with the selected foil (§5.3), steppers (§5.6), inline details (§5.3) |
 | U9 | `a-fight`, `a-fight-target`, `a-death-saves`, `a-fight-phone` | built in the new look from the start |
 
 **Owner's questions** (each to be answered before the slice that needs it):
@@ -3804,7 +3805,7 @@ game became the bar's Menu, whose Back to the menu leaves as C1's did, asking fi
 
 - **The bar** (`frame`). `TopBar(width, game, menuOpen, onMenu)` draws one of three states. Off a run: the game's name
   and Menu. While a hero is made (`GameBar.making`): Back, which takes back the last step while the session allows
-  (`Session.undoable`) and otherwise leaves, and Menu; the step track between them is R5's. Through the rest of a run:
+  (`Session.undoable`) and otherwise leaves, and Menu; the step track between them is R5's, built. Through the rest of a run:
   the vitals, then on a desktop or tablet Rest, Party, Journal and Save, and Menu; a phone's bar keeps the vitals and
   Menu. `BarButton` is the recessed leather disc, a fingertip across, a gilt disc while what it opens is open (read out
   as "Open"), faded and read as unavailable where it has nothing to do, keeping its place. `GameBar` is what the bar
@@ -3899,7 +3900,7 @@ game became the bar's Menu, whose Back to the menu leaves as C1's did, asking fi
   `Unreadable`, `UnreadableAnswers`; `HeldWorker` can be told to hold again.
 - **Owed.** The vitals' hit-point bar and shield of the mocks (the seam gives each figure as words, and a bar would be a reckoning of the UI's own), the seam's own reason for no rest in a fight (one sentence covers every case today), each rest's hours
   apart from its name, its preview lines and its icon (S10's list), what a rest brought back, reopening the speakers
-  after their thread dies, the step track in the bar while a hero is made (R5), the Sound folio's tabs (R4), and Play's
+  after their thread dies, the step track in the bar while a hero is made (built with R5), the Sound folio's tabs (R4), and Play's
   questions as letters (`Confirmation` stays for leaving, starting again and ending early).
 
 ### R4 in detail
@@ -4055,6 +4056,87 @@ blocked on rules work the other Mac owns, or left out by a decision, as the ledg
   their shields (scrolled to, drawn with their own shade, since the platform's shadow of a drawn shape fell as a box), a fight's rolls,
   its story, the camp in full and a trade told.
 
+### R5 in detail
+
+The last restyle slice (the owner, 2026-12-12): making a hero and levelling up in option A's look, with the hero's
+name field that S8 owed. Mocks: `a-ways-in`, `a-question`, `a-ready-heroes`, `a-species`, `a-class`, `a-class-phone`,
+`a-abilities`, `a-skills`, `a-review`, `a-level-up`.
+
+- **The seam.** `Creation.Group.Layout` gains `Segmented`, a few ways of doing the step side by side as one control;
+  D&D's "How to set your scores" is one. `DndView` gives the hero card's abilities as the sheet's shields give them, the
+  modifier as the value and the score as its note ("+3" over "17", where it gave "17 (+3)"), and gives the seven steps
+  of building a hero at the ways in too, each still to do and none a link, so the track stands in the bar from the
+  start. The recorded views in `testing/dnd-views` are changed to match (`creation-*.json`).
+- **The step track in the bar** (§5.14, `frame`'s `StepTrack`). While a hero is made the bar holds Back, the steps and
+  Menu. On a desktop the steps run along it in small capitals, a dash between: one done after a gold check, the current
+  one in the leather's ink after a gold dot, one to come muted (`Scheme.leatherMuted`) after an open ring. A step with
+  an answer and not current goes to it, as U8c's step buttons did; each is read out with its title and "Done",
+  "Current step" or "To do". Too long for the bar, the track scrolls. On a tablet or phone the current step's title
+  over "Step 4 of 7", read out as one. **Deliberate difference:** U8c named no step's number; the phone's bar has room
+  for one line of title only, and the count is a place in the list, which the UI reckons from the list's length.
+- **Back from past the ways in.** With a way in looked through or a question answered, the bar's Back (and Esc) looks
+  at every way in again, answering nothing; there it takes back the last step or leaves, as R3a built. The "All the
+  ways in" and "Another answer" buttons are gone: Back stands for the first, and the question's other answers stay in
+  view beside the heroes for the chosen one, which is drawn in foil.
+- **The page while a hero is made.** The step heads the page alone: no running head, scene title or scene lines, as
+  every mock draws it; the refusal of the last answer is kept above it. **Deliberate difference** from U8c, which drew
+  the step under the scene's words.
+- **Tiles with the selected foil** (§5.3). Every pick is a `BookCard`: the oxblood leather with its foil check when the
+  hero has it, read out as a checkbox (`BookCard.checks`), its label in foil, a star while it is suggested and not
+  taken (read out "Suggested"), a line of summary on a chip, and a Details button where it has more to say. Ways in,
+  ready heroes, answers and a level's picks are tiles too. Species, class, background and a question's answers run
+  three to a row on a desktop or tablet and two on a phone; the ready heroes and a level's picks two to a row (one on a
+  phone); the ways in and the heroes for an answer one to a row.
+- **Inline details** (§5.3). The pick the hero has in a group of cards opens under its row: a gold tie under its column,
+  then a vellum panel with its summary and its detail folded to six lines, More and Less where it runs longer, the
+  keys that move and choose, and the way on, which is drawn there in place of the foot of the step. Chips, ready heroes
+  and a level's picks keep their details in the drawer (`ChoiceDetails`, `PickDetails`).
+- **The ways the scores are set** (`a-abilities`) are a segmented pill, each way read out as selected or not.
+- **Steppers** (§5.6). Each score on a hairline: its label and note, a round minus, the value large, a round plus, each
+  a fingertip across, a sign at the end of the range dashed and read out as not pressable. With the keyboard on a row
+  the left and right arrows lower and raise it (the up and down arrows move between rows).
+- **The hero card** (`a-species`). A medallion with the hero's initial, the title and subtitle, the main numbers as
+  cartouches, the abilities on six shields (three to a row in a narrow column), and "What the hero brings" on
+  hairlines. Folded above the step on a tablet or phone, its chevron read out as "Your hero", shown or hidden.
+- **The review** (`a-review`). Each thing chosen is one row that goes to its step, read out "Change Background, Sage",
+  a chevron at its end, where U8c had a Change button beside it.
+- **Undo on the sheet.** Once the ways in are behind, Undo stands beside the step's heading, a text button taking back
+  the last step through `UndoAnswer`, read out as not pressable where the session forbids it.
+- **The number keys** (`creation`'s `Keyed`). A step of making or growing a character now numbers its tiles with
+  seals, in the order they are drawn, grid by grid while every tile so far is within the twelve keys: the ways in (a
+  way that asks or lists heroes looked through, one that answers at once given), a question's answers, the answers
+  and the heroes for one, or the step's picks and each group unfolded that is not segmented; a chip the hero has is
+  numbered and its key does nothing, as a press does nothing. A level's picks are numbered the same and chosen as its
+  choices are. **Deliberate difference** from U8c and U8d, where no number key reached a step of making a hero or a
+  level's picks.
+- **The hero's name** (S8, built). A one-line field under the intro on the name step, holding the name the hero goes
+  by, labelled with the step's label, no longer than its length. Return or a phone keyboard's Done gives it; Esc
+  leaves the field. The way on with a name typed gives the name first and then the way on, in turn
+  (`CreationIntents.name`). The text is trimmed and sent after the asked prefix; an empty field, or the name the hero
+  already goes by, gives nothing. The phone keyboard capitalises words and does not correct; the step scrolls, so the
+  field stays in view above it. A step with a name field carries no seals, so its digits are typed.
+- **Questions for the owner** (each built as recommended, easy to change):
+  1. A ready hero or a level's pick: one press takes it (built) or a press selects it and "Play Bruni" or "Prepare
+     Sanctuary" confirms, as the mocks draw.
+  2. A step still to come that has an answer: a link along the track (built, as U8c's buttons were) or done steps
+     only, as §5.14 draws.
+  3. A pick's details on a phone: inline under its row (built) or in a bottom sheet, as `a-class-phone` draws.
+  4. The pictures of a class, species, play style or way in: left out (built), or a closed set of `Icon`s named by
+     what they picture, never by a rule system's names.
+- **Ledger of what the mocks hold and R5 leaves out.** **Blocked on rules work** (held for the other Mac): the "2 of 2
+  chosen" count over a group of chips and the tiles drawn locked at the limit (the seam gives no limit), a detail's
+  structured rows (the detail is one text), a level-up's party summary and "reaches level 2" line, and the big
+  points-left number (the steppers' note carries it as words). **Left out by decision:** the stepper's − and = keys
+  (they are the 11th and 12th number keys), a held sign repeating, the pictures (question 4), Play and Change for a
+  ready hero (question 1). **Left for CI's limits:** the phone picture with its soft keyboard up, which the test window
+  cannot draw; the name step with a name typed stands in for it.
+- **Tests changed with the look.** `BuildStepTest` (the star in place of the badge, the review's rows), `WaysInTest`
+  (the buttons gone, the answers kept in view), `MakingOnThePageTest` (shields, the step alone on the page, a number key
+  giving the pick its seal shows), `NewLevelOnThePageTest` (a number key choosing a level's pick), `BarTest` (the steps
+  in the bar, Back to the ways in), `RecordedCreationTest` and the recorded views (shields, the segmented scores, the
+  steps at the ways in). New: `StepTrackTest`, `KeyedTest`, `NamingHolderTest`, `StepControlsTest`, and the name step
+  with a name typed at both sizes in `CreationPicturesTest`.
+
 ## 7. Ownership and parallel work
 
 - **This Mac** runs the engine slices 26 to 31 and the U slices in the order of the diagram: U0 now; 28 beside 26
@@ -4122,7 +4204,7 @@ screens with a critique: `kotlin/docs/ui-reference/`.
 - [ ] U10 D&D in the window — parity with today's app (needs D13–D30, D29's file adapter, `DndRecords`, `dnd-view`, the D&D root)
 - [ ] U11 Library, store, content folder, printing
 - [ ] U12 Parity sweep and the black-box gate
-- [ ] R1 to R5 The restyle to option A (decisions 16 to 18): R1, R2, R3a, R3b and R4 built ("R1 in detail" to "R4 in detail"), with what R4 left out for want of the seam built after it ("Seam shields in detail"), R5 planned
+- [ ] R1 to R5 The restyle to option A (decisions 16 to 18): R1, R2, R3a, R3b, R4 and R5 built ("R1 in detail" to "R5 in detail"), with what R4 left out for want of the seam built after it ("Seam shields in detail")
 
 Owed by other tracks: slice 26 keeps the keys only the UI reads (title, blurb, art, ambience, scene titles); slice 28's
 format holds a save's card, and runs beside 26 so the first playable build comes right after 29; the D&D track owes

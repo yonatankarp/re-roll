@@ -18,6 +18,7 @@ import com.yonatankarp.reroll.ui.fixtures.JOURNAL
 import com.yonatankarp.reroll.ui.fixtures.MENU
 import com.yonatankarp.reroll.ui.fixtures.PARTY
 import com.yonatankarp.reroll.ui.fixtures.PressedOnTheBar
+import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import com.yonatankarp.reroll.ui.fixtures.REST
 import com.yonatankarp.reroll.ui.fixtures.SAVE_THE_GAME
 import com.yonatankarp.reroll.ui.fixtures.UNDO
@@ -25,6 +26,7 @@ import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadAt
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
+import com.yonatankarp.reroll.ui.creation.Making
 import com.yonatankarp.reroll.ui.look.BookTheme
 import com.yonatankarp.reroll.ui.table.Page
 import com.yonatankarp.reroll.ui.table.PlayScreen
@@ -60,10 +62,10 @@ class BarTest {
     }
 
     @Test
-    fun `while a hero is made the bar holds back and the menu`() = inADesktopWindow {
+    fun `while a hero is made the bar holds back, the steps not current and the menu`() = inADesktopWindow {
         // Given
         theBarOver(theOldRoadOn(Page.of(HeroInTheMaking("creation-species"))))
-        val expected = listOf(BACK, MENU)
+        val expected = listOf(BACK, "Class", "Background", "Abilities", "Skills & spells", "Name", "Review", MENU)
 
         // When
         val actual = controls()
@@ -183,6 +185,24 @@ class BarTest {
     }
 
     @Test
+    fun `back from past the ways in looks at them all again, taking nothing back`() = inADesktopWindow {
+        // Given
+        val looked = mutableListOf<String>()
+        val readyHeroes = RecordedView.of("creation-ways-in").creation.doors.first()
+        val past = theOldRoadOn(Page.of(HeroInTheMaking("creation-ways-in"))).copy(making = Making.Through(readyHeroes))
+        val bar = past.bar(intents, toTheWaysIn = { looked += WAYS_IN }) { leaving += MENU }.copy(undoable = true)
+        setContent { BookTheme { TopBar(WidthClass.Desktop, bar, menuOpen = false, onMenu = {}) } }
+        val expected = listOf(WAYS_IN) to (emptyList<String>() to emptyList<String>())
+
+        // When
+        onNodeWithContentDescription(BACK).performClick()
+        val actual = looked.toList() to (leaving.toList() to intents.pressed)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `back while a hero is made takes back the last step where it can`() = inADesktopWindow {
         // Given
         val making = theOldRoadOn(Page.of(HeroInTheMaking("creation-species"))).bar(intents) { leaving += MENU }
@@ -219,6 +239,9 @@ class BarTest {
 
         /** Ash's vitals as read out: her name, then each figure her sheet keeps in view by its label. */
         const val ASHS_VITALS = "Ash, Hit points 9 of 12, Armour class 16"
+
+        /** What the bar's Back is seen to do where it looks at every way in again. */
+        const val WAYS_IN = "every way in"
     }
 
     @Test
@@ -248,4 +271,5 @@ class BarTest {
         // Then
         assertEquals(expected, actual)
     }
+
 }

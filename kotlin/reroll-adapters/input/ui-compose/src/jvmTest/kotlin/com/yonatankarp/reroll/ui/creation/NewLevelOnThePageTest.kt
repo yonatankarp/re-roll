@@ -53,15 +53,15 @@ class NewLevelOnThePageTest {
     }
 
     @Test
-    fun `no number key picks a new level's picks, which are drawn as cards with no numbers`() = inADesktopWindow {
+    fun `a number key chooses the new level's pick its seal shows`() = inADesktopWindow {
         // Given
         val chosen = mutableListOf<Option.Id>()
         setContent { aPlay(theStep("level-up-skill"), onChoose = { chosen += it.option }) }
         waitForIdle()
-        val expected = emptyList<Option.Id>()
+        val expected = listOf(Option.Id("history"))
 
         // When
-        onAllNodes(isRoot()).onFirst().performKeyInput { pressKey(Key.One) }
+        onAllNodes(isRoot()).onFirst().performKeyInput { pressKey(Key.Two) }
         val actual = chosen.toList()
 
         // Then

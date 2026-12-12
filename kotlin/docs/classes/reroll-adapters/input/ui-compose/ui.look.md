@@ -87,6 +87,10 @@ classDiagram
         Back
         Minus
         Equals
+        Plus
+        Star
+        Onward
+        Unfold
         ArrowLeft
         ArrowRight
         ArrowUp
@@ -163,6 +167,7 @@ classDiagram
         +leather: Color
         +leatherDeep: Color
         +leatherInk: Color
+        +leatherMuted: Color
         +leatherRaised: Color
         +leatherRing: Color
         +muted: Color
@@ -209,9 +214,11 @@ classDiagram
         +fleuronHeight: Dp
         +fleuronWidth: Dp
         +float: Dp
+        +foldedMedallion: Dp
         +giltEdge: Dp
         +gutterFold: Dp
         +gutterShade: Dp
+        +heroMedallion: Dp
         +icon: Dp
         +keyGlyph: Dp
         +keycap: Dp
@@ -238,12 +245,14 @@ classDiagram
         +sealOut: Dp
         +sheetFoot: Dp
         +smallMedallion: Dp
+        +stepperNumber: Dp
         +stepperValue: Dp
         +stitch: Dp
         +stitchGap: Dp
         +tabRule: Dp
         +tabletBanner: Dp
         +thumbWidth: Dp
+        +tie: Dp
         +tile: Dp
         +tileSeal: Dp
         +tooling: Dp

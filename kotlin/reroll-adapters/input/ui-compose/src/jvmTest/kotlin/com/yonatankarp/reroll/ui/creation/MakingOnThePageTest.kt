@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -24,6 +25,7 @@ import com.yonatankarp.reroll.ui.fixtures.HeroInTheMaking
 import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
+import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_TITLE
 import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.WatchedAnswers
 import com.yonatankarp.reroll.ui.fixtures.aPlay
@@ -36,6 +38,7 @@ import com.yonatankarp.reroll.ui.fixtures.tagged
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.frame.WidthClass
+import com.yonatankarp.reroll.ui.look.SHIELD
 import com.yonatankarp.reroll.ui.table.PAINTING
 import com.yonatankarp.reroll.ui.table.Page
 import com.yonatankarp.reroll.ui.table.PlayScreen
@@ -59,7 +62,7 @@ class MakingOnThePageTest {
         val expected = true to 0
 
         // When
-        val actual = onAllNodesWithText("• $strength").fetchSemanticsNodes().isNotEmpty() to tagged(PAINTING)
+        val actual = onAllNodesWithText(strength).fetchSemanticsNodes().isNotEmpty() to tagged(PAINTING)
 
         // Then
         assertEquals(expected, actual)
@@ -80,13 +83,16 @@ class MakingOnThePageTest {
     }
 
     @Test
-    fun `on a desktop the hero's scores are read on its card`() = inADesktopWindow {
+    fun `on a desktop the hero's abilities are read on its shields, each its modifier and score`() = inADesktopWindow {
         // Given
         setContent { aPlay(theStep("creation-species")) }
-        val expected = listOf("17 (+3)", "15 (+2)", "13 (+1)", "8 (-1)", "12 (+1)", "10 (+0)")
+        val expected = listOf(
+            listOf("STR", "+3", "17"), listOf("DEX", "+2", "15"), listOf("CON", "+1", "13"),
+            listOf("INT", "-1", "8"), listOf("WIS", "+1", "12"), listOf("CHA", "+0", "10"),
+        )
 
         // When
-        val actual = expected.filter { onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() }
+        val actual = onAllNodes(hasTestTag(SHIELD)).fetchSemanticsNodes().map { shield -> shield.config[SemanticsProperties.Text].map { it.text } }
 
         // Then
         assertEquals(expected, actual)
@@ -113,7 +119,7 @@ class MakingOnThePageTest {
 
         // When
         val actual = onAllNodesWithText(dwarfFighter).fetchSemanticsNodes().isNotEmpty() to
-            onAllNodesWithText("• $strength").fetchSemanticsNodes().isNotEmpty()
+            onAllNodesWithText(strength).fetchSemanticsNodes().isNotEmpty()
 
         // Then
         assertEquals(expected, actual)
@@ -149,7 +155,7 @@ class MakingOnThePageTest {
 
         // When
         val actual = onAllNodesWithText(dwarfFighter).fetchSemanticsNodes().isNotEmpty() to
-            onAllNodesWithText("• $strength").fetchSemanticsNodes().isNotEmpty()
+            onAllNodesWithText(strength).fetchSemanticsNodes().isNotEmpty()
 
         // Then
         assertEquals(expected, actual)
@@ -163,38 +169,39 @@ class MakingOnThePageTest {
 
         // When
         onNodeWithContentDescription(YOUR_HERO).performScrollTo().performClick()
-        val actual = onAllNodesWithText("• $strength").fetchSemanticsNodes().isNotEmpty()
+        val actual = onAllNodesWithText(strength).fetchSemanticsNodes().isNotEmpty()
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `the step is drawn under the scene's words`() = inADesktopWindow {
+    fun `the step heads the page alone, the scene's words left to the story it begins`() = inADesktopWindow {
         // Given
         setContent { aPlay(theStep("creation-ways-in")) }
-        val expected = listOf("hoose your character.", "Who will you play?")
+        val expected = listOf(false, false, true)
 
         // When
-        val actual = expected.sortedBy { onAllNodesWithText(it, substring = true)[0].fetchSemanticsNode().positionInRoot.y }
+        val actual = listOf(THE_ROAD_TITLE, "hoose your character.", "Who will you play?").map {
+            onAllNodesWithText(it, substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `no number key gives an answer while a hero is made`() = inADesktopWindow {
+    fun `a number key gives the pick its seal shows while a hero is made, never as one of the page's choices`() = inADesktopWindow {
         // Given
         val chosen = mutableListOf<ChoiceGroup.Choice>()
         val given = mutableListOf<Option.Id>()
         setContent { aPlay(theStep("creation-species"), onChoose = { chosen += it }, onPick = { given += it }) }
         waitForIdle()
-        val expected = 0
+        val expected = emptyList<ChoiceGroup.Choice>() to listOf(Option.Id("species:srd52:species/elf"))
 
         // When
-        onAllNodes(isRoot()).onFirst().performKeyInput { pressKey(Key.One) }
-        onAllNodes(isRoot()).onFirst().performKeyInput { pressKey(Key.Two) }
-        val actual = chosen.size + given.size
+        onAllNodes(isRoot()).onFirst().performKeyInput { pressKey(Key.Three) }
+        val actual = chosen.toList() to given.toList()
 
         // Then
         assertEquals(expected, actual)

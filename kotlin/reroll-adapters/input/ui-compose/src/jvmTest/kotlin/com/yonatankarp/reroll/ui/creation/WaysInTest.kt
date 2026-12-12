@@ -1,6 +1,9 @@
 package com.yonatankarp.reroll.ui.creation
 
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -128,21 +131,6 @@ class WaysInTest {
     }
 
     @Test
-    fun `away from the ways in a button goes back to them all`() = inADesktopWindow {
-        // Given
-        val looked = mutableListOf<Making>()
-        setContent { aCreationStep(theWaysIn, Making.Through(theReadyHeroes), onLook = { looked += it }) }
-        val expected = listOf(Making.AllWaysIn)
-
-        // When
-        onNodeWithText(ALL_WAYS_IN).performClick()
-        val actual = looked.toList()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `the question asked behind a way in shows its prompt and every answer`() = inADesktopWindow {
         // Given
         setContent { aCreationStep(theWaysIn, Making.Through(theQuestion)) }
@@ -175,7 +163,7 @@ class WaysInTest {
     fun `the heroes for an answer are headed by it, the one that suits it best first`() = inADesktopWindow {
         // Given
         setContent { aCreationStep(theWaysIn, Making.ByAnswer(theQuestion, upClose)) }
-        val expected = listOf("Up close$FOR_YOU", BEST_FIRST, "Bruni Ironhold", "Grenna Stormhide", "Tamsin Hale")
+        val expected = listOf("Up close$FOR_YOU", "Bruni Ironhold", "Grenna Stormhide", "Tamsin Hale")
 
         // When
         val actual = expected.filter { onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() }
@@ -200,15 +188,31 @@ class WaysInTest {
     }
 
     @Test
-    fun `from a hero for an answer a button goes back to the question`() = inADesktopWindow {
+    fun `beside the heroes for an answer another answer leads to its own heroes`() = inADesktopWindow {
         // Given
         val looked = mutableListOf<Making>()
         setContent { aCreationStep(theWaysIn, Making.ByAnswer(theQuestion, upClose), onLook = { looked += it }) }
-        val expected = listOf(Making.Through(theQuestion))
+        val fromAfar = theQuestion.question!!.answers[1]
+        val expected = listOf(Making.ByAnswer(theQuestion, fromAfar))
 
         // When
-        onNodeWithText(ANOTHER_ANSWER).performClick()
+        onNodeWithText(fromAfar.label).performClick()
         val actual = looked.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `beside the heroes for an answer that answer is read out as the one chosen`() = inADesktopWindow {
+        // Given
+        setContent { aCreationStep(theWaysIn, Making.ByAnswer(theQuestion, upClose)) }
+        val expected = listOf(true) + List(theQuestion.question!!.answers.size - 1) { false }
+
+        // When
+        val actual = theQuestion.question!!.answers.map { answer ->
+            onNode(hasText(answer.label) and hasClickAction(), useUnmergedTree = false).fetchSemanticsNode().config[SemanticsProperties.Selected]
+        }
 
         // Then
         assertEquals(expected, actual)

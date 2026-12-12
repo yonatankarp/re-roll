@@ -7,92 +7,98 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.frame.WidthClass
-import com.yonatankarp.reroll.ui.look.BookButton
 import com.yonatankarp.reroll.ui.look.BookCard
+import com.yonatankarp.reroll.ui.look.Heading
+import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
-import com.yonatankarp.reroll.ui.look.Subheading
 
 /**
- * The ways in to making a character, as [making] says the player is looking at them: every way in under the step's
- * [heading], a door that answers at once giving its answer ([onPick]) and any other opening ([onLook]); a door opened,
- * its picks as cards, or the question it asks with its answers as cards; or the picks an answer leads to, the first
- * the one that suits it best. Away from every way in, a button goes back to them, or from an answer's picks back to its
- * question. A pick gives its answer, and its details open by [onDetails].
+ * The ways in to making a character, as [making] says the player is looking at them, each tile with the seal of its
+ * key as [keys] numbers it: every way in under the step's [heading], one under another, a door that answers at once
+ * giving its answer ([onPick]) and any other opening ([onLook]); a door opened, its picks as tiles, or the question it
+ * asks with its answers as tiles, the answer chosen struck in gold and the heroes it leads to under it, the one that
+ * suits it best starred. The bar's Back goes back to every way in. A pick gives its answer, and its details open by
+ * [onDetails].
  */
 @Composable
 internal fun WaysIn(
     heading: String,
     doors: List<Creation.Door>,
     making: Making,
+    keys: List<Keyed>,
     width: WidthClass,
     onPick: (Option.Id) -> Unit,
     onLook: (Making) -> Unit,
     onDetails: (Creation.Choice) -> Unit,
 ) {
-    val picks: @Composable (List<Creation.Choice>) -> Unit = { choices ->
-        Grid(choices, width.cardColumns) { choice, room -> PickCard(choice, { onPick(choice.option) }, { onDetails(choice) }, room, toggles = false) }
+    val picks: @Composable (List<Creation.Choice>, Int) -> Unit = { choices, columns ->
+        Grid(choices, columns) { choice, room ->
+            PickCard(choice, { onPick(choice.option) }, { onDetails(choice) }, room, toggles = false, number = keys.numberOf(choice.option))
+        }
     }
     when (making) {
         Making.AllWaysIn -> {
-            Subheading(heading)
-            Grid(doors, width.doorColumns) { door, room ->
-                val open = door.answer?.let { answer -> { onPick(answer) } } ?: { onLook(Making.Through(door)) }
-                Way(door.label, door.summary, open, room)
+            Heading(heading)
+            Grid(doors, 1) { door, room ->
+                val through = Making.Through(door)
+                val answer = door.answer
+                Way(door.label, door.summary, answer?.let { { onPick(it) } } ?: { onLook(through) }, room, null, answer?.let(keys::numberOf) ?: keys.numberOf(through))
             }
         }
-        is Making.Through -> {
-            BookButton(ALL_WAYS_IN, { onLook(Making.AllWaysIn) })
-            when (val question = making.door.question) {
-                null -> {
-                    Subheading(making.door.label)
-                    picks(making.door.choices)
-                }
-                else -> {
-                    Subheading(question.prompt)
-                    Grid(question.answers, width.cardColumns) { answer, room ->
-                        Way(answer.label, answer.summary, { onLook(Making.ByAnswer(making.door, answer)) }, room)
-                    }
-                }
+        is Making.Through -> when (val question = making.door.question) {
+            null -> {
+                Heading(making.door.label)
+                picks(making.door.choices, width.cardColumns)
             }
+            else -> Question(making.door, question, null, keys, width, onLook)
         }
         is Making.ByAnswer -> {
-            BookButton(ANOTHER_ANSWER, { onLook(Making.Through(making.door)) })
-            Subheading("${making.answer.label}$FOR_YOU")
-            Text(BEST_FIRST, style = MaterialTheme.typography.bodyMedium)
-            picks(making.answer.choices)
+            making.door.question?.let { Question(making.door, it, making.answer, keys, width, onLook) }
+            GroupHead("${making.answer.label}$FOR_YOU")
+            picks(making.answer.choices, 1)
         }
     }
 }
 
-/** A way in, or an answer to a door's question, as a card to press: its [label] over its [summary]. */
+/** The question asked behind [door], its prompt over its answers as tiles, the one [chosen] struck in gold. */
 @Composable
-private fun Way(label: String, summary: String, onClick: () -> Unit, modifier: Modifier) {
-    BookCard(onClick, modifier) {
-        Column(Modifier.padding(Sizes.apart), verticalArrangement = Arrangement.spacedBy(Sizes.capGap)) {
-            Text(label, style = MaterialTheme.typography.titleMedium)
-            Text(summary, style = MaterialTheme.typography.bodyMedium)
+private fun Question(
+    door: Creation.Door,
+    question: Creation.Question,
+    chosen: Creation.Question.Answer?,
+    keys: List<Keyed>,
+    width: WidthClass,
+    onLook: (Making) -> Unit,
+) {
+    Heading(question.prompt)
+    Grid(question.answers, width.tileColumns) { answer, room ->
+        val looking = Making.ByAnswer(door, answer)
+        Way(answer.label, answer.summary, { onLook(looking) }, room, answer == chosen, keys.numberOf(looking))
+    }
+}
+
+/**
+ * A way in, or an answer to a door's question, as a tile to press: its [label] over its [summary], with the seal of its
+ * [number] key where it has one; where it can be [chosen], read out as one option among others and struck in gold once
+ * it is.
+ */
+@Composable
+private fun Way(label: String, summary: String, onClick: () -> Unit, modifier: Modifier, chosen: Boolean?, number: Int?) {
+    val struck = if (chosen == true) Palette.foil else Color.Unspecified
+    BookCard(onClick, modifier, chosen = chosen, number = number) {
+        Column(
+            Modifier.padding(start = Sizes.margin, top = Sizes.apart, end = Sizes.wide + Sizes.apart, bottom = Sizes.apart),
+            verticalArrangement = Arrangement.spacedBy(Sizes.capGap),
+        ) {
+            Text(label, style = MaterialTheme.typography.titleMedium, color = struck)
+            Text(summary, style = MaterialTheme.typography.bodyMedium, color = struck)
         }
     }
 }
 
-/** How many ways in stand side by side at this width. */
-private val WidthClass.doorColumns: Int
-    get() = when (this) {
-        WidthClass.Phone -> 1
-        WidthClass.Tablet, WidthClass.Desktop -> 3
-    }
-
-/** The button that goes back from a way in to every way in. */
-internal const val ALL_WAYS_IN = "All the ways in"
-
-/** The button that goes back from an answer's picks to the question. */
-internal const val ANOTHER_ANSWER = "Another answer"
-
-/** What follows an answer's label over the picks it leads to. */
+/** What follows an answer's label over the heroes it leads to. */
 internal const val FOR_YOU = ": heroes for you"
-
-/** What is said over the picks an answer leads to. */
-internal const val BEST_FIRST = "The first suits it best. Each is ready to play, and you can change anything before you begin."

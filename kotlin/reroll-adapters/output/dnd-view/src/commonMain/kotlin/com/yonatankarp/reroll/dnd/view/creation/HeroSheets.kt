@@ -77,7 +77,7 @@ internal class HeroSheets(private val rulebook: Rulebook, private val names: Nam
         )
         val abilities = Ability.entries.map { ability ->
             val score = build.abilities[ability]
-            Row(ability.short, "${score.value} (${signed(score.modifier)})")
+            Row(ability.short, signed(score.modifier), note = "${score.value}")
         }
         val spells = sheet.picks.values.flatten().mapNotNull { it.spellName() }
         val gear = chosen.inventory.map(names::nameOf)

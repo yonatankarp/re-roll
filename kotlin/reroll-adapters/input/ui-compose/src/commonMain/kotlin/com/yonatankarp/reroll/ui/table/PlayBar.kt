@@ -1,19 +1,29 @@
 package com.yonatankarp.reroll.ui.table
 
+import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.ui.creation.Making
 import com.yonatankarp.reroll.ui.frame.BarIntents
 import com.yonatankarp.reroll.ui.frame.GameBar
 
 /**
  * What the frame's bar shows of this screen and sends to [intents]: the player's sheet, the party's first; whether a
- * hero is being made, a page is shown, the party has sheets, the scene offers rests and the last choice can be taken
+ * hero is being made, with its steps, each gone to by [onStep], and Back looking at every way in again ([toTheWaysIn])
+ * from past them; whether a page is shown, the party has sheets, the scene offers rests and the last choice can be taken
  * back; whether the story goes on; which of the bar's drawers or letters is open; the way to the saved games
  * ([onSaves]); and the way back to the menu, [onLeave].
  */
-internal fun PlayScreen.bar(intents: BarIntents, onSaves: () -> Unit = {}, onLeave: () -> Unit): GameBar {
+internal fun PlayScreen.bar(
+    intents: BarIntents,
+    onSaves: () -> Unit = {},
+    onStep: (Option.Id) -> Unit = {},
+    toTheWaysIn: () -> Unit = {},
+    onLeave: () -> Unit,
+): GameBar {
     val page = page
+    val making = page?.making
     return GameBar(
         player = page?.party?.firstOrNull(),
-        making = page?.making != null,
+        making = making != null,
         shown = page != null,
         party = page?.party?.isNotEmpty() == true,
         rests = page?.rests?.isNotEmpty() == true,
@@ -23,6 +33,9 @@ internal fun PlayScreen.bar(intents: BarIntents, onSaves: () -> Unit = {}, onLea
         intents = intents,
         onSaves = onSaves,
         onLeave = onLeave,
+        steps = making?.steps.orEmpty(),
+        onStep = onStep,
+        lookBack = toTheWaysIn.takeIf { making?.doors?.isNotEmpty() == true && this.making != Making.AllWaysIn },
     )
 }
 

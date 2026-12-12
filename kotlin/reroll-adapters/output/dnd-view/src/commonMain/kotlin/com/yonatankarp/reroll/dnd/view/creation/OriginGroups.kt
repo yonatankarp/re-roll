@@ -158,7 +158,7 @@ internal class OriginGroups(private val rulebook: Rulebook, private val names: N
             )
         }
         return listOf(
-            Creation.Group("How to set your scores", null, Creation.Group.Layout.Chips, methods, folded = false),
+            Creation.Group("How to set your scores", null, Creation.Group.Layout.Segmented, methods, folded = false),
             Creation.Group("${names.nameOf(sheet.background.id)} raises", null, Creation.Group.Layout.Chips, raises, folded = false),
         )
     }
