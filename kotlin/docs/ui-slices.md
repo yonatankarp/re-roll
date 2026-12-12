@@ -684,7 +684,7 @@ nothing, as today's d6 stub does.
 | `rolls: List<List<Roll>>` | each roll for the journal's Rolls tab, a list for each input | `SystemView.roll` | not in `blackbox/1` | U8a ✓ (drawn U8b ✓) |
 | `tally: List<String>` | what the ending counts, in words ("4 foes defeated", "1 level gained"), over everything the system said since the run began | `SystemView.tally` (none unless the system counts; D&D's beside `DndView` until U10a lands) | not in `blackbox/1` | U10b (tests); drawn by R1 |
 | `undoable: Boolean`, `undone(): Undone` | whether the last answer can be taken back, and the run as it stood before it | the session, from the log, the start's settings and `Decision.revisable` | not in `blackbox/1` | the session layer built it; no screen reads it yet |
-| `combat: Combat?` | the turn order and, for a board, its grid, tokens, walls, light and which squares answer which option | `SystemView.combat` | `combat` | U9a ✓ (all but which squares answer which option, U9b; `DndView`'s owed, "U9a in detail") |
+| `combat: Combat?` | the turn order and, for a board, its grid, tokens, walls, light and which squares answer which option | `SystemView.combat` | `combat` | U9a ✓, U9b ✓ (the squares that answer, what is aimed at each fighter, its reach and cover; `DndView`'s owed, "U9a in detail", "U9b in detail") |
 | `cues: List<Cue>` | what the board animates since the last input: a walk, a roll, a hit | `SystemView.cue` | not compared (animation) | U9d |
 
 Glossary terms (`SystemUi.terms`) are Later, with the library (U11).
@@ -2762,7 +2762,9 @@ either.
     - zoom and fit, by buttons, pinch and drag, with a 48dp least square where it is played by touch.
 
     Nothing on it answers a decision yet. Built ("U9a in detail").
-  - **U9b. Acting.** Moving by click, tap and drag, with the route and its cost. Also:
+  - **U9b. Acting.** Its first part is built ("U9b in detail"): moving by click, tap and drag with the route and its
+    cost, the squares that answer, reach and the cover shield, and the zoom keys. The rest is U9b-2, listed there.
+    Moving by click, tap and drag, with the route and its cost. Also:
     - the token's menu;
     - acting on a foe;
     - the actions beside the map, numbered, with the number keys picking them as they pick a story's choices (decision
@@ -2874,7 +2876,7 @@ Built on `claude/kotlin-board`.
     before the page, as it does the painting, into `PlayScreen.pieces`. A picture the source lacks is left out, and its
     token shows its initials. `Page.combat` is the session's.
 - **Differences from the old board, on purpose**:
-  - **A bare grid fills its walls in.** The old board's plain mat drew no wall squares: a fight's walls showed only in
+  - **A bare grid fills its walls in** (decided by the owner, 2026-12-12). The old board's plain mat drew no wall squares: a fight's walls showed only in
     its battle map's picture, and a fight with no map showed none. The Kotlin board fills them in on a bare grid so the
     player can see where no one can go before U9b lets them move. A battle map's walls are still not drawn over it.
   - **A lit square is a flat warm wash** where the old board drew a light's area as one radial glow over its squares.
@@ -2925,6 +2927,97 @@ Built on `claude/kotlin-board`.
   by `FightTest`, the gilt ring and the phone's opening square by the pictures), a square off the board, a crop
   ignored, a wall, the risky hatching and the light dropped (pictures), the phone not opening at 48dp, the holder not
   reading the pictures, and `BoundSession` not passing `combat` or passing it after the end.
+
+### U9b in detail
+
+Built on `claude/kotlin-board-acting`, the first part of U9b: moving on the board with the route and its cost, the
+squares that answer, reach and the cover shield, and the owner's zoom keys. The rest is U9b-2, below.
+
+- **The seam** (`shown.Combat`, every new field optional, so a system that gives none draws U9a's board):
+  - **`Combat.Board.spots`**: the squares that answer the decision the player is asked (4.1's "which squares answer which
+    option"). A `Spot` is its square, its `answers` in turn, what pointing at it says (`said`), its `cost` and the
+    `route` walked there, from the square after the player's own. On the turn a square answers Move and then the
+    square, so one click does it; while Move asks where to, the square answers itself alone. Every square and route
+    square lies on the board, and a spot answers something.
+  - **`Combat.Fighter.aimedAt`**: the options aimed at that fighter, and for the player's own token those aimed at no
+    one in particular, as the old board's token menu chose them. Read now only to show the shield; U9b-2's menu reads it.
+  - **`Combat.Fighter.reach`**, in squares, none where there is none to show, and **`Combat.Fighter.cover`**, its mark
+    ("+2") and the system's words, none where it has no cover against the player.
+- **The recordings** (the U9a recorder, extended; the same seed, inputs and answers): `combat-first-turn` and
+  `combat-lit` gain the new fields only, every old field byte for byte the same; `combat-moving` is a second run, the
+  same to the first turn, that answers `move`, so its decision asks where to. The spots of the turn are the view's
+  `board.moves` (answers `move` and `x,y`, said "N ft" or "N ft, gives an Opportunity Attack", the cost "N ft", the
+  route its `path`); while Move asks, the decision's own square options (the label said, the cost the label's feet).
+  `aimedAt` is the old board's token menu's filter, `reach` the view's `reach` over 5, `cover` the view's `cover` with
+  the old shield's words. `RecordedViewTest` reads them, and checks that every square's first answer and every option
+  aimed at a fighter is an option of its decision.
+- **Acting** (`ui.board`):
+  - `FightBoard` washes the spots faintly. A mouse resting on one, or a first tap where the board is played by touch,
+    marks it stronger, dashes the route from the hero over the squares walked (red where it gives an Opportunity
+    Attack), and shows the cost on a dark slip above the square, read out with what the square says. A click, a second
+    tap, or the hero's token dragged and dropped on it takes it. A drag anywhere else still moves the map.
+  - A mouse resting on a token, or a tap on it or anywhere on its square, shows the squares its melee reaches, dashed
+    red, and the shield with its cover's mark on its shoulder while the player has something to aim at it, its cover's
+    words read out as it shows.
+  - `Framing.squareAt` finds the square under a point.
+  - **`PlayIntents.walk`** takes a spot: only one the page's board offers, whose first answer is a choice of the page
+    and none that ends the adventure early, with nothing open over the page. `PlayHolder` answers each of its answers
+    in turn through `AnswerDecision`, each kept under the autosave as any answer is (so Move then the square is two
+    answers in the log, each taken back by Undo as any answer is). A refusal stops the
+    rest, and the run is shown as the answers taken left it, with the refusal said.
+- **The zoom keys** (decision B, the owner's): `ZoomKeys`, read by `Play`'s key handling before the number keys while
+  a board is on the page (a drawer or a question open over it holds the keyboard itself, so they are not read then): `]` zooms in, `[` zooms out, `F` fits. With Ctrl, ⌘ or Alt held
+  they are not the board's. The typed character is read first, so a layout that types a bracket without a modifier
+  works, and else the key by its place; a layout that needs Option or AltGr for a bracket (a German or French Mac) has
+  only the zoom buttons and `F`, since a held Alt is never the board's. `0`, `−` and `=` still pick the tenth to twelfth
+  choice. `ZoomKeyHint` tells them under the board on a desktop, so it hides none of its squares, read out as one
+  sentence; a phone played by touch shows none. `BoardKeysTest` holds all of it.
+- **Differences from the old board, on purpose**:
+  - **The cost shows for a square of the question of where to as well.** The old board showed the cost slip only with a
+    route, so while Move asked, the cost was only in the square's hover title, which a finger never sees.
+  - **The first tap previews by touch**, as decision 13 sets it out; the old board took a square at the first click
+    everywhere. A mouse still takes it at the first click.
+  - **The shield and the reach show on a tap** as well as on hover, since a phone has no hover.
+  - **The shield shows for what the token's menu would hold.** The old board showed it while any option named the
+    fighter, Study among them; the Kotlin board while `aimedAt` holds one, and `aimedAt` leaves Study out, as the old
+    menu did. Cover changes nothing Study does, so a shield beside it only told what no choice used. The recorded fight
+    and three more seeds played through the old game never showed the two apart.
+  - **The shield's words are read out** as it shows; the old board gave them only as a hover title.
+- **Pictures** (`FightPicturesTest`): the route to the pines pointed at (`fight-route-desktop`), a route that gives the
+  chief an Opportunity Attack (`fight-risky-route-desktop`), a square tapped once on a phone (`fight-route-phone`), the
+  chief pointed at and tapped, with its reach and shield (`fight-chief-desktop`, `fight-chief-phone`), and the squares
+  of the question of where to (`fight-moving-desktop`, `fight-moving-phone`). U9a's pictures change with the spots
+  washed, and the zoom keys told on a desktop.
+- **Typed findings: what `DndView.combat` needs besides U9a's.** Held for the D&D track (the other Mac) and U10; no D&D
+  rules code was changed.
+  - **The squares the player can walk to, with their routes and costs.** The Kotlin state has `Terrain.reachable` and
+    `walksFrom`; a view rule must give each square its path and its feet, difficult ground counted double, as the old
+    view's `moves` did, and on the turn answer Move and then the square.
+  - **Move as a question of where to.** The old turn offered `move` and then asked for a square (`dnd5.5e:moveTo`);
+    the Kotlin D&D decisions must offer the same two steps, or one square option each on the turn, for a square to
+    answer them.
+  - **What is aimed at each fighter.** The old board read each option's target out of its id. `DndView` must say it
+    per fighter, since the UI never parses an option.
+  - **Melee reach** per creature (`meleeReachOf`), and **cover against the player** per creature (`coverFor` from the
+    player's square, as +2 or +5 with the words for each).
+- **U9b-2, the rest of U9b**, not built here:
+  - **The token's menu.** Its look is not in the mocks (`a-fight-target` picks a target in the panel beside the map,
+    and a token's menu is not drawn), so it waits on the owner's question below. `aimedAt` is in place for it, and so
+    is "out of reach" and "no attack left", which the old menu said.
+  - **Acting on a foe** while picking targets or aiming an area: the pick bar (its count, Cast and Back), the area's
+    outline and who it catches (it needs the old `shapes`), Esc as Back.
+  - **The keyboard cursor** (decision 8): arrows over the squares, Enter, Tab through the tokens, the square said.
+  - **The mocks' layout**: the map wide with the actions in a panel beside it (`a-fight`, `a-fight-target`), and the
+    phone's sheet of actions pulled up below the map (`a-fight-phone`), with Confirm for a square tapped once.
+  - **Ctrl or ⌘ with the wheel** to zoom.
+- **The owner's question for U9b-2: what a tap on a foe does.** The old board opened a small menu beside the token
+  with what could be done to it; the mocks pick a target in the panel beside the map instead and draw no menu.
+  - **A. A menu beside the token**, as the old board: its options as rows on a slip of vellum by the token, the first
+    taken by a click or a second tap.
+  - **B. The panel answers the tap.** A tap on a foe narrows the actions in the panel (or the phone's sheet) to those
+    aimed at it, each still numbered; the board draws no menu.
+  - **Recommended: B.** It follows the mocks, keeps one place where actions are read and numbered, and on a phone the
+    sheet already holds the actions where a thumb reaches them.
 
 ### U10. D&D in the window
 

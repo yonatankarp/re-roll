@@ -16,6 +16,7 @@ classDiagram
         +opening(on: Combat.Square?) Framing.View
         +panned(view: Framing.View, by: Offset) Framing.View
         +rows: Int
+        +squareAt(view: Framing.View, point: Offset) Combat.Square?
         +zoomed(view: Framing.View, by: Float, at: Offset) Framing.View
         +zoomedIn(view: Framing.View) Framing.View
         +zoomedOut(view: Framing.View) Framing.View
@@ -27,4 +28,15 @@ classDiagram
         +offset: Offset
         +side: Float
     }
+    class `ZoomKeys` {
+        +asked: SharedFlow#lt;ZoomKeys.Zoom#gt;
+        +read(event: KeyEvent) Boolean
+    }
+    class `ZoomKeys.Zoom` {
+        <<enum>>
+        In
+        Out
+        Fit
+    }
+    `ZoomKeys` *-- `ZoomKeys.Zoom` : asked, pressed
 ```
