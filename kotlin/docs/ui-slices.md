@@ -3065,6 +3065,8 @@ phone's pull-up sheet with Confirm), and the keyboard cursor. The rest is U9b-3,
   book. A tablet or a phone draws the board above and the actions in a sheet at the foot, 42% of the room, pulled up
   to 65% by its handle (so the board keeps a row of squares or more) (a fingertip tall, by a tap, Enter or a drag; read out as what it would do). By touch, a square
   tapped once is offered at the sheet's foot as one Confirm button with what the square says, which takes it.
+- **Ctrl or ⌘ with the wheel** (`board.FightBoard`): a notch away zooms in about the pointer by one step, a notch
+  towards out; the wheel alone is left to scroll.
 - **Differences from the old board, on purpose**:
   - **No menu on the board** (the owner's decision B). A tap narrows the panel instead.
   - **A click on a foe with one thing to do no longer does it at once.** The old board attacked at the first click on
@@ -3087,7 +3089,7 @@ phone's pull-up sheet with Confirm), and the keyboard cursor. The rest is U9b-3,
   - **Why nothing can be aimed at a foe** (`whyNot`), per fighter, as above: out of reach while an attack on another
     foe of its side is offered, else no attack left; only for a foe with nothing aimed at it while the player is asked.
 - **Pictures** (`FightPicturesTest`): the chief clicked, the panel narrowed to what is aimed at it with its shield
-  (`fight-chief-picked-desktop`), and tapped on a phone, the sheet narrowed (`fight-chief-picked-phone`); the goblin
+  (`fight-chief-picked-desktop`), and tapped on a phone, the sheet narrowed (`fight-chief-phone`, which now shows it); the goblin
   warrior clicked, out of reach (`fight-out-of-reach-desktop`); a goblin clicked once the Light is cast, no attack
   left (`fight-no-attack-left-desktop`); the cursor moved onto the chief (`fight-cursor-desktop`); and the sheet pulled
   up (`fight-sheet-raised-phone`). Every earlier fight picture changes with the layout, and `fight-route-phone` shows
@@ -3096,7 +3098,6 @@ phone's pull-up sheet with Confirm), and the keyboard cursor. The rest is U9b-3,
   - **Acting on a foe while picking targets or aiming an area**: the pick bar (its count, Cast and Back), the area's
     outline and who it catches, and Esc as Back there. It needs a recording of the old `dnd5.5e:targets:` and
     `dnd5.5e:aim:` decisions and port data for the old `shapes`.
-  - **Ctrl or ⌘ with the wheel** to zoom.
   - **The cursor on a zoomed board** kept in view as it moves, and Enter going through the creatures sharing a square.
   - **What the mocks draw that the view does not give yet**: the turn's Action, Bonus action and Reaction marks, the
     movement left as a bar, the legend, the chance to hit beside each target and a target's armour class, the panel's

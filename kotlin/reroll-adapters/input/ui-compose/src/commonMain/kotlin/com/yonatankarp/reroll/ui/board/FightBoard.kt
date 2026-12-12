@@ -48,6 +48,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -200,7 +201,7 @@ fun FightBoard(
                 val presses = remember { MutableInteractionSource() }
                 val tokenFocused by presses.collectIsFocusedAsState()
                 val looking = Modifier.focusRing(tokenFocused, CircleShape, Palette.focus)
-                    .clickable(presses, null, onClickLabel = PICK) {
+                    .clickable(presses, null, onClickLabel = PICK, role = Role.Button) {
                         pointed = null
                         toggle(fighter.id)
                     }

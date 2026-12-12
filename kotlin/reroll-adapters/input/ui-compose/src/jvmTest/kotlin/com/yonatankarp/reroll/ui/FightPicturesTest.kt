@@ -108,7 +108,7 @@ class FightPicturesTest {
     }
 
     @Test
-    fun `the chief tapped on a phone shows its reach and its cover`() = onAPhone {
+    fun `the chief tapped on a phone shows its reach and its cover and narrows the sheet's actions to those aimed at it`() = onAPhone {
         pictured("fight-chief-phone", aWalkInTheFight()) {
             press("Fit the map")
             onNodeWithTag(BOARD).performTouchInput { click(fittedMiddleOf(THE_CHIEFS_SQUARE)) }
@@ -120,15 +120,6 @@ class FightPicturesTest {
     fun `the chief clicked on a desktop narrows the actions to those aimed at it`() = inADesktopWindow {
         pictured("fight-chief-picked-desktop", aWalkInTheFight()) {
             onNodeWithTag(BOARD).performMouseInput { click(fittedMiddleOf(THE_CHIEFS_SQUARE)) }
-            waitForIdle()
-        }
-    }
-
-    @Test
-    fun `the chief tapped on a phone narrows the sheet's actions to those aimed at it`() = onAPhone {
-        pictured("fight-chief-picked-phone", aWalkInTheFight()) {
-            press("Fit the map")
-            onNodeWithTag(BOARD).performTouchInput { click(fittedMiddleOf(THE_CHIEFS_SQUARE)) }
             waitForIdle()
         }
     }
