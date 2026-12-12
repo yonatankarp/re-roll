@@ -637,6 +637,7 @@
         "picture": null,
         "aimedAt": [],
         "reach": 1,
+        "whyNot": null,
         "cover": null
       },
       {
@@ -655,6 +656,7 @@
         "picture": null,
         "aimedAt": [],
         "reach": 1,
+        "whyNot": null,
         "cover": {
           "mark": "+2",
           "said": "Half cover: +2 to AC and Dexterity saves"
@@ -676,6 +678,7 @@
         "picture": null,
         "aimedAt": [],
         "reach": 1,
+        "whyNot": null,
         "cover": null
       },
       {
@@ -694,6 +697,7 @@
         "picture": "plugins/adventures/goblin-ambush/assets/goblin-warrior.webp",
         "aimedAt": [],
         "reach": null,
+        "whyNot": "You have no attack left this turn.",
         "cover": null
       },
       {
@@ -711,6 +715,7 @@
         "picture": "plugins/adventures/goblin-ambush/assets/goblin-chief.webp",
         "aimedAt": [],
         "reach": 1,
+        "whyNot": "You have no attack left this turn.",
         "cover": {
           "mark": "+2",
           "said": "Half cover: +2 to AC and Dexterity saves"
@@ -733,6 +738,7 @@
           "stay"
         ],
         "reach": null,
+        "whyNot": null,
         "cover": null
       }
     ],

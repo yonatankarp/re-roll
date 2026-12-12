@@ -16,6 +16,12 @@ interface PlayIntents : CreationIntents, BarIntents {
     /** Takes [spot], a square of the fight's board, by a click, a second tap or the hero's token dropped on it: each of its answers in turn. */
     fun walk(spot: Combat.Board.Spot)
 
+    /**
+     * Picks [fighter] on the fight's board, narrowing the choices to those aimed at it, or puts the pick away where it is
+     * none. A fighter with nothing aimed at it and nothing to say why is not picked.
+     */
+    fun pickFighter(fighter: ActorId?)
+
     /** Takes the choice asked about, ending the adventure there. */
     fun endHere()
 

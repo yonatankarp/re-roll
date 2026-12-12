@@ -97,12 +97,13 @@ classDiagram
         +cover: Combat.Cover?
         +details: List#lt;String#gt;
         +id: ActorId
-        +invoke(id: ActorId, name: String, side: Combat.Side, acting: Boolean, details: List#lt;String#gt;, square: Combat.Square?, picture: PicturePath?, aimedAt: List#lt;Option.Id#gt;, reach: Int?, cover: Combat.Cover?)$ Combat.Fighter
+        +invoke(id: ActorId, name: String, side: Combat.Side, acting: Boolean, details: List#lt;String#gt;, square: Combat.Square?, picture: PicturePath?, aimedAt: List#lt;Option.Id#gt;, reach: Int?, cover: Combat.Cover?, whyNot: String?)$ Combat.Fighter
         +name: String
         +picture: PicturePath?
         +reach: Int?
         +side: Combat.Side
         +square: Combat.Square?
+        +whyNot: String?
     }
     class `Combat.Side` {
         <<enum>>

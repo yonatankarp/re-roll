@@ -2763,7 +2763,9 @@ either.
 
     Nothing on it answers a decision yet. Built ("U9a in detail").
   - **U9b. Acting.** Its first part is built ("U9b in detail"): moving by click, tap and drag with the route and its
-    cost, the squares that answer, reach and the cover shield, and the zoom keys. The rest is U9b-2, listed there.
+    cost, the squares that answer, reach and the cover shield, and the zoom keys. Its second, U9b-2, is built ("U9b-2
+    in detail"): a tap on a foe narrowing the actions, the panel and the phone's sheet, and the keyboard cursor. The
+    rest is U9b-3, listed there.
     Moving by click, tap and drag, with the route and its cost. Also:
     - the token's menu;
     - acting on a foe;
@@ -3018,6 +3020,91 @@ squares that answer, reach and the cover shield, and the owner's zoom keys. The 
     aimed at it, each still numbered; the board draws no menu.
   - **Recommended: B.** It follows the mocks, keeps one place where actions are read and numbered, and on a phone the
     sheet already holds the actions where a thumb reaches them.
+  - **B, decided by the owner, 2026-12-12.** A tap on a foe (a click, or Enter on the keyboard cursor) draws no menu on
+    the board. It narrows the action panel, or the phone's pull-up sheet, to the actions aimed at that foe, still
+    numbered, so the number keys pick them. Tapping the foe again, tapping elsewhere, or Esc goes back to all actions.
+    Where nothing can be aimed at the foe, the panel says why ("out of reach", "no attack left"), in words the system's
+    view gives, never reckoned by the UI. The shield stays showing while the foe is picked (the U9b quirk, where a
+    click on a foe on a desktop hid its shield again, is fixed).
+
+### U9b-2 in detail
+
+Built on `claude/kotlin-board-targets`: the owner's decision B above, the mocks' layout (the panel beside the map, the
+phone's pull-up sheet with Confirm), and the keyboard cursor. The rest is U9b-3, below.
+
+- **The seam**: **`Combat.Fighter.whyNot`**, optional, the system's words for why nothing can be aimed at a fighter
+  now, none where it has none to say.
+- **The recordings** (the U9b recorder, extended; the same seed, inputs and answers; recorded twice, the same bytes):
+  `combat-first-turn`, `combat-lit` and `combat-moving` gain `whyNot` only, every old field the same. It is the old
+  token menu's note: for a foe (a fighter on the other side from the player) with nothing aimed at it while the player
+  is asked something, "<name> is out of reach. Move closer first." where an option aims at a fighter of that foe's
+  side, and else "You have no attack left this turn." On the first turn the goblin warrior is out of reach (it is down,
+  and the old menu said so of it as well); once the wizard has cast Light, and while Move asks where to, both goblins
+  have no attack left. `RecordedViewTest` reads them, and checks that every option aimed at a fighter is a choice
+  drawn, so a narrowed list loses none.
+- **The pick** (`table`): `PlayScreen.picked`, the fighter picked, put away as each new page is shown.
+  `PlayIntents.pickFighter` picks a fighter of the page's fight that has something aimed at it or words for why not,
+  and otherwise puts the pick away; it answers nothing, so it is taken whatever the game is working on.
+  `PlayScreen.aimed` is the page's choices whose option the picked fighter's `aimedAt` holds, in their groups, and
+  `PlayScreen.numbered` is what the number keys pick: those, numbered from 1, or else every choice of the page.
+  Picking from the narrowed list is a choice of the page, through `choose`, `PlayHolder` and `AnswerDecision`.
+- **The panel** (`table.AimedAt`): All actions (a 48dp button, which puts the pick away), the heading "Aimed at <name>"
+  and, where nothing is aimed, the `whyNot` words, both read out as they show (a polite live region), then the
+  narrowed `ChoiceList`. Esc puts the pick away too, read by `Play`'s key handling before the number keys.
+- **The board** (`board.FightBoard`): a click or tap on a token, or anywhere on its square, picks its fighter, or puts
+  the pick away when it is the one picked; a tap anywhere else on the board puts it away. The reach and the shield
+  show while a fighter is pointed at, picked or under the cursor, so a click never hides them. A token is read out by
+  its fighter's name, with its cover's words after it while the shield shows.
+- **The keyboard cursor** (decision 8): the board takes the keyboard (Tab), showing a cursor in the focus colour on the
+  player's own square. The arrows move it within the board, showing the route and cost of a square that answers, or a
+  fighter's reach and shield, and saying what is there (a square's `said` on its cost slip; a fighter's name and
+  details; else "Nothing to do there."). Enter or Space takes the square or picks the fighter. Tab goes on through the
+  tokens, each a button with a focus ring that Enter or Space picks.
+- **The layout** (`table.Battlefield`): while a fight is on the page, a desktop draws the board wide on the table with
+  the page's words and actions in a 400dp panel of page beside it (`a-fight`, `a-fight-target`), in place of the open
+  book. A tablet or a phone draws the board above and the actions in a sheet at the foot, 42% of the room, pulled up
+  to 65% by its handle (so the board keeps a row of squares or more) (a fingertip tall, by a tap, Enter or a drag; read out as what it would do). By touch, a square
+  tapped once is offered at the sheet's foot as one Confirm button with what the square says, which takes it.
+- **Ctrl or ⌘ with the wheel** (`board.FightBoard`): a notch away zooms in about the pointer by one step, a notch
+  towards out; the wheel alone is left to scroll.
+- **Differences from the old board, on purpose**:
+  - **No menu on the board** (the owner's decision B). A tap narrows the panel instead.
+  - **A click on a foe with one thing to do no longer does it at once.** The old board attacked at the first click on
+    a foe with a single option that was not a tactic; the Kotlin board narrows the panel to it, and the player takes it
+    from there, as every other action is taken.
+  - **"Out of reach" and "no attack left" are said in the panel**, as the heading of what is aimed at the foe, not on a
+    slip beside its token, since the board draws no menu. The words are the view's (`whyNot`), not reckoned by the UI.
+  - **Allies and the player's own token are picked as foes are** where something is aimed at them (Oren's Help and
+    Mage Armor; the wizard's own Dash, Dodge and End your turn), as the old menu opened for any token with options.
+    The words for why not are only for foes, as the old menu's were.
+  - **Enter on a square two creatures share** picks the first fighter there; the old board's Enter went on to the next
+    creature's menu at each press. Neither shipped fight has two on a square (U9b-3).
+  - **The cursor says what is there, not the square's name.** The old board named the cursor's square ("C4") from its
+    column and row; the Kotlin cursor says only what stands or answers there (a square's own words name it where the
+    view does, as while Move asks where to).
+  - **A desktop's fight is laid out as the mocks draw it**, the board wide and the actions in a panel, and the party's
+    row under the painting is not drawn then; the hero's vitals are in the bar.
+- **Typed findings: what `DndView.combat` needs besides U9a's and U9b's.** Held for the D&D track (the other Mac) and
+  U10; no D&D rules code was changed.
+  - **Why nothing can be aimed at a foe** (`whyNot`), per fighter, as above: out of reach while an attack on another
+    foe of its side is offered, else no attack left; only for a foe with nothing aimed at it while the player is asked.
+- **Pictures** (`FightPicturesTest`): the chief clicked, the panel narrowed to what is aimed at it with its shield
+  (`fight-chief-picked-desktop`), and tapped on a phone, the sheet narrowed (`fight-chief-phone`, which now shows it); the goblin
+  warrior clicked, out of reach (`fight-out-of-reach-desktop`); a goblin clicked once the Light is cast, no attack
+  left (`fight-no-attack-left-desktop`); the cursor moved onto the chief (`fight-cursor-desktop`); and the sheet pulled
+  up (`fight-sheet-raised-phone`). Every earlier fight picture changes with the layout, and `fight-route-phone` shows
+  Confirm.
+- **U9b-3, the rest of U9b**, not built here:
+  - **Acting on a foe while picking targets or aiming an area**: the pick bar (its count, Cast and Back), the area's
+    outline and who it catches, and Esc as Back there. It needs a recording of the old `dnd5.5e:targets:` and
+    `dnd5.5e:aim:` decisions and port data for the old `shapes`.
+  - **The cursor on a zoomed board** kept in view as it moves, and Enter going through the creatures sharing a square.
+  - **What the mocks draw that the view does not give yet**: the turn's Action, Bonus action and Reaction marks, the
+    movement left as a bar, the legend, the chance to hit beside each target and a target's armour class, the panel's
+    "<name>'s turn" heading, End turn pinned at the sheet's foot (which would need the UI to know `pass` by its id), and
+    the phone's Map tab.
+  - **A narrowed action's area or target shown on the board** while it is pointed at, as the old menu showed an area
+    while its row was hovered.
 
 ### U10. D&D in the window
 

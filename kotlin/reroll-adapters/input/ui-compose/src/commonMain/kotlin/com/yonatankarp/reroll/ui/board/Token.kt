@@ -33,8 +33,8 @@ import com.yonatankarp.reroll.ui.look.Sizes
  * [fighter]'s token, [size] across: its [picture] in a disc, or its initials where it has none (the first letters of
  * its name's first two words, so "Goblin 1" and "Goblin 2" stay apart), ringed in its side's
  * colour, with a gilt ring outside that while it is its turn, and the [shield] it has against the player, if it is
- * shown, on its shoulder, its cover's words read out as it shows. The token is not read out otherwise: where it stands
- * says who it is.
+ * shown, on its shoulder. It is read out by its fighter's name, with its cover's words after it while the shield
+ * shows, which are read out as it shows.
  */
 @Composable
 fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Modifier = Modifier, shield: Combat.Cover? = null) {
@@ -46,10 +46,8 @@ fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Mo
     val acting = if (fighter.acting) Modifier.border(Battle.actingRing, scheme.gilt, CircleShape).padding(Battle.actingRing) else Modifier
     Box(
         modifier.size(size).clearAndSetSemantics {
-            shield?.let {
-                contentDescription = it.said
-                liveRegion = LiveRegionMode.Polite
-            }
+            contentDescription = listOfNotNull(fighter.name, shield?.said).joinToString(", ")
+            if (shield != null) liveRegion = LiveRegionMode.Polite
         },
     ) {
         Box(
