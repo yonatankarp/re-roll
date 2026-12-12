@@ -4079,7 +4079,8 @@ name field that S8 owed. Mocks: `a-ways-in`, `a-question`, `a-ready-heroes`, `a-
   ways in" and "Another answer" buttons are gone: Back stands for the first, and the question's other answers stay in
   view beside the heroes for the chosen one, which is drawn in foil.
 - **The page while a hero is made.** The step heads the page alone: no running head, scene title or scene lines, as
-  every mock draws it; the refusal of the last answer is kept above it. **Deliberate difference** from U8c, which drew
+  every mock draws it; the refusal of the last answer is kept above it. On a tablet or phone no painting stands above
+  the hero, as `a-class-phone` draws it. **Deliberate difference** from U8c, which drew
   the step under the scene's words.
 - **Tiles with the selected foil** (§5.3). Every pick is a `BookCard`: the oxblood leather with its foil check when the
   hero has it, read out as a checkbox (`BookCard.checks`), its label in foil, a star while it is suggested and not

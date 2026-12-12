@@ -40,6 +40,7 @@ import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.SHIELD
 import com.yonatankarp.reroll.ui.table.PAINTING
+import com.yonatankarp.reroll.ui.table.PLATE
 import com.yonatankarp.reroll.ui.table.Page
 import com.yonatankarp.reroll.ui.table.PlayScreen
 import kotlin.test.Test
@@ -156,6 +157,23 @@ class MakingOnThePageTest {
         // When
         val actual = onAllNodesWithText(dwarfFighter).fetchSemanticsNodes().isNotEmpty() to
             onAllNodesWithText(strength).fetchSemanticsNodes().isNotEmpty()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone the hero being made heads the page, under no painting`() = onAPhone {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), starts = makingAHero("creation-class")) }
+        onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithText(BEGIN).performClick()
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText("Choose your class").fetchSemanticsNodes().isNotEmpty() }
+        val expected = 0
+
+        // When
+        val actual = tagged(PAINTING) + tagged(PLATE)
 
         // Then
         assertEquals(expected, actual)

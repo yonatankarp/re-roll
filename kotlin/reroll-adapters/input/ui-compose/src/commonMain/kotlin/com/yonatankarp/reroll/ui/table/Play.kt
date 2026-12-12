@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
@@ -187,8 +188,9 @@ fun Play(
             // A run that could not be begun or taken up keeps Try again pinned at the page's foot, in reach of a thumb.
             WidthClass.Tablet, WidthClass.Phone -> Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f)) {
+                    // A hero being made heads its one page with the hero, as a desktop's left page does, under no painting.
                     OnePage(
-                        width.banner,
+                        if (screen.page?.making != null) 0.dp else width.banner,
                         painting = { Painting(screen, Modifier.padding(start = Sizes.margin, top = Sizes.near, end = Sizes.margin).fillMaxWidth()) },
                         page = { Column(Modifier.fillMaxWidth().padding(Sizes.margin), verticalArrangement = Arrangement.spacedBy(Sizes.margin), content = leafContent) },
                     )
