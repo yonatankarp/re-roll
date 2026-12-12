@@ -88,19 +88,29 @@ class PickTargets(
             val name = offered.candidate.id.value
             val aimed = if (offered.aimed > 0) ", ${offered.aimed} aimed" else ""
             val hp = offered.candidate.hp
-            Option(Option.Id("$ADD$name"), if (darts) "One at $name ($hp HP$aimed)" else "Add $name ($hp HP)")
+            Option(adding(offered.candidate.id), if (darts) "One at $name ($hp HP$aimed)" else "Add $name ($hp HP)")
         }
         is Offered.TakeBack -> {
             val name = offered.candidate.id.value
-            Option(Option.Id("$REMOVE$name"), if (darts) "Take one back from $name" else "Remove $name")
+            Option(takingBack(offered.candidate.id), if (darts) "Take one back from $name" else "Remove $name")
         }
         Offered.Back -> BACK
     }
 
-    private companion object {
+    internal companion object {
+        /** The answer that casts it, or uses the feature, at those picked. */
         val CAST = Option.Id("cast")
+
+        /** Choosing something else. */
         val BACK = Option(Option.Id("back"), "Choose something else")
-        const val ADD = "+"
-        const val REMOVE = "-"
+
+        private const val ADD = "+"
+        private const val REMOVE = "-"
+
+        /** The answer that picks [target] once more. */
+        fun adding(target: ActorId): Option.Id = Option.Id("$ADD${target.value}")
+
+        /** The answer that takes back the last of [target] picked. */
+        fun takingBack(target: ActorId): Option.Id = Option.Id("$REMOVE${target.value}")
     }
 }

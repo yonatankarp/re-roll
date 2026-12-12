@@ -54,9 +54,8 @@ internal fun DndState.pickPolicy(asked: PickTargets, rulebook: Rulebook): Option
         is Picking.OfSpell -> nextPick(caster, picking.spell, picking.slot, asked.picked, rulebook)
         is Picking.OfFeature -> nextFeaturePick(caster, picking.feature, picking.activation, asked.picked, rulebook)
     }
-    if (next != null) return Option.Id("+${next.value}")
-    val ids = asked.options.map { it.id }
-    return ids.find { it.value == "cast" } ?: ids.last()
+    if (next != null) return PickTargets.adding(next)
+    return PickTargets.CAST.takeIf { cast -> asked.options.any { it.id == cast } } ?: PickTargets.BACK.id
 }
 
 /** The rules' answer to [asked] for the creature aiming: the square catching the most standing foes, while it catches one; else turn back. */
@@ -64,5 +63,5 @@ internal fun DndState.aimPolicy(asked: AimArea, rulebook: Rulebook): Option.Id {
     val caster = actors.getValue(asked.actor)
     val area = caster.areaSpell(asked.spell)
     val best = aimsFor(caster, area.spell, area.sphere, rulebook).firstOrNull()?.takeIf { it.score > 0 }
-    return best?.square?.option ?: Option.Id("back")
+    return best?.square?.option ?: AimArea.BACK.id
 }
