@@ -34,10 +34,11 @@ import com.yonatankarp.reroll.ui.sheet.glyph
  * print and the seal of the number key that takes it on its corner ([onRest]), drawn in full where the [camp] shows it:
  * its picture, its name with how long it takes, and what it would come to for each of the party under a rule, and Not now ([onClose]) with the Esc
  * keycap, which holds the keyboard as it opens, as Esc does.
- * Where the scene offers no rest, the letter says why instead, with Not now alone.
+ * Where the scene offers no rest, the letter says why instead, with Not now alone: in a fight going on ([fighting]), that
+ * it is one; otherwise every reason there may be.
  */
 @Composable
-internal fun Camp(rests: List<ChoiceGroup.Choice>, camp: Map<Option.Id, Rest>, onRest: (ChoiceGroup.Choice) -> Unit, onClose: () -> Unit) {
+internal fun Camp(rests: List<ChoiceGroup.Choice>, camp: Map<Option.Id, Rest>, fighting: Boolean, onRest: (ChoiceGroup.Choice) -> Unit, onClose: () -> Unit) {
     val numbers = remember { NumberKeys() }
     Letter(
         if (rests.isEmpty()) NO_REST else MAKE_CAMP,
@@ -47,7 +48,7 @@ internal fun Camp(rests: List<ChoiceGroup.Choice>, camp: Map<Option.Id, Rest>, o
                 Icon(Glyph.Rest.vector, null, Modifier.size(Sizes.seal), tint = Palette.brass)
             }
             if (rests.isEmpty()) {
-                Text(WHY_NO_REST, style = MaterialTheme.typography.bodyLarge)
+                Text(if (fighting) NO_REST_IN_A_FIGHT else WHY_NO_REST, style = MaterialTheme.typography.bodyLarge)
             } else {
                 Text(STOPS_TO_REST, style = MaterialTheme.typography.bodyLarge)
                 rests.forEachIndexed { at, rest -> RestCard(rest, camp[rest.option], at + 1) { onRest(rest) } }
@@ -97,6 +98,9 @@ internal const val NO_REST = "No rest now"
 
 /** Why the scene offers no rest, for every reason it may have. */
 internal const val WHY_NO_REST = "The party can rest only where it's safe to stop, never in a fight, and once in a scene."
+
+/** Why there is no rest in a fight going on. */
+internal const val NO_REST_IN_A_FIGHT = "The party can't rest in the middle of a fight."
 
 /** What puts the camp away. */
 internal const val NOT_NOW = "Not now"

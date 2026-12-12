@@ -160,7 +160,7 @@ fun Play(
     when (val open = screen.open) {
         // The bar's Menu and the phone's More are the frame's to draw.
         null, PlayScreen.Open.Menu, PlayScreen.Open.More -> Unit
-        PlayScreen.Open.Camp -> if (page != null) Camp(page.rests, page.camp, intents::takeRest, intents::close)
+        PlayScreen.Open.Camp -> if (page != null) Camp(page.rests, page.camp, page.combat != null, intents::takeRest, intents::close)
         PlayScreen.Open.Party -> if (page != null) {
             SheetDrawer(page.party, screen.sheet, width, intents::showSheet, intents::giveAnswer, intents::close)
         }

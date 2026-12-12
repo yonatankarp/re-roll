@@ -23,6 +23,7 @@ import com.yonatankarp.reroll.ui.fixtures.LONG_REST
 import com.yonatankarp.reroll.ui.fixtures.RESTORE_EVERYTHING
 import com.yonatankarp.reroll.ui.fixtures.SHORT_REST
 import com.yonatankarp.reroll.ui.fixtures.SPEND_HIT_DICE
+import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
@@ -133,6 +134,19 @@ class CampTest {
 
         // When
         val actual = listOf(NO_REST, WHY_NO_REST, A_SHORT_REST).map { onAllNodesWithText(it).fetchSemanticsNodes().size }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `in a fight going on the camp says it is a fight that keeps the party from resting`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadOn(Page.of(aWalkInTheFight()), open = PlayScreen.Open.Camp)) }
+        val expected = listOf(1, 0)
+
+        // When
+        val actual = listOf(NO_REST_IN_A_FIGHT, WHY_NO_REST).map { onAllNodesWithText(it).fetchSemanticsNodes().size }
 
         // Then
         assertEquals(expected, actual)
