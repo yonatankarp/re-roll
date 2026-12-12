@@ -7,7 +7,7 @@ import com.yonatankarp.reroll.ui.fixtures.Chest
 import com.yonatankarp.reroll.ui.fixtures.StoppedClock
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
-import com.yonatankarp.reroll.ui.fixtures.theGallery
+import com.yonatankarp.reroll.ui.fixtures.thePictures
 import com.yonatankarp.reroll.application.port.input.play.Session
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -30,7 +30,7 @@ class SavesCurrentTest {
     }
 
     private fun theSavesFrom(playing: Session?) =
-        SavesHolder(chest, chest.deleteSave, theGallery(), table, worker, StoppedClock(), TimeZone.UTC, playing)
+        SavesHolder(chest, chest.deleteSave, thePictures(), table, worker, StoppedClock(), TimeZone.UTC, playing)
 
     private fun SavesHolder.loadable(): List<SaveEntry.Loadable> {
         table.advanceUntilIdle()

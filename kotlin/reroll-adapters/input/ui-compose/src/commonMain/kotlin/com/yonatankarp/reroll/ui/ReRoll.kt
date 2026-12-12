@@ -17,6 +17,7 @@ import com.yonatankarp.reroll.ui.audio.Speaker
 import com.yonatankarp.reroll.ui.audio.accompanied
 import com.yonatankarp.reroll.ui.frame.Frame
 import com.yonatankarp.reroll.ui.frame.GameBar
+import com.yonatankarp.reroll.ui.frame.PictureCache
 import com.yonatankarp.reroll.ui.frame.Route
 import com.yonatankarp.reroll.ui.look.BookTheme
 import com.yonatankarp.reroll.ui.preferences.Preferences
@@ -35,7 +36,7 @@ import kotlin.time.Clock
 
 /**
  * The game's screens in the book's look, driven through the use cases given: the shelf of [listAdventures] first, its
- * covers read through the [runs]' pictures, with the way to the saves [listSaves] lists, to continue the newest or
+ * covers decoded once for every screen through the [runs]' pictures, with the way to the saves [listSaves] lists, to continue the newest or
  * load or throw away ([deleteSave]) any; then the setup of the adventure picked, with the settings [settingsFor]
  * offers; then its run, played through [runs]. A run's way back leads to the shelf, as the saves' does when opened
  * from it. The saves are also opened from a run, its own autosave marked current, and then Back returns to the run as
@@ -79,6 +80,7 @@ fun ReRoll(
     // Whether the saves were opened from a run, and the run they were opened from, as the game gave it last.
     var fromARun by remember { mutableStateOf(false) }
     var playing by remember { mutableStateOf<Session?>(null) }
+    val pictures = remember(runs.readPicture) { PictureCache(runs.readPicture) }
     val accompanist = accompanied(speakers, runs.readSound, kept.sound, worker)
     BookTheme(dark, still) {
         Frame(
@@ -94,7 +96,7 @@ fun ReRoll(
             }
             composable<Route.Shelf> {
                 ShelfRoute(
-                    listAdventures, runs.readPicture, listSaves, clock, zone, worker,
+                    listAdventures, pictures, listSaves, clock, zone, worker,
                     onPick = { navigation.navigate(Route.Setup.of(it)) { launchSingleTop = true } },
                     onContinue = { navigation.navigate(Route.Load.of(it.adventure, it.name)) { launchSingleTop = true } },
                     onSaves = {
@@ -107,7 +109,7 @@ fun ReRoll(
             }
             composable<Route.Saves> {
                 SavesRoute(
-                    listSaves, deleteSave, runs.readPicture, clock, zone, worker,
+                    listSaves, deleteSave, pictures, clock, zone, worker,
                     onLoad = { navigation.navigate(Route.Load.of(it.adventure, it.name)) { popUpTo<Route.Shelf>() } },
                     onBack = { navigation.navigateUp() },
                     playing = playing,
@@ -117,20 +119,20 @@ fun ReRoll(
             composable<Route.Setup> { entry ->
                 val setup = entry.toRoute<Route.Setup>()
                 SetupRoute(
-                    setup.card, settingsFor, runs.readPicture, worker,
+                    setup.card, settingsFor, pictures, worker,
                     onBegin = { chosen -> navigation.navigate(Route.Play.of(setup, chosen)) { popUpTo<Route.Shelf>() } },
                     onBack = { navigation.navigateUp() },
                 )
             }
             composable<Route.Play> { entry ->
                 val play = entry.toRoute<Route.Play>()
-                PlayRoute(play.card, Opening.New(play.chosen), runs, accompanist, clock, worker, onTitle, onUnkept, { game = it }, toTheSaves) {
+                PlayRoute(play.card, Opening.New(play.chosen), runs, pictures, accompanist, clock, worker, onTitle, onUnkept, { game = it }, toTheSaves) {
                     navigation.popBackStack<Route.Shelf>(inclusive = false)
                 }
             }
             composable<Route.Load> { entry ->
                 val load = entry.toRoute<Route.Load>()
-                PlayRoute(load.card, Opening.Load(load.name), runs, accompanist, clock, worker, onTitle, onUnkept, { game = it }, toTheSaves) {
+                PlayRoute(load.card, Opening.Load(load.name), runs, pictures, accompanist, clock, worker, onTitle, onUnkept, { game = it }, toTheSaves) {
                     navigation.popBackStack<Route.Shelf>(inclusive = false)
                 }
             }

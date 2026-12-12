@@ -16,6 +16,7 @@ import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.ui.ReRoll
+import com.yonatankarp.reroll.ui.frame.PictureCache
 import com.yonatankarp.reroll.ui.preferences.Preferences
 import com.yonatankarp.reroll.ui.table.RunCases
 import com.yonatankarp.reroll.ui.update.UpdateCases
@@ -46,6 +47,9 @@ fun noSettingsFor(vararg adventures: String): SettingsFor =
 
 /** The game's own reading of the pictures the tests' gallery holds. */
 fun theGallery(gallery: Gallery = Gallery()): ReadPicture = ReadPictureService(gallery)
+
+/** The pictures the tests' gallery holds, decoded once and kept, as the game's screens share them. */
+fun thePictures(gallery: Gallery = Gallery()): PictureCache = PictureCache(theGallery(gallery))
 
 /**
  * The use cases of the tests' runs: started through [starts], all on the old road, answered through [answers], kept,

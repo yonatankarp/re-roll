@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.ui.fixtures.StoppedClock
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.UP_THE_HILL
 import com.yonatankarp.reroll.ui.fixtures.cardOf
+import com.yonatankarp.reroll.ui.fixtures.playHolder
 import com.yonatankarp.reroll.ui.fixtures.theRuns
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -21,7 +22,7 @@ class PlayAutosaveFailedTest {
     private val fullDisk = Chest(refusal = "the disk is full")
 
     private fun aRunOnTheOldRoad(chest: Chest = fullDisk) =
-        PlayHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(chest = chest), table, worker, StoppedClock(NOON))
+        playHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(chest = chest), table, worker, StoppedClock(NOON))
             .also { table.advanceUntilIdle() }
 
     private fun PlayHolder.chooseOption(option: Option.Id) {

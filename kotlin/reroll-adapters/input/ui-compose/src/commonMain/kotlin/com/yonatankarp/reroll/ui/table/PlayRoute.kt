@@ -15,12 +15,13 @@ import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.ui.audio.Accompanist
 import com.yonatankarp.reroll.ui.frame.GameBar
 import com.yonatankarp.reroll.ui.frame.LocalWidthClass
+import com.yonatankarp.reroll.ui.frame.PictureCache
 import com.yonatankarp.reroll.ui.frame.holderScope
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.Clock
 
 /**
- * A run of [adventure], begun as [opening] says, as the frame shows it: its holder over [cases], heard through
+ * A run of [adventure], begun as [opening] says, as the frame shows it: its holder over [cases], its pictures decoded through [pictures], heard through
  * [accompanist] where the game is heard, the player's saves
  * named by the time [clock] says, its work done on [worker], drawn at the frame's width class, sending up the way to the
  * saved games with the run as it stands, opened over it ([onSaves]), and the way back to the menu ([onMenu]).
@@ -36,6 +37,7 @@ fun PlayRoute(
     adventure: AdventureCard,
     opening: Opening,
     cases: RunCases,
+    pictures: PictureCache,
     accompanist: Accompanist?,
     clock: Clock,
     worker: CoroutineContext,
@@ -48,7 +50,7 @@ fun PlayRoute(
     val scope = holderScope()
     // The run is lost to the window only once its entry is gone, not while the saved games are opened over it.
     val holder = viewModel {
-        PlayHolder(adventure, opening, cases, scope(), worker, clock, accompanist).apply { addCloseable { onUnkept(false) } }
+        PlayHolder(adventure, opening, cases, scope(), worker, clock, accompanist, pictures).apply { addCloseable { onUnkept(false) } }
     }
     val screen by holder.screen.collectAsState()
     val title = listOfNotNull(adventure.title, screen.page?.title).joinToString(" — ")

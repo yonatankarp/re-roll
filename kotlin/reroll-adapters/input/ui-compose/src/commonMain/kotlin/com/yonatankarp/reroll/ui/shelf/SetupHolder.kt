@@ -5,13 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.input.content.Offered
 import com.yonatankarp.reroll.application.port.input.content.SettingsFor
-import com.yonatankarp.reroll.application.port.input.picture.ReadPicture
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.ui.frame.CANT_OPEN
 import com.yonatankarp.reroll.ui.frame.Notice
-import com.yonatankarp.reroll.ui.frame.bitmap
+import com.yonatankarp.reroll.ui.frame.PictureCache
 import com.yonatankarp.reroll.ui.frame.told
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -25,14 +24,14 @@ import kotlin.coroutines.CoroutineContext
 
 /**
  * Holds the [screen] of a new run's setup of [adventure]: opening at first, then the settings [settingsFor] offers,
- * each at its default, then the cover, read through [readPicture]; each in [scope], on [worker], off the thread that
+ * each at its default, then the cover, decoded through [pictures]; each in [scope], on [worker], off the thread that
  * draws. Where asking for the settings throws, the setup has failed, until the player tries again ([retry]). The
  * player's choices are kept here until the run begins.
  */
 class SetupHolder(
     private val adventure: AdventureCard,
     private val settingsFor: SettingsFor,
-    private val readPicture: ReadPicture,
+    private val pictures: PictureCache,
     scope: CoroutineScope,
     private val worker: CoroutineContext = Dispatchers.Default,
 ) : ViewModel(scope) {
@@ -57,7 +56,7 @@ class SetupHolder(
             }
             shown.update { it.copy(offer = offer) }
             if (!readTheCover) return@launch
-            val cover = adventure.cover?.let { withContext(worker) { readPicture.bitmap(it) } }
+            val cover = adventure.cover?.let { withContext(worker) { pictures.bitmap(it) } }
             shown.update { it.copy(cover = cover) }
         }
     }

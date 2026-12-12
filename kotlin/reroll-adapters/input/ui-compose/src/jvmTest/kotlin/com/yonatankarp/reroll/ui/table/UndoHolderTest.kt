@@ -7,11 +7,12 @@ import com.yonatankarp.reroll.ui.fixtures.LOOSE_AN_ARROW
 import com.yonatankarp.reroll.ui.fixtures.RUN_FOR_IT
 import com.yonatankarp.reroll.ui.fixtures.STAND_FIRM
 import com.yonatankarp.reroll.ui.fixtures.SWING_THE_BLADE
+import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.UP_THE_HILL
 import com.yonatankarp.reroll.ui.fixtures.WatchedStarts
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.cardOf
-import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
+import com.yonatankarp.reroll.ui.fixtures.playHolder
 import com.yonatankarp.reroll.ui.fixtures.theRuns
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -25,7 +26,7 @@ class UndoHolderTest {
     private val worker = StandardTestDispatcher(table.testScheduler)
 
     private fun aRunOnTheOldRoad(forgiving: Boolean = true, chest: Chest = Chest()) =
-        PlayHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(WatchedStarts(forgiving = forgiving), chest = chest), table, worker)
+        playHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(WatchedStarts(forgiving = forgiving), chest = chest), table, worker)
             .also { table.advanceUntilIdle() }
 
     private fun PlayHolder.upTheHill() {

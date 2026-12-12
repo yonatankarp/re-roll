@@ -3,12 +3,11 @@ package com.yonatankarp.reroll.ui.shelf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yonatankarp.reroll.application.port.input.content.ListAdventures
-import com.yonatankarp.reroll.application.port.input.picture.ReadPicture
 import com.yonatankarp.reroll.application.port.input.save.ListSaves
 import com.yonatankarp.reroll.application.port.input.save.ListedSave
 import com.yonatankarp.reroll.ui.frame.CANT_READ_MENU
 import com.yonatankarp.reroll.ui.frame.Notice
-import com.yonatankarp.reroll.ui.frame.bitmap
+import com.yonatankarp.reroll.ui.frame.PictureCache
 import com.yonatankarp.reroll.ui.frame.told
 import com.yonatankarp.reroll.ui.saves.agoOf
 import com.yonatankarp.reroll.ui.saves.dateOf
@@ -28,7 +27,7 @@ import kotlin.time.Instant
 /**
  * Holds the shelf's [screen]: [ShelfScreen.Listing] at first, then the adventures [listAdventures] gives, asked once,
  * with a notice for each of its folders that is a link elsewhere and is not read,
- * and once they are shown, their covers, read through [readPicture], and the saves [listSaves] gives, asked again each
+ * and once they are shown, their covers, decoded through [pictures], and the saves [listSaves] gives, asked again each
  * time the shelf is shown ([showSaves]), the newest that plays on told by when it was kept as [clock] and [zone] have
  * it, and its scene's painting then read; each in [scope], on [worker], off the thread that draws. A cover that is
  * missing or is no picture leaves its card without one. Where listing the adventures or the saves throws, the shelf
@@ -36,7 +35,7 @@ import kotlin.time.Instant
  */
 class ShelfHolder(
     private val listAdventures: ListAdventures,
-    private val readPicture: ReadPicture,
+    private val pictures: PictureCache,
     private val listSaves: ListSaves,
     scope: CoroutineScope,
     private val worker: CoroutineContext = Dispatchers.Default,
@@ -67,7 +66,7 @@ class ShelfHolder(
                 }
             }
             val covers = withContext(worker) {
-                adventures.mapNotNull { card -> card.cover?.let { cover -> readPicture.bitmap(cover)?.let { card.id to it } } }.toMap()
+                adventures.mapNotNull { card -> card.cover?.let { cover -> pictures.bitmap(cover)?.let { card.id to it } } }.toMap()
             }
             listed { it.copy(covers = covers) }
         }
@@ -80,7 +79,7 @@ class ShelfHolder(
             continuing = continuingOf(saves, clock.now())
             showContinuing()
             val latest = continuing?.save ?: return@launch
-            val painting = latest.card?.picture?.let { withContext(worker) { readPicture.bitmap(it) } } ?: return@launch
+            val painting = latest.card?.picture?.let { withContext(worker) { pictures.bitmap(it) } } ?: return@launch
             // The saves may have been listed again while it was read, with another to continue.
             continuing = continuing?.takeIf { it.save == latest }?.copy(painting = painting) ?: return@launch
             showContinuing()

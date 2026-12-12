@@ -14,6 +14,7 @@ import com.yonatankarp.reroll.ui.fixtures.UP_THE_HILL
 import com.yonatankarp.reroll.ui.fixtures.WatchedRestarts
 import com.yonatankarp.reroll.ui.fixtures.aWalkIntoTheFight
 import com.yonatankarp.reroll.ui.fixtures.cardOf
+import com.yonatankarp.reroll.ui.fixtures.playHolder
 import com.yonatankarp.reroll.ui.fixtures.theRuns
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -29,7 +30,7 @@ class PlayPressedWhileAnsweringTest {
     private val savedAtNoon = SaveName(PluginId.of(THE_OLD_ROAD), "2026-12-08T12:00:00Z")
 
     private fun aRunOnTheOldRoad(chest: Chest = Chest(), restarts: WatchedRestarts = WatchedRestarts()) =
-        PlayHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(chest = chest, restarts = restarts), table, worker, StoppedClock(NOON))
+        playHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(chest = chest, restarts = restarts), table, worker, StoppedClock(NOON))
             .also { table.advanceUntilIdle() }
 
     /** [option] chosen on the page shown, the game left to work on it. */

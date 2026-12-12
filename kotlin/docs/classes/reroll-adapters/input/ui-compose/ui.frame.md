@@ -50,6 +50,9 @@ classDiagram
     class `NumberKeys` {
         +picked(event: KeyEvent) Int?
     }
+    class `PictureCache` {
+        +bitmap(path: PicturePath) ImageBitmap?
+    }
     class `Route` {
         <<sealed interface>>
     }

@@ -7,12 +7,13 @@ import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
 import com.yonatankarp.reroll.ui.fixtures.UP_THE_HILL
 import com.yonatankarp.reroll.ui.fixtures.cardOf
+import com.yonatankarp.reroll.ui.fixtures.playHolder
 import com.yonatankarp.reroll.ui.fixtures.theRuns
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
-import kotlin.time.Clock
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Clock
 
 // A run on the old road, heard: the road first, and the fight up the hill path.
 class AccompaniedPlayTest {
@@ -20,7 +21,7 @@ class AccompaniedPlayTest {
     private val worker = StandardTestDispatcher(table.testScheduler)
     private val ears = Ears()
 
-    private fun aHeardRun() = PlayHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(), table, worker, Clock.System, ears)
+    private fun aHeardRun() = playHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(), table, worker, Clock.System, ears)
         .also { table.testScheduler.advanceUntilIdle() }
 
     private fun PlayHolder.chooseOption() {

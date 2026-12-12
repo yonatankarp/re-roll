@@ -22,6 +22,7 @@ import com.yonatankarp.reroll.ui.fixtures.WatchedRestarts
 import com.yonatankarp.reroll.ui.fixtures.aWalkIntoTheFight
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.cardOf
+import com.yonatankarp.reroll.ui.fixtures.playHolder
 import com.yonatankarp.reroll.ui.fixtures.theRuns
 import com.yonatankarp.reroll.ui.frame.Notice
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -38,10 +39,10 @@ class PlayKeptTest {
     private val beforeTheHill = SaveName(PluginId.of(THE_OLD_ROAD), "before the hill")
 
     private fun aRunOnTheOldRoad(chest: Chest = Chest(), restarts: WatchedRestarts = WatchedRestarts(), opening: Opening = Opening.New(emptyMap())) =
-        PlayHolder(cardOf(THE_OLD_ROAD), opening, theRuns(chest = chest, restarts = restarts), table, worker, StoppedClock(NOON))
+        playHolder(cardOf(THE_OLD_ROAD), opening, theRuns(chest = chest, restarts = restarts), table, worker, StoppedClock(NOON))
             .also { table.advanceUntilIdle() }
 
-    private fun aRunLoadedAs(restored: Restored) = PlayHolder(
+    private fun aRunLoadedAs(restored: Restored) = playHolder(
         cardOf(THE_OLD_ROAD), Opening.Load(beforeTheHill), theRuns().let { RunCases(it.startRun, TornSaves(restored), it.answerDecision, it.autosave, it.saveRun, it.restartRun, it.readPicture, it.readSound, it.undoAnswer) },
         table, worker,
     ).also { table.advanceUntilIdle() }
