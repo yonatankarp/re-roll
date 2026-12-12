@@ -3,8 +3,8 @@ package com.yonatankarp.reroll.dnd.system
 // The shipped goblin-ambush fights played to their end by a fixed script, as the rules have always played them: the
 // cleric pregen shoots or strikes the first foe its turn offers, each goblin its first attack at the cleric, and anyone
 // with nothing to attack ends its turn or, dying, rolls its Death Saving Throw. Each fight starts on the seed start-0
-// with the share of the party's damage the fight was weighed at as it began, and plays on the seed named. Each line is
-// one thing that happened, in order; the play stops as the party is defeated.
+// with the share of the party's damage the fight was weighed at as it began when recorded, and plays on the seed named.
+// Each line is one thing that happened, in order; the play stops as the party is defeated.
 
 /** A scripted fight: where, with which pregen, at what difficulty, on which seed, at what share, and the log of what happened. */
 class Replay(

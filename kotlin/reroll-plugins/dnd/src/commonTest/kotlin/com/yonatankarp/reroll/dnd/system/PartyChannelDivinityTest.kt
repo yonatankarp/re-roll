@@ -164,7 +164,7 @@ class PartyChannelDivinityTest {
     fun `the spark on the player at 3 is worth what it keeps it standing through, less the use`() {
         // Given
         val fight = theFight(aLevelTwoCleric(), playerHp = 3)
-        val expected = 3.9929765625000013
+        val expected = 4.7088017578125
 
         // When
         val actual = fight.worthOfTheTurns(sparking(PLAYER, 3))
@@ -177,7 +177,7 @@ class PartyChannelDivinityTest {
     fun `the spark on the player down is worth getting it back up, less the use`() {
         // Given
         val fight = theFight(aLevelTwoCleric(spent = slotsAndSparks()), playerHp = 0)
-        val expected = 8.54555625
+        val expected = 10.06149375
 
         // When
         val actual = fight.worthOfTheTurns(sparking(PLAYER, 0))

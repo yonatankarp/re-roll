@@ -81,6 +81,18 @@ class PartyMoveTest {
     }
 
     @Test
+    fun `the companion stays to shoot a goblin on 3 hit points that its savage shortbow likely finishes`() {
+        // Given
+        val expected = STAY_ANSWER
+
+        // When
+        val actual = threeGoblinsOff(hurt = 0, hurtHp = 3).partyMove()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `of three goblins 35 feet off the companion walks up to the hurt one when it is first`() {
         // Given
         val expected = squareAnswer(Square(0, 11))
@@ -304,10 +316,13 @@ class PartyMoveTest {
     }
 }
 
-/** The companion with three goblins on row 12, on columns 1, 5 and 9, the one at [hurt] (0 to 2) on 3 Hit Points. */
-private fun threeGoblinsOff(hurt: Int) = theCompanionAmong(
+/**
+ * The companion with three goblins on row 12, on columns 1, 5 and 9, the one at [hurt] (0 to 2) on [hurtHp] Hit Points
+ * (4 unless the test says otherwise).
+ */
+private fun threeGoblinsOff(hurt: Int, hurtHp: Int = 4) = theCompanionAmong(
     aCompanion(),
     *listOf(1, 5, 9).mapIndexed { place, x ->
-        aGoblin(goblinNumbered(place), hp = if (place == hurt) 3 else 10) to Square(x, 12)
+        aGoblin(goblinNumbered(place), hp = if (place == hurt) hurtHp else 10) to Square(x, 12)
     }.toTypedArray(),
 )

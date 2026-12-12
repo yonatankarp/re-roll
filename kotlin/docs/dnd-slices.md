@@ -2097,8 +2097,8 @@ worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d17a.py`, outputs `mu
   - A hit rolls each part's dice, all of them twice over on a Critical Hit. A stat block's `extraDamage` "when
     advantage" (the goblin warrior's 1d4) is rolled first, only when the roll kept Advantage, and added to the first
     part. Savage Attacker (the fighter's Soldier feat, the rogue's Versatile feat) marks `savage-attacker` once a turn
-    and rolls a weapon's first part twice, keeping the higher; it is spent on an Unarmed Strike too, and never on a
-    spell. Each part counts at least 0; parts of one type are added and dealt once, type by type in the order listed.
+    and rolls a weapon's first part twice, keeping the higher; it is spent on an Unarmed Strike too (no longer: see
+    #261 N2, Savage Attacker skips the Unarmed Strike), and never on a spell. Each part counts at least 0; parts of one type are added and dealt once, type by type in the order listed.
   - Each type meets the target's defences (D3's `DamageResponse`; Petrified adds Resistance to all), absorbed damage
     heals up to the maximum unless the creature can't heal, then a party member takes the share (`max(1,
     round(x * share))`), then `damaged(amount, critical, massive)`. An enemy dropping from above 0 is
@@ -6567,16 +6567,10 @@ holds Savage Attacker's turn mark, when it strikes, and its exact roll (the high
   the condition. No roll goes at one (it passes it over for another foe), and no estimate is asked of one (threat,
   the attack options and the approach weigh only standing foes), so both now read the condition; only the roll's
   Critical Hit from within 5 feet still counts 0 Hit Points.
-- Owed, for the owner: Savage Attacker's estimate (the judge counts one roll of the first damage, the roll the higher of
-  two). Every SRD fighter pregen has it, so closing it raises the fighter's threat by about a sixth and moves 125 dnd
-  pins (the fight's share at its start is weighed from threat, so shipped fighter fights deal other damage) and
-  `LoadedFightReplayTest`; SmartPlayParityTest and DndBlackBoxPartsTest hold. The TypeScript's exact hit over every pair
-  of faces gives the value (longsword 1d8+3: 8.8125 on average). Left for an owner-approved slice. Attacks without the
-  ability modifier (off-hand, Cleave) keep an exact-only rule: the judge never weighs one (an off-hand attack is worth
-  nothing to it and Cleave rides on a hit), so an estimate would have no reader.
-- Owed, outside the issue's six: the estimate's Critical Hits stay a twentieth more for any attack, the old judge's
-  too, while a hit from within 5 feet on a Paralyzed or Unconscious target is always one on the roll. Counting it needs
-  the estimate to double the dice and not the bonus, which it doesn't split today; a slice of its own.
+- Attacks without the ability modifier (off-hand, Cleave) keep an exact-only rule: the judge never weighs one (an
+  off-hand attack is worth nothing to it and Cleave rides on a hit), so an estimate would have no reader.
+- The estimate's Critical Hits were a twentieth more for any attack, while a hit from within 5 feet on a Paralyzed or
+  Unconscious target is always one on the roll; the owner called it a bug, closed below with Savage Attacker.
 - SmartPlayParityTest's pins are unchanged (119/118/117); `dndBot --check` is the same before and after (goblin-ambush
   story 0.0%, normal 0.6%, hard 3.2%; haunted-house 0.0% at each).
 - Tests: `LikelyEdgeTest` (4), added to `ThreatAttackerEdgeTest` (2) and `AttackRollRangeTest` (1). Mutation
@@ -6648,6 +6642,65 @@ policy call `policy`. No play change: the check only moved.
   `PolicyRefusedTest` and `TacticalTest`: 12 killed, the control survived. One survivor: D&D's `tactical` answering
   the decision's first option instead of its policy, since `TacticalTest`'s tactical answers are each a first option.
   It is owed to the D&D tactics tests, not to this item.
+
+#261 N2, Savage Attacker and certain Critical Hits in the estimate (as built, 2026-12-12; the owner called both gaps
+bugs). `SavageDamage.estimate`
+is what the higher of two rolls of a weapon's first damage comes to on average (its bonus, and
+`DiceExpression.higherOfTwoAverage` over the dice's every total), and `likelyDamage` counts it for the first damage of a
+weapon attack by a creature with Savage Attacker that hasn't used it this turn, as the roll keeps it. A character's
+routine repeats only a spell's beams, which Savage Attacker never rolls, so it counts once a routine.
+- Deliberate difference (the old judge counts one roll): every SRD fighter pregen has Savage Attacker, so its threat
+  is 47/40 of what it was with a weapon whose damage is 1d8+3 (8.8125 for 7.5 on average, which the TypeScript's own hit
+  over every pair of faces gives; a 1d6+1 shortbow 5.47 for 4.5; 2d6 8.37 for 7). Pins moved to the Kotlin values,
+  each family checked by hand against those averages and the hit chances: the fighter's threat (0.55 x 8.8125 x 1.05 =
+  5.0892), with Advantage (0.7975), Disadvantage (0.3025), two levels of Exhaustion (0.35), vulnerable (double),
+  petrified (half, rounded down, with Advantage), and the shares weighed from it (every fighter fight's share 47/40 of
+  what it was: Normal's 0.6 to 0.705, 0.48 to 0.564, 0.75 to 0.88125, 0.12 to 0.141). In ThreatDamageTest, the WeighedShare,
+  ShareReweighed, FightStart and ReplayShare tests, the Party* policy tests, Rage, Fog judge and the Threat* tests;
+  in the view's ShownFightTest the fighter ends its hard rearguard on 2 Hit Points, not 3, at the higher share.
+- What it changes in play: a fighter at a goblin resisting or immune to slashing now likes its shortbow best, no longer
+  its Unarmed Strike (the "last of its actions" row of ThreatDamageTest now has a fighter carrying only its longsword); Lesser Restoration on a deafened
+  fighter is now worth a little more than its slot; a companion with a goblin on 3 Hit Points 35 feet off now stays to
+  shoot it, its shortbow likely enough to finish it (PartyMoveTest's three hurt-goblin rows now put it on 4, where the
+  old engine and this one both walk up to it, and a new row keeps the 3); ShareReweighedTest's "just above" row starts
+  at 0.1129 above the new 0.1128. Fighter fights start at a higher share of the party's damage, as the party is weighed
+  stronger.
+- The replays (`ShippedFightReplays`, the policy and party replays, `LoadedFightReplayTest`) now play on from the share
+  each was recorded at rather than the one the fight is weighed at today, so their logs stay the old engine's; the share
+  each fight begins at is `ReplayShareTest`'s and `FightStartTest`'s.
+- SmartPlayParityTest's pins are unchanged (119/118/117), and so is DndBlackBoxPartsTest. `dndBot --check` and
+  `dndBot --smart --check`, before and after: goblin-ambush story 0.0% and normal 0.6% both times, hard 3.2% before,
+  3.0% with Savage Attacker and 3.2% again with the certain Critical Hits; haunted-house 0.0% at each.
+- Certain Critical Hits: `CertainCritical` holds the rule that a hit from within 5 feet on a Paralyzed or Unconscious
+  target is a Critical Hit, `exact` for the roll (unchanged) and `estimate` for the judge, which takes a melee attack
+  reaching 5 feet to step beside it, as for Prone. Where it holds, `likelyDamage` counts every die twice over (the
+  weapon's, Savage Attacker's higher of two rolls of the doubled dice, a stat block's Advantage dice, Sneak Attack's,
+  each mark's), never the bonus, and no twentieth more. Deliberate difference (the old judge counts a twentieth more
+  for any attack): the fighter at a paralyzed or unconscious goblin far off is likely to deal 11.0419 a round, not
+  7.3794 (0.7975 x 13.8457, the TypeScript's own critical hit with Savage Attacker over every four faces of 2d8); a
+  goblin archer beside a paralyzed fighter 7.14, not 4.284 (its critical hit with Advantage 14 for 8 on average, over
+  every face); from far off it stays 4.284; the rogue beside a paralyzed goblin 14.6516 (0.7975 x 18.3719, its
+  critical with Savage Attacker and Sneak Attack); a goblin beside the paralyzed fighter it marked 10.71 (its critical
+  with its Advantage die and the mark, 21 for 11.5). Pins moved: those two of ThreatTargetEdgeTest, PartyClericSpellsTest's
+  paralyzed player, PartySleepTest's unconscious goblin. This part came as its own commit after the Savage one.
+  Mutation (`<scratchpad>/n2/mutate.py`, 75 to 87): 13 and a control, 12 killed; the survivor, the roll's own certain
+  Critical Hit asking whether a melee attack reaching 5 feet would step beside, is the same in play, as such an attack
+  is made only from beside its target.
+- Tests: `HigherOfTwoRollsTest` (2), added to `ThreatDamageTest` (used this turn), `PartyMoveTest` (stays at 3 Hit
+  Points) and `ThreatTargetEdgeTest` (the archer far off and beside, the rogue's sneak attack, the goblin's mark). Mutation (`<scratchpad>/n2/mutate.py`, 67 to 74): 8 and a control, 7 killed; the survivor, Savage Attacker's
+  estimate on every damage part rather than the first, behaves the same on every weapon a character can wield: none deals a second part.
+
+#261 N2, Savage Attacker skips the Unarmed Strike (as built, 2026-12-12, from the validator's findings on the Savage
+commit). `SavageDamage.strikes` leaves out the Unarmed Strike, which is no weapon (SRD 5.2 Savage Attacker: "when you
+hit a target with a weapon"), for the roll and the estimate alike.
+- Deliberate difference (the old engine spends Savage Attacker on an Unarmed Strike, as the oracle shows, so a fighter
+  that punches and then, after Action Surge, hits with its longsword rolls the longsword once): the Unarmed Strike
+  leaves it unspent, and the longsword after it keeps the higher of two rolls. `HitDamageTest`'s unarmed row and
+  `SneakAttackWeaponsTest`'s rogue's unarmed row no longer spend it.
+- Tests: added to `HitDamageTest` (the punch, then the longsword) and `ThreatDamageTest` (a fighter carrying only its
+  longsword is best with its Unarmed Strike, the last of its actions, at a goblin immune to slashing, which restores
+  that row). Mutation: leaving the Unarmed Strike to Savage Attacker, and dropping the last action from the threat's
+  choice (which the new ThreatDamageTest row kills, among others), both killed.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 

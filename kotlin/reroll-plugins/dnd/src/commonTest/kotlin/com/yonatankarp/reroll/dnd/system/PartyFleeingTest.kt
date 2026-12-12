@@ -153,7 +153,7 @@ class PartyFleeingTest {
     @Test
     fun `the player's second wind is worth twice the risk of falling a companion's is, as its fall ends the run`() {
         // Given
-        val expected = 2.6199807031250004
+        val expected = 3.078477326171875
 
         // When
         val actual = thePlayerAt(4).worthOfTheTurns(SECOND_WINDING)

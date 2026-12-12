@@ -1,7 +1,9 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.character.Pregen
+import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
+import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -80,9 +82,12 @@ enum class Playing {
 fun replayed(replay: Replay, playing: Playing, on: PlayedOn = THE_FIXTURES): List<String> =
     replayedRun(replay, playing, on).first
 
-/** [replay] played as [replayed] plays it, [on] the fixtures unless told otherwise: its log, and the run once it stops. */
+/**
+ * [replay] played as [replayed] plays it, [on] the fixtures unless told otherwise, from the share of damage it was
+ * recorded at: its log, and the run once it stops.
+ */
 fun replayedRun(replay: Replay, playing: Playing, on: PlayedOn = THE_FIXTURES): Pair<List<String>, DndState> {
-    var state = aFightBegun(replay, on)
+    var state = aFightBegun(replay, on).weighedAt(PartyShare.of(replay.share))
     val dice = seeded(replay.seed)
     val log = mutableListOf<String>()
     val frames = ArrayDeque<DndFrame>()
@@ -162,4 +167,16 @@ private fun written(occurrence: Occurrence<DndEvent>): String? = when (occurrenc
         is DndEvent.XpAwarded,
         -> null
     }
+}
+
+/** The same fight weighed at its start at [share] of the party's damage. */
+fun DndState.weighedAt(share: PartyShare): DndState {
+    val combat = checkNotNull(combat)
+    return DndState(
+        actors.values.toList(), gold, difficulty,
+        Combat(
+            combat.encounter, combat.order, combat.index, combat.round, combat.placement, combat.terrain,
+            combat.options, combat.loot, combat.calmRounds, emptyMap(), share, combat.dropped, combat.picture,
+        ),
+    )
 }

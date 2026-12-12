@@ -23,6 +23,7 @@ classDiagram
         <<data>>
         +count: Int
         +die: Die
+        +higherOfTwoAverage: Double
         +of(text: String)$ DiceExpression
         +parse(text: String)$ DiceExpression?
         +roll(dice: Dice, times: Int) Int

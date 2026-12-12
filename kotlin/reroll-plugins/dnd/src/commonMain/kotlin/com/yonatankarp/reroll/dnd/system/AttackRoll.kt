@@ -52,7 +52,7 @@ internal fun DndState.attackRoll(
     val critical = natural >= attacking.criticalFrom
     val hits = critical || (natural != D20Face.ONE && total >= armorClass)
     val outcome = if (hits) {
-        AttackOutcome.Hit(critical || (roll.beside && (aimed.has(Condition.Paralyzed) || aimed.isUnconscious)))
+        AttackOutcome.Hit(critical || CertainCritical.exact(roll))
     } else {
         AttackOutcome.Miss
     }
