@@ -290,6 +290,21 @@ class PlayFailuresHolderTest {
     }
 
     @Test
+    fun `trying again a start whose use case cancelled itself begins the run`() {
+        // Given
+        val holder = aRunOnTheOldRoad(theRuns(CancelledStarts(cancels = 1)))
+        val expected = Page.of(aWalkOnTheOldRoad())
+
+        // When
+        holder.playAgain()
+        table.advanceUntilIdle()
+        val actual = holder.screen.value.page
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `trying again a load whose page could not be read loads the save again, never starting afresh`() {
         // Given
         val chest = Chest().also { it(Unreadable(aWalkOnTheOldRoad()), BEFORE_THE_HILL) }
