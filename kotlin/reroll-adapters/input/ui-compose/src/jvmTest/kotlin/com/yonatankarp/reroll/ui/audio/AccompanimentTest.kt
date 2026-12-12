@@ -18,8 +18,10 @@ import kotlin.test.assertEquals
 class AccompanimentTest {
     private val dispatcher = StandardTestDispatcher()
     private val scope = TestScope(dispatcher)
-    private val mixer = Mixer(1f)
     private val nothing = SoundSettings(ambience = false, music = false, effects = false, narration = false)
+
+    // At the settings' own volume, as the game makes it, so settling on them changes nothing but what was asked.
+    private val mixer = Mixer(nothing.volume)
 
     private fun anAccompaniment(
         settings: SoundSettings,

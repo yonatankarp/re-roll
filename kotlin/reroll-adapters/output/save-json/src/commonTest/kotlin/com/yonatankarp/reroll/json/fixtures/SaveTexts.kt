@@ -7,7 +7,7 @@ internal const val START = """{"kind":"start","settings":{}}"""
 
 /**
  * The text of a save of the bout, each field given as the JSON it holds, and one left out where it is given as none:
- * a save of the ring from the seed s whose log is empty, unless a test says otherwise.
+ * a save of the ring from the seed s whose log is empty and that records no plugins, unless a test says otherwise.
  */
 internal fun aSaveText(
     formatVersion: String? = "1",
@@ -15,8 +15,12 @@ internal fun aSaveText(
     adventure: String? = "\"the-ring\"",
     seed: String? = "\"s\"",
     log: String? = "[]",
+    plugins: String? = null,
 ): SavedText = SavedText(
-    mapOf("formatVersion" to formatVersion, "system" to system, "adventure" to adventure, "seed" to seed, "log" to log)
+    mapOf(
+        "formatVersion" to formatVersion, "system" to system, "adventure" to adventure, "seed" to seed, "log" to log,
+        "plugins" to plugins,
+    )
         .mapNotNull { (key, json) -> json?.let { "\"$key\":$it" } }
         .joinToString(",", "{", "}"),
 )

@@ -2815,7 +2815,7 @@ is `app/headless`'s jvmTest; `restart` played through `StartRun`, `saves` and `d
 | the black-box runner: replays each recorded case through that adapter and compares each screen, tolerating only `kotlin/testing/blackbox/differences.json` (black-box suite) | 31 (built, 39): `BlackBoxCorpusTest` in `app/headless`, every d6 case `A` passes on every screen (milestone A), `restart` whole, `saves-listing` whole but where `saves` and `delete` were owed (the validator round), played since section 52; `differences.json` tolerates nothing, so every step is compared whole. D30 (milestone B: `goblin-ambush`); the whole corpus and the book goldens before the old game is deleted (#240) |
 | another adventure's save refused (14.3, slice 21) | 23 (built, 30): `LoadRun` opens the adventure the save's name gives, and `Table.load` refuses a save whose header names another as `AnotherAdventure(saved, playing)`, without folding it; `Save.Header` gained `adventure` for it. The domain's `Game` knows no adventure id, so the table holds it |
 | `Save.Header.seed` (14.3, slice 21) | 23 (built, 30): a loaded session's `seed` is the header's, and `replayed` plays it again from there (`LoadRunPlayOnTest`) |
-| a save's plugin versions and hashes: "needs the plugin … which isn't loaded", "has changed since this save" (21) | 28 decided (37): Later (14.5). A Kotlin save holds no plugin list; the run is taken up under the content as it is now, and what the log holds that the rules or the adventure cannot take is `Damaged` |
+| a save's plugin versions and hashes: "needs the plugin … which isn't loaded", "has changed since this save" (21) | 28 decided (37): Later (14.5). Built in gap O17 (2026-12-12), see "Plugins a save was played with (O17)" below: each save records its run's plugins, a missing one refuses the load (`Loaded.Finding.MissingPlugin`) and a changed one is told (`Loaded.Changed`, on `Loaded.Playing` and `Restored.Playing`) |
 | "The save is damaged": rules that throw while a save is folded or its settling checked (21) | built in slice 23's validator round (30): `resume` refuses as `Damaged` a log the rules or the adventure refuse with an `IllegalArgumentException`; anything else thrown still escapes. Since the Kotlin audit's T14 (2026-12-11), only the kernel's `Refusal` (`kernel.system`, a subclass of `IllegalArgumentException` a rule system or the adventure throws on purpose) is refused; a plain `require` failing, or anything else thrown, escapes as a bug, a deliberate difference from the old engine's catch-all. T14's validator found that a damaged D&D save could still crash or hang the load through older paths: an item id the content does not hold, an Enemy with a character and no stat block, a `moved` to a square off the grid, and a grid of a few thousand squares a side. The audit's damaged-saves fix (2026-12-11) refuses each: D&D's save reader refuses an item id the rulebook does not hold wherever a save names one, a fight in which an enemy is no monster or a member of the party neither a character nor a monster, and a grid of more than 3,600 squares (the largest battlemap's 60 by 60), and the fold refuses a `moved` off the fight's grid. The old engine caught all of these as damaged, through its catch-all; one deliberate difference is that it loaded a save naming an unknown item that nothing waiting touched, where the reader now refuses it up front. Slice 28's validator round (37): the one check that threw otherwise, a run standing in no scene asked what it offers, now waits on none, so a log whose header is sound never throws out of `resume` |
 | the resume from a save made in the middle of an attack (27, and slice 20's validator round) | 21 (built, 28: `ResumePlayOnTest`) |
 | `Table.scenes`, `Session.visited` and the scene's id, in the plan's slice 22 (22) | 30 (built, 38), on `Session`: `standsIn` (the scene's id), `visited` and `scenes`, since the bot holds the sessions `StartRun` gives and never a `Table`; `Adventure.sceneIds` and `Game.sceneIds` give the scenes in the adventure's order (`SessionScenesTest`, `ReportTest`) |
@@ -8979,7 +8979,8 @@ Reading, the first flaw found refuses the whole text, as a `SaveFlaw`, never an 
    `formatVersion` is checked before anything else, as the old engine checks it.
 6. **The header holds the system, the adventure and the seed, no plugin list or hashes** (14.4): "needs the plugin"
    and "has changed since this save" stay Later (14.5, content hash). A run is taken up under the content as it is
-   now; a log it cannot take is `Damaged`.
+   now; a log it cannot take is `Damaged`. Since gap O17 (2026-12-12) a save also records its plugins, an optional
+   `plugins` list; see "Plugins a save was played with (O17)".
 7. **Leniency: keys the format does not read are passed over** (a `plugins` list, a field a later version adds). The
    old schema was strict. This lets a later version add an optional field (the party, 14.4) without a new format
    version, and a save that holds more than this version reads still loads.
@@ -12165,6 +12166,50 @@ parts (log, small print, party, death), so each is held here:
   0 with no screen, exit 1; a script file that is not a list refused at step 1; a ready hero picked by the words the
   view draws it in; a save taken up by `--load` showing the screen it was kept at, a run's autosave taken up though five
   runs were played since (it fails when a run is started to load from), and one not there starting nothing, exit 1; a save kept in words with no name named by the time.
+
+## Plugins a save was played with (O17)
+
+Gap O17 of the Kotlin audit (2026-12-12): the old save recorded the plugins of its run, each `{ id, version, hash }`,
+and loading refused a save naming a plugin that was not loaded ("This save needs the plugin "x", which isn't
+loaded") and warned, loading all the same, of each whose hash differed ("The plugin "x" has changed since this
+save."), shown once on the game screen after the load and cleared by the next action.
+
+Built:
+
+- `PluginStamp` (`port/output`): a plugin's id, version and content fingerprint. `content-yaml` stamps each plugin
+  of a run, in the order they load (`Content.Read.plugins`, worked out only when a table asks for it, so `checkPack`
+  never hashes), and `installed` hands them to the `BoundTable`.
+- The table passes its stamps to `SaveFormat.write`; `StoredSaves` records them as an optional `plugins` list of
+  `{ id, version, fingerprint }` records, written only when there are some, so a save from a table with none and
+  every save from before reads as it did. `SaveFormat.Read.Saved.plugins` gives them back, none when the save
+  records none. The format version stays 1.
+- `BoundTable.load` holds them against its own, as the old load did and in its order: after the save is read and
+  found to be of this adventure, and before the log is resumed. The first recorded plugin the table is not played
+  with refuses the save as `Loaded.Finding.MissingPlugin` (the old words); a damaged log is then not looked at, as
+  before. Each recorded plugin whose fingerprint differs is a `Loaded.Changed`, carried on `Loaded.Playing` and
+  `Restored.Playing`, and only when the load goes on: a save that is also damaged is refused for the damage alone.
+  A plugin played now that the save does not record is no change. Only the fingerprint is compared, never the version.
+
+Deliberate differences:
+
+- The fingerprint is SHA-256 over each YAML file's path and what it says, written one way (keys sorted, every value
+  tagged with its shape), in order of path, not the old cyrb128 over its canonical JSON. Kotlin and old saves never
+  load each other, so the two need not agree. As before, comments, key order and layout change nothing, and the
+  narration folder is left out. The old hash also left out world kinds' and lore kinds' folders. Kotlin needs no such
+  list: a run whose plugin holds a folder of a kind its system does not read is refused as an unknown folder before
+  any table is made, so what is fingerprinted is only what the run reads, its manifests, story files and played kinds.
+  One kind differs: the old `conditions` was a lore kind, left out, where Kotlin's D&D plays its conditions, so a change
+  to them is told. Line endings change nothing either: the YAML reader reads CRLF as LF, even inside a block of text.
+- The old engine also accepted a save made with its earlier, raw-text hash (`legacyPluginHash`), for its own move to
+  the canonical one. Kotlin saves start with the canonical fingerprint, so there is nothing to accept.
+- The changed warning is worded for players, as section 3 of `ui-slices.md` asks: `"x" has changed since this game
+  was saved, so some of it may play differently now.` The refusal keeps the old words and shows, as every load
+  refusal does, under Details of the play screen's notice.
+- The play screen shows the changed warning as the old status line did: once, above the story, as the note a save or
+  an undo leaves (`PlayScreen.Note.Changed`), gone with the next answer, save or undo. A load the game read and refused
+  (a missing plugin among its findings) or a save no longer there is told without Try again, which could not help
+  (`PlayScreen.Run.Refused.retries`); a save that could not be read, or an adventure that could not be opened, keeps it.
+
 
 ## 59. T34, the soak, in detail
 

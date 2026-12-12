@@ -175,7 +175,7 @@ class DamagedHeaderTest {
         val expected = boutSaves.read(aSaveText())
 
         // When
-        val actual = boutSaves.read(SavedText(aSaveText().text.dropLast(1) + ",\"plugins\":[\"d6-base\"]}"))
+        val actual = boutSaves.read(SavedText(aSaveText().text.dropLast(1) + ",\"party\":[\"ash\"]}"))
 
         // Then
         assertEquals(expected, actual)

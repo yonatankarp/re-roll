@@ -60,6 +60,7 @@ classDiagram
         +said: String
     }
     class `Restored.Playing` {
+        +changed: List#lt;Loaded.Changed#gt;
         +session: Session
     }
     class `Restored.Refused` {
