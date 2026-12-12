@@ -41,11 +41,10 @@ private val DAMAGE_MODIFIER: Reads<MonsterTrait> = kinded(
 // Dice dealt besides on every hit whose attack roll had Advantage; any other extra damage is not played on a stat block.
 private fun Keys.advantageDamage(): MonsterTrait? {
     val dice = optional("dice", DICE)
-    notPlayed("diceCount", "dieSize", "bonus")
+    notPlayed(*KnownKeys.extraDamageRolled)
     optional("when", Values.oneOf(mapOf("advantage" to Unit), setOf("advantageOrAlly", "targetHurt", "always", "natural20")))
-    notPlayed("with", "type", "types")
-    notPlayedWhenTrue("oncePerTurn")
     notPlayed(*KnownKeys.extraDamage)
+    notPlayedWhenTrue("oncePerTurn")
     if (!has("dice") || !has("when")) tellWhole("extraDamage")
     return dice?.let(MonsterTrait::AdvantageDamage)?.takeIf { allPlayed }
 }

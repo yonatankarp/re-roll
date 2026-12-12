@@ -44,8 +44,8 @@ private fun Keys.bonus(): ((Lasts) -> Part?)? {
     val to = required("to", Values.oneOf(ADDED_TO, setOf("checks", "speed", "initiative", "attacksAgainst", "spellDc")))
     val amount = required("amount", Values.checked(AMOUNT))
     val other = tells {
-        notPlayed("skill", "tool", "ability", "modes", "armor")
-        notPlayedWhenTrue("once", "subtract", "melee", "ranged", "weapon", "concentration")
+        notPlayed(*KnownKeys.bonusModifier)
+        notPlayedWhenTrue(*KnownKeys.bonusModifierWhenTrue)
     }
     val given = if (to != null && amount != null) givenOf(to, amount) ?: tellAt("amount", "amount") else null
     return given?.takeIf { !other }?.let { modifier -> { lasts -> Part.Lasting(modifier, lasts) } }

@@ -96,5 +96,5 @@ private val WORSE: Reads<Condition> = Keys.map {
 
 private fun heldWithConcentration(lasts: Lasts): Lasts.Concentration? = when (lasts) {
     is Lasts.Concentration -> lasts
-    Lasts.Instant, Lasts.Minutes, is Lasts.Until, Lasts.Described -> null
+    Lasts.Instant, is Lasts.Minutes, is Lasts.Until, Lasts.Described -> null
 }

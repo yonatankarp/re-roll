@@ -89,7 +89,7 @@ private fun heldRoll(part: Part): RollBonus? = when (part) {
 }
 
 private fun wardOf(given: Given, lasts: Lasts): Automatic.Ward? = when (given) {
-    is Given.BaseArmor -> given.base.takeIf { it >= LEAST_BASE_ARMOR && lasts == Lasts.Minutes }
+    is Given.BaseArmor -> given.base.takeIf { it >= LEAST_BASE_ARMOR && lasts is Lasts.Minutes }
         ?.let(Automatic.Ward::BaseArmorClass)
     is Given.ArmorBonus -> when {
         given.bonus < 1 -> null
@@ -110,7 +110,7 @@ private fun markOf(given: Given, lasts: Lasts): Automatic.Mark? = when (given) {
 private fun toughnessOf(parts: List<Part>): Automatic.Toughness? {
     val raised = when (val first = parts.firstOrNull()) {
         is Part.Lasting -> when (val given = first.modifier) {
-            is Given.MaxHp -> given.points.takeIf { first.lasts == Lasts.Minutes }
+            is Given.MaxHp -> given.points.takeIf { first.lasts is Lasts.Minutes }
             is Given.Roll, is Given.ArmorBonus, is Given.BaseArmor, is Given.Mark -> null
         }
         is Part.Heal, is Part.FlatHeal, is Part.Cure, null -> null

@@ -53,7 +53,7 @@ internal fun Keys.spellOf(id: Spell.Id, level: Spell.Level, lasts: Lasts, cast: 
     val resolves = resolutionOf(cast, level, steps)
     val minutes = when (lasts) {
         is Lasts.Concentration -> lasts.minutes
-        Lasts.Instant, Lasts.Minutes, is Lasts.Until, Lasts.Described -> null
+        Lasts.Instant, is Lasts.Minutes, is Lasts.Until, Lasts.Described -> null
     }
     val held = minutes?.let { wholeMinutes(it) ?: tellAt("duration.minutes", "minutes") }
     val fits = resolves != null && (minutes == null || held != null) && ((held != null) == lingers(resolves))
@@ -153,4 +153,3 @@ private fun lingers(resolves: Spell.Resolution): Boolean = when (resolves) {
     is Automatic -> resolves.lingers
 }
 
-private fun wholeMinutes(minutes: Double): Int? = minutes.takeIf { it % 1.0 == 0.0 && it >= 1 && it <= Int.MAX_VALUE }?.toInt()

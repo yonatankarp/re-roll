@@ -16,8 +16,8 @@ internal sealed interface Lasts {
     /** While its caster keeps Concentration, for [minutes] at most. */
     data class Concentration(val minutes: Double) : Lasts
 
-    /** For some minutes, whatever its caster does. */
-    data object Minutes : Lasts
+    /** For [minutes], whatever its caster does. */
+    data class Minutes(val minutes: Double) : Lasts
 
     /** Until a moment of the fight, as `yourNextTurnStart`. */
     data class Until(val moment: String) : Lasts
@@ -48,10 +48,13 @@ private val LASTING: Reads<Lasts> = Keys.map {
             minutes?.takeIf { held == true }?.let(Lasts::Concentration)
         }
         has("until") -> required("until", Values.oneOf(MOMENTS))?.let(Lasts::Until)
-        has("minutes") -> required("minutes", NUMBER)?.let { Lasts.Minutes }
+        has("minutes") -> required("minutes", NUMBER)?.let(Lasts::Minutes)
         else -> required("text", Values.text)?.let { Lasts.Described }
     }
 }
+
+/** A number of minutes as whole minutes of a fight, at least one, or null when it is not. */
+internal fun wholeMinutes(minutes: Double): Int? = minutes.takeIf { it % 1.0 == 0.0 && it >= 1 && it <= Int.MAX_VALUE }?.toInt()
 
 /** Any number, whole or not. */
 internal val NUMBER: Reads<Double> = { value, at, found ->

@@ -99,7 +99,7 @@ private fun Keys.sneakAttack(): List<Passive>? {
     val count = optional("diceCount", SCALING_KEY)
     if (!has("dice") || !has("diceCount")) tellWhole("extraDamage")
     required("when", Values.oneOf(SNEAK_ATTACK_WHEN, setOf("advantage", "targetHurt", "always", "natural20")))
-    notPlayed("dieSize", "bonus", "with", "type", "types", *KnownKeys.extraDamage)
+    notPlayed(*KnownKeys.extraDamageRolled.without("diceCount"), *KnownKeys.extraDamage)
     // Extra damage on every hit, rather than once a turn, is not played.
     if (optional("oncePerTurn", Values.trueOrFalse) != true) tellWhole("extraDamage")
     return if (dice != null && count != null && allPlayed) listOf(Passive.SneakAttack(Amount.Rolled(dice, count))) else null

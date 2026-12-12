@@ -37,6 +37,12 @@ internal object KnownKeys {
     /** The options of an `advantage` modifier. */
     val advantageWhenTrue = arrayOf("once", "magical", "casterOnly", "spellAttacks", "halfMove")
 
+    /** The keys of a `bonus` modifier beside what it is added to, its amount and its options. */
+    val bonusModifier = arrayOf("skill", "tool", "ability", "modes", "armor")
+
+    /** The options of a `bonus` modifier. */
+    val bonusModifierWhenTrue = arrayOf("once", "subtract", "melee", "ranged", "weapon", "concentration")
+
     /** The keys of an `actionLimit` modifier beside its options. */
     val actionLimit = arrayOf("speed", "spellFailure", "speedMax")
 
@@ -59,9 +65,13 @@ internal object KnownKeys {
     /** The options of a passive `modifier`. */
     val passiveModifierWhenTrue = arrayOf("bloodied", "concentrating")
 
-    /** The keys of extra damage that say when, and against whom, it is dealt. */
+    /** The keys of extra damage beside its dice that say how much it deals. */
+    val extraDamageRolled = arrayOf("diceCount", "dieSize", "bonus")
+
+    /** The keys of extra damage that say what it is dealt with, its type, and when and against whom it is dealt. */
     val extraDamage = arrayOf(
-        "ownTurn", "firstRound", "while", "against", "only", "whileCondition", "whileAspect", "targetCondition", "oneDieOf",
+        "with", "type", "types", "ownTurn", "firstRound", "while", "against", "only", "whileCondition", "whileAspect",
+        "targetCondition", "oneDieOf",
     )
 }
 

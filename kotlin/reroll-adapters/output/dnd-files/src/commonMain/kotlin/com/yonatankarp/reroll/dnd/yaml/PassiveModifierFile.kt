@@ -2,7 +2,6 @@ package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.feature.Passive
-import com.yonatankarp.reroll.dnd.formula.Formula
 import com.yonatankarp.reroll.yaml.system.Keys
 import com.yonatankarp.reroll.yaml.system.Reads
 import com.yonatankarp.reroll.yaml.system.Values
@@ -36,20 +35,14 @@ private val BONUS_TO = mapOf(
     "checks" to BonusTo.Checks,
 )
 
-// The ways an amount rolls dice, none of which a check bonus plays.
-private val CHECK_BONUS: Reads<Formula> = Keys.map {
-    notPlayed(*KnownKeys.rolled)
-    required("bonus", FORMULA)?.takeIf { allPlayed }
-}
-
 private fun Keys.bonus(): List<Passive>? {
     val to = required("to", Values.oneOf(BONUS_TO, setOf("attacks", "saves", "attacksAgainst", "spellDc")))
-    val checkBonus = if (to == BonusTo.Checks) required("amount", CHECK_BONUS) else null
+    val checkBonus = if (to == BonusTo.Checks) required("amount", FLAT_AMOUNT) else null
     val amount = if (to == BonusTo.Checks) null else required("amount", Values.checked(AMOUNT))
     val skill = optional("skill", Values.oneOf(Words.skills))
     val inArmor = optional("armor", Values.oneOf(mapOf("any" to Unit), setOf("heavy"))) != null
-    notPlayedWhenTrue("once", "subtract", "melee", "ranged", "concentration")
-    notPlayed("tool", "ability", "weapon", "modes")
+    notPlayedWhenTrue(*KnownKeys.bonusModifierWhenTrue)
+    notPlayed(*KnownKeys.bonusModifier.without("skill", "armor"))
     if (skill != null && to != BonusTo.Checks) notPlayed("skill")
     if (inArmor && to != BonusTo.ArmorClass) notPlayed("armor")
     val passive = when (to) {
