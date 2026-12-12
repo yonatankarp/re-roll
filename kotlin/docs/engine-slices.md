@@ -9176,7 +9176,7 @@ and a row of 14.4 out of step. Fixed after slice 30 (section 38), in a commit of
    `FileSaveStore` turns any `IOException` of a read (a link out, a folder where the file is, a failing disk) into
    `NotRead` in its words, and `LoadRun` hands it on as `Restored.NotRead(said)`, opening no adventure.
    `FileSaveStoreLimitsTest`, `FileSaveStoreTest`, `LoadRunRefusedTest` (through `RefusingChest`).
-4. **Saving is typed** (`port.input.play.Saved` since pattern audit #4, then `port.input.save.Saved`: `Kept`, `NameTooLong`, `NotKept(said)`), given by `SaveStore.write`
+4. **Saving is typed** (`port.input.play.Saved`, in `save` until pattern audit #4: `Kept`, `NameTooLong`, `NotKept(said)`), given by `SaveStore.write`
    and handed on by `SaveRun`, so no exception reaches a driver. `FileSaveStore` refuses a name whose file name,
    `.json` and all, would pass 255 bytes (84 capitals, 42 accented letters, 28 CJK characters already do), as
    `NameTooLong`, before touching the disk, and turns any `IOException` of a write (a folder that a link leads out of

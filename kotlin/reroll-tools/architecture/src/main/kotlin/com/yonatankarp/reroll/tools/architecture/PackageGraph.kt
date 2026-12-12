@@ -92,7 +92,7 @@ internal fun parse(code: String): Pair<String, List<String>> {
  * closes it, these nesting, and without what a text or a character in quotes holds, but with the code a text holds
  * in `${…}`, read as code again. A comment or a template leaves a space, so the words on either side stay apart. A
  * name in backticks is kept without them, whatever it holds: a quote there opens no text, a slash no comment. One that
- * [keepsTexts] keeps each text as written, quotes and all, and only leaves the comments out.
+ * [keepsTexts] keeps each text as written, quotes and all, single ones too, and only leaves the comments out.
  */
 private class Code(private val text: String, private val keepsTexts: Boolean = false) {
     private val kept = StringBuilder()
@@ -176,10 +176,13 @@ private class Code(private val text: String, private val keepsTexts: Boolean = f
         kept.append(text, start, at)
     }
 
+    /** A character in single quotes, or, kept as written where [keepsTexts], a Groovy script's text in them. */
     private fun character() {
+        val start = at
         at++
         while (at < text.length && text[at] != '\'') at += if (text[at] == '\\') 2 else 1
-        at++
+        at = minOf(at + 1, text.length)
+        if (keepsTexts) kept.append(text, start, at)
     }
 
     private companion object {

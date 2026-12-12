@@ -49,6 +49,19 @@ class BuildScriptOptInsTest {
     }
 
     @Test
+    fun `a groovy script opting in in single quotes is refused`() {
+        // Given
+        val scripts = mapOf("buildSrc/conventions.gradle" to "kotlin { compilerOptions { optIn.add('com.yonatankarp.reroll.application.port.input.play.PlaysTheRun') } }\n")
+        val expected = listOf(REFUSED + "buildSrc/conventions.gradle -> PlaysTheRun")
+
+        // When
+        val actual = buildScriptOptIns(scripts)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a script that turns an opt-in error off is refused even the use cases'`() {
         // Given
         val scripts = mapOf("reroll-application/usecase/build.gradle.kts" to "kotlin { compilerOptions { freeCompilerArgs.add(\"-Xwarning-level=OPT_IN_USAGE_ERROR:disabled\") } }\n")
