@@ -6198,6 +6198,39 @@ them); mutants `mutate-dnd-d30l2.py` (`mutants-d30l2-{a,b,c,d}.out`).
   starts, so none is left at its end). Three first-round survivors were removed with the code they mutated: checks of
   the run-out's turn end and holder, which every halt meets, and the event's source, which only Command gives.
 
+D30n, the smart-bot parity measure (as built, 2026-12-12). Since S10 the measure read 0 of 200 (26 with the options
+set aside), where D30l read 108. The cause was the measuring driver, not the bot: at a scene's choice the driver drew
+among every option, the rests and the sheet's gear actions S10 added among them, while the old bot (its trace oracle
+`<scratchpad>/parity/oracle-trace.ts`, D30c's) and `RandomBot` here both set those aside. Drawing as they do, no bot
+or rules change, it reads Story 119, Normal 118, Hard 116 (`<scratchpad>/parity/cmp-*.txt`). No seed matched at
+D30l's count is lost; the 8 to 12 gained per difficulty (`bot-13`, `-25`, `-26`, `-28`, `-38`, `-46`, `-130`,
+`-137`, `-149` and more) differed at the short rest's gear or the camp after the rest, which S10 plays.
+- `SmartPlayParityTest` (dnd-files) keeps the measure: two hundred smart runs from `bot-0` at each difficulty, the
+  character drawn among the old list of 18 (pregens, making one, then the ready heroes; a run that draws making one
+  stops, as this bot doesn't build), each run digested (its start dice; each decision, the options drawn among except
+  at a tactical one, the answer and the dice after it; its end) and compared with the recorded run's digest
+  (`smart-play/goblin-ambush-*.txt`, made by `<scratchpad>/parity/digest.py` from the oracle's traces). It pins the
+  set of seeds that match, so a gain or a loss both fail it; the pin is updated with the slice that moves it. About 10
+  s a difficulty.
+- First differences, largest first (counts Story, Normal, Hard): 14 each draw making a character, which the driver
+  doesn't play; a player's turn answered otherwise, 26, 22, 24 (mostly Vicious Mockery or Hex in the old game where
+  Poison Spray is cast here, and the old sorcerer's Spell Scroll of Magic Missile, which no fight here plays); the
+  dice after a fight starts, 11, 12, 8, and after the player passes a bonus action, 8, 12, 11, both companions acting
+  otherwise in their first turns (spot-checked on Normal, `<scratchpad>/parity/ts-ev-*.out` against `kt-events.out`:
+  `bot-7`'s bard casts Vicious Mockery there and shoots here, `bot-1`'s wizard Ray of Frost against a crossbow,
+  `bot-10`'s sorcerer a crossbow against Fire Bolt, `bot-67`'s paladin Divine Favor and `bot-80`'s warlock Hex, both
+  owed with the mark mechanic; `bot-0` rolls a seventh d20 as the rearguard starts there, not traced yet); then
+  Alert's Initiative swap, 7, 5, 5.
+- Mutation (`<scratchpad>/parity/mutate.py`, `mutants-{1..5}.out`): a control and 30 mutants against
+  `SmartPlayParityTest`; the control survived, 21 were killed (every driver mutant: rests or actions drawn, making a
+  character drawn elsewhere or not at all, tactics ignored, each part of the digest, the bot's dice; and ability
+  modifiers, armour's Dexterity, the critical range, hitting at the AC, cover, the short rest's die and gear, the
+  short rest's tactics, the character list's order). Nine survive, explained: rests offered never, a drink offered at
+  full health, and no gear actions are set aside by design, as the old traces hold none; a natural 1 hitting is
+  equivalent on these runs (no natural 1 there reaches the AC); halving damage, long range's and a close Prone
+  target's edges, a death save's item bonus and initiative's edge are not reached in the 12 to 15 matching runs with
+  fights (66 to 97 player turns), so this measure can't see them.
+
 D30j2, Rage fixed by the rules (as built, 2026-12-08). Two old-game bugs fixed under the owner's standing rule, each a
 deliberate difference; this supersedes D30j1's "kept as the old game, not fixed". Oracle `d30j2/oracle-dnd-d30j2.ts` (`.out`), for the judge's values only: the old game has no
 early end and no extending, so those tests take their expected values from the rule's text.
@@ -6348,8 +6381,9 @@ D30j4, the rest of the first turn's class features (as built, 2026-12-08), each 
     `mutants-free-{1,1b,2,3,4,5}.out`): 31 and three controls, all killed, one after a test added for it (any spell
     cast with the use, killed by a ranger knowing Cure Wounds too); the controls survived. Measured against the base
     (`base/` and `c3b/` traces): 190, 185 and 185 of 200 smart runs unchanged, every change a ranger's free cast; the
-    TS parity count is unchanged (26 of 200 at each difficulty with options set aside, since S10's scene offers are
-    not in the old traces); defeats Story 0, Normal 2, Hard 9, no failures.
+    TS parity count read 26 of 200 at each difficulty with options set aside, a misreading corrected by D30n (the
+    measuring driver drew S10's rests and gear actions, which the bot never draws); defeats Story 0, Normal 2, Hard 9,
+    no failures.
 
 D30m, a variant's Fighting Style feat (as built, 2026-12-10), a companion gap U10a's trace found. Oracle
 `<scratchpad>/vf/u8-trace.ts` (`u8a-ts.out`, the U8a trace driver with its `advanced` printout of each level-up's
