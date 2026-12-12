@@ -1424,7 +1424,12 @@ describe("approving drafts", () => {
       slugs: ["fire-bolt"],
       requires: [{ plugin: "srd52", version: "^1" }],
     });
-    expect(result).toEqual({ approved: ["fire-bolt"], missing: [], kept: [] });
+    expect(result).toEqual({
+      approved: ["fire-bolt"],
+      missing: [],
+      kept: [],
+      filled: [],
+    });
 
     const report = await checkPlugins(storage, ["plugins", "books"], systems);
     expect(report.issues).toEqual([]);
@@ -1455,7 +1460,12 @@ describe("approving drafts", () => {
       slugs: ["nope"],
       requires: [],
     });
-    expect(result).toEqual({ approved: [], missing: ["nope"], kept: [] });
+    expect(result).toEqual({
+      approved: [],
+      missing: ["nope"],
+      kept: [],
+      filled: [],
+    });
   });
 
   it("can approve everything at once, skipping the report", async () => {
@@ -1493,8 +1503,50 @@ describe("approving drafts", () => {
       approved: [],
       missing: [],
       kept: ["fire-bolt"],
+      filled: [],
     });
     expect(await storage.read(path)).toBe(edited);
+  });
+
+  it("gives a kept entry the fields only a newer draft has, and changes nothing else", async () => {
+    const storage = await drafted();
+    const approve = () =>
+      approveImport({
+        storage,
+        system: dnd55e,
+        pluginId: "my-book",
+        folder: "spells",
+        slugs: "all",
+        requires: [],
+      });
+    await approve();
+    const path = "books/rules/my-book/spells/fire-bolt.yaml";
+    const [entry] = parse((await storage.read(path)) ?? "") as Record<
+      string,
+      unknown
+    >[];
+    const { ritual, ...withoutRitual } = entry ?? {};
+    await storage.replaceAtomically(
+      path,
+      stringify([
+        {
+          ...withoutRitual,
+          range: "1 mile",
+          cantrip: { perTier: { addDice: "1d10" } },
+        },
+      ]),
+    );
+    expect((await approve()).filled).toEqual(["fire-bolt"]);
+    const [after] = parse((await storage.read(path)) ?? "") as Record<
+      string,
+      unknown
+    >[];
+    expect(after).toEqual({
+      ...withoutRitual,
+      range: "1 mile",
+      cantrip: { perTier: { addDice: "1d10" } },
+      ritual,
+    });
   });
 });
 

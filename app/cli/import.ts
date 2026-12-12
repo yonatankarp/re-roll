@@ -286,6 +286,9 @@ if (command === "parse") {
       `Kept, as they have fields added after approval: ${result.kept.join(", ")}`,
     );
   }
+  if (result.filled.length > 0) {
+    console.log(`Given the draft's new fields: ${result.filled.join(", ")}`);
+  }
   const report = await checkPlugins(storage, PLUGIN_ROOTS, systems);
   for (const issue of report.issues) console.error(formatIssue(issue));
   console.log(`check-pack: ${String(report.issues.length)} issues`);

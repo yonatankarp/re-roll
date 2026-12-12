@@ -343,6 +343,7 @@ export interface ApproveResult {
   readonly approved: readonly string[];
   readonly missing: readonly string[];
   readonly kept: readonly string[]; // approved entries with fields the draft lacks, such as hand-added mechanics
+  readonly filled: readonly string[]; // kept entries given the fields only the draft has, such as a cost the parser now reads
 }
 
 // Drafts never load in the game. Approving copies them to where the plugin loader can see them.
@@ -379,6 +380,7 @@ export async function approveImport(
 
   const approved: string[] = [];
   const kept: string[] = [];
+  const filled: string[] = [];
   for (const slug of wanted) {
     if (!available.includes(slug)) continue;
     const text = await storage.read(`${draftRoot}/${slug}.yaml`);
@@ -387,7 +389,8 @@ export async function approveImport(
     const target = `${pluginRoot}/${folder}/${slug}.yaml`;
     const old = await storage.read(target);
     const [existing] = old === null ? [] : (parse(old) as unknown[]);
-    // A field only the approved entry has was added by hand after approval, so re-importing would lose it.
+    // A field only the approved entry has was added by hand after approval, so re-importing would lose it. The
+    // entry stays as it is, and gains only the fields the draft has that it lacks.
     if (
       typeof existing === "object" &&
       existing !== null &&
@@ -396,10 +399,20 @@ export async function approveImport(
       )
     ) {
       kept.push(slug);
+      const added = Object.entries(draft.entry as object).filter(
+        ([key]) => !Object.hasOwn(existing, key),
+      );
+      if (added.length > 0) {
+        await storage.replaceAtomically(
+          target,
+          stringify([{ ...existing, ...Object.fromEntries(added) }]),
+        );
+        filled.push(slug);
+      }
       continue;
     }
     await storage.replaceAtomically(target, stringify([draft.entry]));
     approved.push(slug);
   }
-  return { approved, missing, kept };
+  return { approved, missing, kept, filled };
 }
