@@ -184,6 +184,10 @@ classDiagram
         <<data>>
         +feet: Int
     }
+    class `Passive.FreeCasts` {
+        +pool: Pool
+        +spells: Set#lt;Spell.Id#gt;
+    }
     class `Passive.HitPointPerLevel` {
         <<data object>>
     }
@@ -277,6 +281,7 @@ classDiagram
     `Passive` <|.. `Passive.ClimbSpeed`
     `Passive` <|.. `Passive.CriticalRange`
     `Passive` <|.. `Passive.Darkvision`
+    `Passive` <|.. `Passive.FreeCasts`
     `Passive` <|.. `Passive.HitPointPerLevel`
     `Passive` <|.. `Passive.InitiativeAdvantage`
     `Passive` <|.. `Passive.InitiativeSwap`
@@ -310,6 +315,7 @@ classDiagram
     `Feature` --> `Passive` : passives
     `OriginChoice.Feat` --> `Feat` : feats
     `OriginChoice.Lineage` --> `Feature` : lineages
+    `Passive.FreeCasts` --> `Pool` : pool
     `Passive.RescuedCheck` --> `Pool` : pool
     `Passive.SlotRecovery` --> `Pool` : pool
 ```

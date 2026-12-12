@@ -43,6 +43,7 @@ fun seen(passive: Passive): Any = when (passive) {
     is Passive.CheckBonus -> passive.skill to passive.bonus.evaluate(ACreature)
     is Passive.SlotHealing -> "slot healing" to passive.bonus.evaluate(ACreature)
     is Passive.PreparedSpells -> passive.spells.map { it.id.toString() }
+    is Passive.FreeCasts -> "free casts" to (passive.pool to passive.spells.map { it.toString() }.toSet())
     is Passive.ArmorTraining -> passive.types
     is Passive.CantripRider -> "cantrip rider" to (passive.damage?.evaluate(ACreature) to passive.range?.evaluate(ACreature))
     is Passive.ArmorClassInArmor, Passive.ProficiencyToInitiative, Passive.SavageAttacker, is Passive.InspirationAfterRest,

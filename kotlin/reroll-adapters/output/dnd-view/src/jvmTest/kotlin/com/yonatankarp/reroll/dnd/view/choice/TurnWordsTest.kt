@@ -411,6 +411,19 @@ class TurnWordsTest {
     }
 
     @Test
+    fun `a spell cast without a slot says it is free`() {
+        // Given
+        val choice = TurnChoice.Cast(CURE_WOUNDS, TurnChoice.Cast.Aim.At(ActorId.PLAYER, TurnChoice.Use.Looks.HitPoints(10)), free = true)
+        val expected = "Cure Wounds (free): Dara Wynn (10 HP)"
+
+        // When
+        val actual = wordsFor(choice, DARA_AT_THE_ROADSIDE)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `darts at the weakest say so`() {
         // Given
         val choice = TurnChoice.Cast(BLESS, TurnChoice.Cast.Aim.LowestHitPoints)

@@ -59,7 +59,7 @@ private val Passive.sneakAttack: Passive.SneakAttack?
         is Passive.ArmorClassInArmor, is Passive.InspirationAfterRest, is Passive.CriticalRange, is Passive.Darkvision,
         is Passive.Resistance, is Passive.SpeedBonus, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
         is Passive.BonusTactics, is Passive.SlotRecovery, is Passive.CheckBonus, is Passive.SlotHealing,
-        is Passive.PreparedSpells, is Passive.ArmorTraining, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
+        is Passive.PreparedSpells, is Passive.FreeCasts, is Passive.ArmorTraining, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
         Passive.TwoWeaponFighting, Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.InitiativeSwap, Passive.JumpsByDexterity,
         Passive.ClimbSpeed, Passive.PotentCantrip, is Passive.CantripRider, Passive.MartialTraining,
         -> null

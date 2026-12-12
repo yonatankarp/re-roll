@@ -131,12 +131,13 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
 
     /**
      * What casting [cast], a spell cast without an attack roll, is worth: all its darts at one creature, or spread as
-     * [spread] spends them, chosen one by one or at the weakest; less the price of the slot's level. Null for choosing
-     * targets one by one when the caster would pick no one ([nextPick]).
+     * [spread] spends them, chosen one by one or at the weakest; less the price of the slot's level, or of a use of the
+     * feature that casts it without a slot. Null for choosing targets one by one when the caster would pick no one
+     * ([nextPick]).
      */
     private fun castWorth(actor: Actor, cast: TurnChoice.Cast): Double? {
         val spell = checkNotNull(actor.spellOf(KnownAction.Id.Cast(cast.spell))) { "${actor.id.value} knows no spell ${cast.spell}" }
-        val level = actor.slotFor(KnownAction.Id.Cast(cast.spell), cast.slot)
+        val level = if (cast.free) null else actor.slotFor(KnownAction.Id.Cast(cast.spell), cast.slot)
         val levels = level?.let(spell::levelsAbove) ?: 0
         val gained = when (val resolves = spell.resolves) {
             is Spell.Resolution.Attack -> error("${cast.spell} strikes with a spell attack")
@@ -173,7 +174,8 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
             }
         }
         if (gained <= 0) return gained
-        return gained - (level?.let { slotPrice * it.value } ?: 0.0) * reference(actor)
+        val use = if (cast.free) A_USE else 0.0
+        return gained - ((level?.let { slotPrice * it.value } ?: 0.0) + use) * reference(actor)
     }
 
     /**
@@ -244,7 +246,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
      * the worst condition its cure ends on the target, as much as the condition hampers it ([hampering]) of the greater
      * of its round and half an average foe's; or its mark, three fifths of the mark's average as the target takes it on
      * one hit a round while the fight lasts, as a share of its Hit Points (nothing where the caster's same spell already
-     * marks it).
+     * marks it, cast with a slot or without one).
      */
     private fun worthOn(
         actor: Actor,
@@ -255,8 +257,8 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         levels: Int,
     ): Double {
         val hurt = hurtWorth(target, dartDamage(actor, target, automatic) * darts)
-        val source = ActiveEffect.Source.of(KnownAction.Id.Cast(spell).key)
-        val already = target.effects.any { it.source == source && it.caster == actor.id }
+        val sources = KnownAction.Id.Cast(spell).key.let { setOf(ActiveEffect.Source.of(it), ActiveEffect.Source.of(it + FREE_CAST)) }
+        val already = target.effects.any { it.source in sources && it.caster == actor.id }
         val each = if (already) 0.0 else BLESSED * maxOf(threat(target), HALF * meanFoeThreat)
         val healing = automatic.healing?.let { healing ->
             val dice = healing.diceAbove(levels)

@@ -6257,6 +6257,46 @@ D30j4, the rest of the first turn's class features (as built, 2026-12-08), each 
   (`mutate-hm-a.py`, `mutants-hm-a{1,2,3}.out`): 28 and two controls, all killed, four after tests added for them (a
   mark of the weapon's type, two effects of one source, a foe resisting Force, the stored dice). Measured: parity 108,
   108, 109 (the free cast, 133 of the old 139 casts, is part 3b); defeats Story 0, Normal 2, Hard 8, no failures.
+- Part 3b, Favored Enemy's free Hunter's Mark. Oracles `oracle-hm.ts` (`.out`, the casts and the judge) and
+  `oracle-free.ts` (`.out`, what is offered, the rests, and a second spell known). The feature reader plays
+  `freeCast: { resource: <id> }` when the id is the feature's own resource: its spells, the playable ones of its first
+  level as for its prepared spells, gain `Passive.FreeCasts` (the pool and the spells). `true`, `shortRest`, `atWill`,
+  a spell-by-spell map, a map without `resource` (Ascendant Step's `self`) and the keys `minutes`, `slotLevel`, `self`,
+  `perLevel`, `whileIn`, `bonusAction` and `count` are told, as is another feature's pool. Offered: on its turn, for a
+  spell cast without an attack roll or a saving throw at one creature, one `TurnChoice.Cast(free = true)` at each
+  creature in reach, while a use is left, the part of the turn the spell takes is left and no effect bars spells; all
+  of them before every other spell's choices, as the old game's actions list them; a slot spent this turn does not stop
+  it. Cast, it spends the part of the turn and one use (`ResourceSpent`, the pool's name), gives the caster's hiding
+  away, and its Concentration and mark come from `spell:<id>:free`, as the old game's. The judge prices a use at 0.15
+  of the reference in place of the slot. Option ids and the save's choice record follow the old game's
+  (`spell:<id>:free|<target>`; `free` written only when true, read as false when absent). DndView words: "Hunter's
+  Mark (free): <target>"; the log's "<ranger> uses favored enemy." comes from the resource's name. A Short Rest gives
+  back no use (the rest's event carries the one spent), a Long Rest all.
+  - Deliberate difference (an old-engine bug, fixed here): the old judge counts a foe as already marked only by the
+    same way of casting, so on the next turn it weighs marking the goblin it marked with a use, cast again with a slot
+    (1.557), as much as a fresh foe, and the other way round (1.427). Here a mark of the same spell, cast either way,
+    makes casting it on that foe worth nothing (`FreeHuntersMarkPolicyTest`).
+  - Not modelled: the old game's `castLeveled` turn mark, read only by Quickened Spell (D34).
+  - Owed: moving the mark to another foe once its bearer drops (the old `lasting:` action, an effect moved without a
+    new cast, which the old ranger takes where this one casts again); the sheet's "Hunter's Mark (free)" spell row and
+    its concentration tag, still set aside in `RecordedMomentsTest` (an app test); a free cast of a spell of more than
+    one target, an area, an attack or a save (none ships with a resource).
+  - #237: the black-box cases now agree past the step-6 cast ("Sera uses favored enemy."): smart story, normal and hard
+    bot-0 first differ at "Ivy keeps up Rage." (D30j2's deliberate difference), random-normal-bot-21 agrees to its
+    end, smart-normal-bot-1 agrees through its ranger's free cast and first differs at a companion's Ray of Frost (its
+    party agrees to step 14). `DndBlackBoxPartsTest`'s pins move with it (the owner approved that edit in the app
+    module), each with its new first difference: Extend Rage (D30j2's deliberate difference) at bot-0's three, then
+    the old ranger moving its mark, owed above; the recorded wizard companion's Ray of Frost where Bram shoots his
+    Light Crossbow here (companion tactics, the D&D track's) at smart-normal-bot-1. On `u8a`, companion-3's
+    short-rest `rested` now carries `favored-enemy: 1`.
+  - Tests: `FreeHuntersMarkTest` (10), `FreeHuntersMarkPolicyTest` (9), `FavoredEnemyRestTest` (2), `FreeCastReadTest`
+    (6), `ShippedFavoredEnemyTest` (1), a `TurnWordsTest` case; the golden kinds gain a turn offering a free cast
+    (39 lines added, none lost; the first golden is byte-identical). Mutation (`mutate-free.py`,
+    `mutants-free-{1,1b,2,3,4,5}.out`): 31 and three controls, all killed, one after a test added for it (any spell
+    cast with the use, killed by a ranger knowing Cure Wounds too); the controls survived. Measured against the base
+    (`base/` and `c3b/` traces): 190, 185 and 185 of 200 smart runs unchanged, every change a ranger's free cast; the
+    TS parity count is unchanged (26 of 200 at each difficulty with options set aside, since S10's scene offers are
+    not in the old traces); defeats Story 0, Normal 2, Hard 9, no failures.
 
 D30m, a variant's Fighting Style feat (as built, 2026-12-10), a companion gap U10a's trace found. Oracle
 `<scratchpad>/vf/u8-trace.ts` (`u8a-ts.out`, the U8a trace driver with its `advanced` printout of each level-up's

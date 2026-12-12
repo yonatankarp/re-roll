@@ -23,11 +23,12 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
 // Spells cast without an attack roll: offering them, choosing whom they strike, casting them, and their darts.
 
 /**
- * The spells [this] creature can choose to cast on its turn, each in the order known: a spell attack as offered among
- * the [attacks], and a spell cast without an attack roll as [castChoices] offers it.
+ * The spells [this] creature can choose to cast on its turn: first those a feature lets it cast without a slot
+ * ([freeCastChoices]), then each in the order known, a spell attack as offered among the [attacks], and a spell cast
+ * without an attack roll as [castChoices] offers it.
  */
 internal fun Actor.spellChoices(attacks: List<TurnChoice.Use>, state: DndState, rulebook: Rulebook): List<TurnChoice> =
-    spells(rulebook).flatMap { spell ->
+    spells(rulebook).flatMap { freeCastChoices(it, state, rulebook) } + spells(rulebook).flatMap { spell ->
         when (spell.resolves) {
             is Spell.Resolution.Attack -> attacks.filter { it.action == KnownAction.Id.Cast(spell.id) }
             is Spell.Resolution.Save -> if (spell.resolves.area != null) areaChoices(spell, state, rulebook) else castChoices(spell, state, rulebook)
@@ -45,6 +46,21 @@ private fun Actor.areaChoices(spell: Spell, state: DndState, rulebook: Rulebook)
     } else {
         emptyList()
     }
+
+/**
+ * Casting [spell] without a slot, where a feature lets [this] creature now ([canCastFreeNow]): at each creature in
+ * reach, for a spell that strikes one creature without an attack roll or a saving throw, as Hunter's Mark; none for
+ * any other spell.
+ */
+private fun Actor.freeCastChoices(spell: Spell, state: DndState, rulebook: Rulebook): List<TurnChoice.Cast> {
+    val resolves = spell.resolves
+    if (resolves !is Automatic || resolves.targetsAbove(0) != Spell.Targets.Creatures(1) || !canCastFreeNow(spell, rulebook)) {
+        return emptyList()
+    }
+    return state.inReachOf(this, spell, spell.side, rulebook).map {
+        TurnChoice.Cast(spell.id, TurnChoice.Cast.Aim.At(it.id, it.looks(rulebook)), free = true)
+    }
+}
 
 /**
  * The ways [this] creature can cast [spell], cast without an attack roll, with the part of its turn the spell spends
@@ -156,14 +172,16 @@ internal fun DndState.cast(
     chosen: Spell.Level?,
     rulebook: Rulebook,
     dice: Dice,
+    free: Boolean = false,
     aimed: (Int) -> List<DndFrame.Dart.Aimed>,
 ): SpellCast {
     val casting = actors.getValue(caster)
     val known = checkNotNull(casting.spellOf(KnownAction.Id.Cast(spell))) { "${caster.value} knows no spell $spell" }
-    val slot = casting.slotFor(KnownAction.Id.Cast(spell), chosen)
+    val slot = if (free) null else casting.slotFor(KnownAction.Id.Cast(spell), chosen)
     val levels = slot?.let(known::levelsAbove) ?: 0
     val aims = aimed(known.targetsAbove(levels).count)
-    val paid = paidFor(casting, known, slot)
+    val paid = if (free) paidFreely(casting, known) else paidFor(casting, known, slot)
+    val source = ActiveEffect.Source.of(KnownAction.Id.Cast(spell).key + if (free) FREE_CAST else "")
     val chosenTargets = {
         aims.map { aim ->
             when (aim) {
@@ -212,13 +230,25 @@ internal fun DndState.cast(
                     ward != null -> warded(casting, known, ward, chosenTargets())
                     toughness != null -> chosenTargets().flatMap { toughened(casting, known, toughness, slot, it, rulebook) }
                     cure != null -> chosenTargets().mapNotNull { target -> curedOf(cure, target) }
-                    mark != null -> marked(casting, known, mark, chosenTargets())
+                    mark != null -> marked(casting, source, mark, known, chosenTargets())
                     else -> blessed(casting, known, resolves, chosenTargets())
                 }
                 SpellCast(paid + struck.map { Occurrence.Own(it) }, emptyList())
             }
         }
     }
+}
+
+/**
+ * What [caster] pays to cast [spell] without a slot: the part of its turn the spell spends, a use of the feature that
+ * lets it, and its hiding given away.
+ */
+private fun paidFreely(caster: Actor, spell: Spell): List<Occurrence<DndEvent>> {
+    val pool = checkNotNull(caster.freeCastPool(spell.id)) { "${caster.id.value} casts ${spell.id} with a slot" }
+    return (
+        listOf(DndEvent.BudgetSpent(caster.id, spell.castingTime.part), DndEvent.ResourceSpent(caster.id, Actor.Resource.of(pool.name), 1)) +
+            caster.givenAway()
+        ).map { Occurrence.Own(it) }
 }
 
 /** What [caster] pays to cast [spell]: the part of its turn the spell spends, the [slot], and its hiding given away. */
@@ -246,11 +276,16 @@ private fun DndState.blessed(caster: Actor, spell: Spell, automatic: Automatic, 
 }
 
 /**
- * [caster] begins to concentrate on its [spell], ending any Concentration it had, and marks each of the [targets] with
- * its [mark] for as long as it keeps Concentration, at most the spell's minutes.
+ * [caster] begins to concentrate on its [spell] cast as [source] says, ending any Concentration it had, and marks each
+ * of the [targets] with its [mark] from that source for as long as it keeps Concentration, at most the spell's minutes.
  */
-private fun DndState.marked(caster: Actor, spell: Spell, mark: Automatic.Mark, targets: List<ActorId>): List<DndEvent> {
-    val source = ActiveEffect.Source.of(KnownAction.Id.Cast(spell.id).key)
+private fun DndState.marked(
+    caster: Actor,
+    source: ActiveEffect.Source,
+    mark: Automatic.Mark,
+    spell: Spell,
+    targets: List<ActorId>,
+): List<DndEvent> {
     val runsOut = runsOutAfter(caster, spell)
     return concentrationBegun(caster, source) + targets.map { target ->
         DndEvent.EffectAdded(target, markOf(caster.id, source, mark, runsOut))

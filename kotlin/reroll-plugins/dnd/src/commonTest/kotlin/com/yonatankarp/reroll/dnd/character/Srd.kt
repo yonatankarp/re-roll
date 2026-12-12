@@ -40,6 +40,7 @@ import com.yonatankarp.reroll.dnd.feature.ARCANE_RECOVERY
 import com.yonatankarp.reroll.dnd.feature.CHANNEL_DIVINITY
 import com.yonatankarp.reroll.dnd.feature.CUNNING_ACTION
 import com.yonatankarp.reroll.dnd.feature.DEFENSE
+import com.yonatankarp.reroll.dnd.feature.FAVORED_ENEMY
 import com.yonatankarp.reroll.dnd.feature.INNATE_SORCERY
 import com.yonatankarp.reroll.dnd.feature.RAGE
 import com.yonatankarp.reroll.dnd.feature.DIVINE_ORDER
@@ -297,6 +298,14 @@ val PALADIN = characterClass(
 val RANGER = characterClass(
     "srd52:class/ranger", D10, setOf(Strength, Dexterity), byLevel(HALF_CASTER),
     weapons = ALL_WEAPONS, armor = ArmorTraining(setOf(LIGHT, MEDIUM), shields = true), spellcasting = Wisdom,
+)
+
+/** The Ranger at its first level granting Favored Enemy, with 2 of favoredEnemy. */
+val FAVORED_ENEMY_RANGER = characterClass(
+    "srd52:class/ranger", D10, setOf(Strength, Dexterity), byLevel(HALF_CASTER),
+    weapons = ALL_WEAPONS, armor = ArmorTraining(setOf(LIGHT, MEDIUM), shields = true), spellcasting = Wisdom,
+    grants = mapOf(Level.of(1) to listOf(FAVORED_ENEMY)),
+    scaling = mapOf(Level.of(1) to mapOf(ScalingKey.of("favoredEnemy") to 2)),
 )
 val SORCERER = characterClass(
     "srd52:class/sorcerer", D6, setOf(Constitution, Charisma), byLevel(FULL_CASTER), spellcasting = Charisma,

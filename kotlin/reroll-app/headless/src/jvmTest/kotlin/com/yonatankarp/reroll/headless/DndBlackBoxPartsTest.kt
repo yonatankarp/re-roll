@@ -12,26 +12,27 @@ import kotlin.test.assertEquals
 class DndBlackBoxPartsTest {
     private fun <T> pins(part: (Compared) -> T?): Map<String, T?> = comparedCases.associate { it.name to part(it) }
 
-    // - Favored Enemy (the D&D track's, D30j's known gap): the recorded ranger casts Hunter's Mark with its free use
-    //   ("Sera uses favored enemy."), where here it spends a level 1 slot (bot-0, random-normal-bot-21) or attacks
-    //   (smart-normal-bot-1).
+    // - Extend Rage (D30j2's deliberate difference): the barbarian companion keeps up its Rage with its Bonus Action
+    //   ("Ivy keeps up Rage."), which the recorded one does not; after it the recorded ranger moves its mark to the
+    //   next goblin ("is affected by an effect"), which is owed, where here it casts Hunter's Mark again (bot-0).
     // - Companion tactics (the D&D track's): the recorded bard companion spends a level 1 slot where here it shoots its
     //   Light Crossbow (random-hard-bot-45); the recorded barbarian companion shoots its Heavy Crossbow at a foe in
     //   half cover (AC 17) where here it swings its Battleaxe (AC 15) (map-move, save-load-in-combat,
-    //   random-normal-bot-2).
+    //   random-normal-bot-2); the recorded wizard companion casts Ray of Frost where here it shoots its Light Crossbow
+    //   (smart-normal-bot-1).
     // The haunted house's clues found are told, so its cases' logs agree to their last step.
     @Test
     fun `every dnd case shows its recorded log up to the step it waits at`() {
         // Given
         val expected = mapOf<String, Pair<Int, Int>?>(
-            "goblin-ambush/smart-story-bot-0" to (6 to 10), // Favored Enemy
-            "goblin-ambush/smart-normal-bot-0" to (6 to 10), // Favored Enemy
-            "goblin-ambush/smart-hard-bot-0" to (6 to 10), // Favored Enemy
-            "goblin-ambush/smart-normal-bot-1" to (6 to 0), // Favored Enemy
+            "goblin-ambush/smart-story-bot-0" to (12 to 1), // Extend Rage
+            "goblin-ambush/smart-normal-bot-0" to (8 to 1), // Extend Rage
+            "goblin-ambush/smart-hard-bot-0" to (7 to 2), // Extend Rage
+            "goblin-ambush/smart-normal-bot-1" to (6 to 10), // companion tactics
             "goblin-ambush/random-story-bot-1" to null,
             "goblin-ambush/random-normal-bot-2" to (8 to 8), // companion tactics
             "goblin-ambush/random-hard-bot-45" to (4 to 0), // companion tactics
-            "goblin-ambush/random-normal-bot-21" to (3 to 2), // Favored Enemy
+            "goblin-ambush/random-normal-bot-21" to null,
             "goblin-ambush/answer-forms" to null,
             "goblin-ambush/not-a-choice" to null,
             "goblin-ambush/map-move" to (5 to 14), // companion tactics
@@ -104,9 +105,8 @@ class DndBlackBoxPartsTest {
     }
 
     // - Unarmored Defense (the D&D track's, owed since D9a): a monk companion's Armor Class is 13 here, 15 recorded.
-    // - Favored Enemy: the recorded ranger concentrating on Hunter's Mark (smart-normal-bot-1).
     // - After the log differs: Hit Points (smart-story-bot-0, smart-normal-bot-0), a companion stable or dying
-    //   (random-hard-bot-45). The level 2 wizard's Armor Class once attuned to the Ring of Protection agrees since S10
+    //   (random-hard-bot-45), and smart-normal-bot-1's party, which agrees through its ranger's free Hunter's Mark. The level 2 wizard's Armor Class once attuned to the Ring of Protection agrees since S10
     //   (smart-hard-bot-0).
     @Test
     fun `every dnd case shows its recorded party up to the step it waits at`() {
@@ -115,7 +115,7 @@ class DndBlackBoxPartsTest {
             "goblin-ambush/smart-story-bot-0" to 16, // after the log differs
             "goblin-ambush/smart-normal-bot-0" to 12, // after the log differs
             "goblin-ambush/smart-hard-bot-0" to null,
-            "goblin-ambush/smart-normal-bot-1" to 6, // Favored Enemy
+            "goblin-ambush/smart-normal-bot-1" to 14, // after the log differs
             "goblin-ambush/random-story-bot-1" to null,
             "goblin-ambush/random-normal-bot-2" to 2, // Unarmored Defense
             "goblin-ambush/random-hard-bot-45" to 5, // after the log differs

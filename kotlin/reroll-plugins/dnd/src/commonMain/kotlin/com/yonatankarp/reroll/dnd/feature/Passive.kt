@@ -123,6 +123,11 @@ sealed interface Passive {
         val spells: List<Spell> = spells.toList()
     }
 
+    /** The [spells] may be cast without a slot, each cast spending a use counted in [pool], as Favored Enemy's Hunter's Mark. */
+    class FreeCasts(val pool: Pool, spells: Set<Spell.Id>) : Passive {
+        val spells: Set<Spell.Id> = spells.toSet()
+    }
+
     /** Training with armour of the [types], as Protector's Heavy armour training. */
     class ArmorTraining(types: Set<Armor.Type>) : Passive {
         val types: Set<Armor.Type> = types.toSet()

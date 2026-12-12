@@ -73,7 +73,7 @@ private fun Actor.rescued(rolled: Int, dc: Int, rulebook: Rulebook, dice: Dice):
             Passive.InitiativeAdvantage, Passive.InitiativeSwap, is Passive.AdvantageOnChecks,
             is Passive.SneakAttack, is Passive.BonusTactics, Passive.JumpsByDexterity, Passive.ClimbSpeed,
             is Passive.SlotRecovery, Passive.PotentCantrip,
-            is Passive.CantripRider, is Passive.CheckBonus, Passive.MartialTraining, is Passive.SlotHealing, is Passive.PreparedSpells,
+            is Passive.CantripRider, is Passive.CheckBonus, Passive.MartialTraining, is Passive.SlotHealing, is Passive.PreparedSpells, is Passive.FreeCasts,
             is Passive.ArmorTraining,
             is Passive.Darkvision, is Passive.Resistance, is Passive.SpeedBonus, Passive.HitPointPerLevel,
             -> null
@@ -137,7 +137,7 @@ private fun Actor.checkBonus(build: CharacterBuild, ability: Ability, skill: Ski
             is Passive.SneakAttack, is Passive.BonusTactics, Passive.JumpsByDexterity, Passive.ClimbSpeed,
             is Passive.SlotRecovery, Passive.PotentCantrip,
             is Passive.CantripRider, Passive.MartialTraining, is Passive.ArmorTraining, is Passive.SlotHealing,
-            is Passive.PreparedSpells,
+            is Passive.PreparedSpells, is Passive.FreeCasts,
             is Passive.Darkvision, is Passive.Resistance, is Passive.SpeedBonus, Passive.HitPointPerLevel,
             -> 0
         }

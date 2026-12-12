@@ -249,16 +249,21 @@ sealed interface TurnChoice {
 
     /**
      * Cast [spell], cast without an attack roll, as [aim] says; a levelled spell with the higher [slot] chosen, or else
-     * with the lowest slot that will do.
+     * with the lowest slot that will do, or, [free], with no slot at all, spending a use of the feature that lets it.
      */
-    data class Cast(val spell: Spell.Id, val aim: Aim, val slot: Spell.Level? = null) : TurnChoice {
+    data class Cast(val spell: Spell.Id, val aim: Aim, val slot: Spell.Level? = null, val free: Boolean = false) : TurnChoice {
+        init {
+            require(!(free && slot != null)) { "A spell cast without a slot is cast with no higher slot either" }
+        }
+
+        /** What casting it is known by, and what it leaves comes from: the spell's own, or its free cast's. */
+        val key: String get() = KnownAction.Id.Cast(spell).key + if (free) FREE_CAST else ""
+
         override val option
-            get() = KnownAction.Id.Cast(spell).key.let { key ->
-                Option(
-                    Option.Id("$key|${aim.id}" + slot?.let { "|${it.value}" }.orEmpty()),
-                    "$key: ${aim.words}" + slot?.let { " (level ${it.value} slot)" }.orEmpty(),
-                )
-            }
+            get() = Option(
+                Option.Id("$key|${aim.id}" + slot?.let { "|${it.value}" }.orEmpty()),
+                "$key: ${aim.words}" + slot?.let { " (level ${it.value} slot)" }.orEmpty(),
+            )
 
         /** Where a spell goes. */
         sealed interface Aim {
@@ -305,3 +310,6 @@ internal val KnownAction.Id.key: String
         KnownAction.Id.UnarmedStrike -> "unarmed-strike"
         is KnownAction.Id.Cast -> "spell:$spell"
     }
+
+/** What a cast without a slot adds to the spell's own key. */
+internal const val FREE_CAST = ":free"

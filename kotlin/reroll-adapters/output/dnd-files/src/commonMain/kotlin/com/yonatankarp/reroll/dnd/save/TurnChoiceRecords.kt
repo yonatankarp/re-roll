@@ -68,6 +68,7 @@ internal class TurnChoiceRecords(private val item: (String) -> ContentId?) {
                 TurnChoice.Cast.Aim.LowestHitPoints -> tagged("lowestHitPoints")
                 TurnChoice.Cast.Aim.Area -> tagged("area")
             },
+            "free" to choice.free.takeIf { it }?.stored,
         )
     }
 
@@ -127,7 +128,10 @@ internal class TurnChoiceRecords(private val item: (String) -> ContentId?) {
             )
         },
         "cast" to { fields ->
-            TurnChoice.Cast(fields.value("spell", ::spellId), fields.record("aim") { it.oneOf(CAST_AIMS) }, fields.slot())
+            TurnChoice.Cast(
+                fields.value("spell", ::spellId), fields.record("aim") { it.oneOf(CAST_AIMS) }, fields.slot(),
+                fields.truthOrNull("free") ?: false,
+            )
         },
     )
 

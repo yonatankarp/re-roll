@@ -5589,6 +5589,45 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-34",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:turnOf",
+                                "actor": "player",
+                                "choices": [
+                                    {
+                                        "is": "cast",
+                                        "spell": "srd52:spell/guiding-bolt",
+                                        "aim": {
+                                            "is": "at",
+                                            "target": "rearguard:goblin-warrior-1",
+                                            "looks": {
+                                                "is": "hitPoints",
+                                                "hp": 7
+                                            }
+                                        },
+                                        "free": true
+                                    },
+                                    {
+                                        "is": "pass"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "applyEffects",
                         "effects": [
                             {

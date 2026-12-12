@@ -202,7 +202,7 @@ class DndSystem(private val rulebook: Rulebook) :
                     is TurnChoice.Cast.Aim.Choose ->
                         SystemResult(next = listOf(Next.Run(DndFrame.ChooseTargets(frame.actor, choice.spell, choice.slot, emptyList()))))
                     is TurnChoice.Cast.Aim.At ->
-                        casting(state.cast(frame.actor, choice.spell, choice.slot, rulebook, dice) { List(it) { DndFrame.Dart.Aimed.At(aim.target) } }, frame.actor)
+                        casting(state.cast(frame.actor, choice.spell, choice.slot, rulebook, dice, choice.free) { List(it) { DndFrame.Dart.Aimed.At(aim.target) } }, frame.actor)
                     TurnChoice.Cast.Aim.LowestHitPoints ->
                         casting(state.cast(frame.actor, choice.spell, choice.slot, rulebook, dice) { List(it) { DndFrame.Dart.Aimed.LowestHitPoints } }, frame.actor)
                     TurnChoice.Cast.Aim.Area ->

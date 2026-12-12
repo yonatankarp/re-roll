@@ -141,6 +141,7 @@ classDiagram
         +asks: List#lt;SpellChoice#gt;
         +automation: FeatureEntry.Automation
         +follows: Boolean
+        +freeCasts: Pool?
         +id: ContentId
         +name: String
         +passives: List#lt;Passive#gt;

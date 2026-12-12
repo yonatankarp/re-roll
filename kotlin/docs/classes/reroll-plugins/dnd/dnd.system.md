@@ -789,6 +789,8 @@ classDiagram
     class `TurnChoice.Cast` {
         <<data>>
         +aim: TurnChoice.Cast.Aim
+        +free: Boolean
+        +key: String
         +option: Option
         +slot: Spell.Level?
         +spell: Spell.Id
