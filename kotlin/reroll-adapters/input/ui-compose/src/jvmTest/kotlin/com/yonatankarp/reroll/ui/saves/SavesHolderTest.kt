@@ -14,11 +14,13 @@ import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_TITLE
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.cardOf
-import com.yonatankarp.reroll.ui.fixtures.theGallery
+import com.yonatankarp.reroll.ui.fixtures.thePictures
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.frame.Notice
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.datetime.TimeZone
 import kotlin.test.Test
@@ -33,7 +35,7 @@ class SavesHolderTest {
     private val onTheRoad = aWalkOnTheOldRoad()
 
     private fun theSaves(chest: Chest, clock: StoppedClock = StoppedClock(), gallery: Gallery = Gallery()) =
-        SavesHolder(chest, chest.deleteSave, theGallery(gallery), table, worker, clock, TimeZone.UTC)
+        SavesHolder(chest, chest.deleteSave, thePictures(gallery), table, worker, clock, TimeZone.UTC)
 
     private fun SavesHolder.listed(): SavesScreen.Listed {
         table.advanceUntilIdle()
@@ -225,6 +227,24 @@ class SavesHolderTest {
         holder.delete()
         val left = holder.listed().saves.map { it.name.name }
         val actual = chest.deleted.toList() to left
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the paintings shown stay shown while the saves are listed again after one is deleted`() {
+        // Given
+        val holder = theSaves(aChestHolding("first", "second"))
+        holder.askToDelete(holder.listed().saves.first { it.name.name == "first" })
+        val seen = mutableListOf<SavesScreen>()
+        table.backgroundScope.launch(UnconfinedTestDispatcher(table.testScheduler)) { holder.screen.collect { seen += it } }
+        val expected = listOf(listOf(ROAD_PAINTED))
+
+        // When
+        holder.delete()
+        table.advanceUntilIdle()
+        val actual = seen.filterIsInstance<SavesScreen.Listed>().map { it.pictures.keys.toList() }.distinct()
 
         // Then
         assertEquals(expected, actual)

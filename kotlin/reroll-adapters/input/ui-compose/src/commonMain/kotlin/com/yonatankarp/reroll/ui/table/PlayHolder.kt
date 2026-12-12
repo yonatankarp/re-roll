@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.input.content.Started
-import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.play.Answered
 import com.yonatankarp.reroll.application.port.input.play.Loaded
 import com.yonatankarp.reroll.application.port.input.play.Session
@@ -23,7 +22,7 @@ import com.yonatankarp.reroll.ui.creation.answers
 import com.yonatankarp.reroll.ui.frame.CANT_LOAD
 import com.yonatankarp.reroll.ui.frame.CANT_OPEN
 import com.yonatankarp.reroll.ui.frame.Notice
-import com.yonatankarp.reroll.ui.frame.bitmap
+import com.yonatankarp.reroll.ui.frame.PictureCache
 import com.yonatankarp.reroll.ui.frame.told
 import com.yonatankarp.reroll.ui.moment.ShopTab
 import kotlinx.coroutines.CancellationException
@@ -45,7 +44,7 @@ import kotlin.time.Clock
  * Holds the [screen] of a run of [adventure], begun as [opening] says through [cases]: started or loaded, each answer
  * given and the run kept under the adventure's autosave after it, saved when the player asks, under the time [clock]
  * says, started again, and the scene's painting, or else the adventure's cover (the cover alone for an adventure that
- * cannot be played or a save that cannot be loaded), read; each in [scope], on [worker], off the thread that draws.
+ * cannot be played or a save that cannot be loaded), decoded through [pictures]; each in [scope], on [worker], off the thread that draws.
  * Nothing of the run is kept here but the session the game gave last. While the game works on one thing a second is
  * not asked, so a double press answers once; but a save, or a start again the player was asked about, pressed while
  * the game works on an answer waits for it and is done once it is, a later such press taking the place of an earlier
@@ -68,13 +67,13 @@ class PlayHolder(
     private val worker: CoroutineContext = Dispatchers.Default,
     private val clock: Clock = Clock.System,
     private val accompanist: Accompanist? = null,
+    private val pictures: PictureCache = PictureCache(cases.readPicture),
 ) : ViewModel(scope), PlayIntents {
     private val shown = MutableStateFlow(PlayScreen(adventure))
     private var session: Session? = null
     private var working = false
     private var answering = false
     private var waiting: (suspend () -> Unit)? = null
-    private var painted: PicturePath? = null
 
     val screen: StateFlow<PlayScreen> = shown.asStateFlow()
 
@@ -291,7 +290,7 @@ class PlayHolder(
         }
     }
 
-    private suspend fun cover() = adventure.cover?.let { withContext(worker) { cases.readPicture.bitmap(it) } }
+    private suspend fun cover() = adventure.cover?.let { withContext(worker) { pictures.bitmap(it) } }
 
     // The run is kept under its autosave as each answer is shown, in the same work, so the player's next press waits
     // for it and leaving after an answer never loses it.
@@ -320,8 +319,7 @@ class PlayHolder(
     private suspend fun show(next: Session, kept: Boolean, note: PlayScreen.Note? = null, begun: Boolean = false) {
         val page = withContext(worker) { Page.of(next) }
         val path = next.picture ?: adventure.cover
-        val picture = if (path == painted) shown.value.picture else path?.let { withContext(worker) { cases.readPicture.bitmap(it) } }
-        painted = path
+        val picture = path?.let { withContext(worker) { pictures.bitmap(it) } }
         accompanist?.follow(next, begun)
         // The run is taken up only once its page is ready, so a page that could not be read leaves the next press
         // (and Try again) on the run the player sees.

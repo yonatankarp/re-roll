@@ -16,7 +16,7 @@ import com.yonatankarp.reroll.ui.fixtures.THE_WELL
 import com.yonatankarp.reroll.ui.fixtures.WatchedSettings
 import com.yonatankarp.reroll.ui.fixtures.cardOf
 import com.yonatankarp.reroll.ui.fixtures.noSettingsFor
-import com.yonatankarp.reroll.ui.fixtures.theGallery
+import com.yonatankarp.reroll.ui.fixtures.thePictures
 import com.yonatankarp.reroll.ui.fixtures.theSettings
 import com.yonatankarp.reroll.ui.frame.Notice
 import kotlinx.coroutines.asCoroutineDispatcher
@@ -44,7 +44,7 @@ class SetupHolderTest {
         val expected = SetupScreen.Offer.Opening
 
         // When
-        val actual = SetupHolder(cardOf(THE_OLD_ROAD), theSettings(PACE), theGallery(), table, worker).screen.value.offer
+        val actual = SetupHolder(cardOf(THE_OLD_ROAD), theSettings(PACE), thePictures(), table, worker).screen.value.offer
 
         // Then
         assertEquals(expected, actual)
@@ -53,7 +53,7 @@ class SetupHolderTest {
     @Test
     fun `each setting offered starts at its default`() {
         // Given
-        val holder = SetupHolder(cardOf(THE_OLD_ROAD), theSettings(PACE, OMENS), theGallery(), table, worker)
+        val holder = SetupHolder(cardOf(THE_OLD_ROAD), theSettings(PACE, OMENS), thePictures(), table, worker)
         val expected = SetupScreen.Offer.Settings(listOf(PACE, OMENS), mapOf(PACE.id to steady, OMENS.id to none))
 
         // When
@@ -67,7 +67,7 @@ class SetupHolderTest {
     @Test
     fun `an adventure whose rule system asks for nothing is offered no settings`() {
         // Given
-        val holder = SetupHolder(cardOf(THE_OLD_ROAD), theSettings(), theGallery(), table, worker)
+        val holder = SetupHolder(cardOf(THE_OLD_ROAD), theSettings(), thePictures(), table, worker)
         val expected = SetupScreen.Offer.Settings(emptyList(), emptyMap())
 
         // When
@@ -81,7 +81,7 @@ class SetupHolderTest {
     @Test
     fun `an adventure that cannot be opened is refused with what is wrong in its files in its details`() {
         // Given
-        val holder = SetupHolder(cardOf(THE_OLD_ROAD), noSettingsFor(THE_OLD_ROAD), theGallery(), table, worker)
+        val holder = SetupHolder(cardOf(THE_OLD_ROAD), noSettingsFor(THE_OLD_ROAD), thePictures(), table, worker)
         val expected = SetupScreen.Offer.Refused(Notice(CANNOT_BE_PLAYED, listOf(NO_ATTIC)))
 
         // When
@@ -100,7 +100,7 @@ class SetupHolderTest {
 
         // When
         Executors.newSingleThreadExecutor { Thread(it, WORKER) }.asCoroutineDispatcher().use { worker ->
-            runBlocking { SetupHolder(cardOf(THE_LIGHTHOUSE), settings, theGallery(), this, worker) }
+            runBlocking { SetupHolder(cardOf(THE_LIGHTHOUSE), settings, thePictures(), this, worker) }
         }
         val actual = settings.asked
 
@@ -111,7 +111,7 @@ class SetupHolderTest {
     @Test
     fun `choosing an option of one setting keeps the others choices`() {
         // Given
-        val holder = SetupHolder(cardOf(THE_OLD_ROAD), theSettings(PACE, OMENS), theGallery(), table, worker)
+        val holder = SetupHolder(cardOf(THE_OLD_ROAD), theSettings(PACE, OMENS), thePictures(), table, worker)
         table.advanceUntilIdle()
         val expected = mapOf(PACE.id to steady, OMENS.id to some)
 
@@ -126,7 +126,7 @@ class SetupHolderTest {
     @Test
     fun `choosing again for a setting takes the place of the choice before`() {
         // Given
-        val holder = SetupHolder(cardOf(THE_OLD_ROAD), theSettings(PACE, OMENS), theGallery(), table, worker)
+        val holder = SetupHolder(cardOf(THE_OLD_ROAD), theSettings(PACE, OMENS), thePictures(), table, worker)
         table.advanceUntilIdle()
         holder.choose(PACE.id, swift)
         val expected = mapOf(PACE.id to slow, OMENS.id to none)
@@ -142,7 +142,7 @@ class SetupHolderTest {
     @Test
     fun `a choice made while the adventure is opening changes nothing`() {
         // Given
-        val holder = SetupHolder(cardOf(THE_OLD_ROAD), theSettings(PACE), theGallery(), table, worker)
+        val holder = SetupHolder(cardOf(THE_OLD_ROAD), theSettings(PACE), thePictures(), table, worker)
         val expected = SetupScreen.Offer.Opening
 
         // When
@@ -163,7 +163,7 @@ class SetupHolderTest {
 
         // When
         val actual = adventures.map { adventure ->
-            val holder = SetupHolder(cardOf(adventure), theSettings(), theGallery(), table, worker)
+            val holder = SetupHolder(cardOf(adventure), theSettings(), thePictures(), table, worker)
             table.advanceUntilIdle()
             holder.screen.value.cover != null
         }
@@ -176,7 +176,7 @@ class SetupHolderTest {
     @Test
     fun `a cover whose reading fails leaves the setup without one`() = table.runTest {
         // Given
-        val holder = SetupHolder(cardOf(THE_BRIDGE), theSettings(), theGallery(), this, worker)
+        val holder = SetupHolder(cardOf(THE_BRIDGE), theSettings(), thePictures(), this, worker)
         val expected = null
 
         // When
@@ -191,7 +191,7 @@ class SetupHolderTest {
     fun `the cover is read from where the card says it is`() {
         // Given
         val gallery = Gallery()
-        SetupHolder(cardOf(THE_OLD_ROAD), theSettings(), theGallery(gallery), table, worker)
+        SetupHolder(cardOf(THE_OLD_ROAD), theSettings(), thePictures(gallery), table, worker)
         val expected = listOf(cardOf(THE_OLD_ROAD).cover)
 
         // When

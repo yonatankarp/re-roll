@@ -5,7 +5,7 @@ import com.yonatankarp.reroll.ui.fixtures.DISK_UNREADABLE
 import com.yonatankarp.reroll.ui.fixtures.THAT_DID_NOT_WORK
 import com.yonatankarp.reroll.ui.fixtures.StoppedClock
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
-import com.yonatankarp.reroll.ui.fixtures.theGallery
+import com.yonatankarp.reroll.ui.fixtures.thePictures
 import com.yonatankarp.reroll.ui.frame.Notice
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -21,7 +21,7 @@ class SavesFailuresTest {
     private val worker = StandardTestDispatcher(table.testScheduler)
     private val onTheRoad = aWalkOnTheOldRoad()
 
-    private fun theSaves(chest: Chest) = SavesHolder(chest, chest.deleteSave, theGallery(), table, worker, StoppedClock(), TimeZone.UTC)
+    private fun theSaves(chest: Chest) = SavesHolder(chest, chest.deleteSave, thePictures(), table, worker, StoppedClock(), TimeZone.UTC)
 
     private fun aChestHolding(vararg names: String) = Chest().apply { names.forEach { keep(onTheRoad, it) } }
 

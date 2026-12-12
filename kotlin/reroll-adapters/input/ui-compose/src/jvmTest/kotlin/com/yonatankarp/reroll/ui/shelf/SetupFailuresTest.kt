@@ -6,7 +6,7 @@ import com.yonatankarp.reroll.ui.fixtures.DISK_UNREADABLE
 import com.yonatankarp.reroll.ui.fixtures.PACE
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.cardOf
-import com.yonatankarp.reroll.ui.fixtures.theGallery
+import com.yonatankarp.reroll.ui.fixtures.thePictures
 import com.yonatankarp.reroll.ui.frame.Notice
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -23,7 +23,7 @@ class SetupFailuresTest {
     @Test
     fun `settings that cannot be read leave the setup failed with what went wrong`() {
         // Given
-        val holder = SetupHolder(cardOf(THE_OLD_ROAD), BrokenSettings(DISK_UNREADABLE), theGallery(), table, worker)
+        val holder = SetupHolder(cardOf(THE_OLD_ROAD), BrokenSettings(DISK_UNREADABLE), thePictures(), table, worker)
         val expected = SetupScreen.Offer.Failed(Notice(CANNOT_BE_PLAYED, listOf(DISK_UNREADABLE)))
 
         // When
@@ -38,7 +38,7 @@ class SetupFailuresTest {
     fun `trying again once the disk is mended offers the settings`() {
         // Given
         val settings = BrokenSettings(DISK_UNREADABLE)
-        val holder = SetupHolder(cardOf(THE_OLD_ROAD), settings, theGallery(), table, worker)
+        val holder = SetupHolder(cardOf(THE_OLD_ROAD), settings, thePictures(), table, worker)
         table.advanceUntilIdle()
         settings.mended = true
         val expected = SetupScreen.Offer.Settings(listOf(PACE), mapOf(PACE.id to PACE.default))
@@ -56,7 +56,7 @@ class SetupFailuresTest {
     fun `trying again shows the adventure opening until it is opened`() {
         // Given
         val settings = BrokenSettings(DISK_UNREADABLE)
-        val holder = SetupHolder(cardOf(THE_OLD_ROAD), settings, theGallery(), table, worker)
+        val holder = SetupHolder(cardOf(THE_OLD_ROAD), settings, thePictures(), table, worker)
         table.advanceUntilIdle()
         val expected = SetupScreen.Offer.Opening
 
@@ -72,7 +72,7 @@ class SetupFailuresTest {
     fun `trying again twice before the adventure is opened opens it once`() {
         // Given
         val settings = BrokenSettings(DISK_UNREADABLE)
-        val holder = SetupHolder(cardOf(THE_OLD_ROAD), settings, theGallery(), table, worker)
+        val holder = SetupHolder(cardOf(THE_OLD_ROAD), settings, thePictures(), table, worker)
         table.advanceUntilIdle()
         settings.mended = true
         val expected = 2
@@ -90,7 +90,7 @@ class SetupFailuresTest {
     @Test
     fun `a try again that fails again is told as a failure of its own`() {
         // Given
-        val holder = SetupHolder(cardOf(THE_OLD_ROAD), BrokenSettings(DISK_UNREADABLE), theGallery(), table, worker)
+        val holder = SetupHolder(cardOf(THE_OLD_ROAD), BrokenSettings(DISK_UNREADABLE), thePictures(), table, worker)
         table.advanceUntilIdle()
         val expected = SetupScreen.Offer.Failed(Notice(CANNOT_BE_PLAYED, listOf(DISK_UNREADABLE)), attempt = 1)
 

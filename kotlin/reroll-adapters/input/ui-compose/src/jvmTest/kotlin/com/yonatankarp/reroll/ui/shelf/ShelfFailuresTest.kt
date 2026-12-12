@@ -8,7 +8,7 @@ import com.yonatankarp.reroll.ui.fixtures.HeldListing
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.cardOf
-import com.yonatankarp.reroll.ui.fixtures.theGallery
+import com.yonatankarp.reroll.ui.fixtures.thePictures
 import com.yonatankarp.reroll.ui.frame.Notice
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -29,7 +29,7 @@ class ShelfFailuresTest {
     @Test
     fun `adventures that cannot be listed leave the shelf failed with what went wrong`() {
         // Given
-        val holder = ShelfHolder(BrokenListing(DISK_UNREADABLE), theGallery(), Chest(), table, worker)
+        val holder = ShelfHolder(BrokenListing(DISK_UNREADABLE), thePictures(), Chest(), table, worker)
         val expected = unreadable
 
         // When
@@ -43,7 +43,7 @@ class ShelfFailuresTest {
     @Test
     fun `saves that cannot be listed leave the shelf failed with what went wrong`() {
         // Given
-        val holder = ShelfHolder(aShelfOf(THE_OLD_ROAD), theGallery(), Chest().apply { unlistable = DISK_UNREADABLE }, table, worker)
+        val holder = ShelfHolder(aShelfOf(THE_OLD_ROAD), thePictures(), Chest().apply { unlistable = DISK_UNREADABLE }, table, worker)
         val expected = unreadable
 
         // When
@@ -60,7 +60,7 @@ class ShelfFailuresTest {
         // Given
         val listing = BrokenListing(DISK_UNREADABLE)
         val chest = Chest().apply { unlistable = DISK_UNREADABLE }
-        val holder = ShelfHolder(listing, theGallery(), chest, table, worker).apply { showSaves() }
+        val holder = ShelfHolder(listing, thePictures(), chest, table, worker).apply { showSaves() }
         table.advanceUntilIdle()
         listing.mended = true
         chest.unlistable = null
@@ -82,7 +82,7 @@ class ShelfFailuresTest {
     fun `trying again twice before the shelf is listed lists the adventures once`() {
         // Given
         val listing = BrokenListing(DISK_UNREADABLE)
-        val holder = ShelfHolder(listing, theGallery(), Chest(), table, worker)
+        val holder = ShelfHolder(listing, thePictures(), Chest(), table, worker)
         table.advanceUntilIdle()
         listing.mended = true
         val expected = 2
@@ -101,7 +101,7 @@ class ShelfFailuresTest {
     fun `trying again on a shelf that has not failed lists nothing again`() {
         // Given
         val listing = BrokenListing(DISK_UNREADABLE).apply { mended = true }
-        val holder = ShelfHolder(listing, theGallery(), Chest(), table, worker)
+        val holder = ShelfHolder(listing, thePictures(), Chest(), table, worker)
         table.advanceUntilIdle()
         val expected = 1
 
@@ -119,7 +119,7 @@ class ShelfFailuresTest {
         // Given
         val threads = Executors.newFixedThreadPool(2)
         val listing = HeldListing()
-        val holder = ShelfHolder(listing, theGallery(), Chest().apply { unlistable = DISK_UNREADABLE }, table, threads.asCoroutineDispatcher())
+        val holder = ShelfHolder(listing, thePictures(), Chest().apply { unlistable = DISK_UNREADABLE }, table, threads.asCoroutineDispatcher())
         holder.showSaves()
         table.advanceUntilIdle()
         // The saves fail on a thread of their own while the adventures are still held on the other.
@@ -140,7 +140,7 @@ class ShelfFailuresTest {
     @Test
     fun `a try again that fails again is told as a failure of its own`() {
         // Given
-        val holder = ShelfHolder(BrokenListing(DISK_UNREADABLE), theGallery(), Chest(), table, worker)
+        val holder = ShelfHolder(BrokenListing(DISK_UNREADABLE), thePictures(), Chest(), table, worker)
         table.advanceUntilIdle()
         val expected = unreadable.copy(attempt = 1)
 
