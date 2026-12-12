@@ -26,7 +26,11 @@ class ReloadedAndReplayed(private val saveRun: SaveRun, private val loadRun: Loa
             is Saved.NotKept -> return refused("Its save was not kept: ${saved.said}")
         }
         when (val restored = loadRun(SaveName(session.adventure, NAME))) {
-            is Restored.Playing -> if (restored.session.saved() != session.saved()) return refused("Its save was taken up as another run")
+            is Restored.Playing -> when {
+                restored.session.saved() != session.saved() -> return refused("Its save was taken up as another run")
+                // A save that loses an outcome on writing reads back as the same text, so what the run shows is compared too.
+                restored.session.shown() != session.shown() -> return refused("Its save was taken up showing another run")
+            }
             Restored.NoSuchSave -> return refused("Its save was not found")
             is Restored.NotRead -> return refused("Its save was not read: ${restored.said}")
             is Restored.Unplayable -> return refused("Its save's adventure was refused: ${restored.issues.joinToString("; ")}")
@@ -37,3 +41,9 @@ class ReloadedAndReplayed(private val saveRun: SaveRun, private val loadRun: Loa
 
     private fun refused(said: String): Replayed = Replayed.Refused(Step.Refused.Unplayable(said))
 }
+
+/** What the run shows that its state gives, leaving out what was told on the way, which a run taken up has not told. */
+private fun Session.shown(): List<Any?> = listOf(
+    pending?.id, ended, standsIn, visited, scene, sceneTitle, choices, rests, actions, party, card, shop, creation,
+    playerDied, endsEarly, ending, tally, leads, picture, ambience, reading,
+)

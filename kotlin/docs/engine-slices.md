@@ -12185,12 +12185,16 @@ runner with `books/`. What it played at depth, and where each went:
   adventure, a book run still going after the most decisions passing: the books' pass, 8 random runs each, the same
   failures with a run still going after 5000 decisions passing. A book adventure the game cannot open yet (each needs
   world plugins, not played yet) is told and counted and passes, as check-pack passes it.
-- Not ported, being checks of the old state shape or of test-only adventures: the state frozen and parsed as JSON at
-  every step (25 runs; a run's state here is typed and never JSON), the fight invariants over `fight-0` to `fight-119`,
-  and the outcomes adventure built in the test (80 and 40 runs).
+- Not ported: the state frozen and parsed as JSON at every step (25 runs; a run's state here is typed and never JSON),
+  and the outcomes adventure built in the test (80 and 40 runs), a test-only adventure. The fight invariants over
+  `fight-0` to `fight-119` (a fight deals damage unless the party flees, a defeat logs the party's defeat and never ends
+  in the safe road) read D&D's events, which the soak, playing through the generic `Session`, does not see; a fight
+  that never ends fails it as a run still going, and D&D's own tests hold damage and defeat.
 - Added: every run that ended is saved through `SaveRun` into a folder of its own, taken up through `LoadRun` and must
   come back as the very run (`ReloadedAndReplayed`, around the `ReplayRun` the bot calls), so a save the load refuses as
-  damaged, or reads back otherwise, fails.
+  damaged, or reads back otherwise, fails. As the old load test compared the view, the run taken up must also show what
+  the run showed (the decision, the scene, the choices, the party's sheets and the rest the state gives, leaving out
+  what was told on the way): a save that loses an outcome on writing reads back as the same text, and only this sees it.
 
 `./gradlew :reroll-app:headless:soak` is a `JavaExec` task, outside `check`; the nightly job runs it over the shipped
 plugins (`RE_ROLL_ROOTS=plugins`). Measured 2026-12-12 on the owner's Mac, about 60 s with or without books. Counts on the
@@ -12204,5 +12208,5 @@ making of companions are not trace-equal.
 `SoakProgramTest` plays the soak in 20 random and 4 smart runs of each shipped adventure (about 13 s), which no other
 test does: a D&D run that ended saved, loaded and compared, the haunted house played at random, and every scene entered.
 It also shows that a shipped adventure that cannot be opened fails the soak and a book's is only told.
-`ReloadedAndReplayedTest` shows the round trip passing a run taken up as itself and refusing one taken up as another or
-not found.
+`ReloadedAndReplayedTest` shows the round trip passing a run taken up as itself and refusing one taken up as another,
+as the same text showing another run, or not found.

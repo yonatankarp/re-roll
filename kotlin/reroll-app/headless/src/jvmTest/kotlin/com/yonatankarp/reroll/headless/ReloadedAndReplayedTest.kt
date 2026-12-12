@@ -59,6 +59,20 @@ class ReloadedAndReplayedTest {
     }
 
     @Test
+    fun `a run whose save is taken up as the same text but showing another run is refused`() {
+        // Given
+        val run = startedFrom("bot-4")
+        val shownOtherwise = Restores(Restored.Playing(ShownOtherwise(run)))
+        val expected = "Its save was taken up showing another run"
+
+        // When
+        val actual = said(ReloadedAndReplayed(SaveRunService(store), shownOtherwise, ReplayRunService)(run))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a run whose save is not found again is refused`() {
         // Given
         val nothing = Restores(Restored.NoSuchSave)
