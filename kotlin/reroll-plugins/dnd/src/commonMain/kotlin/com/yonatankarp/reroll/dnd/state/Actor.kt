@@ -311,6 +311,12 @@ class Actor(
     /** It has the Unconscious condition, or is at 0 Hit Points, which leaves it Unconscious too. */
     val isUnconscious: Boolean get() = has(Condition.Unconscious) || isDown
 
+    /** Attack rolls against it have Advantage from a condition on it. */
+    val isOpenToAttacks: Boolean get() = conditions.any { it.opensToAttacks }
+
+    /** Its own attack rolls have Disadvantage from a condition on it. */
+    val isHamperedInAttacks: Boolean get() = conditions.any { it.hampersAttacks }
+
     /** How many effects on it mark it as having taken [tactic]: each Dash adds its speed again. */
     fun took(tactic: Tactic): Int = effects.count { it.what == ActiveEffect.What.Took(tactic) }
 

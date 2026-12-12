@@ -78,8 +78,10 @@ classDiagram
         +inventory: Actor.Inventory
         +isDead: Boolean
         +isDown: Boolean
+        +isHamperedInAttacks: Boolean
         +isHeldInPlace: Boolean
         +isIncapacitated: Boolean
+        +isOpenToAttacks: Boolean
         +isStable: Boolean
         +isUnconscious: Boolean
         +monster: Monster.Id?

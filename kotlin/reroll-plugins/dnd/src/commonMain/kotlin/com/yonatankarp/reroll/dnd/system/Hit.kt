@@ -4,7 +4,6 @@ import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.damage.DamageTaken
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.Edge
-import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
@@ -46,12 +45,10 @@ internal fun DndState.hit(
     val sneak = sneakAttack(hitting, action, actors.getValue(target), edge, rulebook)
     val extra = (advantageDamage?.takeIf { edge == Edge.Advantage }?.roll(dice, times) ?: 0) +
         (sneak?.dice?.roll(numbers, dice, times) ?: 0)
-    // A weapon's damage, not a spell's.
-    val savage = !action.isSpell && hitting.build?.passives.orEmpty().contains(Passive.SavageAttacker) &&
-        SAVAGE_ATTACKER !in hitting.usedThisTurn
+    val savage = SavageDamage.strikes(hitting, action)
     val events = mutableListOf<Occurrence<DndEvent>>()
     if (sneak != null) events += Occurrence.Own(DndEvent.OncePerTurnUsed(attacker, SNEAK_ATTACK))
-    if (savage) events += Occurrence.Own(DndEvent.OncePerTurnUsed(attacker, SAVAGE_ATTACKER))
+    if (savage) events += Occurrence.Own(DndEvent.OncePerTurnUsed(attacker, SavageDamage.used))
     // An attack without its modifier deals none of the weapon's ability modifier above 0.
     val unmodified = if (withoutModifier) maxOf(0, hitting.weaponModifier(action, rulebook)) else 0
     val bonus = hitting.damageBonus(action, rulebook)
@@ -59,7 +56,7 @@ internal fun DndState.hit(
     damages.forEachIndexed { index, damage ->
         val roll = { damage.amount.roll(numbers, dice, times) }
         val first = if (index == 0) extra + bonus - unmodified else 0
-        val rolled = (if (savage && index == 0) maxOf(roll(), roll()) else roll()) + first
+        val rolled = (if (savage && index == 0) SavageDamage.exact(roll) else roll()) + first
         byType[damage.type] = (byType[damage.type] ?: 0) + maxOf(0, rolled)
     }
     // The marks the attacker left on the target, each rolled after the attack's own damage and dealt after it.
@@ -164,7 +161,5 @@ private fun DndState.after(events: List<Occurrence<DndEvent>>): DndState = event
         is Occurrence.Told -> state
     }
 }
-
-private val SAVAGE_ATTACKER = Actor.TurnMark.of("savage-attacker")
 
 private const val CRITICAL = 2

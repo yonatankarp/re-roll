@@ -6547,6 +6547,46 @@ the new types or reads a member. No save format changes: `Spell.Targets` and the
   none, the invocation mutants until the two prerequisite rows, and the small print's darts summary emptied until
   `SpellRowsTest` (the recorded views in `reroll-app/headless` kill it too).
 
+#261 N2, one rule exact and estimated together (as built, 2026-12-12). `system/EdgeRule.kt`: each rule that gives an
+attack roll Advantage or Disadvantage is one entry with `exact` (the roll as it is made) and `estimate` (as the judge
+weighs it before anyone moves), the estimate the exact unless the entry says otherwise, over an `EdgeRule.Roll` (the
+state, the attacker, the target, the action, the rulebook). `attackRoll` reads `EdgeRule.exact` and `likelyEdge`
+`EdgeRule.estimate`; the exact edge is the one it was in every state, so no draw moves. `Condition.opensToAttacks`
+(Paralyzed, Petrified, Restrained, Stunned, Unconscious) and `Condition.hampersAttacks` (Poisoned, Prone, Restrained),
+read through `Actor.isOpenToAttacks` and `Actor.isHamperedInAttacks`, replace the two pairs of lists; Frightened and
+Blinded stay out of them, as each depends on what the creature sees. `Foes.kt` gains `standingFoeOf(side)` (on the other
+side and standing, known of or not), which `knownFoeOf` builds on and the exact crowded check reads. `SavageDamage`
+holds Savage Attacker's turn mark, when it strikes, and its exact roll (the higher of two, drawn in the same order).
+- Deliberate differences (the old engine's judge has each gap; the oracle gives the roll's own edge and the value the
+  judge gives that edge from another rule): the judge's estimate now gives Disadvantage to a shot past the weapon's
+  normal range (a stat block's single range has none), and Disadvantage from Frightened only while the attacker sees
+  what it fears, as the roll does (no longer for a fear that is dead, without a square, or behind Total Cover).
+- Kept on purpose, estimate apart from exact: light (the judge leaves out who can see whose square, as positions will
+  change), a Prone target (a melee attack reaching 5 feet is taken to step beside it), and the crowded check, which
+  counts only foes the side knows of (in fog the party doesn't count an unseen foe beside its archer; the roll does).
+- Not a gap in play: the roll used to give Advantage at a creature at 0 Hit Points as Unconscious, the estimate only at
+  the condition. No roll goes at one (it passes it over for another foe), and no estimate is asked of one (threat,
+  the attack options and the approach weigh only standing foes), so both now read the condition; only the roll's
+  Critical Hit from within 5 feet still counts 0 Hit Points.
+- Owed, for the owner: Savage Attacker's estimate (the judge counts one roll of the first damage, the roll the higher of
+  two). Every SRD fighter pregen has it, so closing it raises the fighter's threat by about a sixth and moves 125 dnd
+  pins (the fight's share at its start is weighed from threat, so shipped fighter fights deal other damage) and
+  `LoadedFightReplayTest`; SmartPlayParityTest and DndBlackBoxPartsTest hold. The TypeScript's exact hit over every pair
+  of faces gives the value (longsword 1d8+3: 8.8125 on average). Left for an owner-approved slice. Attacks without the
+  ability modifier (off-hand, Cleave) keep an exact-only rule: the judge never weighs one (an off-hand attack is worth
+  nothing to it and Cleave rides on a hit), so an estimate would have no reader.
+- Owed, outside the issue's six: the estimate's Critical Hits stay a twentieth more for any attack, the old judge's
+  too, while a hit from within 5 feet on a Paralyzed or Unconscious target is always one on the roll. Counting it needs
+  the estimate to double the dice and not the bonus, which it doesn't split today; a slice of its own.
+- SmartPlayParityTest's pins are unchanged (119/118/117); `dndBot --check` is the same before and after (goblin-ambush
+  story 0.0%, normal 0.6%, hard 3.2%; haunted-house 0.0% at each).
+- Tests: `LikelyEdgeTest` (4), added to `ThreatAttackerEdgeTest` (2) and `AttackRollRangeTest` (1). Mutation
+  (`<scratchpad>/n2/mutate.py`): 66 and a control against those classes and the ones over the rules moved (attack roll
+  conditions, range, target, hit, cover, darkness, help, dodge, fear, Innate Sorcery, threat, fog judge, hit damage and
+  parts, sneak attack, mastery hit, grapple, rogue policy): 64 killed, the control survived; 2 equivalent survivors,
+  `isOpenToAttacks` also counting 0 Hit Points (no roll or estimate is asked of such a target) and Savage Attacker's
+  exact taking the second roll first (the same higher of the two, drawn in the same order).
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

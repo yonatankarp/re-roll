@@ -16,12 +16,6 @@ private const val UNHAMPERED = 4.331250000000001
 private fun theFighterAloneInTheCorner(): DndState =
     aFoggedFight(thePlayer(SRD_FIGHTER) to Square(1, 0), aGoblin() to Square(9, 1))
 
-/** The fighter on 1,4 in the light of the dark room, a goblin beside it in the darkness, another seen on 4,1. */
-private fun aGoblinInTheDarkBesideTheFighter(): DndState = aFoggedFight(
-    thePlayer(SRD_FIGHTER) to Square(1, 4), aGoblin() to Square(1, 5), aGoblin(GOBLIN_2) to Square(4, 1),
-    rows = THE_DARK_ROOM,
-)
-
 /** The fighter at 4 Hit Points on 1,0, which may flee, one goblin seen on 4,0 and four beyond the wall. */
 private fun aCrowdTheFighterMightFlee(): DndState = aFoggedFight(
     thePlayer(SRD_FIGHTER, hp = 4) to Square(1, 0), aGoblin() to Square(4, 0),

@@ -46,6 +46,36 @@ class ThreatAttackerEdgeTest {
     }
 
     @Test
+    fun `a goblin frightened of the fighter's ally is likely to slash at both with disadvantage`() {
+        // Given
+        val fight = theFighterFacing(
+            aFarGoblin(given(Condition.Frightened, by = ALLY)), anAlly() to Square(20, 20),
+        )
+        val expected = 1.67475
+
+        // When
+        val actual = fight.threatOf(GOBLIN)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin frightened of the fighter's ally that died slashes with neither edge, its fear out of sight`() {
+        // Given
+        val fight = theFighterFacing(
+            aFarGoblin(given(Condition.Frightened, by = ALLY)), anAlly(hp = 0, failures = 3) to Square(20, 20),
+        )
+        val expected = SLASHED_OR_SHOT
+
+        // When
+        val actual = fight.threatOf(GOBLIN)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a prone fighter is likely to swing with disadvantage`() {
         // Given
         val fight = theFighterFacing(aFarGoblin(), effects = listOf(given(Condition.Prone, by = GOBLIN)))
