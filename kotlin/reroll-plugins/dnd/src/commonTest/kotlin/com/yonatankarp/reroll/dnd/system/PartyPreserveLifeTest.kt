@@ -54,7 +54,7 @@ private fun threeStandingBloodied() = anArena(
 
 /** What the rules pick next for the player choosing whom Preserve Life heals, having [picked] those. */
 private fun DndState.picking(picked: List<ActorId> = emptyList()): Option.Id =
-    PARTY_RULES.decidePolicy(askedBy(choosingWhomToPreserve(picked)), this, noDice())
+    PARTY_RULES.policy(askedBy(choosingWhomToPreserve(picked)), this, noDice())
 
 class PartyPreserveLifeTest {
     @Test

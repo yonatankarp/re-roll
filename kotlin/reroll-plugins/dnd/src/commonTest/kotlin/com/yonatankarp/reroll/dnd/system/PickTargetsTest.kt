@@ -319,7 +319,7 @@ class PickTargetsTest {
         val expected = Option.Id("+ally")
 
         // When
-        val actual = ARENA_RULES.decidePolicy(asked, fight, ScriptedDice(emptyList()))
+        val actual = ARENA_RULES.policy(asked, fight, ScriptedDice(emptyList()))
 
         // Then
         assertEquals(expected, actual)

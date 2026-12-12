@@ -5,9 +5,9 @@ import com.yonatankarp.reroll.kernel.decision.Option
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-private fun DndState.policyAtShortRest(): Option.Id = THE_RULES.decidePolicy(shortRestAsked(), this, noDice())
+private fun DndState.policyAtShortRest(): Option.Id = THE_RULES.policy(shortRestAsked(), this, noDice())
 
-private fun DndState.policyAtGearAtRest(): Option.Id = THE_RULES.decidePolicy(gearAtRestAsked(), this, noDice())
+private fun DndState.policyAtGearAtRest(): Option.Id = THE_RULES.policy(gearAtRestAsked(), this, noDice())
 
 class RestPolicyTest {
     @Test

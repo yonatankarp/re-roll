@@ -38,7 +38,7 @@ private fun option(id: String) = Option.Id(id)
 
 /** What the rules pick next for the player choosing [spell]'s targets, having [picked] those. */
 private fun DndState.picking(spell: Spell.Id, picked: List<ActorId> = emptyList()): Option.Id =
-    PARTY_RULES.decidePolicy(askedBy(choosingTargets(spell, picked)), this, noDice())
+    PARTY_RULES.policy(askedBy(choosingTargets(spell, picked)), this, noDice())
 
 class PartyCastTest {
     @Test

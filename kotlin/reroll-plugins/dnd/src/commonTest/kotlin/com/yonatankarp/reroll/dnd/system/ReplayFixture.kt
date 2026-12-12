@@ -88,7 +88,7 @@ fun replayedRun(replay: Replay, playing: Playing, on: PlayedOn = THE_FIXTURES): 
     val frames = ArrayDeque<DndFrame>()
     fun answer(decision: Decision<DndFrame, DndResume>, asked: Boolean): DndFrame {
         val chosen = if (playing.byPolicy(decision.actor)) {
-            on.rules.decidePolicy(decision, state, noDice())
+            on.rules.policy(decision, state, noDice())
         } else {
             state.scripted(decision)
         }

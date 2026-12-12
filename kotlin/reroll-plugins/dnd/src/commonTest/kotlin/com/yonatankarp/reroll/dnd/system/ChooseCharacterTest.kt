@@ -129,7 +129,7 @@ class ChooseCharacterTest {
         val expected = "The player chooses their own character"
 
         // When
-        val actual = assertFailsWith<IllegalStateException> { THE_RULES.decidePolicy(choice, run, noDice()) }.message
+        val actual = assertFailsWith<IllegalStateException> { THE_RULES.policy(choice, run, noDice()) }.message
 
         // Then
         assertEquals(expected, actual)
