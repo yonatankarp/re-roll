@@ -171,16 +171,65 @@ export interface ManifestReport {
   readonly issues: readonly Issue[];
 }
 
+// An adventure's people are story data, not content entries, so coverage never sees them; a book's manifest names
+// them all the same, as `<adventure>:npc/<id>`, reached by a rule's `from`.
+async function adventureNpcs(
+  storage: Pick<Storage, "read" | "list">,
+  roots: readonly string[],
+  editions: ReadonlyMap<string, string>,
+): Promise<Entity[]> {
+  const out: Entity[] = [];
+  for (const root of roots) {
+    const files = (await storage.list(`${root}/adventures`))
+      .map(({ path }) => path)
+      .filter((path) => /\/adventures\/[^/]+\/npcs\.yaml$/.test(path));
+    for (const path of files) {
+      const folder = path.slice(0, -"/npcs.yaml".length);
+      const manifest: unknown = parse(
+        (await storage.read(`${folder}/plugin.yaml`)) ?? "",
+      );
+      const { id: plugin, requires } = (manifest ?? {}) as {
+        id?: unknown;
+        requires?: { plugin?: unknown }[];
+      };
+      // The edition of the books it plays from, so a book's heading matches by name.
+      const edition =
+        (requires ?? [])
+          .map((need) => editions.get(String(need.plugin)))
+          .find((found) => found !== undefined) ?? "";
+      const npcs: unknown = parse((await storage.read(path)) ?? "");
+      if (typeof plugin !== "string" || !Array.isArray(npcs)) continue;
+      for (const npc of npcs as { id?: unknown; name?: unknown }[]) {
+        if (typeof npc.id !== "string" || typeof npc.name !== "string")
+          continue;
+        out.push({
+          id: `${plugin}:npc/${npc.id}`,
+          plugin,
+          kind: "npc",
+          name: npc.name,
+          edition,
+          library: [],
+          about: [],
+        });
+      }
+    }
+  }
+  return out;
+}
+
 // Each book with a manifest under the roots, read against the entities coverage found.
 export async function checkManifests(
   storage: Pick<Storage, "read" | "list">,
   roots: readonly string[],
   coverage: CoverageReport,
 ): Promise<ManifestReport> {
-  const index = indexEntities(coverage.entities);
   const editions = new Map(
     coverage.books.map(({ book, edition }) => [book, edition]),
   );
+  const index = indexEntities([
+    ...coverage.entities,
+    ...(await adventureNpcs(storage, roots, editions)),
+  ]);
   const issues: Issue[] = [];
   const books: ManifestReport["books"][number][] = [];
   for (const root of roots) {

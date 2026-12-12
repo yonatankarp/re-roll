@@ -161,10 +161,10 @@ describe("book manifest", () => {
     ).toBe(true);
   });
 
-  it("fails check-pack on a missing or unmapped item, and on a link to nothing", async () => {
+  it("fails check-pack on a link to nothing, and links an adventure's people", async () => {
     const files: Record<string, string> = {
-      "books/coverage/hb.manifest.yaml": `source: abc\nitems:\n${ITEMS.map((i) => `  - ${JSON.stringify(i)}`).join("\n")}\n`,
-      "books/coverage/hb.yaml": `manifest:\n  rules:\n    - { is: structural }\n  links:\n    jar: [hb:item/glow-jar]\n    nowhere: [hb:item/glow-jar]\n    beat: [hb:feature/nothing]\n`,
+      "books/coverage/hb.manifest.yaml": `source: abc\nitems:\n${[...ITEMS, item("fence", "runin", ["Gear"], "Fenn the Fence")].map((i) => `  - ${JSON.stringify(i)}`).join("\n")}\n`,
+      "books/coverage/hb.yaml": `manifest:\n  links:\n    jar: [hb:item/glow-jar]\n    nowhere: [hb:item/glow-jar]\n    beat: [hb:feature/nothing]\n  rules:\n`,
     };
     const storage = {
       read: (path: string) => Promise.resolve(files[path] ?? null),
@@ -180,6 +180,13 @@ describe("book manifest", () => {
       entities: ENTITIES,
       issues: [],
     };
+    files["books/adventures/caper/plugin.yaml"] =
+      "id: caper\nrequires:\n  - { plugin: hb, version: ^1 }\n";
+    files["books/adventures/caper/npcs.yaml"] =
+      "- id: fenn\n  name: Fenn the Fence\n";
+    // An adventure's people count where a rule names the adventure.
+    files["books/coverage/hb.yaml"] =
+      `${files["books/coverage/hb.yaml"] ?? ""}    - { what: [runin], name: Fenn, is: npc, from: [caper] }\n    - { is: structural }\n`;
     const report = await checkManifests(storage, ["books"], coverage);
     expect(report.issues.map((issue) => issue.message)).toEqual([
       "manifest links nowhere, which no item has",
@@ -187,7 +194,7 @@ describe("book manifest", () => {
     ]);
     expect(manifestFails(report)).toBe(true);
     expect(formatManifests(report)[0]).toBe(
-      "Manifest hb: 11 items: 1 linked, 10 structural, 0 not played, 0 missing, 0 unmapped",
+      "Manifest hb: 12 items: 2 linked, 10 structural, 0 not played, 0 missing, 0 unmapped",
     );
     const clean = await checkManifests(
       {
