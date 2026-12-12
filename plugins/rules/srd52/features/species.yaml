@@ -354,8 +354,8 @@
   text: You have Darkvision with a range of 60 feet.
   automation: full
   passives:
-    - kind: seesInDarkness
-      feet: 60
+    - kind: modifier
+      modifier: { kind: sense, sense: darkvision, feet: 60 }
 - id: srd52:feature/dragonborn-draconic-ancestry
   name: Draconic Ancestry
   text: Your lineage stems from a dragon progenitor. Choose the kind of dragon from the Draconic Ancestors table. Your choice affects your Breath Weapon and Damage Resistance traits as well as your appearance.
@@ -733,8 +733,8 @@
   text: You have Darkvision with a range of 60 feet.
   automation: full
   passives:
-    - kind: seesInDarkness
-      feet: 60
+    - kind: modifier
+      modifier: { kind: sense, sense: darkvision, feet: 60 }
 - id: srd52:feature/gnome-forest-gnome-lineage
   name: Forest Gnome
   text: You know the Minor Illusion cantrip. You also always have the Speak with Animals spell prepared. You can cast it without a spell slot a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest. You can also use any spell slots you have to cast the spell.
@@ -1068,8 +1068,8 @@
   text: You have Darkvision with a range of 120 feet.
   automation: full
   passives:
-    - kind: seesInDarkness
-      feet: 120
+    - kind: modifier
+      modifier: { kind: sense, sense: darkvision, feet: 120 }
 - id: srd52:feature/orc-relentless-endurance
   name: Relentless Endurance
   text: When you are reduced to 0 Hit Points but not killed outright, you can drop to 1 Hit Point instead. Once you use this trait, you can’t do so again until you finish a Long Rest.
@@ -1123,8 +1123,8 @@
   text: You have Darkvision with a range of 60 feet.
   automation: full
   passives:
-    - kind: seesInDarkness
-      feet: 60
+    - kind: modifier
+      modifier: { kind: sense, sense: darkvision, feet: 60 }
 - id: srd52:feature/tiefling-fiendish-legacy
   name: Fiendish Legacy
   text: You are the recipient of a legacy that grants you supernatural abilities. Choose a legacy from the Fiendish Legacies table. You gain the level 1 benefit of the chosen legacy. When you reach character levels 3 and 5, you learn a higher-level spell, as shown on the table. You always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast the spell using any spell slots you have of the appropriate level. Intelligence, Wisdom, or Charisma is your spellcasting ability for the spells you cast with this trait (choose the ability when you select the legacy).

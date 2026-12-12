@@ -9015,10 +9015,27 @@
     feet. Otherwise, that creature dies. When the spell ends, the container is
     destroyed.
   automation: full
-  # shortcut: the possession is cast as an action in a fight, as if the soul already waited in its container; the host fights for the caster until the fight ends, and the caster's own body still acts.
+  # A minute's casting: in a fight, ten turns' actions in a row, ending in the attempt to possess; the caster's body
+  # then lies catatonic for the hour while the host fights for it.
+  # shortcut: a resisted attempt leaves the soul in its container with no second try, and the host's death, the
+  # 24-hour lockout and the return to the body aren't played.
+  castRounds: 10
   activation:
     {
       "cost": ["action", "slot"],
+      "alsoSelf":
+        [
+          {
+            "kind": "applyCondition",
+            "condition": "incapacitated",
+            "duration": { "minutes": 60 },
+          },
+          {
+            "kind": "modifier",
+            "modifier": { "kind": "actionLimit", "speed": "none" },
+            "duration": { "minutes": 60 },
+          },
+        ],
       "targeting":
         {
           "creatures": 1,
@@ -13728,7 +13745,8 @@
     Unarmed Strike, and you use your spellcasting ability modifier for the
     attack and damage rolls rather than using Strength.
   automation: full
-  # shortcut: Natural Weapons strike with a spell attack of their own, and the option stays until the spell ends.
+  # shortcut: Natural Weapons strike with a spell attack that Extra Attack repeats rather than an Unarmed Strike, and
+  # the option stays until the spell ends.
   activation:
     {
       "cost": ["action", "slot"],
@@ -13774,6 +13792,7 @@
   lasting:
     {
       "cost": ["action"],
+      "withExtraAttack": true,
       "whileAspect": "Natural Weapons",
       "targeting": { "creatures": 1, "range": 5, "side": "enemy" },
       "resolution":
@@ -16913,7 +16932,9 @@
     control on objects with your telekinetic grip, such as manipulating a simple
     tool,
   automation: full
-  # A creature is moved straight away from its caster, not lifted; no object on a battle map is worth moving.
+  # A creature is moved straight away from its caster, not lifted, or the object it carries is pulled from its grip.
+  # shortcut: the object pulled away is the weapon it holds, dropped as Disarming Attack's is; no loose object on a
+  # battle map is worth moving.
   activation:
     cost: [action, slot]
     targeting: { creatures: 1, range: 60, side: enemy }
@@ -16929,6 +16950,15 @@
             duration: { until: yourNextTurnEnd },
           }
       onSuccess: []
+    shapes:
+      - name: Creature
+      - name: Object
+        resolution:
+          kind: save
+          ability: str
+          dc: { add: [{ kind: spellSaveDc }] }
+          onFail: [{ kind: disarm }]
+          onSuccess: []
   lasting:
     cost: [action]
     targeting: { creatures: 1, range: 60, side: enemy }
@@ -16944,6 +16974,15 @@
             duration: { until: yourNextTurnEnd },
           }
       onSuccess: []
+    shapes:
+      - name: Creature
+      - name: Object
+        resolution:
+          kind: save
+          ability: str
+          dc: { add: [{ kind: spellSaveDc }] }
+          onFail: [{ kind: disarm }]
+          onSuccess: []
 - id: srd52:spell/thunderwave
   name: Thunderwave
   level: 1
