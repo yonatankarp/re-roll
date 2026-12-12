@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performScrollTo
 import com.yonatankarp.reroll.application.port.input.shown.Icon
@@ -26,7 +26,6 @@ import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.fixtures.window
 import com.yonatankarp.reroll.ui.frame.WidthClass
-import com.yonatankarp.reroll.ui.look.SHIELD
 import com.yonatankarp.reroll.ui.look.paper
 import com.yonatankarp.reroll.ui.table.Page
 import com.yonatankarp.reroll.ui.table.PlayScreen
@@ -50,6 +49,7 @@ class SeamPicturesTest {
 
         // When
         drawn(PICTURED_SHEET, WidthClass.Desktop)
+        onAllNodesWithText(SCROLL, substring = true).onFirst().performScrollTo()
         val actual = window()
 
         // Then
@@ -63,6 +63,7 @@ class SeamPicturesTest {
 
         // When
         drawn(PICTURED_SHEET, WidthClass.Phone)
+        onAllNodesWithText(SCROLL, substring = true).onFirst().performScrollTo()
         val actual = window()
 
         // Then
@@ -76,7 +77,6 @@ class SeamPicturesTest {
 
         // When
         drawn(PICTURED_SHEET, WidthClass.Desktop)
-        onAllNodesWithTag(SHIELD).onFirst().performScrollTo()
         val actual = window()
 
         // Then
@@ -90,7 +90,6 @@ class SeamPicturesTest {
 
         // When
         drawn(PICTURED_SHEET, WidthClass.Phone)
-        onAllNodesWithTag(SHIELD).onFirst().performScrollTo()
         val actual = window()
 
         // Then
@@ -202,6 +201,9 @@ class SeamPicturesTest {
     }
 
     private companion object {
+        /** The last thing Corin Vale carries that is pictured, scrolled to so the sheet's pictured gear is in view under its shields. */
+        const val SCROLL = "Spell Scroll (Magic Missile)"
+
         /** Corin Vale's sheet in the fight, the dagger and the bow pictured as weapons and the scroll as gear. */
         val PICTURED_SHEET: PlayScreen = run {
             val corin = THE_PARTY_IN_A_FIGHT.first()

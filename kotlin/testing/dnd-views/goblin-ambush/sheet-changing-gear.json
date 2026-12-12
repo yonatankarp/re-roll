@@ -90,6 +90,61 @@
           ]
         },
         {
+          "title": "Abilities",
+          "layout": "Shields",
+          "mark": null,
+          "rows": [
+            {
+              "label": "STR",
+              "value": "-1",
+              "detail": null,
+              "note": "8",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "DEX",
+              "value": "+2",
+              "detail": null,
+              "note": "14",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "CON",
+              "value": "+2",
+              "detail": null,
+              "note": "14",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "INT",
+              "value": "+3",
+              "detail": null,
+              "note": "17",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "WIS",
+              "value": "+1",
+              "detail": null,
+              "note": "12",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "CHA",
+              "value": "+0",
+              "detail": null,
+              "note": "10",
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
           "title": "Equipment",
           "layout": "List",
           "mark": null,
@@ -197,61 +252,6 @@
               "value": "",
               "detail": null,
               "note": null,
-              "marked": false,
-              "answer": null
-            }
-          ]
-        },
-        {
-          "title": "Abilities",
-          "layout": "Shields",
-          "mark": null,
-          "rows": [
-            {
-              "label": "STR",
-              "value": "-1",
-              "detail": null,
-              "note": "8",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "DEX",
-              "value": "+2",
-              "detail": null,
-              "note": "14",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "CON",
-              "value": "+2",
-              "detail": null,
-              "note": "14",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "INT",
-              "value": "+3",
-              "detail": null,
-              "note": "17",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "WIS",
-              "value": "+1",
-              "detail": null,
-              "note": "12",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "CHA",
-              "value": "+0",
-              "detail": null,
-              "note": "10",
               "marked": false,
               "answer": null
             }
@@ -799,6 +799,61 @@
           ]
         },
         {
+          "title": "Abilities",
+          "layout": "Shields",
+          "mark": null,
+          "rows": [
+            {
+              "label": "STR",
+              "value": "+3",
+              "detail": null,
+              "note": "17",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "DEX",
+              "value": "+1",
+              "detail": null,
+              "note": "12",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "CON",
+              "value": "+2",
+              "detail": null,
+              "note": "14",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "INT",
+              "value": "-1",
+              "detail": null,
+              "note": "8",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "WIS",
+              "value": "+0",
+              "detail": null,
+              "note": "10",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "CHA",
+              "value": "+2",
+              "detail": null,
+              "note": "14",
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
           "title": "Equipment",
           "layout": "List",
           "mark": null,
@@ -878,61 +933,6 @@
           "layout": "List",
           "mark": null,
           "rows": []
-        },
-        {
-          "title": "Abilities",
-          "layout": "Shields",
-          "mark": null,
-          "rows": [
-            {
-              "label": "STR",
-              "value": "+3",
-              "detail": null,
-              "note": "17",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "DEX",
-              "value": "+1",
-              "detail": null,
-              "note": "12",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "CON",
-              "value": "+2",
-              "detail": null,
-              "note": "14",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "INT",
-              "value": "-1",
-              "detail": null,
-              "note": "8",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "WIS",
-              "value": "+0",
-              "detail": null,
-              "note": "10",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "CHA",
-              "value": "+2",
-              "detail": null,
-              "note": "14",
-              "marked": false,
-              "answer": null
-            }
-          ]
         },
         {
           "title": "Saving throws",
@@ -1491,6 +1491,61 @@
           ]
         },
         {
+          "title": "Abilities",
+          "layout": "Shields",
+          "mark": null,
+          "rows": [
+            {
+              "label": "STR",
+              "value": "-1",
+              "detail": null,
+              "note": "8",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "DEX",
+              "value": "+2",
+              "detail": null,
+              "note": "14",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "CON",
+              "value": "+3",
+              "detail": null,
+              "note": "16",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "INT",
+              "value": "+0",
+              "detail": null,
+              "note": "10",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "WIS",
+              "value": "+2",
+              "detail": null,
+              "note": "15",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "CHA",
+              "value": "+1",
+              "detail": null,
+              "note": "12",
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
           "title": "Equipment",
           "layout": "List",
           "mark": null,
@@ -1562,61 +1617,6 @@
           "layout": "List",
           "mark": null,
           "rows": []
-        },
-        {
-          "title": "Abilities",
-          "layout": "Shields",
-          "mark": null,
-          "rows": [
-            {
-              "label": "STR",
-              "value": "-1",
-              "detail": null,
-              "note": "8",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "DEX",
-              "value": "+2",
-              "detail": null,
-              "note": "14",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "CON",
-              "value": "+3",
-              "detail": null,
-              "note": "16",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "INT",
-              "value": "+0",
-              "detail": null,
-              "note": "10",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "WIS",
-              "value": "+2",
-              "detail": null,
-              "note": "15",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "CHA",
-              "value": "+1",
-              "detail": null,
-              "note": "12",
-              "marked": false,
-              "answer": null
-            }
-          ]
         },
         {
           "title": "Saving throws",
@@ -2208,6 +2208,61 @@
           ]
         },
         {
+          "title": "Abilities",
+          "layout": "Shields",
+          "mark": null,
+          "rows": [
+            {
+              "label": "STR",
+              "value": "-1",
+              "detail": null,
+              "note": "8",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "DEX",
+              "value": "+3",
+              "detail": null,
+              "note": "17",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "CON",
+              "value": "+2",
+              "detail": null,
+              "note": "14",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "INT",
+              "value": "+0",
+              "detail": null,
+              "note": "10",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "WIS",
+              "value": "+2",
+              "detail": null,
+              "note": "14",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "CHA",
+              "value": "+1",
+              "detail": null,
+              "note": "12",
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
           "title": "Equipment",
           "layout": "List",
           "mark": null,
@@ -2279,61 +2334,6 @@
           "layout": "List",
           "mark": null,
           "rows": []
-        },
-        {
-          "title": "Abilities",
-          "layout": "Shields",
-          "mark": null,
-          "rows": [
-            {
-              "label": "STR",
-              "value": "-1",
-              "detail": null,
-              "note": "8",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "DEX",
-              "value": "+3",
-              "detail": null,
-              "note": "17",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "CON",
-              "value": "+2",
-              "detail": null,
-              "note": "14",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "INT",
-              "value": "+0",
-              "detail": null,
-              "note": "10",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "WIS",
-              "value": "+2",
-              "detail": null,
-              "note": "14",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "CHA",
-              "value": "+1",
-              "detail": null,
-              "note": "12",
-              "marked": false,
-              "answer": null
-            }
-          ]
         },
         {
           "title": "Saving throws",

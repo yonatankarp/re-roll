@@ -30,8 +30,8 @@ import com.yonatankarp.reroll.dnd.view.words.words
 import com.yonatankarp.reroll.kernel.actor.ActorId
 
 /**
- * The sections of a character's sheet, in the order a sheet shows them: its combat numbers, Hit Points first, what it carries, the uses
- * between fights (none are played yet, so these stay empty), its abilities, saving throws and skills, its senses, its
+ * The sections of a character's sheet, in the order a sheet shows them: its combat numbers, Hit Points first, its abilities, what it
+ * carries, the uses between fights (none are played yet, so these stay empty), its saving throws and skills, its senses, its
  * attacks and actions, its spellcasting, cantrips and spells, its features, and the picks and gifts it can change or
  * was granted (empty until those play).
  */
@@ -50,11 +50,11 @@ internal class Sections(private val rulebook: Rulebook, private val names: Names
         } + cast.filter { spell -> build.learnedSpells.none { it.id == spell.id } }
         return listOf(
             Sheet.Section("Combat", Sheet.Section.Layout.Boxes, null, combat(actor, build)),
+            Sheet.Section("Abilities", Sheet.Section.Layout.Shields, null, abilities(build)),
             list("Equipment", equipment.of(actor, build, state)),
             list("Rituals", emptyList()),
             list("Higher slots", emptyList()),
             list("Companions' help", emptyList()),
-            Sheet.Section("Abilities", Sheet.Section.Layout.Shields, null, abilities(build)),
             Sheet.Section("Saving throws", Sheet.Section.Layout.Marks, PROFICIENT, saves(actor, build)),
             Sheet.Section("Skills", Sheet.Section.Layout.Marks, PROFICIENT, skills(actor, build)),
             list("Senses", listOf(Sheet.Row("Passive Perception", "${PASSIVE + actor.checkBonus(Ability.Wisdom, Skill.Perception, rulebook)}"))),
