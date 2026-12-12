@@ -45,7 +45,7 @@ import com.yonatankarp.reroll.ui.look.focusRing
 import com.yonatankarp.reroll.ui.look.paper
 
 /**
- * The game screen while a fight goes on, as the mocks lay it out. On a desktop the [board] wide on the table and the
+ * The game screen while a fight goes on, as the mocks lay it out. On a desktop the [board] wide on the page and the
  * [actions] in a panel of page beside it. On a tablet or a phone the board above, and the actions in a sheet at the foot,
  * pulled up by its handle (a tap or a drag) to show more of them and let down again; a square tapped once on the board
  * ([tapped]) is offered there with Confirm, which takes it ([onConfirm]).
@@ -59,7 +59,7 @@ internal fun Battlefield(
     actions: @Composable ColumnScope.() -> Unit,
 ) {
     when (width) {
-        WidthClass.Desktop -> Row(Modifier.fillMaxSize().background(Palette.table)) {
+        WidthClass.Desktop -> Row(Modifier.fillMaxSize().paper()) {
             board(Modifier.weight(1f).fillMaxHeight().padding(Sizes.margin))
             Column(
                 Modifier.width(Battle.panel).fillMaxHeight().shadow(Sizes.lift).paper().padding(Sizes.margin),
