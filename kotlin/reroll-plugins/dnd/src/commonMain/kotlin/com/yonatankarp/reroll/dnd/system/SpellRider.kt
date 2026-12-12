@@ -22,7 +22,7 @@ internal fun DndState.riderOf(caster: Actor, action: KnownAction.Id, target: Act
         is Spell.Resolution.Save, is Spell.Resolution.Automatic -> null
     } ?: return emptyList()
     val onHit = attack.onHit ?: return emptyList()
-    val source = ActiveEffect.Source.of(action.key)
+    val source = ActiveEffect.Source.ofSpell(spell.id)
     val untilCastersNextTurnEnds = { modifier: Modifier ->
         ActiveEffect(source, caster.id, ActiveEffect.What.Changes(modifier), ActiveEffect.Lasts.UntilCastersNextTurnEnds)
     }

@@ -214,19 +214,6 @@ class EffectLinesTest {
     }
 
     @Test
-    fun `a monster's aura is told by its trait`() {
-        // Given
-        val event = effectOnHollis("aura:Stench", ADVANTAGE)
-        val expected = "Hollis Brand is affected by Stench."
-
-        // When
-        val actual = told(event)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `an effect from nothing the content names is told as an effect`() {
         // Given
         val event = effectOnHollis("test:effect", ADVANTAGE)

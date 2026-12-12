@@ -206,12 +206,15 @@ sealed interface TurnChoice {
         BonusAction(Actor.Budget.Part.BonusAction),
         ;
 
-        /** How an option names [tactic] taken with this: also the source of the mark it leaves. */
-        internal fun id(tactic: Tactic): Option.Id {
+        /** How an option names [tactic] taken with this. */
+        internal fun id(tactic: Tactic): Option.Id = Option.Id("tactic:${word(tactic)}")
+
+        /** The word for [tactic] taken with this, which its option and the source of the mark it leaves share. */
+        internal fun word(tactic: Tactic): String {
             val name = tactic.name.lowercase()
             return when (this) {
-                Action -> Option.Id("tactic:$name")
-                BonusAction -> Option.Id("tactic:bonus-$name")
+                Action -> name
+                BonusAction -> "bonus-$name"
             }
         }
 
@@ -256,8 +259,8 @@ sealed interface TurnChoice {
             require(!(free && slot != null)) { "A spell cast without a slot is cast with no higher slot either" }
         }
 
-        /** What casting it is known by, and what it leaves comes from: the spell's own, or its free cast's. */
-        val key: String get() = KnownAction.Id.Cast(spell).key + if (free) FREE_CAST else ""
+        /** What its option names casting it by: the name of the source the cast leaves, the spell's own or its free cast's. */
+        val key: String get() = ActiveEffect.Source.ofSpell(spell, free).toString()
 
         override val option
             get() = Option(
@@ -310,6 +313,3 @@ internal val KnownAction.Id.key: String
         KnownAction.Id.UnarmedStrike -> "unarmed-strike"
         is KnownAction.Id.Cast -> "spell:$spell"
     }
-
-/** What a cast without a slot adds to the spell's own key. */
-internal const val FREE_CAST = ":free"

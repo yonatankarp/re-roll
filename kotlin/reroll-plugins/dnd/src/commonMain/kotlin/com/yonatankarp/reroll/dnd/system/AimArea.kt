@@ -14,14 +14,26 @@ class AimArea(val actor: ActorId, val spell: Spell.Id, val slot: Spell.Level?, s
     val squares: List<Aim> = squares.toList()
 
     /** Each square by its column and row ("5,1"), named as on a battle map with whom it catches, then turning back. */
-    val options: List<Option>
-        get() = squares.map { Option(it.square.option, "${it.square.name}: ${describeCaught(it.caught)}") } + BACK
+    val offered: List<Offering<Aimed>>
+        get() = squares.map { Offering(Aimed.At(it), Option(it.square.option, "${it.square.name}: ${describeCaught(it.caught)}")) } +
+            Offering(Aimed.Back, BACK)
+
+    val options: List<Option> get() = offered.map { it.option }
 
     /** Casting it at the square answered, or turning back. */
     override fun answered(answer: Option.Id): DndFrame {
-        if (answer == BACK.id) return DndFrame.ChooseSomethingElse
-        val aimed = squares.find { it.square.option == answer } ?: throw Refusal("Not a square to aim at now: $answer")
-        return DndFrame.CastInArea(actor, spell, slot, aimed.square)
+        val aimed = offered.find { it.option.id == answer }?.what ?: throw Refusal("Not a square to aim at now: $answer")
+        return when (aimed) {
+            Aimed.Back -> DndFrame.ChooseSomethingElse
+            is Aimed.At -> DndFrame.CastInArea(actor, spell, slot, aimed.aim.square)
+        }
+    }
+
+    /** Aiming at one of the squares, its [At.aim], or turning back. */
+    sealed interface Aimed {
+        data class At(val aim: Aim) : Aimed
+
+        data object Back : Aimed
     }
 
     /**

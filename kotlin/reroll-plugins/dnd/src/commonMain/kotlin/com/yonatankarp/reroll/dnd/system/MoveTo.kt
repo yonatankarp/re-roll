@@ -13,14 +13,26 @@ class MoveTo(val actor: ActorId, walks: List<Walk>) : DndResume {
      * A square for each walk, as "B5 (10 ft)", or "B5 (20 ft, dragging goblin and wolf)" with those it drags, in the
      * order given, then staying put.
      */
-    val options: List<Option>
-        get() = walks.map { Option(it.reach.square.option, "${it.reach.square.name} (${it.reach.feet} ft${it.dragging})") } +
-            STAY
+    val offered: List<Offering<Step>>
+        get() = walks.map {
+            Offering(Step.Walking(it), Option(it.reach.square.option, "${it.reach.square.name} (${it.reach.feet} ft${it.dragging})"))
+        } + Offering(Step.Stay, STAY)
+
+    val options: List<Option> get() = offered.map { it.option }
 
     override fun answered(answer: Option.Id): DndFrame {
-        if (answer == STAY.id) return DndFrame.Stay(actor)
-        val walk = walks.find { it.reach.square.option == answer } ?: throw Refusal("Not a square to move to: $answer")
-        return DndFrame.Move(actor, walk.reach.square)
+        val step = offered.find { it.option.id == answer }?.what ?: throw Refusal("Not a square to move to: $answer")
+        return when (step) {
+            Step.Stay -> DndFrame.Stay(actor)
+            is Step.Walking -> DndFrame.Move(actor, step.walk.reach.square)
+        }
+    }
+
+    /** Taking a [Walking.walk], or staying put. */
+    sealed interface Step {
+        data class Walking(val walk: Walk) : Step
+
+        data object Stay : Step
     }
 
     /** The answer that moves to [square], or stays put with none. */

@@ -1,6 +1,5 @@
 package com.yonatankarp.reroll.dnd.system
 
-import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -55,7 +54,7 @@ internal fun DndState.toughened(
     target: ActorId,
     rulebook: Rulebook,
 ): List<DndEvent> {
-    val source = ActiveEffect.Source.of(KnownAction.Id.Cast(spell.id).key)
+    val source = ActiveEffect.Source.ofSpell(spell.id)
     val effect = ActiveEffect(source, caster.id, ActiveEffect.What.Changes(Modifier.MaxHpBonus(toughness.points)), ActiveEffect.Lasts.UntilEnded)
     val raised = DndEvent.EffectAdded(target, effect)
     val toughened = apply(raised).actors.getValue(target)

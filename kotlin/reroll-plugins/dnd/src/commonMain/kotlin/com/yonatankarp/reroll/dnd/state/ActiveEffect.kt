@@ -4,7 +4,11 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.equipment.Weapon
+import com.yonatankarp.reroll.dnd.feature.Feature
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.jvm.JvmInline
 
 /**
@@ -62,10 +66,60 @@ data class ActiveEffect(
     value class Source private constructor(private val name: String) {
         override fun toString(): String = name
 
+        /**
+         * What it came from, read from how its name is written: a tactic or a weapon's mastery by its word, a spell or a
+         * feature by its content (without the use or the free cast its name adds), or nothing the content names.
+         */
+        val origin: Origin
+            get() {
+                wordAfter(TACTIC)?.let { return Origin.Tactic(it) }
+                wordAfter(MASTERY)?.let { return Origin.Mastery(it) }
+                val entry = name.replace(KIND, "").replace(USE, "")
+                return ContentId.parse(entry)?.let(Origin::Entry) ?: Origin.Unnamed
+            }
+
+        /** What its name holds after [kind], when it starts with it and holds more. */
+        private fun wordAfter(kind: String): String? = name.removePrefix(kind).takeIf { name.startsWith(kind) && it.isNotEmpty() }
+
+        /** What an effect came from. */
+        sealed interface Origin {
+            /** A tactic, by its [word], as "help". */
+            data class Tactic(val word: String) : Origin
+
+            /** A weapon's mastery, by its [word], as "sap". */
+            data class Mastery(val word: String) : Origin
+
+            /** A spell or a feature, by its content [id]. */
+            data class Entry(val id: ContentId) : Origin
+
+            /** Nothing the content names. */
+            data object Unnamed : Origin
+        }
+
         companion object {
             fun parse(name: String): Source? = if (name.isNotBlank()) Source(name) else null
 
             fun of(name: String): Source = requireNotNull(parse(name)) { "An effect's source has a name" }
+
+            /** What casting [spell] leaves, cast with a slot or, when [free], without one. */
+            fun ofSpell(spell: Spell.Id, free: Boolean = false): Source = of("$SPELL$spell${if (free) FREE else ""}")
+
+            /** What using [feature] in its way at [activation] leaves. */
+            fun ofFeature(feature: Feature.Id, activation: Int): Source = of("$FEATURE$feature:$activation")
+
+            /** What taking the tactic [word] names leaves, as "help" or "bonus-dash". */
+            fun ofTactic(word: String): Source = of("$TACTIC$word")
+
+            /** What a hit with a weapon's [mastery] leaves. */
+            fun ofMastery(mastery: Weapon.Mastery): Source = of("$MASTERY${mastery.name.lowercase()}")
+
+            private const val SPELL = "spell:"
+            private const val FEATURE = "feature:"
+            private const val FREE = ":free"
+            private const val TACTIC = "tactic:"
+            private const val MASTERY = "mastery:"
+            private val KIND = Regex("^($SPELL|$FEATURE)")
+            private val USE = Regex("(?::\\d+|$FREE)+$")
         }
     }
 
@@ -91,3 +145,4 @@ data class ActiveEffect(
      */
     enum class Lasts { UntilCastersNextTurn, UntilCastersNextTurnEnds, UntilCastersTurnEnds, UntilEnded, WhileConcentrating }
 }
+

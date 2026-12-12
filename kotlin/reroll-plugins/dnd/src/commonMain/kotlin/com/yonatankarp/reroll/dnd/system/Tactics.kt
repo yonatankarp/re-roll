@@ -75,7 +75,7 @@ internal fun took(actor: ActorId, tactic: Tactic, spending: TurnChoice.Spending)
         DndEvent.EffectAdded(
             actor,
             ActiveEffect(
-                ActiveEffect.Source.of(spending.id(tactic).value),
+                ActiveEffect.Source.ofTactic(spending.word(tactic)),
                 actor,
                 ActiveEffect.What.Took(tactic),
                 ActiveEffect.Lasts.UntilCastersNextTurn,

@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.character.OriginPick
 import com.yonatankarp.reroll.dnd.character.Species
 import com.yonatankarp.reroll.dnd.feature.Feat
 import com.yonatankarp.reroll.dnd.feature.OriginChoice
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.decision.Option
 
 // How the sheet names an origin pick and the choice it answers.
@@ -21,10 +22,13 @@ internal val OriginPick.option: Option
  * The key of [choice], asked of a character of [species] taking [feats]: the name of its owner, the species or the
  * feat whose choices hold it, and what it asks. Each species and feat asks at most one choice of each kind.
  */
-internal fun originKey(choice: OriginChoice, species: Species, feats: List<Feat>): String {
-    if (choice in species.choices) return speciesKey(choice, species)
-    val feat = checkNotNull(feats.firstOrNull { choice in it.choices }) { "No species or feat asks $choice" }
-    return "${feat.id.name}-${choice.kind}"
+internal fun originKey(choice: OriginChoice, species: Species, feats: List<Feat>): String =
+    "${originOwner(choice, species, feats).name}-${choice.kind}"
+
+/** Who asks [choice] of a character of [species] taking [feats]: the species, or the feat whose choices hold it. */
+internal fun originOwner(choice: OriginChoice, species: Species, feats: List<Feat>): ContentId {
+    if (choice in species.choices) return species.id
+    return checkNotNull(feats.firstOrNull { choice in it.choices }) { "No species or feat asks $choice" }.id.content
 }
 
 /**

@@ -10,11 +10,13 @@ class ChooseCommand(val caster: ActorId, val spell: Spell.Id, val target: ActorI
     val commands: List<Command> = commands.toList()
 
     /** Each command by its name. */
-    val options: List<Option> get() = commands.map { Option(Option.Id(it.name), it.name) }
+    val offered: List<Offering<Command>> get() = commands.map { Offering(it, Option(Option.Id(it.name), it.name)) }
+
+    val options: List<Option> get() = offered.map { it.option }
 
     /** The target given the command answered. */
     override fun answered(answer: Option.Id): DndFrame {
-        val command = requireNotNull(commands.find { it.name == answer.value }) { "Not a command offered now: $answer" }
+        val command = requireNotNull(offered.find { it.option.id == answer }?.what) { "Not a command offered now: $answer" }
         return DndFrame.GiveCommand(caster, spell, target, command)
     }
 

@@ -36,7 +36,7 @@ internal fun DndState.nextPick(
         is Spell.Resolution.Automatic.Darts -> automatic.damage.amount.doubledAverage(caster.numbers(rulebook)) / 2.0
         is Spell.Resolution.Automatic.Gives -> 0.0
     }
-    val source = ActiveEffect.Source.of(KnownAction.Id.Cast(spell).key)
+    val source = ActiveEffect.Source.ofSpell(spell)
     val left = { target: Actor -> target.hp - perHit * picked.count { it == target.id } }
     val free = inReachOf(caster, known, automatic.side, rulebook)
         .filter { darts || (it.id !in picked && it.effects.none { effect -> effect.source == source }) }
