@@ -147,6 +147,8 @@ fun Play(
             }
         }
     }
+    // One folio at a time: a stall gives way to a drawer the bar opens over it.
+    if (!screen.open.drawsADrawer) page?.shop?.let { shop -> Stall(shop, screen.wares, width, intents::showWares) { option -> page.choiceOf(option)?.let(pick) } }
     when (val open = screen.open) {
         // The bar's Menu and the phone's More are the frame's to draw.
         null, PlayScreen.Open.Menu, PlayScreen.Open.More -> Unit
@@ -156,14 +158,16 @@ fun Play(
         }
         PlayScreen.Open.Journal -> if (page != null) JournalDrawer(screen, page, width, intents)
         PlayScreen.Open.Leaving -> Confirmation(
-            "Leave this adventure? Where it stands isn't saved, so it can't be taken up again from here.",
+            "Leave this adventure?",
+            "Where it stands isn't saved, so it can't be taken up again from here.",
             keep = "Keep playing", leave = "Leave the adventure", onKeep = intents::close, onLeave = onMenu,
         )
         PlayScreen.Open.Restarting -> Confirmation(
+            "Start this adventure again from the beginning?",
             if (screen.kept) {
-                "Start this adventure again from the beginning? This run stays in your saves as it stands now."
+                "This run stays in your saves as it stands now."
             } else {
-                "Start this adventure again from the beginning? Where this run stands isn't saved, so it can't be taken up again from here."
+                "Where this run stands isn't saved, so it can't be taken up again from here."
             },
             keep = "Keep playing", leave = "Start again", onKeep = intents::close, onLeave = intents::startAgain,
         )
@@ -173,7 +177,8 @@ fun Play(
             else -> PickDetails(open.choice, width, onPick = { option -> page.choiceOf(option)?.let(pick) }, onClose = intents::close)
         }
         is PlayScreen.Open.EndingEarly -> Confirmation(
-            "End the adventure here? “${open.choice.label}” ends this adventure. Other choices carry the story on.",
+            "End the adventure here?",
+            "“${open.choice.label}” ends this adventure. Other choices carry the story on.",
             keep = "Keep playing", leave = "End the adventure here", onKeep = intents::close, onLeave = intents::endHere,
         )
     }
@@ -260,7 +265,8 @@ private fun ColumnScope.Leaf(
                                 val levelUp = page.levelUp
                                 val creation = page.making
                                 when {
-                                    shop != null -> Stall(shop, screen.wares, width, intents::showWares, chosen)
+                                    // A stall is a folio over the page, drawn with what is open over it.
+                                    shop != null -> Unit
                                     levelUp != null -> LevelUp(levelUp, width, screen.open.details, chosen, intents::showDetails)
                                     creation != null -> CreationStep(creation, screen.making, width, onPick, intents::lookAt, intents::showDetails)
                                     else -> ChoiceList(page.choices, page.endsEarly, onChoose)

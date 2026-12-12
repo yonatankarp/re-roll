@@ -28,6 +28,7 @@ import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.fixtures.CARRYING_ON
 import com.yonatankarp.reroll.ui.fixtures.CARRY_ON
+import com.yonatankarp.reroll.ui.fixtures.PlatformBack
 import com.yonatankarp.reroll.ui.fixtures.SentUp
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTamsStall
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTheCamp
@@ -93,15 +94,51 @@ class PlayMomentsTest {
     }
 
     @Test
-    fun `the number keys pick nothing at a stall`() = inADesktopWindow {
+    fun `a ware's number key at a stall gives the ware`() = inADesktopWindow {
         // Given
         showing { screenAt(aWalkAtTamsStall()) }
         waitForIdle()
-        val expected = emptyList<Option.Id>()
+        val expected = listOf(Option.Id("buy:srd52:item/dagger"))
 
         // When
-        pressOne()
+        onAllNodes(isRoot()).onFirst().performKeyInput { pressKey(Key.Two) }
+        waitForIdle()
         val actual = given
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the platform's back at a stall leaves the stall`() = inADesktopWindow {
+        // Given
+        val back = PlatformBack()
+        val stall = screenAt(aWalkAtTamsStall())
+        setContent {
+            back.watched {
+                BookTheme { Play(stall, WidthClass.Desktop, SentUp(onChoose = { chosen += it }, onEndHere = {}, onPlayAgain = {}, onParty = {}, onClose = {}), onMenu = {}) }
+            }
+        }
+        waitForIdle()
+        val expected = listOf(checkNotNull(stall.page?.shop).leave)
+
+        // When
+        with(back) { pressBack() }
+        val actual = given
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the stall gives way while the party's sheets are open over it`() = inADesktopWindow {
+        // Given
+        showing { screenAt(aWalkAtTamsStall(), open = PlayScreen.Open.Party) }
+        waitForIdle()
+        val expected = 0
+
+        // When
+        val actual = onAllNodesWithContentDescription("Buy Dagger for 2 gp").fetchSemanticsNodes().size
 
         // Then
         assertEquals(expected, actual)

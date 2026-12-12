@@ -46,6 +46,10 @@ class ContrastTest {
         "a chosen tile's words where its leather is deep" to (scheme.foil to scheme.selectedDeep),
         "a chosen save's small print where its leather is lit" to (scheme.accentInk to scheme.selectedLight),
         "a chosen save's small print" to (scheme.accentInk to scheme.selected),
+        "an open ribbon" to (scheme.accentInk to scheme.fill),
+        "a ribbon not open" to (scheme.accent to scheme.band),
+        "a roll that succeeded in a folio" to (scheme.success to scheme.panel),
+        "a cartouche's figure" to (scheme.ink to scheme.vellum),
     )
 
     // The ring is drawn outside its control, past a gap, so it is the ground around the control it must stand out from.
@@ -66,6 +70,12 @@ class ContrastTest {
         "a chosen tile's edge on the page" to contrast(scheme.selectedEdge, scheme.parchment),
         "a chosen tile's edge on a panel" to contrast(scheme.selectedEdge, scheme.panel),
         "a chosen tile's check" to contrast(scheme.foil, scheme.selected),
+        "a switch that is off on a panel" to contrast(scheme.trackOff, scheme.panel),
+        "a switch that is on on a panel" to contrast(scheme.accent, scheme.panel),
+        "a switch's knob on its track when off" to contrast(scheme.panel, scheme.trackOff),
+        "a switch's check on its knob" to contrast(scheme.accent, scheme.panel),
+        "a slider's thumb on a panel" to contrast(scheme.accent, scheme.panel),
+        "a slider's filled track on a panel" to contrast(scheme.accent, scheme.panel),
     )
 
     @Test

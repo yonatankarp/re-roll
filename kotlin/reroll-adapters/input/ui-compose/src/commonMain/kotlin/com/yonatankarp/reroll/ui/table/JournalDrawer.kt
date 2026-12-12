@@ -3,8 +3,6 @@ package com.yonatankarp.reroll.ui.table
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -18,26 +16,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.ui.frame.Drawer
 import com.yonatankarp.reroll.ui.frame.WidthClass
-import com.yonatankarp.reroll.ui.look.BookButton
-import com.yonatankarp.reroll.ui.look.ButtonLook
 import com.yonatankarp.reroll.ui.look.Palette
+import com.yonatankarp.reroll.ui.look.Ribbons
 import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.sheet.RollList
 
 /**
- * The journal in a drawer, at the screen's tab: the story told since the run began, each scene in italics in the
- * headings' red and the rule system's words plain, scrolled to the newest line; the rolls made, the newest answer's
+ * The journal in a folio, at the screen's ribbon: the story told since the run began, each scene in small capitals
+ * set off by a rule and the rule system's words plain, scrolled to the newest line; the rolls made, the newest answer's
  * first; or the leads found, each secret's clues
  * on a card of their own, the newest first, a clue found since the leads were last looked at marked New, and the Leads
  * tab marked while it has one. It takes the keyboard to the tab shown as it opens, so a screen reader starts there. Its
@@ -48,23 +43,16 @@ import com.yonatankarp.reroll.ui.sheet.RollList
 fun JournalDrawer(screen: PlayScreen, page: Page, width: WidthClass, intents: PlayIntents) {
     val scroll = rememberScrollState()
     val shown = remember { FocusRequester() }
-    val tabs: @Composable ColumnScope.() -> Unit = {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
-            PlayScreen.JournalTab.entries.forEach { tab ->
-                val open = tab == screen.tab
-                val marked = tab == PlayScreen.JournalTab.Leads && screen.newLeads && !open
-                BookButton(
-                    if (marked) "${tab.label} •" else tab.label,
-                    { intents.showTab(tab) },
-                    Modifier.then(if (open) Modifier.focusRequester(shown) else Modifier).semantics {
-                        role = Role.Tab
-                        selected = open
-                    },
-                    look = if (open) ButtonLook.Filled else ButtonLook.Plain,
-                    description = if (marked) "${tab.label}, with new clues" else tab.label,
-                )
-            }
-        }
+    val tabs: @Composable () -> Unit = {
+        val marked = { tab: PlayScreen.JournalTab -> tab == PlayScreen.JournalTab.Leads && screen.newLeads && tab != screen.tab }
+        Ribbons(
+            PlayScreen.JournalTab.entries,
+            screen.tab,
+            label = { if (marked(it)) "${it.label} •" else it.label },
+            onOpen = intents::showTab,
+            opened = shown,
+            description = { if (marked(it)) "${it.label}, with new clues" else it.label },
+        )
         // Here, with the tabs, since on a phone the drawer's sheet is drawn apart from the page.
         LaunchedEffect(Unit) { shown.requestFocus() }
     }
@@ -81,14 +69,27 @@ fun JournalDrawer(screen: PlayScreen, page: Page, width: WidthClass, intents: Pl
     }
 }
 
-/** Every line of the story, in order: a scene in italics in the headings' red, the rule system's words plain. */
+/**
+ * Every line of the story, in order: a scene by its title in small capitals in the accent, set off by a rule of the
+ * accent down its leading side, the rule system's words plain.
+ */
 @Composable
 private fun Story(story: List<Line>) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
         story.forEach { line ->
             when (line.kind) {
-                Line.Kind.Scene -> Text(line.text, color = Palette.accent, fontStyle = FontStyle.Italic, style = MaterialTheme.typography.bodyMedium)
-                Line.Kind.Event -> Text(line.text, style = MaterialTheme.typography.bodyMedium)
+                Line.Kind.Scene -> {
+                    val rule = Palette.accent
+                    Text(
+                        line.text,
+                        Modifier.padding(top = Sizes.apart).drawBehind {
+                            drawLine(rule, Offset.Zero, Offset(0f, size.height), Sizes.rule.toPx())
+                        }.padding(start = Sizes.margin),
+                        color = Palette.accent,
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                }
+                Line.Kind.Event -> Text(line.text, style = MaterialTheme.typography.bodyLarge)
             }
         }
     }

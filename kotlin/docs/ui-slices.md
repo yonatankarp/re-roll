@@ -3546,6 +3546,76 @@ game became the bar's Menu, whose Back to the menu leaves as C1's did, asking fi
   after their thread dies, the step track in the bar while a hero is made (R5), the Sound folio's tabs (R4), and Play's
   questions as letters (`Confirmation` stays for leaving, starting again and ending early).
 
+### R4 in detail
+
+R4 draws the drawers and letters in option A's look (`a-sheet`, `a-journal`, `a-journal-rolls`, `a-sound`, `a-rest`,
+`a-confirm`, `a-shop`) and builds their shared parts in `look`, each a file of its own: `Ribbons` (§5.9), `Cartouche`
+(§5.5), `SwitchRow` (§5.7) and `BookSlider` (§5.8); the roll row (§5.17) is the journal's own (`RollList`). The owner
+answered its four questions on 2026-12-12 (relayed by the coordinator): cartouches for every box now, the seam taught
+shields later; the Menu keeps its title with the game's actions above two ribbons; the shop as drawn, a folio with
+numbered wares; and the text size as a slider with A− and A+ at its ends.
+
+- **Tokens.** `Scheme` adds `trackOff` from ART-DIRECTION §2.1 (#7D6E52 by day, #8A7A5C by night), the track of a
+  switch that is off and the part of a slider not yet filled. `Glyph` adds the cross, the quiet and loud speakers, and
+  the ambience, music, effects and narration icons from `icons.svg`.
+- **The folio** (`Drawer`). On a tablet or desktop it covers the right half of the window, the right page, from under
+  the bar to the foot (it was 360 wide and as tall as what it held), so the left page stays in view; on a phone it is
+  the sheet it was. Its header is its title in the title face, then what the folio hangs from its top (its ribbons),
+  going on to a line of their own where the two do not fit, and Close, a ringed cross read out as "Close" (its words
+  are gone: tests find it by what it is read as), over a hairline. A folio that is the decision waited on has no Close
+  (`closes`), and Back still puts it away.
+- **Ribbons.** The party's sheets, the journal's Story, Rolls and Leads, the Menu's Sound & text and About and the
+  stall's Buy and Sell are ribbons: the open one in the fill with cream words, the others on the band in the accent,
+  each read out as a tab, selected or not, by the words it was before ("Leads, with new clues"). **New:** the left and
+  right arrows, and Ctrl with Tab (Shift, back), open the ribbon beside and take the keyboard to it, round from the
+  last to the first, where only the stall's tabs had arrows before.
+- **The party's sheets** (`a-sheet`). A box section is drawn as cartouches, six to a row on a page and three on a
+  phone, each its label, its figure large and its note, read out as one, where it was three tiles to a row. A list's
+  row stands on a hairline, its value in small print under its label rather than beside it, its answer a plain pill.
+  **Waiting on the seam** (the owner's answer): the abilities as heater shields and Hit Points first, a separate slice
+  after R4 teaching `Sheet.Section.Layout` a generic entry `DndView` sets. **Left out for want of the seam:** Print and
+  Fill official sheet, each item's icon, and the two columns of gear and proficiencies.
+- **The journal** (`a-journal`, `a-journal-rolls`). A scene in the story is its title in small capitals in the accent,
+  set off by a rule down its leading side, the events plain. A roll is a row on a hairline: who rolled, in small
+  capitals in the accent, and what was rolled, the arithmetic under them in small print, and how it came out, Success
+  with a check in the colour of success or Failure with a cross in the muted ink, read out as before ("…, success").
+  The text "✓" and "✗" are gone. **Left out for want of the seam:** the die and its total leading the row and the die's
+  icon (the seam gives the arithmetic as words), a hit or a miss rather than success or failure, a foe's success in
+  the accent (the seam does not say who is a foe), the chevron opening the working, Round heads, each event's icon, the
+  filter chips (a damage roll's actor is who took it, so a filter by name would be wrong), and "Now" at the foot.
+- **The Menu** (`a-sound`). It keeps its title, Menu. During a run its game actions (Load a game, Undo last choice,
+  Restart, Back to the menu) stand at its top as before; then two ribbons, Sound & text (open first) and About. Which
+  is open is the Menu's own, like a scroll, not the screen's state: the game never waits on it. **Changed:** About
+  is a press away behind its ribbon, where it followed the sound. Sound & text: the volume on a slider with its share
+  printed ("68%") between a quiet and a loud speaker, the arrows moving it 5 at a time (Material's slider moved it 1);
+  Ambience, Music, Effects and Narration each a row that is a switch (read out as a switch, where it was a checkbox),
+  on hairlines; the note on narration; then the text size as a slider of its five steps, its name and share printed
+  ("Regular, 100%"), the arrows a step at a time, with A− and A+ at its ends under their names. **Left out:** the
+  narrator's voice (nothing offers voices) and the preview band (the text size applies to the whole page at once).
+- **The camp** (`a-rest`). The campfire over the letter, each rest a card with its key's seal on its corner, its label
+  in small capitals over its small print, and Not now with the Esc keycap. **Left out (S10's list):** each rest's hours,
+  its icon and its preview lines.
+- **The questions** (`a-confirm`). `Confirmation` is a `Letter` now, not Material's dialog: its question is its
+  title, what comes of it the body under it (so Play hands each question in two parts, the one change to `Play.kt`
+  beside the stall's), Keep playing on the leading side with the Esc keycap, holding the keyboard as it opens, and the
+  other answer destructive on the trailing side. **Changed:** Keep playing was the filled answer and the other plain.
+- **The stall** (`a-shop`). The stall is a folio over the page, titled by the merchant, where it stood in place of the
+  choices: the Buy and Sell ribbons, the purse with its coin, each ware a row on a hairline with its number key's seal,
+  its name, what it does and its note, its price and its button, and Done trading with the Esc keycap at its foot.
+  **Changed** (the owner's answer): a ware's number key, 1 to 9, 0, − and =, trades it on the open tab, one that
+  cannot be traded taking nothing; Esc and the platform's back leave the stall (Done trading, the stall's way out),
+  where Esc asked to leave the adventure; Leave reads "Done trading" ("Done trading with Tam the Peddler"); the open
+  ribbon takes the keyboard as the stall opens, so its number keys work at once; and the folio gives way while the
+  bar opens the party's sheets, the journal or the Menu over it, one folio at a time. A ware that cannot be traded
+  keeps its button, not pressable, so its note is read where the keyboard reaches it, where the mock shows the note
+  alone. **Left out:** Buying for (the seam has no buyer to choose) and the toast after a trade (§5.12, no slice yet).
+- **Left out of the materials pass** R1 offered: the paper's fibre, the focus ring's glow and the drop cap's rule.
+  None is needed for a screen to read.
+- **Tests changed with the look.** `ConfirmationTest` (the question and its body, Keep playing holding the keyboard,
+  Esc keeping), tests that pressed Close by its words find it by what it is read as, `DrawerTest` (the folio covers the
+  right page), `JournalRollsTest` (the row's words), `StallTest` (the button's words, Done trading, the purse), and every
+  picture with a drawer or a letter.
+
 ## 7. Ownership and parallel work
 
 - **This Mac** runs the engine slices 26 to 31 and the U slices in the order of the diagram: U0 now; 28 beside 26
@@ -3613,7 +3683,7 @@ screens with a critique: `kotlin/docs/ui-reference/`.
 - [ ] U10 D&D in the window — parity with today's app (needs D13–D30, D29's file adapter, `DndRecords`, `dnd-view`, the D&D root)
 - [ ] U11 Library, store, content folder, printing
 - [ ] U12 Parity sweep and the black-box gate
-- [ ] R1 to R5 The restyle to option A (decisions 16 to 18): R1, R2 and R3a built ("R1 in detail", "R2 in detail", "R3a in detail"), R3b, R4 and R5 planned
+- [ ] R1 to R5 The restyle to option A (decisions 16 to 18): R1, R2, R3a, R3b and R4 built ("R1 in detail" to "R4 in detail"), R5 planned
 
 Owed by other tracks: slice 26 keeps the keys only the UI reads (title, blurb, art, ambience, scene titles); slice 28's
 format holds a save's card, and runs beside 26 so the first playable build comes right after 29; the D&D track owes

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,7 +34,7 @@ import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
 
 /**
- * A row of a list: its label, its value and the button of its answer, given by [onAnswer] while the decision offers it
+ * A row of a list, on a hairline: its label, its value in small print under it, and the button of its answer, given by [onAnswer] while the decision offers it
  * and otherwise drawn not pressable, with its hint under it saying when it will be. A row with more to it is pressed to
  * unfold that below it and pressed again to fold it, read out as shown or hidden; whether it is unfolded is the row's
  * own, like a scroll, and the game does not wait on it.
@@ -41,18 +42,20 @@ import com.yonatankarp.reroll.ui.look.Sizes
 @Composable
 internal fun ListedRow(row: Sheet.Row, onAnswer: (Sheet.Answer) -> Unit) {
     var unfolded by rememberSaveable(row) { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Sizes.near / 2)) {
         Row(
-            Modifier.fillMaxWidth().then(if (row.detail != null) folding(unfolded) { unfolded = !unfolded } else Modifier),
+            Modifier.fillMaxWidth().heightIn(min = Sizes.choice)
+                .then(if (row.detail != null) folding(unfolded) { unfolded = !unfolded } else Modifier),
             horizontalArrangement = Arrangement.spacedBy(Sizes.near),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                if (row.detail == null) row.label else "${if (unfolded) UNFOLDED else FOLDED} ${row.label}",
-                Modifier.weight(1f),
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            if (row.value.isNotEmpty()) Text(row.value, textAlign = TextAlign.End, style = MaterialTheme.typography.bodyLarge)
+            Column(Modifier.weight(1f)) {
+                Text(
+                    if (row.detail == null) row.label else "${if (unfolded) UNFOLDED else FOLDED} ${row.label}",
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                if (row.value.isNotEmpty()) Text(row.value, style = MaterialTheme.typography.bodyMedium)
+            }
             row.answer?.let { answer ->
                 BookButton(
                     answer.label,
@@ -66,6 +69,7 @@ internal fun ListedRow(row: Sheet.Row, onAnswer: (Sheet.Answer) -> Unit) {
             Text(it, Modifier.fillMaxWidth(), textAlign = TextAlign.End, style = MaterialTheme.typography.bodyMedium)
         }
         if (unfolded) row.detail?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        HorizontalDivider(thickness = Sizes.line, color = Palette.edge)
     }
 }
 

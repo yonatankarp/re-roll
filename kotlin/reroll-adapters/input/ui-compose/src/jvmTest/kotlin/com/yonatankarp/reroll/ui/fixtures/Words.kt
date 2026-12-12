@@ -16,6 +16,8 @@ const val SOUND = "Sound"
 /** The sound drawer's boxes, each by its label. */
 const val NARRATION = "Narration"
 const val MUSIC = "Music"
+const val AMBIENCE = "Ambience"
+const val EFFECTS = "Effects"
 
 /** The sound drawer's volume, as a screen reader is told it. */
 const val VOLUME = "Volume"

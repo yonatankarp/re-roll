@@ -72,6 +72,35 @@ enum class Glyph(
     /** An open book: the story's page, the phone's first tab. */
     Story(24f, 24f, 1.75f, listOf("M12 6.5C10 5 6.75 4.5 3.5 5v13.5c3.25-.5 6.5 0 8.5 1.5 2-1.5 5.25-2 8.5-1.5V5c-3.25-.5-6.5 0-8.5 1.5zM12 6.5V20M6 9h3.5M6 12h3.5M14.5 9H18M14.5 12H18"), emptyList()),
 
+    /** A cross: what puts a folio away, and a roll that failed. */
+    Close(24f, 24f, 1.75f, listOf("M6.5 6.5l11 11M17.5 6.5l-11 11"), emptyList()),
+
+    /** A speaker, quiet: the low end of the volume. */
+    Quiet(24f, 24f, 1.75f, listOf("M4 9.25h3.5L12 5v14l-4.5-4.25H4zM15.5 9a4.25 4.25 0 0 1 0 6"), emptyList()),
+
+    /** A speaker, loud: the high end of the volume. */
+    Loud(24f, 24f, 1.75f, listOf("M4 9.25h3.5L12 5v14l-4.5-4.25H4zM15.5 9a4.25 4.25 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"), emptyList()),
+
+    /** Wind: the place's ambience. */
+    Ambience(24f, 24f, 1.75f, listOf("M3.5 9h10.25a2.75 2.75 0 1 0-2.75-2.75M3.5 15h13.5a2.75 2.75 0 1 1-2.75 2.75M3.5 12h7"), emptyList()),
+
+    /** Two notes: the music. */
+    Music(
+        24f, 24f, 1.75f,
+        listOf("M9 17.5V5.5l10-2v12", "M4.5 17.5a2.25 2.25 0 1 0 4.5 0a2.25 2.25 0 1 0 -4.5 0z", "M14.5 15.5a2.25 2.25 0 1 0 4.5 0a2.25 2.25 0 1 0 -4.5 0z"),
+        emptyList(),
+    ),
+
+    /** A bell: the moments' effects. */
+    Effects(24f, 24f, 1.75f, listOf("M12 3.5a5.5 5.5 0 0 0-5.5 5.5v4.5L4.5 17h15l-2-3.5V9A5.5 5.5 0 0 0 12 3.5zM10 20a2 2 0 0 0 4 0"), emptyList()),
+
+    /** A head speaking: the narration. */
+    Narration(
+        24f, 24f, 1.75f,
+        listOf("M13 20.5h-5v-3H6a1.5 1.5 0 0 1-1.5-1.5v-2.5L3 12.5l1.5-2.75V9A6 6 0 0 1 10.5 3c3.3 0 5.5 2.5 5.5 5.5 0 2-.8 3.4-2 4.5v7.5M17.5 8.5a4 4 0 0 1 0 5M20 6a8 8 0 0 1 0 10"),
+        emptyList(),
+    ),
+
     /** Three dots: what more there is to do. */
     More(
         24f, 24f, 1.75f, emptyList(),

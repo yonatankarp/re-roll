@@ -20,7 +20,7 @@ import com.yonatankarp.reroll.ui.fixtures.coversDrawn
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.largerBy
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
-import com.yonatankarp.reroll.ui.fixtures.openTheMenu
+import com.yonatankarp.reroll.ui.fixtures.openAbout
 import com.yonatankarp.reroll.ui.fixtures.window
 import kotlin.test.Test
 
@@ -39,7 +39,7 @@ class AboutPicturesTest {
         val expected = "about-licences-desktop"
 
         // When
-        openTheMenu()
+        openAbout()
         unfoldSkia()
         val actual = window()
 
@@ -56,7 +56,7 @@ class AboutPicturesTest {
         val expected = "about-licences-phone-largest-text"
 
         // When
-        openTheMenu()
+        openAbout()
         unfoldSkia()
         val actual = window()
 

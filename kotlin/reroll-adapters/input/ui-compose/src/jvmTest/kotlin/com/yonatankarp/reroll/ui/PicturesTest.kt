@@ -9,6 +9,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.requestFocus
+import com.yonatankarp.reroll.ui.fixtures.openAbout
 import com.yonatankarp.reroll.ui.fixtures.APACHE_LICENCE
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
@@ -137,7 +138,7 @@ class PicturesTest {
         val expected = "drawer-desktop"
 
         // When
-        openTheMenu()
+        openAbout()
         val actual = window()
 
         // Then
@@ -152,7 +153,7 @@ class PicturesTest {
         val expected = "drawer-phone"
 
         // When
-        openTheMenu()
+        openAbout()
         onNodeWithText(APACHE_LICENCE).performScrollTo()
         val actual = window()
 

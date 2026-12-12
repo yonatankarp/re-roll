@@ -95,7 +95,7 @@ class FocusTest {
         val expected = 0
 
         // When
-        onNodeWithText(CLOSE).performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.J) } }
+        onNodeWithContentDescription(CLOSE).performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.J) } }
         settled()
         val actual = onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, JOURNAL)).fetchSemanticsNodes().size
 
