@@ -3466,8 +3466,13 @@ game became the bar's Menu, whose Back to the menu leaves as C1's did, asking fi
   hold go before it was answered, so nothing held the keys and Ctrl with plus did nothing (`TextSizeKeysTest`, the
   shelf already listed).
 - **The mixer's queue** (audit 08-F5). What the speakers' thread is asked to do is held in a channel of 256 that lets
-  the oldest go, so a dead thread can no longer grow it without bound. The sound stays off until the game is reopened;
-  reopening the speakers is owed.
+  the oldest go, so a dead thread can no longer grow it without bound. Since audit T7 the desktop's speakers come back
+  by themselves: a line that fails (a headset unplugged, the device changed) is let go, and the same thread asks Java
+  for the system's line again each second while the speakers are open, feeding the same mixer, so the run's
+  `Accompaniment` and what the holders hold of it stay as they were. The old game played through the browser's audio,
+  which follows the system to its new device by itself; this is the nearest the desktop's own line comes to that.
+  Tests: `LineSpeakerTest`'s "a line that fails is let go and a new one is fed in its place", "while no line answers
+  one is asked for again after each rest" and "speakers closed while they rest open no other line".
 - **Drawers under the bar.** With the page's buttons gone, a drawer on a tablet or desktop opens at the top of the
   screen under the bar; the heading's measurement and every drawer's `top` went with them.
 - **Tests.** Holder: `BarHolderTest` (the camp, the Menu and More one at a time, a rest taken only from the camp),

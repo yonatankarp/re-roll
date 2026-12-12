@@ -46,10 +46,14 @@ class ThisComputer(
 
     /**
      * Deletes the installers earlier launches handed over, whose installers ran while the game was closed; one the
-     * system still holds is left for the next launch.
+     * system still holds is left for the next launch, and a folder for them that cannot be read leaves them all, so the
+     * game still starts.
      */
     fun sweep() {
-        Files.list(temp).use { entries -> entries.filter { it.fileName.toString().startsWith(LEFT_FOR_THE_INSTALLER) }.toList() }.forEach { held ->
+        val left = runCatching {
+            Files.list(temp).use { entries -> entries.filter { it.fileName.toString().startsWith(LEFT_FOR_THE_INSTALLER) }.toList() }
+        }.getOrDefault(emptyList())
+        left.forEach { held ->
             runCatching { Files.walk(held).use { it.sorted(Comparator.reverseOrder()).toList() }.forEach(Files::delete) }
         }
     }
