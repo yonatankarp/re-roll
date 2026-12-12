@@ -1,9 +1,9 @@
 package com.yonatankarp.reroll.application.fixtures
 
+import com.yonatankarp.reroll.application.port.input.play.Saved
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.save.SaveCard
 import com.yonatankarp.reroll.application.port.input.save.SaveName
-import com.yonatankarp.reroll.application.port.input.save.Saved
 import com.yonatankarp.reroll.application.port.output.SaveStore
 
 /** The saves in [chest], where nothing can be written under [bad], as on a disk with a bad sector there. */

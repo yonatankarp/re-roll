@@ -4,8 +4,8 @@ import com.yonatankarp.reroll.application.fixtures.HAUNTED_HOUSE
 import com.yonatankarp.reroll.application.fixtures.Keeping
 import com.yonatankarp.reroll.application.fixtures.RefusingChest
 import com.yonatankarp.reroll.application.fixtures.answering
+import com.yonatankarp.reroll.application.port.input.play.Saved
 import com.yonatankarp.reroll.application.port.input.save.SaveName
-import com.yonatankarp.reroll.application.port.input.save.Saved
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

@@ -1,13 +1,17 @@
-package com.yonatankarp.reroll.headless
+// A harness's determinism check, not a player: it compares the save texts of a run and of the run taken up again.
+@file:OptIn(PlaysTheRun::class)
 
+package com.yonatankarp.reroll.headless.replay
+
+import com.yonatankarp.reroll.application.port.input.play.PlaysTheRun
 import com.yonatankarp.reroll.application.port.input.play.ReplayRun
 import com.yonatankarp.reroll.application.port.input.play.Replayed
+import com.yonatankarp.reroll.application.port.input.play.Saved
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.save.LoadRun
 import com.yonatankarp.reroll.application.port.input.save.Restored
 import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.application.port.input.save.SaveRun
-import com.yonatankarp.reroll.application.port.input.save.Saved
 import com.yonatankarp.reroll.run.turn.Step
 
 /** The name every session is saved under on its way through, each written over by the next. */

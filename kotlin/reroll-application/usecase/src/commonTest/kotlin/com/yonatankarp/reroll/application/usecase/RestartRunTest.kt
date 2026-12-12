@@ -18,7 +18,7 @@ import kotlin.test.assertEquals
 // Starting a run again: the parlour, played at a swift pace from the seed tea, the next seed coffee; the goblin ambush
 // from the seed 1, past its road.
 class RestartRunTest {
-    private val startRun = StartRunService(theShelf(), FixedSeeds("tea", "coffee"))
+    private val startRun = StartRunService(theShelf(), FixedSeeds("tea", "coffee"), autosave = null)
     private val swift = mapOf(PACE to pace("swift"))
     private val atTea: Session = startRun(PARLOUR, swift).session
 
@@ -61,7 +61,7 @@ class RestartRunTest {
     @Test
     fun `a run started again after its answers starts with the options it began with`() {
         // Given
-        val restartRun = RestartRunService(StartRunService(theShelf(), FixedSeeds("bot-1")))
+        val restartRun = RestartRunService(StartRunService(theShelf(), FixedSeeds("bot-1"), autosave = null))
         val expected = listOf(Input.Start(emptyMap()))
 
         // When

@@ -7,10 +7,10 @@ import com.yonatankarp.reroll.application.port.input.content.Started
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.play.Answered
 import com.yonatankarp.reroll.application.port.input.play.Loaded
+import com.yonatankarp.reroll.application.port.input.play.Saved
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.play.Undone
 import com.yonatankarp.reroll.application.port.input.save.Restored
-import com.yonatankarp.reroll.application.port.input.save.Saved
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
@@ -147,10 +147,10 @@ class PlayHolder(
         leaveTheBarsMenus()
         work {
             when (val undone = withContext(worker) { cases.undoAnswer(now) }) {
-                is Undone.Back -> {
-                    val why = withContext(worker) { cases.autosave(undone.session) }.why
-                    show(undone.session, kept = why == null, note = why?.let(PlayScreen.Note::AutosaveFailed) ?: PlayScreen.Note.Undone)
-                }
+                is Undone.Back -> show(
+                    undone.session, kept = undone.autosaved == Saved.Kept,
+                    note = undone.autosaved?.why?.let(PlayScreen.Note::AutosaveFailed) ?: PlayScreen.Note.Undone,
+                )
                 is Undone.Refused -> shown.update { it.copy(refusal = undone.reason.said) }
             }
         }
@@ -299,15 +299,15 @@ class PlayHolder(
 
     private suspend fun cover() = adventure.cover?.let { withContext(worker) { pictures.bitmap(it) } }
 
-    // The run is kept under its autosave as each answer is shown, in the same work, so the player's next press waits
-    // for it and leaving after an answer never loses it.
+    // The answer keeps the run under its autosave before it is shown, in the same work, so the player's next press
+    // waits for it and leaving after an answer never loses it.
     private fun answer(option: Option.Id) = work(Work.Answer) {
         val now = session ?: return@work
         when (val answered = withContext(worker) { cases.answerDecision(now, option) }) {
-            is Answered.Next -> {
-                val why = withContext(worker) { cases.autosave(answered.session) }.why
-                show(answered.session, kept = why == null, note = why?.let(PlayScreen.Note::AutosaveFailed))
-            }
+            is Answered.Next -> show(
+                answered.session, kept = answered.autosaved == Saved.Kept,
+                note = answered.autosaved?.why?.let(PlayScreen.Note::AutosaveFailed),
+            )
             is Answered.Refused -> shown.update { it.copy(refusal = answered.reason.said) }
         }
     }

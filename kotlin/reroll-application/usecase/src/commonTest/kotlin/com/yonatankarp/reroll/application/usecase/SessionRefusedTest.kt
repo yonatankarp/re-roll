@@ -23,7 +23,7 @@ class SessionRefusedTest {
         val expected = Step.Refused.NotOffered(Option.Id("nope"))
 
         // When
-        val actual = AnswerDecisionService(session, Option.Id("nope")).refusal
+        val actual = AnswerDecisionService(autosave = null)(session, Option.Id("nope")).refusal
 
         // Then
         assertEquals(expected, actual)
@@ -36,7 +36,7 @@ class SessionRefusedTest {
         val expected = "Unknown option \"2\""
 
         // When
-        val actual = AnswerDecisionService(session, Option.Id("2")).refusal?.said
+        val actual = AnswerDecisionService(autosave = null)(session, Option.Id("2")).refusal?.said
 
         // Then
         assertEquals(expected, actual)
@@ -49,7 +49,7 @@ class SessionRefusedTest {
         val expected = Step.Refused.NothingWaiting
 
         // When
-        val actual = AnswerDecisionService(session, Option.Id("0")).refusal
+        val actual = AnswerDecisionService(autosave = null)(session, Option.Id("0")).refusal
 
         // Then
         assertEquals(expected, actual)
@@ -62,7 +62,7 @@ class SessionRefusedTest {
         val expected = "No decision is waiting"
 
         // When
-        val actual = AnswerDecisionService(session, Option.Id("0")).refusal?.said
+        val actual = AnswerDecisionService(autosave = null)(session, Option.Id("0")).refusal?.said
 
         // Then
         assertEquals(expected, actual)

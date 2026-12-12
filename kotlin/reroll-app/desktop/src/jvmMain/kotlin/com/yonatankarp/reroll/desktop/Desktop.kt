@@ -56,17 +56,18 @@ fun Desktop(
     val content = remember(storage) { shippedAdventures(storage) }
     val store = remember(saves) { FileSaveStore(saves) }
     val runs = remember(storage, content, seeds, store) {
-        val starts = StartRunService(content, seeds)
+        val starts = StartRunService(content, seeds, autosave = null)
+        // One autosave for every answer and every one taken back, so its pruning and its one write at a time cover both.
+        val autosave = AutosaveService(store)
         RunCases(
             startRun = starts,
             loadRun = LoadRunService(content, store),
-            answerDecision = AnswerDecisionService,
-            autosave = AutosaveService(store),
+            answerDecision = AnswerDecisionService(autosave),
             saveRun = SaveRunService(store),
             restartRun = RestartRunService(starts),
             readPicture = ReadPictureService(FilePictureSource(storage)),
             readSound = ReadSoundService(FileSoundSource(storage)),
-            undoAnswer = UndoAnswerService,
+            undoAnswer = UndoAnswerService(autosave),
         )
     }
     ReRoll(

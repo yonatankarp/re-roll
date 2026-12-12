@@ -1,6 +1,5 @@
 package com.yonatankarp.reroll.blackbox
 
-import com.yonatankarp.reroll.blackbox.fixtures.Autosaving
 import com.yonatankarp.reroll.blackbox.fixtures.Deleting
 import com.yonatankarp.reroll.blackbox.fixtures.Listing
 import com.yonatankarp.reroll.blackbox.fixtures.Closed
@@ -87,7 +86,7 @@ class StartingTest {
         val expected = Played.Stopped("[lands] scenes.yaml: unknown scene\n[lands] no ending to come to")
 
         // When
-        val actual = BlackBox({ Closed(issues) }, Answering, Keeping(mutableMapOf()), Fetching(emptyMap()), Autosaving(), Listing(), Deleting())
+        val actual = BlackBox({ Closed(issues) }, Answering, Keeping(mutableMapOf()), Fetching(emptyMap()), Listing(), Deleting())
             .play(aStart())
 
         // Then

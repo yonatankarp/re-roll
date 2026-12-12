@@ -205,7 +205,6 @@ classDiagram
     }
     class `RunCases` {
         +answerDecision: AnswerDecision
-        +autosave: Autosave
         +loadRun: LoadRun
         +readPicture: ReadPicture
         +readSound: ReadSound

@@ -86,4 +86,11 @@ tasks.test {
     // The drift and rules tests read these, so a hand edit to a page or an import that changes no class reruns them.
     inputs.dir(docs)
     described.forEach { inputs.dir(it.projectDir.resolve("src")) }
+    // The build's scripts are read for an opt-in only the use cases may take, every one buildScripts reads.
+    inputs.files(
+        fileTree(rootDir) {
+            include("**/*.gradle.kts", "**/*.gradle", "**/gradle.properties")
+            exclude("**/build/**", "**/.gradle/**", "**/.kotlin/**")
+        },
+    )
 }

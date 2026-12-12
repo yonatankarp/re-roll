@@ -27,6 +27,9 @@ class PackageGraph(
     /** The code of each module's main source files, its [sources] and its desktop ones, by module. */
     internal val codes: Map<String, List<String>>
 
+    /** Each module's main source files, its [sources] and its desktop ones, without their comments, texts kept. */
+    internal val uncommented: Map<String, List<String>>
+
     private val modules: Map<String, String>
 
     /** Each rule the sources break, with the names that break it; none when they keep every rule. */
@@ -35,6 +38,7 @@ class PackageGraph(
     init {
         val every = (sources.keys + desktop.keys).associateWith { sources[it].orEmpty() + desktop[it].orEmpty() }
         codes = every.mapValues { (_, texts) -> texts.map(::code) }
+        uncommented = every.mapValues { (_, texts) -> texts.map(::uncommented) }
         val files = codes.mapValues { (_, read) -> read.map(::parse) }
         packagesOf = files.mapValues { (_, parsed) -> parsed.map { it.first }.toSortedSet() }
         modules = packagesOf.flatMap { (module, packages) -> packages.map { it to module } }
@@ -74,6 +78,9 @@ private val splitDot = Regex("""\s*\.\s*(?=\w)""")
 /** The code of a source [text], with each name whole however its lines split it. */
 internal fun code(text: String): String = Code(text).read().replace(splitDot, ".")
 
+/** A source or build script [text] without its comments, its texts kept as written, quotes and all. */
+internal fun uncommented(text: String): String = Code(text, keepsTexts = true).read()
+
 /** A file's package and the names of ours its [code] mentions. */
 internal fun parse(code: String): Pair<String, List<String>> {
     val name = requireNotNull(declaration.find(code)) { "A source file declares no package" }.groupValues[1]
@@ -84,9 +91,10 @@ internal fun parse(code: String): Pair<String, List<String>> {
  * The code of a source [text]: without its comments, from `//` to the end of the line and from `/*` to the `*/` that
  * closes it, these nesting, and without what a text or a character in quotes holds, but with the code a text holds
  * in `${…}`, read as code again. A comment or a template leaves a space, so the words on either side stay apart. A
- * name in backticks is kept without them, whatever it holds: a quote there opens no text, a slash no comment.
+ * name in backticks is kept without them, whatever it holds: a quote there opens no text, a slash no comment. One that
+ * [keepsTexts] keeps each text as written, quotes and all, single ones too, and only leaves the comments out.
  */
-private class Code(private val text: String) {
+private class Code(private val text: String, private val keepsTexts: Boolean = false) {
     private val kept = StringBuilder()
     private var at = 0
 
@@ -140,6 +148,7 @@ private class Code(private val text: String) {
 
     /** A text in [quote]s; a raw one, in three, has no escapes and closes on the last three of a run of quotes. */
     private fun quoted(quote: String) {
+        if (keepsTexts) return keptAsWritten(quote)
         at += quote.length
         while (at < text.length) {
             when {
@@ -158,10 +167,22 @@ private class Code(private val text: String) {
         }
     }
 
+    /** A text in [quote]s kept as written, its escapes and templates with it. */
+    private fun keptAsWritten(quote: String) {
+        val start = at
+        at += quote.length
+        while (at < text.length && !text.startsWith(quote, at)) at += if (quote != RAW && text[at] == '\\') 2 else 1
+        at = minOf(at + quote.length, text.length)
+        kept.append(text, start, at)
+    }
+
+    /** A character in single quotes, or, kept as written where [keepsTexts], a Groovy script's text in them. */
     private fun character() {
+        val start = at
         at++
         while (at < text.length && text[at] != '\'') at += if (text[at] == '\\') 2 else 1
-        at++
+        at = minOf(at + 1, text.length)
+        if (keepsTexts) kept.append(text, start, at)
     }
 
     private companion object {

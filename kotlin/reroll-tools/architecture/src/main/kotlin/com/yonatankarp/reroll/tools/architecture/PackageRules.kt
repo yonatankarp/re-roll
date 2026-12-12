@@ -76,7 +76,8 @@ internal class PackageRule(val message: String, val breaches: (PackageGraph) -> 
  * driving adapter (a module under [DRIVING_ADAPTERS]) that refers to a package of ours other than its own, the
  * [DRIVING_PORTS] and the packages they refer to, and for the [BOT] the kernel's [DICE], a package of the
  * [DRIVING_PORTS] that refers to one of the [DRIVEN_PORTS], a package of the domain, the application or a rule system
- * that names Java's I/O (`java.io`, `java.nio`, `java.net`, `javax.net`), main code that casts (`as`, but not the safe
+ * that names Java's I/O (`java.io`, `java.nio`, `java.net`, `javax.net`), main code outside [playsTheRun] that names
+ * [PLAYS_THE_RUN], so opts into playing a session's run on, and any main code that suppresses an opt-in error, main code that casts (`as`, but not the safe
  * `as?`) or forces a value non-null (`!!`), and a package of the [UI]:
  * - that names kotlinx-serialization outside [ROUTES];
  * - whose shared or Android code names Java the shared code may not use, there being none of it on a phone: the
@@ -137,6 +138,9 @@ internal val packageRules = listOf(
     },
     PackageRule("The domain, the application and a rule system name no Java I/O: ") { graph ->
         named(graph.codes.filterKeys { module -> NO_IO.any(module::startsWith) }.values.flatten(), javaIo)
+    },
+    PackageRule("Only the use cases opt into playing a session's run on ($PLAYS_THE_RUN), and no main code turns off an opt-in error: ") { graph ->
+        playsTheRunNamed(graph)
     },
     PackageRule("Main code may not cast or force a value non-null (as, !!): ") { graph ->
         named(graph.codes.values.flatten().map { it.replace(imports, "") }, cast)
