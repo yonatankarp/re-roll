@@ -55,8 +55,8 @@ fun <T> Ribbons(
 ) {
     val focus = remember(tabs) { tabs.associateWith { FocusRequester() } }
     Row(
-        // A narrow folio scrolls its ribbons rather than breaking a name.
-        modifier.horizontalScroll(rememberScrollState()).selectableGroup().onPreviewKeyEvent { event ->
+        // A narrow folio scrolls its ribbons rather than breaking a name, with room inside for a focus ring.
+        modifier.horizontalScroll(rememberScrollState()).padding(Sizes.ringGap + Sizes.ring).selectableGroup().onPreviewKeyEvent { event ->
             val step = stepOf(event)
             if (step != 0) {
                 val next = tabs[(tabs.indexOf(open) + step).mod(tabs.size)]
