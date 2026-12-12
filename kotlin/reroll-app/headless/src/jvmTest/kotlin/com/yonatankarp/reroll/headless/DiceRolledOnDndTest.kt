@@ -1,7 +1,11 @@
+// A test plays the sessions it makes on by hand, which only the use cases may in main code.
+@file:OptIn(PlaysTheRun::class)
+
 package com.yonatankarp.reroll.headless
 
 import com.yonatankarp.reroll.application.port.input.content.Started
 import com.yonatankarp.reroll.application.port.input.play.Answered
+import com.yonatankarp.reroll.application.port.input.play.PlaysTheRun
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.usecase.AnswerDecisionService
 import com.yonatankarp.reroll.application.usecase.StartRunService
@@ -65,7 +69,7 @@ class DiceRolledOnDndTest {
             is Started.Refused -> error("Refused: ${started.issues}")
         }
         return recorded.runningFold(start) { session, (option, _) ->
-            when (val answered = AnswerDecisionService(session, Option.Id(option))) {
+            when (val answered = AnswerDecisionService()(session, Option.Id(option))) {
                 is Answered.Next -> answered.session
                 is Answered.Refused -> error("Refused $option at ${session.pending?.id}: ${answered.reason.said}")
             }

@@ -1,7 +1,11 @@
+// A test plays the sessions it makes on by hand, which only the use cases may in main code.
+@file:OptIn(PlaysTheRun::class)
+
 package com.yonatankarp.reroll.headless
 
 import com.yonatankarp.reroll.application.port.input.content.Started
 import com.yonatankarp.reroll.application.port.input.play.Answered
+import com.yonatankarp.reroll.application.port.input.play.PlaysTheRun
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.usecase.AnswerDecisionService
 import com.yonatankarp.reroll.application.usecase.StartRunService
@@ -43,7 +47,7 @@ class DiceRolledOnD6Test {
         }
         return run.answers.fold(start) { session, (decision, option) ->
             check(session.pending?.id == decision) { "${run.seed} waits on ${session.pending?.id}, not $decision" }
-            when (val answered = AnswerDecisionService(session, Option.Id(option))) {
+            when (val answered = AnswerDecisionService()(session, Option.Id(option))) {
                 is Answered.Next -> answered.session
                 is Answered.Refused -> error("Refused: ${answered.reason.said}")
             }

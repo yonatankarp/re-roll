@@ -1,11 +1,15 @@
+// A test plays the sessions it makes on by hand, which only the use cases may in main code.
+@file:OptIn(PlaysTheRun::class)
+
 package com.yonatankarp.reroll.json.store
 
+import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.input.play.Loaded
+import com.yonatankarp.reroll.application.port.input.play.PlaysTheRun
 import com.yonatankarp.reroll.application.port.input.play.SaveFlaw
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.save.Restored
 import com.yonatankarp.reroll.application.port.input.save.SaveName
-import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.output.ContentSource
 import com.yonatankarp.reroll.application.port.output.Opened
 import com.yonatankarp.reroll.application.usecase.LoadRunService

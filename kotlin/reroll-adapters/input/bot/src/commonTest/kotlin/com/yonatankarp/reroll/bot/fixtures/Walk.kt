@@ -1,7 +1,11 @@
+// A test plays the sessions it makes on by hand, which only the use cases may in main code.
+@file:OptIn(PlaysTheRun::class)
+
 package com.yonatankarp.reroll.bot.fixtures
 
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.play.Answered
+import com.yonatankarp.reroll.application.port.input.play.PlaysTheRun
 import com.yonatankarp.reroll.application.port.input.play.Replayed
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Session
@@ -125,10 +129,10 @@ internal data class Walk(
     // It has no rule system, so no tactics to suggest.
     override fun suggested(dice: Dice): Option.Id? = null
 
-    override fun replayed(): Replayed = Replayed.Again(this)
+    // A walk has no chance in it, so played again it is the same run.
+    override fun replayed(): Replayed = Replayed.Again(this, same = true)
 
-    // What a save of the walk would hold: its seed, its inputs and where they led, through which places.
-    override fun saved(): SavedText = SavedText("$seed $inputs $at $been")
+    override fun saved(): SavedText = error("A walk is never kept")
 }
 
 /** A walk along [trail] from [seed], at its start, begun with the options chosen for [settings]. */

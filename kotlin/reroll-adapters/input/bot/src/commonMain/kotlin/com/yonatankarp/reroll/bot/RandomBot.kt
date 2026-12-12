@@ -8,8 +8,8 @@ import com.yonatankarp.reroll.application.port.input.play.ReplayRun
 import com.yonatankarp.reroll.application.port.input.play.Replayed
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.play.SuggestAnswer
-import com.yonatankarp.reroll.kernel.dice.RngState
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.dice.RngState
 import com.yonatankarp.reroll.kernel.dice.SeededDice
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemSetting
@@ -75,10 +75,8 @@ class RandomBot(
         EndReason.Ending, EndReason.Defeat -> Outcome.Ended(reason, session.standsIn, session.visited, replayed(session))
     }
 
-    // The run played again is the same run when its save is: the same seed, inputs and what each brought about. What
-    // the last input told is the session's, not the run's: a session loaded from a save has told nothing yet.
     private fun replayed(session: Session): Outcome.Ended.Replay = when (val replayed = replayRun(session)) {
-        is Replayed.Again -> if (replayed.session.saved() == session.saved()) Outcome.Ended.Replay.Same else Outcome.Ended.Replay.Diverged
+        is Replayed.Again -> if (replayed.same) Outcome.Ended.Replay.Same else Outcome.Ended.Replay.Diverged
         is Replayed.Refused -> Outcome.Ended.Replay.Refused(replayed.reason.said)
     }
 }

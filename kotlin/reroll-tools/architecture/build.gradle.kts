@@ -86,4 +86,6 @@ tasks.test {
     // The drift and rules tests read these, so a hand edit to a page or an import that changes no class reruns them.
     inputs.dir(docs)
     described.forEach { inputs.dir(it.projectDir.resolve("src")) }
+    // The build files are read for an opt-in only the use cases may take.
+    described.forEach { inputs.file(it.buildFile) }
 }

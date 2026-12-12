@@ -1,7 +1,6 @@
 package com.yonatankarp.reroll.ui.table
 
 import com.yonatankarp.reroll.application.port.input.content.RestartRun
-import com.yonatankarp.reroll.application.port.input.save.Autosave
 import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.application.port.input.save.SaveRun
 import com.yonatankarp.reroll.kernel.plugin.PluginId
@@ -28,6 +27,9 @@ import com.yonatankarp.reroll.ui.fixtures.theRuns
 import com.yonatankarp.reroll.ui.frame.CANT_LOAD
 import com.yonatankarp.reroll.ui.frame.CANT_OPEN
 import com.yonatankarp.reroll.ui.frame.Notice
+import kotlin.coroutines.CoroutineContext
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -35,9 +37,6 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
-import kotlin.coroutines.CoroutineContext
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 // What the game screen shows while the game works, and when a use case throws past what it tells.
 class PlayFailuresHolderTest {
@@ -50,8 +49,8 @@ class PlayFailuresHolderTest {
     private fun aStartOnTheOldRoad() =
         playHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(), table, slowWorker)
 
-    private fun RunCases.with(save: SaveRun = saveRun, autosave: Autosave = this.autosave, restart: RestartRun = restartRun) =
-        RunCases(startRun, loadRun, answerDecision, autosave, save, restart, readPicture, readSound, undoAnswer)
+    private fun RunCases.with(save: SaveRun = saveRun, restart: RestartRun = restartRun) =
+        RunCases(startRun, loadRun, answerDecision, save, restart, readPicture, readSound, undoAnswer)
 
     private fun aRunOnTheOldRoad(runs: RunCases, on: CoroutineContext = worker) =
         playHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), runs, table, on).also { table.advanceUntilIdle() }
@@ -129,7 +128,7 @@ class PlayFailuresHolderTest {
     @Test
     fun `a load that throws is refused as a save that cannot be opened, with what it threw`() {
         // Given
-        val runs = theRuns().let { RunCases(it.startRun, BrokenLoads(), it.answerDecision, it.autosave, it.saveRun, it.restartRun, it.readPicture, it.readSound, it.undoAnswer) }
+        val runs = theRuns().let { RunCases(it.startRun, BrokenLoads(), it.answerDecision, it.saveRun, it.restartRun, it.readPicture, it.readSound, it.undoAnswer) }
         val holder = playHolder(cardOf(THE_OLD_ROAD), Opening.Load(SaveName(PluginId.of(THE_OLD_ROAD), "before the hill")), runs, table, worker)
         val expected = PlayScreen.Run.Refused(Notice(CANT_LOAD, listOf(BROKEN)))
 
@@ -192,7 +191,7 @@ class PlayFailuresHolderTest {
     @Test
     fun `an autosave that throws is told as failed and the page stays`() {
         // Given
-        val holder = aRunOnTheOldRoad(theRuns().with(autosave = BrokenAutosaves()))
+        val holder = aRunOnTheOldRoad(theRuns(autosave = BrokenAutosaves()))
         val expected = PlayScreen.Note.Failed(BROKEN) to holder.screen.value.page
 
         // When

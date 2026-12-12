@@ -1,7 +1,11 @@
+// A test plays the sessions it makes on by hand, which only the use cases may in main code.
+@file:OptIn(PlaysTheRun::class)
+
 package com.yonatankarp.reroll.headless
 
 import com.yonatankarp.reroll.application.port.input.content.Started
 import com.yonatankarp.reroll.application.port.input.play.Answered
+import com.yonatankarp.reroll.application.port.input.play.PlaysTheRun
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.save.Restored
@@ -37,7 +41,7 @@ class SavedMidRunTest {
     }
 
     private fun Session.answered(vararg options: String): Session = options.fold(this) { session, option ->
-        when (val answered = AnswerDecisionService(session, Option.Id(option))) {
+        when (val answered = AnswerDecisionService()(session, Option.Id(option))) {
             is Answered.Next -> answered.session
             is Answered.Refused -> error("Refused: ${answered.reason.said}")
         }
@@ -65,7 +69,7 @@ class SavedMidRunTest {
     fun `a goblin ambush saved at its ending and loaded is played again by the bot as the same run`() {
         // Given
         SaveRunService(store)(startedFrom("bot-4").answered("0", "takeTime", "spendLuck", "0"), "ended")
-        val bot = RandomBot(HandsOver(loaded("ended")), AnswerDecisionService, ReplayRunService, limit = 0)
+        val bot = RandomBot(HandsOver(loaded("ended")), AnswerDecisionService(), ReplayRunService, limit = 0)
         val expected = emptyList<BotRun>()
 
         // When
@@ -86,7 +90,7 @@ class SavedMidRunTest {
         val expected: Step.Refused = Step.Refused.Unplayable("Not a cost: takeTim")
 
         // When
-        val actual = when (val answered = AnswerDecisionService(loaded("damaged"), Option.Id("takeTim"))) {
+        val actual = when (val answered = AnswerDecisionService()(loaded("damaged"), Option.Id("takeTim"))) {
             is Answered.Refused -> answered.reason
             is Answered.Next -> answered.session
         }

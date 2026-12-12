@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.application.usecase
 
+import com.yonatankarp.reroll.application.fixtures.Autosaves
 import com.yonatankarp.reroll.application.fixtures.FixedSeeds
 import com.yonatankarp.reroll.application.fixtures.LIGHTHOUSE
 import com.yonatankarp.reroll.application.fixtures.PACE
@@ -9,6 +10,7 @@ import com.yonatankarp.reroll.application.fixtures.pace
 import com.yonatankarp.reroll.application.fixtures.session
 import com.yonatankarp.reroll.application.fixtures.theShelf
 import com.yonatankarp.reroll.application.port.input.content.Started
+import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.output.Opened
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.run.start.Seed
@@ -127,6 +129,34 @@ class StartRunTest {
 
         // When
         val actual = StartRunService(theShelf(), FixedSeeds("tea"))(PARLOUR, chosen).session.inputs
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run started is kept under its autosave where the game keeps one at the start`() {
+        // Given
+        val autosaves = Autosaves()
+        val expected = listOf(Seed("bot-0") to listOf(Input.Start(emptyMap())))
+
+        // When
+        StartRunService(theShelf(), FixedSeeds("bot-0"), autosaves)(LIGHTHOUSE, emptyMap())
+        val actual = autosaves.kept.map { it.seed to it.inputs }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an adventure that cannot be opened keeps nothing`() {
+        // Given
+        val autosaves = Autosaves()
+        val expected = emptyList<Session>()
+
+        // When
+        StartRunService(Shelf(LIGHTHOUSE to Opened.Refused(broken)), FixedSeeds("bot-0"), autosaves)(LIGHTHOUSE, emptyMap())
+        val actual = autosaves.kept
 
         // Then
         assertEquals(expected, actual)

@@ -111,7 +111,7 @@ flowchart TB
 
 | Container | Status | From |
 |---|---|---|
-| Desktop app | built in part, sliced in the UI plan (U0 to U12). Built: its UI adapter, `reroll-adapters/input/ui-compose` (U0): the book's look, the frame (the leather bar, the navigation between screens, the width class, a drawer, a confirmation) and the menu's shelf, drawn from `ListAdventures`; its cards, filter and the setup of a new run (U1), from `ListAdventures`, `SettingsFor` and `ReadPicture`; the game screen (U2, `ui.table`): a run played from Begin to its end, the scene's painting, lines and numbered choices, an early ending asked first, the closing and the party's drawer, and U2b's polish (the painting cut to fill or shown whole above the scene's title, quiet fades, a two-line drop cap, the window's title); the saves (U3, `ui.saves`): Continue and Load a game on the shelf, the saved games with their cards, loaded or deleted after asking, Save and Ctrl+S, each run autosaved after each answer under its own name (the five newest kept), an autosave that fails told, and Restart, from `ListSaves`, `DeleteSave`, `SaveRun`, `LoadRun`, `Autosave` and `RestartRun`; the journal (U4); D&D's sheets, with each row's answer, the journal's rolls and the player's figures in the bar (U8b, `ui.sheet`), drawn from recorded views; the game heard (U5, `ui.audio`): the place's sound, the music, the moments' sounds and the recorded readings, from `ReadSound`, through our own sound port, the Sound drawer, the player's preferences (`ui.preferences`) and the night scheme following the system; shared code, compiled for Android as a check. The window, `reroll-app/desktop` (U2), wires it over the shipped D&D adventures (U10b), each run from `RandomSeeds`, its saves kept by `FileSaveStore` in the system's folder for an app's data (`savesFolder`, U3), and asks before closing over a run not kept; it keeps the player's preferences beside the saves (`PreferencesKeeper` over `PreferencesFile`, U5), opens the window at their size within the screen's room (`ScreenRoom`), reads the content's sounds through `FileSoundSource` and plays the UI's sound on the desktop's speakers: `./gradlew :reroll-app:desktop:run`. U6: installers for each system (`./gradlew :reroll-app:desktop:packageDistributionForCurrentOS`, a DMG, an MSI, a DEB and an RPM, built on each OS by `.github/workflows/kotlin-release.yml`), and an installed copy offered a newer release over the shelf (`ui.update`), installed only when the player says so; U8c: making a character, drawn against the goblin ambush's recorded views (`ui.creation`) | [#239](https://github.com/yonatankarp/re-roll/issues/239), [UI plan][ui], [U0][u0] |
+| Desktop app | built in part, sliced in the UI plan (U0 to U12). Built: its UI adapter, `reroll-adapters/input/ui-compose` (U0): the book's look, the frame (the leather bar, the navigation between screens, the width class, a drawer, a confirmation) and the menu's shelf, drawn from `ListAdventures`; its cards, filter and the setup of a new run (U1), from `ListAdventures`, `SettingsFor` and `ReadPicture`; the game screen (U2, `ui.table`): a run played from Begin to its end, the scene's painting, lines and numbered choices, an early ending asked first, the closing and the party's drawer, and U2b's polish (the painting cut to fill or shown whole above the scene's title, quiet fades, a two-line drop cap, the window's title); the saves (U3, `ui.saves`): Continue and Load a game on the shelf, the saved games with their cards, loaded or deleted after asking, Save and Ctrl+S, each run autosaved after each answer under its own name (the five newest kept), an autosave that fails told, and Restart, from `ListSaves`, `DeleteSave`, `SaveRun`, `LoadRun`, `Autosave` (called by the answer and undo use cases) and `RestartRun`; the journal (U4); D&D's sheets, with each row's answer, the journal's rolls and the player's figures in the bar (U8b, `ui.sheet`), drawn from recorded views; the game heard (U5, `ui.audio`): the place's sound, the music, the moments' sounds and the recorded readings, from `ReadSound`, through our own sound port, the Sound drawer, the player's preferences (`ui.preferences`) and the night scheme following the system; shared code, compiled for Android as a check. The window, `reroll-app/desktop` (U2), wires it over the shipped D&D adventures (U10b), each run from `RandomSeeds`, its saves kept by `FileSaveStore` in the system's folder for an app's data (`savesFolder`, U3), and asks before closing over a run not kept; it keeps the player's preferences beside the saves (`PreferencesKeeper` over `PreferencesFile`, U5), opens the window at their size within the screen's room (`ScreenRoom`), reads the content's sounds through `FileSoundSource` and plays the UI's sound on the desktop's speakers: `./gradlew :reroll-app:desktop:run`. U6: installers for each system (`./gradlew :reroll-app:desktop:packageDistributionForCurrentOS`, a DMG, an MSI, a DEB and an RPM, built on each OS by `.github/workflows/kotlin-release.yml`), and an installed copy offered a newer release over the shelf (`ui.update`), installed only when the player says so; U8c: making a character, drawn against the goblin ambush's recorded views (`ui.creation`) | [#239](https://github.com/yonatankarp/re-roll/issues/239), [UI plan][ui], [U0][u0] |
 | Headless game and bot | built: the bot (slice 30, `reroll-adapters/input/bot`: `RandomBot`) and its command line (slice 31, `BotCommandLine`), wired for d6 by `reroll-app/headless` with its `NumberedSeeds`, whose `main` is `./gradlew :reroll-app:headless:bot`, and for D&D by its `dndBot`; a harness that never ships. Milestone A reached (slice 31) | [30][p30], [31][p31] |
 | Black-box runner | built (slice 31): a JVM test of `reroll-app/headless` that plays each d6 case through `reroll-adapters/input/blackbox`'s `BlackBox` and compares every screen; D30 runs the D&D cases (milestone B), and U10b compares each D&D case's log, small print, party and death up to the step it waits at; the whole corpus gates deleting the old game | [blackbox.md][bb], [31][p31] |
 | Black-box cases | recorded from the old game, `kotlin/testing/blackbox/cases/`; data only, no module | [blackbox.md][bb] |
@@ -290,7 +290,7 @@ the driving ports and the kernel types they name.
 | `reroll-adapters/input/bot` | built (slice 30): `bot`, `RandomBot`, which plays runs through the application's `StartRun`, `AnswerDecision` and `ReplayRun` and reports them (`Report`, `BotRun`, `Outcome`, `Tested`); `api` on `reroll-application/port`; of the application it reads the driving ports alone, and of the domain beside them the kernel's dice for its own. Its `NumberedSeeds` moved to `reroll-app/headless` in slice 30's validator round | [30][p30] |
 | `reroll-fixtures/system-d6-files` | built: `fixtures.d6.yaml` (slice 27), `D6Files`, d6's `SystemFiles` and `StoryFiles`; `fixtures.d6.save` (slice 28, which took slice 29 whole; on the save adapter's records since slice 32), `D6Records`, d6's `SystemRecords`; `fixtures.d6.view` (U7), `D6View`, d6's `SystemView`, which has no words, sheets or deaths and lists each decision's options plainly; `api` on `reroll-fixtures/system-d6`, `reroll-adapters/output/content-yaml`, `reroll-adapters/output/save` and `reroll-application/port`, and `reroll-adapters/output/save-json` in its tests only | [27][p27], [28][p28], [U7][u7] |
 | `reroll-fixtures/test-kit` | built: what several modules' tests share, kept once: `fixtures.adventure`, the hand-built d6 adventures (`hauntedHouse`, `goblinAmbush`, `echoingHall`) of `reroll-domain/run`'s and `reroll-application/usecase`'s tests; `fixtures.seed`, `SeedsAfter`; `fixtures.play`, `Answering`; `fixtures.dice`, `Rolls`. `api` on `reroll-fixtures/system-d6` and `reroll-application/port`; only tests depend on it | |
-| `reroll-adapters/input/blackbox` | built (slice 31): `blackbox`, `BlackBox`, which plays a black-box case's `Command`s through the application's `StartRun`, `AnswerDecision`, `SaveRun`, `LoadRun`, `ListSaves` and `DeleteSave`, autosaving each start and answer through `Autosave` (the session layer, section 52), and gives each as `Played`: the `Screen` with the `Refusal` met and a listing's `KeptSave`s, or `Stopped`; the contract as JSON (`commandOf`, `Screen.json()`, `KeptSave.json()`) and `PlayCommandLine`, the game with no window in words or as `--script` JSON lines (T18, section 58); `api` on `reroll-application/port` and kotlinx-serialization-json | [31][p31] |
+| `reroll-adapters/input/blackbox` | built (slice 31): `blackbox`, `BlackBox`, which plays a black-box case's `Command`s through the application's `StartRun`, `AnswerDecision`, `SaveRun`, `LoadRun`, `ListSaves` and `DeleteSave`, each start and answer kept under its autosave by the start and answer use cases it is handed (the session layer, section 52), and gives each as `Played`: the `Screen` with the `Refusal` met and a listing's `KeptSave`s, or `Stopped`; the contract as JSON (`commandOf`, `Screen.json()`, `KeptSave.json()`) and `PlayCommandLine`, the game with no window in words or as `--script` JSON lines (T18, section 58); `api` on `reroll-application/port` and kotlinx-serialization-json | [31][p31] |
 | `reroll-app/installed` | built (U10b): `installed`, the rule systems the game is installed with, shared by both composition roots. A rule system arrives as one value, an `InstalledSystem` (its definition, its files and story files, and `bound`), implemented once per system, so its parts cannot fall out of step. `installed` is the one generic line that binds a system's eight types, and the content entry `T` (a `YamlContentSource` whose tables are `BoundTable`s with a `JsonSaveFormat` and the system's `SystemView`), each run's system, records and view made by a function of the content it read (`Bound`: ready, or refused with issues), so a system put together from its content, as D&D's, is made anew for each run (D30); `InstalledDnd` is D&D's, which `dndAdventures` installs through it over the roots it is given (`CONTENT_ROOTS`, the shipped `plugins` (`DND_PLUGINS`) then `books`, or `contentRoots`, those written in their place), each run's rulebook assembled from the run's entries (`dnd-files`' `assembled`, refused through its `issues`) and given to `DndSystem`, `DndRecords` and `DndView`, whose `ContentWords` are the run's library's names and heroes (`LibraryWords`) (D30a); `DndView` itself tells a clue found as it reads and counts the ending's foes defeated and levels gained (U10a moved both in from U10b's `CompletedDndView`). It moved out of `reroll-app/headless` in U10b so the desktop could install D&D without depending on the harness, which wires d6, a test rule system, and so on the fixtures: the shipped game depends on this module, never on `reroll-fixtures/`. The architecture check refuses a composition root but the harness naming the harness or a test rule system | [U10b in detail][u10b] |
 | `reroll-app/headless` | built (slice 31): `headless`, the harness. `InstalledD6` is d6's `InstalledSystem`, which `d6Adventures` installs through `reroll-app/installed`'s `installed` with the same three for every run, `blackBox` and `botCommandLine` hand the use cases to the drivers, `main` runs the bot's command line over the d6 packs (`./gradlew :reroll-app:headless:bot`) and `DndBot`'s over the D&D adventures (`dndBot`), and `CheckPack`'s `checkPack` over `reroll-app/installed`'s `dndCheck` (`./gradlew :reroll-app:headless:checkPack`, T22), and `soak` (`./gradlew :reroll-app:headless:soak`, T34, outside `check`), the bot's runs of every adventure each saved, taken up again and replayed through `ReloadedAndReplayed`, of the content roots or those `RE_ROLL_ROOTS` names, read there and nowhere below. Its jvmTest is the black-box runner, over the d6 cases and the D&D ones. It wires d6, a test rule system, so it is a harness that never ships | [31][p31], [U10b in detail][u10b] |
 | `reroll-adapters/output/dnd-files` | built in part, the D&D track's: `DndRecords` built (D29c, package `dnd.save`), `DndFiles` built (D29b1a to D29b1d and D29b3, package `dnd.yaml`, read with the YAML adapter's reader kit `yaml.system`: classes, subclasses, backgrounds, equipment, features, feats, species, spells, monsters and pregens read into `DndEntry`s, each piece the rules do not play told through `Decoded.Read`, conditions and companions kept by id and told whole as not played; an adventure's effects, predicates, checks and encounters read into D&D's own, a piece the rules do not play told where leaving it off changes nothing the rules work out, and refused at its place where it would, as a part they cannot play at all is); the `Rulebook` put together from a run's entries (D29b2a, package `dnd.rulebook`: `assembled`, giving `Assembled.Built` or `Assembled.Refused` with typed findings, and their `issues` for the table callback D30 wires); D&D's file and save adapter, `DndFiles` (D&D's `SystemFiles` and `StoryFiles`, D29) and `DndRecords` (D&D's `SystemRecords`) beside it, as d6's `D6Files` and `D6Records` sit in `reroll-fixtures/system-d6-files`. It depends on `reroll-plugins/dnd`, `reroll-adapters/output/content-yaml` and `reroll-adapters/output/save`, never on `save-json`; no module under `reroll-plugins/` depends on an adapter, so `reroll-plugins/dnd` stays on the kernel alone ([32][p32]) | [D&D 5.2][dyaml], [32][p32] |
@@ -941,7 +941,7 @@ Two packages, neither reading the other. `fixtures.d6.yaml`: `D6Files`, the one 
 Four packages, none reading another. `fixtures.adventure`: the haunted house, the goblin ambush and the echoing hall,
 built through story's `Adventure.of`; it imports `fixtures.d6`, `kernel.check`, `kernel.content`, `kernel.encounter`,
 `kernel.system`, `story.adventure`, `story.party` and `story.scene`. `fixtures.seed`: `SeedsAfter`, numbered seeds,
-a `SeedSource`. `fixtures.play`: `Answering`, an `AnswerDecision` that answers by the session itself. `fixtures.dice`:
+a `SeedSource`. `fixtures.play`: `Answering`, an `AnswerDecision` that answers by the session itself, opting in to `PlaysTheRun` as a fake for tests may. `fixtures.dice`:
 `Rolls`, dice that always give one roll and record what they are asked.
 
 ### 3.5 `reroll-plugins/dnd`: packages (built on `claude/kotlin-dnd-rules`, D19c, D21a, D21c, D21d, D22, D23, D24a and D28a)
@@ -1137,7 +1137,12 @@ each implementation named for its interface with `Service` after it, and holds `
 `Session` it saves and the `Loaded.Finding`s a refused save gives. `port.output` reads both: `ContentSource` opens an
 adventure onto a `Table`, `SaveStore` keeps a `SavedText` under a `SaveName` with its `SaveCard`, tells it `Saved`, reads it back as a `SaveStore.Read`, lists what it keeps as `SaveStore.Listed` and throws one away, telling it `Deleted` (U3). Nothing in `port.input` reads
 `port.output`, so the `SavedText` that `Table.load` takes and `Session.saved` gives is in `port.input.play` with them;
-were it in `port.output`, `port.input.play` and `port.output` would read each other. `port.input.picture` (U2) holds
+were it in `port.output`, `port.input.play` and `port.output` would read each other. `Saved`, what came of keeping a run,
+is there too, since an answer and an answer taken back tell what came of keeping the run under its autosave
+(`Answered.Next.autosaved`, `Undone.Back.autosaved`), and `port.input.save`, which reads `port.input.play`, could not
+hold it without a cycle. A session's five actions (`answer`, `undone`, `suggested`, `replayed`, `saved`) are marked
+`@PlaysTheRun`, an opt-in at error level that only `application.usecase` takes: a driver reads a session and plays it on
+through the use cases, which the compiler holds it to. `port.input.picture` (U2) holds
 `ReadPicture`, `PicturePath` and `Picture`, which were in `port.input.content`: `Session` names the scene's painting,
 so `port.input.play` reads `PicturePath`, and `port.input.content`, which reads `port.input.play`, could not hold it
 without a cycle; it reads nothing of ours. `port.input.sound` (U5) holds `ReadSound`, `SoundPath`, `Sound` and
@@ -1146,10 +1151,10 @@ nothing of ours. `usecase` reads them all.
 
 ```mermaid
 flowchart BT
-    app_in_play["application.port.input.play<br/>package · built<br/>playing a run: Table, Session, Answered, Replayed, Loaded, SavedText, Undone; the use cases AnswerDecision, UndoAnswer, ReplayRun"]
+    app_in_play["application.port.input.play<br/>package · built<br/>playing a run: Table, Session, PlaysTheRun, Answered, Replayed, Loaded, SavedText, Saved, Undone; the use cases AnswerDecision, UndoAnswer, ReplayRun"]
     app_in_picture["application.port.input.picture<br/>package · built (U2)<br/>a content picture: PicturePath, Picture; the use case ReadPicture"]
     app_in_content["application.port.input.content<br/>package · built<br/>what there is to play: AdventureCard, Offered, Started; the use cases ListAdventures, SettingsFor, StartRun"]
-    app_in_save["application.port.input.save<br/>package · built<br/>keeping runs: SaveName, Saved, Restored, SaveCard, ListedSave, Deleted; the use cases SaveRun, LoadRun, Autosave, ListSaves, DeleteSave"]
+    app_in_save["application.port.input.save<br/>package · built<br/>keeping runs: SaveName, Restored, SaveCard, ListedSave, Deleted; the use cases SaveRun, LoadRun, Autosave, ListSaves, DeleteSave"]
     app_in_sound["application.port.input.sound<br/>package · built (U5)<br/>a content sound and a scene's: SoundPath, Sound, Ambience; the use case ReadSound"]
     app_in_shown["application.port.input.shown<br/>package · built (U7, U8a)<br/>what a session shows: Line, ChoiceGroup, Sheet, Card, Shop, Creation, Roll"]
     app_out["application.port.output<br/>package · built<br/>what the application needs: ContentSource, PictureSource, SoundSource, Opened, SeedSource, SaveStore, SaveFormat, SystemView, Presentation"]
@@ -1251,7 +1256,7 @@ input, the run's, the story's and what was told, each under its kind, the system
 
 `reroll-adapters/input/bot`'s package (built, slice 30), the first driving adapter's. `bot` plays runs of an adventure at
 random and reports them: `RandomBot` starts each run through `StartRun`, answers through `AnswerDecision` and plays
-an ended run again through `ReplayRun`, reading the session's `standsIn`, `visited` and `scenes` for its `Report`;
+an ended run again through `ReplayRun`, which tells whether it is the same run, reading the session's `standsIn`, `visited` and `scenes` for its `Report`;
 It is handed a `StartRun` for each prefix by its wiring, which gives the seeds, so it reads no driven port, and its
 module cannot read `application.usecase`. Of the domain it reads the vocabulary the ports
 are written in, and one thing more: the kernel's `SeededDice` and `RngState`, the bot's own dice, seeded from the
@@ -1266,7 +1271,7 @@ over `ListAdventures` and the bot, its report written with kotlinx-serialization
 
 `reroll-adapters/input/blackbox`'s package (built, slice 31), the second driving adapter's. `blackbox` speaks the black-box
 contract: `BlackBox` plays a case's `Command`s through `StartRun`, `AnswerDecision`, `SaveRun`, `LoadRun`, `ListSaves`
-and `DeleteSave`, autosaving each start and answer through `Autosave`, and gives each as `Played`, a `Screen` the
+and `DeleteSave`, each start and answer kept under its autosave by the use cases it is handed, and gives each as `Played`, a `Screen` the
 player can observe, the `Refusal` met and a listing's `KeptSave`s; `PlayCommandLine` plays a run with no window over
 `ListAdventures` and a `BlackBox`, in words or as the contract's JSON lines (T18). It reads the application's ports alone,
 and of the domain only the vocabulary they are written in:
@@ -1277,7 +1282,7 @@ and of the domain only the vocabulary they are written in:
 
 `reroll-adapters/input/ui-compose`'s packages (built in part, U0 to U5), the third driving adapter's, by what the player sees.
 `ui.look` is the book's theme and reads nothing of ours; `ui.frame` is the frame every screen is shown in, on the look;
-`ui.shelf` is the menu's shelf, its state held by `ShelfHolder` over `ListAdventures` and `ReadPicture`, and the setup of a new run, held by `SetupHolder` over `SettingsFor` and `ReadPicture`; `ui.table` is the game screen (U2), held by `PlayHolder` over `StartRun`, `AnswerDecision` and `ReadPicture`, drawing what the `Session` shows; `ui.sheet` draws D&D's sheets and the journal's rolls from the `shown` types alone (U8b), for `ui.table`; `ui.creation` is a step of making a character, which the game screen draws in place of the choices and whose presses its holder answers (U8c); `ui` holds `ReRoll`, the
+`ui.shelf` is the menu's shelf, its state held by `ShelfHolder` over `ListAdventures` and `ReadPicture`, and the setup of a new run, held by `SetupHolder` over `SettingsFor` and `ReadPicture`; `ui.table` is the game screen (U2), held by `PlayHolder` over `StartRun`, `AnswerDecision` and `ReadPicture`, the answer and undo use cases keeping the run under its autosave and the holder showing what came of it, drawing what the `Session` shows; `ui.sheet` draws D&D's sheets and the journal's rolls from the `shown` types alone (U8b), for `ui.table`; `ui.creation` is a step of making a character, which the game screen draws in place of the choices and whose presses its holder answers (U8c); `ui` holds `ReRoll`, the
 screens in the frame. It reads the application's driving ports alone, and of the domain only what they name: the plugin id they list
 adventures by, a system's settings, a decision's options and how a story ended; the generator refuses it any package beyond its own, the driving ports and what they name. The Compose resources' generated accessors sit in `ui.look.resources`, which no main file declares, so
 they give no edge:
@@ -1601,7 +1606,7 @@ flowchart LR
         seeds["NumberedSeeds<br/>reroll-app/headless · built<br/>bot-0, bot-1, …"]
     end
     subgraph inports["Driving ports · application.port.input (reroll-application/port) · built"]
-        ucplay["play<br/>AnswerDecision, UndoAnswer, ReplayRun<br/>Table and Session: all a driver sees of a run, no type parameters"]
+        ucplay["play<br/>AnswerDecision, UndoAnswer, ReplayRun<br/>Table and Session: all a driver sees of a run, no type parameters; its actions @PlaysTheRun, the use cases' alone"]
         uccontent["content<br/>ListAdventures, SettingsFor, ReadPicture, StartRun"]
         ucsave["save<br/>SaveRun, LoadRun, Autosave, ListSaves, DeleteSave"]
         ucupdate["update<br/>CheckForUpdate, InstallUpdate · U6"]
@@ -1698,18 +1703,18 @@ Driving side:
 
 | Port | Kind | Implemented by | Status | Plan |
 |---|---|---|---|---|
-| `AnswerDecision`, `ReplayRun` (`port.input.play`) | driving ports (use cases) | `AnswerDecisionService`, `ReplayRunService` | built | [22][p22] |
-| `UndoAnswer` (`port.input.play`) | driving port (use case) | `UndoAnswerService`, by `Session.undone()`: the last answer taken back where the start's settings forgive it (`SystemSetting.forgiving`) or both it and what waits now are `Decision.revisable` | built (the session layer) | engine-slices 52 |
+| `AnswerDecision`, `ReplayRun` (`port.input.play`) | driving ports (use cases) | `AnswerDecisionService`, the run it carries on to kept by the `Autosave` its root hands it, if any, and told in `Answered.Next.autosaved`; `ReplayRunService`, telling whether the run played again is the same (`Replayed.Again.same`) | built | [22][p22] |
+| `UndoAnswer` (`port.input.play`) | driving port (use case) | `UndoAnswerService`, by `Session.undone()`: the last answer taken back where the start's settings forgive it (`SystemSetting.forgiving`) or both it and what waits now are `Decision.revisable`, kept by the `Autosave` its root hands it, if any, as after an answer | built (the session layer) | engine-slices 52 |
 | `ListAdventures`, `StartRun` (`port.input.content`) | driving ports (use cases) | `ListAdventuresService`, `StartRunService`; since U1 `ListAdventures` gives an `AdventureCard` each, sorted by title | built | [22][p22], [U1][u1] |
 | `SettingsFor`, `ReadPicture` (`port.input.content`) | driving ports (use cases) | `SettingsForService` (an adventure opened, its `Table.settings` offered or its issues refused), `ReadPictureService` | built | [U1][u1] |
 | `SaveRun`, `LoadRun` (`port.input.save`) | driving ports (use cases) | `SaveRunService`, `LoadRunService` | built | [23][p23] |
-| `Autosave`, `ListSaves`, `DeleteSave` (`port.input.save`), `RestartRun` (`port.input.content`) | driving ports (use cases) | `AutosaveService`, `ListSavesService`, `DeleteSaveService`, `RestartRunService` | built (U3) | [U3][u3] |
+| `Autosave`, `ListSaves`, `DeleteSave` (`port.input.save`), `RestartRun` (`port.input.content`) | driving ports (use cases) | `AutosaveService`, called by `StartRunService`, `AnswerDecisionService` and `UndoAnswerService` where a root hands it them, one per root, and by no driver; `ListSavesService`, `DeleteSaveService`, `RestartRunService` | built (U3) | [U3][u3] |
 | `CheckForUpdate`, `InstallUpdate` (`port.input.update`) | driving ports (use cases) | `CheckForUpdateService` (the newest release offered only when it is after the version installed and has an installer for this machine's `Platform`), `InstallUpdateService` (the installer downloaded and, only once it is the one listed, handed to the system) | built (U6) | [U6 in detail][u6] |
 | `Table`, `Session` (`port.input.play`) | what a driver holds of an adventure and a run | `BoundTable`, `BoundSession` (`usecase`); `Session`'s `standsIn`, `visited` and `scenes` read by the bot (30) | built | [22][p22], [30][p30] |
 | the random bot | driving adapter, `reroll-adapters/input/bot` | `RandomBot`: `StartRun`, `AnswerDecision` and `ReplayRun`, and nothing else of the application; its own dice are the kernel's `SeededDice` | built | [30][p30] |
 | the bot's command line | driving adapter, `reroll-adapters/input/bot` | `BotCommandLine`: `ListAdventures`, and the bot's `StartRun`, `AnswerDecision` and `ReplayRun`; run by `reroll-app/headless`'s `main` | built | [31][p31] |
 | the Compose UI | driving adapter, `reroll-adapters/input/ui-compose` | `ReRoll`: the menu's shelf through `ListAdventures` (U0); its cards, covers and filter, and the setup of a new run through `SettingsFor` and `ReadPicture` (U1); the other use cases with their screens, from U2 | built in part | [U0][u0], [U1][u1] |
-| black-box contract (`blackbox/1`) | driving adapter beside the bot, `reroll-adapters/input/blackbox`, calling only the use cases above | `BlackBox`: `StartRun` for `start` and `restart`, `AnswerDecision` for `choose` and `act`, `SaveRun` and `LoadRun` for `save`, `load` and `noSuchSave`, `ListSaves` for `saves`, `DeleteSave` for `delete` (a save it does not list refused as `noSuchSave`), and `Autosave` after each start and answer (the session layer, engine-slices 52). Its runner, `reroll-app/headless`'s jvmTest, replays the d6 and D&D cases of `kotlin/testing/blackbox/cases` | built, d6 cases (milestone A); the D&D ones D30's, compared in part since U10b | [blackbox.md][bb], [31][p31] |
+| black-box contract (`blackbox/1`) | driving adapter beside the bot, `reroll-adapters/input/blackbox`, calling only the use cases above | `BlackBox`: `StartRun` for `start` and `restart`, `AnswerDecision` for `choose` and `act`, `SaveRun` and `LoadRun` for `save`, `load` and `noSuchSave`, `ListSaves` for `saves`, `DeleteSave` for `delete` (a save it does not list refused as `noSuchSave`), and each start and answer kept under its autosave by the `StartRun` and `AnswerDecision` its root hands it, over one `Autosave` (the session layer, engine-slices 52). Its runner, `reroll-app/headless`'s jvmTest, replays the d6 and D&D cases of `kotlin/testing/blackbox/cases` | built, d6 cases (milestone A); the D&D ones D30's, compared in part since U10b | [blackbox.md][bb], [31][p31] |
 
 Driven side:
 
@@ -2522,13 +2527,13 @@ classDiagram
         +invoke(session: Session, option: Option.Id)* Answered
     }
     class `AnswerDecisionService` {
-        <<object>>
         +invoke(session: Session, option: Option.Id) Answered
     }
     class `Answered` {
         <<sealed interface>>
     }
     class `Answered.Next` {
+        +autosaved: Saved?
         +session: Session
     }
     class `Answered.Refused` {
@@ -2663,6 +2668,7 @@ classDiagram
         <<sealed interface>>
     }
     class `Replayed.Again` {
+        +same: Boolean
         +session: Session
     }
     class `Replayed.Refused` {
@@ -2928,6 +2934,7 @@ classDiagram
     `Started` <|.. `Started.Playing`
     `Started` <|.. `Started.Refused`
     `Table` <|.. `BoundTable`
+    `Answered.Next` --> `Saved` : autosaved
     `Answered.Next` --> `Session` : session
     `BoundTable` --> `Presentation` : presentation
     `BoundTable` --> `SaveFormat` : saves
@@ -3237,7 +3244,7 @@ classDiagram
 `reroll-adapters/input/bot`, built (slice [30][p30], section 38 of the plan): `RandomBot`, a driver of the application's use
 cases, starts each run through `StartRun`, whose seeds the composition root's `NumberedSeeds` gives (`bot-0`, `bot-1`, …), answers every
 decision through `AnswerDecision` with an option its own dice draw, and plays each run that ended again through
-`ReplayRun`, comparing what the session it gives would save with what its own would. Each run is a `BotRun` with its `Outcome`; the `Report`
+`ReplayRun`, which tells whether the run it plays to would save as the run played does. Each run is a `BotRun` with its `Outcome`; the `Report`
 counts failures, endings by scene, defeats and the scenes no run entered, from the sessions' `standsIn`, `visited` and
 `scenes`. `Tested` is the report, or the issues an adventure that cannot be opened is refused for. `BotCommandLine`
 (slice [31][p31]) is the old command line's `[runs] [adventure] [--seed-prefix=<prefix>]`: a `RandomBot` for each
@@ -3325,6 +3332,7 @@ classDiagram
         <<sealed interface>>
     }
     class `Replayed.Again` {
+        +same: Boolean
         +session: Session
     }
     class `Replayed.Refused` {
@@ -3429,7 +3437,7 @@ the case's seed, a `Choose` by the `Pick` of a place or a text, an `Act` of seve
 `SaveRun` and `LoadRun`, a `Restart` as a start from another seed. Each is `Played`: the `Screen` the player can then
 observe with the `Refusal` met, if any, and for `ListSaves` the `KeptSave`s listed; or `Stopped` where the contract has
 no refusal for what went wrong. `Delete` goes through `DeleteSave` once the save is listed, and each start and answer
-is kept through `Autosave` (the session layer, engine-slices 52).
+is kept under its autosave by the start and answer use cases it is handed (the session layer, engine-slices 52).
 
 <!-- generated: black box -->
 ```mermaid

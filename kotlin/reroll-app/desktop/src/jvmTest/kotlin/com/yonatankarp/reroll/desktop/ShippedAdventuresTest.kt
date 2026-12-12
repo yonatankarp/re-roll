@@ -102,7 +102,7 @@ class ShippedAdventuresTest {
             is Started.Refused -> error("The adventure is refused: ${started.issues}")
         }
         return answers.runningFold(start) { session, answer ->
-            when (val answered = AnswerDecisionService(session, Option.Id(answer))) {
+            when (val answered = AnswerDecisionService()(session, Option.Id(answer))) {
                 is Answered.Next -> answered.session
                 is Answered.Refused -> error("The answer $answer is refused: ${answered.reason.said}")
             }

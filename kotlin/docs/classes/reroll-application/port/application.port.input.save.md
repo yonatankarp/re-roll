@@ -93,19 +93,6 @@ classDiagram
         <<interface>>
         +invoke(session: Session, name: String)* Saved
     }
-    class `Saved` {
-        <<sealed interface>>
-    }
-    class `Saved.Kept` {
-        <<data object>>
-    }
-    class `Saved.NameTooLong` {
-        <<data object>>
-    }
-    class `Saved.NotKept` {
-        <<data>>
-        +said: String
-    }
     `Deleted` <|.. `Deleted.Gone`
     `Deleted` <|.. `Deleted.NotDeleted`
     `ListedSave` <|.. `ListedSave.Damaged`
@@ -115,9 +102,6 @@ classDiagram
     `Restored` <|.. `Restored.Playing`
     `Restored` <|.. `Restored.Refused`
     `Restored` <|.. `Restored.Unplayable`
-    `Saved` <|.. `Saved.Kept`
-    `Saved` <|.. `Saved.NameTooLong`
-    `Saved` <|.. `Saved.NotKept`
     `ListedSave.Damaged` --> `SaveName` : name
     `ListedSave.Kept` --> `SaveCard` : card
     `ListedSave.Kept` --> `SaveName` : name

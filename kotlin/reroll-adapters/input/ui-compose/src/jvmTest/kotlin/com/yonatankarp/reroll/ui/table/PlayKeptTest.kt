@@ -25,11 +25,11 @@ import com.yonatankarp.reroll.ui.fixtures.cardOf
 import com.yonatankarp.reroll.ui.fixtures.playHolder
 import com.yonatankarp.reroll.ui.fixtures.theRuns
 import com.yonatankarp.reroll.ui.frame.Notice
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 // A run of the old road kept in its saves: kept after each answer, saved by the player, taken up again from a save,
 // and started again.
@@ -43,7 +43,7 @@ class PlayKeptTest {
             .also { table.advanceUntilIdle() }
 
     private fun aRunLoadedAs(restored: Restored) = playHolder(
-        cardOf(THE_OLD_ROAD), Opening.Load(beforeTheHill), theRuns().let { RunCases(it.startRun, TornSaves(restored), it.answerDecision, it.autosave, it.saveRun, it.restartRun, it.readPicture, it.readSound, it.undoAnswer) },
+        cardOf(THE_OLD_ROAD), Opening.Load(beforeTheHill), theRuns().let { RunCases(it.startRun, TornSaves(restored), it.answerDecision, it.saveRun, it.restartRun, it.readPicture, it.readSound, it.undoAnswer) },
         table, worker,
     ).also { table.advanceUntilIdle() }
 

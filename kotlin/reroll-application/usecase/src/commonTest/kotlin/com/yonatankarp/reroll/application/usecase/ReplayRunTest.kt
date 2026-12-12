@@ -14,6 +14,7 @@ import com.yonatankarp.reroll.application.fixtures.pace
 import com.yonatankarp.reroll.application.fixtures.scene
 import com.yonatankarp.reroll.application.fixtures.session
 import com.yonatankarp.reroll.application.fixtures.theLighthouse
+import com.yonatankarp.reroll.application.port.input.play.Replayed
 import com.yonatankarp.reroll.fixtures.d6.D6System
 import com.yonatankarp.reroll.run.log.LogEntry
 import com.yonatankarp.reroll.run.start.Seed
@@ -158,6 +159,52 @@ class ReplayRunTest {
 
         // When
         val actual = ReplayRunService(forgetful).session
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run replayed after its answers is the same run`() {
+        // Given
+        val expected = true
+
+        // When
+        val actual = (ReplayRunService(aRunOf(LIGHTHOUSE, "bot-0").answering("0", "0", "0")) as? Replayed.Again)?.same
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // What a session tells is not the run's, so a session taken up from a save, which has told nothing yet, replays
+    // to the same run.
+    @Test
+    fun `a session that was not told what its run told is the same run played again`() {
+        // Given
+        val untold = BoundSession(
+            table, Seed("bot-0"), listOf(LogEntry(start, opened.events)), opened.state, opened.pending, emptyList(),
+        )
+        val expected = true
+
+        // When
+        val actual = (ReplayRunService(untold) as? Replayed.Again)?.same
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // Its save keeps what its log says happened, and its seed plays to more, so played again it is another run.
+    @Test
+    fun `a session whose log lost what its start brought about is not the same run played again`() {
+        // Given
+        val unlogged = BoundSession(
+            table, Seed("bot-0"), listOf(LogEntry(start, emptyList())), opened.state, opened.pending,
+            listOf(scene(FOG), scene(SHORE)),
+        )
+        val expected = false
+
+        // When
+        val actual = (ReplayRunService(unlogged) as? Replayed.Again)?.same
 
         // Then
         assertEquals(expected, actual)

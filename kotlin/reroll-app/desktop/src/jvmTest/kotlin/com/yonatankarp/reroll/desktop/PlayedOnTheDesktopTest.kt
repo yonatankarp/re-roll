@@ -60,6 +60,24 @@ class PlayedOnTheDesktopTest {
         assertEquals(expected, actual)
     }
 
+    // A run begun is not kept until it is answered; the answer use case the desktop wires keeps it under its autosave.
+    @Test
+    fun `a run answered on the desktop is kept under its autosave among the saves`() = runDesktopComposeUiTest(WIDTH, HEIGHT, testTimeout = PLAYED) {
+        // Given
+        val saves = Files.createTempDirectory("saves")
+        setContent { Desktop(bundled, OneSeed("bot-0"), saves, worker = DRAWING, speakers = { null }) }
+        begun("The House on Mere Lane", "mere-lane")
+        val expected = listOf("bot-0-autosave.json")
+
+        // When
+        onAllNodesWithText("Human Wizard", substring = true, useUnmergedTree = true).onFirst().performClick()
+        waitUntil(timeoutMillis = OPENING) { shows("Try the cellar door") }
+        val actual = Files.walk(saves).use { files -> files.map { it.fileName.toString() }.filter { it.endsWith("-autosave.json") }.toList() }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     /**
      * Opens [adventure] from the shelf, begins it and goes in by the ready heroes; whether a ready barbarian is then
      * among them. A picture is kept as [name] once it is.

@@ -29,9 +29,9 @@ import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.kernel.system.SystemState
 import com.yonatankarp.reroll.run.log.LogEntry
+import com.yonatankarp.reroll.run.log.Replayed as PlayedAgain
 import com.yonatankarp.reroll.run.log.Telling
 import com.yonatankarp.reroll.run.log.clues
-import com.yonatankarp.reroll.run.log.Replayed as PlayedAgain
 import com.yonatankarp.reroll.run.log.fold
 import com.yonatankarp.reroll.run.log.replay
 import com.yonatankarp.reroll.run.log.save
@@ -239,14 +239,16 @@ internal data class BoundSession<
         is Pending.OfStory, null -> null
     }
 
-    // A session's inputs begin with its one start, so a replay of them holds at least that.
+    // A session's inputs begin with its one start, so a replay of them holds at least that. It is the same run when its
+    // log is, which is all its save holds of it beside its seed: what the last input told is the session's, not the run's.
     override fun replayed(): Replayed = when (val replay = game.replay(seed, inputs)) {
-        is PlayedAgain.Played -> Replayed.Again(
-            BoundSession(
+        is PlayedAgain.Played -> {
+            val again = BoundSession(
                 table, seed, replay.log, replay.state, game.pending(replay.state),
                 table.lines(game.told(game.fold(replay.log.dropLast(1)), replay.log.last().events)),
-            ),
-        )
+            )
+            Replayed.Again(again, replay.log == log)
+        }
         is PlayedAgain.Refused -> Replayed.Refused(replay.reason)
     }
 

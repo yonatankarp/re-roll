@@ -108,7 +108,7 @@ internal fun aRunOf(
 
 /** This session carried on by answering with each of [options] in turn. */
 internal fun Session.answering(vararg options: String): Session = options.fold(this) { session, option ->
-    when (val answered = AnswerDecisionService(session, Option.Id(option))) {
+    when (val answered = AnswerDecisionService()(session, Option.Id(option))) {
         is Answered.Next -> answered.session
         is Answered.Refused -> error("The answer $option was refused: ${answered.reason.said}")
     }

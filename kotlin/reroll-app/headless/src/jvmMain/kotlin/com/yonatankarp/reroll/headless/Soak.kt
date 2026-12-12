@@ -101,7 +101,7 @@ private fun played(
 ): Int {
     val store = FileSaveStore(saves)
     val replay = ReloadedAndReplayed(SaveRunService(store), LoadRunService(content, store), ReplayRunService)
-    val bot = RandomBot(StartRunService(content, NumberedSeeds("bot")), AnswerDecisionService, replay, LIMIT, tactics = tactics, rest = tactics != null)
+    val bot = RandomBot(StartRunService(content, NumberedSeeds("bot")), AnswerDecisionService(), replay, LIMIT, tactics = tactics, rest = tactics != null)
     val report = when (val tested = bot.test(adventure, runs)) {
         is Tested.Reported -> tested.report
         // A book's adventure may need what the game does not play yet, as a world plugin; that is told, not failed.

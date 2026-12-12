@@ -1,12 +1,11 @@
 package com.yonatankarp.reroll.json.store
 
+import com.yonatankarp.reroll.application.port.input.play.Saved
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.save.SaveName
-import com.yonatankarp.reroll.application.port.input.save.Saved
 import com.yonatankarp.reroll.application.port.output.SaveStore
 import com.yonatankarp.reroll.json.fixtures.A_PLAYERS_CARD
 import com.yonatankarp.reroll.json.fixtures.THE_RING
-import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.attribute.PosixFilePermissions
@@ -15,6 +14,7 @@ import kotlin.io.path.createSymbolicLinkPointingTo
 import kotlin.io.path.writeText
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import org.junit.jupiter.api.Assumptions.assumeTrue
 
 // What saves kept as files cannot keep: a name whose file name passes 255 bytes, `.json` and all, where a lower case
 // letter takes one byte, a capital three and an accented letter six; a save that a link leads out of them; and a save

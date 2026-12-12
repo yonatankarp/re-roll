@@ -19,7 +19,7 @@ class UndoAnswerTest {
         val expected = days.map { Undone.Refused(Undone.Reason.NothingToUndo) }
 
         // When
-        val actual = days.map { UndoAnswerService(it) }
+        val actual = days.map { UndoAnswerService()(it) }
 
         // Then
         assertEquals(expected, actual)
@@ -44,7 +44,7 @@ class UndoAnswerTest {
         val expected = Undone.Refused(Undone.Reason.NotAllowed)
 
         // When
-        val actual = UndoAnswerService(sworn)
+        val actual = UndoAnswerService()(sworn)
 
         // Then
         assertEquals(expected, actual)
@@ -56,7 +56,7 @@ class UndoAnswerTest {
         val expected = Undone.Back(sworn)
 
         // When
-        val actual = UndoAnswerService(sworn.swearing("lion"))
+        val actual = UndoAnswerService()(sworn.swearing("lion"))
 
         // Then
         assertEquals(expected, actual)
@@ -68,7 +68,7 @@ class UndoAnswerTest {
         val expected = Undone.Refused(Undone.Reason.NotAllowed)
 
         // When
-        val actual = UndoAnswerService(sworn.swearing("lion", "wit"))
+        val actual = UndoAnswerService()(sworn.swearing("lion", "wit"))
 
         // Then
         assertEquals(expected, actual)
@@ -113,7 +113,7 @@ class UndoAnswerTest {
         val expected = sworn.swearing("lion")
 
         // When
-        val back = when (val undone = UndoAnswerService(expected)) {
+        val back = when (val undone = UndoAnswerService()(expected)) {
             is Undone.Back -> undone.session
             is Undone.Refused -> error("Refused: ${undone.reason}")
         }

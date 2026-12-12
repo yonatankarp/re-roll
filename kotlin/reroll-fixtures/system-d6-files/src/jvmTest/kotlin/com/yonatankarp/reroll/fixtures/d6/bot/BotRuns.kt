@@ -80,7 +80,7 @@ private fun sourceOf(adventure: String): Pair<ContentSource, PluginId> = when (a
 /** The rows the bot plays for [played], written as the recorded rows are. */
 internal fun botRows(played: Played): List<String> {
     val (source, adventure) = sourceOf(played.adventure)
-    val bot = RandomBot(StartRunService(source, SeedsAfter(played.prefix)), AnswerDecisionService, ReplayRunService, played.limit)
+    val bot = RandomBot(StartRunService(source, SeedsAfter(played.prefix)), AnswerDecisionService(), ReplayRunService, played.limit)
     val report = when (val tested = bot.test(adventure, played.runs)) {
         is Tested.Reported -> tested.report
         is Tested.Refused -> error("Refused: ${tested.issues}")

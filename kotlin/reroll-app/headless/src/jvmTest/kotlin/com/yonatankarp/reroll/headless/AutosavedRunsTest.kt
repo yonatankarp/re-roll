@@ -1,7 +1,11 @@
+// A test plays the sessions it makes on by hand, which only the use cases may in main code.
+@file:OptIn(PlaysTheRun::class)
+
 package com.yonatankarp.reroll.headless
 
 import com.yonatankarp.reroll.application.port.input.content.Started
 import com.yonatankarp.reroll.application.port.input.play.Answered
+import com.yonatankarp.reroll.application.port.input.play.PlaysTheRun
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.save.Restored
 import com.yonatankarp.reroll.application.port.input.save.SaveName
@@ -37,7 +41,7 @@ class AutosavedRunsTest {
 
     /** The run on after [times] answers, each the first choice offered, each autosaved. */
     private fun Session.answered(times: Int = 1): Session = (1..times).fold(this) { session, _ ->
-        when (val answered = AnswerDecisionService(session, session.choices.first().choices.first().option)) {
+        when (val answered = AnswerDecisionService()(session, session.choices.first().choices.first().option)) {
             is Answered.Next -> answered.session.also(autosave::invoke)
             is Answered.Refused -> error("Refused: ${answered.reason.said}")
         }

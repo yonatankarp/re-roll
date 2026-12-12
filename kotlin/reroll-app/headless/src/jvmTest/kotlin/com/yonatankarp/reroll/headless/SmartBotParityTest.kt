@@ -23,7 +23,7 @@ import kotlin.test.assertEquals
 class SmartBotParityTest {
     private fun smartRunsOnNormal(runs: Int): Report {
         val bot = RandomBot(
-            StartRunService(dndAdventures(repository, listOf(DND_PLUGINS)), NumberedSeeds("bot")), AnswerDecisionService,
+            StartRunService(dndAdventures(repository, listOf(DND_PLUGINS)), NumberedSeeds("bot")), AnswerDecisionService(),
             ReplayRunService, limit = 5000, mapOf(SystemSetting.Id("difficulty") to Option.Id("normal")), SuggestAnswerService,
         )
         return when (val tested = bot.test(PluginId.of("goblin-ambush"), runs)) {

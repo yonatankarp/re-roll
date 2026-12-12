@@ -1,5 +1,9 @@
+// A test plays the sessions it makes on by hand, which only the use cases may in main code.
+@file:OptIn(PlaysTheRun::class)
+
 package com.yonatankarp.reroll.headless
 
+import com.yonatankarp.reroll.application.port.input.play.PlaysTheRun
 import com.yonatankarp.reroll.application.port.input.play.ReplayRun
 import com.yonatankarp.reroll.application.port.input.play.Replayed
 import com.yonatankarp.reroll.application.port.input.play.SavedText
@@ -15,7 +19,7 @@ private val FACE = Regex("(?<=\"below\":\\d{1,9},\"value\":)\\d")
  */
 internal object RollsOneFaceOtherwise : ReplayRun {
     override fun invoke(session: Session): Replayed = when (val replayed = ReplayRunService(session)) {
-        is Replayed.Again -> Replayed.Again(OneFaceOn(replayed.session))
+        is Replayed.Again -> OneFaceOn(replayed.session).let { again -> Replayed.Again(again, again.saved() == session.saved()) }
         is Replayed.Refused -> replayed
     }
 

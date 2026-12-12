@@ -3,12 +3,14 @@ package com.yonatankarp.reroll.tools.architecture
 import java.io.File
 
 /**
- * Each architecture rule [modules] under [root] break, in their main code ([PackageGraph]) and in their main code as
- * Gradle's model holds it, which the `moduleEdges` task writes: the project dependencies to [edges] ([ModuleGraph]) and
- * the source directories to [sources] ([MainSources]); none when they keep every rule.
+ * Each architecture rule [modules] under [root] break, in their main code ([PackageGraph]), in their build files
+ * ([buildFileOptIns]) and in their main code as Gradle's model holds it, which the `moduleEdges` task writes: the
+ * project dependencies to [edges] ([ModuleGraph]) and the source directories to [sources] ([MainSources]); none when
+ * they keep every rule.
  */
 fun violations(root: File, modules: List<String>, edges: File, sources: File): List<String> =
     packageGraph(root, modules).violations +
+        buildFileOptIns(modules.associateWith { root.resolve(it).resolve("build.gradle.kts").takeIf(File::isFile)?.readText().orEmpty() }) +
         gradleModelViolations(modules, moduleLists(edges.readText()), moduleLists(sources.readText()))
 
 /**

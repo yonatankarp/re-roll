@@ -1,6 +1,10 @@
+// A test plays the sessions it makes on by hand, which only the use cases may in main code.
+@file:OptIn(PlaysTheRun::class)
+
 package com.yonatankarp.reroll.json.fixtures
 
 import com.yonatankarp.reroll.application.port.input.play.Answered
+import com.yonatankarp.reroll.application.port.input.play.PlaysTheRun
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.output.Presentation
 import com.yonatankarp.reroll.application.usecase.BoundTable
@@ -8,8 +12,8 @@ import com.yonatankarp.reroll.json.save.JsonSaveFormat
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.plugin.PluginId
-import com.yonatankarp.reroll.run.state.Game
 import com.yonatankarp.reroll.run.start.Seed
+import com.yonatankarp.reroll.run.state.Game
 import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.story.adventure.AdventureResult
 import com.yonatankarp.reroll.story.party.Party

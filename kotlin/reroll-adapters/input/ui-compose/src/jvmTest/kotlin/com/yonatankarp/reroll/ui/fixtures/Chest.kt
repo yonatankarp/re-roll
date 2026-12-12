@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.ui.fixtures
 
+import com.yonatankarp.reroll.application.port.input.play.Saved
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.save.Autosave
 import com.yonatankarp.reroll.application.port.input.save.DeleteSave
@@ -11,7 +12,6 @@ import com.yonatankarp.reroll.application.port.input.save.Restored
 import com.yonatankarp.reroll.application.port.input.save.SaveCard
 import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.application.port.input.save.SaveRun
-import com.yonatankarp.reroll.application.port.input.save.Saved
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
