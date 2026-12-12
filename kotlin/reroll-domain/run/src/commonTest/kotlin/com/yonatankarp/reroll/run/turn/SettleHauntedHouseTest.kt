@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.run.turn
 
+import com.yonatankarp.reroll.fixtures.adventure.hauntedHouse
 import com.yonatankarp.reroll.fixtures.d6.D6System
 import com.yonatankarp.reroll.kernel.dice.RngState
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
@@ -19,7 +20,6 @@ import com.yonatankarp.reroll.run.fixtures.enterScene
 import com.yonatankarp.reroll.run.fixtures.entered
 import com.yonatankarp.reroll.run.fixtures.flagSet
 import com.yonatankarp.reroll.run.fixtures.goto
-import com.yonatankarp.reroll.run.fixtures.hauntedHouse
 import com.yonatankarp.reroll.run.fixtures.popped
 import com.yonatankarp.reroll.run.fixtures.pushed
 import com.yonatankarp.reroll.run.fixtures.resolveChoice

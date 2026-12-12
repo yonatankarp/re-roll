@@ -1,6 +1,5 @@
 package com.yonatankarp.reroll.blackbox
 
-import com.yonatankarp.reroll.blackbox.fixtures.Answering
 import com.yonatankarp.reroll.blackbox.fixtures.Autosaving
 import com.yonatankarp.reroll.blackbox.fixtures.Deleting
 import com.yonatankarp.reroll.blackbox.fixtures.Listing
@@ -14,6 +13,7 @@ import com.yonatankarp.reroll.blackbox.fixtures.aStart
 import com.yonatankarp.reroll.blackbox.fixtures.place
 import com.yonatankarp.reroll.blackbox.fixtures.playedAfterAStart
 import com.yonatankarp.reroll.blackbox.fixtures.theGate
+import com.yonatankarp.reroll.fixtures.play.Answering
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.system.SystemSetting

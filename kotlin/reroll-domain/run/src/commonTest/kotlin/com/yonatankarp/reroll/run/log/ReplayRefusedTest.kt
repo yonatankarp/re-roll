@@ -1,9 +1,9 @@
 package com.yonatankarp.reroll.run.log
 
+import com.yonatankarp.reroll.fixtures.adventure.hauntedHouse
 import com.yonatankarp.reroll.fixtures.d6.D6System
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.run.fixtures.NOTHING_CHOSEN
-import com.yonatankarp.reroll.run.fixtures.hauntedHouse
 import com.yonatankarp.reroll.run.fixtures.logOf
 import com.yonatankarp.reroll.run.start.Seed
 import com.yonatankarp.reroll.run.state.Game

@@ -13,7 +13,11 @@ kotlin {
             // The commands and screens as JSON lines, the black-box contract's wire format, which `play --script` speaks.
             api(libs.kotlinx.serialization.json)
         }
-        commonTest.dependencies { implementation(kotlin("test")) }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+            // The fakes several modules' tests share.
+            implementation(project(":reroll-fixtures:test-kit"))
+        }
     }
 }
 

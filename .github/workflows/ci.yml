@@ -225,7 +225,7 @@ jobs:
             tests/ui/*-snapshots/
           retention-days: 7
 
-  # Nightly: the soak suite and the balance check, outside the unit run.
+  # Nightly: the soak suite and the balance check, outside the unit run, and the Kotlin soak.
   nightly:
     if: github.event.schedule == '0 3 * * *' || inputs.nightly
     runs-on: ubuntu-latest
@@ -239,6 +239,16 @@ jobs:
       - run: npm ci
       - run: npm run test:soak
       - run: npm run bot:check
+      # The Kotlin soak: many seeds of the shipped D&D adventures, each run ended saved, taken up again and replayed.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: ./gradlew :reroll-app:headless:soak
+        working-directory: kotlin
+        env:
+          RE_ROLL_ROOTS: plugins
 
   # Weekly: a debug build of the installers, so bundling is exercised somewhere.
   bundle:

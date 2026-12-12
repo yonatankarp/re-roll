@@ -1,9 +1,9 @@
 package com.yonatankarp.reroll.run.state
 
+import com.yonatankarp.reroll.fixtures.adventure.goblinAmbush
 import com.yonatankarp.reroll.fixtures.d6.D6System
 import com.yonatankarp.reroll.run.fixtures.WatchedSystem
 import com.yonatankarp.reroll.run.fixtures.crossing
-import com.yonatankarp.reroll.run.fixtures.goblinAmbush
 import com.yonatankarp.reroll.run.fixtures.sceneId
 import kotlin.test.Test
 import kotlin.test.assertEquals

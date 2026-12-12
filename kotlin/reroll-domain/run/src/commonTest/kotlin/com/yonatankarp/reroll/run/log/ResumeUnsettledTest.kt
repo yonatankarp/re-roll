@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.run.log
 
+import com.yonatankarp.reroll.fixtures.adventure.goblinAmbush
+import com.yonatankarp.reroll.fixtures.adventure.hauntedHouse
 import com.yonatankarp.reroll.fixtures.d6.D6System
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.run.fixtures.Skirmish
@@ -7,8 +9,6 @@ import com.yonatankarp.reroll.run.fixtures.WatchedSystem
 import com.yonatankarp.reroll.run.fixtures.aSaveOf
 import com.yonatankarp.reroll.run.fixtures.anArenaFight
 import com.yonatankarp.reroll.run.fixtures.anArenaFightWithACompanion
-import com.yonatankarp.reroll.run.fixtures.goblinAmbush
-import com.yonatankarp.reroll.run.fixtures.hauntedHouse
 import com.yonatankarp.reroll.run.fixtures.logOf
 import com.yonatankarp.reroll.run.start.Seed
 import com.yonatankarp.reroll.run.state.Game

@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.run.log
 
+import com.yonatankarp.reroll.fixtures.adventure.goblinAmbush
+import com.yonatankarp.reroll.fixtures.adventure.hauntedHouse
 import com.yonatankarp.reroll.fixtures.d6.ChooseCost
 import com.yonatankarp.reroll.fixtures.d6.D6Frame
 import com.yonatankarp.reroll.fixtures.d6.D6State
@@ -7,8 +9,6 @@ import com.yonatankarp.reroll.fixtures.d6.D6System
 import com.yonatankarp.reroll.fixtures.d6.GainLuck
 import com.yonatankarp.reroll.fixtures.d6.LuckChanged
 import com.yonatankarp.reroll.run.fixtures.aSaveOf
-import com.yonatankarp.reroll.run.fixtures.goblinAmbush
-import com.yonatankarp.reroll.run.fixtures.hauntedHouse
 import com.yonatankarp.reroll.run.fixtures.logOf
 import com.yonatankarp.reroll.run.fixtures.taken
 import com.yonatankarp.reroll.run.start.Seed
