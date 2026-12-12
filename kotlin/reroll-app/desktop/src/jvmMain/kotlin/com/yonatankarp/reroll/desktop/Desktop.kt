@@ -35,7 +35,8 @@ import kotlin.coroutines.CoroutineContext
  * and whether closing the window now would lose where a run stands to [onUnkept]; each screen works on [worker], off
  * the thread that draws. The player's [preferences] are the frame's to start from, each change sent up
  * ([onPreferences]), and the game is heard on the speakers [speakers] opens. An installed game is offered a newer
- * release through [updates], and [onHandedOver] is told once its installer runs.
+ * release through [updates], and [onHandedOver] is told once its installer runs. Nothing moves while the system asks
+ * for less motion ([still]).
  */
 @Composable
 fun Desktop(
@@ -50,6 +51,7 @@ fun Desktop(
     speakers: (fill: (frames: Int) -> FloatArray) -> Speaker? = ::openSpeaker,
     updates: UpdateCases? = null,
     onHandedOver: () -> Unit = {},
+    still: Boolean = false,
 ) {
     val content = remember(storage) { shippedAdventures(storage) }
     val store = remember(saves) { FileSaveStore(saves) }
@@ -78,6 +80,7 @@ fun Desktop(
         worker = worker,
         preferences = preferences,
         onPreferences = onPreferences,
+        still = still,
         speakers = speakers,
         updates = updates,
         onHandedOver = onHandedOver,

@@ -14,14 +14,16 @@ import androidx.compose.ui.unit.dp
 /**
  * The Player's Handbook over Material 3: Material's components, with the [Palette], the book's type and our shapes in
  * place of its own, the book drawn by candlelight ([dark]) when asked, and by day otherwise. Material's ripple is off; a button shows it is pressed by darkening ([BookButton]). Material's 48dp
- * minimum touch area stays on.
+ * minimum touch area stays on. Where the system asks for less motion ([still]), nothing moves: the book's own animations
+ * read it through [LocalStill], and Material's components move by [StillMotion].
  */
 @Composable
-fun BookTheme(dark: Boolean = false, content: @Composable () -> Unit) {
+fun BookTheme(dark: Boolean = false, still: Boolean = false, content: @Composable () -> Unit) {
     val scheme = if (dark) Scheme.Dark else Scheme.Light
     val colours = if (dark) darkColorScheme().over(scheme) else lightColorScheme().over(scheme)
-    MaterialTheme(colorScheme = colours, typography = bookType(Faces.read(), scheme), shapes = shapes) {
-        CompositionLocalProvider(LocalScheme provides scheme, LocalRippleConfiguration provides null, content = content)
+    val motion = if (still) StillMotion else MaterialTheme.motionScheme
+    MaterialTheme(colorScheme = colours, motionScheme = motion, typography = bookType(Faces.read(), scheme), shapes = shapes) {
+        CompositionLocalProvider(LocalScheme provides scheme, LocalStill provides still, LocalRippleConfiguration provides null, content = content)
     }
 }
 

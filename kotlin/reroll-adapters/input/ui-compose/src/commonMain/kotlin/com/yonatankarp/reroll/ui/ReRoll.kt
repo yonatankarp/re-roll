@@ -47,7 +47,7 @@ import kotlin.time.Clock
  * Each screen works on [worker], off the thread that draws. The player's [preferences] are kept as they change, each
  * change sent up ([onPreferences]): the text size the frame scales the text by, and what is heard, on the speakers
  * [speakers] opens, of the runs played. The book is drawn in its [dark] scheme while the system is in its own, and by
- * day otherwise.
+ * day otherwise, and with nothing moving where the system asks for less motion ([still]).
  */
 @Composable
 fun ReRoll(
@@ -67,6 +67,7 @@ fun ReRoll(
     updates: UpdateCases? = null,
     onHandedOver: () -> Unit = {},
     dark: Boolean = isSystemInDarkTheme(),
+    still: Boolean = false,
 ) {
     var kept by remember { mutableStateOf(preferences) }
     val change = { next: Preferences ->
@@ -79,7 +80,7 @@ fun ReRoll(
     var fromARun by remember { mutableStateOf(false) }
     var playing by remember { mutableStateOf<Session?>(null) }
     val accompanist = accompanied(speakers, runs.readSound, kept.sound, worker)
-    BookTheme(dark) {
+    BookTheme(dark, still) {
         Frame(
             Route.Shelf,
             kept.textSize, onTextSize = { change(kept.copy(textSize = it)) },
