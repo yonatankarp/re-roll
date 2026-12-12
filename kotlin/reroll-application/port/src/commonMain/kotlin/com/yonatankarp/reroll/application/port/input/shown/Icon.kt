@@ -16,4 +16,22 @@ enum class Icon {
 
     /** A roll that fell short. */
     Failure,
+
+    /** A short rest, of an hour or so. */
+    ShortRest,
+
+    /** A long rest, through a night. */
+    LongRest,
+
+    /** A weapon carried. */
+    Weapon,
+
+    /** Armour or a shield carried. */
+    Armor,
+
+    /** A potion carried. */
+    Potion,
+
+    /** Any other thing carried. */
+    Gear,
 }

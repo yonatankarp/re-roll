@@ -27,16 +27,15 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import com.yonatankarp.reroll.application.port.input.shown.Lead
-import com.yonatankarp.reroll.application.port.input.shown.Icon
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.ui.frame.Drawer
 import com.yonatankarp.reroll.ui.frame.WidthClass
-import com.yonatankarp.reroll.ui.look.Glyph
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Ribbons
 import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.sheet.RollList
 import com.yonatankarp.reroll.ui.sheet.RoundHead
+import com.yonatankarp.reroll.ui.sheet.glyph
 
 /**
  * The journal in a folio, at the screen's ribbon: the story told since the run began, each scene in small capitals
@@ -123,16 +122,6 @@ private fun Now(title: String) {
         }
     }
 }
-
-/** The picture for each of a line's icons. */
-private val Icon.glyph: Glyph
-    get() = when (this) {
-        Icon.Hit -> Glyph.Hit
-        Icon.Miss -> Glyph.Miss
-        Icon.Spell -> Glyph.Spell
-        Icon.Success -> Glyph.Check
-        Icon.Failure -> Glyph.Close
-    }
 
 /** The word before where the story stands. */
 internal const val NOW = "Now"

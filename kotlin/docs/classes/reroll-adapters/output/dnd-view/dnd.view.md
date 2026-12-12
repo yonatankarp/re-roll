@@ -15,6 +15,7 @@ classDiagram
         +line(occurrence: Occurrence#lt;DndEvent#gt;, before: DndState) String?
         +party(state: DndState) List#lt;Sheet#gt;
         +playerDied(state: DndState) Boolean
+        +rest(option: Option.Id, state: DndState) Rest?
         +roll(event: DndEvent, before: DndState) Roll?
         +round(state: DndState) Int?
         +shop(pending: Pending#lt;DndFrame, DndResume#gt;, state: DndState) Shop?

@@ -28,6 +28,7 @@ classDiagram
         <<data>>
         +ROLLS_KEPT: Int$
         +STORY_KEPT: Int$
+        +camp: Map#lt;Option.Id, Rest#gt;
         +card: Card?
         +choiceOf(option: Option.Id) ChoiceGroup.Choice?
         +choices: List#lt;ChoiceGroup#gt;
@@ -155,6 +156,10 @@ classDiagram
     class `PlayScreen.Note.Saved` {
         <<data object>>
     }
+    class `PlayScreen.Note.Traded` {
+        <<data>>
+        +said: String
+    }
     class `PlayScreen.Note.Undone` {
         <<data object>>
     }
@@ -229,6 +234,7 @@ classDiagram
     `PlayScreen.Note` <|.. `PlayScreen.Note.Failed`
     `PlayScreen.Note` <|.. `PlayScreen.Note.NotSaved`
     `PlayScreen.Note` <|.. `PlayScreen.Note.Saved`
+    `PlayScreen.Note` <|.. `PlayScreen.Note.Traded`
     `PlayScreen.Note` <|.. `PlayScreen.Note.Undone`
     `PlayScreen.Open` <|.. `PlayScreen.Open.Camp`
     `PlayScreen.Open` <|.. `PlayScreen.Open.Details`

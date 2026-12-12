@@ -131,6 +131,32 @@ enum class Glyph(
         emptyList(),
     ),
 
+    /** An hourglass: a short rest. */
+    ShortRest(
+        24f, 24f, 1.75f,
+        listOf("M6.5 3.5h11M6.5 20.5h11M7.5 3.5c0 4.5 4.5 5.5 4.5 8.5s-4.5 4-4.5 8.5M16.5 3.5c0 4.5-4.5 5.5-4.5 8.5s4.5 4 4.5 8.5", "M9 6.5h6c-.75 1.25-1.75 2-3 2.75C10.75 8.5 9.75 7.75 9 6.5z"),
+        emptyList(),
+    ),
+
+    /** A crescent moon and a star: a long rest. */
+    LongRest(24f, 24f, 1.75f, listOf("M18.5 15A7.5 7.5 0 0 1 9 5.5a7.5 7.5 0 1 0 9.5 9.5zM16.75 4l.6 1.65 1.65.6-1.65.6-.6 1.65-.6-1.65-1.65-.6 1.65-.6z"), emptyList()),
+
+    /** A sword: a weapon carried. */
+    Weapon(24f, 24f, 1.75f, listOf("M12 2.75v12.5M10.25 4.5 12 2.75l1.75 1.75v10.75M7.5 15.25h9M12 15.25v4M10.5 20.75h3"), emptyList()),
+
+    /** A breastplate: armour carried. */
+    Armor(
+        24f, 24f, 1.75f,
+        listOf("M8.5 3.5 3.5 6l1 4.5H6.5v7c0 1.75 1.25 3 3 3h5c1.75 0 3-1.25 3-3v-7h2l1-4.5-5-2.5c-.75 1.5-2 2.5-3.5 2.5s-2.75-1-3.5-2.5zM12 6v14.5M6.5 13.5c3.5 1 7.5 1 11 0"),
+        emptyList(),
+    ),
+
+    /** A flask: a potion carried. */
+    Potion(24f, 24f, 1.75f, listOf("M10 3.5h4M10.5 3.5v4.75a6.5 6.5 0 1 0 3 0V3.5M6.25 14.5h11.5"), emptyList()),
+
+    /** A pack: other gear carried. */
+    Gear(24f, 24f, 1.75f, listOf("M8 7V5.5a4 4 0 0 1 8 0V7M5.5 7h13a1 1 0 0 1 1 1v11a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19V8a1 1 0 0 1 1-1zM4.5 12h15M10 12v2.5h4V12"), emptyList()),
+
     /** The fleuron at the middle of a divider: a heart on a stem between two scrolls. */
     Fleuron(
         48f, 24f, 1.25f,

@@ -217,6 +217,12 @@ classDiagram
         Spell
         Success
         Failure
+        ShortRest
+        LongRest
+        Weapon
+        Armor
+        Potion
+        Gear
     }
     class `Lead` {
         <<data>>
@@ -239,6 +245,14 @@ classDiagram
         <<enum>>
         Scene
         Event
+    }
+    class `Rest` {
+        <<data>>
+        +hours: String
+        +icon: Icon
+        +invoke(name: String, hours: String, icon: Icon, preview: List#lt;String#gt;)$ Rest
+        +name: String
+        +preview: List#lt;String#gt;
     }
     class `Roll` {
         <<data>>
@@ -284,6 +298,7 @@ classDiagram
         <<data>>
         +answer: Sheet.Answer?
         +detail: String?
+        +icon: Icon?
         +label: String
         +marked: Boolean
         +note: String?
@@ -355,8 +370,10 @@ classDiagram
     `Lead` *-- `Lead.Clue` : clues
     `Line` *-- `Line.Kind` : kind
     `Line` --> `Icon` : icon
+    `Rest` --> `Icon` : icon
     `Roll` *-- `Roll.Kept` : kept
     `Roll` *-- `Roll.Outcome` : outcome
+    `Sheet.Row` --> `Icon` : icon
     `Sheet.Row` --> `Sheet.Answer` : answer
     `Sheet.Section` *-- `Sheet.Section.Layout` : layout
     `Sheet.Section` --> `Sheet.Row` : rows

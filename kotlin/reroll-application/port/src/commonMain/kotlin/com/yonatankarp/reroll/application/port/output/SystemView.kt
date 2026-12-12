@@ -5,9 +5,11 @@ import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Icon
+import com.yonatankarp.reroll.application.port.input.shown.Rest
 import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.application.port.input.shown.Shop
+import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.decision.Resume
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.kernel.event.SystemEvent
@@ -51,6 +53,9 @@ interface SystemView<S : SystemState, F : SystemFrame, R : Resume<F>, V : System
 
     /** A moment to show above the options of [pending] at [state], such as treasure just found; none for most. */
     fun card(pending: Pending<F, R>, state: S): Card? = null
+
+    /** The rest offered as [option] at [state], as the camp shows it in full; none for a system that shows rests plainly. */
+    fun rest(option: Option.Id, state: S): Rest? = null
 
     /** The merchant's stall [pending] is drawn as at [state], in place of its options; none for any other decision. */
     fun shop(pending: Pending<F, R>, state: S): Shop? = null

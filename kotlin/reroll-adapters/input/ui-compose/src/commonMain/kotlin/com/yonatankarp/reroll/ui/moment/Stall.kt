@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,6 +22,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import com.yonatankarp.reroll.application.port.input.shown.Shop
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.frame.Drawer
@@ -27,6 +32,8 @@ import com.yonatankarp.reroll.ui.frame.ESC
 import com.yonatankarp.reroll.ui.frame.NumberKeys
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.BookButton
+import com.yonatankarp.reroll.ui.look.ButtonLook
+import com.yonatankarp.reroll.ui.look.Glyph
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Ribbons
 import com.yonatankarp.reroll.ui.look.Seal
@@ -41,9 +48,18 @@ import com.yonatankarp.reroll.ui.look.Sizes
  * Esc and the platform's back send the stall's way out; a ribbon sends itself ([onTab]). The open ribbon takes the
  * keyboard as the stall opens. After a trade the keyboard's focus goes back to the ware traded, or to the first still
  * to be traded once it can no longer be, or else to Done trading, so a player trading by keyboard keeps their place.
+ * What the last trade came to is [told] under the ribbons, with a tick, and Undo where it can be taken back ([onUndo]).
  */
 @Composable
-fun Stall(shop: Shop, tab: ShopTab, width: WidthClass, onTab: (ShopTab) -> Unit, onAnswer: (Option.Id) -> Unit) {
+fun Stall(
+    shop: Shop,
+    tab: ShopTab,
+    width: WidthClass,
+    onTab: (ShopTab) -> Unit,
+    onAnswer: (Option.Id) -> Unit,
+    told: String? = null,
+    onUndo: (() -> Unit)? = null,
+) {
     val wares = tab.waresOf(shop)
     // The ware last traded, by name, kept only until the stall it was traded at is redrawn.
     var traded by remember { mutableStateOf<String?>(null) }
@@ -79,6 +95,7 @@ fun Stall(shop: Shop, tab: ShopTab, width: WidthClass, onTab: (ShopTab) -> Unit,
             LaunchedEffect(Unit) { opened.requestFocus() }
         },
     ) {
+        told?.let { Traded(it, onUndo) }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
             Coin(Modifier.padding(end = Sizes.near))
             Text("Your purse: ${shop.purse}", style = MaterialTheme.typography.bodyLarge)
@@ -93,6 +110,25 @@ fun Stall(shop: Shop, tab: ShopTab, width: WidthClass, onTab: (ShopTab) -> Unit,
         }
     }
 }
+
+/** What the last trade came to ([said]), with a tick, read out as it comes, and Undo where it can be taken back ([onUndo]). */
+@Composable
+private fun Traded(said: String, onUndo: (() -> Unit)?) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.weight(1f).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+            horizontalArrangement = Arrangement.spacedBy(Sizes.near),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Glyph.Check.vector, null, Modifier.size(Sizes.icon), tint = Palette.success)
+            Text(said, style = MaterialTheme.typography.titleSmall)
+        }
+        onUndo?.let { BookButton(UNDO_TRADE, it, look = ButtonLook.Text, description = "$UNDO_TRADE: $said") }
+    }
+}
+
+/** What takes the last trade back. */
+internal const val UNDO_TRADE = "Undo"
 
 /**
  * A ware on its hairline: the seal of its [number] key, its name, what it does and its note, its price, and its

@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.application.port.input.play.Undone
 import com.yonatankarp.reroll.application.port.input.save.Restored
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Creation
+import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.Issue
@@ -301,12 +302,16 @@ class PlayHolder(
 
     // The answer keeps the run under its autosave before it is shown, in the same work, so the player's next press
     // waits for it and leaving after an answer never loses it.
+    // A ware's trade is told at the stall in the words the rule system told it in; leaving the stall is no trade.
     private fun answer(option: Option.Id) = work(Work.Answer) {
         val now = session ?: return@work
+        val trades = shown.value.page?.shop?.let { option != it.leave } == true
         when (val answered = withContext(worker) { cases.answerDecision(now, option) }) {
             is Answered.Next -> show(
                 answered.session, kept = answered.autosaved == Saved.Kept,
-                note = answered.autosaved?.why?.let(PlayScreen.Note::AutosaveFailed),
+                note = answered.autosaved?.why?.let(PlayScreen.Note::AutosaveFailed)
+                    ?: answered.session.lines.filter { trades && it.kind == Line.Kind.Event }.takeIf { it.isNotEmpty() }
+                        ?.let { told -> PlayScreen.Note.Traded(told.joinToString(" ") { it.text }) },
             )
             is Answered.Refused -> shown.update { it.copy(refusal = answered.reason.said) }
         }

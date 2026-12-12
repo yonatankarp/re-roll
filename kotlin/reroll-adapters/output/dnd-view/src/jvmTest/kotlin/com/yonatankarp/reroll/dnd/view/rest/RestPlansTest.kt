@@ -1,0 +1,72 @@
+package com.yonatankarp.reroll.dnd.view.rest
+
+import com.yonatankarp.reroll.application.port.input.shown.Icon
+import com.yonatankarp.reroll.application.port.input.shown.Rest
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.system.SRD_WIZARD
+import com.yonatankarp.reroll.dnd.system.aRunAs
+import com.yonatankarp.reroll.dnd.view.HOLLIS_CHOSEN
+import com.yonatankarp.reroll.dnd.view.THE_ROADSIDE
+import com.yonatankarp.reroll.dnd.view.THE_VIEW
+import com.yonatankarp.reroll.dnd.view.withHollis
+import com.yonatankarp.reroll.kernel.decision.Option
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import com.yonatankarp.reroll.dnd.rest.Rest as DndRest
+
+// The rests at the camp in full: Hollis Brand, the fighter pregen, hurt or whole, and Corin Vale, the wizard pregen,
+// with the spell slots a Long Rest gives back.
+
+private val SHORT = Option.Id("rest:short")
+private val LONG = Option.Id("rest:long")
+
+class RestPlansTest {
+    @Test
+    fun `a short rest takes an hour and shows the hit points and hit dice each rests with`() {
+        // Given
+        val expected = Rest("Short rest", "1 hour", Icon.ShortRest, listOf("Hollis Brand, 5 of 12 HP and 1 of 1 Hit Dice (d10)"))
+
+        // When
+        val actual = THE_VIEW.rest(SHORT, HOLLIS_CHOSEN.withHollis(hp = 5))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a long rest takes eight hours and shows the hit points and spell slots each comes back to`() {
+        // Given
+        val expected = Rest("Long rest", "8 hours", Icon.LongRest, listOf("Corin Vale, back to 8 HP and 2 of 2 spell slots"))
+
+        // When
+        val actual = THE_VIEW.rest(LONG, aRunAs(SRD_WIZARD))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a long rest within a day of the last says how long the party waits first`() {
+        // Given
+        val rested = HOLLIS_CHOSEN.apply(DndEvent.RestFinished(DndRest.Long, DndRest.Long.hours))
+        val expected = Rest("Long rest", "wait 16 hours, then 8", Icon.LongRest, listOf("Hollis Brand, back to 12 HP"))
+
+        // When
+        val actual = THE_VIEW.rest(LONG, rested)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `no rest is shown in full in a fight, nor for an option that is not a rest`() {
+        // Given
+        val expected = listOf<Rest?>(null, null)
+
+        // When
+        val actual = listOf(THE_VIEW.rest(SHORT, THE_ROADSIDE), THE_VIEW.rest(Option.Id("0"), HOLLIS_CHOSEN))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+}

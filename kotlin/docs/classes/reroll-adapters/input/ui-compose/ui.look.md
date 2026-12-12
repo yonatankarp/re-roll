@@ -95,6 +95,12 @@ classDiagram
         Miss
         Spell
         D20
+        ShortRest
+        LongRest
+        Weapon
+        Armor
+        Potion
+        Gear
         Fleuron
         +vector: ImageVector
     }

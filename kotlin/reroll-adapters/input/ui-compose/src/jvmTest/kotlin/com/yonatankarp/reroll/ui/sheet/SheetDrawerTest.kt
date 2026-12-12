@@ -7,6 +7,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.isRoot
@@ -17,6 +18,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Dp
+import com.yonatankarp.reroll.application.port.input.shown.Icon
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.ui.fixtures.ASH
@@ -181,6 +183,56 @@ class SheetDrawerTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a row the sheet pictures is drawn with its picture before its label, and a row it does not without one`() = inADesktopWindow {
+        // Given
+        val corin = THE_PARTY_IN_A_FIGHT.first()
+        val sections = corin.sections.map { section ->
+            val rows = section.rows.map { if (section.title == "Equipment" && it.label == "Dagger") it.copy(icon = Icon.Weapon) else it }
+            Sheet.Section(section.title, section.layout, section.mark, rows)
+        }
+        val pictured = Sheet(corin.actor, corin.title, corin.subtitle, corin.summary, corin.tags, sections)
+        setContent { aPlay(theParty(listOf(pictured))) }
+        val expected = 1
+
+        // When
+        val actual = onAllNodes(hasTestTag(ROW_ICON), useUnmergedTree = true).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a desktop two lists or marks one after the other stand side by side`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theParty(THE_PARTY_IN_A_FIGHT)) }
+        val expected = listOf(true, true, false)
+
+        // When
+        val actual = listOf("Saving throws" to "Skills", "Senses" to "Attacks and actions", "Combat" to "Equipment").map { (left, right) ->
+            headingTop(left) == headingTop(right)
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone each section stands under the one before`() = onAPhone {
+        // Given
+        setContent { aPlay(theParty(THE_PARTY_IN_A_FIGHT), width = WidthClass.Phone) }
+        waitForIdle()
+        val expected = true
+
+        // When
+        val actual = headingTop("Skills") > headingTop("Saving throws")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    private fun ComposeUiTest.headingTop(title: String) = onNode(isHeading() and hasText(title)).getUnclippedBoundsInRoot().top
 
     @Test
     fun `a tile reads its label, its value and its note together`() = inADesktopWindow {

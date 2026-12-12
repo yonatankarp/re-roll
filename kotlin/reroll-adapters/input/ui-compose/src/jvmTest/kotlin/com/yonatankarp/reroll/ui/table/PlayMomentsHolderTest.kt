@@ -56,6 +56,36 @@ class PlayMomentsHolderTest {
     }
 
     @Test
+    fun `a ware traded is told at the stall in the words the trade was told in`() {
+        // Given
+        val answers = AnswersInTurn(aWalkAtTamsStall("shop-after-buying", told = listOf(BOUGHT_A_DAGGER)))
+        val holder = aRunStandingAt(aWalkAtTamsStall(), answers)
+        val expected = PlayScreen.Note.Traded(BOUGHT_A_DAGGER)
+
+        // When
+        holder.giving("buy:srd52:item/dagger")
+        val actual = holder.screen.value.note
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `leaving the stall is told as no trade`() {
+        // Given
+        val answers = AnswersInTurn(aWalkAtTamsStall("shop-after-buying", told = listOf(BOUGHT_A_DAGGER)))
+        val holder = aRunStandingAt(aWalkAtTamsStall(), answers)
+        val expected = null
+
+        // When
+        holder.giving(requireNotNull(holder.page().shop).leave.value)
+        val actual = holder.screen.value.note
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the potion the purse is short for is never given though asked for`() {
         // Given
         val answers = AnswersInTurn(aWalkAtTamsStall("shop-after-buying"))
@@ -195,5 +225,9 @@ class PlayMomentsHolderTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    private companion object {
+        const val BOUGHT_A_DAGGER = "Corin Vale buys Dagger for 2 gp."
     }
 }

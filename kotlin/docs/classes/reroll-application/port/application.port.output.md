@@ -142,6 +142,7 @@ classDiagram
         +line(occurrence: Occurrence#lt;V#gt;, before: S)* String?
         +party(state: S)* List#lt;Sheet#gt;
         +playerDied(state: S)* Boolean
+        +rest(option: Option.Id, state: S) Rest?
         +roll(event: V, before: S) Roll?
         +round(state: S) Int?
         +shop(pending: Pending#lt;F, R#gt;, state: S) Shop?
