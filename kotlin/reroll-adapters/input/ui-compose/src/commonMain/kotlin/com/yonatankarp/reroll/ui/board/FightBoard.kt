@@ -68,7 +68,8 @@ import kotlin.math.roundToInt
  * The squares a fight is fought on, [board], with each of the [fighters] on the board as a token on its square, drawn
  * from [pictures]. It opens fitted to the room it has, unless, where it is played by [touched], its squares would be too
  * small for a finger, when it opens with them that large around the one whose turn it is. Pinching zooms it, a drag moves it about, and the
- * buttons in its corner zoom it in and out and fit it whole again, as do the [keys] on a desktop.
+ * buttons in its corner zoom it in and out and fit it whole again, as do the [keys] on a desktop. By touch the buttons
+ * stand in one row, clear of the fighter [picked], which is brought to the middle of the board as it is picked.
  *
  * The squares that answer what the player is asked are washed faintly. Pointing at one, or tapping it once where it is
  * played by touch, shows the route walked there and what it costs, the one tapped once told to [onPreview]; a click, a
@@ -119,6 +120,9 @@ fun FightBoard(
                 }
             }
         }
+        // By touch the fighter picked is brought to the middle of the board, so a sheet pulled up over it leaves it in view.
+        val pickedSquare = fighters.firstOrNull { it.id == picked }?.square
+        LaunchedEffect(framing, pickedSquare) { if (touched && pickedSquare != null) view = framing.centred(view, pickedSquare) }
         val spotAt = { square: Combat.Square? -> board.spots.firstOrNull { it.square == square } }
         val fighterAt = { square: Combat.Square? -> fighters.firstOrNull { square != null && it.square == square } }
         // By touch, the square tapped once is told, so Confirm can take it.
@@ -257,16 +261,21 @@ fun FightBoard(
             }
         }
         spotAt(pointed)?.let { spot -> Cost(spot, view) }
-        Row(
-            Modifier.align(Alignment.BottomEnd).padding(Sizes.near),
-            horizontalArrangement = Arrangement.spacedBy(Sizes.near),
-            verticalAlignment = Alignment.Bottom,
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
-                ZoomButton("+", ZOOM_IN, framing.zoomsIn(view)) { view = framing.zoomedIn(view) }
-                ZoomButton("−", ZOOM_OUT, framing.zoomsOut(view)) { view = framing.zoomedOut(view) }
-                ZoomButton("Fit", FIT, view != framing.fit()) { view = framing.fit() }
-            }
+        val zooms: @Composable () -> Unit = {
+            ZoomButton("+", ZOOM_IN, framing.zoomsIn(view)) { view = framing.zoomedIn(view) }
+            ZoomButton("−", ZOOM_OUT, framing.zoomsOut(view)) { view = framing.zoomedOut(view) }
+            ZoomButton("Fit", FIT, view != framing.fit()) { view = framing.fit() }
+        }
+        if (touched) {
+            // One row, so a short board keeps room; at the foot, or at the head while the fighter picked stands in the lower
+            // half, so it never covers that fighter.
+            val low = pickedSquare != null && view.offset.y + (pickedSquare.y + 0.5f) * view.side > framing.frame.height / 2
+            Row(
+                Modifier.align(if (low) Alignment.TopEnd else Alignment.BottomEnd).padding(Sizes.near),
+                horizontalArrangement = Arrangement.spacedBy(Sizes.near),
+            ) { zooms() }
+        } else {
+            Column(Modifier.align(Alignment.BottomEnd).padding(Sizes.near), verticalArrangement = Arrangement.spacedBy(Sizes.near)) { zooms() }
         }
     }
 }

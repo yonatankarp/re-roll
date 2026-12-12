@@ -3071,6 +3071,11 @@ phone's pull-up sheet with Confirm), and the keyboard cursor. The rest is U9b-3,
   one step with no animation, so reduced motion needs nothing more. Putting the pick away leaves the sheet where it
   is, and the sheet let down by hand while a fighter is picked stays down until the next pick (`PlayAimedTest`;
   `fight-chief-phone` shows it).
+  So the fighter stays in view on the strip of board the pulled-up sheet leaves, a board played by touch brings the
+  fighter picked to its middle (`Framing.centred`, as far as the board goes), and draws its three zoom buttons in one
+  row at its foot, each still a fingertip, in place of a column down its side that covered nearly all that strip; the
+  row stands at the board's head while the fighter picked is in its lower half, so it never covers that fighter
+  (`BoardPickingTest`). A desktop's buttons stay a column.
 - **Ctrl or ⌘ with the wheel** (`board.FightBoard`): a notch away zooms in about the pointer by one step, a notch
   towards out; the wheel alone is left to scroll.
 - **Differences from the old board, on purpose**:

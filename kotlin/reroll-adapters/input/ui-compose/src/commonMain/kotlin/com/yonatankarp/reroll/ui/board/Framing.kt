@@ -31,6 +31,9 @@ data class Framing(val frame: Size, val columns: Int, val rows: Int, val least: 
         return placed(least, frame.center - middle * least)
     }
 
+    /** [view] moved to put the square [on] in the middle of the frame, as far as the board goes. */
+    fun centred(view: View, on: Combat.Square): View = placed(view.side, frame.center - Offset(on.x + 0.5f, on.y + 0.5f) * view.side)
+
     /** [view] zoomed [by] so much, the point [at] in the frame staying where it is. */
     fun zoomed(view: View, by: Float, at: Offset): View = zoomedTo(view, view.side * by, at)
 

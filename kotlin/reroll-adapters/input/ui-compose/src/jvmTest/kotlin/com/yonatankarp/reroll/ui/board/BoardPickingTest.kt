@@ -1,8 +1,11 @@
 package com.yonatankarp.reroll.ui.board
 
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
@@ -122,9 +125,41 @@ class BoardPickingTest {
         assertEquals(expected, actual)
     }
 
+
+    @Test
+    fun `on a phone the chief picked stands on the board clear of its zoom buttons with the sheet pulled up`() = onAPhone {
+        // Given
+        setContent { aPlay(theFight.copy(picked = THE_CHIEF), WidthClass.Phone) }
+        val expected = true
+
+        // When
+        waitForIdle()
+        // Where the token is drawn, whether or not the board's edge cuts it off.
+        val chief = onNodeWithContentDescription("$THE_CHIEFS_NAME, $HALF_COVER").fetchSemanticsNode().let { Rect(it.positionInRoot, it.size.toSize()) }
+        val board = onNodeWithTag(BOARD).fetchSemanticsNode().boundsInRoot
+        val buttons = listOf(ZOOM_IN, ZOOM_OUT, FIT).map { onNodeWithContentDescription(it).fetchSemanticsNode().boundsInRoot }
+        val actual = chief.intersect(board) == chief && buttons.none { it.overlaps(chief) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone the zoom buttons stand in one row so a short board keeps its room`() = onAPhone {
+        // Given
+        setContent { aPlay(theFight, WidthClass.Phone) }
+        val expected = 1
+
+        // When
+        val actual = listOf(ZOOM_IN, ZOOM_OUT, FIT).map { onNodeWithContentDescription(it).fetchSemanticsNode().boundsInRoot.top }.distinct().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
     private companion object {
         val THE_CHIEF = ActorId("rearguard:chief-1")
         val THE_CHIEFS_SQUARE = Combat.Square(10, 7)
+        const val THE_CHIEFS_NAME = "Goblin Chief"
         const val HALF_COVER = "Half cover: +2 to AC and Dexterity saves"
     }
 }
