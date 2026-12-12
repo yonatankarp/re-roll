@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.application.port.input.shown.Line
+import com.yonatankarp.reroll.application.port.input.shown.Rest
 import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.application.port.input.shown.Shop
@@ -120,6 +121,9 @@ internal data class BoundSession<
             is Pending.OfStory -> shown().flatMap { it.choices }.filter { it.option in waiting.rests }
             is Pending.OfSystem, null -> emptyList()
         }
+
+    override val camp: Map<Option.Id, Rest>
+        get() = rests.mapNotNull { rest -> table.view.rest(rest.option, state.system)?.let { rest.option to it } }.toMap()
 
     override val actions: Set<Option.Id>
         get() = when (waiting) {

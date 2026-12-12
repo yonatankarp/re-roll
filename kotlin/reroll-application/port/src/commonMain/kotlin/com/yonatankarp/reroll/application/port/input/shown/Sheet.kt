@@ -21,7 +21,8 @@ data class Sheet private constructor(
     /**
      * A figure on a sheet: what it is ([label]) and what it stands at ([value]), already written out; more of it to
      * open on demand ([detail]); a small line under the value ([note]); whether it is marked, such as a proficient
-     * saving throw ([marked]); and the [answer] it can give, such as equipping the item it is.
+     * saving throw ([marked]); the [answer] it can give, such as equipping the item it is; and the picture before its
+     * label, such as the kind of thing carried ([icon]).
      */
     data class Row(
         val label: String,
@@ -30,6 +31,7 @@ data class Sheet private constructor(
         val note: String? = null,
         val marked: Boolean = false,
         val answer: Answer? = null,
+        val icon: Icon? = null,
     )
 
     /**
@@ -55,6 +57,9 @@ data class Sheet private constructor(
 
             /** A dot for whether each row is marked, then its value and label. */
             Marks,
+
+            /** Shields side by side, each a large value under its label with its note below, as a character's abilities. */
+            Shields,
         }
 
         companion object {

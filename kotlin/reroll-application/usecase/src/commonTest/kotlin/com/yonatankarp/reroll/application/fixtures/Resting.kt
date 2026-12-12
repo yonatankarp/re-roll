@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.application.fixtures
 
+import com.yonatankarp.reroll.application.port.output.SystemView
 import com.yonatankarp.reroll.application.usecase.BoundTable
 import com.yonatankarp.reroll.fixtures.adventure.goblinAmbush
 import com.yonatankarp.reroll.fixtures.d6.ChooseCost
@@ -53,5 +54,6 @@ internal object Resting : GameSystem<D6State, D6Check, D6Encounter, D6Frame, Gai
         D6System.decidePolicy(decision, state, dice)
 }
 
-/** The goblin ambush set out under the d6 system that rests, shown through the chronicle. */
-internal fun theRestingAmbush() = BoundTable(GOBLIN_AMBUSH, Game(Resting, goblinAmbush), D6Saves(), Chronicle, THE_AMBUSH_SHOWN)
+/** The goblin ambush set out under the d6 system that rests, shown through [view], the chronicle unless given. */
+internal fun theRestingAmbush(view: SystemView<D6State, D6Frame, ChooseCost, LuckChanged> = Chronicle) =
+    BoundTable(GOBLIN_AMBUSH, Game(Resting, goblinAmbush), D6Saves(), view, THE_AMBUSH_SHOWN)

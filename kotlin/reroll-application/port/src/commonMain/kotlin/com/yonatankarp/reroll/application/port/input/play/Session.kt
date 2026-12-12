@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.application.port.input.shown.Line
+import com.yonatankarp.reroll.application.port.input.shown.Rest
 import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.application.port.input.shown.Shop
@@ -87,6 +88,12 @@ interface Session {
      * the player to take at a campfire; none for the rule system's decisions, or where the scene leaves no time to rest.
      */
     val rests: List<ChoiceGroup.Choice> get() = emptyList()
+
+    /**
+     * Each of the scene's [rests] as the rule system shows it in full at the camp, by its option: its name, how long it
+     * takes, its picture and what it would come to for each of the party; none for a rest it shows plainly.
+     */
+    val camp: Map<Option.Id, Rest> get() = emptyMap()
 
     /**
      * The options of the scene waited on that the player takes from a row of a sheet rather than among its choices,

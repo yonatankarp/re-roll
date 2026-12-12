@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -35,6 +36,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /**
  * A folio's ribbon tabs, hanging from its top edge, one for each of [tabs] with its [label], read out as a tab by its
@@ -94,6 +96,7 @@ private fun Ribbon(label: String, description: String, open: Boolean, modifier: 
     val presses = remember { MutableInteractionSource() }
     val focused by presses.collectIsFocusedAsState()
     val scheme = Palette
+    val small = LocalSmallRibbons.current
     Box(
         modifier
             .focusRing(focused, Swallowtail, scheme.focus)
@@ -102,10 +105,11 @@ private fun Ribbon(label: String, description: String, open: Boolean, modifier: 
             .background(if (open) scheme.fill else scheme.band, Swallowtail)
             .selectable(open, presses, null, role = Role.Tab, onClick = onClick)
             .semantics { contentDescription = description }
-            .padding(start = Sizes.margin, end = Sizes.margin, bottom = TAIL),
+            .padding(start = if (small) Sizes.near else Sizes.margin, end = if (small) Sizes.near else Sizes.margin, bottom = TAIL),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, maxLines = 1, softWrap = false, style = MaterialTheme.typography.titleMedium, color = if (open) scheme.accentInk else scheme.accent)
+        val type = MaterialTheme.typography.titleMedium
+        Text(label, maxLines = 1, softWrap = false, style = if (small) type.copy(fontSize = SMALL_TYPE) else type, color = if (open) scheme.accentInk else scheme.accent)
     }
 }
 
@@ -118,6 +122,15 @@ private val Swallowtail = GenericShape { size, _ ->
     lineTo(0f, size.height)
     close()
 }
+
+/**
+ * Whether ribbons are drawn small, closer round their words and in smaller type, as on a phone's narrow sheet, so a
+ * party of four keeps every name in view.
+ */
+val LocalSmallRibbons = staticCompositionLocalOf { false }
+
+/** A small ribbon's type. */
+private val SMALL_TYPE = 17.sp
 
 /** How far a ribbon's swallowtail hangs below its words. */
 private val TAIL = 10.dp

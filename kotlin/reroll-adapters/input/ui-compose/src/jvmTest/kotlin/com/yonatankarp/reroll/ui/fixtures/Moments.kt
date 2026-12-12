@@ -30,13 +30,15 @@ fun aWalkAtTheFind(recorded: String = "card-treasure"): Walk =
 
 /**
  * A walk standing at Tam's stall as recorded as [recorded], the camp around it. The decision's choices, which the
- * recordings do not hold, are each ware that can be traded, as "Buy Dagger" or "Sell Shortbow", and "Leave".
+ * recordings do not hold, are each ware that can be traded, as "Buy Dagger" or "Sell Shortbow", and "Leave"; what the
+ * last answer [told] follows the scene's words.
  */
-fun aWalkAtTamsStall(recorded: String = "shop"): Walk {
+fun aWalkAtTamsStall(recorded: String = "shop", told: List<String> = emptyList()): Walk {
     val shop = RecordedView.of(recorded).shop
     val wares = shop.buy.mapNotNull { ware -> ware.option?.let { ChoiceGroup.Choice(it, "Buy ${ware.name}", null) } } +
         shop.sell.mapNotNull { ware -> ware.option?.let { ChoiceGroup.Choice(it, "Sell ${ware.name}", null) } }
-    return aWalkAt(THE_CAMP_READS, CAMP_PAINTED, listOf(ChoiceGroup(null, wares + ChoiceGroup.Choice(shop.leave, "Leave", null)))).copy(shop = shop)
+    val choices = listOf(ChoiceGroup(null, wares + ChoiceGroup.Choice(shop.leave, "Leave", null)))
+    return aWalkAt(THE_CAMP_READS, CAMP_PAINTED, choices, told = told).copy(shop = shop)
 }
 
 /**
@@ -67,7 +69,10 @@ private fun aWalkAt(
     painting: PicturePath,
     choices: List<ChoiceGroup>,
     party: List<Sheet> = RecordedView.of("camp").party,
-): Walk =
-    Walk(mapOf(HERE to Stop(reads, listOf(Line(Line.Kind.Scene, reads)), choices, picture = painting)), Seed("1"), HERE, party)
+    told: List<String> = emptyList(),
+): Walk {
+    val lines = listOf(Line(Line.Kind.Scene, reads)) + told.map { Line(Line.Kind.Event, it) }
+    return Walk(mapOf(HERE to Stop(reads, lines, choices, picture = painting)), Seed("1"), HERE, party)
+}
 
 private const val HERE = "here"

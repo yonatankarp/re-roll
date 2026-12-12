@@ -3973,6 +3973,84 @@ numbered wares; and the text size as a slider with A− and A+ at its ends.
   right page), `JournalRollsTest` (the row's words), `StallTest` (the button's words, Done trading, the purse), and every
   picture with a drawer or a letter.
 
+### Seam shields in detail
+
+The slice after R4 that teaches the seam what R4 drew without (the owner, 2026-12-12: "Yes, widen it"). It takes
+every item R4 left out for want of the seam, the phone's ribbons, and the stall's place on a phone. Each item is built,
+blocked on rules work the other Mac owns, or left out by a decision, as the ledger at its foot says.
+
+- **The seam.** `Sheet.Section.Layout` gains `Shields`. `Sheet.Row` gains `icon`, `Line` gains `icon` and `round`,
+  `Roll` gains `kept` (the die that counted, its sides and face), `foe`, `round`, and the outcomes `Hit` and `Miss`.
+  `Icon`, a closed set of pictures (hit, miss, spell, success, failure, short and long rest, weapon, armour, potion,
+  gear), names what a rule system pictures; the UI draws each with its own glyph. `Rest` is a rest in full: its name,
+  how long it takes, its picture and a line for each of the party. `SystemView` gains `icon`, `round` and `rest`, each
+  defaulted to none, and `Session` gains `camp`, each rest the view shows in full by its option. `BoundTable` puts a
+  line's picture and the round it happened in on each line and roll; `BoundSession` reads the camp off the scene's rests.
+- **The abilities as shields, Hit Points first** (`a-sheet`). `DndView` lays the abilities out as `Shields`: six
+  heater shields side by side, each its label, its modifier large and its score under it, read out as one (`Shield` in
+  `look`). The combat section starts with Hit Points, then Armor Class. **Deliberate difference** (the owner's answer
+  to R4's question, as `a-sheet` draws it): the old sheet put Armor Class first; the recorded views in
+  `testing/dnd-views` are changed to match.
+- **Each thing carried pictured.** An equipment row is pictured as a weapon, as armour (a shield too), as a potion (an
+  item that heals) or as other gear, the picture before its label. The mock's separate ranged picture is not drawn:
+  a bow is a weapon.
+- **Two columns on a desktop's sheet.** On a desktop two lists or marks one after the other stand side by side in two
+  columns (saving throws beside skills, senses beside attacks); cartouches and shields keep the folio's width; a phone
+  or tablet keeps one column. **Deliberate difference** from `a-sheet`, which pairs gear with a proficiencies list the
+  seam does not have: the pairing follows the sections' order, never a rule system's names.
+- **The journal** (`a-journal`, `a-journal-rolls`). A roll's row leads with the d20 picture and the face that counted,
+  then who rolled and what, the arithmetic, and how it came out; an attack reads "hit" or "miss" with its picture, a
+  check or save "success" or "failure"; a foe's success or hit is in the accent, the party's in the colour of success,
+  any failure or miss muted. A death save is kept too. A fight's rolls are headed "Round N" where the round changes, in
+  the rolls and in the story. Each event in the story carries its picture where the view gives one (an attack's hit,
+  miss or spell, a check's or save's success or failure, a death save's), and the story ends with "Now" and the scene's
+  title at its foot. A damage roll has no die to lead it: the event keeps only its amount.
+- **The camp** (`a-rest`). A rest the view shows in full is a card with its picture, its name in small capitals and how
+  long it takes at the trailing side, its small print, and under a rule what it would come to for each living member,
+  the player first: a short rest "Ash, 14 of 20 HP and 2 of 2 Hit Dice (d10)", a long rest "Wren, back to 15 HP and 3
+  of 3 spell slots" (every slot, as the sheet counts them), the long rest's hours as "wait 16 hours, then 8" within a
+  day of the last. In a fight going on the camp says it is the fight that keeps the party from resting, where it gave
+  every reason.
+- **The toast after a trade** (`a-shop`, §5.12). A ware traded is told at the stall, under its ribbons, with a tick, in
+  the words the rule system told the trade in ("Corin Vale buys Dagger for 2 gp."), read out as it comes, with Undo
+  where the run takes the answer back. Leaving the stall is no trade. **Deliberate difference:** the mock floats it
+  under the bar and words it "Bought a dagger, 38 gp left"; the purse is already printed on the stall, and the words
+  are the core's.
+- **The phone's ribbons.** On a phone a folio's ribbons are drawn small (`LocalSmallRibbons`), so a party of four
+  keeps its fourth ribbon clear of Close.
+- **The stall on a phone** (the owner's answer, "Let them through"). The stall lies in the page's place under the bar,
+  with no scrim, so the bar's Party, Journal and Menu stay in reach; one opened draws its drawer over the stall, which
+  hides while it is over it and comes back when it is put away, with nothing sent. A tap or a swipe still never leaves
+  the stall; Done trading, Esc and Back do.
+- **R4's validator's mutants.** The switch's knob carries its tick while on (`SwitchRowTest`); a desktop's folio runs
+  to the window's foot (`DrawerTest`). Success and failure swapped in colour is not caught: no test reads a colour, and
+  the screenshots hold it.
+- **Ledger of R4's omissions.** Built: the shields and Hit Points first, each item's picture, the two columns, the
+  die and total leading a roll, the die's picture, hit and miss, a foe's success in the accent, Round heads, each
+  event's picture, "Now", the rests' hours, previews and pictures, the toast. **Blocked on rules work** (held for the
+  other Mac): Buying for (a purchase has no buyer: the stall's frame and the trade event name none), the chevron
+  opening a roll's working (a roll's event keeps only its natural, total and target, not the bonuses that made it), a
+  damage roll's dice and picture (the damage event keeps its amount, type and critical only, and names its taker, not
+  who rolled), and so the filter chips (a damage roll's actor is who took it). **Left for U11:** Print and Fill
+  official sheet (a print port and a PDF library, and the official sheet's PDF lives with the books). **Left out by
+  decision:** the narrator's voice (decision 11) and the text size's preview band.
+- **Mutation pass.** 28 defects planted, one at a time, each run against the tests that should catch it. Caught: the
+  small ribbons off on a phone, the old modal stall on a phone (both stall tests), the knob's tick gone, the folio short
+  of the foot, the abilities laid out as boxes and Armor Class first (the recorded views), attacks read as success or
+  failure, no die kept, nobody a foe, a spell pictured as a hit, lines or rolls without their round, no Now, no round
+  heads, a long rest that never waits, spell slots left out, a dead member previewed (caught once its test was added),
+  the camp's preview not drawn, leaving the stall told as a trade, two columns on every width or on none, the fight's
+  reason ignored, a potion pictured as gear, a row's picture not drawn, and Undo offered where the run cannot take the
+  trade back (caught once its test was added). A shield drawn as a cartouche survived at first (same place, same words) and is caught
+  since each shield is counted. Survived, held by the screenshots alone: a foe's success in the party's colour (no
+  test reads a colour).
+- **Tests changed with the look.** `RollsTest` and `rolls.json` (attacks read hit or miss), `RecordedViewTest` (the
+  same), `JournalRollsTest` (hit or miss in the words read out), the four recorded sheets (shields, Hit Points first),
+  the stall's phone tests (the bar in reach), and every picture with a sheet, a roll, the story, the camp or the stall.
+  `SeamPicturesTest` draws what the recordings do not hold, at both sizes: a sheet's pictured gear, its abilities on
+  their shields (scrolled to, drawn with their own shade, since the platform's shadow of a drawn shape fell as a box), a fight's rolls,
+  its story, the camp in full and a trade told.
+
 ## 7. Ownership and parallel work
 
 - **This Mac** runs the engine slices 26 to 31 and the U slices in the order of the diagram: U0 now; 28 beside 26
@@ -4040,7 +4118,7 @@ screens with a critique: `kotlin/docs/ui-reference/`.
 - [ ] U10 D&D in the window — parity with today's app (needs D13–D30, D29's file adapter, `DndRecords`, `dnd-view`, the D&D root)
 - [ ] U11 Library, store, content folder, printing
 - [ ] U12 Parity sweep and the black-box gate
-- [ ] R1 to R5 The restyle to option A (decisions 16 to 18): R1, R2, R3a, R3b and R4 built ("R1 in detail" to "R4 in detail"), R5 planned
+- [ ] R1 to R5 The restyle to option A (decisions 16 to 18): R1, R2, R3a, R3b and R4 built ("R1 in detail" to "R4 in detail"), with what R4 left out for want of the seam built after it ("Seam shields in detail"), R5 planned
 
 Owed by other tracks: slice 26 keeps the keys only the UI reads (title, blurb, art, ambience, scene titles); slice 28's
 format holds a save's card, and runs beside 26 so the first playable build comes right after 29; the D&D track owes
