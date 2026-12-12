@@ -15,9 +15,12 @@ internal object SavageDamage {
     /** What marks the turn's use of it. */
     val used: Actor.TurnMark = Actor.TurnMark.of("savage-attacker")
 
-    /** Whether [attacker]'s hit with [action] rolls its first damage twice: a weapon's, not a spell's, once a turn. */
+    /**
+     * Whether [attacker]'s hit with [action] rolls its first damage twice: a weapon's, not a spell's or an Unarmed
+     * Strike's (no weapon), once a turn.
+     */
     fun strikes(attacker: Actor, action: KnownAction.Id): Boolean =
-        !action.isSpell && attacker.build?.passives.orEmpty().contains(Passive.SavageAttacker) && used !in attacker.usedThisTurn
+        !action.isSpell && action != KnownAction.Id.UnarmedStrike && attacker.build?.passives.orEmpty().contains(Passive.SavageAttacker) && used !in attacker.usedThisTurn
 
     /** The higher of two rolls, one after the other. */
     fun exact(roll: () -> Int): Int = maxOf(roll(), roll())

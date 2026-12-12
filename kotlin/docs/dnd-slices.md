@@ -6561,7 +6561,7 @@ routine repeats only a spell's beams, which Savage Attacker never rolls, so it c
   ShareReweighed, FightStart and ReplayShare tests, the Party* policy tests, Rage, Fog judge and the Threat* tests;
   in the view's ShownFightTest the fighter ends its hard rearguard on 2 Hit Points, not 3, at the higher share.
 - What it changes in play: a fighter at a goblin resisting or immune to slashing now likes its shortbow best, no longer
-  its Unarmed Strike (the "last of its actions" row of ThreatDamageTest goes with it); Lesser Restoration on a deafened
+  its Unarmed Strike (the "last of its actions" row of ThreatDamageTest now has a fighter carrying only its longsword); Lesser Restoration on a deafened
   fighter is now worth a little more than its slot; a companion with a goblin on 3 Hit Points 35 feet off now stays to
   shoot it, its shortbow likely enough to finish it (PartyMoveTest's three hurt-goblin rows now put it on 4, where the
   old engine and this one both walk up to it, and a new row keeps the 3); ShareReweighedTest's "just above" row starts
@@ -6591,6 +6591,18 @@ routine repeats only a spell's beams, which Savage Attacker never rolls, so it c
 - Tests: `HigherOfTwoRollsTest` (2), added to `ThreatDamageTest` (used this turn), `PartyMoveTest` (stays at 3 Hit
   Points) and `ThreatTargetEdgeTest` (the archer far off and beside, the rogue's sneak attack, the goblin's mark). Mutation (`<scratchpad>/n2/mutate.py`, 67 to 74): 8 and a control, 7 killed; the survivor, Savage Attacker's
   estimate on every damage part rather than the first, behaves the same on every weapon a character can wield: none deals a second part.
+
+#261 N2, Savage Attacker skips the Unarmed Strike (as built, 2026-12-12, from the validator's findings on the Savage
+commit). `SavageDamage.strikes` leaves out the Unarmed Strike, which is no weapon (SRD 5.2 Savage Attacker: "when you
+hit a target with a weapon"), for the roll and the estimate alike.
+- Deliberate difference (the old engine spends Savage Attacker on an Unarmed Strike, as the oracle shows, so a fighter
+  that punches and then, after Action Surge, hits with its longsword rolls the longsword once): the Unarmed Strike
+  leaves it unspent, and the longsword after it keeps the higher of two rolls. `HitDamageTest`'s unarmed row and
+  `SneakAttackWeaponsTest`'s rogue's unarmed row no longer spend it.
+- Tests: added to `HitDamageTest` (the punch, then the longsword) and `ThreatDamageTest` (a fighter carrying only its
+  longsword is best with its Unarmed Strike, the last of its actions, at a goblin immune to slashing, which restores
+  that row). Mutation: leaving the Unarmed Strike to Savage Attacker, and dropping the last action from the threat's
+  choice (which the new ThreatDamageTest row kills, among others), both killed.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 

@@ -1,9 +1,11 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.difficulty.Difficulty
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -36,6 +38,20 @@ class ThreatDamageTest {
         // Given
         val fight = theFighterFacing(aGoblin(statBlock = testMonster("slash-resistant")) to Square(5, 15))
         val expected = SAVAGE_SHOT
+
+        // When
+        val actual = fight.threatOf()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `at a goblin immune to slashing a fighter with only its longsword is best with its unarmed strike, the last of its actions`() {
+        // Given
+        val fighter = thePlayer(SRD_FIGHTER).copy(inventory = Actor.Inventory(listOf(srdItem("longsword")), emptyList()))
+        val fight = anArena(fighter to Square(5, 5), aGoblin(statBlock = testMonster("slash-immune")) to Square(5, 15))
+        val expected = UNARMED
 
         // When
         val actual = fight.threatOf()
