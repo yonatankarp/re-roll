@@ -138,7 +138,7 @@ class CommandCastTest {
         val expected = Option.Id("Halt")
 
         // When
-        val actual = ARENA_RULES.decidePolicy(THE_GOBLINS_COMMAND_ASKED, fight, noDice())
+        val actual = ARENA_RULES.policy(THE_GOBLINS_COMMAND_ASKED, fight, noDice())
 
         // Then
         assertEquals(expected, actual)

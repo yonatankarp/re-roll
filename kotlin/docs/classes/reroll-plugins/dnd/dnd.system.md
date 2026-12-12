@@ -408,7 +408,7 @@ classDiagram
         +applyEvent(state: DndState, event: DndEvent) DndState
         +createRun(setup: RunSetup) DndState
         #decideCheck(asked: DndCheck, state: DndState, dice: Dice) CheckResult#lt;DndEvent, DndFrame, DndResume#gt;
-        +decidePolicy(decision: Decision#lt;DndFrame, DndResume#gt;, state: DndState, dice: Dice) Option.Id
+        #decidePolicy(decision: Decision#lt;DndFrame, DndResume#gt;, state: DndState, dice: Dice) Option.Id
         +holds(predicate: DndPredicate, state: DndState) Boolean
         ~isTactical(decision: Decision#lt;DndFrame, DndResume#gt;) Boolean
         +nextDecision(state: DndState) Decision#lt;DndFrame, DndResume#gt;?

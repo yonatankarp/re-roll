@@ -58,7 +58,7 @@ class SheetDecisionTest {
         val expected = Option.Id("accept")
 
         // When
-        val actual = THE_RULES_WITH_COMPANIONS.decidePolicy(decision, aNewRun(THE_RULES_WITH_COMPANIONS), noDice())
+        val actual = THE_RULES_WITH_COMPANIONS.policy(decision, aNewRun(THE_RULES_WITH_COMPANIONS), noDice())
 
         // Then
         assertEquals(expected, actual)
@@ -71,7 +71,7 @@ class SheetDecisionTest {
         val expected = Option.Id("accept")
 
         // When
-        val actual = THE_RULES_WITH_COMPANIONS.decidePolicy(decision, aNewRun(THE_RULES_WITH_COMPANIONS), noDice())
+        val actual = THE_RULES_WITH_COMPANIONS.policy(decision, aNewRun(THE_RULES_WITH_COMPANIONS), noDice())
 
         // Then
         assertEquals(expected, actual)

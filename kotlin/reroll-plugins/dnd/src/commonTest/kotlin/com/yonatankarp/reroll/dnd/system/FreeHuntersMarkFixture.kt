@@ -103,7 +103,7 @@ fun DndState.worthToTheFavoredRanger(choice: TurnChoice): Double? {
 
 /** What the policy answers on the turn this fight is on, by the rules of the ranger with Favored Enemy. */
 fun DndState.favoredRangersAnswer(): Option.Id =
-    FAVORED_RANGER_RULES.decidePolicy(requireNotNull(FAVORED_RANGER_RULES.nextDecision(this)), this, noDice())
+    FAVORED_RANGER_RULES.policy(requireNotNull(FAVORED_RANGER_RULES.nextDecision(this)), this, noDice())
 
 /** The ids of the ways to cast Hunter's Mark, or [also], the turn this fight is on offers, in their order. */
 fun DndState.huntersMarksOffered(also: String = "hunter-s-mark"): List<String> =

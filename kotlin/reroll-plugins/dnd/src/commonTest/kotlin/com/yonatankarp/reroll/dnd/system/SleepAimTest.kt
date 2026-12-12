@@ -149,7 +149,7 @@ class SleepAimTest {
         val expected = Option.Id("5,0")
 
         // When
-        val actual = ARENA_RULES.decidePolicy(fight.askedBy(CASTING_SLEEP.next(fight)), fight, noDice())
+        val actual = ARENA_RULES.policy(fight.askedBy(CASTING_SLEEP.next(fight)), fight, noDice())
 
         // Then
         assertEquals(expected, actual)
@@ -163,7 +163,7 @@ class SleepAimTest {
         val expected = TURNING_BACK.id
 
         // When
-        val actual = ARENA_RULES.decidePolicy(fight.askedBy(asked), fight, noDice())
+        val actual = ARENA_RULES.policy(fight.askedBy(asked), fight, noDice())
 
         // Then
         assertEquals(expected, actual)

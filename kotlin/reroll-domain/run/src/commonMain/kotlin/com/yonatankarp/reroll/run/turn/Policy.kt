@@ -37,8 +37,7 @@ internal fun <
     dice: SeededDice,
 ): List<Happened<S, F, R, E, V>>? {
     if (decision.actor == ActorId.PLAYER) return null
-    val answer = system.decidePolicy(decision, state.system, dice)
-    check(decision.accepts(answer)) { "Policy chose unknown option \"$answer\" for ${decision.id}" }
+    val answer = system.policy(decision, state.system, dice)
     return listOfNotNull(dice.takeIf { it.rolls.isNotEmpty() }?.let(::rolled)) +
         takenOff(state) +
         pushed(Stacked.System(decision.answered(answer)))

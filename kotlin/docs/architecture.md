@@ -1869,10 +1869,11 @@ classDiagram
         +applyEvent(state: State, event: OwnEvent)* State
         +createRun(setup: RunSetup)* State
         #decideCheck(asked: AnyCheck, state: State, dice: Dice)* CheckResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
-        +decidePolicy(decision: Decision#lt;OwnFrame, OwnResume#gt;, state: State, dice: Dice)* Option.Id
+        #decidePolicy(decision: Decision#lt;OwnFrame, OwnResume#gt;, state: State, dice: Dice)* Option.Id
         +definition: SystemDefinition
         +holds(predicate: Predicate, state: State)* Boolean
         +nextDecision(state: State) Decision#lt;OwnFrame, OwnResume#gt;?
+        +policy(decision: Decision#lt;OwnFrame, OwnResume#gt;, state: State, dice: Dice) Option.Id
         +resolveCheck(asked: AnyCheck, state: State, dice: Dice) CheckResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
         +rests(state: State) List#lt;RestOption#lt;Effect#gt;#gt;
         +runFrame(frame: OwnFrame, state: State, dice: Dice)* SystemResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
@@ -3774,8 +3775,8 @@ sequenceDiagram
                 alt the player's
                     Note over Settle: the run stops on it: Pending.OfSystem (18)
                 else another actor's (built, 20)
-                    Settle->>Sys: decidePolicy(decision, state, dice)
-                    Sys-->>Settle: an option#59; one the decision does not offer stops the run ("Policy chose unknown option")
+                    Settle->>Sys: policy(decision, state, dice)
+                    Sys-->>Settle: an option#59; policy refuses one the decision does not offer, which stops the run ("Policy chose unknown option")
                     Note over Settle: the piece records DiceRolled(rolls, dice) if the policy rolled, FramePopped when the decision waited on top, then FramePushed of the decision's frame for the answer
                 end
             else no decision, a story frame on top
@@ -3835,7 +3836,7 @@ sequenceDiagram
 What the steps rest on:
 
 - **Built:** `Decision.answered` and `accepts`; `GameSystem.runFrame`, `resolveCheck`, `applyEffect`,
-  `startEncounter`, `holds`, `nextDecision`, `decidePolicy`, `applyEvent`; `SystemResult` and `CheckResult`, each a
+  `startEncounter`, `holds`, `nextDecision`, `policy`, `applyEvent`; `SystemResult` and `CheckResult`, each a
   list of `Occurrence` (`Told` or `Own`) and a list of `Next` (`Run` or `Ask`); `Rules`; `Adventure.run`, which gives
   a `StoryResult(made, events, frames)` whose `made` comes first by contract; `Adventure.offer`, which gives
   `StoryDecision.Asked`, `Ending` or `DeadEnd`; `StoryState.apply`; `NarrativeEvent.GmOpportunity`;
@@ -3954,7 +3955,7 @@ Gaps in the plans, with no issue yet:
 - How the planned packages of the adapters depend on each other.
 - Settled by slice 22: an option becomes `Input.Answer(the pending decision's id, option)`, and `BoundSession` holds
   the log, the state, the decision the turn stopped on and what the last input told. Settled by slice 20: a decision
-  for an actor who is not the player, from `nextDecision` or waiting on top, is answered by `decidePolicy` in a piece
+  for an actor who is not the player, from `nextDecision` or waiting on top, is answered by `policy` in a piece
   of work of its own. Settled by slice 18: a player's decision from
   `nextDecision` stops the run without waiting on the stack, and each piece is folded before the next. Settled by
   slice 19: an answer records `FramePopped` when its decision waited on top and then `FramePushed` of the decision's

@@ -435,7 +435,7 @@ class DndSystem(private val rulebook: Rulebook) :
      * never makes, nor a shop, where it would only ever leave: those stay the player's.
      */
     override fun tactical(decision: Decision<DndFrame, DndResume>, state: DndState, dice: Dice): Option.Id? =
-        if (isTactical(decision)) decidePolicy(decision, state, dice) else null
+        if (isTactical(decision)) policy(decision, state, dice) else null
 
     /** Whether [decision] is one the policy answers when asked for its tactics. */
     internal fun isTactical(decision: Decision<DndFrame, DndResume>): Boolean = when (decision.resume) {

@@ -194,7 +194,7 @@ class SleepingTest {
         val expected = Option.Id("monster:1|player")
 
         // When
-        val actual = ARENA_RULES.decidePolicy(checkNotNull(ARENA_RULES.nextDecision(fight)), fight, noDice())
+        val actual = ARENA_RULES.policy(checkNotNull(ARENA_RULES.nextDecision(fight)), fight, noDice())
 
         // Then
         assertEquals(expected, actual)

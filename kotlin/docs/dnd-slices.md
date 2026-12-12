@@ -6633,6 +6633,22 @@ readers now hold it:
   a turn's modifier played whatever its duration (any other duration is already told, so it never plays), and that
   guard was taken out.
 
+**#261 item 2: a system's policy as a template method (as built, 2026-12-12).** `GameSystem.policy` is final, like
+`resolveCheck`: it asks the protected `decidePolicy` and refuses an answer that is none of the decision's options
+(`accepts`, so text the decision would take from the player is refused too), with the message the run's turn gave
+before ("Policy chose unknown option ..."). The run's turn (`run/turn/Policy.kt`) now calls `policy` and no longer
+checks for itself; d6's and D&D's overrides inherit `protected`; D&D's `tactical` and every test that asked a system's
+policy call `policy`. No play change: the check only moved.
+- `GameSystem.tactical` (open, null default) has no such guard. A suggestion that is none of the options is not played
+  by itself (the player still answers through the decision, which refuses it), so it is not wrapped here; D&D's
+  `tactical` is guarded now because it answers through `policy`. Wrapping `tactical` the same way is the owner's call.
+- Tests: `GameSystemTest` "a policy answers with one of the options of the decision it is asked" (the coin fixture now
+  answers with its count of faces: accepted by one decision, refused by another and by one that takes typed text);
+  `PolicyRefusedTest` unchanged. Mutation (`<scratchpad>/mut261/run.py`): 13 and a control, against `GameSystemTest`,
+  `PolicyRefusedTest` and `TacticalTest`: 12 killed, the control survived. One survivor: D&D's `tactical` answering
+  the decision's first option instead of its policy, since `TacticalTest`'s tactical answers are each a first option.
+  It is owed to the D&D tactics tests, not to this item.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

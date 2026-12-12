@@ -50,7 +50,7 @@ internal object Resting : GameSystem<D6State, D6Check, D6Encounter, D6Frame, Gai
     override fun nextDecision(state: D6State): Decision<D6Frame, ChooseCost>? = D6System.nextDecision(state)
 
     override fun decidePolicy(decision: Decision<D6Frame, ChooseCost>, state: D6State, dice: Dice) =
-        D6System.decidePolicy(decision, state, dice)
+        D6System.policy(decision, state, dice)
 }
 
 /** The goblin ambush set out under the d6 system that rests, shown through the chronicle. */

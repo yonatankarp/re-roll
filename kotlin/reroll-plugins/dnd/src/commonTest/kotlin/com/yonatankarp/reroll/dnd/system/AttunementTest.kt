@@ -163,8 +163,8 @@ class AttunementTest {
         // When
         val run = aWizardWithTheRing()
         val attuned = run.attunedTo(RING)
-        val actual = THE_RULES.decidePolicy(run.gearAtRestAsked(), run, noDice()) to
-            THE_RULES.decidePolicy(attuned.gearAtRestAsked(), attuned, noDice())
+        val actual = THE_RULES.policy(run.gearAtRestAsked(), run, noDice()) to
+            THE_RULES.policy(attuned.gearAtRestAsked(), attuned, noDice())
 
         // Then
         assertEquals(expected, actual)

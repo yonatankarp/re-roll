@@ -156,7 +156,7 @@ class InspirationRerollTest {
         val expected = REROLL.id
 
         // When
-        val actual = ARENA_RULES.decidePolicy(asked, fight, noDice())
+        val actual = ARENA_RULES.policy(asked, fight, noDice())
 
         // Then
         assertEquals(expected, actual)
