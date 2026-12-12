@@ -15,7 +15,7 @@ import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
-import com.yonatankarp.reroll.ui.fixtures.openTheMenu
+import com.yonatankarp.reroll.ui.fixtures.openAbout
 import com.yonatankarp.reroll.ui.fixtures.settled
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -31,7 +31,7 @@ class AboutTest {
         val expected = CREDITS
 
         // When
-        openTheMenu()
+        openAbout()
         settled()
         val actual = CREDITS.filter { onAllNodesWithText(it, substring = true).fetchSemanticsNodes().size == 1 }
 
@@ -46,7 +46,7 @@ class AboutTest {
         val expected = LICENCES.keys.toList()
 
         // When
-        openTheMenu()
+        openAbout()
         settled()
         val actual = LICENCES.filter { (name, line) -> opens(name, line) }.keys.toList()
 
@@ -61,7 +61,7 @@ class AboutTest {
         val expected = 0
 
         // When
-        openTheMenu()
+        openAbout()
         settled()
         val actual = onAllNodesWithText(SKIAS_COPYRIGHT, substring = true).fetchSemanticsNodes().size
 
@@ -76,7 +76,7 @@ class AboutTest {
         val expected = SHOWN
 
         // When
-        openTheMenu()
+        openAbout()
         settled()
         onNodeWithText(SKIA).performScrollTo().performClick()
         settled()

@@ -13,6 +13,12 @@ fun SemanticsNodeInteraction.fill(): Color {
         .groupingBy { it }.eachCount().maxBy { it.value }.key
 }
 
+/** Every colour a control is drawn in, pixel by pixel. */
+fun SemanticsNodeInteraction.colours(): Set<Color> {
+    val pixels = captureToImage().toPixelMap()
+    return (0 until pixels.width).flatMap { x -> (0 until pixels.height).map { y -> pixels[x, y] } }.toSet()
+}
+
 /** Whether what is drawn is dark on the whole: its pixels' mean luminance below the middle. */
 fun SemanticsNodeInteraction.isDark(): Boolean {
     val pixels = captureToImage().toPixelMap()

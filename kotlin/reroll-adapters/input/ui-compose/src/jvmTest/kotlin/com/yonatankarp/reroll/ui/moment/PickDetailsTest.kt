@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.ui.moment
 
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
@@ -60,7 +61,7 @@ class PickDetailsTest {
         val expected = emptyList<Option.Id>() to 1
 
         // When
-        onNodeWithText("Close").performClick()
+        onNodeWithContentDescription("Close").performClick()
         val actual = given to closed
 
         // Then
