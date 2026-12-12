@@ -234,7 +234,12 @@ private fun ColumnScope.Leaf(
         is PlayScreen.Note.AutosaveFailed -> NoticeLine(Notice(AUTOSAVE_FAILED, listOf(note.why)))
         PlayScreen.Note.Undone -> SaveNote(UNDONE)
         is PlayScreen.Note.Failed -> NoticeLine(Notice(DID_NOT_WORK, listOf(note.why)))
-        is PlayScreen.Note.Changed -> NoticeLine(Notice(note.said.joinToString(" ")))
+        // A changed adventure is told, not raised as an error: the game still loads.
+        is PlayScreen.Note.Changed -> Text(
+            note.said.joinToString(" "),
+            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            style = MaterialTheme.typography.bodyLarge,
+        )
     }
     if (screen.busy) Waiting(if (screen.run == PlayScreen.Run.Opening) OPENING else ONE_MOMENT)
     when (val run = screen.run) {
