@@ -196,6 +196,47 @@ class SheetDrawerTest {
     }
 
     @Test
+    fun `the abilities stand side by side on shields, all in one row`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theParty(THE_PARTY_IN_A_FIGHT)) }
+        val expected = listOf(topOf("STR"))
+
+        // When
+        val actual = ABILITIES.map { topOf(it) }.distinct()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a shield reads its label, its value and its note together`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theParty(THE_PARTY_IN_A_FIGHT)) }
+        val expected = listOf("INT", "+3", "17")
+
+        // When
+        val actual = onAllNodes(hasText("INT")).onFirst().fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone a party of four keeps every ribbon in view, clear of the close`() = onAPhone {
+        // Given
+        setContent { aPlay(theParty(THE_PARTY_IN_A_FIGHT), width = WidthClass.Phone) }
+        waitForIdle()
+        val expected = true
+
+        // When
+        val close = onNodeWithContentDescription(CLOSE).getUnclippedBoundsInRoot().left
+        val actual = THE_FOUR.all { onNode(tabs and hasText(it)).getUnclippedBoundsInRoot().right <= close }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `each marked row is read out as the section's mark, and no other`() = inADesktopWindow {
         // Given
         setContent { aPlay(theParty(THE_PARTY_IN_A_FIGHT)) }
@@ -281,6 +322,11 @@ class SheetDrawerTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    private companion object {
+        val ABILITIES = listOf("STR", "DEX", "CON", "INT", "WIS", "CHA")
+        val THE_FOUR = listOf("Corin Vale", "Tobin", "Bram", "Oren")
     }
 
     /** What the first row whose label holds [label], the one in the sheet's equipment, says of what more it has: shown or hidden. */

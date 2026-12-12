@@ -2869,6 +2869,7 @@ classDiagram
         List
         Boxes
         Marks
+        Shields
     }
     class `StartRun` {
         <<interface>>

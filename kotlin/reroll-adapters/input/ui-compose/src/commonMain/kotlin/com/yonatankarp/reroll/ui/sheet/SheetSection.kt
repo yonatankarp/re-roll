@@ -17,12 +17,13 @@ import androidx.compose.ui.semantics.semantics
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.ui.look.Cartouche
 import com.yonatankarp.reroll.ui.look.Palette
+import com.yonatankarp.reroll.ui.look.Shield
 import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.look.Subheading
 
 /**
- * A section of a sheet under its heading, its rows drawn by its layout: cartouches, six to a row on a page and three on
- * a phone, each its label, its value large and its note; marks, each a dot filled for a marked row, read out as the section's mark, then its value, label
+ * A section of a sheet under its heading, its rows drawn by its layout: cartouches, three to a row, each its label, its
+ * value large and its note; shields, all side by side, each the same; marks, each a dot filled for a marked row, read out as the section's mark, then its value, label
  * and note; or a list, each row's label beside its value and its answer, the rows with more to open after the rest.
  * A row's answer is given by [onAnswer].
  */
@@ -37,6 +38,9 @@ internal fun SheetSection(section: Sheet.Section, onAnswer: (Sheet.Answer) -> Un
                 maxItemsInEachRow = IN_A_ROW,
             ) {
                 section.rows.forEach { Cartouche(it.label, it.value, it.note, Modifier.weight(1f)) }
+            }
+            Sheet.Section.Layout.Shields -> Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near)) {
+                section.rows.forEach { Shield(it.label, it.value, it.note, Modifier.weight(1f)) }
             }
             Sheet.Section.Layout.Marks -> section.rows.forEach { Marked(it, section.mark) }
             // Stable, so each part keeps the system's order.

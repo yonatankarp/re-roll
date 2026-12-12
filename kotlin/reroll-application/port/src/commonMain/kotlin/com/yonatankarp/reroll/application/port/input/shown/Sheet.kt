@@ -55,6 +55,9 @@ data class Sheet private constructor(
 
             /** A dot for whether each row is marked, then its value and label. */
             Marks,
+
+            /** Shields side by side, each a large value under its label with its note below, as a character's abilities. */
+            Shields,
         }
 
         companion object {

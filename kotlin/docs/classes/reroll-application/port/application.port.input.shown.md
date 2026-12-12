@@ -282,6 +282,7 @@ classDiagram
         List
         Boxes
         Marks
+        Shields
     }
     class `Shop` {
         <<data>>
