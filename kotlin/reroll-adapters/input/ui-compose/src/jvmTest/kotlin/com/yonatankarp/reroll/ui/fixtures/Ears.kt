@@ -12,7 +12,7 @@ class Ears : Accompanist {
         followed += session.scene to begun
     }
 
-    override fun leave() {
+    override fun leave(session: Session?) {
         left += 1
     }
 }

@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.yonatankarp.reroll.application.port.input.shown.Card
+import com.yonatankarp.reroll.ui.look.LocalStill
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
 
@@ -37,12 +38,13 @@ import com.yonatankarp.reroll.ui.look.Sizes
  * A moment drawn above the choices, such as treasure found: its title, with its icon beside it, its lines one under
  * the other, and its footer under a rule. It is news, so a screen reader reads it out as it comes. It comes in each
  * time what it says changes: it rises into place as it fades in, its lines follow one by one, and a glint sweeps across
- * it once. The platform's own setting to remove motion, where it gives one, finishes it at once.
+ * it once. Where the system asks for less motion ([LocalStill]), it is whole from the first frame, with no glint.
  */
 @Composable
 fun MomentCard(card: Card, modifier: Modifier = Modifier) {
-    val clock = remember(card) { Animatable(0f) }
     val whole = arrivalOf(card)
+    val still = LocalStill.current
+    val clock = remember(card) { Animatable(if (still) whole.toFloat() else 0f) }
     LaunchedEffect(card) { clock.animateTo(whole.toFloat(), tween(whole, easing = LinearEasing)) }
     val shape = MaterialTheme.shapes.medium
     val glow = Palette.glow

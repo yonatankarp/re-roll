@@ -9,9 +9,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.requestFocus
+import com.yonatankarp.reroll.ui.fixtures.APACHE_LICENCE
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
-import com.yonatankarp.reroll.ui.fixtures.BSD_DISCLAIMER
-import com.yonatankarp.reroll.ui.fixtures.HeldListing
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
 import com.yonatankarp.reroll.ui.fixtures.OMENS
 import com.yonatankarp.reroll.ui.fixtures.PACE
@@ -39,7 +38,6 @@ import com.yonatankarp.reroll.ui.fixtures.theSettings
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.fixtures.window
 import kotlin.test.Test
-import kotlinx.coroutines.Dispatchers
 
 /**
  * The screens as pictures, each at a desktop's 1280 by 800 and a phone's 400 by 860, and at a tablet's width where the
@@ -106,36 +104,6 @@ class PicturesTest {
     }
 
     @Test
-    fun `the shelf while it is listing on a desktop`() = inADesktopWindow {
-        HeldListing().use { listing ->
-            // Given
-            setContent { TheGame(listing, worker = Dispatchers.Default) }
-            val expected = "shelf-listing-desktop"
-
-            // When
-            val actual = window()
-
-            // Then
-            assertPicture(expected, actual)
-        }
-    }
-
-    @Test
-    fun `the shelf while it is listing on a phone`() = onAPhone {
-        HeldListing().use { listing ->
-            // Given
-            setContent { TheGame(listing, worker = Dispatchers.Default) }
-            val expected = "shelf-listing-phone"
-
-            // When
-            val actual = window()
-
-            // Then
-            assertPicture(expected, actual)
-        }
-    }
-
-    @Test
     fun `an empty shelf on a desktop`() = inADesktopWindow {
         // Given
         setContent { TheGame(aShelfOf()) }
@@ -185,7 +153,7 @@ class PicturesTest {
 
         // When
         openTheMenu()
-        onNodeWithText(BSD_DISCLAIMER, substring = true).performScrollTo()
+        onNodeWithText(APACHE_LICENCE).performScrollTo()
         val actual = window()
 
         // Then

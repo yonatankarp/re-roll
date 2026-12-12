@@ -11,6 +11,7 @@ import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.UP_THE_HILL
 import com.yonatankarp.reroll.ui.fixtures.WatchedAnswers
 import com.yonatankarp.reroll.ui.fixtures.cardOf
+import com.yonatankarp.reroll.ui.fixtures.playHolder
 import com.yonatankarp.reroll.ui.fixtures.theRuns
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -25,7 +26,7 @@ class BarHolderTest {
     private val aShortRest = ChoiceGroup.Choice(SHORT_REST, A_SHORT_REST, SPEND_HIT_DICE)
 
     private fun aRunOnTheOldRoad(answers: WatchedAnswers = WatchedAnswers(), chest: Chest = Chest()) =
-        PlayHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(answers = answers, chest = chest), table, worker)
+        playHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(answers = answers, chest = chest), table, worker)
             .also { table.advanceUntilIdle() }
 
     private fun PlayHolder.upTheHill() {
@@ -176,7 +177,7 @@ class BarHolderTest {
     @Test
     fun `the menu opens on a run that could not be begun`() {
         // Given
-        val holder = PlayHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(BrokenStarts()), table, worker)
+        val holder = playHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(BrokenStarts()), table, worker)
         table.advanceUntilIdle()
         val expected = PlayScreen.Open.Menu
 

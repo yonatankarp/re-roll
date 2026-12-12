@@ -22,6 +22,11 @@ classDiagram
     class `Loaded` {
         <<sealed interface>>
     }
+    class `Loaded.Changed` {
+        <<data>>
+        +plugin: PluginId
+        +said: String
+    }
     class `Loaded.Finding` {
         <<sealed interface>>
         +said: String
@@ -31,6 +36,11 @@ classDiagram
         +playing: PluginId
         +said: String
         +saved: PluginId
+    }
+    class `Loaded.Finding.MissingPlugin` {
+        <<data>>
+        +plugin: PluginId
+        +said: String
     }
     class `Loaded.Finding.Unreadable` {
         <<data>>
@@ -43,6 +53,7 @@ classDiagram
         +said: String
     }
     class `Loaded.Playing` {
+        +changed: List#lt;Loaded.Changed#gt;
         +session: Session
     }
     class `Loaded.Refused` {
@@ -172,6 +183,7 @@ classDiagram
     `Answered` <|.. `Answered.Next`
     `Answered` <|.. `Answered.Refused`
     `Loaded.Finding` <|.. `Loaded.Finding.AnotherAdventure`
+    `Loaded.Finding` <|.. `Loaded.Finding.MissingPlugin`
     `Loaded.Finding` <|.. `Loaded.Finding.Unreadable`
     `Loaded.Finding` <|.. `Loaded.Finding.Unresumable`
     `Loaded` <|.. `Loaded.Playing`
@@ -188,6 +200,7 @@ classDiagram
     `Undone` <|.. `Undone.Refused`
     `Answered.Next` --> `Session` : session
     `Loaded.Finding.Unreadable` --> `SaveFlaw` : flaw
+    `Loaded.Playing` --> `Loaded.Changed` : changed
     `Loaded.Playing` --> `Session` : session
     `Loaded.Refused` --> `Loaded.Finding` : findings
     `Replayed.Again` --> `Session` : session

@@ -17,6 +17,7 @@ classDiagram
     class `ListAdventures` {
         <<interface>>
         +invoke()* List#lt;AdventureCard#gt;
+        +rootsOutside()* List#lt;String#gt;
     }
     class `Offered` {
         <<sealed interface>>

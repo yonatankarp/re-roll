@@ -10,6 +10,7 @@ classDiagram
         <<interface>>
         +adventures()* List#lt;AdventureCard#gt;
         +open(adventure: PluginId)* Opened
+        +rootsOutside()* List#lt;String#gt;
     }
     class `Downloaded` {
         <<sealed interface>>
@@ -49,6 +50,12 @@ classDiagram
         <<interface>>
         +read(path: PicturePath)* Picture
     }
+    class `PluginStamp` {
+        <<data>>
+        +fingerprint: String
+        +plugin: PluginId
+        +version: Version
+    }
     class `Presentation` {
         +ambience(scene: Scene.Id, text: String) Ambience
         +picture(scene: Scene.Id) PicturePath?
@@ -63,13 +70,14 @@ classDiagram
     class `SaveFormat`~S : SystemState, F : SystemFrame, R : Resume#lt;F#gt;, E : SystemEffect, V : SystemEvent~ {
         <<interface>>
         +read(text: SavedText)* SaveFormat.Read#lt;S, F, R, E, V#gt;
-        +write(save: Save#lt;S, F, R, E, V#gt;)* SavedText
+        +write(save: Save#lt;S, F, R, E, V#gt;, plugins: List#lt;PluginStamp#gt;)* SavedText
     }
     class `SaveFormat.Read`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect, out V : SystemEvent~ {
         <<sealed interface>>
     }
     class `SaveFormat.Read.Saved`~out S : SystemState, out F : SystemFrame, out R : Resume#lt;F#gt;, out E : SystemEffect, out V : SystemEvent~ {
         <<data>>
+        +plugins: List#lt;PluginStamp#gt;
         +save: Save#lt;S, F, R, E, V#gt;
     }
     class `SaveFormat.Read.Unreadable` {
@@ -157,4 +165,5 @@ classDiagram
     `SaveStore.Read` <|.. `SaveStore.Read.Found`
     `SaveStore.Read` <|.. `SaveStore.Read.Missing`
     `SaveStore.Read` <|.. `SaveStore.Read.NotRead`
+    `SaveFormat.Read.Saved` --> `PluginStamp` : plugins
 ```

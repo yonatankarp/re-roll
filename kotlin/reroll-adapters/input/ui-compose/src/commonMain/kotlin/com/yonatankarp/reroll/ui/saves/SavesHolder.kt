@@ -5,16 +5,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.play.Session
-import com.yonatankarp.reroll.application.port.input.picture.ReadPicture
 import com.yonatankarp.reroll.application.port.input.save.DeleteSave
 import com.yonatankarp.reroll.application.port.input.save.Deleted
 import com.yonatankarp.reroll.application.port.input.save.ListSaves
 import com.yonatankarp.reroll.application.port.input.save.ListedSave
 import com.yonatankarp.reroll.application.port.input.save.SaveCard
 import com.yonatankarp.reroll.ui.frame.Notice
+import com.yonatankarp.reroll.ui.frame.PictureCache
 import com.yonatankarp.reroll.ui.frame.SOMETHING_WRONG
 import com.yonatankarp.reroll.ui.frame.told
-import com.yonatankarp.reroll.ui.frame.bitmap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,7 +31,7 @@ import kotlin.time.Instant
  * Holds the saves screen's [screen]: [SavesScreen.Listing] at first, then the saves [listSaves] gives, shelved by
  * adventure, the autosave of the run [playing] marked as current when the saves are opened from one, each told by
  * when it was kept as [clock] and [zone] have it, the first selected, and once they are shown,
- * their scenes' paintings, read through [readPicture]; a save thrown away through [deleteSave] once the player has
+ * their scenes' paintings, decoded through [pictures]; a save thrown away through [deleteSave] once the player has
  * said so, the saves listed again and the one that takes its place selected, no other asked about meanwhile; each in
  * [scope], on [worker], off the thread that draws. Where listing the saves throws, the screen has failed, until the
  * player tries again ([retry]); where deleting one throws, it is told as not deleted.
@@ -40,7 +39,7 @@ import kotlin.time.Instant
 class SavesHolder(
     private val listSaves: ListSaves,
     private val deleteSave: DeleteSave,
-    private val readPicture: ReadPicture,
+    private val pictures: PictureCache,
     scope: CoroutineScope,
     private val worker: CoroutineContext = Dispatchers.Default,
     private val clock: Clock = Clock.System,
@@ -107,21 +106,24 @@ class SavesHolder(
         }
         val saves = listedSaves.map { entryOf(it, now) }.groupBy { it.name.adventure }.values.flatten()
         val before = shown.value
-        val (pictures, selected) = when (before) {
+        // The paintings shown so far stay while the saves are listed again, so a save thrown away blanks none.
+        val (shownPictures, selected) = when (before) {
             SavesScreen.Listing, is SavesScreen.Failed -> emptyMap<PicturePath, ImageBitmap>() to null
             is SavesScreen.Listed -> before.pictures to before.selected
         }
         val kept = selected?.takeIf { name -> saves.any { it.name == name } }
             ?: saves.getOrNull(place.coerceAtMost(saves.size - 1).coerceAtLeast(0))?.name
-        shown.value = SavesScreen.Listed(saves, pictures, kept)
+        shown.value = SavesScreen.Listed(saves, shownPictures, kept)
         val wanted = saves.mapNotNull { save ->
             when (save) {
                 is SaveEntry.Loadable -> save.picture
                 is SaveEntry.Damaged -> null
             }
-        }.distinct().filter { it !in pictures }
-        val read = withContext(worker) { wanted.mapNotNull { path -> readPicture.bitmap(path)?.let { path to it } }.toMap() }
-        listed { it.copy(pictures = it.pictures + read) }
+        }.distinct()
+        val unread = wanted.filter { it !in shownPictures }
+        val read = withContext(worker) { unread.mapNotNull { path -> pictures.bitmap(path)?.let { path to it } }.toMap() }
+        // What another listing read meanwhile stays, and only the paintings of the saves listed are kept.
+        listed { screen -> screen.copy(pictures = (screen.pictures + read).filterKeys { it in wanted }) }
     }
 
     private fun entryOf(save: ListedSave, now: Instant): SaveEntry = when (save) {

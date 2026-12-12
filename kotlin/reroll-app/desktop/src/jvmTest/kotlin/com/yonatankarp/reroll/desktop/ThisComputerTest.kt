@@ -155,6 +155,19 @@ class ThisComputerTest {
     }
 
     @Test
+    fun `a temporary folder that cannot be read leaves the sweep with nothing to delete rather than stopping the game`() {
+        // Given
+        val missing = temp.resolve("not-there")
+        val expected = true
+
+        // When
+        val actual = runCatching { ThisComputer(installed, temp = missing).sweep() }.isSuccess
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an opener that ends at once is heard answering whether it worked`() {
         // Given
         val java = Path.of(System.getProperty("java.home"), "bin", "java").toString()

@@ -34,6 +34,7 @@ import com.yonatankarp.reroll.ui.look.BookButton
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.look.Heading
+import com.yonatankarp.reroll.ui.look.LocalStill
 
 /**
  * A drawer over the page, headed [title] beside its Close, put away by [onClose]: a sheet that comes up from below on a
@@ -77,7 +78,9 @@ fun Drawer(
             panel(Modifier.padding(start = Sizes.margin, top = Sizes.margin, end = Sizes.margin, bottom = Sizes.sheetFoot))
         }
         WidthClass.Tablet, WidthClass.Desktop -> {
-            val shown = remember { MutableTransitionState(false).apply { targetState = true } }
+            // Where the system asks for less motion, the drawer is in place from its first frame.
+            val still = LocalStill.current
+            val shown = remember { MutableTransitionState(still).apply { targetState = true } }
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopEnd) {
                 AnimatedVisibility(shown, enter = slideInHorizontally { it }) {
                     Surface(

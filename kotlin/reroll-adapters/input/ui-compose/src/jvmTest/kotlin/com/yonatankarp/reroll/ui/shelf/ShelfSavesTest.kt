@@ -14,7 +14,7 @@ import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.cardOf
-import com.yonatankarp.reroll.ui.fixtures.theGallery
+import com.yonatankarp.reroll.ui.fixtures.thePictures
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -32,7 +32,7 @@ class ShelfSavesTest {
 
     /** The shelf over [chest], at an hour past noon in UTC unless [clock] says otherwise. */
     private fun aShelfOver(chest: Chest, clock: Clock = StoppedClock(), gallery: Gallery = Gallery()) =
-        ShelfHolder(aShelfOf(THE_OLD_ROAD), theGallery(gallery), chest, table, worker, clock, TimeZone.UTC)
+        ShelfHolder(aShelfOf(THE_OLD_ROAD), thePictures(gallery), chest, table, worker, clock, TimeZone.UTC)
 
     private fun ShelfHolder.listed(): ShelfScreen.Listed {
         table.advanceUntilIdle()

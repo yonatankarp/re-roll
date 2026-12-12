@@ -11,21 +11,25 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
+import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.ui.audio.Accompanist
 import com.yonatankarp.reroll.ui.frame.GameBar
 import com.yonatankarp.reroll.ui.frame.LocalWidthClass
+import com.yonatankarp.reroll.ui.frame.PictureCache
 import com.yonatankarp.reroll.ui.frame.holderScope
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.Clock
 
 /**
- * A run of [adventure], begun as [opening] says, as the frame shows it: its holder over [cases], heard through
+ * A run of [adventure], begun as [opening] says, as the frame shows it: its holder over [cases], its pictures decoded through [pictures], heard through
  * [accompanist] where the game is heard, the player's saves
- * named by the time [clock] says, its work done on [worker], drawn at the frame's width class, sending up the way back to the menu ([onMenu]).
+ * named by the time [clock] says, its work done on [worker], drawn at the frame's width class, sending up the way to the
+ * saved games with the run as it stands, opened over it ([onSaves]), and the way back to the menu ([onMenu]).
  * The platform's back (a gesture, the Back button, Esc on desktop), like the Menu's Back to the menu, asks first while the
  * story goes on and where it stands is not kept in a save: Keep playing is the answer to prefer. The window's title names the adventure and the
  * scene the story stands in ([onTitle]), and names none again once the run is left. Whether leaving now would lose
- * where the story stands, while it goes on and is not kept, is sent up too ([onUnkept]), and false once it is left; and
+ * where the story stands, while it goes on and is not kept, is sent up too ([onUnkept]), and false once it is left for
+ * good, not while the saved games are opened over it; and
  * the game's bar, what the frame's bar shows of the run and sends to its holder ([onBar]), and none once the run is left.
  */
 @Composable
@@ -33,16 +37,21 @@ fun PlayRoute(
     adventure: AdventureCard,
     opening: Opening,
     cases: RunCases,
+    pictures: PictureCache,
     accompanist: Accompanist?,
     clock: Clock,
     worker: CoroutineContext,
     onTitle: (String?) -> Unit,
     onUnkept: (Boolean) -> Unit,
     onBar: (GameBar?) -> Unit = {},
+    onSaves: (Session?) -> Unit = {},
     onMenu: () -> Unit,
 ) {
     val scope = holderScope()
-    val holder = viewModel { PlayHolder(adventure, opening, cases, scope(), worker, clock, accompanist) }
+    // The run is lost to the window only once its entry is gone, not while the saved games are opened over it.
+    val holder = viewModel {
+        PlayHolder(adventure, opening, cases, scope(), worker, clock, accompanist, pictures).apply { addCloseable { onUnkept(false) } }
+    }
     val screen by holder.screen.collectAsState()
     val title = listOfNotNull(adventure.title, screen.page?.title).joinToString(" — ")
     DisposableEffect(title) {
@@ -52,13 +61,15 @@ fun PlayRoute(
     val unkept = screen.unkept
     DisposableEffect(unkept) {
         onUnkept(unkept)
-        onDispose { onUnkept(false) }
+        onDispose {}
     }
     // The platform's back and the Menu's Back to the menu leave alike: asked first only while leaving would lose the run.
     // Kept while it does the same, so the bar it is handed to stays the same bar.
     val menu by rememberUpdatedState(onMenu)
     val leave = remember(unkept) { { if (unkept) holder.leave() else menu() } }
-    val bar = screen.bar(holder, leave)
+    val saves by rememberUpdatedState(onSaves)
+    val toTheSaves = remember(holder) { { saves(holder.toTheSaves()) } }
+    val bar = screen.bar(holder, toTheSaves, leave)
     DisposableEffect(bar) {
         onBar(bar)
         onDispose { onBar(null) }

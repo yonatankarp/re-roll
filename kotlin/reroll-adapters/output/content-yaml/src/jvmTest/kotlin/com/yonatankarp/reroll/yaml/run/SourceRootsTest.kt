@@ -33,4 +33,39 @@ class SourceRootsTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a root that is a link to a folder outside the storage is told as outside and never read`() {
+        // Given
+        val away = aStorage { manifest("adventures/tale") }
+        val storage = aStorage {
+            emptyFolder("plugins")
+            link("books", away.folder.toString())
+        }
+        val expected = listOf("books") to emptyList<String>()
+
+        // When
+        val source = storage.source("plugins", "books", "nowhere")
+        val actual = source.rootsOutside() to source.adventures().map { it.id.value }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a root that is a link to a folder inside the storage is read and not told`() {
+        // Given
+        val storage = aStorage {
+            manifest("main/adventures/tale")
+            link("books", "main")
+        }
+        val expected = emptyList<String>() to listOf("tale")
+
+        // When
+        val source = storage.source("books")
+        val actual = source.rootsOutside() to source.adventures().map { it.id.value }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

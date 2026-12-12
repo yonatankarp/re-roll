@@ -16,6 +16,10 @@ classDiagram
     class `NumberedSeeds` {
         +next() Seed
     }
+    class `ReloadedAndReplayed` {
+        +invoke(session: Session) Replayed
+    }
     `InstalledSystem` <|.. `InstalledD6` : InstalledSystem#lt;D6State, D6Check, D6Encounter, D6Frame, GainLuck, HasLuck, LuckChanged, ChooseCost, D6Entry#gt;
+    `ReplayRun` <|.. `ReloadedAndReplayed`
     `SeedSource` <|.. `NumberedSeeds`
 ```

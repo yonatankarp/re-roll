@@ -22,6 +22,7 @@ import com.yonatankarp.reroll.ui.fixtures.WatchedRestarts
 import com.yonatankarp.reroll.ui.fixtures.aWalkIntoTheFight
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.cardOf
+import com.yonatankarp.reroll.ui.fixtures.playHolder
 import com.yonatankarp.reroll.ui.fixtures.theRuns
 import com.yonatankarp.reroll.ui.frame.Notice
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -38,10 +39,10 @@ class PlayKeptTest {
     private val beforeTheHill = SaveName(PluginId.of(THE_OLD_ROAD), "before the hill")
 
     private fun aRunOnTheOldRoad(chest: Chest = Chest(), restarts: WatchedRestarts = WatchedRestarts(), opening: Opening = Opening.New(emptyMap())) =
-        PlayHolder(cardOf(THE_OLD_ROAD), opening, theRuns(chest = chest, restarts = restarts), table, worker, StoppedClock(NOON))
+        playHolder(cardOf(THE_OLD_ROAD), opening, theRuns(chest = chest, restarts = restarts), table, worker, StoppedClock(NOON))
             .also { table.advanceUntilIdle() }
 
-    private fun aRunLoadedAs(restored: Restored) = PlayHolder(
+    private fun aRunLoadedAs(restored: Restored) = playHolder(
         cardOf(THE_OLD_ROAD), Opening.Load(beforeTheHill), theRuns().let { RunCases(it.startRun, TornSaves(restored), it.answerDecision, it.autosave, it.saveRun, it.restartRun, it.readPicture, it.readSound, it.undoAnswer) },
         table, worker,
     ).also { table.advanceUntilIdle() }
@@ -302,7 +303,7 @@ class PlayKeptTest {
     @Test
     fun `a save that is no longer there says so`() {
         // Given
-        val expected = PlayScreen.Run.Refused(Notice("This save is no longer there."))
+        val expected = PlayScreen.Run.Refused(Notice("This save is no longer there."), retries = false)
 
         // When
         val actual = aRunOnTheOldRoad(opening = Opening.Load(beforeTheHill)).screen.value.run
@@ -336,12 +337,63 @@ class PlayKeptTest {
     }
 
     @Test
-    fun `a save its adventure refuses says so with each thing found wrong in its details`() {
+    fun `a save its adventure refuses says so with each thing found wrong in its details, offering no try again`() {
         // Given
-        val expected = PlayScreen.Run.Refused(Notice(CANNOT_BE_LOADED, listOf("The save file isn't a save", "This save is of the adventure \"$THE_LIGHTHOUSE\", not \"$THE_OLD_ROAD\"")))
+        val expected = PlayScreen.Run.Refused(Notice(CANNOT_BE_LOADED, listOf("The save file isn't a save", "This save is of the adventure \"$THE_LIGHTHOUSE\", not \"$THE_OLD_ROAD\"")), retries = false)
 
         // When
         val actual = aRunLoadedAs(Restored.Refused(listOf(Loaded.Finding.Unreadable(SaveFlaw.Garbled), Loaded.Finding.AnotherAdventure(PluginId.of(THE_LIGHTHOUSE), PluginId.of(THE_OLD_ROAD))))).screen.value.run
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save that cannot be read offers try again, as reading it again may work`() {
+        // Given
+        val expected = true
+
+        // When
+        val actual = (aRunLoadedAs(Restored.NotRead("Permission denied")).screen.value.run as? PlayScreen.Run.Refused)?.retries
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save taken up under plugins changed since tells each of them`() {
+        // Given
+        val changed = listOf(Loaded.Changed(PluginId.of(THE_OLD_ROAD)), Loaded.Changed(PluginId.of("lanterns")))
+        val expected = PlayScreen.Note.Changed(changed.map(Loaded.Changed::said))
+
+        // When
+        val actual = aRunLoadedAs(Restored.Playing(aWalkOnTheOldRoad(), changed)).screen.value.note
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save taken up under plugins as they were tells nothing`() {
+        // Given
+        val expected: PlayScreen.Note? = null
+
+        // When
+        val actual = aRunLoadedAs(Restored.Playing(aWalkOnTheOldRoad())).screen.value.note
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the plugins changed since a save are told once, gone with the next answer`() {
+        // Given
+        val holder = aRunLoadedAs(Restored.Playing(aWalkOnTheOldRoad(), listOf(Loaded.Changed(PluginId.of(THE_OLD_ROAD)))))
+        val expected: PlayScreen.Note? = null
+
+        // When
+        holder.chooseOption(UP_THE_HILL)
+        val actual = holder.screen.value.note
 
         // Then
         assertEquals(expected, actual)

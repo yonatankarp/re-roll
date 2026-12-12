@@ -22,6 +22,7 @@ classDiagram
         +entries: List#lt;T#gt;
         +library: Library#lt;T#gt;
         +notPlayed: List#lt;Content.NotPlayed#gt;
+        +plugins: List#lt;PluginStamp#gt;
         +presentations: Map#lt;PluginId, Presentation#gt;
     }
     class `Content.Refused` {

@@ -17,7 +17,7 @@ import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.assertPicture
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
-import com.yonatankarp.reroll.ui.fixtures.theGallery
+import com.yonatankarp.reroll.ui.fixtures.thePictures
 import com.yonatankarp.reroll.ui.fixtures.window
 import com.yonatankarp.reroll.ui.frame.Frame
 import com.yonatankarp.reroll.ui.frame.Route
@@ -53,7 +53,7 @@ class CurrentSavePicturesTest {
         BookTheme(false) {
             Frame(Route.Saves, textSize, {}, SoundSettings(), {}) {
                 composable<Route.Saves> {
-                    SavesRoute(chest, chest.deleteSave, theGallery(), StoppedClock(), TimeZone.UTC, EmptyCoroutineContext, {}, {}, walking)
+                    SavesRoute(chest, chest.deleteSave, thePictures(), StoppedClock(), TimeZone.UTC, EmptyCoroutineContext, {}, {}, walking)
                 }
             }
         }

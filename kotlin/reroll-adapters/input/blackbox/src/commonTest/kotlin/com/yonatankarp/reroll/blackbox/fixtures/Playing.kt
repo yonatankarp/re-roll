@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.blackbox.BlackBox
 import com.yonatankarp.reroll.blackbox.Command
 import com.yonatankarp.reroll.blackbox.Pick
 import com.yonatankarp.reroll.blackbox.Played
+import com.yonatankarp.reroll.fixtures.play.Answering
 
 /** The saves a black box over [kept] keeps and takes up; it lists none and deletes any it is asked to. */
 internal fun aBlackBox(

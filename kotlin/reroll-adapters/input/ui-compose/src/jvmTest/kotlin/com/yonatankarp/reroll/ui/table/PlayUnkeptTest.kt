@@ -1,6 +1,10 @@
 package com.yonatankarp.reroll.ui.table
 
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -9,6 +13,9 @@ import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.CHOOSE_AN_ADVENTURE
 import com.yonatankarp.reroll.ui.fixtures.Chest
 import com.yonatankarp.reroll.ui.fixtures.LEAVE
+import com.yonatankarp.reroll.ui.fixtures.LOAD_A_GAME
+import com.yonatankarp.reroll.ui.fixtures.MENU
+import com.yonatankarp.reroll.ui.fixtures.openTheMenu
 import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.PlatformBack
 import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_READS
@@ -103,6 +110,26 @@ class PlayUnkeptTest {
         // When
         onNodeWithText(LEAVE).performClick()
         waitUntil(timeoutMillis = PATIENCE) { shows(CHOOSE_AN_ADVENTURE) }
+        waitForIdle()
+        val actual = told.last()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run with the saved games opened over it would still be lost`() = inADesktopWindow {
+        // Given
+        val told = mutableListOf<Boolean>()
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(), onUnkept = { told += it }) }
+        beginTheOldRoad()
+        val expected = true
+
+        // When
+        openTheMenu()
+        onNode(hasText(LOAD_A_GAME) and hasAnyAncestor(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, MENU))).performClick()
+        waitUntil(timeoutMillis = PATIENCE) { shows(NO_SAVES) }
+        waitForIdle()
         val actual = told.last()
 
         // Then
@@ -110,6 +137,7 @@ class PlayUnkeptTest {
     }
 
     private companion object {
+        const val NO_SAVES = "No saved games yet."
         const val HILL_PATH = "Take the hill path"
     }
 }

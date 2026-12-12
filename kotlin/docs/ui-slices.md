@@ -948,7 +948,16 @@ no drag handle (Material's took the keyboard's first step and could not be press
 narrow panel from the right, below the bar, as tall as what it holds, the page left in view and undimmed; and in both,
 back closes it before it reaches the screen. `Confirmation`: the question and two answers,
 the safe one filled; putting the question away answers the safe one. `About` holds the game's line and the fonts'
-credit.
+credit. Later it gained the sounds', Concentus's licence, and the native code inside skiko: the credit sentences
+FreeType, the Independent JPEG Group and the DNG SDK ask for, always shown, and each library's licence text folded under
+its name (Skia, ICU, HarfBuzz, FreeType, libpng, zlib, libjpeg-turbo, libwebp, Expat, Wuffs, Piex, the DNG SDK and the
+Spider Symbol font), then a line that the Java libraries are listed in `THIRD_PARTY_LIBRARIES.md` and the Apache
+License 2.0 folded under its name. The texts are copied unchanged from the files at the commits Skia pins into
+`composeResources/files/licences/` (its README lists each source), read as resources. Its `skiko-version.txt` is the one
+pin of the skiko they were reviewed for: the desktop's `notices` and `checkNotices` fail on any other, so a skiko update
+cannot pass `check` until the native list and these texts are reviewed. `AboutTest` opens each name and finds a line of
+its text, and finds each credit sentence; `AboutPicturesTest` draws Skia's unfolded on a desktop and on a phone at the
+largest text.
 
 **The shelf** (`ui.shelf`), decision 3's pattern: `ShelfScreen` is the one immutable state (`Listing`, then `Listed`
 with the adventures, possibly none), `ShelfHolder` asks `ListAdventures` once, on a worker off the drawing thread, and
@@ -1180,8 +1189,8 @@ the way back from a run is the shelf. `PlayHolder` starts the run through `Start
 `AnswerDecision`, both on its worker; the page is worked out there too (`Page.of`: the lines told, the choices, those
 that end early, the closing and the party), since finding the choices that end early tries each. A scene's painting,
 or else the adventure's cover, is read before the page is shown, so its words and its painting arrive together, and
-is read again only when it changes. While the game works on one answer a second press is dropped, so a double press
-answers once. `Play` draws an open book on a desktop (decision 7): the painting on the left page, cut to fill it, a
+is read again only when it changes, and then through `PictureCache`, the cache of decoded pictures every screen shares (the 32 most recently asked for kept; one missing or not a picture never kept), so a cover or painting one screen decoded is not decoded again for the setup, the saves or the run. While the game works on one answer a second press is dropped, so a double press
+answers once; the holder keeps what the game works on as one state (nothing, something other than an answer, an answer, an answer with a save or a start again waiting for it, a later press taking the earlier one's place), so whether a press is taken, dropped or left waiting for the answer is decided by exhaustive `when`s over that one state, in `work`, `afterAnswer` and the guards of the presses (pattern audit, State). `Play` draws an open book on a desktop (decision 7): the painting on the left page, cut to fill it, a
 gold rule, and the right page with the adventure's title, a Party button when the run has a party, the scene's lines
 (the first scene's first letter large in the title face, a system's lines smaller and in italics under it), then the
 choices, which take at most 60% of the page before they scroll, so they stay in view under a long scene whose lines
@@ -1292,8 +1301,7 @@ its new test. The validator's probe of the race passes. No screenshot changes (C
   in over a quarter of a second (`turnsIn`, `TURN_MILLIS`). One fade in place, not a crossfade, so the page is never
   in the tree twice. Reduced motion: Compose on Android scales every animation by the system's animator duration
   scale, which Android's "Remove animations" sets to nothing, so the fade is then skipped (from Compose's documented
-  behaviour, not checked on a device); the JVM gives the desktop no portable setting, so the desktop fades until U5's
-  motion preference (decision 9) can turn it off. iOS is the port's.
+  behaviour, not checked on a device); the desktop follows each system's own setting since gap C32. iOS is the port's.
 - **A two-line drop cap.** The scene's first letter in the title face stands two lines tall, the first two lines set
   beside it and the rest under it the page's full width, as the old page's `initial-letter: 2`. The split is measured
   at the page's width, so it holds at every text size; the scene is read out as one text. A scene that takes fewer
@@ -1506,9 +1514,8 @@ Deliberate differences, with their reasons:
   and only when the saves were opened from that run, never from the main menu; a run's earlier autosave and the
   player's own saves of it were never marked. `ListSaves` takes the run it is listed from (`playing`) and tells its own
   autosave as `current`, matched by name (the run's adventure and seed), and the saves screen draws the mark under the
-  row's words, on its own line so it wraps on a phone and in large text, and reads it out in the row's label. Nothing
-  opens the saves from a run yet: `ReRoll` reaches them from the shelf only, so it passes no run, and the mark shows
-  once the game screen (`table`) offers a way to the saves. The black box does not record `current`: the old
+  row's words, on its own line so it wraps on a phone and in large text, and reads it out in the row's label. Gap C2
+  (below) opens the saves from a run, which passes the run. The black box does not record `current`: the old
   recorder's listing never held it (only kind, name, adventure, steps and ended), so adding it would change
   `blackbox/1`; `steps` was already recorded.
 
@@ -1518,6 +1525,65 @@ Pictures (CI's baselines): `shelf-saves-desktop`, `shelf-saves-phone`, `saves-de
 again, now with Save and Restart in the heading's row. The fix round changed `shelf-saves-desktop`,
 `shelf-saves-phone` (Continue) and `play-restart-desktop` (the question's words). The current save added
 `saves-current-desktop`, `saves-current-phone` and `saves-current-selected-phone-largest-text`.
+
+**Load mid-game** (gap C2). The old game's game menu held Load game, after Save game and before Undo, with ⌘L or
+Ctrl+L; it closed the menu and opened the load screen with Back returning to the game (`showLoad(ctx.showGame)`), the
+run's own autosave marked Current (`back === ctx.showGame`); a save loaded there was taken up as one loaded from the
+main menu (`ctx.resume`), with no question, whatever the run being played. Built the same way: the bar's Menu, on every
+width, holds Load a game first among a run's items (Save is on the bar since R3a), and Ctrl+L (⌘L) does the same from
+anywhere in a run (`barKeys`). Either puts the Menu away and opens `Route.Saves` over the run, which stays on the back
+stack with its holder, so Back, Esc or the platform's back returns to it as it was left; the run's last session is
+handed to `SavesRoute` as `playing`, so its autosave is marked Current, and Back reads "Back to the game". A save loaded
+there replaces the run as one loaded from the shelf does (`popUpTo<Route.Shelf>`), without asking. The window is told
+the run would still be lost while the saves are open over it (`onUnkept` stays true until the run's entry is gone, not
+when its page leaves the screen), so closing the window there asks as it does from the run. Tests: `SavesFromARunTest`,
+`PlayUnkeptTest`, `FocusTest` (the Menu's order: Close, Load a game, Undo, Restart, Back to the menu). Pictures:
+`saves-from-a-run-desktop`, `saves-from-a-run-phone`, and `bar-menu-desktop`, `bar-menu-phone` changed.
+The run replaced is let go only once the navigation is done with its entry, after the loaded run has begun to sound,
+so the game's one `Accompanist` is told which session is left (`leave(session)`) and ignores the old run's, or the
+loaded run would fall silent until its next answer (`AccompanimentTest`). The run replaced also tells the window it
+would lose nothing (`onUnkept(false)`) only then; harmless while a loaded run starts kept, but an answer given within
+that moment would leave the window not asking until the run's next change. Asking before loading over an unkept run
+would have to account for it.
+
+Owner's question left open: Back to the menu asks first over a run that is not kept ("Leave this adventure?"), a
+question the old game never put since it autosaved every run from its start, but loading another save over such a run
+does not ask, as the old game's load never did. Asking there too is a one-line change if wanted.
+
+**Shortcuts on keyboards whose letters are not Latin** (gap C10). The old game read a shortcut's letter from the
+character the layout typed when it was a Latin letter, and otherwise from the key's place (`event.code`, `KeyS`), so
+Ctrl+S saved on a Hebrew, Cyrillic or Greek keyboard (`letterOf` in `engine/shell/keys.ts`); the number keys took the
+digit typed, else the number row's place (`DigitN`), and the text size's keys went by place alone. Compose's `Key` on
+the desktop is AWT's key code, so what happens there is the JDK's (jdk21u's own sources read): a Mac names a Latin
+letter by its character and any other by the key's place (`NsCharToJavaVirtualKeyCode` in `AWTEvent.m`), the old rule
+exactly; Windows names letters by their virtual keys, which these layouts keep on QWERTY's places; Linux names every
+key by its keysym in the first configured layout (`XKeysym.getLegacyJavaKeycodeOnly`), and with no Hebrew, Cyrillic or
+Greek keysym in AWT's table a player whose first layout is one of them got `Key.Unknown`, and no shortcut. Built:
+`barKeys` reads an unknown key by its place (`KeyEvent.place`, an `expect`; the desktop's `actual` takes the X key code,
+AWT's raw code, from the event's public description, since the field is private; Android names hardware keys by place
+already and answers none). A Mac carries no raw code and Windows' raw codes for the keys it cannot name are none of the
+five letters, so the read never fires there. The number keys need nothing: these layouts type digits on the number row,
+and the digit path already reads them; the text size's `=`, `-` and `0` are the same on them. Not matched: Linux with
+AZERTY first names the number row by `&`, `é` and the rest, so the number keys pick there only by the digit typed with
+Shift, which they refuse; the old game picked by place. Tests: `BarKeysLayoutsTest` (a Mac's Hebrew ⌘+ד saves, Linux's
+unknown key at S's X key code saves, one at a place no shortcut has is not taken).
+
+**Reduced motion** (gap C32). The old game followed the system's `prefers-reduced-motion` and had no setting of its
+own: under it every CSS animation and transition was off (the page's and the painting's fade, the drawers', the
+moment card's rise and glint, the camp's fade), the camp closed at once and a deleted save's card folded away at once.
+Its one exception, the "Saved" flash, which only fades and would otherwise never show, has nothing to port: the Kotlin
+game's notice does not animate. Built: `LocalStill` in `look`, provided by `BookTheme(still)` from `ReRoll(still)`;
+under it `turnsIn` and the moment card start whole (their `Animatable` begun at its end, so no frame is drawn at
+nothing), the desktop's drawer starts in place, and Material's components (the phone's sheet and its scrim, the boxes and
+the slider) move by `StillMotion`, a `MotionScheme` of snaps. The setting is read by the desktop's composition root
+off the drawing thread at launch (`stillAsked`): a Mac's `defaults read com.apple.universalaccess reduceMotion` (1),
+Windows' `SPI_GETCLIENTAREAANIMATION` through PowerShell and WPF's `SystemParameters.ClientAreaAnimation` (False),
+GNOME's `gsettings get org.gnome.desktop.interface enable-animations` (false); anything else, or a question that fails,
+asks for none. A change applies at the next launch; Windows' answer takes a moment, so its first frames may move.
+Android needs no code: Compose there scales every animation by the animator duration scale, which "Remove animations"
+sets to nothing. The screens themselves never fade: the navigation library's transitions are none on the desktop. Decision 9's in-game setting to turn motion down is still open; the old game had none to port. Tests:
+`StillTest` (each thing drawn in its first frames as it is settled), `StillnessTest`
+(each system's answer, the inverted ones among them).
 
 ### The session layer: what the UI owes
 
@@ -1779,8 +1845,8 @@ Owed:
 - **A fight's music and ducking, and the level-up, rest and shop sounds**: with the screens that show them (U9, U10).
   The old D&D fight sounds (`plugins/systems/dnd5.5e/ui/sounds`: six M4A, three already Ogg Opus) are converted then,
   as the game's own sounds; the Kotlin game plays none of them yet.
-- **The motion preference** (decision 9's reduced motion on the desktop, U2's note): not in this slice's scope;
-  the desktop still fades.
+- ~~**The motion preference** (decision 9's reduced motion on the desktop, U2's note)~~: the system's own setting is
+  followed since gap C32; an in-game setting is still open.
 - **A Kotlin narration tool** (#240), writing Ogg Opus from the start.
 
 Tests (each important one proved by planting its defect and seeing it fail; the last round planted 47 defects in
@@ -2939,10 +3005,15 @@ touched. What it now has, and what it owes:
   (as for any refused adventure here), each refusal after the adventure's id; the old bot stopped at the first load
   that threw. A root that is a link to a folder outside the storage (a worktree's `books` linked to the main
   checkout's) lists nothing, since the scan reads no file whose real path leaves the storage; `rootsOutside`
-  (`reroll-app/installed`) finds such a root, and `DndBot` tells it on the error stream ("books is a link outside this
+  (`reroll-adapters/output/content-yaml`, moved there from `reroll-app/installed` so the content source can answer
+  `ContentSource.rootsOutside`) finds such a root, and `DndBot` tells it on the error stream ("books is a link outside this
   folder and is not read; clone it in instead (cp -c -R)"), plays the rest and exits at least 1, so a run never passes
-  having left the books out unseen; the desktop's `main` tells it on its error stream, the window having no notice for
-  it yet. A missing root stays silent. The old bot and check-pack threw on such a link ("path escapes storage root");
+  having left the books out unseen. The window tells it on the shelf, above the adventures: `ListAdventures.rootsOutside`
+  passes the content's on, and the shelf holder, asking it with the adventures off the thread that draws, shows a
+  notice for each such folder ("Your books folder is a link to a folder elsewhere, so its adventures aren't read. Copy
+  the folder in instead of linking it."), worded for every platform since only a Mac copies with `cp -c -R`; the
+  desktop's `main` no longer writes it to its error stream, which a player never sees (`ShelfHolderTest`,
+  `SourceRootsTest`, `ListAdventuresTest`, pictures `shelf-books-linked-desktop` and `-phone`). A missing root stays silent. The old bot and check-pack threw on such a link ("path escapes storage root");
   only the old text game's play storage followed it.
 - **Tests**: `ContentRootsTest` (`reroll-app/headless`, 4, over temp folders holding the d6 packs): no roots written
   reads the books beside the plugins; no books lists the plugins alone; the roots written replace both (`plugins`
@@ -3434,8 +3505,13 @@ game became the bar's Menu, whose Back to the menu leaves as C1's did, asking fi
   hold go before it was answered, so nothing held the keys and Ctrl with plus did nothing (`TextSizeKeysTest`, the
   shelf already listed).
 - **The mixer's queue** (audit 08-F5). What the speakers' thread is asked to do is held in a channel of 256 that lets
-  the oldest go, so a dead thread can no longer grow it without bound. The sound stays off until the game is reopened;
-  reopening the speakers is owed.
+  the oldest go, so a dead thread can no longer grow it without bound. Since audit T7 the desktop's speakers come back
+  by themselves: a line that fails (a headset unplugged, the device changed) is let go, and the same thread asks Java
+  for the system's line again each second while the speakers are open, feeding the same mixer, so the run's
+  `Accompaniment` and what the holders hold of it stay as they were. The old game played through the browser's audio,
+  which follows the system to its new device by itself; this is the nearest the desktop's own line comes to that.
+  Tests: `LineSpeakerTest`'s "a line that fails is let go and a new one is fed in its place", "while no line answers
+  one is asked for again after each rest" and "speakers closed while they rest open no other line".
 - **Drawers under the bar.** With the page's buttons gone, a drawer on a tablet or desktop opens at the top of the
   screen under the bar; the heading's measurement and every drawer's `top` went with them.
 - **Tests.** Holder: `BarHolderTest` (the camp, the Menu and More one at a time, a rest taken only from the camp),

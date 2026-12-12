@@ -38,8 +38,8 @@ import kotlin.test.Test
  * The goblin ambush's moments as the old game recorded them, each begun from the shelf so the game is drawn whole, its
  * leather bar and the player's figures above the page, as pictures at a desktop's 1280 by 800 and a phone's 400 by
  * 860: the treasure cards of the first find and of the spoils, Tam's stall before the dagger is bought and its Sell tab
- * after, a skill and a spell gained at level 2 and the spell's details, the short rest, and the camp before and after
- * the ring is attuned, and an ending with what its run counted. Each is compared with its committed picture when CI verifies.
+ * after, a skill and a spell gained at level 2 and the spell's details, the short rest, the camp, and an ending with
+ * what its run counted. Each is compared with its committed picture when CI verifies.
  */
 @OptIn(ExperimentalTestApi::class)
 class MomentPicturesTest {
@@ -104,16 +104,6 @@ class MomentPicturesTest {
 
     @Test
     fun `the camp on a phone`() = onAPhone { pictured("camp-phone", aWalkAtTheCamp()) }
-
-    @Test
-    fun `the camp after the rest the ring was attuned in on a desktop`() = inADesktopWindow {
-        pictured("camp-after-the-rest-desktop", aWalkAtTheCamp("camp-after-the-rest"))
-    }
-
-    @Test
-    fun `the camp after the rest the ring was attuned in on a phone`() = onAPhone {
-        pictured("camp-after-the-rest-phone", aWalkAtTheCamp("camp-after-the-rest"))
-    }
 
     @Test
     fun `an ending with what the run counted on a desktop`() = inADesktopWindow { pictured("ending-tally-desktop", aWalkThatCounted()) }

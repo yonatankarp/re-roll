@@ -188,6 +188,15 @@ classDiagram
         +tooling: Dp
         +wide: Dp
     }
+    class `StillMotion` {
+        <<object>>
+        +defaultEffectsSpec() FiniteAnimationSpec#lt;T#gt;
+        +defaultSpatialSpec() FiniteAnimationSpec#lt;T#gt;
+        +fastEffectsSpec() FiniteAnimationSpec#lt;T#gt;
+        +fastSpatialSpec() FiniteAnimationSpec#lt;T#gt;
+        +slowEffectsSpec() FiniteAnimationSpec#lt;T#gt;
+        +slowSpatialSpec() FiniteAnimationSpec#lt;T#gt;
+    }
     `Key` <|.. `Key.Drawn`
     `Key` <|.. `Key.Typed`
     `Key.Drawn` --> `Glyph` : glyph

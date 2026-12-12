@@ -76,6 +76,7 @@ classDiagram
         +filterable: Boolean
         +saves: List#lt;ListedSave#gt;
         +shown: List#lt;AdventureCard#gt;
+        +unread: List#lt;Notice#gt;
         +wanted: String
     }
     class `ShelfScreen.Listing` {

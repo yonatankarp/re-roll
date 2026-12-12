@@ -24,6 +24,7 @@ import com.yonatankarp.reroll.ui.fixtures.WatchedStarts
 import com.yonatankarp.reroll.ui.fixtures.aWalkIntoTheFight
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.cardOf
+import com.yonatankarp.reroll.ui.fixtures.playHolder
 import com.yonatankarp.reroll.ui.fixtures.theGallery
 import com.yonatankarp.reroll.ui.fixtures.theRuns
 import com.yonatankarp.reroll.ui.frame.Notice
@@ -49,7 +50,7 @@ class PlayHolderTest {
         gallery: Gallery = Gallery(),
         settings: Map<SystemSetting.Id, Option.Id> = swift,
         restarts: WatchedRestarts = WatchedRestarts(),
-    ) = PlayHolder(cardOf(THE_OLD_ROAD), Opening.New(settings), theRuns(starts, answers, restarts = restarts, pictures = theGallery(gallery)), table, worker)
+    ) = playHolder(cardOf(THE_OLD_ROAD), Opening.New(settings), theRuns(starts, answers, restarts = restarts, pictures = theGallery(gallery)), table, worker)
 
     private fun PlayHolder.page(): Page = when (val run = screen.value.run) {
         PlayScreen.Run.Opening, is PlayScreen.Run.Refused -> error("No page is shown")
@@ -96,7 +97,7 @@ class PlayHolderTest {
 
         // When
         Executors.newSingleThreadExecutor { Thread(it, expected) }.asCoroutineDispatcher().use { pool ->
-            runBlocking { PlayHolder(cardOf(THE_OLD_ROAD), Opening.New(swift), theRuns(starts, WatchedAnswers()), this, pool) }
+            runBlocking { playHolder(cardOf(THE_OLD_ROAD), Opening.New(swift), theRuns(starts, WatchedAnswers()), this, pool) }
         }
         val actual = starts.asked.single().third
 
@@ -171,7 +172,7 @@ class PlayHolderTest {
         // When
         Executors.newSingleThreadExecutor { Thread(it, expected) }.asCoroutineDispatcher().use { pool ->
             runBlocking {
-                val holder = PlayHolder(cardOf(THE_OLD_ROAD), Opening.New(swift), theRuns(WatchedStarts(), answers), this, pool)
+                val holder = playHolder(cardOf(THE_OLD_ROAD), Opening.New(swift), theRuns(WatchedStarts(), answers), this, pool)
                 holder.screen.first { it.run is PlayScreen.Run.Playing }
                 holder.choose(holder.page().numbered.first { it.option == UP_THE_HILL })
             }
@@ -400,6 +401,24 @@ class PlayHolderTest {
         // When
         holder.chooseOption(UP_THE_HILL)
         val actual = gallery.asked.map { it.first } to (holder.screen.value.picture != null)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The fight and the hollow beyond it show the cover, which the gallery has nothing at, so the cache keeps nothing.
+    @Test
+    fun `a painting that could not be read is not asked for again while the scenes keep it`() {
+        // Given
+        val gallery = Gallery(lost = setOf(OLD_ROAD_COVER))
+        val holder = aRunOnTheOldRoad(gallery = gallery)
+        table.advanceUntilIdle()
+        holder.chooseOption(UP_THE_HILL)
+        val expected = listOf(ROAD_PAINTED, OLD_ROAD_COVER)
+
+        // When
+        holder.chooseOption(DUCK_INTO_THE_DITCH)
+        val actual = gallery.asked.map { it.first }
 
         // Then
         assertEquals(expected, actual)

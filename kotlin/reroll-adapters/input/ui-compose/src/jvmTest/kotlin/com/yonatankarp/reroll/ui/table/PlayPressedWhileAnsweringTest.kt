@@ -6,6 +6,8 @@ import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.ui.fixtures.Chest
+import com.yonatankarp.reroll.ui.fixtures.HeldWorker
+import com.yonatankarp.reroll.ui.fixtures.HoldingRestarts
 import com.yonatankarp.reroll.ui.fixtures.LOOSE_AN_ARROW
 import com.yonatankarp.reroll.ui.fixtures.NOON
 import com.yonatankarp.reroll.ui.fixtures.StoppedClock
@@ -14,6 +16,7 @@ import com.yonatankarp.reroll.ui.fixtures.UP_THE_HILL
 import com.yonatankarp.reroll.ui.fixtures.WatchedRestarts
 import com.yonatankarp.reroll.ui.fixtures.aWalkIntoTheFight
 import com.yonatankarp.reroll.ui.fixtures.cardOf
+import com.yonatankarp.reroll.ui.fixtures.playHolder
 import com.yonatankarp.reroll.ui.fixtures.theRuns
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -29,7 +32,7 @@ class PlayPressedWhileAnsweringTest {
     private val savedAtNoon = SaveName(PluginId.of(THE_OLD_ROAD), "2026-12-08T12:00:00Z")
 
     private fun aRunOnTheOldRoad(chest: Chest = Chest(), restarts: WatchedRestarts = WatchedRestarts()) =
-        PlayHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(chest = chest, restarts = restarts), table, worker, StoppedClock(NOON))
+        playHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(chest = chest, restarts = restarts), table, worker, StoppedClock(NOON))
             .also { table.advanceUntilIdle() }
 
     /** [option] chosen on the page shown, the game left to work on it. */
@@ -127,6 +130,33 @@ class PlayPressedWhileAnsweringTest {
         // When
         holder.save()
         holder.save()
+        table.advanceUntilIdle()
+        val actual = chest.saved.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a save pressed while a start again that waited for an answer is worked on saves nothing`() {
+        // Given
+        val answering = HeldWorker(free = true)
+        val chest = Chest()
+        val holder = playHolder(
+            cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(chest = chest, restarts = HoldingRestarts(answering)), table, answering,
+            StoppedClock(NOON),
+        ).also { table.advanceUntilIdle() }
+        answering.hold()
+        holder.pressing(UP_THE_HILL)
+        holder.restart()
+        holder.startAgain()
+        answering.letGo()
+        table.advanceUntilIdle()
+        val expected = emptyList<String>()
+
+        // When
+        holder.save()
+        answering.letGo()
         table.advanceUntilIdle()
         val actual = chest.saved.toList()
 

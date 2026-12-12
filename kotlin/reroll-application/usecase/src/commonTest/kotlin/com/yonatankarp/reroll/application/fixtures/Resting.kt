@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.application.fixtures
 
 import com.yonatankarp.reroll.application.usecase.BoundTable
+import com.yonatankarp.reroll.fixtures.adventure.goblinAmbush
 import com.yonatankarp.reroll.fixtures.d6.ChooseCost
 import com.yonatankarp.reroll.fixtures.d6.D6Check
 import com.yonatankarp.reroll.fixtures.d6.D6Encounter

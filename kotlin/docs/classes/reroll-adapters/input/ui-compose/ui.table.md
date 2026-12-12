@@ -70,11 +70,24 @@ classDiagram
         +showWares(tab: ShopTab) Unit
         +startAgain() Unit
         +takeRest(rest: ChoiceGroup.Choice) Unit
+        +toTheSaves() Session?
         +toggleJournal() Unit
         +toggleMenu() Unit
         +toggleMore() Unit
         +toggleParty() Unit
         +undo() Unit
+    }
+    class `PlayHolder.Work.Answer` {
+        <<data object>>
+    }
+    class `PlayHolder.Work.AnswerThen` {
+        +next: Function1#lt;Unit#gt;
+    }
+    class `PlayHolder.Work.Idle` {
+        <<data object>>
+    }
+    class `PlayHolder.Work.Other` {
+        <<data object>>
     }
     class `PlayIntents` {
         <<interface>>
@@ -124,6 +137,10 @@ classDiagram
     class `PlayScreen.Note.AutosaveFailed` {
         <<data>>
         +why: String
+    }
+    class `PlayScreen.Note.Changed` {
+        <<data>>
+        +said: List#lt;String#gt;
     }
     class `PlayScreen.Note.Failed` {
         <<data>>
@@ -184,6 +201,7 @@ classDiagram
     class `PlayScreen.Run.Refused` {
         <<data>>
         +notice: Notice
+        +retries: Boolean
     }
     class `RunCases` {
         +answerDecision: AnswerDecision
@@ -200,8 +218,13 @@ classDiagram
     `CreationIntents` <|.. `PlayIntents`
     `Opening` <|.. `Opening.Load`
     `Opening` <|.. `Opening.New`
+    `PlayHolder.Work` <|.. `PlayHolder.Work.AnswerThen`
+    `PlayHolder.Work` <|.. `PlayHolder.Work.Answer`
+    `PlayHolder.Work` <|.. `PlayHolder.Work.Idle`
+    `PlayHolder.Work` <|.. `PlayHolder.Work.Other`
     `PlayIntents` <|.. `PlayHolder`
     `PlayScreen.Note` <|.. `PlayScreen.Note.AutosaveFailed`
+    `PlayScreen.Note` <|.. `PlayScreen.Note.Changed`
     `PlayScreen.Note` <|.. `PlayScreen.Note.Failed`
     `PlayScreen.Note` <|.. `PlayScreen.Note.NotSaved`
     `PlayScreen.Note` <|.. `PlayScreen.Note.Saved`

@@ -10,15 +10,13 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
-import com.yonatankarp.reroll.installed.CONTENT_ROOTS
-import com.yonatankarp.reroll.installed.outsideNotice
-import com.yonatankarp.reroll.installed.rootsOutside
 import com.yonatankarp.reroll.ui.frame.Confirmation
 import com.yonatankarp.reroll.ui.look.BookTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.withContext
 import java.awt.GraphicsEnvironment
 import java.nio.file.Path
 import kotlin.math.roundToInt
@@ -32,13 +30,12 @@ import java.awt.Desktop as Platform
  * first while a run goes on that is not kept.
  * The player's preferences, the window's size among them, are kept beside the saves from one time to the next. An
  * installed game (one whose launcher tells its version) looks for a newer release once, and closes once the player
- * has chosen to install it and its installer runs.
+ * has chosen to install it and its installer runs. Nothing moves where the system's own setting asks for less motion.
  */
 fun main() {
     // A checkout named by reroll.content is read in place of what was installed, its books beside its plugins.
+    // shortcut: with neither property set (a jar run by hand) the working folder is read and the shelf comes up empty unsaid; tell it once the window has a notice for launch problems.
     val storage = Path.of(System.getProperty("reroll.content") ?: System.getProperty("compose.application.resources.dir") ?: "").toAbsolutePath()
-    // A root that is a link outside the storage is never read; told where the game was started from, the window has no notice for it yet.
-    rootsOutside(storage, CONTENT_ROOTS).forEach { System.err.println(outsideNotice(it)) }
     val updates = updatesOf(System.getProperty("jpackage.app-version"))
     val file = PreferencesFile(savesFolder().resolveSibling(PREFERENCES))
     val keeper = PreferencesKeeper(file.read(), file::write, CoroutineScope(SupervisorJob() + Dispatchers.IO))
@@ -50,6 +47,9 @@ fun main() {
         var unkept by remember { mutableStateOf(false) }
         var asking by remember { mutableStateOf(false) }
         val quit = { keeper.quit { exitApplication() } }
+        // Asked off the drawing thread, since Windows' answer takes a moment; until it comes, things move.
+        var still by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) { still = withContext(Dispatchers.IO) { stillAsked() } }
         val size = rememberWindowState(size = room.opening(starting.window))
         Window({ if (unkept) asking = true else quit() }, size, title = playing ?: GAME) {
             LaunchedEffect(size) {
@@ -72,10 +72,10 @@ fun main() {
             }
             Desktop(
                 storage, RandomSeeds, savesFolder(), onTitle = { playing = it }, onUnkept = { unkept = it },
-                preferences = starting, onPreferences = keeper::chosen, updates = updates, onHandedOver = quit,
+                preferences = starting, onPreferences = keeper::chosen, updates = updates, onHandedOver = quit, still = still,
             )
             if (asking) {
-                BookTheme(isSystemInDarkTheme()) {
+                BookTheme(isSystemInDarkTheme(), still) {
                     Confirmation(
                         "Quit the game? Where this run stands isn't saved, so it can't be taken up again from here.",
                         keep = "Keep playing", leave = "Quit", onKeep = { asking = false }, onLeave = quit,

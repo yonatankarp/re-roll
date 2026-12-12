@@ -23,6 +23,8 @@ kotlin {
             implementation(libs.kotlinx.serialization.json)
             // The random bot plays the packs, and its runs are compared with those recorded.
             implementation(project(":reroll-adapters:input:bot"))
+            // The fakes several modules' tests share.
+            implementation(project(":reroll-fixtures:test-kit"))
         }
     }
 }

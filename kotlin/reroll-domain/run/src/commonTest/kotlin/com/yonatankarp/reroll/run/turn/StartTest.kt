@@ -1,9 +1,9 @@
 package com.yonatankarp.reroll.run.turn
 
+import com.yonatankarp.reroll.fixtures.adventure.goblinAmbush
 import com.yonatankarp.reroll.run.fixtures.HouseRules
 import com.yonatankarp.reroll.run.fixtures.WatchedSystem
 import com.yonatankarp.reroll.run.fixtures.caravan
-import com.yonatankarp.reroll.run.fixtures.goblinAmbush
 import com.yonatankarp.reroll.run.fixtures.omens
 import com.yonatankarp.reroll.run.fixtures.pace
 import com.yonatankarp.reroll.run.start.Seed

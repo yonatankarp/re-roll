@@ -29,7 +29,7 @@ class LoadRunService(private val content: ContentSource, private val saves: Save
         }
         return when (val opened = content.open(name.adventure)) {
             is Opened.Ready -> when (val loaded = opened.table.load(text)) {
-                is Loaded.Playing -> Restored.Playing(loaded.session).also { keepAsideTheAutosaveOf(name, loaded.session.seed, text) }
+                is Loaded.Playing -> Restored.Playing(loaded.session, loaded.changed).also { keepAsideTheAutosaveOf(name, loaded.session.seed, text) }
                 is Loaded.Refused -> Restored.Refused(loaded.findings)
             }
             is Opened.Refused -> Restored.Unplayable(opened.issues)

@@ -1,10 +1,10 @@
 package com.yonatankarp.reroll.run.turn
 
+import com.yonatankarp.reroll.fixtures.adventure.ECHOING_HALL
+import com.yonatankarp.reroll.fixtures.adventure.EMPTY_HALL
+import com.yonatankarp.reroll.fixtures.adventure.echoingHall
 import com.yonatankarp.reroll.fixtures.d6.D6System
-import com.yonatankarp.reroll.run.fixtures.ECHOING_HALL
-import com.yonatankarp.reroll.run.fixtures.EMPTY_HALL
 import com.yonatankarp.reroll.run.fixtures.NOTHING_CHOSEN
-import com.yonatankarp.reroll.run.fixtures.echoingHall
 import com.yonatankarp.reroll.run.fixtures.turnsOf
 import com.yonatankarp.reroll.run.log.LogEntry
 import com.yonatankarp.reroll.run.log.fold

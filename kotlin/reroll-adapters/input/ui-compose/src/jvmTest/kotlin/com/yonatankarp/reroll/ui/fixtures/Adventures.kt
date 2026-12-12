@@ -59,5 +59,6 @@ fun cardOf(id: String): AdventureCard = CARDS.getValue(id)
 /** The title of the tests' adventure [id]. */
 fun titleOf(id: String): String = cardOf(id).title
 
-/** The game's own listing of the adventures on a bookcase holding [adventures], by id. */
-fun aShelfOf(vararg adventures: String): ListAdventures = ListAdventuresService(Bookcase(adventures.map(::cardOf)))
+/** The game's own listing of the adventures on a bookcase holding [adventures], by id, its roots [outside] never read. */
+fun aShelfOf(vararg adventures: String, outside: List<String> = emptyList()): ListAdventures =
+    ListAdventuresService(Bookcase(adventures.map(::cardOf), outside = outside))

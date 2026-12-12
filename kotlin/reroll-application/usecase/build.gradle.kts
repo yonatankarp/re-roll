@@ -12,6 +12,8 @@ kotlin {
             implementation(kotlin("test"))
             // The fixture rule system, so the use cases are tested over a real run. Main code names no rule system.
             implementation(project(":reroll-fixtures:system-d6"))
+            // The d6 adventures several modules' tests share.
+            implementation(project(":reroll-fixtures:test-kit"))
         }
     }
 }

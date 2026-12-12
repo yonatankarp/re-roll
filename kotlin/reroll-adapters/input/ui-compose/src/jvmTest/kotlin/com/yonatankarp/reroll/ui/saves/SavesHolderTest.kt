@@ -1,10 +1,12 @@
 package com.yonatankarp.reroll.ui.saves
 
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.save.ListedSave
 import com.yonatankarp.reroll.application.port.input.save.SaveCard
 import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.ui.fixtures.Chest
+import com.yonatankarp.reroll.ui.fixtures.CoverAtEveryPath
 import com.yonatankarp.reroll.ui.fixtures.Gallery
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
 import com.yonatankarp.reroll.ui.fixtures.NOON
@@ -14,11 +16,16 @@ import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_TITLE
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.cardOf
-import com.yonatankarp.reroll.ui.fixtures.theGallery
+import com.yonatankarp.reroll.ui.fixtures.thePictures
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.frame.Notice
+import com.yonatankarp.reroll.ui.frame.PICTURES_KEPT
+import com.yonatankarp.reroll.ui.frame.PictureCache
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.datetime.TimeZone
 import kotlin.test.Test
@@ -33,7 +40,7 @@ class SavesHolderTest {
     private val onTheRoad = aWalkOnTheOldRoad()
 
     private fun theSaves(chest: Chest, clock: StoppedClock = StoppedClock(), gallery: Gallery = Gallery()) =
-        SavesHolder(chest, chest.deleteSave, theGallery(gallery), table, worker, clock, TimeZone.UTC)
+        SavesHolder(chest, chest.deleteSave, thePictures(gallery), table, worker, clock, TimeZone.UTC)
 
     private fun SavesHolder.listed(): SavesScreen.Listed {
         table.advanceUntilIdle()
@@ -225,6 +232,62 @@ class SavesHolderTest {
         holder.delete()
         val left = holder.listed().saves.map { it.name.name }
         val actual = chest.deleted.toList() to left
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the paintings shown stay shown while the saves are listed again after one is deleted`() {
+        // Given
+        val holder = theSaves(aChestHolding("first", "second"))
+        holder.askToDelete(holder.listed().saves.first { it.name.name == "first" })
+        val seen = mutableListOf<SavesScreen>()
+        table.backgroundScope.launch(UnconfinedTestDispatcher(table.testScheduler)) { holder.screen.collect { seen += it } }
+        val expected = listOf(listOf(ROAD_PAINTED))
+
+        // When
+        holder.delete()
+        table.advanceUntilIdle()
+        val actual = seen.filterIsInstance<SavesScreen.Listed>().map { it.pictures.keys.toList() }.distinct()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The cache lets the painting go while the saves are shown, so only the saves' own pictures keep it from being read.
+    @Test
+    fun `a painting shown is not asked for again when the saves are listed again after one is deleted`() {
+        // Given
+        val covers = CoverAtEveryPath()
+        val pictures = PictureCache(covers)
+        val chest = aChestHolding("first", "second")
+        val holder = SavesHolder(chest, chest.deleteSave, pictures, table, worker, StoppedClock(), TimeZone.UTC)
+        holder.askToDelete(holder.listed().saves.first { it.name.name == "first" })
+        val others = (0 until PICTURES_KEPT).map { PicturePath.of("scenes/$it.webp") }
+        runBlocking { others.forEach { pictures.bitmap(it) } }
+        val expected = listOf(ROAD_PAINTED) + others
+
+        // When
+        holder.delete()
+        holder.listed()
+        val actual = covers.asked.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a deleted save's painting is no longer held once the saves are listed again`() {
+        // Given
+        val chest = aChestHolding("on the road").apply { keep(aWalkOnTheOldRoad(at = "safe-road"), "safe") }
+        val holder = theSaves(chest)
+        holder.askToDelete(holder.listed().saves.first { it.name.name == "safe" })
+        val expected = setOf(ROAD_PAINTED)
+
+        // When
+        holder.delete()
+        val actual = holder.listed().pictures.keys
 
         // Then
         assertEquals(expected, actual)

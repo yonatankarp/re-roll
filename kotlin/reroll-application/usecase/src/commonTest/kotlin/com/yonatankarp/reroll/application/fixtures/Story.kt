@@ -1,12 +1,8 @@
 package com.yonatankarp.reroll.application.fixtures
 
-import com.yonatankarp.reroll.fixtures.d6.GainLuck
-import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.system.SystemEffect
-import com.yonatankarp.reroll.story.scene.Clock
 import com.yonatankarp.reroll.story.scene.Effects
 import com.yonatankarp.reroll.story.scene.FlagId
-import com.yonatankarp.reroll.story.scene.Npc
 import com.yonatankarp.reroll.story.scene.ResourceId
 import com.yonatankarp.reroll.story.scene.Scene
 import com.yonatankarp.reroll.story.scene.Secret
@@ -29,14 +25,6 @@ internal fun resource(text: String) = ResourceId(slug(text))
 
 internal fun adjust(resource: String, by: Int) = StoryEffect.AdjustResource(resource(resource), by)
 
-internal fun advance(clock: String, by: Int) = StoryEffect.AdvanceClock(Clock.Id(slug(clock)), by)
-
-internal fun adjustAttitude(npc: String, by: Int) = StoryEffect.AdjustAttitude(Npc.Id(slug(npc)), by)
-
 internal fun reveal(secret: String) = StoryEffect.Reveal(Secret.Id(slug(secret)))
-
-internal fun startEncounter(encounter: String) = StoryEffect.StartEncounter(Encounter.Id(encounter))
-
-internal fun gainLuck(amount: Int) = StoryEffect.System(GainLuck(amount))
 
 internal fun <E : SystemEffect> effects(vararg effects: StoryEffect<E>) = Effects(effects.toList())

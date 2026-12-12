@@ -23,13 +23,11 @@ import com.yonatankarp.reroll.ui.fixtures.UnreadableAnswers
 import com.yonatankarp.reroll.ui.fixtures.WatchedRestarts
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.cardOf
+import com.yonatankarp.reroll.ui.fixtures.playHolder
 import com.yonatankarp.reroll.ui.fixtures.theRuns
 import com.yonatankarp.reroll.ui.frame.CANT_LOAD
 import com.yonatankarp.reroll.ui.frame.CANT_OPEN
 import com.yonatankarp.reroll.ui.frame.Notice
-import kotlin.coroutines.CoroutineContext
-import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -37,6 +35,9 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
+import kotlin.coroutines.CoroutineContext
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 // What the game screen shows while the game works, and when a use case throws past what it tells.
 class PlayFailuresHolderTest {
@@ -47,16 +48,16 @@ class PlayFailuresHolderTest {
     private val slowWorker = HeldWorker()
 
     private fun aStartOnTheOldRoad() =
-        PlayHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(), table, slowWorker)
+        playHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(), table, slowWorker)
 
     private fun RunCases.with(save: SaveRun = saveRun, autosave: Autosave = this.autosave, restart: RestartRun = restartRun) =
         RunCases(startRun, loadRun, answerDecision, autosave, save, restart, readPicture, readSound, undoAnswer)
 
     private fun aRunOnTheOldRoad(runs: RunCases, on: CoroutineContext = worker) =
-        PlayHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), runs, table, on).also { table.advanceUntilIdle() }
+        playHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), runs, table, on).also { table.advanceUntilIdle() }
 
     private fun aLoadOf(chest: Chest, runs: RunCases) =
-        PlayHolder(cardOf(THE_OLD_ROAD), Opening.Load(SaveName(PluginId.of(THE_OLD_ROAD), BEFORE_THE_HILL)), runs, table, worker)
+        playHolder(cardOf(THE_OLD_ROAD), Opening.Load(SaveName(PluginId.of(THE_OLD_ROAD), BEFORE_THE_HILL)), runs, table, worker)
             .also { table.advanceUntilIdle() }
 
     private fun PlayHolder.goUpTheHill() {
@@ -114,7 +115,7 @@ class PlayFailuresHolderTest {
     @Test
     fun `a start that throws is refused as an adventure that cannot be opened, with what it threw`() {
         // Given
-        val holder = PlayHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(BrokenStarts()), table, worker)
+        val holder = playHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(BrokenStarts()), table, worker)
         val expected = PlayScreen.Run.Refused(Notice(CANT_OPEN, listOf(BROKEN)))
 
         // When
@@ -129,7 +130,7 @@ class PlayFailuresHolderTest {
     fun `a load that throws is refused as a save that cannot be opened, with what it threw`() {
         // Given
         val runs = theRuns().let { RunCases(it.startRun, BrokenLoads(), it.answerDecision, it.autosave, it.saveRun, it.restartRun, it.readPicture, it.readSound, it.undoAnswer) }
-        val holder = PlayHolder(cardOf(THE_OLD_ROAD), Opening.Load(SaveName(PluginId.of(THE_OLD_ROAD), "before the hill")), runs, table, worker)
+        val holder = playHolder(cardOf(THE_OLD_ROAD), Opening.Load(SaveName(PluginId.of(THE_OLD_ROAD), "before the hill")), runs, table, worker)
         val expected = PlayScreen.Run.Refused(Notice(CANT_LOAD, listOf(BROKEN)))
 
         // When
@@ -143,7 +144,7 @@ class PlayFailuresHolderTest {
     @Test
     fun `trying again a start that threw begins the run`() {
         // Given
-        val holder = PlayHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(BrokenStarts(breaks = 1)), table, worker)
+        val holder = playHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(BrokenStarts(breaks = 1)), table, worker)
         table.advanceUntilIdle()
         val expected = Page.of(aWalkOnTheOldRoad())
 
@@ -159,7 +160,7 @@ class PlayFailuresHolderTest {
     @Test
     fun `an answer that throws is told as failed and the page stays to be tried again`() {
         // Given
-        val holder = PlayHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(answers = BrokenAnswers()), table, worker)
+        val holder = playHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(answers = BrokenAnswers()), table, worker)
         table.advanceUntilIdle()
         val page = checkNotNull(holder.screen.value.page)
         val expected = PlayScreen.Note.Failed(BROKEN) to page
@@ -261,7 +262,7 @@ class PlayFailuresHolderTest {
     fun `a start cancelled with its screen is never told as refused`() {
         // Given
         val screen = Job()
-        val holder = PlayHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(), CoroutineScope(table.coroutineContext + screen), slowWorker)
+        val holder = playHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(), CoroutineScope(table.coroutineContext + screen), slowWorker)
         table.advanceUntilIdle()
         val expected = PlayScreen.Run.Opening
 
@@ -283,6 +284,21 @@ class PlayFailuresHolderTest {
         // When
         val holder = aRunOnTheOldRoad(theRuns(CancelledStarts()))
         val actual = holder.screen.value.run
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `trying again a start whose use case cancelled itself begins the run`() {
+        // Given
+        val holder = aRunOnTheOldRoad(theRuns(CancelledStarts(cancels = 1)))
+        val expected = Page.of(aWalkOnTheOldRoad())
+
+        // When
+        holder.playAgain()
+        table.advanceUntilIdle()
+        val actual = holder.screen.value.page
 
         // Then
         assertEquals(expected, actual)

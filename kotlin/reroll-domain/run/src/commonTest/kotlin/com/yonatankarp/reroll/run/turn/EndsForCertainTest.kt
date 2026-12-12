@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.run.turn
 
+import com.yonatankarp.reroll.fixtures.adventure.goblinAmbush
+import com.yonatankarp.reroll.fixtures.adventure.hauntedHouse
 import com.yonatankarp.reroll.fixtures.d6.D6System
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.run.fixtures.Call
@@ -10,8 +12,6 @@ import com.yonatankarp.reroll.run.fixtures.answerTo
 import com.yonatankarp.reroll.run.fixtures.answered
 import com.yonatankarp.reroll.run.fixtures.casino
 import com.yonatankarp.reroll.run.fixtures.gatehouse
-import com.yonatankarp.reroll.run.fixtures.hauntedHouse
-import com.yonatankarp.reroll.run.fixtures.goblinAmbush
 import com.yonatankarp.reroll.run.fixtures.started
 import com.yonatankarp.reroll.run.state.Game
 import kotlin.test.Test

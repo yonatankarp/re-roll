@@ -24,6 +24,7 @@ classDiagram
         +intents: BarIntents
         +making: Boolean
         +onLeave: Function0#lt;Unit#gt;
+        +onSaves: Function0#lt;Unit#gt;
         +open: GameBar.Opened?
         +party: Boolean
         +player: Sheet?
@@ -48,6 +49,9 @@ classDiagram
     }
     class `NumberKeys` {
         +picked(event: KeyEvent) Int?
+    }
+    class `PictureCache` {
+        +bitmap(path: PicturePath) ImageBitmap?
     }
     class `Route` {
         <<sealed interface>>

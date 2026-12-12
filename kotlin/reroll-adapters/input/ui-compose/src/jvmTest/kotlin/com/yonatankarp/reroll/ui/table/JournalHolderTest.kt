@@ -10,6 +10,7 @@ import com.yonatankarp.reroll.ui.fixtures.WatchedAnswers
 import com.yonatankarp.reroll.ui.fixtures.WatchedStarts
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.cardOf
+import com.yonatankarp.reroll.ui.fixtures.playHolder
 import com.yonatankarp.reroll.ui.fixtures.theRuns
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -25,7 +26,7 @@ class JournalHolderTest {
     private val worker = StandardTestDispatcher(table.testScheduler)
 
     private fun aRunOnTheOldRoad(answers: WatchedAnswers = WatchedAnswers(), chest: Chest = Chest(), opening: Opening = Opening.New(emptyMap())) =
-        PlayHolder(cardOf(THE_OLD_ROAD), opening, theRuns(answers = answers, chest = chest), table, worker).also { table.advanceUntilIdle() }
+        playHolder(cardOf(THE_OLD_ROAD), opening, theRuns(answers = answers, chest = chest), table, worker).also { table.advanceUntilIdle() }
 
     private fun PlayHolder.upTheHill() = apply {
         choose(screen.value.page!!.numbered.first { it.option == UP_THE_HILL })
@@ -49,7 +50,7 @@ class JournalHolderTest {
     @Test
     fun `the journal does not open while no page is shown, as when the adventure cannot be played`() {
         // Given
-        val holder = PlayHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(WatchedStarts(opens = false)), table, worker)
+        val holder = playHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(WatchedStarts(opens = false)), table, worker)
         table.advanceUntilIdle()
         val expected: PlayScreen.Open? = null
 

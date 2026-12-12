@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.save.run
 
 import com.yonatankarp.reroll.application.port.input.play.SaveFlaw
+import com.yonatankarp.reroll.application.port.output.PluginStamp
 import com.yonatankarp.reroll.application.port.output.SaveFormat
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.decision.Resume
@@ -10,6 +11,7 @@ import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.kernel.system.SystemState
+import com.yonatankarp.reroll.kernel.version.Version
 import com.yonatankarp.reroll.run.log.LogEntry
 import com.yonatankarp.reroll.run.log.Save
 import com.yonatankarp.reroll.run.start.Seed
@@ -32,28 +34,47 @@ class StoredSaves<S : SystemState, F : SystemFrame, R : Resume<F>, E : SystemEff
 ) {
     private val run = RunRecords(system)
 
-    /** [save], as a record. */
-    fun write(save: Save<S, F, R, E, V>): Stored.Record = Stored.Record(
-        mapOf(
+    /** [save], played with [plugins], as a record; with none, it records no plugins at all. */
+    fun write(save: Save<S, F, R, E, V>, plugins: List<PluginStamp> = emptyList()): Stored.Record = Stored.Record(
+        listOfNotNull(
             "system" to Stored.Text(save.header.system.toString()),
             "adventure" to Stored.Text(save.header.adventure.toString()),
             "seed" to Stored.Text(save.header.seed.toString()),
+            plugins.takeIf { it.isNotEmpty() }?.let { "plugins" to Stored.Listed(it.map(::write)) },
             "log" to Stored.Listed(save.log.map(::write)),
-        ),
+        ).toMap(),
     )
 
-    /** The save [record] holds, as it was written, or the first flaw found in it. */
+    /**
+     * The save [record] holds and the plugins it records, as it was written, or the first flaw found in it. A save
+     * that records no plugins was played with none it can be held to.
+     */
     fun read(record: Stored.Record): SaveFormat.Read<S, F, R, E, V> = when (val read = Fields.read(record, ::readSave)) {
-        is Fields.Read.Value -> SaveFormat.Read.Saved(read.value)
+        is Fields.Read.Value -> read.value
         is Fields.Read.Refused -> SaveFormat.Read.Unreadable(read.flaw)
     }
 
-    private fun readSave(fields: Fields): Save<S, F, R, E, V> {
+    private fun readSave(fields: Fields): SaveFormat.Read.Saved<S, F, R, E, V> {
         val saved = fields.text("system")
         if (saved != system.system.toString()) throw Flawed(SaveFlaw.AnotherSystem(saved, system.system))
         val header = Save.Header(system.system, fields.value("adventure", PluginId::parse), fields.value("seed", Seed::parse))
-        return Save(header, fields.list("log", Item.record(::readEntry)))
+        val plugins = fields.listOrNull("plugins", Item.record(::readPlugin)).orEmpty()
+        return SaveFormat.Read.Saved(Save(header, fields.list("log", Item.record(::readEntry))), plugins)
     }
+
+    private fun write(plugin: PluginStamp): Stored.Record = Stored.Record(
+        mapOf(
+            "id" to Stored.Text(plugin.plugin.toString()),
+            "version" to Stored.Text(plugin.version.toString()),
+            "fingerprint" to Stored.Text(plugin.fingerprint),
+        ),
+    )
+
+    private fun readPlugin(fields: Fields) = PluginStamp(
+        fields.value("id", PluginId::parse),
+        fields.value("version", Version::parse),
+        fields.value("fingerprint") { it.takeIf(String::isNotBlank) },
+    )
 
     private fun write(entry: LogEntry<S, F, R, E, V>): Stored.Record =
         Stored.Record(mapOf("input" to write(entry.input), "events" to Stored.Listed(entry.events.map(run::write))))

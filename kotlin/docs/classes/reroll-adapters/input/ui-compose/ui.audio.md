@@ -8,13 +8,13 @@ The classes of `com.yonatankarp.reroll.ui.audio`, in `reroll-adapters/input/ui-c
 classDiagram
     class `Accompaniment` {
         +follow(session: Session, begun: Boolean) Unit
-        +leave() Unit
+        +leave(session: Session?) Unit
         +settle(next: SoundSettings) Unit
     }
     class `Accompanist` {
         <<interface>>
         +follow(session: Session, begun: Boolean)* Unit
-        +leave()* Unit
+        +leave(session: Session?)* Unit
     }
     class `Biquad` {
         +frequency: Float
@@ -164,6 +164,11 @@ classDiagram
     class `OpusSource` {
         +read(into: FloatArray, frames: Int) Int
     }
+    class `SoundLine` {
+        <<interface>>
+        +release()* Unit
+        +write(bytes: ByteArray)* Int
+    }
     class `SoundSettings` {
         <<data>>
         +ambience: Boolean
@@ -229,6 +234,7 @@ classDiagram
     `Layer.Ping` --> `Swell` : swell
     `Layer.Tone` *-- `Layer.Tone.Wave` : wave
     `Layer.Tone` --> `Sway` : gainSway
+    `LineSpeaker` --> `SoundLine` : first, reopen
     `Mixer.Voice` --> `Bus` : bus
     `Mixer.Voice` --> `Fade` : fade
     `Mixer.Voice` --> `Source` : source

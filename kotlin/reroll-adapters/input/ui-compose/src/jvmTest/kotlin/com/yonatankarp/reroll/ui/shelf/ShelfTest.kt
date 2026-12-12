@@ -1,7 +1,9 @@
 package com.yonatankarp.reroll.ui.shelf
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -19,6 +21,7 @@ import com.yonatankarp.reroll.ui.fixtures.FILTER
 import com.yonatankarp.reroll.ui.fixtures.MERE_LANE
 import com.yonatankarp.reroll.ui.fixtures.NO_ADVENTURES
 import com.yonatankarp.reroll.ui.fixtures.OLD_ROAD_PAINTING
+import com.yonatankarp.reroll.ui.fixtures.ONE_MOMENT
 import com.yonatankarp.reroll.ui.fixtures.THE_FERRY
 import com.yonatankarp.reroll.ui.fixtures.THE_LIGHTHOUSE
 import com.yonatankarp.reroll.ui.fixtures.THE_MILL
@@ -117,6 +120,19 @@ class ShelfTest {
 
         // When
         val actual = onAllNodesWithText(NO_ADVENTURES).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone while the adventures are being listed the shelf asks for a moment and does not say there are none`() = onAPhone {
+        // Given
+        setContent { aShelf(ShelfScreen.Listing, WidthClass.Phone) }
+        val expected = listOf(1, 0)
+
+        // When
+        val actual = listOf(ONE_MOMENT, NO_ADVENTURES).map { onAllNodesWithText(it).fetchSemanticsNodes().size }
 
         // Then
         assertEquals(expected, actual)
@@ -244,6 +260,20 @@ class ShelfTest {
         // The third starts the next row, or the next page where the right page has no room for a second row.
         val third = onAllNodesWithText(titleOf(THE_LIGHTHOUSE)).fetchSemanticsNodes().isEmpty() || boundsOf(THE_LIGHTHOUSE).top >= first.bottom
         val actual = listOf(second.top == first.top, third)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a folder of adventures linked from elsewhere is told at once to a screen reader`() = inADesktopWindow {
+        // Given
+        val notice = linkedAway("books")
+        setContent { aShelf(ShelfScreen.Listed(listOf(cardOf(THE_OLD_ROAD)), unread = listOf(notice))) }
+        val expected = LiveRegionMode.Assertive
+
+        // When
+        val actual = onNodeWithText(notice.words).fetchSemanticsNode().config.getOrNull(SemanticsProperties.LiveRegion)
 
         // Then
         assertEquals(expected, actual)
