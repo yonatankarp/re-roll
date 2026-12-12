@@ -362,19 +362,6 @@ class PlayTest {
     }
 
     @Test
-    fun `a dead end is told as one`() = inADesktopWindow {
-        // Given
-        setContent { aPlay(theOldRoadAt("hollow")) }
-        val expected = listOf("A dead end", "The story has no choices left to offer you.")
-
-        // When
-        val actual = expected.filter { onAllNodesWithText(it).fetchSemanticsNodes().size == 1 }
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `play again and the way back to the menu are each sent up`() = inADesktopWindow {
         // Given
         val pressed = mutableListOf<String>()

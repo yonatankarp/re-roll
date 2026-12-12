@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.run.log
 
+import com.yonatankarp.reroll.fixtures.adventure.goblinAmbush
+import com.yonatankarp.reroll.fixtures.adventure.hauntedHouse
 import com.yonatankarp.reroll.fixtures.d6.D6System
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.kernel.plugin.PluginId
@@ -8,8 +10,6 @@ import com.yonatankarp.reroll.run.fixtures.Croupier
 import com.yonatankarp.reroll.run.fixtures.Marked
 import com.yonatankarp.reroll.run.fixtures.aSaveOf
 import com.yonatankarp.reroll.run.fixtures.casino
-import com.yonatankarp.reroll.run.fixtures.goblinAmbush
-import com.yonatankarp.reroll.run.fixtures.hauntedHouse
 import com.yonatankarp.reroll.run.fixtures.logOf
 import com.yonatankarp.reroll.run.start.Seed
 import com.yonatankarp.reroll.run.state.Game

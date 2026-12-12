@@ -1,4 +1,4 @@
-package com.yonatankarp.reroll.application.fixtures
+package com.yonatankarp.reroll.fixtures.adventure
 
 import com.yonatankarp.reroll.fixtures.d6.D6Check
 import com.yonatankarp.reroll.fixtures.d6.D6Encounter
@@ -18,14 +18,18 @@ import com.yonatankarp.reroll.story.scene.Npc
 import com.yonatankarp.reroll.story.scene.Scene
 import com.yonatankarp.reroll.story.scene.Secret
 
-private fun foe(id: String) = requireNotNull(ContentId.parse(id))
+/** The goblin of the d6 base pack. */
+private val GOBLIN = requireNotNull(ContentId.parse("d6-base:foe/goblin"))
+
+/** The goblin chief, the ambush's own foe. */
+val CHIEF = requireNotNull(ContentId.parse("goblin-ambush:foe/chief"))
 
 /**
  * The ambush on the old road, as the d6 fixture packs ship it. On the road the party checks the treeline, and on a
  * miss the goblins rush them before they come to the fight; or they turn back to the village, where it ends. In the
  * fight they drive the goblins off, gaining luck, and come to the safe road, where it ends too.
  */
-internal val goblinAmbush: Adventure<GainLuck, Nothing, D6Check, D6Encounter> = when (
+val goblinAmbush: Adventure<GainLuck, Nothing, D6Check, D6Encounter> = when (
     val result = Adventure.of<GainLuck, Nothing, D6Check, D6Encounter>(
         D6System.definition.outcomes, sceneId("road"), emptyMap(),
         listOf(
@@ -47,7 +51,9 @@ internal val goblinAmbush: Adventure<GainLuck, Nothing, D6Check, D6Encounter> = 
                 listOf(Choice.Direct(null, "Drive them off", null, effects(gainLuck(1), goto("safe-road")))),
             ),
             Scene(
-                sceneId("village"), "The elder listens, then asks who will walk the road next.", emptyList(),
+                sceneId("village"),
+                "The elder listens, then asks who will walk the road next.",
+                emptyList(),
                 emptyList(),
             ),
             Scene(sceneId("safe-road"), "The road is quiet again, for now.", emptyList(), emptyList()),
@@ -64,14 +70,7 @@ internal val goblinAmbush: Adventure<GainLuck, Nothing, D6Check, D6Encounter> = 
             ),
         ),
         emptyList(), emptyList(),
-        listOf(
-            EncounterOutcomes(
-                D6Encounter(
-                    Encounter.Id("roadside"), listOf(foe("d6-base:foe/goblin"), foe("goblin-ambush:foe/chief")),
-                ),
-                null, null, null,
-            ),
-        ),
+        listOf(EncounterOutcomes(D6Encounter(Encounter.Id("roadside"), listOf(GOBLIN, CHIEF)), null, null, null)),
         Party(),
     )
 ) {
