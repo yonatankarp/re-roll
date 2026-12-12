@@ -163,6 +163,22 @@ class PlayAimedTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `on a phone the sheet pulled up by its handle stands higher over the board`() = onAPhone {
+        // Given
+        setContent { aPlay(theFight, WidthClass.Phone) }
+        val lowered = onNodeWithContentDescription(RAISE_ACTIONS).fetchSemanticsNode().boundsInRoot.top
+        val expected = true
+
+        // When
+        onNodeWithContentDescription(RAISE_ACTIONS).performClick()
+        waitForIdle()
+        val actual = onNodeWithContentDescription(LOWER_ACTIONS).fetchSemanticsNode().boundsInRoot.top < lowered
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     private companion object {
         val OREN = ActorId("companion-3")
         val THE_CHIEF = ActorId("rearguard:chief-1")

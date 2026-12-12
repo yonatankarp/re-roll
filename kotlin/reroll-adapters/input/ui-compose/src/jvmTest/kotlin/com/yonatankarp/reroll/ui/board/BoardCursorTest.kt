@@ -3,7 +3,7 @@ package com.yonatankarp.reroll.ui.board
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
@@ -63,7 +63,7 @@ class BoardCursorTest {
 
         // When
         onTheBoard(Key.DirectionLeft to 9, Key.DirectionUp to 9)
-        val actual = onAllNodesWithContentDescription(NOTHING_THERE).fetchSemanticsNodes().size
+        val actual = onAllNodes(hasStateDescription(NOTHING_THERE)).fetchSemanticsNodes().size
 
         // Then
         assertEquals(expected, actual)
@@ -85,6 +85,21 @@ class BoardCursorTest {
     }
 
     @Test
+    fun `the cursor held at the bottom and left edges comes back onto the chief by the squares counted from there`() = inADesktopWindow {
+        // Given
+        val picks = mutableListOf<ActorId?>()
+        setContent { aPlay(theFight, onPickFighter = { picks += it }) }
+        val expected = listOf<ActorId?>(ActorId("rearguard:chief-1"))
+
+        // When
+        onTheBoard(Key.DirectionLeft to 20, Key.DirectionDown to 20, Key.DirectionRight to 10, Key.DirectionUp to 3, Key.Enter to 1)
+        val actual = picks.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the cursor on the chief says who stands there and how`() = inADesktopWindow {
         // Given
         setContent { aPlay(theFight) }
@@ -92,7 +107,7 @@ class BoardCursorTest {
 
         // When
         onTheBoard(Key.DirectionRight to 5, Key.DirectionDown to 3)
-        val actual = onAllNodesWithContentDescription("Goblin Chief, Unhurt").fetchSemanticsNodes().size
+        val actual = onAllNodes(hasStateDescription("Goblin Chief, Unhurt")).fetchSemanticsNodes().size
 
         // Then
         assertEquals(expected, actual)

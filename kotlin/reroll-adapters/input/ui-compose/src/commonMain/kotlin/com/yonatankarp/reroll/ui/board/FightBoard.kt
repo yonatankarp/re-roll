@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -51,7 +50,9 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.IntOffset
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.shown.Combat
@@ -126,6 +127,8 @@ fun FightBoard(
         val toggle = { id: ActorId -> pick(id.takeUnless { it == chosen }) }
         val hero = fighters.firstOrNull { it.id == ActorId.PLAYER }
         val atCursor = fighterAt(cursor).takeIf { focused }
+        // What the cursor stands on is said as it moves, as the board's state; a square that answers is said by its cost's slip.
+        val cursorSaid = if (focused && spotAt(cursor) == null) atCursor?.let { listOf(it.name) + it.details }?.joinToString(", ") ?: NOTHING_THERE else null
         val scheme = Palette
         val map = board.map?.let { it to pictures[it.picture] }
         Canvas(
@@ -185,7 +188,13 @@ fun FightBoard(
                     }
                 }
                 .focusable()
-                .semantics { contentDescription = "The board, ${board.columns} squares across and ${board.rows} down" },
+                .semantics {
+                    contentDescription = "The board, ${board.columns} squares across and ${board.rows} down"
+                    cursorSaid?.let {
+                        stateDescription = it
+                        liveRegion = LiveRegionMode.Polite
+                    }
+                },
         ) {
             drawBoard(board, map, view, scheme)
             val shown = fighters.firstOrNull { it.id != ActorId.PLAYER && (it.id == looked || it.id == picked) } ?: atCursor?.takeIf { it.id != ActorId.PLAYER }
@@ -201,6 +210,7 @@ fun FightBoard(
                 val presses = remember { MutableInteractionSource() }
                 val tokenFocused by presses.collectIsFocusedAsState()
                 val looking = Modifier.focusRing(tokenFocused, CircleShape, Palette.focus)
+                    .semantics { selected = fighter.id == picked }
                     .clickable(presses, null, onClickLabel = PICK, role = Role.Button) {
                         pointed = null
                         toggle(fighter.id)
@@ -245,11 +255,6 @@ fun FightBoard(
                     shield = fighter.cover?.takeIf { showing && fighter.aimedAt.isNotEmpty() },
                 )
             }
-        }
-        // What the cursor stands on is said as it moves; a square that answers is said by its cost's slip.
-        if (focused && spotAt(cursor) == null) {
-            val said = atCursor?.let { listOf(it.name) + it.details }?.joinToString(", ") ?: NOTHING_THERE
-            Box(Modifier.semantics { contentDescription = said; liveRegion = LiveRegionMode.Polite })
         }
         spotAt(pointed)?.let { spot -> Cost(spot, view) }
         Row(
