@@ -1,5 +1,8 @@
 package com.yonatankarp.reroll.ui.table
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
@@ -174,6 +177,71 @@ class PlayAimedTest {
         onNodeWithContentDescription(RAISE_ACTIONS).performClick()
         waitForIdle()
         val actual = onNodeWithContentDescription(LOWER_ACTIONS).fetchSemanticsNode().boundsInRoot.top < lowered
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone picking a fighter pulls the sheet of actions up`() = onAPhone {
+        // Given
+        var screen by mutableStateOf(theFight)
+        setContent { aPlay(screen, WidthClass.Phone) }
+        val expected = 1
+
+        // When
+        screen = theFight.copy(picked = THE_CHIEF)
+        waitForIdle()
+        val actual = onAllNodesWithContentDescription(LOWER_ACTIONS).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone the sheet let down by hand while a fighter is picked stays down`() = onAPhone {
+        // Given
+        setContent { aPlay(theFight.copy(picked = THE_CHIEF), WidthClass.Phone) }
+        val expected = 1
+
+        // When
+        onNodeWithContentDescription(LOWER_ACTIONS).performClick()
+        waitForIdle()
+        val actual = onAllNodesWithContentDescription(RAISE_ACTIONS).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone putting the pick away leaves the sheet pulled up`() = onAPhone {
+        // Given
+        var screen by mutableStateOf(theFight.copy(picked = THE_CHIEF))
+        setContent { aPlay(screen, WidthClass.Phone) }
+        val expected = 1
+
+        // When
+        screen = theFight
+        waitForIdle()
+        val actual = onAllNodesWithContentDescription(LOWER_ACTIONS).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone picking another fighter pulls up the sheet let down by hand`() = onAPhone {
+        // Given
+        var screen by mutableStateOf(theFight.copy(picked = THE_CHIEF))
+        setContent { aPlay(screen, WidthClass.Phone) }
+        onNodeWithContentDescription(LOWER_ACTIONS).performClick()
+        waitForIdle()
+        val expected = 1
+
+        // When
+        screen = theFight.copy(picked = OREN)
+        waitForIdle()
+        val actual = onAllNodesWithContentDescription(LOWER_ACTIONS).fetchSemanticsNodes().size
 
         // Then
         assertEquals(expected, actual)

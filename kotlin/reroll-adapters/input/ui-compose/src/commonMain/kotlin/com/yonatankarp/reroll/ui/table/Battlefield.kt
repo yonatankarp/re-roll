@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,6 +35,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import com.yonatankarp.reroll.application.port.input.shown.Combat
+import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.Battle
 import com.yonatankarp.reroll.ui.look.BookButton
@@ -47,12 +49,13 @@ import com.yonatankarp.reroll.ui.look.paper
 /**
  * The game screen while a fight goes on, as the mocks lay it out. On a desktop the [board] wide on the page and the
  * [actions] in a panel of page beside it. On a tablet or a phone the board above, and the actions in a sheet at the foot,
- * pulled up by its handle (a tap or a drag) to show more of them and let down again; a square tapped once on the board
- * ([tapped]) is offered there with Confirm, which takes it ([onConfirm]).
+ * pulled up by its handle (a tap or a drag) to show more of them and let down again, and pulled up as a fighter is
+ * [picked]; a square tapped once on the board ([tapped]) is offered there with Confirm, which takes it ([onConfirm]).
  */
 @Composable
 internal fun Battlefield(
     width: WidthClass,
+    picked: ActorId?,
     tapped: Combat.Board.Spot?,
     onConfirm: (Combat.Board.Spot) -> Unit,
     board: @Composable (Modifier) -> Unit,
@@ -69,6 +72,9 @@ internal fun Battlefield(
         }
         WidthClass.Tablet, WidthClass.Phone -> BoxWithConstraints(Modifier.fillMaxSize()) {
             var raised by remember { mutableStateOf(false) }
+            // Each pick pulls the sheet up, so every action aimed at the fighter shows; the sheet let down by hand, or the
+            // pick put away, leaves it where it is until the next pick.
+            LaunchedEffect(picked) { if (picked != null) raised = true }
             val room = maxHeight
             Column(Modifier.fillMaxSize()) {
                 board(Modifier.weight(1f).fillMaxWidth().padding(start = Sizes.margin, top = Sizes.near, end = Sizes.margin))
