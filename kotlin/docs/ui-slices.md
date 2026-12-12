@@ -3062,8 +3062,8 @@ phone's pull-up sheet with Confirm), and the keyboard cursor. The rest is U9b-3,
   tokens, each a button with a focus ring that Enter or Space picks.
 - **The layout** (`table.Battlefield`): while a fight is on the page, a desktop draws the board wide on the table with
   the page's words and actions in a 400dp panel of page beside it (`a-fight`, `a-fight-target`), in place of the open
-  book. A tablet or a phone draws the board above and the actions in a sheet at the foot, 45% of the room, pulled up
-  to 80% by its handle (a fingertip tall, by a tap, Enter or a drag; read out as what it would do). By touch, a square
+  book. A tablet or a phone draws the board above and the actions in a sheet at the foot, 42% of the room, pulled up
+  to 65% by its handle (so the board keeps a row of squares or more) (a fingertip tall, by a tap, Enter or a drag; read out as what it would do). By touch, a square
   tapped once is offered at the sheet's foot as one Confirm button with what the square says, which takes it.
 - **Differences from the old board, on purpose**:
   - **No menu on the board** (the owner's decision B). A tap narrows the panel instead.
