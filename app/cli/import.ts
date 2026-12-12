@@ -39,7 +39,7 @@ const USAGE = `Usage:
   npm run import -- draft   --plugin <id> --kind <folder> --input <file> [--system <id>] [--encodings <file>]
   npm run import -- library --plugin <id> --input <book.html> [--system <id>]
   npm run import -- glossary
-  npm run import -- approve --plugin <id> --kind <folder> (--all | --slugs a,b,c)`;
+  npm run import -- approve --plugin <id> --kind <folder> (--all | --slugs a,b,c) [--base <draft folder>] [--dry-run]`;
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -56,6 +56,8 @@ const { values, positionals } = parseArgs({
     "allow-remote": { type: "boolean", default: false },
     encodings: { type: "string" },
     output: { type: "string" },
+    base: { type: "string" },
+    "dry-run": { type: "boolean", default: false },
   },
 });
 
@@ -269,6 +271,7 @@ if (command === "parse") {
     console.error(USAGE);
     process.exit(2);
   }
+  const base = values.base;
   const result = await approveImport({
     storage,
     system,
@@ -276,19 +279,38 @@ if (command === "parse") {
     folder,
     slugs,
     requires: [{ plugin: values.requires, version: "^1" }],
+    dryRun: values["dry-run"],
+    ...(values.base === undefined
+      ? {}
+      : {
+          readBase: (slug: string) =>
+            readFile(`${base}/${slug}.yaml`, "utf8").catch(() => null),
+        }),
   });
+  if (values["dry-run"]) console.log("Dry run: nothing written.");
   console.log(`Approved: ${String(result.approved.length)}`);
   if (result.missing.length > 0) {
     console.log(`Not found: ${result.missing.join(", ")}`);
   }
-  if (result.kept.length > 0) {
+  if (result.merged.length > 0) {
     console.log(
-      `Kept, as they have fields added after approval: ${result.kept.join(", ")}`,
+      `Merged, keeping their hand edits: ${result.merged.join(", ")}`,
     );
   }
-  if (result.filled.length > 0) {
-    console.log(`Given the draft's new fields: ${result.filled.join(", ")}`);
+  if (result.noBase.length > 0) {
+    console.log(
+      `Kept as they are, with no earlier draft to merge against (pass --base): ${result.noBase.join(", ")}`,
+    );
   }
+  if (result.conflicts.length > 0) {
+    console.log(
+      `Conflicts, where the hand edit was kept over the draft's change: ${String(result.conflicts.length)}`,
+    );
+    for (const { slug, path } of result.conflicts) {
+      console.log(`  ${slug} ${path}`);
+    }
+  }
+  if (values["dry-run"]) process.exit(0);
   const report = await checkPlugins(storage, PLUGIN_ROOTS, systems);
   for (const issue of report.issues) console.error(formatIssue(issue));
   console.log(`check-pack: ${String(report.issues.length)} issues`);

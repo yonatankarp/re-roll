@@ -5,6 +5,7 @@ import type { Storage } from "../kernel/storage.ts";
 import type { GameSystem, ImportKind, ImportSource } from "../kernel/system.ts";
 import type { ModelClient } from "../prep/model.ts";
 import { runJob } from "../prep/run-job.ts";
+import { mergeEntry, rewriteEntry, same } from "./merge-entry.ts";
 
 const OUTPUT_ROOT = "books/import";
 const RULES_ROOT = "books/rules";
@@ -337,24 +338,43 @@ export interface ApproveRequest {
     readonly version: string;
   }[];
   readonly outputRoot?: string;
+  // Reads an older draft file by slug, to merge against instead of the base approve recorded, for entries approved
+  // before approve kept its bases. Null when there is none.
+  readonly readBase?: (slug: string) => Promise<string | null>;
+  // Works out and reports what approve would do, and writes nothing.
+  readonly dryRun?: boolean;
+}
+
+export interface ApproveConflict {
+  readonly slug: string;
+  readonly path: string;
 }
 
 export interface ApproveResult {
-  readonly approved: readonly string[];
+  readonly approved: readonly string[]; // entries written whole: new ones, or ones that only ever held their draft
   readonly missing: readonly string[];
-  readonly kept: readonly string[]; // approved entries with fields the draft lacks, such as hand-added mechanics
-  readonly filled: readonly string[]; // kept entries given the fields only the draft has, such as a cost the parser now reads
+  readonly merged: readonly string[]; // approved entries given the draft's changes, their hand edits kept
+  readonly conflicts: readonly ApproveConflict[]; // values both the draft and a person changed: the person's stays
+  readonly noBase: readonly string[]; // approved entries kept as they are, with no earlier draft to merge against
 }
 
-// Drafts never load in the game. Approving copies them to where the plugin loader can see them.
+// Drafts never load in the game. Approving copies them to where the plugin loader can see them. An entry already
+// approved is merged three ways rather than replaced, with the draft it was approved from as the base, so hand
+// edits and comments survive a re-import. Approve records that base under .approved/ for next time.
 export async function approveImport(
   request: ApproveRequest,
 ): Promise<ApproveResult> {
   const { storage, system, pluginId, folder } = request;
   assertSafeName("plugin id", pluginId);
   assertSafeName("content folder", folder);
-  const draftRoot = `${request.outputRoot ?? OUTPUT_ROOT}/${pluginId}/${folder}`;
+  const importRoot = `${request.outputRoot ?? OUTPUT_ROOT}/${pluginId}`;
+  const draftRoot = `${importRoot}/${folder}`;
+  const recordedRoot = `${importRoot}/.approved/${folder}`;
   const pluginRoot = `${RULES_ROOT}/${pluginId}`;
+  const write = async (path: string, contents: string) => {
+    if (request.dryRun !== true)
+      await storage.replaceAtomically(path, contents);
+  };
 
   const available = (await storage.list(draftRoot))
     .filter((item) => !item.symlink && item.path.endsWith(".yaml"))
@@ -364,7 +384,7 @@ export async function approveImport(
 
   const manifestPath = `${pluginRoot}/plugin.yaml`;
   if ((await storage.read(manifestPath)) === null) {
-    await storage.replaceAtomically(
+    await write(
       manifestPath,
       stringify({
         id: pluginId,
@@ -378,41 +398,56 @@ export async function approveImport(
     );
   }
 
+  const baseOf = async (slug: string): Promise<unknown> => {
+    if (request.readBase !== undefined) {
+      const text = await request.readBase(slug);
+      return text === null
+        ? undefined
+        : DraftFileSchema.parse(parse(text)).entry;
+    }
+    const text = await storage.read(`${recordedRoot}/${slug}.yaml`);
+    return text === null ? undefined : (parse(text) as unknown);
+  };
+
   const approved: string[] = [];
-  const kept: string[] = [];
-  const filled: string[] = [];
+  const merged: string[] = [];
+  const conflicts: ApproveConflict[] = [];
+  const noBase: string[] = [];
   for (const slug of wanted) {
     if (!available.includes(slug)) continue;
     const text = await storage.read(`${draftRoot}/${slug}.yaml`);
     if (text === null) continue;
-    const draft = DraftFileSchema.parse(parse(text));
+    const draft = DraftFileSchema.parse(parse(text)).entry;
     const target = `${pluginRoot}/${folder}/${slug}.yaml`;
     const old = await storage.read(target);
-    const [existing] = old === null ? [] : (parse(old) as unknown[]);
-    // A field only the approved entry has was added by hand after approval, so re-importing would lose it. The
-    // entry stays as it is, and gains only the fields the draft has that it lacks.
-    if (
-      typeof existing === "object" &&
-      existing !== null &&
-      Object.keys(existing).some(
-        (key) => !Object.hasOwn(draft.entry as object, key),
-      )
-    ) {
-      kept.push(slug);
-      const added = Object.entries(draft.entry as object).filter(
-        ([key]) => !Object.hasOwn(existing, key),
-      );
-      if (added.length > 0) {
-        await storage.replaceAtomically(
-          target,
-          stringify([{ ...existing, ...Object.fromEntries(added) }]),
-        );
-        filled.push(slug);
-      }
+    const record = () =>
+      write(`${recordedRoot}/${slug}.yaml`, stringify(draft));
+    if (old === null) {
+      await write(target, stringify([draft]));
+      await record();
+      approved.push(slug);
       continue;
     }
-    await storage.replaceAtomically(target, stringify([draft.entry]));
-    approved.push(slug);
+    const [current] = parse(old) as unknown[];
+    if (same(current, draft)) {
+      await record();
+      continue;
+    }
+    const base = await baseOf(slug);
+    // Without the draft the entry came from, a difference can't be told apart from a hand edit, so it stays.
+    if (base === undefined) {
+      noBase.push(slug);
+      continue;
+    }
+    const result = mergeEntry(base, draft, current);
+    conflicts.push(...result.conflicts.map((path) => ({ slug, path })));
+    const rewritten = rewriteEntry(old, result.value);
+    if (rewritten !== null) {
+      await write(target, rewritten);
+      if (same(current, base)) approved.push(slug);
+      else merged.push(slug);
+    }
+    await record();
   }
-  return { approved, missing, kept, filled };
+  return { approved, missing, merged, conflicts, noBase };
 }

@@ -5,6 +5,7 @@ import { systems } from "../app/systems.ts";
 import { type LoadResult, loadRun, scanPlugins } from "../engine/run/loader.ts";
 import type { ModelClient, ModelRequest } from "../engine/prep/model.ts";
 import { checkPlugins } from "../engine/tools/check-pack.ts";
+import { mergeEntry } from "../engine/tools/merge-entry.ts";
 import {
   approveImport,
   importParsed,
@@ -1435,8 +1436,9 @@ describe("approving drafts", () => {
     expect(result).toEqual({
       approved: ["fire-bolt"],
       missing: [],
-      kept: [],
-      filled: [],
+      merged: [],
+      conflicts: [],
+      noBase: [],
     });
 
     const report = await checkPlugins(storage, ["plugins", "books"], systems);
@@ -1471,8 +1473,9 @@ describe("approving drafts", () => {
     expect(result).toEqual({
       approved: [],
       missing: ["nope"],
-      kept: [],
-      filled: [],
+      merged: [],
+      conflicts: [],
+      noBase: [],
     });
   });
 
@@ -1489,37 +1492,140 @@ describe("approving drafts", () => {
     expect(result.approved).toEqual(["fire-bolt"]);
   });
 
-  it("keeps an approved entry that has fields added by hand", async () => {
-    const storage = await drafted();
-    const approve = () =>
-      approveImport({
-        storage,
-        system: dnd55e,
-        pluginId: "my-book",
-        folder: "spells",
-        slugs: "all",
-        requires: [],
-      });
-    await approve();
-    const path = "books/rules/my-book/spells/fire-bolt.yaml";
-    const [entry] = parse((await storage.read(path)) ?? "") as object[];
-    const edited = stringify([
-      { ...entry, cantrip: { perTier: { addDice: "1d10" } } },
-    ]);
-    await storage.replaceAtomically(path, edited);
-    expect(await approve()).toEqual({
-      approved: [],
-      missing: [],
-      kept: ["fire-bolt"],
-      filled: [],
-    });
-    expect(await storage.read(path)).toBe(edited);
-  });
+  describe("re-approving an entry, merged three ways with the draft it came from", () => {
+    const entryPath = "books/rules/my-book/spells/fire-bolt.yaml";
+    const draftPath = "books/import/my-book/spells/fire-bolt.yaml";
+    type Entry = Record<string, unknown>;
 
-  it("gives a kept entry the fields only a newer draft has, and changes nothing else", async () => {
-    const storage = await drafted();
-    const approve = () =>
-      approveImport({
+    async function approvedOnce() {
+      const storage = await drafted();
+      const approve = (
+        extra: Partial<Parameters<typeof approveImport>[0]> = {},
+      ) =>
+        approveImport({
+          storage,
+          system: dnd55e,
+          pluginId: "my-book",
+          folder: "spells",
+          slugs: "all",
+          requires: [],
+          ...extra,
+        });
+      await approve();
+      const read = async (path: string) => {
+        const [entry] = parse((await storage.read(path)) ?? "") as Entry[];
+        return entry ?? {};
+      };
+      const editEntry = async (change: (entry: Entry) => Entry) => {
+        await storage.replaceAtomically(
+          entryPath,
+          stringify([change(await read(entryPath))]),
+        );
+      };
+      // A re-import: the parser now reads the draft differently.
+      const redraft = async (change: (entry: Entry) => Entry) => {
+        const file = parse((await storage.read(draftPath)) ?? "") as {
+          entry: Entry;
+        };
+        await storage.replaceAtomically(
+          draftPath,
+          stringify({ ...file, entry: change(file.entry) }),
+        );
+      };
+      return { storage, approve, read, editEntry, redraft };
+    }
+
+    it("keeps a hand edit when the draft didn't change that value", async () => {
+      const { approve, read, editEntry } = await approvedOnce();
+      await editEntry((entry) => ({ ...entry, range: "1 mile" }));
+      const result = await approve();
+      expect(result).toEqual({
+        approved: [],
+        missing: [],
+        merged: [],
+        conflicts: [],
+        noBase: [],
+      });
+      expect((await read(entryPath)).range).toBe("1 mile");
+    });
+
+    it("takes the draft's change to a value nobody edited, and keeps the hand edits elsewhere", async () => {
+      const { approve, read, editEntry, redraft } = await approvedOnce();
+      const before = await read(entryPath);
+      await editEntry((entry) => ({
+        ...entry,
+        range: "1 mile",
+        cantrip: { perTier: { addDice: "1d10" } },
+      }));
+      await redraft((entry) => ({
+        ...entry,
+        components: ["V"],
+        cost: "10 gp",
+      }));
+      const result = await approve();
+      expect(result.merged).toEqual(["fire-bolt"]);
+      expect(result.conflicts).toEqual([]);
+      expect(await read(entryPath)).toEqual({
+        ...before,
+        range: "1 mile",
+        cantrip: { perTier: { addDice: "1d10" } },
+        components: ["V"],
+        cost: "10 gp",
+      });
+    });
+
+    it("replaces an entry nobody edited with the new draft", async () => {
+      const { approve, read, redraft } = await approvedOnce();
+      await redraft((entry) => ({ ...entry, range: "60 feet" }));
+      const result = await approve();
+      expect(result.approved).toEqual(["fire-bolt"]);
+      expect((await read(entryPath)).range).toBe("60 feet");
+    });
+
+    it("keeps the hand edit where both changed the same value, and reports it", async () => {
+      const { approve, read, editEntry, redraft } = await approvedOnce();
+      await editEntry((entry) => ({ ...entry, range: "1 mile" }));
+      await redraft((entry) => ({ ...entry, range: "60 feet", ritual: true }));
+      const result = await approve();
+      expect(result.conflicts).toEqual([{ slug: "fire-bolt", path: ".range" }]);
+      expect(result.merged).toEqual(["fire-bolt"]);
+      const after = await read(entryPath);
+      expect(after.range).toBe("1 mile");
+      expect(after.ritual).toBe(true);
+    });
+
+    it("keeps the comments on an entry it merges into", async () => {
+      const { storage, approve, read, redraft } = await approvedOnce();
+      const old = (await storage.read(entryPath)) ?? "";
+      const commented = old
+        .replace(
+          /^(\s*)range:/m,
+          "$1# shortcut: the range is a guess.\n$1range:",
+        )
+        .concat("# shortcut: the trailing note.\n");
+      await storage.replaceAtomically(entryPath, commented);
+      await redraft((entry) => ({ ...entry, ritual: true }));
+      const result = await approve();
+      expect(result.approved).toEqual(["fire-bolt"]);
+      const text = (await storage.read(entryPath)) ?? "";
+      expect(text).toContain("# shortcut: the range is a guess.\n");
+      expect(text).toContain("# shortcut: the trailing note.");
+      expect((await read(entryPath)).ritual).toBe(true);
+      // Nothing for the draft to change leaves the file as it is, comments and all.
+      const unchanged = (await storage.read(entryPath)) ?? "";
+      await approve();
+      expect(await storage.read(entryPath)).toBe(unchanged);
+    });
+
+    it("keeps an entry it has no earlier draft for, and reports it", async () => {
+      // As one approved before approve recorded the draft each entry came from.
+      const storage = await drafted();
+      const { entry: draft } = parse((await storage.read(draftPath)) ?? "") as {
+        entry: Entry;
+      };
+      const edited = stringify([{ ...draft, range: "1 mile" }]);
+      await storage.replaceAtomically(entryPath, edited);
+      const result = await approveImport({
         storage,
         system: dnd55e,
         pluginId: "my-book",
@@ -1527,33 +1633,66 @@ describe("approving drafts", () => {
         slugs: "all",
         requires: [],
       });
-    await approve();
-    const path = "books/rules/my-book/spells/fire-bolt.yaml";
-    const [entry] = parse((await storage.read(path)) ?? "") as Record<
-      string,
-      unknown
-    >[];
-    const { ritual, ...withoutRitual } = entry ?? {};
-    await storage.replaceAtomically(
-      path,
-      stringify([
+      expect(result).toEqual({
+        approved: [],
+        missing: [],
+        merged: [],
+        conflicts: [],
+        noBase: ["fire-bolt"],
+      });
+      expect(await storage.read(entryPath)).toBe(edited);
+    });
+
+    it("merges against an older draft it's given, for entries approved before it kept bases", async () => {
+      const { storage, approve, read, editEntry, redraft } =
+        await approvedOnce();
+      const older = (await storage.read(draftPath)) ?? "";
+      await editEntry((entry) => ({ ...entry, range: "1 mile" }));
+      await redraft((entry) => ({ ...entry, ritual: true }));
+      const result = await approve({
+        readBase: (slug) =>
+          Promise.resolve(slug === "fire-bolt" ? older : null),
+      });
+      expect(result.merged).toEqual(["fire-bolt"]);
+      const after = await read(entryPath);
+      expect(after.range).toBe("1 mile");
+      expect(after.ritual).toBe(true);
+    });
+
+    it("merges named lists by name and other lists as sets", () => {
+      const bite = { name: "Bite", damage: "1d6" };
+      const claw = { name: "Claw", damage: "1d4" };
+      const result = mergeEntry(
+        { actions: [bite, claw], passives: ["a", "b"] },
         {
-          ...withoutRitual,
-          range: "1 mile",
-          cantrip: { perTier: { addDice: "1d10" } },
+          actions: [{ ...bite, damage: "1d8" }, claw, { name: "Tail" }],
+          passives: ["a", "c"],
         },
-      ]),
-    );
-    expect((await approve()).filled).toEqual(["fire-bolt"]);
-    const [after] = parse((await storage.read(path)) ?? "") as Record<
-      string,
-      unknown
-    >[];
-    expect(after).toEqual({
-      ...withoutRitual,
-      range: "1 mile",
-      cantrip: { perTier: { addDice: "1d10" } },
-      ritual,
+        {
+          actions: [bite, { ...claw, reach: 10 }],
+          passives: ["a", "b", "hand"],
+        },
+      );
+      expect(result).toEqual({
+        value: {
+          actions: [
+            { ...bite, damage: "1d8" },
+            { ...claw, reach: 10 },
+            { name: "Tail" },
+          ],
+          passives: ["a", "hand", "c"],
+        },
+        conflicts: [],
+      });
+    });
+
+    it("writes nothing on a dry run", async () => {
+      const { storage, approve, redraft } = await approvedOnce();
+      await redraft((entry) => ({ ...entry, range: "60 feet" }));
+      const before = await storage.read(entryPath);
+      const result = await approve({ dryRun: true });
+      expect(result.approved).toEqual(["fire-bolt"]);
+      expect(await storage.read(entryPath)).toBe(before);
     });
   });
 });
