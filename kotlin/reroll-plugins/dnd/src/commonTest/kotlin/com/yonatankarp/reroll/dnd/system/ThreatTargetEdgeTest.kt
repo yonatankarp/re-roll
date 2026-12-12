@@ -14,7 +14,7 @@ import kotlin.test.assertEquals
 // How the target's state is likely to edge the attacks at it, as the judge of a fight weighs it before anyone moves. The
 // fighter (longsword +5, 1d8+3) on 5,5 against a goblin warrior (Armor Class 15) far off on 5,15, or a goblin warrior
 // or archer attacking the fighter (Armor Class 19). Where every hit is a Critical Hit, the expected values are the
-// TypeScript's own critical hit on average over every face, times the chance to hit.
+// critical hit's average over every face, times the chance to hit.
 
 private val PLAYER = ActorId.PLAYER
 private const val UNHAMPERED = 5.089218750000001
