@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.ui.table
 
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.ui.creation.CreationIntents
@@ -11,6 +12,9 @@ import com.yonatankarp.reroll.ui.moment.ShopTab
 interface PlayIntents : CreationIntents, BarIntents {
     /** Takes [choice], by a press, a tap or its number key. */
     fun choose(choice: ChoiceGroup.Choice)
+
+    /** Takes [spot], a square of the fight's board, by a click, a second tap or the hero's token dropped on it: each of its answers in turn. */
+    fun walk(spot: Combat.Board.Spot)
 
     /** Takes the choice asked about, ending the adventure there. */
     fun endHere()

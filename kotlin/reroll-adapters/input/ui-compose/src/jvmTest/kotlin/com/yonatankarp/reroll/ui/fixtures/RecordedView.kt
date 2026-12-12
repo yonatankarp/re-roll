@@ -121,6 +121,11 @@ private fun ware(json: JsonObject) = Shop.Ware(json.string("name"), json.string(
 private fun fighter(json: JsonObject) = Combat.Fighter(
     ActorId(json.string("id")), json.string("name"), Combat.Side.valueOf(json.string("side")), json.flag("acting"), json.strings("details"),
     json.objectOrNull("square")?.let(::square), json.text("picture")?.let(PicturePath::of),
+    json.strings("aimedAt").map(Option::Id), json.numberOrNull("reach"), json.objectOrNull("cover")?.let { Combat.Cover(it.string("mark"), it.string("said")) },
+)
+
+private fun spot(json: JsonObject) = Combat.Board.Spot(
+    square(json.getValue("square").jsonObject), json.strings("answers").map(Option::Id), json.string("said"), json.text("cost"), json.list("route", ::square),
 )
 
 private fun board(json: JsonObject) = Combat.Board(
@@ -132,6 +137,7 @@ private fun board(json: JsonObject) = Combat.Board(
     json.list("walls", ::square).toSet(),
     json.list("ground") { Combat.Board.Ground(square(it.getValue("square").jsonObject), Combat.Board.Ground.Kind.valueOf(it.string("kind"))) },
     json.list("risky", ::square).toSet(),
+    json.list("spots", ::spot),
 )
 
 private fun square(json: JsonObject) = Combat.Square(json.number("x"), json.number("y"))
@@ -148,6 +154,8 @@ private fun JsonObject.text(name: String): String? = field(name).takeUnless { it
 private fun JsonObject.string(name: String): String = requireNotNull(text(name)) { "No $name in $this" }
 
 private fun JsonObject.number(name: String): Int = field(name).jsonPrimitive.int
+
+private fun JsonObject.numberOrNull(name: String): Int? = field(name).takeUnless { it is JsonNull }?.jsonPrimitive?.int
 
 private fun JsonObject.flag(name: String): Boolean = field(name).jsonPrimitive.boolean
 

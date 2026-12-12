@@ -42,10 +42,11 @@ classDiagram
         +columns: Int
         +ground: List#lt;Combat.Board.Ground#gt;
         +holds(square: Combat.Square) Boolean
-        +invoke(columns: Int, rows: Int, map: Combat.Board.BattleMap?, walls: Set#lt;Combat.Square#gt;, ground: List#lt;Combat.Board.Ground#gt;, risky: Set#lt;Combat.Square#gt;)$ Combat.Board
+        +invoke(columns: Int, rows: Int, map: Combat.Board.BattleMap?, walls: Set#lt;Combat.Square#gt;, ground: List#lt;Combat.Board.Ground#gt;, risky: Set#lt;Combat.Square#gt;, spots: List#lt;Combat.Board.Spot#gt;)$ Combat.Board
         +map: Combat.Board.BattleMap?
         +risky: Set#lt;Combat.Square#gt;
         +rows: Int
+        +spots: List#lt;Combat.Board.Spot#gt;
         +walls: Set#lt;Combat.Square#gt;
     }
     class `Combat.Board.BattleMap` {
@@ -75,14 +76,31 @@ classDiagram
         Dark
         Lit
     }
+    class `Combat.Board.Spot` {
+        <<data>>
+        +answers: List#lt;Option.Id#gt;
+        +cost: String?
+        +invoke(square: Combat.Square, answers: List#lt;Option.Id#gt;, said: String, cost: String?, route: List#lt;Combat.Square#gt;)$ Combat.Board.Spot
+        +route: List#lt;Combat.Square#gt;
+        +said: String
+        +square: Combat.Square
+    }
+    class `Combat.Cover` {
+        <<data>>
+        +mark: String
+        +said: String
+    }
     class `Combat.Fighter` {
         <<data>>
         +acting: Boolean
+        +aimedAt: List#lt;Option.Id#gt;
+        +cover: Combat.Cover?
         +details: List#lt;String#gt;
         +id: ActorId
-        +invoke(id: ActorId, name: String, side: Combat.Side, acting: Boolean, details: List#lt;String#gt;, square: Combat.Square?, picture: PicturePath?)$ Combat.Fighter
+        +invoke(id: ActorId, name: String, side: Combat.Side, acting: Boolean, details: List#lt;String#gt;, square: Combat.Square?, picture: PicturePath?, aimedAt: List#lt;Option.Id#gt;, reach: Int?, cover: Combat.Cover?)$ Combat.Fighter
         +name: String
         +picture: PicturePath?
+        +reach: Int?
         +side: Combat.Side
         +square: Combat.Square?
     }
@@ -305,9 +323,12 @@ classDiagram
     `Combat.Board.BattleMap` *-- `Combat.Board.BattleMap.Crop` : crop
     `Combat.Board.Ground` *-- `Combat.Board.Ground.Kind` : kind
     `Combat.Board.Ground` --> `Combat.Square` : square
+    `Combat.Board.Spot` --> `Combat.Square` : route, square
     `Combat.Board` *-- `Combat.Board.BattleMap` : map
     `Combat.Board` *-- `Combat.Board.Ground` : ground
+    `Combat.Board` *-- `Combat.Board.Spot` : spots
     `Combat.Board` --> `Combat.Square` : risky, walls
+    `Combat.Fighter` --> `Combat.Cover` : cover
     `Combat.Fighter` --> `Combat.Side` : side
     `Combat.Fighter` --> `Combat.Square` : square
     `Combat` *-- `Combat.Board` : board

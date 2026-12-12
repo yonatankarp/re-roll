@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.ui.fixtures
 
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -33,7 +34,10 @@ class SentUp(
     private val onMenu: () -> Unit = {},
     private val onMore: () -> Unit = {},
     private val onUndo: () -> Unit = {},
+    private val onWalk: (Combat.Board.Spot) -> Unit = {},
 ) : PlayIntents {
+    override fun walk(spot: Combat.Board.Spot) = onWalk(spot)
+
     override fun choose(choice: ChoiceGroup.Choice) = onChoose(choice)
 
     override fun endHere() = onEndHere()
