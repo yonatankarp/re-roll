@@ -94,7 +94,9 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
         is Library.Result.Built -> {
             val issues = precedence.issues + issuesOf(told, emptyList())
             if (issues.isNotEmpty()) Content.Refused(issues)
-            else Content.Read(library.library, adventures, presentations, entriesOf(library.library, handed, precedence), notPlayed)
+            else Content.Read(
+                library.library, adventures, presentations, entriesOf(library.library, handed, precedence), notPlayed,
+            ) { stampsOf(storage, catalog, selected.order) }
         }
         is Library.Result.Refused -> Content.Refused(precedence.issues + issuesOf(told, library.findings))
     }

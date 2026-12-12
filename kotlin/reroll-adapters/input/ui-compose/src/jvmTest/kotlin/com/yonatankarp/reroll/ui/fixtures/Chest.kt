@@ -25,12 +25,14 @@ val NOON: Instant = Instant.parse("2026-12-08T12:00:00Z")
  * listed newest first, the autosave of the run being played told as current, with [alsoListed] after them, loaded as the session kept, and thrown away through
  * [deleteSave], or refused for [undeletable] when one is given; listing or deleting throws while [unlistable] or
  * [undeletableDisk] is given. It keeps every name the player saved
- * under, every session autosaved, every name loaded and every name thrown away, in order.
+ * under, every session autosaved, every name loaded and every name thrown away, in order. Every load is answered with
+ * [restored] when one is given, as a save the game refuses to take up would be.
  */
 class Chest(
     var refusal: String? = null,
     private val alsoListed: List<ListedSave> = emptyList(),
     private val undeletable: String? = null,
+    private val restored: Restored? = null,
 ) : SaveRun, Autosave, LoadRun, ListSaves {
     /** What listing the saves throws while it is given, as a disk that cannot be read would. */
     var unlistable: String? = null
@@ -75,6 +77,7 @@ class Chest(
 
     override fun invoke(name: SaveName): Restored {
         loaded += name
+        restored?.let { return it }
         return kept[name]?.let { (session) -> Restored.Playing(session) } ?: Restored.NoSuchSave
     }
 

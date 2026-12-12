@@ -79,8 +79,11 @@ data class PlayScreen(
         /** The run is being started. */
         data object Opening : Run
 
-        /** The run cannot be begun, or the save taken up again, for what [notice] tells the player. */
-        data class Refused(val notice: Notice) : Run
+        /**
+         * The run cannot be begun, or the save taken up again, for what [notice] tells the player; Try again is offered
+         * only where trying again [retries] could work, never for a save the game read and refused or no longer has.
+         */
+        data class Refused(val notice: Notice, val retries: Boolean = true) : Run
 
         /** The run is under way, or has ended, at [page]. */
         data class Playing(val page: Page) : Run
@@ -133,7 +136,10 @@ data class PlayScreen(
         Leads("Leads"),
     }
 
-    /** What came of the player's last save, of an autosave that failed, of a choice taken back, or of a press that failed. */
+    /**
+     * What came of the player's last save, of an autosave that failed, of a choice taken back, of a press that failed,
+     * or of a save taken up under plugins changed since it was kept.
+     */
     sealed interface Note {
         /** The run is saved. */
         data object Saved : Note
@@ -149,5 +155,8 @@ data class PlayScreen(
 
         /** What the player last asked of the game failed, for what [why] tells whoever can fix it; it may be tried again. */
         data class Failed(val why: String) : Note
+
+        /** The save just taken up was kept under plugins that have changed since, each told in [said]; it plays on. */
+        data class Changed(val said: List<String>) : Note
     }
 }

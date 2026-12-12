@@ -250,7 +250,7 @@ internal data class BoundSession<
         is PlayedAgain.Refused -> Replayed.Refused(replay.reason)
     }
 
-    override fun saved(): SavedText = table.saves.write(game.save(adventure, seed, log))
+    override fun saved(): SavedText = table.saves.write(game.save(adventure, seed, log), table.plugins)
 }
 
 /** The decision this waits on, none when nothing is waited on. */
