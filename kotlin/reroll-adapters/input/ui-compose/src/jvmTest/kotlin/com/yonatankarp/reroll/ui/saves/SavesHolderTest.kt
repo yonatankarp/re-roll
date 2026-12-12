@@ -278,6 +278,22 @@ class SavesHolderTest {
     }
 
     @Test
+    fun `a deleted save's painting is no longer held once the saves are listed again`() {
+        // Given
+        val chest = aChestHolding("on the road").apply { keep(aWalkOnTheOldRoad(at = "safe-road"), "safe") }
+        val holder = theSaves(chest)
+        holder.askToDelete(holder.listed().saves.first { it.name.name == "safe" })
+        val expected = setOf(ROAD_PAINTED)
+
+        // When
+        holder.delete()
+        val actual = holder.listed().pictures.keys
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a save deleted as asked is told as deleted`() {
         // Given
         val chest = aChestHolding("first", "second")

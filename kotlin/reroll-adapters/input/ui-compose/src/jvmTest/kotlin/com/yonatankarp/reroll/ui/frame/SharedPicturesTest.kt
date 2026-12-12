@@ -20,6 +20,7 @@ import com.yonatankarp.reroll.ui.fixtures.LOAD_THIS_GAME
 import com.yonatankarp.reroll.ui.fixtures.OLD_ROAD_COVER
 import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.ROAD_PAINTED
+import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_READS
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
 import com.yonatankarp.reroll.ui.fixtures.TheGame
@@ -68,6 +69,27 @@ class SharedPicturesTest {
         // When
         press(titleOf(THE_OLD_ROAD), BEGIN)
         val actual = gallery.asked.map { (path) -> path }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // The road has its own painting; the fight beyond it shows the adventure's cover.
+    @Test
+    fun `the cover the shelf drew is not decoded again for a new run begun from the setup`() = inADesktopWindow {
+        // Given
+        val gallery = Gallery()
+        val read = theGallery(gallery)
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(), pictures = read) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(titleOf(THE_OLD_ROAD)) }
+        waitForIdle()
+        press(titleOf(THE_OLD_ROAD), BEGIN)
+        press(BEGIN, THE_ROAD_READS)
+        val expected = 1
+
+        // When
+        press(HILL_PATH, THE_AMBUSH_READS)
+        val actual = gallery.readsOf(OLD_ROAD_COVER)
 
         // Then
         assertEquals(expected, actual)
@@ -122,5 +144,9 @@ class SharedPicturesTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    private companion object {
+        const val HILL_PATH = "Take the hill path"
     }
 }
