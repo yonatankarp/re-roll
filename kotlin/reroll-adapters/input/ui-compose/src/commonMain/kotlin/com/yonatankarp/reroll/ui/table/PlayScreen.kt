@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.ui.table
 
 import androidx.compose.ui.graphics.ImageBitmap
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
+import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Lead
@@ -21,7 +22,8 @@ import com.yonatankarp.reroll.ui.moment.ShopTab
  * shows the sheet of [sheet], the one last turned to, or the player's when none was or it is no longer in the party.
  * While a character is made, the player looks at the ways in as [making] says. A merchant's stall shows the wares of
  * its tab [wares], Buy as each stall opens. While the game has worked on something long enough to be seen waiting, the
- * screen is [busy].
+ * screen is [busy]. A fight's battle map and tokens are drawn from [pieces], those of the fight going on read so far,
+ * by their paths.
  */
 data class PlayScreen(
     val adventure: AdventureCard,
@@ -37,6 +39,7 @@ data class PlayScreen(
     val sheet: ActorId? = null,
     val wares: ShopTab = ShopTab.Buy,
     val busy: Boolean = false,
+    val pieces: Map<PicturePath, ImageBitmap> = emptyMap(),
 ) {
     /** The page shown, once the run is under way or has ended. */
     val page: Page?

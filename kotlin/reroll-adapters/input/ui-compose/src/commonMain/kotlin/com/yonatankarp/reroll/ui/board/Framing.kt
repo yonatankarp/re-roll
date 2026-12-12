@@ -1,0 +1,67 @@
+package com.yonatankarp.reroll.ui.board
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.center
+import com.yonatankarp.reroll.application.port.input.shown.Combat
+import com.yonatankarp.reroll.ui.look.Battle
+
+/**
+ * How a board of [columns] by [rows] squares sits in a [frame], in pixels: fitted whole, or zoomed in and moved about
+ * under it. A square is never drawn smaller than fitted, nor larger than [Battle.MOST_ZOOM] times that or the [least]
+ * a finger can take, whichever is larger; and the board is never moved off the frame, a board narrower or shorter than
+ * the frame standing in its middle.
+ */
+data class Framing(val frame: Size, val columns: Int, val rows: Int, val least: Float) {
+    /** The side of a square with the whole board in the frame. */
+    val fitted: Float = minOf(frame.width / columns, frame.height / rows)
+
+    private val most: Float = maxOf(fitted * Battle.MOST_ZOOM, least)
+
+    /** The whole board in the frame. */
+    fun fit(): View = placed(fitted, Offset.Zero)
+
+    /**
+     * The board as a fight opens on it: fitted, unless its squares would be smaller than the [least] a finger can
+     * take, when they are drawn that large with the square [on] in the middle of the frame, as far as the board goes.
+     */
+    fun opening(on: Combat.Square?): View {
+        if (fitted >= least) return fit()
+        val middle = on?.let { Offset(it.x + 0.5f, it.y + 0.5f) } ?: Offset(columns / 2f, rows / 2f)
+        return placed(least, frame.center - middle * least)
+    }
+
+    /** [view] zoomed [by] so much, the point [at] in the frame staying where it is. */
+    fun zoomed(view: View, by: Float, at: Offset): View = zoomedTo(view, view.side * by, at)
+
+    /** [view] zoomed in one notch, about the middle of the frame. */
+    fun zoomedIn(view: View): View = zoomed(view, Battle.ZOOM_STEP, frame.center)
+
+    /** [view] zoomed out one notch, about the middle of the frame. */
+    fun zoomedOut(view: View): View = zoomedTo(view, view.side / Battle.ZOOM_STEP, frame.center)
+
+    /** [view] moved [by] so much, as a finger drags the map. */
+    fun panned(view: View, by: Offset): View = placed(view.side, view.offset + by)
+
+    /** Whether [view] can be zoomed in further. */
+    fun zoomsIn(view: View): Boolean = view.side < most
+
+    /** Whether [view] can be zoomed out further. */
+    fun zoomsOut(view: View): Boolean = view.side > fitted
+
+    // Divided rather than multiplied by the step's inverse, so a notch out undoes a notch in exactly.
+    private fun zoomedTo(view: View, wanted: Float, at: Offset): View {
+        val side = wanted.coerceIn(fitted, most)
+        val point = (at - view.offset) / view.side
+        return placed(side, at - point * side)
+    }
+
+    private fun placed(side: Float, offset: Offset) = View(side, Offset(along(offset.x, side * columns, frame.width), along(offset.y, side * rows, frame.height)))
+
+    // A board longer than the frame keeps the frame covered; a shorter one stands in its middle.
+    private fun along(offset: Float, board: Float, frame: Float): Float =
+        if (board <= frame) (frame - board) / 2 else offset.coerceIn(frame - board, 0f)
+
+    /** A board as drawn: each square [side] pixels, its top left corner at [offset] in the frame. */
+    data class View(val side: Float, val offset: Offset)
+}

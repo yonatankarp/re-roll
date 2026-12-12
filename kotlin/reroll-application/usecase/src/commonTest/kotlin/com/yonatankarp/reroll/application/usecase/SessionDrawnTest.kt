@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.application.fixtures.aRunOf
 import com.yonatankarp.reroll.application.fixtures.answering
 import com.yonatankarp.reroll.application.fixtures.theAmbush
 import com.yonatankarp.reroll.application.fixtures.theCostAsAStep
+import com.yonatankarp.reroll.application.fixtures.theDuel
 import com.yonatankarp.reroll.application.fixtures.theGoblinsPurse
 import com.yonatankarp.reroll.application.fixtures.thePedlarsStall
 import com.yonatankarp.reroll.application.port.output.Opened
@@ -50,6 +51,30 @@ class SessionDrawnTest {
 
         // When
         val actual = aRunOf(GOBLIN_AMBUSH, "bot-4", shelf = showcase).answering("0").creation
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the fight the view draws is the sessions with the luck there is`() {
+        // Given
+        val expected = theDuel(luck = 0)
+
+        // When
+        val actual = aRunOf(GOBLIN_AMBUSH, "bot-4", shelf = showcase).answering("0").combat
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an ended run shows no fight whatever the view draws`() {
+        // Given
+        val expected = null
+
+        // When
+        val actual = aRunOf(GOBLIN_AMBUSH, "1", shelf = showcase).answering("1").combat
 
         // Then
         assertEquals(expected, actual)

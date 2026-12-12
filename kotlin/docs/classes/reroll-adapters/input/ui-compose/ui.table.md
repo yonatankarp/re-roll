@@ -32,6 +32,7 @@ classDiagram
         +choiceOf(option: Option.Id) ChoiceGroup.Choice?
         +choices: List#lt;ChoiceGroup#gt;
         +closing: Closing?
+        +combat: Combat?
         +creation: Creation?
         +endsEarly: Set#lt;Option.Id#gt;
         +leads: List#lt;Lead#gt;
@@ -115,6 +116,7 @@ classDiagram
         +open: PlayScreen.Open?
         +page: Page?
         +picture: ImageBitmap?
+        +pieces: Map#lt;PicturePath, ImageBitmap#gt;
         +refusal: String?
         +run: PlayScreen.Run
         +sheet: ActorId?

@@ -53,6 +53,7 @@ import com.yonatankarp.reroll.ui.frame.TRY_AGAIN
 import com.yonatankarp.reroll.ui.frame.Waiting
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.frame.holdsTheKeyboard
+import com.yonatankarp.reroll.ui.look.Battle
 import com.yonatankarp.reroll.ui.look.Book
 import com.yonatankarp.reroll.ui.look.BookButton
 import com.yonatankarp.reroll.ui.look.ButtonLook
@@ -137,7 +138,7 @@ fun Play(
             WidthClass.Tablet, WidthClass.Phone -> Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f)) {
                     OnePage(
-                        width.banner,
+                        if (page?.combat?.board != null) Battle.banner else width.banner,
                         painting = { Painting(screen, Modifier.padding(start = Sizes.margin, top = Sizes.near, end = Sizes.margin).fillMaxWidth()) },
                         page = { Column(Modifier.fillMaxWidth().padding(Sizes.margin), verticalArrangement = Arrangement.spacedBy(Sizes.margin), content = leafContent) },
                     )

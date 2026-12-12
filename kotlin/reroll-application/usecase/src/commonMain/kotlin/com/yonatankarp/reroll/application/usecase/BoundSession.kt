@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.play.Undone
 import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.application.port.input.shown.Line
@@ -143,6 +144,8 @@ internal data class BoundSession<
     override val shop: Shop? get() = waiting?.let { table.view.shop(it, state.system) }
 
     override val creation: Creation? get() = waiting?.let { table.view.creation(it, state.system) }
+
+    override val combat: Combat? get() = waiting?.let { table.view.combat(state.system) }
 
     // shortcut: the whole log is walked again once for each session, as the story is; carry the rolls on from the
     // session before if a long campaign shows it.

@@ -1,0 +1,977 @@
+{
+  "decision": {
+    "id": "dnd5.5e:turn:player:1:b0",
+    "actor": "player",
+    "options": [
+      "move",
+      "flee",
+      "pass"
+    ],
+    "typedAnswers": false
+  },
+  "choices": [
+    {
+      "title": null,
+      "choices": [
+        {
+          "option": "move",
+          "label": "Move (30 ft left)",
+          "detail": null
+        },
+        {
+          "option": "flee",
+          "label": "Flee the fight",
+          "detail": null
+        },
+        {
+          "option": "pass",
+          "label": "End your turn",
+          "detail": null
+        }
+      ]
+    }
+  ],
+  "combat": {
+    "title": "Initiative, round 1",
+    "fighters": [
+      {
+        "id": "companion-2",
+        "name": "Bram",
+        "side": "Ally",
+        "acting": false,
+        "details": [
+          "HP 11 of 11"
+        ],
+        "square": {
+          "x": 5,
+          "y": 6
+        },
+        "picture": null
+      },
+      {
+        "id": "companion-1",
+        "name": "Tobin",
+        "side": "Ally",
+        "acting": false,
+        "details": [
+          "HP 12 of 12",
+          "concentrating on Bless"
+        ],
+        "square": {
+          "x": 9,
+          "y": 6
+        },
+        "picture": null
+      },
+      {
+        "id": "companion-3",
+        "name": "Oren",
+        "side": "Ally",
+        "acting": false,
+        "details": [
+          "HP 12 of 12",
+          "concentrating on Hunter’s Mark"
+        ],
+        "square": {
+          "x": 4,
+          "y": 5
+        },
+        "picture": null
+      },
+      {
+        "id": "rearguard:goblin-warrior-1",
+        "name": "Goblin Warrior",
+        "side": "Enemy",
+        "acting": false,
+        "details": [
+          "Down",
+          "dead"
+        ],
+        "square": {
+          "x": 10,
+          "y": 2
+        },
+        "picture": "plugins/adventures/goblin-ambush/assets/goblin-warrior.webp"
+      },
+      {
+        "id": "rearguard:chief-1",
+        "name": "Goblin Chief",
+        "side": "Enemy",
+        "acting": false,
+        "details": [
+          "Unhurt"
+        ],
+        "square": {
+          "x": 10,
+          "y": 7
+        },
+        "picture": "plugins/adventures/goblin-ambush/assets/goblin-chief.webp"
+      },
+      {
+        "id": "player",
+        "name": "Corin Vale",
+        "side": "Ally",
+        "acting": true,
+        "details": [
+          "HP 8 of 8"
+        ],
+        "square": {
+          "x": 5,
+          "y": 4
+        },
+        "picture": null
+      }
+    ],
+    "board": {
+      "columns": 16,
+      "rows": 11,
+      "map": {
+        "picture": "plugins/adventures/goblin-ambush/assets/road-map.webp",
+        "crop": {
+          "x": 0,
+          "y": 0,
+          "width": 1600,
+          "height": 1100
+        }
+      },
+      "walls": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 1,
+          "y": 0
+        },
+        {
+          "x": 2,
+          "y": 0
+        },
+        {
+          "x": 3,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 0
+        },
+        {
+          "x": 7,
+          "y": 0
+        },
+        {
+          "x": 8,
+          "y": 0
+        },
+        {
+          "x": 9,
+          "y": 0
+        },
+        {
+          "x": 13,
+          "y": 0
+        },
+        {
+          "x": 14,
+          "y": 0
+        },
+        {
+          "x": 15,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 8,
+          "y": 1
+        },
+        {
+          "x": 9,
+          "y": 1
+        },
+        {
+          "x": 14,
+          "y": 1
+        },
+        {
+          "x": 15,
+          "y": 1
+        },
+        {
+          "x": 0,
+          "y": 2
+        },
+        {
+          "x": 0,
+          "y": 8
+        },
+        {
+          "x": 14,
+          "y": 8
+        },
+        {
+          "x": 15,
+          "y": 8
+        },
+        {
+          "x": 0,
+          "y": 9
+        },
+        {
+          "x": 1,
+          "y": 9
+        },
+        {
+          "x": 13,
+          "y": 9
+        },
+        {
+          "x": 14,
+          "y": 9
+        },
+        {
+          "x": 15,
+          "y": 9
+        },
+        {
+          "x": 0,
+          "y": 10
+        },
+        {
+          "x": 1,
+          "y": 10
+        },
+        {
+          "x": 2,
+          "y": 10
+        },
+        {
+          "x": 3,
+          "y": 10
+        },
+        {
+          "x": 7,
+          "y": 10
+        },
+        {
+          "x": 8,
+          "y": 10
+        },
+        {
+          "x": 9,
+          "y": 10
+        },
+        {
+          "x": 10,
+          "y": 10
+        },
+        {
+          "x": 13,
+          "y": 10
+        },
+        {
+          "x": 14,
+          "y": 10
+        },
+        {
+          "x": 15,
+          "y": 10
+        }
+      ],
+      "ground": [
+        {
+          "square": {
+            "x": 8,
+            "y": 2
+          },
+          "kind": "Difficult"
+        },
+        {
+          "square": {
+            "x": 9,
+            "y": 2
+          },
+          "kind": "Difficult"
+        },
+        {
+          "square": {
+            "x": 11,
+            "y": 7
+          },
+          "kind": "Difficult"
+        },
+        {
+          "square": {
+            "x": 12,
+            "y": 7
+          },
+          "kind": "Difficult"
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 9
+          },
+          "kind": "Difficult"
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 9
+          },
+          "kind": "Difficult"
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 1
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 12,
+            "y": 1
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 3
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 13,
+            "y": 3
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 5
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 5
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 7
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 8
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 9,
+            "y": 9
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 0
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 0
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 0
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 0
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 0
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 0
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 0
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 8,
+            "y": 0
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 9,
+            "y": 0
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 1
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 1
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 1
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 1
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 1
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 1
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 1
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 8,
+            "y": 1
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 9,
+            "y": 1
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 2
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 2
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 2
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 2
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 2
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 2
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 2
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 8,
+            "y": 2
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 9,
+            "y": 2
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 3
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 3
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 3
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 3
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 3
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 3
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 3
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 8,
+            "y": 3
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 9,
+            "y": 3
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 4
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 4
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 4
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 4
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 4
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 4
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 4
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 8,
+            "y": 4
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 9,
+            "y": 4
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 5
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 5
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 5
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 5
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 5
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 5
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 5
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 8,
+            "y": 5
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 9,
+            "y": 5
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 6
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 6
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 6
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 6
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 6
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 6
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 6
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 8,
+            "y": 6
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 9,
+            "y": 6
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 7
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 7
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 7
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 7
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 7
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 7
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 7
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 8,
+            "y": 7
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 9,
+            "y": 7
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 8
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 8
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 8
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 8
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 8
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 8
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 8
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 8,
+            "y": 8
+          },
+          "kind": "Lit"
+        },
+        {
+          "square": {
+            "x": 9,
+            "y": 8
+          },
+          "kind": "Lit"
+        }
+      ],
+      "risky": [
+        {
+          "x": 10,
+          "y": 9
+        },
+        {
+          "x": 11,
+          "y": 9
+        },
+        {
+          "x": 11,
+          "y": 10
+        }
+      ]
+    }
+  }
+}

@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.application.port.output
 
 import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
@@ -18,7 +19,7 @@ import com.yonatankarp.reroll.run.turn.Pending
  * What one rule system, typed by its classes, shows of its runs, worked out by its own rules so whoever draws it
  * reckons nothing: the words for what happened, the decision's options gathered for the page, the party's sheets,
  * and what a decision is drawn as beside or in place of its options. A system that shows none of the last, rolls
- * nothing worth listing, tells no clue found or counts no moments for an ending's tally, leaves those members as they
+ * nothing worth listing, draws no fight, tells no clue found or counts no moments for an ending's tally, leaves those members as they
  * are, answering none.
  */
 interface SystemView<S : SystemState, F : SystemFrame, R : Resume<F>, V : SystemEvent> {
@@ -49,6 +50,9 @@ interface SystemView<S : SystemState, F : SystemFrame, R : Resume<F>, V : System
 
     /** The step of making or levelling up a character [pending] is drawn as at [state], in place of its options; none for any other. */
     fun creation(pending: Pending<F, R>, state: S): Creation? = null
+
+    /** The fight going on at [state], its turn order and the board it is fought on; none outside a fight. */
+    fun combat(state: S): Combat? = null
 
     /**
      * [event], one of the system's own, as a roll of the dice for the journal, read against the state [before] it; none

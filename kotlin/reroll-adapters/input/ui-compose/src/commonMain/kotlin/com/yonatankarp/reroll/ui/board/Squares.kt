@@ -1,0 +1,90 @@
+package com.yonatankarp.reroll.ui.board
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import com.yonatankarp.reroll.application.port.input.shown.Combat
+import com.yonatankarp.reroll.ui.look.Battle
+import com.yonatankarp.reroll.ui.look.Battle.cover
+import com.yonatankarp.reroll.ui.look.Battle.difficult
+import com.yonatankarp.reroll.ui.look.Battle.grid
+import com.yonatankarp.reroll.ui.look.Battle.risky
+import com.yonatankarp.reroll.ui.look.Battle.wall
+import com.yonatankarp.reroll.ui.look.Scheme
+import kotlin.math.roundToInt
+
+/**
+ * [board] as [view] places it, in [scheme]'s colours: its battle [map], cropped to the board, or bare parchment with
+ * its walls filled in where it has none or its picture is not read yet; then its ground, the squares that give a foe
+ * an Opportunity Attack hatched, and the grid over all of it.
+ */
+internal fun DrawScope.drawBoard(board: Combat.Board, map: Pair<Combat.Board.BattleMap, ImageBitmap?>?, view: Framing.View, scheme: Scheme) {
+    val whole = Size(view.side * board.columns, view.side * board.rows)
+    val picture = map?.second
+    if (map != null && picture != null) {
+        val crop = map.first.crop
+        drawImage(
+            picture,
+            srcOffset = IntOffset(crop.x, crop.y), srcSize = IntSize(crop.width, crop.height),
+            dstOffset = IntOffset(view.offset.x.roundToInt(), view.offset.y.roundToInt()),
+            dstSize = IntSize(whole.width.roundToInt(), whole.height.roundToInt()),
+        )
+    } else {
+        drawRect(scheme.parchment, view.offset, whole)
+        // A battle map draws its own walls; a bare grid shows them filled in.
+        board.walls.forEach { drawRect(scheme.wall, view.corner(it), view.square) }
+    }
+    board.ground.forEach { ground ->
+        val corner = view.corner(ground.square)
+        when (ground.kind) {
+            Combat.Board.Ground.Kind.Difficult -> hatch(corner, view.side, scheme.difficult)
+            Combat.Board.Ground.Kind.HalfCover -> edge(corner, view.side, scheme.cover, Battle.markLine.toPx())
+            Combat.Board.Ground.Kind.ThreeQuartersCover -> edge(corner, view.side, scheme.cover, Battle.markLine.toPx() * 2)
+            Combat.Board.Ground.Kind.Water -> drawRect(Battle.water, corner, view.square)
+            Combat.Board.Ground.Kind.Dim -> drawRect(Battle.dim, corner, view.square)
+            Combat.Board.Ground.Kind.Dark -> drawRect(Battle.dark, corner, view.square)
+            Combat.Board.Ground.Kind.Lit -> drawRect(Battle.lit, corner, view.square)
+        }
+    }
+    board.risky.forEach { hatch(view.corner(it), view.side, scheme.risky) }
+    val line = Battle.gridLine.toPx()
+    val colour = scheme.grid(onMap = picture != null)
+    for (column in 0..board.columns) {
+        val x = view.offset.x + column * view.side
+        drawLine(colour, Offset(x, view.offset.y), Offset(x, view.offset.y + whole.height), line)
+    }
+    for (row in 0..board.rows) {
+        val y = view.offset.y + row * view.side
+        drawLine(colour, Offset(view.offset.x, y), Offset(view.offset.x + whole.width, y), line)
+    }
+}
+
+/** Where [square]'s top left corner is drawn. */
+private fun Framing.View.corner(square: Combat.Square) = Offset(offset.x + square.x * side, offset.y + square.y * side)
+
+/** One square, as drawn. */
+private val Framing.View.square: Size get() = Size(side, side)
+
+/** A square from [corner], [side] across, hatched with lines running up to the right in [colour]. */
+private fun DrawScope.hatch(corner: Offset, side: Float, colour: Color) {
+    val gap = Battle.hatch.toPx()
+    val line = Battle.markLine.toPx()
+    clipRect(corner.x, corner.y, corner.x + side, corner.y + side) {
+        var along = gap / 2
+        while (along < side * 2) {
+            drawLine(colour, Offset(corner.x + along, corner.y), Offset(corner.x + along - side, corner.y + side), line)
+            along += gap
+        }
+    }
+}
+
+/** A square from [corner], [side] across, edged inside in [colour], [width] thick. */
+private fun DrawScope.edge(corner: Offset, side: Float, colour: Color, width: Float) {
+    drawRect(colour, corner + Offset(width / 2, width / 2), Size(side - width, side - width), style = Stroke(width))
+}
