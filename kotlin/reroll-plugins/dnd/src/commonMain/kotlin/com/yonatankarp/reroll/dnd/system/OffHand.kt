@@ -8,6 +8,9 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.decision.Next
+import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.kernel.system.SystemResult
 
 // The extra attack with a Light weapon in the other hand, after an attack with a Light weapon.
 
@@ -61,14 +64,18 @@ internal fun Actor.offHandAttacks(state: DndState, rulebook: Rulebook): List<Tur
 }
 
 /**
- * [attacker]'s off-hand attack with [action] at [target]: Nick's free use or the Bonus Action, the off-hand mark, then
- * the attack, without the ability modifier's damage unless the attacker fights with Two-Weapon Fighting.
+ * [this] creature's off-hand [choice]: Nick's once-a-turn use when it is made with Nick, the off-hand mark, then the
+ * attack, without the ability modifier's damage unless the attacker fights with Two-Weapon Fighting. The Bonus Action
+ * it takes without Nick is its choice's cost ([TurnChoice.cost]).
  */
-internal fun Actor.offHand(choice: TurnChoice.OffHand): Pair<List<DndEvent>, DndFrame> {
-    val paid = if (choice.nick) DndEvent.OncePerTurnUsed(id, NICK_USED) else DndEvent.BudgetSpent(id, Actor.Budget.Part.BonusAction)
+internal fun Actor.offHand(choice: TurnChoice.OffHand): SystemResult<DndEvent, DndFrame, DndResume> {
+    val nicked = listOfNotNull(DndEvent.OncePerTurnUsed(id, NICK_USED).takeIf { choice.nick })
     val styled = build?.passives.orEmpty().contains(Passive.TwoWeaponFighting)
     val attack = DndFrame.AttackRoll(id, choice.action, choice.target, withoutModifier = !styled)
-    return listOf(paid, DndEvent.OncePerTurnUsed(id, OFF_HAND_USED)) to attack
+    return SystemResult(
+        events = (nicked + DndEvent.OncePerTurnUsed(id, OFF_HAND_USED)).map { Occurrence.Own(it) },
+        next = listOf(Next.Run(attack)),
+    )
 }
 
 /** The action of this mark's attack with a Light weapon; null for any other mark. */

@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.event.Occurrence
 
 // Keeping up an effect turn by turn, as a Rage: it lasts until the end of its caster's next turn, and on that turn an
 // attack roll against a foe, a save forced on one, or a Bonus Action spent on it extends it to the end of the next.
@@ -52,8 +53,6 @@ internal fun Actor.extensions(): List<TurnChoice.Extend> {
     }
 }
 
-/** [extending] taken: the Bonus Action spent, and what the feature left extended to the end of the user's next turn. */
-internal fun extended(extending: TurnChoice.Extend): List<DndEvent> = listOf(
-    DndEvent.BudgetSpent(extending.user, Actor.Budget.Part.BonusAction),
-    DndEvent.EffectExtended(extending.user, featureSource(extending.feature, extending.activation)),
-)
+/** [extending] taken: what the feature left extended to the end of the user's next turn. */
+internal fun extended(extending: TurnChoice.Extend): List<Occurrence<DndEvent>> =
+    listOf(Occurrence.Own(DndEvent.EffectExtended(extending.user, featureSource(extending.feature, extending.activation))))

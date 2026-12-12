@@ -43,8 +43,7 @@ internal fun drunkInFight(
     } else {
         listOf(Occurrence.Own(DndEvent.Healed(drinker.id, drinker.healedBy(healing, rulebook, dice))))
     }
-    return listOf(Occurrence.Own(DndEvent.BudgetSpent(drinker.id, Actor.Budget.Part.BonusAction))) + healed +
-        Occurrence.Own(DndEvent.ItemUsed(drinker.id, drink.potion))
+    return healed + Occurrence.Own(DndEvent.ItemUsed(drinker.id, drink.potion))
 }
 
 /**
