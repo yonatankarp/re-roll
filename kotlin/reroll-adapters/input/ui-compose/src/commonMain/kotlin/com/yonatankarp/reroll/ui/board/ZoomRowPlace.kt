@@ -7,8 +7,8 @@ import com.yonatankarp.reroll.application.port.input.shown.Combat
 
 /**
  * Where a touch board's row of zoom buttons, [row] large and [inset] in from the edges of its [frame], stands as [view]
- * draws the board: in the first of its corners, bottom right, top right, bottom left, top left, that covers no fighter's
- * square of [squares]; where each covers one, at the foot, or at the head while the square [picked] is in the lower half,
+ * draws the board: in the first of its corners, bottom right, top right, bottom left, top left, that covers none of
+ * [squares], such as the fighters'; where each covers one, at the foot, or at the head while the square [picked] is in the lower half,
  * so it never covers the fighter picked.
  */
 internal fun zoomRowAt(frame: Size, row: Size, inset: Float, view: Framing.View, squares: List<Combat.Square>, picked: Combat.Square?): Alignment {

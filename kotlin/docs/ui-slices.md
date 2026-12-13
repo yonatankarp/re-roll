@@ -3159,7 +3159,7 @@ and on a shared square, and the touch zoom row clear of tokens. The rest is U9b-
   zoomed board follows it. Enter on a square several stand on goes round them from the one picked, passing over any
   with nothing aimed at it and no words for why (`nextOn`); the first there where none has.
 - **The touch zoom row** (`zoomRowAt`): it stands in the first corner of bottom right, top right, bottom left and top
-  left that covers no token's square, and only where every corner covers one by U9b-2's rule (at the foot, or at the
+  left that covers no token's square, nor the square tapped once and the square above it, where its slip shows, and only where every corner covers one by U9b-2's rule (at the foot, or at the
   head while the fighter picked is in the lower half). `fight-zoomed-phone`'s "+" no longer covers Bram.
 - **Differences from the old board, on purpose**:
   - **A tap on a fighter while picking targets narrows the panel** (decision B) to its add and take-back options; the

@@ -69,7 +69,8 @@ import kotlin.math.roundToInt
  * from [pictures]. It opens fitted to the room it has, unless, where it is played by [touched], its squares would be too
  * small for a finger, when it opens with them that large around the one whose turn it is. Pinching zooms it, a drag moves it about, and the
  * buttons in its corner zoom it in and out and fit it whole again, as do the [keys] on a desktop. By touch the buttons
- * stand in one row, in a corner clear of every token where there is one, and always clear of the fighter [picked], which
+ * stand in one row, in a corner clear of every token and of the square tapped once where there is one, and always clear
+ * of the fighter [picked], which
  * is brought to the middle of the board as it is picked.
  *
  * The squares that answer what the player is asked are washed faintly. Pointing at one, or tapping it once where it is
@@ -288,9 +289,11 @@ fun FightBoard(
             ZoomButton("Fit", FIT, view != framing.fit()) { view = framing.fit() }
         }
         if (touched) {
-            // One row, so a short board keeps room, in a corner where it covers no token, or else never the fighter picked.
+            // One row, so a short board keeps room, in a corner where it covers no token, nor the square tapped once and its
+            // slip above it, or else never the fighter picked.
             val row = with(density) { Size((Sizes.fingertip * 3 + Sizes.near * 2).toPx(), Sizes.fingertip.toPx()) }
-            val corner = zoomRowAt(framing.frame, row, with(density) { Sizes.near.toPx() }, view, fighters.mapNotNull { it.square }, pickedSquare)
+            val tapped = pointed?.let { listOfNotNull(it, it.takeIf { it.y > 0 }?.let { at -> Combat.Square(at.x, at.y - 1) }) }.orEmpty()
+            val corner = zoomRowAt(framing.frame, row, with(density) { Sizes.near.toPx() }, view, fighters.mapNotNull { it.square } + tapped, pickedSquare)
             Row(
                 Modifier.align(corner).padding(Sizes.near),
                 horizontalArrangement = Arrangement.spacedBy(Sizes.near),
