@@ -6869,6 +6869,23 @@ cast as a ward (`Wards.kt`).
   against `TurnCostTest` alone; all 37 killed, the control survived. The event log was compared again after the shapes
   were brought together (`after2.txt`), byte-identical.
 
+**#261 N10: `Combat` rebuilt with a named `copy` (as built, 2026-12-12).** `Combat` gets a private `copy` over what
+its methods change (order, index, round, placement, calm rounds, moved, party share, dropped), which passes every
+constructor argument by name; `at`, `hurt`, `movedTo`, `sharing`, `landed`, `pickedUp` and `swapped` name only what
+they change, and `DndState` builds the fight a `CombatStarted` begins with named arguments. No behaviour or save
+change: the state folds to the same fight.
+- Swept, the plugin's other rebuilds by position with same-typed neighbours, now by name: `Actor.copy`'s body (`hp`,
+  `tempHp`), `DndState.copy`'s body, `Terrain`'s `with`, `withDifficult` and `withDifficultOnly` through a private
+  `copy` (`difficult`, `half`, `threeQuarters`, `dim`, `dark`), `DamageResponse.resisting` (four sets of damage
+  types), `Sheet.lookingAt` and the sheet `SheetMaking` completes (`picks` and `offers`, `originPicks` and
+  `originOffers`), and `Weapon`'s attacks (`range`, `normalRange`). Left: fresh builds whose same-typed arguments are
+  not neighbours or are already named (`freshMonster`, `freshMember`, `Draft`, frames built from frames).
+- Tests: `SheetChangesTest` gains `going to a part keeps what each choice offers`, since nothing read a sheet's
+  origin offers after a look. Mutation (`<scratchpad>/n10/mutate.py`): 33 and a control, aimed at swapped neighbours
+  and dropped arguments in each rebuild; 32 are killed by named test classes. The last, `Terrain`'s `with` ignoring
+  the walls it is given, sends the open-corners loop round for ever, so it is caught only as a hang. The control
+  survived.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

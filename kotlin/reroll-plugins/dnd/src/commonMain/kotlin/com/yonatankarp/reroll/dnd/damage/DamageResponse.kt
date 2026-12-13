@@ -24,7 +24,13 @@ class DamageResponse(
 
     /** These defences with Resistance to [types] besides, as a dwarf's to Poison. */
     fun resisting(types: Set<DamageType>): DamageResponse =
-        DamageResponse(adjustments, resistances + types, vulnerabilities, immunities, absorbs)
+        DamageResponse(
+            adjustments = adjustments,
+            resistances = resistances + types,
+            vulnerabilities = vulnerabilities,
+            immunities = immunities,
+            absorbs = absorbs,
+        )
 
     /**
      * What [amount] damage of [type] comes to. Absorbing heals by the whole amount and Immunity takes none; otherwise

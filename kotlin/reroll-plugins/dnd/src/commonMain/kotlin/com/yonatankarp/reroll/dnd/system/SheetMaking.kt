@@ -132,8 +132,20 @@ internal fun Rulebook.completed(draft: Draft, method: ScoreMethod, at: Sheet.Sec
         answers += pick.answer
     }
     return Sheet(
-        at, method, characterClass, species, background, base, increase, picks, originPicks, offers, originOffers, originOwners,
-        answers, draft.name,
+        at = at,
+        method = method,
+        characterClass = characterClass,
+        species = species,
+        background = background,
+        base = base,
+        increase = increase,
+        picks = picks,
+        originPicks = originPicks,
+        offers = offers,
+        originOffers = originOffers,
+        originOwners = originOwners,
+        answers = answers,
+        name = draft.name,
     )
 }
 
