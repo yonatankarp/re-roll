@@ -17,7 +17,7 @@ internal data class D20Test(val natural: D20Face, val total: Int)
  * the d20. A roll of no such kind rolls nothing after the d20.
  */
 internal fun Actor.rollD20Test(edge: Edge, bonus: Int, adds: RollBonus.Roll?, dice: Dice): D20Test {
-    val natural = dice.d20(edge, rerollOnes = false, thirdDie = false).natural
+    val natural = dice.d20(edge)
     val rolled = adds?.let { rolledBonus(it, dice) } ?: 0
     return D20Test(natural, natural.value + bonus + rolled)
 }

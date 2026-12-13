@@ -12,6 +12,7 @@ import com.yonatankarp.reroll.dnd.system.Sheet
 import com.yonatankarp.reroll.dnd.system.SheetChange
 import com.yonatankarp.reroll.dnd.system.armorClass
 import com.yonatankarp.reroll.dnd.system.heroName
+import com.yonatankarp.reroll.dnd.system.initiativeBonus
 import com.yonatankarp.reroll.dnd.system.made
 import com.yonatankarp.reroll.dnd.system.walkingSpeed
 import com.yonatankarp.reroll.dnd.view.sheet.signed
@@ -73,7 +74,7 @@ internal class HeroSheets(private val rulebook: Rulebook, private val names: Nam
             Row("HP", "${chosen.hp}"),
             Row("AC", "${actor.armorClass(rulebook)}"),
             Row("Speed", "${actor.walkingSpeed(rulebook)} ft"),
-            Row("Initiative", signed(build.initiative)),
+            Row("Initiative", signed(actor.initiativeBonus(build))),
         )
         val abilities = Ability.entries.map { ability ->
             val score = build.abilities[ability]

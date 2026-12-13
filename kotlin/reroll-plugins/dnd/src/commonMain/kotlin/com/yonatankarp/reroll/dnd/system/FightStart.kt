@@ -73,11 +73,9 @@ private fun rolledInitiative(actor: Actor, initiative: Int, caught: Actor.Side?,
     return actor.rollD20Test(Edge.of(advantage, disadvantage), initiative, null, dice).total
 }
 
-/** A party member's Initiative: its character's, 2 less for each level of Exhaustion. */
-private fun partyInitiative(actor: Actor): Int {
-    val build = checkNotNull(actor.build) { "${actor.id.value} has no character to fight with" }
-    return build.initiative - actor.exhaustion.d20Penalty
-}
+/** A party member's Initiative: what its character adds to the roll. */
+private fun partyInitiative(actor: Actor): Int =
+    actor.initiativeBonus(checkNotNull(actor.build) { "${actor.id.value} has no character to fight with" })
 
 /** A monster as a fight begins: on the enemy side, at its full Hit Points, with a whole turn and nothing else. */
 private fun freshMonster(id: ActorId, statBlock: Monster.Id, monster: Monster) = Actor(

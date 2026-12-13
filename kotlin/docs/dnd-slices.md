@@ -6972,12 +6972,25 @@ Inventory of every d20 roll, as found and as built (each draws in the same order
   the edge ignored, rerolled ones, a third die, a kind assumed, the natural counted twice), three on the penalty, and
   25 on the sites (the penalty, the kind of dice and the edge at each, the save's cover three ways, the death save's
   item bonus, the check's and Initiative's bonus).
-- Owed, for the owner: `Dice.d20`'s `rerollOnes` and `thirdDie` are false at the only call, the template, and nothing
-  in main code reads `D20Roll.rolls`. Rule 5 says to drop them until Halfling Luck or Elven Accuracy is ported; left
-  as they are, since `D20RollTest` holds them and N5 changes no die.
-- Owed, for the owner: the sheet's Initiative row (`dnd-view`, `Sections.kt` and `HeroSheets.kt`) shows
-  `build.initiative` without the Exhaustion penalty, while its saves and skills show it. This may be a display bug.
-  Not changed, since it is a view and recorded views read it.
+- The owner's decisions on what N5 reported (2026-12-13), built in a second commit:
+  - `Dice.d20(edge)` now gives the `D20Face` that counts; its `rerollOnes` and `thirdDie` and the `D20Roll` that held
+    every die are gone. Nothing read them: no save record, frame or resume, no view, and of the tests only
+    `D20RollTest` and `D20RollSeededTest`, which lose their rows for rolling ones again and a third die and keep the
+    rest (the content keys and kinds named `rerollOnes` in `dnd-files` are words of the content format, not these).
+    The draws are unchanged. Halfling Luck or Elven Accuracy brings them back with its slice.
+  - The sheet's Initiative row was a display bug: it showed `build.initiative` without Exhaustion's penalty, which
+    the old game's sheet (`stats.initiative`) takes off. `Actor.initiativeBonus(build)` (`system/InitiativeBonus.kt`)
+    is now the one reckoning, read by the fight's start and by both rows that show it (`Sections.kt` and the hero
+    card in `HeroSheets.kt`). Oracle `<scratchpad>/n5/initiative-oracle.ts`: the fighter pregen's sheet Initiative is
+    +3, +1, -1 and -3 at 0 to 3 levels. Test: `InitiativeRowTest` (dnd-view), at no Exhaustion and at two levels.
+  - Mutation (`<scratchpad>/n5/mutate2.py`, `results2.txt`): 13 and a control, which passed, counted in
+    `D20RollTest`, `D20RollSeededTest`, `D20TestRollTest`, `InitiativeTest` and `InitiativeRowTest`. 12 are killed.
+    The one left, the hero card showing `build.initiative`, is equivalent: the hero a card shows is being made and
+    has no Exhaustion.
+- Owed, for the slices that port them (the owner, 2026-12-13: record, no change): Survivor's Hypervigilance rolls a
+  low Initiative d20 again, a second draw between the d20 and the bonus that `rollD20Test` cannot make as it stands;
+  and the old game adds effects' dice to ability checks (its `rollBonus` of kind checks, as Guidance), which needs a
+  `RollBonus.Roll` for checks handed to `rollCheck`'s `adds`.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
