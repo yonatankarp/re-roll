@@ -8,6 +8,9 @@ import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
+import androidx.compose.ui.geometry.Offset
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import com.yonatankarp.reroll.ui.fixtures.THE_DAGGER_THROWN
@@ -135,7 +138,73 @@ class CuesTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `the warrior falling prone is read out third after both shots`() = inADesktopWindow {
+        // Given
+        mainClock.autoAdvance = false
+        setContent { aPlay(theCuesPlaying) }
+        val expected = "Goblin Warrior is prone."
+
+        // When
+        mainClock.advanceTimeBy(BOTH_SHOTS + A_MOMENT)
+        val actual = said()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a press on the board while the cues play puts them away`() = inADesktopWindow {
+        // Given
+        var putAway = 0
+        mainClock.autoAdvance = false
+        setContent { aPlay(theCuesPlaying, onPutAwayTheCues = { putAway += 1 }) }
+        mainClock.advanceTimeBy(PAGE_TURNED)
+        val expected = 1
+
+        // When
+        onAllNodes(isRoot()).onFirst().performTouchInput { click(center) }
+        repeat(FRAMES) { mainClock.advanceTimeByFrame() }
+        val actual = putAway
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `another fighters die lands halfway between it and the one it rolled at`() {
+        // Given
+        val theWarrior = Offset(400f, 100f)
+        val theWizard = Offset(200f, 300f)
+        val expected = Offset(300f, 200f)
+
+        // When
+        val actual = landingOf(theWarrior, theWizard, SQUARE)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a die rolled at no one lands a square over the one who rolled it`() {
+        // Given
+        val theWarrior = Offset(400f, 100f)
+        val expected = Offset(400f, 100f - SQUARE)
+
+        // When
+        val actual = landingOf(theWarrior, null, SQUARE)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     private companion object {
+        /** The goblins' two shots, in milliseconds. */
+        const val BOTH_SHOTS = 900L + 900L
+
+        /** A square of the board, in pixels. */
+        const val SQUARE = 48f
+
         /** Two shots, two conditions and a wound, one after another, in milliseconds. */
         const val ALL_PLAYED = 900L + 900L + 550L + 550L + 650L
 

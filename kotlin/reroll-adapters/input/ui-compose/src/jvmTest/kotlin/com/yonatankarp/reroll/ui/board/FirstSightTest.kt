@@ -9,6 +9,9 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.percentOffset
 import androidx.compose.ui.test.pressKey
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.ui.fixtures.CHIEF_TOKEN
@@ -108,6 +111,26 @@ class FirstSightTest {
         onAllNodes(isRoot()).onFirst().performKeyInput { pressKey(Key.Escape) }
         waitForIdle()
         val actual = putAway
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a press on the plate puts it away and takes nothing under it`() = inADesktopWindow {
+        // Given
+        var taken = 0
+        setContent {
+            aPlay(theGoblinsSeen, onChoose = { taken += 1 }, onWalk = { taken += 1 }, onPickFighter = { taken += 1 })
+        }
+        val expected = 0
+
+        // When
+        // Pressed all over the plate but its Continue, over whatever squares and tokens lie under it.
+        onNode(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("$FOES_APPEAR: Goblin Warrior and Goblin Chief")))
+            .performTouchInput { for (across in 1..9) for (down in 1..6) click(percentOffset(across / 10f, down / 10f)) }
+        waitForIdle()
+        val actual = taken
 
         // Then
         assertEquals(expected, actual)

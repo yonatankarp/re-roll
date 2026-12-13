@@ -75,13 +75,11 @@ internal fun Cues(cues: List<Cue>, fighters: List<Combat.Fighter>, view: Framing
     val over = { id: ActorId? -> middleOf(id)?.let { it - Offset(0f, view.side * (HEAD + Battle.CUE_RISE * shown.value)) } }
     when (cue) {
         is Cue.Rolled -> {
-            val target = middleOf(cue.at) ?: middleOf(cue.by)
             val from = middleOf(cue.by)
             val kept = cue.roll.kept
             val landed = shown.value >= TUMBLE_SHARE
-            if (!cue.roll.mine && kept != null && from != null && target != null) {
-                // Between the two, where the roll lands; over the roller where it rolled at no one.
-                val at = if (cue.at == null) from - Offset(0f, view.side) else (from + target) / 2f
+            if (!cue.roll.mine && kept != null && from != null) {
+                val at = landingOf(from, middleOf(cue.at), view.side)
                 D20(kept.face, (shown.value / TUMBLE_SHARE).coerceAtMost(1f), bodyOf(kept), Modifier.placedAt(at).size(Battle.cueDie))
             }
             Read(cue.roll.said)
@@ -97,6 +95,12 @@ internal fun Cues(cues: List<Cue>, fighters: List<Combat.Fighter>, view: Framing
         }
     }
 }
+
+/**
+ * Where a die rolled [from] a fighter's middle lands: halfway to the middle of the one it was rolled at ([target]), or a
+ * square of [side] over the roller where it was rolled at no one on the board.
+ */
+internal fun landingOf(from: Offset, target: Offset?, side: Float): Offset = target?.let { (from + it) / 2f } ?: (from - Offset(0f, side))
 
 /** [said] read out by a screen reader as it changes, drawing nothing. */
 @Composable

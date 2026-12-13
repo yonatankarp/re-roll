@@ -2,7 +2,10 @@ package com.yonatankarp.reroll.ui.table
 
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.shown.Combat
+import com.yonatankarp.reroll.application.port.input.save.SaveName
 import com.yonatankarp.reroll.application.port.input.shown.Cue
+import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.ui.fixtures.Chest
 import com.yonatankarp.reroll.ui.fixtures.CHIEF_TOKEN
 import com.yonatankarp.reroll.ui.fixtures.FIGHTING
 import com.yonatankarp.reroll.ui.fixtures.RecordedView
@@ -32,8 +35,13 @@ class CuesHolderTest {
         Combat.Fighter.Kind("Goblin Chief", CHIEF_TOKEN),
     )
 
-    private fun aRunStandingAt(start: Session) =
-        playHolder(cardOf(THE_OLD_ROAD), Opening.New(emptyMap()), theRuns(StartsAt(start)), table, worker).also { table.advanceUntilIdle() }
+    private fun aRunStandingAt(start: Session, chest: Chest = Chest(), opening: Opening = Opening.New(emptyMap())) =
+        playHolder(cardOf(THE_OLD_ROAD), opening, theRuns(StartsAt(start), chest = chest), table, worker).also { table.advanceUntilIdle() }
+
+    private fun aSaveKeptAt(run: Session): Pair<Chest, Opening> {
+        val save = SaveName(PluginId.of(THE_OLD_ROAD), "kept")
+        return Chest().apply { keep(run, save.name) } to Opening.Load(save)
+    }
 
     private fun PlayHolder.answerFirst() {
         choose(checkNotNull(screen.value.page).numbered.first())
@@ -124,6 +132,32 @@ class CuesHolderTest {
         // When
         holder.goUpTheHill()
         val actual = holder.screen.value.sighted
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run taken up in the fight shows no plate of the goblins already there`() {
+        // Given
+        val (chest, opening) = aSaveKeptAt(aWalkUpToTheFight().walkedTo(FIGHTING))
+        val expected = emptyList<Combat.Fighter.Kind>()
+
+        // When
+        val actual = aRunStandingAt(aWalkUpToTheFight(), chest, opening).screen.value.sighted
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a run taken up where cues were just played plays none`() {
+        // Given
+        val (chest, opening) = aSaveKeptAt(aWalkThroughTheCues().walkedTo(THE_CUES_PLAYED))
+        val expected = emptyList<Cue>()
+
+        // When
+        val actual = aRunStandingAt(aWalkThroughTheCues(), chest, opening).screen.value.cues
 
         // Then
         assertEquals(expected, actual)

@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.ui.board
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -32,8 +34,8 @@ import com.yonatankarp.reroll.ui.look.Sizes
 /**
  * The plate of the [kinds] of foe the party sees for the first time in the run, laid over the page as a book's plate:
  * up to three of their pictures, drawn from [pictures], "A foe appears" or "Foes appear", and their names, with Continue,
- * which puts it away ([onDone]). It is read out as it shows. It holds nothing up: it is drawn without a `Surface`, so
- * any press or key, which puts it away, still does what it does.
+ * which puts it away ([onDone]). It is read out as it shows. A press on the plate itself only puts it away, so nothing
+ * hidden under it is taken; any other press or key, which puts it away too, still does what it does.
  */
 @Composable
 fun FirstSight(kinds: List<Combat.Fighter.Kind>, pictures: Map<PicturePath, ImageBitmap>, onDone: () -> Unit, modifier: Modifier = Modifier) {
@@ -43,6 +45,7 @@ fun FirstSight(kinds: List<Combat.Fighter.Kind>, pictures: Map<PicturePath, Imag
     val shape = MaterialTheme.shapes.medium
     Column(
         modifier.widthIn(max = Battle.sightWidth).shadow(Sizes.cardLift, shape).background(Palette.vellum, shape).border(Sizes.line, Palette.accent, shape)
+            .pointerInput(onDone) { detectTapGestures { onDone() } }
             .padding(Sizes.margin)
             .semantics {
                 contentDescription = "$kicker: $names"

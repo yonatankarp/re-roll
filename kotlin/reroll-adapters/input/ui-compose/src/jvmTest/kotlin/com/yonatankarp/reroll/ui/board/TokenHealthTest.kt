@@ -47,6 +47,21 @@ class TokenHealthTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `the turn order reads out the conditions of a goblin fallen asleep`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadOn(Page.of(aWalkInTheFight("combat-gained")))) }
+        val expected = "$WARRIOR, Prone, Incapacitated"
+
+        // When
+        // Its place in the turn order, not its token on the board, which says whether it is picked.
+        val actual = onNode(SemanticsMatcher.keyNotDefined(SemanticsProperties.Selected) and hasContentDescription(WARRIOR, substring = true))
+            .fetchSemanticsNode().config[SemanticsProperties.ContentDescription].first()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     private companion object {
         const val WARRIOR = "Goblin Warrior"
     }
