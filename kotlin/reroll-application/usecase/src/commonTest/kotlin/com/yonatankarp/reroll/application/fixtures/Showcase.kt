@@ -12,6 +12,8 @@ import com.yonatankarp.reroll.fixtures.d6.D6State
 import com.yonatankarp.reroll.fixtures.d6.LuckChanged
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.event.NarrativeEvent
+import com.yonatankarp.reroll.kernel.event.Occurrence
 import com.yonatankarp.reroll.run.turn.Pending
 
 /**
@@ -19,7 +21,7 @@ import com.yonatankarp.reroll.run.turn.Pending
  * cost of winning through, the goblin's purse with the luck there is; the cost itself as a step of making the hero;
  * every story choice as a pedlar's stall, its purse the luck there is, each choice a ware; and the hero standing alone
  * on a duelling ground, the luck there is beside their name, whatever is waited on, luck spent played as a blow to the
- * one who spent it and luck gained as their coming under luck's favour.
+ * one who spent it, a foe defeated as its going down, and luck gained as their coming under luck's favour.
  */
 internal object Showcase : SystemView<D6State, D6Frame, ChooseCost, LuckChanged> by Chronicle {
     override fun card(pending: Pending<D6Frame, ChooseCost>, state: D6State): Card? = when (pending) {
@@ -39,7 +41,10 @@ internal object Showcase : SystemView<D6State, D6Frame, ChooseCost, LuckChanged>
 
     override fun combat(state: D6State): Combat = theDuel(state.luckOfTheHero())
 
-    override fun cue(event: LuckChanged, before: D6State): Cue = if (event.by < 0) theLuckSpent(event.actor, -event.by) else theLuckGained(event.actor)
+    override fun cue(occurrence: Occurrence<LuckChanged>, before: D6State): Cue? = when (occurrence) {
+        is Occurrence.Own -> occurrence.event.let { if (it.by < 0) theLuckSpent(it.actor, -it.by) else theLuckGained(it.actor) }
+        is Occurrence.Told -> (occurrence.event as? NarrativeEvent.ActorDefeated)?.let { theFoeDrivenOff(it.actor) }
+    }
 
     private fun D6State.luckOfTheHero(): Long = luck[ActorId.PLAYER] ?: 0L
 }
@@ -73,6 +78,9 @@ internal fun theCostAsAStep(costs: List<Option>) = Creation(
 
 /** The [luck] [actor] spent, played as a blow to them. */
 internal fun theLuckSpent(actor: ActorId, luck: Int) = Cue.Hurt(actor, luck, "$luck luck spent")
+
+/** The foe [actor] driven off, played as its going down. */
+internal fun theFoeDrivenOff(actor: ActorId) = Cue.Down(actor, "${actor.value} is driven off")
 
 /** The luck [actor] gained, played as their coming under luck's favour. */
 internal fun theLuckGained(actor: ActorId) = Cue.Gained(actor, "Lucky", "Luck smiles again")
