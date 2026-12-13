@@ -7,6 +7,8 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
@@ -183,7 +185,46 @@ class BoardAimingTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `on a phone a square tapped once in the top row keeps its slip drawn under it clear of the zoom buttons`() = onAPhone {
+        // Given
+        val chiefInTheCorner = theOldRoadOn(Page.of(aWalkInTheFight("combat-aiming", theSleepAimedWithTheChiefAt(IN_THE_BOTTOM_RIGHT))))
+        setContent { aPlay(chiefInTheCorner, WidthClass.Phone) }
+        val inTheTopRow = theBoard.spots.first { it.square == IN_THE_TOP_ROW }
+        val expected = true
+
+        // When
+        fitted()
+        onNodeWithTag(BOARD).performTouchInput { click(middleOf(theBoard, IN_THE_TOP_ROW)) }
+        waitForIdle()
+        val slip = onNodeWithContentDescription(inTheTopRow.said).fetchSemanticsNode().boundsInRoot
+        val buttons = listOf(ZOOM_IN, ZOOM_OUT, FIT).map { onNodeWithContentDescription(it).fetchSemanticsNode().boundsInRoot }
+        val actual = buttons.none { it.overlaps(slip) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `pointing at the chiefs square draws its slip under it clear of tobins token over it`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(aimingSleep) }
+        val expected = false
+
+        // When
+        onNodeWithTag(BOARD).performMouseInput { moveTo(middleOf(theBoard, THE_CHIEFS_SQUARE)) }
+        waitForIdle()
+        val slip = onNodeWithContentDescription(atTheChief.said).fetchSemanticsNode().boundsInRoot
+        val tobin = onNode(hasContentDescription(TOBIN) and hasClickAction()).fetchSemanticsNode().boundsInRoot
+        val actual = slip.overlaps(tobin)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     private companion object {
+        const val TOBIN = "Tobin"
+        val IN_THE_TOP_ROW = Combat.Square(6, 0)
         val BESIDE_TOBIN = Combat.Square(8, 6)
         val BELOW_AND_LEFT = Combat.Square(7, 7)
         val FAR_FROM_THE_CHIEF = Combat.Square(2, 9)

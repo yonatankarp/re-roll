@@ -47,6 +47,8 @@ classDiagram
         +legendaryGlow: Color
         +lit: Color
         +markLine: Dp
+        +movementBar: Dp
+        +movementTrack: Color
         +orderEntry: Dp
         +orderToken: Dp
         +panel: Dp
@@ -65,7 +67,9 @@ classDiagram
         +slip: Color
         +spot: Color
         +spotEdge: Color
+        +swatch: Dp
         +tokenRing: Dp
+        +turnMark: Dp
         +wall: Color
         +water: Color
     }

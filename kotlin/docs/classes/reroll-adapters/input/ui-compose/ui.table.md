@@ -124,10 +124,13 @@ classDiagram
         +asking: Boolean
         +busy: Boolean
         +cues: List#lt;Cue#gt;
+        +endTurn: ChoiceGroup.Choice?
+        +endTurnKey: Int?
         +held: Combat?
         +isNew(clue: Lead.Clue) Boolean
         +kept: Boolean
         +leadsSeen: Int
+        +listed: List#lt;ChoiceGroup#gt;
         +making: Making
         +newLeads: Boolean
         +note: PlayScreen.Note?

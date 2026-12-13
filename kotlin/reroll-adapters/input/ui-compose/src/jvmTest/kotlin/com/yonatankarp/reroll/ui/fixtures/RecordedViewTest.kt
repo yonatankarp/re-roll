@@ -45,7 +45,7 @@ class RecordedViewTest {
             "choices" -> view.choices.flatMap { group -> group.choices.map { it.option } }
             // A square's first answer is the decision's; those after it answer the decisions that follow.
             "combat" -> view.combat.fighters.flatMap { it.aimedAt } + view.combat.board?.spots.orEmpty().map { it.answers.first() } +
-                view.combat.picking?.let { listOfNotNull(it.cast, it.back) }.orEmpty()
+                view.combat.picking?.let { listOfNotNull(it.cast, it.back) }.orEmpty() + listOfNotNull(view.combat.endTurn)
             else -> emptyList()
         }
     }
@@ -63,7 +63,7 @@ class RecordedViewTest {
         // Given
         val expected = listOf(
             "camp", "camp-after-the-rest", "card-spoils", "card-treasure", "combat-aiming", "combat-begun", "combat-first-round", "combat-first-turn", "combat-gained", "combat-lit", "combat-moving", "combat-picked",
-            "combat-picking", "combat-round-two", "combat-struck", "combat-won", "creation-abilities", "creation-background",
+            "combat-picking", "combat-round-two", "combat-struck", "combat-walked", "combat-won", "creation-abilities", "creation-background",
             "creation-class", "creation-name", "creation-review", "creation-skills", "creation-species", "creation-ways-in",
             "level-up-skill", "level-up-spell", "rolls", "sheet-changing-gear", "sheet-in-a-fight", "shop", "shop-after-buying",
             "short-rest",
@@ -202,6 +202,7 @@ class RecordedViewTest {
                 ActorId("rearguard:goblin-warrior-1"), "Goblin Warrior", Combat.Side.Enemy, acting = false, listOf("Down", "dead"), Combat.Square(10, 2),
                 PicturePath.of("plugins/adventures/goblin-ambush/assets/goblin-warrior.webp"), whyNot = "Goblin Warrior is out of reach. Move closer first.",
                 health = 0f, kind = Combat.Fighter.Kind("Goblin Warrior", PicturePath.of("plugins/adventures/goblin-ambush/assets/goblin-warrior.webp")),
+                armour = "Armor Class 15",
             ),
             Combat.Fighter(
                 ActorId("rearguard:chief-1"), "Goblin Chief", Combat.Side.Enemy, acting = false, listOf("Unhurt"), Combat.Square(10, 7),
@@ -213,6 +214,7 @@ class RecordedViewTest {
                 ),
                 reach = 1, cover = halfCover, health = 1f,
                 kind = Combat.Fighter.Kind("Goblin Chief", PicturePath.of("plugins/adventures/goblin-ambush/assets/goblin-chief.webp")),
+                armour = "Armor Class 17, with half cover",
             ),
             Combat.Fighter(
                 ActorId.PLAYER, "Corin Vale", Combat.Side.Ally, acting = true, listOf("HP 8 of 8"), Combat.Square(5, 4), null,
@@ -333,6 +335,56 @@ class RecordedViewTest {
 
         // When
         val actual = RecordedView.of("combat-moving").combat.board?.spots?.first()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the wizards first turn reads nothing spent all thirty feet left and end your turn marked`() {
+        // Given
+        val marks = listOf(Combat.Turn.Mark("Action", spent = false), Combat.Turn.Mark("Bonus action", spent = false), Combat.Turn.Mark("Reaction", spent = false))
+        val expected = Combat.Turn(marks, Combat.Turn.Movement(1f, "30 of 30 ft left")) to Option.Id("pass")
+
+        // When
+        val fight = RecordedView.of("combat-first-turn").combat
+        val actual = fight.turn to fight.endTurn
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the wizards turn once ten feet are walked reads two thirds of the movement left`() {
+        // Given
+        val expected = Combat.Turn.Movement(2f / 3, "20 of 30 ft left")
+
+        // When
+        val actual = RecordedView.of("combat-walked").combat.turn?.movement
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the wizards turn once light is cast reads the action spent and the rest not`() {
+        // Given
+        val expected = listOf("Action" to true, "Bonus action" to false, "Reaction" to false)
+
+        // When
+        val actual = RecordedView.of("combat-lit").combat.turn?.marks.orEmpty().map { it.said to it.spent }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `move asking where to reads no end turn marked since the decision offers none`() {
+        // Given
+        val expected: Option.Id? = null
+
+        // When
+        val actual = RecordedView.of("combat-moving").combat.endTurn
 
         // Then
         assertEquals(expected, actual)

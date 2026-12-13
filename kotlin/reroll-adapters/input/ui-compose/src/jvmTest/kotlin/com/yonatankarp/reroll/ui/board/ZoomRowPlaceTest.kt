@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.ui.board
 
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import kotlin.test.Test
@@ -94,6 +95,32 @@ class ZoomRowPlaceTest {
 
         // When
         val actual = zoomRowAt(frame, row, INSET, view, EVERY_CORNER, picked = Combat.Square(1, 0))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a slip drawn under a square in the top row at the top right sends the row on to the bottom left`() {
+        // Given
+        val underTheTopRow = Rect(250f, 48f, 400f, 72f)
+        val expected = Alignment.BottomStart
+
+        // When
+        val actual = zoomRowAt(frame, row, INSET, view, listOf(Combat.Square(6, 5)), picked = null, slip = underTheTopRow)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a slip clear of the top right leaves the row there`() {
+        // Given
+        val onTheLeft = Rect(10f, 48f, 160f, 72f)
+        val expected = Alignment.TopEnd
+
+        // When
+        val actual = zoomRowAt(frame, row, INSET, view, listOf(Combat.Square(6, 5)), picked = null, slip = onTheLeft)
 
         // Then
         assertEquals(expected, actual)
