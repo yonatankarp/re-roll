@@ -99,6 +99,15 @@ classDiagram
         +spell: Spell.Id
         +target: ActorId
     }
+    class `ChooseHindrance` {
+        +abilities: List#lt;Ability#gt;
+        +answered(answer: Option.Id) DndFrame
+        +caster: ActorId
+        +offered: List#lt;Offering#lt;Ability#gt;#gt;
+        +options: List#lt;Option#gt;
+        +source: ActiveEffect.Source
+        +target: ActorId
+    }
     class `D20Test` {
         <<data>>
         +natural: D20Face
@@ -327,6 +336,13 @@ classDiagram
         +caster: ActorId
         +command: Spell.Resolution.Save.OnFail.Commanded.Command
         +spell: Spell.Id
+        +target: ActorId
+    }
+    class `DndFrame.Hinder` {
+        <<data>>
+        +ability: Ability
+        +caster: ActorId
+        +source: ActiveEffect.Source
         +target: ActorId
     }
     class `DndFrame.KeepPlace` {
@@ -1129,6 +1145,13 @@ classDiagram
         +feetLeft: Int
         +option: Option
     }
+    class `TurnChoice.MoveMark` {
+        <<data>>
+        +looks: TurnChoice.Use.Looks
+        +option: Option
+        +spell: Spell.Id
+        +target: ActorId
+    }
     class `TurnChoice.OffHand` {
         <<data>>
         +action: KnownAction.Id
@@ -1332,6 +1355,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.FinishTurn`
     `DndFrame` <|.. `DndFrame.GearWhileResting`
     `DndFrame` <|.. `DndFrame.GiveCommand`
+    `DndFrame` <|.. `DndFrame.Hinder`
     `DndFrame` <|.. `DndFrame.KeepPlace`
     `DndFrame` <|.. `DndFrame.KeepTheMiss`
     `DndFrame` <|.. `DndFrame.LeaveShop`
@@ -1357,6 +1381,7 @@ classDiagram
     `DndResume` <|.. `AimArea`
     `DndResume` <|.. `ChooseCharacter`
     `DndResume` <|.. `ChooseCommand`
+    `DndResume` <|.. `ChooseHindrance`
     `DndResume` <|.. `GearChoice`
     `DndResume` <|.. `InitiativeSwap`
     `DndResume` <|.. `LevelChoice`
@@ -1452,6 +1477,7 @@ classDiagram
     `TurnChoice` <|.. `TurnChoice.HelpAttack`
     `TurnChoice` <|.. `TurnChoice.HelpCheck`
     `TurnChoice` <|.. `TurnChoice.Hide`
+    `TurnChoice` <|.. `TurnChoice.MoveMark`
     `TurnChoice` <|.. `TurnChoice.Move`
     `TurnChoice` <|.. `TurnChoice.OffHand`
     `TurnChoice` <|.. `TurnChoice.Pass`
@@ -1476,6 +1502,7 @@ classDiagram
     `ChooseCharacter` *-- `ChooseCharacter.Way` : offered
     `ChooseCharacter` --> `Offering` : offered
     `ChooseCommand` --> `Offering` : offered
+    `ChooseHindrance` --> `Offering` : offered
     `DndEffect.ChangeGear` --> `GearChoice.Change` : change
     `DndFrame.Attune` --> `DndFrame.ChoosingGear` : step
     `DndFrame.Buy` --> `DndFrame.ShopStep` : step
@@ -1530,6 +1557,7 @@ classDiagram
     `TurnChoice.Disengage` --> `TurnChoice.Spending` : spending
     `TurnChoice.Dodge` --> `TurnChoice.Spending` : spending
     `TurnChoice.Hide` --> `TurnChoice.Spending` : spending
+    `TurnChoice.MoveMark` --> `TurnChoice.Use.Looks` : looks
     `TurnChoice.OffHand` --> `TurnChoice.Use.Looks` : looks
     `TurnChoice.Shove` *-- `TurnChoice.Shove.How` : how
     `TurnChoice.UseFeature.Aim.At` --> `TurnChoice.Use.Looks` : looks

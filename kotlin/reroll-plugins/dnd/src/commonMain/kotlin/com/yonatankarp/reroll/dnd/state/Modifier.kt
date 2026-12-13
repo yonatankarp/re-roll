@@ -89,6 +89,19 @@ sealed interface Modifier {
         override val summary: ModifierSummary get() = ModifierSummary.NOTHING
     }
 
+    /**
+     * Each hit its weapon attacks, its Unarmed Strike among them, land deals [dice] of [type] more while the effect
+     * lasts, once however many such effects one source leaves, as Divine Favor gives.
+     */
+    data class Favored(val dice: DiceExpression, val type: DamageType) : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
+
+    /** Its checks of [ability] have Disadvantage while the effect lasts, as Hex leaves. */
+    data class DisadvantageOnChecksWith(val ability: Ability) : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
+
     /** It has Resistance to damage of [type] while the effect lasts. */
     data class Resists(val type: DamageType) : Modifier {
         override val summary: ModifierSummary get() = ModifierSummary(resists = type)

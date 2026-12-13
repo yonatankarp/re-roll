@@ -26,7 +26,7 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 /**
  * The spells [this] creature can choose to cast on its turn: first those a feature lets it cast without a slot
  * ([freeCastChoices]), then each in the order known, a spell attack as offered among the [attacks], and a spell cast
- * without an attack roll as [castChoices] offers it.
+ * without an attack roll as [castChoices] offers it, then the moves of its mark ([markMoves]).
  */
 internal fun Actor.spellChoices(attacks: List<TurnChoice.Use>, state: DndState, rulebook: Rulebook): List<TurnChoice> =
     spells(rulebook).flatMap { freeCastChoices(it, state, rulebook) } + spells(rulebook).flatMap { spell ->
@@ -34,7 +34,7 @@ internal fun Actor.spellChoices(attacks: List<TurnChoice.Use>, state: DndState, 
             is Spell.Resolution.Attack -> attacks.filter { it.action == KnownAction.Id.Cast(spell.id) }
             is Spell.Resolution.Save -> if (spell.resolves.area != null) areaChoices(spell, state, rulebook) else castChoices(spell, state, rulebook)
             is Automatic -> castChoices(spell, state, rulebook)
-        }
+        } + markMoves(spell, state, rulebook)
     }
 
 /**
@@ -108,7 +108,7 @@ internal fun DndState.inReachOf(caster: Actor, spell: Spell, side: Spell.Side, r
 
 /**
  * The creatures [caster] can strike on [side] within [feet], in the Initiative order, not behind Total Cover: the foes
- * it may harm ([foeOf]), or its own side, itself and the dying included, but not the dead.
+ * it may harm ([foeOf]), its own side, itself and the dying included, but not the dead, or itself alone.
  */
 internal fun DndState.inReach(caster: Actor, feet: Int, side: Spell.Side, rulebook: Rulebook): List<Actor> {
     val foe = foeOf(caster, rulebook)
@@ -117,6 +117,7 @@ internal fun DndState.inReach(caster: Actor, feet: Int, side: Spell.Side, rulebo
             when (side) {
                 Spell.Side.Foes -> foe(it)
                 Spell.Side.Allies -> it.side == caster.side && !it.isDead
+                Spell.Side.Itself -> it.id == caster.id
             }
         }
         .filter { feetBetween(caster, it) <= feet && coverAgainst(caster, it) != Cover.Total }
@@ -156,14 +157,15 @@ internal fun DndState.pickDecision(pick: PickTargets): Decision<DndFrame, DndRes
 
 /**
  * What casting a spell without an attack roll does: what happens now ([events]), then the [darts] still to strike, one by
- * one, and the [commands] its caster is asked to pick for the creatures that failed their saves.
+ * one, and what its caster is then [asked] to pick for each creature it struck: the command a creature that failed its
+ * save follows, or the ability a mark hinders.
  */
 private fun spellCast(
     events: List<Occurrence<DndEvent>>,
     darts: List<DndFrame.Dart> = emptyList(),
-    commands: List<Decision<DndFrame, DndResume>> = emptyList(),
+    asked: List<Decision<DndFrame, DndResume>> = emptyList(),
 ): SystemResult<DndEvent, DndFrame, DndResume> =
-    SystemResult(events = events, next = darts.map { Next.Run(it) } + commands.map { Next.Ask(it) })
+    SystemResult(events = events, next = darts.map { Next.Run(it) } + asked.map { Next.Ask(it) })
 
 /**
  * [caster] casts its [spell], cast without an attack roll, with the [chosen] slot or else the lowest that will do,
@@ -225,7 +227,7 @@ internal fun DndState.cast(
                 }
                 spellCast(
                     paid + thrown.mapNotNull { (_, it) -> it.rolled }.map { Occurrence.Own(it) },
-                    commands = thrown.filterNot { (_, it) -> it.saved }.map { (target, _) -> commandToChoose(casting.id, spell, target, failed) },
+                    asked = thrown.filterNot { (_, it) -> it.saved }.map { (target, _) -> commandToChoose(casting.id, spell, target, failed) },
                 )
             }
         }
@@ -237,9 +239,12 @@ internal fun DndState.cast(
                 is Automatic.Toughness -> chosenTargets().flatMap { toughened(casting, known, gift, slot, it, rulebook) }
                 is Automatic.Cure -> chosenTargets().mapNotNull { target -> curedOf(gift, target) }
                 is Automatic.Mark -> marked(casting, source, gift, known, chosenTargets())
+                is Automatic.Favor -> favored(casting, source, gift, chosenTargets())
                 is Automatic.Bonuses -> blessed(casting, known, gift, chosenTargets())
             }
-            spellCast(paid + struck.map { Occurrence.Own(it) })
+            val hindering = (resolves.gift as? Automatic.Mark)?.hinders.orEmpty()
+            val asked = if (hindering.isEmpty()) emptyList() else chosenTargets().map { hindranceToChoose(caster, source, it, hindering) }
+            spellCast(paid + struck.map { Occurrence.Own(it) }, asked = asked)
         }
     }
 }
@@ -262,6 +267,30 @@ private fun commandToChoose(
 ): Decision<DndFrame, DndResume> {
     val choice = ChooseCommand(caster, spell, target, commanded.commands)
     return Decision("dnd5.5e:option:${target.value}", caster, "Which effect on ${target.value}?", choice.options, choice)
+}
+
+/** [caster]'s choice of which of the [abilities] its mark from [source] hinders on [target]. */
+internal fun hindranceToChoose(
+    caster: ActorId,
+    source: ActiveEffect.Source,
+    target: ActorId,
+    abilities: List<Ability>,
+): Decision<DndFrame, DndResume> {
+    val choice = ChooseHindrance(caster, source, target, abilities)
+    return Decision("dnd5.5e:option:${target.value}", caster, "Which effect on ${target.value}?", choice.options, choice)
+}
+
+/**
+ * What [frame]'s hindrance leaves on its target: Disadvantage on its checks with the ability picked, for as long as the
+ * caster's mark from the same source lasts on it.
+ */
+internal fun DndState.hindered(frame: DndFrame.Hinder): List<Occurrence<DndEvent>> {
+    val mark = actors.getValue(frame.target).effects.first { it.source == frame.source && it.caster == frame.caster }
+    val hindrance = ActiveEffect(
+        frame.source, frame.caster, ActiveEffect.What.Changes(Modifier.DisadvantageOnChecksWith(frame.ability)),
+        ActiveEffect.Lasts.WhileConcentrating, mark.runsOut,
+    )
+    return listOf(Occurrence.Own(DndEvent.EffectAdded(frame.target, hindrance)))
 }
 
 /**
@@ -324,8 +353,23 @@ private fun DndState.marked(
     }
 }
 
+/**
+ * [caster]'s [favor] from [source] on each of the [targets]: their weapon attacks deal its dice more on a hit until the
+ * caster's turn comes round as many rounds on as the favor's minutes make, or the fight ends. It needs no Concentration.
+ */
+private fun DndState.favored(caster: Actor, source: ActiveEffect.Source, favor: Automatic.Favor, targets: List<ActorId>): List<DndEvent> {
+    val runsOut = combat?.let { ActiveEffect.RunsOut(caster.id, it.round + ROUNDS_A_MINUTE * favor.minutes) }
+    return targets.map { target ->
+        val effect = ActiveEffect(
+            source, caster.id, ActiveEffect.What.Changes(Modifier.Favored(favor.dice, favor.type)), ActiveEffect.Lasts.UntilEnded,
+            runsOut,
+        )
+        DndEvent.EffectAdded(target, effect)
+    }
+}
+
 /** What [mark] leaves on a creature [caster] marks from [source], until [runsOut]. */
-private fun markOf(caster: ActorId, source: ActiveEffect.Source, mark: Automatic.Mark, runsOut: ActiveEffect.RunsOut?) =
+internal fun markOf(caster: ActorId, source: ActiveEffect.Source, mark: Automatic.Mark, runsOut: ActiveEffect.RunsOut?) =
     ActiveEffect(
         source, caster, ActiveEffect.What.Changes(Modifier.Marked(mark.dice, mark.type)), ActiveEffect.Lasts.WhileConcentrating,
         runsOut,
@@ -359,7 +403,7 @@ private fun concentrationBegun(caster: Actor, source: ActiveEffect.Source): List
  * When what [caster]'s [spell] leaves runs out in a fight: as the caster's turn comes round again ten rounds on for each
  * of the spell's minutes. Never outside a fight.
  */
-private fun DndState.runsOutAfter(caster: Actor, spell: Spell): ActiveEffect.RunsOut? {
+internal fun DndState.runsOutAfter(caster: Actor, spell: Spell): ActiveEffect.RunsOut? {
     val minutes = checkNotNull(spell.concentration) { "${spell.id} is held with no Concentration" }
     val combat = combat ?: return null
     return ActiveEffect.RunsOut(caster.id, combat.round + ROUNDS_A_MINUTE * minutes)

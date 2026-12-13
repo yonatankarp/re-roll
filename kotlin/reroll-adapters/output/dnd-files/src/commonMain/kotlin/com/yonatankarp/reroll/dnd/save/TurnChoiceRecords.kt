@@ -44,6 +44,9 @@ internal class TurnChoiceRecords(private val item: (String) -> ContentId?) {
             "extend", "user" to choice.user.stored, "feature" to choice.feature.toString().stored,
             "activation" to choice.activation.stored, "name" to choice.name.stored,
         )
+        is TurnChoice.MoveMark -> tagged(
+            "moveMark", "spell" to choice.spell.toString().stored, "target" to choice.target.stored, "looks" to choice.looks.stored,
+        )
         is TurnChoice.UseFeature -> tagged(
             "useFeature", "user" to choice.user.stored, "feature" to choice.feature.toString().stored,
             "activation" to choice.activation.stored, "name" to choice.name.stored,
@@ -114,6 +117,9 @@ internal class TurnChoiceRecords(private val item: (String) -> ContentId?) {
             TurnChoice.Extend(
                 fields.actor("user"), fields.value("feature", ::featureId), fields.whole("activation"), fields.value("name") { it },
             )
+        },
+        "moveMark" to { fields ->
+            TurnChoice.MoveMark(fields.value("spell", ::spellId), fields.actor("target"), fields.record("looks") { it.looks() })
         },
         "useFeature" to { fields ->
             TurnChoice.UseFeature(

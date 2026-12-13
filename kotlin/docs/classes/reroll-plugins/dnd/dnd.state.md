@@ -574,9 +574,20 @@ classDiagram
         +bonus: Int
         +summary: ModifierSummary
     }
+    class `Modifier.DisadvantageOnChecksWith` {
+        <<data>>
+        +ability: Ability
+        +summary: ModifierSummary
+    }
     class `Modifier.DisadvantageOnItsNextAttack` {
         <<data object>>
         +summary: ModifierSummary
+    }
+    class `Modifier.Favored` {
+        <<data>>
+        +dice: DiceExpression
+        +summary: ModifierSummary
+        +type: DamageType
     }
     class `Modifier.Halted` {
         <<data object>>
@@ -711,7 +722,9 @@ classDiagram
     `Modifier` <|.. `Modifier.CannotMove`
     `Modifier` <|.. `Modifier.DamageAtTurnEnd`
     `Modifier` <|.. `Modifier.DamageBonus`
+    `Modifier` <|.. `Modifier.DisadvantageOnChecksWith`
     `Modifier` <|.. `Modifier.DisadvantageOnItsNextAttack`
+    `Modifier` <|.. `Modifier.Favored`
     `Modifier` <|.. `Modifier.Halted`
     `Modifier` <|.. `Modifier.Marked`
     `Modifier` <|.. `Modifier.MaxHpBonus`
@@ -769,7 +782,9 @@ classDiagram
     `Modifier.CannotMove` --> `ModifierSummary` : summary
     `Modifier.DamageAtTurnEnd` --> `ModifierSummary` : summary
     `Modifier.DamageBonus` --> `ModifierSummary` : summary
+    `Modifier.DisadvantageOnChecksWith` --> `ModifierSummary` : summary
     `Modifier.DisadvantageOnItsNextAttack` --> `ModifierSummary` : summary
+    `Modifier.Favored` --> `ModifierSummary` : summary
     `Modifier.Halted` --> `ModifierSummary` : summary
     `Modifier.Marked` --> `ModifierSummary` : summary
     `Modifier.MaxHpBonus` --> `ModifierSummary` : summary

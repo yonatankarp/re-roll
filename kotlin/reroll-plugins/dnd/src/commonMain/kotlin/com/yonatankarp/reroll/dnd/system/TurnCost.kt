@@ -66,7 +66,7 @@ internal fun TurnChoice.cost(taker: Actor): TurnCost = when (this) {
     -> TurnCost.Part(Actor.Budget.Part.Action)
     // Nick makes the off-hand attack part of the Attack action; its once-a-turn use is the attack's own mark.
     is TurnChoice.OffHand -> if (nick) TurnCost.Free else TurnCost.Part(Actor.Budget.Part.BonusAction)
-    is TurnChoice.Drink, is TurnChoice.Extend -> TurnCost.Part(Actor.Budget.Part.BonusAction)
+    is TurnChoice.Drink, is TurnChoice.Extend, is TurnChoice.MoveMark -> TurnCost.Part(Actor.Budget.Part.BonusAction)
     is TurnChoice.UseFeature -> when (aim) {
         is TurnChoice.UseFeature.Aim.Choose -> TurnCost.Free
         TurnChoice.UseFeature.Aim.Itself, is TurnChoice.UseFeature.Aim.At -> taker.activationOf(this).second.cost.turnCost

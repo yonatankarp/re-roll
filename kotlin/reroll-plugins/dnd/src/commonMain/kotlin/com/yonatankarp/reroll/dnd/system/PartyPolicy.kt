@@ -104,9 +104,12 @@ private fun DndState.weighedBest(actor: Actor, choices: List<TurnChoice>, rulebo
 /** Whether [choice] spends one of this creature's spell slots: a levelled spell cast. */
 private fun Actor.spendsASlot(choice: TurnChoice?): Boolean = choice?.let { spellChosen(it) }?.isCantrip == false
 
-/** Whether [choice] begins Concentration: a spell cast that its caster keeps up with Concentration. */
+/**
+ * Whether [choice] leaves what its caster keeps up with Concentration: a spell cast held so, or a mark moved, which the
+ * same Concentration holds.
+ */
 private fun Actor.concentrates(choice: TurnChoice): Boolean =
-    spellCast(choice)?.concentration != null
+    choice is TurnChoice.MoveMark || spellCast(choice)?.concentration != null
 
 /** Whether [choice] casts a spell that heals. */
 private fun Actor.heals(choice: TurnChoice): Boolean =
@@ -118,7 +121,7 @@ private val Spell.heals: Boolean
         is Spell.Resolution.Automatic.Gives -> when (resolves.gift) {
             is Spell.Resolution.Automatic.Healing, is Spell.Resolution.Automatic.Toughness -> true
             is Spell.Resolution.Automatic.Bonuses, is Spell.Resolution.Automatic.Ward, is Spell.Resolution.Automatic.Cure,
-            is Spell.Resolution.Automatic.Mark,
+            is Spell.Resolution.Automatic.Mark, is Spell.Resolution.Automatic.Favor,
             -> false
         }
         is Spell.Resolution.Attack, is Spell.Resolution.Save, is Spell.Resolution.Automatic.Darts -> false
@@ -140,7 +143,7 @@ private fun spends(actor: Actor, choice: TurnChoice): Spends? = when (choice) {
         Spell.CastingTime.BonusAction -> Spends.BonusAction
         Spell.CastingTime.Reaction -> null
     }
-    is TurnChoice.Drink, is TurnChoice.Extend -> Spends.BonusAction
+    is TurnChoice.Drink, is TurnChoice.Extend, is TurnChoice.MoveMark -> Spends.BonusAction
     is TurnChoice.UseFeature -> when (actor.activationOf(choice).second.cost) {
         Feature.Activation.Cost.Action -> Spends.Action
         Feature.Activation.Cost.BonusAction -> Spends.BonusAction
@@ -167,7 +170,7 @@ private val TurnChoice.isTactic: Boolean
         is TurnChoice.Shove, is TurnChoice.Escape, is TurnChoice.OffHand,
         -> true
         TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.PickUp, is TurnChoice.Flee,
-        is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.Use, is TurnChoice.Cast,
+        is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.MoveMark, is TurnChoice.Use, is TurnChoice.Cast,
         -> false
     }
 
@@ -187,7 +190,7 @@ private fun Actor.spellChosen(choice: TurnChoice): Spell? = when (choice) {
     is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash, is TurnChoice.Disengage, is TurnChoice.Dodge,
     is TurnChoice.Hide, is TurnChoice.Study, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Shake,
     is TurnChoice.Stabilise, is TurnChoice.PickUp, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape,
-    is TurnChoice.OffHand, is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Extend, TurnChoice.Pass,
+    is TurnChoice.OffHand, is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.MoveMark, TurnChoice.Pass,
     TurnChoice.DeathSave, TurnChoice.Search,
     -> null
 }
@@ -198,7 +201,7 @@ private fun Actor.spellCast(choice: TurnChoice): Spell? = when (choice) {
     is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash, is TurnChoice.Disengage, is TurnChoice.Dodge,
     is TurnChoice.Hide, is TurnChoice.Study, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Shake,
     is TurnChoice.Stabilise, is TurnChoice.PickUp, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape,
-    is TurnChoice.OffHand, is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.Use,
+    is TurnChoice.OffHand, is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.MoveMark, is TurnChoice.Use,
     TurnChoice.Pass, TurnChoice.DeathSave, TurnChoice.Search,
     -> null
 }

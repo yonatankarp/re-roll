@@ -32,6 +32,7 @@ import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
+import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.DndEffect
 import com.yonatankarp.reroll.dnd.system.DndFrame
@@ -201,6 +202,9 @@ private val EXTENDING = TurnOf(PLAYER, listOf(TurnChoice.Extend(PLAYER, SECOND_W
 private val CASTING_FREELY =
     TurnOf(PLAYER, listOf(TurnChoice.Cast(GUIDING_BOLT.id, TurnChoice.Cast.Aim.At(THE_GOBLIN, AT_SEVEN_HP), free = true), TurnChoice.Pass))
 
+/** A turn offering to move a mark, asked since the first golden save. */
+private val MOVING_A_MARK = TurnOf(PLAYER, listOf(TurnChoice.MoveMark(GUIDING_BOLT.id, THE_GOBLIN, AT_SEVEN_HP), TurnChoice.Pass))
+
 /**
  * Every question the rules ask, then those added since the first golden save, and every alternative one holds, every
  * hit die and every look of a hurt foe among them.
@@ -208,7 +212,8 @@ private val CASTING_FREELY =
 val EVERY_RESUME: List<DndResume> =
     RESUMES_FIRST_SAVED + InitiativeSwap(PLAYER, listOf(THE_ROGUE, THE_GOBLIN)) + RESUMES_ASKED_SINCE + EXTENDING + ATTUNING +
         EVERY_RESUME_OF_EVERY_NAME + CASTING_FREELY +
-        ChooseCommand(PLAYER, MAGIC_MISSILE.id, THE_GOBLIN, Spell.Resolution.Save.OnFail.Commanded.Command.entries)
+        ChooseCommand(PLAYER, MAGIC_MISSILE.id, THE_GOBLIN, Spell.Resolution.Save.OnFail.Commanded.Command.entries) +
+        ChooseHindrance(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/hex"), THE_GOBLIN, Ability.entries) + MOVING_A_MARK
 
 /** Every effect a story could make the rules do when the first golden save was written. */
 val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(

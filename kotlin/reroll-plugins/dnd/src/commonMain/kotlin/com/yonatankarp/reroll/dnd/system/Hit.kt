@@ -20,9 +20,9 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
  * Once a turn, Savage Attacker rolls a weapon's first damage twice and keeps the higher. An attack
  * [withoutModifier] deals none of the weapon's ability modifier above 0 with its first damage. The damage of each type,
  * at least 0, is then dealt type by type in the order the attack lists them, as [dealt] does. A levelled spell deals
- * the damage of the [slot] it was cast with. Each mark the attacker left on the target ([marksBy]) rolls its dice, twice
- * over on a Critical Hit, after the attack's own and deals them after it. The spell then leaves its rider on the target,
- * as [riderOf] says.
+ * the damage of the [slot] it was cast with. Each favor on the attacker its weapon hit carries ([favorsOn]), then each
+ * mark the attacker left on the target ([marksBy]), rolls its dice, twice over on a Critical Hit, after the attack's own
+ * and deals them after it, in that order. The spell then leaves its rider on the target, as [riderOf] says.
  */
 internal fun DndState.hit(
     attacker: ActorId,
@@ -59,10 +59,12 @@ internal fun DndState.hit(
         val rolled = (if (savage && index == 0) SavageDamage.exact(roll) else roll()) + first
         byType[damage.type] = (byType[damage.type] ?: 0) + maxOf(0, rolled)
     }
-    // The marks the attacker left on the target, each rolled after the attack's own damage and dealt after it.
+    // The favors on the attacker, then the marks it left on the target, each rolled after the attack's own damage and
+    // dealt after it.
+    val favors = hitting.favorsOn(action).map { mapOf(it.type to it.dice.roll(dice, times)) }
     val marks = actors.getValue(target).marksBy(attacker).map { mapOf(it.type to it.dice.roll(dice, times)) }
     val rider = riderOf(hitting, action, target, slot).map { Occurrence.Own(it) }
-    return (listOf(byType) + marks).fold(events.toList()) { so, hits -> so + after(so).dealt(target, hits, critical, rulebook, dice) } + rider
+    return (listOf(byType) + favors + marks).fold(events.toList()) { so, hits -> so + after(so).dealt(target, hits, critical, rulebook, dice) } + rider
 }
 
 /**

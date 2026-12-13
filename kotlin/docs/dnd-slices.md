@@ -6199,6 +6199,76 @@ them); mutants `mutate-dnd-d30l2.py` (`mutants-d30l2-{a,b,c,d}.out`).
   starts, so none is left at its end). Three first-round survivors were removed with the code they mutated: checks of
   the run-out's turn end and holder, which every halt meets, and the event's source, which only Command gives.
 
+D30l3, Hex and Divine Favor (as built, 2026-12-13), on Hunter's Mark's mark (D30j4 part 3a) and with the mark's move
+D30j4 owed. Oracles in `<scratchpad>/d30l3/`: `census.ts` (`census-{story,normal,hard}.out`: every cast of the two
+spells, every move of a mark and every ability picked by the old smart bot's party and player, 200 runs from `bot-0`),
+`oracle.ts` (`.out`: the scenes the tests play, the judge's values, with Hex's options cut to Strength alone where the
+pricing below differs, and the old judge's internals), `evs.ts` and `firstdiff.py` (a seed's events and first
+difference against the recorded traces). Mutants `mutate.py` (`mutants-*.out`).
+- Divine Favor plays as a new gift, `Spell.Resolution.Automatic.Favor` (dice, a type and whole minutes, no
+  Concentration), read from a `hitDamage` modifier `dealtBy: bearer` with `weaponOnly: true` lasting minutes; a bearer's
+  damage on every hit, a caster's only on weapon hits, the bearer's side's, or a favor held with Concentration are told.
+  A spell `targeting: { self: true }` now strikes `Spell.Side.Itself`, its caster alone (it was one of its side within a
+  touch), so Divine Favor is offered on the paladin alone; Shield's side follows, which changes nothing it does. Cast,
+  it spends the Bonus Action and the slot and leaves `Modifier.Favored` on the caster until its turn comes round ten
+  rounds on. Each weapon hit of the bearer's, its Unarmed Strike among them (a spell attack or a stat block's attack
+  none), rolls the favor's dice after the attack's own, twice over on a Critical Hit, once a source, and deals them
+  after the attack's damage and before any mark the attacker left on the target, as the old game's riders are ordered.
+  The judge: an attack's likely damage adds each favor its hit carries; casting it is worth a fifth of the caster's own
+  round, nothing where its same spell already holds it, less the slot.
+- Hex plays as Hunter's Mark's `Mark` with the abilities it `hinders`: read from the mark and six `disadvantage` on
+  `checks` of one ability, each under the `option` of the ability's own name and held as long. Any other option, a
+  hindrance under no option or of another roll, or with no ability, is told. Cast, the mark lands as Hunter's Mark's,
+  then the caster is asked which ability (`ChooseHindrance`, decision `dnd5.5e:option:<target>`, after any darts and
+  before the fight is looked at, as Command's), answered as `Hinder`: `Modifier.DisadvantageOnChecksWith` on the target
+  for as long as the mark. A check of that ability (a goblin hiding with Stealth, a grapple's escape) rolls two d20s
+  and keeps the lower. The policy picks the first ability, Strength, as every old companion did; for the player the pick
+  is no tactic (`isTactical` false), so a bot draws it with its own die as the old bot drew it (the census: Constitution
+  and Intelligence for players, Strength for every companion).
+- Moving a mark (owed since D30j4): a spell whose `lasting` action says `remark: true` and moves the same mark with the
+  Bonus Action, no slot, to whom the spell reaches reads as the mark `moves`; any other `lasting` is told as before. A
+  caster keeping such a spell up with Concentration, cast with a slot or without one, with its Bonus Action left and no
+  creature but itself still standing bearing an effect of that Concentration, is offered `TurnChoice.MoveMark` (option
+  `lasting:<spell>|<target>`) at each foe in range, after the spell's casts. Taken, the mark lands on the new foe from the
+  same Concentration's source for the spell's minutes from now, and Hex asks its ability again. The judge weighs it as
+  the mark on that foe with no slot; the policy halves it for a caster under two fifths of its Hit Points, as a spell
+  held with Concentration, and plans it as a Bonus Action. Hunter's Mark and Hex both move.
+- Deliberate differences:
+  - The judge prices Hex's hindrance once, for the ability the policy would pick (a tenth of the target's round), where
+    the old judge summed all six options (six tenths), the old-engine bug the owner ruled on for Command (D30l2). The
+    measure is the same seeds either way (both were run, on the final code too). The tests' expected values come from the oracle with Hex's
+    options cut to Strength alone.
+  - The old game offered moving a free Hunter's Mark while its first target still stood (its check of a mark still
+    borne ignores the free cast's source), and its judge priced that move as a fresh mark; its policy never took it
+    there, as its Concentration was still held. Here it is offered only once no creature still standing bears the mark,
+    for a slot's cast and a free one alike (`MarkMoveTest`, from the rule's text).
+  - A moved mark keeps its Concentration's source (`spell:<id>`, or `spell:<id>:free`), where the old game wrote
+    `lasting:<id>`: so the moved mark counts as held Concentration, and the policy weighs no new Concentration spell
+    while its bearer stands. The old policy doesn't see the moved mark as held, nor as already there: a level 2 warlock
+    with a slot left and its moved Hex on a standing goblin casts Hex again at that goblin (2.31 against Poison Spray's
+    1.50, `oracle.out`, "a moved hex on a standing goblin"), an old-engine bug.
+- Not modelled: the old game's `castLeveled` turn mark (read only by Quickened Spell, D34), as for Hunter's Mark.
+- Owed: Hex's and Hunter's Mark's longer hours from a higher slot (`upcast.perSlotLevel.durations`, told); Divine
+  Favor's option words name the caster ("Divine Favor: <name> (12 HP)") where the old game showed the bare name.
+- Saves: new kinds `hinder` (frame), `chooseHindrance` (resume), the turn choice `moveMark`, the modifiers `favored`
+  and `disadvantageOnChecksWith`. The golden JSON gains them only (113 lines added, none lost); the first golden save
+  is byte-identical. DndView: the abilities by their names; the move as "<spell>: <target> (<looks>)"; the effects as
+  any other ("<goblin> is affected by Hex.").
+- Measured: smart parity (`SmartPlayParityTest`, pins moved with this slice) Story 119 to 122 (`bot-23`, Divine Favor;
+  `bot-55`, Hex moved; `bot-92`, the player's Hex), Normal 118 to 121 (`bot-55`, `bot-92`, `bot-162`, Hex cast and
+  moved), Hard 117 to 120 (`bot-26`, Hunter's Mark moved; `bot-92`; `bot-162`); none lost. The census seeds still
+  apart differ later, for causes outside this slice: `bot-80` at the player's Shield (a decision in the old game, none
+  here), `bot-176` at the paladin's Shield of Faith (the old judge weighs it on an ally at 1.24, on the paladin at
+  0.03), `bot-71` at a barbarian companion's first move, `bot-67` at the monk player's Martial Arts. Defeats, 200
+  smart runs (`dndBot --check`, `RE_ROLL_ROOTS=plugins`): goblin ambush Story 0%, Normal 0.5% to 1.0%, Hard 4.0% to
+  3.5%, haunted house 0% at each, no failures, inside the bands. `DndBlackBoxPartsTest`'s pins hold.
+- Tests: `HexCastTest` (8), `HexedCheckTest` (2), `DivineFavorTest` (8), `HexPolicyTest` (6), `MarkMoveTest` (14),
+  `HexAndFavorReadTest` (14), `HindranceChoicesTest` (1), a `TurnWordsTest` case; `MarkReadTest`, `SpellsTest`,
+  `SpellGiftReadTest`, `ShippedSpellListsTest` and the save tests updated. Mutation (`mutate.py`, `mutants-{1,2}.out`):
+  a control and 49 mutants against these classes; the control survived both rounds, all 49 were killed, five after
+  tests added for them (the pick's decision id and asker, a caster concentrating on another spell, a mark that doesn't
+  move, a shaky warlock drinking before moving its curse, a hindrance lasting otherwise than the curse).
+
 D30n, the smart-bot parity measure (as built, 2026-12-12). Since S10 the measure read 0 of 200 (26 with the options
 set aside), where D30l read 108. The cause was the measuring driver, not the bot: at a scene's choice the driver drew
 among every option, the rests and the sheet's gear actions S10 added among them, while the old bot (its trace oracle
@@ -6220,7 +6290,8 @@ D30l's count is lost; the 8 to 12 gained per difficulty (`bot-13`, `-25`, `-26`,
   otherwise in their first turns (spot-checked on Normal, `<scratchpad>/parity/ts-ev-*.out` against `kt-events.out`:
   `bot-7`'s bard casts Vicious Mockery there and shoots here, `bot-1`'s wizard Ray of Frost against a crossbow,
   `bot-10`'s sorcerer a crossbow against Fire Bolt, `bot-67`'s paladin Divine Favor and `bot-80`'s warlock Hex, both
-  owed with the mark mechanic; `bot-0` rolls a seventh d20 as the rearguard starts there, not traced yet); then
+  owed with the mark mechanic (since D30l3 both play, and `bot-80` next differs at the player's Shield);
+  `bot-0` rolls a seventh d20 as the rearguard starts there, not traced yet); then
   Alert's Initiative swap, 7, 5, 5.
 - Mutation (`<scratchpad>/parity/mutate.py`, `mutants-{1..5}.out`): a control and 30 mutants against
   `SmartPlayParityTest`; the control survived, 21 were killed (every driver mutant: rests or actions drawn, making a
@@ -6365,7 +6436,8 @@ D30j4, the rest of the first turn's class features (as built, 2026-12-08), each 
     makes casting it on that foe worth nothing (`FreeHuntersMarkPolicyTest`).
   - Not modelled: the old game's `castLeveled` turn mark, read only by Quickened Spell (D34).
   - Owed: moving the mark to another foe once its bearer drops (the old `lasting:` action, an effect moved without a
-    new cast, which the old ranger takes where this one casts again); the sheet's "Hunter's Mark (free)" spell row and
+    new cast, which the old ranger takes where this one casts again; since D30l3 it plays, "Moving a mark" there);
+    the sheet's "Hunter's Mark (free)" spell row and
     its concentration tag, still set aside in `RecordedMomentsTest` (an app test); a free cast of a spell of more than
     one target, an area, an attack or a save (none ships with a resource).
   - #237: the black-box cases now agree past the step-6 cast ("Sera uses favored enemy."): smart story, normal and hard

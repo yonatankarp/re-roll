@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
+import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.GearChoice
@@ -117,6 +118,9 @@ internal class AskedWords(private val names: Names, private val state: DndState)
             Spell.Resolution.Save.OnFail.Commanded.Command.Grovel -> "Grovel: ${names.of(resume.target, state)} falls prone and does nothing more"
         }
     }
+
+    /** Each ability a mark may hinder by its name, as Strength. */
+    fun of(resume: ChooseHindrance): Map<Option.Id, String> = worded(resume.offered) { it.name }
 
     /** Each square by its name on the map, with whom the area catches there by name. */
     fun of(resume: AimArea): Map<Option.Id, String> = worded(resume.offered) { aimed ->

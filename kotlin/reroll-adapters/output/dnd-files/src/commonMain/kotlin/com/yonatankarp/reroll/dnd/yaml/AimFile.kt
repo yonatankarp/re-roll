@@ -16,7 +16,7 @@ internal sealed interface Aim {
     data object Itself : Aim
 
     /** Up to [count] creatures of one [side] within [feet]. */
-    class Creatures(val count: Int, val side: Spell.Side, val feet: Int) : Aim
+    data class Creatures(val count: Int, val side: Spell.Side, val feet: Int) : Aim
 
     /** The foes of its caster's choice in a sphere of [radius] feet round a point within [feet]. */
     class Area(val radius: Int, val feet: Int) : Aim

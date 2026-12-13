@@ -158,6 +158,14 @@ sealed interface TurnChoice {
     }
 
     /**
+     * Move the mark of [spell], which the one choosing keeps up with Concentration and which no creature still standing
+     * bears, to [target], which [looks] as it does to the one choosing, with its Bonus Action.
+     */
+    data class MoveMark(val spell: Spell.Id, val target: ActorId, val looks: Use.Looks) : TurnChoice {
+        override val option get() = Option(Option.Id("lasting:$spell|${target.value}"), "lasting:$spell: ${target.value} (${looks.text})")
+    }
+
+    /**
      * [user] spends its Bonus Action extending what its [feature], named [name], left on it in its way of being used at
      * [activation], which would otherwise end as this turn ends, as a Rage is extended.
      */
