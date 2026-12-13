@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.theFightWithOnTheChiefsSquare
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.fixtures.theSquareByThePines
 import com.yonatankarp.reroll.ui.table.Page
@@ -108,6 +109,22 @@ class BoardCursorTest {
         // When
         onTheBoard(Key.DirectionRight to 5, Key.DirectionDown to 3)
         val actual = onAllNodes(hasStateDescription("Goblin Chief, Unhurt")).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `enter on the chiefs square with oren standing there and picked goes on to the chief`() = inADesktopWindow {
+        // Given
+        val picks = mutableListOf<ActorId?>()
+        val shared = theOldRoadOn(Page.of(aWalkInTheFight(combat = theFightWithOnTheChiefsSquare("Oren"))))
+        setContent { aPlay(shared.copy(picked = ActorId("companion-3")), onPickFighter = { picks += it }) }
+        val expected = listOf<ActorId?>(ActorId("rearguard:chief-1"))
+
+        // When
+        onTheBoard(Key.DirectionRight to 5, Key.DirectionDown to 3, Key.Enter to 1)
+        val actual = picks.toList()
 
         // Then
         assertEquals(expected, actual)

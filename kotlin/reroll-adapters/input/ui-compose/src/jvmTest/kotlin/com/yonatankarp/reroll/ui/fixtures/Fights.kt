@@ -96,3 +96,13 @@ fun theFightWithTheChiefAt(square: Combat.Square): Combat {
     }
     return Combat(fight.title, fighters, fight.board)
 }
+
+/** The fight on the road as recorded first, with the party's [name] come to stand on the goblin chief's square, before it. */
+fun theFightWithOnTheChiefsSquare(name: String): Combat {
+    val fight = RecordedView.of("combat-first-turn").combat
+    val chief = requireNotNull(fight.fighters.first { it.name == "Goblin Chief" }.square)
+    val fighters = fight.fighters.map { fighter ->
+        if (fighter.name != name) fighter else with(fighter) { Combat.Fighter(id, name, side, acting, details, chief, picture, aimedAt, reach, cover, whyNot) }
+    }
+    return Combat(fight.title, fighters, fight.board)
+}

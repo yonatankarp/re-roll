@@ -132,10 +132,13 @@ fun Play(
     val stepKeys = step?.keyed(screen.making).orEmpty()
     val keys = Modifier.onPreviewKeyEvent { event ->
         if (page?.combat?.board != null && zoom.read(event)) return@onPreviewKeyEvent true
-        // Esc puts away the pick of a fighter, back to every action; and from past the ways in, back to them all.
+        // Esc puts away the pick of a fighter, back to every action; while targets are picked or an area aimed, goes back
+        // to choosing something else; and from past the ways in, back to them all.
         if (event.type == KeyEventType.KeyDown && event.key == Key.Escape) {
+            val back = page?.combat?.picking?.let { page.choiceOf(it.back) }
             when {
                 screen.picked != null -> intents.pickFighter(null)
+                back != null -> pick(back)
                 page?.making?.doors?.isNotEmpty() == true && screen.making != Making.AllWaysIn && screen.open == null -> intents.lookAt(Making.AllWaysIn)
                 else -> return@onPreviewKeyEvent false
             }
@@ -346,9 +349,12 @@ private fun ColumnScope.Leaf(
                                     // A stall is a folio over the page, drawn with what is open over it.
                                     shop != null -> Unit
                                     levelUp != null -> LevelUp(levelUp, width, screen.open.details, chosen, intents::showDetails)
-                                    else -> when (val fighter = screen.pickedFighter) {
-                                        null -> ChoiceList(page.choices, page.endsEarly, onChoose)
-                                        else -> AimedAt(fighter, screen.aimed.orEmpty(), page.endsEarly, onChoose, onBack = { intents.pickFighter(null) })
+                                    else -> {
+                                        page.combat?.picking?.let { PickBar(it, page.choiceOf(it.back), it.cast?.let(page::choiceOf), onChoose) }
+                                        when (val fighter = screen.pickedFighter) {
+                                            null -> ChoiceList(page.choices, page.endsEarly, onChoose)
+                                            else -> AimedAt(fighter, screen.aimed.orEmpty(), page.endsEarly, onChoose, onBack = { intents.pickFighter(null) })
+                                        }
                                     }
                                 }
                             }
