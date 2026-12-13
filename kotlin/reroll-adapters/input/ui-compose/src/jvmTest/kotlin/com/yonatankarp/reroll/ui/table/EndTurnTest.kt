@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.ui.table
 
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -141,7 +142,22 @@ class EndTurnTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `the pinned end your turn bears the seal of the number key that picks it`() = inADesktopWindow {
+        // Given
+        val withNineChoices = theTurn.copy(choices = theTurn.choices.takeLast(2))
+        setContent { aPlay(theOldRoadOn(withNineChoices)) }
+        val expected = 1
+
+        // When
+        val actual = onAllNodes(hasText(END_YOUR_TURN) and hasText(NINE)).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     private companion object {
+        const val NINE = "9"
         val END_TURN = Option.Id("pass")
         val THE_CHIEF = ActorId("rearguard:chief-1")
         const val END_YOUR_TURN = "End your turn"

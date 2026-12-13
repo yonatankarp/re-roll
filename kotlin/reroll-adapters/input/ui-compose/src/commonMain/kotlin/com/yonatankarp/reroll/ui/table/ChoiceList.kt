@@ -52,7 +52,7 @@ internal fun Choice(number: Int?, choice: ChoiceGroup.Choice, ends: Boolean, onC
             horizontalArrangement = Arrangement.spacedBy(Sizes.margin),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            number?.let { Seal(it) }
+            Seal(number)
             Column(verticalArrangement = Arrangement.spacedBy(Sizes.near / 2)) {
                 Text(choice.label, style = MaterialTheme.typography.bodyLarge)
                 choice.detail?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
