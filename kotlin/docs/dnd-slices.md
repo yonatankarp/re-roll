@@ -6359,8 +6359,9 @@ was traced to the option worths on both sides at that state.
   checked against the turn's creature, which every such effect names, so the check was removed as unread. The
   validator's round added three `TurnEndRunOutTest` cases (a start run-out left alone, a passed-over turn ended at the
   next, the halt's end before the mockery's), each killing its mutant (`mutants-3c.out`).
-  - Owed: an effect held to the end of its bearer's turn, on a creature whose turn is skipped (a Stable character),
-    lasts here to the end of its next real turn; the old game also ends it as a later round starts.- DndView: no change. The effect is told "<name> is affected by Vicious Mockery.", as the old game told it.
+  - ~~Owed: an effect held to the end of its bearer's turn, on a creature whose turn is skipped (a Stable character),
+    lasts here to the end of its next real turn; the old game also ends it as a later round starts.~~ Settled by T15
+    step 1: it ends as a later round's first turn starts.- DndView: no change. The effect is told "<name> is affected by Vicious Mockery.", as the old game told it.
 - Measured: smart parity Story 120, Normal 119, Hard 118, none lost. Gained: `bot-7` on Story and Normal (its bard
   companion mocks the goblin in its first turn, where it shot before) and `bot-117` on Hard (its bard companion,
   `companion-1`, mocks in round 1, as traced on Normal; on Story and Normal that seed now goes out of step later, at
@@ -7310,6 +7311,37 @@ a mechanism only that kind has.
   kinds). Mutation (`<scratchpad>/members261/mutate.py`, `results.txt`): 47 and a control, counted in those three
   classes alone; all 47 are killed and the control survived. They empty each adding kind's summary, move its value to
   another field or change it, make kinds that add nothing add something, and change what nothing is.
+
+**T15: rules in the fold (2026-12-13).** From the Kotlin audit of 2026-12-10, theme T15 (03-F10), #237's 12-11
+handoff item 4. The plan (`<scratchpad>/t15-plan.md`) lists every place the D&D fold works an outcome out for itself.
+Owner decisions (2026-12-13):
+- A clean break: a rule may leave the D&D fold outright, with no handler kept to derive it for older Kotlin saves.
+  The limit: a golden save or an every-kind sample that would fold differently or fail stops the work, and is reported
+  before any golden changes; no golden is ever regenerated.
+- New endings are saved and not told, as the old game ended them in its fold, so the black-box screens keep matching.
+- Steps 1 to 3 now, each its own commit; step 4 (the turn's expiry out of the fold, `endsOnDamage`) waits.
+
+Step 1, what runs out on a turn passed over (as built). Oracle `<scratchpad>/t15s1/oracle.ts` (`.out`): the old game's
+`expiredEvents` at a turn's start ends each effect whose run-out round is before the round now begun, whoever bears it,
+and nothing when the turn passes into a stand-off.
+- `passedOverRunOuts` (`system/TurnEndRunOut.kt`): each effect held until the end of its bearer's turn in a round
+  before this one, that turn passed over (its bearer dead or Stable), ended as the turn passes, after `TurnAdvanced`:
+  a halt by `HaltEnded`, anything else by `EffectEnded` with its source and caster, each once, bearer by bearer. A
+  run-out at a turn's start is left to the fold, which ends it as that turn starts or as a later round does. `finishTurn` looks ahead through
+  the turn's end and its passing (the saves again and the endings first, so nothing ends twice); a stand-off ends the
+  fight and nothing before it. Existing kinds, the fold untouched, so no save changes. The endings are told, as the old
+  game told its `effectEnded` there.
+- Tests: `PassedOverRunOutTest` (7: a dead goblin's mockery ends as the next round starts, lasts while its round goes
+  on, held to round 2 lasts as round 2 starts; a dead goblin's halt ends as its own event; its grovelling, with no
+  run-out, stays; a Stable player's mark ends; a stand-off ends nothing before the fight). `TurnEndRunOutTest`'s
+  passed-over case still holds, though play no longer reaches it.
+- Mutation (`<scratchpad>/t15s1/mutate.py`, `mutants-1.out`): a control and 27 mutants against `PassedOverRunOutTest`
+  and `TurnEndRunOutTest`. The control survived; 25 were killed, one after the grovelling test was added (an effect with
+  no run-out ended). Two survived, explained: the turn-end check dropped is equivalent, since the fold has already ended a
+  run-out at a turn's start from a round before when the look-ahead reads it; the stand-off moved a round early is
+  `StandOffTest`'s, which kills it.
+- Gate: full check 9432 tests, 0 failed, 4 skipped, with the smart-play parity, golden saves, every-kind samples and
+  `DndBlackBoxPartsTest` unchanged.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
