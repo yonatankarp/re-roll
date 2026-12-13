@@ -936,7 +936,7 @@
     take your own Reaction to do so. Using a Higher-Level Spell Slot. Your
     Concentration can last longer with a level 9 spell slot (up to 8 hours).
   # shortcut: the caster's commands are its side's tactics, and commanding a Reaction isn't offered.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -2315,7 +2315,7 @@
     such a phantasm can deal 2d8 Psychic damage to the target if it is in the
     phantasm’s area or within 5 feet of the phantasm. The target perceives the
     damage as a type appropriate to the illusion.
-  automation: full
+  automation: partial
   # shortcut: the phantasm's damage comes as the target's turns start, wherever it stands; monsters never Study it.
   activation:
     {
@@ -2373,7 +2373,7 @@
     existence, this spell can take you to that circle. If the teleportation
     circle is too small to hold all the creatures you transported, they appear
     in the closest unoccupied spaces next to the circle.
-  automation: full
+  automation: partial
   # shortcut: only its willing travellers play: the party gets away where it may flee.
   activation:
     cost: [action, slot]
@@ -3318,7 +3318,7 @@
     the creature has no memory of time spent in this form after the spell ends
     and it returns to normal.
   # shortcut: a creature made an object is gone from the fight; an object made a creature is the story's.
-  automation: full
+  automation: partial
   # shortcut: a creature turned into an object is shut away while Concentration lasts; an object into a creature waits
   # on re-roll#144.
   activation:
@@ -3897,7 +3897,7 @@
     you control over that storm instead of creating a new one. Under such
     conditions, the spell’s damage increases by 1d10. Using a Higher-Level Spell
     Slot. The damage increases by 1d10 for each spell slot level above 3.
-  automation: full
+  automation: partial
   # shortcut: no fight is fought out in a storm it could take over, so it never deals the storm's extra die.
   activation:
     cost: [action, slot]
@@ -4413,7 +4413,7 @@
     creation of magical force. If such a target is Huge or larger, this spell
     disintegrates a 10-foot-Cube portion of it. Using a Higher-Level Spell Slot.
     The damage increases by 3d6 for each spell slot level above 6.
-  automation: full
+  automation: partial
   # shortcut: a creature turned to dust can still be raised, and objects aren't tracked.
   activation:
     cost:
@@ -4509,7 +4509,7 @@
     Concentration can last longer with a spell slot of level 6 (up to 10
     minutes), 7 (up to 1 hour), or 8+ (up to 8 hours).
   # shortcut: the caster's commands are its side's tactics, and commanding a Reaction isn't offered.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -5330,7 +5330,7 @@
     defeating a specific monster. A Dispel Magic spell can end the spell only if
     it is cast with a level 9 spell slot, targeting either the prison or the
     component used to create it."
-  automation: full
+  automation: partial
   # shortcut: whatever its form, the prisoner is sent away for good.
   activation:
     cost: [action, slot]
@@ -5675,7 +5675,7 @@
     duration is longer with a spell slot of level 7 (10 days), 8 (30 days), or 9
     (366 days).
   # shortcut: the suggestion is always to stop fighting, which leaves the target out of the fight.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -6092,7 +6092,7 @@
     the target is already possessed, Charmed, or Frightened by such a creature,
     the target has Advantage on any new saving throw against the relevant
     effect.
-  automation: full
+  automation: partial
   # shortcut: possession isn't held off, and the Advantage holds on saves against Charmed or Frightened from any source.
   activation:
     cost: [action, slot, { gold: 25 }]
@@ -6661,7 +6661,7 @@
     east; 2, southeast; 3, south; 4, southwest; 5, west; 6, northwest; 7, north;
     or 8, northeast. On Target. You and your group (or the target object) appear
     where you intended."
-  automation: full
+  automation: partial
   # shortcut: in a fight the party gets away where it may flee; between scenes it crosses a gap, climb, wall or chase,
   # with a 13 percent mishap on a very familiar place.
   activation:
@@ -7050,7 +7050,7 @@
     first form into which it shape-shifts. These Temporary Hit Points vanish if
     any remain when the spell ends. The transformation lasts for the duration or
     until the target ends it as a Bonus Action.
-  automation: full
+  automation: partial
   # shortcut: the targets keep their first forms for the spell's duration.
   activation:
     {
@@ -7386,7 +7386,7 @@
     the target takes damage or witnesses its allies taking damage. When the
     spell ends, the creature’s attitude returns to normal."
   # shortcut: the calm takes its targets' Charmed and Frightened away rather than suppressing them.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -7555,7 +7555,7 @@
     route. After moving in this way, a target repeats the save, ending the spell
     on itself on a success.
   # shortcut: the direction is always away from the caster, set as it's cast, with no Bonus Action to pick another.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -7928,7 +7928,7 @@
     succeed on a Charisma saving throw or be sent back to its home plane if it
     isn’t there already. If they aren’t on their home plane, Undead are sent to
     the Shadowfell, and Fey are sent to the Feywild.
-  automation: full
+  automation: partial
   # shortcut: Break Enchantment ends Charmed and Frightened whatever caused them, and possession isn't played.
   activation:
     cost: [action, slot]
@@ -8845,7 +8845,7 @@
     turn there. A creature makes this save only once per turn. The cloud moves
     10 feet away from you in a direction you choose at the start of each of your
     turns.
-  automation: full
+  automation: partial
   # shortcut: the cloud drifts away from its caster rather than the way it chooses.
   activation:
     cost:
@@ -9073,7 +9073,7 @@
     the creature’s soul returns to its body if the body is alive and within 100
     feet. Otherwise, that creature dies. When the spell ends, the container is
     destroyed.
-  automation: full
+  automation: partial
   # A minute's casting: in a fight, ten turns' actions in a row, ending in the attempt to possess; the caster's body
   # then lies catatonic for the hour while the host fights for it.
   # shortcut: a resisted attempt leaves the soul in its container with no second try, and the host's death, the
@@ -9155,7 +9155,7 @@
     through the image, and its other sensory qualities become faint to the
     creature. Using a Higher-Level Spell Slot. The spell lasts until dispelled,
     without requiring Concentration, if cast with a level 4+ spell slot.
-  automation: full
+  automation: partial
   # shortcut: a level 4+ slot doesn't make it last without Concentration.
   outOfCombat: utility
   activation:
@@ -9286,7 +9286,7 @@
     up to twice your Speed and make it gesture, speak, and behave in whatever
     way you choose. It is intangible and invulnerable. You can see through its
     eyes and hear through its ears as if you were located where it is.
-  automation: full
+  automation: partial
   # shortcut: the double fools no one into attacking it; its eyes let the caster see from where it stands.
   activation:
     {
@@ -9700,7 +9700,7 @@
     feature, you retain it too. Upon shape-shifting, you determine whether your
     equipment drops to the ground or changes in size and shape to fit the new
     form while you’re in it.
-  automation: full
+  automation: partial
   # shortcut: it keeps the caster's spellcasting and mind but not its other proficiencies.
   activation:
     {
@@ -10842,7 +10842,7 @@
     and takes no action or Bonus Action. Using a Higher-Level Spell Slot. You
     can affect one additional creature for each spell slot level above 1."
   # shortcut: Drop lets go of what's held as the save fails, not on the target's turn.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -11202,7 +11202,7 @@
     flammable objects in the explosion that aren’t being worn or carried start
     burning. Using a Higher-Level Spell Slot. The base damage increases by 1d6
     for each spell slot level above 7.
-  automation: full
+  automation: partial
   # Its caster sets the bead off by ending the spell, its damage grown by a die each round since it formed.
   # shortcut: it goes off only that way, not when Concentration breaks or the minute runs out, and no creature
   # touches or throws the bead.
@@ -11522,7 +11522,7 @@
     Higher-Level Spell Slot. You can target up to three willing creatures
     (including yourself) for each spell slot level above 7. The creatures must
     be within 10 feet of you when you cast the spell.
-  automation: full
+  automation: partial
   # shortcut: on the Ethereal Plane it's out of the fight until it comes back with an action.
   activation:
     cost: [action, slot]
@@ -11681,7 +11681,7 @@
     60 feet away from itself. Healing Touch (Celestial Only; Recharges after a
     Long Rest). One creature within 5 feet of the steed regains a number of Hit
     Points equal to 2d8 plus the spell’s level."
-  automation: full
+  automation: partial
   # shortcut: the steed stays between fights until it dies, and it's the one form its stat block plays.
   activation:
     {
@@ -11914,7 +11914,7 @@
     dropped, used, or otherwise interacted with. Finally, the target can’t
     attack or cast spells. Using a Higher-Level Spell Slot. You can target one
     additional creature for each spell slot level above 3.
-  automation: full
+  automation: partial
   # shortcut: its walking Speed stays, and it doesn't pass through others' spaces.
   activation:
     {
@@ -12620,7 +12620,7 @@
     against you. Using a Higher-Level Spell Slot. The damage increases by 1d8
     for each spell slot level above 2.
   # shortcut: no creature can see the target as Invisible, not only the caster.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -13807,7 +13807,7 @@
     of the type in parentheses instead of dealing the normal damage for your
     Unarmed Strike, and you use your spellcasting ability modifier for the
     attack and damage rolls rather than using Strength.
-  automation: full
+  automation: partial
   # shortcut: Natural Weapons strike with a spell attack that Extra Attack repeats rather than an Unarmed Strike, and
   # the option stays until the spell ends.
   activation:
@@ -14713,7 +14713,7 @@
     spell. Additionally, if you know the nature and contents of a demiplane
     created by a casting of this spell by another creature, you can connect the
     shadowy door to that demiplane instead.
-  automation: full
+  automation: partial
   # shortcut: only its shelter plays; its door to a place made before doesn't.
   scene:
     cost: [action, slot]
@@ -14751,7 +14751,7 @@
     space occupied by a creature or completely filled by one or more objects,
     you and any creature traveling with you each take 4d6 Force damage, and the
     teleportation fails.
-  automation: full
+  automation: partial
   # shortcut: landing in an occupied space doesn't play.
   activation:
     cost: [action, slot]
@@ -14852,7 +14852,7 @@
     with a spell slot of level 5 (up to 10 minutes), 6 (up to 1 hour), or 7+ (up
     to 8 hours).
   # shortcut: the caster's commands are its side's tactics, and commanding a Reaction isn't offered.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -14938,7 +14938,7 @@
     Strength saving throws. The target’s attacks with its reduced weapons or
     Unarmed Strikes deal 1d4 less damage on a hit (this can’t reduce the damage
     below 1).
-  automation: full
+  automation: partial
   # shortcut: only creatures, not objects.
   activation:
     {
@@ -15463,7 +15463,7 @@
     area. It causes protected flames, such as those of lanterns, to dance wildly
     and has a 50 percent chance to extinguish them. As a Bonus Action on your
     later turns, you can change the direction in which the Line blasts from you.
-  automation: full
+  automation: partial
   # shortcut: the Line keeps the direction it was cast in as its caster moves; it isn't turned with a Bonus Action.
   # Candles and lanterns it snuffs change nothing in a fight.
   activation:
@@ -15970,7 +15970,7 @@
     chest—it must be no larger than a 5-foot Cube. The image can’t create sound,
     light, smell, or any other sensory effect. Physical interaction with the
     image reveals it to be an illusion, since things can pass through it.
-  automation: full
+  automation: partial
   # shortcut: only the image plays; a sound changes nothing on the grid.
   outOfCombat: utility
   activation:
@@ -16414,7 +16414,7 @@
     spell save DC. If a creature discerns the illusion for what it is, the
     creature can see through the image, and any noise it makes sounds hollow to
     the creature.
-  automation: full
+  automation: partial
   # shortcut: the copy appears within 120 feet of the caster, and damage doesn't end it.
   outOfCombat: utility
   activation:
@@ -16936,7 +16936,7 @@
     the suggested activity can be completed in a shorter time, the spell ends
     for the target upon completing it.
   # shortcut: the suggestion is always to stop fighting, which leaves the target out of the fight.
-  automation: full
+  automation: partial
   activation:
     cost:
       - action
@@ -16996,7 +16996,7 @@
     up to 30 feet in any direction within the spell’s range. You can exert fine
     control on objects with your telekinetic grip, such as manipulating a simple
     tool,
-  automation: full
+  automation: partial
   # A creature is moved straight away from its caster, not lifted, or the object it carries is pulled from its grip.
   # shortcut: the object pulled away is the weapon it holds, dropped as Disarming Attack's is; no loose object on a
   # battle map is worth moving.
@@ -17199,7 +17199,7 @@
     though, the creature must succeed on a Strength (Athletics) check against
     your spell save DC to move at all. If it fails the check, it can’t move. A
     creature that moves out of the wall falls to the ground.
-  automation: full
+  automation: partial
   # A minute's casting: in a fight, ten turns' actions in a row (Longer Casting Times, re-roll#205). Cast across the
   # point aimed at, the wave then rolls 50 feet away from its caster as each of its turns starts.
   # shortcut: a creature caught in it is held (Restrained) until it breaks free with Athletics, rather than checking to
@@ -17393,7 +17393,7 @@
     amount of damage. The spell ends if you drop to 0 Hit Points or if you and
     the target become separated by more than 60 feet. It also ends if the spell
     is cast again on either of the connected creatures.
-  automation: full
+  automation: partial
   # shortcut: it doesn't end when the two are more than 60 feet apart.
   activation:
     cost: [action, slot]
