@@ -318,7 +318,8 @@ private fun ColumnScope.Leaf(
     // While a hero is made the step heads the page, its place shown along the bar.
     val making = page?.making
     // A fight's sheet below the board heads with whose turn it is, as the phone's mock draws it, so its actions keep
-    // their room; the scene's title and lines are read in the journal's story.
+    // their room; the scene's title and every line told are read in the journal's story, the board's cues playing what
+    // happens.
     val onSheet = width != WidthClass.Desktop && page?.combat != null && making == null
     if (making != null || onSheet) Unit else when (width) {
         WidthClass.Phone -> Display(title ?: screen.adventure.title, phone, told)

@@ -3242,8 +3242,11 @@ U9b-5, below.
   place the decision drew it in; with a foe picked nothing aimed at it is the turn's end, so it shows with no seal and
   no key picks it. On the sheet a square tapped once puts Confirm in its place, the next step.
 - **The phone's sheet in a fight** (`Play`'s `Leaf`, found by the validator): the sheet let down below the board heads
-  with whose turn it is, as `a-fight-phone` draws it, with no scene title or lines above it; the scene's words are read
-  in the journal's story, which holds the page's lines. The lowered sheet takes 55% of the room under the bars (it took
+  with whose turn it is, as `a-fight-phone` draws it, with no scene title or lines above it. Every line told since the
+  last answer is left off the sheet, the system's words for what happened as well as the scene's: the board's cues play
+  the rolls, blows and conditions as they happen, and the journal's story holds every line. A difference on purpose,
+  for the owner to weigh: a line no cue plays (a foe fleeing, a spell's words) is read on a phone in a fight only in
+  the journal; the refusal of an answer stays on the sheet. The lowered sheet takes 55% of the room under the bars (it took
   42%), so the first two actions show whole above End turn (`FightSheetTest`). A desktop's panel keeps the scene's words.
 - **A foe's armour class** (`table.AimedAt`): under "Aimed at <name>", in the system's words.
 - **The legend** (`board.Legend`), on a desktop's panel under the turn's head: each mark the board has now, drawn as it

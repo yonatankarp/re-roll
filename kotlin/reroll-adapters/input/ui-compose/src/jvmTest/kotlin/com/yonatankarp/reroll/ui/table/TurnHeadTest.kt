@@ -1,6 +1,10 @@
 package com.yonatankarp.reroll.ui.table
 
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -10,6 +14,7 @@ import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.frame.WidthClass
+import com.yonatankarp.reroll.ui.look.Battle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -90,6 +95,24 @@ class TurnHeadTest {
 
         // When
         val actual = onAllNodesWithText(ARMOR_CLASS, substring = true).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `once light is cast the actions dot is drawn hollow and the bonus actions filled`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadOn(Page.of(aWalkInTheFight("combat-lit")))) }
+        val expected = true
+
+        // When
+        val middle = with(density) { Battle.turnMark.toPx() / 2 }.toInt()
+        val (spent, left) = listOf(ACTION_SPENT, "Bonus action").map { said ->
+            val drawn = onNodeWithContentDescription(said).captureToImage().toPixelMap()
+            drawn[middle, drawn.height / 2].luminance()
+        }
+        val actual = spent > left
 
         // Then
         assertEquals(expected, actual)
