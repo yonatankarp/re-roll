@@ -48,7 +48,8 @@ import kotlin.time.Clock
  * Each screen works on [worker], off the thread that draws. The player's [preferences] are kept as they change, each
  * change sent up ([onPreferences]): the text size the frame scales the text by, and what is heard, on the speakers
  * [speakers] opens, of the runs played. The book is drawn in its [dark] scheme while the system is in its own, and by
- * day otherwise, and with nothing moving where the system asks for less motion ([still]).
+ * day otherwise, and with nothing moving where the system asks for less motion ([still]). The platform's back takes a
+ * step of making a hero back only where [backTakesSteps]: a phone's Back does, a desktop's Esc never does.
  */
 @Composable
 fun ReRoll(
@@ -69,6 +70,7 @@ fun ReRoll(
     onHandedOver: () -> Unit = {},
     dark: Boolean = isSystemInDarkTheme(),
     still: Boolean = false,
+    backTakesSteps: Boolean = true,
 ) {
     var kept by remember { mutableStateOf(preferences) }
     val change = { next: Preferences ->
@@ -126,13 +128,13 @@ fun ReRoll(
             }
             composable<Route.Play> { entry ->
                 val play = entry.toRoute<Route.Play>()
-                PlayRoute(play.card, Opening.New(play.chosen), runs, pictures, accompanist, clock, worker, onTitle, onUnkept, { game = it }, toTheSaves) {
+                PlayRoute(play.card, Opening.New(play.chosen), runs, pictures, accompanist, clock, worker, onTitle, onUnkept, { game = it }, toTheSaves, backTakesSteps) {
                     navigation.popBackStack<Route.Shelf>(inclusive = false)
                 }
             }
             composable<Route.Load> { entry ->
                 val load = entry.toRoute<Route.Load>()
-                PlayRoute(load.card, Opening.Load(load.name), runs, pictures, accompanist, clock, worker, onTitle, onUnkept, { game = it }, toTheSaves) {
+                PlayRoute(load.card, Opening.Load(load.name), runs, pictures, accompanist, clock, worker, onTitle, onUnkept, { game = it }, toTheSaves, backTakesSteps) {
                     navigation.popBackStack<Route.Shelf>(inclusive = false)
                 }
             }

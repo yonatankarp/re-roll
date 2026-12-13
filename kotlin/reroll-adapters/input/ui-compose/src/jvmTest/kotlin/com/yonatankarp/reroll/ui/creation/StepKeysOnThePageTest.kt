@@ -1,5 +1,8 @@
 package com.yonatankarp.reroll.ui.creation
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasSetTextAction
@@ -12,10 +15,14 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.fixtures.HeroInTheMaking
+import com.yonatankarp.reroll.ui.fixtures.LEAVE
+import com.yonatankarp.reroll.ui.fixtures.UNDO
+import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import com.yonatankarp.reroll.ui.fixtures.SentUp
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.theNameAsked
+import com.yonatankarp.reroll.ui.fixtures.theOldRoadAt
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.look.BookTheme
@@ -25,8 +32,8 @@ import com.yonatankarp.reroll.ui.table.PlayScreen
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The keyboard on the game screen while a hero is made: Esc from past the ways in, and the name step's field, which
-// keeps its keys for typing.
+// The keyboard on the game screen while a hero is made: Esc from past the ways in, Esc at a later step leaving without
+// taking it back, and the name step's field, which keeps its keys for typing.
 @OptIn(ExperimentalTestApi::class)
 class StepKeysOnThePageTest {
     private val readyHeroes = RecordedView.of("creation-ways-in").creation.doors.first()
@@ -69,11 +76,66 @@ class StepKeysOnThePageTest {
     }
 
     @Test
+    fun `esc at a later step that could be taken back leaves, taking nothing back`() = inADesktopWindow {
+        // Given
+        val left = mutableListOf<String>()
+        val undone = mutableListOf<String>()
+        val atTheAbilities = HeroInTheMaking("creation-abilities", walk = aWalkOnTheOldRoad(forgiving = true).walkedTo("road"))
+        setContent {
+            BookTheme { Play(theOldRoadOn(Page.of(atTheAbilities)), WidthClass.Desktop, sentUp(onUndo = { undone += UNDO }), {}, onLeave = { left += LEAVE }) }
+        }
+        waitForIdle()
+        val expected = listOf(LEAVE) to emptyList<String>()
+
+        // When
+        onAllNodes(isRoot()).onFirst().performKeyInput { pressKey(Key.Escape) }
+        val actual = left.toList() to undone.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `esc at a later step leaves nothing while the menu is open over the page`() = inADesktopWindow {
+        // Given
+        val left = mutableListOf<String>()
+        val withTheMenuOpen = theOldRoadOn(Page.of(HeroInTheMaking("creation-abilities")), open = PlayScreen.Open.Menu)
+        setContent { BookTheme { Play(withTheMenuOpen, WidthClass.Desktop, sentUp(), {}, onLeave = { left += LEAVE }) } }
+        waitForIdle()
+        val expected = emptyList<String>()
+
+        // When
+        onAllNodes(isRoot()).onFirst().performKeyInput { pressKey(Key.Escape) }
+        val actual = left.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `esc on the story's page, no hero being made, is left to the platform's back`() = inADesktopWindow {
+        // Given
+        val left = mutableListOf<String>()
+        setContent { BookTheme { Play(theOldRoadAt("road"), WidthClass.Desktop, sentUp(), {}, onLeave = { left += LEAVE }) } }
+        waitForIdle()
+        val expected = emptyList<String>()
+
+        // When
+        onAllNodes(isRoot()).onFirst().performKeyInput { pressKey(Key.Escape) }
+        val actual = left.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a number key pressed in the name picks nothing, the name typed given by return`() = inADesktopWindow {
         // Given
         val given = mutableListOf<Option.Id>()
         val named = mutableListOf<String>()
-        setContent { BookTheme { Play(theNameStep, WidthClass.Desktop, sentUp(onPick = { given += it }, onName = { text, _ -> named += text }), {}) } }
+        var screen by mutableStateOf(theNameStep)
+        val typing = sentUp(onPick = { given += it }, onName = { text, _ -> named += text }, onType = { screen = screen.copy(typed = it) })
+        setContent { BookTheme { Play(screen, WidthClass.Desktop, typing, {}) } }
         waitForIdle()
         val expected = emptyList<Option.Id>() to listOf("Bruni 3")
 
@@ -120,6 +182,14 @@ class StepKeysOnThePageTest {
         assertEquals(expected, actual)
     }
 
-    private fun sentUp(onPick: (Option.Id) -> Unit = {}, onLook: (Making) -> Unit = {}, onName: (String, Option.Id?) -> Unit = { _, _ -> }) =
-        SentUp(onChoose = {}, onEndHere = {}, onPlayAgain = {}, onParty = {}, onClose = {}, onPick = onPick, onLook = onLook, onName = onName)
+    private fun sentUp(
+        onPick: (Option.Id) -> Unit = {},
+        onLook: (Making) -> Unit = {},
+        onName: (String, Option.Id?) -> Unit = { _, _ -> },
+        onType: (String) -> Unit = {},
+        onUndo: () -> Unit = {},
+    ) = SentUp(
+        onChoose = {}, onEndHere = {}, onPlayAgain = {}, onParty = {}, onClose = {}, onPick = onPick, onLook = onLook, onName = onName, onType = onType,
+        onUndo = onUndo,
+    )
 }
