@@ -137,8 +137,43 @@ class HeldFightHolderTest {
         val expected = RecordedView.of("combat-won").cues
 
         // When
-        holder.screen.value.cues.forEach(holder::hear)
+        holder.screen.value.cues.indices.forEach(holder::beginCue)
         val actual: List<Cue> = ears.cues
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cue begun again by a board drawn again is not heard again`() {
+        // Given
+        val ears = Ears()
+        val holder = aRunStandingAt(aWalkFrom("combat-round-two", "combat-won"), ears)
+        holder.answerFirst()
+        val expected = RecordedView.of("combat-won").cues.take(2)
+
+        // When
+        holder.beginCue(0)
+        holder.beginCue(1)
+        holder.beginCue(1)
+        holder.beginCue(0)
+        val actual: List<Cue> = ears.cues
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the next answer plays its cues from the first again`() {
+        // Given
+        val holder = aRunStandingAt(aWalkFrom("combat-round-two", "combat-won"))
+        holder.answerFirst()
+        holder.beginCue(2)
+        val expected: Int? = null
+
+        // When
+        holder.putAwayTheCues()
+        val actual = holder.screen.value.playing
 
         // Then
         assertEquals(expected, actual)

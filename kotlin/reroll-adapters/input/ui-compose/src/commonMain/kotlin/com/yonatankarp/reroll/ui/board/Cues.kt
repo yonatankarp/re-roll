@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -48,7 +49,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
 /**
- * The [cues] of the last answer played over the board one after another, each over the [fighters] it names as [view]
+ * The [cues] of the last answer played over the board one after another, [from] the one at that place, each over the [fighters] it names as [view]
  * places their squares, each told to [onPlaying] by its place as it begins, then put away ([onDone]): another fighter's
  * d20 tumbling down between it and the one it rolled at, or over it where it rolled at no one, with how it came out over
  * that one; a blow's damage rising from the one it landed on, a heal's points, "Down!", a condition's word, a save
@@ -60,15 +61,17 @@ import kotlinx.coroutines.delay
  * words where it gives them. They take no press.
  */
 @Composable
-internal fun Cues(cues: List<Cue>, fighters: List<Combat.Fighter>, view: Framing.View, onPlaying: (Int) -> Unit, onDone: () -> Unit) {
+internal fun Cues(cues: List<Cue>, fighters: List<Combat.Fighter>, view: Framing.View, from: Int, onPlaying: (Int) -> Unit, onDone: () -> Unit) {
     if (cues.isEmpty()) return
     val still = LocalStill.current
-    var playing by remember(cues) { mutableIntStateOf(0) }
+    // Where they begin is read once, as they begin: a board drawn again goes on from the cue that was playing.
+    val start = remember(cues) { from }
+    var playing by remember(cues) { mutableIntStateOf(start) }
     val shown = remember(cues) { Animatable(0f) }
     val done by rememberUpdatedState(onDone)
     val begins by rememberUpdatedState(onPlaying)
     LaunchedEffect(cues) {
-        cues.forEachIndexed { index, cue ->
+        cues.withIndex().drop(start).forEach { (index, cue) ->
             playing = index
             begins(index)
             val pace = paceOf(cue)
@@ -84,6 +87,7 @@ internal fun Cues(cues: List<Cue>, fighters: List<Combat.Fighter>, view: Framing
     }
     val cue = cues.getOrNull(playing) ?: return
     val side = view.side
+    val nameOf = { id: ActorId -> fighters.firstOrNull { it.id == id }?.name }
     val middleOf = { id: ActorId? -> fighters.firstOrNull { it.id == id }?.square?.let { view.corner(it) + Offset(side / 2, side / 2) } }
     // A word or number stands over its token's head, rising as it plays.
     val over = { id: ActorId? -> middleOf(id)?.let { it - Offset(0f, side * (HEAD + Battle.CUE_RISE * shown.value)) } }
@@ -121,7 +125,10 @@ internal fun Cues(cues: List<Cue>, fighters: List<Combat.Fighter>, view: Framing
             Read(cue.said)
             rising(cue.fighter, "$RESISTS ${cue.what}", Palette.parchment)
         }
-        is Cue.Cast -> glowing(cue.fighter, Battle.castGlow)
+        is Cue.Cast -> {
+            (cue.said ?: nameOf(cue.fighter)?.let { "$it $CASTS" })?.let { Read(it) }
+            glowing(cue.fighter, Battle.castGlow)
+        }
         is Cue.Legendary -> {
             Read(cue.said)
             glowing(cue.fighter, Battle.legendaryGlow)
@@ -132,9 +139,14 @@ internal fun Cues(cues: List<Cue>, fighters: List<Combat.Fighter>, view: Framing
             rising(cue.fighter, "$LEGENDARY_RESISTANCE (${cue.left} left)", Battle.legendaryGlow)
         }
         is Cue.Began -> {
-            // A side surprised is told after the start, in the second half of its time.
+            // A side surprised is told after the start, in the second half of its time; with less motion both at once.
             val surprise = cue.surprised?.let(::surprisedWords)
-            val words = if (surprise != null && shown.value >= HALF) surprise else ROLL_FOR_INITIATIVE
+            val words = when {
+                surprise == null -> ROLL_FOR_INITIATIVE
+                still -> "$ROLL_FOR_INITIATIVE\n$surprise"
+                shown.value >= HALF -> surprise
+                else -> ROLL_FOR_INITIATIVE
+            }
             Read(listOfNotNull(ROLL_FOR_INITIATIVE, surprise).joinToString(" "))
             Banner(words, shown.value)
         }
@@ -148,8 +160,9 @@ internal fun Cues(cues: List<Cue>, fighters: List<Combat.Fighter>, view: Framing
             Shadow(shown.value)
             Banner("$LAIR_ACTION: ${cue.action}", shown.value)
         }
-        // The turn passing and a step are told by the tokens themselves, the turn's ring and the token's square.
-        is Cue.Turned, is Cue.Moved -> Unit
+        // The turn passing and a step are drawn by the tokens themselves, the turn's ring and the token's square.
+        is Cue.Turned -> nameOf(cue.fighter)?.let { Read("$it$TURNS") }
+        is Cue.Moved -> nameOf(cue.fighter)?.let { Read("$it $MOVES") }
     }
 }
 
@@ -222,6 +235,7 @@ private fun Banner(words: String, shown: Float) {
                 .padding(horizontal = Sizes.margin, vertical = Sizes.near),
             style = MaterialTheme.typography.headlineMedium,
             color = Palette.parchment,
+            textAlign = TextAlign.Center,
         )
     }
 }
@@ -289,6 +303,15 @@ private const val BANNER_IN_SHARE = 0.25f
 
 /** Half a cue's time. */
 private const val HALF = 0.5f
+
+/** What a fighter casting a spell is read out as, after its name, where the system gives no words. */
+internal const val CASTS = "casts a spell"
+
+/** What the turn passing to a fighter is read out as, after its name. */
+internal const val TURNS = "'s turn"
+
+/** What a fighter stepping to a square is read out as, after its name. */
+internal const val MOVES = "moves"
 
 /** What rises over a fighter going down. */
 internal const val FALLEN = "Down!"

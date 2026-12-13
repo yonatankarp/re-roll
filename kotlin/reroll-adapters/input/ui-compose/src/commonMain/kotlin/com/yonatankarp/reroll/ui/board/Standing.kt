@@ -20,6 +20,17 @@ internal fun standing(before: Combat?, after: Combat, cues: List<Cue>, playing: 
     return cues.take(playing + 1).fold(held) { fighters, cue -> fighters.after(cue, now) }
 }
 
+/**
+ * What the turn of the fighter acting has left while the answer's [cues] play, up to the one at [playing]: the turn of the
+ * fight [before] the answer until a cue passes the turn, then the turn of the fight [after] it where the turn passed to
+ * the fighter acting in it, and none while it is another's. With no cues to play, or no fight before, the answer's.
+ */
+internal fun turnStanding(before: Combat?, after: Combat, cues: List<Cue>, playing: Int): Combat.Turn? {
+    if (before == null || cues.isEmpty()) return after.turn
+    val passed = cues.take(playing + 1).filterIsInstance<Cue.Turned>().lastOrNull() ?: return before.turn
+    return after.turn.takeIf { after.fighters.firstOrNull { it.acting }?.id == passed.fighter }
+}
+
 /** These fighters once [cue] has played, [now] being how each stands after the answer. */
 private fun List<Combat.Fighter>.after(cue: Cue, now: Map<ActorId, Combat.Fighter>): List<Combat.Fighter> = when (cue) {
     is Cue.Hurt -> changing(cue.fighter) { it.standing(health = cue.health ?: now[it.id]?.health ?: it.health, details = now[it.id]?.details ?: it.details) }

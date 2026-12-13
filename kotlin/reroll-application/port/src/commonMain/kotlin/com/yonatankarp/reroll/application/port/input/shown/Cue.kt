@@ -47,8 +47,8 @@ sealed interface Cue {
     /** The fight ended, as [outcome] says. */
     data class Ended(val outcome: Outcome) : Cue
 
-    /** The [fighter] cast a spell. */
-    data class Cast(val fighter: ActorId) : Cue
+    /** The [fighter] cast a spell, in the system's words ([said]), none where it gives none. */
+    data class Cast(val fighter: ActorId, val said: String? = null) : Cue
 
     /** The turn passed to the [fighter]. */
     data class Turned(val fighter: ActorId) : Cue
