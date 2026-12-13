@@ -15,7 +15,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -35,8 +43,11 @@ import com.yonatankarp.reroll.ui.look.Sizes
  * its name's first two words, so "Goblin 1" and "Goblin 2" stay apart), ringed in its side's
  * colour, with a gilt ring outside that while it is its turn, a ring of the selection's colour outside that while it is
  * chosen as a target, with how many times at its foot where it is more than once, and the [shield] it has against the
- * player, if it is shown, on its shoulder. It is read out by its fighter's name, then whether it is chosen and how many
- * times, then its cover's words while the shield shows, which are read out as it shows.
+ * player, if it is shown, on its shoulder. Inside the gilt, a ring drained clockwise from the top tells how much of its
+ * hit points it has left, where the system shows it, and a badge over its head for each condition it is under. A fighter
+ * with none left is down: drawn faint and grey, with no ring or badges. It is read out by its fighter's name, then
+ * whether it is chosen and how many times, then its conditions, then its cover's words while the shield shows, which are
+ * read out as it shows.
  */
 @Composable
 fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Modifier = Modifier, shield: Combat.Cover? = null) {
@@ -52,14 +63,24 @@ fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Mo
         1 -> CHOSEN
         else -> "$CHOSEN ${fighter.chosen} $TIMES"
     }
+    val down = fighter.health == 0f
+    val health = fighter.health?.takeUnless { down }?.let { left ->
+        Modifier.drawBehind {
+            val ring = Battle.healthRing.toPx()
+            val inner = Size(this.size.width - ring, this.size.height - ring)
+            val corner = Offset(ring / 2, ring / 2)
+            drawArc(Battle.healthTrack, 0f, FULL_TURN, false, corner, inner, style = Stroke(ring))
+            drawArc(Battle.health, -QUARTER_TURN, FULL_TURN * left, false, corner, inner, style = Stroke(ring))
+        }.padding(Battle.healthRing)
+    } ?: Modifier
     Box(
         modifier.size(size).clearAndSetSemantics {
-            contentDescription = listOfNotNull(fighter.name, chosenSaid, shield?.said).joinToString(", ")
+            contentDescription = (listOfNotNull(fighter.name, chosenSaid) + fighter.conditions.map { it.said } + listOfNotNull(shield?.said)).joinToString(", ")
             if (shield != null) liveRegion = LiveRegionMode.Polite
         },
     ) {
         Box(
-            Modifier.fillMaxSize().then(marked).then(acting)
+            Modifier.fillMaxSize().then(if (down) Modifier.alpha(Battle.DOWN_ALPHA) else Modifier).then(marked).then(acting).then(health)
                 .border(Battle.tokenRing, side, CircleShape).padding(Battle.tokenRing)
                 .clip(CircleShape).background(if (picture == null) side else scheme.vellum),
             contentAlignment = Alignment.Center,
@@ -70,7 +91,12 @@ fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Mo
                     val letter = with(LocalDensity.current) { (size * Battle.INITIAL_SHARE).toSp() }
                     Text(initials(fighter.name), style = MaterialTheme.typography.titleMedium.copy(fontSize = letter, lineHeight = letter), color = scheme.parchment)
                 }
-                else -> Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                else -> Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, colorFilter = if (down) GREY else null)
+            }
+        }
+        if (!down && fighter.conditions.isNotEmpty()) {
+            Row(Modifier.align(Alignment.TopCenter).offset(y = -Battle.badge / 2).wrapContentSize(unbounded = true)) {
+                fighter.conditions.forEach { Badge(it) }
             }
         }
         if (fighter.chosen > 1) Count(fighter.chosen, Modifier.align(Alignment.BottomCenter).offset(y = Battle.shieldOut).wrapContentSize(unbounded = true))
@@ -90,6 +116,27 @@ private fun Shield(cover: Combat.Cover, modifier: Modifier) {
         Text(cover.mark, style = MaterialTheme.typography.labelSmall, color = Palette.vellum, softWrap = false)
     }
 }
+
+/** A [condition]'s badge: its mark on a dark disc edged in parchment. */
+@Composable
+private fun Badge(condition: Combat.Condition) {
+    val letter = with(LocalDensity.current) { (Battle.badge * Battle.BADGE_LETTER_SHARE).toSp() }
+    Box(
+        Modifier.size(Battle.badge).background(Battle.badgeFill, CircleShape).border(Sizes.line, Palette.parchment, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(condition.mark, style = MaterialTheme.typography.labelSmall.copy(fontSize = letter, lineHeight = letter), color = Palette.parchment, softWrap = false)
+    }
+}
+
+/** How a down fighter's picture is drawn: grey, its colours drained. */
+private val GREY = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+
+/** A whole turn of a ring, in degrees. */
+private const val FULL_TURN = 360f
+
+/** A quarter turn, from where an arc starts to the top. */
+private const val QUARTER_TURN = 90f
 
 /** How many times a fighter is [chosen] as a target, on a mark at its token's foot. */
 @Composable

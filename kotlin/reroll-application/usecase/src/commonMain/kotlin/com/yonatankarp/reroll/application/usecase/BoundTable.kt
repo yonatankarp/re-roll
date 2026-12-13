@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.application.port.input.play.Loaded
 import com.yonatankarp.reroll.application.port.input.play.SavedText
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.play.Table
+import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.application.port.output.PluginStamp
@@ -87,7 +88,7 @@ class BoundTable<
         val start = Input.Start(settings)
         val turn = game.start(seed, start)
         val log = listOf(LogEntry(start, turn.events))
-        return BoundSession(this, seed, log, turn.state, turn.pending, lines(game.told(null, turn.events)))
+        return BoundSession(this, seed, log, turn.state, turn.pending, game.told(null, turn.events))
     }
 
     /**
@@ -143,6 +144,20 @@ class BoundTable<
             is Telling.Said -> when (val occurrence = telling.occurrence) {
                 is Occurrence.Told -> null
                 is Occurrence.Own -> view.roll(occurrence.event, telling.before)?.copy(round = view.round(telling.before))
+            }
+        }
+    }
+
+    /**
+     * What the system said of its own in [tellings] that the board plays out, a cue each in its view's words; scenes,
+     * clues and shared events play nothing.
+     */
+    internal fun cues(tellings: List<Telling<S, V>>): List<Cue> = tellings.mapNotNull { telling ->
+        when (telling) {
+            is Telling.Scene, is Telling.Clue -> null
+            is Telling.Said -> when (val occurrence = telling.occurrence) {
+                is Occurrence.Told -> null
+                is Occurrence.Own -> view.cue(occurrence.event, telling.before)
             }
         }
     }

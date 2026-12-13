@@ -10,6 +10,7 @@ import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
+import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Rest
@@ -53,7 +54,7 @@ import com.yonatankarp.reroll.story.state.EndReason
 
 /**
  * A session at [table], typed by its classes: the [log] of what the player put in with what each brought about, the
- * [state] the run stands at, the decision [waiting] there, and the [lines] the last input told. Only its table and
+ * [state] the run stands at, the decision [waiting] there, and what the last input told ([tellings]). Only its table and
  * itself make one, each from a run as it was played or taken up again from its save, so its parts always agree. No
  * list it is handed is copied: each is made for it, or is the log a save already keeps as its own. What the rule
  * system shows of it is asked of the table's view as it is read; what takes the whole log, or trying the choices, is
@@ -75,7 +76,7 @@ internal data class BoundSession<
     private val log: List<LogEntry<S, F, R, E, V>>,
     private val state: GameState<S, F, R, E>,
     private val waiting: Pending<F, R>?,
-    override val lines: List<Line>,
+    private val tellings: List<Telling<S, V>>,
 ) : Session {
     private val game: Game<S, C, N, F, E, P, V, R> get() = table.game
 
@@ -94,6 +95,10 @@ internal data class BoundSession<
     override val visited: Set<Scene.Id> get() = state.story.visits.keys
 
     override val scenes: List<Scene.Id> get() = game.sceneIds
+
+    override val lines: List<Line> by lazy { table.lines(tellings) }
+
+    override val cues: List<Cue> by lazy { table.cues(tellings) }
 
     override val told: List<String> get() = lines.filter { it.kind == Line.Kind.Scene }.map { it.text }
 
@@ -208,7 +213,7 @@ internal data class BoundSession<
             is Step.Taken -> Answered.Next(
                 BoundSession(
                     table, seed, log + LogEntry(answer, step.turn.events), step.turn.state, step.turn.pending,
-                    table.lines(game.told(state, step.turn.events)),
+                    game.told(state, step.turn.events),
                 ),
             )
             is Step.Refused -> Answered.Refused(step)
@@ -236,7 +241,7 @@ internal data class BoundSession<
         val kept = log.dropLast(1)
         val state = checkNotNull(game.fold(kept)) { "A session's log begins with its start" }
         return Undone.Back(
-            BoundSession(table, seed, kept, state, game.pending(state), table.lines(game.told(game.fold(kept.dropLast(1)), kept.last().events))),
+            BoundSession(table, seed, kept, state, game.pending(state), game.told(game.fold(kept.dropLast(1)), kept.last().events)),
         )
     }
 
@@ -252,7 +257,7 @@ internal data class BoundSession<
         is PlayedAgain.Played -> {
             val again = BoundSession(
                 table, seed, replay.log, replay.state, game.pending(replay.state),
-                table.lines(game.told(game.fold(replay.log.dropLast(1)), replay.log.last().events)),
+                game.told(game.fold(replay.log.dropLast(1)), replay.log.last().events),
             )
             Replayed.Again(again, replay.log == log)
         }

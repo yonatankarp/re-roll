@@ -24,8 +24,10 @@ data class Combat private constructor(val title: String, val fighters: List<Figh
      * player is asked what to do, the options of the decision aimed at it ([aimedAt]; for the player's own token, those
      * aimed at no one in particular), how many squares round it its melee reaches ([reach], none where it has none to
      * show), the [cover] it has against the player, none where it has none, and, where nothing can be aimed at it now,
-     * the system's words for why ([whyNot], such as its being out of reach), none where it has none to say; and while
-     * the player picks targets, how many times it is [chosen] so far, 0 where it is not.
+     * the system's words for why ([whyNot], such as its being out of reach), none where it has none to say; while
+     * the player picks targets, how many times it is [chosen] so far, 0 where it is not; how much of its hit points it
+     * has left ([health], from 0 to 1, none where it has none to show), the [conditions] it is under, and the [kind] of
+     * creature it is as the party first sees it, none where it has no picture of its own.
      */
     @ConsistentCopyVisibility
     data class Fighter private constructor(
@@ -41,11 +43,18 @@ data class Combat private constructor(val title: String, val fighters: List<Figh
         val cover: Cover?,
         val whyNot: String?,
         val chosen: Int,
+        val health: Float?,
+        val conditions: List<Condition>,
+        val kind: Kind?,
     ) {
         init {
             require(reach == null || reach > 0) { "A reach is at least a square, not $reach" }
             require(chosen >= 0) { "A fighter is chosen no times or more, not $chosen" }
+            require(health == null || health in 0f..1f) { "What is left of a fighter's hit points is a share from 0 to 1, not $health" }
         }
+
+        /** A kind of creature, such as a goblin chief, by its [name] and the [picture] the party first sees it in. */
+        data class Kind(val name: String, val picture: PicturePath)
 
         companion object {
             operator fun invoke(
@@ -61,7 +70,10 @@ data class Combat private constructor(val title: String, val fighters: List<Figh
                 cover: Cover? = null,
                 whyNot: String? = null,
                 chosen: Int = 0,
-            ): Fighter = Fighter(id, name, side, acting, details.toList(), square, picture, aimedAt.toList(), reach, cover, whyNot, chosen)
+                health: Float? = null,
+                conditions: List<Condition> = emptyList(),
+                kind: Kind? = null,
+            ): Fighter = Fighter(id, name, side, acting, details.toList(), square, picture, aimedAt.toList(), reach, cover, whyNot, chosen, health, conditions.toList(), kind)
         }
     }
 
@@ -71,6 +83,9 @@ data class Combat private constructor(val title: String, val fighters: List<Figh
      * [back] to choosing something else.
      */
     data class Picking(val said: String, val cast: Option.Id?, val back: Option.Id)
+
+    /** A condition a fighter is under, as a [mark] on its token, such as "Pr", and in the system's words ([said]), such as "Prone". */
+    data class Condition(val mark: String, val said: String)
 
     /** The cover a fighter has against the player, as a [mark] on its token, such as "+2", and in the system's words ([said]). */
     data class Cover(val mark: String, val said: String)

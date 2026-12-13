@@ -14,6 +14,7 @@ import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
+import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Roll
@@ -34,7 +35,8 @@ import com.yonatankarp.reroll.story.state.EndReason
 /**
  * A session of a walk along [stops] from [seed], standing at [at], with [party] beside it, having told [past] at the
  * stops before and taken [taken] ways, the last from [before], which it goes back to where it is [forgiving], showing the [card], [shop] or [creation] given, none unless said, and the [rolls]
- * given, none unless said, and what its ending counts ([tally]), nothing unless said: it shows the stop's scene, lines, choices, rests, leads and ending, its story the past
+ * given, none unless said, and what its ending counts ([tally]), nothing unless said, the [fight] going on wherever its
+ * stop draws none of its own: it shows the stop's scene, lines, choices, rests, leads and ending, its story the past
  * and the stop's lines, and answering a choice walks on to where the stop's way leads, or is refused in the stop's
  * words. Its inputs are one for its start and one for each way taken, their kinds never read. What the screen never
  * reads, such as the decision itself or the scenes visited, it holds nothing of.
@@ -51,7 +53,7 @@ data class Walk(
     override val creation: Creation? = null,
     override val rolls: List<List<Roll>> = emptyList(),
     override val tally: List<String> = emptyList(),
-    override val combat: Combat? = null,
+    val fight: Combat? = null,
     val forgiving: Boolean = false,
     val before: Walk? = null,
 ) : Session {
@@ -92,6 +94,10 @@ data class Walk(
         !forgiving -> Undone.Refused(Undone.Reason.NotAllowed)
         else -> Undone.Back(before)
     }
+
+    override val combat: Combat? get() = stop.combat ?: fight
+
+    override val cues: List<Cue> get() = stop.cues
 
     override val playerDied: Boolean get() = stop.playerDied
 

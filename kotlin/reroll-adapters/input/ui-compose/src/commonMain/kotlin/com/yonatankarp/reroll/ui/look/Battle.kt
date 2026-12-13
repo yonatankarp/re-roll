@@ -9,7 +9,8 @@ import androidx.compose.ui.unit.dp
  * How a fight's board is drawn: the least a square may be on a screen a finger plays on, the share of a square a token
  * fills, the lines of the grid and of a mark, how far apart a mark's hatching runs, the most a battle map zooms in from
  * its fitted size and each notch of zooming, and the colours a board's squares and tokens are marked in over the page's
- * own: the side a token fights on, its turn, and the ground under it.
+ * own: the side a token fights on, its turn, and the ground under it; how a token tells its health and conditions, how
+ * the fight's moments are played over the board, and the plate a foe first seen is shown on.
  */
 object Battle {
     /** The least a square is drawn where it is played by touch, so a finger can take it. */
@@ -143,4 +144,37 @@ object Battle {
 
     /** A shield's shape: square shouldered, rounded to a point below. */
     val shieldShape = RoundedCornerShape(topStartPercent = 15, topEndPercent = 15, bottomStartPercent = 50, bottomEndPercent = 50)
+
+    /** The ring outside a token telling how much of its hit points it has left, drained clockwise from the top. */
+    val healthRing = 3.dp
+
+    /** What a token has left of its hit points, on the ring round it. */
+    val health: Color = Color(0xFFD9533A)
+
+    /** The track a token's health drains along, dark under the map's light. */
+    val healthTrack: Color = Color(0xFF1A110B)
+
+    /** How faint a fighter that is down is drawn. */
+    const val DOWN_ALPHA = 0.6f
+
+    /** A condition's badge over a token. */
+    val badge = 16.dp
+
+    /** How tall a badge's letters are, as a share of the badge. */
+    const val BADGE_LETTER_SHARE = 0.5f
+
+    /** A condition's badge, dark as the old seals' wax, its letters and edge parchment. */
+    val badgeFill: Color = Color(0xFF3A120C)
+
+    /** The die another fighter throws, landing between it and the one it is thrown at. */
+    val cueDie = 40.dp
+
+    /** How high a word or a number rises over a token as it plays, as a share of a square. */
+    const val CUE_RISE = 0.5f
+
+    /** How large the picture of a foe first seen is drawn on its plate. */
+    val sightPicture = 200.dp
+
+    /** The widest a plate of a foe first seen is drawn. */
+    val sightWidth = 520.dp
 }

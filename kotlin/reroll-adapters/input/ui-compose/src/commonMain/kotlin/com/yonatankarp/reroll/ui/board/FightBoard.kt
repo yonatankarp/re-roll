@@ -56,6 +56,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.IntOffset
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.shown.Combat
+import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.ui.look.Battle
 import com.yonatankarp.reroll.ui.look.Battle.slip
@@ -84,6 +85,8 @@ import kotlin.math.roundToInt
  * With the keyboard's focus the board shows a cursor on a square, the player's own to begin with: the arrows move it,
  * showing what pointing there would and saying what is there, the board moving to keep it in view, and Enter or Space
  * takes the square or picks the fighter on it, each press the next of those sharing it. Tab goes on through the tokens, each picked by Enter or Space as by a tap.
+ *
+ * Over it all the [cues] of the last answer play out one after another, until they are put away ([onCuesDone]).
  */
 @Composable
 fun FightBoard(
@@ -97,6 +100,8 @@ fun FightBoard(
     onPick: (ActorId?) -> Unit,
     onPreview: (Combat.Board.Spot?) -> Unit,
     modifier: Modifier = Modifier,
+    cues: List<Cue> = emptyList(),
+    onCuesDone: () -> Unit = {},
 ) {
     BoxWithConstraints(modifier.clipToBounds().background(Palette.pageDeep)) {
         val density = LocalDensity.current
@@ -283,6 +288,7 @@ fun FightBoard(
             }
         }
         spotAt(pointed)?.let { spot -> Cost(spot, view) }
+        Cues(cues, fighters, view, onCuesDone)
         val zooms: @Composable () -> Unit = {
             ZoomButton("+", ZOOM_IN, framing.zoomsIn(view)) { view = framing.zoomedIn(view) }
             ZoomButton("−", ZOOM_OUT, framing.zoomsOut(view)) { view = framing.zoomedOut(view) }

@@ -52,6 +52,9 @@
         "reach": 1,
         "whyNot": null,
         "chosen": 0,
+        "health": 1,
+        "conditions": [],
+        "kind": null,
         "cover": null
       },
       {
@@ -72,6 +75,9 @@
         "reach": 1,
         "whyNot": null,
         "chosen": 0,
+        "health": 1,
+        "conditions": [],
+        "kind": null,
         "cover": {
           "mark": "+2",
           "said": "Half cover: +2 to AC and Dexterity saves"
@@ -95,6 +101,9 @@
         "reach": 1,
         "whyNot": null,
         "chosen": 0,
+        "health": 1,
+        "conditions": [],
+        "kind": null,
         "cover": null
       },
       {
@@ -115,6 +124,12 @@
         "reach": null,
         "whyNot": "You have no attack left this turn.",
         "chosen": 0,
+        "health": 0,
+        "conditions": [],
+        "kind": {
+          "name": "Goblin Warrior",
+          "picture": "plugins/adventures/goblin-ambush/assets/goblin-warrior.webp"
+        },
         "cover": null
       },
       {
@@ -134,6 +149,12 @@
         "reach": 1,
         "whyNot": "You have no attack left this turn.",
         "chosen": 0,
+        "health": 1,
+        "conditions": [],
+        "kind": {
+          "name": "Goblin Chief",
+          "picture": "plugins/adventures/goblin-ambush/assets/goblin-chief.webp"
+        },
         "cover": {
           "mark": "+2",
           "said": "Half cover: +2 to AC and Dexterity saves"
@@ -159,6 +180,9 @@
         "reach": null,
         "whyNot": null,
         "chosen": 0,
+        "health": 1,
+        "conditions": [],
+        "kind": null,
         "cover": null
       }
     ],
@@ -3999,5 +4023,6 @@
         }
       ]
     }
-  }
+  },
+  "cues": []
 }

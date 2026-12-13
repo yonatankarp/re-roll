@@ -53,6 +53,7 @@ import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.board.Fight
 import com.yonatankarp.reroll.ui.board.ZoomKeys
+import com.yonatankarp.reroll.ui.board.FirstSight
 import com.yonatankarp.reroll.ui.dice.ThrownDice
 import com.yonatankarp.reroll.ui.dice.skipsTheDice
 import com.yonatankarp.reroll.ui.creation.ChoiceDetails
@@ -174,7 +175,14 @@ fun Play(
     // The page takes the keyboard back as a drawer, which may have taken it, is put away.
     // Any press or key puts the dice away while it does what it does.
     Box(
-        Modifier.fillMaxSize().skipsTheDice(screen.thrown.isNotEmpty(), intents::putAwayTheDice).then(keys).then(leaves)
+        // Esc puts the plate of a foe first seen away and goes no further, so it does not also step back.
+        Modifier.fillMaxSize().onPreviewKeyEvent { event ->
+            val puttingAway = screen.sighted.isNotEmpty() && event.type == KeyEventType.KeyDown && event.key == Key.Escape
+            if (puttingAway) intents.putAwayTheSight()
+            puttingAway
+        }.skipsTheDice(screen.thrown.isNotEmpty(), intents::putAwayTheDice)
+            .skipsTheDice(screen.cues.isNotEmpty(), intents::putAwayTheCues)
+            .skipsTheDice(screen.sighted.isNotEmpty(), intents::putAwayTheSight).then(keys).then(leaves)
             .holdsTheKeyboard(leaf to screen.open.drawsADrawer),
         contentAlignment = Alignment.TopCenter,
     ) {
@@ -184,7 +192,11 @@ fun Play(
                 width, screen.picked, tapped, walk,
                 board = { modifier ->
                     Box(modifier) {
-                        Fight(fight, screen.pieces, touched = width != WidthClass.Desktop, zoom, screen.picked, walk, intents::pickFighter, { tapped = it }, Modifier.fillMaxSize())
+                        // The fight's cues play once the player's own dice are put away.
+                        Fight(
+                            fight, screen.pieces, touched = width != WidthClass.Desktop, zoom, screen.picked, walk, intents::pickFighter, { tapped = it }, Modifier.fillMaxSize(),
+                            cues = screen.cues.takeIf { screen.thrown.isEmpty() }.orEmpty(), onCuesDone = intents::putAwayTheCues,
+                        )
                         ThrownDice(screen.thrown, intents::putAwayTheDice, Modifier.align(Alignment.Center))
                     }
                 },
@@ -220,6 +232,8 @@ fun Play(
         }
         // Out of a fight the dice are thrown in the middle of the page; in one, on the board.
         if (fight == null) ThrownDice(screen.thrown, intents::putAwayTheDice, Modifier.align(Alignment.Center).padding(Sizes.margin))
+        // The foes first seen stand on their plate over all of it.
+        FirstSight(screen.sighted, screen.pieces, intents::putAwayTheSight, Modifier.align(Alignment.Center).padding(Sizes.margin))
     }
     // One folio at a time: a stall gives way to a drawer the bar opens over it.
     if (!screen.open.drawsADrawer) {
