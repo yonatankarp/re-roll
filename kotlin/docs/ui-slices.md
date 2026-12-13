@@ -3281,7 +3281,7 @@ U9b-5, below.
     words.
   - **The turn's end** (`endTurn`): the decision's `pass` option.
   - **A foe's armour class** (`Fighter.armour`): its AC with the cover it has against the player, in the sheet's words.
-- **Owner question: the chance to hit.** The mocks draw "40% to hit" beside each target and "To hit: 13 or higher on the
+- **The chance to hit: A, decided by the owner, 2026-12-13.** The question as it was put: The mocks draw "40% to hit" beside each target and "To hit: 13 or higher on the
   d20". The old game never showed a chance, and its only reckoning of one is inside the tactics' judge, not offered to
   a view, and leaves cover out, so the recorder would have to reckon it itself, which is rules logic, not recording.
   - **A.** The D&D track adds a chance per option aimed at a foe to `DndView` (cover and advantage counted), and U9b-5
@@ -3293,7 +3293,9 @@ U9b-5, below.
   (`fight-walked-desktop`, `fight-walked-phone`). Every fight picture changes with the head, the legend and End turn
   pinned, `fight-aiming-desktop` with the slip under K8, and `fight-chief-picked-desktop` with the chief's armour class.
 - **U9b-5, the rest of U9b**, not built here:
-  - the chance to hit beside each target (the owner's question above);
+  - the chance to hit beside each target, decided by the owner, 2026-12-13: A. Each option aimed at a foe shows its
+    chance to hit ("40% to hit"), as the mocks draw it, cover, advantage and disadvantage counted. The D&D view works it
+    out per option, given through a new optional port field, with a typed finding for the D&D track; U9b-5 draws it;
   - the phone's Map tab: the mocks put Map beside Story, Party, Journal and More, but do not say what Story shows in a
     fight or what Map hides; an owner question once U9b-5 is taken up;
   - a narrowed action's area shown on the board while its row is pointed at or focused, which needs the area of an
