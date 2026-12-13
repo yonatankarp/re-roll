@@ -1,4 +1,4 @@
-package com.yonatankarp.reroll.ui.sheet
+package com.yonatankarp.reroll.ui.dice
 
 import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.ui.look.Glyph

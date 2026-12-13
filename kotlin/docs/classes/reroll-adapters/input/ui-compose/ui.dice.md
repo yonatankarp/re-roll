@@ -20,6 +20,16 @@ classDiagram
         +middle: Vector
         +number: Int
     }
+    class `Mark` {
+        <<enum>>
+        Success
+        Failure
+        Hit
+        Miss
+        +glyph: Glyph
+        +good: Boolean
+        +word: String
+    }
     class `Turn` {
         +NONE: Turn$
         +about(axis: Vector, angle: Float)$ Turn

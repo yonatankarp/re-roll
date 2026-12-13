@@ -23,6 +23,8 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.withStyle
 import com.yonatankarp.reroll.application.port.input.shown.Roll
+import com.yonatankarp.reroll.ui.dice.mark
+import com.yonatankarp.reroll.ui.dice.said
 import com.yonatankarp.reroll.ui.look.Glyph
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes

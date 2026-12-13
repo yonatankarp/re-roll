@@ -33,8 +33,6 @@ import com.yonatankarp.reroll.ui.look.Dice.plain
 import com.yonatankarp.reroll.ui.look.LocalStill
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
-import com.yonatankarp.reroll.ui.sheet.mark
-import com.yonatankarp.reroll.ui.sheet.said
 import kotlinx.coroutines.delay
 
 /**
