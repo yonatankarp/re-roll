@@ -7313,7 +7313,8 @@ a mechanism only that kind has.
   another field or change it, make kinds that add nothing add something, and change what nothing is.
 
 **T15: rules in the fold (2026-12-13).** From the Kotlin audit of 2026-12-10, theme T15 (03-F10), #237's 12-11
-handoff item 4. The plan (`<scratchpad>/t15-plan.md`) lists every place the D&D fold works an outcome out for itself.
+handoff item 4. The plan inventoried every place the D&D fold works an outcome out for itself (sixteen, in `DndState`'s
+`apply` and its helpers), what moving each would do to saves and replays, and which stay.
 Owner decisions (2026-12-13):
 - A clean break: a rule may leave the D&D fold outright, with no handler kept to derive it for older Kotlin saves.
   The limit: a golden save or an every-kind sample that would fold differently or fail stops the work, and is reported
@@ -7321,7 +7322,8 @@ Owner decisions (2026-12-13):
 - New endings are saved and not told, as the old game ended them in its fold, so the black-box screens keep matching.
 - Steps 1 to 3 now, each its own commit; step 4 (the turn's expiry out of the fold, `endsOnDamage`) waits.
 
-Step 1, what runs out on a turn passed over (as built). Oracle `<scratchpad>/t15s1/oracle.ts` (`.out`): the old game's
+Step 1, what runs out on a turn passed over (as built). Oracle: a script running the old game's turn passing
+on states built by hand (a dead goblin and a Stable player bearing an at-turn-end run-out, rounds 1 and 2, a stand-off): its
 `expiredEvents` at a turn's start ends each effect whose run-out round is before the round now begun, whoever bears it,
 and nothing when the turn passes into a stand-off.
 - `passedOverRunOuts` (`system/TurnEndRunOut.kt`): each effect held until the end of its bearer's turn in a round
@@ -7335,7 +7337,7 @@ and nothing when the turn passes into a stand-off.
   on, held to round 2 lasts as round 2 starts; a dead goblin's halt ends as its own event; its grovelling, with no
   run-out, stays; a Stable player's mark ends; a stand-off ends nothing before the fight). `TurnEndRunOutTest`'s
   passed-over case still holds, though play no longer reaches it.
-- Mutation (`<scratchpad>/t15s1/mutate.py`, `mutants-1.out`): a control and 27 mutants against `PassedOverRunOutTest`
+- Mutation (one mutant at a time, each restored after its run): a control and 27 mutants against `PassedOverRunOutTest`
   and `TurnEndRunOutTest`. The control survived; 25 were killed, one after the grovelling test was added (an effect with
   no run-out ended). Two survived, explained: the turn-end check dropped is equivalent, since the fold has already ended a
   run-out at a turn's start from a round before when the look-ahead reads it; the stand-off moved a round early is
@@ -7357,7 +7359,7 @@ from that.
 - Parity: no seed moved (SmartPlayParityTest's 123/122/121 hold): the digests are decisions, options and dice, and the
   Hit Points after a fight change none of them on these seeds.
 - Tests: `MaximumFallenTest` (10: falls at 17 and at 13, kept at 12, the party in its order, before the loot, fleeing,
-  a stand-off, and the fold's set, equal and refused raise). Mutation (`<scratchpad>/t15s2/mutate.py`, `mutants.out`): a
+  a stand-off, and the fold's set, equal and refused raise). Mutation (one mutant at a time, each restored after its run): a
   control and 28 mutants, counted in `MaximumFallenTest` and, for the records, `DndSavedAsJsonTest`. The control
   survived; 26 were killed, one after the equal-lowering test was added. Two survived, equivalent: the defeat path
   with no lowering (a defeat leaves the whole party down, and the downed get up at 1, never above a maximum), and the
@@ -7383,7 +7385,7 @@ the fold to the rules, so every expected value is the one the fold's tests alrea
   (`Actor.hurt` in `StateFixture`), with two more for the fold alone (the death saves carried are taken; none carried
   leaves them); `DeathSavesHurtTest` (3: a standing fighter logs none, a dying one its failure, temporary Hit Points
   taking it all log none); `HitDroppingTest` and `HitShareTest` expect the carried failures on hits at 0. Mutation
-  (`<scratchpad>/t15s3/mutate.py`, `mutants.out`): a control and 30 mutants, counted in those classes and, for the
+  (one mutant at a time, each restored after its run): a control and 30 mutants, counted in those classes and, for the
   records, `DndSavedAsJsonTest`. The control survived; 28 were killed (one rewritten after it did not compile). Two
   survived, equivalent: the Temporary Hit Points taken off without the floor (a negative remainder fails nothing,
   as nothing does), and massive damage added as three failures (the count stops at three).

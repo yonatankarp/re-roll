@@ -33,8 +33,10 @@ sealed interface DndEvent : SystemEvent {
 
     /**
      * The [actor] took [amount] damage of [type] after its defences, as a [critical] hit or not, [massive] enough to kill
-     * outright or not, leaving its Death Saving Throws [deathSaves] when it changed them (null when it left them as they
-     * were, and in a save from before damage kept them). The [type] is null in a save from before damage kept its type.
+     * outright or not, leaving its Death Saving Throws [deathSaves] when it changed them; null when it left them as they
+     * were. A save made before damage kept them has none, and since the rules, not the fold, work the failures out, such
+     * a save loads each hit on a dying party member without the Death Saving Throws it failed. The [type] is null in a
+     * save from before damage kept its type.
      */
     data class Damaged(
         override val actor: ActorId,
