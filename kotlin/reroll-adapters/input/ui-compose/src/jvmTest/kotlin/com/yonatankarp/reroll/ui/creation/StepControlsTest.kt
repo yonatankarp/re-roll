@@ -193,6 +193,24 @@ class StepControlsTest {
     }
 
     @Test
+    fun `an emoji typed across the limit of a name is left out rather than cut in half`() = inADesktopWindow {
+        // Given
+        val named = mutableListOf<String>()
+        val asked = theNameAsked()
+        val letters = "B".repeat(requireNotNull(asked.name).text.maxLength - 1)
+        setContent { aCreationStep(asked, onName = { text, _ -> named += text }) }
+        val expected = listOf(letters)
+
+        // When
+        onNode(hasSetText()).performScrollTo().apply { performTextClearance(); performTextInput("$letters\uD83D\uDE00") }
+            .performKeyInput { pressKey(Key.Enter) }
+        val actual = named.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a name is typed no longer than the step allows`() = inADesktopWindow {
         // Given
         val named = mutableListOf<String>()

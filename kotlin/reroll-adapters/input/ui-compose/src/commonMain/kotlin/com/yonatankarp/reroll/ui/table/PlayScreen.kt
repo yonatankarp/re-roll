@@ -22,7 +22,8 @@ import com.yonatankarp.reroll.ui.moment.ShopTab
  * journal shows its [tab], the one last shown, and marks as new each clue found at or after the step [leadsSeen], the
  * run's inputs counted when its leads were last looked at, or when the run was begun or taken up. The party's drawer
  * shows the sheet of [sheet], the one last turned to, or the player's when none was or it is no longer in the party.
- * While a character is made, the player looks at the ways in as [making] says. A merchant's stall shows the wares of
+ * While a character is made, the player looks at the ways in as [making] says, and the hero's name typed on the step
+ * that asks it and not yet given is [typed], until the next page. A merchant's stall shows the wares of
  * its tab [wares], Buy as each stall opens. While the game has worked on something long enough to be seen waiting, the
  * screen is [busy]. A fight's battle map and tokens are drawn from [pieces], those of the fight going on read so far,
  * by their paths, and the fighter tapped on its board is [picked], the choices then narrowed to those aimed at it, until
@@ -40,6 +41,7 @@ data class PlayScreen(
     val tab: JournalTab = JournalTab.Story,
     val leadsSeen: Int = 0,
     val making: Making = Making.AllWaysIn,
+    val typed: String? = null,
     val sheet: ActorId? = null,
     val wares: ShopTab = ShopTab.Buy,
     val busy: Boolean = false,

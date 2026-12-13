@@ -80,6 +80,7 @@ classDiagram
         +toggleMenu() Unit
         +toggleMore() Unit
         +toggleParty() Unit
+        +type(text: String) Unit
         +undo() Unit
         +walk(spot: Combat.Board.Spot) Unit
     }
@@ -135,6 +136,7 @@ classDiagram
         +tab: PlayScreen.JournalTab
         +takes(option: Option.Id) Boolean
         +thrown: List#lt;Roll#gt;
+        +typed: String?
         +underWay: Boolean
         +unkept: Boolean
         +wares: ShopTab

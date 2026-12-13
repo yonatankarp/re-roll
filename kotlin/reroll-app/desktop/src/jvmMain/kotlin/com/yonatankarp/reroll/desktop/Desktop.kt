@@ -85,5 +85,6 @@ fun Desktop(
         speakers = speakers,
         updates = updates,
         onHandedOver = onHandedOver,
+        backTakesSteps = false,
     )
 }

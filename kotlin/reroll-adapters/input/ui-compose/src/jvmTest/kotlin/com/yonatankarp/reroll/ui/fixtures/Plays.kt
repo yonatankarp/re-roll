@@ -87,7 +87,7 @@ fun aPlay(
     )
     val bar = screen.bar(intents, onLeave = onLeave)
     Bars(Modifier.paper(), width, bar, menuOpen = false, onMenu = {}, keys = { false }, menu = { MenuItems(bar, TextSize.Regular, {}, SoundSettings(), {}) }) {
-        Play(screen, width, intents, onMenu)
+        Play(screen, width, intents, onMenu, onLeave)
     }
 }
 

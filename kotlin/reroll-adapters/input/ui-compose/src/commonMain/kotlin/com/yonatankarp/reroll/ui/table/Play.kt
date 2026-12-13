@@ -27,6 +27,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.IntrinsicMeasureScope
@@ -99,7 +100,9 @@ import com.yonatankarp.reroll.ui.sheet.SheetDrawer
  * A step of making a hero is drawn in place of the choices, the hero being made on the
  * left page of a desktop, and a pick's details in a drawer. While a fight goes on, its board stands in the book's place,
  * the page's words and actions beside it on a desktop and in a sheet below it on one page; a fighter picked on it narrows
- * the actions to those aimed at it, which the number keys then pick, until Esc or the board puts the pick away. What
+ * the actions to those aimed at it, which the number keys then pick, until Esc or the board puts the pick away. Esc
+ * while a hero is made, where nothing on the page takes it, leaves for the menu ([onLeave]), whatever the platform's
+ * back does there. What
  * the player does is sent up to [intents], which decides what is taken.
  * The page takes the keyboard's focus as each page is shown, so the number keys work without a click, and takes no
  * pick, by key or by press, until it has come in, so a second press meant for the page before never lands on a choice
@@ -111,6 +114,7 @@ fun Play(
     width: WidthClass,
     intents: PlayIntents,
     onMenu: () -> Unit,
+    onLeave: () -> Unit = onMenu,
 ) {
     val page = screen.page
     // A step of making a hero changes with each pick, so the page turns, and takes the keyboard back, only as the step
@@ -155,13 +159,19 @@ fun Play(
         }
         choice != null || keyed != null
     }
+    // Seen only once the field or the page has let the key go, so Esc in the hero's name still only leaves the field.
+    val leaves = Modifier.onKeyEvent { event ->
+        val leaving = event.type == KeyEventType.KeyDown && event.key == Key.Escape && page?.making != null && screen.open == null
+        if (leaving) onLeave()
+        leaving
+    }
     val leafContent: @Composable ColumnScope.() -> Unit = {
         Leaf(screen, page, width, Modifier.turnedBy(turn), pick, give, name, intents, onMenu)
     }
     // The page takes the keyboard back as a drawer, which may have taken it, is put away.
     // Any press or key puts the dice away while it does what it does.
     Box(
-        Modifier.fillMaxSize().skipsTheDice(screen.thrown.isNotEmpty(), intents::putAwayTheDice).then(keys)
+        Modifier.fillMaxSize().skipsTheDice(screen.thrown.isNotEmpty(), intents::putAwayTheDice).then(keys).then(leaves)
             .holdsTheKeyboard(leaf to screen.open.drawsADrawer),
         contentAlignment = Alignment.TopCenter,
     ) {
@@ -329,7 +339,7 @@ private fun ColumnScope.Leaf(
                 screen.refusal?.let {
                     Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Palette.accent, style = MaterialTheme.typography.titleSmall)
                 }
-                CreationStep(making, screen.making, width, page.undoable, onPick, onName, intents::lookAt, intents::showDetails, intents::undo)
+                CreationStep(making, screen.making, width, page.undoable, screen.typed, onPick, onName, intents::type, intents::lookAt, intents::showDetails, intents::undo)
             }
         } else if (page != null) {
             StoryAndChoices(

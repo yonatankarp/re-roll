@@ -226,7 +226,8 @@ class PlayHolder(
         val creation = screen.page?.making ?: return
         if (!screen.takes(option) || option !in creation.answers) return
         if (screen.open != null) shown.update { it.copy(open = null) }
-        answer(listOf(option))
+        // A name typed and not yet given is given first, so a step gone to along the bar never loses it.
+        answer(listOfNotNull(creation.name?.let { named(it, screen.typed) }, option))
     }
 
     // The name is given as its decision takes typed text, the asked prefix before it, trimmed; whether the hero may go
@@ -237,10 +238,19 @@ class PlayHolder(
         val creation = screen.page?.making ?: return
         val asked = creation.name ?: return
         if (screen.open != null) return
-        val typed = text.trim()
-        val named = Option.Id("${asked.prefix}$typed").takeIf { typed.isNotEmpty() && typed != asked.value }
-        val given = listOfNotNull(named, then?.takeIf { it in creation.answers })
+        val given = listOfNotNull(named(asked, text), then?.takeIf { it in creation.answers })
         if (given.isNotEmpty()) answer(given)
+    }
+
+    // The answer giving [text] as the name [asked] for, trimmed after its prefix; none for no text, an empty one or the
+    // name the hero goes by already.
+    private fun named(asked: Creation.Name, text: String?): Option.Id? {
+        val typed = text?.trim() ?: return null
+        return Option.Id("${asked.prefix}$typed").takeIf { typed.isNotEmpty() && typed != asked.value }
+    }
+
+    override fun type(text: String) {
+        if (shown.value.page?.making?.name != null) shown.update { it.copy(typed = text) }
     }
 
     override fun lookAt(making: Making) {
@@ -395,6 +405,7 @@ class PlayHolder(
                 run = PlayScreen.Run.Playing(page), picture = picture, refusal = null, kept = kept, note = note, pieces = pieces, picked = null, thrown = thrown,
                 open = screen.open.takeUnless { it is PlayScreen.Open.EndingEarly || it is PlayScreen.Open.Details },
                 making = Making.AllWaysIn,
+                typed = null,
                 wares = if (page.shop == null) ShopTab.Buy else screen.wares,
                 leadsSeen = if (begun) next.inputs.size else screen.leadsSeen,
             )

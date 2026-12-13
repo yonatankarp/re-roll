@@ -38,6 +38,7 @@ class SentUp(
     private val onPickFighter: (ActorId?) -> Unit = {},
     private val onName: (String, Option.Id?) -> Unit = { _, _ -> },
     private val onPutAwayTheDice: () -> Unit = {},
+    private val onType: (String) -> Unit = {},
 ) : PlayIntents {
     override fun putAwayTheDice() = onPutAwayTheDice()
 
@@ -68,6 +69,8 @@ class SentUp(
     override fun pick(option: Option.Id) = onPick(option)
 
     override fun name(text: String, then: Option.Id?) = onName(text, then)
+
+    override fun type(text: String) = onType(text)
 
     override fun lookAt(making: Making) = onLook(making)
 
