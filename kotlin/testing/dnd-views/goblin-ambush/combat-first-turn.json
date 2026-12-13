@@ -203,6 +203,9 @@
         "reach": 1,
         "whyNot": null,
         "chosen": 0,
+        "health": 1,
+        "conditions": [],
+        "kind": null,
         "cover": null
       },
       {
@@ -223,6 +226,9 @@
         "reach": 1,
         "whyNot": null,
         "chosen": 0,
+        "health": 1,
+        "conditions": [],
+        "kind": null,
         "cover": {
           "mark": "+2",
           "said": "Half cover: +2 to AC and Dexterity saves"
@@ -249,6 +255,9 @@
         "reach": 1,
         "whyNot": null,
         "chosen": 0,
+        "health": 1,
+        "conditions": [],
+        "kind": null,
         "cover": null
       },
       {
@@ -269,6 +278,12 @@
         "reach": null,
         "whyNot": "Goblin Warrior is out of reach. Move closer first.",
         "chosen": 0,
+        "health": 0,
+        "conditions": [],
+        "kind": {
+          "name": "Goblin Warrior",
+          "picture": "plugins/adventures/goblin-ambush/assets/goblin-warrior.webp"
+        },
         "cover": null
       },
       {
@@ -295,6 +310,12 @@
         "reach": 1,
         "whyNot": null,
         "chosen": 0,
+        "health": 1,
+        "conditions": [],
+        "kind": {
+          "name": "Goblin Chief",
+          "picture": "plugins/adventures/goblin-ambush/assets/goblin-chief.webp"
+        },
         "cover": {
           "mark": "+2",
           "said": "Half cover: +2 to AC and Dexterity saves"
@@ -330,6 +351,9 @@
         "reach": null,
         "whyNot": null,
         "chosen": 0,
+        "health": 1,
+        "conditions": [],
+        "kind": null,
         "cover": null
       }
     ],
@@ -3603,5 +3627,64 @@
         }
       ]
     }
-  }
+  },
+  "cues": [
+    {
+      "kind": "Rolled",
+      "by": "companion-2",
+      "at": "rearguard:goblin-warrior-1",
+      "roll": {
+        "actor": "Bram",
+        "label": "Guiding Bolt → Goblin Warrior",
+        "math": "19 + 4 = 23 vs AC 17",
+        "outcome": "Hit",
+        "kept": {
+          "sides": 20,
+          "face": 19
+        },
+        "foe": false,
+        "mine": false
+      }
+    },
+    {
+      "kind": "Hurt",
+      "fighter": "rearguard:goblin-warrior-1",
+      "amount": 13,
+      "said": "Goblin Warrior takes 13 radiant damage."
+    },
+    {
+      "kind": "Rolled",
+      "by": "companion-3",
+      "at": "rearguard:chief-1",
+      "roll": {
+        "actor": "Oren",
+        "label": "Heavy Crossbow → Goblin Chief",
+        "math": "5 + 5 = 10 vs AC 15",
+        "outcome": "Miss",
+        "kept": {
+          "sides": 20,
+          "face": 5
+        },
+        "foe": false,
+        "mine": false
+      }
+    },
+    {
+      "kind": "Rolled",
+      "by": "rearguard:chief-1",
+      "at": "companion-1",
+      "roll": {
+        "actor": "Goblin Chief",
+        "label": "Scimitar → Tobin",
+        "math": "12 + 4 = 16 vs AC 18",
+        "outcome": "Miss",
+        "kept": {
+          "sides": 20,
+          "face": 12
+        },
+        "foe": true,
+        "mine": false
+      }
+    }
+  ]
 }

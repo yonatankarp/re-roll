@@ -140,6 +140,7 @@ classDiagram
         +choices: List#lt;ChoiceGroup#gt;
         +combat: Combat?
         +creation: Creation?
+        +cues: List#lt;Cue#gt;
         +ended: EndReason?
         +ending: String?
         +endsEarly: Set#lt;Option.Id#gt;

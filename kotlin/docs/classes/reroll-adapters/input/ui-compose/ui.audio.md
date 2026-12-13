@@ -194,6 +194,7 @@ classDiagram
         Page
         Victory
         Defeat
+        Dice
         +between(before: Session?, after: Session, begun: Boolean)$ Sting?
         +sound: String
     }

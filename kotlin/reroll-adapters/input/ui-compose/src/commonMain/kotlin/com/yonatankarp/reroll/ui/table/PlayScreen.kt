@@ -6,7 +6,9 @@ import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
+import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.application.port.input.shown.Lead
+import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.creation.Making
@@ -26,7 +28,10 @@ import com.yonatankarp.reroll.ui.moment.ShopTab
  * its tab [wares], Buy as each stall opens. While the game has worked on something long enough to be seen waiting, the
  * screen is [busy]. A fight's battle map and tokens are drawn from [pieces], those of the fight going on read so far,
  * by their paths, and the fighter tapped on its board is [picked], the choices then narrowed to those aimed at it, until
- * it is tapped again, the board elsewhere, Esc pressed or the next page shown.
+ * it is tapped again, the board elsewhere, Esc pressed or the next page shown. The dice [thrown] for the player's own
+ * rolls by the last answer roll on the table until they are put away, none for a run begun, taken up or taken back;
+ * after them the [cues] of the last answer play over the board until they are put away, and the [sighted], the kinds of
+ * foe the answer brought the party its first sight of in the run, stand on a plate over the page until it is put away.
  */
 data class PlayScreen(
     val adventure: AdventureCard,
@@ -45,6 +50,9 @@ data class PlayScreen(
     val busy: Boolean = false,
     val pieces: Map<PicturePath, ImageBitmap> = emptyMap(),
     val picked: ActorId? = null,
+    val thrown: List<Roll> = emptyList(),
+    val cues: List<Cue> = emptyList(),
+    val sighted: List<Combat.Fighter.Kind> = emptyList(),
 ) {
     /** The fighter picked on the board, while the fight on the page has it. */
     val pickedFighter: Combat.Fighter? get() = picked?.let { id -> page?.combat?.fighters?.firstOrNull { it.id == id } }

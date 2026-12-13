@@ -2784,12 +2784,13 @@ either.
     `Combat`. It also draws what the old board showed while the player picks a target: the player's reach and a
     foe's cover against them (the shield). The board's keys are decided, below.
   - **U9c. The die.** Our own Compose d20 (decision 9), drawn in 3D on a canvas in shared code, rolled for the
-    player's rolls and still where the system asks for less motion.
+    player's rolls and still where the system asks for less motion. Built ("U9c in detail").
   - **U9d. Cues and first sight.** `Session.cues` and `SystemView.cue`: a walk, a roll, a hit, played in order and
     skippable. Also the foe's first sight and the fog over what the party has not seen. And the rest of what the old
     board showed of how the fight stands, which U9a left out: health rings, the condition badges, the legend, lasting
     areas other than light (clouds, auras, wall spells, a dim light's faint glow), and the light everywhere else (a dim
-    or dark map shaded all over).
+    or dark map shaded all over). Rings, badges, the others' rolls and blows and the first sight built ("U9d in
+    detail"); the rest is U9d-2 there.
 - **The board's keys: B, decided by the owner, 2026-12-12.** `[` zooms out, `]` zooms in and `F` fits the map. The
   old `0`, `−` and `=` keep picking the tenth to twelfth choice, and Ctrl or ⌘ with them keeps setting the text size.
   Built with U9b's keyboard cursor: U9a's zoom is the board composable's own state, and keys read whether or not the
@@ -3205,6 +3206,161 @@ and on a shared square, and the touch zoom row clear of tokens. The rest is U9b-
     the frame's top; `zoomRowAt` keeps clear only the square above it;
   - a narrowed action's area or target shown on the board while its row is pointed at or focused (the old menu showed
     an emanation around the player while its row was hovered).
+
+### U9c in detail
+
+Built on `claude/kotlin-board-die`: our own Compose d20 (decision 9), thrown on the table for the player's own rolls.
+
+- **The seam** (`application.port.input.shown.Roll`), two optional fields, defaulted so every view compiles unchanged:
+  - **`mine`**: whether the player's own hero rolled it. `foe` alone cannot tell the player from a companion, and the
+    die is thrown for the player's rolls only; everyone else's d20 is U9d's cue.
+  - **`setAside`**: the die rolled beside the one that counted and set aside, as with Advantage or Disadvantage, a
+    `Kept`. It lies only beside a die that counted, of the same sides (`RollTest`).
+- **Which rolls are thrown** (`ui.dice.thrownBetween`): the player's own rolls (`mine`) whose die that counted is a
+  d20, made by the inputs an answer added, in the order made. The holder sets `PlayScreen.thrown` from them only when
+  an answer is shown, so a run begun, taken up from a save or taken back throws none, though its last input's rolls are
+  still in `Session.rolls` (`DiceHolderTest`). `PlayIntents.putAwayTheDice` clears them. Nothing of it reaches the
+  session or a save: the dice are the screen's alone.
+- **The die** (`ui.dice`): `D20Shape`, an icosahedron from the golden rectangles' corners, its faces numbered so that
+  opposite faces add up to 21; at rest it turns the face rolled to the eye, tipped back a little so its sides show
+  (`D20ShapeTest`: each of the twenty faces shown at rest). `D20` draws it on a canvas with no library: the faces
+  turned to the eye, back to front, each lit by how squarely it meets the light, the numbers written upright, the face
+  shown's large and its neighbours' small and faint. Red wax, gilt on its highest face, dark leather on its lowest
+  (`look.Dice`).
+- **The throw** (`ui.dice.ThrownDice`): each roll's die tumbles in for 800ms, spinning about a slant of its own and
+  slowing, and falls from a little larger to its size; once at rest its note shows under it, on a slip of leather: the
+  roll's label, its arithmetic and the outcome's mark, in the journal's words. A die set aside is drawn smaller and
+  faint beside the one kept. The dice lie at rest 1.4s and are put away. In a fight they are thrown in the middle of the
+  board's panel, the turn order with the map, so a little above the map's own middle, desktop and phone alike; out of
+  one (a check), in the middle of the page.
+- **Never in the way** (`ui.dice.skipsTheDice`, on the game screen): the dice take no press. Any press or key while
+  they roll puts them away and still does what it does, a choice pressed or picked by its number key taken as ever,
+  and a press on the dice or their note reaching what lies beneath: the note is drawn, not a `Surface`, which would take
+  the press (`ThrownDiceTest`, the validator's find).
+- **Less motion** (`LocalStill`): the dice are at rest from their first frame and put away after 600ms.
+- **Read out**: the dice are a polite live region, read as the journal reads each roll ("Corin Vale · Throw Dagger →
+  Goblin Chief · 13 + 6 = 19 vs AC 17, hit").
+- **Heard**: `Sting.Dice`, Kenney's CC0 "dice-throw-1" from Casino Audio, already Ogg Opus in the old game, plays as the
+  player's dice are thrown, after the ending's and the defeat's sounds and before the page's; credited in About and
+  `credits.json`.
+- **Differences from the old game, on purpose**:
+  - **No throw by hand.** The old player's die waited, beckoning, for a click or Enter before it rolled. The mocks'
+    motion table (`ui-mocks/ART-DIRECTION.md`, 7) has the die tumble and settle in 900ms or less, skippable on any
+    input, so it rolls at once and never holds the game up.
+  - **800ms, not 1100ms**, for the same reason, and 1.4s at rest, about as long as the old attack held its die after it
+    landed; 600ms under less motion, as the old game capped every wait.
+  - **Two dice for Advantage or Disadvantage.** The old game showed only the die that counted; its event kept no other.
+    The Kotlin die shows the one set aside beside it where the view gives it (`setAside`).
+  - **In the middle of the board**, not between the attacker and its target: `Roll` names no fighter. Where on the
+    board a roll lands is U9d's, with the cues.
+  - **Only the player's rolls.** The old board threw a smaller die for every fighter's attack and save; those are U9d's
+    cues.
+  - **One clatter, not one of three**: a `Sting` is one sound.
+  - **No dice skins.** The old game's six skins, chosen in a dice panel (`14-dice-panel`), are left out; the die wears
+    the book's wax and gilt.
+- **Typed findings: what `DndView` needs for the die.** Held for the D&D track (the other Mac); no D&D code was
+  changed.
+  - **`Roll.mine`**: true for a roll the player's own hero made (a `RollReported` or `DeathSaveRolled` whose actor is
+    the player). Until it is given, the live game throws no die.
+  - **`Roll.setAside`**: the d20 rolled and set aside with Advantage or Disadvantage. D&D's `RollReported` keeps only
+    the natural roll that counted, so the event would need the other die as an outcome (a new optional field).
+- **Recordings**: none new. The old game's `rollReported` holds neither field, so the pictures' rolls are named
+  fixtures (`Throws.kt`); the plain throw is the wizard's dagger at the chief as `rolls.json` recorded it (13 + 6 = 19
+  vs AC 17, a hit).
+- **Pictures** (`DicePicturesTest`, desktop and phone over the recorded fight on the road): `dice-thrown`, the dagger
+  at rest on 13; `dice-highest`, on 20, gilt; `dice-lowest`, on 1, dark; `dice-advantage`, 17 kept and 5 set aside;
+  `dice-still`, at rest from the first frames with less motion. `drawer-desktop`, the Menu's About, changes with the new credit.
+- **Left for later**: damage dice (the old handful thrown where a blow lands), the dice of others and a die landing by
+  the fighters, both with U9d's cues; the in-game motion setting (owed since U5).
+
+### U9d in detail
+
+Built on `claude/kotlin-board-cues`: the board tells how the fight stands and plays what the last answer brought about.
+The first, coherent part of U9d; the rest is U9d-2, below.
+
+- **The seam**, every field optional and defaulted, so every view compiles unchanged:
+  - **`Combat.Fighter.health`**: the share of its hit points a fighter has left, 0 to 1, none where the system shows
+    none. **`conditions`**: the `Combat.Condition`s it is under, each a `mark` on its token (two letters, such as "Pr",
+    so prone, poisoned and paralyzed stay apart) and the system's words (`said`). **`kind`**: the `Combat.Fighter.Kind`
+    of creature it is, its name and the picture the party first sees it in, none where it has no picture of its own.
+  - **`Session.cues`** and **`SystemView.cue`**: what the last input brought about, in order, as `Cue`s: `Rolled` (who
+    rolled, at whom, the `Roll`), `Hurt` (who, how much, the system's line) and `Gained` (who, the condition's word, the
+    line). `BoundTable.cues` asks the view of each of the system's own events, read against the state before it, so
+    the session keeps what it told (`Telling`s) and words its lines and cues from them. None for a run begun or taken
+    up. Cues are outcomes the events already carry, never reckoned by the UI, and never saved.
+- **Health rings** (`ui.board.Token`): 3dp outside the token, `hp` on `hp-track`, drained clockwise from the top
+  (the mocks, 5.13), draining over 400ms as a blow lands, at once with less motion. A fighter with none left is down:
+  faint and grey, with no ring or badges, read out "down".
+- **Condition badges**: one dark disc over the token's head for each condition, its two letters in parchment; the
+  conditions are read out after the name. On the turn order too.
+- **Cues** (`ui.board.Cues`, over `FightBoard`): played one after another once the player's own dice are put away.
+  Another fighter's d20 tumbles down between it and its target (over it for a roll at no one), and its outcome's word
+  shows over the one it was rolled at; the player's own roll shows only its word, its die being thrown on the table. A
+  blow's damage rises from the one it landed on; a condition's word over the one that gained it. 900ms a roll (the
+  mocks' limit for a die), 650ms a blow, 550ms a condition; under less motion nothing moves and none shows longer than
+  600ms. Each is read out as a polite live region in the journal's or the system's words. They take no press: any
+  press or key puts them away (`PlayIntents.putAwayTheCues`) and still does what it does, but for one putting the
+  player's own dice away, which leaves the cues to play after them.
+- **The first sight of a foe** (`ui.board.FirstSight`): the kinds of foe an answer brings the party its first sight
+  of in the run stand on a plate over the page: up to three pictures, "A foe appears" or "Foes appear", their names in
+  a sentence, and Continue (Esc). Read out as it shows; a press on the plate, Continue or Esc puts it away
+  (`PlayIntents.putAwayTheSight`), and a press on the plate takes nothing hidden under it, as the old plate swallowed
+  its own click; any other press or key puts it away too and still does what it does. `PlayHolder` remembers the kinds seen, the screen's alone: a run begun or taken up
+  has seen its own already, and a kind seen is not shown again after Undo.
+- **The legend** stays with U9b-4, as that list has it.
+- **Typed findings: what `DndView` needs for the cues.** Held for the D&D track (the other Mac); no D&D code changed.
+  - **`Fighter.health`**: a combatant's hit points over its maximum, clamped at 0.
+  - **`Fighter.conditions`**: each condition the combatant is under, its two-letter mark and its name, but those the
+    old board drew on the token itself (Dodging, Hidden), which are badges here too.
+  - **`Fighter.kind`**: the monster's name and its art, for a foe with art of its own.
+  - **`DndView.cue`**: an attack roll, a check or a death save as `Rolled` (the roller, an attack's target, the roll as
+    the journal words it, with `mine`); damage taken as `Hurt` with the journal's line; a condition gained as `Gained`,
+    "resists …" left out; nothing for a foe the party cannot see, but its attack on the party.
+- **Recordings**: the recorder of U9b-3 adds `health`, `conditions`, `kind` to every fighter and `cues` to each state,
+  the cues since the input before, mapped from the old game's cues and its journal rows. Every old field is unchanged.
+  One new state, `combat-gained`, from **seed u8d** (the same inputs as the rest, normal, goblin ambush): fought to the
+  first time the player is asked after a fighter gains a condition, the warrior shooting and missing, the chief
+  fumbling, the warrior falling prone and incapacitated and the chief taking 5 psychic damage. u8a gives none soon.
+- **Differences from the old board, on purpose**:
+  - **One colour of ring**, `hp` on `hp-track` as the mocks set it, where the old ring went green, amber and red by
+    how much was left (parchment for a foe at full health).
+  - **Every condition a badge.** The old board drew Dodging and Hidden on the token itself and badged the rest.
+  - **A down token** is faint and grey; the old one also turned its disc on its side.
+  - **The others' dice land between the two**, smaller than the player's (U9c threw them in the middle).
+  - **No sound with a cue, for now**, where the old board played one for each (its CC0 hits, misses and the rest); the
+    dice's clatter is the player's own. Not settled by the mocks, whose principle 6 keeps sound for damage, a
+    condition, a turn and a roll, and whose Settings have an Effects switch: an owner question, below.
+  - **The board shows how the fight stands after the answer as soon as the page shows**: the rings drain, a fighter
+    falls faint and its badges appear before the cues that tell why have played, where the old board changed each
+    token as its cue played. U9d-2.
+  - **The plate** stands over the page, not filling it.
+- **Pictures** (`CuesPicturesTest`, desktop and phone over the recorded fight): `fight-gained`, the rings and the
+  warrior's badges; `cue-shot`, the warrior's die landed between it and the wizard with its miss over him;
+  `cue-hurt-desktop`, the chief's −5 rising; `first-sight`, the goblins' plate. Every fight picture changes with the
+  rings, and those where the warrior is down (the first turn) with it faint.
+- **U9d-2, the rest of U9d**, not built here:
+  - a walk played along its path (the mocks' token move), and the old board's lunge and caption of who does what;
+  - the cues of an answer that ends the fight, held before the next scene as the old game held it;
+  - lasting areas (clouds, auras, wall spells, a dim light's glow) and the light everywhere else (a dim or dark map),
+    which no shipped fight has and the recorder refuses;
+  - the fog over what the party has not seen;
+  - damage dice thrown where a blow lands, and the dying ring (dashed, with the Dying badge);
+  - the board held as it stood before the answer while the cues play, each token changing as its cue plays;
+  - the old board's other moments, which no `Cue` carries yet: a heal's +N rising, "Down!" over a fighter down, the
+    fight's start ("Roll for initiative!", and who is surprised) and end (Victory, Defeat or the fight is over), a
+    spell's glow as it is cast, the turn passing, a legendary action, Legendary Resistance with how many are left, a
+    lair action, and a save resisted ("resists …"); `actorDowned` and `actorDefeated` are shared events
+    (`Occurrence.Told`), which `BoundTable.cues` passes over, so a fighter down needs its own way to the board;
+  - Esc while both the plate and the cues show puts the plate away only, the cues playing on.
+- **Typed findings for the D&D track** (validation): `Fighter.health` clamped to 1 as well as 0, since the port refuses
+  more (temporary hit points are not health); the old list of conditions on a token also held "riding …" and
+  "Legendary Resistance (N left)", which are not conditions; `SystemView.cue` reads only the state before the event,
+  where the old board hid a foe unseen both before and after it.
+- **Owner question (validation): sound with the cues.** The old board played a short sound for each cue but the
+  player's own roll: a hit, a miss, a blow, a heal, a condition. U9d plays none. A: stay silent, the dice's clatter the
+  only sound of a fight. B (recommended): in U9d-2, port the old CC0 cue sounds and play them on the Effects bus, so the
+  Effects switch turns them off. C: a sound only for a blow landing on the party. Silence is safe until answered, and
+  adding sound later changes nothing else.
 
 ### U10. D&D in the window
 

@@ -23,7 +23,7 @@ val CHIEF_TOKEN = PicturePath.of("plugins/adventures/goblin-ambush/assets/goblin
  */
 fun aWalkInTheFight(recorded: String = "combat-first-turn", combat: Combat = RecordedView.of(recorded).combat): Walk {
     val here = Stop(THE_FIGHT_READS, listOf(Line(Line.Kind.Scene, THE_FIGHT_READS)), RecordedView.of(recorded).choices, picture = FIGHT_PAINTED)
-    return Walk(mapOf(FIGHTING to here), Seed("1"), FIGHTING, RecordedView.of("sheet-in-a-fight").party, combat = combat)
+    return Walk(mapOf(FIGHTING to here), Seed("1"), FIGHTING, RecordedView.of("sheet-in-a-fight").party, fight = combat)
 }
 
 /** The fight on the road as recorded first, fought on a bare grid: the same squares, walls and ground, with no map. */
@@ -68,7 +68,7 @@ fun aWalkToASquare(
         WHERE_TO_READS, listOf(Line(Line.Kind.Scene, WHERE_TO_READS)), RecordedView.of("combat-moving").choices,
         ways = if (refused == null) mapOf(there to FIGHTING) else emptyMap(), refusals = refused?.let { mapOf(there to it) }.orEmpty(),
     )
-    return Walk(mapOf(FIGHTING to turn, WHERE_TO to asked), Seed("1"), if (askedWhereTo) WHERE_TO else FIGHTING, RecordedView.of("sheet-in-a-fight").party, combat = RecordedView.of("combat-first-turn").combat)
+    return Walk(mapOf(FIGHTING to turn, WHERE_TO to asked), Seed("1"), if (askedWhereTo) WHERE_TO else FIGHTING, RecordedView.of("sheet-in-a-fight").party, fight = RecordedView.of("combat-first-turn").combat)
 }
 
 /** The square by the pines on the road, as the wizard's first turn offers walking there. */
@@ -82,7 +82,8 @@ val MOVE = Option.Id("move")
 
 private const val WHERE_TO = "where to"
 
-private const val FIGHTING = "fighting"
+/** Where a walk in the fight stands at the wizard's turn. */
+const val FIGHTING = "fighting"
 
 /** The fight on the road as recorded first, with the goblin chief come down to [square], as it would stand otherwise. */
 fun theFightWithTheChiefAt(square: Combat.Square): Combat {
@@ -131,4 +132,26 @@ fun theSleepAimedWithTheChiefAt(square: Combat.Square): Combat {
         }
     }
     return Combat(fight.title, fighters, fight.board, fight.picking)
+}
+
+/** The page the turn's first action comes to in [aWalkThroughTheCues]: the turn again, with what the action brought about. */
+const val THE_CUES_PLAYED = "played"
+
+/**
+ * A walk standing at the wizard's turn in the fight on the road recorded as [recorded], where the turn's first action
+ * comes to the turn again, playing the cues recorded with it.
+ */
+fun aWalkThroughTheCues(recorded: String = "combat-gained"): Walk {
+    val fight = aWalkInTheFight(recorded)
+    val turn = fight.stops.values.single()
+    val first = turn.choices.first().choices.first().option
+    return fight.copy(stops = mapOf(fight.at to turn.copy(ways = mapOf(first to THE_CUES_PLAYED)), THE_CUES_PLAYED to turn.copy(cues = RecordedView.of(recorded).cues)))
+}
+
+/** A walk on the old road whose hill path leads into the fight on the road as first recorded, the goblins seen there first. */
+fun aWalkUpToTheFight(): Walk {
+    val road = aWalkOnTheOldRoad()
+    val turn = aWalkInTheFight().stops.values.single()
+    val path = road.stops.getValue(road.at).copy(ways = mapOf(UP_THE_HILL to FIGHTING))
+    return road.copy(stops = mapOf(road.at to path, FIGHTING to turn.copy(combat = RecordedView.of("combat-first-turn").combat)))
 }

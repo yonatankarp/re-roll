@@ -65,6 +65,9 @@ classDiagram
         +pick(option: Option.Id) Unit
         +pickFighter(fighter: ActorId?) Unit
         +playAgain() Unit
+        +putAwayTheCues() Unit
+        +putAwayTheDice() Unit
+        +putAwayTheSight() Unit
         +restart() Unit
         +save() Unit
         +screen: StateFlow#lt;PlayScreen#gt;
@@ -102,6 +105,9 @@ classDiagram
         +giveAnswer(answer: Sheet.Answer)* Unit
         +pickFighter(fighter: ActorId?)* Unit
         +playAgain()* Unit
+        +putAwayTheCues()* Unit
+        +putAwayTheDice()* Unit
+        +putAwayTheSight()* Unit
         +showSheet(actor: ActorId)* Unit
         +showTab(tab: PlayScreen.JournalTab)* Unit
         +showWares(tab: ShopTab)* Unit
@@ -115,6 +121,7 @@ classDiagram
         +aimed: List#lt;ChoiceGroup#gt;?
         +asking: Boolean
         +busy: Boolean
+        +cues: List#lt;Cue#gt;
         +isNew(clue: Lead.Clue) Boolean
         +kept: Boolean
         +leadsSeen: Int
@@ -131,8 +138,10 @@ classDiagram
         +refusal: String?
         +run: PlayScreen.Run
         +sheet: ActorId?
+        +sighted: List#lt;Combat.Fighter.Kind#gt;
         +tab: PlayScreen.JournalTab
         +takes(option: Option.Id) Boolean
+        +thrown: List#lt;Roll#gt;
         +typed: String?
         +underWay: Boolean
         +unkept: Boolean

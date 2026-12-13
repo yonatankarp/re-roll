@@ -70,6 +70,7 @@ Each file's credit, from the `credits.json` beside it (`engine/shell/sounds/cred
 | kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/victory.ogg | jingles_PIZZI12 from Music Jingles | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/music-jingles | peak-normalised, re-encoded to mono Opus |
 | kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/defeat.ogg | jingles_PIZZI01 from Music Jingles | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/music-jingles | peak-normalised, re-encoded to mono Opus |
 | kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/page.ogg | bookFlip2 from RPG Audio | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/rpg-audio | peak-normalised, re-encoded to mono Opus |
+| kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/dice.ogg | dice-throw-1 from Casino Audio | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/casino-audio | peak-normalised, re-encoded to mono Opus |
 
 ## npm packages
 

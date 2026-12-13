@@ -23,6 +23,8 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.withStyle
 import com.yonatankarp.reroll.application.port.input.shown.Roll
+import com.yonatankarp.reroll.ui.dice.mark
+import com.yonatankarp.reroll.ui.dice.said
 import com.yonatankarp.reroll.ui.look.Glyph
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
@@ -63,15 +65,8 @@ internal fun RoundHead(round: Int, modifier: Modifier = Modifier) {
  */
 @Composable
 private fun RollRow(roll: Roll) {
-    val outcome = when (roll.outcome) {
-        Roll.Outcome.Success -> Mark.Success
-        Roll.Outcome.Failure -> Mark.Failure
-        Roll.Outcome.Hit -> Mark.Hit
-        Roll.Outcome.Miss -> Mark.Miss
-        Roll.Outcome.None -> null
-    }
-    val said = listOfNotNull("${roll.actor} · ${roll.label} · ${roll.math}", outcome?.word?.lowercase()).joinToString(", ")
-    Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = said }) {
+    val outcome = roll.mark
+    Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = roll.said }) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = Sizes.choice),
             horizontalArrangement = Arrangement.spacedBy(Sizes.near),
@@ -113,14 +108,6 @@ private fun Kept(kept: Roll.Kept) {
 
 /** The pictures of dice, by their sides. */
 private val DICE = mapOf(20 to Glyph.D20)
-
-/** How a roll that had something to reach came out, by its [word], the [glyph] beside it, and whether it went the roller's way ([good]). */
-private enum class Mark(val word: String, val glyph: Glyph, val good: Boolean) {
-    Success("Success", Glyph.Check, true),
-    Failure("Failure", Glyph.Close, false),
-    Hit("Hit", Glyph.Hit, true),
-    Miss("Miss", Glyph.Miss, false),
-}
 
 /** What the rolls say before any die is rolled. */
 const val NO_ROLLS = "No rolls yet."
