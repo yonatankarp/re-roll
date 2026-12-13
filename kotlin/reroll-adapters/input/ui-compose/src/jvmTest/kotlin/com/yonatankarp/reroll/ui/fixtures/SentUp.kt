@@ -37,7 +37,10 @@ class SentUp(
     private val onWalk: (Combat.Board.Spot) -> Unit = {},
     private val onPickFighter: (ActorId?) -> Unit = {},
     private val onName: (String, Option.Id?) -> Unit = { _, _ -> },
+    private val onPutAwayTheDice: () -> Unit = {},
 ) : PlayIntents {
+    override fun putAwayTheDice() = onPutAwayTheDice()
+
     override fun walk(spot: Combat.Board.Spot) = onWalk(spot)
 
     override fun pickFighter(fighter: ActorId?) = onPickFighter(fighter)

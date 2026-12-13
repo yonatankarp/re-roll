@@ -72,6 +72,26 @@ classDiagram
         +text(scheme: Scheme) Color
         +text: Color
     }
+    class `Dice` {
+        <<object>>
+        +EDGE_SHARE: Float
+        +NUMBER_FALL: Float
+        +NUMBER_FROM: Float
+        +NUMBER_SHARE: Float
+        +SET_ASIDE_ALPHA: Float
+        +highest: Dice.Body
+        +lowest: Dice.Body
+        +plain: Dice.Body
+        +setAside: Dp
+        +thrown: Dp
+    }
+    class `Dice.Body` {
+        <<data>>
+        +edge: Color
+        +light: Color
+        +numbers: Color
+        +shade: Color
+    }
     class `Faces` {
         +body: FontFamily
         +caps: FontFamily

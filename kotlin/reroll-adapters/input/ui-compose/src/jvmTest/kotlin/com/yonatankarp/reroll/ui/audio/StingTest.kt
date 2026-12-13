@@ -1,5 +1,9 @@
 package com.yonatankarp.reroll.ui.audio
 
+import com.yonatankarp.reroll.ui.fixtures.THE_CHIEFS_SWING
+import com.yonatankarp.reroll.ui.fixtures.THE_DAGGER_THROWN
+import com.yonatankarp.reroll.ui.fixtures.THE_THROW_TAKEN
+import com.yonatankarp.reroll.ui.fixtures.aThrowInTheFight
 import com.yonatankarp.reroll.ui.fixtures.aWalkIntoTheFight
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import kotlin.test.Test
@@ -106,6 +110,32 @@ class StingTest {
 
         // When
         val actual = Sting.between(null, aWalkOnTheOldRoad(), begun = false)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the dice clatter as the player's own d20 is thrown`() {
+        // Given
+        val fight = aThrowInTheFight(listOf(THE_DAGGER_THROWN))
+        val expected = Sting.Dice
+
+        // When
+        val actual = Sting.between(fight, fight.walkedTo(THE_THROW_TAKEN), begun = false)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `no dice clatter for a foe's roll`() {
+        // Given
+        val fight = aThrowInTheFight(listOf(THE_CHIEFS_SWING))
+        val expected: Sting? = null
+
+        // When
+        val actual = Sting.between(fight, fight.walkedTo(THE_THROW_TAKEN), begun = false)
 
         // Then
         assertEquals(expected, actual)

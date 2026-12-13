@@ -6,4 +6,14 @@ The classes of `com.yonatankarp.reroll.ui.sheet`, in `reroll-adapters/input/ui-c
 
 ```mermaid
 classDiagram
+    class `Mark` {
+        <<enum>>
+        Success
+        Failure
+        Hit
+        Miss
+        +glyph: Glyph
+        +good: Boolean
+        +word: String
+    }
 ```

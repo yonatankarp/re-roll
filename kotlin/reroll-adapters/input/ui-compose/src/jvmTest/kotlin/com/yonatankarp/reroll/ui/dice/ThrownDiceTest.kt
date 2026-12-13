@@ -1,0 +1,140 @@
+package com.yonatankarp.reroll.ui.dice
+
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.SemanticsMatcher
+import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.ui.fixtures.A_DAGGER_WITH_ADVANTAGE
+import com.yonatankarp.reroll.ui.fixtures.THE_DAGGER_THROWN
+import com.yonatankarp.reroll.ui.fixtures.THROW_THE_DAGGER
+import com.yonatankarp.reroll.ui.fixtures.aPlay
+import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
+import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
+import com.yonatankarp.reroll.ui.look.BookTheme
+import com.yonatankarp.reroll.ui.table.Page
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// The dice thrown on the table for the player's own rolls: read out, put away after a while, and skipped by any press
+// or key, which still does what it does.
+@OptIn(ExperimentalTestApi::class)
+class ThrownDiceTest {
+    private val theFightWithTheDiceRolling = theOldRoadOn(Page.of(aWalkInTheFight())).copy(thrown = listOf(THE_DAGGER_THROWN))
+
+    @Test
+    fun `the dice are read out roll by roll in the journal's words`() = inADesktopWindow {
+        // Given
+        setContent { BookTheme { ThrownDice(listOf(THE_DAGGER_THROWN, A_DAGGER_WITH_ADVANTAGE), onDone = {}) } }
+        val expected = "Corin Vale · Throw Dagger → Goblin Chief · 13 + 6 = 19 vs AC 17, hit. " +
+            "Corin Vale · Throw Dagger → Goblin Chief · 17 + 6 = 23 vs AC 17, hit"
+
+        // When
+        val actual = onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion)).fetchSemanticsNode()
+            .config[SemanticsProperties.ContentDescription].single()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the dice are put away once they have lain at rest a while and not before`() = inADesktopWindow {
+        // Given
+        var putAway = 0
+        mainClock.autoAdvance = false
+        setContent { BookTheme { ThrownDice(listOf(THE_DAGGER_THROWN), onDone = { putAway += 1 }) } }
+        val expected = 0 to 1
+
+        // When
+        mainClock.advanceTimeBy(ROLLING_AND_RESTING - A_MOMENT)
+        val before = putAway
+        mainClock.advanceTimeBy(A_MOMENT * 2)
+        val actual = before to putAway
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `where the system asks for less motion the dice are put away sooner`() = inADesktopWindow {
+        // Given
+        var putAway = 0
+        mainClock.autoAdvance = false
+        setContent { BookTheme(still = true) { ThrownDice(listOf(THE_DAGGER_THROWN), onDone = { putAway += 1 }) } }
+        val expected = 0 to 1
+
+        // When
+        mainClock.advanceTimeBy(RESTING_STILL - A_MOMENT)
+        val before = putAway
+        mainClock.advanceTimeBy(A_MOMENT * 2)
+        val actual = before to putAway
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a number key while the dice roll puts them away and still picks its choice`() = inADesktopWindow {
+        // Given
+        var putAway = 0
+        val chosen = mutableListOf<Option.Id>()
+        setContent { aPlay(theFightWithTheDiceRolling, onChoose = { chosen += it.option }, onPutAwayTheDice = { putAway += 1 }) }
+        // The page has turned in, and the dice still roll.
+        mainClock.autoAdvance = false
+        mainClock.advanceTimeBy(PAGE_TURNED)
+        val expected = 1 to listOf(THROW_THE_DAGGER)
+
+        // When
+        onAllNodes(isRoot()).onFirst().performKeyInput { pressKey(Key.One) }
+        repeat(FRAMES) { mainClock.advanceTimeByFrame() }
+        val actual = putAway to chosen.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a choice pressed while the dice roll puts them away and is still taken`() = inADesktopWindow {
+        // Given
+        var putAway = 0
+        val chosen = mutableListOf<Option.Id>()
+        setContent { aPlay(theFightWithTheDiceRolling, onChoose = { chosen += it.option }, onPutAwayTheDice = { putAway += 1 }) }
+        // The page has turned in, and the dice still roll.
+        mainClock.autoAdvance = false
+        mainClock.advanceTimeBy(PAGE_TURNED)
+        val expected = 1 to listOf(THROW_THE_DAGGER)
+
+        // When
+        onNodeWithText(THROW_THE_DAGGER_AT_THE_CHIEF).performClick()
+        repeat(FRAMES) { mainClock.advanceTimeByFrame() }
+        val actual = putAway to chosen.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    private companion object {
+        /** How long a die tumbles and then lies at rest, in milliseconds. */
+        const val ROLLING_AND_RESTING = 2_200L
+
+        /** How long a die lies where the system asks for less motion, in milliseconds. */
+        const val RESTING_STILL = 600L
+
+        /** A frame or so either side of the moment the dice are put away. */
+        const val A_MOMENT = 50L
+
+        /** Long enough for a page to turn in, well before the dice are put away of themselves, in milliseconds. */
+        const val PAGE_TURNED = 700L
+
+        const val FRAMES = 3
+
+        const val THROW_THE_DAGGER_AT_THE_CHIEF = "Throw Dagger: Goblin Chief (unhurt)"
+    }
+}

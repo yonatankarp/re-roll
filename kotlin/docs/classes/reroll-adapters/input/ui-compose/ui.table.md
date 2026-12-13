@@ -65,6 +65,7 @@ classDiagram
         +pick(option: Option.Id) Unit
         +pickFighter(fighter: ActorId?) Unit
         +playAgain() Unit
+        +putAwayTheDice() Unit
         +restart() Unit
         +save() Unit
         +screen: StateFlow#lt;PlayScreen#gt;
@@ -101,6 +102,7 @@ classDiagram
         +giveAnswer(answer: Sheet.Answer)* Unit
         +pickFighter(fighter: ActorId?)* Unit
         +playAgain()* Unit
+        +putAwayTheDice()* Unit
         +showSheet(actor: ActorId)* Unit
         +showTab(tab: PlayScreen.JournalTab)* Unit
         +showWares(tab: ShopTab)* Unit
@@ -132,6 +134,7 @@ classDiagram
         +sheet: ActorId?
         +tab: PlayScreen.JournalTab
         +takes(option: Option.Id) Boolean
+        +thrown: List#lt;Roll#gt;
         +underWay: Boolean
         +unkept: Boolean
         +wares: ShopTab
