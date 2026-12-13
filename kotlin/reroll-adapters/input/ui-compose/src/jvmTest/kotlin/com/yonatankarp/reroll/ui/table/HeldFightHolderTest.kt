@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.ui.fixtures.Ears
 import com.yonatankarp.reroll.ui.fixtures.FIGHTING
 import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import com.yonatankarp.reroll.ui.fixtures.StartsAt
+import com.yonatankarp.reroll.ui.fixtures.THE_ANSWER_TAKEN
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.UP_THE_HILL
 import com.yonatankarp.reroll.ui.fixtures.aWalkFrom
@@ -88,6 +89,22 @@ class HeldFightHolderTest {
 
         // When
         holder.putAwayTheCues()
+        val actual = holder.screen.value.held
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an answer that brings no cues holds no fight`() {
+        // Given
+        val walk = aWalkFrom("combat-struck", "combat-round-two")
+        val quiet = walk.stops.getValue(THE_ANSWER_TAKEN).copy(cues = emptyList())
+        val holder = aRunStandingAt(walk.copy(stops = walk.stops + (THE_ANSWER_TAKEN to quiet)))
+        val expected: Combat? = null
+
+        // When
+        holder.answerFirst()
         val actual = holder.screen.value.held
 
         // Then
