@@ -9976,6 +9976,10 @@
           dc:
             base: 13
             add: []
+          edges:
+            - creatureTypes:
+                - undead
+              roll: immune
           damage:
             - amount:
                 dice: 2d6
@@ -10002,6 +10006,8 @@
           creatures: 1
           range: 5
           side: enemy
+          creatureTypes:
+            - humanoid
         resolution:
           kind: save
           ability: cha
@@ -13013,6 +13019,9 @@
             radius: 300
           range: self
           side: enemy
+          creatureTypes:
+            - humanoid
+            - giant
         resolution:
           kind: save
           ability: wis
@@ -15536,6 +15545,10 @@
             dc:
               base: 20
               add: []
+            edges:
+              - creatureTypes:
+                  - undead
+                roll: immune
             damage:
               - amount:
                   dice: 9d6
