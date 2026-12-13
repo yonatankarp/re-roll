@@ -1,9 +1,16 @@
 package com.yonatankarp.reroll.ui.board
 
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import com.yonatankarp.reroll.ui.look.Battle.route
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.Path
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -14,10 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -61,23 +65,22 @@ import kotlinx.coroutines.delay
  * words where it gives them. They take no press.
  */
 @Composable
-internal fun Cues(cues: List<Cue>, fighters: List<Combat.Fighter>, view: Framing.View, from: Int, onPlaying: (Int) -> Unit, onDone: () -> Unit) {
+internal fun Cues(play: CuesPlaying, fighters: List<Combat.Fighter>, view: Framing.View, onPlaying: (Int) -> Unit, onDone: () -> Unit) {
+    val cues = play.cues
     if (cues.isEmpty()) return
     val still = LocalStill.current
-    // Where they begin is read once, as they begin: a board drawn again goes on from the cue that was playing.
-    val start = remember(cues) { from }
-    var playing by remember(cues) { mutableIntStateOf(start) }
-    val shown = remember(cues) { Animatable(0f) }
+    val shown = play.shown
     val done by rememberUpdatedState(onDone)
     val begins by rememberUpdatedState(onPlaying)
-    LaunchedEffect(cues) {
-        cues.withIndex().drop(start).forEach { (index, cue) ->
-            playing = index
+    LaunchedEffect(play) {
+        // A board drawn again goes on from the cue that was playing.
+        cues.withIndex().drop(play.playing).forEach { (index, cue) ->
+            play.playing = index
             begins(index)
             val pace = paceOf(cue)
             if (still) {
                 shown.snapTo(1f)
-                delay(minOf(pace, STILL_MILLIS).toLong())
+                delay(minOf(stillPaceOf(cue) ?: pace, STILL_MILLIS).toLong())
             } else {
                 shown.snapTo(0f)
                 shown.animateTo(1f, tween(pace, easing = LinearEasing))
@@ -85,7 +88,7 @@ internal fun Cues(cues: List<Cue>, fighters: List<Combat.Fighter>, view: Framing
         }
         done()
     }
-    val cue = cues.getOrNull(playing) ?: return
+    val cue = play.cue ?: return
     val side = view.side
     val nameOf = { id: ActorId -> fighters.firstOrNull { it.id == id }?.name }
     val middleOf = { id: ActorId? -> fighters.firstOrNull { it.id == id }?.square?.let { view.corner(it) + Offset(side / 2, side / 2) } }
@@ -103,11 +106,14 @@ internal fun Cues(cues: List<Cue>, fighters: List<Combat.Fighter>, view: Framing
                 D20(kept.face, (shown.value / TUMBLE_SHARE).coerceAtMost(1f), bodyOf(kept), Modifier.placedAt(at).size(Battle.cueDie))
             }
             Read(cue.roll.said)
+            cue.attack?.let { attack -> nameOf(cue.by)?.let { by -> Caption(listOfNotNull(by, ATTACKS, cue.at?.let(nameOf), WITH, attack.name).joinToString(" ")) } }
             if (landed) cue.roll.mark?.let { mark -> over(cue.at ?: cue.by)?.let { Slip(mark.word, it, Palette.parchment) } }
         }
         is Cue.Hurt -> {
             Read(cue.said)
             over(cue.fighter)?.let { Slip("−${cue.amount}", it, Battle.health, MaterialTheme.typography.titleLarge) }
+            // The dice the attack rolled for the blow, and what they came to, under the one it landed on.
+            cue.dice?.let { dice -> middleOf(cue.fighter)?.let { Slip("$dice = ${cue.amount}", it + Offset(0f, side * UNDER), Palette.parchment) } }
         }
         is Cue.Healed -> {
             Read(cue.said)
@@ -162,7 +168,11 @@ internal fun Cues(cues: List<Cue>, fighters: List<Combat.Fighter>, view: Framing
         }
         // The turn passing and a step are drawn by the tokens themselves, the turn's ring and the token's square.
         is Cue.Turned -> nameOf(cue.fighter)?.let { Read("$it$TURNS") }
-        is Cue.Moved -> nameOf(cue.fighter)?.let { Read("$it $MOVES") }
+        is Cue.Moved -> {
+            nameOf(cue.fighter)?.let { Read("$it $MOVES") }
+            // With less motion the walker stands on its last square at once, the way it walked drawn behind it.
+            if (still && cue.route.size > 1) Walked(cue.route, view)
+        }
     }
 }
 
@@ -183,6 +193,38 @@ private fun endedWords(outcome: Cue.Outcome): String = when (outcome) {
     Cue.Outcome.Victory -> VICTORY
     Cue.Outcome.Defeat -> DEFEAT
     Cue.Outcome.Over -> THE_FIGHT_IS_OVER
+}
+
+/** [words] across the top of the board on a dark slip, who does what while an attack plays. */
+@Composable
+private fun Caption(words: String) {
+    Box(Modifier.fillMaxSize().padding(Sizes.near), contentAlignment = Alignment.TopCenter) {
+        Text(
+            words,
+            Modifier.background(Palette.slip, CircleShape).padding(horizontal = Sizes.margin, vertical = Sizes.near / 2),
+            style = MaterialTheme.typography.titleSmall,
+            color = Palette.parchment,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/** The dashed way a token walked along [route], through the middle of each square as [view] places it. */
+@Composable
+private fun Walked(route: List<Combat.Square>, view: Framing.View) {
+    val colour = Palette.route
+    Canvas(Modifier.fillMaxSize()) {
+        val half = Offset(view.side / 2, view.side / 2)
+        val way = Path().apply {
+            route.forEachIndexed { index, square ->
+                val at = view.corner(square) + half
+                if (index == 0) moveTo(at.x, at.y) else lineTo(at.x, at.y)
+            }
+        }
+        val dash = Battle.dash.toPx()
+        drawPath(way, colour, style = Stroke(Battle.routeLine.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash))))
+    }
 }
 
 /** [said] read out by a screen reader as it changes, drawing nothing. */
@@ -257,10 +299,33 @@ private fun paceOf(cue: Cue): Int = when (cue) {
     is Cue.Began -> if (cue.surprised == null) BANNER_MILLIS else BANNER_MILLIS * 2
     is Cue.Ended -> ENDED_MILLIS
     is Cue.Lair -> BANNER_MILLIS
-    is Cue.Cast, is Cue.Moved -> STEP_MILLIS
+    is Cue.Cast -> STEP_MILLIS
+    // A walk takes a square at a time, up to its most; a step with no route plays as a spell's glow does.
+    is Cue.Moved -> if (cue.route.size > 1) minOf((cue.route.size - 1) * WALK_SQUARE_MILLIS, WALK_MILLIS) else STEP_MILLIS
     is Cue.Turned -> TURNED_MILLIS
     is Cue.Legendary, is Cue.LegendaryResistance -> LEGENDARY_MILLIS
 }
+
+/** How long [cue] plays where the system asks for less motion, where it is not the least of its own time and the most any shows. */
+private fun stillPaceOf(cue: Cue): Int? = (cue as? Cue.Moved)?.takeIf { it.route.size > 1 }?.let { WALK_STILL_MILLIS }
+
+/** How long a walk takes over each square of its route. */
+private const val WALK_SQUARE_MILLIS = 60
+
+/** The longest a walk takes, however far. */
+private const val WALK_MILLIS = 600
+
+/** How long a walk's way shows behind the walker where the system asks for less motion. */
+private const val WALK_STILL_MILLIS = 400
+
+/** How far under a token's middle the dice of a blow stand, as a share of a square. */
+private const val UNDER = 0.85f
+
+/** What the words over an attack say between the attacker and the one it attacks. */
+internal const val ATTACKS = "attacks"
+
+/** What the words over an attack say before what it is made with. */
+internal const val WITH = "with"
 
 /** How long a roll plays: the die tumbling down, then how it came out, within the mocks' 900ms for a die. */
 private const val ROLLED_MILLIS = 900
@@ -296,7 +361,7 @@ private const val STILL_MILLIS = 600
 private const val HEAD = 0.5f
 
 /** How much of a roll's time its die tumbles before it lands. */
-private const val TUMBLE_SHARE = 0.55f
+private const val TUMBLE_SHARE = LANDED_SHARE
 
 /** How much of a banner's time it takes to come in. */
 private const val BANNER_IN_SHARE = 0.25f

@@ -35,7 +35,8 @@ data class Combat private constructor(
      * the system's words for why ([whyNot], such as its being out of reach), none where it has none to say; while
      * the player picks targets, how many times it is [chosen] so far, 0 where it is not; how much of its hit points it
      * has left ([health], from 0 to 1, none where it has none to show), the [conditions] it is under, and the [kind] of
-     * creature it is as the party first sees it, none where it has no picture of its own.
+     * creature it is as the party first sees it, none where it has no picture of its own; and whether it is [dying], down
+     * with none of its hit points left and not yet dead or stable, as one making death saves.
      */
     @ConsistentCopyVisibility
     data class Fighter private constructor(
@@ -55,11 +56,13 @@ data class Combat private constructor(
         val conditions: List<Condition>,
         val kind: Kind?,
         val armour: String?,
+        val dying: Boolean,
     ) {
         init {
             require(reach == null || reach > 0) { "A reach is at least a square, not $reach" }
             require(chosen >= 0) { "A fighter is chosen no times or more, not $chosen" }
             require(health == null || health in 0f..1f) { "What is left of a fighter's hit points is a share from 0 to 1, not $health" }
+            require(!dying || health == null || health == 0f) { "A fighter dying has none of its hit points left, not $health" }
         }
 
         /** A kind of creature, such as a goblin chief, by its [name] and the [picture] the party first sees it in. */
@@ -83,7 +86,8 @@ data class Combat private constructor(
                 conditions: List<Condition> = emptyList(),
                 kind: Kind? = null,
                 armour: String? = null,
-            ): Fighter = Fighter(id, name, side, acting, details.toList(), square, picture, aimedAt.toList(), reach, cover, whyNot, chosen, health, conditions.toList(), kind, armour)
+                dying: Boolean = false,
+            ): Fighter = Fighter(id, name, side, acting, details.toList(), square, picture, aimedAt.toList(), reach, cover, whyNot, chosen, health, conditions.toList(), kind, armour, dying)
         }
     }
 

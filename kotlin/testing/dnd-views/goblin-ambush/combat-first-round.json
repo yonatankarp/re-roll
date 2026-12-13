@@ -228,6 +228,7 @@
         "conditions": [],
         "armour": null,
         "kind": null,
+        "dying": false,
         "cover": null
       },
       {
@@ -252,6 +253,7 @@
         "conditions": [],
         "armour": null,
         "kind": null,
+        "dying": false,
         "cover": {
           "mark": "+2",
           "said": "Half cover: +2 to AC and Dexterity saves"
@@ -282,6 +284,7 @@
         "conditions": [],
         "armour": null,
         "kind": null,
+        "dying": false,
         "cover": null
       },
       {
@@ -309,6 +312,7 @@
           "name": "Goblin Warrior",
           "picture": "plugins/adventures/goblin-ambush/assets/goblin-warrior.webp"
         },
+        "dying": false,
         "cover": null
       },
       {
@@ -342,6 +346,7 @@
           "name": "Goblin Chief",
           "picture": "plugins/adventures/goblin-ambush/assets/goblin-chief.webp"
         },
+        "dying": false,
         "cover": {
           "mark": "+2",
           "said": "Half cover: +2 to AC and Dexterity saves"
@@ -381,6 +386,7 @@
         "conditions": [],
         "armour": null,
         "kind": null,
+        "dying": false,
         "cover": null
       }
     ],
@@ -3658,12 +3664,17 @@
   "cues": [
     {
       "kind": "Cast",
+      "said": "Bram spends a level 1 spell slot.",
       "fighter": "companion-2"
     },
     {
       "kind": "Rolled",
       "by": "companion-2",
       "at": "rearguard:goblin-warrior-1",
+      "attack": {
+        "with": "Guiding Bolt",
+        "style": "Spell"
+      },
       "roll": {
         "actor": "Bram",
         "label": "Guiding Bolt → Goblin Warrior",
@@ -3682,6 +3693,7 @@
       "fighter": "rearguard:goblin-warrior-1",
       "amount": 13,
       "said": "Goblin Warrior takes 13 radiant damage.",
+      "dice": "4d6",
       "critical": false,
       "health": 0
     },
@@ -3697,6 +3709,28 @@
     {
       "kind": "Moved",
       "fighter": "companion-1",
+      "route": [
+        {
+          "x": 5,
+          "y": 5
+        },
+        {
+          "x": 6,
+          "y": 4
+        },
+        {
+          "x": 7,
+          "y": 4
+        },
+        {
+          "x": 8,
+          "y": 5
+        },
+        {
+          "x": 9,
+          "y": 6
+        }
+      ],
       "to": {
         "x": 9,
         "y": 6
@@ -3704,6 +3738,7 @@
     },
     {
       "kind": "Cast",
+      "said": "Tobin spends a level 1 spell slot.",
       "fighter": "companion-1"
     },
     {
@@ -3714,6 +3749,10 @@
       "kind": "Rolled",
       "by": "companion-3",
       "at": "rearguard:chief-1",
+      "attack": {
+        "with": "Heavy Crossbow",
+        "style": "Ranged"
+      },
       "roll": {
         "actor": "Oren",
         "label": "Heavy Crossbow → Goblin Chief",
@@ -3735,6 +3774,10 @@
       "kind": "Rolled",
       "by": "rearguard:chief-1",
       "at": "companion-1",
+      "attack": {
+        "with": "Scimitar",
+        "style": "Melee"
+      },
       "roll": {
         "actor": "Goblin Chief",
         "label": "Scimitar → Tobin",

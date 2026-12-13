@@ -61,6 +61,7 @@ import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.ui.look.Battle
 import com.yonatankarp.reroll.ui.look.Battle.slip
+import com.yonatankarp.reroll.ui.look.LocalStill
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.look.focusRing
@@ -109,6 +110,9 @@ fun FightBoard(
 ) {
     BoxWithConstraints(modifier.clipToBounds().background(Palette.pageDeep)) {
         val density = LocalDensity.current
+        val still = LocalStill.current
+        // How far the cues have played, which the tokens read to move as a cue moves them; a new answer's begin afresh.
+        val play = remember(cues) { CuesPlaying(cues, from) }
         val least = if (touched) with(density) { Battle.leastSquare.toPx() } else 0f
         val framing = Framing(Size(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat()), board.columns, board.rows, least)
         var view by remember(framing) { mutableStateOf(framing.opening(fighters.firstOrNull { it.acting }?.square)) }
@@ -282,9 +286,10 @@ fun FightBoard(
                 Token(
                     fighter, fighter.picture?.let(pictures::get), with(density) { side.toDp() },
                     Modifier.offset {
+                        val shift = play.shiftOf(fighter.id, square, fighters, view, still)
                         IntOffset(
-                            (view.offset.x + square.x * view.side + inset + moved.x).roundToInt(),
-                            (view.offset.y + square.y * view.side + inset + moved.y).roundToInt(),
+                            (view.offset.x + square.x * view.side + inset + moved.x + shift.x).roundToInt(),
+                            (view.offset.y + square.y * view.side + inset + moved.y + shift.y).roundToInt(),
                         )
                     }.then(looking).then(dragging),
                     shield = fighter.cover?.takeIf { showing && fighter.aimedAt.isNotEmpty() },
@@ -301,7 +306,7 @@ fun FightBoard(
             Cost(spot, view, below)
             slipAt(spot.square, view, size, below)
         }
-        Cues(cues, fighters, view, from, onPlaying, onCuesDone)
+        Cues(play, fighters, view, onPlaying, onCuesDone)
         val zooms: @Composable () -> Unit = {
             ZoomButton("+", ZOOM_IN, framing.zoomsIn(view)) { view = framing.zoomedIn(view) }
             ZoomButton("−", ZOOM_OUT, framing.zoomsOut(view)) { view = framing.zoomedOut(view) }
