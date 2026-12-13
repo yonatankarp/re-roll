@@ -65,8 +65,28 @@ data class PlayScreen(
             }
         }
 
-    /** The choices the number keys pick, in the order drawn: those aimed at the fighter picked, else every one the page numbers. */
-    val numbered: List<ChoiceGroup.Choice> get() = aimed?.flatMap { it.choices } ?: page?.numbered.orEmpty()
+    /** The choice that ends the player's turn, as the fight on the page marks it, pinned at the foot of the actions apart from the rest. */
+    val endTurn: ChoiceGroup.Choice? get() = page?.let { shown -> shown.combat?.endTurn?.let(shown::choiceOf) }
+
+    /** The choices listed: those aimed at the fighter picked, else every one of the page, but for the turn's end pinned apart; groups left with none left out. */
+    val listed: List<ChoiceGroup>
+        get() = (aimed ?: page?.choices.orEmpty()).mapNotNull { group ->
+            group.choices.filter { it != endTurn }.takeIf { it.isNotEmpty() }?.let { ChoiceGroup(group.title, it) }
+        }
+
+    /**
+     * The choices the number keys pick, in the order drawn: those aimed at the fighter picked, else every one the page
+     * numbers; the turn's end, pinned at the foot, numbered last among them.
+     */
+    val numbered: List<ChoiceGroup.Choice>
+        get() {
+            val drawn = aimed?.flatMap { it.choices } ?: page?.numbered.orEmpty()
+            val pinned = listOfNotNull(endTurn?.takeIf { it in drawn })
+            return drawn - pinned.toSet() + pinned
+        }
+
+    /** The number key that picks the turn's end, where it is among the choices numbered. */
+    val endTurnKey: Int? get() = endTurn?.let { numbered.indexOf(it) + 1 }?.takeIf { it > 0 }
 
     /** The page shown, once the run is under way or has ended. */
     val page: Page?

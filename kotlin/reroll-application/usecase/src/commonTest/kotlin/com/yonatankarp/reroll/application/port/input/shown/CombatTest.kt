@@ -305,4 +305,43 @@ class CombatTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a turn cannot have more movement left than all of it`() {
+        // Given
+        val expected = "The movement left is a share from 0 to 1, not 1.5"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { Combat.Turn.Movement(1.5f, "45 of 30 ft left") }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a turn cannot have less than none of its movement left`() {
+        // Given
+        val expected = "The movement left is a share from 0 to 1, not -0.5"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { Combat.Turn.Movement(-0.5f, "-15 of 30 ft left") }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a turn keeps its marks as they were whatever becomes of the list given`() {
+        // Given
+        val marks = mutableListOf(Combat.Turn.Mark("Action", spent = false))
+        val turn = Combat.Turn(marks, null)
+        val expected = listOf(Combat.Turn.Mark("Action", spent = false))
+
+        // When
+        marks += Combat.Turn.Mark("Reaction", spent = true)
+        val actual = turn.marks
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

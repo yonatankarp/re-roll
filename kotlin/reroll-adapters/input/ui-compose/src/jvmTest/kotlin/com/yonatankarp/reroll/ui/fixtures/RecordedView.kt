@@ -43,11 +43,12 @@ class RecordedView private constructor(private val json: JsonObject) {
 
     val party: List<Sheet> get() = json.list("party", ::sheet)
 
-    /** The fight: its turn order, the board it is fought on, and the targets being picked or the area aimed. */
+    /** The fight: its turn order, the board it is fought on, the targets being picked or the area aimed, and the player's turn. */
     val combat: Combat get() = json.getValue("combat").jsonObject.let { fight ->
         Combat(
             fight.string("title"), fight.list("fighters", ::fighter), fight.objectOrNull("board")?.let(::board),
             fight.objectOrNull("picking")?.let { Combat.Picking(it.string("said"), it.optionOrNull("cast"), it.option("back")) },
+            fight.objectOrNull("turn")?.let(::turn), fight.optionOrNull("endTurn"),
         )
     }
 
@@ -134,6 +135,12 @@ private fun fighter(json: JsonObject) = Combat.Fighter(
     json.field("health").takeUnless { it is JsonNull }?.jsonPrimitive?.float,
     json.list("conditions") { Combat.Condition(it.string("mark"), it.string("said")) },
     json.objectOrNull("kind")?.let { Combat.Fighter.Kind(it.string("name"), PicturePath.of(it.string("picture"))) },
+    json.text("armour"),
+)
+
+private fun turn(json: JsonObject) = Combat.Turn(
+    json.list("marks") { Combat.Turn.Mark(it.string("said"), it.flag("spent")) },
+    json.objectOrNull("movement")?.let { Combat.Turn.Movement(it.field("share").jsonPrimitive.float, it.string("said")) },
 )
 
 private fun cue(json: JsonObject): Cue = when (val kind = json.string("kind")) {

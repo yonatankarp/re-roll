@@ -172,6 +172,15 @@ object Battle {
     /** How high a word or a number rises over a token as it plays, as a share of a square. */
     const val CUE_RISE = 0.5f
 
+    /** The dot of each thing the player's turn may be spent on, filled while it is not. */
+    val turnMark = 10.dp
+
+    /** How thick the bar of the movement a turn has left is drawn. */
+    val movementBar = 6.dp
+
+    /** The track the movement a turn has left runs along. */
+    val Scheme.movementTrack: Color get() = ink.copy(alpha = 0.15f)
+
     /** How large the picture of a foe first seen is drawn on its plate. */
     val sightPicture = 200.dp
 

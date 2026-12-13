@@ -191,6 +191,7 @@ fun Play(
         if (fight != null) {
             Battlefield(
                 width, screen.picked, tapped, walk,
+                endTurn = screen.endTurn?.let { end -> { Choice(screen.endTurnKey, end, end.option in page.endsEarly) { pick(end) } } },
                 board = { modifier ->
                     Box(modifier) {
                         // The fight's cues play once the player's own dice are put away.
@@ -383,10 +384,11 @@ private fun ColumnScope.Leaf(
                                     shop != null -> Unit
                                     levelUp != null -> LevelUp(levelUp, width, screen.open.details, chosen, intents::showDetails)
                                     else -> {
+                                        page.combat?.let { fight -> fight.fighters.firstOrNull { it.acting }?.let { TurnHead(it, fight.turn) } }
                                         page.combat?.picking?.let { PickBar(it, page.choiceOf(it.back), it.cast?.let(page::choiceOf), onChoose) }
                                         when (val fighter = screen.pickedFighter) {
-                                            null -> ChoiceList(page.choices, page.endsEarly, onChoose)
-                                            else -> AimedAt(fighter, screen.aimed.orEmpty(), page.endsEarly, onChoose, onBack = { intents.pickFighter(null) })
+                                            null -> ChoiceList(screen.listed, page.endsEarly, onChoose)
+                                            else -> AimedAt(fighter, screen.listed, page.endsEarly, onChoose, onBack = { intents.pickFighter(null) })
                                         }
                                     }
                                 }
