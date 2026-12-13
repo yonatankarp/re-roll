@@ -58,6 +58,7 @@ classDiagram
         +close() Unit
         +endHere() Unit
         +giveAnswer(answer: Sheet.Answer) Unit
+        +hear(cue: Cue) Unit
         +leave() Unit
         +lookAt(making: Making) Unit
         +name(text: String, then: Option.Id?) Unit
@@ -103,6 +104,7 @@ classDiagram
         +choose(choice: ChoiceGroup.Choice)* Unit
         +endHere()* Unit
         +giveAnswer(answer: Sheet.Answer)* Unit
+        +hear(cue: Cue)* Unit
         +pickFighter(fighter: ActorId?)* Unit
         +playAgain()* Unit
         +putAwayTheCues()* Unit
@@ -124,6 +126,7 @@ classDiagram
         +cues: List#lt;Cue#gt;
         +endTurn: ChoiceGroup.Choice?
         +endTurnKey: Int?
+        +held: Combat?
         +isNew(clue: Lead.Clue) Boolean
         +kept: Boolean
         +leadsSeen: Int

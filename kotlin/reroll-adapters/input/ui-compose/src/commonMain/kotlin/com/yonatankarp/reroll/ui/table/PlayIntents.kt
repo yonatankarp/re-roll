@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.ui.table
 
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Combat
+import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.ui.creation.CreationIntents
@@ -27,6 +28,9 @@ interface PlayIntents : CreationIntents, BarIntents {
 
     /** Puts away the cues of the last answer, as they finish playing or are skipped. */
     fun putAwayTheCues()
+
+    /** The board plays [cue] now, so it is heard as it is seen. */
+    fun hear(cue: Cue)
 
     /** Puts away the plate of the foes first seen. */
     fun putAwayTheSight()

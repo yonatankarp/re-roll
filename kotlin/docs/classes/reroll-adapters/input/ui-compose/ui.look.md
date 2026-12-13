@@ -11,6 +11,7 @@ classDiagram
         +BADGE_LETTER_SHARE: Float
         +CUE_RISE: Float
         +DOWN_ALPHA: Float
+        +GLOW_SHARE: Float
         +INITIAL_SHARE: Float
         +MOST_ZOOM: Float
         +SHEET_LOWERED: Float
@@ -24,6 +25,7 @@ classDiagram
         +areaEdge: Color
         +badge: Dp
         +badgeFill: Color
+        +castGlow: Color
         +chosen: Color
         +chosenRing: Dp
         +cover: Color
@@ -36,10 +38,13 @@ classDiagram
         +gridLine: Dp
         +handle: DpSize
         +hatch: Dp
+        +healed: Color
         +health: Color
         +healthRing: Dp
         +healthTrack: Color
+        +lairShadow: Color
         +leastSquare: Dp
+        +legendaryGlow: Color
         +lit: Color
         +markLine: Dp
         +movementBar: Dp

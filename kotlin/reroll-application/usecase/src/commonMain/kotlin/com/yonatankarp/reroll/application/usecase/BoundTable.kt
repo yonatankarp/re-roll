@@ -149,16 +149,13 @@ class BoundTable<
     }
 
     /**
-     * What the system said of its own in [tellings] that the board plays out, a cue each in its view's words; scenes,
-     * clues and shared events play nothing.
+     * What the system said in [tellings], of its own or shared, that the board plays out, a cue each in its view's words;
+     * scenes and clues play nothing.
      */
     internal fun cues(tellings: List<Telling<S, V>>): List<Cue> = tellings.mapNotNull { telling ->
         when (telling) {
             is Telling.Scene, is Telling.Clue -> null
-            is Telling.Said -> when (val occurrence = telling.occurrence) {
-                is Occurrence.Told -> null
-                is Occurrence.Own -> view.cue(occurrence.event, telling.before)
-            }
+            is Telling.Said -> view.cue(telling.occurrence, telling.before)
         }
     }
 }

@@ -87,7 +87,8 @@ import kotlin.math.roundToInt
  * showing what pointing there would and saying what is there, the board moving to keep it in view, and Enter or Space
  * takes the square or picks the fighter on it, each press the next of those sharing it. Tab goes on through the tokens, each picked by Enter or Space as by a tap.
  *
- * Over it all the [cues] of the last answer play out one after another, until they are put away ([onCuesDone]).
+ * Over it all the [cues] of the last answer play out one after another, each told to [onPlaying] by its place as it
+ * begins, until they are put away ([onCuesDone]).
  */
 @Composable
 fun FightBoard(
@@ -102,6 +103,7 @@ fun FightBoard(
     onPreview: (Combat.Board.Spot?) -> Unit,
     modifier: Modifier = Modifier,
     cues: List<Cue> = emptyList(),
+    onPlaying: (Int) -> Unit = {},
     onCuesDone: () -> Unit = {},
 ) {
     BoxWithConstraints(modifier.clipToBounds().background(Palette.pageDeep)) {
@@ -298,7 +300,7 @@ fun FightBoard(
             Cost(spot, view, below)
             slipAt(spot.square, view, size, below)
         }
-        Cues(cues, fighters, view, onCuesDone)
+        Cues(cues, fighters, view, onPlaying, onCuesDone)
         val zooms: @Composable () -> Unit = {
             ZoomButton("+", ZOOM_IN, framing.zoomsIn(view)) { view = framing.zoomedIn(view) }
             ZoomButton("−", ZOOM_OUT, framing.zoomsOut(view)) { view = framing.zoomedOut(view) }

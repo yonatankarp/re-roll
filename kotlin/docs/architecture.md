@@ -1572,7 +1572,8 @@ story.scene -> kernel.check, kernel.content, kernel.dice, kernel.encounter, kern
 story.state -> kernel.check, kernel.encounter, kernel.event, story.scene
 ui -> application.port.input.content, application.port.input.play, application.port.input.save, ui.audio, ui.frame,
       ui.look, ui.preferences, ui.saves, ui.shelf, ui.table, ui.update
-ui.audio -> application.port.input.play, application.port.input.sound, story.state, ui.dice, ui.look
+ui.audio -> application.port.input.play, application.port.input.shown, application.port.input.sound, story.state,
+            ui.dice, ui.look
 ui.board -> application.port.input.picture, application.port.input.shown, kernel.actor, ui.dice, ui.look
 ui.creation -> application.port.input.shown, kernel.decision, ui.frame, ui.look
 ui.dice -> application.port.input.play, application.port.input.shown, ui.look
@@ -2914,7 +2915,7 @@ classDiagram
         +clue(text: String) String?
         +combat(state: S) Combat?
         +creation(pending: Pending#lt;F, R#gt;, state: S) Creation?
-        +cue(event: V, before: S) Cue?
+        +cue(occurrence: Occurrence#lt;V#gt;, before: S) Cue?
         +icon(occurrence: Occurrence#lt;V#gt;, before: S) Icon?
         +line(occurrence: Occurrence#lt;V#gt;, before: S)* String?
         +party(state: S)* List#lt;Sheet#gt;

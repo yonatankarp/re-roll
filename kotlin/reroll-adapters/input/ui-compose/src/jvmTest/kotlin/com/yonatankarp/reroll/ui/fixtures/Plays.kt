@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.DpRect
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Combat
+import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -79,6 +80,7 @@ fun aPlay(
     onPutAwayTheDice: () -> Unit = {},
     onPutAwayTheCues: () -> Unit = {},
     onPutAwayTheSight: () -> Unit = {},
+    onHear: (Cue) -> Unit = {},
     still: Boolean = false,
 ) = BookTheme(still = still) {
     val intents = SentUp(
@@ -87,6 +89,7 @@ fun aPlay(
         onSheet = onSheet, onAnswer = onAnswer, onPick = onPick, onCamp = onCamp, onRest = onRest, onMenu = onToggleMenu,
         onMore = onMore, onUndo = onUndo, onWalk = onWalk, onPickFighter = onPickFighter,
         onPutAwayTheDice = onPutAwayTheDice, onPutAwayTheCues = onPutAwayTheCues, onPutAwayTheSight = onPutAwayTheSight,
+        onHear = onHear,
     )
     val bar = screen.bar(intents, onLeave = onLeave)
     Bars(Modifier.paper(), width, bar, menuOpen = false, onMenu = {}, keys = { false }, menu = { MenuItems(bar, TextSize.Regular, {}, SoundSettings(), {}) }) {

@@ -169,6 +169,21 @@ object Battle {
     /** The die another fighter throws, landing between it and the one it is thrown at. */
     val cueDie = 40.dp
 
+    /** A heal's points rising over its token, green on the dark slip. */
+    val healed: Color = Color(0xFF7FD08A)
+
+    /** The glow round a fighter casting a spell. */
+    val castGlow: Color = Color(0xFFB38CFF)
+
+    /** The glow round a legendary creature taking a legendary action, and the words over it. */
+    val legendaryGlow: Color = Color(0xFFFFD36B)
+
+    /** The lair's red shadow closing in round the board. */
+    val lairShadow: Color = Color(0xFF962814).copy(alpha = 0.7f)
+
+    /** How wide a glow round a token is, as a share of a square. */
+    const val GLOW_SHARE = 1.6f
+
     /** How high a word or a number rises over a token as it plays, as a share of a square. */
     const val CUE_RISE = 0.5f
 

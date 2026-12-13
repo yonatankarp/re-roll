@@ -274,23 +274,92 @@ classDiagram
     class `Cue` {
         <<sealed interface>>
     }
+    class `Cue.Began` {
+        <<data>>
+        +surprised: Cue.Surprised?
+    }
+    class `Cue.Cast` {
+        <<data>>
+        +fighter: ActorId
+    }
+    class `Cue.Down` {
+        <<data>>
+        +fighter: ActorId
+        +said: String
+    }
+    class `Cue.Ended` {
+        <<data>>
+        +outcome: Cue.Outcome
+    }
     class `Cue.Gained` {
         <<data>>
         +condition: String
         +fighter: ActorId
         +said: String
     }
-    class `Cue.Hurt` {
+    class `Cue.Healed` {
         <<data>>
         +amount: Int
         +fighter: ActorId
+        +health: Float?
         +said: String
+    }
+    class `Cue.Hurt` {
+        <<data>>
+        +amount: Int
+        +critical: Boolean
+        +fighter: ActorId
+        +health: Float?
+        +said: String
+    }
+    class `Cue.Lair` {
+        <<data>>
+        +action: String
+        +said: String
+    }
+    class `Cue.Legendary` {
+        <<data>>
+        +action: String
+        +fighter: ActorId
+        +said: String
+    }
+    class `Cue.LegendaryResistance` {
+        <<data>>
+        +fighter: ActorId
+        +left: Int
+        +said: String
+    }
+    class `Cue.Moved` {
+        <<data>>
+        +fighter: ActorId
+        +to: Combat.Square
+    }
+    class `Cue.Outcome` {
+        <<enum>>
+        Victory
+        Defeat
+        Over
+    }
+    class `Cue.Resisted` {
+        <<data>>
+        +fighter: ActorId
+        +said: String
+        +what: String
     }
     class `Cue.Rolled` {
         <<data>>
         +at: ActorId?
         +by: ActorId
         +roll: Roll
+    }
+    class `Cue.Surprised` {
+        <<enum>>
+        Party
+        Foes
+    }
+    class `Cue.Turned` {
+        <<data>>
+        +fighter: ActorId
     }
     class `Icon` {
         <<enum>>
@@ -420,9 +489,20 @@ classDiagram
         +price: String
         +summary: String
     }
+    `Cue` <|.. `Cue.Began`
+    `Cue` <|.. `Cue.Cast`
+    `Cue` <|.. `Cue.Down`
+    `Cue` <|.. `Cue.Ended`
     `Cue` <|.. `Cue.Gained`
+    `Cue` <|.. `Cue.Healed`
     `Cue` <|.. `Cue.Hurt`
+    `Cue` <|.. `Cue.Lair`
+    `Cue` <|.. `Cue.LegendaryResistance`
+    `Cue` <|.. `Cue.Legendary`
+    `Cue` <|.. `Cue.Moved`
+    `Cue` <|.. `Cue.Resisted`
     `Cue` <|.. `Cue.Rolled`
+    `Cue` <|.. `Cue.Turned`
     `Card` *-- `Card.Icon` : icon
     `ChoiceGroup` *-- `ChoiceGroup.Choice` : choices
     `Combat.Board.BattleMap` *-- `Combat.Board.BattleMap.Crop` : crop
@@ -463,6 +543,9 @@ classDiagram
     `Creation` *-- `Creation.Step` : steps
     `Creation` *-- `Creation.Steppers` : steppers
     `Creation` --> `Sheet.Row` : summary
+    `Cue.Began` --> `Cue.Surprised` : surprised
+    `Cue.Ended` --> `Cue.Outcome` : outcome
+    `Cue.Moved` --> `Combat.Square` : to
     `Cue.Rolled` --> `Roll` : roll
     `Lead` *-- `Lead.Clue` : clues
     `Line` *-- `Line.Kind` : kind
