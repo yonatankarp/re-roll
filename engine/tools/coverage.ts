@@ -5,7 +5,7 @@ import { parse } from "yaml";
 import { z } from "zod";
 import { type Issue, zodIssues } from "../kernel/issues.ts";
 import type { Storage } from "../kernel/storage.ts";
-import type { GameSystem } from "../kernel/system.ts";
+import { ContentIdSchema, type GameSystem } from "../kernel/system.ts";
 import { WORLD_KINDS } from "../kernel/world.ts";
 import type { Catalog } from "../run/loader.ts";
 
@@ -558,9 +558,13 @@ export async function checkCoverage(
       });
     const reprint =
       entity.reprint === undefined ? undefined : index.byId.get(entity.reprint);
+    // Another kind only by its whole id: a 2014 fighting style reprinted as a 2024 feat, Divine Smite as a spell.
+    const kindFits =
+      reprint?.kind === entity.kind ||
+      ContentIdSchema.safeParse(entity.reprint).success;
     if (
       entity.reprint !== undefined &&
-      (reprint?.kind !== entity.kind || reprint.edition === entity.edition)
+      (reprint === undefined || !kindFits || reprint.edition === entity.edition)
     )
       issues.push({
         plugin: entity.plugin,
