@@ -145,4 +145,8 @@ private val SOUND_CREDITS = listOf(
         "https://creativecommons.org/publicdomain/zero/1.0/).",
     "Sounds from https://kenney.nl/assets/casino-audio by Kenney (kenney.nl), under CC0 1.0 (public domain, " +
         "https://creativecommons.org/publicdomain/zero/1.0/).",
+    "Sounds from https://kenney.nl/assets/impact-sounds by Kenney (kenney.nl), under CC0 1.0 (public domain, " +
+        "https://creativecommons.org/publicdomain/zero/1.0/).",
+    "Sounds from https://kenney.nl/assets/interface-sounds by Kenney (kenney.nl), under CC0 1.0 (public domain, " +
+        "https://creativecommons.org/publicdomain/zero/1.0/).",
 )

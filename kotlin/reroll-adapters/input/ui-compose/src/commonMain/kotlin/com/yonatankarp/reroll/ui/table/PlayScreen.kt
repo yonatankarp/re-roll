@@ -30,7 +30,8 @@ import com.yonatankarp.reroll.ui.moment.ShopTab
  * by their paths, and the fighter tapped on its board is [picked], the choices then narrowed to those aimed at it, until
  * it is tapped again, the board elsewhere, Esc pressed or the next page shown. The dice [thrown] for the player's own
  * rolls by the last answer roll on the table until they are put away, none for a run begun, taken up or taken back;
- * after them the [cues] of the last answer play over the board until they are put away, and the [sighted], the kinds of
+ * after them the [cues] of the last answer play over the board until they are put away, the fight drawn as it was
+ * [held] before the answer, even one the answer ended, each token changing as its cue plays; and the [sighted], the kinds of
  * foe the answer brought the party its first sight of in the run, stand on a plate over the page until it is put away.
  */
 data class PlayScreen(
@@ -52,6 +53,7 @@ data class PlayScreen(
     val picked: ActorId? = null,
     val thrown: List<Roll> = emptyList(),
     val cues: List<Cue> = emptyList(),
+    val held: Combat? = null,
     val sighted: List<Combat.Fighter.Kind> = emptyList(),
 ) {
     /** The fighter picked on the board, while the fight on the page has it. */
