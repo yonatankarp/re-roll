@@ -15,6 +15,7 @@ import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Line
+import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.Issue
@@ -22,6 +23,7 @@ import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.audio.Accompanist
 import com.yonatankarp.reroll.ui.creation.Making
 import com.yonatankarp.reroll.ui.creation.answers
+import com.yonatankarp.reroll.ui.dice.thrownBetween
 import com.yonatankarp.reroll.ui.frame.CANT_LOAD
 import com.yonatankarp.reroll.ui.frame.CANT_OPEN
 import com.yonatankarp.reroll.ui.frame.Notice
@@ -126,6 +128,11 @@ class PlayHolder(
         val found = shown.value.page?.combat?.fighters?.firstOrNull { it.id == fighter }
         val picks = found != null && (found.aimedAt.isNotEmpty() || found.whyNot != null)
         shown.update { it.copy(picked = fighter.takeIf { picks }) }
+    }
+
+    // Only the screen's dice: nothing is answered, so they are put away whatever the game is working on.
+    override fun putAwayTheDice() {
+        shown.update { it.copy(thrown = emptyList()) }
     }
 
     override fun endHere() {
@@ -369,7 +376,7 @@ class PlayHolder(
     }
 
     private suspend fun show(answered: Answered.Next, trades: Boolean) = show(
-        answered.session, kept = answered.autosaved == Saved.Kept,
+        answered.session, kept = answered.autosaved == Saved.Kept, thrown = thrownBetween(session, answered.session),
         note = answered.autosaved?.why?.let(PlayScreen.Note::AutosaveFailed)
             ?: answered.session.lines.filter { trades && it.kind == Line.Kind.Event }.takeIf { it.isNotEmpty() }
                 ?.let { told -> PlayScreen.Note.Traded(told.joinToString(" ") { it.text }) },
@@ -378,7 +385,7 @@ class PlayHolder(
     // The page is read on the worker too: the choices that end early are found by trying each. A new painting is read
     // before the page is shown, so a scene's words and its painting arrive together. The leads of a run just begun, or
     // taken up again, are no news.
-    private suspend fun show(next: Session, kept: Boolean, note: PlayScreen.Note? = null, begun: Boolean = false) {
+    private suspend fun show(next: Session, kept: Boolean, note: PlayScreen.Note? = null, begun: Boolean = false, thrown: List<Roll> = emptyList()) {
         val page = withContext(worker) { Page.of(next) }
         val path = next.picture ?: adventure.cover
         // While the path stays, so does the picture: never faded in again, nor a missing one asked for again.
@@ -395,7 +402,7 @@ class PlayHolder(
         // keeps its tab while it stays open, Buy again once it is left.
         shown.update { screen ->
             screen.copy(
-                run = PlayScreen.Run.Playing(page), picture = picture, refusal = null, kept = kept, note = note, pieces = pieces, picked = null,
+                run = PlayScreen.Run.Playing(page), picture = picture, refusal = null, kept = kept, note = note, pieces = pieces, picked = null, thrown = thrown,
                 open = screen.open.takeUnless { it is PlayScreen.Open.EndingEarly || it is PlayScreen.Open.Details },
                 making = Making.AllWaysIn,
                 typed = null,

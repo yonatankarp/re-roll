@@ -114,8 +114,9 @@ data class Walk(
     // It has no rule system, so no tactics to suggest.
     override fun suggested(dice: Dice): Option.Id? = null
 
-    /** This walk gone on to [stop], what it told so far its past and one more way taken. */
-    fun walkedTo(stop: String): Walk = copy(at = stop, past = story, taken = taken + 1, before = this)
+    /** This walk gone on to [stop], what it told so far its past, one more way taken, and the rolls the way there made. */
+    fun walkedTo(stop: String): Walk =
+        copy(at = stop, past = story, taken = taken + 1, before = this, rolls = rolls + listOf(stops.getValue(stop).rolled))
 
     override fun replayed(): Replayed = error("A walk is never played again")
 

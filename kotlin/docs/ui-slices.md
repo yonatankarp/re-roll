@@ -2784,7 +2784,7 @@ either.
     `Combat`. It also draws what the old board showed while the player picks a target: the player's reach and a
     foe's cover against them (the shield). The board's keys are decided, below.
   - **U9c. The die.** Our own Compose d20 (decision 9), drawn in 3D on a canvas in shared code, rolled for the
-    player's rolls and still where the system asks for less motion.
+    player's rolls and still where the system asks for less motion. Built ("U9c in detail").
   - **U9d. Cues and first sight.** `Session.cues` and `SystemView.cue`: a walk, a roll, a hit, played in order and
     skippable. Also the foe's first sight and the fog over what the party has not seen. And the rest of what the old
     board showed of how the fight stands, which U9a left out: health rings, the condition badges, the legend, lasting
@@ -3205,6 +3205,72 @@ and on a shared square, and the touch zoom row clear of tokens. The rest is U9b-
     the frame's top; `zoomRowAt` keeps clear only the square above it;
   - a narrowed action's area or target shown on the board while its row is pointed at or focused (the old menu showed
     an emanation around the player while its row was hovered).
+
+### U9c in detail
+
+Built on `claude/kotlin-board-die`: our own Compose d20 (decision 9), thrown on the table for the player's own rolls.
+
+- **The seam** (`application.port.input.shown.Roll`), two optional fields, defaulted so every view compiles unchanged:
+  - **`mine`**: whether the player's own hero rolled it. `foe` alone cannot tell the player from a companion, and the
+    die is thrown for the player's rolls only; everyone else's d20 is U9d's cue.
+  - **`setAside`**: the die rolled beside the one that counted and set aside, as with Advantage or Disadvantage, a
+    `Kept`. It lies only beside a die that counted, of the same sides (`RollTest`).
+- **Which rolls are thrown** (`ui.dice.thrownBetween`): the player's own rolls (`mine`) whose die that counted is a
+  d20, made by the inputs an answer added, in the order made. The holder sets `PlayScreen.thrown` from them only when
+  an answer is shown, so a run begun, taken up from a save or taken back throws none, though its last input's rolls are
+  still in `Session.rolls` (`DiceHolderTest`). `PlayIntents.putAwayTheDice` clears them. Nothing of it reaches the
+  session or a save: the dice are the screen's alone.
+- **The die** (`ui.dice`): `D20Shape`, an icosahedron from the golden rectangles' corners, its faces numbered so that
+  opposite faces add up to 21; at rest it turns the face rolled to the eye, tipped back a little so its sides show
+  (`D20ShapeTest`: each of the twenty faces shown at rest). `D20` draws it on a canvas with no library: the faces
+  turned to the eye, back to front, each lit by how squarely it meets the light, the numbers written upright, the face
+  shown's large and its neighbours' small and faint. Red wax, gilt on its highest face, dark leather on its lowest
+  (`look.Dice`).
+- **The throw** (`ui.dice.ThrownDice`): each roll's die tumbles in for 800ms, spinning about a slant of its own and
+  slowing, and falls from a little larger to its size; once at rest its note shows under it, on a slip of leather: the
+  roll's label, its arithmetic and the outcome's mark, in the journal's words. A die set aside is drawn smaller and
+  faint beside the one kept. The dice lie at rest 1.4s and are put away. In a fight they are thrown in the middle of the
+  board's panel, the turn order with the map, so a little above the map's own middle, desktop and phone alike; out of
+  one (a check), in the middle of the page.
+- **Never in the way** (`ui.dice.skipsTheDice`, on the game screen): the dice take no press. Any press or key while
+  they roll puts them away and still does what it does, a choice pressed or picked by its number key taken as ever,
+  and a press on the dice or their note reaching what lies beneath: the note is drawn, not a `Surface`, which would take
+  the press (`ThrownDiceTest`, the validator's find).
+- **Less motion** (`LocalStill`): the dice are at rest from their first frame and put away after 600ms.
+- **Read out**: the dice are a polite live region, read as the journal reads each roll ("Corin Vale · Throw Dagger →
+  Goblin Chief · 13 + 6 = 19 vs AC 17, hit").
+- **Heard**: `Sting.Dice`, Kenney's CC0 "dice-throw-1" from Casino Audio, already Ogg Opus in the old game, plays as the
+  player's dice are thrown, after the ending's and the defeat's sounds and before the page's; credited in About and
+  `credits.json`.
+- **Differences from the old game, on purpose**:
+  - **No throw by hand.** The old player's die waited, beckoning, for a click or Enter before it rolled. The mocks'
+    motion table (`ui-mocks/ART-DIRECTION.md`, 7) has the die tumble and settle in 900ms or less, skippable on any
+    input, so it rolls at once and never holds the game up.
+  - **800ms, not 1100ms**, for the same reason, and 1.4s at rest, about as long as the old attack held its die after it
+    landed; 600ms under less motion, as the old game capped every wait.
+  - **Two dice for Advantage or Disadvantage.** The old game showed only the die that counted; its event kept no other.
+    The Kotlin die shows the one set aside beside it where the view gives it (`setAside`).
+  - **In the middle of the board**, not between the attacker and its target: `Roll` names no fighter. Where on the
+    board a roll lands is U9d's, with the cues.
+  - **Only the player's rolls.** The old board threw a smaller die for every fighter's attack and save; those are U9d's
+    cues.
+  - **One clatter, not one of three**: a `Sting` is one sound.
+  - **No dice skins.** The old game's six skins, chosen in a dice panel (`14-dice-panel`), are left out; the die wears
+    the book's wax and gilt.
+- **Typed findings: what `DndView` needs for the die.** Held for the D&D track (the other Mac); no D&D code was
+  changed.
+  - **`Roll.mine`**: true for a roll the player's own hero made (a `RollReported` or `DeathSaveRolled` whose actor is
+    the player). Until it is given, the live game throws no die.
+  - **`Roll.setAside`**: the d20 rolled and set aside with Advantage or Disadvantage. D&D's `RollReported` keeps only
+    the natural roll that counted, so the event would need the other die as an outcome (a new optional field).
+- **Recordings**: none new. The old game's `rollReported` holds neither field, so the pictures' rolls are named
+  fixtures (`Throws.kt`); the plain throw is the wizard's dagger at the chief as `rolls.json` recorded it (13 + 6 = 19
+  vs AC 17, a hit).
+- **Pictures** (`DicePicturesTest`, desktop and phone over the recorded fight on the road): `dice-thrown`, the dagger
+  at rest on 13; `dice-highest`, on 20, gilt; `dice-lowest`, on 1, dark; `dice-advantage`, 17 kept and 5 set aside;
+  `dice-still`, at rest from the first frames with less motion. `drawer-desktop`, the Menu's About, changes with the new credit.
+- **Left for later**: damage dice (the old handful thrown where a blow lands), the dice of others and a die landing by
+  the fighters, both with U9d's cues; the in-game motion setting (owed since U5).
 
 ### U10. D&D in the window
 

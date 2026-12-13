@@ -22,6 +22,9 @@ interface PlayIntents : CreationIntents, BarIntents {
      */
     fun pickFighter(fighter: ActorId?)
 
+    /** Puts away the dice thrown for the last answer, as they come to rest or are skipped. */
+    fun putAwayTheDice()
+
     /** Takes the choice asked about, ending the adventure there. */
     fun endHere()
 

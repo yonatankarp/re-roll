@@ -290,8 +290,10 @@ classDiagram
         +kept: Roll.Kept?
         +label: String
         +math: String
+        +mine: Boolean
         +outcome: Roll.Outcome
         +round: Int?
+        +setAside: Roll.Kept?
     }
     class `Roll.Kept` {
         <<data>>
@@ -404,7 +406,7 @@ classDiagram
     `Line` *-- `Line.Kind` : kind
     `Line` --> `Icon` : icon
     `Rest` --> `Icon` : icon
-    `Roll` *-- `Roll.Kept` : kept
+    `Roll` *-- `Roll.Kept` : kept, setAside
     `Roll` *-- `Roll.Outcome` : outcome
     `Sheet.Row` --> `Icon` : icon
     `Sheet.Row` --> `Sheet.Answer` : answer

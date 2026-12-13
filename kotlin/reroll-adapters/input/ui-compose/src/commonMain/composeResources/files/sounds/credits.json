@@ -38,5 +38,13 @@
     "source": "https://kenney.nl/assets/rpg-audio",
     "licence": "CC0-1.0",
     "changes": "peak-normalised, re-encoded to mono Opus"
+  },
+  {
+    "file": "dice.ogg",
+    "title": "dice-throw-1 from Casino Audio",
+    "author": "Kenney (kenney.nl)",
+    "source": "https://kenney.nl/assets/casino-audio",
+    "licence": "CC0-1.0",
+    "changes": "peak-normalised, re-encoded to mono Opus"
   }
 ]
