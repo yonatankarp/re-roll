@@ -12,6 +12,7 @@ classDiagram
         +name(text: String, then: Option.Id?)* Unit
         +pick(option: Option.Id)* Unit
         +showDetails(choice: Creation.Choice)* Unit
+        +type(text: String)* Unit
     }
     class `Keyed` {
         <<sealed interface>>

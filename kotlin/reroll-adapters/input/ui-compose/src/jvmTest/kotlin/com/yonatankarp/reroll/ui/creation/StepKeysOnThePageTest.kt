@@ -1,5 +1,8 @@
 package com.yonatankarp.reroll.ui.creation
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasSetTextAction
@@ -73,7 +76,9 @@ class StepKeysOnThePageTest {
         // Given
         val given = mutableListOf<Option.Id>()
         val named = mutableListOf<String>()
-        setContent { BookTheme { Play(theNameStep, WidthClass.Desktop, sentUp(onPick = { given += it }, onName = { text, _ -> named += text }), {}) } }
+        var screen by mutableStateOf(theNameStep)
+        val typing = sentUp(onPick = { given += it }, onName = { text, _ -> named += text }, onType = { screen = screen.copy(typed = it) })
+        setContent { BookTheme { Play(screen, WidthClass.Desktop, typing, {}) } }
         waitForIdle()
         val expected = emptyList<Option.Id>() to listOf("Bruni 3")
 
@@ -120,6 +125,10 @@ class StepKeysOnThePageTest {
         assertEquals(expected, actual)
     }
 
-    private fun sentUp(onPick: (Option.Id) -> Unit = {}, onLook: (Making) -> Unit = {}, onName: (String, Option.Id?) -> Unit = { _, _ -> }) =
-        SentUp(onChoose = {}, onEndHere = {}, onPlayAgain = {}, onParty = {}, onClose = {}, onPick = onPick, onLook = onLook, onName = onName)
+    private fun sentUp(
+        onPick: (Option.Id) -> Unit = {},
+        onLook: (Making) -> Unit = {},
+        onName: (String, Option.Id?) -> Unit = { _, _ -> },
+        onType: (String) -> Unit = {},
+    ) = SentUp(onChoose = {}, onEndHere = {}, onPlayAgain = {}, onParty = {}, onClose = {}, onPick = onPick, onLook = onLook, onName = onName, onType = onType)
 }

@@ -321,7 +321,7 @@ private fun ColumnScope.Leaf(
                 screen.refusal?.let {
                     Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Palette.accent, style = MaterialTheme.typography.titleSmall)
                 }
-                CreationStep(making, screen.making, width, page.undoable, onPick, onName, intents::lookAt, intents::showDetails, intents::undo)
+                CreationStep(making, screen.making, width, page.undoable, screen.typed, onPick, onName, intents::type, intents::lookAt, intents::showDetails, intents::undo)
             }
         } else if (page != null) {
             StoryAndChoices(

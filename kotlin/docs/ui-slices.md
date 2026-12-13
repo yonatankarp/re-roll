@@ -4080,13 +4080,15 @@ name field that S8 owed. Mocks: `a-ways-in`, `a-question`, `a-ready-heroes`, `a-
   start. The recorded views in `testing/dnd-views` are changed to match (`creation-*.json`).
 - **The step track in the bar** (§5.14, `frame`'s `StepTrack`). While a hero is made the bar holds Back, the steps and
   Menu. On a desktop the steps run along it in small capitals, a dash between: one done after a gold check, the current
-  one in the leather's ink after a gold dot, one to come muted (`Scheme.leatherMuted`) after an open ring. A step with
-  an answer and not current goes to it, as U8c's step buttons did; each is read out with its title and "Done",
-  "Current step" or "To do". Too long for the bar, the track scrolls. On a tablet or phone the current step's title
+  one in the leather's ink after a gold dot, one to come muted (`Scheme.leatherMuted`) after an open ring. Only a step
+  done is a link back to it, as §5.14 draws (the owner, 2026-12-13; R5 first built every step with an answer as one,
+  as U8c's step buttons were); each is read out with its title and "Done", "Current step" or "To do". Too long for the bar, the track scrolls. On a tablet or phone the current step's title
   over "Step 4 of 7", read out as one. **Deliberate difference:** U8c named no step's number; the phone's bar has room
   for one line of title only, and the count is a place in the list, which the UI reckons from the list's length.
 - **Back from past the ways in.** With a way in looked through or a question answered, the bar's Back (and Esc) looks
-  at every way in again, answering nothing; there it takes back the last step or leaves, as R3a built. The "All the
+  at every way in again, answering nothing; there it takes back the last step or leaves, as R3a built. A phone's Back
+  button or gesture does the same from past the ways in, and at them leaves as R3a built, asking first where the run
+  would be lost (the owner, 2026-12-13). The "All the
   ways in" and "Another answer" buttons are gone: Back stands for the first, and the question's other answers stay in
   view beside the heroes for the chosen one, which is drawn in foil.
 - **The page while a hero is made.** The step heads the page alone: no running head, scene title or scene lines, as
@@ -4125,14 +4127,15 @@ name field that S8 owed. Mocks: `a-ways-in`, `a-question`, `a-ready-heroes`, `a-
   by, labelled with the step's label, no longer than its length. Return or a phone keyboard's Done gives it; Esc
   leaves the field. The way on with a name typed gives the name first and then the way on, in turn
   (`CreationIntents.name`). The text is trimmed and sent after the asked prefix; an empty field, or the name the hero
-  already goes by, gives nothing. The phone keyboard capitalises words and does not correct; the step scrolls, so the
-  field stays in view above it. A step with a name field carries no seals, so its digits are typed.
-- **Questions for the owner** (each built as recommended, easy to change):
+  already goes by, gives nothing. The phone keyboard capitalises words, does not correct and suggests nothing; the step
+  scrolls, so the field stays in view above it. A step with a name field carries no seals, so its digits are typed.
+- **Questions for the owner** (each built as recommended, easy to change; 1 to 3 answered 2026-12-13):
   1. A ready hero or a level's pick: one press takes it (built) or a press selects it and "Play Bruni" or "Prepare
-     Sanctuary" confirms, as the mocks draw.
+     Sanctuary" confirms, as the mocks draw. Answered: one press, as built.
   2. A step still to come that has an answer: a link along the track (built, as U8c's buttons were) or done steps
-     only, as §5.14 draws.
+     only, as §5.14 draws. Answered: done steps only, built in the follow-ups below.
   3. A pick's details on a phone: inline under its row (built) or in a bottom sheet, as `a-class-phone` draws.
+     Answered: inline, as built.
   4. The pictures of a class, species, play style or way in: left out (built), or a closed set of `Icon`s named by
      what they picture, never by a rule system's names.
 - **Ledger of what the mocks hold and R5 leaves out.** **Blocked on rules work** (held for the other Mac): the "2 of 2
@@ -4153,6 +4156,20 @@ name field that S8 owed. Mocks: `a-ways-in`, `a-question`, `a-ready-heroes`, `a-
   way the scores are set given again when pressed, the refusal dropped above the step, and a thirteenth key
   (`StepKeysOnThePageTest`, new, with the name's digits and Esc on the game screen; `BarTest`, `StepControlsTest`,
   `KeyedTest`).
+- **Follow-ups** (the owner's answers and the validator's findings, 2026-12-13). A phone's Back from past the ways in
+  looks at them again, as Esc and the bar's Back do (`PlayRoute`, the bar's `lookBack`); at a later step that can be
+  taken back, the bar's Back takes it back while the platform's Back, like Esc, leaves as the Menu's Back to the menu
+  does. Only steps done are links along the track. The name typed and not yet given is the game screen's
+  (`PlayScreen.typed`, kept by `CreationIntents.type`, forgotten with the next page and kept through a refusal), so a
+  step gone to along the bar gives it first, as the way on does. Compose's keyboard options turn off correction and not
+  the suggestions, and no `KeyboardType` turns them off but the password ones, so on Android the field asks for none
+  itself (`WithoutSuggestions`, the platform's `TYPE_TEXT_FLAG_NO_SUGGESTIONS`, set over Compose's flags; a desktop has
+  none to turn off; not checked on a device). The field keeps a name to `TextAnswer`'s 40 UTF-16 units, the length the
+  domain counts as the old game did, never cutting a character in two (`TextAnswer.cut`), so an emoji counts two and one
+  straddling the limit is left out whole; counting by characters would be a change to the kernel and a difference from
+  the old game, and a sequence joined by a zero-width joiner is never a name, the joiner being a format character. The
+  CI job `kotlin` may run 45 minutes. Tests: `PhoneBackWhileMakingTest` and `NameLengthTest`, new; `StepTrackTest`,
+  `BarTest`, `NamingHolderTest`, `StepControlsTest` and `StepKeysOnThePageTest` changed; 15 mutants planted.
 
 ## 7. Ownership and parallel work
 
