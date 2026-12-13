@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
+import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.application.port.input.shown.Shop
@@ -14,6 +15,7 @@ import kotlin.test.assertEquals
 
 // The goblin ambush as the D&D game showed it, recorded once: a wizard's run from seed u8a (the treasure, the fight,
 // level 2, the camp, a short rest changing gear, Tam's stall) and a hero built step by step from seed u8b.
+// The fight is also read once the goblin warrior fell asleep, from seed u8d.
 class RecordedViewTest {
     /** Every view [view] holds, read. */
     private fun readAll(view: RecordedView): List<Any> = view.holds.map { name ->
@@ -27,6 +29,7 @@ class RecordedViewTest {
             "rolls" -> view.rolls
             "inputs" -> view.inputs
             "combat" -> view.combat
+            "cues" -> view.cues
             else -> error("A recorded view no screen reads: $name")
         }
     }
@@ -58,7 +61,7 @@ class RecordedViewTest {
     fun `every recorded moment is read into what a session shows`() {
         // Given
         val expected = listOf(
-            "camp", "camp-after-the-rest", "card-spoils", "card-treasure", "combat-aiming", "combat-first-turn", "combat-lit", "combat-moving", "combat-picked",
+            "camp", "camp-after-the-rest", "card-spoils", "card-treasure", "combat-aiming", "combat-first-turn", "combat-gained", "combat-lit", "combat-moving", "combat-picked",
             "combat-picking", "creation-abilities", "creation-background",
             "creation-class", "creation-name", "creation-review", "creation-skills", "creation-species", "creation-ways-in",
             "level-up-skill", "level-up-spell", "rolls", "sheet-changing-gear", "sheet-in-a-fight", "shop", "shop-after-buying",
@@ -187,16 +190,17 @@ class RecordedViewTest {
         // Given
         val halfCover = HALF_COVER
         val expected = listOf(
-            Combat.Fighter(ActorId("companion-2"), "Bram", Combat.Side.Ally, acting = false, listOf("HP 11 of 11"), Combat.Square(5, 6), null, reach = 1),
+            Combat.Fighter(ActorId("companion-2"), "Bram", Combat.Side.Ally, acting = false, listOf("HP 11 of 11"), Combat.Square(5, 6), null, reach = 1, health = 1f),
             Combat.Fighter(ActorId("companion-1"), "Tobin", Combat.Side.Ally, acting = false, listOf("HP 12 of 12", "concentrating on Bless"), Combat.Square(9, 6), null,
-                reach = 1, cover = halfCover,
+                reach = 1, cover = halfCover, health = 1f,
             ),
             Combat.Fighter(ActorId("companion-3"), "Oren", Combat.Side.Ally, acting = false, listOf("HP 12 of 12", "concentrating on Hunter’s Mark"), Combat.Square(4, 5), null,
-                options("spell:srd52:spell/mage-armor|companion-3", "tactic:help|companion-3"), reach = 1,
+                options("spell:srd52:spell/mage-armor|companion-3", "tactic:help|companion-3"), reach = 1, health = 1f,
             ),
             Combat.Fighter(
                 ActorId("rearguard:goblin-warrior-1"), "Goblin Warrior", Combat.Side.Enemy, acting = false, listOf("Down", "dead"), Combat.Square(10, 2),
                 PicturePath.of("plugins/adventures/goblin-ambush/assets/goblin-warrior.webp"), whyNot = "Goblin Warrior is out of reach. Move closer first.",
+                health = 0f, kind = Combat.Fighter.Kind("Goblin Warrior", PicturePath.of("plugins/adventures/goblin-ambush/assets/goblin-warrior.webp")),
             ),
             Combat.Fighter(
                 ActorId("rearguard:chief-1"), "Goblin Chief", Combat.Side.Enemy, acting = false, listOf("Unhurt"), Combat.Square(10, 7),
@@ -206,7 +210,8 @@ class RecordedViewTest {
                     "item:srd52:item/spell-scroll-magic-missile|rearguard:chief-1", "spell:srd52:spell/fire-bolt|rearguard:chief-1",
                     "spell:srd52:spell/ray-of-frost|rearguard:chief-1", "spell:srd52:spell/magic-missile|rearguard:chief-1",
                 ),
-                reach = 1, cover = halfCover,
+                reach = 1, cover = halfCover, health = 1f,
+                kind = Combat.Fighter.Kind("Goblin Chief", PicturePath.of("plugins/adventures/goblin-ambush/assets/goblin-chief.webp")),
             ),
             Combat.Fighter(
                 ActorId.PLAYER, "Corin Vale", Combat.Side.Ally, acting = true, listOf("HP 8 of 8"), Combat.Square(5, 4), null,
@@ -215,6 +220,7 @@ class RecordedViewTest {
                     "spell:srd52:spell/magic-missile|pick", "spell:srd52:spell/magic-missile|all", "spell:srd52:spell/sleep|aim",
                     "spell:srd52:spell/mage-armor|player", "tactic:dash", "tactic:dodge", "tactic:disengage", "flee", "pass",
                 ),
+                health = 1f,
             ),
         )
 
@@ -392,6 +398,38 @@ class RecordedViewTest {
 
         // When
         val actual = RecordedView.of("combat-aiming").combat.picking
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the fight once the goblin warrior fell asleep reads what the last answer brought about in order`() {
+        // Given
+        val warrior = ActorId("rearguard:goblin-warrior-1")
+        val chief = ActorId("rearguard:chief-1")
+        val expected = listOf(
+            Cue.Rolled(warrior, ActorId.PLAYER, Roll("Goblin Warrior", "Shortbow → Corin Vale", "3 + 4 = 7 vs AC 12", Roll.Outcome.Miss, Roll.Kept(20, 3), foe = true)),
+            Cue.Rolled(chief, ActorId.PLAYER, Roll("Goblin Chief", "Scimitar → Corin Vale", "1 + 4 = 5 vs AC 12, natural 1", Roll.Outcome.Miss, Roll.Kept(20, 1), foe = true)),
+            Cue.Gained(warrior, "Prone", "Goblin Warrior is prone."),
+            Cue.Gained(warrior, "Incapacitated", "Goblin Warrior is incapacitated."),
+            Cue.Hurt(chief, 5, "Goblin Chief takes 5 psychic damage."),
+        )
+
+        // When
+        val actual = RecordedView.of("combat-gained").cues
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the goblin warrior asleep reads each condition it is under by its mark and its name`() {
+        // Given
+        val expected = listOf(Combat.Condition("Pr", "Prone"), Combat.Condition("In", "Incapacitated"))
+
+        // When
+        val actual = RecordedView.of("combat-gained").combat.fighters.single { it.name == "Goblin Warrior" }.conditions
 
         // Then
         assertEquals(expected, actual)
