@@ -69,18 +69,21 @@ import kotlin.math.roundToInt
  * from [pictures]. It opens fitted to the room it has, unless, where it is played by [touched], its squares would be too
  * small for a finger, when it opens with them that large around the one whose turn it is. Pinching zooms it, a drag moves it about, and the
  * buttons in its corner zoom it in and out and fit it whole again, as do the [keys] on a desktop. By touch the buttons
- * stand in one row, clear of the fighter [picked], which is brought to the middle of the board as it is picked.
+ * stand in one row, in a corner clear of every token and of the square tapped once where there is one, and always clear
+ * of the fighter [picked], which
+ * is brought to the middle of the board as it is picked.
  *
  * The squares that answer what the player is asked are washed faintly. Pointing at one, or tapping it once where it is
  * played by touch, shows the route walked there and what it costs, the one tapped once told to [onPreview]; a click, a
- * second tap, or the hero's token dragged onto it takes it ([onWalk]). Pointing at a token shows the squares its melee
+ * second tap, or the hero's token dragged onto it takes it ([onWalk]); where an area is aimed there, the squares it
+ * lands on show with it, and the hero's token is not dragged. Pointing at a token shows the squares its melee
  * reaches and the cover it has against the player while the player has something to aim at it; tapping a token, or
  * anywhere on its square, picks its fighter ([onPick]), which shows the same while it is [picked], and tapping it again
  * or the board anywhere else puts the pick away.
  *
  * With the keyboard's focus the board shows a cursor on a square, the player's own to begin with: the arrows move it,
- * showing what pointing there would and saying what is there, and Enter or Space takes the square or picks the fighter
- * on it. Tab goes on through the tokens, each picked by Enter or Space as by a tap.
+ * showing what pointing there would and saying what is there, the board moving to keep it in view, and Enter or Space
+ * takes the square or picks the fighter on it, each press the next of those sharing it. Tab goes on through the tokens, each picked by Enter or Space as by a tap.
  */
 @Composable
 fun FightBoard(
@@ -129,6 +132,29 @@ fun FightBoard(
         LaunchedEffect(board, pointed) { if (touched) preview(spotAt(pointed)) }
         // Tapping the fighter picked puts the pick away; any other picks it.
         val toggle = { id: ActorId -> pick(id.takeUnless { it == chosen }) }
+        // A square an area is aimed at is aimed at, even where a fighter stands on it.
+        val aimedAt = { square: Combat.Square? -> spotAt(square)?.takeIf { it.area.isNotEmpty() } }
+        // A square tapped or clicked: a fighter on it picked, unless an area is aimed there, else the square that answers
+        // taken, by touch only at the second tap.
+        val take = { square: Combat.Square? ->
+            val spot = spotAt(square)
+            // A tap on a token's square beside its disc picks it, so the whole square is its target.
+            val there = fighterAt(square).takeIf { aimedAt(square) == null }
+            if (there == null && chosen != null) pick(null)
+            when {
+                there != null -> {
+                    pointed = null
+                    toggle(there.id)
+                }
+                spot == null -> pointed = null
+                // By touch the first tap only shows where it leads.
+                touched && pointed != square -> pointed = square
+                else -> {
+                    pointed = null
+                    walk(spot)
+                }
+            }
+        }
         val hero = fighters.firstOrNull { it.id == ActorId.PLAYER }
         val atCursor = fighterAt(cursor).takeIf { focused }
         // What the cursor stands on is said as it moves, as the board's state; a square that answers is said by its cost's slip.
@@ -141,26 +167,7 @@ fun FightBoard(
                     detectTransformGestures { centroid, pan, zoom, _ -> view = framing.panned(framing.zoomed(view, zoom, centroid), pan) }
                 }
                 .pointerInput(framing, board, fighters, touched) {
-                    detectTapGestures { at ->
-                        val square = framing.squareAt(view, at)
-                        val spot = spotAt(square)
-                        // A tap on a token's square beside its disc picks it, so the whole square is its target.
-                        val there = fighterAt(square)
-                        if (there == null && chosen != null) pick(null)
-                        when {
-                            there != null -> {
-                                pointed = null
-                                toggle(there.id)
-                            }
-                            spot == null -> pointed = null
-                            // By touch the first tap only shows where it leads.
-                            touched && pointed != square -> pointed = square
-                            else -> {
-                                pointed = null
-                                walk(spot)
-                            }
-                        }
-                    }
+                    detectTapGestures { at -> take(framing.squareAt(view, at)) }
                 }
                 .wheelZoomed(framing) { by, at -> view = framing.zoomed(view, by, at) }
                 .then(if (touched) Modifier else Modifier.hovered(framing, board) { at -> pointed = at?.let { framing.squareAt(view, it) }?.takeIf { spotAt(it) != null } })
@@ -175,13 +182,14 @@ fun FightBoard(
                     if (step != null) {
                         val next = Combat.Square((at.x + step.across).coerceIn(0, board.columns - 1), (at.y + step.down).coerceIn(0, board.rows - 1))
                         cursor = next
+                        view = framing.kept(view, next)
                         pointed = next.takeIf { spotAt(it) != null }
                         return@onKeyEvent true
                     }
                     when (event.key) {
                         Key.Enter, Key.NumPadEnter, Key.Spacebar -> {
-                            val there = fighterAt(at)
                             val spot = spotAt(at)
+                            val there = nextOn(at, fighters, chosen).takeIf { aimedAt(at) == null }
                             when {
                                 there != null -> toggle(there.id)
                                 spot != null -> walk(spot)
@@ -216,12 +224,26 @@ fun FightBoard(
                 val looking = Modifier.focusRing(tokenFocused, CircleShape, Palette.focus)
                     .semantics { selected = fighter.id == picked }
                     .clickable(presses, null, onClickLabel = PICK, role = Role.Button) {
-                        pointed = null
-                        toggle(fighter.id)
+                        if (aimedAt(square) != null) {
+                            take(square)
+                        } else {
+                            pointed = null
+                            toggle(fighter.id)
+                        }
                     }
-                    .then(if (touched) Modifier else Modifier.hovered(fighter.id) { at -> looked = fighter.id.takeIf { at != null } })
+                    .then(
+                        if (touched) {
+                            Modifier
+                        } else {
+                            Modifier.hovered(fighter.id, square) { at ->
+                                looked = fighter.id.takeIf { at != null }
+                                if (aimedAt(square) != null) pointed = square.takeIf { at != null }
+                            }
+                        },
+                    )
                 // The hero's token is dragged onto a square to walk there; anywhere else a drag moves the map.
-                val dragging = if (fighter.id != ActorId.PLAYER || board.spots.isEmpty()) {
+                // An area aimed is cast, not walked to, so it is never dropped on.
+                val dragging = if (fighter.id != ActorId.PLAYER || board.spots.isEmpty() || board.spots.any { it.area.isNotEmpty() }) {
                     Modifier
                 } else {
                     Modifier.pointerInput(framing, board, square) {
@@ -267,11 +289,13 @@ fun FightBoard(
             ZoomButton("Fit", FIT, view != framing.fit()) { view = framing.fit() }
         }
         if (touched) {
-            // One row, so a short board keeps room; at the foot, or at the head while the fighter picked stands in the lower
-            // half, so it never covers that fighter.
-            val low = pickedSquare != null && view.offset.y + (pickedSquare.y + 0.5f) * view.side > framing.frame.height / 2
+            // One row, so a short board keeps room, in a corner where it covers no token, nor the square tapped once and its
+            // slip above it, or else never the fighter picked.
+            val row = with(density) { Size((Sizes.fingertip * 3 + Sizes.near * 2).toPx(), Sizes.fingertip.toPx()) }
+            val tapped = pointed?.let { listOfNotNull(it, it.takeIf { it.y > 0 }?.let { at -> Combat.Square(at.x, at.y - 1) }) }.orEmpty()
+            val corner = zoomRowAt(framing.frame, row, with(density) { Sizes.near.toPx() }, view, fighters.mapNotNull { it.square } + tapped, pickedSquare)
             Row(
-                Modifier.align(if (low) Alignment.TopEnd else Alignment.BottomEnd).padding(Sizes.near),
+                Modifier.align(corner).padding(Sizes.near),
                 horizontalArrangement = Arrangement.spacedBy(Sizes.near),
             ) { zooms() }
         } else {

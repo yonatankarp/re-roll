@@ -34,6 +34,13 @@ data class Framing(val frame: Size, val columns: Int, val rows: Int, val least: 
     /** [view] moved to put the square [on] in the middle of the frame, as far as the board goes. */
     fun centred(view: View, on: Combat.Square): View = placed(view.side, frame.center - Offset(on.x + 0.5f, on.y + 0.5f) * view.side)
 
+    /** [view] moved the least that brings the whole of the square [on] into the frame, as far as the board goes. */
+    fun kept(view: View, on: Combat.Square): View {
+        val left = view.offset.x + on.x * view.side
+        val top = view.offset.y + on.y * view.side
+        return placed(view.side, view.offset + Offset(into(left, view.side, frame.width), into(top, view.side, frame.height)))
+    }
+
     /** [view] zoomed [by] so much, the point [at] in the frame staying where it is. */
     fun zoomed(view: View, by: Float, at: Offset): View = zoomedTo(view, view.side * by, at)
 
@@ -67,6 +74,13 @@ data class Framing(val frame: Size, val columns: Int, val rows: Int, val least: 
     }
 
     private fun placed(side: Float, offset: Offset) = View(side, Offset(along(offset.x, side * columns, frame.width), along(offset.y, side * rows, frame.height)))
+
+    // How far a square from [start], [side] long, must move to lie within a frame [frame] long: none where it already does.
+    private fun into(start: Float, side: Float, frame: Float): Float = when {
+        start < 0 -> -start
+        start + side > frame -> frame - start - side
+        else -> 0f
+    }
 
     // A board longer than the frame keeps the frame covered; a shorter one stands in its middle.
     private fun along(offset: Float, board: Float, frame: Float): Float =

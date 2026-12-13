@@ -40,7 +40,8 @@ class RecordedViewTest {
             "rests" -> view.rests.map { it.option }
             "choices" -> view.choices.flatMap { group -> group.choices.map { it.option } }
             // A square's first answer is the decision's; those after it answer the decisions that follow.
-            "combat" -> view.combat.fighters.flatMap { it.aimedAt } + view.combat.board?.spots.orEmpty().map { it.answers.first() }
+            "combat" -> view.combat.fighters.flatMap { it.aimedAt } + view.combat.board?.spots.orEmpty().map { it.answers.first() } +
+                view.combat.picking?.let { listOfNotNull(it.cast, it.back) }.orEmpty()
             else -> emptyList()
         }
     }
@@ -57,7 +58,8 @@ class RecordedViewTest {
     fun `every recorded moment is read into what a session shows`() {
         // Given
         val expected = listOf(
-            "camp", "camp-after-the-rest", "card-spoils", "card-treasure", "combat-first-turn", "combat-lit", "combat-moving", "creation-abilities", "creation-background",
+            "camp", "camp-after-the-rest", "card-spoils", "card-treasure", "combat-aiming", "combat-first-turn", "combat-lit", "combat-moving", "combat-picked",
+            "combat-picking", "creation-abilities", "creation-background",
             "creation-class", "creation-name", "creation-review", "creation-skills", "creation-species", "creation-ways-in",
             "level-up-skill", "level-up-spell", "rolls", "sheet-changing-gear", "sheet-in-a-fight", "shop", "shop-after-buying",
             "short-rest",
@@ -290,7 +292,7 @@ class RecordedViewTest {
     @Test
     fun `every option aimed at a fighter is one of the choices drawn so a narrowed list loses none`() {
         // Given
-        val recordings = listOf("combat-first-turn", "combat-lit", "combat-moving")
+        val recordings = listOf("combat-first-turn", "combat-lit", "combat-moving", "combat-picking", "combat-picked", "combat-aiming")
         val expected = emptyList<Option.Id>()
 
         // When
@@ -324,6 +326,72 @@ class RecordedViewTest {
 
         // When
         val actual = RecordedView.of("combat-moving").combat.board?.spots?.first()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `one dart of magic missile at the chief reads one of three chosen with no cast yet and the chief chosen once`() {
+        // Given
+        val expected = Combat.Picking("1 of 3 chosen", null, Option.Id("back")) to listOf("Goblin Chief" to 1)
+
+        // When
+        val fight = RecordedView.of("combat-picking").combat
+        val actual = fight.picking to fight.fighters.filter { it.chosen > 0 }.map { it.name to it.chosen }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `all three darts at the chief read three of three chosen with cast offered and the chief chosen three times`() {
+        // Given
+        val expected = Combat.Picking("3 of 3 chosen", Option.Id("cast"), Option.Id("back")) to listOf("Goblin Chief" to 3)
+
+        // When
+        val fight = RecordedView.of("combat-picked").combat
+        val actual = fight.picking to fight.fighters.filter { it.chosen > 0 }.map { it.name to it.chosen }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `sleep aimed at the chiefs square reads the square answering itself saying whom it catches and landing on the nine round it`() {
+        // Given
+        val chief = Combat.Square(10, 7)
+        val expected = Combat.Board.Spot(
+            chief, options("10,7"), "K8: catches Goblin Chief", null, emptyList(),
+            area = (6..8).flatMap { y -> (9..11).map { x -> Combat.Square(x, y) } }.toSet(),
+        )
+
+        // When
+        val actual = RecordedView.of("combat-aiming").combat.board?.spots?.first { it.square == chief }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `sleep aimed at the corner lands only on the squares the board has`() {
+        // Given
+        val expected = setOf(Combat.Square(0, 0), Combat.Square(1, 0), Combat.Square(0, 1), Combat.Square(1, 1))
+
+        // When
+        val actual = RecordedView.of("combat-aiming").combat.board?.spots?.first { it.square == Combat.Square(0, 0) }?.area
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `sleep aimed reads the bar asking where it lands and back with nothing to cast`() {
+        // Given
+        val expected = Combat.Picking("Choose where it lands", null, Option.Id("back"))
+
+        // When
+        val actual = RecordedView.of("combat-aiming").combat.picking
 
         // Then
         assertEquals(expected, actual)

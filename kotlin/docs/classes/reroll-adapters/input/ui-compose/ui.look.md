@@ -17,6 +17,10 @@ classDiagram
         +ZOOM_STEP: Float
         +actingRing: Dp
         +ally: Color
+        +area: Color
+        +areaEdge: Color
+        +chosen: Color
+        +chosenRing: Dp
         +cover: Color
         +dark: Color
         +dash: Dp

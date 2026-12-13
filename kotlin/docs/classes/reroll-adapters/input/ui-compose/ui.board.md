@@ -13,6 +13,7 @@ classDiagram
         +fit() Framing.View
         +fitted: Float
         +frame: Size
+        +kept(view: Framing.View, on: Combat.Square) Framing.View
         +least: Float
         +opening(on: Combat.Square?) Framing.View
         +panned(view: Framing.View, by: Offset) Framing.View

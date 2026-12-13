@@ -6,11 +6,12 @@ import com.yonatankarp.reroll.kernel.decision.Option
 
 /**
  * A fight going on, as the rule system shows it: its [title], such as the round it is in, the [fighters] in the order
- * they take their turns, and the [board] they stand on, none for a fight fought without one. Every fighter's square is
- * on the board. Its lists are kept as they are now whatever becomes of those given.
+ * they take their turns, the [board] they stand on, none for a fight fought without one, and, while the player picks
+ * targets one at a time or aims an area, what [picking] shows of it. Every fighter's square is on the board. Its lists
+ * are kept as they are now whatever becomes of those given.
  */
 @ConsistentCopyVisibility
-data class Combat private constructor(val title: String, val fighters: List<Fighter>, val board: Board?) {
+data class Combat private constructor(val title: String, val fighters: List<Fighter>, val board: Board?, val picking: Picking?) {
     init {
         val off = fighters.mapNotNull { it.square }.filterNot { board != null && board.holds(it) }
         require(off.isEmpty()) { "Fighters stand off the board: $off" }
@@ -23,7 +24,8 @@ data class Combat private constructor(val title: String, val fighters: List<Figh
      * player is asked what to do, the options of the decision aimed at it ([aimedAt]; for the player's own token, those
      * aimed at no one in particular), how many squares round it its melee reaches ([reach], none where it has none to
      * show), the [cover] it has against the player, none where it has none, and, where nothing can be aimed at it now,
-     * the system's words for why ([whyNot], such as its being out of reach), none where it has none to say.
+     * the system's words for why ([whyNot], such as its being out of reach), none where it has none to say; and while
+     * the player picks targets, how many times it is [chosen] so far, 0 where it is not.
      */
     @ConsistentCopyVisibility
     data class Fighter private constructor(
@@ -38,9 +40,11 @@ data class Combat private constructor(val title: String, val fighters: List<Figh
         val reach: Int?,
         val cover: Cover?,
         val whyNot: String?,
+        val chosen: Int,
     ) {
         init {
             require(reach == null || reach > 0) { "A reach is at least a square, not $reach" }
+            require(chosen >= 0) { "A fighter is chosen no times or more, not $chosen" }
         }
 
         companion object {
@@ -56,9 +60,17 @@ data class Combat private constructor(val title: String, val fighters: List<Figh
                 reach: Int? = null,
                 cover: Cover? = null,
                 whyNot: String? = null,
-            ): Fighter = Fighter(id, name, side, acting, details.toList(), square, picture, aimedAt.toList(), reach, cover, whyNot)
+                chosen: Int = 0,
+            ): Fighter = Fighter(id, name, side, acting, details.toList(), square, picture, aimedAt.toList(), reach, cover, whyNot, chosen)
         }
     }
+
+    /**
+     * While the player picks targets one at a time or aims an area: the system's words for how far it has got ([said],
+     * such as how many are chosen), the option that casts it ([cast]), none until it can be cast, and the one that goes
+     * [back] to choosing something else.
+     */
+    data class Picking(val said: String, val cast: Option.Id?, val back: Option.Id)
 
     /** The cover a fighter has against the player, as a [mark] on its token, such as "+2", and in the system's words ([said]). */
     data class Cover(val mark: String, val said: String)
@@ -97,7 +109,7 @@ data class Combat private constructor(val title: String, val fighters: List<Figh
     ) {
         init {
             require(columns > 0 && rows > 0) { "A board is at least one square, not $columns by $rows" }
-            val off = (walls + ground.map { it.square } + risky + spots.flatMap { it.route + it.square }).filterNot(::holds)
+            val off = (walls + ground.map { it.square } + risky + spots.flatMap { it.route + it.area + it.square }).filterNot(::holds)
             require(off.isEmpty()) { "Squares off a board of $columns by $rows: $off" }
         }
 
@@ -134,18 +146,26 @@ data class Combat private constructor(val title: String, val fighters: List<Figh
         /**
          * A [square] that answers the decision the player is asked: the [answers] it gives, the first to the decision
          * asked and each after it to the one that follows, such as walking there and then which square; what pointing
-         * at it says ([said]); what walking there costs ([cost]), none where it costs nothing to tell; and the [route]
-         * walked there, square by square from the one after the player's own to it, empty where none is shown.
+         * at it says ([said]); what walking there costs ([cost]), none where it costs nothing to tell; the [route]
+         * walked there, square by square from the one after the player's own to it, empty where none is shown; and,
+         * where an area is aimed there, the squares it lands on ([area]), empty where it is not.
          */
         @ConsistentCopyVisibility
-        data class Spot private constructor(val square: Square, val answers: List<Option.Id>, val said: String, val cost: String?, val route: List<Square>) {
+        data class Spot private constructor(
+            val square: Square,
+            val answers: List<Option.Id>,
+            val said: String,
+            val cost: String?,
+            val route: List<Square>,
+            val area: Set<Square>,
+        ) {
             init {
                 require(answers.isNotEmpty()) { "A square answers something, not nothing at $square" }
             }
 
             companion object {
-                operator fun invoke(square: Square, answers: List<Option.Id>, said: String, cost: String?, route: List<Square>): Spot =
-                    Spot(square, answers.toList(), said, cost, route.toList())
+                operator fun invoke(square: Square, answers: List<Option.Id>, said: String, cost: String?, route: List<Square>, area: Set<Square> = emptySet()): Spot =
+                    Spot(square, answers.toList(), said, cost, route.toList(), area.toSet())
             }
         }
 
@@ -173,6 +193,6 @@ data class Combat private constructor(val title: String, val fighters: List<Figh
     }
 
     companion object {
-        operator fun invoke(title: String, fighters: List<Fighter>, board: Board?): Combat = Combat(title, fighters.toList(), board)
+        operator fun invoke(title: String, fighters: List<Fighter>, board: Board?, picking: Picking? = null): Combat = Combat(title, fighters.toList(), board, picking)
     }
 }
