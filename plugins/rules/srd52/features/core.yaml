@@ -49,7 +49,7 @@
   name: Thieves' Cant
   text: "You know Thieves' Cant and one other language."
   # shortcut: the other language of the rogue's choice isn't asked for.
-  automation: full
+  automation: partial
   passives:
     - { kind: languages, languages: [thieves-cant] }
 
