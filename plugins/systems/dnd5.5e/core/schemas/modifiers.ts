@@ -127,12 +127,22 @@ export const ModifierSchema = z.discriminatedUnion("kind", [
     casterSpells: z.literal(true).optional(),
     opportunity: z.literal(true).optional(), // attacksAgainst only Opportunity Attacks, as Escape the Horde
   }),
-  z.strictObject({ kind: z.literal("resistance"), damage: DamageTypeSchema }),
+  // `nonmagical` holds it only against nonmagical attacks, as an older stat block's Bludgeoning, Piercing and Slashing
+  // from nonmagical attacks. shortcut: no attack is told apart as magical yet, so it holds against every attack.
+  z.strictObject({
+    kind: z.literal("resistance"),
+    damage: DamageTypeSchema,
+    nonmagical: z.literal(true).optional(),
+  }),
   z.strictObject({
     kind: z.literal("vulnerability"),
     damage: DamageTypeSchema,
   }),
-  z.strictObject({ kind: z.literal("immunity"), damage: DamageTypeSchema }),
+  z.strictObject({
+    kind: z.literal("immunity"),
+    damage: DamageTypeSchema,
+    nonmagical: z.literal(true).optional(),
+  }),
   // A creature within 5 feet that hits the bearer with a melee attack takes this, as Flames of Phlegethos' flames, Fire
   // Shield or a black pudding's Corrosive Form, and with `grapple` is Grappled by the bearer, as by a mimic's Adhesive.
   // shortcut: the grapple's escape DC is the bearer's Unarmed Strike one (combat/grapple.ts), not a printed number.

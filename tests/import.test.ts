@@ -724,15 +724,19 @@ describe("parsing a monster stat block", () => {
     expect(MonsterSchema.parse(old?.entry).passives).toEqual([
       {
         kind: "modifier",
-        modifier: { kind: "resistance", damage: "bludgeoning" },
+        modifier: {
+          kind: "resistance",
+          damage: "bludgeoning",
+          nonmagical: true,
+        },
       },
       {
         kind: "modifier",
-        modifier: { kind: "resistance", damage: "piercing" },
+        modifier: { kind: "resistance", damage: "piercing", nonmagical: true },
       },
       {
         kind: "modifier",
-        modifier: { kind: "resistance", damage: "slashing" },
+        modifier: { kind: "resistance", damage: "slashing", nonmagical: true },
       },
       { kind: "conditionImmunity", condition: "frightened" },
     ]);

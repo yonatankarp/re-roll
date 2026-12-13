@@ -1379,6 +1379,12 @@ export function legendaryOf(
 
 // "Resistances Cold, Fire", "Immunities Poison; Poisoned", or older "Damage Immunities poison" and
 // "Condition Immunities poisoned". shortcut: "from nonmagical attacks" is read as all such damage.
+const PHYSICAL_DAMAGE: ReadonlySet<string> = new Set([
+  "bludgeoning",
+  "piercing",
+  "slashing",
+]);
+
 function defencesOf(lines: readonly string[]): Passive[] {
   const passives: Passive[] = [];
   for (const line of lines) {
@@ -1395,11 +1401,32 @@ function defencesOf(lines: readonly string[]): Passive[] {
         : label === "Immunities"
           ? "immunity"
           : "vulnerability";
+      // "cold; bludgeoning, piercing, and slashing from nonmagical attacks": a physical type named in a part after
+      // a semicolon that says so holds only against nonmagical attacks.
+      const nonmagicalWords = new Set(
+        list
+          .split(";")
+          .filter(
+            (part) =>
+              kind !== "vulnerability" &&
+              /\bnonmagical\b|\baren[’']t magical\b|\bnot magical\b/i.test(
+                part,
+              ),
+          )
+          .flatMap((part) => part.toLowerCase().match(/[a-z]+/g) ?? []),
+      );
       for (const damage of DAMAGE_TYPES) {
         if (words.has(damage)) {
+          const nonmagical =
+            PHYSICAL_DAMAGE.has(damage) && nonmagicalWords.has(damage);
           passives.push({
             kind: "modifier",
-            modifier: { kind, damage } as Modifier, // one of three kinds, which TypeScript can't narrow
+            // one of three kinds, which TypeScript can't narrow
+            modifier: {
+              kind,
+              damage,
+              ...(nonmagical ? { nonmagical: true } : {}),
+            } as Modifier,
           });
         }
       }

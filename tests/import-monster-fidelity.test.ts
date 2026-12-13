@@ -374,6 +374,24 @@ describe("monster stat blocks read as printed", () => {
     });
   });
 
+  it("marks a resistance or immunity printed against nonmagical attacks only, and leaves the other parts plain", () => {
+    const monster = parse(
+      `${header("Actions")}${entry("Club", "Melee Attack Roll: +4, reach 5 ft. Hit: 4 (1d6 + 1) Bludgeoning damage.")}`,
+      "<p><strong>Damage Resistances</strong> cold; bludgeoning, piercing, and slashing from nonmagical attacks that aren’t silvered</p><p><strong>Damage Immunities</strong> poison; slashing from nonmagical attacks</p>",
+    );
+    const defences = monster.passives.flatMap((passive) =>
+      passive.kind === "modifier" ? [passive.modifier] : [],
+    );
+    expect(defences).toEqual([
+      { kind: "resistance", damage: "bludgeoning", nonmagical: true },
+      { kind: "resistance", damage: "cold" },
+      { kind: "resistance", damage: "piercing", nonmagical: true },
+      { kind: "resistance", damage: "slashing", nonmagical: true },
+      { kind: "immunity", damage: "poison" },
+      { kind: "immunity", damage: "slashing", nonmagical: true },
+    ]);
+  });
+
   it("counts the attacks of the first routine when the other uses an action three times", () => {
     const { monster } = parsedWithNotes(
       `${header("Actions")}${entry(
