@@ -61,6 +61,10 @@ classDiagram
     class `Spell.Resolution.Attack.OnHit` {
         <<sealed interface>>
     }
+    class `Spell.Resolution.Attack.OnHit.Afflicts` {
+        <<data>>
+        +condition: Condition
+    }
     class `Spell.Resolution.Attack.OnHit.DamageAtItsTurnEnd` {
         <<data>>
         +dice: DiceExpression
@@ -222,6 +226,7 @@ classDiagram
     }
     `ListedSpell` <|.. `Spell`
     `ListedSpell` <|.. `StorySpell`
+    `Spell.Resolution.Attack.OnHit` <|.. `Spell.Resolution.Attack.OnHit.Afflicts`
     `Spell.Resolution.Attack.OnHit` <|.. `Spell.Resolution.Attack.OnHit.DamageAtItsTurnEnd`
     `Spell.Resolution.Attack.OnHit` <|.. `Spell.Resolution.Attack.OnHit.NoHealing`
     `Spell.Resolution.Attack.OnHit` <|.. `Spell.Resolution.Attack.OnHit.NoOpportunityAttacks`

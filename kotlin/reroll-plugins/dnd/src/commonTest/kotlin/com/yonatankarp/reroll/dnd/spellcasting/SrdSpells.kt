@@ -128,6 +128,16 @@ val VICIOUS_MOCKERY = Spell(
     ),
 )
 
+/**
+ * Level 1, 60 feet: a spell attack of 2d8 Poison, 1d8 more for each higher slot, and a hit leaves the target Poisoned
+ * until the end of the caster's next turn.
+ */
+val RAY_OF_SICKNESS = spellAttack(
+    spellId("ray-of-sickness"), Spell.Level.of(1), DiceExpression.of("2d8"), DamageType.Poison, null, range = 60,
+    upcast = DiceExpression.of("1d8"),
+    onHit = Spell.Resolution.Attack.OnHit.Afflicts(Condition.Poisoned),
+)
+
 /** Level 1, a touch: one of the caster's side regains 2d8 and the spellcasting modifier, 2d8 more for each higher slot. */
 val CURE_WOUNDS = Spell(
     spellId("cure-wounds"), Spell.Level.of(1), 5,

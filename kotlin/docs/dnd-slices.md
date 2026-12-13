@@ -6280,9 +6280,24 @@ was traced to the option worths on both sides at that state.
   - Not tactics: spells and features not played here (Thunderwave, `bot-117` on Normal and `bot-97`; Hex and Divine
     Favor, the other lane's; Entangle, Dissonant Whispers, False Life, a Goliath's ancestry, a Spell Scroll), and
     Hunter's Mark moved to a new foe.
-- Owed, the next cause by count: Ray of Sickness's Poisoned on a hit (`bot-69`, `-131` on Normal) is told and not
-  played, so its worth here lacks the condition's share and a companion shoots where the old one casts it; it needs
-  the hit's condition played, as part 1 plays Vicious Mockery's rider.
+- Part 2, Ray of Sickness's Poisoned (`bot-69`, `-131` on Normal: a wizard or sorcerer companion shot its crossbow
+  where the old one cast the ray). Oracle `oracle-rs.ts` (`.out`). The old judge weighs a hit's condition as it weighs
+  any: the chance the ray hits times the condition's share of the target's round (Poisoned a quarter), of the greater
+  of its round and a quarter of an average foe's, for the one round it lasts of the fight's likely rounds, nothing on
+  a target that has the condition already, whoever gave it. Here the condition was told and left off. A spell attack's
+  `onHit` `applyCondition` until the caster's next turn ends now reads as `OnHit.Afflicts` (any other duration, none,
+  or any other piece of it is told, and the spell plays without it); of the shipped spells only Ray of Sickness reads
+  so. A hit gives the condition from the spell, `UntilCastersNextTurnEnds`, after the damage, on a target the damage
+  drops and on one poisoned already by something else, as the old game gave it.
+  - Measured: smart parity unchanged, 120/119/118 (none gained, none lost). `bot-69` now casts the ray as recorded
+    and goes out of step later, at a turn where the old companion casts Thunderwave (not played here); `bot-131` and
+    Story and Normal `bot-20` go out of step later too. `dndBot --check` after part 2: goblin ambush Story 0.0%,
+    Normal 0.5%, Hard 5.0%, haunted house 0.0% at each, no failures.
+  - Tests: `RayOfSicknessTest` (3), `RayOfSicknessWorthTest` (5), `HitConditionReadTest` (2, one a table of 3);
+    `ShippedSpellsTest` (Ray of Sickness read with its Poisoned). Mutation (`mutate2.py`, `mutants-2.out`): two controls and 25 mutants,
+    each alone, kills counted only by these classes (and `HitRiderReadTest`): both controls survived, 24 killed. One
+    survives as equivalent: dropping the judge's "the caster's same spell already holds it" check, which for a condition
+    the "has it already" check covers (the spell's effect is the condition); the other riders' tests hold it.
 - `dndBot --check` (200 runs, `RE_ROLL_ROOTS=plugins`): before, goblin ambush Story 0.0%, Normal 0.5%, Hard 4.0%,
   haunted house 0.0% at each; after, goblin ambush Story 0.0%, Normal 0.5%, Hard 4.5%, haunted house 0.0% at each,
   no failures. Normal stays far under the 15-45% target (reported, not tuned).

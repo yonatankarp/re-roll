@@ -166,6 +166,9 @@ class Spell(
 
                 /** The target makes no Opportunity Attacks until its own next turn starts. */
                 data object NoOpportunityAttacks : OnHit
+
+                /** The target has [condition] until the end of the caster's next turn. */
+                data class Afflicts(val condition: Condition) : OnHit
             }
 
             /**
@@ -174,7 +177,7 @@ class Spell(
              */
             fun laterDamageWith(levelsAbove: Int): OnHit.DamageAtItsTurnEnd? = when (val later = onHit) {
                 is OnHit.DamageAtItsTurnEnd -> later.copy(dice = added(later.dice, upcast, levelsAbove))
-                OnHit.OpenToTheNextAttack, OnHit.NoHealing, OnHit.NoOpportunityAttacks, null -> null
+                OnHit.OpenToTheNextAttack, OnHit.NoHealing, OnHit.NoOpportunityAttacks, is OnHit.Afflicts, null -> null
             }
         }
 

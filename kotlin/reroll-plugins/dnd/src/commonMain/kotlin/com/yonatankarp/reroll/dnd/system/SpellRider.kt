@@ -12,7 +12,8 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 
 /**
  * What [caster]'s hit with [action], cast with a slot of [slot] if levelled, leaves on [target] besides its damage: a
- * spell attack's rider, from the spell, until the end of the caster's next turn, or for a rider barring Opportunity
+ * spell attack's rider, from the spell, until the end of the caster's next turn (a condition among them, given even
+ * where another effect gives it already), or for a rider barring Opportunity
  * Attacks until the target's own next turn starts. Nothing for any other attack.
  */
 internal fun DndState.riderOf(caster: Actor, action: KnownAction.Id, target: ActorId, slot: Spell.Level?): List<DndEvent> {
@@ -33,6 +34,8 @@ internal fun DndState.riderOf(caster: Actor, action: KnownAction.Id, target: Act
             untilCastersNextTurnEnds(Modifier.DamageAtTurnEnd(later.dice, later.type))
         }
         OnHit.NoHealing -> untilCastersNextTurnEnds(Modifier.NoHealing)
+        is OnHit.Afflicts ->
+            ActiveEffect(source, caster.id, ActiveEffect.What.Has(onHit.condition), ActiveEffect.Lasts.UntilCastersNextTurnEnds)
         OnHit.NoOpportunityAttacks -> ActiveEffect(
             source, caster.id, ActiveEffect.What.Changes(Modifier.NoOpportunityAttacks), ActiveEffect.Lasts.UntilEnded,
             nextTurnOf(target),

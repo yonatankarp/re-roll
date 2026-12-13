@@ -61,6 +61,15 @@ class ShippedSpellsTest {
                     Spell.Resolution.Attack(DiceExpression.of("1d12"), DamageType.Poison, DiceExpression.of("1d12")),
                 ),
             ))),
+            "ray of sickness is an attack of 2d8 poison that leaves the target poisoned" to ("srd52:spell/ray-of-sickness" to (seen(
+                Spell(
+                    spellId("ray-of-sickness"), Spell.Level.of(1), 60,
+                    Spell.Resolution.Attack(
+                        DiceExpression.of("2d8"), DamageType.Poison, null, DiceExpression.of("1d8"),
+                        onHit = Spell.Resolution.Attack.OnHit.Afflicts(Condition.Poisoned),
+                    ),
+                ),
+            ))),
             "vicious mockery is a wisdom save against a d6 of psychic that leaves disadvantage on the next attack" to ("srd52:spell/vicious-mockery" to (seen(
                 Spell(
                     spellId("vicious-mockery"), Spell.Level.of(0), 60,
