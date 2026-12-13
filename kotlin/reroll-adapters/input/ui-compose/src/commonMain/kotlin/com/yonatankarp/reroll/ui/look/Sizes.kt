@@ -165,6 +165,16 @@ object Sizes {
     /** How far a card stands off the page. */
     val cardLift = 2.dp
 
+    /** The rule tying a pick's details to the tile above them. */
+    val tie = 4.dp
+
+    /** A hero's medallion beside its name while it is made, on a desktop's page and folded on one page. */
+    val heroMedallion = 96.dp
+    val foldedMedallion = 56.dp
+
+    /** A stepper's value, between its signs. */
+    val stepperNumber = 56.dp
+
 
     /** A coin beside money: a treasure card's title, a shop's purse. */
     val coin = 24.dp

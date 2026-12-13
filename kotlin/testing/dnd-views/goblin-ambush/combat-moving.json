@@ -1,0 +1,2232 @@
+{
+  "decision": {
+    "id": "dnd5.5e:moveTo:player:0",
+    "actor": "player",
+    "options": [
+      "9,7",
+      "9,8",
+      "10,6",
+      "10,8",
+      "11,6",
+      "11,8",
+      "8,5",
+      "8,6",
+      "8,7",
+      "8,8",
+      "9,5",
+      "8,9",
+      "9,9",
+      "10,5",
+      "10,9",
+      "11,5",
+      "11,9",
+      "7,4",
+      "7,5",
+      "7,6",
+      "7,7",
+      "8,4",
+      "7,8",
+      "9,4",
+      "7,9",
+      "10,4",
+      "11,4",
+      "11,10",
+      "6,3",
+      "6,4",
+      "6,5",
+      "6,6",
+      "7,3",
+      "6,7",
+      "8,3",
+      "6,8",
+      "9,3",
+      "6,9",
+      "10,3",
+      "6,10",
+      "11,3",
+      "5,3",
+      "5,5",
+      "5,2",
+      "6,2",
+      "7,2",
+      "5,7",
+      "8,2",
+      "5,8",
+      "9,2",
+      "10,2",
+      "5,9",
+      "5,10",
+      "11,2",
+      "4,3",
+      "4,4",
+      "4,2",
+      "4,6",
+      "4,1",
+      "5,1",
+      "6,1",
+      "4,7",
+      "7,1",
+      "4,8",
+      "4,9",
+      "10,1",
+      "4,10",
+      "11,1",
+      "3,2",
+      "3,3",
+      "3,4",
+      "3,5",
+      "3,6",
+      "3,1",
+      "3,7",
+      "4,0",
+      "5,0",
+      "3,8",
+      "3,9",
+      "2,1",
+      "2,2",
+      "2,3",
+      "2,4",
+      "2,5",
+      "2,6",
+      "2,7",
+      "2,8",
+      "2,9",
+      "1,2",
+      "1,3",
+      "1,4",
+      "1,5",
+      "1,6",
+      "1,7",
+      "1,8",
+      "0,3",
+      "0,4",
+      "0,5",
+      "0,6",
+      "0,7",
+      "stay"
+    ],
+    "typedAnswers": false
+  },
+  "choices": [
+    {
+      "title": null,
+      "choices": [
+        {
+          "option": "9,7",
+          "label": "J8 (20 ft)",
+          "detail": null
+        },
+        {
+          "option": "9,8",
+          "label": "J9 (20 ft)",
+          "detail": null
+        },
+        {
+          "option": "10,6",
+          "label": "K7 (25 ft)",
+          "detail": null
+        },
+        {
+          "option": "10,8",
+          "label": "K9 (25 ft)",
+          "detail": null
+        },
+        {
+          "option": "11,6",
+          "label": "L7 (30 ft)",
+          "detail": null
+        },
+        {
+          "option": "11,8",
+          "label": "L9 (30 ft)",
+          "detail": null
+        },
+        {
+          "option": "8,5",
+          "label": "I6 (15 ft)",
+          "detail": null
+        },
+        {
+          "option": "8,6",
+          "label": "I7 (15 ft)",
+          "detail": null
+        },
+        {
+          "option": "8,7",
+          "label": "I8 (15 ft)",
+          "detail": null
+        },
+        {
+          "option": "8,8",
+          "label": "I9 (20 ft)",
+          "detail": null
+        },
+        {
+          "option": "9,5",
+          "label": "J6 (20 ft)",
+          "detail": null
+        },
+        {
+          "option": "8,9",
+          "label": "I10 (25 ft)",
+          "detail": null
+        },
+        {
+          "option": "9,9",
+          "label": "J10 (25 ft)",
+          "detail": null
+        },
+        {
+          "option": "10,5",
+          "label": "K6 (25 ft)",
+          "detail": null
+        },
+        {
+          "option": "10,9",
+          "label": "K10 (25 ft)",
+          "detail": null
+        },
+        {
+          "option": "11,5",
+          "label": "L6 (30 ft)",
+          "detail": null
+        },
+        {
+          "option": "11,9",
+          "label": "L10 (30 ft)",
+          "detail": null
+        },
+        {
+          "option": "7,4",
+          "label": "H5 (10 ft)",
+          "detail": null
+        },
+        {
+          "option": "7,5",
+          "label": "H6 (10 ft)",
+          "detail": null
+        },
+        {
+          "option": "7,6",
+          "label": "H7 (10 ft)",
+          "detail": null
+        },
+        {
+          "option": "7,7",
+          "label": "H8 (15 ft)",
+          "detail": null
+        },
+        {
+          "option": "8,4",
+          "label": "I5 (15 ft)",
+          "detail": null
+        },
+        {
+          "option": "7,8",
+          "label": "H9 (20 ft)",
+          "detail": null
+        },
+        {
+          "option": "9,4",
+          "label": "J5 (20 ft)",
+          "detail": null
+        },
+        {
+          "option": "7,9",
+          "label": "H10 (25 ft)",
+          "detail": null
+        },
+        {
+          "option": "10,4",
+          "label": "K5 (25 ft)",
+          "detail": null
+        },
+        {
+          "option": "11,4",
+          "label": "L5 (30 ft)",
+          "detail": null
+        },
+        {
+          "option": "11,10",
+          "label": "L11 (30 ft)",
+          "detail": null
+        },
+        {
+          "option": "6,3",
+          "label": "G4 (5 ft)",
+          "detail": null
+        },
+        {
+          "option": "6,4",
+          "label": "G5 (5 ft)",
+          "detail": null
+        },
+        {
+          "option": "6,5",
+          "label": "G6 (5 ft)",
+          "detail": null
+        },
+        {
+          "option": "6,6",
+          "label": "G7 (10 ft)",
+          "detail": null
+        },
+        {
+          "option": "7,3",
+          "label": "H4 (10 ft)",
+          "detail": null
+        },
+        {
+          "option": "6,7",
+          "label": "G8 (15 ft)",
+          "detail": null
+        },
+        {
+          "option": "8,3",
+          "label": "I4 (15 ft)",
+          "detail": null
+        },
+        {
+          "option": "6,8",
+          "label": "G9 (20 ft)",
+          "detail": null
+        },
+        {
+          "option": "9,3",
+          "label": "J4 (20 ft)",
+          "detail": null
+        },
+        {
+          "option": "6,9",
+          "label": "G10 (25 ft)",
+          "detail": null
+        },
+        {
+          "option": "10,3",
+          "label": "K4 (25 ft)",
+          "detail": null
+        },
+        {
+          "option": "6,10",
+          "label": "G11 (30 ft)",
+          "detail": null
+        },
+        {
+          "option": "11,3",
+          "label": "L4 (30 ft)",
+          "detail": null
+        },
+        {
+          "option": "5,3",
+          "label": "F4 (5 ft)",
+          "detail": null
+        },
+        {
+          "option": "5,5",
+          "label": "F6 (5 ft)",
+          "detail": null
+        },
+        {
+          "option": "5,2",
+          "label": "F3 (10 ft)",
+          "detail": null
+        },
+        {
+          "option": "6,2",
+          "label": "G3 (10 ft)",
+          "detail": null
+        },
+        {
+          "option": "7,2",
+          "label": "H3 (10 ft)",
+          "detail": null
+        },
+        {
+          "option": "5,7",
+          "label": "F8 (15 ft)",
+          "detail": null
+        },
+        {
+          "option": "8,2",
+          "label": "I3 (20 ft)",
+          "detail": null
+        },
+        {
+          "option": "5,8",
+          "label": "F9 (20 ft)",
+          "detail": null
+        },
+        {
+          "option": "9,2",
+          "label": "J3 (25 ft)",
+          "detail": null
+        },
+        {
+          "option": "10,2",
+          "label": "K3 (25 ft)",
+          "detail": null
+        },
+        {
+          "option": "5,9",
+          "label": "F10 (30 ft)",
+          "detail": null
+        },
+        {
+          "option": "5,10",
+          "label": "F11 (30 ft)",
+          "detail": null
+        },
+        {
+          "option": "11,2",
+          "label": "L3 (30 ft)",
+          "detail": null
+        },
+        {
+          "option": "4,3",
+          "label": "E4 (5 ft)",
+          "detail": null
+        },
+        {
+          "option": "4,4",
+          "label": "E5 (5 ft)",
+          "detail": null
+        },
+        {
+          "option": "4,2",
+          "label": "E3 (10 ft)",
+          "detail": null
+        },
+        {
+          "option": "4,6",
+          "label": "E7 (10 ft)",
+          "detail": null
+        },
+        {
+          "option": "4,1",
+          "label": "E2 (15 ft)",
+          "detail": null
+        },
+        {
+          "option": "5,1",
+          "label": "F2 (15 ft)",
+          "detail": null
+        },
+        {
+          "option": "6,1",
+          "label": "G2 (15 ft)",
+          "detail": null
+        },
+        {
+          "option": "4,7",
+          "label": "E8 (15 ft)",
+          "detail": null
+        },
+        {
+          "option": "7,1",
+          "label": "H2 (15 ft)",
+          "detail": null
+        },
+        {
+          "option": "4,8",
+          "label": "E9 (20 ft)",
+          "detail": null
+        },
+        {
+          "option": "4,9",
+          "label": "E10 (30 ft)",
+          "detail": null
+        },
+        {
+          "option": "10,1",
+          "label": "K2 (30 ft)",
+          "detail": null
+        },
+        {
+          "option": "4,10",
+          "label": "E11 (30 ft)",
+          "detail": null
+        },
+        {
+          "option": "11,1",
+          "label": "L2 (30 ft)",
+          "detail": null
+        },
+        {
+          "option": "3,2",
+          "label": "D3 (10 ft)",
+          "detail": null
+        },
+        {
+          "option": "3,3",
+          "label": "D4 (10 ft)",
+          "detail": null
+        },
+        {
+          "option": "3,4",
+          "label": "D5 (10 ft)",
+          "detail": null
+        },
+        {
+          "option": "3,5",
+          "label": "D6 (10 ft)",
+          "detail": null
+        },
+        {
+          "option": "3,6",
+          "label": "D7 (10 ft)",
+          "detail": null
+        },
+        {
+          "option": "3,1",
+          "label": "D2 (15 ft)",
+          "detail": null
+        },
+        {
+          "option": "3,7",
+          "label": "D8 (15 ft)",
+          "detail": null
+        },
+        {
+          "option": "4,0",
+          "label": "E1 (20 ft)",
+          "detail": null
+        },
+        {
+          "option": "5,0",
+          "label": "F1 (20 ft)",
+          "detail": null
+        },
+        {
+          "option": "3,8",
+          "label": "D9 (20 ft)",
+          "detail": null
+        },
+        {
+          "option": "3,9",
+          "label": "D10 (25 ft)",
+          "detail": null
+        },
+        {
+          "option": "2,1",
+          "label": "C2 (15 ft)",
+          "detail": null
+        },
+        {
+          "option": "2,2",
+          "label": "C3 (15 ft)",
+          "detail": null
+        },
+        {
+          "option": "2,3",
+          "label": "C4 (15 ft)",
+          "detail": null
+        },
+        {
+          "option": "2,4",
+          "label": "C5 (15 ft)",
+          "detail": null
+        },
+        {
+          "option": "2,5",
+          "label": "C6 (15 ft)",
+          "detail": null
+        },
+        {
+          "option": "2,6",
+          "label": "C7 (15 ft)",
+          "detail": null
+        },
+        {
+          "option": "2,7",
+          "label": "C8 (15 ft)",
+          "detail": null
+        },
+        {
+          "option": "2,8",
+          "label": "C9 (20 ft)",
+          "detail": null
+        },
+        {
+          "option": "2,9",
+          "label": "C10 (25 ft)",
+          "detail": null
+        },
+        {
+          "option": "1,2",
+          "label": "B3 (20 ft)",
+          "detail": null
+        },
+        {
+          "option": "1,3",
+          "label": "B4 (20 ft)",
+          "detail": null
+        },
+        {
+          "option": "1,4",
+          "label": "B5 (20 ft)",
+          "detail": null
+        },
+        {
+          "option": "1,5",
+          "label": "B6 (20 ft)",
+          "detail": null
+        },
+        {
+          "option": "1,6",
+          "label": "B7 (20 ft)",
+          "detail": null
+        },
+        {
+          "option": "1,7",
+          "label": "B8 (20 ft)",
+          "detail": null
+        },
+        {
+          "option": "1,8",
+          "label": "B9 (20 ft)",
+          "detail": null
+        },
+        {
+          "option": "0,3",
+          "label": "A4 (25 ft)",
+          "detail": null
+        },
+        {
+          "option": "0,4",
+          "label": "A5 (25 ft)",
+          "detail": null
+        },
+        {
+          "option": "0,5",
+          "label": "A6 (25 ft)",
+          "detail": null
+        },
+        {
+          "option": "0,6",
+          "label": "A7 (25 ft)",
+          "detail": null
+        },
+        {
+          "option": "0,7",
+          "label": "A8 (25 ft)",
+          "detail": null
+        },
+        {
+          "option": "stay",
+          "label": "Stay where you are",
+          "detail": null
+        }
+      ]
+    }
+  ],
+  "combat": {
+    "title": "Initiative, round 1",
+    "fighters": [
+      {
+        "id": "companion-2",
+        "name": "Bram",
+        "side": "Ally",
+        "acting": false,
+        "details": [
+          "HP 11 of 11"
+        ],
+        "square": {
+          "x": 5,
+          "y": 6
+        },
+        "picture": null,
+        "aimedAt": [],
+        "reach": 1,
+        "whyNot": null,
+        "cover": null
+      },
+      {
+        "id": "companion-1",
+        "name": "Tobin",
+        "side": "Ally",
+        "acting": false,
+        "details": [
+          "HP 12 of 12",
+          "concentrating on Bless"
+        ],
+        "square": {
+          "x": 9,
+          "y": 6
+        },
+        "picture": null,
+        "aimedAt": [],
+        "reach": 1,
+        "whyNot": null,
+        "cover": {
+          "mark": "+2",
+          "said": "Half cover: +2 to AC and Dexterity saves"
+        }
+      },
+      {
+        "id": "companion-3",
+        "name": "Oren",
+        "side": "Ally",
+        "acting": false,
+        "details": [
+          "HP 12 of 12",
+          "concentrating on Hunter’s Mark"
+        ],
+        "square": {
+          "x": 4,
+          "y": 5
+        },
+        "picture": null,
+        "aimedAt": [],
+        "reach": 1,
+        "whyNot": null,
+        "cover": null
+      },
+      {
+        "id": "rearguard:goblin-warrior-1",
+        "name": "Goblin Warrior",
+        "side": "Enemy",
+        "acting": false,
+        "details": [
+          "Down",
+          "dead"
+        ],
+        "square": {
+          "x": 10,
+          "y": 2
+        },
+        "picture": "plugins/adventures/goblin-ambush/assets/goblin-warrior.webp",
+        "aimedAt": [],
+        "reach": null,
+        "whyNot": "You have no attack left this turn.",
+        "cover": null
+      },
+      {
+        "id": "rearguard:chief-1",
+        "name": "Goblin Chief",
+        "side": "Enemy",
+        "acting": false,
+        "details": [
+          "Unhurt"
+        ],
+        "square": {
+          "x": 10,
+          "y": 7
+        },
+        "picture": "plugins/adventures/goblin-ambush/assets/goblin-chief.webp",
+        "aimedAt": [],
+        "reach": 1,
+        "whyNot": "You have no attack left this turn.",
+        "cover": {
+          "mark": "+2",
+          "said": "Half cover: +2 to AC and Dexterity saves"
+        }
+      },
+      {
+        "id": "player",
+        "name": "Corin Vale",
+        "side": "Ally",
+        "acting": true,
+        "details": [
+          "HP 8 of 8"
+        ],
+        "square": {
+          "x": 5,
+          "y": 4
+        },
+        "picture": null,
+        "aimedAt": [
+          "stay"
+        ],
+        "reach": null,
+        "whyNot": null,
+        "cover": null
+      }
+    ],
+    "board": {
+      "columns": 16,
+      "rows": 11,
+      "map": {
+        "picture": "plugins/adventures/goblin-ambush/assets/road-map.webp",
+        "crop": {
+          "x": 0,
+          "y": 0,
+          "width": 1600,
+          "height": 1100
+        }
+      },
+      "walls": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 1,
+          "y": 0
+        },
+        {
+          "x": 2,
+          "y": 0
+        },
+        {
+          "x": 3,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 0
+        },
+        {
+          "x": 7,
+          "y": 0
+        },
+        {
+          "x": 8,
+          "y": 0
+        },
+        {
+          "x": 9,
+          "y": 0
+        },
+        {
+          "x": 13,
+          "y": 0
+        },
+        {
+          "x": 14,
+          "y": 0
+        },
+        {
+          "x": 15,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 8,
+          "y": 1
+        },
+        {
+          "x": 9,
+          "y": 1
+        },
+        {
+          "x": 14,
+          "y": 1
+        },
+        {
+          "x": 15,
+          "y": 1
+        },
+        {
+          "x": 0,
+          "y": 2
+        },
+        {
+          "x": 0,
+          "y": 8
+        },
+        {
+          "x": 14,
+          "y": 8
+        },
+        {
+          "x": 15,
+          "y": 8
+        },
+        {
+          "x": 0,
+          "y": 9
+        },
+        {
+          "x": 1,
+          "y": 9
+        },
+        {
+          "x": 13,
+          "y": 9
+        },
+        {
+          "x": 14,
+          "y": 9
+        },
+        {
+          "x": 15,
+          "y": 9
+        },
+        {
+          "x": 0,
+          "y": 10
+        },
+        {
+          "x": 1,
+          "y": 10
+        },
+        {
+          "x": 2,
+          "y": 10
+        },
+        {
+          "x": 3,
+          "y": 10
+        },
+        {
+          "x": 7,
+          "y": 10
+        },
+        {
+          "x": 8,
+          "y": 10
+        },
+        {
+          "x": 9,
+          "y": 10
+        },
+        {
+          "x": 10,
+          "y": 10
+        },
+        {
+          "x": 13,
+          "y": 10
+        },
+        {
+          "x": 14,
+          "y": 10
+        },
+        {
+          "x": 15,
+          "y": 10
+        }
+      ],
+      "ground": [
+        {
+          "square": {
+            "x": 8,
+            "y": 2
+          },
+          "kind": "Difficult"
+        },
+        {
+          "square": {
+            "x": 9,
+            "y": 2
+          },
+          "kind": "Difficult"
+        },
+        {
+          "square": {
+            "x": 11,
+            "y": 7
+          },
+          "kind": "Difficult"
+        },
+        {
+          "square": {
+            "x": 12,
+            "y": 7
+          },
+          "kind": "Difficult"
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 9
+          },
+          "kind": "Difficult"
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 9
+          },
+          "kind": "Difficult"
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 1
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 12,
+            "y": 1
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 3
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 13,
+            "y": 3
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 5
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 5
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 7
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 8
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 9,
+            "y": 9
+          },
+          "kind": "HalfCover"
+        }
+      ],
+      "risky": [
+        {
+          "x": 10,
+          "y": 9
+        },
+        {
+          "x": 11,
+          "y": 9
+        },
+        {
+          "x": 11,
+          "y": 10
+        }
+      ],
+      "spots": [
+        {
+          "square": {
+            "x": 9,
+            "y": 7
+          },
+          "answers": [
+            "9,7"
+          ],
+          "said": "J8 (20 ft)",
+          "cost": "20 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 9,
+            "y": 8
+          },
+          "answers": [
+            "9,8"
+          ],
+          "said": "J9 (20 ft)",
+          "cost": "20 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 10,
+            "y": 6
+          },
+          "answers": [
+            "10,6"
+          ],
+          "said": "K7 (25 ft)",
+          "cost": "25 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 10,
+            "y": 8
+          },
+          "answers": [
+            "10,8"
+          ],
+          "said": "K9 (25 ft)",
+          "cost": "25 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 11,
+            "y": 6
+          },
+          "answers": [
+            "11,6"
+          ],
+          "said": "L7 (30 ft)",
+          "cost": "30 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 11,
+            "y": 8
+          },
+          "answers": [
+            "11,8"
+          ],
+          "said": "L9 (30 ft)",
+          "cost": "30 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 8,
+            "y": 5
+          },
+          "answers": [
+            "8,5"
+          ],
+          "said": "I6 (15 ft)",
+          "cost": "15 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 8,
+            "y": 6
+          },
+          "answers": [
+            "8,6"
+          ],
+          "said": "I7 (15 ft)",
+          "cost": "15 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 8,
+            "y": 7
+          },
+          "answers": [
+            "8,7"
+          ],
+          "said": "I8 (15 ft)",
+          "cost": "15 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 8,
+            "y": 8
+          },
+          "answers": [
+            "8,8"
+          ],
+          "said": "I9 (20 ft)",
+          "cost": "20 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 9,
+            "y": 5
+          },
+          "answers": [
+            "9,5"
+          ],
+          "said": "J6 (20 ft)",
+          "cost": "20 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 8,
+            "y": 9
+          },
+          "answers": [
+            "8,9"
+          ],
+          "said": "I10 (25 ft)",
+          "cost": "25 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 9,
+            "y": 9
+          },
+          "answers": [
+            "9,9"
+          ],
+          "said": "J10 (25 ft)",
+          "cost": "25 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 10,
+            "y": 5
+          },
+          "answers": [
+            "10,5"
+          ],
+          "said": "K6 (25 ft)",
+          "cost": "25 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 10,
+            "y": 9
+          },
+          "answers": [
+            "10,9"
+          ],
+          "said": "K10 (25 ft)",
+          "cost": "25 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 11,
+            "y": 5
+          },
+          "answers": [
+            "11,5"
+          ],
+          "said": "L6 (30 ft)",
+          "cost": "30 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 11,
+            "y": 9
+          },
+          "answers": [
+            "11,9"
+          ],
+          "said": "L10 (30 ft)",
+          "cost": "30 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 4
+          },
+          "answers": [
+            "7,4"
+          ],
+          "said": "H5 (10 ft)",
+          "cost": "10 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 5
+          },
+          "answers": [
+            "7,5"
+          ],
+          "said": "H6 (10 ft)",
+          "cost": "10 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 6
+          },
+          "answers": [
+            "7,6"
+          ],
+          "said": "H7 (10 ft)",
+          "cost": "10 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 7
+          },
+          "answers": [
+            "7,7"
+          ],
+          "said": "H8 (15 ft)",
+          "cost": "15 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 8,
+            "y": 4
+          },
+          "answers": [
+            "8,4"
+          ],
+          "said": "I5 (15 ft)",
+          "cost": "15 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 8
+          },
+          "answers": [
+            "7,8"
+          ],
+          "said": "H9 (20 ft)",
+          "cost": "20 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 9,
+            "y": 4
+          },
+          "answers": [
+            "9,4"
+          ],
+          "said": "J5 (20 ft)",
+          "cost": "20 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 9
+          },
+          "answers": [
+            "7,9"
+          ],
+          "said": "H10 (25 ft)",
+          "cost": "25 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 10,
+            "y": 4
+          },
+          "answers": [
+            "10,4"
+          ],
+          "said": "K5 (25 ft)",
+          "cost": "25 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 11,
+            "y": 4
+          },
+          "answers": [
+            "11,4"
+          ],
+          "said": "L5 (30 ft)",
+          "cost": "30 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 11,
+            "y": 10
+          },
+          "answers": [
+            "11,10"
+          ],
+          "said": "L11 (30 ft)",
+          "cost": "30 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 3
+          },
+          "answers": [
+            "6,3"
+          ],
+          "said": "G4 (5 ft)",
+          "cost": "5 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 4
+          },
+          "answers": [
+            "6,4"
+          ],
+          "said": "G5 (5 ft)",
+          "cost": "5 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 5
+          },
+          "answers": [
+            "6,5"
+          ],
+          "said": "G6 (5 ft)",
+          "cost": "5 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 6
+          },
+          "answers": [
+            "6,6"
+          ],
+          "said": "G7 (10 ft)",
+          "cost": "10 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 3
+          },
+          "answers": [
+            "7,3"
+          ],
+          "said": "H4 (10 ft)",
+          "cost": "10 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 7
+          },
+          "answers": [
+            "6,7"
+          ],
+          "said": "G8 (15 ft)",
+          "cost": "15 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 8,
+            "y": 3
+          },
+          "answers": [
+            "8,3"
+          ],
+          "said": "I4 (15 ft)",
+          "cost": "15 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 8
+          },
+          "answers": [
+            "6,8"
+          ],
+          "said": "G9 (20 ft)",
+          "cost": "20 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 9,
+            "y": 3
+          },
+          "answers": [
+            "9,3"
+          ],
+          "said": "J4 (20 ft)",
+          "cost": "20 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 9
+          },
+          "answers": [
+            "6,9"
+          ],
+          "said": "G10 (25 ft)",
+          "cost": "25 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 10,
+            "y": 3
+          },
+          "answers": [
+            "10,3"
+          ],
+          "said": "K4 (25 ft)",
+          "cost": "25 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 10
+          },
+          "answers": [
+            "6,10"
+          ],
+          "said": "G11 (30 ft)",
+          "cost": "30 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 11,
+            "y": 3
+          },
+          "answers": [
+            "11,3"
+          ],
+          "said": "L4 (30 ft)",
+          "cost": "30 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 3
+          },
+          "answers": [
+            "5,3"
+          ],
+          "said": "F4 (5 ft)",
+          "cost": "5 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 5
+          },
+          "answers": [
+            "5,5"
+          ],
+          "said": "F6 (5 ft)",
+          "cost": "5 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 2
+          },
+          "answers": [
+            "5,2"
+          ],
+          "said": "F3 (10 ft)",
+          "cost": "10 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 2
+          },
+          "answers": [
+            "6,2"
+          ],
+          "said": "G3 (10 ft)",
+          "cost": "10 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 2
+          },
+          "answers": [
+            "7,2"
+          ],
+          "said": "H3 (10 ft)",
+          "cost": "10 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 7
+          },
+          "answers": [
+            "5,7"
+          ],
+          "said": "F8 (15 ft)",
+          "cost": "15 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 8,
+            "y": 2
+          },
+          "answers": [
+            "8,2"
+          ],
+          "said": "I3 (20 ft)",
+          "cost": "20 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 8
+          },
+          "answers": [
+            "5,8"
+          ],
+          "said": "F9 (20 ft)",
+          "cost": "20 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 9,
+            "y": 2
+          },
+          "answers": [
+            "9,2"
+          ],
+          "said": "J3 (25 ft)",
+          "cost": "25 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 10,
+            "y": 2
+          },
+          "answers": [
+            "10,2"
+          ],
+          "said": "K3 (25 ft)",
+          "cost": "25 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 9
+          },
+          "answers": [
+            "5,9"
+          ],
+          "said": "F10 (30 ft)",
+          "cost": "30 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 10
+          },
+          "answers": [
+            "5,10"
+          ],
+          "said": "F11 (30 ft)",
+          "cost": "30 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 11,
+            "y": 2
+          },
+          "answers": [
+            "11,2"
+          ],
+          "said": "L3 (30 ft)",
+          "cost": "30 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 3
+          },
+          "answers": [
+            "4,3"
+          ],
+          "said": "E4 (5 ft)",
+          "cost": "5 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 4
+          },
+          "answers": [
+            "4,4"
+          ],
+          "said": "E5 (5 ft)",
+          "cost": "5 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 2
+          },
+          "answers": [
+            "4,2"
+          ],
+          "said": "E3 (10 ft)",
+          "cost": "10 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 6
+          },
+          "answers": [
+            "4,6"
+          ],
+          "said": "E7 (10 ft)",
+          "cost": "10 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 1
+          },
+          "answers": [
+            "4,1"
+          ],
+          "said": "E2 (15 ft)",
+          "cost": "15 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 1
+          },
+          "answers": [
+            "5,1"
+          ],
+          "said": "F2 (15 ft)",
+          "cost": "15 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 1
+          },
+          "answers": [
+            "6,1"
+          ],
+          "said": "G2 (15 ft)",
+          "cost": "15 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 7
+          },
+          "answers": [
+            "4,7"
+          ],
+          "said": "E8 (15 ft)",
+          "cost": "15 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 1
+          },
+          "answers": [
+            "7,1"
+          ],
+          "said": "H2 (15 ft)",
+          "cost": "15 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 8
+          },
+          "answers": [
+            "4,8"
+          ],
+          "said": "E9 (20 ft)",
+          "cost": "20 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 9
+          },
+          "answers": [
+            "4,9"
+          ],
+          "said": "E10 (30 ft)",
+          "cost": "30 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 10,
+            "y": 1
+          },
+          "answers": [
+            "10,1"
+          ],
+          "said": "K2 (30 ft)",
+          "cost": "30 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 10
+          },
+          "answers": [
+            "4,10"
+          ],
+          "said": "E11 (30 ft)",
+          "cost": "30 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 11,
+            "y": 1
+          },
+          "answers": [
+            "11,1"
+          ],
+          "said": "L2 (30 ft)",
+          "cost": "30 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 2
+          },
+          "answers": [
+            "3,2"
+          ],
+          "said": "D3 (10 ft)",
+          "cost": "10 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 3
+          },
+          "answers": [
+            "3,3"
+          ],
+          "said": "D4 (10 ft)",
+          "cost": "10 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 4
+          },
+          "answers": [
+            "3,4"
+          ],
+          "said": "D5 (10 ft)",
+          "cost": "10 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 5
+          },
+          "answers": [
+            "3,5"
+          ],
+          "said": "D6 (10 ft)",
+          "cost": "10 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 6
+          },
+          "answers": [
+            "3,6"
+          ],
+          "said": "D7 (10 ft)",
+          "cost": "10 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 1
+          },
+          "answers": [
+            "3,1"
+          ],
+          "said": "D2 (15 ft)",
+          "cost": "15 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 7
+          },
+          "answers": [
+            "3,7"
+          ],
+          "said": "D8 (15 ft)",
+          "cost": "15 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 0
+          },
+          "answers": [
+            "4,0"
+          ],
+          "said": "E1 (20 ft)",
+          "cost": "20 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 0
+          },
+          "answers": [
+            "5,0"
+          ],
+          "said": "F1 (20 ft)",
+          "cost": "20 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 8
+          },
+          "answers": [
+            "3,8"
+          ],
+          "said": "D9 (20 ft)",
+          "cost": "20 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 9
+          },
+          "answers": [
+            "3,9"
+          ],
+          "said": "D10 (25 ft)",
+          "cost": "25 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 1
+          },
+          "answers": [
+            "2,1"
+          ],
+          "said": "C2 (15 ft)",
+          "cost": "15 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 2
+          },
+          "answers": [
+            "2,2"
+          ],
+          "said": "C3 (15 ft)",
+          "cost": "15 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 3
+          },
+          "answers": [
+            "2,3"
+          ],
+          "said": "C4 (15 ft)",
+          "cost": "15 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 4
+          },
+          "answers": [
+            "2,4"
+          ],
+          "said": "C5 (15 ft)",
+          "cost": "15 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 5
+          },
+          "answers": [
+            "2,5"
+          ],
+          "said": "C6 (15 ft)",
+          "cost": "15 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 6
+          },
+          "answers": [
+            "2,6"
+          ],
+          "said": "C7 (15 ft)",
+          "cost": "15 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 7
+          },
+          "answers": [
+            "2,7"
+          ],
+          "said": "C8 (15 ft)",
+          "cost": "15 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 8
+          },
+          "answers": [
+            "2,8"
+          ],
+          "said": "C9 (20 ft)",
+          "cost": "20 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 9
+          },
+          "answers": [
+            "2,9"
+          ],
+          "said": "C10 (25 ft)",
+          "cost": "25 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 2
+          },
+          "answers": [
+            "1,2"
+          ],
+          "said": "B3 (20 ft)",
+          "cost": "20 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 3
+          },
+          "answers": [
+            "1,3"
+          ],
+          "said": "B4 (20 ft)",
+          "cost": "20 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 4
+          },
+          "answers": [
+            "1,4"
+          ],
+          "said": "B5 (20 ft)",
+          "cost": "20 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 5
+          },
+          "answers": [
+            "1,5"
+          ],
+          "said": "B6 (20 ft)",
+          "cost": "20 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 6
+          },
+          "answers": [
+            "1,6"
+          ],
+          "said": "B7 (20 ft)",
+          "cost": "20 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 7
+          },
+          "answers": [
+            "1,7"
+          ],
+          "said": "B8 (20 ft)",
+          "cost": "20 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 8
+          },
+          "answers": [
+            "1,8"
+          ],
+          "said": "B9 (20 ft)",
+          "cost": "20 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 0,
+            "y": 3
+          },
+          "answers": [
+            "0,3"
+          ],
+          "said": "A4 (25 ft)",
+          "cost": "25 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 0,
+            "y": 4
+          },
+          "answers": [
+            "0,4"
+          ],
+          "said": "A5 (25 ft)",
+          "cost": "25 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 0,
+            "y": 5
+          },
+          "answers": [
+            "0,5"
+          ],
+          "said": "A6 (25 ft)",
+          "cost": "25 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 0,
+            "y": 6
+          },
+          "answers": [
+            "0,6"
+          ],
+          "said": "A7 (25 ft)",
+          "cost": "25 ft",
+          "route": []
+        },
+        {
+          "square": {
+            "x": 0,
+            "y": 7
+          },
+          "answers": [
+            "0,7"
+          ],
+          "said": "A8 (25 ft)",
+          "cost": "25 ft",
+          "route": []
+        }
+      ]
+    }
+  }
+}

@@ -9,6 +9,7 @@ import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
@@ -79,6 +80,21 @@ class DrawerTest {
         openTheMenu()
         settled()
         val actual = onNode(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, MENU)).getUnclippedBoundsInRoot().left == THE_RIGHT_PAGE
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a desktop the folio runs down to the window's foot`() = inADesktopWindow {
+        // Given
+        setContent { TheGame(aShelfOf(THE_OLD_ROAD)) }
+        openTheMenu()
+        settled()
+        val expected = onNode(isRoot()).getUnclippedBoundsInRoot().bottom
+
+        // When
+        val actual = onNodeWithTag(FOLIO).getUnclippedBoundsInRoot().bottom
 
         // Then
         assertEquals(expected, actual)

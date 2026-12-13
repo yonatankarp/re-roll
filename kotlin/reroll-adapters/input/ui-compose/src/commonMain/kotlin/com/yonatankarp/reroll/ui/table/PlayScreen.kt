@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import com.yonatankarp.reroll.application.port.input.content.AdventureCard
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -23,7 +24,8 @@ import com.yonatankarp.reroll.ui.moment.ShopTab
  * While a character is made, the player looks at the ways in as [making] says. A merchant's stall shows the wares of
  * its tab [wares], Buy as each stall opens. While the game has worked on something long enough to be seen waiting, the
  * screen is [busy]. A fight's battle map and tokens are drawn from [pieces], those of the fight going on read so far,
- * by their paths.
+ * by their paths, and the fighter tapped on its board is [picked], the choices then narrowed to those aimed at it, until
+ * it is tapped again, the board elsewhere, Esc pressed or the next page shown.
  */
 data class PlayScreen(
     val adventure: AdventureCard,
@@ -40,7 +42,22 @@ data class PlayScreen(
     val wares: ShopTab = ShopTab.Buy,
     val busy: Boolean = false,
     val pieces: Map<PicturePath, ImageBitmap> = emptyMap(),
+    val picked: ActorId? = null,
 ) {
+    /** The fighter picked on the board, while the fight on the page has it. */
+    val pickedFighter: Combat.Fighter? get() = picked?.let { id -> page?.combat?.fighters?.firstOrNull { it.id == id } }
+
+    /** While a fighter is picked, the page's choices aimed at it, each in its group, groups left with none left out; else none. */
+    val aimed: List<ChoiceGroup>?
+        get() = pickedFighter?.let { fighter ->
+            page?.choices.orEmpty().mapNotNull { group ->
+                group.choices.filter { it.option in fighter.aimedAt }.takeIf { it.isNotEmpty() }?.let { ChoiceGroup(group.title, it) }
+            }
+        }
+
+    /** The choices the number keys pick, in the order drawn: those aimed at the fighter picked, else every one the page numbers. */
+    val numbered: List<ChoiceGroup.Choice> get() = aimed?.flatMap { it.choices } ?: page?.numbered.orEmpty()
+
     /** The page shown, once the run is under way or has ended. */
     val page: Page?
         get() = when (run) {
@@ -155,6 +172,9 @@ data class PlayScreen(
 
         /** The last answer was taken back. */
         data object Undone : Note
+
+        /** The last answer traded at a stall, which told what came of it in [said]; told at the stall, not on the page. */
+        data class Traded(val said: String) : Note
 
         /** What the player last asked of the game failed, for what [why] tells whoever can fix it; it may be tried again. */
         data class Failed(val why: String) : Note

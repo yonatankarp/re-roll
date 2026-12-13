@@ -62,6 +62,30 @@ class FramingTest {
     }
 
     @Test
+    fun `a board on a phone centred on the wizard brings his square to the middle of the frame`() {
+        // Given
+        val expected = Framing.View(48f, Offset(-64f, -66f))
+
+        // When
+        val actual = onAPhone.centred(Framing.View(48f, Offset.Zero), theWizardsSquare)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a board on a phone centred on its far corner square keeps the frame covered`() {
+        // Given
+        val expected = Framing.View(48f, Offset(-368f, -228f))
+
+        // When
+        val actual = onAPhone.centred(Framing.View(48f, Offset.Zero), Combat.Square(15, 10))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `zooming keeps the point zoomed about where it was`() {
         // Given
         val expected = Framing.View(100f, Offset(-400f, -250f))
@@ -135,6 +159,19 @@ class FramingTest {
     }
 
     @Test
+    fun `a notch out after a notch in comes back to fitted where the fitted square is no round number`() {
+        // Given
+        val onAShortPage = Framing(Size(800f, 300f), 16, 11, least = 0f)
+        val expected = onAShortPage.fit()
+
+        // When
+        val actual = onAShortPage.zoomedOut(onAShortPage.zoomedIn(onAShortPage.fit()))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a drag past the boards edge stops at its edge`() {
         // Given
         val expected = Framing.View(100f, Offset(0f, -250f))
@@ -201,6 +238,54 @@ class FramingTest {
 
         // When
         val actual = onAPage.zoomsIn(onAPage.fit())
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a point on a fitted board lies on the square drawn under it`() {
+        // Given
+        val expected = theWizardsSquare
+
+        // When
+        val actual = onAPage.squareAt(onAPage.fit(), Offset(275f, 225f))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a point in the margin above a board shorter than its frame lies on no square`() {
+        // Given
+        val expected = null
+
+        // When
+        val actual = onAPage.squareAt(onAPage.fit(), Offset(275f, 10f))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a point past the last column lies on no square`() {
+        // Given
+        val expected = null
+
+        // When
+        val actual = onAPage.squareAt(onAPage.fit(), Offset(800f, 225f))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a point on a zoomed board moved about lies on the square drawn under it there`() {
+        // Given
+        val expected = Combat.Square(4, 3)
+
+        // When
+        val actual = onAPhone.squareAt(onAPhone.opening(theWizardsSquare), Offset(150f, 100f))
 
         // Then
         assertEquals(expected, actual)

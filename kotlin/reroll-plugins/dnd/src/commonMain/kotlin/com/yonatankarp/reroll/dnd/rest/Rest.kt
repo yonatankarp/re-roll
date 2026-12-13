@@ -17,7 +17,10 @@ private const val DAY_HOURS = 24
  * Long Rest ended [sinceLongRest] hours ago, less than a day; none to wait before the party's first.
  */
 fun longRestLabel(sinceLongRest: Int?): String {
-    val wait = maxOf(0, DAY_HOURS - (sinceLongRest ?: DAY_HOURS))
+    val wait = longRestWait(sinceLongRest)
     val hours = Rest.Long.hours
     return if (wait > 0) "Long rest (wait $wait hour${if (wait == 1) "" else "s"}, then $hours)" else "Long rest ($hours hours)"
 }
+
+/** The hours the party waits before a Long Rest when its last ended [sinceLongRest] hours ago: none after a day, or before its first. */
+fun longRestWait(sinceLongRest: Int?): Int = maxOf(0, DAY_HOURS - (sinceLongRest ?: DAY_HOURS))

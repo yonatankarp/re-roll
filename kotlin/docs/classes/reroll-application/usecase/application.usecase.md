@@ -18,6 +18,7 @@ classDiagram
         +adventure: PluginId
         +ambience: Ambience
         +answer(option: Option.Id) Answered
+        +camp: Map#lt;Option.Id, Rest#gt;
         +card: Card?
         +choices: List#lt;ChoiceGroup#gt;
         +combat: Combat?

@@ -4,6 +4,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -73,12 +75,12 @@ class JournalRollsTest {
     }
 
     @Test
-    fun `a roll's mark is read out as success or failure, and damage has none`() = inADesktopWindow {
+    fun `a roll's mark is read out as success, or an attack's as a hit or a miss, and damage has none`() = inADesktopWindow {
         // Given
         setContent { aPlay(theRolls()) }
         val expected = listOf(
             "Corin Vale · Perception check · 11 + 3 = 14 vs DC 12, success",
-            "Oren · Heavy Crossbow → Goblin Chief · 5 + 5 = 10 vs AC 15, failure",
+            "Oren · Heavy Crossbow → Goblin Chief · 5 + 5 = 10 vs AC 15, miss",
             "Goblin Warrior · Damage taken · 13 radiant",
         )
 
@@ -120,6 +122,34 @@ class JournalRollsTest {
     }
 
     @Test
+    fun `the die that counted leads its row, before who rolled and how it came out`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theRolls(listOf(listOf(ASH_STRIKES.copy(round = null))))) }
+        val expected = listOf("11", "Ash Scimitar → Goblin Warrior", "11 + 4 = 15 vs AC 15", "Hit")
+
+        // When
+        val actual = onNodeWithText("Scimitar →", substring = true).fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `each round of a fight is headed once, where it changes`() = inADesktopWindow {
+        // Given
+        val rolls = listOf(ASH_STRIKES.copy(round = 2), ASH_STRIKES.copy(label = "Shortbow → Goblin Chief", round = 2), ASH_STRIKES)
+        setContent { aPlay(theRolls(listOf(rolls))) }
+        val expected = listOf("Round 2", "Round 3")
+
+        // When
+        val actual = onAllNodes(isHeading() and hasText("Round", substring = true)).fetchSemanticsNodes()
+            .sortedBy { it.boundsInRoot.top }.map { it.config[SemanticsProperties.Text].single().text }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `with no rolls the tab says there are none yet`() = inADesktopWindow {
         // Given
         setContent { aPlay(theRolls(emptyList())) }
@@ -143,5 +173,10 @@ class JournalRollsTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    private companion object {
+        /** Ash's scimitar striking a goblin warrior on an 11, in the third round. */
+        val ASH_STRIKES = Roll("Ash", "Scimitar → Goblin Warrior", "11 + 4 = 15 vs AC 15", Roll.Outcome.Hit, Roll.Kept(20, 11), round = 3)
     }
 }

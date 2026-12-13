@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.application.port.input.shown
 
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Option
 
 /**
  * A fight going on, as the rule system shows it: its [title], such as the round it is in, the [fighters] in the order
@@ -18,7 +19,11 @@ data class Combat private constructor(val title: String, val fighters: List<Figh
     /**
      * One of those in the fight: its [id], its [name], the [side] it fights on, whether it is the one whose turn it is
      * ([acting]), the rule system's words for how it stands ([details], such as its hit points or a condition), the
-     * [square] it stands on, none while it is off the board, and its token's [picture], none to draw its initials.
+     * [square] it stands on, none while it is off the board, and its token's [picture], none to draw its initials. While the
+     * player is asked what to do, the options of the decision aimed at it ([aimedAt]; for the player's own token, those
+     * aimed at no one in particular), how many squares round it its melee reaches ([reach], none where it has none to
+     * show), the [cover] it has against the player, none where it has none, and, where nothing can be aimed at it now,
+     * the system's words for why ([whyNot], such as its being out of reach), none where it has none to say.
      */
     @ConsistentCopyVisibility
     data class Fighter private constructor(
@@ -29,7 +34,15 @@ data class Combat private constructor(val title: String, val fighters: List<Figh
         val details: List<String>,
         val square: Square?,
         val picture: PicturePath?,
+        val aimedAt: List<Option.Id>,
+        val reach: Int?,
+        val cover: Cover?,
+        val whyNot: String?,
     ) {
+        init {
+            require(reach == null || reach > 0) { "A reach is at least a square, not $reach" }
+        }
+
         companion object {
             operator fun invoke(
                 id: ActorId,
@@ -39,9 +52,16 @@ data class Combat private constructor(val title: String, val fighters: List<Figh
                 details: List<String>,
                 square: Square?,
                 picture: PicturePath?,
-            ): Fighter = Fighter(id, name, side, acting, details.toList(), square, picture)
+                aimedAt: List<Option.Id> = emptyList(),
+                reach: Int? = null,
+                cover: Cover? = null,
+                whyNot: String? = null,
+            ): Fighter = Fighter(id, name, side, acting, details.toList(), square, picture, aimedAt.toList(), reach, cover, whyNot)
         }
     }
+
+    /** The cover a fighter has against the player, as a [mark] on its token, such as "+2", and in the system's words ([said]). */
+    data class Cover(val mark: String, val said: String)
 
     /** The side a fighter is on, as the player sees it. */
     enum class Side {
@@ -61,8 +81,9 @@ data class Combat private constructor(val title: String, val fighters: List<Figh
 
     /**
      * The squares a fight is fought on, [columns] across and [rows] down, drawn on a battle [map] or else as a bare
-     * grid: the squares no one can enter ([walls]), the [ground] that is not plain open ground, and the squares the player
-     * could walk to only by giving a foe an Opportunity Attack ([risky]). Every square named is on the board.
+     * grid: the squares no one can enter ([walls]), the [ground] that is not plain open ground, the squares the player
+     * could walk to only by giving a foe an Opportunity Attack ([risky]), and the [spots] that answer the decision the
+     * player is asked. Every square named is on the board.
      */
     @ConsistentCopyVisibility
     data class Board private constructor(
@@ -72,10 +93,11 @@ data class Combat private constructor(val title: String, val fighters: List<Figh
         val walls: Set<Square>,
         val ground: List<Ground>,
         val risky: Set<Square>,
+        val spots: List<Spot>,
     ) {
         init {
             require(columns > 0 && rows > 0) { "A board is at least one square, not $columns by $rows" }
-            val off = (walls + ground.map { it.square } + risky).filterNot(::holds)
+            val off = (walls + ground.map { it.square } + risky + spots.flatMap { it.route + it.square }).filterNot(::holds)
             require(off.isEmpty()) { "Squares off a board of $columns by $rows: $off" }
         }
 
@@ -109,6 +131,24 @@ data class Combat private constructor(val title: String, val fighters: List<Figh
             }
         }
 
+        /**
+         * A [square] that answers the decision the player is asked: the [answers] it gives, the first to the decision
+         * asked and each after it to the one that follows, such as walking there and then which square; what pointing
+         * at it says ([said]); what walking there costs ([cost]), none where it costs nothing to tell; and the [route]
+         * walked there, square by square from the one after the player's own to it, empty where none is shown.
+         */
+        @ConsistentCopyVisibility
+        data class Spot private constructor(val square: Square, val answers: List<Option.Id>, val said: String, val cost: String?, val route: List<Square>) {
+            init {
+                require(answers.isNotEmpty()) { "A square answers something, not nothing at $square" }
+            }
+
+            companion object {
+                operator fun invoke(square: Square, answers: List<Option.Id>, said: String, cost: String?, route: List<Square>): Spot =
+                    Spot(square, answers.toList(), said, cost, route.toList())
+            }
+        }
+
         /** The [picture] a board is drawn on, cropped to the part its squares cover ([crop], in the picture's pixels). */
         data class BattleMap(val picture: PicturePath, val crop: Crop) {
             /** A part of a picture: [width] by [height] pixels from [x] across and [y] down. */
@@ -127,7 +167,8 @@ data class Combat private constructor(val title: String, val fighters: List<Figh
                 walls: Set<Square>,
                 ground: List<Ground>,
                 risky: Set<Square>,
-            ): Board = Board(columns, rows, map, walls.toSet(), ground.toList(), risky.toSet())
+                spots: List<Spot> = emptyList(),
+            ): Board = Board(columns, rows, map, walls.toSet(), ground.toList(), risky.toSet(), spots.toList())
         }
     }
 

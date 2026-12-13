@@ -17,10 +17,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.IntrinsicMeasureScope
@@ -38,13 +44,20 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
+import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.ui.board.Fight
+import com.yonatankarp.reroll.ui.board.ZoomKeys
 import com.yonatankarp.reroll.ui.creation.ChoiceDetails
 import com.yonatankarp.reroll.ui.creation.CreationStep
 import com.yonatankarp.reroll.ui.creation.HeroCard
+import com.yonatankarp.reroll.ui.creation.Keyed
+import com.yonatankarp.reroll.ui.creation.Making
+import com.yonatankarp.reroll.ui.creation.keyed
 import com.yonatankarp.reroll.ui.frame.Confirmation
 import com.yonatankarp.reroll.ui.frame.Notice
 import com.yonatankarp.reroll.ui.frame.NoticeLine
@@ -53,7 +66,6 @@ import com.yonatankarp.reroll.ui.frame.TRY_AGAIN
 import com.yonatankarp.reroll.ui.frame.Waiting
 import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.frame.holdsTheKeyboard
-import com.yonatankarp.reroll.ui.look.Battle
 import com.yonatankarp.reroll.ui.look.Book
 import com.yonatankarp.reroll.ui.look.BookButton
 import com.yonatankarp.reroll.ui.look.ButtonLook
@@ -83,8 +95,10 @@ import com.yonatankarp.reroll.ui.sheet.SheetDrawer
  * are asked over the page when the screen has them open. While the game works on an answer for more than a moment the
  * page says so, and a run that could not be begun or taken up says why, with Try again and the way back to the menu.
  * A step of making a hero is drawn in place of the choices, the hero being made on the
- * left page of a desktop, and a pick's details in a drawer. What the player does is sent up to [intents], which decides
- * what is taken.
+ * left page of a desktop, and a pick's details in a drawer. While a fight goes on, its board stands in the book's place,
+ * the page's words and actions beside it on a desktop and in a sheet below it on one page; a fighter picked on it narrows
+ * the actions to those aimed at it, which the number keys then pick, until Esc or the board puts the pick away. What
+ * the player does is sent up to [intents], which decides what is taken.
  * The page takes the keyboard's focus as each page is shown, so the number keys work without a click, and takes no
  * pick, by key or by press, until it has come in, so a second press meant for the page before never lands on a choice
  * the player has not seen.
@@ -103,16 +117,44 @@ fun Play(
     val turn = turnOf(leaf)
     val pick: (ChoiceGroup.Choice) -> Unit = { if (turn.value == 1f) intents.choose(it) }
     val give: (Option.Id) -> Unit = { if (turn.value == 1f) intents.pick(it) }
+    val name: (String, Option.Id?) -> Unit = { typed, then -> if (turn.value == 1f) intents.name(typed, then) }
     // A question's dialog holds the keyboard, so the key that raised it is let go there, unseen: a new question, or
     // its putting away, starts the keys afresh.
     val numbers = remember(screen.open) { NumberKeys() }
+    // The board's zoom keys are read wherever the page has the keyboard while the board is on it; a drawer or a question
+    // open over the page holds the keyboard itself.
+    val zoom = remember { ZoomKeys() }
+    val walk: (Combat.Board.Spot) -> Unit = { if (turn.value == 1f) intents.walk(it) }
+    // A square tapped once by touch waits for Confirm; it is the board's to show, not the run's, so a new page forgets it.
+    var tapped by remember(page) { mutableStateOf<Combat.Board.Spot?>(null) }
+    // A step of making or growing a character numbers its tiles itself, as their seals show.
+    val step = page?.making ?: page?.levelUp
+    val stepKeys = step?.keyed(screen.making).orEmpty()
     val keys = Modifier.onPreviewKeyEvent { event ->
-        val choice = numbers.picked(event)?.let { page?.numbered?.getOrNull(it - 1) }
+        if (page?.combat?.board != null && zoom.read(event)) return@onPreviewKeyEvent true
+        // Esc puts away the pick of a fighter, back to every action; and from past the ways in, back to them all.
+        if (event.type == KeyEventType.KeyDown && event.key == Key.Escape) {
+            when {
+                screen.picked != null -> intents.pickFighter(null)
+                page?.making?.doors?.isNotEmpty() == true && screen.making != Making.AllWaysIn && screen.open == null -> intents.lookAt(Making.AllWaysIn)
+                else -> return@onPreviewKeyEvent false
+            }
+            return@onPreviewKeyEvent true
+        }
+        val number = numbers.picked(event) ?: return@onPreviewKeyEvent false
+        val choice = screen.numbered.getOrNull(number - 1)
         choice?.let(pick)
-        choice != null
+        val keyed = if (choice == null) stepKeys.getOrNull(number - 1) else null
+        when (keyed) {
+            // A level's pick is taken as the choice that gives it, a hero's as an answer of its step.
+            is Keyed.Gives -> if (page?.levelUp != null) page.choiceOf(keyed.option)?.let(pick) else give(keyed.option)
+            is Keyed.Looks -> intents.lookAt(keyed.making)
+            is Keyed.Holds, null -> Unit
+        }
+        choice != null || keyed != null
     }
     val leafContent: @Composable ColumnScope.() -> Unit = {
-        Leaf(screen, page, width, Modifier.turnedBy(turn), pick, give, intents, onMenu)
+        Leaf(screen, page, width, Modifier.turnedBy(turn), pick, give, name, intents, onMenu)
     }
     // The page takes the keyboard back as a drawer, which may have taken it, is put away.
     Box(
@@ -120,7 +162,16 @@ fun Play(
             .holdsTheKeyboard(leaf to screen.open.drawsADrawer),
         contentAlignment = Alignment.TopCenter,
     ) {
-        when (width) {
+        val fight = page?.combat?.takeIf { page.making?.hero == null }
+        if (fight != null) {
+            Battlefield(
+                width, screen.picked, tapped, walk,
+                board = { modifier ->
+                    Fight(fight, screen.pieces, touched = width != WidthClass.Desktop, zoom, screen.picked, walk, intents::pickFighter, { tapped = it }, modifier)
+                },
+                actions = leafContent,
+            )
+        } else when (width) {
             WidthClass.Desktop -> Book(
                 // A hero being made takes the left page while it is; else the painting, with the party under it.
                 left = {
@@ -137,8 +188,9 @@ fun Play(
             // A run that could not be begun or taken up keeps Try again pinned at the page's foot, in reach of a thumb.
             WidthClass.Tablet, WidthClass.Phone -> Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f)) {
+                    // A hero being made heads its one page with the hero, as a desktop's left page does, under no painting.
                     OnePage(
-                        if (page?.combat?.board != null) Battle.banner else width.banner,
+                        if (screen.page?.making != null) 0.dp else width.banner,
                         painting = { Painting(screen, Modifier.padding(start = Sizes.margin, top = Sizes.near, end = Sizes.margin).fillMaxWidth()) },
                         page = { Column(Modifier.fillMaxWidth().padding(Sizes.margin), verticalArrangement = Arrangement.spacedBy(Sizes.margin), content = leafContent) },
                     )
@@ -149,11 +201,18 @@ fun Play(
         }
     }
     // One folio at a time: a stall gives way to a drawer the bar opens over it.
-    if (!screen.open.drawsADrawer) page?.shop?.let { shop -> Stall(shop, screen.wares, width, intents::showWares) { option -> page.choiceOf(option)?.let(pick) } }
+    if (!screen.open.drawsADrawer) {
+        page?.shop?.let { shop ->
+            Stall(
+                shop, screen.wares, width, intents::showWares, { option -> page.choiceOf(option)?.let(pick) },
+                told = (screen.note as? PlayScreen.Note.Traded)?.said, onUndo = intents::undo.takeIf { page.undoable },
+            )
+        }
+    }
     when (val open = screen.open) {
         // The bar's Menu and the phone's More are the frame's to draw.
         null, PlayScreen.Open.Menu, PlayScreen.Open.More -> Unit
-        PlayScreen.Open.Camp -> if (page != null) Camp(page.rests, intents::takeRest, intents::close)
+        PlayScreen.Open.Camp -> if (page != null) Camp(page.rests, page.camp, page.combat != null, intents::takeRest, intents::close)
         PlayScreen.Open.Party -> if (page != null) {
             SheetDrawer(page.party, screen.sheet, width, intents::showSheet, intents::giveAnswer, intents::close)
         }
@@ -194,7 +253,8 @@ fun Play(
  * - The lines told.
  * - Kept in view below them: the refusal of the last answer, then the choices or how the story ended. These come in as
  *   [turning] has them.
- * - In place of the choices, a step of making a hero. Its presses go to [onPick].
+ * - While a hero is made, the step alone in place of the headings, the lines and the choices. Its presses go to
+ *   [onPick], a name typed to [onName].
  */
 @Composable
 private fun ColumnScope.Leaf(
@@ -204,6 +264,7 @@ private fun ColumnScope.Leaf(
     turning: Modifier,
     onChoose: (ChoiceGroup.Choice) -> Unit,
     onPick: (Option.Id) -> Unit,
+    onName: (String, Option.Id?) -> Unit,
     intents: PlayIntents,
     onMenu: () -> Unit,
 ) {
@@ -215,7 +276,9 @@ private fun ColumnScope.Leaf(
     val closing = page?.closing
     val title = closing?.title ?: page?.title
     val told = if (closing != null) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier
-    when (width) {
+    // While a hero is made the step heads the page, its place shown along the bar.
+    val making = page?.making
+    if (making != null) Unit else when (width) {
         WidthClass.Phone -> Display(title ?: screen.adventure.title, phone, told)
         WidthClass.Tablet, WidthClass.Desktop -> {
             RunningHead(screen.adventure.title)
@@ -234,6 +297,8 @@ private fun ColumnScope.Leaf(
         is PlayScreen.Note.NotSaved -> NoticeLine(Notice(NOT_SAVED, listOf(note.why)))
         is PlayScreen.Note.AutosaveFailed -> NoticeLine(Notice(AUTOSAVE_FAILED, listOf(note.why)))
         PlayScreen.Note.Undone -> SaveNote(UNDONE)
+        // Told at the stall the trade was made at.
+        is PlayScreen.Note.Traded -> Unit
         is PlayScreen.Note.Failed -> NoticeLine(Notice(DID_NOT_WORK, listOf(note.why)))
         // A changed adventure is told, not raised as an error: the game still loads.
         is PlayScreen.Note.Changed -> Text(
@@ -250,7 +315,15 @@ private fun ColumnScope.Leaf(
             NoticeLine(run.notice, onRetry = intents::playAgain.takeIf { width == WidthClass.Desktop && run.retries })
             BookButton("Back to the menu", onMenu)
         }
-        is PlayScreen.Run.Playing -> if (page != null) {
+        is PlayScreen.Run.Playing -> if (making != null) {
+            // A hero being made: the step alone, its picks scrolling, the scene's words left to the story it begins.
+            Column(Modifier.weight(1f).fillMaxWidth().then(turning).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
+                screen.refusal?.let {
+                    Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Palette.accent, style = MaterialTheme.typography.titleSmall)
+                }
+                CreationStep(making, screen.making, width, page.undoable, onPick, onName, intents::lookAt, intents::showDetails, intents::undo)
+            }
+        } else if (page != null) {
             StoryAndChoices(
                 Modifier.weight(1f).fillMaxWidth().then(turning),
                 (if (phone) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displayLarge).lineHeight * LEAST_LINES,
@@ -269,13 +342,14 @@ private fun ColumnScope.Leaf(
                                 val chosen: (Option.Id) -> Unit = { option -> page.choiceOf(option)?.let(onChoose) }
                                 val shop = page.shop
                                 val levelUp = page.levelUp
-                                val creation = page.making
                                 when {
                                     // A stall is a folio over the page, drawn with what is open over it.
                                     shop != null -> Unit
                                     levelUp != null -> LevelUp(levelUp, width, screen.open.details, chosen, intents::showDetails)
-                                    creation != null -> CreationStep(creation, screen.making, width, onPick, intents::lookAt, intents::showDetails)
-                                    else -> ChoiceList(page.choices, page.endsEarly, onChoose)
+                                    else -> when (val fighter = screen.pickedFighter) {
+                                        null -> ChoiceList(page.choices, page.endsEarly, onChoose)
+                                        else -> AimedAt(fighter, screen.aimed.orEmpty(), page.endsEarly, onChoose, onBack = { intents.pickFighter(null) })
+                                    }
                                 }
                             }
                             else -> Ending(closing, intents::playAgain, onMenu)

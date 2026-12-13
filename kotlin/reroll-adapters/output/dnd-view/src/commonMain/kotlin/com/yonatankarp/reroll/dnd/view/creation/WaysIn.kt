@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.Rulebook
+import com.yonatankarp.reroll.dnd.system.Sheet
 import com.yonatankarp.reroll.dnd.system.heroName
 import com.yonatankarp.reroll.dnd.system.recommendedSpecies
 import com.yonatankarp.reroll.dnd.view.choice.AskedWords
@@ -15,7 +16,7 @@ import com.yonatankarp.reroll.dnd.view.words.short
 import com.yonatankarp.reroll.kernel.decision.Option
 
 /**
- * The ways into a run before a hero is chosen: every option as a plain card, and three doors, a ready hero (the
+ * The ways into a run before a hero is chosen, the sheet's parts along the top, none entered yet: every option as a plain card, and three doors, a ready hero (the
  * pregens and a hero of each class), a question of how the player likes to play that suggests one, and building one;
  * where no hero can be built, only the pregens' cards.
  */
@@ -73,8 +74,9 @@ internal class WaysIn(private val rulebook: Rulebook, private val names: Names) 
     private fun card(option: Option.Id, label: String, summary: String?, detail: String?) =
         Creation.Choice(option, label, summary, detail, selected = false, recommended = false)
 
+    // Where a hero can be built, the sheet's parts stand along the top before any is entered: none current, none to go to.
     private fun creation(heading: String, choices: List<Creation.Choice>, doors: List<Creation.Door>) = Creation(
-        steps = emptyList(), heading = heading, intro = null, choices = choices, summary = emptyList(), doors = doors,
+        steps = if (doors.isEmpty()) emptyList() else Sheet.Section.entries.map { Creation.Step(it.title, Creation.Step.Status.Todo, null) }, heading = heading, intro = null, choices = choices, summary = emptyList(), doors = doors,
         groups = emptyList(), steppers = null, hero = null, review = emptyList(), next = null,
     )
 

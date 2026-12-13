@@ -22,14 +22,17 @@ classDiagram
         <<data>>
         +back() Unit
         +intents: BarIntents
+        +lookBack: Function0#lt;Unit#gt;?
         +making: Boolean
         +onLeave: Function0#lt;Unit#gt;
         +onSaves: Function0#lt;Unit#gt;
+        +onStep: Function1#lt;Option.Id, Unit#gt;
         +open: GameBar.Opened?
         +party: Boolean
         +player: Sheet?
         +rests: Boolean
         +shown: Boolean
+        +steps: List#lt;Creation.Step#gt;
         +underWay: Boolean
         +undoable: Boolean
     }

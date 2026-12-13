@@ -6,6 +6,10 @@ The classes of `com.yonatankarp.reroll.dnd.view.line`, in `reroll-adapters/outpu
 
 ```mermaid
 classDiagram
+    class `LineIcons` {
+        <<object>>
+        +of(occurrence: Occurrence#lt;DndEvent#gt;) Icon?
+    }
     class `Lines` {
         +of(occurrence: Occurrence#lt;DndEvent#gt;, before: DndState) String?
     }

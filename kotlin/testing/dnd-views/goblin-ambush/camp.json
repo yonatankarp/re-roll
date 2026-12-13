@@ -86,18 +86,18 @@
           "mark": null,
           "rows": [
             {
-              "label": "Armor Class",
-              "value": "12",
-              "detail": null,
-              "note": null,
-              "marked": false,
-              "answer": null
-            },
-            {
               "label": "Hit Points",
               "value": "14",
               "detail": null,
               "note": "of 14",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Armor Class",
+              "value": "12",
+              "detail": null,
+              "note": null,
               "marked": false,
               "answer": null
             },
@@ -130,6 +130,61 @@
               "value": "2d6",
               "detail": null,
               "note": "of 2",
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Abilities",
+          "layout": "Shields",
+          "mark": null,
+          "rows": [
+            {
+              "label": "STR",
+              "value": "-1",
+              "detail": null,
+              "note": "8",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "DEX",
+              "value": "+2",
+              "detail": null,
+              "note": "14",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "CON",
+              "value": "+2",
+              "detail": null,
+              "note": "14",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "INT",
+              "value": "+3",
+              "detail": null,
+              "note": "17",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "WIS",
+              "value": "+1",
+              "detail": null,
+              "note": "12",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "CHA",
+              "value": "+0",
+              "detail": null,
+              "note": "10",
               "marked": false,
               "answer": null
             }
@@ -250,61 +305,6 @@
                 "hint": null,
                 "offered": true
               }
-            }
-          ]
-        },
-        {
-          "title": "Abilities",
-          "layout": "Boxes",
-          "mark": null,
-          "rows": [
-            {
-              "label": "STR",
-              "value": "-1",
-              "detail": null,
-              "note": "8",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "DEX",
-              "value": "+2",
-              "detail": null,
-              "note": "14",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "CON",
-              "value": "+2",
-              "detail": null,
-              "note": "14",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "INT",
-              "value": "+3",
-              "detail": null,
-              "note": "17",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "WIS",
-              "value": "+1",
-              "detail": null,
-              "note": "12",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "CHA",
-              "value": "+0",
-              "detail": null,
-              "note": "10",
-              "marked": false,
-              "answer": null
             }
           ]
         },
@@ -800,18 +800,18 @@
           "mark": null,
           "rows": [
             {
-              "label": "Armor Class",
-              "value": "18",
-              "detail": null,
-              "note": null,
-              "marked": false,
-              "answer": null
-            },
-            {
               "label": "Hit Points",
               "value": "20",
               "detail": null,
               "note": "of 20",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Armor Class",
+              "value": "18",
+              "detail": null,
+              "note": null,
               "marked": false,
               "answer": null
             },
@@ -844,6 +844,61 @@
               "value": "2d10",
               "detail": null,
               "note": "of 2",
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Abilities",
+          "layout": "Shields",
+          "mark": null,
+          "rows": [
+            {
+              "label": "STR",
+              "value": "+3",
+              "detail": null,
+              "note": "17",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "DEX",
+              "value": "+1",
+              "detail": null,
+              "note": "12",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "CON",
+              "value": "+2",
+              "detail": null,
+              "note": "14",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "INT",
+              "value": "-1",
+              "detail": null,
+              "note": "8",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "WIS",
+              "value": "+0",
+              "detail": null,
+              "note": "10",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "CHA",
+              "value": "+2",
+              "detail": null,
+              "note": "14",
               "marked": false,
               "answer": null
             }
@@ -929,61 +984,6 @@
           "layout": "List",
           "mark": null,
           "rows": []
-        },
-        {
-          "title": "Abilities",
-          "layout": "Boxes",
-          "mark": null,
-          "rows": [
-            {
-              "label": "STR",
-              "value": "+3",
-              "detail": null,
-              "note": "17",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "DEX",
-              "value": "+1",
-              "detail": null,
-              "note": "12",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "CON",
-              "value": "+2",
-              "detail": null,
-              "note": "14",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "INT",
-              "value": "-1",
-              "detail": null,
-              "note": "8",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "WIS",
-              "value": "+0",
-              "detail": null,
-              "note": "10",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "CHA",
-              "value": "+2",
-              "detail": null,
-              "note": "14",
-              "marked": false,
-              "answer": null
-            }
-          ]
         },
         {
           "title": "Saving throws",
@@ -1492,18 +1492,18 @@
           "mark": null,
           "rows": [
             {
-              "label": "Armor Class",
-              "value": "18",
-              "detail": null,
-              "note": null,
-              "marked": false,
-              "answer": null
-            },
-            {
               "label": "Hit Points",
               "value": "19",
               "detail": null,
               "note": "of 19",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Armor Class",
+              "value": "18",
+              "detail": null,
+              "note": null,
               "marked": false,
               "answer": null
             },
@@ -1536,6 +1536,61 @@
               "value": "2d8",
               "detail": null,
               "note": "of 2",
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Abilities",
+          "layout": "Shields",
+          "mark": null,
+          "rows": [
+            {
+              "label": "STR",
+              "value": "-1",
+              "detail": null,
+              "note": "8",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "DEX",
+              "value": "+2",
+              "detail": null,
+              "note": "14",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "CON",
+              "value": "+3",
+              "detail": null,
+              "note": "16",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "INT",
+              "value": "+0",
+              "detail": null,
+              "note": "10",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "WIS",
+              "value": "+2",
+              "detail": null,
+              "note": "15",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "CHA",
+              "value": "+1",
+              "detail": null,
+              "note": "12",
               "marked": false,
               "answer": null
             }
@@ -1613,61 +1668,6 @@
           "layout": "List",
           "mark": null,
           "rows": []
-        },
-        {
-          "title": "Abilities",
-          "layout": "Boxes",
-          "mark": null,
-          "rows": [
-            {
-              "label": "STR",
-              "value": "-1",
-              "detail": null,
-              "note": "8",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "DEX",
-              "value": "+2",
-              "detail": null,
-              "note": "14",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "CON",
-              "value": "+3",
-              "detail": null,
-              "note": "16",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "INT",
-              "value": "+0",
-              "detail": null,
-              "note": "10",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "WIS",
-              "value": "+2",
-              "detail": null,
-              "note": "15",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "CHA",
-              "value": "+1",
-              "detail": null,
-              "note": "12",
-              "marked": false,
-              "answer": null
-            }
-          ]
         },
         {
           "title": "Saving throws",
@@ -2209,18 +2209,18 @@
           "mark": null,
           "rows": [
             {
-              "label": "Armor Class",
-              "value": "18",
-              "detail": null,
-              "note": null,
-              "marked": false,
-              "answer": null
-            },
-            {
               "label": "Hit Points",
               "value": "20",
               "detail": null,
               "note": "of 20",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "Armor Class",
+              "value": "18",
+              "detail": null,
+              "note": null,
               "marked": false,
               "answer": null
             },
@@ -2253,6 +2253,61 @@
               "value": "2d10",
               "detail": null,
               "note": "of 2",
+              "marked": false,
+              "answer": null
+            }
+          ]
+        },
+        {
+          "title": "Abilities",
+          "layout": "Shields",
+          "mark": null,
+          "rows": [
+            {
+              "label": "STR",
+              "value": "-1",
+              "detail": null,
+              "note": "8",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "DEX",
+              "value": "+3",
+              "detail": null,
+              "note": "17",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "CON",
+              "value": "+2",
+              "detail": null,
+              "note": "14",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "INT",
+              "value": "+0",
+              "detail": null,
+              "note": "10",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "WIS",
+              "value": "+2",
+              "detail": null,
+              "note": "14",
+              "marked": false,
+              "answer": null
+            },
+            {
+              "label": "CHA",
+              "value": "+1",
+              "detail": null,
+              "note": "12",
               "marked": false,
               "answer": null
             }
@@ -2330,61 +2385,6 @@
           "layout": "List",
           "mark": null,
           "rows": []
-        },
-        {
-          "title": "Abilities",
-          "layout": "Boxes",
-          "mark": null,
-          "rows": [
-            {
-              "label": "STR",
-              "value": "-1",
-              "detail": null,
-              "note": "8",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "DEX",
-              "value": "+3",
-              "detail": null,
-              "note": "17",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "CON",
-              "value": "+2",
-              "detail": null,
-              "note": "14",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "INT",
-              "value": "+0",
-              "detail": null,
-              "note": "10",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "WIS",
-              "value": "+2",
-              "detail": null,
-              "note": "14",
-              "marked": false,
-              "answer": null
-            },
-            {
-              "label": "CHA",
-              "value": "+1",
-              "detail": null,
-              "note": "12",
-              "marked": false,
-              "answer": null
-            }
-          ]
         },
         {
           "title": "Saving throws",

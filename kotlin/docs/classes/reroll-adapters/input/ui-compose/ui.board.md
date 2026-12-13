@@ -8,6 +8,7 @@ The classes of `com.yonatankarp.reroll.ui.board`, in `reroll-adapters/input/ui-c
 classDiagram
     class `Framing` {
         <<data>>
+        +centred(view: Framing.View, on: Combat.Square) Framing.View
         +columns: Int
         +fit() Framing.View
         +fitted: Float
@@ -16,6 +17,7 @@ classDiagram
         +opening(on: Combat.Square?) Framing.View
         +panned(view: Framing.View, by: Offset) Framing.View
         +rows: Int
+        +squareAt(view: Framing.View, point: Offset) Combat.Square?
         +zoomed(view: Framing.View, by: Float, at: Offset) Framing.View
         +zoomedIn(view: Framing.View) Framing.View
         +zoomedOut(view: Framing.View) Framing.View
@@ -27,4 +29,25 @@ classDiagram
         +offset: Offset
         +side: Float
     }
+    class `Step` {
+        <<enum>>
+        Left
+        Right
+        Up
+        Down
+        +across: Int
+        +down: Int
+        +of(key: Key)$ Step?
+    }
+    class `ZoomKeys` {
+        +asked: SharedFlow#lt;ZoomKeys.Zoom#gt;
+        +read(event: KeyEvent) Boolean
+    }
+    class `ZoomKeys.Zoom` {
+        <<enum>>
+        In
+        Out
+        Fit
+    }
+    `ZoomKeys` *-- `ZoomKeys.Zoom` : asked, pressed
 ```

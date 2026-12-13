@@ -1,6 +1,8 @@
 package com.yonatankarp.reroll.ui.look
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 
 /**
@@ -16,8 +18,17 @@ object Battle {
     /** How much of its square a token fills, leaving the grid line and its neighbour's ring clear. */
     const val TOKEN_SHARE = 0.84f
 
-    /** How tall a fight's turn order and board stand across the top of one page, in place of the painting. */
-    val banner = 420.dp
+    /** How wide the panel of actions beside a desktop's board is, as the mocks draw it. */
+    val panel = 400.dp
+
+    /** How much of a phone's room under the bars the sheet of actions takes while it is lowered. */
+    const val SHEET_LOWERED = 0.42f
+
+    /** How much of a phone's room under the bars the sheet of actions takes once it is pulled up. */
+    const val SHEET_RAISED = 0.65f
+
+    /** The bar drawn on the sheet's handle, a thumb's width across. */
+    val handle = DpSize(40.dp, 4.dp)
 
     /** How tall a token's initial is beside the token. */
     const val INITIAL_SHARE = 0.4f
@@ -81,4 +92,43 @@ object Battle {
 
     /** The warm glow of a lit square, lamplight over the map. */
     val lit: Color = Color(0xFFF2A93B).copy(alpha = 0.38f)
+
+    /** The wash of a square that answers what the player is asked. */
+    val Scheme.spot: Color get() = brassDeep.copy(alpha = 0.22f)
+
+    /** The edge of a square that answers what the player is asked. */
+    val Scheme.spotEdge: Color get() = brassDeep.copy(alpha = 0.6f)
+
+    /** The wash of the square pointed at, or tapped once to see where it leads. */
+    val Scheme.pointed: Color get() = brassDeep.copy(alpha = 0.5f)
+
+    /** The dashed route walked to the square pointed at. */
+    val Scheme.route: Color get() = brassDeep
+
+    /** The route to a square that gives a foe an Opportunity Attack. */
+    val Scheme.riskyRoute: Color get() = danger
+
+    /** The squares a foe's melee reaches, washed and edged. */
+    val Scheme.reach: Color get() = danger.copy(alpha = 0.14f)
+
+    /** The dashed edge of the squares a foe's melee reaches. */
+    val Scheme.reachEdge: Color get() = danger.copy(alpha = 0.6f)
+
+    /** The route's line. */
+    val routeLine = 3.dp
+
+    /** The dashes of the route and of a reach's edge. */
+    val dash = 6.dp
+
+    /** The dark slip a walk's cost is told on over the map, as a board's labels are. */
+    val Scheme.slip: Color get() = ink.copy(alpha = 0.88f)
+
+    /** The shield on a foe's token telling the cover it has against the player. */
+    val shield: Color = ally
+
+    /** How far a shield stands out past its token's top right. */
+    val shieldOut = 8.dp
+
+    /** A shield's shape: square shouldered, rounded to a point below. */
+    val shieldShape = RoundedCornerShape(topStartPercent = 15, topEndPercent = 15, bottomStartPercent = 50, bottomEndPercent = 50)
 }

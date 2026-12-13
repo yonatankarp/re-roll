@@ -42,10 +42,11 @@ classDiagram
         +columns: Int
         +ground: List#lt;Combat.Board.Ground#gt;
         +holds(square: Combat.Square) Boolean
-        +invoke(columns: Int, rows: Int, map: Combat.Board.BattleMap?, walls: Set#lt;Combat.Square#gt;, ground: List#lt;Combat.Board.Ground#gt;, risky: Set#lt;Combat.Square#gt;)$ Combat.Board
+        +invoke(columns: Int, rows: Int, map: Combat.Board.BattleMap?, walls: Set#lt;Combat.Square#gt;, ground: List#lt;Combat.Board.Ground#gt;, risky: Set#lt;Combat.Square#gt;, spots: List#lt;Combat.Board.Spot#gt;)$ Combat.Board
         +map: Combat.Board.BattleMap?
         +risky: Set#lt;Combat.Square#gt;
         +rows: Int
+        +spots: List#lt;Combat.Board.Spot#gt;
         +walls: Set#lt;Combat.Square#gt;
     }
     class `Combat.Board.BattleMap` {
@@ -75,16 +76,34 @@ classDiagram
         Dark
         Lit
     }
+    class `Combat.Board.Spot` {
+        <<data>>
+        +answers: List#lt;Option.Id#gt;
+        +cost: String?
+        +invoke(square: Combat.Square, answers: List#lt;Option.Id#gt;, said: String, cost: String?, route: List#lt;Combat.Square#gt;)$ Combat.Board.Spot
+        +route: List#lt;Combat.Square#gt;
+        +said: String
+        +square: Combat.Square
+    }
+    class `Combat.Cover` {
+        <<data>>
+        +mark: String
+        +said: String
+    }
     class `Combat.Fighter` {
         <<data>>
         +acting: Boolean
+        +aimedAt: List#lt;Option.Id#gt;
+        +cover: Combat.Cover?
         +details: List#lt;String#gt;
         +id: ActorId
-        +invoke(id: ActorId, name: String, side: Combat.Side, acting: Boolean, details: List#lt;String#gt;, square: Combat.Square?, picture: PicturePath?)$ Combat.Fighter
+        +invoke(id: ActorId, name: String, side: Combat.Side, acting: Boolean, details: List#lt;String#gt;, square: Combat.Square?, picture: PicturePath?, aimedAt: List#lt;Option.Id#gt;, reach: Int?, cover: Combat.Cover?, whyNot: String?)$ Combat.Fighter
         +name: String
         +picture: PicturePath?
+        +reach: Int?
         +side: Combat.Side
         +square: Combat.Square?
+        +whyNot: String?
     }
     class `Combat.Side` {
         <<enum>>
@@ -143,6 +162,7 @@ classDiagram
         <<enum>>
         Cards
         Chips
+        Segmented
     }
     class `Creation.Hero` {
         <<data>>
@@ -210,6 +230,20 @@ classDiagram
         +plus: Option.Id?
         +value: String
     }
+    class `Icon` {
+        <<enum>>
+        Hit
+        Miss
+        Spell
+        Success
+        Failure
+        ShortRest
+        LongRest
+        Weapon
+        Armor
+        Potion
+        Gear
+    }
     class `Lead` {
         <<data>>
         +clues: List#lt;Lead.Clue#gt;
@@ -222,7 +256,9 @@ classDiagram
     }
     class `Line` {
         <<data>>
+        +icon: Icon?
         +kind: Line.Kind
+        +round: Int?
         +text: String
     }
     class `Line.Kind` {
@@ -230,17 +266,35 @@ classDiagram
         Scene
         Event
     }
+    class `Rest` {
+        <<data>>
+        +hours: String
+        +icon: Icon
+        +invoke(name: String, hours: String, icon: Icon, preview: List#lt;String#gt;)$ Rest
+        +name: String
+        +preview: List#lt;String#gt;
+    }
     class `Roll` {
         <<data>>
         +actor: String
+        +foe: Boolean
+        +kept: Roll.Kept?
         +label: String
         +math: String
         +outcome: Roll.Outcome
+        +round: Int?
+    }
+    class `Roll.Kept` {
+        <<data>>
+        +face: Int
+        +sides: Int
     }
     class `Roll.Outcome` {
         <<enum>>
         Success
         Failure
+        Hit
+        Miss
         None
     }
     class `Sheet` {
@@ -264,6 +318,7 @@ classDiagram
         <<data>>
         +answer: Sheet.Answer?
         +detail: String?
+        +icon: Icon?
         +label: String
         +marked: Boolean
         +note: String?
@@ -282,6 +337,7 @@ classDiagram
         List
         Boxes
         Marks
+        Shields
     }
     class `Shop` {
         <<data>>
@@ -305,9 +361,12 @@ classDiagram
     `Combat.Board.BattleMap` *-- `Combat.Board.BattleMap.Crop` : crop
     `Combat.Board.Ground` *-- `Combat.Board.Ground.Kind` : kind
     `Combat.Board.Ground` --> `Combat.Square` : square
+    `Combat.Board.Spot` --> `Combat.Square` : route, square
     `Combat.Board` *-- `Combat.Board.BattleMap` : map
     `Combat.Board` *-- `Combat.Board.Ground` : ground
+    `Combat.Board` *-- `Combat.Board.Spot` : spots
     `Combat.Board` --> `Combat.Square` : risky, walls
+    `Combat.Fighter` --> `Combat.Cover` : cover
     `Combat.Fighter` --> `Combat.Side` : side
     `Combat.Fighter` --> `Combat.Square` : square
     `Combat` *-- `Combat.Board` : board
@@ -333,7 +392,11 @@ classDiagram
     `Creation` --> `Sheet.Row` : summary
     `Lead` *-- `Lead.Clue` : clues
     `Line` *-- `Line.Kind` : kind
+    `Line` --> `Icon` : icon
+    `Rest` --> `Icon` : icon
+    `Roll` *-- `Roll.Kept` : kept
     `Roll` *-- `Roll.Outcome` : outcome
+    `Sheet.Row` --> `Icon` : icon
     `Sheet.Row` --> `Sheet.Answer` : answer
     `Sheet.Section` *-- `Sheet.Section.Layout` : layout
     `Sheet.Section` --> `Sheet.Row` : rows

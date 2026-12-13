@@ -415,6 +415,7 @@ flowchart BT
             package_dnd_view_creation["view.creation"]
             package_dnd_view_ending["view.ending"]
             package_dnd_view_line["view.line"]
+            package_dnd_view_rest["view.rest"]
             package_dnd_view_roll["view.roll"]
             package_dnd_view_sheet["view.sheet"]
             package_dnd_view_shop["view.shop"]
@@ -424,6 +425,7 @@ flowchart BT
             package_dnd_view --> package_dnd_view_creation
             package_dnd_view --> package_dnd_view_ending
             package_dnd_view --> package_dnd_view_line
+            package_dnd_view --> package_dnd_view_rest
             package_dnd_view --> package_dnd_view_roll
             package_dnd_view --> package_dnd_view_sheet
             package_dnd_view --> package_dnd_view_shop
@@ -433,7 +435,9 @@ flowchart BT
             package_dnd_view_creation --> package_dnd_view_choice
             package_dnd_view_creation --> package_dnd_view_sheet
             package_dnd_view_creation --> package_dnd_view_words
+            package_dnd_view_line --> package_dnd_view_roll
             package_dnd_view_line --> package_dnd_view_words
+            package_dnd_view_rest --> package_dnd_view_words
             package_dnd_view_roll --> package_dnd_view_words
             package_dnd_view_sheet --> package_dnd_view_choice
             package_dnd_view_sheet --> package_dnd_view_words
@@ -1478,8 +1482,8 @@ dnd.system -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, 
               kernel.decision, kernel.dice, kernel.encounter, kernel.event, kernel.frame, kernel.plugin, kernel.system,
               kernel.version
 dnd.view -> application.port.input.shown, application.port.output, dnd.state, dnd.system, dnd.view.card, dnd.view.choice,
-            dnd.view.creation, dnd.view.ending, dnd.view.line, dnd.view.roll, dnd.view.sheet, dnd.view.shop,
-            dnd.view.words, kernel.actor, kernel.event, run.log, run.turn
+            dnd.view.creation, dnd.view.ending, dnd.view.line, dnd.view.rest, dnd.view.roll, dnd.view.sheet,
+            dnd.view.shop, dnd.view.words, kernel.actor, kernel.decision, kernel.event, run.log, run.turn
 dnd.view.card -> application.port.input.shown, dnd.state, dnd.system, dnd.treasure, dnd.view.words, run.turn
 dnd.view.choice -> application.port.input.shown, dnd.ability, dnd.action, dnd.character, dnd.damage, dnd.dice,
                    dnd.feature, dnd.formula, dnd.spellcasting, dnd.state, dnd.system, dnd.view.words, kernel.actor,
@@ -1488,7 +1492,10 @@ dnd.view.creation -> application.port.input.shown, dnd.ability, dnd.character, d
                      dnd.progression, dnd.spellcasting, dnd.state, dnd.system, dnd.view.choice, dnd.view.sheet,
                      dnd.view.words, kernel.actor, kernel.content, kernel.decision, run.turn
 dnd.view.ending -> dnd.state, kernel.actor, kernel.event, run.log
-dnd.view.line -> dnd.state, dnd.system, dnd.view.words, kernel.actor, kernel.encounter, kernel.event
+dnd.view.line -> application.port.input.shown, dnd.state, dnd.system, dnd.view.roll, dnd.view.words, kernel.actor,
+                 kernel.encounter, kernel.event
+dnd.view.rest -> application.port.input.shown, dnd.rest, dnd.state, dnd.system, dnd.view.words, kernel.actor,
+                 kernel.decision
 dnd.view.roll -> application.port.input.shown, dnd.dice, dnd.state, dnd.view.words, kernel.actor
 dnd.view.sheet -> application.port.input.shown, dnd.ability, dnd.action, dnd.character, dnd.spellcasting, dnd.state,
                   dnd.system, dnd.view.choice, dnd.view.words, kernel.actor, kernel.content, kernel.decision
@@ -1560,7 +1567,7 @@ story.state -> kernel.check, kernel.encounter, kernel.event, story.scene
 ui -> application.port.input.content, application.port.input.play, application.port.input.save, ui.audio, ui.frame,
       ui.look, ui.preferences, ui.saves, ui.shelf, ui.table, ui.update
 ui.audio -> application.port.input.play, application.port.input.sound, story.state, ui.look
-ui.board -> application.port.input.picture, application.port.input.shown, ui.look
+ui.board -> application.port.input.picture, application.port.input.shown, kernel.actor, ui.look
 ui.creation -> application.port.input.shown, kernel.decision, ui.frame, ui.look
 ui.frame -> application.port.input.content, application.port.input.picture, application.port.input.save,
             application.port.input.shown, kernel.decision, kernel.plugin, kernel.system, ui.audio, ui.look
@@ -1810,7 +1817,7 @@ included, so a box can hold more than its members show: what a class holds is it
 | `reroll-adapters/input/ui-compose` | [`ui`](classes/reroll-adapters/input/ui-compose/ui.md), [`ui.audio`](classes/reroll-adapters/input/ui-compose/ui.audio.md), [`ui.board`](classes/reroll-adapters/input/ui-compose/ui.board.md), [`ui.creation`](classes/reroll-adapters/input/ui-compose/ui.creation.md), [`ui.frame`](classes/reroll-adapters/input/ui-compose/ui.frame.md), [`ui.look`](classes/reroll-adapters/input/ui-compose/ui.look.md), [`ui.moment`](classes/reroll-adapters/input/ui-compose/ui.moment.md), [`ui.preferences`](classes/reroll-adapters/input/ui-compose/ui.preferences.md), [`ui.saves`](classes/reroll-adapters/input/ui-compose/ui.saves.md), [`ui.sheet`](classes/reroll-adapters/input/ui-compose/ui.sheet.md), [`ui.shelf`](classes/reroll-adapters/input/ui-compose/ui.shelf.md), [`ui.table`](classes/reroll-adapters/input/ui-compose/ui.table.md), [`ui.update`](classes/reroll-adapters/input/ui-compose/ui.update.md) |
 | `reroll-adapters/output/content-yaml` | [`yaml.adventure`](classes/reroll-adapters/output/content-yaml/yaml.adventure.md), [`yaml.art`](classes/reroll-adapters/output/content-yaml/yaml.art.md), [`yaml.check`](classes/reroll-adapters/output/content-yaml/yaml.check.md), [`yaml.content`](classes/reroll-adapters/output/content-yaml/yaml.content.md), [`yaml.plugin`](classes/reroll-adapters/output/content-yaml/yaml.plugin.md), [`yaml.run`](classes/reroll-adapters/output/content-yaml/yaml.run.md), [`yaml.sound`](classes/reroll-adapters/output/content-yaml/yaml.sound.md), [`yaml.system`](classes/reroll-adapters/output/content-yaml/yaml.system.md) |
 | `reroll-adapters/output/dnd-files` | [`dnd.rulebook`](classes/reroll-adapters/output/dnd-files/dnd.rulebook.md), [`dnd.save`](classes/reroll-adapters/output/dnd-files/dnd.save.md), [`dnd.yaml`](classes/reroll-adapters/output/dnd-files/dnd.yaml.md) |
-| `reroll-adapters/output/dnd-view` | [`dnd.view`](classes/reroll-adapters/output/dnd-view/dnd.view.md), [`dnd.view.card`](classes/reroll-adapters/output/dnd-view/dnd.view.card.md), [`dnd.view.choice`](classes/reroll-adapters/output/dnd-view/dnd.view.choice.md), [`dnd.view.creation`](classes/reroll-adapters/output/dnd-view/dnd.view.creation.md), [`dnd.view.ending`](classes/reroll-adapters/output/dnd-view/dnd.view.ending.md), [`dnd.view.line`](classes/reroll-adapters/output/dnd-view/dnd.view.line.md), [`dnd.view.roll`](classes/reroll-adapters/output/dnd-view/dnd.view.roll.md), [`dnd.view.sheet`](classes/reroll-adapters/output/dnd-view/dnd.view.sheet.md), [`dnd.view.shop`](classes/reroll-adapters/output/dnd-view/dnd.view.shop.md), [`dnd.view.words`](classes/reroll-adapters/output/dnd-view/dnd.view.words.md) |
+| `reroll-adapters/output/dnd-view` | [`dnd.view`](classes/reroll-adapters/output/dnd-view/dnd.view.md), [`dnd.view.card`](classes/reroll-adapters/output/dnd-view/dnd.view.card.md), [`dnd.view.choice`](classes/reroll-adapters/output/dnd-view/dnd.view.choice.md), [`dnd.view.creation`](classes/reroll-adapters/output/dnd-view/dnd.view.creation.md), [`dnd.view.ending`](classes/reroll-adapters/output/dnd-view/dnd.view.ending.md), [`dnd.view.line`](classes/reroll-adapters/output/dnd-view/dnd.view.line.md), [`dnd.view.rest`](classes/reroll-adapters/output/dnd-view/dnd.view.rest.md), [`dnd.view.roll`](classes/reroll-adapters/output/dnd-view/dnd.view.roll.md), [`dnd.view.sheet`](classes/reroll-adapters/output/dnd-view/dnd.view.sheet.md), [`dnd.view.shop`](classes/reroll-adapters/output/dnd-view/dnd.view.shop.md), [`dnd.view.words`](classes/reroll-adapters/output/dnd-view/dnd.view.words.md) |
 | `reroll-adapters/output/github-releases` | [`github.release`](classes/reroll-adapters/output/github-releases/github.release.md) |
 | `reroll-adapters/output/save` | [`save.record`](classes/reroll-adapters/output/save/save.record.md), [`save.run`](classes/reroll-adapters/output/save/save.run.md), [`save.system`](classes/reroll-adapters/output/save/save.system.md) |
 | `reroll-adapters/output/save-json` | [`json.save`](classes/reroll-adapters/output/save-json/json.save.md), [`json.store`](classes/reroll-adapters/output/save-json/json.store.md) |
@@ -2581,7 +2588,9 @@ classDiagram
     }
     class `Line` {
         <<data>>
+        +icon: Icon?
         +kind: Line.Kind
+        +round: Int?
         +text: String
     }
     class `Line.Kind` {
@@ -2797,6 +2806,7 @@ classDiagram
         +adventure: PluginId
         +ambience: Ambience
         +answer(option: Option.Id)* Answered
+        +camp: Map#lt;Option.Id, Rest#gt;
         +card: Card?
         +choices: List#lt;ChoiceGroup#gt;
         +combat: Combat?
@@ -2851,6 +2861,7 @@ classDiagram
         <<data>>
         +answer: Sheet.Answer?
         +detail: String?
+        +icon: Icon?
         +label: String
         +marked: Boolean
         +note: String?
@@ -2869,6 +2880,7 @@ classDiagram
         List
         Boxes
         Marks
+        Shields
     }
     class `StartRun` {
         <<interface>>
@@ -2893,10 +2905,13 @@ classDiagram
         +clue(text: String) String?
         +combat(state: S) Combat?
         +creation(pending: Pending#lt;F, R#gt;, state: S) Creation?
+        +icon(occurrence: Occurrence#lt;V#gt;, before: S) Icon?
         +line(occurrence: Occurrence#lt;V#gt;, before: S)* String?
         +party(state: S)* List#lt;Sheet#gt;
         +playerDied(state: S)* Boolean
+        +rest(option: Option.Id, state: S) Rest?
         +roll(event: V, before: S) Roll?
+        +round(state: S) Int?
         +shop(pending: Pending#lt;F, R#gt;, state: S) Shop?
         +tally(said: List#lt;Telling.Said#lt;S, V#gt;#gt;) List#lt;String#gt;
     }
@@ -3365,6 +3380,7 @@ classDiagram
         +adventure: PluginId
         +ambience: Ambience
         +answer(option: Option.Id)* Answered
+        +camp: Map#lt;Option.Id, Rest#gt;
         +card: Card?
         +choices: List#lt;ChoiceGroup#gt;
         +combat: Combat?
@@ -3558,6 +3574,7 @@ classDiagram
         +adventure: PluginId
         +ambience: Ambience
         +answer(option: Option.Id)* Answered
+        +camp: Map#lt;Option.Id, Rest#gt;
         +card: Card?
         +choices: List#lt;ChoiceGroup#gt;
         +combat: Combat?

@@ -684,7 +684,7 @@ nothing, as today's d6 stub does.
 | `rolls: List<List<Roll>>` | each roll for the journal's Rolls tab, a list for each input | `SystemView.roll` | not in `blackbox/1` | U8a ✓ (drawn U8b ✓) |
 | `tally: List<String>` | what the ending counts, in words ("4 foes defeated", "1 level gained"), over everything the system said since the run began | `SystemView.tally` (none unless the system counts; D&D's beside `DndView` until U10a lands) | not in `blackbox/1` | U10b (tests); drawn by R1 |
 | `undoable: Boolean`, `undone(): Undone` | whether the last answer can be taken back, and the run as it stood before it | the session, from the log, the start's settings and `Decision.revisable` | not in `blackbox/1` | the session layer built it; no screen reads it yet |
-| `combat: Combat?` | the turn order and, for a board, its grid, tokens, walls, light and which squares answer which option | `SystemView.combat` | `combat` | U9a ✓ (all but which squares answer which option, U9b; `DndView`'s owed, "U9a in detail") |
+| `combat: Combat?` | the turn order and, for a board, its grid, tokens, walls, light and which squares answer which option | `SystemView.combat` | `combat` | U9a ✓, U9b ✓ (the squares that answer, what is aimed at each fighter, its reach and cover; `DndView`'s owed, "U9a in detail", "U9b in detail") |
 | `cues: List<Cue>` | what the board animates since the last input: a walk, a roll, a hit | `SystemView.cue` | not compared (animation) | U9d |
 
 Glossary terms (`SystemUi.terms`) are Later, with the library (U11).
@@ -1599,7 +1599,7 @@ is rewritten by the restyle slice, so nothing here touched the UI. What the wind
   `Session.undoable`, through the same `UndoAnswer`: D&D's choice of character and its sheet are revisable, so Back
   walks the sheet's steps back to the choice of how to make a hero, under any difficulty. R3a's bar draws Back while a
   hero is made and takes back the last step where the session allows, else leaves; the step track beside it and the
-  sheet's Undo are R5's.
+  sheet's Undo are built with R5 ("R5 in detail").
 - ~~**Deleting a save** on the saves screen asks first with the restyled confirmation of
   `kotlin/docs/ui-mocks/screens/a-saves-delete.webp`, then calls `DeleteSave`, as U3's screen does today.~~ Built
   with R2 ("R2 in detail").
@@ -2762,7 +2762,11 @@ either.
     - zoom and fit, by buttons, pinch and drag, with a 48dp least square where it is played by touch.
 
     Nothing on it answers a decision yet. Built ("U9a in detail").
-  - **U9b. Acting.** Moving by click, tap and drag, with the route and its cost. Also:
+  - **U9b. Acting.** Its first part is built ("U9b in detail"): moving by click, tap and drag with the route and its
+    cost, the squares that answer, reach and the cover shield, and the zoom keys. Its second, U9b-2, is built ("U9b-2
+    in detail"): a tap on a foe narrowing the actions, the panel and the phone's sheet, and the keyboard cursor. The
+    rest is U9b-3, listed there.
+    Moving by click, tap and drag, with the route and its cost. Also:
     - the token's menu;
     - acting on a foe;
     - the actions beside the map, numbered, with the number keys picking them as they pick a story's choices (decision
@@ -2874,7 +2878,7 @@ Built on `claude/kotlin-board`.
     before the page, as it does the painting, into `PlayScreen.pieces`. A picture the source lacks is left out, and its
     token shows its initials. `Page.combat` is the session's.
 - **Differences from the old board, on purpose**:
-  - **A bare grid fills its walls in.** The old board's plain mat drew no wall squares: a fight's walls showed only in
+  - **A bare grid fills its walls in** (decided by the owner, 2026-12-12). The old board's plain mat drew no wall squares: a fight's walls showed only in
     its battle map's picture, and a fight with no map showed none. The Kotlin board fills them in on a bare grid so the
     player can see where no one can go before U9b lets them move. A battle map's walls are still not drawn over it.
   - **A lit square is a flat warm wash** where the old board drew a light's area as one radial glow over its squares.
@@ -2925,6 +2929,193 @@ Built on `claude/kotlin-board`.
   by `FightTest`, the gilt ring and the phone's opening square by the pictures), a square off the board, a crop
   ignored, a wall, the risky hatching and the light dropped (pictures), the phone not opening at 48dp, the holder not
   reading the pictures, and `BoundSession` not passing `combat` or passing it after the end.
+
+### U9b in detail
+
+Built on `claude/kotlin-board-acting`, the first part of U9b: moving on the board with the route and its cost, the
+squares that answer, reach and the cover shield, and the owner's zoom keys. The rest is U9b-2, below.
+
+- **The seam** (`shown.Combat`, every new field optional, so a system that gives none draws U9a's board):
+  - **`Combat.Board.spots`**: the squares that answer the decision the player is asked (4.1's "which squares answer which
+    option"). A `Spot` is its square, its `answers` in turn, what pointing at it says (`said`), its `cost` and the
+    `route` walked there, from the square after the player's own. On the turn a square answers Move and then the
+    square, so one click does it; while Move asks where to, the square answers itself alone. Every square and route
+    square lies on the board, and a spot answers something.
+  - **`Combat.Fighter.aimedAt`**: the options aimed at that fighter, and for the player's own token those aimed at no
+    one in particular, as the old board's token menu chose them. Read now only to show the shield; U9b-2's menu reads it.
+  - **`Combat.Fighter.reach`**, in squares, none where there is none to show, and **`Combat.Fighter.cover`**, its mark
+    ("+2") and the system's words, none where it has no cover against the player.
+- **The recordings** (the U9a recorder, extended; the same seed, inputs and answers): `combat-first-turn` and
+  `combat-lit` gain the new fields only, every old field byte for byte the same; `combat-moving` is a second run, the
+  same to the first turn, that answers `move`, so its decision asks where to. The spots of the turn are the view's
+  `board.moves` (answers `move` and `x,y`, said "N ft" or "N ft, gives an Opportunity Attack", the cost "N ft", the
+  route its `path`); while Move asks, the decision's own square options (the label said, the cost the label's feet).
+  `aimedAt` is the old board's token menu's filter, `reach` the view's `reach` over 5, `cover` the view's `cover` with
+  the old shield's words. `RecordedViewTest` reads them, and checks that every square's first answer and every option
+  aimed at a fighter is an option of its decision.
+- **Acting** (`ui.board`):
+  - `FightBoard` washes the spots faintly. A mouse resting on one, or a first tap where the board is played by touch,
+    marks it stronger, dashes the route from the hero over the squares walked (red where it gives an Opportunity
+    Attack), and shows the cost on a dark slip above the square, read out with what the square says. A click, a second
+    tap, or the hero's token dragged and dropped on it takes it. A drag anywhere else still moves the map.
+  - A mouse resting on a token, or a tap on it or anywhere on its square, shows the squares its melee reaches, dashed
+    red, and the shield with its cover's mark on its shoulder while the player has something to aim at it, its cover's
+    words read out as it shows.
+  - `Framing.squareAt` finds the square under a point.
+  - **`PlayIntents.walk`** takes a spot: only one the page's board offers, whose first answer is a choice of the page
+    and none that ends the adventure early, with nothing open over the page. `PlayHolder` answers each of its answers
+    in turn through `AnswerDecision`, each kept under the autosave as any answer is (so Move then the square is two
+    answers in the log, each taken back by Undo as any answer is). A refusal stops the
+    rest, and the run is shown as the answers taken left it, with the refusal said.
+- **The zoom keys** (decision B, the owner's): `ZoomKeys`, read by `Play`'s key handling before the number keys while
+  a board is on the page (a drawer or a question open over it holds the keyboard itself, so they are not read then): `]` zooms in, `[` zooms out, `F` fits. With Ctrl, ⌘ or Alt held
+  they are not the board's. The typed character is read first, so a layout that types a bracket without a modifier
+  works, and else the key by its place; a layout that needs Option or AltGr for a bracket (a German or French Mac) has
+  only the zoom buttons and `F`, since a held Alt is never the board's. `0`, `−` and `=` still pick the tenth to twelfth
+  choice. `ZoomKeyHint` tells them under the board on a desktop, so it hides none of its squares, read out as one
+  sentence; a phone played by touch shows none. `BoardKeysTest` holds all of it.
+- **Differences from the old board, on purpose**:
+  - **The cost shows for a square of the question of where to as well.** The old board showed the cost slip only with a
+    route, so while Move asked, the cost was only in the square's hover title, which a finger never sees.
+  - **The first tap previews by touch**, as decision 13 sets it out; the old board took a square at the first click
+    everywhere. A mouse still takes it at the first click.
+  - **The shield and the reach show on a tap** as well as on hover, since a phone has no hover.
+  - **The shield shows for what the token's menu would hold.** The old board showed it while any option named the
+    fighter, Study among them; the Kotlin board while `aimedAt` holds one, and `aimedAt` leaves Study out, as the old
+    menu did. Cover changes nothing Study does, so a shield beside it only told what no choice used. The recorded fight
+    and three more seeds played through the old game never showed the two apart.
+  - **The shield's words are read out** as it shows; the old board gave them only as a hover title.
+- **Pictures** (`FightPicturesTest`): the route to the pines pointed at (`fight-route-desktop`), a route that gives the
+  chief an Opportunity Attack (`fight-risky-route-desktop`), a square tapped once on a phone (`fight-route-phone`), the
+  chief pointed at and tapped, with its reach and shield (`fight-chief-desktop`, `fight-chief-phone`), and the squares
+  of the question of where to (`fight-moving-desktop`, `fight-moving-phone`). U9a's pictures change with the spots
+  washed, and the zoom keys told on a desktop.
+- **Typed findings: what `DndView.combat` needs besides U9a's.** Held for the D&D track (the other Mac) and U10; no D&D
+  rules code was changed.
+  - **The squares the player can walk to, with their routes and costs.** The Kotlin state has `Terrain.reachable` and
+    `walksFrom`; a view rule must give each square its path and its feet, difficult ground counted double, as the old
+    view's `moves` did, and on the turn answer Move and then the square.
+  - **Move as a question of where to.** The old turn offered `move` and then asked for a square (`dnd5.5e:moveTo`);
+    the Kotlin D&D decisions must offer the same two steps, or one square option each on the turn, for a square to
+    answer them.
+  - **What is aimed at each fighter.** The old board read each option's target out of its id. `DndView` must say it
+    per fighter, since the UI never parses an option.
+  - **Melee reach** per creature (`meleeReachOf`), and **cover against the player** per creature (`coverFor` from the
+    player's square, as +2 or +5 with the words for each).
+- **U9b-2, the rest of U9b**, not built here:
+  - **The token's menu.** Its look is not in the mocks (`a-fight-target` picks a target in the panel beside the map,
+    and a token's menu is not drawn), so it waits on the owner's question below. `aimedAt` is in place for it, and so
+    is "out of reach" and "no attack left", which the old menu said.
+  - **Acting on a foe** while picking targets or aiming an area: the pick bar (its count, Cast and Back), the area's
+    outline and who it catches (it needs the old `shapes`), Esc as Back.
+  - **The keyboard cursor** (decision 8): arrows over the squares, Enter, Tab through the tokens, the square said.
+  - **The mocks' layout**: the map wide with the actions in a panel beside it (`a-fight`, `a-fight-target`), and the
+    phone's sheet of actions pulled up below the map (`a-fight-phone`), with Confirm for a square tapped once.
+  - **Ctrl or ⌘ with the wheel** to zoom.
+- **The owner's question for U9b-2: what a tap on a foe does.** The old board opened a small menu beside the token
+  with what could be done to it; the mocks pick a target in the panel beside the map instead and draw no menu.
+  - **A. A menu beside the token**, as the old board: its options as rows on a slip of vellum by the token, the first
+    taken by a click or a second tap.
+  - **B. The panel answers the tap.** A tap on a foe narrows the actions in the panel (or the phone's sheet) to those
+    aimed at it, each still numbered; the board draws no menu.
+  - **Recommended: B.** It follows the mocks, keeps one place where actions are read and numbered, and on a phone the
+    sheet already holds the actions where a thumb reaches them.
+  - **B, decided by the owner, 2026-12-12.** A tap on a foe (a click, or Enter on the keyboard cursor) draws no menu on
+    the board. It narrows the action panel, or the phone's pull-up sheet, to the actions aimed at that foe, still
+    numbered, so the number keys pick them. Tapping the foe again, tapping elsewhere, or Esc goes back to all actions.
+    Where nothing can be aimed at the foe, the panel says why ("out of reach", "no attack left"), in words the system's
+    view gives, never reckoned by the UI. The shield stays showing while the foe is picked (the U9b quirk, where a
+    click on a foe on a desktop hid its shield again, is fixed).
+
+### U9b-2 in detail
+
+Built on `claude/kotlin-board-targets`: the owner's decision B above, the mocks' layout (the panel beside the map, the
+phone's pull-up sheet with Confirm), and the keyboard cursor. The rest is U9b-3, below.
+
+- **The seam**: **`Combat.Fighter.whyNot`**, optional, the system's words for why nothing can be aimed at a fighter
+  now, none where it has none to say.
+- **The recordings** (the U9b recorder, extended; the same seed, inputs and answers; recorded twice, the same bytes):
+  `combat-first-turn`, `combat-lit` and `combat-moving` gain `whyNot` only, every old field the same. It is the old
+  token menu's note: for a foe (a fighter on the other side from the player) with nothing aimed at it while the player
+  is asked something, "<name> is out of reach. Move closer first." where an option aims at a fighter of that foe's
+  side, and else "You have no attack left this turn." On the first turn the goblin warrior is out of reach (it is down,
+  and the old menu said so of it as well); once the wizard has cast Light, and while Move asks where to, both goblins
+  have no attack left. `RecordedViewTest` reads them, and checks that every option aimed at a fighter is a choice
+  drawn, so a narrowed list loses none.
+- **The pick** (`table`): `PlayScreen.picked`, the fighter picked, put away as each new page is shown.
+  `PlayIntents.pickFighter` picks a fighter of the page's fight that has something aimed at it or words for why not,
+  and otherwise puts the pick away; it answers nothing, so it is taken whatever the game is working on.
+  `PlayScreen.aimed` is the page's choices whose option the picked fighter's `aimedAt` holds, in their groups, and
+  `PlayScreen.numbered` is what the number keys pick: those, numbered from 1, or else every choice of the page.
+  Picking from the narrowed list is a choice of the page, through `choose`, `PlayHolder` and `AnswerDecision`.
+- **The panel** (`table.AimedAt`): All actions (a 48dp button, which puts the pick away), the heading "Aimed at <name>"
+  and, where nothing is aimed, the `whyNot` words, both read out as they show (a polite live region), then the
+  narrowed `ChoiceList`. Esc puts the pick away too, read by `Play`'s key handling before the number keys.
+- **The board** (`board.FightBoard`): a click or tap on a token, or anywhere on its square, picks its fighter, or puts
+  the pick away when it is the one picked; a tap anywhere else on the board puts it away. The reach and the shield
+  show while a fighter is pointed at, picked or under the cursor, so a click never hides them. A token is read out by
+  its fighter's name, with its cover's words after it while the shield shows.
+- **The keyboard cursor** (decision 8): the board takes the keyboard (Tab), showing a cursor in the focus colour on the
+  player's own square. The arrows move it within the board, showing the route and cost of a square that answers, or a
+  fighter's reach and shield, and saying what is there (a square's `said` on its cost slip; a fighter's name and
+  details; else "Nothing to do there."). Enter or Space takes the square or picks the fighter. Tab goes on through the
+  tokens, each a button with a focus ring that Enter or Space picks.
+- **The layout** (`table.Battlefield`): while a fight is on the page, a desktop draws the board wide on the table with
+  the page's words and actions in a 400dp panel of page beside it (`a-fight`, `a-fight-target`), in place of the open
+  book. A tablet or a phone draws the board above and the actions in a sheet at the foot, 42% of the room, pulled up
+  to 65% by its handle (so the board keeps a row of squares or more) (a fingertip tall, by a tap, Enter or a drag; read out as what it would do). By touch, a square
+  tapped once is offered at the sheet's foot as one Confirm button with what the square says, which takes it.
+- **A pick pulls the sheet up** (decided by the owner, 2026-12-12): on a phone, picking a fighter on the board pulls the
+  sheet up, so every action aimed at that fighter is in view, where lowered about one showed. The sheet is the
+  tablet's too, so a tablet does the same; a desktop's panel is unchanged. The sheet moves as the handle moves it, in
+  one step with no animation, so reduced motion needs nothing more. Putting the pick away leaves the sheet where it
+  is, and the sheet let down by hand while a fighter is picked stays down until the next pick (`PlayAimedTest`;
+  `fight-chief-phone` shows it).
+  So the fighter stays in view on the strip of board the pulled-up sheet leaves, a board played by touch brings the
+  fighter picked to its middle (`Framing.centred`, as far as the board goes), and draws its three zoom buttons in one
+  row at its foot, each still a fingertip, in place of a column down its side that covered nearly all that strip; the
+  row stands at the board's head while the fighter picked is in its lower half, so it never covers that fighter
+  (`BoardPickingTest`). A desktop's buttons stay a column.
+- **Ctrl or ⌘ with the wheel** (`board.FightBoard`): a notch away zooms in about the pointer by one step, a notch
+  towards out; the wheel alone is left to scroll.
+- **Differences from the old board, on purpose**:
+  - **No menu on the board** (the owner's decision B). A tap narrows the panel instead.
+  - **A click on a foe with one thing to do no longer does it at once.** The old board attacked at the first click on
+    a foe with a single option that was not a tactic; the Kotlin board narrows the panel to it, and the player takes it
+    from there, as every other action is taken.
+  - **"Out of reach" and "no attack left" are said in the panel**, as the heading of what is aimed at the foe, not on a
+    slip beside its token, since the board draws no menu. The words are the view's (`whyNot`), not reckoned by the UI.
+  - **Allies and the player's own token are picked as foes are** where something is aimed at them (Oren's Help and
+    Mage Armor; the wizard's own Dash, Dodge and End your turn), as the old menu opened for any token with options.
+    The words for why not are only for foes, as the old menu's were.
+  - **Enter on a square two creatures share** picks the first fighter there; the old board's Enter went on to the next
+    creature's menu at each press. Neither shipped fight has two on a square (U9b-3).
+  - **The cursor says what is there, not the square's name.** The old board named the cursor's square ("C4") from its
+    column and row; the Kotlin cursor says only what stands or answers there (a square's own words name it where the
+    view does, as while Move asks where to).
+  - **A desktop's fight is laid out as the mocks draw it**, the board wide and the actions in a panel, and the party's
+    row under the painting is not drawn then; the hero's vitals are in the bar.
+- **Typed findings: what `DndView.combat` needs besides U9a's and U9b's.** Held for the D&D track (the other Mac) and
+  U10; no D&D rules code was changed.
+  - **Why nothing can be aimed at a foe** (`whyNot`), per fighter, as above: out of reach while an attack on another
+    foe of its side is offered, else no attack left; only for a foe with nothing aimed at it while the player is asked.
+- **Pictures** (`FightPicturesTest`): the chief clicked, the panel narrowed to what is aimed at it with its shield
+  (`fight-chief-picked-desktop`), and tapped on a phone, the sheet narrowed (`fight-chief-phone`, which now shows it); the goblin
+  warrior clicked, out of reach (`fight-out-of-reach-desktop`); a goblin clicked once the Light is cast, no attack
+  left (`fight-no-attack-left-desktop`); the cursor moved onto the chief (`fight-cursor-desktop`); and the sheet pulled
+  up (`fight-sheet-raised-phone`). Every earlier fight picture changes with the layout, and `fight-route-phone` shows
+  Confirm.
+- **U9b-3, the rest of U9b**, not built here:
+  - **Acting on a foe while picking targets or aiming an area**: the pick bar (its count, Cast and Back), the area's
+    outline and who it catches, and Esc as Back there. It needs a recording of the old `dnd5.5e:targets:` and
+    `dnd5.5e:aim:` decisions and port data for the old `shapes`.
+  - **The cursor on a zoomed board** kept in view as it moves, and Enter going through the creatures sharing a square.
+  - **What the mocks draw that the view does not give yet**: the turn's Action, Bonus action and Reaction marks, the
+    movement left as a bar, the legend, the chance to hit beside each target and a target's armour class, the panel's
+    "<name>'s turn" heading, End turn pinned at the sheet's foot (which would need the UI to know `pass` by its id), and
+    the phone's Map tab.
+  - **A narrowed action's area or target shown on the board** while it is pointed at, as the old menu showed an area
+    while its row was hovered.
 
 ### U10. D&D in the window
 
@@ -3136,8 +3327,9 @@ not touched. What it now has, and what it owes:
 
 ### S8. What the UI owes for the hero's name
 
-The engine and D&D sides of S8 are built (`engine-slices.md` section 54, `dnd-slices.md` "S8 in D&D"); the UI was not
-touched. What it now has, and what it owes:
+The engine and D&D sides of S8 are built (`engine-slices.md` section 54, `dnd-slices.md` "S8 in D&D"); the UI's side is
+built with R5 ("R5 in detail"), the phone's picture with its keyboard up left out, as no test window draws one. What it
+had, and what it owed:
 
 - **What the session gives.** `Creation.name` (`port/input/shown`), on the name part of the hero sheet only, else
   null: `value`, the name the hero goes by now (the one typed, else the one its class suggests, "Edric Quill" for the
@@ -3248,7 +3440,7 @@ R slice touches them.
 | **R2** Setup, saves and the update | `a-setup`, `a-saves`, `a-saves-delete`, `a-update` | `shelf` (`Setup`), `saves` (`Saves`), `update` (`UpdateOffer`); tiles with corner seals (§5.3), the switch rows (§5.7), save rows as picture tiles (§5.18), a destructive button (§5.1) |
 | **R3** The bar's three states and the phone's bottom bar | the bars of every mock (§5.14) | `frame` (`Frame`, `TopBar`), `table` (`Play`): A−, A+, Sound and About behind Menu; Party, Journal and Save on the game bar; Rest; the vitals pill with its medallion; the phone's Story, Party, Journal and More. Split in two: R3a, the bar, Rest, Undo and the game page's failures ("R3a in detail"), and R3b, the shelf's errors and the saves' labels |
 | **R4** The drawers and letters | `a-sheet`, `a-journal`, `a-journal-rolls`, `a-sound`, `a-rest`, `a-confirm`, `a-shop` | `sheet` (`SheetDrawer`, `SheetSection`, `ListedRow`, `RollList`), `table` (`JournalDrawer`), `frame` (`SoundPanel`, `About`), `moment` (`Stall`, `ShopTab`, `MomentCard`); ribbon tabs (§5.9), the stat strip's cartouches and shields (§5.5), sliders and switches (§5.7, §5.8), the roll row (§5.17) |
-| **R5** Making a hero and levelling up | `a-ways-in`, `a-question`, `a-ready-heroes`, `a-species`, `a-class`, `a-class-phone`, `a-abilities`, `a-skills`, `a-review`, `a-level-up` | `creation` (`CreationStep`, `WaysIn`, `PickCard`, `PickGroup`, `StepperRows`, `HeroCard`, `StepsAlong`, `ChoiceDetails`), `moment` (`LevelUp`, `PickDetails`); the step track in the bar (§5.14), tiles with the selected foil (§5.3), steppers (§5.6), inline details (§5.3) |
+| **R5** Making a hero and levelling up | `a-ways-in`, `a-question`, `a-ready-heroes`, `a-species`, `a-class`, `a-class-phone`, `a-abilities`, `a-skills`, `a-review`, `a-level-up` | `creation` (`CreationStep`, `WaysIn`, `PickCard`, `PickGroup`, `StepperRows`, `HeroCard`, `StepsAlong` (now `frame`'s `StepTrack`), `ChoiceDetails`), `moment` (`LevelUp`, `PickDetails`); the step track in the bar (§5.14), tiles with the selected foil (§5.3), steppers (§5.6), inline details (§5.3) |
 | U9 | `a-fight`, `a-fight-target`, `a-death-saves`, `a-fight-phone` | built in the new look from the start |
 
 **Owner's questions** (each to be answered before the slice that needs it):
@@ -3624,7 +3816,7 @@ game became the bar's Menu, whose Back to the menu leaves as C1's did, asking fi
 
 - **The bar** (`frame`). `TopBar(width, game, menuOpen, onMenu)` draws one of three states. Off a run: the game's name
   and Menu. While a hero is made (`GameBar.making`): Back, which takes back the last step while the session allows
-  (`Session.undoable`) and otherwise leaves, and Menu; the step track between them is R5's. Through the rest of a run:
+  (`Session.undoable`) and otherwise leaves, and Menu; the step track between them is R5's, built. Through the rest of a run:
   the vitals, then on a desktop or tablet Rest, Party, Journal and Save, and Menu; a phone's bar keeps the vitals and
   Menu. `BarButton` is the recessed leather disc, a fingertip across, a gilt disc while what it opens is open (read out
   as "Open"), faded and read as unavailable where it has nothing to do, keeping its place. `GameBar` is what the bar
@@ -3719,7 +3911,7 @@ game became the bar's Menu, whose Back to the menu leaves as C1's did, asking fi
   `Unreadable`, `UnreadableAnswers`; `HeldWorker` can be told to hold again.
 - **Owed.** The vitals' hit-point bar and shield of the mocks (the seam gives each figure as words, and a bar would be a reckoning of the UI's own), the seam's own reason for no rest in a fight (one sentence covers every case today), each rest's hours
   apart from its name, its preview lines and its icon (S10's list), what a rest brought back, reopening the speakers
-  after their thread dies, the step track in the bar while a hero is made (R5), the Sound folio's tabs (R4), and Play's
+  after their thread dies, the step track in the bar while a hero is made (built with R5), the Sound folio's tabs (R4), and Play's
   questions as letters (`Confirmation` stays for leaving, starting again and ending early).
 
 ### R4 in detail
@@ -3794,6 +3986,174 @@ numbered wares; and the text size as a slider with A− and A+ at its ends.
   right page), `JournalRollsTest` (the row's words), `StallTest` (the button's words, Done trading, the purse), and every
   picture with a drawer or a letter.
 
+### Seam shields in detail
+
+The slice after R4 that teaches the seam what R4 drew without (the owner, 2026-12-12: "Yes, widen it"). It takes
+every item R4 left out for want of the seam, the phone's ribbons, and the stall's place on a phone. Each item is built,
+blocked on rules work the other Mac owns, or left out by a decision, as the ledger at its foot says.
+
+- **The seam.** `Sheet.Section.Layout` gains `Shields`. `Sheet.Row` gains `icon`, `Line` gains `icon` and `round`,
+  `Roll` gains `kept` (the die that counted, its sides and face), `foe`, `round`, and the outcomes `Hit` and `Miss`.
+  `Icon`, a closed set of pictures (hit, miss, spell, success, failure, short and long rest, weapon, armour, potion,
+  gear), names what a rule system pictures; the UI draws each with its own glyph. `Rest` is a rest in full: its name,
+  how long it takes, its picture and a line for each of the party. `SystemView` gains `icon`, `round` and `rest`, each
+  defaulted to none, and `Session` gains `camp`, each rest the view shows in full by its option. `BoundTable` puts a
+  line's picture and the round it happened in on each line and roll; `BoundSession` reads the camp off the scene's rests.
+- **The abilities as shields, Hit Points first** (`a-sheet`). `DndView` lays the abilities out as `Shields`: six
+  heater shields side by side, each its label, its modifier large and its score under it, read out as one (`Shield` in
+  `look`). The combat section starts with Hit Points, then Armor Class. **Deliberate difference** (the owner's answer
+  to R4's question, as `a-sheet` draws it): the old sheet put Armor Class first; the recorded views in
+  `testing/dnd-views` are changed to match.
+- **The shields moved up** (the owner, 2026-12-12: "Yes, move them up"). The abilities stand right under the combat
+  section, as `a-sheet` draws them, no longer after the equipment; a desktop's columns now pair equipment with saving
+  throws and skills with senses.
+- **Each thing carried pictured.** An equipment row is pictured as a weapon, as armour (a shield too), as a potion (an
+  item that heals) or as other gear, the picture before its label. The mock's separate ranged picture is not drawn:
+  a bow is a weapon.
+- **Two columns on a desktop's sheet.** On a desktop two lists or marks one after the other stand side by side in two
+  columns (saving throws beside skills, senses beside attacks); cartouches and shields keep the folio's width; a phone
+  or tablet keeps one column. **Deliberate difference** from `a-sheet`, which pairs gear with a proficiencies list the
+  seam does not have: the pairing follows the sections' order, never a rule system's names.
+- **The journal** (`a-journal`, `a-journal-rolls`). A roll's row leads with the d20 picture and the face that counted,
+  then who rolled and what, the arithmetic, and how it came out; an attack reads "hit" or "miss" with its picture, a
+  check or save "success" or "failure"; a foe's success or hit is in the accent, the party's in the colour of success,
+  any failure or miss muted. A death save is kept too. A fight's rolls are headed "Round N" where the round changes, in
+  the rolls and in the story. Each event in the story carries its picture where the view gives one (an attack's hit,
+  miss or spell, a check's or save's success or failure, a death save's), and the story ends with "Now" and the scene's
+  title at its foot. A damage roll has no die to lead it: the event keeps only its amount.
+- **The camp** (`a-rest`). A rest the view shows in full is a card with its picture, its name in small capitals and how
+  long it takes at the trailing side, its small print, and under a rule what it would come to for each living member,
+  the player first: a short rest "Ash, 14 of 20 HP and 2 of 2 Hit Dice (d10)", a long rest "Wren, back to 15 HP and 3
+  of 3 spell slots" (every slot, as the sheet counts them), the long rest's hours as "wait 16 hours, then 8" within a
+  day of the last. In a fight going on the camp says it is the fight that keeps the party from resting, where it gave
+  every reason.
+- **The toast after a trade** (`a-shop`, §5.12). A ware traded is told at the stall, under its ribbons, with a tick, in
+  the words the rule system told the trade in ("Corin Vale buys Dagger for 2 gp."), read out as it comes, with Undo
+  where the run takes the answer back. Leaving the stall is no trade. **Deliberate difference:** the mock floats it
+  under the bar and words it "Bought a dagger, 38 gp left"; the purse is already printed on the stall, and the words
+  are the core's.
+- **The phone's ribbons.** On a phone a folio's ribbons are drawn small (`LocalSmallRibbons`), so a party of four
+  keeps its fourth ribbon clear of Close.
+- **The stall on a phone** (the owner's answer, "Let them through"). The stall lies in the page's place under the bar,
+  with no scrim, so the bar's Party, Journal and Menu stay in reach; one opened draws its drawer over the stall, which
+  hides while it is over it and comes back when it is put away, with nothing sent. A tap or a swipe still never leaves
+  the stall; Done trading, Esc and Back do.
+- **R4's validator's mutants.** The switch's knob carries its tick while on (`SwitchRowTest`); a desktop's folio runs
+  to the window's foot (`DrawerTest`). Success and failure swapped in colour is not caught: no test reads a colour, and
+  the screenshots hold it.
+- **Ledger of R4's omissions.** Built: the shields and Hit Points first, each item's picture, the two columns, the
+  die and total leading a roll, the die's picture, hit and miss, a foe's success in the accent, Round heads, each
+  event's picture, "Now", the rests' hours, previews and pictures, the toast. **Blocked on rules work** (held for the
+  other Mac): Buying for (a purchase has no buyer: the stall's frame and the trade event name none), the chevron
+  opening a roll's working (a roll's event keeps only its natural, total and target, not the bonuses that made it), a
+  damage roll's dice and picture (the damage event keeps its amount, type and critical only, and names its taker, not
+  who rolled), and so the filter chips (a damage roll's actor is who took it). **Left for U11:** Print and Fill
+  official sheet (a print port and a PDF library, and the official sheet's PDF lives with the books). **Left out by
+  decision:** the narrator's voice (decision 11) and the text size's preview band.
+- **Mutation pass.** 28 defects planted, one at a time, each run against the tests that should catch it. Caught: the
+  small ribbons off on a phone, the old modal stall on a phone (both stall tests), the knob's tick gone, the folio short
+  of the foot, the abilities laid out as boxes and Armor Class first (the recorded views), attacks read as success or
+  failure, no die kept, nobody a foe, a spell pictured as a hit, lines or rolls without their round, no Now, no round
+  heads, a long rest that never waits, spell slots left out, a dead member previewed (caught once its test was added),
+  the camp's preview not drawn, leaving the stall told as a trade, two columns on every width or on none, the fight's
+  reason ignored, a potion pictured as gear, a row's picture not drawn, and Undo offered where the run cannot take the
+  trade back (caught once its test was added). A shield drawn as a cartouche survived at first (same place, same words) and is caught
+  since each shield is counted. Survived, held by the screenshots alone: a foe's success in the party's colour (no
+  test reads a colour).
+- **Tests changed with the look.** `RollsTest` and `rolls.json` (attacks read hit or miss), `RecordedViewTest` (the
+  same), `JournalRollsTest` (hit or miss in the words read out), the four recorded sheets (shields, Hit Points first),
+  the stall's phone tests (the bar in reach), and every picture with a sheet, a roll, the story, the camp or the stall.
+  `SeamPicturesTest` draws what the recordings do not hold, at both sizes: a sheet's pictured gear, its abilities on
+  their shields (scrolled to, drawn with their own shade, since the platform's shadow of a drawn shape fell as a box), a fight's rolls,
+  its story, the camp in full and a trade told.
+
+### R5 in detail
+
+The last restyle slice (the owner, 2026-12-12): making a hero and levelling up in option A's look, with the hero's
+name field that S8 owed. Mocks: `a-ways-in`, `a-question`, `a-ready-heroes`, `a-species`, `a-class`, `a-class-phone`,
+`a-abilities`, `a-skills`, `a-review`, `a-level-up`.
+
+- **The seam.** `Creation.Group.Layout` gains `Segmented`, a few ways of doing the step side by side as one control;
+  D&D's "How to set your scores" is one. `DndView` gives the hero card's abilities as the sheet's shields give them, the
+  modifier as the value and the score as its note ("+3" over "17", where it gave "17 (+3)"), and gives the seven steps
+  of building a hero at the ways in too, each still to do and none a link, so the track stands in the bar from the
+  start. The recorded views in `testing/dnd-views` are changed to match (`creation-*.json`).
+- **The step track in the bar** (§5.14, `frame`'s `StepTrack`). While a hero is made the bar holds Back, the steps and
+  Menu. On a desktop the steps run along it in small capitals, a dash between: one done after a gold check, the current
+  one in the leather's ink after a gold dot, one to come muted (`Scheme.leatherMuted`) after an open ring. A step with
+  an answer and not current goes to it, as U8c's step buttons did; each is read out with its title and "Done",
+  "Current step" or "To do". Too long for the bar, the track scrolls. On a tablet or phone the current step's title
+  over "Step 4 of 7", read out as one. **Deliberate difference:** U8c named no step's number; the phone's bar has room
+  for one line of title only, and the count is a place in the list, which the UI reckons from the list's length.
+- **Back from past the ways in.** With a way in looked through or a question answered, the bar's Back (and Esc) looks
+  at every way in again, answering nothing; there it takes back the last step or leaves, as R3a built. The "All the
+  ways in" and "Another answer" buttons are gone: Back stands for the first, and the question's other answers stay in
+  view beside the heroes for the chosen one, which is drawn in foil.
+- **The page while a hero is made.** The step heads the page alone: no running head, scene title or scene lines, as
+  every mock draws it; the refusal of the last answer is kept above it. On a tablet or phone no painting stands above
+  the hero, as `a-class-phone` draws it. **Deliberate difference** from U8c, which drew
+  the step under the scene's words.
+- **Tiles with the selected foil** (§5.3). Every pick is a `BookCard`: the oxblood leather with its foil check when the
+  hero has it, read out as a checkbox (`BookCard.checks`), its label in foil, a star while it is suggested and not
+  taken (read out "Suggested"), a line of summary on a chip, and a Details button where it has more to say. Ways in,
+  ready heroes, answers and a level's picks are tiles too. Species, class, background and a question's answers run
+  three to a row on a desktop or tablet and two on a phone; the ready heroes and a level's picks two to a row (one on a
+  phone); the ways in and the heroes for an answer one to a row.
+- **Inline details** (§5.3). The pick the hero has in a group of cards opens under its row: a gold tie under its column,
+  then a vellum panel with its summary and its detail folded to six lines, More and Less where it runs longer, the
+  keys that move and choose, and the way on, which is drawn there in place of the foot of the step. Chips, ready heroes
+  and a level's picks keep their details in the drawer (`ChoiceDetails`, `PickDetails`).
+- **The ways the scores are set** (`a-abilities`) are a segmented pill, each way read out as selected or not.
+- **Steppers** (§5.6). Each score on a hairline: its label and note, a round minus, the value large, a round plus, each
+  a fingertip across, a sign at the end of the range dashed and read out as not pressable. With the keyboard on a row
+  the left and right arrows lower and raise it (the up and down arrows move between rows).
+- **The hero card** (`a-species`). A medallion with the hero's initial, the title and subtitle, the main numbers as
+  cartouches, the abilities on six shields (three to a row in a narrow column), and "What the hero brings" on
+  hairlines. Folded above the step on a tablet or phone, its chevron read out as "Your hero", shown or hidden.
+- **The review** (`a-review`). Each thing chosen is one row that goes to its step, read out "Change Background, Sage",
+  a chevron at its end, where U8c had a Change button beside it.
+- **Undo on the sheet.** Once the ways in are behind, Undo stands beside the step's heading, a text button taking back
+  the last step through `UndoAnswer`, read out as not pressable where the session forbids it.
+- **The number keys** (`creation`'s `Keyed`). A step of making or growing a character now numbers its tiles with
+  seals, in the order they are drawn, grid by grid while every tile so far is within the twelve keys: the ways in (a
+  way that asks or lists heroes looked through, one that answers at once given), a question's answers, the answers
+  and the heroes for one, or the step's picks and each group unfolded that is not segmented; a chip the hero has is
+  numbered and its key does nothing, as a press does nothing. A level's picks are numbered the same and chosen as its
+  choices are. **Deliberate difference** from U8c and U8d, where no number key reached a step of making a hero or a
+  level's picks.
+- **The hero's name** (S8, built). A one-line field under the intro on the name step, holding the name the hero goes
+  by, labelled with the step's label, no longer than its length. Return or a phone keyboard's Done gives it; Esc
+  leaves the field. The way on with a name typed gives the name first and then the way on, in turn
+  (`CreationIntents.name`). The text is trimmed and sent after the asked prefix; an empty field, or the name the hero
+  already goes by, gives nothing. The phone keyboard capitalises words and does not correct; the step scrolls, so the
+  field stays in view above it. A step with a name field carries no seals, so its digits are typed.
+- **Questions for the owner** (each built as recommended, easy to change):
+  1. A ready hero or a level's pick: one press takes it (built) or a press selects it and "Play Bruni" or "Prepare
+     Sanctuary" confirms, as the mocks draw.
+  2. A step still to come that has an answer: a link along the track (built, as U8c's buttons were) or done steps
+     only, as §5.14 draws.
+  3. A pick's details on a phone: inline under its row (built) or in a bottom sheet, as `a-class-phone` draws.
+  4. The pictures of a class, species, play style or way in: left out (built), or a closed set of `Icon`s named by
+     what they picture, never by a rule system's names.
+- **Ledger of what the mocks hold and R5 leaves out.** **Blocked on rules work** (held for the other Mac): the "2 of 2
+  chosen" count over a group of chips and the tiles drawn locked at the limit (the seam gives no limit), a detail's
+  structured rows (the detail is one text), a level-up's party summary and "reaches level 2" line, and the big
+  points-left number (the steppers' note carries it as words). **Left out by decision:** the stepper's − and = keys
+  (they are the 11th and 12th number keys), a held sign repeating, the pictures (question 4), Play and Change for a
+  ready hero (question 1). **Left for CI's limits:** the phone picture with its soft keyboard up, which the test window
+  cannot draw; the name step with a name typed stands in for it.
+- **Tests changed with the look.** `BuildStepTest` (the star in place of the badge, the review's rows), `WaysInTest`
+  (the buttons gone, the answers kept in view), `MakingOnThePageTest` (shields, the step alone on the page, a number key
+  giving the pick its seal shows), `NewLevelOnThePageTest` (a number key choosing a level's pick), `BarTest` (the steps
+  in the bar, Back to the ways in), `RecordedCreationTest` and the recorded views (shields, the segmented scores, the
+  steps at the ways in). New: `StepTrackTest`, `KeyedTest`, `NamingHolderTest`, `StepControlsTest`, and the name step
+  with a name typed at both sizes in `CreationPicturesTest`.
+- **Validator's round.** 22 defects planted; six lived and each has a test now: Esc going back to the ways in with the
+  Menu open, Back at the ways in looking at them again rather than leaving, the name's keyboard action not Done, the
+  way the scores are set given again when pressed, the refusal dropped above the step, and a thirteenth key
+  (`StepKeysOnThePageTest`, new, with the name's digits and Esc on the game screen; `BarTest`, `StepControlsTest`,
+  `KeyedTest`).
+
 ## 7. Ownership and parallel work
 
 - **This Mac** runs the engine slices 26 to 31 and the U slices in the order of the diagram: U0 now; 28 beside 26
@@ -3861,7 +4221,7 @@ screens with a critique: `kotlin/docs/ui-reference/`.
 - [ ] U10 D&D in the window — parity with today's app (needs D13–D30, D29's file adapter, `DndRecords`, `dnd-view`, the D&D root)
 - [ ] U11 Library, store, content folder, printing
 - [ ] U12 Parity sweep and the black-box gate
-- [ ] R1 to R5 The restyle to option A (decisions 16 to 18): R1, R2, R3a, R3b and R4 built ("R1 in detail" to "R4 in detail"), R5 planned
+- [ ] R1 to R5 The restyle to option A (decisions 16 to 18): R1, R2, R3a, R3b, R4 and R5 built ("R1 in detail" to "R5 in detail"), with what R4 left out for want of the seam built after it ("Seam shields in detail")
 
 Owed by other tracks: slice 26 keeps the keys only the UI reads (title, blurb, art, ambience, scene titles); slice 28's
 format holds a save's card, and runs beside 26 so the first playable build comes right after 29; the D&D track owes

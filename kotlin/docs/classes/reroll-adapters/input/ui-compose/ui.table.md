@@ -28,6 +28,7 @@ classDiagram
         <<data>>
         +ROLLS_KEPT: Int$
         +STORY_KEPT: Int$
+        +camp: Map#lt;Option.Id, Rest#gt;
         +card: Card?
         +choiceOf(option: Option.Id) ChoiceGroup.Choice?
         +choices: List#lt;ChoiceGroup#gt;
@@ -59,8 +60,10 @@ classDiagram
         +giveAnswer(answer: Sheet.Answer) Unit
         +leave() Unit
         +lookAt(making: Making) Unit
+        +name(text: String, then: Option.Id?) Unit
         #onCleared() Unit
         +pick(option: Option.Id) Unit
+        +pickFighter(fighter: ActorId?) Unit
         +playAgain() Unit
         +restart() Unit
         +save() Unit
@@ -77,6 +80,7 @@ classDiagram
         +toggleMore() Unit
         +toggleParty() Unit
         +undo() Unit
+        +walk(spot: Combat.Board.Spot) Unit
     }
     class `PlayHolder.Work.Answer` {
         <<data object>>
@@ -95,16 +99,19 @@ classDiagram
         +choose(choice: ChoiceGroup.Choice)* Unit
         +endHere()* Unit
         +giveAnswer(answer: Sheet.Answer)* Unit
+        +pickFighter(fighter: ActorId?)* Unit
         +playAgain()* Unit
         +showSheet(actor: ActorId)* Unit
         +showTab(tab: PlayScreen.JournalTab)* Unit
         +showWares(tab: ShopTab)* Unit
         +startAgain()* Unit
         +takeRest(rest: ChoiceGroup.Choice)* Unit
+        +walk(spot: Combat.Board.Spot)* Unit
     }
     class `PlayScreen` {
         <<data>>
         +adventure: AdventureCard
+        +aimed: List#lt;ChoiceGroup#gt;?
         +asking: Boolean
         +busy: Boolean
         +isNew(clue: Lead.Clue) Boolean
@@ -113,8 +120,11 @@ classDiagram
         +making: Making
         +newLeads: Boolean
         +note: PlayScreen.Note?
+        +numbered: List#lt;ChoiceGroup.Choice#gt;
         +open: PlayScreen.Open?
         +page: Page?
+        +picked: ActorId?
+        +pickedFighter: Combat.Fighter?
         +picture: ImageBitmap?
         +pieces: Map#lt;PicturePath, ImageBitmap#gt;
         +refusal: String?
@@ -154,6 +164,10 @@ classDiagram
     }
     class `PlayScreen.Note.Saved` {
         <<data object>>
+    }
+    class `PlayScreen.Note.Traded` {
+        <<data>>
+        +said: String
     }
     class `PlayScreen.Note.Undone` {
         <<data object>>
@@ -229,6 +243,7 @@ classDiagram
     `PlayScreen.Note` <|.. `PlayScreen.Note.Failed`
     `PlayScreen.Note` <|.. `PlayScreen.Note.NotSaved`
     `PlayScreen.Note` <|.. `PlayScreen.Note.Saved`
+    `PlayScreen.Note` <|.. `PlayScreen.Note.Traded`
     `PlayScreen.Note` <|.. `PlayScreen.Note.Undone`
     `PlayScreen.Open` <|.. `PlayScreen.Open.Camp`
     `PlayScreen.Open` <|.. `PlayScreen.Open.Details`

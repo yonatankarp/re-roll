@@ -10,25 +10,41 @@ classDiagram
         <<object>>
         +INITIAL_SHARE: Float
         +MOST_ZOOM: Float
+        +SHEET_LOWERED: Float
+        +SHEET_RAISED: Float
         +TOKEN_SHARE: Float
         +UNOFFERED: Float
         +ZOOM_STEP: Float
         +actingRing: Dp
         +ally: Color
-        +banner: Dp
         +cover: Color
         +dark: Color
+        +dash: Dp
         +difficult: Color
         +dim: Color
         +grid(onMap: Boolean) Color
         +gridLine: Dp
+        +handle: DpSize
         +hatch: Dp
         +leastSquare: Dp
         +lit: Color
         +markLine: Dp
         +orderEntry: Dp
         +orderToken: Dp
+        +panel: Dp
+        +pointed: Color
+        +reach: Color
+        +reachEdge: Color
         +risky: Color
+        +riskyRoute: Color
+        +route: Color
+        +routeLine: Dp
+        +shield: Color
+        +shieldOut: Dp
+        +shieldShape: RoundedCornerShape
+        +slip: Color
+        +spot: Color
+        +spotEdge: Color
         +tokenRing: Dp
         +wall: Color
         +water: Color
@@ -71,6 +87,10 @@ classDiagram
         Back
         Minus
         Equals
+        Plus
+        Star
+        Onward
+        Unfold
         ArrowLeft
         ArrowRight
         ArrowUp
@@ -91,6 +111,16 @@ classDiagram
         Effects
         Narration
         More
+        Hit
+        Miss
+        Spell
+        D20
+        ShortRest
+        LongRest
+        Weapon
+        Armor
+        Potion
+        Gear
         Fleuron
         +vector: ImageVector
     }
@@ -137,6 +167,7 @@ classDiagram
         +leather: Color
         +leatherDeep: Color
         +leatherInk: Color
+        +leatherMuted: Color
         +leatherRaised: Color
         +leatherRing: Color
         +muted: Color
@@ -183,9 +214,11 @@ classDiagram
         +fleuronHeight: Dp
         +fleuronWidth: Dp
         +float: Dp
+        +foldedMedallion: Dp
         +giltEdge: Dp
         +gutterFold: Dp
         +gutterShade: Dp
+        +heroMedallion: Dp
         +icon: Dp
         +keyGlyph: Dp
         +keycap: Dp
@@ -212,12 +245,14 @@ classDiagram
         +sealOut: Dp
         +sheetFoot: Dp
         +smallMedallion: Dp
+        +stepperNumber: Dp
         +stepperValue: Dp
         +stitch: Dp
         +stitchGap: Dp
         +tabRule: Dp
         +tabletBanner: Dp
         +thumbWidth: Dp
+        +tie: Dp
         +tile: Dp
         +tileSeal: Dp
         +tooling: Dp
