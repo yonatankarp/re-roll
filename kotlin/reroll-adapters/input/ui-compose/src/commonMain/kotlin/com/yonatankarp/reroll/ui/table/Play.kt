@@ -101,7 +101,8 @@ import com.yonatankarp.reroll.ui.sheet.SheetDrawer
  * page says so, and a run that could not be begun or taken up says why, with Try again and the way back to the menu.
  * A step of making a hero is drawn in place of the choices, the hero being made on the
  * left page of a desktop, and a pick's details in a drawer. While a fight goes on, its board stands in the book's place,
- * the page's words and actions beside it on a desktop and in a sheet below it on one page; a fighter picked on it narrows
+ * the page's words and actions beside it on a desktop, and on one page its actions alone in a sheet below it,
+ * the scene's words left to the journal; a fighter picked on it narrows
  * the actions to those aimed at it, which the number keys then pick, until Esc or the board puts the pick away. Esc
  * while a hero is made, where nothing on the page takes it, leaves for the menu ([onLeave]), whatever the platform's
  * back does there. What
@@ -316,7 +317,10 @@ private fun ColumnScope.Leaf(
     val told = if (closing != null) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier
     // While a hero is made the step heads the page, its place shown along the bar.
     val making = page?.making
-    if (making != null) Unit else when (width) {
+    // A fight's sheet below the board heads with whose turn it is, as the phone's mock draws it, so its actions keep
+    // their room; the scene's title and lines are read in the journal's story.
+    val onSheet = width != WidthClass.Desktop && page?.combat != null && making == null
+    if (making != null || onSheet) Unit else when (width) {
         WidthClass.Phone -> Display(title ?: screen.adventure.title, phone, told)
         WidthClass.Tablet, WidthClass.Desktop -> {
             RunningHead(screen.adventure.title)
@@ -362,46 +366,55 @@ private fun ColumnScope.Leaf(
                 CreationStep(making, screen.making, width, page.undoable, screen.typed, onPick, onName, intents::type, intents::lookAt, intents::showDetails, intents::undo)
             }
         } else if (page != null) {
-            StoryAndChoices(
-                Modifier.weight(1f).fillMaxWidth().then(turning),
-                (if (phone) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displayLarge).lineHeight * LEAST_LINES,
-                story = { StoryLines(page.lines, phone, Modifier.verticalScroll(rememberScrollState())) },
-                refusal = {
-                    screen.refusal?.let {
-                        Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Palette.accent, style = MaterialTheme.typography.titleSmall)
-                    }
-                },
-                choices = {
-                    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
-                        when (val closing = page.closing) {
-                            null -> {
-                                page.card?.let { MomentCard(it) }
-                                // A ware or a level's pick is taken as the choice that gives its answer.
-                                val chosen: (Option.Id) -> Unit = { option -> page.choiceOf(option)?.let(onChoose) }
-                                val shop = page.shop
-                                val levelUp = page.levelUp
-                                when {
-                                    // A stall is a folio over the page, drawn with what is open over it.
-                                    shop != null -> Unit
-                                    levelUp != null -> LevelUp(levelUp, width, screen.open.details, chosen, intents::showDetails)
-                                    else -> {
-                                        // The pick bar heads the actions, so Back is in view on a phone's lowered sheet.
-                                        page.combat?.picking?.let { PickBar(it, page.choiceOf(it.back), it.cast?.let(page::choiceOf), onChoose) }
-                                        page.combat?.let { fight -> fight.fighters.firstOrNull { it.acting }?.let { TurnHead(it, fight.turn, compact = width != WidthClass.Desktop) } }
-                                        // The key to the board's marks beside it on a desktop; a phone's sheet keeps its room for the actions.
-                                        if (width == WidthClass.Desktop) page.combat?.board?.let { Legend(it) }
-                                        when (val fighter = screen.pickedFighter) {
-                                            null -> ChoiceList(screen.listed, page.endsEarly, onChoose)
-                                            else -> AimedAt(fighter, screen.listed, page.endsEarly, onChoose, onBack = { intents.pickFighter(null) })
-                                        }
+            val refusal: @Composable () -> Unit = {
+                screen.refusal?.let {
+                    Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Palette.accent, style = MaterialTheme.typography.titleSmall)
+                }
+            }
+            val choices: @Composable () -> Unit = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
+                    when (val closing = page.closing) {
+                        null -> {
+                            page.card?.let { MomentCard(it) }
+                            // A ware or a level's pick is taken as the choice that gives its answer.
+                            val chosen: (Option.Id) -> Unit = { option -> page.choiceOf(option)?.let(onChoose) }
+                            val shop = page.shop
+                            val levelUp = page.levelUp
+                            when {
+                                // A stall is a folio over the page, drawn with what is open over it.
+                                shop != null -> Unit
+                                levelUp != null -> LevelUp(levelUp, width, screen.open.details, chosen, intents::showDetails)
+                                else -> {
+                                    // The pick bar heads the actions, so Back is in view on a phone's lowered sheet.
+                                    page.combat?.picking?.let { PickBar(it, page.choiceOf(it.back), it.cast?.let(page::choiceOf), onChoose) }
+                                    page.combat?.let { fight -> fight.fighters.firstOrNull { it.acting }?.let { TurnHead(it, fight.turn, compact = width != WidthClass.Desktop) } }
+                                    // The key to the board's marks beside it on a desktop; a phone's sheet keeps its room for the actions.
+                                    if (width == WidthClass.Desktop) page.combat?.board?.let { Legend(it) }
+                                    when (val fighter = screen.pickedFighter) {
+                                        null -> ChoiceList(screen.listed, page.endsEarly, onChoose)
+                                        else -> AimedAt(fighter, screen.listed, page.endsEarly, onChoose, onBack = { intents.pickFighter(null) })
                                     }
                                 }
                             }
-                            else -> Ending(closing, intents::playAgain, onMenu)
                         }
+                        else -> Ending(closing, intents::playAgain, onMenu)
                     }
-                },
-            )
+                }
+            }
+            if (onSheet) {
+                Column(Modifier.weight(1f).fillMaxWidth().then(turning), verticalArrangement = Arrangement.spacedBy(Sizes.margin)) {
+                    refusal()
+                    choices()
+                }
+            } else {
+                StoryAndChoices(
+                    Modifier.weight(1f).fillMaxWidth().then(turning),
+                    (if (phone) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displayLarge).lineHeight * LEAST_LINES,
+                    story = { StoryLines(page.lines, phone, Modifier.verticalScroll(rememberScrollState())) },
+                    refusal = refusal,
+                    choices = choices,
+                )
+            }
         }
     }
 }

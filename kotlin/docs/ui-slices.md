@@ -3241,6 +3241,10 @@ U9b-5, below.
   its seal where a number key picks it. The number keys number it last, so the seals of the rest run on from 1 whatever
   place the decision drew it in; with a foe picked nothing aimed at it is the turn's end, so it shows with no seal and
   no key picks it. On the sheet a square tapped once puts Confirm in its place, the next step.
+- **The phone's sheet in a fight** (`Play`'s `Leaf`, found by the validator): the sheet let down below the board heads
+  with whose turn it is, as `a-fight-phone` draws it, with no scene title or lines above it; the scene's words are read
+  in the journal's story, which holds the page's lines. The lowered sheet takes 55% of the room under the bars (it took
+  42%), so the first two actions show whole above End turn (`FightSheetTest`). A desktop's panel keeps the scene's words.
 - **A foe's armour class** (`table.AimedAt`): under "Aimed at <name>", in the system's words.
 - **The legend** (`board.Legend`), on a desktop's panel under the turn's head: each mark the board has now, drawn as it
   is on a square (the board's own drawing over one square) with its words: the squares that give a foe an Opportunity

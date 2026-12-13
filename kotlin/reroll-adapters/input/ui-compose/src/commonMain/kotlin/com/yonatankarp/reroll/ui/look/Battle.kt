@@ -23,7 +23,7 @@ object Battle {
     val panel = 400.dp
 
     /** How much of a phone's room under the bars the sheet of actions takes while it is lowered. */
-    const val SHEET_LOWERED = 0.42f
+    const val SHEET_LOWERED = 0.55f
 
     /** How much of a phone's room under the bars the sheet of actions takes once it is pulled up. */
     const val SHEET_RAISED = 0.65f
