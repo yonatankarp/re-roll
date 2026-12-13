@@ -3,7 +3,10 @@ package com.yonatankarp.reroll.ui.creation
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -24,22 +27,27 @@ import com.yonatankarp.reroll.ui.fixtures.HeroInTheMaking
 import com.yonatankarp.reroll.ui.fixtures.MENU
 import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.PlatformBack
+import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.THE_ROAD_READS
 import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
 import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.makingAHero
 import com.yonatankarp.reroll.ui.fixtures.theNameAsked
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// Esc in a desktop window while a hero is made on the old road, at a step that could be taken back, reaching the game
-// as a window's keys do: it leaves, asked first, and never takes the step back, wherever the keyboard's focus is, and
-// with the Menu open only puts the Menu away.
+// The keyboard in a desktop window while a hero is made on the old road. Esc, reaching the game as a window's keys do,
+// looks at every way in again from past them, and at a step that could be taken back leaves, asked first, never taking
+// the step back, wherever the keyboard's focus is, and with the Menu open only puts the Menu away. A step is taken
+// back with no mouse by Tab to the step's Undo or the bar's Back and Enter.
+private const val TAB_STOPS = 60
+
 @OptIn(ExperimentalTestApi::class)
-class DesktopEscWhileMakingTest {
+class DesktopKeysWhileMakingTest {
     private val leaving = "Leave this adventure?"
 
     private fun ComposeUiTest.shows(text: String): Boolean = onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
@@ -59,6 +67,84 @@ class DesktopEscWhileMakingTest {
         waitUntil(timeoutMillis = PATIENCE) { shows(BEGIN) }
         onNodeWithText(BEGIN).performClick()
         waitUntil(timeoutMillis = PATIENCE) { shows(shown) }
+    }
+
+    private val waysIn = RecordedView.of("creation-ways-in").creation.doors.map { it.label }
+
+    /** Tab pressed until the control read out as [said] has the keyboard, as many times as the screen has stops. */
+    private fun ComposeUiTest.tabTo(said: String) {
+        repeat(TAB_STOPS) {
+            if (onAllNodes(isFocused() and hasContentDescription(said)).fetchSemanticsNodes().isNotEmpty()) return
+            onAllNodes(isFocused()).onLast().performKeyInput { pressKey(Key.Tab) }
+            waitForIdle()
+        }
+        error("Tab never reached $said")
+    }
+
+    @Test
+    fun `esc from past the ways in looks at them all again, asking nothing`() = inADesktopWindow {
+        // Given
+        begun(makingAHero("creation-ways-in"), waysIn.first())
+        onNodeWithText(waysIn.first()).performClick()
+        waitForIdle()
+        val expected = true to false
+
+        // When
+        with(back) { pressEscInTheWindow() }
+        val actual = shows(waysIn.last()) to shows(leaving)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `esc from past the ways in with the bar's back focused looks at them all again, asking nothing`() = inADesktopWindow {
+        // Given
+        begun(makingAHero("creation-ways-in"), waysIn.first())
+        onNodeWithText(waysIn.first()).performClick()
+        waitForIdle()
+        onNodeWithContentDescription(BACK).requestFocus()
+        waitForIdle()
+        val expected = true to false
+
+        // When
+        with(back) { pressEscInTheWindow() }
+        val actual = shows(waysIn.last()) to shows(leaving)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `tab to the step's undo and enter take the step back`() = inADesktopWindow {
+        // Given
+        begun(fromTheRoad(HeroInTheMaking("creation-abilities", walk = road)), "Abilities")
+        tabTo(UNDO_SAID)
+        val expected = true
+
+        // When
+        onAllNodes(isFocused()).onLast().performKeyInput { pressKey(Key.Enter) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(THE_ROAD_READS) }
+        val actual = shows(THE_ROAD_READS)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `tab to the bar's back and enter take the step back`() = inADesktopWindow {
+        // Given
+        begun(fromTheRoad(HeroInTheMaking("creation-abilities", walk = road)), "Abilities")
+        tabTo(BACK)
+        val expected = true
+
+        // When
+        onAllNodes(isFocused()).onLast().performKeyInput { pressKey(Key.Enter) }
+        waitUntil(timeoutMillis = PATIENCE) { shows(THE_ROAD_READS) }
+        val actual = shows(THE_ROAD_READS)
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test

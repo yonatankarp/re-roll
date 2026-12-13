@@ -4175,7 +4175,17 @@ name field that S8 owed. Mocks: `a-ways-in`, `a-question`, `a-ready-heroes`, `a-
   `PhoneBackWhileMakingTest` and `NameLengthTest`, new; `StepTrackTest`, `BarTest`, `NamingHolderTest`,
   `StepControlsTest`, `StepKeysOnThePageTest` and `PlayRouteTest` changed. 22 mutants planted; three lived and each has
   a test now: the platform's back taking a choice back during the story, and Esc leaving with the Menu open or with no
-  hero being made.
+  hero being made. The owner's decision (2026-12-13): a desktop's Esc never takes a step back while a hero is made; a
+  keyboard player takes one back by Tab to the step's Undo or the bar's Back and Enter.
+- **Follow-ups' validator.** Esc still took a step back on a desktop where nothing on the page had the keyboard (the
+  bar's Back focused, or a second Esc after one left the name's field), as the window hands an Esc no control took to
+  the platform's back, which while a hero is made does what the bar's Back does. The composition root now says whether
+  its back takes steps (`ReRoll`'s and `PlayRoute`'s `backTakesSteps`, false on a desktop, whose back is Esc): where
+  not, past the ways in it looks at them again and else leaves, asking first. `DesktopKeysWhileMakingTest`, new, presses
+  Esc as the window hands it on (`PlatformBack.pressEscInTheWindow`: to the screen first, to the platform's back only
+  where nothing took it) and reaches Undo and the bar's Back by Tab. 13 mutants planted; two lived: a desktop's Esc past the
+  ways in leaving when the bar's Back has the keyboard, which has a test now, and the game screen leaving on Esc's
+  release rather than its press, equivalent, as an Esc the screen did not take leaves through the platform's back. Not checked: the Android keyboard's suggestions, on a device.
 
 ## 7. Ownership and parallel work
 
