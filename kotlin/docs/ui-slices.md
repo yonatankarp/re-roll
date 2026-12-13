@@ -3299,7 +3299,8 @@ The first, coherent part of U9d; the rest is U9d-2, below.
   blow's damage rises from the one it landed on; a condition's word over the one that gained it. 900ms a roll (the
   mocks' limit for a die), 650ms a blow, 550ms a condition; under less motion nothing moves and none shows longer than
   600ms. Each is read out as a polite live region in the journal's or the system's words. They take no press: any
-  press or key puts them away (`PlayIntents.putAwayTheCues`) and still does what it does.
+  press or key puts them away (`PlayIntents.putAwayTheCues`) and still does what it does, but for one putting the
+  player's own dice away, which leaves the cues to play after them.
 - **The first sight of a foe** (`ui.board.FirstSight`): the kinds of foe an answer brings the party its first sight
   of in the run stand on a plate over the page: up to three pictures, "A foe appears" or "Foes appear", their names in
   a sentence, and Continue (Esc). Read out as it shows; any press, Continue or Esc puts it away

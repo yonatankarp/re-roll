@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.fixtures.RecordedView
+import com.yonatankarp.reroll.ui.fixtures.THE_DAGGER_THROWN
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
@@ -111,6 +112,24 @@ class CuesTest {
         onAllNodes(isRoot()).onFirst().performKeyInput { pressKey(Key.One) }
         repeat(FRAMES) { mainClock.advanceTimeByFrame() }
         val actual = putAway to chosen.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a key putting the players own dice away leaves the cues to play after them`() = inADesktopWindow {
+        // Given
+        var putAway = 0
+        mainClock.autoAdvance = false
+        setContent { aPlay(theCuesPlaying.copy(thrown = listOf(THE_DAGGER_THROWN)), onPutAwayTheCues = { putAway += 1 }) }
+        mainClock.advanceTimeBy(PAGE_TURNED)
+        val expected = 0
+
+        // When
+        onAllNodes(isRoot()).onFirst().performKeyInput { pressKey(Key.One) }
+        repeat(FRAMES) { mainClock.advanceTimeByFrame() }
+        val actual = putAway
 
         // Then
         assertEquals(expected, actual)

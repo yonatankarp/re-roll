@@ -181,7 +181,8 @@ fun Play(
             if (puttingAway) intents.putAwayTheSight()
             puttingAway
         }.skipsTheDice(screen.thrown.isNotEmpty(), intents::putAwayTheDice)
-            .skipsTheDice(screen.cues.isNotEmpty(), intents::putAwayTheCues)
+            // The cues wait for the player's own dice, so a press putting the dice away leaves them to play.
+            .skipsTheDice(screen.cues.isNotEmpty() && screen.thrown.isEmpty(), intents::putAwayTheCues)
             .skipsTheDice(screen.sighted.isNotEmpty(), intents::putAwayTheSight).then(keys).then(leaves)
             .holdsTheKeyboard(leaf to screen.open.drawsADrawer),
         contentAlignment = Alignment.TopCenter,
