@@ -29,11 +29,18 @@ internal val MONSTER_PASSIVE: Reads<MonsterTrait> = kinded(
 )
 
 // Resistance, Vulnerability or Immunity to one type of damage; every other modifier is not played on a stat block yet.
+// One that holds only against nonmagical attacks (`nonmagical`) is told and left out, so the monster plays without it.
 private val DAMAGE_MODIFIER: Reads<MonsterTrait> = kinded(
     mapOf(
-        "resistance" to { required("damage", Values.oneOf(Words.damageTypes))?.let(MonsterTrait::Resists) },
+        "resistance" to {
+            notPlayedWhenTrue("nonmagical")
+            required("damage", Values.oneOf(Words.damageTypes))?.let(MonsterTrait::Resists)
+        },
         "vulnerability" to { required("damage", Values.oneOf(Words.damageTypes))?.let(MonsterTrait::VulnerableTo) },
-        "immunity" to { required("damage", Values.oneOf(Words.damageTypes))?.let(MonsterTrait::ImmuneTo) },
+        "immunity" to {
+            notPlayedWhenTrue("nonmagical")
+            required("damage", Values.oneOf(Words.damageTypes))?.let(MonsterTrait::ImmuneTo)
+        },
     ),
     KnownKinds.modifiers,
 )
