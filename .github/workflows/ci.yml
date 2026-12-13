@@ -70,7 +70,8 @@ jobs:
   # hosted arm64 runners are short and cancel jobs, and on hosted Macs some UI tests' one-second waitUntil times out
   # (PageRoomTest, PlayPicturesTest, CreationPicturesTest, SheetPicturesTest). The Compose UI's Android compile check
   # and the screenshot comparison run on Linux only, with the runner's Android SDK (ANDROID_HOME); the Android Gradle
-  # plugin installs the platform it compiles against.
+  # plugin installs the platform it compiles against. The limit is 45 minutes: Linux, which also compares the pictures
+  # and compiles for Android, takes 23 to 29 minutes and once ran into the 30 minutes it had on main.
   kotlin:
     name: kotlin (${{ matrix.os }})
     if: github.event_name != 'schedule'
@@ -89,7 +90,7 @@ jobs:
             args: -x :reroll-adapters:input:ui-compose:compileAndroidMain
     runs-on: ${{ matrix.os }}
     continue-on-error: ${{ matrix.os == 'macos-latest' }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     # Windows runs the sh gradlew under Git Bash, as kotlin-release.yml does, so one command line serves every OS.
     defaults:
       run:
