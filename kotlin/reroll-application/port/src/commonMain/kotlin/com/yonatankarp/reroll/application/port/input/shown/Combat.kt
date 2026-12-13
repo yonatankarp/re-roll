@@ -7,11 +7,19 @@ import com.yonatankarp.reroll.kernel.decision.Option
 /**
  * A fight going on, as the rule system shows it: its [title], such as the round it is in, the [fighters] in the order
  * they take their turns, the [board] they stand on, none for a fight fought without one, and, while the player picks
- * targets one at a time or aims an area, what [picking] shows of it. Every fighter's square is on the board. Its lists
- * are kept as they are now whatever becomes of those given.
+ * targets one at a time or aims an area, what [picking] shows of it; while it is the player's turn, what the [turn] has
+ * left, and the option that ends it ([endTurn]), none where the decision offers none. Every fighter's square is on the
+ * board. Its lists are kept as they are now whatever becomes of those given.
  */
 @ConsistentCopyVisibility
-data class Combat private constructor(val title: String, val fighters: List<Fighter>, val board: Board?, val picking: Picking?) {
+data class Combat private constructor(
+    val title: String,
+    val fighters: List<Fighter>,
+    val board: Board?,
+    val picking: Picking?,
+    val turn: Turn?,
+    val endTurn: Option.Id?,
+) {
     init {
         val off = fighters.mapNotNull { it.square }.filterNot { board != null && board.holds(it) }
         require(off.isEmpty()) { "Fighters stand off the board: $off" }
@@ -46,6 +54,7 @@ data class Combat private constructor(val title: String, val fighters: List<Figh
         val health: Float?,
         val conditions: List<Condition>,
         val kind: Kind?,
+        val armour: String?,
     ) {
         init {
             require(reach == null || reach > 0) { "A reach is at least a square, not $reach" }
@@ -73,7 +82,8 @@ data class Combat private constructor(val title: String, val fighters: List<Figh
                 health: Float? = null,
                 conditions: List<Condition> = emptyList(),
                 kind: Kind? = null,
-            ): Fighter = Fighter(id, name, side, acting, details.toList(), square, picture, aimedAt.toList(), reach, cover, whyNot, chosen, health, conditions.toList(), kind)
+                armour: String? = null,
+            ): Fighter = Fighter(id, name, side, acting, details.toList(), square, picture, aimedAt.toList(), reach, cover, whyNot, chosen, health, conditions.toList(), kind, armour)
         }
     }
 
@@ -83,6 +93,27 @@ data class Combat private constructor(val title: String, val fighters: List<Figh
      * [back] to choosing something else.
      */
     data class Picking(val said: String, val cast: Option.Id?, val back: Option.Id)
+
+    /**
+     * What the player's turn has left: each of the things it may be spent on, as [marks] in the system's words, and the
+     * [movement] left, none where the system shows none. Its marks are kept as they are now whatever becomes of those given.
+     */
+    @ConsistentCopyVisibility
+    data class Turn private constructor(val marks: List<Mark>, val movement: Movement?) {
+        /** One thing a turn may be spent on, such as an action, in the system's words ([said]), and whether it is [spent]. */
+        data class Mark(val said: String, val spent: Boolean)
+
+        /** The movement a turn has left, as a [share] of the turn's whole, from 0 to 1, and in the system's words ([said]). */
+        data class Movement(val share: Float, val said: String) {
+            init {
+                require(share in 0f..1f) { "The movement left is a share from 0 to 1, not $share" }
+            }
+        }
+
+        companion object {
+            operator fun invoke(marks: List<Mark>, movement: Movement?): Turn = Turn(marks.toList(), movement)
+        }
+    }
 
     /** A condition a fighter is under, as a [mark] on its token, such as "Pr", and in the system's words ([said]), such as "Prone". */
     data class Condition(val mark: String, val said: String)
@@ -208,6 +239,13 @@ data class Combat private constructor(val title: String, val fighters: List<Figh
     }
 
     companion object {
-        operator fun invoke(title: String, fighters: List<Fighter>, board: Board?, picking: Picking? = null): Combat = Combat(title, fighters.toList(), board, picking)
+        operator fun invoke(
+            title: String,
+            fighters: List<Fighter>,
+            board: Board?,
+            picking: Picking? = null,
+            turn: Turn? = null,
+            endTurn: Option.Id? = null,
+        ): Combat = Combat(title, fighters.toList(), board, picking, turn, endTurn)
     }
 }

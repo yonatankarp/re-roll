@@ -4,12 +4,11 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -17,13 +16,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.ui.input.key.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -32,13 +31,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isCtrlPressed
 import androidx.compose.ui.input.pointer.isMetaPressed
@@ -53,6 +53,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.IntOffset
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.shown.Combat
@@ -289,7 +290,16 @@ fun FightBoard(
                 )
             }
         }
-        spotAt(pointed)?.let { spot -> Cost(spot, view) }
+        // The slip over the square pointed at, or under it where over it would be cut off or cover a fighter.
+        val measurer = rememberTextMeasurer()
+        val slipStyle = MaterialTheme.typography.labelLarge
+        val slip = spotAt(pointed)?.let { spot ->
+            val words = measurer.measure(spot.cost ?: spot.said, slipStyle).size
+            val size = with(density) { Size(words.width + (Sizes.near * 2).toPx(), words.height + (Sizes.near / 2).toPx()) }
+            val below = slipBelow(spot.square, view, framing.frame.height, size, fighters.mapNotNull { it.square })
+            Cost(spot, view, below)
+            slipAt(spot.square, view, size, below)
+        }
         Cues(cues, fighters, view, onPlaying, onCuesDone)
         val zooms: @Composable () -> Unit = {
             ZoomButton("+", ZOOM_IN, framing.zoomsIn(view)) { view = framing.zoomedIn(view) }
@@ -298,10 +308,9 @@ fun FightBoard(
         }
         if (touched) {
             // One row, so a short board keeps room, in a corner where it covers no token, nor the square tapped once and its
-            // slip above it, or else never the fighter picked.
+            // slip, over it or under it, or else never the fighter picked.
             val row = with(density) { Size((Sizes.fingertip * 3 + Sizes.near * 2).toPx(), Sizes.fingertip.toPx()) }
-            val tapped = pointed?.let { listOfNotNull(it, it.takeIf { it.y > 0 }?.let { at -> Combat.Square(at.x, at.y - 1) }) }.orEmpty()
-            val corner = zoomRowAt(framing.frame, row, with(density) { Sizes.near.toPx() }, view, fighters.mapNotNull { it.square } + tapped, pickedSquare)
+            val corner = zoomRowAt(framing.frame, row, with(density) { Sizes.near.toPx() }, view, fighters.mapNotNull { it.square } + listOfNotNull(pointed), pickedSquare, slip)
             Row(
                 Modifier.align(corner).padding(Sizes.near),
                 horizontalArrangement = Arrangement.spacedBy(Sizes.near),
@@ -314,19 +323,18 @@ fun FightBoard(
 
 /**
  * What walking to [spot] costs, or else what it is, on a dark slip over the middle of its top edge as [view] places it,
- * or under it where the board's top would cut it off; read out as it shows.
+ * or under its bottom edge where it stands [below]; read out as it shows.
  */
 @Composable
-private fun Cost(spot: Combat.Board.Spot, view: Framing.View) {
+private fun Cost(spot: Combat.Board.Spot, view: Framing.View, below: Boolean) {
     Text(
         spot.cost ?: spot.said,
         Modifier
             .layout { measurable, constraints ->
                 val slip = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
                 val corner = view.corner(spot.square)
-                val above = (corner.y - slip.height).roundToInt()
                 layout(slip.width, slip.height) {
-                    slip.place((corner.x + view.side / 2 - slip.width / 2f).roundToInt(), if (above >= 0) above else (corner.y + view.side).roundToInt())
+                    slip.place((corner.x + view.side / 2 - slip.width / 2f).roundToInt(), (if (below) corner.y + view.side else corner.y - slip.height).roundToInt())
                 }
             }
             .background(Palette.slip, MaterialTheme.shapes.small)

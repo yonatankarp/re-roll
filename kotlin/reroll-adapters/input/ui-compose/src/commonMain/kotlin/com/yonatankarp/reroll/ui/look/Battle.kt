@@ -23,7 +23,7 @@ object Battle {
     val panel = 400.dp
 
     /** How much of a phone's room under the bars the sheet of actions takes while it is lowered. */
-    const val SHEET_LOWERED = 0.42f
+    const val SHEET_LOWERED = 0.55f
 
     /** How much of a phone's room under the bars the sheet of actions takes once it is pulled up. */
     const val SHEET_RAISED = 0.65f
@@ -186,6 +186,18 @@ object Battle {
 
     /** How high a word or a number rises over a token as it plays, as a share of a square. */
     const val CUE_RISE = 0.5f
+
+    /** The dot of each thing the player's turn may be spent on, filled while it is not. */
+    val turnMark = 10.dp
+
+    /** A swatch in the board's legend, a mark drawn as on a square. */
+    val swatch = 16.dp
+
+    /** How thick the bar of the movement a turn has left is drawn. */
+    val movementBar = 6.dp
+
+    /** The track the movement a turn has left runs along. */
+    val Scheme.movementTrack: Color get() = ink.copy(alpha = 0.15f)
 
     /** How large the picture of a foe first seen is drawn on its plate. */
     val sightPicture = 200.dp

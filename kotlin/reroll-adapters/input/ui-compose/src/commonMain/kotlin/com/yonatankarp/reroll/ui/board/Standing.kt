@@ -41,4 +41,4 @@ private fun Combat.Fighter.standing(
     acting: Boolean = this.acting,
     conditions: List<Combat.Condition> = this.conditions,
     details: List<String> = this.details,
-) = Combat.Fighter(id, name, side, acting, details, square, picture, aimedAt, reach, cover, whyNot, chosen, health, conditions, kind)
+) = Combat.Fighter(id, name, side, acting, details, square, picture, aimedAt, reach, cover, whyNot, chosen, health, conditions, kind, armour)

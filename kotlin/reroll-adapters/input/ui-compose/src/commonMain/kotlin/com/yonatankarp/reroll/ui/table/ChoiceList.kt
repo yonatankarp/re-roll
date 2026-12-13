@@ -43,8 +43,9 @@ fun ChoiceList(
     }
 }
 
+/** One [choice] on a slip of vellum, with the seal of the [number] key that picks it where there is one. */
 @Composable
-private fun Choice(number: Int, choice: ChoiceGroup.Choice, ends: Boolean, onClick: () -> Unit) {
+internal fun Choice(number: Int?, choice: ChoiceGroup.Choice, ends: Boolean, onClick: () -> Unit) {
     BookCard(onClick, Modifier.fillMaxWidth()) {
         Row(
             Modifier.heightIn(min = Sizes.choice).padding(start = Sizes.apart, top = Sizes.near, end = Sizes.margin, bottom = Sizes.near),

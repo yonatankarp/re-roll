@@ -8,11 +8,11 @@ import com.yonatankarp.reroll.application.port.input.shown.Combat
 /**
  * Where a touch board's row of zoom buttons, [row] large and [inset] in from the edges of its [frame], stands as [view]
  * draws the board: in the first of its corners, bottom right, top right, bottom left, top left, that covers none of
- * [squares], such as the fighters'; where each covers one, at the foot, or at the head while the square [picked] is in the lower half,
+ * [squares], such as the fighters', nor the [slip] shown over the board, where there is one; where each covers one, at the foot, or at the head while the square [picked] is in the lower half,
  * so it never covers the fighter picked.
  */
-internal fun zoomRowAt(frame: Size, row: Size, inset: Float, view: Framing.View, squares: List<Combat.Square>, picked: Combat.Square?): Alignment {
-    val covered = squares.map { Rect(view.corner(it), Size(view.side, view.side)) }
+internal fun zoomRowAt(frame: Size, row: Size, inset: Float, view: Framing.View, squares: List<Combat.Square>, picked: Combat.Square?, slip: Rect? = null): Alignment {
+    val covered = squares.map { Rect(view.corner(it), Size(view.side, view.side)) } + listOfNotNull(slip)
     val clear = CORNERS.firstOrNull { (_, end, bottom) ->
         val left = if (end) frame.width - inset - row.width else inset
         val top = if (bottom) frame.height - inset - row.height else inset
