@@ -264,6 +264,34 @@ class CombatTest {
     }
 
     @Test
+    fun `a fighter cannot have more of its hit points left than all of them`() {
+        // Given
+        val expected = "What is left of a fighter's hit points is a share from 0 to 1, not 1.5"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> {
+            Combat.Fighter(ActorId("rearguard:chief-1"), "Goblin Chief", Combat.Side.Enemy, acting = false, listOf("Unhurt"), Combat.Square(10, 7), null, health = 1.5f)
+        }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fighter cannot have less than none of its hit points left`() {
+        // Given
+        val expected = "What is left of a fighter's hit points is a share from 0 to 1, not -0.5"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> {
+            Combat.Fighter(ActorId("rearguard:chief-1"), "Goblin Chief", Combat.Side.Enemy, acting = false, listOf("Down"), Combat.Square(10, 7), null, health = -0.5f)
+        }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an area aimed at a square keeps the squares it lands on as they were whatever becomes of the set given`() {
         // Given
         val area = mutableSetOf(Combat.Square(10, 7))

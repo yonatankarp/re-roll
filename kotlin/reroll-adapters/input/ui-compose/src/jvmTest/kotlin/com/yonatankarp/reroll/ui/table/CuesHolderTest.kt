@@ -14,6 +14,7 @@ import com.yonatankarp.reroll.ui.fixtures.THE_CUES_PLAYED
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
 import com.yonatankarp.reroll.ui.fixtures.UP_THE_HILL
 import com.yonatankarp.reroll.ui.fixtures.WARRIOR_TOKEN
+import com.yonatankarp.reroll.ui.fixtures.Walk
 import com.yonatankarp.reroll.ui.fixtures.aWalkThroughTheCues
 import com.yonatankarp.reroll.ui.fixtures.aWalkUpToTheFight
 import com.yonatankarp.reroll.ui.fixtures.cardOf
@@ -161,6 +162,34 @@ class CuesHolderTest {
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an ally with a picture of its own is no foe first seen`() {
+        // Given
+        val holder = aRunStandingAt(aWalkUpToAFightWithAWolfAtTheirSide())
+        val expected = theGoblins
+
+        // When
+        holder.goUpTheHill()
+        val actual = holder.screen.value.sighted
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    /** The walk up to the fight on the road, where Bram fights as a wolf, with a picture of its own. */
+    private fun aWalkUpToAFightWithAWolfAtTheirSide(): Walk {
+        val walk = aWalkUpToTheFight()
+        val fighting = walk.stops.getValue(FIGHTING)
+        val fight = checkNotNull(fighting.combat)
+        val wolf = fight.fighters.map { fighter ->
+            if (fighter.side == Combat.Side.Enemy) fighter else Combat.Fighter(
+                fighter.id, fighter.name, fighter.side, fighter.acting, fighter.details, fighter.square, fighter.picture,
+                health = fighter.health, kind = Combat.Fighter.Kind("Wolf", WARRIOR_TOKEN),
+            )
+        }
+        return walk.copy(stops = walk.stops + (FIGHTING to fighting.copy(combat = Combat(fight.title, wolf, fight.board))))
     }
 
     @Test

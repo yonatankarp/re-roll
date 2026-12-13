@@ -18,6 +18,7 @@ import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.look.Battle
 import com.yonatankarp.reroll.ui.look.BookTheme
+import com.yonatankarp.reroll.ui.look.Scheme
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -27,7 +28,7 @@ import kotlin.test.assertEquals
 
 // The ring round a token, drained clockwise from the top: the goblin chief with two thirds of his hit points left after
 // the wizard's companion mocked him, drawn at once or draining as the blow lands; and the badges over the goblin warrior
-// fallen asleep.
+// fallen asleep, and the one down before it, drawn faint.
 @OptIn(ExperimentalTestApi::class)
 class TokenRingTest {
     private val theFight = RecordedView.of("combat-gained").combat
@@ -124,6 +125,21 @@ class TokenRingTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a goblin with no hit points left is drawn faint with no ring of its side at full strength`() = inADesktopWindow {
+        // Given
+        val theWarriorDown = RecordedView.of("combat-first-turn").combat.fighters.single { it.name == WARRIOR }
+        ringOf { theWarriorDown }
+        val expected = false
+
+        // When
+        val drawn = ringDrawn()
+        val actual = (0 until drawn.width).any { across -> (0 until drawn.height).any { down -> drawn[across, down].let { it.near(Scheme.Light.danger) && it.alpha > OPAQUE } } }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     private companion object {
         const val CHIEF = "Goblin Chief"
         const val WARRIOR = "Goblin Warrior"
@@ -135,6 +151,9 @@ class TokenRingTest {
 
         /** How near a pixel's channels are to the ring's colour to be it, antialiasing aside. */
         const val CLOSE = 0.06f
+
+        /** How opaque a pixel is to be drawn at full strength. */
+        const val OPAQUE = 0.95f
 
         const val QUARTER = 0.25
         const val HALF = 0.5

@@ -3303,8 +3303,9 @@ The first, coherent part of U9d; the rest is U9d-2, below.
   player's own dice away, which leaves the cues to play after them.
 - **The first sight of a foe** (`ui.board.FirstSight`): the kinds of foe an answer brings the party its first sight
   of in the run stand on a plate over the page: up to three pictures, "A foe appears" or "Foes appear", their names in
-  a sentence, and Continue (Esc). Read out as it shows; any press, Continue or Esc puts it away
-  (`PlayIntents.putAwayTheSight`). `PlayHolder` remembers the kinds seen, the screen's alone: a run begun or taken up
+  a sentence, and Continue (Esc). Read out as it shows; a press on the plate, Continue or Esc puts it away
+  (`PlayIntents.putAwayTheSight`), and a press on the plate takes nothing hidden under it, as the old plate swallowed
+  its own click; any other press or key puts it away too and still does what it does. `PlayHolder` remembers the kinds seen, the screen's alone: a run begun or taken up
   has seen its own already, and a kind seen is not shown again after Undo.
 - **The legend** stays with U9b-4, as that list has it.
 - **Typed findings: what `DndView` needs for the cues.** Held for the D&D track (the other Mac); no D&D code changed.
@@ -3326,7 +3327,12 @@ The first, coherent part of U9d; the rest is U9d-2, below.
   - **Every condition a badge.** The old board drew Dodging and Hidden on the token itself and badged the rest.
   - **A down token** is faint and grey; the old one also turned its disc on its side.
   - **The others' dice land between the two**, smaller than the player's (U9c threw them in the middle).
-  - **No sound with a cue**, where the old board played one for each; the dice's clatter is the player's own.
+  - **No sound with a cue, for now**, where the old board played one for each (its CC0 hits, misses and the rest); the
+    dice's clatter is the player's own. Not settled by the mocks, whose principle 6 keeps sound for damage, a
+    condition, a turn and a roll, and whose Settings have an Effects switch: an owner question, below.
+  - **The board shows how the fight stands after the answer as soon as the page shows**: the rings drain, a fighter
+    falls faint and its badges appear before the cues that tell why have played, where the old board changed each
+    token as its cue played. U9d-2.
   - **The plate** stands over the page, not filling it.
 - **Pictures** (`CuesPicturesTest`, desktop and phone over the recorded fight): `fight-gained`, the rings and the
   warrior's badges; `cue-shot`, the warrior's die landed between it and the wizard with its miss over him;
@@ -3338,7 +3344,23 @@ The first, coherent part of U9d; the rest is U9d-2, below.
   - lasting areas (clouds, auras, wall spells, a dim light's glow) and the light everywhere else (a dim or dark map),
     which no shipped fight has and the recorder refuses;
   - the fog over what the party has not seen;
-  - damage dice thrown where a blow lands, and the dying ring (dashed, with the Dying badge).
+  - damage dice thrown where a blow lands, and the dying ring (dashed, with the Dying badge);
+  - the board held as it stood before the answer while the cues play, each token changing as its cue plays;
+  - the old board's other moments, which no `Cue` carries yet: a heal's +N rising, "Down!" over a fighter down, the
+    fight's start ("Roll for initiative!", and who is surprised) and end (Victory, Defeat or the fight is over), a
+    spell's glow as it is cast, the turn passing, a legendary action, Legendary Resistance with how many are left, a
+    lair action, and a save resisted ("resists …"); `actorDowned` and `actorDefeated` are shared events
+    (`Occurrence.Told`), which `BoundTable.cues` passes over, so a fighter down needs its own way to the board;
+  - Esc while both the plate and the cues show puts the plate away only, the cues playing on.
+- **Typed findings for the D&D track** (validation): `Fighter.health` clamped to 1 as well as 0, since the port refuses
+  more (temporary hit points are not health); the old list of conditions on a token also held "riding …" and
+  "Legendary Resistance (N left)", which are not conditions; `SystemView.cue` reads only the state before the event,
+  where the old board hid a foe unseen both before and after it.
+- **Owner question (validation): sound with the cues.** The old board played a short sound for each cue but the
+  player's own roll: a hit, a miss, a blow, a heal, a condition. U9d plays none. A: stay silent, the dice's clatter the
+  only sound of a fight. B (recommended): in U9d-2, port the old CC0 cue sounds and play them on the Effects bus, so the
+  Effects switch turns them off. C: a sound only for a blow landing on the party. Silence is safe until answered, and
+  adding sound later changes nothing else.
 
 ### U10. D&D in the window
 

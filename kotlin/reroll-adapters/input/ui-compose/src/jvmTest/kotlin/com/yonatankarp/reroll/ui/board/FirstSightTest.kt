@@ -84,6 +84,20 @@ class FirstSightTest {
     }
 
     @Test
+    fun `the chief alone first seen is read out as one foe`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theGoblinsSeen.copy(sighted = listOf(chief))) }
+        val expected = "$A_FOE_APPEARS: Goblin Chief"
+
+        // When
+        val actual = onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion) and SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf(expected)))
+            .fetchSemanticsNode().config[SemanticsProperties.ContentDescription].single()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `continue puts the plate away`() = inADesktopWindow {
         // Given
         var putAway = 0
