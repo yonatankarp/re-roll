@@ -2790,7 +2790,8 @@ either.
     board showed of how the fight stands, which U9a left out: health rings, the condition badges, the legend, lasting
     areas other than light (clouds, auras, wall spells, a dim light's faint glow), and the light everywhere else (a dim
     or dark map shaded all over). Rings, badges, the others' rolls and blows and the first sight built ("U9d in
-    detail"); the rest is U9d-2 there.
+    detail"); the cues' sounds, the board held before the answer, the old board's other moments and the cues of an
+    answer that ends the fight built in U9d-2 ("U9d-2 in detail"); the rest is U9d-3 there.
 - **The board's keys: B, decided by the owner, 2026-12-12.** `[` zooms out, `]` zooms in and `F` fits the map. The
   old `0`, `−` and `=` keep picking the tenth to twelfth choice, and Ctrl or ⌘ with them keeps setting the text size.
   Built with U9b's keyboard cursor: U9a's zoom is the board composable's own state, and keys read whether or not the
@@ -3356,11 +3357,127 @@ The first, coherent part of U9d; the rest is U9d-2, below.
   more (temporary hit points are not health); the old list of conditions on a token also held "riding …" and
   "Legendary Resistance (N left)", which are not conditions; `SystemView.cue` reads only the state before the event,
   where the old board hid a foe unseen both before and after it.
-- **Owner question (validation): sound with the cues.** The old board played a short sound for each cue but the
+- **Owner question (validation): sound with the cues.** Answered B, decided by the owner, 2026-12-13; built in U9d-2. The old board played a short sound for each cue but the
   player's own roll: a hit, a miss, a blow, a heal, a condition. U9d plays none. A: stay silent, the dice's clatter the
   only sound of a fight. B (recommended): in U9d-2, port the old CC0 cue sounds and play them on the Effects bus, so the
   Effects switch turns them off. C: a sound only for a blow landing on the party. Silence is safe until answered, and
   adding sound later changes nothing else.
+
+### U9d-2 in detail
+
+Built on `claude/kotlin-board-cues-2`: the rest of U9d's first list but what is left for U9d-3, below.
+
+- **Sound with the cues: B, decided by the owner, 2026-12-13.** The board's cues make sounds: the old game's CC0 cue
+  sounds, ported and played on the **Effects** bus, so the Settings Effects switch turns them off. The player's own
+  roll keeps the dice's clatter from U9c and makes no other. The mapping is the old board's:
+  - another fighter's roll, an attack, a check or a death save: the dice (`Sting.Dice`, the clatter U9c ported);
+  - a blow: `hit`; a critical hit: `hit` with `critical` over it;
+  - a condition gained, and a save resisted ("resists …", the old `status` kind): `status`;
+  - a fighter down: `down`; the fight begun: `fight-start`; the fight over, however it ended: `fight-won`;
+  - the turn passing: `turn`; a step: `step`;
+  - a legendary action: `legendary`; Legendary Resistance (the old `resist` kind): `resist`; a lair action: `lair`;
+  - a heal, a spell cast and a miss: none. The old game made those three in code, with no recording, so there is no
+    file to port.
+  `Sting.of` maps each cue to its sounds; the board tells the screen each cue as it begins (`PlayIntents.hear`), the
+  holder tells `Accompanist.cue`, and `Accompaniment` plays it as the Effects setting allows. A cue skipped is not heard.
+- **Licences**: every file is Kenney's (kenney.nl), CC0 1.0, as the old game's `credits.json` gives it, copied
+  as the old game shipped them (peak-normalised, mono Ogg Opus): `hit.ogg` (impactPunch_heavy_000), `critical.ogg` (impactPlate_heavy_000),
+  `resist.ogg` (impactMetal_heavy_000), `legendary.ogg` (impactBell_heavy_000), `lair.ogg` (impactMining_000) from
+  Impact Sounds; `down.ogg` (dropLeather), `step.ogg` (footstep00), `fight-start.ogg` (drawKnife1) from RPG Audio;
+  `turn.ogg` (tick_002), `status.ogg` (glass_002) from Interface Sounds; `fight-won.ogg` (jingles_PIZZI10) from Music
+  Jingles. Credited in the UI's `credits.json`, in About (Impact Sounds and Interface Sounds added) and in
+  `THIRD_PARTY_NOTICES.md` (written by `npm run notices`).
+- **The seam** (`Cue`), every new field optional or defaulted:
+  - `Hurt.critical` and `Hurt.health`, the share of its hit points the blow left, none where the system shows none.
+  - New cues: `Healed` (how much, the line, the health left), `Down` (the line), `Began` (who is `Surprised`, the
+    party or its foes, if anyone), `Ended` (its `Outcome`: Victory, Defeat or Over), `Cast`, `Turned`, `Moved` (the
+    square stepped to), `Legendary` (the action, the line), `LegendaryResistance` (the uses left, the line), `Lair` (the
+    action, the line) and `Resisted` (what was resisted, the line). The banner's words ("Roll for initiative!",
+    "Surprised!", "You catch them by surprise!", "Victory!", "Defeat", "The fight is over", "Lair action: …") and the
+    words over a token ("Down!", "Resists …", "Legendary Resistance (N left)") are the board's, as the old board's were.
+  - `SystemView.cue` reads an `Occurrence`, the system's own events and those every system shares alike, as `line`
+    does, so `actorDowned` and `actorDefeated` reach the board through the view, which alone knows whether the party
+    sees the fighter (`BoundTable.cues`; `SessionCuesTest` through the d6 showcase's foes driven off).
+- **The board held before the answer**: the holder keeps the fight as it stood before an answer that brought cues
+  (`PlayScreen.held`, the screen's alone), and its pieces; putting the cues away lets it go. While the cues wait for the
+  player's dice and while they play, each fighter stands as it stood before (`ui.board.standing`): its health, square,
+  turn and conditions, each changed only as a cue that changes it plays, to the health the cue tells or else the one
+  after the answer, to the square stepped to, the turn passed, the conditions after; a fighter down has none left.
+  The ring drains as the blow lands (U9d's 400ms). The squares that answer and what is aimed at each fighter are the
+  answer's at once, since a press while the cues play still does its job.
+- **The new moments on the board** (`ui.board.Cues`): a heal's `+N` rising in green; "Down!" rising in red; a
+  condition's or a save resisted's word; a legendary action's name in gold with a gold glow round its token; Legendary
+  Resistance with the uses left; a spell's violet glow; a banner across the board's middle for the start ("Roll for
+  initiative!", then who is surprised), the end and a lair action, the lair's red shadow closing in round the board.
+  The turn passing and a step show on the tokens themselves. Paces, as the old board's: start 1100ms (2200 with a
+  surprise), end 1300, turn 250, heal 650, down 700, cast and step 450, legendary and Legendary Resistance 900, lair
+  1100, a save resisted 550. Each is read out in the system's words where it gives them, a banner in its own.
+- **An answer that ends the fight**: the page drawn is the next one, but the fight held stays in the book's place
+  (the board with the page's words and choices beside it, or in the sheet below on a phone) until its cues have
+  played or are put away, as the old game held the next scene until they played. A press or key still skips them and
+  does its own job.
+- **Esc with the plate and the cues both showing** puts away the plate only; the cues play on (it already did: the
+  plate's Esc is read first and taken; `FightEndingCuesTest` holds it).
+- **Recordings** (seed **u8a**, normal difficulty, plugins root, goblin ambush, the same opening inputs as U8; then
+  each turn the first attack offered, else pass: Decline, Throw Dagger, Reroll, pass, Shortbow, which ends the fight).
+  The recorder of U9d maps the new cues too and keeps the U9d mapping of the old ones, with a blow's `critical` and
+  `health` (its hit points after over its most before), a fighter down's line from the journal, and the end's outcome
+  worded as the old board worded it (every foe it showed down, or the whole party, or else neither). Five new states:
+  `combat-begun` (the opening's last choice), `combat-first-round` (Decline; its fight is `combat-first-turn`'s,
+  field for field), `combat-struck` (Reroll), `combat-round-two` (pass) and `combat-won` (Shortbow; no fight, the
+  next page's choices and the cues). Every old fixture is unchanged. No heal, save resisted, defeat, surprise,
+  legendary or lair moment comes in this fight; those are named fixtures in the tests.
+- **Differences from the old board, on purpose**:
+  - **One recording, not one of three**, for another fighter's dice, a blow and a step, as U9c's clatter; one step
+    where the old board played two.
+  - **The levels**: every cue's sound plays at the stings' level, where the old board set some quieter (a step, the
+    turn, a condition at 0.6, the fight's end at 0.5); and a critical's ring with its blow, not 30ms after.
+  - **No sound for a heal, a spell cast or a miss** (above).
+  - **A step jumps** to its square as it plays; the walk along its path is U9d-3.
+  - **A fight begun** shows the board as the answer left it, since there was no fight before it to hold; the old
+    board laid out every fighter as the fight began.
+  - **The page and Victory sound as the answer is shown**, before the cues of a fight it ended have played.
+  - **The fight's end's banner** is worded by its `Outcome`, which the system gives; the old board counted its tokens'
+    hit points.
+  - **The words under each fighter in the turn order** (its `details`, "Bloodied", "Down · dead") are the held fight's
+    until a blow, heal, fall or condition of that fighter plays, then the answer's, so the chief reads Bloodied only
+    as the battleaxe lands. A fighter down where the fight after does not show it down, as the chief felled by the
+    shot that ended the fight, reads nothing under its name, since the UI words nothing itself (the validator's fix:
+    it read Bloodied under Victory). Likewise a condition gained shows the conditions after the answer, so one gained
+    and lost within it (prone, then standing up) shows no badge.
+  - **A press skips the dice, the cues and the plate as it is let go**, not as it lands, so a press on Carry on beside
+    the fight held still carries on when putting the cues away takes the fight off the page (the validator's fix: the
+    page changed under the press and the release was lost). A key still skips as it goes down.
+  - **The actions beside the held board are the new page's**, since a press while the cues play still does its job;
+    the old game held the next scene back until its cues had played.
+  - **The fight's end sounds `fight-won` however it ended**, as the old board's did.
+- **Typed findings: what `DndView` needs.** Held for the D&D track (the other Mac); no D&D code changed.
+  - **`DndView.cue`** now reads an `Occurrence`: `actorDowned` and `actorDefeated` as `Down`, with the journal's line,
+    nothing for a foe the party cannot see.
+  - **`Hurt.critical`** from `damaged.critical`; **`Hurt.health`** and **`Healed.health`**, the fighter's hit points
+    after the event over its maximum, clamped to 0..1.
+  - **`Healed`** from `healed`; **`Began`** from `combatStarted`, with its `surprised`; **`Ended`** from
+    `combatEnded`, with the outcome (every foe down, the party down, or neither); **`Cast`** from a spell slot spent;
+    **`Turned`** from `turnAdvanced`; **`Moved`** from `moved`; **`Legendary`**, **`LegendaryResistance`** (with the
+    uses left) and **`Lair`** from their events; **`Resisted`** from a save succeeded, its label.
+  - **`Moved`'s route**: the old `moved` event carries only the square stepped to; a walk played along its path needs
+    the route walked as an outcome (a new optional field).
+- **Pictures** (`HeldFightPicturesTest`, desktop and phone, through the game from the shelf): `cue-held`, the second
+  round over the board held, Tobin's battleaxe landing on the chief, whose ring drains from what the dagger left only
+  now, Tobin's turn ringed; `cue-victory`, the fight the shortbow ended held on the page, the chief down and Victory
+  across the board, the next page's words and Carry on beside it. `BoardMomentsPicturesTest` draws the moments no
+  shipped fight brings about over the second round: `cue-surprised` (desktop and phone), `cue-defeat`, `cue-healed`,
+  `cue-cast`, `cue-legendary` and `cue-lair` (desktop and phone). `drawer-desktop`, the Menu's About, changes with the
+  two new credits.
+- **U9d-3, the rest of U9d**, not built here:
+  - a walk played along its path (the mocks' token move, a square each 60ms, at most 600ms; jump with the path drawn
+    for 400ms under less motion), once `Moved` carries the route;
+  - the old board's lunge toward the target and its caption of who does what;
+  - lasting areas (clouds, auras, wall spells, a dim light's glow) and the light everywhere else (a dim or dark map),
+    which no shipped fight has and the recorder refuses;
+  - the fog over what the party has not seen;
+  - damage dice thrown where a blow lands, and the dying ring (dashed, with the Dying badge);
+  - the sounds the old game made in code (a heal, a spell, a miss), if the owner wants them made.
 
 ### U10. D&D in the window
 

@@ -141,7 +141,12 @@ class PlayHolder(
 
     // Only the screen's cues, as the dice are.
     override fun putAwayTheCues() {
-        shown.update { it.copy(cues = emptyList()) }
+        shown.update { it.copy(cues = emptyList(), held = null) }
+    }
+
+    // Only a sound, so it is heard whatever the game is working on.
+    override fun hear(cue: Cue) {
+        accompanist?.cue(cue)
     }
 
     // Only the screen's plate, as the dice are.
@@ -391,6 +396,8 @@ class PlayHolder(
 
     private suspend fun show(answered: Answered.Next, trades: Boolean) = show(
         answered.session, kept = answered.autosaved == Saved.Kept, thrown = thrownBetween(session, answered.session), cues = answered.session.cues,
+        // The fight as it stood before the answer is held while its cues play, even one the answer ended.
+        held = session?.combat?.takeIf { answered.session.cues.isNotEmpty() },
         note = answered.autosaved?.why?.let(PlayScreen.Note::AutosaveFailed)
             ?: answered.session.lines.filter { trades && it.kind == Line.Kind.Event }.takeIf { it.isNotEmpty() }
                 ?.let { told -> PlayScreen.Note.Traded(told.joinToString(" ") { it.text }) },
@@ -406,13 +413,15 @@ class PlayHolder(
         begun: Boolean = false,
         thrown: List<Roll> = emptyList(),
         cues: List<Cue> = emptyList(),
+        held: Combat? = null,
     ) {
         val page = withContext(worker) { Page.of(next) }
         val path = next.picture ?: adventure.cover
         // While the path stays, so does the picture: never faded in again, nor a missing one asked for again.
         val picture = if (path == painted) shown.value.picture else path?.let { withContext(worker) { pictures.bitmap(it) } }
         painted = path
-        val pieces = next.combat?.let { fight -> listOfNotNull(fight.board?.map?.picture) + fight.fighters.flatMap { listOfNotNull(it.picture, it.kind?.picture) } }.orEmpty()
+        // The fight held while its cues play keeps its pieces, though the answer ended it.
+        val pieces = listOfNotNull(next.combat, held).flatMap { fight -> listOfNotNull(fight.board?.map?.picture) + fight.fighters.flatMap { listOfNotNull(it.picture, it.kind?.picture) } }
             .distinct().mapNotNull { piece -> withContext(worker) { pictures.bitmap(piece) }?.let { piece to it } }.toMap()
         accompanist?.follow(next, begun)
         // The run is taken up only once its page is ready, so a page that could not be read leaves the next press
@@ -427,7 +436,7 @@ class PlayHolder(
         // keeps its tab while it stays open, Buy again once it is left.
         shown.update { screen ->
             screen.copy(
-                run = PlayScreen.Run.Playing(page), picture = picture, refusal = null, kept = kept, note = note, pieces = pieces, picked = null, thrown = thrown, cues = cues, sighted = sighted,
+                run = PlayScreen.Run.Playing(page), picture = picture, refusal = null, kept = kept, note = note, pieces = pieces, picked = null, thrown = thrown, cues = cues, held = held, sighted = sighted,
                 open = screen.open.takeUnless { it is PlayScreen.Open.EndingEarly || it is PlayScreen.Open.Details },
                 making = Making.AllWaysIn,
                 typed = null,

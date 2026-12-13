@@ -4,6 +4,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
@@ -20,7 +24,9 @@ import com.yonatankarp.reroll.ui.look.Sizes
  * a fingertip as it opens. Its zoom answers [keys], told under it on a desktop, and a square taken on it goes to [onWalk].
  * A fighter tapped on it is picked ([onPick], none to put the pick away), the one [picked] showing its reach and its
  * cover; by touch, the square tapped once to see where it leads goes to [onPreview], none once it is let go. The [cues] of
- * the last answer play out over the board until they are put away ([onCuesDone]).
+ * the last answer play out over the board, unless they are [waiting] for the player's own dice, each told to [onCue] as
+ * it begins, until they are put away ([onCuesDone]); until then each fighter stands as it did in the fight [held] before
+ * the answer, changing as each cue plays.
  */
 @Composable
 fun Fight(
@@ -34,14 +40,31 @@ fun Fight(
     onPreview: (Combat.Board.Spot?) -> Unit,
     modifier: Modifier = Modifier,
     cues: List<Cue> = emptyList(),
+    held: Combat? = null,
+    waiting: Boolean = false,
+    onCue: (Cue) -> Unit = {},
     onCuesDone: () -> Unit = {},
 ) {
+    var playing by remember(cues) { mutableIntStateOf(0) }
+    // While the cues wait for the player's dice, none has played.
+    val fighters = standing(held, combat, cues, if (waiting) NONE_PLAYED else playing)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
-        TurnOrder(combat, pictures, compact = touched, Modifier.fillMaxWidth())
+        TurnOrder(Combat(combat.title, fighters, combat.board, combat.picking), pictures, compact = touched, Modifier.fillMaxWidth())
         combat.board?.let {
-            FightBoard(it, combat.fighters, pictures, touched, keys, picked, onWalk, onPick, onPreview, Modifier.weight(1f).fillMaxWidth(), cues, onCuesDone)
+            FightBoard(
+                it, fighters, pictures, touched, keys, picked, onWalk, onPick, onPreview, Modifier.weight(1f).fillMaxWidth(),
+                cues.takeUnless { waiting }.orEmpty(),
+                onPlaying = { index ->
+                    playing = index
+                    onCue(cues[index])
+                },
+                onCuesDone,
+            )
             // Under the board, so it hides none of its squares.
             if (!touched) ZoomKeyHint(Modifier.align(Alignment.End))
         }
     }
 }
+
+/** The place of the cue playing while none has begun. */
+private const val NONE_PLAYED = -1

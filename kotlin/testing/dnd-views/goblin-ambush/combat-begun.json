@@ -1,0 +1,473 @@
+{
+  "decision": {
+    "id": "dnd5.5e:reaction:player:initiative",
+    "actor": "player",
+    "options": [
+      "decline",
+      "companion-1",
+      "companion-2",
+      "companion-3"
+    ],
+    "typedAnswers": false
+  },
+  "choices": [
+    {
+      "title": null,
+      "choices": [
+        {
+          "option": "decline",
+          "label": "Keep your place",
+          "detail": null
+        },
+        {
+          "option": "companion-1",
+          "label": "Swap with Tobin",
+          "detail": null
+        },
+        {
+          "option": "companion-2",
+          "label": "Swap with Bram",
+          "detail": null
+        },
+        {
+          "option": "companion-3",
+          "label": "Swap with Oren",
+          "detail": null
+        }
+      ]
+    }
+  ],
+  "combat": {
+    "title": "Initiative, round 1",
+    "picking": null,
+    "fighters": [
+      {
+        "id": "companion-2",
+        "name": "Bram",
+        "side": "Ally",
+        "acting": true,
+        "details": [
+          "HP 11 of 11"
+        ],
+        "square": {
+          "x": 5,
+          "y": 6
+        },
+        "picture": null,
+        "aimedAt": [],
+        "reach": 1,
+        "whyNot": null,
+        "chosen": 0,
+        "health": 1,
+        "conditions": [],
+        "kind": null,
+        "cover": {
+          "mark": "+2",
+          "said": "Half cover: +2 to AC and Dexterity saves"
+        }
+      },
+      {
+        "id": "companion-1",
+        "name": "Tobin",
+        "side": "Ally",
+        "acting": false,
+        "details": [
+          "HP 12 of 12"
+        ],
+        "square": {
+          "x": 5,
+          "y": 5
+        },
+        "picture": null,
+        "aimedAt": [],
+        "reach": 1,
+        "whyNot": null,
+        "chosen": 0,
+        "health": 1,
+        "conditions": [],
+        "kind": null,
+        "cover": null
+      },
+      {
+        "id": "companion-3",
+        "name": "Oren",
+        "side": "Ally",
+        "acting": false,
+        "details": [
+          "HP 12 of 12"
+        ],
+        "square": {
+          "x": 4,
+          "y": 5
+        },
+        "picture": null,
+        "aimedAt": [],
+        "reach": 1,
+        "whyNot": null,
+        "chosen": 0,
+        "health": 1,
+        "conditions": [],
+        "kind": null,
+        "cover": null
+      },
+      {
+        "id": "rearguard:goblin-warrior-1",
+        "name": "Goblin Warrior",
+        "side": "Enemy",
+        "acting": false,
+        "details": [
+          "Unhurt"
+        ],
+        "square": {
+          "x": 10,
+          "y": 2
+        },
+        "picture": "plugins/adventures/goblin-ambush/assets/goblin-warrior.webp",
+        "aimedAt": [],
+        "reach": 1,
+        "whyNot": "You have no attack left this turn.",
+        "chosen": 0,
+        "health": 1,
+        "conditions": [],
+        "kind": {
+          "name": "Goblin Warrior",
+          "picture": "plugins/adventures/goblin-ambush/assets/goblin-warrior.webp"
+        },
+        "cover": null
+      },
+      {
+        "id": "rearguard:chief-1",
+        "name": "Goblin Chief",
+        "side": "Enemy",
+        "acting": false,
+        "details": [
+          "Unhurt"
+        ],
+        "square": {
+          "x": 10,
+          "y": 7
+        },
+        "picture": "plugins/adventures/goblin-ambush/assets/goblin-chief.webp",
+        "aimedAt": [],
+        "reach": 1,
+        "whyNot": "You have no attack left this turn.",
+        "chosen": 0,
+        "health": 1,
+        "conditions": [],
+        "kind": {
+          "name": "Goblin Chief",
+          "picture": "plugins/adventures/goblin-ambush/assets/goblin-chief.webp"
+        },
+        "cover": {
+          "mark": "+2",
+          "said": "Half cover: +2 to AC and Dexterity saves"
+        }
+      },
+      {
+        "id": "player",
+        "name": "Corin Vale",
+        "side": "Ally",
+        "acting": false,
+        "details": [
+          "HP 8 of 8"
+        ],
+        "square": {
+          "x": 5,
+          "y": 4
+        },
+        "picture": null,
+        "aimedAt": [
+          "decline",
+          "companion-1",
+          "companion-2",
+          "companion-3"
+        ],
+        "reach": null,
+        "whyNot": null,
+        "chosen": 0,
+        "health": 1,
+        "conditions": [],
+        "kind": null,
+        "cover": null
+      }
+    ],
+    "board": {
+      "columns": 16,
+      "rows": 11,
+      "map": {
+        "picture": "plugins/adventures/goblin-ambush/assets/road-map.webp",
+        "crop": {
+          "x": 0,
+          "y": 0,
+          "width": 1600,
+          "height": 1100
+        }
+      },
+      "walls": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 1,
+          "y": 0
+        },
+        {
+          "x": 2,
+          "y": 0
+        },
+        {
+          "x": 3,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 0
+        },
+        {
+          "x": 7,
+          "y": 0
+        },
+        {
+          "x": 8,
+          "y": 0
+        },
+        {
+          "x": 9,
+          "y": 0
+        },
+        {
+          "x": 13,
+          "y": 0
+        },
+        {
+          "x": 14,
+          "y": 0
+        },
+        {
+          "x": 15,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 8,
+          "y": 1
+        },
+        {
+          "x": 9,
+          "y": 1
+        },
+        {
+          "x": 14,
+          "y": 1
+        },
+        {
+          "x": 15,
+          "y": 1
+        },
+        {
+          "x": 0,
+          "y": 2
+        },
+        {
+          "x": 0,
+          "y": 8
+        },
+        {
+          "x": 14,
+          "y": 8
+        },
+        {
+          "x": 15,
+          "y": 8
+        },
+        {
+          "x": 0,
+          "y": 9
+        },
+        {
+          "x": 1,
+          "y": 9
+        },
+        {
+          "x": 13,
+          "y": 9
+        },
+        {
+          "x": 14,
+          "y": 9
+        },
+        {
+          "x": 15,
+          "y": 9
+        },
+        {
+          "x": 0,
+          "y": 10
+        },
+        {
+          "x": 1,
+          "y": 10
+        },
+        {
+          "x": 2,
+          "y": 10
+        },
+        {
+          "x": 3,
+          "y": 10
+        },
+        {
+          "x": 7,
+          "y": 10
+        },
+        {
+          "x": 8,
+          "y": 10
+        },
+        {
+          "x": 9,
+          "y": 10
+        },
+        {
+          "x": 10,
+          "y": 10
+        },
+        {
+          "x": 13,
+          "y": 10
+        },
+        {
+          "x": 14,
+          "y": 10
+        },
+        {
+          "x": 15,
+          "y": 10
+        }
+      ],
+      "ground": [
+        {
+          "square": {
+            "x": 8,
+            "y": 2
+          },
+          "kind": "Difficult"
+        },
+        {
+          "square": {
+            "x": 9,
+            "y": 2
+          },
+          "kind": "Difficult"
+        },
+        {
+          "square": {
+            "x": 11,
+            "y": 7
+          },
+          "kind": "Difficult"
+        },
+        {
+          "square": {
+            "x": 12,
+            "y": 7
+          },
+          "kind": "Difficult"
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 9
+          },
+          "kind": "Difficult"
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 9
+          },
+          "kind": "Difficult"
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 1
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 12,
+            "y": 1
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 3
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 13,
+            "y": 3
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 5
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 5
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 7
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 8
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 9,
+            "y": 9
+          },
+          "kind": "HalfCover"
+        }
+      ],
+      "risky": [],
+      "spots": []
+    }
+  },
+  "cues": [
+    {
+      "kind": "Began",
+      "surprised": null
+    }
+  ]
+}

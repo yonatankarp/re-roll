@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.ui.audio
 
 import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.application.port.input.sound.Ambience
 import com.yonatankarp.reroll.application.port.input.sound.ReadSound
 import com.yonatankarp.reroll.application.port.input.sound.Sound
@@ -14,7 +15,8 @@ import kotlin.coroutines.CoroutineContext
 /**
  * The sound of a run, played into [mixer] as the player's [settings] allow: the sound of the place the scene stands in,
  * crossfading from one place to the next; the music the scene's mood asks for,
- * crossfading from one piece to the next and looped; a short sound for each moment; and, with narration on, each new
+ * crossfading from one piece to the next and looped; a short sound for each moment, and for each of a fight's cues as the
+ * board plays it; and, with narration on, each new
  * scene read aloud from its recording, read through [readSound], the ambience and the music ducked under it, stopped
  * by the next answer and started again only by a new scene. The game's own sounds are read by [gameSound], by name,
  * and every sound is decoded through a decoder [decoders] makes for its channels. What it reads it reads in [scope]
@@ -49,6 +51,10 @@ class Accompaniment(
         this.session = session
         if (settings.effects && sting != null) play(sting)
         apply()
+    }
+
+    override fun cue(cue: Cue) {
+        if (settings.effects) Sting.of(cue).forEach(::play)
     }
 
     /** Plays on as [next] now says. */
