@@ -1537,6 +1537,7 @@
               repeatSave: false
               endsOnDamage: false
           onMiss: []
+    # shortcut: the save the book adds to a hit is left out (weaker).
     - name: Infernal Glaive
       activation:
         cost:
@@ -18691,6 +18692,7 @@
   initiative: 0
   multiattack: 3
   actions:
+    # shortcut: the save the book adds to a hit is left out (weaker).
     - name: Bite
       activation:
         cost:
@@ -26912,6 +26914,22 @@
               type: piercing
           onHit: []
           onMiss: []
+          onHitSave:
+            ability: con
+            dc:
+              base: 14
+              add: []
+            damage: []
+            onSuccessDamage: none
+            onFail:
+              - kind: modifier
+                modifier:
+                  kind: mark
+                duration:
+                  text: until it ends
+            onSuccess: []
+            only:
+              - humanoid
       shapes:
         - bear
         - hybrid
@@ -27100,6 +27118,22 @@
               type: piercing
           onHit: []
           onMiss: []
+          onHitSave:
+            ability: con
+            dc:
+              base: 12
+              add: []
+            damage: []
+            onSuccessDamage: none
+            onFail:
+              - kind: modifier
+                modifier:
+                  kind: mark
+                duration:
+                  text: until it ends
+            onSuccess: []
+            only:
+              - humanoid
       shapes:
         - boar
         - hybrid
@@ -27290,6 +27324,22 @@
               type: piercing
           onHit: []
           onMiss: []
+          onHitSave:
+            ability: con
+            dc:
+              base: 11
+              add: []
+            damage: []
+            onSuccessDamage: none
+            onFail:
+              - kind: modifier
+                modifier:
+                  kind: mark
+                duration:
+                  text: until it ends
+            onSuccess: []
+            only:
+              - humanoid
       shapes:
         - rat
         - hybrid
@@ -27457,6 +27507,22 @@
               type: piercing
           onHit: []
           onMiss: []
+          onHitSave:
+            ability: con
+            dc:
+              base: 13
+              add: []
+            damage: []
+            onSuccessDamage: none
+            onFail:
+              - kind: modifier
+                modifier:
+                  kind: mark
+                duration:
+                  text: until it ends
+            onSuccess: []
+            only:
+              - humanoid
       shapes:
         - tiger
         - hybrid
@@ -27618,6 +27684,22 @@
               type: piercing
           onHit: []
           onMiss: []
+          onHitSave:
+            ability: con
+            dc:
+              base: 12
+              add: []
+            damage: []
+            onSuccessDamage: none
+            onFail:
+              - kind: modifier
+                modifier:
+                  kind: mark
+                duration:
+                  text: until it ends
+            onSuccess: []
+            only:
+              - humanoid
       shapes:
         - wolf
         - hybrid
