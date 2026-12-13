@@ -194,6 +194,22 @@ class FightEndingCuesTest {
     }
 
     @Test
+    fun `the chief reads as he stood while the players own dice are on the table`() = inADesktopWindow {
+        // Given
+        val fall = theShot.filterIsInstance<Cue.Down>().single()
+        mainClock.autoAdvance = false
+        setContent { aPlay(theEnd.copy(cues = listOf(fall), thrown = listOf(theShot.filterIsInstance<Cue.Rolled>().single().roll))) }
+        val expected = 1
+
+        // When
+        mainClock.advanceTimeBy(A_MOMENT)
+        val actual = onAllNodesWithText(BLOODIED, useUnmergedTree = true).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the fights start is told across the board`() = inADesktopWindow {
         // Given
         mainClock.autoAdvance = false
@@ -243,6 +259,9 @@ class FightEndingCuesTest {
 
         /** A press held long enough to land in frames apart from its release, in milliseconds. */
         const val A_PRESS = 150L
+
+        /** The words under the chief before the shot. */
+        const val BLOODIED = "Bloodied"
 
         /** The one choice of the page after the fight. */
         const val CARRY_ON = "Carry on"

@@ -232,6 +232,34 @@ class StandingTest {
     }
 
     @Test
+    fun `the shot that ends the fight leaves the chief with the health it tells though no fight after shows it`() {
+        // Given
+        val won = RecordedView.of("combat-won").cues
+        val shot = won.filterIsInstance<Cue.Hurt>().single()
+        val expected = shot.health
+
+        // When
+        val actual = standing(roundTwo.combat, roundTwo.combat, won, won.placeOf(shot)).of(THE_CHIEF).health
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fall after a blow that tells no health leaves the fighter with nothing`() {
+        // Given
+        val blow = Cue.Hurt(THE_CHIEF, amount = 3, said = "Goblin Chief takes 3 piercing damage.")
+        val fall = Cue.Down(THE_CHIEF, said = "Goblin Chief is defeated.")
+        val expected = 0f
+
+        // When
+        val actual = standing(roundTwo.combat, roundTwo.combat, listOf(blow, fall), 1).of(THE_CHIEF).health
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `once every cue has played every fighter stands as the answer left it`() {
         // Given
         val expected = roundTwo.combat.fighters
