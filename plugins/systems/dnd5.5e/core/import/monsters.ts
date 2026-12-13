@@ -53,13 +53,18 @@ const NUMBER_WORDS: Readonly<Record<string, number>> = {
 const NUMBER = Object.keys(NUMBER_WORDS).join("|");
 
 const TYPES = DAMAGE_TYPES.join("|");
+// A few printings drop the word "damage" at the end of a sentence: "Hit: 7 (1d6 + 4) Slashing."
 const DICE_DAMAGE = new RegExp(
-  `(?:\\d+ \\((\\d+d\\d+)(?:\\s*([+−–-])\\s*(\\d+))?\\)|\\b(\\d+)) (${TYPES}) damage`,
+  `(?:\\d+ \\((\\d+d\\d+)(?:\\s*([+−–-])\\s*(\\d+))?\\)|\\b(\\d+)) (${TYPES})(?: damage|(?=\\.(?:\\s|$)))`,
   "gi",
 );
 const SAVE_LABEL = `(?:${Object.values(ABILITIES).join("|")}) Saving Throw:`;
-const CREATURE_KIND =
-  /^(Tiny|Small|Medium|Large|Huge|Gargantuan)\b.*?\b(Aberration|Beast|Celestial|Construct|Dragon|Elemental|Fey|Fiend|Giant|Humanoid|Monstrosity|Ooze|Plant|Undead)s?\b/i;
+const CREATURE_TYPES =
+  "Aberration|Beast|Celestial|Construct|Dragon|Elemental|Fey|Fiend|Giant|Humanoid|Monstrosity|Ooze|Plant|Undead";
+const CREATURE_KIND = new RegExp(
+  `^(Tiny|Small|Medium|Large|Huge|Gargantuan)\\b.*?\\b(${CREATURE_TYPES})s?\\b`,
+  "i",
+);
 
 const OLDER_CONDITION =
   /\b(?:is|be) (?:knocked )?(?:blinded|charmed|deafened|frightened|grappled|incapacitated|paralyzed|petrified|poisoned|prone|restrained|stunned|unconscious)\b/;
@@ -98,6 +103,18 @@ const withoutSizeLimits = (text: string): string =>
     .replace(new RegExp(`\\b${HERO_SIZES} (creatures?)\\b`, "gi"), "$1");
 
 const SIZES = ["tiny", "small", "medium", "large", "huge", "gargantuan"];
+
+// "If the target is Large or smaller" holds for every hero, but not for a Huge druid's beast shape or summon, so the
+// effect keeps it as its largest size.
+type Size = "tiny" | "small" | "medium" | "large" | "huge" | "gargantuan";
+function largestIn(text: string): Size | undefined {
+  const sized =
+    /\b(Medium|Large|Huge|Gargantuan) or smaller\b|\b(?:Medium or Small|Small or Medium)\b/i.exec(
+      text,
+    );
+  if (!sized) return undefined;
+  return (sized[1]?.toLowerCase() ?? "medium") as Size;
+}
 
 // "the monster's size or smaller" holds for every hero when the monster is Medium or larger.
 const withOwnSize = (text: string, size: string | undefined): string =>
@@ -398,10 +415,12 @@ function conditionsIn(text: string, left: string[]): LeafEffect[] {
           left.push(limit ?? "another condition");
           return [];
         }
+        const largest = largestIn(held.slice(0, match.index) + after);
         return conditions.map((condition) => {
           const effect = {
             kind: "applyCondition" as const,
             condition,
+            ...(largest ? { maxSize: largest } : {}),
             duration:
               parent?.kind === "applyCondition"
                 ? parent.duration
@@ -527,10 +546,14 @@ function parseAttack(text: string, left: string[]): ParsedAction | null {
   const hitAt = text.indexOf("Hit:");
   if (hitAt < 0) return null;
   const afterHit = text.slice(hitAt + 4).trim();
-  const nested = nestedSave(afterHit, left);
+  const nested = nestedSave(afterHit, left) ?? olderNestedSave(afterHit, left);
   if (/saving throw/i.test(afterHit) && !nested) left.push("a nested save");
   // Older books say "is grappled", which has no duration or end this parser can read reliably.
-  if (OLDER_CONDITION.test(afterHit)) left.push("a condition in older wording");
+  if (
+    OLDER_CONDITION.test(nested ? afterHit.replace(nested.intro, "") : afterHit)
+  ) {
+    left.push("a condition in older wording");
+  }
   // "Critical Hit: …" only happens on a critical, which onHit can't tell apart.
   if (/\bCritical Hit:/.test(afterHit)) left.push("a Critical Hit rider");
   const [split = ""] = afterHit.split(
@@ -634,7 +657,11 @@ function nestedSave(
       : /^a creature that isn't an Undead or elf$/i.test(gate)
         ? ["undead", "elf"]
         : null;
-  if (!exempt) return null;
+  // "If the target is a Humanoid, it is subjected to the following effect": only that creature type makes it.
+  const only = exempt
+    ? undefined
+    : new RegExp(`^an? (${CREATURE_TYPES})$`, "i").exec(gate)?.[1];
+  if (!exempt && !only) return null;
   const [saveText = ""] = afterHit
     .slice(at)
     .split(/(?=(?:Hit or )?Miss:|Critical Hit:)/);
@@ -651,6 +678,75 @@ function nestedSave(
       onSuccessDamage,
       onFail,
       onSuccess,
+      ...(exempt && exempt.length > 0 ? { exempt } : {}),
+      ...(only ? { only: [only.toLowerCase()] } : {}),
+    },
+  };
+}
+
+// Older books: "Hit: … damage, and the target must succeed on a DC 13 Constitution saving throw or be poisoned for 1
+// minute", or "If the target is a Large or smaller creature, it must succeed on … or be knocked prone". The save and
+// what follows it are read as the newer shape; `intro` is all of it, so the hit's own reader leaves it out. A size
+// gate becomes the conditions' largest size, and a creature-type gate the save's exemption.
+const OLDER_HIT_SAVE = new RegExp(
+  `(?:^|(?<=\\.\\s)|,? and )(?:if the target is ([^,.]+), )?(?:it|the target) must (?:succeed on|make) a DC \\d+ (?:${Object.values(ABILITIES).join("|")}) saving throw\\b`,
+  "i",
+);
+
+function olderNestedSave(
+  afterHit: string,
+  left: string[],
+): ReturnType<typeof nestedSave> {
+  const [split = ""] = afterHit.split(/(?=(?:Hit or )?Miss:|Critical Hit:)/);
+  const found = OLDER_HIT_SAVE.exec(split);
+  if (!found) return null;
+  // "If the target is Large or smaller, it is grappled …, and it must succeed …": the gate leads the sentence.
+  const sentenceLead =
+    split
+      .slice(0, found.index)
+      .split(/(?<=\.)\s+/)
+      .at(-1) ?? "";
+  const leadGate = /^If the target is ([^,.]+),/i.exec(sentenceLead)?.[1];
+  // "If it moved 20 feet straight toward the target, …, and the target must succeed …" holds only then.
+  if (/^(?:If|When|Whenever|While|Unless)\b/i.test(sentenceLead) && !leadGate) {
+    return null;
+  }
+  const gate = (found[1] ?? leadGate ?? "a creature").replace(/’/g, "'").trim();
+  const largest = largestIn(gate);
+  const exempt = /^a creature$/i.test(gate)
+    ? []
+    : largest && /^(?:a )?\w+ or smaller(?: creature)?$/i.test(gate)
+      ? []
+      : /^a creature other than an Undead$|^a non-Undead creature$/i.test(gate)
+        ? ["undead"]
+        : null;
+  if (!exempt) return null;
+  const intro = split.slice(found.index);
+  // A condition held "until this grapple ends" needs the grapple, which the older wording leaves out.
+  if (/\buntil (?:this|the) grapple ends\b/i.test(intro)) return null;
+  const saveText = newerSave(
+    intro.replace(/^,? and /i, "").replace(/^if the target is [^,.]+, /i, ""),
+  );
+  const parsed = parseSaveFrom(saveText, "", left);
+  if (parsed?.resolution.kind !== "save") return null;
+  const { ability, dc, damage, onSuccessDamage, onFail, onSuccess } =
+    parsed.resolution;
+  const sized = (effects: readonly LeafEffect[]): LeafEffect[] =>
+    effects.map((effect) =>
+      largest &&
+      (effect.kind === "applyCondition" || effect.kind === "forcedMove")
+        ? { ...effect, maxSize: largest }
+        : effect,
+    );
+  return {
+    intro,
+    save: {
+      ability,
+      dc,
+      damage,
+      onSuccessDamage,
+      onFail: sized(onFail),
+      onSuccess: sized(onSuccess),
       ...(exempt.length > 0 ? { exempt } : {}),
     },
   };
@@ -740,7 +836,7 @@ const OLDER_SAVE = new RegExp(
   "s",
 );
 const OLDER_CONDITIONS = new RegExp(
-  `,?\\s*(?:and )?(?:be|is) (?:knocked )?(${ConditionSchema.options.join("|")})\\b`,
+  `,?\\s*(?:and )?(?:be|is|become) (?:knocked )?(${ConditionSchema.options.join("|")})\\b`,
   "gi",
 );
 const capitalised = (word: string): string =>
@@ -871,11 +967,16 @@ function parseSaveFrom(
   const targeting = targetingFor(
     who === printed ? scope : scope.replace(printed, who),
   ) as Record<string, unknown>;
+  // "one Large or smaller creature" can't pick a larger one.
+  const largest = "creatures" in targeting ? largestIn(who) : undefined;
   return {
-    targeting:
-      conditions.length > 0 && "creatures" in targeting
-        ? { ...targeting, targetConditions: conditions }
-        : targeting,
+    targeting: {
+      ...targeting,
+      ...(conditions.length > 0 && "creatures" in targeting
+        ? { targetConditions: conditions }
+        : {}),
+      ...(largest ? { maxSize: largest } : {}),
+    },
     resolution: {
       kind: "save",
       ability,
@@ -943,14 +1044,26 @@ function withSecondFailure(
   );
 }
 
+// The Proficiency Bonus a challenge rating gives: +2 up to CR 4, one more for every 4 after.
+export function proficiencyFor(challenge: string | undefined): number {
+  const [top = "0", bottom = "1"] = (challenge ?? "0").split("/");
+  const rating = Number(top) / Number(bottom);
+  return rating < 1 ? 2 : Math.floor((rating - 1) / 4) + 2;
+}
+
 // null means the routine has a count that depends on something else, such as a spell's level.
 function multiattackCount(text: string): number | null {
-  const [first = ""] = sentencesOf(text);
+  // "It uses Blinding Rot, if available. It also makes two Whip attacks." counts the second sentence too.
+  const [lead = "", ...others] = sentencesOf(text);
+  const first = [lead, ...others.filter((item) => /\balso makes\b/i.test(item))]
+    .join(" ")
+    // "two attacks, only one of which can be a Bite" limits the two rather than adding one.
+    .replace(/,?\s+(?:only\s+)?(?:one|two) of which\b[^.;]*/gi, "");
   // "..., or it makes three Y attacks" is a different routine, not more attacks.
   // "…, or it uses Eye Ray three times" is one too.
   const [routine = ""] = first.split(
     new RegExp(
-      `,?\\s+or\\s+(?:it\\s+)?(?:(?:makes\\s+)?(?=(?:${NUMBER})\\b)|uses\\b)`,
+      `,?\\s+or\\s+(?:it\\s+)?(?:(?:makes\\s+)?(?=(?:${NUMBER}|twice)\\b)|uses\\b)`,
     ),
   );
   const counts = [
@@ -991,7 +1104,8 @@ function abilityRows(block: string): Map<string, readonly number[]> {
     /<tr[^>]*>\s*<t[hd][^>]*>(?:<strong>)?([^<]+)(?:<\/strong>)?<\/t[hd]>((?:\s*<td[^>]*>[^<]*<\/td>){3})/g,
   )) {
     const cells = [...(row[2] ?? "").matchAll(/<td[^>]*>([^<]*)<\/td>/g)].map(
-      (cell) => Number((cell[1] ?? "").replace("−", "-").trim()),
+      // A minus is printed as "−" or as an en dash "–".
+      (cell) => Number((cell[1] ?? "").replace(/[−–]/g, "-").trim()),
     );
     rows.set((row[1] ?? "").trim().toLowerCase(), cells);
   }
@@ -1065,9 +1179,13 @@ function actionsMade(
     names.find((name) => name.toLowerCase() === phrase.trim().toLowerCase());
   const made: string[] = [];
   for (const match of text.matchAll(
-    new RegExp(`\\b(${COUNT}|a|an) ([^.,;]+?) attacks?\\b`, "gi"),
+    new RegExp(
+      `\\b(${COUNT}|a|an) ((?:[^.,;]+?, )+or [^.,;]+?|[^.,;]+?) attacks?\\b`,
+      "gi",
+    ),
   )) {
-    const choices = (match[2] ?? "").split(/\s+or\s+/);
+    // "one Claw, Mace, or Tail attack" is a choice of three.
+    const choices = (match[2] ?? "").split(/,\s+(?:or\s+)?|\s+or\s+/);
     const name = choices.map(named).find(Boolean);
     if (!name) continue;
     if (choices.length > 1) left.push("a choice of attack");
@@ -1107,7 +1225,7 @@ export function legendaryOf(
       continue;
     }
     const resist =
-      /^Legendary Resistance \((\d+)\/Day(?:, or (\d+)\/Day in Lair)?\)/i.exec(
+      /^Legendary Resistance \((\d+)\/Day(?:,? or (\d+)\/Day in (?:Lair|Domain))?\)/i.exec(
         line,
       );
     if (resist) {
@@ -1119,8 +1237,9 @@ export function legendaryOf(
     }
     if (section !== "legendary actions" && section !== "lair actions") continue;
     const count =
-      /Legendary Action Uses:?\s*(\d+)(?:\s*\((\d+) in Lair\))?/i.exec(line) ??
-      new RegExp(`can take (${COUNT}) legendary actions`, "i").exec(line);
+      /Legendary Action Uses:?\s*(\d+)(?:\s*\((\d+) in (?:Lair|Domain)\))?/i.exec(
+        line,
+      ) ?? new RegExp(`can take (${COUNT}) legendary actions`, "i").exec(line);
     if (section === "legendary actions" && count) {
       uses = {
         uses: countOf(count[1] ?? "0"),
@@ -2231,14 +2350,22 @@ function parseBlock(
   let multiattack = 1;
   let section = "";
   // "using the same spellcasting ability as Spellcasting" points at the block's own Spellcasting entry.
-  const proficiency = Number(field(/\b(?:PB|Proficiency Bonus) \+(\d+)/) ?? 2);
+  // Older stat blocks print no Proficiency Bonus, so it comes from the challenge rating.
+  const proficiency = Number(
+    field(/\b(?:PB|Proficiency Bonus) \+(\d+)/) ??
+      proficiencyFor(field(/^(?:Challenge|CR)\s+(\d+(?:\/\d+)?)/)),
+  );
   // An entry printed before it, as "casts Fireball … using the same spellcasting ability as Spellcasting", names none.
+  // An entry named Spellcasting wins over another printed first, such as a coven's spells with a DC of their own.
+  const casterLines = lines.filter(
+    (line) =>
+      /spellcasting ability/i.test(line) &&
+      casterIn(line, scores, proficiency).dc !== null,
+  );
   const blockCaster = casterIn(
-    lines.find(
-      (line) =>
-        /spellcasting ability/i.test(line) &&
-        casterIn(line, scores, proficiency).dc !== null,
-    ) ?? "",
+    casterLines.find((line) => /^Spellcasting\b/.test(line)) ??
+      casterLines[0] ??
+      "",
     scores,
     proficiency,
   );
@@ -2727,9 +2854,9 @@ function parseBlock(
       ...(passives.length > 0 ? { passives } : {}),
       initiative: Number(
         (
-          field(/Initiative\s+([+−-]?\d+)/) ??
+          field(/Initiative\s+([+−–-]?\d+)/) ??
           String(Math.floor(((scores.dex ?? 10) - 10) / 2))
-        ).replace("−", "-"),
+        ).replace(/[−–]/, "-"),
       ),
       multiattack,
       actions,
@@ -2749,7 +2876,7 @@ export function teleportOf(
 ): { feet: number; movement: number; rest: string; others?: true } | null {
   // "teleports itself or a willing creature it can see within 10 feet of itself up to 120 feet": only itself.
   const teleport =
-    /^(?:The )?[^.]*? (?:magically )?teleports(?:, along with any equipment it is wearing or carrying,)?( itself or a willing (?:creature|demon|devil|ally) [^.]*?|, along with a willing creature [^,]+,)? up to (\d+) feet to an unoccupied space (?:that )?(?:it|he|she|they|the [^.]+?) can see(?:[.,]| and)\s*(.*)$/s.exec(
+    /^(?:The )?[^.]*? (?:magically )?teleports(?:, along with any equipment (?:it|he|she|they) (?:is|are) wearing (?:or|and) carrying,)?( itself or a willing (?:creature|demon|devil|ally) [^.]*?|, along with a willing creature [^,]+,)? up to (\d+) feet to an unoccupied space (?:that )?(?:it|he|she|they|the [^.]+?) can see(?:[.,]| and)\s*(.*)$/s.exec(
       text.trim(),
     );
   if (teleport) {

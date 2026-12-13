@@ -272,6 +272,42 @@ ${table(
     expect(EncounterBudgetSchema.safeParse(budget?.entry).success).toBe(true);
   });
 
+  it("keeps both level bands of a danger printed as deadly at some levels and a nuisance at others", () => {
+    const [hazard] = parseHazardsFromHtml(
+      `<h3>Example Hazards</h3>
+<h4 id="d">Glow Fungus</h4><p><em>Deadly Hazard (Levels 1–4) or Nuisance Hazard (Levels 5–10)</em></p><p>Spores with a DC 12 save.</p>`,
+      "tome",
+    );
+    expect(hazard?.entry).toMatchObject({
+      severity: "deadly",
+      levels: [
+        { min: 1, max: 4, severity: "deadly" },
+        { min: 5, max: 10, severity: "nuisance" },
+      ],
+    });
+    expect(HazardSchema.safeParse(hazard?.entry).success).toBe(true);
+  });
+
+  it("keeps a table of effects printed under a danger in its text and DCs", () => {
+    const [hazard] = parseHazardsFromHtml(
+      `<h3>Example Hazards</h3>
+<h4 id="e">Spark Squall</h4><p><em>Nuisance Hazard (Levels 1–4)</em></p><p>A creature inside rolls on the Squall Effects table.</p>
+${table(
+  ["1d4", "Effect"],
+  [
+    ["1–2", "Make a DC 11 Dexterity save."],
+    ["3–4", "Nothing happens."],
+  ],
+  "Squall Effects",
+)}`,
+      "tome",
+    );
+    expect(hazard?.entry).toMatchObject({ dcs: [11] });
+    expect((hazard?.entry as { text: string }).text).toContain(
+      "Nothing happens.",
+    );
+  });
+
   it("skips headings that aren't the entry shape", () => {
     expect(
       parseTrapsFromHtml("<h4>Falling Rock</h4><p>Just prose.</p>", "tome"),

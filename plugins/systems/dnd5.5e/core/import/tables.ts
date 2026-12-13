@@ -335,10 +335,27 @@ function parseDangers(
   const result: ParsedImport[] = [];
   for (const heading of headings) {
     const body = bodyOf(html, headings, heading);
-    const withoutTables = body.replace(/<table\b[\s\S]*?<\/table>/g, "");
+    // The scaling table becomes rows of its own; any other table, as a d20 table of effects, stays in the text.
+    const withoutTables = body.replace(/<table\b[\s\S]*?<\/table>/g, (table) =>
+      cellsOf(table)[0]?.[0] === "Levels" ? "" : table,
+    );
     const [label = "", ...lines] = blockText(withoutTables).split("\n");
     const head = first.exec(label);
-    const levels = bands(head?.[2] ?? "");
+    // "Deadly Trap (Levels 11–16) or Nuisance Trap (Levels 17–20)" is one band of each.
+    const pairs = [
+      ...label.matchAll(
+        new RegExp(`\\b(Nuisance|Deadly) ${noun} \\((.*?)\\)`, "gi"),
+      ),
+    ];
+    const levels =
+      pairs.length > 1
+        ? pairs.flatMap((pair) =>
+            bands(pair[2] ?? "").map((band) => ({
+              ...band,
+              severity: (pair[1] ?? "").toLowerCase(),
+            })),
+          )
+        : bands(head?.[2] ?? "");
     if (!head || levels.length === 0 || lines.length === 0) continue;
     const labelled = (name: string): string | undefined =>
       lines

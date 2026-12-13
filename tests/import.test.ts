@@ -562,7 +562,7 @@ describe("parsing a monster stat block", () => {
       "another condition",
     ],
     [
-      "If the target is a Humanoid, it is subjected to the following effect. <em>Constitution Saving Throw:</em> DC 12. <em>Failure:</em> The target has the Paralyzed condition.",
+      "If the target is wearing armor, it is subjected to the following effect. <em>Constitution Saving Throw:</em> DC 12. <em>Failure:</em> The target has the Paralyzed condition.",
       "a nested save",
     ],
   ])("leaves out the rider in %s", (rider, reason) => {

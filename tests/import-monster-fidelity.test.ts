@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { parseMonstersFromHtml } from "../plugins/systems/dnd5.5e/core/import/monsters.ts";
+import {
+  parseMonstersFromHtml,
+  proficiencyFor,
+} from "../plugins/systems/dnd5.5e/core/import/monsters.ts";
 import {
   type Monster,
   MonsterSchema,
@@ -431,6 +434,229 @@ describe("monster stat blocks read as printed", () => {
           duration: { until: "itsNextTurnEnd" },
         },
       ],
+    });
+  });
+
+  it("keeps a Legendary Resistance and use count printed with an in-Domain or no-comma lair number", () => {
+    const monster = parse(
+      `${header("Traits")}${entry(
+        "Legendary Resistance (3/Day, or 4/Day in Domain)",
+        "If the brute fails a saving throw, it can choose to succeed instead.",
+      )}${header("Actions")}${entry("Club", "Melee Attack Roll: +4, reach 5 ft. Hit: 4 (1d6 + 1) Bludgeoning damage.")}${header(
+        "Legendary Actions",
+      )}<p>Legendary Action Uses: 2 (3 in Domain). Immediately after another creature’s turn, the brute can expend a use.</p>${entry(
+        "Swing",
+        "The brute makes one Club attack.",
+      )}`,
+    );
+    expect(monster.legendaryResistance).toEqual({ perDay: 3, inLair: 4 });
+    expect(monster.legendary).toMatchObject({ uses: 2, usesInLair: 3 });
+    const lair = parse(
+      `${header("Traits")}${entry(
+        "Legendary Resistance (4/Day or 5/Day in Lair)",
+        "If the brute fails a saving throw, it can choose to succeed instead.",
+      )}`,
+    );
+    expect(lair.legendaryResistance).toEqual({ perDay: 4, inLair: 5 });
+  });
+
+  it("makes the first of a comma-listed choice of attacks, and a Teleport a he-pronoun stat block prints", () => {
+    const monster = parse(
+      `${header("Actions")}${entry("Club", "Melee Attack Roll: +4, reach 5 ft. Hit: 4 (1d6 + 1) Bludgeoning damage.")}${entry(
+        "Kick",
+        "Melee Attack Roll: +4, reach 5 ft. Hit: 3 (1d4 + 1) Bludgeoning damage.",
+      )}${entry(
+        "Blink",
+        "The brute teleports, along with any equipment he is wearing and carrying, up to 60 feet to an unoccupied space he can see.",
+      )}${header(
+        "Legendary Actions",
+      )}<p>The brute can take 3 legendary actions, choosing from the options below.</p>${entry(
+        "Attack",
+        "The brute makes one Kick, Club, or Bite attack.",
+      )}${entry("Step", "The brute uses Blink.")}${entry(
+        "Prowl",
+        "The brute can teleport up to 30 feet to an unoccupied space it can see, and it makes one Club attack.",
+      )}`,
+    );
+    expect(
+      monster.legendary?.actions.map((item) => [item.name, item.makes]),
+    ).toEqual([
+      ["Attack", ["Kick"]],
+      ["Step", ["Blink"]],
+      ["Prowl", ["Club"]],
+    ]);
+  });
+
+  it("reads a hit whose damage type ends the sentence without the word damage", () => {
+    const monster = parse(
+      `${header("Actions")}${entry("Club", "Melee Attack Roll: +4, reach 5 ft. Hit: 4 (1d6 + 1) Bludgeoning.")}`,
+    );
+    expect(resolutionOf(monster, "Club")).toMatchObject({
+      kind: "attack",
+      damage: [
+        { amount: { dice: "1d6", bonus: { base: 1 } }, type: "bludgeoning" },
+      ],
+    });
+  });
+
+  it("reads an en dash minus in the save column as a save without proficiency", () => {
+    const dashRow = (name: string, score: number, mod: string) =>
+      `<tr><th>${name}</th><td>${String(score)}</td><td>${mod}</td><td>${mod}</td></tr>`;
+    const [parsed] = parseMonstersFromHtml(
+      block("").replace(
+        /<table>[\s\S]*?<\/table>/,
+        `<table>${dashRow("Str", 8, "–1")}${dashRow("Dex", 14, "+2")}${dashRow("Con", 12, "+1")}${dashRow("Int", 6, "–2")}${dashRow("Wis", 12, "+1")}${dashRow("Cha", 10, "+0")}</table>`,
+      ),
+      "my-book",
+    );
+    expect(MonsterSchema.parse(parsed?.entry).saves).toEqual([]);
+  });
+
+  it("works out the Proficiency Bonus from an older stat block's challenge rating", () => {
+    const [parsed] = parseMonstersFromHtml(
+      block("").replace(
+        "<p><strong>CR</strong> 6 (XP 2,300; PB +3)</p>",
+        "<p><strong>Challenge</strong> 15 (13,000 XP)</p>",
+      ),
+      "my-book",
+    );
+    expect(MonsterSchema.parse(parsed?.entry).proficiency).toBe(5);
+    expect(proficiencyFor("1/4")).toBe(2);
+    expect(proficiencyFor("4")).toBe(2);
+    expect(proficiencyFor("5")).toBe(3);
+    expect(proficiencyFor("30")).toBe(9);
+  });
+
+  it("counts a Multiattack's limited pick, its twice-routine and an also-sentence as printed", () => {
+    const actions = `${entry("Club", "Melee Attack Roll: +4, reach 5 ft. Hit: 4 (1d6 + 1) Bludgeoning damage.")}${entry(
+      "Kick",
+      "Melee Attack Roll: +4, reach 5 ft. Hit: 3 (1d4 + 1) Bludgeoning damage.",
+    )}`;
+    const count = (routine: string) =>
+      parsedWithNotes(
+        `${header("Actions")}${entry("Multiattack", routine)}${actions}`,
+      ).monster.multiattack;
+    expect(
+      count(
+        "The brute makes two attacks, only one of which can be a Kick attack.",
+      ),
+    ).toBe(2);
+    expect(
+      count(
+        "The brute attacks three times with its club, or twice with its kick.",
+      ),
+    ).toBe(3);
+    expect(
+      count(
+        "The brute uses Glare, if available. It also makes two Club attacks.",
+      ),
+    ).toBe(2);
+  });
+
+  it("casts with the Spellcasting entry's DC when another entry with its own DC is printed first", () => {
+    const monster = parse(
+      `${header("Traits")}${entry(
+        "Circle Magic",
+        "The brute can cast spells using Wisdom as the spellcasting ability (spell save DC 12): Sizzle Dart",
+      )}${header("Actions")}${entry(
+        "Ember Volley (Recharge 5–6)",
+        "The brute casts Ember Burst, using the same spellcasting ability as Spellcasting.",
+      )}${entry(
+        "Spellcasting",
+        "The brute casts one of the following spells, using Intelligence as the spellcasting ability (spell save DC 15):",
+      )}<p>At Will: Ember Burst</p>`,
+    );
+    const volley = monster.actions.find((action) => action.recharge === 5);
+    expect(volley?.activation.resolution).toMatchObject({
+      kind: "save",
+      dc: { base: 15 },
+    });
+  });
+
+  it("keeps a condition's size gate as its largest size, and a save's one-creature size limit on its targeting", () => {
+    const monster = parse(
+      `${header("Actions")}${entry(
+        "Shove",
+        "Melee Attack Roll: +4, reach 5 ft. Hit: 4 (1d6 + 1) Bludgeoning damage. If the target is Large or smaller, it has the Prone condition.",
+      )}${entry(
+        "Snare",
+        "Strength Saving Throw: DC 13, one Medium or smaller creature the brute can see within 30 feet. Failure: The target has the Restrained condition until the end of its next turn.",
+      )}`,
+    );
+    expect(resolutionOf(monster, "Shove")).toMatchObject({
+      onHit: [{ kind: "applyCondition", condition: "prone", maxSize: "large" }],
+    });
+    expect(
+      monster.actions.find((action) => action.name === "Snare")?.activation
+        .targeting,
+    ).toMatchObject({ creatures: 1, maxSize: "medium" });
+  });
+
+  it("reads an older hit's save rider as a save on the hit, with its size or creature-type gate", () => {
+    const monster = parse(
+      `${header("Actions")}${entry(
+        "Sting",
+        "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d6 + 1) piercing damage, and the target must succeed on a DC 12 Constitution saving throw or become poisoned for 1 minute. The target can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success.",
+      )}${entry(
+        "Stomp",
+        "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d6 + 1) bludgeoning damage. If the target is a Large or smaller creature, it must succeed on a DC 13 Strength saving throw or be knocked prone.",
+      )}${entry(
+        "Chill",
+        "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d6 + 1) cold damage. If the target is a creature other than an Undead, it must succeed on a DC 11 Constitution saving throw or be paralyzed until the end of its next turn.",
+      )}`,
+    );
+    expect(resolutionOf(monster, "Sting")).toMatchObject({
+      damage: [{ amount: { dice: "1d6" }, type: "piercing" }],
+      onHitSave: {
+        ability: "con",
+        dc: { base: 12 },
+        onFail: [
+          {
+            kind: "applyCondition",
+            condition: "poisoned",
+            duration: { minutes: 1 },
+            repeatSave: true,
+          },
+        ],
+      },
+    });
+    expect(resolutionOf(monster, "Stomp")).toMatchObject({
+      onHitSave: {
+        ability: "str",
+        onFail: [
+          { kind: "applyCondition", condition: "prone", maxSize: "large" },
+        ],
+      },
+    });
+    expect(resolutionOf(monster, "Chill")).toMatchObject({
+      onHitSave: { exempt: ["undead"] },
+    });
+  });
+
+  it("leaves out an older hit's save rider that only follows a charge or holds until a grapple ends", () => {
+    const { monster, notes } = parsedWithNotes(
+      `${header("Actions")}${entry(
+        "Gore",
+        "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d6 + 1) piercing damage. If the brute moved at least 20 feet straight toward the target immediately before the hit, the target takes an extra 3 (1d6) piercing damage, and the target must succeed on a DC 13 Strength saving throw or be knocked prone.",
+      )}${entry(
+        "Grip",
+        "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d6 + 1) bludgeoning damage. If the target is Large or smaller, it is grappled (escape DC 12), and it must succeed on a DC 12 Strength saving throw or be restrained until this grapple ends.",
+      )}`,
+    );
+    expect(resolutionOf(monster, "Gore")).not.toHaveProperty("onHitSave");
+    expect(resolutionOf(monster, "Grip")).not.toHaveProperty("onHitSave");
+    expect(notes).toContain("partial: Gore: left out a nested save");
+  });
+
+  it("gives a hit's save rider only to the creature type its gate names", () => {
+    const monster = parse(
+      `${header("Actions")}${entry(
+        "Bite",
+        "Melee Attack Roll: +4, reach 5 ft. Hit: 4 (1d6 + 1) Piercing damage. If the target is a Humanoid, it is subjected to the following effect. Constitution Saving Throw: DC 12. Failure: The target is cursed. Success: The target is immune to this brute's curse for 24 hours.",
+      )}`,
+    );
+    expect(resolutionOf(monster, "Bite")).toMatchObject({
+      onHitSave: { ability: "con", dc: { base: 12 }, only: ["humanoid"] },
     });
   });
 });
