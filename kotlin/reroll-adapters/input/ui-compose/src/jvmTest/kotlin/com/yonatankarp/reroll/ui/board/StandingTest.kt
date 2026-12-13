@@ -16,6 +16,18 @@ class StandingTest {
     private val struck = RecordedView.of("combat-struck").combat
     private val roundTwo = RecordedView.of("combat-round-two")
 
+    // The same fight from u8d, where the warrior falls prone and is incapacitated; before it he stood with no condition.
+    private val gained = RecordedView.of("combat-gained")
+    private val gainedOnItsFeet = Combat(
+        gained.combat.title,
+        gained.combat.fighters.map { fighter ->
+            if (fighter.id != THE_WARRIOR) fighter
+            else with(fighter) { Combat.Fighter(id, name, side, acting, details, square, picture, aimedAt, reach, cover, whyNot, chosen, health, emptyList(), kind) }
+        },
+        gained.combat.board,
+        gained.combat.picking,
+    )
+
     private fun List<Combat.Fighter>.of(id: ActorId): Combat.Fighter = single { it.id == id }
 
     /** How a fighter stands: its health, square, whether it is its turn, and its conditions. */
@@ -69,6 +81,45 @@ class StandingTest {
 
         // When
         val actual = standing(struck, roundTwo.combat, listOf(untold), 0).of(THE_CHIEF).health
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a heal leaves its fighter with the health it tells`() {
+        // Given
+        val heal = Cue.Healed(THE_CHIEF, amount = 3, said = "Goblin Chief regains 3 hit points.", health = 0.3333f)
+        val expected = heal.health
+
+        // When
+        val actual = standing(roundTwo.combat, roundTwo.combat, listOf(heal), 0).of(THE_CHIEF).health
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the warrior keeps his feet until his fall plays`() {
+        // Given
+        val fall = gained.cues.filterIsInstance<Cue.Gained>().first()
+        val expected = emptyList<Combat.Condition>()
+
+        // When
+        val actual = standing(gainedOnItsFeet, gained.combat, gained.cues, gained.cues.placeOf(fall) - 1).of(THE_WARRIOR).conditions
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the warriors fall leaves him with the conditions the answer left him`() {
+        // Given
+        val fall = gained.cues.filterIsInstance<Cue.Gained>().first()
+        val expected = gained.combat.fighters.of(THE_WARRIOR).conditions
+
+        // When
+        val actual = standing(gainedOnItsFeet, gained.combat, gained.cues, gained.cues.placeOf(fall)).of(THE_WARRIOR).conditions
 
         // Then
         assertEquals(expected, actual)
@@ -154,6 +205,7 @@ class StandingTest {
     private companion object {
         val THE_CHIEF = ActorId("rearguard:chief-1")
         val TOBIN = ActorId("companion-1")
+        val THE_WARRIOR = ActorId("rearguard:goblin-warrior-1")
         const val NONE_PLAYED = -1
     }
 }

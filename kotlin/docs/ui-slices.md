@@ -3439,6 +3439,13 @@ Built on `claude/kotlin-board-cues-2`: the rest of U9d's first list but what is 
   - **The page and Victory sound as the answer is shown**, before the cues of a fight it ended have played.
   - **The fight's end's banner** is worded by its `Outcome`, which the system gives; the old board counted its tokens'
     hit points.
+  - **The words under each fighter in the turn order** (its `details`, "Bloodied", "Down · dead") are the held fight's
+    until the cues are put away, so the chief felled by the shot still reads Bloodied under Victory; the UI words
+    nothing itself. Likewise a condition gained shows the conditions after the answer, so one gained and lost within
+    it (prone, then standing up) shows no badge.
+  - **The actions beside the held board are the new page's**, since a press while the cues play still does its job;
+    the old game held the next scene back until its cues had played.
+  - **The fight's end sounds `fight-won` however it ended**, as the old board's did.
 - **Typed findings: what `DndView` needs.** Held for the D&D track (the other Mac); no D&D code changed.
   - **`DndView.cue`** now reads an `Occurrence`: `actorDowned` and `actorDefeated` as `Down`, with the journal's line,
     nothing for a foe the party cannot see.
@@ -3453,7 +3460,9 @@ Built on `claude/kotlin-board-cues-2`: the rest of U9d's first list but what is 
 - **Pictures** (`HeldFightPicturesTest`, desktop and phone, through the game from the shelf): `cue-held`, the second
   round over the board held, Tobin's battleaxe landing on the chief, whose ring drains from what the dagger left only
   now, Tobin's turn ringed; `cue-victory`, the fight the shortbow ended held on the page, the chief down and Victory
-  across the board, the next page's words and Carry on beside it. `drawer-desktop`, the Menu's About, changes with the
+  across the board, the next page's words and Carry on beside it. `BoardMomentsPicturesTest` draws the moments no
+  shipped fight brings about over the second round: `cue-surprised` (desktop and phone), `cue-defeat`, `cue-healed`,
+  `cue-cast`, `cue-legendary` and `cue-lair` (desktop and phone). `drawer-desktop`, the Menu's About, changes with the
   two new credits.
 - **U9d-3, the rest of U9d**, not built here:
   - a walk played along its path (the mocks' token move, a square each 60ms, at most 600ms; jump with the path drawn

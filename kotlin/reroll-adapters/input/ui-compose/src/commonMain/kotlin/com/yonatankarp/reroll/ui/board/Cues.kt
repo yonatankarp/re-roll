@@ -312,10 +312,10 @@ internal const val DEFEAT = "Defeat"
 internal const val THE_FIGHT_IS_OVER = "The fight is over"
 
 /** What a banner says before the lair's action. */
-private const val LAIR_ACTION = "Lair action"
+internal const val LAIR_ACTION = "Lair action"
 
 /** What rises over a fighter before what it resisted by its save. */
-private const val RESISTS = "Resists"
+internal const val RESISTS = "Resists"
 
 /** What rises over a legendary creature turning a save aside, before the uses left. */
-private const val LEGENDARY_RESISTANCE = "Legendary Resistance"
+internal const val LEGENDARY_RESISTANCE = "Legendary Resistance"

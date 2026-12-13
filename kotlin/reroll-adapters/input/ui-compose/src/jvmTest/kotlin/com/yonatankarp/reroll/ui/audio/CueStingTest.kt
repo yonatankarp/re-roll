@@ -26,6 +26,7 @@ class CueStingTest {
             Cue.Down(THE_CHIEF, "Goblin Chief is defeated.") to listOf(Sting.Down),
             Cue.Began() to listOf(Sting.FightBegun),
             Cue.Ended(Cue.Outcome.Victory) to listOf(Sting.FightOver),
+            Cue.Ended(Cue.Outcome.Defeat) to listOf(Sting.FightOver),
             Cue.Cast(TOBIN) to emptyList(),
             Cue.Turned(TOBIN) to listOf(Sting.Turn),
             Cue.Moved(THE_CHIEF, Combat.Square(10, 7)) to listOf(Sting.Step),
