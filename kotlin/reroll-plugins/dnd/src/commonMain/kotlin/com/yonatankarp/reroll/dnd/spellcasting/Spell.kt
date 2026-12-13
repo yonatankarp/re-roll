@@ -367,23 +367,26 @@ class Spell(
              * It is marked: each hit its caster's attack rolls land on it deals [dice] of [type] more while the caster
              * keeps Concentration. Where the mark [hinders] abilities, the caster picks one of them as it lands, and
              * the creature's checks with that ability have Disadvantage for as long. Where it [moves], the caster may
-             * move it with its Bonus Action to another creature in range once no creature still standing bears it.
+             * move it with its Bonus Action to another creature in range once no creature still standing bears it; one
+             * that moves on a [laterTurn] only on a turn after the one its bearer dropped on, as Hex's.
              */
             data class Mark(
                 val dice: DiceExpression,
                 val type: DamageType,
                 val hinders: List<Ability> = emptyList(),
                 val moves: Boolean = false,
+                val laterTurn: Boolean = false,
             ) : Gift {
                 init {
                     require(hinders.distinct() == hinders) { "Each ability a mark may hinder is offered once" }
+                    require(moves || !laterTurn) { "Only a mark that moves waits for a later turn to move" }
                 }
 
                 override val lingers: Boolean get() = true
             }
 
             /**
-             * Its weapon attacks, its Unarmed Strike among them, deal [dice] of [type] more on each hit for [minutes],
+             * Its attacks with weapons (not its Unarmed Strike) deal [dice] of [type] more on each hit for [minutes],
              * with no Concentration, as Divine Favor's.
              */
             data class Favor(val dice: DiceExpression, val type: DamageType, val minutes: Int) : Gift {

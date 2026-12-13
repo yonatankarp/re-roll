@@ -6211,8 +6211,8 @@ difference against the recorded traces). Mutants `mutate.py` (`mutants-*.out`).
   A spell `targeting: { self: true }` now strikes `Spell.Side.Itself`, its caster alone (it was one of its side within a
   touch), so Divine Favor is offered on the paladin alone; Shield's side follows, which changes nothing it does. Cast,
   it spends the Bonus Action and the slot and leaves `Modifier.Favored` on the caster until its turn comes round ten
-  rounds on. Each weapon hit of the bearer's, its Unarmed Strike among them (a spell attack or a stat block's attack
-  none), rolls the favor's dice after the attack's own, twice over on a Critical Hit, once a source, and deals them
+  rounds on. Each hit of the bearer's with a weapon, wielded or thrown (its Unarmed Strike, a spell attack or a stat
+  block's attack none), rolls the favor's dice after the attack's own, twice over on a Critical Hit, once a source, and deals them
   after the attack's damage and before any mark the attacker left on the target, as the old game's riders are ordered.
   The judge: an attack's likely damage adds each favor its hit carries; casting it is worth a fifth of the caster's own
   round, nothing where its same spell already holds it, less the slot.
@@ -6232,8 +6232,17 @@ difference against the recorded traces). Mutants `mutate.py` (`mutants-*.out`).
   `lasting:<spell>|<target>`) at each foe in range, after the spell's casts. Taken, the mark lands on the new foe from the
   same Concentration's source for the spell's minutes from now, and Hex asks its ability again. The judge weighs it as
   the mark on that foe with no slot; the policy halves it for a caster under two fifths of its Hit Points, as a spell
-  held with Concentration, and plans it as a Bonus Action. Hunter's Mark and Hex both move.
-- Deliberate differences:
+  held with Concentration, and plans it as a Bonus Action. Hunter's Mark and Hex both move; Hex's curse only on a later
+  turn than the one its bearer dropped on, as its text says. Damage that drops a creature bearing the mark of the
+  creature whose turn it is marks that turn (`OncePerTurnUsed` with `Actor.TurnMark.MARK_DROPPED`, after the damage and
+  its defeat; no new kind, the fold untouched), and the mark waits for the next. The file says so in words alone, so the
+  reader knows Hex by its name (`hex`), the one place it is named: a coordinator's decision (2026-12-13), as D30j2 names
+  Rage by its pool, since a content key would need a schema change in the content format.
+- Deliberate differences (old-engine bugs, the owner's standing rule; the validator's round, 2026-12-13):
+  - Divine Favor adds nothing to the Unarmed Strike: its text says "attacks with weapons", where the SRD writes "weapon
+    or Unarmed Strike" when it means both. The old game added it (`oracle.out`: 3 Radiant on an Unarmed Strike).
+  - Hex's curse moves only on a later turn than its bearer dropped on; the old game offers its move on the same turn.
+    Hunter's Mark keeps no such limit. The tests' expected values come from the rules' text.
   - The judge prices Hex's hindrance once, for the ability the policy would pick (a tenth of the target's round), where
     the old judge summed all six options (six tenths), the old-engine bug the owner ruled on for Command (D30l2). The
     measure is the same seeds either way (both were run, on the final code too). The tests' expected values come from the oracle with Hex's
@@ -6262,12 +6271,18 @@ difference against the recorded traces). Mutants `mutate.py` (`mutants-*.out`).
   0.03), `bot-71` at a barbarian companion's first move, `bot-67` at the monk player's Martial Arts. Defeats, 200
   smart runs (`dndBot --check`, `RE_ROLL_ROOTS=plugins`): goblin ambush Story 0%, Normal 0.5% to 1.0%, Hard 4.0% to
   3.5%, haunted house 0% at each, no failures, inside the bands. `DndBlackBoxPartsTest`'s pins hold.
-- Tests: `HexCastTest` (8), `HexedCheckTest` (2), `DivineFavorTest` (8), `HexPolicyTest` (6), `MarkMoveTest` (14),
+- Tests: `HexCastTest` (8), `HexedCheckTest` (2), `DivineFavorTest` (11), `HexPolicyTest` (6), `MarkMoveTest` (16),
+  `MarkDroppedTest` (7),
   `HexAndFavorReadTest` (14), `HindranceChoicesTest` (1), a `TurnWordsTest` case; `MarkReadTest`, `SpellsTest`,
   `SpellGiftReadTest`, `ShippedSpellListsTest` and the save tests updated. Mutation (`mutate.py`, `mutants-{1,2}.out`):
   a control and 49 mutants against these classes; the control survived both rounds, all 49 were killed, five after
   tests added for them (the pick's decision id and asker, a caster concentrating on another spell, a mark that doesn't
-  move, a shaky warlock drinking before moving its curse, a hindrance lasting otherwise than the curse).
+  move, a shaky warlock drinking before moving its curse, a hindrance lasting otherwise than the curse). The
+  validator's fixes (`mutate-fix.py`, `mutants-fix-{1,2}.out`; then, with the turn marked by the damage rule,
+  `mutate-fix2.py`, `mutants-fix-3.out`): a control and 14 mutants; the control survived, all 14 were killed (the mark
+  kept past the turn's start, the turn's marks replaced, a hit that doesn't drop, another's mark or turn, any effect of
+  the caster's, the favor on a thrown weapon or a stat block's attack, among them).
+  No parity seed moved with the fixes, and the defeats stayed inside the bands (below).
 
 D30n, the smart-bot parity measure (as built, 2026-12-12). Since S10 the measure read 0 of 200 (26 with the options
 set aside), where D30l read 108. The cause was the measuring driver, not the bot: at a scene's choice the driver drew

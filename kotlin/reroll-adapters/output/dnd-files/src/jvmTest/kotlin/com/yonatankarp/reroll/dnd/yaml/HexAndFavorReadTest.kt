@@ -10,7 +10,7 @@ import kotlin.test.assertEquals
 
 // A curse read from a spell, as Hex's: a mark held with Concentration and the abilities it may hinder, each a
 // Disadvantage on one ability's checks under the option of the ability's own name, and its move with the Bonus Action
-// to whom the spell reaches. A favor, as Divine Favor's: dice the bearer's own weapon hits deal more for whole minutes,
+// to whom the spell reaches, Hex's on a later turn than its bearer dropped on (any other on any turn). A favor, as Divine Favor's: dice the bearer's own weapon hits deal more for whole minutes,
 // on its caster alone. Any other shape is told.
 
 private const val CURSE = "dealtBy: caster, damage: { amount: { dice: 1d6 }, type: necrotic }"
@@ -42,11 +42,11 @@ private val A_CURSE = Spell.Resolution.Automatic.Mark(DiceExpression.of("1d6"), 
 
 class HexAndFavorReadTest {
     @Test
-    fun `hex curses one foe within ninety feet with 1d6 necrotic and any of the six abilities hindered, and moves`() {
+    fun `hex curses one foe within ninety feet with 1d6 necrotic and any of the six abilities hindered, and moves on a later turn`() {
         // Given
         val expected = listOf(
             "gives", Spell.Side.Foes, List(4) { Spell.Targets.Creatures(1) },
-            Spell.Resolution.Automatic.Mark(DiceExpression.of("1d6"), DamageType.Necrotic, Ability.entries, moves = true),
+            Spell.Resolution.Automatic.Mark(DiceExpression.of("1d6"), DamageType.Necrotic, Ability.entries, moves = true, laterTurn = true),
         )
 
         // When

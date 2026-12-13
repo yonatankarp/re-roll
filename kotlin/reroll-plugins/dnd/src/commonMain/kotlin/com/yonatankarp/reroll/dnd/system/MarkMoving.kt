@@ -16,12 +16,15 @@ import com.yonatankarp.reroll.kernel.system.SystemResult
 /**
  * The moves of [spell]'s mark [this] creature can choose: one to each foe in the spell's range, while it keeps the
  * spell up with Concentration, cast with a slot or without one, has its Bonus Action left, and no creature but itself
- * still standing bears an effect of that Concentration; none for a spell whose mark does not move.
+ * still standing bears an effect of that Concentration; none for a spell whose mark does not move, nor, for one that
+ * moves on a later turn, on the turn its bearer dropped on.
  */
 internal fun Actor.markMoves(spell: Spell, state: DndState, rulebook: Rulebook): List<TurnChoice.MoveMark> {
     val held = concentratingOn ?: return emptyList()
     val sources = setOf(ActiveEffect.Source.ofSpell(spell.id), ActiveEffect.Source.ofSpell(spell.id, free = true))
-    if (spell.mark?.moves != true || held !in sources || !budget.bonusAction) return emptyList()
+    val mark = spell.mark
+    if (mark?.moves != true || held !in sources || !budget.bonusAction) return emptyList()
+    if (mark.laterTurn && Actor.TurnMark.MARK_DROPPED in usedThisTurn) return emptyList()
     val borne = state.actors.values.any { it.id != id && it.hp > 0 && it.effects.any { effect -> effect.source == held && effect.caster == id } }
     if (borne) return emptyList()
     return state.inReachOf(this, spell, Spell.Side.Foes, rulebook).map { TurnChoice.MoveMark(spell.id, it.id, it.looks(rulebook)) }

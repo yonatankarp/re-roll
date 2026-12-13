@@ -51,7 +51,7 @@ internal class Steps(private val upcast: Step?, private val cantrip: Step?) {
 internal fun Keys.spellOf(id: Spell.Id, level: Spell.Level, lasts: Lasts, cast: Cast, steps: Steps, moved: Cast? = null): Spell? {
     val slotted = cast.slot != level.isCantrip
     if (!slotted) tellAt("activation.cost", "slot")
-    val resolves = resolutionOf(cast, level, steps)?.let { movedBy(it, cast, moved) }
+    val resolves = resolutionOf(cast, level, steps)?.let { movedBy(id, it, cast, moved) }
     val minutes = when (lasts) {
         is Lasts.Concentration -> lasts.minutes
         Lasts.Instant, is Lasts.Minutes, is Lasts.Until, Lasts.Described -> null
@@ -157,12 +157,16 @@ private fun lingers(resolves: Spell.Resolution): Boolean = when (resolves) {
 
 
 // The spell's resolution, its mark moving where [moved] moves it as the cast leaves it; else as it is, the move told.
-private fun Keys.movedBy(resolves: Spell.Resolution, cast: Cast, moved: Cast?): Spell.Resolution {
+// Hex's curse moves only on a later turn than its bearer dropped on: the file says so in its words alone, so Hex is known
+// by its name, the same in every book that prints it; this is the one place it is named.
+private fun Keys.movedBy(id: Spell.Id, resolves: Spell.Resolution, cast: Cast, moved: Cast?): Spell.Resolution {
     if (moved == null) return resolves
     val gives = resolves as? Automatic.Gives
     val mark = gives?.gift as? Automatic.Mark
     val same = ((moved.resolved as? SpellResolved.Automatic)?.gives as? Gift.Marks)?.mark == mark
     val fits = mark != null && same && moved.time == Spell.CastingTime.BonusAction && !moved.slot && moved.darts == null && moved.aim == cast.aim
     if (gives == null || mark == null || !fits) return resolves.also { tellAt("lasting", "lasting") }
-    return Automatic.Gives(gives.side, gives.targets, mark.copy(moves = true), gives.moreTargets)
+    return Automatic.Gives(gives.side, gives.targets, mark.copy(moves = true, laterTurn = id.content.name == HEX), gives.moreTargets)
 }
+
+private const val HEX = "hex"

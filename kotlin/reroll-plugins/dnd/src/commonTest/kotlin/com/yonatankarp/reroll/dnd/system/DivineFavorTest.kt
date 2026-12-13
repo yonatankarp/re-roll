@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.spellcasting.DIVINE_FAVOR
 import com.yonatankarp.reroll.dnd.spellcasting.ELDRITCH_BLAST
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -15,9 +16,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // Divine Favor cast by the paladin companion on 5,5 beside a goblin warrior on 5,4: the Bonus Action and a slot, no
-// Concentration, and for a minute its weapon hits, its Unarmed Strike among them, deal 1d4 Radiant more, rolled after
-// the weapon's own and twice over on a Critical Hit. A spell attack carries none, nor does anyone else's hit; on the
-// warlock favored and hexing, the favor's die comes before the curse's.
+// Concentration, and for a minute its hits with weapons deal 1d4 Radiant more, rolled after the weapon's own and twice
+// over on a Critical Hit, once however often it is cast. Its Unarmed Strike carries none, nor a spell attack, nor anyone
+// else's hit; on the warlock favored and hexing, the favor's die comes before the curse's.
 
 private val BATTLEAXE = KnownAction.Id.Wielded(srdItem("battleaxe"))
 
@@ -89,9 +90,9 @@ class DivineFavorTest {
     }
 
     @Test
-    fun `the favored paladin's unarmed strike deals the favor too`() {
+    fun `the favored paladin's unarmed strike deals no radiant, being no weapon`() {
         // Given
-        val expected = listOf(hurt(3, DamageType.Bludgeoning), hurt(3, DamageType.Radiant))
+        val expected = listOf(hurt(3, DamageType.Bludgeoning))
 
         // When
         val actual = theFavoredPaladinBesideAGoblin().damageOf(ALLY, KnownAction.Id.UnarmedStrike, 15, 3)
@@ -136,6 +137,49 @@ class DivineFavorTest {
 
         // When
         val actual = fight.damageOf(ALLY, KnownAction.Id.Cast(ELDRITCH_BLAST.id), 15, 5, 4, 3)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `divine favor cast twice while it holds adds its die once`() {
+        // Given
+        val twice = theCompanionAmong(aFavoredPaladin(listOf(FAVORED, FAVORED.copy(runsOut = ActiveEffect.RunsOut(ALLY, 12)))), aGoblin(hp = 30) to Square(5, 4))
+        val expected = listOf(hurt(7, DamageType.Slashing), hurt(3, DamageType.Radiant))
+
+        // When
+        val actual = twice.damageOf(ALLY, BATTLEAXE, 15, 5, 3, 4)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the favored paladin's thrown dagger deals the favor too`() {
+        // Given
+        val thrower = aFavoredPaladin(listOf(FAVORED)).copy(inventory = Actor.Inventory(items("battleaxe", "dagger", "chain-mail", "shield"), emptyList()))
+        val fight = theCompanionAmong(thrower, aGoblin(hp = 30) to Square(5, 1))
+        val expected = listOf(hurt(5, DamageType.Piercing), hurt(2, DamageType.Radiant))
+
+        // When
+        val actual = fight.damageOf(ALLY, KnownAction.Id.Thrown(srdItem("dagger")), 15, 3, 2)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a favored goblin's scimitar, a stat block's attack, deals no radiant`() {
+        // Given
+        val fight = anArena(
+            aGoblin(effects = listOf(FAVORED.copy(caster = GOBLIN))) to Square(5, 4), aFavoredPaladin() to Square(5, 5), thePlayer(SRD_FIGHTER) to Square(20, 20),
+        )
+        val expected = listOf(DamageType.Slashing)
+
+        // When
+        val actual = fight.played(DndFrame.AttackRoll(GOBLIN, KnownAction.Id.Printed(0), ALLY), 19, 3, 2, rules = HEX_RULES).events
+            .mapNotNull { ((it as? Occurrence.Own)?.event as? DndEvent.Damaged)?.type }
 
         // Then
         assertEquals(expected, actual)

@@ -90,7 +90,7 @@ sealed interface Modifier {
     }
 
     /**
-     * Each hit its weapon attacks, its Unarmed Strike among them, land deals [dice] of [type] more while the effect
+     * Each hit its attacks with weapons (not its Unarmed Strike) land deals [dice] of [type] more while the effect
      * lasts, once however many such effects one source leaves, as Divine Favor gives.
      */
     data class Favored(val dice: DiceExpression, val type: DamageType) : Modifier {

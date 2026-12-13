@@ -128,6 +128,7 @@ classDiagram
         <<data>>
         +dice: DiceExpression
         +hinders: List#lt;Ability#gt;
+        +laterTurn: Boolean
         +lingers: Boolean
         +moves: Boolean
         +type: DamageType

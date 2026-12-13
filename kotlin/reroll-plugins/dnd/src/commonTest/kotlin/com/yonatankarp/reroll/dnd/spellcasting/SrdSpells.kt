@@ -277,19 +277,20 @@ val HUNTERS_MARK = Spell(
 /**
  * Level 1, a Bonus Action, 90 feet: one foe is cursed while its caster keeps Concentration, an hour at most; each hit its
  * caster lands on it deals 1d6 Necrotic more, and its checks with the ability its caster picks have Disadvantage. The
- * curse moves with the Bonus Action once no creature still standing bears it.
+ * curse moves with the Bonus Action once no creature still standing bears it, on a turn after the one its bearer dropped
+ * on.
  */
 val HEX = Spell(
     spellId("hex"), Spell.Level.of(1), 90,
     Automatic.Gives(
         Spell.Side.Foes, Spell.Targets.Creatures(1),
-        Automatic.Mark(DiceExpression.of("1d6"), DamageType.Necrotic, Ability.entries, moves = true),
+        Automatic.Mark(DiceExpression.of("1d6"), DamageType.Necrotic, Ability.entries, moves = true, laterTurn = true),
     ),
     Spell.CastingTime.BonusAction,
     concentration = 60,
 )
 
-/** Level 1, a Bonus Action, on its caster alone: its weapon hits deal 1d4 Radiant more for a minute, with no Concentration. */
+/** Level 1, a Bonus Action, on its caster alone: its hits with weapons deal 1d4 Radiant more for a minute, with no Concentration. */
 val DIVINE_FAVOR = Spell(
     spellId("divine-favor"), Spell.Level.of(1), 5,
     Automatic.Gives(Spell.Side.Itself, Spell.Targets.Creatures(1), Automatic.Favor(DiceExpression.of("1d4"), DamageType.Radiant, 1)),

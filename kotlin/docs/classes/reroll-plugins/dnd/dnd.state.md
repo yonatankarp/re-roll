@@ -167,6 +167,7 @@ classDiagram
     class `Actor.TurnMark` {
         <<sealed interface>>
         value Named(name: String)
+        +MARK_DROPPED: Actor.TurnMark$
         +of(name: String)$ Actor.TurnMark
         +parse(name: String)$ Actor.TurnMark?
     }

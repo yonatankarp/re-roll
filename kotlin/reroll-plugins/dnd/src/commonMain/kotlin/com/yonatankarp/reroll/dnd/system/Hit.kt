@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
@@ -85,7 +86,7 @@ internal fun DndState.dealt(
         val now = state.actors.getValue(target)
         val dealt = when (val taken = now.damageResponse(rulebook).taken(amount, type)) {
             is DamageTaken.Healed -> healedBy(now, taken.amount, rulebook)
-            is DamageTaken.Hurt -> hurtBy(now, state.partyShare(now, taken.amount), type, critical, rulebook)
+            is DamageTaken.Hurt -> hurtBy(now, state.partyShare(now, taken.amount), type, critical, rulebook, state.markerOf(now))
         }
         events += dealt
         state = state.after(dealt)
@@ -100,10 +101,15 @@ private fun healedBy(target: Actor, amount: Int, rulebook: Rulebook): List<Occur
     return if (healed > 0) listOf(Occurrence.Own(DndEvent.Healed(target.id, healed))) else emptyList()
 }
 
+/** The creature whose turn it is, when [target] bears its mark; null otherwise. */
+private fun DndState.markerOf(target: Actor): ActorId? =
+    combat?.current?.takeIf { current -> target.effects.any { it.caster == current && it.modifier is Modifier.Marked } }
+
 /**
  * [amount] damage of [type] taken. What is left over once Temporary Hit Points and Hit Points are gone kills a party member
  * outright when it is at least the maximum; otherwise one dropping to 0 is downed, and an enemy dropping to 0 is
- * defeated.
+ * defeated. A creature dropping while it bears the mark of the creature whose turn it is ([marker]) marks that turn
+ * ([Actor.TurnMark.MARK_DROPPED]), so a mark that moves only on a later turn waits for one.
  */
 private fun hurtBy(
     target: Actor,
@@ -111,6 +117,7 @@ private fun hurtBy(
     type: DamageType,
     critical: Boolean,
     rulebook: Rulebook,
+    marker: ActorId?,
 ): List<Occurrence<DndEvent>> {
     if (amount <= 0) return emptyList()
     val remaining = amount - target.tempHp - target.hp
@@ -124,7 +131,8 @@ private fun hurtBy(
         dropped -> NarrativeEvent.ActorDowned(target.id)
         else -> null
     }
-    return listOfNotNull(damaged, told?.let { Occurrence.Told(it) })
+    val markDropped = marker?.takeIf { dropped }?.let { Occurrence.Own(DndEvent.OncePerTurnUsed(it, Actor.TurnMark.MARK_DROPPED)) }
+    return listOfNotNull(damaged, told?.let { Occurrence.Told(it) }, markDropped)
 }
 
 /** A party member's share of [amount] damage: the fight's, or the difficulty's. Anyone else takes it all. */

@@ -2,12 +2,14 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.abilityScores
+import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.ACOLYTE
 import com.yonatankarp.reroll.dnd.character.WARLOCK
 import com.yonatankarp.reroll.dnd.character.buildOf
 import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.character.level
 import com.yonatankarp.reroll.dnd.character.spells
+import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.grid.Square
@@ -29,7 +31,8 @@ import kotlin.test.assertEquals
 
 // Moving the warlock's curse: the warlock companion on 5,5, its slot spent on Hex and concentrating on it, the goblin
 // warrior it cursed on 5,4, another on 9,5 and a third far off on 25,25, out of Hex's 90 feet; the player far off on
-// 20,20 (the warlock weighs the move alone with the first two goblins). A warlock under two fifths of its Hit Points weighs
+// 20,20 (the warlock weighs the move alone with the first two goblins). Hex's curse moves only on a later turn than the
+// one its goblin dropped on; Hunter's Mark may move on the same turn. A warlock under two fifths of its Hit Points weighs
 // the move at half, as a spell it keeps with Concentration: among four goblins it drinks its potion first at 3 Hit Points
 // of 10 and moves the curse first at 4. Once no creature still standing bears the curse, the warlock may move it with its Bonus Action to a foe in
 // range, under the same Concentration, for a new hour at most, and picks again the ability it hinders.
@@ -227,6 +230,36 @@ class MarkMoveTest {
 
         // When
         val actual = amongFourGoblins(steady).answerUnderHex()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a curse whose goblin the warlock drops on its turn stays put until its next`() {
+        // Given
+        val fight = theCurseOn(aCursedGoblin(hp = 1)).played(
+            DndFrame.AttackRoll(ALLY, KnownAction.Id.Wielded(srdItem("dagger")), GOBLIN), 15, 3, 4, rules = HEX_RULES,
+        ).state
+        val expected = emptyList<String>()
+
+        // When
+        val actual = fight.offeredUnderHex("lasting:")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a mark whose goblin the ranger drops on its turn may move on the same turn`() {
+        // Given
+        val fight = theFavoredRangerBesideTheGoblins(
+            aFavoredRanger(usesSpent("favored-enemy" to 1), MARKING_FREELY), aGoblin(effects = listOf(MARKED_FREELY), hp = 1),
+        ).played(DndFrame.AttackRoll(ActorId.PLAYER, RAPIER, GOBLIN), 15, 5, 4, rules = FAVORED_RANGER_RULES).state
+        val expected = listOf("lasting:srd52:spell/hunter-s-mark|goblin-2")
+
+        // When
+        val actual = fight.huntersMarksOffered().filter { it.startsWith("lasting:") }
 
         // Then
         assertEquals(expected, actual)
