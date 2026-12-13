@@ -1,6 +1,10 @@
 package com.yonatankarp.reroll.ui.table
 
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -64,6 +68,46 @@ class PlayPickingTest {
 
         // When
         val actual = onAllNodesWithText(CAST_THREE_DARTS).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `with every dart aimed the bar holds cast as its next step beside the numbered choice`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(everyDartAimed) }
+        val expected = 2
+
+        // When
+        val actual = onAllNodesWithText(CAST_THREE_DARTS).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `with one dart of three aimed the bar shows no next step but going back stays a numbered choice alone`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(oneDartAimed) }
+        val expected = 1
+
+        // When
+        val actual = onAllNodesWithText(CHOOSE_SOMETHING_ELSE).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the bars words on how far the pick has got are read out as they change`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(oneDartAimed) }
+        val expected = 1
+
+        // When
+        val actual = onAllNodes(hasText(ONE_OF_THREE) and SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+            .fetchSemanticsNodes().size
 
         // Then
         assertEquals(expected, actual)
@@ -137,6 +181,7 @@ class PlayPickingTest {
         val BACK_OPTION = Option.Id("back")
         const val ONE_OF_THREE = "1 of 3 chosen"
         const val CAST_THREE_DARTS = "Cast Magic Missile (3 of 3)"
+        const val CHOOSE_SOMETHING_ELSE = "Choose something else"
         const val THE_CHIEF_CHOSEN_THRICE = "Goblin Chief, chosen 3 times"
     }
 }

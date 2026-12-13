@@ -106,3 +106,29 @@ fun theFightWithOnTheChiefsSquare(name: String): Combat {
     }
     return Combat(fight.title, fighters, fight.board)
 }
+
+/** Every dart of Magic Missile aimed as recorded, with the goblin chief chosen [times] times in place of three. */
+fun theDartsAtTheChief(times: Int): Combat {
+    val fight = RecordedView.of("combat-picked").combat
+    val fighters = fight.fighters.map { fighter ->
+        if (fighter.name != "Goblin Chief") {
+            fighter
+        } else {
+            with(fighter) { Combat.Fighter(id, name, side, acting, details, square, picture, aimedAt, reach, cover, whyNot, times) }
+        }
+    }
+    return Combat(fight.title, fighters, fight.board, fight.picking)
+}
+
+/** Sleep aimed as recorded, with the goblin chief come down to [square], as it would stand otherwise. */
+fun theSleepAimedWithTheChiefAt(square: Combat.Square): Combat {
+    val fight = RecordedView.of("combat-aiming").combat
+    val fighters = fight.fighters.map { fighter ->
+        if (fighter.name != "Goblin Chief") {
+            fighter
+        } else {
+            with(fighter) { Combat.Fighter(id, name, side, acting, details, square, picture, aimedAt, reach, cover, whyNot) }
+        }
+    }
+    return Combat(fight.title, fighters, fight.board, fight.picking)
+}

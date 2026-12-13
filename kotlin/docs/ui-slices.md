@@ -3175,6 +3175,8 @@ and on a shared square, and the touch zoom row clear of tokens. The rest is U9b-
   - **The pick bar heads the actions**, in the panel or the sheet, as `a-fight-target`'s header does, not over the
     board's top; so it covers no square and the touch zoom row keeps its corners.
   - **The hero's token is not dragged while aiming**; the old board let it be dropped on an aim square, which cast.
+  - **Esc goes back wherever the page has the keyboard**, not only while the board has it, as the old board read it; with
+    a fighter picked it puts the pick away first, as the old token menu's Esc closed the menu first.
 - **The owner's question: a tap on a foe while picking targets.**
   - **A. As on the turn** (built): the panel narrows to "One at <name>" and "Take one back", and the player presses one.
   - **B. As the old board**: a tap adds a target at once where adding is all there is to do to it (a second tap on a
@@ -3199,6 +3201,8 @@ and on a shared square, and the touch zoom row clear of tokens. The rest is U9b-
   - the panel's "<name>'s turn" heading;
   - End turn pinned at the sheet's foot, marked by the port (the UI must not know `pass` by its id);
   - the phone's Map tab;
+  - the touch zoom row kept clear of a slip shown below the square tapped once, as it is where that square stands at
+    the frame's top; `zoomRowAt` keeps clear only the square above it;
   - a narrowed action's area or target shown on the board while its row is pointed at or focused (the old menu showed
     an emanation around the player while its row was hovered).
 
