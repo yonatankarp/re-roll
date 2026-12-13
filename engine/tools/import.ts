@@ -139,7 +139,9 @@ export async function importSource(
     const { verification } = kind;
     const provided = request.encodings?.[source.slug];
     const check =
-      provided === undefined ? null : kind.validate(provided, source);
+      provided === undefined
+        ? null
+        : (kind.validateProvided ?? kind.validate)(provided, source);
     const result =
       reference !== null || request.encodings
         ? null

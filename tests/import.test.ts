@@ -1084,6 +1084,107 @@ describe("using encodings that were already written", () => {
     const { summary } = await request({});
     expect(summary).toMatchObject({ encoded: 0, textOnly: 1 });
   });
+
+  describe("with mechanics written by hand in the content schema's shape", () => {
+    // A lasting action and a zone are beyond the model's format, so only hand mechanics can say them.
+    const mechanics = {
+      automation: "full",
+      activation: {
+        cost: ["action"],
+        targeting: { creatures: 1, range: 120, side: "enemy" },
+        resolution: {
+          kind: "attack",
+          attack: { type: "spell" },
+          damage: [{ amount: { dice: "1d10" }, type: "fire" }],
+          onHit: [
+            {
+              kind: "zone",
+              zone: "light",
+              radius: 5,
+              duration: { until: "yourNextTurnStart" },
+            },
+          ],
+        },
+      },
+      cantrip: { perTier: { addDice: "1d10" } },
+    };
+    const drafted = async (encoding: unknown) => {
+      const { summary, storage, client } = await request({
+        "fire-bolt": encoding,
+      });
+      const text = await storage.read(
+        "books/import/my-book/spells/fire-bolt.yaml",
+      );
+      return {
+        summary,
+        client,
+        draft: parse(text ?? "") as {
+          readonly entry: Record<string, unknown>;
+          readonly notes: readonly string[];
+        },
+      };
+    };
+
+    it("passes them to the entry as written, with no defaults filled in", async () => {
+      const { summary, client, draft } = await drafted({ mechanics });
+      expect(client.requests).toHaveLength(0);
+      expect(summary).toMatchObject({ encoded: 1 });
+      expect(draft.entry).toMatchObject({
+        id: "my-book:spell/fire-bolt",
+        name: "Fire Bolt",
+        ...mechanics,
+      });
+      // onMiss and the rest of the parsed defaults stay out, so an approved rules file reads the same.
+      expect(draft.entry.activation).toEqual(mechanics.activation);
+      expect(draft.notes).toContain("mechanics written by hand");
+    });
+
+    it("rejects dice the spell's text doesn't have", async () => {
+      const invented = {
+        ...mechanics,
+        activation: {
+          ...mechanics.activation,
+          resolution: {
+            ...mechanics.activation.resolution,
+            damage: [{ amount: { dice: "9d9" }, type: "fire" }],
+          },
+        },
+      };
+      const { summary, draft } = await drafted({ mechanics: invented });
+      expect(summary).toMatchObject({ encoded: 0, textOnly: 1 });
+      expect(draft.notes.join()).toContain("9d9");
+    });
+
+    it("rejects what the spell schema doesn't have", async () => {
+      const { summary } = await drafted({
+        mechanics: { ...mechanics, sparkles: true },
+      });
+      expect(summary).toMatchObject({ encoded: 0, textOnly: 1 });
+    });
+
+    it("rejects mechanics that don't play", async () => {
+      const { summary } = await drafted({
+        mechanics: { ...mechanics, automation: "text" },
+      });
+      expect(summary).toMatchObject({ encoded: 0, textOnly: 1 });
+    });
+
+    it("never takes them from a model's answer", async () => {
+      const storage = memoryStorage({});
+      const client = scripted([{ mechanics }, { mechanics }, { mechanics }]);
+      const summary = await importSource({
+        storage,
+        client,
+        system: dnd55e,
+        pluginId: "my-book",
+        folder: "spells",
+        sourceText: await fixtureText(),
+        knownIds: known,
+        ...onlyFireBolt,
+      });
+      expect(summary).toMatchObject({ encoded: 0, textOnly: 1 });
+    });
+  });
 });
 
 describe("limiting encodings to what the format can say", () => {

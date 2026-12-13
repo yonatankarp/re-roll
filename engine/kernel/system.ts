@@ -327,6 +327,12 @@ export interface ImportKind {
     value: unknown,
     source: ImportSource,
   ) => z.ZodSafeParseResult<unknown>;
+  // Checks an encoding written ahead of time (`draft --encodings`), which may say more than a model may; `validate`
+  // when left out.
+  readonly validateProvided?: (
+    value: unknown,
+    source: ImportSource,
+  ) => z.ZodSafeParseResult<unknown>;
   // True when a reviewed entry has the same text, so its mechanics are reused and the model isn't asked.
   readonly matchesReference: (
     source: ImportSource,
