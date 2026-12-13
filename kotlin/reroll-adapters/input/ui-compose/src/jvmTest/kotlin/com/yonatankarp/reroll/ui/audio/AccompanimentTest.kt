@@ -1,5 +1,7 @@
 package com.yonatankarp.reroll.ui.audio
 
+import com.yonatankarp.reroll.application.port.input.shown.Cue
+import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.ui.fixtures.Recordings
 import com.yonatankarp.reroll.ui.fixtures.aHush
 import com.yonatankarp.reroll.ui.fixtures.aRecordedWalk
@@ -231,6 +233,36 @@ class AccompanimentTest {
     }
 
     @Test
+    fun `a blow played on the board is heard with the effects on`() {
+        // Given
+        val accompaniment = anAccompaniment(nothing.copy(effects = true))
+        accompaniment.follow(aRecordedWalk(), begun = true)
+        val expected = true
+
+        // When
+        accompaniment.cue(THE_CHIEFS_WOUND)
+        val actual = heard()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a blow played on the board is not heard with the effects off`() {
+        // Given
+        val accompaniment = anAccompaniment(nothing)
+        accompaniment.follow(aRecordedWalk(), begun = true)
+        val expected = false
+
+        // When
+        accompaniment.cue(THE_CHIEFS_WOUND)
+        val actual = heard()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the scene is read aloud from its recording`() {
         // Given
         val recordings = Recordings(mapOf(recordingOf("road") to aStereoChord()))
@@ -359,6 +391,8 @@ class AccompanimentTest {
     }
 
     private companion object {
+        val THE_CHIEFS_WOUND = Cue.Hurt(ActorId("rearguard:chief-1"), 9, "Goblin Chief takes 9 slashing damage.")
+
         const val TENTH = 4_800
 
         /** A second and a half for the place's sound to fade, and a tenth more. */

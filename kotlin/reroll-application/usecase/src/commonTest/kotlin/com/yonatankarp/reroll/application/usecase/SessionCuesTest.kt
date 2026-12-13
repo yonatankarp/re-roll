@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.application.fixtures.aRunOf
 import com.yonatankarp.reroll.application.fixtures.answering
 import com.yonatankarp.reroll.application.fixtures.session
 import com.yonatankarp.reroll.application.fixtures.theAmbush
+import com.yonatankarp.reroll.application.fixtures.theFoeDrivenOff
 import com.yonatankarp.reroll.application.fixtures.theLuckGained
 import com.yonatankarp.reroll.application.fixtures.theLuckSpent
 import com.yonatankarp.reroll.application.port.input.play.Loaded
@@ -18,7 +19,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // The goblin ambush from bot-4 through the showcase, which plays luck spent as a blow to the hero and luck gained as
-// luck's favour: the hero takes time over the first goblin's cost, spends luck over the second's, and gains it back
+// luck's favour and a foe defeated as its going down: the hero takes time over the first goblin's cost, spends luck over the second's, and gains it back
 // driving the goblins off.
 class SessionCuesTest {
     private val table = theAmbush(view = Showcase)
@@ -30,9 +31,9 @@ class SessionCuesTest {
     }
 
     @Test
-    fun `spending luck plays the blow it is shown as at its own answer`() {
+    fun `spending luck plays the blow it is shown as and the foes driven off going down, a shared event, at its own answer`() {
         // Given
-        val expected = listOf(theLuckSpent(ActorId.PLAYER, luck = 1))
+        val expected = listOf(theLuckSpent(ActorId.PLAYER, luck = 1), theFoeDrivenOff(THE_GOBLIN), theFoeDrivenOff(THE_CHIEF))
 
         // When
         val actual = aRunOf(GOBLIN_AMBUSH, "bot-4", shelf = showcase).answering("0", "takeTime", "spendLuck").cues
@@ -68,12 +69,17 @@ class SessionCuesTest {
     @Test
     fun `a run played again plays what its last answer brought about`() {
         // Given
-        val expected = listOf(theLuckSpent(ActorId.PLAYER, luck = 1))
+        val expected = listOf(theLuckSpent(ActorId.PLAYER, luck = 1), theFoeDrivenOff(THE_GOBLIN), theFoeDrivenOff(THE_CHIEF))
 
         // When
         val actual = ReplayRunService(aRunOf(GOBLIN_AMBUSH, "bot-4", shelf = showcase).answering("0", "takeTime", "spendLuck")).session.cues
 
         // Then
         assertEquals(expected, actual)
+    }
+
+    private companion object {
+        val THE_GOBLIN = ActorId("d6-base:foe/goblin")
+        val THE_CHIEF = ActorId("goblin-ambush:foe/chief")
     }
 }

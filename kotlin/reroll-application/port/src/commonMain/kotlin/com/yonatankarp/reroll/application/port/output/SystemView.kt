@@ -74,10 +74,11 @@ interface SystemView<S : SystemState, F : SystemFrame, R : Resume<F>, V : System
     fun roll(event: V, before: S): Roll? = null
 
     /**
-     * [event], one of the system's own, as a moment of a fight the board plays out, read against the state [before] it;
-     * none when the board shows nothing of it, such as a foe the party cannot see.
+     * What [occurrence] tells, one of the system's own events or one every system shares, such as a fighter downed, as a
+     * moment of a fight the board plays out, read against the state [before] it; none when the board shows nothing of
+     * it, such as a foe the party cannot see.
      */
-    fun cue(event: V, before: S): Cue? = null
+    fun cue(occurrence: Occurrence<V>, before: S): Cue? = null
 
     /**
      * What the run's moments since it began add up to, in words for its ending, such as "2 foes defeated": counted

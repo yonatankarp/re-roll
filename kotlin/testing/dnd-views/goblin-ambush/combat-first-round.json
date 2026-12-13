@@ -1,0 +1,3729 @@
+{
+  "decision": {
+    "id": "dnd5.5e:turn:player:1:ab0",
+    "actor": "player",
+    "options": [
+      "throw:srd52:item/dagger|rearguard:chief-1",
+      "weapon:srd52:item/shortbow|rearguard:chief-1",
+      "item:srd52:item/spell-scroll-magic-missile|rearguard:chief-1",
+      "item:srd52:item/spell-scroll-magic-missile|pick",
+      "item:srd52:item/spell-scroll-magic-missile|all",
+      "spell:srd52:spell/fire-bolt|rearguard:chief-1",
+      "spell:srd52:spell/ray-of-frost|rearguard:chief-1",
+      "spell:srd52:spell/light|player",
+      "spell:srd52:spell/magic-missile|rearguard:chief-1",
+      "spell:srd52:spell/magic-missile|pick",
+      "spell:srd52:spell/magic-missile|all",
+      "spell:srd52:spell/sleep|aim",
+      "spell:srd52:spell/mage-armor|companion-3",
+      "spell:srd52:spell/mage-armor|player",
+      "move",
+      "tactic:dash",
+      "tactic:dodge",
+      "tactic:disengage",
+      "tactic:study|rearguard:chief-1",
+      "tactic:help|companion-3",
+      "tactic:ready|weapon:srd52:item/dagger",
+      "tactic:ready|unarmed-strike",
+      "flee",
+      "pass"
+    ],
+    "typedAnswers": false
+  },
+  "choices": [
+    {
+      "title": "Attacks",
+      "choices": [
+        {
+          "option": "throw:srd52:item/dagger|rearguard:chief-1",
+          "label": "Throw Dagger: Goblin Chief (unhurt)",
+          "detail": "+4 to hit, 1d4+2 piercing damage on a hit."
+        },
+        {
+          "option": "weapon:srd52:item/shortbow|rearguard:chief-1",
+          "label": "Shortbow: Goblin Chief (unhurt)",
+          "detail": "+4 to hit, 1d6+2 piercing damage on a hit."
+        }
+      ]
+    },
+    {
+      "title": "Cantrips",
+      "choices": [
+        {
+          "option": "spell:srd52:spell/fire-bolt|rearguard:chief-1",
+          "label": "Fire Bolt: Goblin Chief (unhurt)",
+          "detail": "+5 to hit, 1d10 fire damage on a hit.\n\nYou hurl a mote of fire at a creature or an object within range. Make a ranged spell attack against the target. On a hit, the target takes 1d10 Fire damage. A flammable object hit by this spell starts burning if it isn’t being worn or carried. Cantrip Upgrade. The damage increases by 1d10 when you reach levels 5 (2d10), 11 (3d10), and 17 (4d10)."
+        },
+        {
+          "option": "spell:srd52:spell/ray-of-frost|rearguard:chief-1",
+          "label": "Ray of Frost: Goblin Chief (unhurt)",
+          "detail": "+5 to hit, 1d8 cold damage on a hit.\n\nA frigid beam of blue-white light streaks toward a creature within range. Make a ranged spell attack against the target. On a hit, it takes 1d8 Cold damage, and its Speed is reduced by 10 feet until the start of your next turn. Cantrip Upgrade. The damage increases by 1d8 when you reach levels 5 (2d8), 11 (3d8), and 17 (4d8)."
+        },
+        {
+          "option": "spell:srd52:spell/light|player",
+          "label": "Light",
+          "detail": "No roll needed.\n\nYou touch one Large or smaller object that isn’t being worn or carried by someone else. Until the spell ends, the object sheds Bright Light in a 20-foot radius and Dim Light for an additional 20 feet. The light can be colored as you like. Covering the object with something opaque blocks the light. The spell ends if you cast it again."
+        }
+      ]
+    },
+    {
+      "title": "Actions",
+      "choices": [
+        {
+          "option": "tactic:dash",
+          "label": "Dash (30 ft more this turn)",
+          "detail": "Gain extra movement equal to your Speed for the rest of this turn."
+        },
+        {
+          "option": "tactic:dodge",
+          "label": "Dodge (attacks against you have Disadvantage)",
+          "detail": "Until your next turn, attacks against you have Disadvantage and you have Advantage on Dexterity saving throws."
+        },
+        {
+          "option": "tactic:disengage",
+          "label": "Disengage (no Opportunity Attacks this turn)",
+          "detail": "Your movement doesn't provoke Opportunity Attacks for the rest of this turn."
+        },
+        {
+          "option": "tactic:study|rearguard:chief-1",
+          "label": "Study Goblin Chief (Arcana)",
+          "detail": "A check to recall what you know about a creature. On a DC 15 success you learn its AC and what damage it resists."
+        },
+        {
+          "option": "tactic:help|companion-3",
+          "label": "Help Oren with a check",
+          "detail": "On a foe beside you, the next attack against it before your next turn has Advantage. On an ally, their next check has Advantage. On a dying ally beside you, a DC 10 Wisdom (Medicine) check makes them Stable."
+        },
+        {
+          "option": "tactic:ready|weapon:srd52:item/dagger",
+          "label": "Ready Dagger for a foe stepping into reach",
+          "detail": "Hold an attack. When a foe steps into your reach before your next turn, you attack it with your Reaction."
+        },
+        {
+          "option": "tactic:ready|unarmed-strike",
+          "label": "Ready Unarmed Strike for a foe stepping into reach",
+          "detail": "Hold an attack. When a foe steps into your reach before your next turn, you attack it with your Reaction."
+        }
+      ]
+    },
+    {
+      "title": "Items",
+      "choices": [
+        {
+          "option": "item:srd52:item/spell-scroll-magic-missile|rearguard:chief-1",
+          "label": "Read Spell Scroll (Magic Missile): Goblin Chief (unhurt)",
+          "detail": "1d4+1 force damage, no roll.\n\nReading it casts Magic Missile without a spell slot, and the scroll crumbles to dust."
+        },
+        {
+          "option": "item:srd52:item/spell-scroll-magic-missile|pick",
+          "label": "Read Spell Scroll (Magic Missile): choose where 3 go",
+          "detail": "1d4+1 force damage, no roll.\n\nReading it casts Magic Missile without a spell slot, and the scroll crumbles to dust."
+        },
+        {
+          "option": "item:srd52:item/spell-scroll-magic-missile|all",
+          "label": "Read Spell Scroll (Magic Missile): lowest HP first",
+          "detail": "1d4+1 force damage, no roll.\n\nReading it casts Magic Missile without a spell slot, and the scroll crumbles to dust."
+        }
+      ]
+    },
+    {
+      "title": "Level 1 spells",
+      "choices": [
+        {
+          "option": "spell:srd52:spell/magic-missile|rearguard:chief-1",
+          "label": "Magic Missile: Goblin Chief (unhurt)",
+          "detail": "1d4+1 force damage, no roll.\n\nEach slot level above 1 adds 1 target.\n\nYou create three glowing darts of magical force. Each dart strikes a creature of your choice that you can see within range. A dart deals 1d4 + 1 Force damage to its target. The darts all strike simultaneously, and you can direct them to hit one creature or several. Using a Higher-Level Spell Slot. The spell creates one more dart for each spell slot level above 1."
+        },
+        {
+          "option": "spell:srd52:spell/magic-missile|pick",
+          "label": "Magic Missile: choose where 3 go",
+          "detail": "1d4+1 force damage, no roll.\n\nEach slot level above 1 adds 1 target.\n\nYou create three glowing darts of magical force. Each dart strikes a creature of your choice that you can see within range. A dart deals 1d4 + 1 Force damage to its target. The darts all strike simultaneously, and you can direct them to hit one creature or several. Using a Higher-Level Spell Slot. The spell creates one more dart for each spell slot level above 1."
+        },
+        {
+          "option": "spell:srd52:spell/magic-missile|all",
+          "label": "Magic Missile: lowest HP first",
+          "detail": "1d4+1 force damage, no roll.\n\nEach slot level above 1 adds 1 target.\n\nYou create three glowing darts of magical force. Each dart strikes a creature of your choice that you can see within range. A dart deals 1d4 + 1 Force damage to its target. The darts all strike simultaneously, and you can direct them to hit one creature or several. Using a Higher-Level Spell Slot. The spell creates one more dart for each spell slot level above 1."
+        },
+        {
+          "option": "spell:srd52:spell/sleep|aim",
+          "label": "Sleep: aim it",
+          "detail": "DC 13 WIS save.\n\nEach creature of your choice in a 5-foot-radius Sphere centered on a point within range must succeed on a Wisdom saving throw or have the Incapacitated condition until the end of its next turn, at which point it must repeat the save. If the target fails the second save, the target has the Unconscious condition for the duration. The spell ends on a target if it takes damage or someone within 5 feet of it takes an action to shake it out of the spell’s effect. Creatures that don’t sleep, such as elves, or that have Immunity to the Exhaustion condition automatically succeed on saves against this spell."
+        },
+        {
+          "option": "spell:srd52:spell/mage-armor|companion-3",
+          "label": "Mage Armor: Oren (12 HP)",
+          "detail": "No roll needed.\n\nYou touch a willing creature who isn’t wearing armor. Until the spell ends, the target’s base AC becomes 13 plus its Dexterity modifier. The spell ends early if the target dons armor."
+        },
+        {
+          "option": "spell:srd52:spell/mage-armor|player",
+          "label": "Mage Armor: Corin Vale (8 HP)",
+          "detail": "No roll needed.\n\nYou touch a willing creature who isn’t wearing armor. Until the spell ends, the target’s base AC becomes 13 plus its Dexterity modifier. The spell ends early if the target dons armor."
+        }
+      ]
+    },
+    {
+      "title": "Other",
+      "choices": [
+        {
+          "option": "move",
+          "label": "Move (30 ft left)",
+          "detail": null
+        },
+        {
+          "option": "flee",
+          "label": "Flee the fight",
+          "detail": null
+        },
+        {
+          "option": "pass",
+          "label": "End your turn",
+          "detail": null
+        }
+      ]
+    }
+  ],
+  "combat": {
+    "title": "Initiative, round 1",
+    "picking": null,
+    "fighters": [
+      {
+        "id": "companion-2",
+        "name": "Bram",
+        "side": "Ally",
+        "acting": false,
+        "details": [
+          "HP 11 of 11"
+        ],
+        "square": {
+          "x": 5,
+          "y": 6
+        },
+        "picture": null,
+        "aimedAt": [],
+        "reach": 1,
+        "whyNot": null,
+        "chosen": 0,
+        "health": 1,
+        "conditions": [],
+        "kind": null,
+        "cover": null
+      },
+      {
+        "id": "companion-1",
+        "name": "Tobin",
+        "side": "Ally",
+        "acting": false,
+        "details": [
+          "HP 12 of 12",
+          "concentrating on Bless"
+        ],
+        "square": {
+          "x": 9,
+          "y": 6
+        },
+        "picture": null,
+        "aimedAt": [],
+        "reach": 1,
+        "whyNot": null,
+        "chosen": 0,
+        "health": 1,
+        "conditions": [],
+        "kind": null,
+        "cover": {
+          "mark": "+2",
+          "said": "Half cover: +2 to AC and Dexterity saves"
+        }
+      },
+      {
+        "id": "companion-3",
+        "name": "Oren",
+        "side": "Ally",
+        "acting": false,
+        "details": [
+          "HP 12 of 12",
+          "concentrating on Hunter’s Mark"
+        ],
+        "square": {
+          "x": 4,
+          "y": 5
+        },
+        "picture": null,
+        "aimedAt": [
+          "spell:srd52:spell/mage-armor|companion-3",
+          "tactic:help|companion-3"
+        ],
+        "reach": 1,
+        "whyNot": null,
+        "chosen": 0,
+        "health": 1,
+        "conditions": [],
+        "kind": null,
+        "cover": null
+      },
+      {
+        "id": "rearguard:goblin-warrior-1",
+        "name": "Goblin Warrior",
+        "side": "Enemy",
+        "acting": false,
+        "details": [
+          "Down",
+          "dead"
+        ],
+        "square": {
+          "x": 10,
+          "y": 2
+        },
+        "picture": "plugins/adventures/goblin-ambush/assets/goblin-warrior.webp",
+        "aimedAt": [],
+        "reach": null,
+        "whyNot": "Goblin Warrior is out of reach. Move closer first.",
+        "chosen": 0,
+        "health": 0,
+        "conditions": [],
+        "kind": {
+          "name": "Goblin Warrior",
+          "picture": "plugins/adventures/goblin-ambush/assets/goblin-warrior.webp"
+        },
+        "cover": null
+      },
+      {
+        "id": "rearguard:chief-1",
+        "name": "Goblin Chief",
+        "side": "Enemy",
+        "acting": false,
+        "details": [
+          "Unhurt"
+        ],
+        "square": {
+          "x": 10,
+          "y": 7
+        },
+        "picture": "plugins/adventures/goblin-ambush/assets/goblin-chief.webp",
+        "aimedAt": [
+          "throw:srd52:item/dagger|rearguard:chief-1",
+          "weapon:srd52:item/shortbow|rearguard:chief-1",
+          "item:srd52:item/spell-scroll-magic-missile|rearguard:chief-1",
+          "spell:srd52:spell/fire-bolt|rearguard:chief-1",
+          "spell:srd52:spell/ray-of-frost|rearguard:chief-1",
+          "spell:srd52:spell/magic-missile|rearguard:chief-1"
+        ],
+        "reach": 1,
+        "whyNot": null,
+        "chosen": 0,
+        "health": 1,
+        "conditions": [],
+        "kind": {
+          "name": "Goblin Chief",
+          "picture": "plugins/adventures/goblin-ambush/assets/goblin-chief.webp"
+        },
+        "cover": {
+          "mark": "+2",
+          "said": "Half cover: +2 to AC and Dexterity saves"
+        }
+      },
+      {
+        "id": "player",
+        "name": "Corin Vale",
+        "side": "Ally",
+        "acting": true,
+        "details": [
+          "HP 8 of 8"
+        ],
+        "square": {
+          "x": 5,
+          "y": 4
+        },
+        "picture": null,
+        "aimedAt": [
+          "item:srd52:item/spell-scroll-magic-missile|pick",
+          "item:srd52:item/spell-scroll-magic-missile|all",
+          "spell:srd52:spell/light|player",
+          "spell:srd52:spell/magic-missile|pick",
+          "spell:srd52:spell/magic-missile|all",
+          "spell:srd52:spell/sleep|aim",
+          "spell:srd52:spell/mage-armor|player",
+          "tactic:dash",
+          "tactic:dodge",
+          "tactic:disengage",
+          "flee",
+          "pass"
+        ],
+        "reach": null,
+        "whyNot": null,
+        "chosen": 0,
+        "health": 1,
+        "conditions": [],
+        "kind": null,
+        "cover": null
+      }
+    ],
+    "board": {
+      "columns": 16,
+      "rows": 11,
+      "map": {
+        "picture": "plugins/adventures/goblin-ambush/assets/road-map.webp",
+        "crop": {
+          "x": 0,
+          "y": 0,
+          "width": 1600,
+          "height": 1100
+        }
+      },
+      "walls": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 1,
+          "y": 0
+        },
+        {
+          "x": 2,
+          "y": 0
+        },
+        {
+          "x": 3,
+          "y": 0
+        },
+        {
+          "x": 6,
+          "y": 0
+        },
+        {
+          "x": 7,
+          "y": 0
+        },
+        {
+          "x": 8,
+          "y": 0
+        },
+        {
+          "x": 9,
+          "y": 0
+        },
+        {
+          "x": 13,
+          "y": 0
+        },
+        {
+          "x": 14,
+          "y": 0
+        },
+        {
+          "x": 15,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 8,
+          "y": 1
+        },
+        {
+          "x": 9,
+          "y": 1
+        },
+        {
+          "x": 14,
+          "y": 1
+        },
+        {
+          "x": 15,
+          "y": 1
+        },
+        {
+          "x": 0,
+          "y": 2
+        },
+        {
+          "x": 0,
+          "y": 8
+        },
+        {
+          "x": 14,
+          "y": 8
+        },
+        {
+          "x": 15,
+          "y": 8
+        },
+        {
+          "x": 0,
+          "y": 9
+        },
+        {
+          "x": 1,
+          "y": 9
+        },
+        {
+          "x": 13,
+          "y": 9
+        },
+        {
+          "x": 14,
+          "y": 9
+        },
+        {
+          "x": 15,
+          "y": 9
+        },
+        {
+          "x": 0,
+          "y": 10
+        },
+        {
+          "x": 1,
+          "y": 10
+        },
+        {
+          "x": 2,
+          "y": 10
+        },
+        {
+          "x": 3,
+          "y": 10
+        },
+        {
+          "x": 7,
+          "y": 10
+        },
+        {
+          "x": 8,
+          "y": 10
+        },
+        {
+          "x": 9,
+          "y": 10
+        },
+        {
+          "x": 10,
+          "y": 10
+        },
+        {
+          "x": 13,
+          "y": 10
+        },
+        {
+          "x": 14,
+          "y": 10
+        },
+        {
+          "x": 15,
+          "y": 10
+        }
+      ],
+      "ground": [
+        {
+          "square": {
+            "x": 8,
+            "y": 2
+          },
+          "kind": "Difficult"
+        },
+        {
+          "square": {
+            "x": 9,
+            "y": 2
+          },
+          "kind": "Difficult"
+        },
+        {
+          "square": {
+            "x": 11,
+            "y": 7
+          },
+          "kind": "Difficult"
+        },
+        {
+          "square": {
+            "x": 12,
+            "y": 7
+          },
+          "kind": "Difficult"
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 9
+          },
+          "kind": "Difficult"
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 9
+          },
+          "kind": "Difficult"
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 1
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 12,
+            "y": 1
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 3
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 13,
+            "y": 3
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 5
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 5
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 7
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 8
+          },
+          "kind": "HalfCover"
+        },
+        {
+          "square": {
+            "x": 9,
+            "y": 9
+          },
+          "kind": "HalfCover"
+        }
+      ],
+      "risky": [
+        {
+          "x": 10,
+          "y": 9
+        },
+        {
+          "x": 11,
+          "y": 9
+        },
+        {
+          "x": 11,
+          "y": 10
+        }
+      ],
+      "spots": [
+        {
+          "square": {
+            "x": 4,
+            "y": 0
+          },
+          "answers": [
+            "move",
+            "4,0"
+          ],
+          "said": "20 ft",
+          "cost": "20 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 2
+            },
+            {
+              "x": 3,
+              "y": 1
+            },
+            {
+              "x": 4,
+              "y": 0
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 0
+          },
+          "answers": [
+            "move",
+            "5,0"
+          ],
+          "said": "20 ft",
+          "cost": "20 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 2
+            },
+            {
+              "x": 4,
+              "y": 1
+            },
+            {
+              "x": 5,
+              "y": 0
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 1
+          },
+          "answers": [
+            "move",
+            "2,1"
+          ],
+          "said": "15 ft",
+          "cost": "15 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 2
+            },
+            {
+              "x": 2,
+              "y": 1
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 1
+          },
+          "answers": [
+            "move",
+            "3,1"
+          ],
+          "said": "15 ft",
+          "cost": "15 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 2
+            },
+            {
+              "x": 3,
+              "y": 1
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 1
+          },
+          "answers": [
+            "move",
+            "4,1"
+          ],
+          "said": "15 ft",
+          "cost": "15 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 2
+            },
+            {
+              "x": 4,
+              "y": 1
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 1
+          },
+          "answers": [
+            "move",
+            "5,1"
+          ],
+          "said": "15 ft",
+          "cost": "15 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 4,
+              "y": 2
+            },
+            {
+              "x": 5,
+              "y": 1
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 1
+          },
+          "answers": [
+            "move",
+            "6,1"
+          ],
+          "said": "15 ft",
+          "cost": "15 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 5,
+              "y": 2
+            },
+            {
+              "x": 6,
+              "y": 1
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 1
+          },
+          "answers": [
+            "move",
+            "7,1"
+          ],
+          "said": "15 ft",
+          "cost": "15 ft",
+          "route": [
+            {
+              "x": 5,
+              "y": 3
+            },
+            {
+              "x": 6,
+              "y": 2
+            },
+            {
+              "x": 7,
+              "y": 1
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 10,
+            "y": 1
+          },
+          "answers": [
+            "move",
+            "10,1"
+          ],
+          "said": "30 ft",
+          "cost": "30 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 3
+            },
+            {
+              "x": 7,
+              "y": 2
+            },
+            {
+              "x": 8,
+              "y": 3
+            },
+            {
+              "x": 9,
+              "y": 2
+            },
+            {
+              "x": 10,
+              "y": 1
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 11,
+            "y": 1
+          },
+          "answers": [
+            "move",
+            "11,1"
+          ],
+          "said": "30 ft",
+          "cost": "30 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 3
+            },
+            {
+              "x": 7,
+              "y": 2
+            },
+            {
+              "x": 8,
+              "y": 3
+            },
+            {
+              "x": 9,
+              "y": 3
+            },
+            {
+              "x": 10,
+              "y": 2
+            },
+            {
+              "x": 11,
+              "y": 1
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 2
+          },
+          "answers": [
+            "move",
+            "1,2"
+          ],
+          "said": "20 ft",
+          "cost": "20 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 2
+            },
+            {
+              "x": 2,
+              "y": 1
+            },
+            {
+              "x": 1,
+              "y": 2
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 2
+          },
+          "answers": [
+            "move",
+            "2,2"
+          ],
+          "said": "15 ft",
+          "cost": "15 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 2
+            },
+            {
+              "x": 2,
+              "y": 2
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 2
+          },
+          "answers": [
+            "move",
+            "3,2"
+          ],
+          "said": "10 ft",
+          "cost": "10 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 2
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 2
+          },
+          "answers": [
+            "move",
+            "4,2"
+          ],
+          "said": "10 ft",
+          "cost": "10 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 4,
+              "y": 2
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 2
+          },
+          "answers": [
+            "move",
+            "5,2"
+          ],
+          "said": "10 ft",
+          "cost": "10 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 5,
+              "y": 2
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 2
+          },
+          "answers": [
+            "move",
+            "6,2"
+          ],
+          "said": "10 ft",
+          "cost": "10 ft",
+          "route": [
+            {
+              "x": 5,
+              "y": 3
+            },
+            {
+              "x": 6,
+              "y": 2
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 2
+          },
+          "answers": [
+            "move",
+            "7,2"
+          ],
+          "said": "10 ft",
+          "cost": "10 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 3
+            },
+            {
+              "x": 7,
+              "y": 2
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 8,
+            "y": 2
+          },
+          "answers": [
+            "move",
+            "8,2"
+          ],
+          "said": "20 ft",
+          "cost": "20 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 3
+            },
+            {
+              "x": 7,
+              "y": 2
+            },
+            {
+              "x": 8,
+              "y": 2
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 9,
+            "y": 2
+          },
+          "answers": [
+            "move",
+            "9,2"
+          ],
+          "said": "25 ft",
+          "cost": "25 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 3
+            },
+            {
+              "x": 7,
+              "y": 2
+            },
+            {
+              "x": 8,
+              "y": 3
+            },
+            {
+              "x": 9,
+              "y": 2
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 10,
+            "y": 2
+          },
+          "answers": [
+            "move",
+            "10,2"
+          ],
+          "said": "25 ft",
+          "cost": "25 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 3
+            },
+            {
+              "x": 7,
+              "y": 2
+            },
+            {
+              "x": 8,
+              "y": 3
+            },
+            {
+              "x": 9,
+              "y": 3
+            },
+            {
+              "x": 10,
+              "y": 2
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 11,
+            "y": 2
+          },
+          "answers": [
+            "move",
+            "11,2"
+          ],
+          "said": "30 ft",
+          "cost": "30 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 3
+            },
+            {
+              "x": 7,
+              "y": 2
+            },
+            {
+              "x": 8,
+              "y": 3
+            },
+            {
+              "x": 9,
+              "y": 3
+            },
+            {
+              "x": 10,
+              "y": 2
+            },
+            {
+              "x": 11,
+              "y": 2
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 0,
+            "y": 3
+          },
+          "answers": [
+            "move",
+            "0,3"
+          ],
+          "said": "25 ft",
+          "cost": "25 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 2
+            },
+            {
+              "x": 2,
+              "y": 1
+            },
+            {
+              "x": 1,
+              "y": 2
+            },
+            {
+              "x": 0,
+              "y": 3
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 3
+          },
+          "answers": [
+            "move",
+            "1,3"
+          ],
+          "said": "20 ft",
+          "cost": "20 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 2
+            },
+            {
+              "x": 2,
+              "y": 2
+            },
+            {
+              "x": 1,
+              "y": 3
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 3
+          },
+          "answers": [
+            "move",
+            "2,3"
+          ],
+          "said": "15 ft",
+          "cost": "15 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 2
+            },
+            {
+              "x": 2,
+              "y": 3
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 3
+          },
+          "answers": [
+            "move",
+            "3,3"
+          ],
+          "said": "10 ft",
+          "cost": "10 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 3
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 3
+          },
+          "answers": [
+            "move",
+            "4,3"
+          ],
+          "said": "5 ft",
+          "cost": "5 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 3
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 3
+          },
+          "answers": [
+            "move",
+            "5,3"
+          ],
+          "said": "5 ft",
+          "cost": "5 ft",
+          "route": [
+            {
+              "x": 5,
+              "y": 3
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 3
+          },
+          "answers": [
+            "move",
+            "6,3"
+          ],
+          "said": "5 ft",
+          "cost": "5 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 3
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 3
+          },
+          "answers": [
+            "move",
+            "7,3"
+          ],
+          "said": "10 ft",
+          "cost": "10 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 3
+            },
+            {
+              "x": 7,
+              "y": 3
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 8,
+            "y": 3
+          },
+          "answers": [
+            "move",
+            "8,3"
+          ],
+          "said": "15 ft",
+          "cost": "15 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 3
+            },
+            {
+              "x": 7,
+              "y": 2
+            },
+            {
+              "x": 8,
+              "y": 3
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 9,
+            "y": 3
+          },
+          "answers": [
+            "move",
+            "9,3"
+          ],
+          "said": "20 ft",
+          "cost": "20 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 3
+            },
+            {
+              "x": 7,
+              "y": 2
+            },
+            {
+              "x": 8,
+              "y": 3
+            },
+            {
+              "x": 9,
+              "y": 3
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 10,
+            "y": 3
+          },
+          "answers": [
+            "move",
+            "10,3"
+          ],
+          "said": "25 ft",
+          "cost": "25 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 3
+            },
+            {
+              "x": 7,
+              "y": 2
+            },
+            {
+              "x": 8,
+              "y": 3
+            },
+            {
+              "x": 9,
+              "y": 3
+            },
+            {
+              "x": 10,
+              "y": 3
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 11,
+            "y": 3
+          },
+          "answers": [
+            "move",
+            "11,3"
+          ],
+          "said": "30 ft",
+          "cost": "30 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 3
+            },
+            {
+              "x": 7,
+              "y": 2
+            },
+            {
+              "x": 8,
+              "y": 3
+            },
+            {
+              "x": 9,
+              "y": 3
+            },
+            {
+              "x": 10,
+              "y": 2
+            },
+            {
+              "x": 11,
+              "y": 3
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 0,
+            "y": 4
+          },
+          "answers": [
+            "move",
+            "0,4"
+          ],
+          "said": "25 ft",
+          "cost": "25 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 2
+            },
+            {
+              "x": 2,
+              "y": 2
+            },
+            {
+              "x": 1,
+              "y": 3
+            },
+            {
+              "x": 0,
+              "y": 4
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 4
+          },
+          "answers": [
+            "move",
+            "1,4"
+          ],
+          "said": "20 ft",
+          "cost": "20 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 2
+            },
+            {
+              "x": 2,
+              "y": 3
+            },
+            {
+              "x": 1,
+              "y": 4
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 4
+          },
+          "answers": [
+            "move",
+            "2,4"
+          ],
+          "said": "15 ft",
+          "cost": "15 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 3
+            },
+            {
+              "x": 2,
+              "y": 4
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 4
+          },
+          "answers": [
+            "move",
+            "3,4"
+          ],
+          "said": "10 ft",
+          "cost": "10 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 4
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 4
+          },
+          "answers": [
+            "move",
+            "4,4"
+          ],
+          "said": "5 ft",
+          "cost": "5 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 4
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 4
+          },
+          "answers": [
+            "move",
+            "6,4"
+          ],
+          "said": "5 ft",
+          "cost": "5 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 4
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 4
+          },
+          "answers": [
+            "move",
+            "7,4"
+          ],
+          "said": "10 ft",
+          "cost": "10 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 3
+            },
+            {
+              "x": 7,
+              "y": 4
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 8,
+            "y": 4
+          },
+          "answers": [
+            "move",
+            "8,4"
+          ],
+          "said": "15 ft",
+          "cost": "15 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 3
+            },
+            {
+              "x": 7,
+              "y": 3
+            },
+            {
+              "x": 8,
+              "y": 4
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 9,
+            "y": 4
+          },
+          "answers": [
+            "move",
+            "9,4"
+          ],
+          "said": "20 ft",
+          "cost": "20 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 3
+            },
+            {
+              "x": 7,
+              "y": 2
+            },
+            {
+              "x": 8,
+              "y": 3
+            },
+            {
+              "x": 9,
+              "y": 4
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 10,
+            "y": 4
+          },
+          "answers": [
+            "move",
+            "10,4"
+          ],
+          "said": "25 ft",
+          "cost": "25 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 3
+            },
+            {
+              "x": 7,
+              "y": 2
+            },
+            {
+              "x": 8,
+              "y": 3
+            },
+            {
+              "x": 9,
+              "y": 3
+            },
+            {
+              "x": 10,
+              "y": 4
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 11,
+            "y": 4
+          },
+          "answers": [
+            "move",
+            "11,4"
+          ],
+          "said": "30 ft",
+          "cost": "30 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 3
+            },
+            {
+              "x": 7,
+              "y": 2
+            },
+            {
+              "x": 8,
+              "y": 3
+            },
+            {
+              "x": 9,
+              "y": 3
+            },
+            {
+              "x": 10,
+              "y": 3
+            },
+            {
+              "x": 11,
+              "y": 4
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 0,
+            "y": 5
+          },
+          "answers": [
+            "move",
+            "0,5"
+          ],
+          "said": "25 ft",
+          "cost": "25 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 2
+            },
+            {
+              "x": 2,
+              "y": 3
+            },
+            {
+              "x": 1,
+              "y": 4
+            },
+            {
+              "x": 0,
+              "y": 5
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 5
+          },
+          "answers": [
+            "move",
+            "1,5"
+          ],
+          "said": "20 ft",
+          "cost": "20 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 3
+            },
+            {
+              "x": 2,
+              "y": 4
+            },
+            {
+              "x": 1,
+              "y": 5
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 5
+          },
+          "answers": [
+            "move",
+            "2,5"
+          ],
+          "said": "15 ft",
+          "cost": "15 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 4
+            },
+            {
+              "x": 2,
+              "y": 5
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 5
+          },
+          "answers": [
+            "move",
+            "3,5"
+          ],
+          "said": "10 ft",
+          "cost": "10 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 4
+            },
+            {
+              "x": 3,
+              "y": 5
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 5
+          },
+          "answers": [
+            "move",
+            "5,5"
+          ],
+          "said": "5 ft",
+          "cost": "5 ft",
+          "route": [
+            {
+              "x": 5,
+              "y": 5
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 5
+          },
+          "answers": [
+            "move",
+            "6,5"
+          ],
+          "said": "5 ft",
+          "cost": "5 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 5
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 5
+          },
+          "answers": [
+            "move",
+            "7,5"
+          ],
+          "said": "10 ft",
+          "cost": "10 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 4
+            },
+            {
+              "x": 7,
+              "y": 5
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 8,
+            "y": 5
+          },
+          "answers": [
+            "move",
+            "8,5"
+          ],
+          "said": "15 ft",
+          "cost": "15 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 3
+            },
+            {
+              "x": 7,
+              "y": 4
+            },
+            {
+              "x": 8,
+              "y": 5
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 9,
+            "y": 5
+          },
+          "answers": [
+            "move",
+            "9,5"
+          ],
+          "said": "20 ft",
+          "cost": "20 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 3
+            },
+            {
+              "x": 7,
+              "y": 3
+            },
+            {
+              "x": 8,
+              "y": 4
+            },
+            {
+              "x": 9,
+              "y": 5
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 10,
+            "y": 5
+          },
+          "answers": [
+            "move",
+            "10,5"
+          ],
+          "said": "25 ft",
+          "cost": "25 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 3
+            },
+            {
+              "x": 7,
+              "y": 2
+            },
+            {
+              "x": 8,
+              "y": 3
+            },
+            {
+              "x": 9,
+              "y": 4
+            },
+            {
+              "x": 10,
+              "y": 5
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 11,
+            "y": 5
+          },
+          "answers": [
+            "move",
+            "11,5"
+          ],
+          "said": "30 ft",
+          "cost": "30 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 3
+            },
+            {
+              "x": 7,
+              "y": 2
+            },
+            {
+              "x": 8,
+              "y": 3
+            },
+            {
+              "x": 9,
+              "y": 3
+            },
+            {
+              "x": 10,
+              "y": 4
+            },
+            {
+              "x": 11,
+              "y": 5
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 0,
+            "y": 6
+          },
+          "answers": [
+            "move",
+            "0,6"
+          ],
+          "said": "25 ft",
+          "cost": "25 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 3
+            },
+            {
+              "x": 2,
+              "y": 4
+            },
+            {
+              "x": 1,
+              "y": 5
+            },
+            {
+              "x": 0,
+              "y": 6
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 6
+          },
+          "answers": [
+            "move",
+            "1,6"
+          ],
+          "said": "20 ft",
+          "cost": "20 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 4
+            },
+            {
+              "x": 2,
+              "y": 5
+            },
+            {
+              "x": 1,
+              "y": 6
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 6
+          },
+          "answers": [
+            "move",
+            "2,6"
+          ],
+          "said": "15 ft",
+          "cost": "15 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 4
+            },
+            {
+              "x": 3,
+              "y": 5
+            },
+            {
+              "x": 2,
+              "y": 6
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 6
+          },
+          "answers": [
+            "move",
+            "3,6"
+          ],
+          "said": "10 ft",
+          "cost": "10 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 5
+            },
+            {
+              "x": 3,
+              "y": 6
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 6
+          },
+          "answers": [
+            "move",
+            "4,6"
+          ],
+          "said": "10 ft",
+          "cost": "10 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 5
+            },
+            {
+              "x": 4,
+              "y": 6
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 6
+          },
+          "answers": [
+            "move",
+            "6,6"
+          ],
+          "said": "10 ft",
+          "cost": "10 ft",
+          "route": [
+            {
+              "x": 5,
+              "y": 5
+            },
+            {
+              "x": 6,
+              "y": 6
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 6
+          },
+          "answers": [
+            "move",
+            "7,6"
+          ],
+          "said": "10 ft",
+          "cost": "10 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 5
+            },
+            {
+              "x": 7,
+              "y": 6
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 8,
+            "y": 6
+          },
+          "answers": [
+            "move",
+            "8,6"
+          ],
+          "said": "15 ft",
+          "cost": "15 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 4
+            },
+            {
+              "x": 7,
+              "y": 5
+            },
+            {
+              "x": 8,
+              "y": 6
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 10,
+            "y": 6
+          },
+          "answers": [
+            "move",
+            "10,6"
+          ],
+          "said": "25 ft",
+          "cost": "25 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 3
+            },
+            {
+              "x": 7,
+              "y": 3
+            },
+            {
+              "x": 8,
+              "y": 4
+            },
+            {
+              "x": 9,
+              "y": 5
+            },
+            {
+              "x": 10,
+              "y": 6
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 11,
+            "y": 6
+          },
+          "answers": [
+            "move",
+            "11,6"
+          ],
+          "said": "30 ft",
+          "cost": "30 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 3
+            },
+            {
+              "x": 7,
+              "y": 2
+            },
+            {
+              "x": 8,
+              "y": 3
+            },
+            {
+              "x": 9,
+              "y": 4
+            },
+            {
+              "x": 10,
+              "y": 5
+            },
+            {
+              "x": 11,
+              "y": 6
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 0,
+            "y": 7
+          },
+          "answers": [
+            "move",
+            "0,7"
+          ],
+          "said": "25 ft",
+          "cost": "25 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 3
+            },
+            {
+              "x": 3,
+              "y": 4
+            },
+            {
+              "x": 2,
+              "y": 5
+            },
+            {
+              "x": 1,
+              "y": 6
+            },
+            {
+              "x": 0,
+              "y": 7
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 7
+          },
+          "answers": [
+            "move",
+            "1,7"
+          ],
+          "said": "20 ft",
+          "cost": "20 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 4
+            },
+            {
+              "x": 3,
+              "y": 5
+            },
+            {
+              "x": 2,
+              "y": 6
+            },
+            {
+              "x": 1,
+              "y": 7
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 7
+          },
+          "answers": [
+            "move",
+            "2,7"
+          ],
+          "said": "15 ft",
+          "cost": "15 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 5
+            },
+            {
+              "x": 3,
+              "y": 6
+            },
+            {
+              "x": 2,
+              "y": 7
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 7
+          },
+          "answers": [
+            "move",
+            "3,7"
+          ],
+          "said": "15 ft",
+          "cost": "15 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 5
+            },
+            {
+              "x": 3,
+              "y": 6
+            },
+            {
+              "x": 3,
+              "y": 7
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 7
+          },
+          "answers": [
+            "move",
+            "4,7"
+          ],
+          "said": "15 ft",
+          "cost": "15 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 5
+            },
+            {
+              "x": 3,
+              "y": 6
+            },
+            {
+              "x": 4,
+              "y": 7
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 7
+          },
+          "answers": [
+            "move",
+            "5,7"
+          ],
+          "said": "15 ft",
+          "cost": "15 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 5
+            },
+            {
+              "x": 4,
+              "y": 6
+            },
+            {
+              "x": 5,
+              "y": 7
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 7
+          },
+          "answers": [
+            "move",
+            "6,7"
+          ],
+          "said": "15 ft",
+          "cost": "15 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 5
+            },
+            {
+              "x": 5,
+              "y": 6
+            },
+            {
+              "x": 6,
+              "y": 7
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 7
+          },
+          "answers": [
+            "move",
+            "7,7"
+          ],
+          "said": "15 ft",
+          "cost": "15 ft",
+          "route": [
+            {
+              "x": 5,
+              "y": 5
+            },
+            {
+              "x": 6,
+              "y": 6
+            },
+            {
+              "x": 7,
+              "y": 7
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 8,
+            "y": 7
+          },
+          "answers": [
+            "move",
+            "8,7"
+          ],
+          "said": "15 ft",
+          "cost": "15 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 5
+            },
+            {
+              "x": 7,
+              "y": 6
+            },
+            {
+              "x": 8,
+              "y": 7
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 9,
+            "y": 7
+          },
+          "answers": [
+            "move",
+            "9,7"
+          ],
+          "said": "20 ft",
+          "cost": "20 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 4
+            },
+            {
+              "x": 7,
+              "y": 5
+            },
+            {
+              "x": 8,
+              "y": 6
+            },
+            {
+              "x": 9,
+              "y": 7
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 1,
+            "y": 8
+          },
+          "answers": [
+            "move",
+            "1,8"
+          ],
+          "said": "20 ft",
+          "cost": "20 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 5
+            },
+            {
+              "x": 3,
+              "y": 6
+            },
+            {
+              "x": 2,
+              "y": 7
+            },
+            {
+              "x": 1,
+              "y": 8
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 8
+          },
+          "answers": [
+            "move",
+            "2,8"
+          ],
+          "said": "20 ft",
+          "cost": "20 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 5
+            },
+            {
+              "x": 3,
+              "y": 6
+            },
+            {
+              "x": 2,
+              "y": 7
+            },
+            {
+              "x": 2,
+              "y": 8
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 8
+          },
+          "answers": [
+            "move",
+            "3,8"
+          ],
+          "said": "20 ft",
+          "cost": "20 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 5
+            },
+            {
+              "x": 3,
+              "y": 6
+            },
+            {
+              "x": 2,
+              "y": 7
+            },
+            {
+              "x": 3,
+              "y": 8
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 8
+          },
+          "answers": [
+            "move",
+            "4,8"
+          ],
+          "said": "20 ft",
+          "cost": "20 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 5
+            },
+            {
+              "x": 3,
+              "y": 6
+            },
+            {
+              "x": 3,
+              "y": 7
+            },
+            {
+              "x": 4,
+              "y": 8
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 8
+          },
+          "answers": [
+            "move",
+            "5,8"
+          ],
+          "said": "20 ft",
+          "cost": "20 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 5
+            },
+            {
+              "x": 3,
+              "y": 6
+            },
+            {
+              "x": 4,
+              "y": 7
+            },
+            {
+              "x": 5,
+              "y": 8
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 8
+          },
+          "answers": [
+            "move",
+            "6,8"
+          ],
+          "said": "20 ft",
+          "cost": "20 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 5
+            },
+            {
+              "x": 4,
+              "y": 6
+            },
+            {
+              "x": 5,
+              "y": 7
+            },
+            {
+              "x": 6,
+              "y": 8
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 8
+          },
+          "answers": [
+            "move",
+            "7,8"
+          ],
+          "said": "20 ft",
+          "cost": "20 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 5
+            },
+            {
+              "x": 5,
+              "y": 6
+            },
+            {
+              "x": 6,
+              "y": 7
+            },
+            {
+              "x": 7,
+              "y": 8
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 8,
+            "y": 8
+          },
+          "answers": [
+            "move",
+            "8,8"
+          ],
+          "said": "20 ft",
+          "cost": "20 ft",
+          "route": [
+            {
+              "x": 5,
+              "y": 5
+            },
+            {
+              "x": 6,
+              "y": 6
+            },
+            {
+              "x": 7,
+              "y": 7
+            },
+            {
+              "x": 8,
+              "y": 8
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 9,
+            "y": 8
+          },
+          "answers": [
+            "move",
+            "9,8"
+          ],
+          "said": "20 ft",
+          "cost": "20 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 5
+            },
+            {
+              "x": 7,
+              "y": 6
+            },
+            {
+              "x": 8,
+              "y": 7
+            },
+            {
+              "x": 9,
+              "y": 8
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 10,
+            "y": 8
+          },
+          "answers": [
+            "move",
+            "10,8"
+          ],
+          "said": "25 ft",
+          "cost": "25 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 4
+            },
+            {
+              "x": 7,
+              "y": 5
+            },
+            {
+              "x": 8,
+              "y": 6
+            },
+            {
+              "x": 9,
+              "y": 7
+            },
+            {
+              "x": 10,
+              "y": 8
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 11,
+            "y": 8
+          },
+          "answers": [
+            "move",
+            "11,8"
+          ],
+          "said": "30 ft",
+          "cost": "30 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 4
+            },
+            {
+              "x": 7,
+              "y": 5
+            },
+            {
+              "x": 8,
+              "y": 6
+            },
+            {
+              "x": 9,
+              "y": 7
+            },
+            {
+              "x": 10,
+              "y": 8
+            },
+            {
+              "x": 11,
+              "y": 8
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 2,
+            "y": 9
+          },
+          "answers": [
+            "move",
+            "2,9"
+          ],
+          "said": "25 ft",
+          "cost": "25 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 5
+            },
+            {
+              "x": 3,
+              "y": 6
+            },
+            {
+              "x": 2,
+              "y": 7
+            },
+            {
+              "x": 1,
+              "y": 8
+            },
+            {
+              "x": 2,
+              "y": 9
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 3,
+            "y": 9
+          },
+          "answers": [
+            "move",
+            "3,9"
+          ],
+          "said": "25 ft",
+          "cost": "25 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 5
+            },
+            {
+              "x": 3,
+              "y": 6
+            },
+            {
+              "x": 2,
+              "y": 7
+            },
+            {
+              "x": 2,
+              "y": 8
+            },
+            {
+              "x": 3,
+              "y": 9
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 9
+          },
+          "answers": [
+            "move",
+            "4,9"
+          ],
+          "said": "30 ft",
+          "cost": "30 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 5
+            },
+            {
+              "x": 3,
+              "y": 6
+            },
+            {
+              "x": 2,
+              "y": 7
+            },
+            {
+              "x": 3,
+              "y": 8
+            },
+            {
+              "x": 4,
+              "y": 9
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 9
+          },
+          "answers": [
+            "move",
+            "5,9"
+          ],
+          "said": "30 ft",
+          "cost": "30 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 5
+            },
+            {
+              "x": 3,
+              "y": 6
+            },
+            {
+              "x": 3,
+              "y": 7
+            },
+            {
+              "x": 4,
+              "y": 8
+            },
+            {
+              "x": 5,
+              "y": 9
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 9
+          },
+          "answers": [
+            "move",
+            "6,9"
+          ],
+          "said": "25 ft",
+          "cost": "25 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 5
+            },
+            {
+              "x": 3,
+              "y": 6
+            },
+            {
+              "x": 4,
+              "y": 7
+            },
+            {
+              "x": 5,
+              "y": 8
+            },
+            {
+              "x": 6,
+              "y": 9
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 7,
+            "y": 9
+          },
+          "answers": [
+            "move",
+            "7,9"
+          ],
+          "said": "25 ft",
+          "cost": "25 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 5
+            },
+            {
+              "x": 4,
+              "y": 6
+            },
+            {
+              "x": 5,
+              "y": 7
+            },
+            {
+              "x": 6,
+              "y": 8
+            },
+            {
+              "x": 7,
+              "y": 9
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 8,
+            "y": 9
+          },
+          "answers": [
+            "move",
+            "8,9"
+          ],
+          "said": "25 ft",
+          "cost": "25 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 5
+            },
+            {
+              "x": 5,
+              "y": 6
+            },
+            {
+              "x": 6,
+              "y": 7
+            },
+            {
+              "x": 7,
+              "y": 8
+            },
+            {
+              "x": 8,
+              "y": 9
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 9,
+            "y": 9
+          },
+          "answers": [
+            "move",
+            "9,9"
+          ],
+          "said": "25 ft",
+          "cost": "25 ft",
+          "route": [
+            {
+              "x": 5,
+              "y": 5
+            },
+            {
+              "x": 6,
+              "y": 6
+            },
+            {
+              "x": 7,
+              "y": 7
+            },
+            {
+              "x": 8,
+              "y": 8
+            },
+            {
+              "x": 9,
+              "y": 9
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 10,
+            "y": 9
+          },
+          "answers": [
+            "move",
+            "10,9"
+          ],
+          "said": "25 ft, gives an Opportunity Attack",
+          "cost": "25 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 5
+            },
+            {
+              "x": 7,
+              "y": 6
+            },
+            {
+              "x": 8,
+              "y": 7
+            },
+            {
+              "x": 9,
+              "y": 8
+            },
+            {
+              "x": 10,
+              "y": 9
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 11,
+            "y": 9
+          },
+          "answers": [
+            "move",
+            "11,9"
+          ],
+          "said": "30 ft, gives an Opportunity Attack",
+          "cost": "30 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 4
+            },
+            {
+              "x": 7,
+              "y": 5
+            },
+            {
+              "x": 8,
+              "y": 6
+            },
+            {
+              "x": 9,
+              "y": 7
+            },
+            {
+              "x": 10,
+              "y": 8
+            },
+            {
+              "x": 11,
+              "y": 9
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 4,
+            "y": 10
+          },
+          "answers": [
+            "move",
+            "4,10"
+          ],
+          "said": "30 ft",
+          "cost": "30 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 5
+            },
+            {
+              "x": 3,
+              "y": 6
+            },
+            {
+              "x": 2,
+              "y": 7
+            },
+            {
+              "x": 2,
+              "y": 8
+            },
+            {
+              "x": 3,
+              "y": 9
+            },
+            {
+              "x": 4,
+              "y": 10
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 5,
+            "y": 10
+          },
+          "answers": [
+            "move",
+            "5,10"
+          ],
+          "said": "30 ft",
+          "cost": "30 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 5
+            },
+            {
+              "x": 3,
+              "y": 6
+            },
+            {
+              "x": 4,
+              "y": 7
+            },
+            {
+              "x": 5,
+              "y": 8
+            },
+            {
+              "x": 6,
+              "y": 9
+            },
+            {
+              "x": 5,
+              "y": 10
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 6,
+            "y": 10
+          },
+          "answers": [
+            "move",
+            "6,10"
+          ],
+          "said": "30 ft",
+          "cost": "30 ft",
+          "route": [
+            {
+              "x": 4,
+              "y": 5
+            },
+            {
+              "x": 3,
+              "y": 6
+            },
+            {
+              "x": 4,
+              "y": 7
+            },
+            {
+              "x": 5,
+              "y": 8
+            },
+            {
+              "x": 6,
+              "y": 9
+            },
+            {
+              "x": 6,
+              "y": 10
+            }
+          ],
+          "area": []
+        },
+        {
+          "square": {
+            "x": 11,
+            "y": 10
+          },
+          "answers": [
+            "move",
+            "11,10"
+          ],
+          "said": "30 ft, gives an Opportunity Attack",
+          "cost": "30 ft",
+          "route": [
+            {
+              "x": 6,
+              "y": 5
+            },
+            {
+              "x": 7,
+              "y": 6
+            },
+            {
+              "x": 8,
+              "y": 7
+            },
+            {
+              "x": 9,
+              "y": 8
+            },
+            {
+              "x": 10,
+              "y": 9
+            },
+            {
+              "x": 11,
+              "y": 10
+            }
+          ],
+          "area": []
+        }
+      ]
+    }
+  },
+  "cues": [
+    {
+      "kind": "Cast",
+      "fighter": "companion-2"
+    },
+    {
+      "kind": "Rolled",
+      "by": "companion-2",
+      "at": "rearguard:goblin-warrior-1",
+      "roll": {
+        "actor": "Bram",
+        "label": "Guiding Bolt → Goblin Warrior",
+        "math": "19 + 4 = 23 vs AC 17",
+        "outcome": "Hit",
+        "kept": {
+          "sides": 20,
+          "face": 19
+        },
+        "foe": false,
+        "mine": false
+      }
+    },
+    {
+      "kind": "Hurt",
+      "fighter": "rearguard:goblin-warrior-1",
+      "amount": 13,
+      "said": "Goblin Warrior takes 13 radiant damage.",
+      "critical": false,
+      "health": 0
+    },
+    {
+      "kind": "Down",
+      "fighter": "rearguard:goblin-warrior-1",
+      "said": "Goblin Warrior is defeated."
+    },
+    {
+      "kind": "Turned",
+      "fighter": "companion-1"
+    },
+    {
+      "kind": "Moved",
+      "fighter": "companion-1",
+      "to": {
+        "x": 9,
+        "y": 6
+      }
+    },
+    {
+      "kind": "Cast",
+      "fighter": "companion-1"
+    },
+    {
+      "kind": "Turned",
+      "fighter": "companion-3"
+    },
+    {
+      "kind": "Rolled",
+      "by": "companion-3",
+      "at": "rearguard:chief-1",
+      "roll": {
+        "actor": "Oren",
+        "label": "Heavy Crossbow → Goblin Chief",
+        "math": "5 + 5 = 10 vs AC 15",
+        "outcome": "Miss",
+        "kept": {
+          "sides": 20,
+          "face": 5
+        },
+        "foe": false,
+        "mine": false
+      }
+    },
+    {
+      "kind": "Turned",
+      "fighter": "rearguard:chief-1"
+    },
+    {
+      "kind": "Rolled",
+      "by": "rearguard:chief-1",
+      "at": "companion-1",
+      "roll": {
+        "actor": "Goblin Chief",
+        "label": "Scimitar → Tobin",
+        "math": "12 + 4 = 16 vs AC 18",
+        "outcome": "Miss",
+        "kept": {
+          "sides": 20,
+          "face": 12
+        },
+        "foe": true,
+        "mine": false
+      }
+    },
+    {
+      "kind": "Turned",
+      "fighter": "player"
+    }
+  ]
+}

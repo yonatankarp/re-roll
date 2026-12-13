@@ -187,16 +187,17 @@ fun Play(
             .holdsTheKeyboard(leaf to screen.open.drawsADrawer),
         contentAlignment = Alignment.TopCenter,
     ) {
-        val fight = page?.combat?.takeIf { page.making?.hero == null }
+        // A fight the answer ended stays on the page, as it was held, until its cues have played.
+        val fight = (page?.combat ?: screen.held?.takeIf { screen.cues.isNotEmpty() })?.takeIf { page?.making?.hero == null }
         if (fight != null) {
             Battlefield(
                 width, screen.picked, tapped, walk,
                 board = { modifier ->
                     Box(modifier) {
-                        // The fight's cues play once the player's own dice are put away.
+                        // The fight's cues play once the player's own dice are put away, each heard as it plays.
                         Fight(
                             fight, screen.pieces, touched = width != WidthClass.Desktop, zoom, screen.picked, walk, intents::pickFighter, { tapped = it }, Modifier.fillMaxSize(),
-                            cues = screen.cues.takeIf { screen.thrown.isEmpty() }.orEmpty(), onCuesDone = intents::putAwayTheCues,
+                            cues = screen.cues, held = screen.held, waiting = screen.thrown.isNotEmpty(), onCue = intents::hear, onCuesDone = intents::putAwayTheCues,
                         )
                         ThrownDice(screen.thrown, intents::putAwayTheDice, Modifier.align(Alignment.Center))
                     }
