@@ -41,9 +41,12 @@ class RecordedView private constructor(private val json: JsonObject) {
 
     val party: List<Sheet> get() = json.list("party", ::sheet)
 
-    /** The fight: its turn order and the board it is fought on. */
+    /** The fight: its turn order, the board it is fought on, and the targets being picked or the area aimed. */
     val combat: Combat get() = json.getValue("combat").jsonObject.let { fight ->
-        Combat(fight.string("title"), fight.list("fighters", ::fighter), fight.objectOrNull("board")?.let(::board))
+        Combat(
+            fight.string("title"), fight.list("fighters", ::fighter), fight.objectOrNull("board")?.let(::board),
+            fight.objectOrNull("picking")?.let { Combat.Picking(it.string("said"), it.optionOrNull("cast"), it.option("back")) },
+        )
     }
 
     /** The rests offered apart from the choices, each as the option it is. */
@@ -122,11 +125,12 @@ private fun fighter(json: JsonObject) = Combat.Fighter(
     ActorId(json.string("id")), json.string("name"), Combat.Side.valueOf(json.string("side")), json.flag("acting"), json.strings("details"),
     json.objectOrNull("square")?.let(::square), json.text("picture")?.let(PicturePath::of),
     json.strings("aimedAt").map(Option::Id), json.numberOrNull("reach"), json.objectOrNull("cover")?.let { Combat.Cover(it.string("mark"), it.string("said")) },
-    json.text("whyNot"),
+    json.text("whyNot"), json.number("chosen"),
 )
 
 private fun spot(json: JsonObject) = Combat.Board.Spot(
     square(json.getValue("square").jsonObject), json.strings("answers").map(Option::Id), json.string("said"), json.text("cost"), json.list("route", ::square),
+    json.list("area", ::square).toSet(),
 )
 
 private fun board(json: JsonObject) = Combat.Board(

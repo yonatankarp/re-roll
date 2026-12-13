@@ -290,4 +290,40 @@ class FramingTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a square past the frames bottom right is brought in the least to lie whole at its edge`() {
+        // Given
+        val expected = Framing.View(48f, Offset(-128f, -84f))
+
+        // When
+        val actual = onAPhone.kept(Framing.View(48f, Offset.Zero), Combat.Square(10, 7))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a square past the frames left is brought in the least to lie whole at its edge`() {
+        // Given
+        val expected = Framing.View(48f, Offset(-48f, 0f))
+
+        // When
+        val actual = onAPhone.kept(Framing.View(48f, Offset(-200f, 0f)), Combat.Square(1, 0))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a square already whole in the frame leaves the board where it is`() {
+        // Given
+        val expected = Framing.View(48f, Offset(-100f, -50f))
+
+        // When
+        val actual = onAPhone.kept(expected, Combat.Square(5, 4))
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

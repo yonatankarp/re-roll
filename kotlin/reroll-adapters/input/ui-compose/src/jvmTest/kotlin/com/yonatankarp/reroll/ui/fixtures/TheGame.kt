@@ -75,7 +75,8 @@ fun theRuns(
  * lose a run to [onUnkept]; the player's [preferences] to start from, each change sent to [onPreferences]; an update
  * looked for and installed through [updates], none unless given, its installer running told to [onHandedOver]; the
  * screens' work done on [worker], on the thread that draws unless given, so the test's own waits for the screen to
- * settle cover it, whatever the machine's load; drawn by day unless [dark], whatever the system's scheme.
+ * settle cover it, whatever the machine's load; drawn by day unless [dark], whatever the system's scheme; the platform's
+ * back taking a step of making a hero back as a phone's does, unless not [backTakesSteps], as a desktop's Esc.
  */
 @Composable
 fun TheGame(
@@ -94,11 +95,12 @@ fun TheGame(
     onHandedOver: () -> Unit = {},
     worker: CoroutineContext = EmptyCoroutineContext,
     dark: Boolean = false,
+    backTakesSteps: Boolean = true,
 ) {
     ReRoll(
         listing, settings, chest, chest.deleteSave, theRuns(starts, answers, chest, restarts, pictures), StoppedClock(), TimeZone.UTC,
         onTitle, onUnkept, worker, preferences = preferences, onPreferences = onPreferences, updates = updates,
-        onHandedOver = onHandedOver, dark = dark,
+        onHandedOver = onHandedOver, dark = dark, backTakesSteps = backTakesSteps,
     )
 }
 

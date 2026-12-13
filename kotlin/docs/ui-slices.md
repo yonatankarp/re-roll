@@ -2764,8 +2764,9 @@ either.
     Nothing on it answers a decision yet. Built ("U9a in detail").
   - **U9b. Acting.** Its first part is built ("U9b in detail"): moving by click, tap and drag with the route and its
     cost, the squares that answer, reach and the cover shield, and the zoom keys. Its second, U9b-2, is built ("U9b-2
-    in detail"): a tap on a foe narrowing the actions, the panel and the phone's sheet, and the keyboard cursor. The
-    rest is U9b-3, listed there.
+    in detail"): a tap on a foe narrowing the actions, the panel and the phone's sheet, and the keyboard cursor. Its
+    third, U9b-3, is built ("U9b-3 in detail"): the pick bar, an area's outline, the cursor kept in view and Enter
+    going round a shared square, and the touch zoom row clear of tokens. The rest is U9b-4, listed there.
     Moving by click, tap and drag, with the route and its cost. Also:
     - the token's menu;
     - acting on a foe;
@@ -3105,7 +3106,8 @@ phone's pull-up sheet with Confirm), and the keyboard cursor. The rest is U9b-3,
   left (`fight-no-attack-left-desktop`); the cursor moved onto the chief (`fight-cursor-desktop`); and the sheet pulled
   up (`fight-sheet-raised-phone`). Every earlier fight picture changes with the layout, and `fight-route-phone` shows
   Confirm.
-- **U9b-3, the rest of U9b**, not built here:
+- **U9b-3, the rest of U9b**, not built here (U9b-3 built the first, second and fourth items and part of the third; the
+  rest is U9b-4, "U9b-3 in detail"):
   - **Acting on a foe while picking targets or aiming an area**: the pick bar (its count, Cast and Back), the area's
     outline and who it catches, and Esc as Back there. It needs a recording of the old `dnd5.5e:targets:` and
     `dnd5.5e:aim:` decisions and port data for the old `shapes`.
@@ -3116,6 +3118,93 @@ phone's pull-up sheet with Confirm), and the keyboard cursor. The rest is U9b-3,
     the phone's Map tab.
   - **A narrowed action's area or target shown on the board** while it is pointed at, as the old menu showed an area
     while its row was hovered.
+
+### U9b-3 in detail
+
+Built on `claude/kotlin-board-picking`: picking targets one at a time and aiming an area, the cursor on a zoomed board
+and on a shared square, and the touch zoom row clear of tokens. The rest is U9b-4, below.
+
+- **The seam** (`shown.Combat`, every new field optional, so a system that gives none draws U9b-2's board):
+  - **`Combat.picking`**, a `Combat.Picking`, while the player picks targets one at a time or aims an area: the
+    system's words for how far it has got (`said`), the option that casts it (`cast`, none until it can be cast) and the
+    one that goes `back`. The UI knows neither by its id.
+  - **`Combat.Fighter.chosen`**: how many times the fighter is chosen as a target so far, 0 where it is not.
+  - **`Combat.Board.Spot.area`**: where an area is aimed at the square, the squares it lands on; every one on the board.
+- **The recordings** (the U9b-2 recorder, extended; the same seed, inputs and answers; recorded twice, the same bytes):
+  `combat-first-turn`, `combat-lit` and `combat-moving` gain the new fields only (`picking` null, `chosen` 0, `area`
+  empty), every old field the same. Three new branches from the wizard's first turn, each a run of its own the same to
+  there: `combat-picking` answers `spell:srd52:spell/magic-missile|pick` and `+rearguard:chief-1` (one dart of three,
+  no Cast, since darts repeat), `combat-picked` two more `+rearguard:chief-1` (three of three, Cast), and
+  `combat-aiming` answers `spell:srd52:spell/sleep|aim`. The mapping: a `dnd5.5e:targets:` decision's count and the
+  creatures chosen are read from its id as the old pick bar read them (`said` "N of T chosen"; `cast` where the
+  decision offers `cast`; `back`); a `dnd5.5e:aim:` decision says "Choose where it lands" with `back`. Its square options
+  are spots as the question of where to move's were (the label said, no cost), each with `area` every square the old
+  `covers` gives from the player's square for the view's `board.shapes` of the action aimed. `chosen` counts each
+  fighter in the decision's chosen list. `RecordedViewTest` reads them and checks `cast` and `back` are options of the
+  decision.
+- **The pick bar** (`table.PickBar`), heading the actions in the panel or the sheet while `picking` is there: Back (its
+  choice's label read out), the system's words (a polite live region), and once it can be cast the cast choice as the
+  page's filled next step. Each is pressed through `choose`, `PlayHolder` and `AnswerDecision`, one answer at a time, so
+  a pick of three darts is three answers and Cast, each in the log. Esc goes back too, read by `Play`'s key handling
+  after a fighter picked is put away (Esc with a fighter picked puts the pick away first).
+- **The board while picking** (`board.Token`): a fighter chosen is ringed in the selection's colour, with "×N" at its
+  foot where it is chosen more than once, and read out "<name>, chosen" or "<name>, chosen N times", in the turn order
+  as on the board. A tap on a fighter narrows the panel to its add and take-back options (decision B), as on the turn.
+- **The board while aiming** (`board.FightBoard`, `Pointing`): every square in range answers. Pointing at one, tapping
+  it once by touch, or the cursor on it, washes and edges the squares the area lands on and shows what the square says
+  (who it catches) on the slip; a click, a second tap, Enter or Confirm aims there. A square a fighter stands on is aimed
+  at, not the fighter picked, by tap, click, the token's own button and Enter alike. The hero's token is not dragged
+  while aiming (`BoardAimingTest`).
+- **The cursor**: each arrow brings its square whole into the frame, moving the board the least (`Framing.kept`), so a
+  zoomed board follows it. Enter on a square several stand on goes round them from the one picked, passing over any
+  with nothing aimed at it and no words for why (`nextOn`); the first there where none has.
+- **The touch zoom row** (`zoomRowAt`): it stands in the first corner of bottom right, top right, bottom left and top
+  left that covers no token's square, nor the square tapped once and the square above it, where its slip shows, and only where every corner covers one by U9b-2's rule (at the foot, or at the
+  head while the fighter picked is in the lower half). `fight-zoomed-phone`'s "+" no longer covers Bram.
+- **Differences from the old board, on purpose**:
+  - **A tap on a fighter while picking targets narrows the panel** (decision B) to its add and take-back options; the
+    old board added or took back at the first click on a token with one such option. The owner may want the old way
+    for this case (below).
+  - **A self-centred area (a cone, a line, a cube from the caster) is aimed only at the eight squares beside the
+    player.** The old board turned a point anywhere into the nearest of the eight ways; that is reckoning over squares
+    the view does not give, so the Kotlin board only answers the squares that answer. Neither recorded fight's aims
+    are self-centred (Sleep is aimed at a square in range).
+  - **No ring on the creatures an area would catch.** The old board rang every creature standing in the outline, by
+    its own geometry, which could disagree with the rules' own list (Sleep at J7 rang Tobin while the option said it
+    catches only the goblin chief). The Kotlin board shows the outline and the system's words for who it catches.
+  - **The pick bar heads the actions**, in the panel or the sheet, as `a-fight-target`'s header does, not over the
+    board's top; so it covers no square and the touch zoom row keeps its corners.
+  - **The hero's token is not dragged while aiming**; the old board let it be dropped on an aim square, which cast.
+  - **Esc goes back wherever the page has the keyboard**, not only while the board has it, as the old board read it; with
+    a fighter picked it puts the pick away first, as the old token menu's Esc closed the menu first.
+- **The owner's question: a tap on a foe while picking targets.**
+  - **A. As on the turn** (built): the panel narrows to "One at <name>" and "Take one back", and the player presses one.
+  - **B. As the old board**: a tap adds a target at once where adding is all there is to do to it (a second tap on a
+    chosen one taking it back where the pick is full), the panel unchanged.
+  - **Recommended: B.** Picking darts is the one moment a tap's meaning is obvious, and A costs two presses a dart.
+- **Typed findings: what `DndView.combat` needs besides U9a's, U9b's and U9b-2's.** Held for the D&D track (the other
+  Mac) and U10; no D&D rules code was changed.
+  - **The pick's progress** (`picking`): while picking targets, the words for how many are chosen of how many, the cast
+    option once offered and back; while aiming, back. The Kotlin D&D decisions must offer picking and aiming as the
+    old `targets:` and `aim:` decisions did, one answer a target.
+  - **How many times each fighter is chosen** (`chosen`).
+  - **Where an area lands** (`Spot.area`), for each square an area can be aimed at: the squares it covers from the
+    caster by the rules' own geometry.
+- **Pictures** (`FightPicturesTest`): one dart of three (`fight-picking-desktop`), all three with Cast
+  (`fight-picked-desktop`, `fight-picked-phone`), Sleep aimed at the chief pointed at (`fight-aiming-desktop`) and
+  tapped once with Confirm (`fight-aiming-phone`), and the cursor moved past the edge of a zoomed phone board
+  (`fight-cursor-zoomed-phone`). Phone pictures whose zoom row covered a token change (`fight-zoomed-phone`).
+- **U9b-4, the rest of U9b**, not built here, each needing view data and a recording the old game may not give:
+  - the turn's Action, Bonus action and Reaction marks, and the movement left as a bar;
+  - the legend;
+  - the chance to hit beside each target, and a target's armour class;
+  - the panel's "<name>'s turn" heading;
+  - End turn pinned at the sheet's foot, marked by the port (the UI must not know `pass` by its id);
+  - the phone's Map tab;
+  - the touch zoom row kept clear of a slip shown below the square tapped once, as it is where that square stands at
+    the frame's top; `zoomRowAt` keeps clear only the square above it;
+  - a narrowed action's area or target shown on the board while its row is pointed at or focused (the old menu showed
+    an emanation around the player while its row was hovered).
 
 ### U10. D&D in the window
 
@@ -4080,13 +4169,15 @@ name field that S8 owed. Mocks: `a-ways-in`, `a-question`, `a-ready-heroes`, `a-
   start. The recorded views in `testing/dnd-views` are changed to match (`creation-*.json`).
 - **The step track in the bar** (§5.14, `frame`'s `StepTrack`). While a hero is made the bar holds Back, the steps and
   Menu. On a desktop the steps run along it in small capitals, a dash between: one done after a gold check, the current
-  one in the leather's ink after a gold dot, one to come muted (`Scheme.leatherMuted`) after an open ring. A step with
-  an answer and not current goes to it, as U8c's step buttons did; each is read out with its title and "Done",
-  "Current step" or "To do". Too long for the bar, the track scrolls. On a tablet or phone the current step's title
+  one in the leather's ink after a gold dot, one to come muted (`Scheme.leatherMuted`) after an open ring. Only a step
+  done is a link back to it, as §5.14 draws (the owner, 2026-12-13; R5 first built every step with an answer as one,
+  as U8c's step buttons were); each is read out with its title and "Done", "Current step" or "To do". Too long for the bar, the track scrolls. On a tablet or phone the current step's title
   over "Step 4 of 7", read out as one. **Deliberate difference:** U8c named no step's number; the phone's bar has room
   for one line of title only, and the count is a place in the list, which the UI reckons from the list's length.
 - **Back from past the ways in.** With a way in looked through or a question answered, the bar's Back (and Esc) looks
-  at every way in again, answering nothing; there it takes back the last step or leaves, as R3a built. The "All the
+  at every way in again, answering nothing; there it takes back the last step or leaves, as R3a built. A phone's Back
+  button or gesture does just what the bar's Back does (the owner, 2026-12-13); Esc on a desktop looks at the ways in
+  again from past them and else leaves, as it did. The "All the
   ways in" and "Another answer" buttons are gone: Back stands for the first, and the question's other answers stay in
   view beside the heroes for the chosen one, which is drawn in foil.
 - **The page while a hero is made.** The step heads the page alone: no running head, scene title or scene lines, as
@@ -4125,14 +4216,15 @@ name field that S8 owed. Mocks: `a-ways-in`, `a-question`, `a-ready-heroes`, `a-
   by, labelled with the step's label, no longer than its length. Return or a phone keyboard's Done gives it; Esc
   leaves the field. The way on with a name typed gives the name first and then the way on, in turn
   (`CreationIntents.name`). The text is trimmed and sent after the asked prefix; an empty field, or the name the hero
-  already goes by, gives nothing. The phone keyboard capitalises words and does not correct; the step scrolls, so the
-  field stays in view above it. A step with a name field carries no seals, so its digits are typed.
-- **Questions for the owner** (each built as recommended, easy to change):
+  already goes by, gives nothing. The phone keyboard capitalises words, does not correct and suggests nothing; the step
+  scrolls, so the field stays in view above it. A step with a name field carries no seals, so its digits are typed.
+- **Questions for the owner** (each built as recommended, easy to change; 1 to 3 answered 2026-12-13):
   1. A ready hero or a level's pick: one press takes it (built) or a press selects it and "Play Bruni" or "Prepare
-     Sanctuary" confirms, as the mocks draw.
+     Sanctuary" confirms, as the mocks draw. Answered: one press, as built.
   2. A step still to come that has an answer: a link along the track (built, as U8c's buttons were) or done steps
-     only, as §5.14 draws.
+     only, as §5.14 draws. Answered: done steps only, built in the follow-ups below.
   3. A pick's details on a phone: inline under its row (built) or in a bottom sheet, as `a-class-phone` draws.
+     Answered: inline, as built.
   4. The pictures of a class, species, play style or way in: left out (built), or a closed set of `Icon`s named by
      what they picture, never by a rule system's names.
 - **Ledger of what the mocks hold and R5 leaves out.** **Blocked on rules work** (held for the other Mac): the "2 of 2
@@ -4153,6 +4245,36 @@ name field that S8 owed. Mocks: `a-ways-in`, `a-question`, `a-ready-heroes`, `a-
   way the scores are set given again when pressed, the refusal dropped above the step, and a thirteenth key
   (`StepKeysOnThePageTest`, new, with the name's digits and Esc on the game screen; `BarTest`, `StepControlsTest`,
   `KeyedTest`).
+- **Follow-ups** (the owner's answers and the validator's findings, 2026-12-13). A phone's Back while a hero is made
+  does what the bar's Back does (`PlayRoute`, `GameBar.back`; the owner's second answer, "Take the step back"): from
+  past the ways in it looks at them again, at a later step it takes back the last step while the session allows, and
+  only with nothing to take back it leaves, asking first where the run would be lost. Esc on a desktop is unchanged: it
+  looks at the ways in again from past them and else leaves, never taking a step back, so the game screen now takes Esc
+  itself while a hero is made, once the page and the name's field have let it go (`Play`'s `onLeave`), as the desktop's
+  Esc reaches the platform's back only when nothing on the screen took it. Only steps done are links along the track.
+  The name typed and not yet given is the game screen's (`PlayScreen.typed`, kept by `CreationIntents.type`, forgotten
+  with the next page and kept through a refusal), so a step gone to along the bar gives it first, as the way on does.
+  Compose's keyboard options turn off correction and not the suggestions, and no `KeyboardType` turns them off but the
+  password ones, so on Android the field asks for none itself (`WithoutSuggestions`, the platform's
+  `TYPE_TEXT_FLAG_NO_SUGGESTIONS`, set over Compose's flags; a desktop has none to turn off; not checked on a device).
+  The field keeps a name to `TextAnswer`'s 40 UTF-16 units, the length the domain counts as the old game did, never
+  cutting a character in two (`TextAnswer.cut`), so an emoji counts two and one straddling the limit is left out whole;
+  counting by characters would be a change to the kernel and a difference from the old game, and a sequence joined by a
+  zero-width joiner is never a name, the joiner being a format character. The CI job `kotlin` may run 45 minutes. Tests:
+  `PhoneBackWhileMakingTest` and `NameLengthTest`, new; `StepTrackTest`, `BarTest`, `NamingHolderTest`,
+  `StepControlsTest`, `StepKeysOnThePageTest` and `PlayRouteTest` changed. 22 mutants planted; three lived and each has
+  a test now: the platform's back taking a choice back during the story, and Esc leaving with the Menu open or with no
+  hero being made. The owner's decision (2026-12-13): a desktop's Esc never takes a step back while a hero is made; a
+  keyboard player takes one back by Tab to the step's Undo or the bar's Back and Enter.
+- **Follow-ups' validator.** Esc still took a step back on a desktop where nothing on the page had the keyboard (the
+  bar's Back focused, or a second Esc after one left the name's field), as the window hands an Esc no control took to
+  the platform's back, which while a hero is made does what the bar's Back does. The composition root now says whether
+  its back takes steps (`ReRoll`'s and `PlayRoute`'s `backTakesSteps`, false on a desktop, whose back is Esc): where
+  not, past the ways in it looks at them again and else leaves, asking first. `DesktopKeysWhileMakingTest`, new, presses
+  Esc as the window hands it on (`PlatformBack.pressEscInTheWindow`: to the screen first, to the platform's back only
+  where nothing took it) and reaches Undo and the bar's Back by Tab. 13 mutants planted; two lived: a desktop's Esc past the
+  ways in leaving when the bar's Back has the keyboard, which has a test now, and the game screen leaving on Esc's
+  release rather than its press, equivalent, as an Esc the screen did not take leaves through the platform's back. Not checked: the Android keyboard's suggestions, on a device.
 
 ## 7. Ownership and parallel work
 

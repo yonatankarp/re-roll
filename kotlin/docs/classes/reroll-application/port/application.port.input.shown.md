@@ -34,7 +34,8 @@ classDiagram
         <<data>>
         +board: Combat.Board?
         +fighters: List#lt;Combat.Fighter#gt;
-        +invoke(title: String, fighters: List#lt;Combat.Fighter#gt;, board: Combat.Board?)$ Combat
+        +invoke(title: String, fighters: List#lt;Combat.Fighter#gt;, board: Combat.Board?, picking: Combat.Picking?)$ Combat
+        +picking: Combat.Picking?
         +title: String
     }
     class `Combat.Board` {
@@ -79,8 +80,9 @@ classDiagram
     class `Combat.Board.Spot` {
         <<data>>
         +answers: List#lt;Option.Id#gt;
+        +area: Set#lt;Combat.Square#gt;
         +cost: String?
-        +invoke(square: Combat.Square, answers: List#lt;Option.Id#gt;, said: String, cost: String?, route: List#lt;Combat.Square#gt;)$ Combat.Board.Spot
+        +invoke(square: Combat.Square, answers: List#lt;Option.Id#gt;, said: String, cost: String?, route: List#lt;Combat.Square#gt;, area: Set#lt;Combat.Square#gt;)$ Combat.Board.Spot
         +route: List#lt;Combat.Square#gt;
         +said: String
         +square: Combat.Square
@@ -94,16 +96,23 @@ classDiagram
         <<data>>
         +acting: Boolean
         +aimedAt: List#lt;Option.Id#gt;
+        +chosen: Int
         +cover: Combat.Cover?
         +details: List#lt;String#gt;
         +id: ActorId
-        +invoke(id: ActorId, name: String, side: Combat.Side, acting: Boolean, details: List#lt;String#gt;, square: Combat.Square?, picture: PicturePath?, aimedAt: List#lt;Option.Id#gt;, reach: Int?, cover: Combat.Cover?, whyNot: String?)$ Combat.Fighter
+        +invoke(id: ActorId, name: String, side: Combat.Side, acting: Boolean, details: List#lt;String#gt;, square: Combat.Square?, picture: PicturePath?, aimedAt: List#lt;Option.Id#gt;, reach: Int?, cover: Combat.Cover?, whyNot: String?, chosen: Int)$ Combat.Fighter
         +name: String
         +picture: PicturePath?
         +reach: Int?
         +side: Combat.Side
         +square: Combat.Square?
         +whyNot: String?
+    }
+    class `Combat.Picking` {
+        <<data>>
+        +back: Option.Id
+        +cast: Option.Id?
+        +said: String
     }
     class `Combat.Side` {
         <<enum>>
@@ -361,7 +370,7 @@ classDiagram
     `Combat.Board.BattleMap` *-- `Combat.Board.BattleMap.Crop` : crop
     `Combat.Board.Ground` *-- `Combat.Board.Ground.Kind` : kind
     `Combat.Board.Ground` --> `Combat.Square` : square
-    `Combat.Board.Spot` --> `Combat.Square` : route, square
+    `Combat.Board.Spot` --> `Combat.Square` : area, route, square
     `Combat.Board` *-- `Combat.Board.BattleMap` : map
     `Combat.Board` *-- `Combat.Board.Ground` : ground
     `Combat.Board` *-- `Combat.Board.Spot` : spots
@@ -371,6 +380,7 @@ classDiagram
     `Combat.Fighter` --> `Combat.Square` : square
     `Combat` *-- `Combat.Board` : board
     `Combat` *-- `Combat.Fighter` : fighters
+    `Combat` *-- `Combat.Picking` : picking
     `Creation.Door` --> `Creation.Choice` : choices
     `Creation.Door` --> `Creation.Question` : question
     `Creation.Group` *-- `Creation.Group.Layout` : layout

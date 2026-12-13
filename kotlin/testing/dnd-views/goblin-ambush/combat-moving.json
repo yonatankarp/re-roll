@@ -621,6 +621,7 @@
   ],
   "combat": {
     "title": "Initiative, round 1",
+    "picking": null,
     "fighters": [
       {
         "id": "companion-2",
@@ -638,6 +639,7 @@
         "aimedAt": [],
         "reach": 1,
         "whyNot": null,
+        "chosen": 0,
         "cover": null
       },
       {
@@ -657,6 +659,7 @@
         "aimedAt": [],
         "reach": 1,
         "whyNot": null,
+        "chosen": 0,
         "cover": {
           "mark": "+2",
           "said": "Half cover: +2 to AC and Dexterity saves"
@@ -679,6 +682,7 @@
         "aimedAt": [],
         "reach": 1,
         "whyNot": null,
+        "chosen": 0,
         "cover": null
       },
       {
@@ -698,6 +702,7 @@
         "aimedAt": [],
         "reach": null,
         "whyNot": "You have no attack left this turn.",
+        "chosen": 0,
         "cover": null
       },
       {
@@ -716,6 +721,7 @@
         "aimedAt": [],
         "reach": 1,
         "whyNot": "You have no attack left this turn.",
+        "chosen": 0,
         "cover": {
           "mark": "+2",
           "said": "Half cover: +2 to AC and Dexterity saves"
@@ -739,6 +745,7 @@
         ],
         "reach": null,
         "whyNot": null,
+        "chosen": 0,
         "cover": null
       }
     ],
@@ -1036,7 +1043,8 @@
           ],
           "said": "J8 (20 ft)",
           "cost": "20 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1048,7 +1056,8 @@
           ],
           "said": "J9 (20 ft)",
           "cost": "20 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1060,7 +1069,8 @@
           ],
           "said": "K7 (25 ft)",
           "cost": "25 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1072,7 +1082,8 @@
           ],
           "said": "K9 (25 ft)",
           "cost": "25 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1084,7 +1095,8 @@
           ],
           "said": "L7 (30 ft)",
           "cost": "30 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1096,7 +1108,8 @@
           ],
           "said": "L9 (30 ft)",
           "cost": "30 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1108,7 +1121,8 @@
           ],
           "said": "I6 (15 ft)",
           "cost": "15 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1120,7 +1134,8 @@
           ],
           "said": "I7 (15 ft)",
           "cost": "15 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1132,7 +1147,8 @@
           ],
           "said": "I8 (15 ft)",
           "cost": "15 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1144,7 +1160,8 @@
           ],
           "said": "I9 (20 ft)",
           "cost": "20 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1156,7 +1173,8 @@
           ],
           "said": "J6 (20 ft)",
           "cost": "20 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1168,7 +1186,8 @@
           ],
           "said": "I10 (25 ft)",
           "cost": "25 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1180,7 +1199,8 @@
           ],
           "said": "J10 (25 ft)",
           "cost": "25 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1192,7 +1212,8 @@
           ],
           "said": "K6 (25 ft)",
           "cost": "25 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1204,7 +1225,8 @@
           ],
           "said": "K10 (25 ft)",
           "cost": "25 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1216,7 +1238,8 @@
           ],
           "said": "L6 (30 ft)",
           "cost": "30 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1228,7 +1251,8 @@
           ],
           "said": "L10 (30 ft)",
           "cost": "30 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1240,7 +1264,8 @@
           ],
           "said": "H5 (10 ft)",
           "cost": "10 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1252,7 +1277,8 @@
           ],
           "said": "H6 (10 ft)",
           "cost": "10 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1264,7 +1290,8 @@
           ],
           "said": "H7 (10 ft)",
           "cost": "10 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1276,7 +1303,8 @@
           ],
           "said": "H8 (15 ft)",
           "cost": "15 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1288,7 +1316,8 @@
           ],
           "said": "I5 (15 ft)",
           "cost": "15 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1300,7 +1329,8 @@
           ],
           "said": "H9 (20 ft)",
           "cost": "20 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1312,7 +1342,8 @@
           ],
           "said": "J5 (20 ft)",
           "cost": "20 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1324,7 +1355,8 @@
           ],
           "said": "H10 (25 ft)",
           "cost": "25 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1336,7 +1368,8 @@
           ],
           "said": "K5 (25 ft)",
           "cost": "25 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1348,7 +1381,8 @@
           ],
           "said": "L5 (30 ft)",
           "cost": "30 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1360,7 +1394,8 @@
           ],
           "said": "L11 (30 ft)",
           "cost": "30 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1372,7 +1407,8 @@
           ],
           "said": "G4 (5 ft)",
           "cost": "5 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1384,7 +1420,8 @@
           ],
           "said": "G5 (5 ft)",
           "cost": "5 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1396,7 +1433,8 @@
           ],
           "said": "G6 (5 ft)",
           "cost": "5 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1408,7 +1446,8 @@
           ],
           "said": "G7 (10 ft)",
           "cost": "10 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1420,7 +1459,8 @@
           ],
           "said": "H4 (10 ft)",
           "cost": "10 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1432,7 +1472,8 @@
           ],
           "said": "G8 (15 ft)",
           "cost": "15 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1444,7 +1485,8 @@
           ],
           "said": "I4 (15 ft)",
           "cost": "15 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1456,7 +1498,8 @@
           ],
           "said": "G9 (20 ft)",
           "cost": "20 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1468,7 +1511,8 @@
           ],
           "said": "J4 (20 ft)",
           "cost": "20 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1480,7 +1524,8 @@
           ],
           "said": "G10 (25 ft)",
           "cost": "25 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1492,7 +1537,8 @@
           ],
           "said": "K4 (25 ft)",
           "cost": "25 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1504,7 +1550,8 @@
           ],
           "said": "G11 (30 ft)",
           "cost": "30 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1516,7 +1563,8 @@
           ],
           "said": "L4 (30 ft)",
           "cost": "30 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1528,7 +1576,8 @@
           ],
           "said": "F4 (5 ft)",
           "cost": "5 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1540,7 +1589,8 @@
           ],
           "said": "F6 (5 ft)",
           "cost": "5 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1552,7 +1602,8 @@
           ],
           "said": "F3 (10 ft)",
           "cost": "10 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1564,7 +1615,8 @@
           ],
           "said": "G3 (10 ft)",
           "cost": "10 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1576,7 +1628,8 @@
           ],
           "said": "H3 (10 ft)",
           "cost": "10 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1588,7 +1641,8 @@
           ],
           "said": "F8 (15 ft)",
           "cost": "15 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1600,7 +1654,8 @@
           ],
           "said": "I3 (20 ft)",
           "cost": "20 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1612,7 +1667,8 @@
           ],
           "said": "F9 (20 ft)",
           "cost": "20 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1624,7 +1680,8 @@
           ],
           "said": "J3 (25 ft)",
           "cost": "25 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1636,7 +1693,8 @@
           ],
           "said": "K3 (25 ft)",
           "cost": "25 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1648,7 +1706,8 @@
           ],
           "said": "F10 (30 ft)",
           "cost": "30 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1660,7 +1719,8 @@
           ],
           "said": "F11 (30 ft)",
           "cost": "30 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1672,7 +1732,8 @@
           ],
           "said": "L3 (30 ft)",
           "cost": "30 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1684,7 +1745,8 @@
           ],
           "said": "E4 (5 ft)",
           "cost": "5 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1696,7 +1758,8 @@
           ],
           "said": "E5 (5 ft)",
           "cost": "5 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1708,7 +1771,8 @@
           ],
           "said": "E3 (10 ft)",
           "cost": "10 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1720,7 +1784,8 @@
           ],
           "said": "E7 (10 ft)",
           "cost": "10 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1732,7 +1797,8 @@
           ],
           "said": "E2 (15 ft)",
           "cost": "15 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1744,7 +1810,8 @@
           ],
           "said": "F2 (15 ft)",
           "cost": "15 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1756,7 +1823,8 @@
           ],
           "said": "G2 (15 ft)",
           "cost": "15 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1768,7 +1836,8 @@
           ],
           "said": "E8 (15 ft)",
           "cost": "15 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1780,7 +1849,8 @@
           ],
           "said": "H2 (15 ft)",
           "cost": "15 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1792,7 +1862,8 @@
           ],
           "said": "E9 (20 ft)",
           "cost": "20 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1804,7 +1875,8 @@
           ],
           "said": "E10 (30 ft)",
           "cost": "30 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1816,7 +1888,8 @@
           ],
           "said": "K2 (30 ft)",
           "cost": "30 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1828,7 +1901,8 @@
           ],
           "said": "E11 (30 ft)",
           "cost": "30 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1840,7 +1914,8 @@
           ],
           "said": "L2 (30 ft)",
           "cost": "30 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1852,7 +1927,8 @@
           ],
           "said": "D3 (10 ft)",
           "cost": "10 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1864,7 +1940,8 @@
           ],
           "said": "D4 (10 ft)",
           "cost": "10 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1876,7 +1953,8 @@
           ],
           "said": "D5 (10 ft)",
           "cost": "10 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1888,7 +1966,8 @@
           ],
           "said": "D6 (10 ft)",
           "cost": "10 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1900,7 +1979,8 @@
           ],
           "said": "D7 (10 ft)",
           "cost": "10 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1912,7 +1992,8 @@
           ],
           "said": "D2 (15 ft)",
           "cost": "15 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1924,7 +2005,8 @@
           ],
           "said": "D8 (15 ft)",
           "cost": "15 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1936,7 +2018,8 @@
           ],
           "said": "E1 (20 ft)",
           "cost": "20 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1948,7 +2031,8 @@
           ],
           "said": "F1 (20 ft)",
           "cost": "20 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1960,7 +2044,8 @@
           ],
           "said": "D9 (20 ft)",
           "cost": "20 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1972,7 +2057,8 @@
           ],
           "said": "D10 (25 ft)",
           "cost": "25 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1984,7 +2070,8 @@
           ],
           "said": "C2 (15 ft)",
           "cost": "15 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -1996,7 +2083,8 @@
           ],
           "said": "C3 (15 ft)",
           "cost": "15 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -2008,7 +2096,8 @@
           ],
           "said": "C4 (15 ft)",
           "cost": "15 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -2020,7 +2109,8 @@
           ],
           "said": "C5 (15 ft)",
           "cost": "15 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -2032,7 +2122,8 @@
           ],
           "said": "C6 (15 ft)",
           "cost": "15 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -2044,7 +2135,8 @@
           ],
           "said": "C7 (15 ft)",
           "cost": "15 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -2056,7 +2148,8 @@
           ],
           "said": "C8 (15 ft)",
           "cost": "15 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -2068,7 +2161,8 @@
           ],
           "said": "C9 (20 ft)",
           "cost": "20 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -2080,7 +2174,8 @@
           ],
           "said": "C10 (25 ft)",
           "cost": "25 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -2092,7 +2187,8 @@
           ],
           "said": "B3 (20 ft)",
           "cost": "20 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -2104,7 +2200,8 @@
           ],
           "said": "B4 (20 ft)",
           "cost": "20 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -2116,7 +2213,8 @@
           ],
           "said": "B5 (20 ft)",
           "cost": "20 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -2128,7 +2226,8 @@
           ],
           "said": "B6 (20 ft)",
           "cost": "20 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -2140,7 +2239,8 @@
           ],
           "said": "B7 (20 ft)",
           "cost": "20 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -2152,7 +2252,8 @@
           ],
           "said": "B8 (20 ft)",
           "cost": "20 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -2164,7 +2265,8 @@
           ],
           "said": "B9 (20 ft)",
           "cost": "20 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -2176,7 +2278,8 @@
           ],
           "said": "A4 (25 ft)",
           "cost": "25 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -2188,7 +2291,8 @@
           ],
           "said": "A5 (25 ft)",
           "cost": "25 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -2200,7 +2304,8 @@
           ],
           "said": "A6 (25 ft)",
           "cost": "25 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -2212,7 +2317,8 @@
           ],
           "said": "A7 (25 ft)",
           "cost": "25 ft",
-          "route": []
+          "route": [],
+          "area": []
         },
         {
           "square": {
@@ -2224,7 +2330,8 @@
           ],
           "said": "A8 (25 ft)",
           "cost": "25 ft",
-          "route": []
+          "route": [],
+          "area": []
         }
       ]
     }

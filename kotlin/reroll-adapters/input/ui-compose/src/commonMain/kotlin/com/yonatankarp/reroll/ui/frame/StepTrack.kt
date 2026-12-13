@@ -39,8 +39,8 @@ import com.yonatankarp.reroll.ui.look.focusRing
 /**
  * Where the making of a hero stands among its [steps], in the bar between Back and Menu. On a desktop each step along
  * it in small capitals, a dash between: a step done after a gold check, the current one in the leather's ink after a
- * gold dot, one to come muted after an open ring; a step with an answer and not current is a link that goes to it
- * ([onStep]). Before any is entered, every step is muted and none is a link. On a tablet or phone, short of room, the
+ * gold dot, one to come muted after an open ring; only a step done is a link, going back to it ([onStep]), never the
+ * current one or one to come, even where it has an answer. Before any is entered, every step is muted and none is a link. On a tablet or phone, short of room, the
  * current step's title over how far along it is. Each step is read out with its title and how far along it is.
  */
 @Composable
@@ -74,12 +74,12 @@ internal fun StepTrack(steps: List<Creation.Step>, width: WidthClass, onStep: (O
     }
 }
 
-/** One step along the bar: its mark and title, a link to it where it has an answer and is not the current one. */
+/** One step along the bar: its mark and title, a link back to it once it is done. */
 @Composable
 private fun Step(step: Creation.Step, onStep: (Option.Id) -> Unit) {
     val presses = remember { MutableInteractionSource() }
     val focused by presses.collectIsFocusedAsState()
-    val answer = step.answer?.takeUnless { step.status == Creation.Step.Status.Current }
+    val answer = step.answer?.takeIf { step.status == Creation.Step.Status.Done }
     val ink = when (step.status) {
         Creation.Step.Status.Done -> Palette.leatherInk
         Creation.Step.Status.Current -> Palette.leatherInk

@@ -114,6 +114,18 @@ object Battle {
     /** The dashed edge of the squares a foe's melee reaches. */
     val Scheme.reachEdge: Color get() = danger.copy(alpha = 0.6f)
 
+    /** The wash of the squares an area aimed at the square pointed at lands on. */
+    val Scheme.area: Color get() = accent.copy(alpha = 0.28f)
+
+    /** The edge of each square an area lands on. */
+    val Scheme.areaEdge: Color get() = accent.copy(alpha = 0.8f)
+
+    /** The ring round a fighter chosen as a target, outside its side's, and the mark telling how many times. */
+    val Scheme.chosen: Color get() = selected
+
+    /** The ring round a fighter chosen as a target. */
+    val chosenRing = 3.dp
+
     /** The route's line. */
     val routeLine = 3.dp
 
