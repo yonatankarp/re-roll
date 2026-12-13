@@ -174,49 +174,49 @@
       "abilities": [
         {
           "label": "STR",
-          "value": "17 (+3)",
+          "value": "+3",
           "detail": null,
-          "note": null,
+          "note": "17",
           "marked": false,
           "answer": null
         },
         {
           "label": "DEX",
-          "value": "15 (+2)",
+          "value": "+2",
           "detail": null,
-          "note": null,
+          "note": "15",
           "marked": false,
           "answer": null
         },
         {
           "label": "CON",
-          "value": "13 (+1)",
+          "value": "+1",
           "detail": null,
-          "note": null,
+          "note": "13",
           "marked": false,
           "answer": null
         },
         {
           "label": "INT",
-          "value": "8 (-1)",
+          "value": "-1",
           "detail": null,
-          "note": null,
+          "note": "8",
           "marked": false,
           "answer": null
         },
         {
           "label": "WIS",
-          "value": "12 (+1)",
+          "value": "+1",
           "detail": null,
-          "note": null,
+          "note": "12",
           "marked": false,
           "answer": null
         },
         {
           "label": "CHA",
-          "value": "10 (+0)",
+          "value": "+0",
           "detail": null,
-          "note": null,
+          "note": "10",
           "marked": false,
           "answer": null
         }

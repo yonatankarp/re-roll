@@ -9,8 +9,24 @@ classDiagram
     class `CreationIntents` {
         <<interface>>
         +lookAt(making: Making)* Unit
+        +name(text: String, then: Option.Id?)* Unit
         +pick(option: Option.Id)* Unit
         +showDetails(choice: Creation.Choice)* Unit
+    }
+    class `Keyed` {
+        <<sealed interface>>
+    }
+    class `Keyed.Gives` {
+        <<data>>
+        +option: Option.Id
+    }
+    class `Keyed.Holds` {
+        <<data>>
+        +option: Option.Id
+    }
+    class `Keyed.Looks` {
+        <<data>>
+        +making: Making
     }
     class `Making` {
         <<sealed interface>>
@@ -27,7 +43,11 @@ classDiagram
         <<data>>
         +door: Creation.Door
     }
+    `Keyed` <|.. `Keyed.Gives`
+    `Keyed` <|.. `Keyed.Holds`
+    `Keyed` <|.. `Keyed.Looks`
     `Making` <|.. `Making.AllWaysIn`
     `Making` <|.. `Making.ByAnswer`
     `Making` <|.. `Making.Through`
+    `Keyed.Looks` --> `Making` : making
 ```

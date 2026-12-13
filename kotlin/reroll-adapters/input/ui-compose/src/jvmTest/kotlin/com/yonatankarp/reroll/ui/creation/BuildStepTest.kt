@@ -22,55 +22,11 @@ import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// A step of building a hero, as the goblin ambush recorded an elf wizard's: the steps along the top, the step's groups
-// of picks, the scores' steppers, the review and the way on.
+// A step of building a hero, as the goblin ambush recorded an elf wizard's: the step's groups of picks, the scores' steppers, the review and the way on.
 @OptIn(ExperimentalTestApi::class)
 class BuildStepTest {
     private val theAbilities = RecordedView.of("creation-abilities").creation
     private val theSkills = RecordedView.of("creation-skills").creation
-
-    @Test
-    fun `the step the making stands at is read out as current and is not a button`() = inADesktopWindow {
-        // Given
-        setContent { aCreationStep(theAbilities) }
-        val expected = false
-
-        // When
-        val actual = SemanticsActions.OnClick in onNode(hasText("Abilities") and hasStateDescription(CURRENT)).fetchSemanticsNode().config
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a step done is read out as done and goes back to it`() = inADesktopWindow {
-        // Given
-        val given = mutableListOf<Option.Id>()
-        setContent { aCreationStep(theAbilities, onPick = { given += it }) }
-        val expected = listOf(Option.Id("at:species"))
-
-        // When
-        onNode(hasStateDescription(DONE) and SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Species"))).performClick()
-        val actual = given.toList()
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a step to come is read out as to do and goes to it`() = inADesktopWindow {
-        // Given
-        val given = mutableListOf<Option.Id>()
-        setContent { aCreationStep(theAbilities, onPick = { given += it }) }
-        val expected = listOf(Option.Id("at:review"))
-
-        // When
-        onNode(hasStateDescription(TO_DO) and SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Review"))).performClick()
-        val actual = given.toList()
-
-        // Then
-        assertEquals(expected, actual)
-    }
 
     @Test
     fun `a pick the hero has is checked and one it has not is not`() = inADesktopWindow {
@@ -86,14 +42,14 @@ class BuildStepTest {
     }
 
     @Test
-    fun `a pick suggested carries its badge whether the hero has it or not, and one not suggested has none`() = inADesktopWindow {
+    fun `a pick suggested carries its star until the hero has it, when the check stands for it, and one not suggested has none`() = inADesktopWindow {
         // Given
         setContent { aCreationStep(theSkills) }
-        val expected = listOf(true, true, false)
+        val expected = listOf(false, true, false)
 
         // When
         val actual = listOf("Investigation", "Perception", "Medicine").map { label ->
-            onNode(hasText(label)).fetchSemanticsNode().config[SemanticsProperties.Text].any { it.text == SUGGESTED }
+            SUGGESTED in onNode(hasText(label)).fetchSemanticsNode().config.getOrElse(SemanticsProperties.ContentDescription) { emptyList() }
         }
 
         // Then
@@ -239,7 +195,7 @@ class BuildStepTest {
         val expected = listOf(Option.Id("at:background"))
 
         // When
-        onNodeWithContentDescription("$CHANGE Background").performScrollTo().performClick()
+        onNodeWithContentDescription("$CHANGE Background", substring = true).performScrollTo().performClick()
         val actual = given.toList()
 
         // Then

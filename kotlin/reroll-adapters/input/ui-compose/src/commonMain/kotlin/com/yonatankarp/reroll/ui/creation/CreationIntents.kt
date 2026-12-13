@@ -8,6 +8,12 @@ interface CreationIntents {
     /** Gives [option], an answer the step shows: a pick, a step to go to, a stepper, a change, the way on or a door's. */
     fun pick(option: Option.Id)
 
+    /**
+     * Gives the hero's name, [text] as typed, then [then], the way on, if given: a name left as it stands, or empty,
+     * is not given again, so the hero keeps the name it goes by.
+     */
+    fun name(text: String, then: Option.Id?)
+
     /** Looks at the ways in as [making] says, answering nothing. */
     fun lookAt(making: Making)
 
