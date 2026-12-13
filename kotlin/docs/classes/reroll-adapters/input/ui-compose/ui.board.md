@@ -6,6 +6,13 @@ The classes of `com.yonatankarp.reroll.ui.board`, in `reroll-adapters/input/ui-c
 
 ```mermaid
 classDiagram
+    class `CuesPlaying` {
+        +cue: Cue?
+        +cues: List#lt;Cue#gt;
+        +playing: Int
+        +shiftOf(fighter: ActorId, square: Combat.Square, fighters: List#lt;Combat.Fighter#gt;, view: Framing.View, still: Boolean) Offset
+        +shown: Animatable#lt;Float, AnimationVector1D#gt;
+    }
     class `Framing` {
         <<data>>
         +centred(view: Framing.View, on: Combat.Square) Framing.View

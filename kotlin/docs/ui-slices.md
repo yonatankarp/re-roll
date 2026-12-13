@@ -2793,7 +2793,9 @@ either.
     areas other than light (clouds, auras, wall spells, a dim light's faint glow), and the light everywhere else (a dim
     or dark map shaded all over). Rings, badges, the others' rolls and blows and the first sight built ("U9d in
     detail"); the cues' sounds, the board held before the answer, the old board's other moments and the cues of an
-    answer that ends the fight built in U9d-2 ("U9d-2 in detail"); the rest is U9d-3 there.
+    answer that ends the fight built in U9d-2 ("U9d-2 in detail"); the screen reader's gaps, the cues kept across a
+    change of layout, the turn's head held with the board, the lunge and caption, a blow's dice, the walk and the dying
+    ring built in U9d-3 ("U9d-3 in detail"); the rest is U9d-4 there.
 - **The board's keys: B, decided by the owner, 2026-12-12.** `[` zooms out, `]` zooms in and `F` fits the map. The
   old `0`, `−` and `=` keep picking the tenth to twelfth choice, and Ctrl or ⌘ with them keeps setting the text size.
   Built with U9b's keyboard cursor: U9a's zoom is the board composable's own state, and keys read whether or not the
@@ -3528,7 +3530,7 @@ Built on `claude/kotlin-board-cues-2`: the rest of U9d's first list but what is 
   - **The levels**: every cue's sound plays at the stings' level, where the old board set some quieter (a step, the
     turn, a condition at 0.6, the fight's end at 0.5); and a critical's ring with its blow, not 30ms after.
   - **No sound for a heal, a spell cast or a miss** (above).
-  - **A step jumps** to its square as it plays; the walk along its path is U9d-3.
+  - **A step jumps** to its square as it plays; the walk along its path is U9d-3 (built there).
   - **A fight begun** shows the board as the answer left it, since there was no fight before it to hold; the old
     board laid out every fighter as the fight began.
   - **The page and Victory sound as the answer is shown**, before the cues of a fight it ended have played.
@@ -3572,6 +3574,80 @@ Built on `claude/kotlin-board-cues-2`: the rest of U9d's first list but what is 
     which no shipped fight has and the recorder refuses;
   - the fog over what the party has not seen;
   - damage dice thrown where a blow lands, and the dying ring (dashed, with the Dying badge);
+  - the sounds the old game made in code (a heal, a spell, a miss), if the owner wants them made.
+
+### U9d-3 in detail
+
+Built on `claude/kotlin-board-cues-3`, from main at e77316c.
+
+- **The screen reader's gaps.** A spell cast, the turn passing and a step are read out as a polite live region as they
+  play: a cast in the system's words (`Cue.Cast.said`, new and optional), else "<name> casts a spell"; the turn as
+  "<name>'s turn"; a step as "<name> moves". Where the system asks for less motion the start with a side surprised draws
+  "Roll for initiative!" and who is surprised together, one under the other, as it reads them; before, it drew only the
+  surprise.
+- **The cues across a change of layout.** Narrowing or widening the window between a phone's layout and a desktop's
+  draws the board again. The place of the cue playing is the screen's (`PlayScreen.playing`, none before the first
+  begins, reset with each page), and the board tells it each cue's place as it begins (`PlayIntents.beginCue`, which
+  takes the place of `hear`): the holder hears a cue only when its place is past the one playing, so a board drawn again
+  goes on from the cue that was playing and nothing is heard twice (`CuesAcrossLayoutsTest`, `HeldFightHolderTest`).
+- **The turn's head held with the board.** While the cues play, the head of the actions names the fighter acting on the
+  board as it stands (`PlayScreen.acting`), and tells the turn of the fight before the answer until a cue passes the
+  turn, then the answer's turn where it passed to the fighter acting after the answer, and no marks or movement while it
+  is another's (`PlayScreen.turnLeft`, `ui.board.turnStanding`). The actions stay the answer's, as U9d-2 recorded.
+- **The lunge and its caption.** A roll for an attack carries the attack (`Cue.Rolled.attack`, new and optional: what it
+  is made with and its `Style`, melee, ranged or spell). While it plays, "<attacker> attacks <target> with <name>" shows
+  across the top of the board on a dark pill, and a melee attacker's token lunges 45% of the way to its target once its
+  die has landed, and back (`CuesPlaying.shiftOf`); less motion leaves the lunge out.
+- **A blow's dice.** A blow carries the dice its attack rolled (`Cue.Hurt.dice`, new and optional, such as "1d8+3"),
+  shown under the token it lands on with what they came to ("1d8+3 = 9") while the blow plays.
+- **The walk.** A step carries its route (`Cue.Moved.route`, new and optional: every square from the one it stood on to
+  the one it stops on). A walk plays a square each 60ms, at most 600ms, the token moving along it; with less motion the
+  token stands on its last square at once and the way it walked is drawn dashed for 400ms. A step with no route jumps,
+  as in U9d-2.
+- **The dying ring.** A fighter down and dying (`Combat.Fighter.dying`, new and defaulted; a fighter dying has none of its
+  hit points left) is drawn faint with a dashed ring in `hp` and the Dying badge (`Glyph.Dying`, the mocks' heart cracked
+  through) over its head, and read out "<name>, down, dying". While the cues play it is dying as the fight after the
+  answer has it from the blow or fall that downs it.
+- **Recordings** (the U9d-2 recorder, merged with U9b-4's turn and armour, extended; plugins root, goblin ambush,
+  normal): the five states of seed **u8a** recorded again gain `attack` on each roll, `dice` on each blow of an attack
+  that hit, `said` on each cast (the journal's line for the spell slot spent), `route` on each step (the walk the rules
+  planned from where the walker stood just before the event; none for a step no walk reaches, as the chief's in the
+  second round) and `dying` on each fighter; every old line of those files is unchanged, the new keys only added. One
+  new state, `combat-dying`, from **seed bot-6** with the same inputs: fought to the first time the player is asked while
+  a fighter of the party is dying (Lys). The older fixtures, recorded before, have none of the new fields, which the
+  test reader takes as none.
+- **Differences from the old board, on purpose**:
+  - **The cue cut off by a change of layout plays again from its start**, though it is not heard again; the old board
+    had no second layout.
+  - **A blow's dice are told, not thrown**: "1d8+3 = 9" on a slip, the old board's own way where it could not draw 3D
+    dice. The old board made up faces to fit the total, which the UI may not reckon, and no event carries the faces.
+  - **Only a melee attack moves the token** (the lunge); the old board's arrow and spell bolt flying to the target are
+    U9d-4.
+  - **The dying ring is the mocks'**; the old board wrote "dying" under the fighter only.
+  - **A fighter downed and then healed within one answer**, as the wizard from bot-6, shows no dying ring between the two,
+    since the fight after the answer has it dying no more.
+- **Typed findings: what `DndView` needs.** Held for the D&D track (the other Mac); no D&D code changed.
+  - **`Cue.Rolled.attack`** from an attack roll: the action's name and its style, a spell's if it has a spell level, else
+    melee within 10 feet (touch or self too), else ranged.
+  - **`Cue.Hurt.dice`**: the damage dice of the attack that hit the same fighter just before, as the action words them
+    ("2d6+1d4+3", the bonus folded in), none for damage of no attack.
+  - **`Cue.Cast.said`**: the journal's line of the spell slot spent.
+  - **`Cue.Moved.route`**: the walk's path as an outcome; the `moved` event carries only the square stepped to, so the
+    rules must record the path walked (a new optional field on the event) rather than the view planning it again.
+  - **`Combat.Fighter.dying`**: down, not dead and not stable.
+- **Pictures** (`BoardMotionPicturesTest`): `cue-lunge-desktop` and `cue-lunge-phone`, Tobin lunging at the chief with
+  the caption; `cue-dice-desktop`, the battleaxe's dice under the chief; `cue-walk-still-desktop`, Tobin's walk drawn
+  under less motion; `cue-surprised-still-desktop`, both lines of the surprise; `fight-dying-desktop` and
+  `fight-dying-phone`, Lys dying.
+- **U9d-4, the rest of U9d**, not built here:
+  - **the fog over what the party has not seen**: the goblin ambush has it (the old board's `fog`, the squares revealed
+    and those seen now), so it is recorded, not deferred for want of data; left out of this slice for its size: a new
+    board field, every fight fixture recorded again by one recorder (the U9b-4 states as well as U9d-2's), the squares
+    in the fog left unwashed, and every fight picture changed;
+  - lasting areas (clouds, auras, wall spells, a dim light's glow) and the light everywhere else (a dim or dark map):
+    neither shipped adventure's battle maps set a light, and no recorded input brings a lasting area about (the light
+    the wizard casts is recorded as lit ground, U9b); the recorder still refuses both;
+  - the old board's arrow and spell bolt flying from attacker to target;
   - the sounds the old game made in code (a heal, a spell, a miss), if the owner wants them made.
 
 ### U10. D&D in the window
