@@ -195,7 +195,7 @@ internal fun DndState.likelyDamage(
  * Exhaustion) against the target's Armor Class, at least one in twenty and at most nineteen, with the likely edge.
  */
 internal fun DndState.hitChance(attacker: Actor, target: Actor, action: KnownAction, rulebook: Rulebook): Double {
-    val bonus = action.attack.bonus - EXHAUSTION_PENALTY * attacker.exhaustion.levels
+    val bonus = attacker.attackBonus(action.attack)
     val need = target.armorClass(rulebook) - bonus
     val once = ((D20_PLUS_ONE - need) / D20_FACES).coerceIn(LEAST_CHANCE, MOST_CHANCE)
     return when (likelyEdge(attacker, target, action, rulebook)) {
@@ -206,8 +206,6 @@ internal fun DndState.hitChance(attacker: Actor, target: Actor, action: KnownAct
 }
 
 private const val FOES_WEIGHED = 6
-
-private const val EXHAUSTION_PENALTY = 2
 
 private const val D20_PLUS_ONE = 21.0
 

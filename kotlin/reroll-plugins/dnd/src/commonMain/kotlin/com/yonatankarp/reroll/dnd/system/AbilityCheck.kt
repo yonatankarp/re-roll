@@ -6,7 +6,6 @@ import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.Edge
-import com.yonatankarp.reroll.dnd.dice.d20
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.sight.frightenedInSight
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -49,8 +48,7 @@ internal fun Actor.rollCheck(
         effects.any { it.modifier == Modifier.AdvantageOnChecksWith(ability) } ||
         (skill != null && Passive.AdvantageOnChecks(skill) in passives)
     val disadvantage = has(Condition.Poisoned) || frightenedInSight(state) || hampered || heard
-    val natural = dice.d20(Edge.of(advantage, disadvantage), rerollOnes = false, thirdDie = false).natural
-    val rolled = natural.value + checkBonus(ability, skill, rulebook)
+    val (natural, rolled) = rollD20Test(Edge.of(advantage, disadvantage), checkBonus(ability, skill, rulebook), null, dice)
     val rescue = rescued(rolled, check.dc.value, rulebook, dice)
     val report = DndEvent.RollReported(id, natural, rolled + rescue.bonus, DndEvent.RollReported.Against.Check(check.dc, made))
     return RolledCheck(rescue.spent, report)
@@ -114,7 +112,7 @@ internal fun DndState.checkedInAFight(
 fun Actor.checkBonus(ability: Ability, skill: Skill?, rulebook: Rulebook): Int {
     val build = build
     val bonus = if (build != null) checkBonus(build, ability, skill, rulebook) else statBlock(rulebook).stats().abilities[ability].modifier
-    return bonus - EXHAUSTION_PENALTY * exhaustion.levels
+    return bonus - exhaustion.d20Penalty
 }
 
 /**
@@ -144,8 +142,6 @@ private fun Actor.checkBonus(build: CharacterBuild, ability: Ability, skill: Ski
     }
     return build.abilities[ability].modifier + proficiency + added
 }
-
-private const val EXHAUSTION_PENALTY = 2
 
 private val UNTRAINED_ARMOUR_HAMPERS = setOf(Ability.Strength, Ability.Dexterity)
 

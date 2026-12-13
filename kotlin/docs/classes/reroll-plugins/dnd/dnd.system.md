@@ -99,6 +99,11 @@ classDiagram
         +spell: Spell.Id
         +target: ActorId
     }
+    class `D20Test` {
+        <<data>>
+        +natural: D20Face
+        +total: Int
+    }
     class `DndEffect` {
         <<sealed interface>>
     }

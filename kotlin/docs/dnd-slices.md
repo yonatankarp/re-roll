@@ -6920,6 +6920,65 @@ and without the edge closed; its "without" column equals the old game's on every
   end; a line along a row stopped by the square below alone), and are now killed. Two survive and are equivalent:
   `throughPinch` reading the grid's outside as open, or a far larger grid, since it asks only points strictly inside.
 
+**#261 N5: the d20 roll as one template (as built, 2026-12-13).** `system/D20Test.kt`: `Actor.rollD20Test(edge,
+bonus, adds, dice)` is the one order every D20 Test is made in: the d20 with its edge, the bonus, then the dice that
+effects on the roller add to rolls of the kind `adds` (none when null), rolled after the d20; it returns the
+`D20Test`'s natural and total. Exhaustion's penalty is `Actor.Exhaustion.d20Penalty` (2 a level), the one place it is
+reckoned for a d20; the five private `EXHAUSTION_PENALTY` constants are gone. The bonus a site hands the template
+already takes the penalty off, because the same bonus is read outside a roll: `saveBonus` and `checkBonus` by the
+sheet, `Threat` and `Grappling`, and the new `Actor.attackBonus(attack)` by both `attackRoll` and `hitChance`, so the
+estimate and the roll cannot drift. Speed's 5 feet a level (`Moving.kt`) is another rule and stays where it is. No
+public signature changed, and no draw moved.
+
+Inventory of every d20 roll, as found and as built (each draws in the same order before and after):
+
+| Site | Edge | Draws, in order | Bonus (static) | Exhaustion | Hooks the template leaves to the site |
+|---|---|---|---|---|---|
+| Attack roll (`attackRoll`) | `EdgeRule.exact` | d20 (two with an edge), then each Attack Rolls bonus's dice (Bless) | `attackBonus`: the attack's bonus | in `attackBonus` | target choice before; the natural for a Critical Hit and a natural 1; the cover added to the Armor Class |
+| Saving throw (`rollSave`) | Dodging, Restrained, favoured ability, asked Advantage | d20(s), then each Saving Throws bonus's dice | `saveBonus` (modifier, proficiency, item bonus) plus cover on a Dexterity save | in `saveBonus` | a helpless Strength or Dexterity save fails before any draw |
+| Death Saving Throw (`deathSaving`) | none, always | one d20, then each Saving Throws bonus's dice | item bonus to saves | at the site, through `d20Penalty` | the outcome and defeat after the total |
+| Ability check (`rollCheck`) | effects, passives, Poisoned, Frightened, armour | d20(s), nothing after; a rescue's dice only after a failed total | `checkBonus` | in `checkBonus` | the rescue (Tactical Mind), drawn after the template returns |
+| Initiative (`startFight`) | Invisible, Remarkable Athlete, Incapacitated, surprised | one d20 (two with an edge) per fighter, the party first, then the monsters as listed, all before the sort | the character's Initiative, a monster's printed one | `partyInitiative`, through `d20Penalty`; a monster starts every fight at 0 levels | the sort by total, ties by listing |
+
+- Not played yet, so in no row: a Lucky or Halfling reroll, Elven Accuracy's third die, Guidance's or a Bardic
+  Inspiration die. Two differences to settle when they are ported, reported and not changed: the old game adds
+  effects' dice to checks (its `rollBonus` of kind checks), which here has no kind yet and would go through `adds`;
+  and it rolls a low Initiative d20 again (Survivor's Hypervigilance, `start.ts`), a second draw between the d20 and
+  the bonus that the template cannot express as it stands.
+- Every site applied the penalty before, and the old game's saves (`saves.ts`), death saves, checks, attack rolls and
+  Initiative take it off too; no rules bug found. The old game also takes it off a monster's Initiative, which
+  changes nothing here since a monster joins a fight fresh.
+- No difference the template cannot express: the hooks above stay at their sites, each before the d20 or after the
+  template returns, so no draw is reordered.
+- Gate unchanged, no re-pins: golden saves (`DndSavedAsJsonTest`), the shipped, policy and party fight replays,
+  `ReplayFogTest`, SmartPlayParityTest 119/118/117, DndBlackBoxPartsTest.
+- Oracle `<scratchpad>/n5/oracle.ts`: the old game's `rollD20` on the faces of each `D20TestRollTest` row, with
+  Bless's d4 drawn after it. The script draws that d4 itself, so the order it shows is the old game's code read, not
+  run: `saves.ts` works out a save's base after its `rollD20`, `deathSaveEvents` totals after its `rollD20`, and
+  `checks.ts` takes its roll bonus after its `rollD20`; `BlessedRollTest`'s rows pin the same order. The two new site
+  tests expect exactly the values of rows already pinned (the prone check's 19 for 22, and the wizard's 10, 11 and 9).
+- Tests: `D20TestRollTest` (one d20 and the bonus, a natural 1 standing, Advantage and Disadvantage, Bless's d4 after
+  the d20 and after both with Advantage, and nothing drawn after for a roll of no kind), `ExhaustionPenaltyTest`, and
+  `a blessed character rolls no d4 for a check` (`CheckEdgeTest`) and `a blessed wizard rolls no d4 for initiative`
+  (`InitiativeTest`), each written when its mutant survived.
+- Mutation (`<scratchpad>/n5/mutate.py`, `results.txt`): 37 and a control, which passed. The kills are counted only
+  in named classes: the template's tests above, plus each converted site's own (`SavingThrowTest`, `SaveCoverTest`,
+  `DeathSavingTest`, `CheckEdgeTest`, `InitiativeTest`, `AttackRollBonusTest`, `BlessedRollTest`,
+  `TacticalMindTest`, `ThreatDamageTest`). Against that first set four survived. Two were killed by the two tests
+  written for them (a check and Initiative given Saving Throws dice). Two were killed only once a run of the whole
+  plugin's tests named the classes that hold them, which were then added to the set: the save's edge ignored
+  (`RageStrengthTest`, `SavingThrowFailedOutrightTest`) and the death save's item bonus dropped (`AttunementTest`).
+  All 37 are killed. Nine are on the template (dice before the d20, dice ignored or subtracted, the bonus dropped,
+  the edge ignored, rerolled ones, a third die, a kind assumed, the natural counted twice), three on the penalty, and
+  25 on the sites (the penalty, the kind of dice and the edge at each, the save's cover three ways, the death save's
+  item bonus, the check's and Initiative's bonus).
+- Owed, for the owner: `Dice.d20`'s `rerollOnes` and `thirdDie` are false at the only call, the template, and nothing
+  in main code reads `D20Roll.rolls`. Rule 5 says to drop them until Halfling Luck or Elven Accuracy is ported; left
+  as they are, since `D20RollTest` holds them and N5 changes no die.
+- Owed, for the owner: the sheet's Initiative row (`dnd-view`, `Sections.kt` and `HeroSheets.kt`) shows
+  `build.initiative` without the Exhaustion penalty, while its saves and skills show it. This may be a display bug.
+  Not changed, since it is a view and recorded views read it.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
