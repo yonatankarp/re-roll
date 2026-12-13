@@ -225,6 +225,7 @@
     - kind: shareSpace
       who: self
       cover: false
+    - kind: noExhaustion
   initiative: 5
   multiattack: 2
   actions:
@@ -330,6 +331,7 @@
       condition: petrified
     - kind: conditionImmunity
       condition: poisoned
+    - kind: noExhaustion
   initiative: 2
   multiattack: 2
   actions:
@@ -405,6 +407,7 @@
       condition: petrified
     - kind: conditionImmunity
       condition: poisoned
+    - kind: noExhaustion
   initiative: 4
   multiattack: 1
   actions:
@@ -476,6 +479,7 @@
       condition: petrified
     - kind: conditionImmunity
       condition: poisoned
+    - kind: noExhaustion
   initiative: 4
   multiattack: 1
   actions:
@@ -2541,6 +2545,7 @@
       squeeze: true
       open: false
       terrain: false
+    - kind: noExhaustion
   initiative: -3
   multiattack: 1
   actions:
@@ -5496,6 +5501,7 @@
       damage:
         - acid
     - kind: berserk
+    - kind: noExhaustion
   initiative: 3
   multiattack: 2
   actions:
@@ -6858,6 +6864,7 @@
     - kind: shareSpace
       who: self
       cover: false
+    - kind: noExhaustion
   initiative: 2
   multiattack: 1
   actions:
@@ -7290,6 +7297,7 @@
     - kind: conditionImmunity
       condition: frightened
     - kind: magicResistance
+    - kind: noExhaustion
   initiative: 4
   multiattack: 2
   actions:
@@ -8473,6 +8481,7 @@
       squeeze: false
       open: false
       terrain: false
+    - kind: noExhaustion
   initiative: -1
   multiattack: 2
   actions:
@@ -9120,6 +9129,7 @@
         - amount:
             dice: 1d10
           type: fire
+    - kind: noExhaustion
   initiative: 3
   multiattack: 2
   actions:
@@ -9291,6 +9301,7 @@
       damage:
         - lightning
     - kind: berserk
+    - kind: noExhaustion
   initiative: -1
   multiattack: 2
   actions:
@@ -9564,6 +9575,7 @@
     - kind: conditionImmunity
       condition: poisoned
     - kind: noOpportunityAttacks
+    - kind: noExhaustion
   initiative: 2
   multiattack: 2
   actions:
@@ -9630,6 +9642,7 @@
       condition: frightened
     - kind: conditionImmunity
       condition: prone
+    - kind: noExhaustion
   initiative: -4
   multiattack: 1
   actions:
@@ -9734,6 +9747,7 @@
                 kind: areaImmunity
               duration:
                 minutes: 1440
+    - kind: noExhaustion
   initiative: 3
   multiattack: 1
   actions:
@@ -9894,6 +9908,7 @@
       squeeze: false
       open: false
       terrain: false
+    - kind: noExhaustion
   initiative: 1
   multiattack: 2
   actions:
@@ -11408,6 +11423,7 @@
   passives:
     - kind: conditionImmunity
       condition: petrified
+    - kind: noExhaustion
   initiative: 0
   multiattack: 1
   actions:
@@ -11554,6 +11570,7 @@
       squeeze: true
       open: false
       terrain: false
+    - kind: noExhaustion
   initiative: -2
   multiattack: 1
   actions:
@@ -14334,6 +14351,7 @@
     - kind: shareSpace
       who: self
       cover: false
+    - kind: noExhaustion
   initiative: 7
   multiattack: 3
   actions:
@@ -14454,6 +14472,7 @@
     - kind: absorb
       damage:
         - fire
+    - kind: noExhaustion
   initiative: 9
   multiattack: 2
   actions:
@@ -15158,6 +15177,7 @@
       condition: paralyzed
     - kind: conditionImmunity
       condition: poisoned
+    - kind: noExhaustion
   initiative: 17
   multiattack: 3
   actions:
@@ -16466,6 +16486,7 @@
         onSuccessDamage: half
         onFail: []
         onSuccess: []
+    - kind: noExhaustion
   initiative: 2
   multiattack: 1
   actions:
@@ -16608,6 +16629,7 @@
         onSuccessDamage: half
         onFail: []
         onSuccess: []
+    - kind: noExhaustion
   initiative: 1
   multiattack: 1
   actions:
@@ -16746,6 +16768,7 @@
         onSuccessDamage: half
         onFail: []
         onSuccess: []
+    - kind: noExhaustion
   initiative: 1
   multiattack: 1
   actions:
@@ -16857,6 +16880,7 @@
         onSuccessDamage: half
         onFail: []
         onSuccess: []
+    - kind: noExhaustion
   initiative: 0
   multiattack: 1
   actions:
@@ -17371,6 +17395,7 @@
       condition: paralyzed
     - kind: conditionImmunity
       condition: poisoned
+    - kind: noExhaustion
   initiative: -1
   multiattack: 2
   actions:
@@ -17472,6 +17497,7 @@
     - kind: conditionImmunity
       condition: poisoned
     - kind: magicResistance
+    - kind: noExhaustion
   initiative: 10
   multiattack: 1
   actions:
@@ -18234,6 +18260,7 @@
       squeeze: true
       open: false
       terrain: false
+    - kind: noExhaustion
   initiative: -2
   multiattack: 1
   actions:
@@ -19400,6 +19427,7 @@
     - kind: conditionImmunity
       condition: frightened
     - kind: magicResistance
+    - kind: noExhaustion
   initiative: 10
   multiattack: 3
   actions:
@@ -22040,6 +22068,7 @@
       squeeze: true
       open: false
       terrain: false
+    - kind: noExhaustion
   initiative: 2
   multiattack: 1
   actions:
@@ -22113,6 +22142,7 @@
     - kind: absorb
       damage:
         - lightning
+    - kind: noExhaustion
   initiative: -1
   multiattack: 3
   actions:
@@ -22232,6 +22262,7 @@
     - kind: regeneration
       hp: 10
       stoppedBy: []
+    - kind: noExhaustion
   initiative: -1
   multiattack: 2
   actions:
@@ -23061,6 +23092,7 @@
         damage: poison
     - kind: conditionImmunity
       condition: poisoned
+    - kind: noExhaustion
   initiative: 1
   multiattack: 1
   actions:
@@ -23122,6 +23154,7 @@
         damage: poison
     - kind: conditionImmunity
       condition: poisoned
+    - kind: noExhaustion
   initiative: 0
   multiattack: 1
   actions:
@@ -23213,6 +23246,7 @@
     - kind: conditionImmunity
       condition: poisoned
     - kind: magicResistance
+    - kind: noExhaustion
   initiative: 20
   multiattack: 2
   actions:
@@ -24507,6 +24541,7 @@
       condition: poisoned
     - kind: immutableForm
     - kind: magicResistance
+    - kind: noExhaustion
   initiative: 3
   multiattack: 2
   actions:
@@ -26697,6 +26732,7 @@
     - kind: shareSpace
       who: self
       cover: false
+    - kind: noExhaustion
   initiative: 2
   multiattack: 2
   actions:
@@ -28180,6 +28216,7 @@
         - attacks
         - checks
       damage: []
+    - kind: noExhaustion
   initiative: 4
   multiattack: 2
   actions:
@@ -28354,6 +28391,7 @@
       squeeze: false
       open: false
       terrain: false
+    - kind: noExhaustion
   initiative: 9
   multiattack: 1
   actions:
@@ -28648,6 +28686,7 @@
       squeeze: false
       open: false
       terrain: false
+    - kind: noExhaustion
   initiative: 3
   multiattack: 1
   actions:
@@ -28904,6 +28943,7 @@
     - kind: conditionImmunity
       condition: poisoned
     - kind: undeadFortitude
+    - kind: noExhaustion
   initiative: -2
   multiattack: 1
   actions:
