@@ -233,4 +233,48 @@ class CombatTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `an area aimed at a square cannot land past the boards last column`() {
+        // Given
+        val expected = "Squares off a board of 16 by 11: [Square(x=16, y=7)]"
+        val atTheEdge = Combat.Board.Spot(
+            Combat.Square(15, 7), listOf(Option.Id("15,7")), "P8: catches nobody", null, emptyList(), area = setOf(Combat.Square(15, 7), Combat.Square(16, 7)),
+        )
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { Combat.Board(16, 11, null, emptySet(), emptyList(), emptySet(), listOf(atTheEdge)) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fighter cannot be chosen fewer than no times`() {
+        // Given
+        val expected = "A fighter is chosen no times or more, not -1"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> {
+            Combat.Fighter(ActorId("rearguard:chief-1"), "Goblin Chief", Combat.Side.Enemy, acting = false, listOf("Unhurt"), Combat.Square(10, 7), null, chosen = -1)
+        }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an area aimed at a square keeps the squares it lands on as they were whatever becomes of the set given`() {
+        // Given
+        val area = mutableSetOf(Combat.Square(10, 7))
+        val spot = Combat.Board.Spot(Combat.Square(10, 7), listOf(Option.Id("10,7")), "K8: catches Goblin Chief", null, emptyList(), area)
+        val expected = setOf(Combat.Square(10, 7))
+
+        // When
+        area += Combat.Square(9, 7)
+        val actual = spot.area
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

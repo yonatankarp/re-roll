@@ -19,20 +19,21 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import com.yonatankarp.reroll.application.port.input.shown.Creation
+import com.yonatankarp.reroll.kernel.decision.TextAnswer
 import com.yonatankarp.reroll.ui.look.Palette
 
 /**
- * The hero's name to type, one line, holding [typed], labelled by what [name] asks and taking no more characters than
- * it allows, each change sent up ([onType]). Return, or a phone keyboard's Done, gives the name ([onGive]); Esc leaves
- * the field without giving it. A phone's keyboard capitalises each word and neither corrects nor suggests, as a name
- * is rarely a word.
+ * The hero's name to type, one line, holding [typed], labelled by what [name] asks and taking no longer a name than
+ * it allows ([cut]), each change sent up ([onType]). Return, or a phone keyboard's Done, gives the name ([onGive]); Esc
+ * leaves the field without giving it. A phone's keyboard capitalises each word and neither corrects nor suggests
+ * ([WithoutSuggestions]), as a name is rarely a word.
  */
 @Composable
-internal fun NameField(name: Creation.Name, typed: String, onType: (String) -> Unit, onGive: () -> Unit) {
+internal fun NameField(name: Creation.Name, typed: String, onType: (String) -> Unit, onGive: () -> Unit) = WithoutSuggestions {
     val focus = LocalFocusManager.current
     OutlinedTextField(
         typed,
-        { onType(it.take(name.text.maxLength)) },
+        { onType(name.text.cut(it)) },
         Modifier.fillMaxWidth().onPreviewKeyEvent { event ->
             when (event.key) {
                 Key.Enter, Key.NumPadEnter -> {
@@ -64,4 +65,14 @@ internal fun NameField(name: Creation.Name, typed: String, onType: (String) -> U
             unfocusedLabelColor = Palette.muted,
         ),
     )
+}
+
+/**
+ * The most of [text] this answer takes: no more than [TextAnswer.maxLength] UTF-16 units, as the answer counts its
+ * length, so the field never holds a name the answer refuses for it, and never half of a character, such as an emoji,
+ * whose two units would straddle the limit.
+ */
+internal fun TextAnswer.cut(text: String): String {
+    val cut = text.take(maxLength)
+    return if (cut.length < text.length && cut.last().isHighSurrogate()) cut.dropLast(1) else cut
 }

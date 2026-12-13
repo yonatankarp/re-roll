@@ -24,6 +24,7 @@ import com.yonatankarp.reroll.ui.fixtures.PACE
 import com.yonatankarp.reroll.ui.fixtures.PATIENCE
 import com.yonatankarp.reroll.ui.fixtures.PLAY_AGAIN
 import com.yonatankarp.reroll.ui.fixtures.PlatformBack
+import com.yonatankarp.reroll.ui.fixtures.StartsAt
 import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_READS
 import com.yonatankarp.reroll.ui.fixtures.THE_AMBUSH_TITLE
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
@@ -34,6 +35,7 @@ import com.yonatankarp.reroll.ui.fixtures.WatchedAnswers
 import com.yonatankarp.reroll.ui.fixtures.WatchedRestarts
 import com.yonatankarp.reroll.ui.fixtures.WatchedStarts
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
+import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.largerBy
 import com.yonatankarp.reroll.ui.fixtures.leaveByTheMenu
@@ -106,6 +108,26 @@ class PlayRouteTest {
         // When
         with(back) { pressBack() }
         val actual = listOf(shows("Leave this adventure?"), shows(THE_ROAD_READS), shows(CHOOSE_AN_ADVENTURE))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `back where the last choice could be taken back still asks before leaving, taking nothing back`() = inADesktopWindow {
+        // Given
+        val back = PlatformBack()
+        val intoTheFight = StartsAt(aWalkOnTheOldRoad(forgiving = true).walkedTo("fight"))
+        setContent { back.watched { TheGame(aShelfOf(THE_OLD_ROAD), theSettings(), starts = intoTheFight) } }
+        onNodeWithText(titleOf(THE_OLD_ROAD)).performClick()
+        waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
+        onNodeWithText(BEGIN).performClick()
+        waitUntil(timeoutMillis = PATIENCE) { shows(THE_AMBUSH_READS) }
+        val expected = listOf(true, true, false)
+
+        // When
+        with(back) { pressBack() }
+        val actual = listOf(shows("Leave this adventure?"), shows(THE_AMBUSH_READS), shows(THE_ROAD_READS))
 
         // Then
         assertEquals(expected, actual)

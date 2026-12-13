@@ -59,15 +59,26 @@ class StepTrackTest {
     }
 
     @Test
-    fun `a step to come is read out as to do and goes to it`() = inADesktopWindow {
+    fun `a step to come is read out as to do and is not a link, though it has an answer`() = inADesktopWindow {
         // Given
-        val given = mutableListOf<Option.Id>()
-        theTrack(atTheAbilities) { given += it }
-        val expected = listOf(Option.Id("at:review"))
+        theTrack(atTheAbilities)
+        val expected = false
 
         // When
-        onNode(read("Review") and hasStateDescription(TO_DO)).performClick()
-        val actual = given.toList()
+        val actual = SemanticsActions.OnClick in onNode(read("Review") and hasStateDescription(TO_DO)).fetchSemanticsNode().config
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `only the steps done are links along the bar`() = inADesktopWindow {
+        // Given
+        theTrack(atTheAbilities)
+        val expected = listOf("Species", "Class", "Background")
+
+        // When
+        val actual = onAllNodes(hasClickAction()).fetchSemanticsNodes().map { it.config[SemanticsProperties.ContentDescription].joinToString() }
 
         // Then
         assertEquals(expected, actual)

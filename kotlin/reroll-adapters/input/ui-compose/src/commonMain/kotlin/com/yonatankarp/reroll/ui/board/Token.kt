@@ -26,15 +26,17 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.unit.Dp
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.ui.look.Battle
+import com.yonatankarp.reroll.ui.look.Battle.chosen
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
 
 /**
  * [fighter]'s token, [size] across: its [picture] in a disc, or its initials where it has none (the first letters of
  * its name's first two words, so "Goblin 1" and "Goblin 2" stay apart), ringed in its side's
- * colour, with a gilt ring outside that while it is its turn, and the [shield] it has against the player, if it is
- * shown, on its shoulder. It is read out by its fighter's name, with its cover's words after it while the shield
- * shows, which are read out as it shows.
+ * colour, with a gilt ring outside that while it is its turn, a ring of the selection's colour outside that while it is
+ * chosen as a target, with how many times at its foot where it is more than once, and the [shield] it has against the
+ * player, if it is shown, on its shoulder. It is read out by its fighter's name, then whether it is chosen and how many
+ * times, then its cover's words while the shield shows, which are read out as it shows.
  */
 @Composable
 fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Modifier = Modifier, shield: Combat.Cover? = null) {
@@ -44,14 +46,20 @@ fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Mo
         Combat.Side.Enemy -> scheme.danger
     }
     val acting = if (fighter.acting) Modifier.border(Battle.actingRing, scheme.gilt, CircleShape).padding(Battle.actingRing) else Modifier
+    val marked = if (fighter.chosen > 0) Modifier.border(Battle.chosenRing, scheme.chosen, CircleShape).padding(Battle.chosenRing) else Modifier
+    val chosenSaid = when (fighter.chosen) {
+        0 -> null
+        1 -> CHOSEN
+        else -> "$CHOSEN ${fighter.chosen} $TIMES"
+    }
     Box(
         modifier.size(size).clearAndSetSemantics {
-            contentDescription = listOfNotNull(fighter.name, shield?.said).joinToString(", ")
+            contentDescription = listOfNotNull(fighter.name, chosenSaid, shield?.said).joinToString(", ")
             if (shield != null) liveRegion = LiveRegionMode.Polite
         },
     ) {
         Box(
-            Modifier.fillMaxSize().then(acting)
+            Modifier.fillMaxSize().then(marked).then(acting)
                 .border(Battle.tokenRing, side, CircleShape).padding(Battle.tokenRing)
                 .clip(CircleShape).background(if (picture == null) side else scheme.vellum),
             contentAlignment = Alignment.Center,
@@ -65,6 +73,7 @@ fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Mo
                 else -> Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             }
         }
+        if (fighter.chosen > 1) Count(fighter.chosen, Modifier.align(Alignment.BottomCenter).offset(y = Battle.shieldOut).wrapContentSize(unbounded = true))
         // On the token's shoulder, standing out past its ring so the face stays in view, and whole however small the token is.
         shield?.let { Shield(it, Modifier.align(Alignment.TopEnd).offset(x = Battle.shieldOut, y = -Battle.shieldOut).wrapContentSize(unbounded = true)) }
     }
@@ -81,6 +90,20 @@ private fun Shield(cover: Combat.Cover, modifier: Modifier) {
         Text(cover.mark, style = MaterialTheme.typography.labelSmall, color = Palette.vellum, softWrap = false)
     }
 }
+
+/** How many times a fighter is [chosen] as a target, on a mark at its token's foot. */
+@Composable
+private fun Count(chosen: Int, modifier: Modifier) {
+    Box(modifier.background(Palette.chosen, CircleShape).padding(horizontal = Sizes.near / 2), contentAlignment = Alignment.Center) {
+        Text("×$chosen", style = MaterialTheme.typography.labelSmall, color = Palette.vellum, softWrap = false)
+    }
+}
+
+/** What a token chosen as a target is read out as, after its name. */
+internal const val CHOSEN = "chosen"
+
+/** What follows how many times a token is chosen, when read out. */
+private const val TIMES = "times"
 
 /** The first letters of up to the first two words of [name], in capitals. */
 internal fun initials(name: String): String =
