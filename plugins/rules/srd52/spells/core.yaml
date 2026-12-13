@@ -6093,7 +6093,8 @@
     the target has Advantage on any new saving throw against the relevant
     effect.
   automation: partial
-  # shortcut: possession isn't held off, and the Advantage holds on saves against Charmed or Frightened from any source.
+  # shortcut: possession isn't held off, and the Advantage on new saves against a Charmed or Frightened those types
+  # already gave doesn't play: nothing limits it to them.
   activation:
     cost: [action, slot, { gold: 25 }]
     targeting: { creatures: 1, range: touch, side: ally }
@@ -6132,12 +6133,6 @@
                 creatureTypes:
                   [aberration, celestial, elemental, fey, fiend, undead],
               },
-            duration: { concentration: true, minutes: 10 },
-          }
-        - {
-            kind: modifier,
-            modifier:
-              { kind: advantage, on: saves, conditions: [charmed, frightened] },
             duration: { concentration: true, minutes: 10 },
           }
 - id: srd52:spell/ray-of-frost
@@ -7385,7 +7380,8 @@
     creatures of your choice that it’s Hostile toward. This indifference ends if
     the target takes damage or witnesses its allies taking damage. When the
     spell ends, the creature’s attitude returns to normal."
-  # shortcut: the calm takes its targets' Charmed and Frightened away rather than suppressing them.
+  # shortcut: the calm gives Immunity to new Charmed and Frightened conditions but doesn't suppress those already
+  # there.
   automation: partial
   activation:
     cost:
@@ -7414,12 +7410,6 @@
             minutes: 1
           endsOnDamage: true
           option: Indifferent
-        - kind: removeCondition
-          condition: charmed
-          option: Calm
-        - kind: removeCondition
-          condition: frightened
-          option: Calm
         - kind: modifier
           modifier:
             kind: conditionImmunity
@@ -7929,7 +7919,8 @@
     isn’t there already. If they aren’t on their home plane, Undead are sent to
     the Shadowfell, and Fey are sent to the Feywild.
   automation: partial
-  # shortcut: Break Enchantment ends Charmed and Frightened whatever caused them, and possession isn't played.
+  # shortcut: Break Enchantment isn't offered: nothing limits ending Charmed or Frightened to those the five types
+  # gave. Possession isn't played.
   activation:
     cost: [action, slot]
     targeting: { self: true }
@@ -7960,19 +7951,6 @@
   spheres:
     count: 1
     actions:
-      - label: Break Enchantment
-        cost: [action]
-        dismisses: true
-        targeting: { creatures: 1, range: touch, side: ally }
-        resolution:
-          {
-            kind: automatic,
-            effects:
-              [
-                { kind: removeCondition, condition: charmed },
-                { kind: removeCondition, condition: frightened },
-              ],
-          }
       - label: Dismissal
         cost: [action]
         dismisses: true
@@ -12619,7 +12597,8 @@
     if it has the Invisible condition, it gains no benefit from that condition
     against you. Using a Higher-Level Spell Slot. The damage increases by 1d8
     for each spell slot level above 2.
-  # shortcut: no creature can see the target as Invisible, not only the caster.
+  # shortcut: knowing the target's location doesn't play: nothing limits ignoring its Invisible condition to the
+  # caster alone, so no one ignores it.
   automation: partial
   activation:
     cost:
@@ -12640,13 +12619,7 @@
             dice: 3d8
           type: psychic
       onSuccessDamage: half
-      onFail:
-        - kind: modifier
-          modifier:
-            kind: outlined
-          duration:
-            concentration: true
-            minutes: 60
+      onFail: []
   upcast:
     perSlotLevel:
       addDice: 1d8
@@ -17142,15 +17115,9 @@
     another 5 feet of movement. If you have no movement left, you appear within
     5 feet of the tree you entered. You can use this transportation ability only
     once on each of your turns. You must end each turn outside a tree.
-  automation: full
-  # shortcut: any tree will do, as the map holds none.
-  activation:
-    cost: [action, slot]
-    targeting: { self: true }
-    resolution:
-      kind: automatic
-      effects:
-        - { kind: escape }
+  automation: partial
+  # shortcut: it isn't cast in a fight, where no map marks trees; between scenes it helps one gap, climb or chase,
+  # taking the trees as there.
   scene:
     cost: [action, slot]
     targeting: { self: true }
