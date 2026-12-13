@@ -4080,13 +4080,15 @@ name field that S8 owed. Mocks: `a-ways-in`, `a-question`, `a-ready-heroes`, `a-
   start. The recorded views in `testing/dnd-views` are changed to match (`creation-*.json`).
 - **The step track in the bar** (§5.14, `frame`'s `StepTrack`). While a hero is made the bar holds Back, the steps and
   Menu. On a desktop the steps run along it in small capitals, a dash between: one done after a gold check, the current
-  one in the leather's ink after a gold dot, one to come muted (`Scheme.leatherMuted`) after an open ring. A step with
-  an answer and not current goes to it, as U8c's step buttons did; each is read out with its title and "Done",
-  "Current step" or "To do". Too long for the bar, the track scrolls. On a tablet or phone the current step's title
+  one in the leather's ink after a gold dot, one to come muted (`Scheme.leatherMuted`) after an open ring. Only a step
+  done is a link back to it, as §5.14 draws (the owner, 2026-12-13; R5 first built every step with an answer as one,
+  as U8c's step buttons were); each is read out with its title and "Done", "Current step" or "To do". Too long for the bar, the track scrolls. On a tablet or phone the current step's title
   over "Step 4 of 7", read out as one. **Deliberate difference:** U8c named no step's number; the phone's bar has room
   for one line of title only, and the count is a place in the list, which the UI reckons from the list's length.
 - **Back from past the ways in.** With a way in looked through or a question answered, the bar's Back (and Esc) looks
-  at every way in again, answering nothing; there it takes back the last step or leaves, as R3a built. The "All the
+  at every way in again, answering nothing; there it takes back the last step or leaves, as R3a built. A phone's Back
+  button or gesture does just what the bar's Back does (the owner, 2026-12-13); Esc on a desktop looks at the ways in
+  again from past them and else leaves, as it did. The "All the
   ways in" and "Another answer" buttons are gone: Back stands for the first, and the question's other answers stay in
   view beside the heroes for the chosen one, which is drawn in foil.
 - **The page while a hero is made.** The step heads the page alone: no running head, scene title or scene lines, as
@@ -4125,14 +4127,15 @@ name field that S8 owed. Mocks: `a-ways-in`, `a-question`, `a-ready-heroes`, `a-
   by, labelled with the step's label, no longer than its length. Return or a phone keyboard's Done gives it; Esc
   leaves the field. The way on with a name typed gives the name first and then the way on, in turn
   (`CreationIntents.name`). The text is trimmed and sent after the asked prefix; an empty field, or the name the hero
-  already goes by, gives nothing. The phone keyboard capitalises words and does not correct; the step scrolls, so the
-  field stays in view above it. A step with a name field carries no seals, so its digits are typed.
-- **Questions for the owner** (each built as recommended, easy to change):
+  already goes by, gives nothing. The phone keyboard capitalises words, does not correct and suggests nothing; the step
+  scrolls, so the field stays in view above it. A step with a name field carries no seals, so its digits are typed.
+- **Questions for the owner** (each built as recommended, easy to change; 1 to 3 answered 2026-12-13):
   1. A ready hero or a level's pick: one press takes it (built) or a press selects it and "Play Bruni" or "Prepare
-     Sanctuary" confirms, as the mocks draw.
+     Sanctuary" confirms, as the mocks draw. Answered: one press, as built.
   2. A step still to come that has an answer: a link along the track (built, as U8c's buttons were) or done steps
-     only, as §5.14 draws.
+     only, as §5.14 draws. Answered: done steps only, built in the follow-ups below.
   3. A pick's details on a phone: inline under its row (built) or in a bottom sheet, as `a-class-phone` draws.
+     Answered: inline, as built.
   4. The pictures of a class, species, play style or way in: left out (built), or a closed set of `Icon`s named by
      what they picture, never by a rule system's names.
 - **Ledger of what the mocks hold and R5 leaves out.** **Blocked on rules work** (held for the other Mac): the "2 of 2
@@ -4153,6 +4156,36 @@ name field that S8 owed. Mocks: `a-ways-in`, `a-question`, `a-ready-heroes`, `a-
   way the scores are set given again when pressed, the refusal dropped above the step, and a thirteenth key
   (`StepKeysOnThePageTest`, new, with the name's digits and Esc on the game screen; `BarTest`, `StepControlsTest`,
   `KeyedTest`).
+- **Follow-ups** (the owner's answers and the validator's findings, 2026-12-13). A phone's Back while a hero is made
+  does what the bar's Back does (`PlayRoute`, `GameBar.back`; the owner's second answer, "Take the step back"): from
+  past the ways in it looks at them again, at a later step it takes back the last step while the session allows, and
+  only with nothing to take back it leaves, asking first where the run would be lost. Esc on a desktop is unchanged: it
+  looks at the ways in again from past them and else leaves, never taking a step back, so the game screen now takes Esc
+  itself while a hero is made, once the page and the name's field have let it go (`Play`'s `onLeave`), as the desktop's
+  Esc reaches the platform's back only when nothing on the screen took it. Only steps done are links along the track.
+  The name typed and not yet given is the game screen's (`PlayScreen.typed`, kept by `CreationIntents.type`, forgotten
+  with the next page and kept through a refusal), so a step gone to along the bar gives it first, as the way on does.
+  Compose's keyboard options turn off correction and not the suggestions, and no `KeyboardType` turns them off but the
+  password ones, so on Android the field asks for none itself (`WithoutSuggestions`, the platform's
+  `TYPE_TEXT_FLAG_NO_SUGGESTIONS`, set over Compose's flags; a desktop has none to turn off; not checked on a device).
+  The field keeps a name to `TextAnswer`'s 40 UTF-16 units, the length the domain counts as the old game did, never
+  cutting a character in two (`TextAnswer.cut`), so an emoji counts two and one straddling the limit is left out whole;
+  counting by characters would be a change to the kernel and a difference from the old game, and a sequence joined by a
+  zero-width joiner is never a name, the joiner being a format character. The CI job `kotlin` may run 45 minutes. Tests:
+  `PhoneBackWhileMakingTest` and `NameLengthTest`, new; `StepTrackTest`, `BarTest`, `NamingHolderTest`,
+  `StepControlsTest`, `StepKeysOnThePageTest` and `PlayRouteTest` changed. 22 mutants planted; three lived and each has
+  a test now: the platform's back taking a choice back during the story, and Esc leaving with the Menu open or with no
+  hero being made. The owner's decision (2026-12-13): a desktop's Esc never takes a step back while a hero is made; a
+  keyboard player takes one back by Tab to the step's Undo or the bar's Back and Enter.
+- **Follow-ups' validator.** Esc still took a step back on a desktop where nothing on the page had the keyboard (the
+  bar's Back focused, or a second Esc after one left the name's field), as the window hands an Esc no control took to
+  the platform's back, which while a hero is made does what the bar's Back does. The composition root now says whether
+  its back takes steps (`ReRoll`'s and `PlayRoute`'s `backTakesSteps`, false on a desktop, whose back is Esc): where
+  not, past the ways in it looks at them again and else leaves, asking first. `DesktopKeysWhileMakingTest`, new, presses
+  Esc as the window hands it on (`PlatformBack.pressEscInTheWindow`: to the screen first, to the platform's back only
+  where nothing took it) and reaches Undo and the bar's Back by Tab. 13 mutants planted; two lived: a desktop's Esc past the
+  ways in leaving when the bar's Back has the keyboard, which has a test now, and the game screen leaving on Esc's
+  release rather than its press, equivalent, as an Esc the screen did not take leaves through the platform's back. Not checked: the Android keyboard's suggestions, on a device.
 
 ## 7. Ownership and parallel work
 

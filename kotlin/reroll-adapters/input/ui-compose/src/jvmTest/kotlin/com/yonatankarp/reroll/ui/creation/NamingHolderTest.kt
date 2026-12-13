@@ -146,4 +146,68 @@ class NamingHolderTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a step gone to along the bar gives the name typed first`() {
+        // Given
+        val answers = WatchedAnswers()
+        val species = Option.Id("at:species")
+        val holder = aHeroNamedFrom(askedTheName(mapOf(bruni to "creation-name", species to "creation-species")), answers)
+        holder.type("Bruni")
+        val expected = listOf(bruni, species)
+
+        // When
+        holder.pick(species)
+        table.advanceUntilIdle()
+        val actual = answers.asked.map { it.first }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the name typed is kept when the step refuses it`() {
+        // Given
+        val holder = aHeroNamedFrom(askedTheName(), WatchedAnswers())
+        holder.type("Bruni")
+        val expected = "Bruni"
+
+        // When
+        holder.name("Bruni", null)
+        table.advanceUntilIdle()
+        val actual = holder.screen.value.typed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the name typed is forgotten once the next page is shown`() {
+        // Given
+        val holder = aHeroNamedFrom(askedTheName(mapOf(bruni to "creation-review")), WatchedAnswers())
+        holder.type("Bruni")
+        val expected: String? = null
+
+        // When
+        holder.name("Bruni", null)
+        table.advanceUntilIdle()
+        val actual = holder.screen.value.typed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `nothing is kept typed at a step that asks no name`() {
+        // Given
+        val holder = aHeroNamedFrom(makingAHero("creation-name"), WatchedAnswers())
+        val expected: String? = null
+
+        // When
+        holder.type("Bruni")
+        val actual = holder.screen.value.typed
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
