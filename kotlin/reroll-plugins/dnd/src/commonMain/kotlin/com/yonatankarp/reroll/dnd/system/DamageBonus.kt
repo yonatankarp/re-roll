@@ -14,8 +14,8 @@ import com.yonatankarp.reroll.dnd.state.Modifier
  */
 internal fun Actor.damageBonus(action: KnownAction.Id, rulebook: Rulebook): Int {
     val ability = attackAbility(action, rulebook) ?: return 0
-    return effects.filter { it.modifier?.addedDamage != null }.distinctBy { it.source }
-        .mapNotNull { it.modifier?.addedDamage }
+    return effects.filter { it.modifier is Modifier.DamageBonus }.distinctBy { it.source }
+        .mapNotNull { it.modifier as? Modifier.DamageBonus }
         .filter { it.ability == ability }
         .sumOf { it.bonus }
 }
@@ -30,15 +30,3 @@ private fun Actor.attackAbility(action: KnownAction.Id, rulebook: Rulebook): Abi
         is KnownAction.Id.Printed, is KnownAction.Id.Cast -> null
     }
 }
-
-/** This modifier when it adds to damage; null for any other modifier. */
-private val Modifier.addedDamage: Modifier.DamageBonus?
-    get() = when (this) {
-        is Modifier.DamageBonus -> this
-        is Modifier.Adds, is Modifier.ArmorClassBase, is Modifier.ArmorClassBonus, is Modifier.MaxHpBonus,
-        is Modifier.DamageAtTurnEnd, is Modifier.Resists, is Modifier.Marked, is Modifier.AdvantageOnChecksWith,
-        is Modifier.AdvantageOnSavesWith, Modifier.NoSpells, is Modifier.AdvantageOnSpellAttacksOf, is Modifier.SpellSaveDcBonusFor, Modifier.NoHealing, Modifier.OpenToTheNextAttack,
-        Modifier.AdvantageOnChecks, Modifier.AdvantageOnItsNextAttack, Modifier.DisadvantageOnItsNextAttack,
-        Modifier.Slowed, Modifier.CannotMove, Modifier.Halted, Modifier.NoOpportunityAttacks,
-        -> null
-    }

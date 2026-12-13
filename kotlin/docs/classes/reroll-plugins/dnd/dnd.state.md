@@ -518,88 +518,120 @@ classDiagram
     }
     class `Modifier` {
         <<sealed interface>>
+        +summary: ModifierSummary
     }
     class `Modifier.Adds` {
         <<data>>
         +bonus: RollBonus
+        +summary: ModifierSummary
     }
     class `Modifier.AdvantageOnChecks` {
         <<data object>>
+        +summary: ModifierSummary
     }
     class `Modifier.AdvantageOnChecksWith` {
         <<data>>
         +ability: Ability
+        +summary: ModifierSummary
     }
     class `Modifier.AdvantageOnItsNextAttack` {
         <<data object>>
+        +summary: ModifierSummary
     }
     class `Modifier.AdvantageOnSavesWith` {
         <<data>>
         +ability: Ability
+        +summary: ModifierSummary
     }
     class `Modifier.AdvantageOnSpellAttacksOf` {
         <<data>>
         +characterClass: CharacterClass.Id
+        +summary: ModifierSummary
     }
     class `Modifier.ArmorClassBase` {
         <<data>>
         +base: Int
+        +summary: ModifierSummary
     }
     class `Modifier.ArmorClassBonus` {
         <<data>>
         +bonus: Int
+        +summary: ModifierSummary
     }
     class `Modifier.CannotMove` {
         <<data object>>
+        +summary: ModifierSummary
     }
     class `Modifier.DamageAtTurnEnd` {
         <<data>>
         +dice: DiceExpression
+        +summary: ModifierSummary
         +type: DamageType
     }
     class `Modifier.DamageBonus` {
         <<data>>
         +ability: Ability
         +bonus: Int
+        +summary: ModifierSummary
     }
     class `Modifier.DisadvantageOnItsNextAttack` {
         <<data object>>
+        +summary: ModifierSummary
     }
     class `Modifier.Halted` {
         <<data object>>
+        +summary: ModifierSummary
     }
     class `Modifier.Marked` {
         <<data>>
         +dice: DiceExpression
+        +summary: ModifierSummary
         +type: DamageType
     }
     class `Modifier.MaxHpBonus` {
         <<data>>
         +bonus: Int
+        +summary: ModifierSummary
     }
     class `Modifier.NoHealing` {
         <<data object>>
+        +summary: ModifierSummary
     }
     class `Modifier.NoOpportunityAttacks` {
         <<data object>>
+        +summary: ModifierSummary
     }
     class `Modifier.NoSpells` {
         <<data object>>
+        +summary: ModifierSummary
     }
     class `Modifier.OpenToTheNextAttack` {
         <<data object>>
+        +summary: ModifierSummary
     }
     class `Modifier.Resists` {
         <<data>>
+        +summary: ModifierSummary
         +type: DamageType
     }
     class `Modifier.Slowed` {
         <<data object>>
+        +summary: ModifierSummary
     }
     class `Modifier.SpellSaveDcBonusFor` {
         <<data>>
         +bonus: Int
         +characterClass: CharacterClass.Id
+        +summary: ModifierSummary
+    }
+    class `ModifierSummary` {
+        <<data>>
+        +NOTHING: ModifierSummary$
+        +armorClassBase: Int?
+        +armorClassBonus: Int?
+        +maxHpBonus: Int?
+        +resists: DamageType?
+        +rolls: RollBonus?
     }
     `ActiveEffect.Source.Origin` <|.. `ActiveEffect.Source.Origin.Entry`
     `ActiveEffect.Source.Origin` <|.. `ActiveEffect.Source.Origin.Mastery`
@@ -726,4 +758,27 @@ classDiagram
     `DndState` --> `Actor.Side` : surprise
     `DndState` --> `Actor` : actors
     `DndState` --> `Combat` : combat
+    `Modifier.Adds` --> `ModifierSummary` : summary
+    `Modifier.AdvantageOnChecksWith` --> `ModifierSummary` : summary
+    `Modifier.AdvantageOnChecks` --> `ModifierSummary` : summary
+    `Modifier.AdvantageOnItsNextAttack` --> `ModifierSummary` : summary
+    `Modifier.AdvantageOnSavesWith` --> `ModifierSummary` : summary
+    `Modifier.AdvantageOnSpellAttacksOf` --> `ModifierSummary` : summary
+    `Modifier.ArmorClassBase` --> `ModifierSummary` : summary
+    `Modifier.ArmorClassBonus` --> `ModifierSummary` : summary
+    `Modifier.CannotMove` --> `ModifierSummary` : summary
+    `Modifier.DamageAtTurnEnd` --> `ModifierSummary` : summary
+    `Modifier.DamageBonus` --> `ModifierSummary` : summary
+    `Modifier.DisadvantageOnItsNextAttack` --> `ModifierSummary` : summary
+    `Modifier.Halted` --> `ModifierSummary` : summary
+    `Modifier.Marked` --> `ModifierSummary` : summary
+    `Modifier.MaxHpBonus` --> `ModifierSummary` : summary
+    `Modifier.NoHealing` --> `ModifierSummary` : summary
+    `Modifier.NoOpportunityAttacks` --> `ModifierSummary` : summary
+    `Modifier.NoSpells` --> `ModifierSummary` : summary
+    `Modifier.OpenToTheNextAttack` --> `ModifierSummary` : summary
+    `Modifier.Resists` --> `ModifierSummary` : summary
+    `Modifier.Slowed` --> `ModifierSummary` : summary
+    `Modifier.SpellSaveDcBonusFor` --> `ModifierSummary` : summary
+    `Modifier` --> `ModifierSummary` : summary
 ```

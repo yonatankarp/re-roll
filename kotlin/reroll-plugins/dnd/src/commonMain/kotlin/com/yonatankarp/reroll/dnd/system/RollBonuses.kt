@@ -3,7 +3,6 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.dice.RollBonus
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
-import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.dice.Dice
 
 /**
@@ -16,13 +15,6 @@ internal fun Actor.rolledBonus(roll: RollBonus.Roll, dice: Dice): Int = effects
     .sumOf { (_, bonus) -> bonus.dice.roll(dice, times = 1) }
 
 private fun bonusOf(effect: ActiveEffect): RollBonus? = when (val what = effect.what) {
-    is ActiveEffect.What.Changes -> when (val modifier = what.modifier) {
-        is Modifier.Adds -> modifier.bonus
-        Modifier.NoHealing, Modifier.OpenToTheNextAttack, Modifier.AdvantageOnChecks, Modifier.AdvantageOnItsNextAttack,
-        Modifier.NoOpportunityAttacks, Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove, Modifier.Halted, is Modifier.ArmorClassBase,
-        is Modifier.ArmorClassBonus, is Modifier.MaxHpBonus, is Modifier.DamageAtTurnEnd, is Modifier.Resists, is Modifier.Marked,
-        is Modifier.DamageBonus, is Modifier.AdvantageOnChecksWith, is Modifier.AdvantageOnSavesWith, Modifier.NoSpells, is Modifier.AdvantageOnSpellAttacksOf, is Modifier.SpellSaveDcBonusFor,
-        -> null
-    }
+    is ActiveEffect.What.Changes -> what.modifier.summary.rolls
     is ActiveEffect.What.Has, is ActiveEffect.What.Took, is ActiveEffect.What.Hidden -> null
 }

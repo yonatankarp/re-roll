@@ -23,7 +23,7 @@ internal fun DndState.sneakAttack(
     edge: Edge,
     rulebook: Rulebook,
 ): Passive.SneakAttack? {
-    val sneak = attacker.build?.passives.orEmpty().firstNotNullOfOrNull { it.sneakAttack } ?: return null
+    val sneak = attacker.build?.passives.orEmpty().filterIsInstance<Passive.SneakAttack>().firstOrNull() ?: return null
     if (SNEAK_ATTACK in attacker.usedThisTurn || !carriesSneakDice(action, rulebook)) return null
     val opened = when (edge) {
         Edge.Advantage -> true
@@ -51,16 +51,3 @@ private val SNEAKING_PROPERTIES = setOf(Weapon.Property.Finesse, Weapon.Property
 internal val SNEAK_ATTACK = Actor.TurnMark.of("sneak-attack")
 
 private const val BESIDE = 5
-
-/** This feature when it is Sneak Attack; null for any other. */
-private val Passive.sneakAttack: Passive.SneakAttack?
-    get() = when (this) {
-        is Passive.SneakAttack -> this
-        is Passive.ArmorClassInArmor, is Passive.UnarmoredDefense, is Passive.InspirationAfterRest, is Passive.CriticalRange, is Passive.Darkvision,
-        is Passive.Resistance, is Passive.SpeedBonus, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
-        is Passive.BonusTactics, is Passive.SlotRecovery, is Passive.CheckBonus, is Passive.SlotHealing,
-        is Passive.PreparedSpells, is Passive.FreeCasts, is Passive.ArmorTraining, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
-        Passive.TwoWeaponFighting, Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.InitiativeSwap, Passive.JumpsByDexterity,
-        Passive.ClimbSpeed, Passive.PotentCantrip, is Passive.CantripRider, Passive.MartialTraining,
-        -> null
-    }

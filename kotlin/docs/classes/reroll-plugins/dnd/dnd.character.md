@@ -6,6 +6,20 @@ The classes of `com.yonatankarp.reroll.dnd.character`, in `reroll-plugins/dnd`. 
 
 ```mermaid
 classDiagram
+    class `AnswerSummary` {
+        <<data>>
+        +NOTHING: AnswerSummary$
+        +expertise: Set#lt;Skill#gt;
+        +feats: List#lt;Feat#gt;
+        +invocation: Invocation?
+        +lineage: Feature?
+        +skills: Set#lt;Skill#gt;
+        +spellAbility: Ability?
+        +spells: List#lt;ListedSpell#gt;
+        +subclass: Subclass?
+        +variant: Feature.Variant?
+        +weapons: Set#lt;ContentId#gt;
+    }
     class `Background` {
         +abilities: Set#lt;Ability#gt;
         +feat: Feat?
@@ -80,10 +94,12 @@ classDiagram
     }
     class `CharacterBuild.Answer` {
         <<sealed interface>>
+        +summary: AnswerSummary
     }
     class `CharacterBuild.Answer.Abilities` {
         +cap: CharacterBuild.Answer.Abilities.Cap
         +increases: Map#lt;Ability, Int#gt;
+        +summary: AnswerSummary
     }
     class `CharacterBuild.Answer.Abilities.Cap` {
         <<enum>>
@@ -92,38 +108,48 @@ classDiagram
         +score: Int
     }
     class `CharacterBuild.Answer.Expertise` {
+        +summary: AnswerSummary
         +values: Set#lt;Skill#gt;
     }
     class `CharacterBuild.Answer.Feats` {
         +feats: List#lt;Feat#gt;
+        +summary: AnswerSummary
     }
     class `CharacterBuild.Answer.Invocation` {
         <<data>>
         +invocation: Invocation
+        +summary: AnswerSummary
     }
     class `CharacterBuild.Answer.Lineage` {
         <<data>>
         +lineage: Feature
+        +summary: AnswerSummary
     }
     class `CharacterBuild.Answer.Skills` {
+        +summary: AnswerSummary
         +values: Set#lt;Skill#gt;
     }
     class `CharacterBuild.Answer.SpellAbility` {
         <<data>>
         +ability: Ability
+        +summary: AnswerSummary
     }
     class `CharacterBuild.Answer.Spells` {
         +spells: List#lt;ListedSpell#gt;
+        +summary: AnswerSummary
     }
     class `CharacterBuild.Answer.Subclass` {
         <<data>>
         +subclass: Subclass
+        +summary: AnswerSummary
     }
     class `CharacterBuild.Answer.Variant` {
         <<data>>
+        +summary: AnswerSummary
         +variant: Feature.Variant
     }
     class `CharacterBuild.Answer.WeaponMastery` {
+        +summary: AnswerSummary
         +weapons: Set#lt;ContentId#gt;
     }
     class `CharacterBuild.Finding` {
@@ -391,9 +417,23 @@ classDiagram
     `Pick` <|.. `Pick.Proficiency`
     `Pick` <|.. `Pick.Subclass`
     `Pick` <|.. `Pick.Variant`
+    `AnswerSummary` --> `Invocation` : invocation
+    `AnswerSummary` --> `Subclass` : subclass
     `CharacterBuild.Answer.Abilities` *-- `CharacterBuild.Answer.Abilities.Cap` : cap
+    `CharacterBuild.Answer.Abilities` --> `AnswerSummary` : summary
+    `CharacterBuild.Answer.Expertise` --> `AnswerSummary` : summary
+    `CharacterBuild.Answer.Feats` --> `AnswerSummary` : summary
+    `CharacterBuild.Answer.Invocation` --> `AnswerSummary` : summary
     `CharacterBuild.Answer.Invocation` --> `Invocation` : invocation
+    `CharacterBuild.Answer.Lineage` --> `AnswerSummary` : summary
+    `CharacterBuild.Answer.Skills` --> `AnswerSummary` : summary
+    `CharacterBuild.Answer.SpellAbility` --> `AnswerSummary` : summary
+    `CharacterBuild.Answer.Spells` --> `AnswerSummary` : summary
+    `CharacterBuild.Answer.Subclass` --> `AnswerSummary` : summary
     `CharacterBuild.Answer.Subclass` --> `Subclass` : subclass
+    `CharacterBuild.Answer.Variant` --> `AnswerSummary` : summary
+    `CharacterBuild.Answer.WeaponMastery` --> `AnswerSummary` : summary
+    `CharacterBuild.Answer` --> `AnswerSummary` : summary
     `CharacterBuild.Finding.NoLevelData` ..> `CharacterClass` : characterClass
     `CharacterBuild.LevelEntry` --> `CharacterBuild.Answer` : answers
     `CharacterBuild.LevelEntry` --> `CharacterClass` : characterClass

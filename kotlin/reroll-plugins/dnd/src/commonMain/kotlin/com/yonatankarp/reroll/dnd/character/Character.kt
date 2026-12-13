@@ -67,21 +67,7 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
             armour.ifEmpty { listOf(null) }.map { armorClass(build.abilities, it, shield, build.armorTraining) } +
                 defended
             ).max()
-        val inArmor = if (armour.isEmpty()) 0 else build.passives.sumOf { passive ->
-            when (passive) {
-                is Passive.ArmorClassInArmor -> passive.bonus
-                is Passive.UnarmoredDefense,
-                Passive.ProficiencyToInitiative, is Passive.CriticalRange, Passive.SavageAttacker,
-                Passive.TwoWeaponFighting,
-                is Passive.InspirationAfterRest, Passive.InitiativeAdvantage, Passive.InitiativeSwap, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
-                is Passive.SneakAttack, is Passive.BonusTactics, Passive.JumpsByDexterity, Passive.ClimbSpeed,
-                is Passive.SlotRecovery, Passive.PotentCantrip,
-                is Passive.CantripRider, is Passive.CheckBonus, Passive.MartialTraining, is Passive.SlotHealing, is Passive.PreparedSpells, is Passive.FreeCasts,
-                is Passive.ArmorTraining,
-                is Passive.Darkvision, is Passive.Resistance, is Passive.SpeedBonus, Passive.HitPointPerLevel,
-                -> 0
-            }
-        }
+        val inArmor = if (armour.isEmpty()) 0 else build.passives.sumOf { it.summary.armorClassInArmor }
         worn + inArmor
     }
 

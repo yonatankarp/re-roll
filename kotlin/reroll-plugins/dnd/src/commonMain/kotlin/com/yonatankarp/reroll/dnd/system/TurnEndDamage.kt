@@ -37,15 +37,4 @@ internal fun DndState.turnEndDamaged(frame: DndFrame.TurnEndDamage, rulebook: Ru
 
 /** The damage this effect deals as its creature's turn ends; null for any other effect. */
 private val ActiveEffect.damageAtTurnEnd: Modifier.DamageAtTurnEnd?
-    get() = modifier?.dealtAtTurnEnd
-
-/** This modifier when it deals damage as the turn ends; null for any other. */
-private val Modifier.dealtAtTurnEnd: Modifier.DamageAtTurnEnd?
-    get() = when (this) {
-        is Modifier.DamageAtTurnEnd -> this
-        is Modifier.Adds, is Modifier.ArmorClassBase, is Modifier.ArmorClassBonus, is Modifier.MaxHpBonus,
-        Modifier.NoHealing, Modifier.OpenToTheNextAttack, Modifier.AdvantageOnChecks, Modifier.AdvantageOnItsNextAttack,
-        Modifier.NoOpportunityAttacks, Modifier.DisadvantageOnItsNextAttack, Modifier.Slowed, Modifier.CannotMove, Modifier.Halted, is Modifier.Resists, is Modifier.Marked,
-        is Modifier.DamageBonus, is Modifier.AdvantageOnChecksWith, is Modifier.AdvantageOnSavesWith, Modifier.NoSpells, is Modifier.AdvantageOnSpellAttacksOf, is Modifier.SpellSaveDcBonusFor,
-        -> null
-    }
+    get() = modifier as? Modifier.DamageAtTurnEnd

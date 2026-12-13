@@ -7020,7 +7020,7 @@ Inventory of every d20 roll, as found and as built (each draws in the same order
   the edge ignored, rerolled ones, a third die, a kind assumed, the natural counted twice), three on the penalty, and
   25 on the sites (the penalty, the kind of dice and the edge at each, the save's cover three ways, the death save's
   item bonus, the check's and Initiative's bonus).
-- The owner's decisions on what N5 reported (2026-12-13), built in a second commit:
+- The coordinator's decisions on what N5 reported (2026-12-13), built in a second commit:
   - `Dice.d20(edge)` now gives the `D20Face` that counts; its `rerollOnes` and `thirdDie` and the `D20Roll` that held
     every die are gone. Nothing read them: no save record, frame or resume, no view, and of the tests only
     `D20RollTest` and `D20RollSeededTest`, which lose their rows for rolling ones again and a third die and keep the
@@ -7039,6 +7039,90 @@ Inventory of every d20 roll, as found and as built (each draws in the same order
   low Initiative d20 again, a second draw between the d20 and the bonus that `rollD20Test` cannot make as it stands;
   and the old game adds effects' dice to ability checks (its `rollBonus` of kind checks, as Guidance), which needs a
   `RollBonus.Roll` for checks handed to `rollCheck`'s `adds`.
+
+**#261 item 12: members on the type instead of repeated `when`s (as built, 2026-12-13).** Every exhaustive `when` over
+`CharacterBuild.Answer`, `Passive` and `Modifier` was found by adding a throwaway kind to each type and compiling the
+plugin: 38 `when`s had to name it (14 over `Answer`, 14 over `Passive`, 10 over `Modifier`), and four more in the
+adapters. Each type now answers one member, `summary`, abstract and overridden by every kind, so a new kind cannot
+compile without saying what it adds. The rule-side questions read that summary. A question that runs one kind's own
+rule on its own fields, read together, picks that kind out with `as?` or `filterIsInstance` instead, as rule 3 allows
+and as the plugin already does for Unarmored Defense, free casts and the membership checks (`Passive.ClimbSpeed in`,
+`it.modifier == Modifier.NoSpells`): a new kind is never that rule. The save records and the view's wording keep
+their `when`s, since those questions belong to their adapters and the domain does not learn them.
+
+The test for the line between the two: a summary field is one plain value that the creature's standing numbers fold
+over every passive, modifier or answer (an Armor Class, a speed, a sense, a resistance, a set of skills or spells), so
+a later kind could plausibly add to it too. A narrowed question reads several fields of one kind as one rule, or runs
+a mechanism only that kind has.
+
+| Site (before) | Over | What it computes | Decision |
+|---|---|---|---|
+| `CharacterBuild.kt:191` `skills` | Answer | skills answered, with expertise or not | `AnswerSummary.skills` |
+| `CharacterBuild.kt:204` `expertise` | Answer | skills answered with expertise | `AnswerSummary.expertise` |
+| `CharacterBuild.kt:217` `pickedVariants` | Answer | the variant picked | `AnswerSummary.variant` |
+| `LevelPicks.kt:73` `thenAsked` | Answer | what the variant picked asks besides | `AnswerSummary.variant` |
+| `CharacterBuild.kt:230` `feats` | Answer | feats taken | `AnswerSummary.feats` |
+| `OriginPicks.kt:28` `nextOriginPick` | Answer | feats taken among the origin's picks | `AnswerSummary.feats` |
+| `CharacterBuild.kt:243` `originSpellAbility` | Answer | the ability answered for the species' spells | `AnswerSummary.spellAbility` |
+| `CharacterBuild.kt:260` `masteredWeapons` | Answer | weapons whose mastery it uses | `AnswerSummary.weapons` |
+| `CharacterBuild.kt:336` `classGranting` | Answer | features a level grants through its class: the subclass's, the invocation's | `AnswerSummary.subclass`, `invocation` (feats and the lineage left out, as before) |
+| `CharacterBuild.kt:412` `features` | Answer | every feature an answer grants: feats', the subclass's, the lineage, the invocation's | `AnswerSummary.feats`, `subclass`, `lineage`, `invocation` |
+| `LevelPicks.kt:54` `thenAsked` | Answer | what the invocation taken asks besides | `AnswerSummary.invocation` |
+| `CharacterBuild.kt:545` `lineage` | Answer | the lineage picked, for the species' spells | `AnswerSummary.lineage` |
+| `CharacterBuild.kt:556` `spellsAnswered` | Answer | spells learned or prepared | `AnswerSummary.spells` |
+| `CharacterBuild.kt:470` `increases` | Answer | ability increases with their cap | narrowed (`as? Answer.Abilities`): the increases and their cap are one rule, read together by the build's findings and its scores |
+| `Character.kt:71` `armorClass` | Passive | Armor Class added in armour | `PassiveSummary.armorClassInArmor` |
+| `CharacterBuild.kt:287` `initiative` | Passive | the proficiency bonus added to Initiative | `PassiveSummary.proficiencyToInitiative` (the bonus stays the build's) |
+| `CharacterBuild.kt:532` `speedBonus` | Passive | feet of speed added | `PassiveSummary.speed` |
+| `CreatureSenses.kt:19` `darkvisionFeet` | Passive | Darkvision's reach | `PassiveSummary.darkvision` |
+| `Statistics.kt:194` `resisted` | Passive | the damage type resisted | `PassiveSummary.resists` |
+| `Statistics.kt:83` `criticalFrom` | Passive | the lowest d20 that lands a Critical Hit | `PassiveSummary.criticalFrom` |
+| `CharacterBuild.kt:506` `preparedSpells` | Passive | spells always prepared | `PassiveSummary.preparedSpells` |
+| `CharacterBuild.kt:519` `armourTrained` | Passive | armour types trained with (null, not empty, for none) | `PassiveSummary.armorTraining` |
+| `Tactics.kt:101` `bonusTactics` | Passive | tactics taken with the Bonus Action | `PassiveSummary.bonusTactics` |
+| `AbilityCheck.kt:130` `checkBonus` | Passive | a skill's check bonus, evaluated on the creature's numbers | narrowed (`filterIsInstance<Passive.CheckBonus>`): the skill and the formula are one rule |
+| `AbilityCheck.kt:67` `rescued` | Passive | the dice and pool that rescue a failed check | narrowed: Tactical Mind's own mechanism |
+| `SneakAttack.kt:57` `sneakAttack` | Passive | Sneak Attack's dice | narrowed: Sneak Attack's own mechanism |
+| `SlotRecovery.kt:39` `slotRecovery` | Passive | the budget and pool of slots recovered | narrowed: Arcane Recovery's own mechanism |
+| `SpellHealing.kt:68` `slotHealing` | Passive | what a slotted healing spell adds | narrowed: Disciple of Life's own mechanism |
+| `RollBonuses.kt:19` `bonusOf` | Modifier | dice added to rolls of a kind | `ModifierSummary.rolls` |
+| `Statistics.kt:149` `armorClassBase` | Modifier | an unarmoured base Armor Class | `ModifierSummary.armorClassBase` |
+| `Statistics.kt:160` `armorClassBonus` | Modifier | Armor Class added | `ModifierSummary.armorClassBonus` |
+| `Statistics.kt:171` `maxHpBonus` | Modifier | Hit Point maximum added | `ModifierSummary.maxHpBonus` |
+| `Statistics.kt:182` `resisted` | Modifier | the damage type resisted | `ModifierSummary.resists` |
+| `DamageBonus.kt:36` `addedDamage` | Modifier | weapon damage added for one ability | narrowed: the ability and the bonus are one rule, the source counted before the ability is matched |
+| `Marks.kt:17` `mark` | Modifier | a mark's dice and type for its caster's hits | narrowed: a mark's own mechanism |
+| `TurnEndDamage.kt:44` `dealtAtTurnEnd` | Modifier | damage dealt as the turn ends | narrowed: that effect's own mechanism, which ends it |
+| `ClassSpells.kt:28` `favouredClass` | Modifier | the class whose spell attacks have Advantage | narrowed: a rule on one class's spells (Innate Sorcery) |
+| `ClassSpells.kt:40` `raisedDc` | Modifier | the class whose spell save DC rises, and by how much | narrowed: the same rule, its class and bonus read together |
+| `dnd-files` `BuildRecords.kt:57` `write` | Answer | an answer's save record | stays: the save adapter's, one record per kind |
+| `dnd-files` `ActiveEffectRecords.kt:71` `stored` | Modifier | a modifier's save record | stays: the save adapter's, one record per kind |
+| `dnd-view` `words/Marks.kt:29` `mark` | Modifier | the word an effect marks its creature with | stays: the view's wording |
+| `dnd-view` `sheet/Sheets.kt:68` `subclassOf` | Answer | the subclass's name on the sheet | stays: the view's wording |
+
+- The summaries are `character/AnswerSummary.kt`, `feature/PassiveSummary.kt` and `state/ModifierSummary.kt`, data
+  classes of plain values with nothing as each default, beside their types in the same packages and importing nothing
+  the types did not. Every kind overrides `summary` with a getter, so no kind gains a field: equality, `toString` and
+  what the save tests walk by reflection are unchanged. The member is public because Kotlin allows no `internal`
+  member in an interface.
+- Forced edits, counted with a throwaway `Probe` kind added to each type and the plugin compiled
+  (`<scratchpad>/members261/probe-before.txt`, `probe-after.txt`): before, 38 exhaustive `when`s in the plugin had to
+  name it (14 `Answer`, 14 `Passive`, 10 `Modifier`); after, one error a type, at the kind itself, for the `summary`
+  it does not implement. The four adapter `when`s above still name every kind, as they must.
+- Behaviour kept exactly where a caller relied on a shape: Armor Class added is summed only while armour is worn;
+  armour training stays null, not empty, for a passive that trains with none, so no empty training joins the reduce;
+  a class's features (`classGranting`) still leave out the feats' and the lineage's, while every feature granted adds
+  them; the species' spells still read only the lineage's passives, not a feat's; the damage bonus still counts each
+  source before it matches the ability; a check bonus is evaluated only for its own skill.
+- Gate unchanged, no re-pins: golden saves, every-kind samples, fight replays, `ReplayFogTest`, SmartPlayParityTest
+  119/118/117, `DndBlackBoxPartsTest`, in the full check.
+- No oracle: nothing new is computed, and each summary's expected value is the kind's own field, as the removed
+  `when` returned it.
+- Tests: `PassiveSummaryTest` (each of the nine kinds that add, and the other nineteen adding nothing),
+  `ModifierSummaryTest` (each of the five that add, and the other seventeen), `AnswerSummaryTest` (each of the eleven
+  kinds). Mutation (`<scratchpad>/members261/mutate.py`, `results.txt`): 47 and a control, counted in those three
+  classes alone; all 47 are killed and the control survived. They empty each adding kind's summary, move its value to
+  another field or change it, make kinds that add nothing add something, and change what nothing is.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 

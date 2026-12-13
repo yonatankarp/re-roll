@@ -150,106 +150,148 @@ classDiagram
     }
     class `Passive` {
         <<sealed interface>>
+        +summary: PassiveSummary
     }
     class `Passive.AdvantageOnChecks` {
         <<data>>
         +skill: Skill
+        +summary: PassiveSummary
     }
     class `Passive.ArmorClassInArmor` {
         <<data>>
         +bonus: Int
+        +summary: PassiveSummary
     }
     class `Passive.ArmorTraining` {
+        +summary: PassiveSummary
         +types: Set#lt;Armor.Type#gt;
     }
     class `Passive.BonusTactics` {
+        +summary: PassiveSummary
         +tactics: Set#lt;Tactic#gt;
     }
     class `Passive.CantripRider` {
         +damage: Formula?
         +range: Formula?
+        +summary: PassiveSummary
     }
     class `Passive.CheckBonus` {
         +bonus: Formula
         +skill: Skill
+        +summary: PassiveSummary
     }
     class `Passive.ClimbSpeed` {
         <<data object>>
+        +summary: PassiveSummary
     }
     class `Passive.CriticalRange` {
         <<data>>
         +from: D20Face
+        +summary: PassiveSummary
     }
     class `Passive.Darkvision` {
         <<data>>
         +feet: Int
+        +summary: PassiveSummary
     }
     class `Passive.FreeCasts` {
         +pool: Pool
         +spells: Set#lt;Spell.Id#gt;
+        +summary: PassiveSummary
     }
     class `Passive.HitPointPerLevel` {
         <<data object>>
+        +summary: PassiveSummary
     }
     class `Passive.InitiativeAdvantage` {
         <<data object>>
+        +summary: PassiveSummary
     }
     class `Passive.InitiativeSwap` {
         <<data object>>
+        +summary: PassiveSummary
     }
     class `Passive.InspirationAfterRest` {
         <<data>>
         +rest: Rest
+        +summary: PassiveSummary
     }
     class `Passive.JumpsByDexterity` {
         <<data object>>
+        +summary: PassiveSummary
     }
     class `Passive.MartialTraining` {
         <<data object>>
+        +summary: PassiveSummary
     }
     class `Passive.PotentCantrip` {
         <<data object>>
+        +summary: PassiveSummary
     }
     class `Passive.PreparedSpells` {
         +spells: List#lt;Spell#gt;
+        +summary: PassiveSummary
     }
     class `Passive.ProficiencyToInitiative` {
         <<data object>>
+        +summary: PassiveSummary
     }
     class `Passive.RescuedCheck` {
         <<data>>
         +dice: DiceExpression
         +pool: Pool
+        +summary: PassiveSummary
     }
     class `Passive.Resistance` {
         <<data>>
+        +summary: PassiveSummary
         +type: DamageType
     }
     class `Passive.SavageAttacker` {
         <<data object>>
+        +summary: PassiveSummary
     }
     class `Passive.SlotHealing` {
         +bonus: Formula
+        +summary: PassiveSummary
     }
     class `Passive.SlotRecovery` {
         +budget: Formula
         +pool: Pool
+        +summary: PassiveSummary
     }
     class `Passive.SneakAttack` {
         +dice: Amount.Rolled
+        +summary: PassiveSummary
     }
     class `Passive.SpeedBonus` {
         <<data>>
         +feet: Int
+        +summary: PassiveSummary
     }
     class `Passive.TwoWeaponFighting` {
         <<data object>>
+        +summary: PassiveSummary
     }
     class `Passive.UnarmoredDefense` {
         <<data>>
         +added: List#lt;Ability#gt;
         +base: Int
+        +summary: PassiveSummary
         +withShield: Boolean
+    }
+    class `PassiveSummary` {
+        <<data>>
+        +NOTHING: PassiveSummary$
+        +armorClassInArmor: Int
+        +armorTraining: Set#lt;Armor.Type#gt;?
+        +bonusTactics: Set#lt;Tactic#gt;
+        +criticalFrom: D20Face?
+        +darkvision: Int?
+        +preparedSpells: List#lt;Spell#gt;
+        +proficiencyToInitiative: Boolean
+        +resists: DamageType?
+        +speed: Int
     }
     class `Pool` {
         <<value>>
@@ -322,7 +364,36 @@ classDiagram
     `Feature` --> `Passive` : passives
     `OriginChoice.Feat` --> `Feat` : feats
     `OriginChoice.Lineage` --> `Feature` : lineages
+    `Passive.AdvantageOnChecks` --> `PassiveSummary` : summary
+    `Passive.ArmorClassInArmor` --> `PassiveSummary` : summary
+    `Passive.ArmorTraining` --> `PassiveSummary` : summary
+    `Passive.BonusTactics` --> `PassiveSummary` : summary
+    `Passive.CantripRider` --> `PassiveSummary` : summary
+    `Passive.CheckBonus` --> `PassiveSummary` : summary
+    `Passive.ClimbSpeed` --> `PassiveSummary` : summary
+    `Passive.CriticalRange` --> `PassiveSummary` : summary
+    `Passive.Darkvision` --> `PassiveSummary` : summary
+    `Passive.FreeCasts` --> `PassiveSummary` : summary
     `Passive.FreeCasts` --> `Pool` : pool
+    `Passive.HitPointPerLevel` --> `PassiveSummary` : summary
+    `Passive.InitiativeAdvantage` --> `PassiveSummary` : summary
+    `Passive.InitiativeSwap` --> `PassiveSummary` : summary
+    `Passive.InspirationAfterRest` --> `PassiveSummary` : summary
+    `Passive.JumpsByDexterity` --> `PassiveSummary` : summary
+    `Passive.MartialTraining` --> `PassiveSummary` : summary
+    `Passive.PotentCantrip` --> `PassiveSummary` : summary
+    `Passive.PreparedSpells` --> `PassiveSummary` : summary
+    `Passive.ProficiencyToInitiative` --> `PassiveSummary` : summary
+    `Passive.RescuedCheck` --> `PassiveSummary` : summary
     `Passive.RescuedCheck` --> `Pool` : pool
+    `Passive.Resistance` --> `PassiveSummary` : summary
+    `Passive.SavageAttacker` --> `PassiveSummary` : summary
+    `Passive.SlotHealing` --> `PassiveSummary` : summary
+    `Passive.SlotRecovery` --> `PassiveSummary` : summary
     `Passive.SlotRecovery` --> `Pool` : pool
+    `Passive.SneakAttack` --> `PassiveSummary` : summary
+    `Passive.SpeedBonus` --> `PassiveSummary` : summary
+    `Passive.TwoWeaponFighting` --> `PassiveSummary` : summary
+    `Passive.UnarmoredDefense` --> `PassiveSummary` : summary
+    `Passive` --> `PassiveSummary` : summary
 ```
