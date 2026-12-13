@@ -6,17 +6,20 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasImeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.text.input.ImeAction
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.fixtures.NEXT
 import com.yonatankarp.reroll.ui.fixtures.RecordedView
@@ -97,6 +100,22 @@ class StepControlsTest {
     }
 
     @Test
+    fun `the way the scores are set already, pressed again, gives nothing`() = inADesktopWindow {
+        // Given
+        val given = mutableListOf<Option.Id>()
+        setContent { aCreationStep(theAbilities, onPick = { given += it }) }
+        val chosen = theAbilities.groups.first().choices.first { it.selected }
+        val expected = emptyList<Option.Id>()
+
+        // When
+        onNode(pressed(chosen.label) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected)).performClick()
+        val actual = given.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the pick the hero has is opened under its row with its words and the way on`() = inADesktopWindow {
         // Given
         setContent { aCreationStep(theClass) }
@@ -135,6 +154,21 @@ class StepControlsTest {
         // When
         onNode(hasSetText()).performScrollTo().apply { performTextClearance(); performTextInput("Bruni") }
             .performKeyInput { pressKey(Key.Enter) }
+        val actual = named.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a phone keyboard's done gives the name typed once`() = inADesktopWindow {
+        // Given
+        val named = mutableListOf<Pair<String, Option.Id?>>()
+        setContent { aCreationStep(theNameAsked(), onName = { text, then -> named += text to then }) }
+        val expected = listOf("Bruni" to null)
+
+        // When
+        onNode(hasImeAction(ImeAction.Done)).performScrollTo().apply { performTextClearance(); performTextInput("Bruni") }.performImeAction()
         val actual = named.toList()
 
         // Then

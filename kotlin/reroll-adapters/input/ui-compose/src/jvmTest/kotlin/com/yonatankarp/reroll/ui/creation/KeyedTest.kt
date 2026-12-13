@@ -80,6 +80,23 @@ class KeyedTest {
     }
 
     @Test
+    fun `twelve picks each carry a seal, a thirteenth leaves the grid with none`() {
+        // Given
+        val classes = RecordedView.of("creation-class").creation
+        val oneSpecies = RecordedView.of("creation-species").creation.groups[0].choices.take(1)
+        val thirteen = with(classes) {
+            Creation(steps, heading, intro, groups[0].choices + oneSpecies, summary, doors, emptyList(), steppers, hero, review, next)
+        }
+        val expected = listOf(classes.groups[0].choices.size, 0)
+
+        // When
+        val actual = listOf(classes.keyed(Making.AllWaysIn).size, thirteen.keyed(Making.AllWaysIn).size)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a step with a name to type keeps its keys for typing, picks beside the name or not`() {
         // Given
         val species = RecordedView.of("creation-species").creation

@@ -185,6 +185,23 @@ class BarTest {
     }
 
     @Test
+    fun `back at the ways in, with nothing to take back, leaves rather than looking at them again`() = inADesktopWindow {
+        // Given
+        val looked = mutableListOf<String>()
+        val atTheWaysIn = theOldRoadOn(Page.of(HeroInTheMaking("creation-ways-in")))
+        val bar = atTheWaysIn.bar(intents, toTheWaysIn = { looked += WAYS_IN }) { leaving += MENU }
+        setContent { BookTheme { TopBar(WidthClass.Desktop, bar, menuOpen = false, onMenu = {}) } }
+        val expected = emptyList<String>() to listOf(MENU)
+
+        // When
+        onNodeWithContentDescription(BACK).performClick()
+        val actual = looked.toList() to leaving.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `back from past the ways in looks at them all again, taking nothing back`() = inADesktopWindow {
         // Given
         val looked = mutableListOf<String>()

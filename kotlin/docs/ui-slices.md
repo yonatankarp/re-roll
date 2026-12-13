@@ -4148,6 +4148,11 @@ name field that S8 owed. Mocks: `a-ways-in`, `a-question`, `a-ready-heroes`, `a-
   in the bar, Back to the ways in), `RecordedCreationTest` and the recorded views (shields, the segmented scores, the
   steps at the ways in). New: `StepTrackTest`, `KeyedTest`, `NamingHolderTest`, `StepControlsTest`, and the name step
   with a name typed at both sizes in `CreationPicturesTest`.
+- **Validator's round.** 22 defects planted; six lived and each has a test now: Esc going back to the ways in with the
+  Menu open, Back at the ways in looking at them again rather than leaving, the name's keyboard action not Done, the
+  way the scores are set given again when pressed, the refusal dropped above the step, and a thirteenth key
+  (`StepKeysOnThePageTest`, new, with the name's digits and Esc on the game screen; `BarTest`, `StepControlsTest`,
+  `KeyedTest`).
 
 ## 7. Ownership and parallel work
 
