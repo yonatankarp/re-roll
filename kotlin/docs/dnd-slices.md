@@ -6298,6 +6298,8 @@ D30l's count is lost; the 8 to 12 gained per difficulty (`bot-13`, `-25`, `-26`,
   (`smart-play/goblin-ambush-*.txt`, made by `<scratchpad>/parity/digest.py` from the oracle's traces). It pins the
   set of seeds that match, so a gain or a loss both fail it; the pin is updated with the slice that moves it. About 10
   s a difficulty. Unarmored Defense adds Hard seed 150 (Hard 117).
+  D30o and D30l3 together: Story 123, Normal 122, Hard 121, each slice's gains kept (D30o's Story and Normal 7 and
+  Hard 117; D30l3's Story 23, 55 and 92, Normal 55, 92 and 162, Hard 26, 92 and 162).
 - First differences, largest first (counts Story, Normal, Hard): 14 each draw making a character, which the driver
   doesn't play; a player's turn answered otherwise, 26, 22, 24 (mostly Vicious Mockery or Hex in the old game where
   Poison Spray is cast here, and the old sorcerer's Spell Scroll of Magic Missile, which no fight here plays); the
