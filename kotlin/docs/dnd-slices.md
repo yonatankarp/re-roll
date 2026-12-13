@@ -6886,6 +6886,40 @@ change: the state folds to the same fight.
   the walls it is given, sends the open-corners loop round for ever, so it is caught only as a hang. The control
   survived.
 
+**#258: walls on the map's edge block sight and attacks (as built, 2026-12-12).** From the Kotlin audit of 2026-12-10
+(finding 04-F1); the owner decided on 2026-12-11 to fix it with the rules work. Oracles `<scratchpad>/n258/oracle-258.ts`
+(`ts-oracle.out`: the old game's `coverBetween` on each test map) and `oracle.py` (the same corner-to-corner rule, with
+and without the edge closed; its "without" column equals the old game's on every map).
+- Deliberate difference (an old-engine bug, fixed here): a line along the grid's outer border ran between a wall and
+  "nothing", which never stopped it, so a wall that meets the map's edge let sight and shots slip past it down the edge.
+  `Walls.stops` now takes the `GridSize`, and past the grid counts as wall for a line, so a line along the edge is
+  stopped where the square inside it is wall (the D4b `shortcut:` note is gone). The old game keeps the bug.
+- Only lines read this: `at` is private to `Walls` and asked by `alongWalls` and `throughPinch`. Where a creature can
+  stand, walk or be pushed, and which corners a fight opens, read `squares`, `cutsCorner` and the grid itself, so
+  movement and reach are unchanged. `throughPinch` asks only points strictly between a line's ends, always inside the
+  grid, so the edge never changes a pinch. The fog's flood (`lineOfSight`) cannot reach a square that only an edge line
+  saw, so what it changes there is whether a foe is seen (`Fog`: cover either way short of Total) and that foe's square.
+- Cover changes only for an attacker and target on the same edge row or column with a wall square on that edge between
+  them; the best corner then still wins, so a lone wall square on the edge leaves the squares past it Half Cover.
+- Pins moved, each by that cause: `PartySightTest` (the goblin on 9,0 behind the room's wall down column 6 is no longer
+  seen down the top edge, nor its square), `CoverOnTheRoadTest` (from the gap between the pines on 4,0, the top row
+  `2220000222222222` is now `T52000025TTTTTTT`), and two `CoverWallsTest` maps whose walls meet the top edge (the far
+  top square of a 2 by 2 block in the corner, and the square past a wall two long, now Total).
+- Tests: `CoverMapEdgeTest` (a wall meeting each of the four edges, the four corners, a lone wall square on each edge,
+  and a wall that stops short of the top and of the left edge; the controls agree with the old game's), `PartySightMapEdgeTest` (the bottom, left and right edges and the four
+  corners; the top is `PartySightTest`'s) and `AttackMapEdgeTest` (a goblin past a wall on each edge and from each
+  corner is no target, the goblin in the open still is).
+- SmartPlayParityTest is unchanged (119/118/117: no seed gained or lost), as are DndBlackBoxPartsTest,
+  `LoadedFightReplayTest`, the shipped, policy and party fight replays and `ReplayFogTest`: no recorded fight puts an
+  attacker and its target on one edge past a wall there. `dndBot --check` (`RE_ROLL_ROOTS=plugins`, `bot-check.log`):
+  goblin-ambush story 0.0%, normal 0.6%, hard 3.2%, haunted-house 0.0% at each, no failures, the numbers of the last
+  recorded run.
+- Mutation (`<scratchpad>/n258/mutate.py`, `mutants.out`, `mutants-2.out`): 31 and a control, against the four test
+  classes above alone; the control survived. 23 were killed at first. Six survived until the controls on each edge
+  were added (column 0 counted as wall; a line along a column stopped by either side, by one side only, or through its
+  end; a line along a row stopped by the square below alone), and are now killed. Two survive and are equivalent:
+  `throughPinch` reading the grid's outside as open, or a far larger grid, since it asks only points strictly inside.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

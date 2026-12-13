@@ -218,7 +218,7 @@ class Terrain(
             corners(from).minOf { (cx, cy) ->
                 corners(to).count { (tx, ty) ->
                     nearWalls.any { crosses(cx.toDouble(), cy.toDouble(), tx.toDouble(), ty.toDouble(), it) } ||
-                        walls.stops(cx, cy, tx, ty)
+                        walls.stops(grid, cx, cy, tx, ty)
                 }
             }
         }
