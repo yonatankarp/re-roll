@@ -385,10 +385,11 @@ private fun ColumnScope.Leaf(
                                     shop != null -> Unit
                                     levelUp != null -> LevelUp(levelUp, width, screen.open.details, chosen, intents::showDetails)
                                     else -> {
+                                        // The pick bar heads the actions, so Back is in view on a phone's lowered sheet.
+                                        page.combat?.picking?.let { PickBar(it, page.choiceOf(it.back), it.cast?.let(page::choiceOf), onChoose) }
                                         page.combat?.let { fight -> fight.fighters.firstOrNull { it.acting }?.let { TurnHead(it, fight.turn, compact = width != WidthClass.Desktop) } }
                                         // The key to the board's marks beside it on a desktop; a phone's sheet keeps its room for the actions.
                                         if (width == WidthClass.Desktop) page.combat?.board?.let { Legend(it) }
-                                        page.combat?.picking?.let { PickBar(it, page.choiceOf(it.back), it.cast?.let(page::choiceOf), onChoose) }
                                         when (val fighter = screen.pickedFighter) {
                                             null -> ChoiceList(screen.listed, page.endsEarly, onChoose)
                                             else -> AimedAt(fighter, screen.listed, page.endsEarly, onChoose, onBack = { intents.pickFighter(null) })

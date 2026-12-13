@@ -3233,7 +3233,7 @@ U9b-5, below.
   cover" after it, for each fighter on the other side from the player. One new state, `combat-walked`, from **seed
   u8a**, normal, goblin ambush: the first turn's Move and the first square 10 ft away, so 20 of 30 ft are left.
   `RecordedViewTest` reads them and checks `endTurn` is an option of the decision.
-- **The head of the actions** (`table.TurnHead`), in the panel or the sheet over the pick bar and the choices: "<name>'s
+- **The head of the actions** (`table.TurnHead`), in the panel or the sheet under the pick bar, so Back stays in view on a lowered sheet, and over the choices: "<name>'s
   turn" for the fighter whose turn it is, the marks each a dot, filled while not spent and hollow once spent (read out
   "Action, spent"), and the movement left as a bar with its words.
 - **End turn pinned** (`PlayScreen.endTurn`, `listed`, `endTurnKey`): the choice `endTurn` marks is taken out of the
