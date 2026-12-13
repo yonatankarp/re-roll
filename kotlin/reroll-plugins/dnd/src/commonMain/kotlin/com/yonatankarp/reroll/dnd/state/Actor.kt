@@ -131,7 +131,12 @@ class Actor(
 
         val isDeadly: Boolean get() = levels == DEADLY
 
+        /** What it takes off every D20 Test: 2 for each level. */
+        val d20Penalty: Int get() = D20_PENALTY_PER_LEVEL * levels
+
         companion object {
+            private const val D20_PENALTY_PER_LEVEL = 2
+
             fun parse(levels: Int): Exhaustion? = if (levels in 0..DEADLY) Exhaustion(levels) else null
 
             fun of(levels: Int): Exhaustion =

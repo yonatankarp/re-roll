@@ -1,11 +1,11 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.action.Attack
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.D20Face
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.dice.RollBonus
-import com.yonatankarp.reroll.dnd.dice.d20
 import com.yonatankarp.reroll.dnd.sight.coverAgainst
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -45,9 +45,7 @@ internal fun DndState.attackRoll(
     val attack = known.attack
     val roll = EdgeRule.Roll(this, attacking, aimed, known, rulebook)
     val edge = EdgeRule.exact(roll)
-    val natural = dice.d20(edge, rerollOnes = false, thirdDie = false).natural
-    val total = natural.value + attack.bonus + attacking.rolledBonus(RollBonus.Roll.AttackRolls, dice) -
-        EXHAUSTION_PENALTY * attacking.exhaustion.levels
+    val (natural, total) = attacking.rollD20Test(edge, attacking.attackBonus(attack), RollBonus.Roll.AttackRolls, dice)
     val armorClass = aimed.armorClass(rulebook) + coverAgainst(attacking, aimed).acBonus
     val critical = natural >= attacking.criticalFrom
     val hits = critical || (natural != D20Face.ONE && total >= armorClass)
@@ -73,10 +71,11 @@ internal class AttackRolled(
     val spent: List<DndEvent>,
 )
 
+/** What [this] creature adds to an attack roll with [attack]: its bonus, 2 less for each level of Exhaustion. */
+internal fun Actor.attackBonus(attack: Attack): Int = attack.bonus - exhaustion.d20Penalty
+
 /** Grappled, and not by [target]: it can only fight well against what holds it. */
 internal fun Actor.grappledAwayFrom(target: Actor): Boolean {
     val holders = effects.filter { it.what == ActiveEffect.What.Has(Condition.Grappled) }.map { it.caster }
     return holders.isNotEmpty() && target.id !in holders
 }
-
-private const val EXHAUSTION_PENALTY = 2

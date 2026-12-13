@@ -159,6 +159,20 @@ class InitiativeTest {
     }
 
     @Test
+    fun `a blessed wizard rolls no d4 for initiative`() {
+        // Given
+        val blessed = aRunAs(SRD_WIZARD).withPlayer { it.copy(effects = blessedBy(ALLY)) }
+        val expected =
+            listOf(PLAYER, ROADSIDE_GOBLIN_1, ROADSIDE_GOBLIN_2) to listOf(d20(10), d20(11), d20(9))
+
+        // When
+        val actual = initiativeOn(blessed, ROADSIDE_FIGHT, 10, 11, 9)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a level of exhaustion takes 2 off initiative`() {
         // Given: the wizard's 10 and 4, less 2, fall behind the first goblin's 11 and 2
         val expected =
