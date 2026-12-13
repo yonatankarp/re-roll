@@ -110,7 +110,7 @@ private fun Note(roll: Roll, modifier: Modifier) {
 
 /** A die's colours by the face it shows: gilt on its highest, dark leather on its lowest, red wax on any other. */
 @Composable
-private fun bodyOf(die: Roll.Kept): Dice.Body = when (die.face) {
+internal fun bodyOf(die: Roll.Kept): Dice.Body = when (die.face) {
     die.sides -> Palette.highest
     1 -> Palette.lowest
     else -> Palette.plain

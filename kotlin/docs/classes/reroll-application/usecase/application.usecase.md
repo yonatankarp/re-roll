@@ -23,6 +23,7 @@ classDiagram
         +choices: List#lt;ChoiceGroup#gt;
         +combat: Combat?
         +creation: Creation?
+        +cues: List#lt;Cue#gt;
         +ended: EndReason?
         +ending: String?
         +endsEarly: Set#lt;Option.Id#gt;
@@ -54,6 +55,7 @@ classDiagram
     }
     class `BoundTable`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
         ~adventure: PluginId
+        ~cues(tellings: List#lt;Telling#lt;S, V#gt;#gt;) List#lt;Cue#gt;
         ~game: Game#lt;S, C, N, F, E, P, V, R#gt;
         ~lines(tellings: List#lt;Telling#lt;S, V#gt;#gt;) List#lt;Line#gt;
         +load(text: SavedText) Loaded

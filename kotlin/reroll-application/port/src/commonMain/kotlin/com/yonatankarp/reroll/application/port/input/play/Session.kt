@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
+import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Rest
@@ -132,6 +133,12 @@ interface Session {
      * fight, once the story has ended, or for a system that shows none.
      */
     val combat: Combat? get() = null
+
+    /**
+     * What the last input brought about in a fight, as the board plays it out, in the order it happened: the rolls, the
+     * blows and the conditions gained. None for a run just begun or taken up again, or for a system that shows none.
+     */
+    val cues: List<Cue> get() = emptyList()
 
     /** Whether the player's hero is dead, for the title of a defeat. */
     val playerDied: Boolean

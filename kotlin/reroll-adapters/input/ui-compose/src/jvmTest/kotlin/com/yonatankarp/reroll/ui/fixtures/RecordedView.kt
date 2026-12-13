@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
+import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.application.port.input.shown.Shop
@@ -15,6 +16,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.float
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -48,6 +50,9 @@ class RecordedView private constructor(private val json: JsonObject) {
             fight.objectOrNull("picking")?.let { Combat.Picking(it.string("said"), it.optionOrNull("cast"), it.option("back")) },
         )
     }
+
+    /** What the fight's last input brought about, as the board plays it. */
+    val cues: List<Cue> get() = json.list("cues", ::cue)
 
     /** The rests offered apart from the choices, each as the option it is. */
     val rests: List<ChoiceGroup.Choice> get() = json.list("rests", ::choice)
@@ -126,7 +131,23 @@ private fun fighter(json: JsonObject) = Combat.Fighter(
     json.objectOrNull("square")?.let(::square), json.text("picture")?.let(PicturePath::of),
     json.strings("aimedAt").map(Option::Id), json.numberOrNull("reach"), json.objectOrNull("cover")?.let { Combat.Cover(it.string("mark"), it.string("said")) },
     json.text("whyNot"), json.number("chosen"),
+    json.field("health").takeUnless { it is JsonNull }?.jsonPrimitive?.float,
+    json.list("conditions") { Combat.Condition(it.string("mark"), it.string("said")) },
+    json.objectOrNull("kind")?.let { Combat.Fighter.Kind(it.string("name"), PicturePath.of(it.string("picture"))) },
 )
+
+private fun cue(json: JsonObject): Cue = when (val kind = json.string("kind")) {
+    "Rolled" -> Cue.Rolled(ActorId(json.string("by")), json.text("at")?.let(::ActorId), json.getValue("roll").jsonObject.let { roll ->
+        val kept = roll.getValue("kept").jsonObject
+        Roll(
+            roll.string("actor"), roll.string("label"), roll.string("math"), Roll.Outcome.valueOf(roll.string("outcome")),
+            Roll.Kept(kept.number("sides"), kept.number("face")), foe = roll.flag("foe"), mine = roll.flag("mine"),
+        )
+    })
+    "Hurt" -> Cue.Hurt(ActorId(json.string("fighter")), json.number("amount"), json.string("said"))
+    "Gained" -> Cue.Gained(ActorId(json.string("fighter")), json.string("condition"), json.string("said"))
+    else -> error("No cue of the kind $kind")
+}
 
 private fun spot(json: JsonObject) = Combat.Board.Spot(
     square(json.getValue("square").jsonObject), json.strings("answers").map(Option::Id), json.string("said"), json.text("cost"), json.list("route", ::square),

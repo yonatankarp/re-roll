@@ -1,22 +1,20 @@
 package com.yonatankarp.reroll.application.usecase
 
-import com.yonatankarp.reroll.application.fixtures.FOG
 import com.yonatankarp.reroll.application.fixtures.GOBLIN_AMBUSH
 import com.yonatankarp.reroll.application.fixtures.LIGHTHOUSE
 import com.yonatankarp.reroll.application.fixtures.PACE
 import com.yonatankarp.reroll.application.fixtures.PARLOUR
-import com.yonatankarp.reroll.application.fixtures.SHORE
 import com.yonatankarp.reroll.application.fixtures.STAIRS
 import com.yonatankarp.reroll.application.fixtures.aRunOf
 import com.yonatankarp.reroll.application.fixtures.answering
 import com.yonatankarp.reroll.application.fixtures.lighthouse
 import com.yonatankarp.reroll.application.fixtures.pace
-import com.yonatankarp.reroll.application.fixtures.scene
 import com.yonatankarp.reroll.application.fixtures.session
 import com.yonatankarp.reroll.application.fixtures.theLighthouse
 import com.yonatankarp.reroll.application.port.input.play.Replayed
 import com.yonatankarp.reroll.fixtures.d6.D6System
 import com.yonatankarp.reroll.run.log.LogEntry
+import com.yonatankarp.reroll.run.log.told
 import com.yonatankarp.reroll.run.start.Seed
 import com.yonatankarp.reroll.run.state.Game
 import com.yonatankarp.reroll.run.turn.Input
@@ -122,7 +120,7 @@ class ReplayRunTest {
         // Given
         val unlogged = BoundSession(
             table, Seed("bot-0"), listOf(LogEntry(start, emptyList())), opened.state, opened.pending,
-            listOf(scene(FOG), scene(SHORE)),
+            game.told(null, opened.events),
         )
         val expected = table.start(Seed("bot-0"), emptyMap())
 
@@ -138,7 +136,7 @@ class ReplayRunTest {
         // Given
         val elsewhere = BoundSession(
             table, Seed("bot-0"), listOf(LogEntry(start, opened.events)), game.start(Seed("bot-1"), start).state,
-            opened.pending, listOf(scene(FOG), scene(SHORE)),
+            opened.pending, game.told(null, opened.events),
         )
         val expected = table.start(Seed("bot-0"), emptyMap())
 
@@ -153,7 +151,7 @@ class ReplayRunTest {
     fun `a session that forgot the decision its run waits on replays to one that waits on it`() {
         // Given
         val forgetful = BoundSession(
-            table, Seed("bot-0"), listOf(LogEntry(start, opened.events)), opened.state, null, listOf(scene(FOG), scene(SHORE)),
+            table, Seed("bot-0"), listOf(LogEntry(start, opened.events)), opened.state, null, game.told(null, opened.events),
         )
         val expected = table.start(Seed("bot-0"), emptyMap())
 
@@ -199,7 +197,7 @@ class ReplayRunTest {
         // Given
         val unlogged = BoundSession(
             table, Seed("bot-0"), listOf(LogEntry(start, emptyList())), opened.state, opened.pending,
-            listOf(scene(FOG), scene(SHORE)),
+            game.told(null, opened.events),
         )
         val expected = false
 

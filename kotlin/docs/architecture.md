@@ -352,6 +352,7 @@ flowchart BT
             package_ui --> package_ui_update
             package_ui_audio --> package_ui_dice
             package_ui_audio --> package_ui_look
+            package_ui_board --> package_ui_dice
             package_ui_board --> package_ui_look
             package_ui_creation --> package_ui_frame
             package_ui_creation --> package_ui_look
@@ -1572,7 +1573,7 @@ story.state -> kernel.check, kernel.encounter, kernel.event, story.scene
 ui -> application.port.input.content, application.port.input.play, application.port.input.save, ui.audio, ui.frame,
       ui.look, ui.preferences, ui.saves, ui.shelf, ui.table, ui.update
 ui.audio -> application.port.input.play, application.port.input.sound, story.state, ui.dice, ui.look
-ui.board -> application.port.input.picture, application.port.input.shown, kernel.actor, ui.look
+ui.board -> application.port.input.picture, application.port.input.shown, kernel.actor, ui.dice, ui.look
 ui.creation -> application.port.input.shown, kernel.decision, ui.frame, ui.look
 ui.dice -> application.port.input.play, application.port.input.shown, ui.look
 ui.frame -> application.port.input.content, application.port.input.picture, application.port.input.save,
@@ -2562,6 +2563,7 @@ classDiagram
     }
     class `BoundTable`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
         ~adventure: PluginId
+        ~cues(tellings: List#lt;Telling#lt;S, V#gt;#gt;) List#lt;Cue#gt;
         ~game: Game#lt;S, C, N, F, E, P, V, R#gt;
         ~lines(tellings: List#lt;Telling#lt;S, V#gt;#gt;) List#lt;Line#gt;
         +load(text: SavedText) Loaded
@@ -2817,6 +2819,7 @@ classDiagram
         +choices: List#lt;ChoiceGroup#gt;
         +combat: Combat?
         +creation: Creation?
+        +cues: List#lt;Cue#gt;
         +ended: EndReason?
         +ending: String?
         +endsEarly: Set#lt;Option.Id#gt;
@@ -2911,6 +2914,7 @@ classDiagram
         +clue(text: String) String?
         +combat(state: S) Combat?
         +creation(pending: Pending#lt;F, R#gt;, state: S) Creation?
+        +cue(event: V, before: S) Cue?
         +icon(occurrence: Occurrence#lt;V#gt;, before: S) Icon?
         +line(occurrence: Occurrence#lt;V#gt;, before: S)* String?
         +party(state: S)* List#lt;Sheet#gt;
@@ -3391,6 +3395,7 @@ classDiagram
         +choices: List#lt;ChoiceGroup#gt;
         +combat: Combat?
         +creation: Creation?
+        +cues: List#lt;Cue#gt;
         +ended: EndReason?
         +ending: String?
         +endsEarly: Set#lt;Option.Id#gt;
@@ -3585,6 +3590,7 @@ classDiagram
         +choices: List#lt;ChoiceGroup#gt;
         +combat: Combat?
         +creation: Creation?
+        +cues: List#lt;Cue#gt;
         +ended: EndReason?
         +ending: String?
         +endsEarly: Set#lt;Option.Id#gt;

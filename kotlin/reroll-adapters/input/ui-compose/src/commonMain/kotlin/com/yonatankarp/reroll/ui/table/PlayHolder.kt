@@ -14,6 +14,7 @@ import com.yonatankarp.reroll.application.port.input.save.Restored
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
+import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
@@ -86,6 +87,9 @@ class PlayHolder(
         }
     private var painted: PicturePath? = null
 
+    // The kinds of foe the party has seen in the run shown: the screen's alone, never the run's or a save's.
+    private var seen: Set<Combat.Fighter.Kind> = emptySet()
+
     val screen: StateFlow<PlayScreen> = shown.asStateFlow()
 
     init {
@@ -133,6 +137,16 @@ class PlayHolder(
     // Only the screen's dice: nothing is answered, so they are put away whatever the game is working on.
     override fun putAwayTheDice() {
         shown.update { it.copy(thrown = emptyList()) }
+    }
+
+    // Only the screen's cues, as the dice are.
+    override fun putAwayTheCues() {
+        shown.update { it.copy(cues = emptyList()) }
+    }
+
+    // Only the screen's plate, as the dice are.
+    override fun putAwayTheSight() {
+        shown.update { it.copy(sighted = emptyList()) }
     }
 
     override fun endHere() {
@@ -376,7 +390,7 @@ class PlayHolder(
     }
 
     private suspend fun show(answered: Answered.Next, trades: Boolean) = show(
-        answered.session, kept = answered.autosaved == Saved.Kept, thrown = thrownBetween(session, answered.session),
+        answered.session, kept = answered.autosaved == Saved.Kept, thrown = thrownBetween(session, answered.session), cues = answered.session.cues,
         note = answered.autosaved?.why?.let(PlayScreen.Note::AutosaveFailed)
             ?: answered.session.lines.filter { trades && it.kind == Line.Kind.Event }.takeIf { it.isNotEmpty() }
                 ?.let { told -> PlayScreen.Note.Traded(told.joinToString(" ") { it.text }) },
@@ -385,24 +399,35 @@ class PlayHolder(
     // The page is read on the worker too: the choices that end early are found by trying each. A new painting is read
     // before the page is shown, so a scene's words and its painting arrive together. The leads of a run just begun, or
     // taken up again, are no news.
-    private suspend fun show(next: Session, kept: Boolean, note: PlayScreen.Note? = null, begun: Boolean = false, thrown: List<Roll> = emptyList()) {
+    private suspend fun show(
+        next: Session,
+        kept: Boolean,
+        note: PlayScreen.Note? = null,
+        begun: Boolean = false,
+        thrown: List<Roll> = emptyList(),
+        cues: List<Cue> = emptyList(),
+    ) {
         val page = withContext(worker) { Page.of(next) }
         val path = next.picture ?: adventure.cover
         // While the path stays, so does the picture: never faded in again, nor a missing one asked for again.
         val picture = if (path == painted) shown.value.picture else path?.let { withContext(worker) { pictures.bitmap(it) } }
         painted = path
-        val pieces = next.combat?.let { fight -> listOfNotNull(fight.board?.map?.picture) + fight.fighters.mapNotNull { it.picture } }.orEmpty()
+        val pieces = next.combat?.let { fight -> listOfNotNull(fight.board?.map?.picture) + fight.fighters.flatMap { listOfNotNull(it.picture, it.kind?.picture) } }.orEmpty()
             .distinct().mapNotNull { piece -> withContext(worker) { pictures.bitmap(piece) }?.let { piece to it } }.toMap()
         accompanist?.follow(next, begun)
         // The run is taken up only once its page is ready, so a page that could not be read leaves the next press
         // (and Try again) on the run the player sees.
         session = next
+        // The kinds of foe the party sees for the first time in the run; a run begun or taken up has seen its own already.
+        val kinds = next.combat?.fighters.orEmpty().filter { it.side == Combat.Side.Enemy }.mapNotNull { it.kind }.distinct()
+        val sighted = if (begun) emptyList() else kinds - seen
+        seen = if (begun) kinds.toSet() else seen + kinds
         // A question about a choice of the page before, or the details of a pick, is put away with it; the drawers and the
         // questions of leaving and starting again stay. A character's making shows every way in again, and a stall
         // keeps its tab while it stays open, Buy again once it is left.
         shown.update { screen ->
             screen.copy(
-                run = PlayScreen.Run.Playing(page), picture = picture, refusal = null, kept = kept, note = note, pieces = pieces, picked = null, thrown = thrown,
+                run = PlayScreen.Run.Playing(page), picture = picture, refusal = null, kept = kept, note = note, pieces = pieces, picked = null, thrown = thrown, cues = cues, sighted = sighted,
                 open = screen.open.takeUnless { it is PlayScreen.Open.EndingEarly || it is PlayScreen.Open.Details },
                 making = Making.AllWaysIn,
                 typed = null,
