@@ -151,7 +151,7 @@ class DndSystem(private val rulebook: Rulebook) :
             when {
                 combat == null || runner == null -> SystemResult()
                 runner.isDown -> SystemResult(next = listOf(Next.Run(DndFrame.EndTurn)))
-                else -> SystemResult(events = fled(combat))
+                else -> SystemResult(events = fled(state, rulebook))
             }
         }
         is DndFrame.Stay -> SystemResult()
@@ -642,7 +642,7 @@ class DndSystem(private val rulebook: Rulebook) :
         val after = (saved + passed).fold(state) { folded, it -> folded.apply(it.event) }
         val calm = after.combat?.calmRounds ?: 0
         if (calm < STAND_OFF_ROUNDS) return SystemResult(saved + passed + after.passedOverRunOuts().map { Occurrence.Own(it) })
-        return SystemResult(saved + passed + standOff(combat))
+        return SystemResult(saved + passed + standOff(after, rulebook))
     }
 
     companion object {

@@ -4054,7 +4054,7 @@ mutants `mutate-dnd-d25b.py`, outputs `mutate-dnd-d25b-1.out` to `-5.out`):
   (`Modifier.MaxHpBonus(5)`, lasting until the fight ends, as Mage Armor's 8 hours) and `Healed` of 5 plus Disciple of Life's
   2 and the slot's level, at most the room the raised maximum leaves (an unhurt ally of 12 regains 5); one that can't regain
   Hit Points is raised only. `Actor.maxHp` adds each source's raise once (TS: aided twice stays 17). The fight's end clears
-  the raise and leaves the Hit Points above the maximum (29 of 24), as TS; no clamp. Its higher slots (TS `addBonus: 5`) are
+  the raise and leaves the Hit Points above the maximum (29 of 24), as TS; no clamp (since T15 step 2 they fall to it). Its higher slots (TS `addBonus: 5`) are
   not modelled: no fixture cleric has a level 3 slot (rule 5). Aid counts as a healing spell for the last slot the party's
   healer keeps (TS `heals`: a `heal` leaf).
 - Lesser Restoration (TS leaf `cure`, `cureFor`): a touch (5 feet) at each of the cleric's side, the dying included,
@@ -6643,7 +6643,7 @@ Hit Points, and at 5 with 5 Temporary Hit Points). No main code changes.
   potion is still used up. The old game offers that drink hidden, so an answer to the hidden option reaches the bug;
   here it is not offered at all (D22, "Drink at full health"), so only the effect applied directly reaches it. Here Hit
   Points can stand above the maximum only once an effect that raised it ends, as the
-  fold doesn't lower them then; that is not this slice's.
+  fold doesn't lower them then; that is not this slice's (settled by T15 step 2).
 - Tests: `DrinkTest` gains "a potion drunk above the maximum heals nothing and takes nothing away". Mutation
   (`potcap/mutate.py`, `mutants-{1,2}.out`): 26 and a control against `DrinkTest` alone; 22 killed, one did not compile,
   and three survived, explained: two are equivalent (Hit Points floored at 0, or kept to the maximum, before the room
@@ -7342,6 +7342,28 @@ and nothing when the turn passes into a stand-off.
   `StandOffTest`'s, which kills it.
 - Gate: full check 9432 tests, 0 failed, 4 skipped, with the smart-play parity, golden saves, every-kind samples and
   `DndBlackBoxPartsTest` unchanged.
+
+Step 2, Hit Points above a maximum that fell (as built). No oracle: the old game keeps them above it (Aid's note, "29
+of 24, as TS"), and the rule is that a creature has no more Hit Points than its maximum, so the expected values come
+from that.
+- Deliberate difference (an old-engine bug, fixed here): as a fight ends, however it ends (won, with or without loot,
+  fled, a stand-off, a defeat the story carries on from), each who stays with more Hit Points than its maximum, once
+  what raised it is gone, falls to it. The rules tell it, after `CombatEnded` and before any loot found, with a new kind
+  `HitPointsLowered(actor, hp)` worked out on the state after the fight's end (the fold has no rulebook for a
+  maximum). The fold sets the Hit Points and refuses a raise. It is told to no one (owner decision 2). Aid, until the
+  fight ends, is today the only raise; a raise ended any other way will call the same look ahead when one exists.
+- Saves: the new kind `hitPointsLowered` (the actor and `hp`); the second golden JSON gains it, by hand, beside the other
+  kinds added since the first golden save; the first golden save reads as before. No old save folds differently.
+- Parity: no seed moved (SmartPlayParityTest's 123/122/121 hold): the digests are decisions, options and dice, and the
+  Hit Points after a fight change none of them on these seeds.
+- Tests: `MaximumFallenTest` (10: falls at 17 and at 13, kept at 12, the party in its order, before the loot, fleeing,
+  a stand-off, and the fold's set, equal and refused raise). Mutation (`<scratchpad>/t15s2/mutate.py`, `mutants.out`): a
+  control and 28 mutants, counted in `MaximumFallenTest` and, for the records, `DndSavedAsJsonTest`. The control
+  survived; 26 were killed, one after the equal-lowering test was added. Two survived, equivalent: the defeat path
+  with no lowering (a defeat leaves the whole party down, and the downed get up at 1, never above a maximum), and the
+  stand-off worked out on the state before the turn's end instead of after (nothing between changes Hit Points or a
+  raise).
+- Gate: full check 9442 tests, 0 failed, 4 skipped.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 

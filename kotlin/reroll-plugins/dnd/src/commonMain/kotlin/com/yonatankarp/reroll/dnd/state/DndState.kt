@@ -300,6 +300,10 @@ class DndState(
             is DndEvent.ConditionRemoved ->
                 actor.copy(effects = actor.effects.filterNot { it.what == ActiveEffect.What.Has(event.condition) })
             is DndEvent.ExhaustionChanged -> actor.copy(exhaustion = actor.exhaustion + event.levels)
+            is DndEvent.HitPointsLowered -> {
+                if (event.hp > actor.hp) throw Refusal("${actor.id.value}'s Hit Points can't be lowered to more")
+                actor.copy(hp = event.hp)
+            }
             is DndEvent.ExhaustedToDeath ->
                 actor.copy(hp = 0, tempHp = 0, deathSaves = Actor.DeathSaves(0, MOST))
             is DndEvent.BudgetSpent -> actor.copy(budget = actor.budget.without(event.part))

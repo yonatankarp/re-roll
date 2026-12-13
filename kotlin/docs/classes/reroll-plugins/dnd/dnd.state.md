@@ -332,6 +332,11 @@ classDiagram
         +actor: ActorId
         +amount: Int
     }
+    class `DndEvent.HitPointsLowered` {
+        <<data>>
+        +actor: ActorId
+        +hp: Int
+    }
     class `DndEvent.InitiativeSwapped` {
         <<data>>
         +actor: ActorId
@@ -684,6 +689,7 @@ classDiagram
     `DndEvent.ToActor` <|.. `DndEvent.GearChanged`
     `DndEvent.ToActor` <|.. `DndEvent.HaltEnded`
     `DndEvent.ToActor` <|.. `DndEvent.Healed`
+    `DndEvent.ToActor` <|.. `DndEvent.HitPointsLowered`
     `DndEvent.ToActor` <|.. `DndEvent.InspirationGranted`
     `DndEvent.ToActor` <|.. `DndEvent.InspirationSpent`
     `DndEvent.ToActor` <|.. `DndEvent.ItemUsed`

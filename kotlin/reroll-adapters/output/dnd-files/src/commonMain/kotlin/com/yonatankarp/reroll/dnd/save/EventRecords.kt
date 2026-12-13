@@ -43,6 +43,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         is DndEvent.ConditionRemoved -> kinded("conditionRemoved", event.actor, "condition" to event.condition.name.stored)
         is DndEvent.ExhaustionChanged -> kinded("exhaustionChanged", event.actor, "levels" to event.levels.stored)
         is DndEvent.ExhaustedToDeath -> kinded("exhaustedToDeath", event.actor)
+        is DndEvent.HitPointsLowered -> kinded("hitPointsLowered", event.actor, "hp" to event.hp.stored)
         is DndEvent.BudgetSpent ->
             kinded("budgetSpent", event.actor, "part" to event.part.name.stored, "spell" to event.spell?.toString()?.stored)
         is DndEvent.ActionRegained -> kinded("actionRegained", event.actor)
@@ -161,6 +162,7 @@ internal class EventRecords(private val actors: ActorRecords, private val builds
         },
         "exhaustionChanged" to { fields -> DndEvent.ExhaustionChanged(fields.actor(), fields.whole("levels")) },
         "exhaustedToDeath" to { fields -> DndEvent.ExhaustedToDeath(fields.actor()) },
+        "hitPointsLowered" to { fields -> DndEvent.HitPointsLowered(fields.actor(), fields.whole("hp")) },
         "budgetSpent" to { fields ->
             DndEvent.BudgetSpent(
                 fields.actor(), fields.value("part") { named(Actor.Budget.Part.entries, it) }, fields.valueOrNull("spell", ::spellId),

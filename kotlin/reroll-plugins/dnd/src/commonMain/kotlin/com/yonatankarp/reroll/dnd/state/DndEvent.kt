@@ -101,6 +101,16 @@ sealed interface DndEvent : SystemEvent {
     /** The [actor] gained [levels] of Exhaustion, or lost them when below 0. */
     data class ExhaustionChanged(override val actor: ActorId, val levels: Int) : ToActor
 
+    /**
+     * The [actor]'s Hit Points fell to [hp], its maximum, as what had raised that maximum ended with the fight; told to no
+     * one.
+     */
+    data class HitPointsLowered(override val actor: ActorId, val hp: Int) : ToActor {
+        init {
+            require(hp >= 0) { "Hit Points can't be $hp" }
+        }
+    }
+
     /** The sixth level of Exhaustion killed the [actor]. */
     data class ExhaustedToDeath(override val actor: ActorId) : ToActor
 

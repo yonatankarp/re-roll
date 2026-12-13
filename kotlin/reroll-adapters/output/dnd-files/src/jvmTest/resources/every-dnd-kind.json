@@ -6815,6 +6815,11 @@
                     "caster": "ally"
                 },
                 {
+                    "kind": "dnd5.5e:hitPointsLowered",
+                    "actor": "player",
+                    "hp": 24
+                },
+                {
                     "kind": "dnd5.5e:rollReported",
                     "actor": "player",
                     "natural": 10,
