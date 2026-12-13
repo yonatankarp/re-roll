@@ -2789,7 +2789,8 @@ either.
     skippable. Also the foe's first sight and the fog over what the party has not seen. And the rest of what the old
     board showed of how the fight stands, which U9a left out: health rings, the condition badges, the legend, lasting
     areas other than light (clouds, auras, wall spells, a dim light's faint glow), and the light everywhere else (a dim
-    or dark map shaded all over).
+    or dark map shaded all over). Rings, badges, the others' rolls and blows and the first sight built ("U9d in
+    detail"); the rest is U9d-2 there.
 - **The board's keys: B, decided by the owner, 2026-12-12.** `[` zooms out, `]` zooms in and `F` fits the map. The
   old `0`, `−` and `=` keep picking the tenth to twelfth choice, and Ctrl or ⌘ with them keeps setting the text size.
   Built with U9b's keyboard cursor: U9a's zoom is the board composable's own state, and keys read whether or not the
@@ -3271,6 +3272,72 @@ Built on `claude/kotlin-board-die`: our own Compose d20 (decision 9), thrown on 
   `dice-still`, at rest from the first frames with less motion. `drawer-desktop`, the Menu's About, changes with the new credit.
 - **Left for later**: damage dice (the old handful thrown where a blow lands), the dice of others and a die landing by
   the fighters, both with U9d's cues; the in-game motion setting (owed since U5).
+
+### U9d in detail
+
+Built on `claude/kotlin-board-cues`: the board tells how the fight stands and plays what the last answer brought about.
+The first, coherent part of U9d; the rest is U9d-2, below.
+
+- **The seam**, every field optional and defaulted, so every view compiles unchanged:
+  - **`Combat.Fighter.health`**: the share of its hit points a fighter has left, 0 to 1, none where the system shows
+    none. **`conditions`**: the `Combat.Condition`s it is under, each a `mark` on its token (two letters, such as "Pr",
+    so prone, poisoned and paralyzed stay apart) and the system's words (`said`). **`kind`**: the `Combat.Fighter.Kind`
+    of creature it is, its name and the picture the party first sees it in, none where it has no picture of its own.
+  - **`Session.cues`** and **`SystemView.cue`**: what the last input brought about, in order, as `Cue`s: `Rolled` (who
+    rolled, at whom, the `Roll`), `Hurt` (who, how much, the system's line) and `Gained` (who, the condition's word, the
+    line). `BoundTable.cues` asks the view of each of the system's own events, read against the state before it, so
+    the session keeps what it told (`Telling`s) and words its lines and cues from them. None for a run begun or taken
+    up. Cues are outcomes the events already carry, never reckoned by the UI, and never saved.
+- **Health rings** (`ui.board.Token`): 3dp outside the token, `hp` on `hp-track`, drained clockwise from the top
+  (the mocks, 5.13), draining over 400ms as a blow lands, at once with less motion. A fighter with none left is down:
+  faint and grey, with no ring or badges, read out "down".
+- **Condition badges**: one dark disc over the token's head for each condition, its two letters in parchment; the
+  conditions are read out after the name. On the turn order too.
+- **Cues** (`ui.board.Cues`, over `FightBoard`): played one after another once the player's own dice are put away.
+  Another fighter's d20 tumbles down between it and its target (over it for a roll at no one), and its outcome's word
+  shows over the one it was rolled at; the player's own roll shows only its word, its die being thrown on the table. A
+  blow's damage rises from the one it landed on; a condition's word over the one that gained it. 900ms a roll (the
+  mocks' limit for a die), 650ms a blow, 550ms a condition; under less motion nothing moves and none shows longer than
+  600ms. Each is read out as a polite live region in the journal's or the system's words. They take no press: any
+  press or key puts them away (`PlayIntents.putAwayTheCues`) and still does what it does.
+- **The first sight of a foe** (`ui.board.FirstSight`): the kinds of foe an answer brings the party its first sight
+  of in the run stand on a plate over the page: up to three pictures, "A foe appears" or "Foes appear", their names in
+  a sentence, and Continue (Esc). Read out as it shows; any press, Continue or Esc puts it away
+  (`PlayIntents.putAwayTheSight`). `PlayHolder` remembers the kinds seen, the screen's alone: a run begun or taken up
+  has seen its own already, and a kind seen is not shown again after Undo.
+- **The legend** stays with U9b-4, as that list has it.
+- **Typed findings: what `DndView` needs for the cues.** Held for the D&D track (the other Mac); no D&D code changed.
+  - **`Fighter.health`**: a combatant's hit points over its maximum, clamped at 0.
+  - **`Fighter.conditions`**: each condition the combatant is under, its two-letter mark and its name, but those the
+    old board drew on the token itself (Dodging, Hidden), which are badges here too.
+  - **`Fighter.kind`**: the monster's name and its art, for a foe with art of its own.
+  - **`DndView.cue`**: an attack roll, a check or a death save as `Rolled` (the roller, an attack's target, the roll as
+    the journal words it, with `mine`); damage taken as `Hurt` with the journal's line; a condition gained as `Gained`,
+    "resists …" left out; nothing for a foe the party cannot see, but its attack on the party.
+- **Recordings**: the recorder of U9b-3 adds `health`, `conditions`, `kind` to every fighter and `cues` to each state,
+  the cues since the input before, mapped from the old game's cues and its journal rows. Every old field is unchanged.
+  One new state, `combat-gained`, from **seed u8d** (the same inputs as the rest, normal, goblin ambush): fought to the
+  first time the player is asked after a fighter gains a condition, the warrior shooting and missing, the chief
+  fumbling, the warrior falling prone and incapacitated and the chief taking 5 psychic damage. u8a gives none soon.
+- **Differences from the old board, on purpose**:
+  - **One colour of ring**, `hp` on `hp-track` as the mocks set it, where the old ring went green, amber and red by
+    how much was left (parchment for a foe at full health).
+  - **Every condition a badge.** The old board drew Dodging and Hidden on the token itself and badged the rest.
+  - **A down token** is faint and grey; the old one also turned its disc on its side.
+  - **The others' dice land between the two**, smaller than the player's (U9c threw them in the middle).
+  - **No sound with a cue**, where the old board played one for each; the dice's clatter is the player's own.
+  - **The plate** stands over the page, not filling it.
+- **Pictures** (`CuesPicturesTest`, desktop and phone over the recorded fight): `fight-gained`, the rings and the
+  warrior's badges; `cue-shot`, the warrior's die landed between it and the wizard with its miss over him;
+  `cue-hurt-desktop`, the chief's −5 rising; `first-sight`, the goblins' plate. Every fight picture changes with the
+  rings, and those where the warrior is down (the first turn) with it faint.
+- **U9d-2, the rest of U9d**, not built here:
+  - a walk played along its path (the mocks' token move), and the old board's lunge and caption of who does what;
+  - the cues of an answer that ends the fight, held before the next scene as the old game held it;
+  - lasting areas (clouds, auras, wall spells, a dim light's glow) and the light everywhere else (a dim or dark map),
+    which no shipped fight has and the recorder refuses;
+  - the fog over what the party has not seen;
+  - damage dice thrown where a blow lands, and the dying ring (dashed, with the Dying badge).
 
 ### U10. D&D in the window
 

@@ -87,6 +87,11 @@ classDiagram
         +said: String
         +square: Combat.Square
     }
+    class `Combat.Condition` {
+        <<data>>
+        +mark: String
+        +said: String
+    }
     class `Combat.Cover` {
         <<data>>
         +mark: String
@@ -97,16 +102,24 @@ classDiagram
         +acting: Boolean
         +aimedAt: List#lt;Option.Id#gt;
         +chosen: Int
+        +conditions: List#lt;Combat.Condition#gt;
         +cover: Combat.Cover?
         +details: List#lt;String#gt;
+        +health: Float?
         +id: ActorId
-        +invoke(id: ActorId, name: String, side: Combat.Side, acting: Boolean, details: List#lt;String#gt;, square: Combat.Square?, picture: PicturePath?, aimedAt: List#lt;Option.Id#gt;, reach: Int?, cover: Combat.Cover?, whyNot: String?, chosen: Int)$ Combat.Fighter
+        +invoke(id: ActorId, name: String, side: Combat.Side, acting: Boolean, details: List#lt;String#gt;, square: Combat.Square?, picture: PicturePath?, aimedAt: List#lt;Option.Id#gt;, reach: Int?, cover: Combat.Cover?, whyNot: String?, chosen: Int, health: Float?, conditions: List#lt;Combat.Condition#gt;, kind: Combat.Fighter.Kind?)$ Combat.Fighter
+        +kind: Combat.Fighter.Kind?
         +name: String
         +picture: PicturePath?
         +reach: Int?
         +side: Combat.Side
         +square: Combat.Square?
         +whyNot: String?
+    }
+    class `Combat.Fighter.Kind` {
+        <<data>>
+        +name: String
+        +picture: PicturePath
     }
     class `Combat.Picking` {
         <<data>>
@@ -239,6 +252,27 @@ classDiagram
         +plus: Option.Id?
         +value: String
     }
+    class `Cue` {
+        <<sealed interface>>
+    }
+    class `Cue.Gained` {
+        <<data>>
+        +condition: String
+        +fighter: ActorId
+        +said: String
+    }
+    class `Cue.Hurt` {
+        <<data>>
+        +amount: Int
+        +fighter: ActorId
+        +said: String
+    }
+    class `Cue.Rolled` {
+        <<data>>
+        +at: ActorId?
+        +by: ActorId
+        +roll: Roll
+    }
     class `Icon` {
         <<enum>>
         Hit
@@ -367,6 +401,9 @@ classDiagram
         +price: String
         +summary: String
     }
+    `Cue` <|.. `Cue.Gained`
+    `Cue` <|.. `Cue.Hurt`
+    `Cue` <|.. `Cue.Rolled`
     `Card` *-- `Card.Icon` : icon
     `ChoiceGroup` *-- `ChoiceGroup.Choice` : choices
     `Combat.Board.BattleMap` *-- `Combat.Board.BattleMap.Crop` : crop
@@ -377,6 +414,8 @@ classDiagram
     `Combat.Board` *-- `Combat.Board.Ground` : ground
     `Combat.Board` *-- `Combat.Board.Spot` : spots
     `Combat.Board` --> `Combat.Square` : risky, walls
+    `Combat.Fighter` *-- `Combat.Fighter.Kind` : kind
+    `Combat.Fighter` --> `Combat.Condition` : conditions
     `Combat.Fighter` --> `Combat.Cover` : cover
     `Combat.Fighter` --> `Combat.Side` : side
     `Combat.Fighter` --> `Combat.Square` : square
@@ -402,6 +441,7 @@ classDiagram
     `Creation` *-- `Creation.Step` : steps
     `Creation` *-- `Creation.Steppers` : steppers
     `Creation` --> `Sheet.Row` : summary
+    `Cue.Rolled` --> `Roll` : roll
     `Lead` *-- `Lead.Clue` : clues
     `Line` *-- `Line.Kind` : kind
     `Line` --> `Icon` : icon
