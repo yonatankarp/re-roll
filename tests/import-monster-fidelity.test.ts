@@ -592,6 +592,43 @@ describe("monster stat blocks read as printed", () => {
     ).toMatchObject({ creatures: 1, maxSize: "medium" });
   });
 
+  it("keeps a grapple's size gate on what holds until the grapple ends, and a lead-in's or swallow's size limit on its targeting", () => {
+    const monster = parse(
+      `${header("Actions")}${entry(
+        "Wrap",
+        "Melee Attack Roll: +4, reach 5 ft. Hit: 4 (1d6 + 1) Bludgeoning damage. If the target is a Medium or smaller creature, it has the Grappled condition (escape DC 12). Until the grapple ends, the target has the Blinded and Restrained conditions.",
+      )}${entry(
+        "Toss",
+        "The brute throws a Large or smaller creature Grappled by it to a space it can see within 30 feet of itself. Dexterity Saving Throw: DC 13, the creature thrown. Failure: 4 (1d8) Bludgeoning damage, and the target has the Prone condition.",
+      )}${entry(
+        "Lasso",
+        "One Large or smaller creature that the brute can see within 10 feet of it must succeed on a DC 13 Dexterity saving throw or be grappled (escape DC 13). Until this grapple ends, the target is restrained.",
+      )}${header("Bonus Actions")}${entry(
+        "Swallow",
+        "The brute swallows a Medium or smaller target it is grappling. While swallowed, the target isn’t Grappled but has the Blinded and Restrained conditions.",
+      )}`,
+    );
+    expect(resolutionOf(monster, "Wrap")).toMatchObject({
+      onHit: [
+        { condition: "grappled", maxSize: "medium" },
+        { condition: "blinded", maxSize: "medium" },
+        { condition: "restrained", maxSize: "medium" },
+      ],
+    });
+    const targeting = (name: string) =>
+      monster.actions.find((action) => action.name === name)?.activation
+        .targeting;
+    expect(targeting("Toss")).toMatchObject({ creatures: 1, maxSize: "large" });
+    expect(targeting("Lasso")).toMatchObject({
+      creatures: 1,
+      maxSize: "large",
+    });
+    expect(targeting("Swallow")).toMatchObject({
+      targetConditions: ["grappled"],
+      maxSize: "medium",
+    });
+  });
+
   it("reads an older hit's save rider as a save on the hit, with its size or creature-type gate", () => {
     const monster = parse(
       `${header("Actions")}${entry(

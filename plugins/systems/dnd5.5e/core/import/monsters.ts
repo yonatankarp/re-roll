@@ -355,7 +355,21 @@ function conditionsIn(text: string, left: string[]): LeafEffect[] {
   const wakes = /\bwakes up if it takes (?:any )?damage\b/i.test(text);
   // "While Poisoned, the target has the Paralyzed condition" lasts as that Poisoned condition does.
   const applied = new Map<string, LeafEffect>();
+  // "If the target is Large or smaller, it has the Grappled condition. Until the grapple ends, it has the Restrained
+  // condition": what holds while grappled or swallowed holds only for a target the grapple or swallow could take.
+  let heldLargest: Size | undefined;
   return sentencesOf(text).flatMap((sentence) => {
+    const own = largestIn(sentence);
+    if (own && /\b(?:grappl|swallow|engulf)/i.test(sentence)) {
+      heldLargest = own;
+    }
+    const inherited =
+      !own &&
+      /\buntil (?:this|the) grapple ends\b|\bwhile (?:grappled|swallowed|engulfed)\b|\b(?:a|the) (?:swallowed|engulfed|grappled) (?:creature|target)\b/i.test(
+        sentence,
+      )
+        ? heldLargest
+        : undefined;
     const whileHeld = WHILE_CONDITION.exec(sentence)?.[1]?.toLowerCase();
     const parent = whileHeld ? applied.get(whileHeld) : undefined;
     // "until the end of the spy's next turn" counts the spy's turns, and "of its next turn" the target's own.
@@ -415,7 +429,8 @@ function conditionsIn(text: string, left: string[]): LeafEffect[] {
           left.push(limit ?? "another condition");
           return [];
         }
-        const largest = largestIn(held.slice(0, match.index) + after);
+        const largest =
+          largestIn(held.slice(0, match.index) + after) ?? inherited;
         return conditions.map((condition) => {
           const effect = {
             kind: "applyCondition" as const,
@@ -498,13 +513,15 @@ function ongoingDamage(text: string, left: string[]): LeafEffect[] {
 function parseSwallow(text: string, left: string[]): ParsedAction | null {
   const [first = "", ...rest] = sentencesOf(text);
   const swallows = new RegExp(
-    `^The [^.]*? swallows (?:a|one) (?:${HERO_SIZES} |(Small|Tiny) or smaller )?(?:target|creature) (?:it is grappling|Grappled by [^.]*)\\.$`,
+    `^The [^.]*? swallows (?:a|one) (?:(?:${HERO_SIZES}|(?:Small|Tiny) or smaller) )?(?:target|creature) (?:it is grappling|Grappled by [^.]*)\\.$`,
     "i",
   );
   const match = swallows.exec(first);
   if (!match) return null;
-  // "a Small or smaller target" leaves out a Medium hero.
-  const largest = match[1]?.toLowerCase() as "small" | "tiny" | undefined;
+  // "a Small or smaller target" leaves out a Medium hero, and "a Large or smaller" one a Huge druid's beast shape.
+  const largest =
+    (/\b(Tiny|Small) or smaller\b/i.exec(first)?.[1]?.toLowerCase() as
+      Size | undefined) ?? largestIn(first);
   const after = rest.join(" ");
   const effects = [...conditionsIn(after, left), ...ongoingDamage(after, left)];
   if (!effects.some((effect) => effect.kind === "removeCondition")) {
@@ -967,8 +984,10 @@ function parseSaveFrom(
   const targeting = targetingFor(
     who === printed ? scope : scope.replace(printed, who),
   ) as Record<string, unknown>;
-  // "one Large or smaller creature" can't pick a larger one.
-  const largest = "creatures" in targeting ? largestIn(who) : undefined;
+  // "one Large or smaller creature" can't pick a larger one, nor can a lead-in that only reaches such creatures, as
+  // "throws a Large or smaller creature" or "can move through the spaces of Medium or smaller creatures".
+  const largest =
+    "creatures" in targeting ? (largestIn(who) ?? largestIn(lead)) : undefined;
   return {
     targeting: {
       ...targeting,
