@@ -29,7 +29,8 @@ import kotlin.time.Clock
  * The platform's back (a gesture, the Back button, Esc on desktop), like the Menu's Back to the menu, asks first while the
  * story goes on and where it stands is not kept in a save: Keep playing is the answer to prefer; while a hero is made
  * it does what the bar's Back does, looking at every way in again from past them and else taking back the last step
- * where it can; Esc on a desktop does as it did. The window's title names the adventure and the
+ * where it can, unless it takes no steps back ([backTakesSteps] false: a desktop's, which is Esc, as it is wherever the
+ * keyboard's focus is, or none), and then leaves from a later step. The window's title names the adventure and the
  * scene the story stands in ([onTitle]), and names none again once the run is left. Whether leaving now would lose
  * where the story stands, while it goes on and is not kept, is sent up too ([onUnkept]), and false once it is left for
  * good, not while the saved games are opened over it; and
@@ -48,6 +49,7 @@ fun PlayRoute(
     onUnkept: (Boolean) -> Unit,
     onBar: (GameBar?) -> Unit = {},
     onSaves: (Session?) -> Unit = {},
+    backTakesSteps: Boolean = true,
     onMenu: () -> Unit,
 ) {
     val scope = holderScope()
@@ -78,6 +80,15 @@ fun PlayRoute(
         onBar(bar)
         onDispose { onBar(null) }
     }
-    NavigationBackHandler(state = rememberNavigationEventState(NavigationEventInfo.None), onBackCompleted = { if (bar.making) bar.back() else leave() })
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        onBackCompleted = {
+            when {
+                !bar.making -> leave()
+                backTakesSteps -> bar.back()
+                else -> bar.lookBack?.invoke() ?: leave()
+            }
+        },
+    )
     Play(screen, LocalWidthClass.current, holder, onMenu, leave)
 }
