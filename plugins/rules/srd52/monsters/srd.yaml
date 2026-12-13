@@ -70,6 +70,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              maxSize: large
               duration:
                 minutes: 1
               repeatSave: false
@@ -261,6 +262,7 @@
           creatures: 1
           range: 5
           side: enemy
+          maxSize: medium
         resolution:
           kind: save
           ability: str
@@ -506,12 +508,14 @@
           onHit:
             - kind: applyCondition
               condition: blinded
+              maxSize: medium
               duration:
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
             - kind: applyCondition
               condition: restrained
+              maxSize: medium
               duration:
                 minutes: 1
               repeatSave: false
@@ -581,6 +585,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              maxSize: large
               duration:
                 minutes: 1
               repeatSave: false
@@ -1026,6 +1031,7 @@
           onHit:
             - kind: applyCondition
               condition: prone
+              maxSize: huge
               duration:
                 minutes: 1
               repeatSave: false
@@ -1325,6 +1331,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              maxSize: large
               duration:
                 minutes: 1
               repeatSave: false
@@ -1630,6 +1637,7 @@
           creatures: 1
           range: 5
           side: enemy
+          maxSize: large
         resolution:
           kind: save
           ability: str
@@ -1693,6 +1701,7 @@
           side: enemy
           targetConditions:
             - grappled
+          maxSize: large
         resolution:
           kind: save
           ability: dex
@@ -4805,6 +4814,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              maxSize: medium
               duration:
                 minutes: 1
               repeatSave: false
@@ -4916,6 +4926,7 @@
           creatures: 1
           range: 15
           side: enemy
+          maxSize: large
         resolution:
           kind: save
           ability: dex
@@ -5031,6 +5042,7 @@
           creatures: 1
           range: 5
           side: enemy
+          maxSize: medium
         resolution:
           kind: save
           ability: str
@@ -5135,12 +5147,14 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              maxSize: large
               duration:
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
             - kind: applyCondition
               condition: restrained
+              maxSize: large
               duration:
                 minutes: 1
               repeatSave: false
@@ -5308,6 +5322,7 @@
           onHit:
             - kind: applyCondition
               condition: prone
+              maxSize: medium
               duration:
                 minutes: 1
               repeatSave: false
@@ -5399,6 +5414,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              maxSize: large
               duration:
                 minutes: 1
               repeatSave: false
@@ -6659,6 +6675,7 @@
           creatures: 1
           range: 5
           side: enemy
+          maxSize: medium
         resolution:
           kind: save
           ability: str
@@ -6894,6 +6911,7 @@
           onHit:
             - kind: applyCondition
               condition: prone
+              maxSize: medium
               duration:
                 minutes: 1
               repeatSave: false
@@ -7480,6 +7498,7 @@
           onHit:
             - kind: applyCondition
               condition: prone
+              maxSize: large
               duration:
                 minutes: 1
               repeatSave: false
@@ -7754,6 +7773,7 @@
           onHit:
             - kind: applyCondition
               condition: prone
+              maxSize: huge
               duration:
                 minutes: 1
               repeatSave: false
@@ -8533,6 +8553,7 @@
           onHit:
             - kind: applyCondition
               condition: prone
+              maxSize: large
               duration:
                 minutes: 1
               repeatSave: false
@@ -8907,6 +8928,7 @@
           creatures: 1
           range: 30
           side: enemy
+          maxSize: large
         resolution:
           kind: save
           ability: dex
@@ -9008,6 +9030,7 @@
           onHit:
             - kind: applyCondition
               condition: prone
+              maxSize: large
               duration:
                 minutes: 1
               repeatSave: false
@@ -10078,6 +10101,7 @@
           onHit:
             - kind: applyCondition
               condition: prone
+              maxSize: medium
               duration:
                 minutes: 1
               repeatSave: false
@@ -10384,6 +10408,7 @@
           onFail:
             - kind: applyCondition
               condition: prone
+              maxSize: medium
               duration:
                 minutes: 1
               repeatSave: false
@@ -12371,6 +12396,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              maxSize: medium
               duration:
                 minutes: 1
               repeatSave: false
@@ -12430,6 +12456,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              maxSize: medium
               duration:
                 minutes: 1
               repeatSave: false
@@ -13251,6 +13278,7 @@
           onHit:
             - kind: applyCondition
               condition: prone
+              maxSize: large
               duration:
                 minutes: 1
               repeatSave: false
@@ -14389,6 +14417,7 @@
           creatures: 1
           range: 5
           side: enemy
+          maxSize: large
         resolution:
           kind: save
           ability: con
@@ -14821,6 +14850,7 @@
           creatures: 1
           range: 60
           side: enemy
+          maxSize: large
         resolution:
           kind: save
           ability: dex
@@ -14890,6 +14920,7 @@
               condition: grappled
             - kind: applyCondition
               condition: restrained
+              maxSize: large
               duration:
                 minutes: 1
               repeatSave: false
@@ -16241,6 +16272,7 @@
           creatures: 1
           range: 5
           side: enemy
+          maxSize: medium
         resolution:
           kind: save
           ability: str
@@ -17224,6 +17256,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              maxSize: large
               duration:
                 minutes: 1
               repeatSave: false
@@ -18744,6 +18777,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              maxSize: medium
               duration:
                 minutes: 1
               repeatSave: false
@@ -20080,12 +20114,14 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              maxSize: large
               duration:
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
             - kind: applyCondition
               condition: restrained
+              maxSize: large
               duration:
                 minutes: 1
               repeatSave: false
@@ -20126,6 +20162,7 @@
           side: enemy
           targetConditions:
             - grappled
+          maxSize: large
         resolution:
           kind: save
           ability: str
@@ -21183,12 +21220,14 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              maxSize: large
               duration:
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
             - kind: applyCondition
               condition: restrained
+              maxSize: large
               duration:
                 minutes: 1
               repeatSave: false
@@ -21204,6 +21243,7 @@
           side: enemy
           targetConditions:
             - grappled
+          maxSize: large
         resolution:
           kind: save
           ability: str
@@ -21322,12 +21362,14 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              maxSize: huge
               duration:
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
             - kind: applyCondition
               condition: restrained
+              maxSize: huge
               duration:
                 minutes: 1
               repeatSave: false
@@ -21691,6 +21733,7 @@
           creatures: 1
           range: 10
           side: enemy
+          maxSize: large
         resolution:
           kind: save
           ability: str
@@ -22184,6 +22227,7 @@
           creatures: 1
           range: 5
           side: enemy
+          maxSize: medium
         resolution:
           kind: save
           ability: str
@@ -24510,6 +24554,7 @@
           onHit:
             - kind: applyCondition
               condition: prone
+              maxSize: large
               duration:
                 minutes: 1
               repeatSave: false
@@ -25166,6 +25211,7 @@
           onHit:
             - kind: applyCondition
               condition: prone
+              maxSize: huge
               duration:
                 minutes: 1
               repeatSave: false
@@ -25218,6 +25264,7 @@
           side: enemy
           targetConditions:
             - grappled
+          maxSize: large
         resolution:
           kind: save
           ability: str
@@ -25282,6 +25329,7 @@
             effects:
               - kind: applyCondition
                 condition: prone
+                maxSize: medium
                 duration:
                   minutes: 1
                 repeatSave: false
@@ -26114,6 +26162,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              maxSize: medium
               duration:
                 minutes: 1
               repeatSave: false
@@ -26229,6 +26278,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              maxSize: large
               duration:
                 minutes: 1
               repeatSave: false
@@ -26817,6 +26867,7 @@
           onHit:
             - kind: applyCondition
               condition: prone
+              maxSize: medium
               duration:
                 minutes: 1
               repeatSave: false
@@ -26849,12 +26900,14 @@
           onFail:
             - kind: applyCondition
               condition: grappled
+              maxSize: large
               duration:
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
             - kind: applyCondition
               condition: restrained
+              maxSize: large
               duration:
                 minutes: 1
               repeatSave: false
@@ -28658,6 +28711,7 @@
           onHit:
             - kind: applyCondition
               condition: prone
+              maxSize: large
               duration:
                 minutes: 1
               repeatSave: false
@@ -29238,6 +29292,7 @@
           onHit:
             - kind: applyCondition
               condition: prone
+              maxSize: huge
               duration:
                 minutes: 1
               repeatSave: false
@@ -29779,6 +29834,7 @@
           onHit:
             - kind: applyCondition
               condition: prone
+              maxSize: large
               duration:
                 minutes: 1
               repeatSave: false
@@ -29955,6 +30011,7 @@
           creatures: 1
           range: 5
           side: enemy
+          maxSize: medium
         resolution:
           kind: save
           ability: str
@@ -30082,6 +30139,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              maxSize: medium
               duration:
                 minutes: 1
               repeatSave: false
@@ -30191,6 +30249,7 @@
           onHit:
             - kind: applyCondition
               condition: prone
+              maxSize: large
               duration:
                 minutes: 1
               repeatSave: false
@@ -30622,6 +30681,7 @@
           onFail:
             - kind: applyCondition
               condition: prone
+              maxSize: large
               duration:
                 minutes: 1
               repeatSave: false
@@ -30928,6 +30988,7 @@
           creatures: 1
           range: 10
           side: enemy
+          maxSize: large
         resolution:
           kind: save
           ability: str
@@ -31004,6 +31065,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              maxSize: medium
               duration:
                 minutes: 1
               repeatSave: false
@@ -31064,6 +31126,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              maxSize: large
               duration:
                 minutes: 1
               repeatSave: false
@@ -31092,6 +31155,7 @@
           onHit:
             - kind: applyCondition
               condition: prone
+              maxSize: large
               duration:
                 minutes: 1
               repeatSave: false
@@ -31354,6 +31418,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              maxSize: medium
               duration:
                 minutes: 1
               repeatSave: false
@@ -31630,6 +31695,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              maxSize: medium
               duration:
                 minutes: 1
               repeatSave: false
@@ -31829,6 +31895,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              maxSize: large
               duration:
                 minutes: 1
               repeatSave: false
@@ -33090,6 +33157,7 @@
           onHit:
             - kind: applyCondition
               condition: prone
+              maxSize: medium
               duration:
                 minutes: 1
               repeatSave: false
@@ -34707,6 +34775,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              maxSize: large
               duration:
                 minutes: 1
               repeatSave: false
@@ -34735,6 +34804,7 @@
           onHit:
             - kind: applyCondition
               condition: prone
+              maxSize: huge
               duration:
                 minutes: 1
               repeatSave: false
@@ -35004,6 +35074,7 @@
           onHit:
             - kind: applyCondition
               condition: prone
+              maxSize: medium
               duration:
                 minutes: 1
               repeatSave: false
