@@ -4087,8 +4087,8 @@ name field that S8 owed. Mocks: `a-ways-in`, `a-question`, `a-ready-heroes`, `a-
   for one line of title only, and the count is a place in the list, which the UI reckons from the list's length.
 - **Back from past the ways in.** With a way in looked through or a question answered, the bar's Back (and Esc) looks
   at every way in again, answering nothing; there it takes back the last step or leaves, as R3a built. A phone's Back
-  button or gesture does the same from past the ways in, and at them leaves as R3a built, asking first where the run
-  would be lost (the owner, 2026-12-13). The "All the
+  button or gesture does just what the bar's Back does (the owner, 2026-12-13); Esc on a desktop looks at the ways in
+  again from past them and else leaves, as it did. The "All the
   ways in" and "Another answer" buttons are gone: Back stands for the first, and the question's other answers stay in
   view beside the heroes for the chosen one, which is drawn in foil.
 - **The page while a hero is made.** The step heads the page alone: no running head, scene title or scene lines, as
@@ -4156,20 +4156,26 @@ name field that S8 owed. Mocks: `a-ways-in`, `a-question`, `a-ready-heroes`, `a-
   way the scores are set given again when pressed, the refusal dropped above the step, and a thirteenth key
   (`StepKeysOnThePageTest`, new, with the name's digits and Esc on the game screen; `BarTest`, `StepControlsTest`,
   `KeyedTest`).
-- **Follow-ups** (the owner's answers and the validator's findings, 2026-12-13). A phone's Back from past the ways in
-  looks at them again, as Esc and the bar's Back do (`PlayRoute`, the bar's `lookBack`); at a later step that can be
-  taken back, the bar's Back takes it back while the platform's Back, like Esc, leaves as the Menu's Back to the menu
-  does. Only steps done are links along the track. The name typed and not yet given is the game screen's
-  (`PlayScreen.typed`, kept by `CreationIntents.type`, forgotten with the next page and kept through a refusal), so a
-  step gone to along the bar gives it first, as the way on does. Compose's keyboard options turn off correction and not
-  the suggestions, and no `KeyboardType` turns them off but the password ones, so on Android the field asks for none
-  itself (`WithoutSuggestions`, the platform's `TYPE_TEXT_FLAG_NO_SUGGESTIONS`, set over Compose's flags; a desktop has
-  none to turn off; not checked on a device). The field keeps a name to `TextAnswer`'s 40 UTF-16 units, the length the
-  domain counts as the old game did, never cutting a character in two (`TextAnswer.cut`), so an emoji counts two and one
-  straddling the limit is left out whole; counting by characters would be a change to the kernel and a difference from
-  the old game, and a sequence joined by a zero-width joiner is never a name, the joiner being a format character. The
-  CI job `kotlin` may run 45 minutes. Tests: `PhoneBackWhileMakingTest` and `NameLengthTest`, new; `StepTrackTest`,
-  `BarTest`, `NamingHolderTest`, `StepControlsTest` and `StepKeysOnThePageTest` changed; 15 mutants planted.
+- **Follow-ups** (the owner's answers and the validator's findings, 2026-12-13). A phone's Back while a hero is made
+  does what the bar's Back does (`PlayRoute`, `GameBar.back`; the owner's second answer, "Take the step back"): from
+  past the ways in it looks at them again, at a later step it takes back the last step while the session allows, and
+  only with nothing to take back it leaves, asking first where the run would be lost. Esc on a desktop is unchanged: it
+  looks at the ways in again from past them and else leaves, never taking a step back, so the game screen now takes Esc
+  itself while a hero is made, once the page and the name's field have let it go (`Play`'s `onLeave`), as the desktop's
+  Esc reaches the platform's back only when nothing on the screen took it. Only steps done are links along the track.
+  The name typed and not yet given is the game screen's (`PlayScreen.typed`, kept by `CreationIntents.type`, forgotten
+  with the next page and kept through a refusal), so a step gone to along the bar gives it first, as the way on does.
+  Compose's keyboard options turn off correction and not the suggestions, and no `KeyboardType` turns them off but the
+  password ones, so on Android the field asks for none itself (`WithoutSuggestions`, the platform's
+  `TYPE_TEXT_FLAG_NO_SUGGESTIONS`, set over Compose's flags; a desktop has none to turn off; not checked on a device).
+  The field keeps a name to `TextAnswer`'s 40 UTF-16 units, the length the domain counts as the old game did, never
+  cutting a character in two (`TextAnswer.cut`), so an emoji counts two and one straddling the limit is left out whole;
+  counting by characters would be a change to the kernel and a difference from the old game, and a sequence joined by a
+  zero-width joiner is never a name, the joiner being a format character. The CI job `kotlin` may run 45 minutes. Tests:
+  `PhoneBackWhileMakingTest` and `NameLengthTest`, new; `StepTrackTest`, `BarTest`, `NamingHolderTest`,
+  `StepControlsTest`, `StepKeysOnThePageTest` and `PlayRouteTest` changed. 22 mutants planted; three lived and each has
+  a test now: the platform's back taking a choice back during the story, and Esc leaving with the Menu open or with no
+  hero being made.
 
 ## 7. Ownership and parallel work
 
