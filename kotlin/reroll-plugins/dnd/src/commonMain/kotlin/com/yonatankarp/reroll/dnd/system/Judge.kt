@@ -129,7 +129,8 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
     }
 
     /**
-     * What casting [cast], a spell cast without an attack roll, is worth: all its darts at one creature, or spread as
+     * What casting [cast], a spell cast without an attack roll, is worth: a save's damage and what a failure leaves
+     * besides ([saveRiderWorth]), all its darts at one creature, or spread as
      * [spread] spends them, chosen one by one or at the weakest; less the price of the slot's level, or of a use of the
      * feature that casts it without a slot. Null for choosing targets one by one when the caster would pick no one
      * ([nextPick]).
@@ -144,10 +145,13 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
                 is TurnChoice.Cast.Aim.At -> {
                     val target = state.actors.getValue(aim.target)
                     when (val failed = resolves.onFail) {
-                        is Spell.Resolution.Save.OnFail.Damages -> hurtWorth(
-                            target,
-                            likelySaveDamage(actor, target, resolves.ability, actor.saveDamageOf(failed), actor.savedDamageOf(spell), rulebook, spell = spell.id),
-                        )
+                        is Spell.Resolution.Save.OnFail.Damages -> {
+                            val saved = target.saveChance(resolves.ability, actor.spellSaveDc(spell.id, rulebook), rulebook)
+                            hurtWorth(
+                                target,
+                                likelySaveDamage(actor, target, resolves.ability, actor.saveDamageOf(failed), actor.savedDamageOf(spell), rulebook, spell = spell.id),
+                            ) + (1 - saved) * saveRiderWorth(actor, target, spell.id, failed.rider)
+                        }
                         is Spell.Resolution.Save.OnFail.Afflicts -> {
                             val saved = target.saveChance(resolves.ability, actor.spellSaveDc(spell.id, rulebook), rulebook)
                             (1 - saved) * afflictedWorth(target, failed, saved)
@@ -179,6 +183,20 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         if (gained <= 0) return gained
         val use = if (cast.free) A_USE else 0.0
         return gained - ((level?.let { slotPrice * it.value } ?: 0.0) + use) * reference(actor)
+    }
+
+    /**
+     * What [rider], left by [actor]'s [spell] on a [foe] that fails its save, is worth for the one round it lasts of the
+     * fight's likely rounds: its next attack roll's Disadvantage, [HAMPERED] of its round. Nothing where the actor's same
+     * spell already holds it, and nothing for a spell without one.
+     */
+    private fun saveRiderWorth(actor: Actor, foe: Actor, spell: Spell.Id, rider: Spell.Resolution.Save.OnFail.Damages.Rider?): Double {
+        val source = ActiveEffect.Source.ofSpell(spell)
+        if (foe.effects.any { it.source == source && it.caster == actor.id }) return 0.0
+        return when (rider) {
+            Spell.Resolution.Save.OnFail.Damages.Rider.DisadvantageOnItsNextAttack -> HAMPERED * threat(foe) * (minOf(1.0, horizon) / horizon)
+            null -> 0.0
+        }
     }
 
     /**
@@ -504,6 +522,7 @@ const val MARKED = 0.6
         const val PRONE = 0.15
         const val SLIGHTLY = 0.1
         const val OPENED = 0.15
+        const val HAMPERED = 0.35
         const val LINGERING = 0.75
         const val ARMOURED = 0.05
         const val BARE_HANDED = 0.75

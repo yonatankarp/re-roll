@@ -173,8 +173,15 @@ classDiagram
     class `Spell.Resolution.Save.OnFail.Damages` {
         +damageAt(tier: CantripTier) Damage
         ~dice: DiceExpression
+        +rider: Spell.Resolution.Save.OnFail.Damages.Rider?
         ~type: DamageType
         ~upgrade: DiceExpression?
+    }
+    class `Spell.Resolution.Save.OnFail.Damages.Rider` {
+        <<sealed interface>>
+    }
+    class `Spell.Resolution.Save.OnFail.Damages.Rider.DisadvantageOnItsNextAttack` {
+        <<data object>>
     }
     class `Spell.Side` {
         <<enum>>
@@ -230,6 +237,7 @@ classDiagram
     `Spell.Resolution.Automatic.Ward` <|.. `Spell.Resolution.Automatic.Ward.RaisedArmorClass`
     `Spell.Resolution.Automatic` <|.. `Spell.Resolution.Automatic.Darts`
     `Spell.Resolution.Automatic` <|.. `Spell.Resolution.Automatic.Gives`
+    `Spell.Resolution.Save.OnFail.Damages.Rider` <|.. `Spell.Resolution.Save.OnFail.Damages.Rider.DisadvantageOnItsNextAttack`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Afflicts`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Commanded`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Damages`
@@ -248,6 +256,7 @@ classDiagram
     `Spell.Resolution.Automatic` --> `Spell.Side` : side
     `Spell.Resolution.Automatic` --> `Spell.Targets` : targets
     `Spell.Resolution.Save.OnFail.Commanded` *-- `Spell.Resolution.Save.OnFail.Commanded.Command` : commands
+    `Spell.Resolution.Save.OnFail.Damages` *-- `Spell.Resolution.Save.OnFail.Damages.Rider` : rider
     `Spell.Resolution.Save` *-- `Spell.Resolution.Save.OnFail` : onFail
     `SpellSlots.Caster` --> `SpellSlots` : slots
     `Spell` *-- `Spell.CastingTime` : castingTime

@@ -169,7 +169,8 @@ private fun spellCast(
  * [caster] casts its [spell], cast without an attack roll, with the [chosen] slot or else the lowest that will do,
  * where [aimed] puts as many darts or creatures as it then has. It spends the slot, or the use of the feature that
  * lets it be cast without one, and gives the caster's hiding away; the part of the turn is its choice's cost. Darts
- * strike one at a time, after. A saving throw's damage is rolled once, first, then each target saves; one whose failure
+ * strike one at a time, after. A saving throw's damage is rolled once, first, then each target saves, one failing it left
+ * the spell's rider after the damage; one whose failure
  * afflicts begins the caster's Concentration on it first, ending any it had, and each target saves as [afflicted] says. Creatures it strikes are healed, given its
  * ward, or given its bonuses or its mark once the caster has begun to concentrate on it, ending any Concentration it had.
  */
@@ -205,7 +206,8 @@ internal fun DndState.cast(
                 val damage = casting.saveDamageOf(failed)
                 val rolled = mapOf(damage.type to damage.amount.roll(casting.numbers(rulebook), dice, times = 1))
                 val onSuccess = casting.savedDamageOf(known)
-                spellCast(paid + chosenTargets().flatMap { savedAgainst(casting, resolves.ability, rolled, onSuccess, it, rulebook, dice, known.id) })
+                val leaves = riderOnAFailure(caster, spell, failed.rider)
+                spellCast(paid + chosenTargets().flatMap { savedAgainst(casting, resolves.ability, rolled, onSuccess, it, rulebook, dice, known.id, leaves) })
             }
             is Spell.Resolution.Save.OnFail.Afflicts -> {
                 val source = ActiveEffect.Source.ofSpell(spell)

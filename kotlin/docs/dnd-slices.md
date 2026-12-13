@@ -6232,6 +6232,67 @@ D30l's count is lost; the 8 to 12 gained per difficulty (`bot-13`, `-25`, `-26`,
   target's edges, a death save's item bonus and initiative's edge are not reached in the 12 to 15 matching runs with
   fights (66 to 97 player turns), so this measure can't see them.
 
+D30o, companion tactics (as built, 2026-12-13). Oracles in `<scratchpad>/d30o/`: `worths.ts` (every option's worth
+as the old party judge weighs it, at each turn of a seed's smart run, companions' turns too), `replay.ts` (the same
+along a black-box case's answers), `oracle-vm.ts` (`.out`: Vicious Mockery cast, the mocked goblin's attack and the
+judge's worth of it); the Kotlin side was traced with a throwaway hook, not kept. Of D30n's first differences, each
+was traced to the option worths on both sides at that state.
+- Part 1, Vicious Mockery's Disadvantage (the most frequent cause: the player's turn on Normal `bot-21`, `-69`, `-115`,
+  `-128`, `-140`, `-196`, and `bot-7`'s bard companion). The old judge weighs a failed save's rider beside its damage:
+  the chance the save fails times Disadvantage on the next attack roll, 0.35 of the foe's round for the one round it
+  lasts of the fight's likely rounds, nothing where the caster's same spell already holds it. Here the rider was told
+  and left off, so Vicious Mockery came to half its old worth at a goblin of 10 Hit Points and lost to Poison Spray.
+  Weighing the rider alone would not keep runs alike, since the old game plays it (the goblin's next attack rolls two
+  d20s), so the rider now plays too (decision: a rules change made so the scoring can match). A damaging save's
+  `onFail` is read for its rider (`Save.OnFail.Damages.rider`, `SaveRiderFile.kt`): `disadvantage` `on: attacks`,
+  `once`, until the caster's next turn ends; any other rider is told where it is written and the spell plays without
+  it (Contagion's two now tell each piece, where the whole `onFail` was told). A failure leaves
+  `Modifier.DisadvantageOnItsNextAttack` (Sap's), from the spell, `UntilCastersNextTurnEnds`, after the damage, on a
+  goblin the damage drops too, as the old game left it; the creature's next attack roll spends it, hit or miss.
+- Saves: no new kind. The effect is an existing modifier and duration.
+- DndView: no change. The effect is told "<name> is affected by Vicious Mockery.", as the old game told it.
+- Measured: smart parity Story 120, Normal 119, Hard 118, none lost. Gained: `bot-7` on Story and Normal (its bard
+  companion mocks the goblin in its first turn, where it shot before) and `bot-117` on Hard (its bard companion,
+  `companion-1`, mocks in round 1, as traced on Normal; on Story and Normal that seed now goes out of step later, at
+  the cleric companion's Thunderwave).
+  Each mockery seed above now goes out of step later (Normal): `bot-21` and `-115` at a ranger's Hunter's Mark moved
+  to a new foe (not played here), `bot-69` at Ray of Sickness (below), `bot-128` and `-140` at later turns,
+  `bot-196` at the rogue's Expertise (D30d's deliberate difference). `bot-193` still mocks in the old game where Poison Spray is cast here: its judge's horizon
+  differs, the old party's threat counting spells this game does not play (Thunderwave and the like).
+- Traced and kept as they are (no code change):
+  - Ray of Frost's slow (`bot-1`, `-139`): the old judge prices a Speed penalty as a die off the target's rolls
+    (its `bonus ... subtract` branch, meant for Bane, lets `to: speed` through), 0.12 of the foe's round. Speed is no
+    roll, so this is an old-engine bug; here the slow is told, not played, and worth nothing. Deliberate difference.
+  - A sorcerer's attack after Innate Sorcery (`bot-10`, `-102`): the old judge leaves out a modifier with
+    `spellAttacks` when it estimates a hit, though the roll then has Advantage, so it shot a crossbow (and stayed put)
+    where Fire Bolt (or walking up to a touch cantrip) is worth more here. Old-engine bug, kept fixed here.
+  - A raging barbarian moving to its Battleaxe (`map-move`, `save-load-in-combat` step 5; `bot-32`, `-81`, `-167`):
+    D30j2's deliberate difference. The old estimate adds Rage's damage bonus to the Heavy Crossbow (0.578 from where
+    it stands at `map-move`'s step 5, and 1.2 times that, 0.694, beats the Battleaxe's 0.642 beside the chief, so it
+    shoots); here the crossbow gets no bonus (0.517 before raging, about 0.442 once the chief's threat drops with
+    Rage's Resistance), and 0.642 beats 1.2 times that, so it walks to the axe.
+  - A bard companion's Command (`random-hard-bot-45` step 4; `bot-184`, `bot-94`): D30l2's deliberate difference, the
+    old judge summing every command (10.1 against 1.26 here).
+  - Not traced to the end: Shield of Faith's target (`bot-144`, `-176`; at `bot-176` the old judge weighs it at 1.24 on
+    `companion-1` and 0.03 on the caster, only the old side dumped) and `bot-193`'s mockery. The likely cause is the
+    threat each creature is weighed by, which in the old game counts spells not played here (`bot-21`'s bard: 14.4
+    there, from Thunderwave, against 3.75 here); an inference, not a result.
+  - Not tactics: spells and features not played here (Thunderwave, `bot-117` on Normal and `bot-97`; Hex and Divine
+    Favor, the other lane's; Entangle, Dissonant Whispers, False Life, a Goliath's ancestry, a Spell Scroll), and
+    Hunter's Mark moved to a new foe.
+- Owed, the next cause by count: Ray of Sickness's Poisoned on a hit (`bot-69`, `-131` on Normal) is told and not
+  played, so its worth here lacks the condition's share and a companion shoots where the old one casts it; it needs
+  the hit's condition played, as part 1 plays Vicious Mockery's rider.
+- `dndBot --check` (200 runs, `RE_ROLL_ROOTS=plugins`): before, goblin ambush Story 0.0%, Normal 0.5%, Hard 4.0%,
+  haunted house 0.0% at each; after, goblin ambush Story 0.0%, Normal 0.5%, Hard 4.5%, haunted house 0.0% at each,
+  no failures. Normal stays far under the 15-45% target (reported, not tuned).
+- Tests: `ViciousMockeryTest` (4), `ViciousMockeryWorthTest` (5), `SaveRiderReadTest` (2, one a table of 6);
+  `ShippedSpellsTest` (Vicious Mockery read with its rider), `SpellSaveReadTest` (a rider not played, told at its
+  piece), `SmartPlayParityTest` re-pinned. Mutation (`mutate1.py`, `mutants-1.out`): two controls and 28 mutants,
+  each alone, kills counted only by the slice's own test classes; both controls survived and all 28 were killed (the reader's eleven by
+  `SaveRiderReadTest`, `SpellSaveReadTest` and `ShippedSpellsTest`; the play's eight by `ViciousMockeryTest`; the
+  judge's nine by `ViciousMockeryWorthTest`).
+
 D30j2, Rage fixed by the rules (as built, 2026-12-08). Two old-game bugs fixed under the owner's standing rule, each a
 deliberate difference; this supersedes D30j1's "kept as the old game, not fixed". Oracle `d30j2/oracle-dnd-d30j2.ts` (`.out`), for the judge's values only: the old game has no
 early end and no extending, so those tests take their expected values from the rule's text.

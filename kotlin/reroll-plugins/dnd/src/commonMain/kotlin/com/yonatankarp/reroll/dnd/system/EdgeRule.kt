@@ -128,7 +128,7 @@ internal enum class EdgeRule(val gives: Edge) {
         override fun exact(roll: Roll): Boolean = roll.target.dodging(roll.rulebook)
     },
 
-    /** An effect gives the attacker's next attack Disadvantage, as Sap does. */
+    /** An effect gives the attacker's next attack Disadvantage, as Sap or a failed save against Vicious Mockery does. */
     Sapped(Edge.Disadvantage) {
         override fun exact(roll: Roll): Boolean = roll.attacker.nextAttackHas(Modifier.DisadvantageOnItsNextAttack)
     },

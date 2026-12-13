@@ -113,6 +113,21 @@ val SACRED_FLAME = Spell(
     ),
 )
 
+/**
+ * A cantrip, 60 feet: one foe makes a Wisdom save or takes 1d6 Psychic, 1d6 more at each tier, and its next attack roll
+ * before the end of the caster's next turn has Disadvantage.
+ */
+val VICIOUS_MOCKERY = Spell(
+    spellId("vicious-mockery"), Spell.Level.of(0), 60,
+    Spell.Resolution.Save(
+        Ability.Wisdom,
+        Spell.Resolution.Save.OnFail.Damages(
+            DiceExpression.of("1d6"), DamageType.Psychic, DiceExpression.of("1d6"),
+            Spell.Resolution.Save.OnFail.Damages.Rider.DisadvantageOnItsNextAttack,
+        ),
+    ),
+)
+
 /** Level 1, a touch: one of the caster's side regains 2d8 and the spellcasting modifier, 2d8 more for each higher slot. */
 val CURE_WOUNDS = Spell(
     spellId("cure-wounds"), Spell.Level.of(1), 5,

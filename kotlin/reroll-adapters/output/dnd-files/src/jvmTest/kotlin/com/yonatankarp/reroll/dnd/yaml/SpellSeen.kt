@@ -44,7 +44,7 @@ private fun resolves(spell: Spell): List<Any?> = when (val resolves = spell.reso
         resolves.area,
         when (val failed = resolves.onFail) {
             is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded -> failed
-            is Spell.Resolution.Save.OnFail.Damages -> CantripTier.entries.map { seen(failed.damageAt(it)) }
+            is Spell.Resolution.Save.OnFail.Damages -> CantripTier.entries.map { seen(failed.damageAt(it)) } to failed.rider
         },
     )
     is Spell.Resolution.Automatic.Darts -> listOf(

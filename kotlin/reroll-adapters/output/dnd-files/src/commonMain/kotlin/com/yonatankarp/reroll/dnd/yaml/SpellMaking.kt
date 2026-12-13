@@ -87,7 +87,7 @@ private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spe
             misaimed(darted)
         }
         is SpellResolved.SaveDamage -> if ((oneFoe || sphere != null) && !darted) {
-            Save(resolved.ability, Save.OnFail.Damages(resolved.damage.dice, resolved.damage.type, steps.cantripDice(level)), sphere)
+            Save(resolved.ability, Save.OnFail.Damages(resolved.damage.dice, resolved.damage.type, steps.cantripDice(level), resolved.rider), sphere)
         } else {
             misaimed(darted)
         }

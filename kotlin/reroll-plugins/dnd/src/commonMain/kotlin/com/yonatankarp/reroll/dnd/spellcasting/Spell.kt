@@ -187,15 +187,22 @@ class Spell(
             sealed interface OnFail {
                 /**
                  * [dice] of [type], for a cantrip with the [upgrade] dice added each time it grows with its caster's
-                 * level.
+                 * level, and what a failure leaves on the creature besides ([rider]), if anything.
                  */
                 class Damages(
                     internal val dice: DiceExpression,
                     internal val type: DamageType,
                     internal val upgrade: DiceExpression?,
+                    val rider: Rider? = null,
                 ) : OnFail {
                     /** The damage a failure takes at [tier]: the upgrade's dice added once for each time it has grown. */
                     fun damageAt(tier: CantripTier): Damage = scaled(dice, upgrade, tier.upgrades, type)
+
+                    /** What a failure leaves on the creature besides the damage. */
+                    sealed interface Rider {
+                        /** Its next attack roll before the end of the caster's next turn has Disadvantage. */
+                        data object DisadvantageOnItsNextAttack : Rider
+                    }
                 }
 
                 /**

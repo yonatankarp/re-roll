@@ -471,6 +471,7 @@ classDiagram
     class `SpellResolved.SaveDamage` {
         +ability: Ability
         +damage: DiceDamage
+        +rider: Spell.Resolution.Save.OnFail.Damages.Rider?
     }
     class `Step` {
         <<sealed interface>>

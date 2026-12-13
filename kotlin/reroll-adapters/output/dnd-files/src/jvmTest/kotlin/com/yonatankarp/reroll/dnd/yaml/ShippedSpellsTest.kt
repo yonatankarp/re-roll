@@ -61,12 +61,15 @@ class ShippedSpellsTest {
                     Spell.Resolution.Attack(DiceExpression.of("1d12"), DamageType.Poison, DiceExpression.of("1d12")),
                 ),
             ))),
-            "vicious mockery is a wisdom save against a d6 of psychic, its disadvantage left off" to ("srd52:spell/vicious-mockery" to (seen(
+            "vicious mockery is a wisdom save against a d6 of psychic that leaves disadvantage on the next attack" to ("srd52:spell/vicious-mockery" to (seen(
                 Spell(
                     spellId("vicious-mockery"), Spell.Level.of(0), 60,
                     Spell.Resolution.Save(
                         Ability.Wisdom,
-                        Spell.Resolution.Save.OnFail.Damages(DiceExpression.of("1d6"), DamageType.Psychic, DiceExpression.of("1d6")),
+                        Spell.Resolution.Save.OnFail.Damages(
+                            DiceExpression.of("1d6"), DamageType.Psychic, DiceExpression.of("1d6"),
+                            Spell.Resolution.Save.OnFail.Damages.Rider.DisadvantageOnItsNextAttack,
+                        ),
                     ),
                 ),
             ))),
