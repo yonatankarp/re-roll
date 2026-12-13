@@ -1,16 +1,26 @@
 package com.yonatankarp.reroll.ui.dice
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.SemanticsMatcher
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.ui.board.BOARD
 import com.yonatankarp.reroll.ui.fixtures.A_DAGGER_WITH_ADVANTAGE
 import com.yonatankarp.reroll.ui.fixtures.THE_DAGGER_THROWN
 import com.yonatankarp.reroll.ui.fixtures.THROW_THE_DAGGER
@@ -120,6 +130,50 @@ class ThrownDiceTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a press on the note under a die at rest reaches what lies beneath`() = inADesktopWindow {
+        // Given
+        var pressed = 0
+        setContent {
+            BookTheme {
+                // Side by side, as the board and the dice are on the game screen.
+                Box(Modifier.fillMaxSize()) {
+                    Box(Modifier.fillMaxSize().clickable { pressed += 1 })
+                    ThrownDice(listOf(THE_DAGGER_THROWN), onDone = {}, Modifier.align(Alignment.Center))
+                }
+            }
+        }
+        mainClock.autoAdvance = false
+        mainClock.advanceTimeBy(AT_REST)
+        val dice = onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
+        val expected = 1
+
+        // When: pressed on the note, at the foot of the dice.
+        dice.performMouseInput { click(Offset(centerX, bottom - NOTE_FOOT)) }
+        mainClock.advanceTimeByFrame()
+        val actual = pressed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `in a fight the dice are thrown on the board`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theFightWithTheDiceRolling) }
+        mainClock.autoAdvance = false
+        mainClock.advanceTimeBy(PAGE_TURNED)
+        val board = onNodeWithTag(BOARD).fetchSemanticsNode().boundsInRoot
+        val expected = true
+
+        // When: whether the dice lie wholly on the board.
+        val dice = onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion)).fetchSemanticsNode().boundsInRoot
+        val actual = board.intersect(dice) == dice
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     private companion object {
         /** How long a die tumbles and then lies at rest, in milliseconds. */
         const val ROLLING_AND_RESTING = 2_200L
@@ -134,6 +188,12 @@ class ThrownDiceTest {
         const val PAGE_TURNED = 700L
 
         const val FRAMES = 3
+
+        /** Long enough for a die to come to rest with its note, before it is put away, in milliseconds. */
+        const val AT_REST = 1_300L
+
+        /** A few pixels above the foot of the note. */
+        const val NOTE_FOOT = 4f
 
         const val THROW_THE_DAGGER_AT_THE_CHIEF = "Throw Dagger: Goblin Chief (unhurt)"
     }

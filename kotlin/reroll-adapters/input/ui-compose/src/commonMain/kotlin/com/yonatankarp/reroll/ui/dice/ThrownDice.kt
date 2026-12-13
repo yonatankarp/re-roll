@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.ui.dice
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -20,6 +20,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -85,18 +86,23 @@ private fun Throw(roll: Roll, kept: Roll.Kept, thrown: Float) {
     }
 }
 
-/** What was rolled and how it came out, on a slip of leather: the roll's label, then its arithmetic and the outcome's mark. */
+/**
+ * What was rolled and how it came out, on a slip of leather: the roll's label, then its arithmetic and the outcome's mark.
+ * Drawn without a `Surface`, which would take the presses meant for what lies beneath.
+ */
 @Composable
 private fun Note(roll: Roll, modifier: Modifier) {
-    Surface(modifier, shape = MaterialTheme.shapes.small, color = Palette.leather, contentColor = Palette.leatherInk, shadowElevation = Sizes.cardLift) {
-        Column(Modifier.padding(horizontal = Sizes.apart, vertical = Sizes.near / 2), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(roll.label, style = MaterialTheme.typography.titleSmall, color = Palette.leatherInk)
-            Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near / 2), verticalAlignment = Alignment.CenterVertically) {
-                Text(roll.math, style = MaterialTheme.typography.bodyMedium, color = Palette.leatherInk)
-                roll.mark?.let {
-                    Icon(it.glyph.vector, null, Modifier.size(Sizes.icon))
-                    Text(it.word, style = MaterialTheme.typography.labelLarge, color = Palette.leatherInk)
-                }
+    val shape = MaterialTheme.shapes.small
+    Column(
+        modifier.shadow(Sizes.cardLift, shape).background(Palette.leather, shape).padding(horizontal = Sizes.apart, vertical = Sizes.near / 2),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(roll.label, style = MaterialTheme.typography.titleSmall, color = Palette.leatherInk)
+        Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near / 2), verticalAlignment = Alignment.CenterVertically) {
+            Text(roll.math, style = MaterialTheme.typography.bodyMedium, color = Palette.leatherInk)
+            roll.mark?.let {
+                Icon(it.glyph.vector, null, Modifier.size(Sizes.icon), tint = Palette.leatherInk)
+                Text(it.word, style = MaterialTheme.typography.labelLarge, color = Palette.leatherInk)
             }
         }
     }
