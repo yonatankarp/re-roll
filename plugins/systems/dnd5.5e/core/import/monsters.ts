@@ -769,6 +769,31 @@ function olderNestedSave(
   };
 }
 
+// A save's creature-type limit: "one Humanoid the ghost can see" or "each Humanoid and Giant in …" can only target
+// those types, and "creatures … that aren't Constructs or Undead", or a lead-in's "If the target isn't a Construct or
+// an Undead", leaves those types out. Types come back lowercase and singular.
+const TYPE_WORD = `(?:${CREATURE_TYPES})s?`;
+const singularTypes = (text: string): string[] =>
+  [...text.matchAll(new RegExp(`\\b(${CREATURE_TYPES})s?\\b`, "gi"))].map(
+    (match) => (match[1] ?? "").toLowerCase(),
+  );
+function typeGateOf(
+  who: string,
+  lead: string,
+): { readonly only?: string[]; readonly exempt?: string[] } {
+  const clean = (text: string) => text.replace(/[’‘]/g, "'");
+  const exempt = new RegExp(
+    `\\b(?:(?:that|who|and) (?:isn't|aren't|is not|are not)|if the target isn't) (?:an? )?(${TYPE_WORD}(?:,? (?:or|nor) (?:an? )?${TYPE_WORD})*)\\b`,
+    "i",
+  ).exec(clean(`${who} ${lead}`))?.[1];
+  if (exempt) return { exempt: singularTypes(exempt) };
+  const only = new RegExp(
+    `\\b(?:one|each|every|any|up to (?:two|three|four|five|six)) (${TYPE_WORD}(?:,? (?:and|or) ${TYPE_WORD})*)\\b`,
+    "i",
+  ).exec(clean(who))?.[1];
+  return only ? { only: singularTypes(only) } : {};
+}
+
 function targetingFor(rule: string): unknown {
   const area =
     /(\d+)-foot(?:-radius)?(?:,?[^.]*?)?[- ](Cone|Cube|Line|Sphere|Emanation|Cylinder)/i.exec(
@@ -988,6 +1013,7 @@ function parseSaveFrom(
   // "throws a Large or smaller creature" or "can move through the spaces of Medium or smaller creatures".
   const largest =
     "creatures" in targeting ? (largestIn(who) ?? largestIn(lead)) : undefined;
+  const { only, exempt } = typeGateOf(who, lead);
   return {
     targeting: {
       ...targeting,
@@ -995,11 +1021,13 @@ function parseSaveFrom(
         ? { targetConditions: conditions }
         : {}),
       ...(largest ? { maxSize: largest } : {}),
+      ...(only ? { creatureTypes: only } : {}),
     },
     resolution: {
       kind: "save",
       ability,
       dc: { base: Number(dc), add: [] },
+      ...(exempt ? { edges: [{ creatureTypes: exempt, roll: "immune" }] } : {}),
       damage,
       onSuccessDamage: /half damage/i.test(success) ? "half" : "none",
       onFail,

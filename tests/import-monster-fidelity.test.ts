@@ -132,6 +132,68 @@ const spells: Record<string, unknown> = {
       },
     },
   },
+  "lib:spell/many-shapes": {
+    id: "lib:spell/many-shapes",
+    name: "Many Shapes",
+    level: 9,
+    school: "transmutation",
+    classes: [],
+    castingTime: "Action",
+    range: "Self",
+    components: "V",
+    duration: { concentration: true, minutes: 60 },
+    text: "Shapes.",
+    automation: "full",
+    activation: {
+      cost: ["action", "slot"],
+      targeting: { self: true },
+      resolution: {
+        kind: "automatic",
+        effects: [
+          {
+            kind: "polymorph",
+            duration: { concentration: true, minutes: 60 },
+            forms: { except: ["construct", "undead"] },
+            keep: ["mind", "spells"],
+          },
+        ],
+      },
+    },
+  },
+  "lib:spell/beast-bond": {
+    id: "lib:spell/beast-bond",
+    name: "Beast Bond",
+    level: 1,
+    school: "enchantment",
+    classes: [],
+    castingTime: "Action",
+    range: "30 feet",
+    components: "V",
+    duration: { minutes: 1440 },
+    text: "A bond.",
+    automation: "full",
+    activation: {
+      cost: ["action", "slot"],
+      targeting: {
+        creatures: 1,
+        range: 30,
+        side: "enemy",
+        creatureTypes: ["beast"],
+      },
+      resolution: {
+        kind: "save",
+        ability: "wis",
+        dc: { add: [{ kind: "spellSaveDc" }] },
+        onFail: [
+          {
+            kind: "applyCondition",
+            condition: "charmed",
+            duration: { minutes: 1440 },
+          },
+        ],
+      },
+    },
+  },
 };
 
 function parse(paragraphs: string, extra = ""): Monster {
@@ -159,6 +221,30 @@ const resolutionOf = (monster: Monster, name: string) =>
   monster.actions.find((action) => action.name === name)?.activation.resolution;
 
 describe("monster stat blocks read as printed", () => {
+  it("casts a shape spell limited to some forms with only those, and leaves out a spell limited to a kind no type names", () => {
+    const monster = parse(
+      `${header("Actions")}${entry(
+        "Spellcasting",
+        "The brute casts one of the following spells, using Wisdom as the spellcasting ability (spell save DC 15):",
+      )}<p>1/Day Each: Many Shapes (Beast or Humanoid form only, no Temporary Hit Points gained from the spell, and no Concentration or Temporary Hit Points required to maintain the spell), Beast Bond (snakes only)</p>`,
+    );
+    expect(resolutionOf(monster, "Many Shapes")).toMatchObject({
+      effects: [
+        {
+          kind: "polymorph",
+          duration: { minutes: 60 },
+          forms: { types: ["beast", "humanoid"] },
+          tempHp: false,
+        },
+      ],
+    });
+    expect(
+      resolutionOf(monster, "Many Shapes")?.kind === "automatic" &&
+        resolutionOf(monster, "Many Shapes"),
+    ).not.toMatchObject({ effects: [{ duration: { concentration: true } }] });
+    expect(resolutionOf(monster, "Beast Bond")).toBeUndefined();
+  });
+
   it("casts with the DC of a Spellcasting entry printed after the action that points at it", () => {
     const monster = parse(
       `${header("Actions")}${entry(
@@ -626,6 +712,41 @@ describe("monster stat blocks read as printed", () => {
     expect(targeting("Swallow")).toMatchObject({
       targetConditions: ["grappled"],
       maxSize: "medium",
+    });
+  });
+
+  it("keeps a save's creature-type limit: only those types, or those types left out", () => {
+    const monster = parse(
+      `${header("Actions")}${entry(
+        "Haunt",
+        "Charisma Saving Throw: DC 13, one Humanoid the brute can see within 5 feet. Failure: The target has the Incapacitated condition until the end of its next turn.",
+      )}${entry(
+        "Croon",
+        "Wisdom Saving Throw: DC 11, each Humanoid and Giant in a 30-foot Emanation originating from the brute. Failure: The target has the Charmed condition until the end of its next turn.",
+      )}${entry(
+        "Wail",
+        "Constitution Saving Throw: DC 15, up to three creatures within 60 feet of the brute that aren’t Constructs or Undead. Failure: 6 (1d12) Psychic damage, and the target has the Frightened condition until the start of the brute’s next turn.",
+      )}${entry(
+        "Visage",
+        "Wisdom Saving Throw: DC 13, each creature in a 30-foot Cone that can see the brute and isn’t an Undead. Failure: The target has the Frightened condition until the start of the brute’s next turn.",
+      )}`,
+    );
+    const activation = (name: string) =>
+      monster.actions.find((action) => action.name === name)?.activation;
+    expect(activation("Haunt")?.targeting).toMatchObject({
+      creatures: 1,
+      creatureTypes: ["humanoid"],
+    });
+    expect(activation("Croon")?.targeting).toMatchObject({
+      area: { shape: "emanation" },
+      creatureTypes: ["humanoid", "giant"],
+    });
+    expect(activation("Wail")?.targeting).not.toHaveProperty("creatureTypes");
+    expect(activation("Wail")?.resolution).toMatchObject({
+      edges: [{ creatureTypes: ["construct", "undead"], roll: "immune" }],
+    });
+    expect(activation("Visage")?.resolution).toMatchObject({
+      edges: [{ creatureTypes: ["undead"], roll: "immune" }],
     });
   });
 
