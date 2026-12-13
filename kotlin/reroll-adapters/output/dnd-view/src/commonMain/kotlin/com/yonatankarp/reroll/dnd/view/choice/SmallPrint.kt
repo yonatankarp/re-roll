@@ -32,6 +32,7 @@ internal class SmallPrint(rulebook: Rulebook, private val words: ContentWords, p
     fun of(choice: TurnChoice): String? = when (choice) {
         is TurnChoice.Use -> action(choice.action)
         is TurnChoice.Cast -> spells.find { it.id == choice.spell }?.let(::spell)
+        is TurnChoice.MoveMark -> spells.find { it.id == choice.spell }?.let(::spell)
         is TurnChoice.UseFeature -> feature(choice)
         is TurnChoice.Extend -> EXTEND
         is TurnChoice.Drink -> drink(choice.potion)
@@ -115,6 +116,7 @@ internal class SmallPrint(rulebook: Rulebook, private val words: ContentWords, p
                         is Spell.Resolution.Automatic.Healing -> "$above ${dice(gift.upcast)} healing."
                         is Spell.Resolution.Automatic.Bonuses, is Spell.Resolution.Automatic.Ward,
                         is Spell.Resolution.Automatic.Toughness, is Spell.Resolution.Automatic.Cure, is Spell.Resolution.Automatic.Mark,
+                        is Spell.Resolution.Automatic.Favor,
                         -> null
                     }
                 }

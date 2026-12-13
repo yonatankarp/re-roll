@@ -49,6 +49,7 @@ internal class TurnWords(
         }
         is TurnChoice.Use -> "${action(choice.action)}: ${name(choice.target)} (${choice.looks.text})" +
             choice.slot?.let { " (level ${it.value} slot)" }.orEmpty()
+        is TurnChoice.MoveMark -> "${names.nameOf(choice.spell.content)}: ${name(choice.target)} (${choice.looks.text})"
         is TurnChoice.Cast -> "${names.nameOf(choice.spell.content)}${if (choice.free) " (free)" else ""}: ${aimed(choice.aim)}" +
             choice.slot?.let { " (level ${it.value} slot)" }.orEmpty()
     }

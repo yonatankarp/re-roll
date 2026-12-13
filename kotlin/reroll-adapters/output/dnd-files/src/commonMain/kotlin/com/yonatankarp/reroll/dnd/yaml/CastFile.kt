@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.yaml.plugin.Problem
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.system.Keys
 import com.yonatankarp.reroll.yaml.system.Reads
@@ -34,7 +35,20 @@ private val TIMES = mapOf(
  * A spell attack at a touch is a melee spell attack. Any other cost or trigger, and every other key, are told, and the
  * spell does not play.
  */
-internal val CAST: Reads<Cast> = Keys.map {
+internal val CAST: Reads<Cast> = Keys.map { cast() }
+
+/**
+ * How a spell's caster moves what it left on a creature, as Hunter's Mark's or Hex's mark, read as [CAST] reads a cast
+ * besides `remark`, which says it moves what the spell left rather than casting anything new.
+ */
+internal val MARK_MOVE: Reads<Cast> = Keys.map {
+    val remark = required("remark", Values.trueOrFalse)
+    if (remark == false) refuse("remark", Problem.NotOneOf(listOf("true")))
+    cast("remark")?.takeIf { remark == true }
+}
+
+// A cast, as CAST says, with the keys its caller [reads] besides.
+private fun Keys.cast(vararg reads: String): Cast? {
     val cost = required("cost", every(CASTING_COST))
     val trigger = optional("trigger", HIT_BY_AN_ATTACK)
     val aim = required("targeting", AIM)
@@ -42,7 +56,7 @@ internal val CAST: Reads<Cast> = Keys.map {
     val darts = optional("projectiles", Values.whole(least = 1))
     optional("label", Values.words)
     val other = tells {
-        notPlayed(*KnownKeys.activation.without("trigger", "label", "projectiles"))
+        notPlayed(*KnownKeys.activation.without("trigger", "label", "projectiles", *reads))
     }
     val time = cost?.let { parts -> parts.mapNotNull(TIMES::get).singleOrNull() ?: tellAt("cost", "cost") }
     val reacts = time == Spell.CastingTime.Reaction
@@ -52,7 +66,11 @@ internal val CAST: Reads<Cast> = Keys.map {
     }
     // A Reaction is taken when an attack roll hits its caster, and nothing else has a trigger.
     val triggered = if (reacts) trigger != null else !has("trigger")
-    if (time != null && aim != null && resolved != null && triggered && !other) Cast(time, aim, resolved, darts, CastingCost.Slot in cost.orEmpty()) else null
+    return if (time != null && aim != null && resolved != null && triggered && !other) {
+        Cast(time, aim, resolved, darts, CastingCost.Slot in cost.orEmpty())
+    } else {
+        null
+    }
 }
 
 private val CASTING_COST: Reads<CastingCost> = { value, at, found ->

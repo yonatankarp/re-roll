@@ -7,6 +7,7 @@ import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
+import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.DndResume
 import com.yonatankarp.reroll.dnd.system.GearChoice
 import com.yonatankarp.reroll.dnd.system.LevelChoice
@@ -78,6 +79,13 @@ internal class ResumeRecords(
             "spell" to resume.spell.toString().stored,
             "target" to resume.target.stored,
             "commands" to texts(resume.commands.map { it.name }),
+        )
+        is ChooseHindrance -> kinded(
+            "chooseHindrance",
+            "caster" to resume.caster.stored,
+            "source" to resume.source.toString().stored,
+            "target" to resume.target.stored,
+            "abilities" to texts(resume.abilities.map { it.name }),
         )
         is TurnOf -> kinded("turnOf", "actor" to resume.actor.stored, "choices" to objects(resume.choices, turnChoices::write))
         is MakeHero -> kinded("makeHero", "sheet" to sheets.write(resume.sheet), "changes" to objects(resume.changes, sheets::write))
@@ -163,6 +171,14 @@ internal class ResumeRecords(
                 fields.value("spell", ::spellId),
                 fields.actor("target"),
                 fields.list("commands", Item.value { named(Spell.Resolution.Save.OnFail.Commanded.Command.entries, it) }),
+            )
+        },
+        "chooseHindrance" to { fields ->
+            ChooseHindrance(
+                fields.actor("caster"),
+                fields.value("source", ::storedSource),
+                fields.actor("target"),
+                fields.list("abilities", Item.value(::ability)),
             )
         },
         "aimArea" to { fields ->

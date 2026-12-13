@@ -22,6 +22,7 @@ classDiagram
         +radius: Int
     }
     class `Aim.Creatures` {
+        <<data>>
         +count: Int
         +feet: Int
         +side: Spell.Side
@@ -173,6 +174,9 @@ classDiagram
     class `Gift.Darts` {
         +damage: Damage
     }
+    class `Gift.Favors` {
+        +favor: Spell.Resolution.Automatic.Favor
+    }
     class `Gift.Heals` {
         +dice: DiceExpression
     }
@@ -193,6 +197,13 @@ classDiagram
     }
     class `Given.BaseArmor` {
         +base: Int
+    }
+    class `Given.Favor` {
+        +dice: DiceExpression
+        +type: DamageType
+    }
+    class `Given.Hindrance` {
+        +ability: Ability
     }
     class `Given.Mark` {
         +dice: DiceExpression
@@ -348,6 +359,7 @@ classDiagram
     class `Part.Lasting` {
         +lasts: Lasts
         +modifier: Given
+        +option: String?
     }
     class `PregenEntry` {
         +background: ContentId
@@ -555,12 +567,15 @@ classDiagram
     `Gift` <|.. `Gift.Bonuses`
     `Gift` <|.. `Gift.Cures`
     `Gift` <|.. `Gift.Darts`
+    `Gift` <|.. `Gift.Favors`
     `Gift` <|.. `Gift.Heals`
     `Gift` <|.. `Gift.Marks`
     `Gift` <|.. `Gift.Toughens`
     `Gift` <|.. `Gift.Wards`
     `Given` <|.. `Given.ArmorBonus`
     `Given` <|.. `Given.BaseArmor`
+    `Given` <|.. `Given.Favor`
+    `Given` <|.. `Given.Hindrance`
     `Given` <|.. `Given.Mark`
     `Given` <|.. `Given.MaxHp`
     `Given` <|.. `Given.Roll`

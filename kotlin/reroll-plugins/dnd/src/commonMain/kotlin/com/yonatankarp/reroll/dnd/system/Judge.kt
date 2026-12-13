@@ -56,6 +56,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         is TurnChoice.Extend -> extendWorth(actor, choice)
         is TurnChoice.Drink -> drinkWorth(actor, choice)
         is TurnChoice.Cast -> castWorth(actor, choice)
+        is TurnChoice.MoveMark -> moveWorth(actor, choice)
         TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash,
         is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide, TurnChoice.Search, is TurnChoice.HelpAttack,
         is TurnChoice.HelpCheck, is TurnChoice.Study, is TurnChoice.Stabilise, is TurnChoice.Shake, is TurnChoice.PickUp, is TurnChoice.Grapple,
@@ -192,6 +193,13 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         return gained - ((level?.let { slotPrice * it.value } ?: 0.0) + use) * reference(actor)
     }
 
+    /** What moving [actor]'s mark as [move] says is worth: what the mark is worth on its new bearer ([worthOn]), as it spends no slot. */
+    private fun moveWorth(actor: Actor, move: TurnChoice.MoveMark): Double {
+        val spell = checkNotNull(actor.spellOf(KnownAction.Id.Cast(move.spell))) { "${actor.id.value} knows no spell ${move.spell}" }
+        val automatic = spell.resolves as? Spell.Resolution.Automatic ?: error("${move.spell} leaves no mark")
+        return worthOn(actor, state.actors.getValue(move.target), move.spell, automatic, 1, 0)
+    }
+
     /**
      * What [rider], left by [actor]'s [spell] on a [foe] that fails its save, is worth for the one round it lasts of the
      * fight's likely rounds: its next attack roll's Disadvantage, [HAMPERED] of its round. Nothing where the actor's same
@@ -292,8 +300,10 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
      * maximum (nothing where the caster's same spell already raises it) and what healing its points is worth; or ending
      * the worst condition its cure ends on the target, as much as the condition hampers it ([hampering]) of the greater
      * of its round and half an average foe's; or its mark, three fifths of the mark's average as the target takes it on
-     * one hit a round while the fight lasts, as a share of its Hit Points (nothing where the caster's same spell already
-     * marks it, cast with a slot or without one).
+     * one hit a round while the fight lasts, as a share of its Hit Points, and where it hinders an ability, a tenth of
+     * the target's round for the one picked, the first offered (nothing where the caster's same spell already marks it,
+     * cast with a slot or without one); or its favor, a fifth of the target's own round (nothing where the caster's same
+     * spell already favors it).
      */
     private fun worthOn(
         actor: Actor,
@@ -324,8 +334,10 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
                 is Spell.Resolution.Automatic.Mark -> if (already) {
                     0.0
                 } else {
-                    hurtWorth(target, target.damageResponse(rulebook).takenOnAverage(gift.dice.average, gift.type) * MARKED * horizon)
+                    val hindered = if (gift.hinders.isEmpty()) 0.0 else HINDERED * threat(target)
+                    hurtWorth(target, target.damageResponse(rulebook).takenOnAverage(gift.dice.average, gift.type) * MARKED * horizon) + hindered
                 }
+                is Spell.Resolution.Automatic.Favor -> if (already) 0.0 else HARDER_HITTING * threat(target)
             }
         }
     }
@@ -518,7 +530,8 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
     private companion object {
         const val DODGED = 0.4
         const val BLESSED = 0.12
-const val MARKED = 0.6
+        const val MARKED = 0.6
+        const val HINDERED = 0.1
         const val INCAPACITATED = 0.9
         const val HALTED = 0.9
         const val PARALYZED = 1.2

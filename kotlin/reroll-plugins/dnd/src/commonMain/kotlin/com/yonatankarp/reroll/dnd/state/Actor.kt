@@ -184,6 +184,9 @@ class Actor(
             fun parse(name: String): TurnMark? = Named.parse(name)
 
             fun of(name: String): TurnMark = Named.of(name)
+
+            /** A creature bearing the mark of the creature whose turn it is dropped this turn. */
+            val MARK_DROPPED: TurnMark = Named.of("markDropped")
         }
     }
 

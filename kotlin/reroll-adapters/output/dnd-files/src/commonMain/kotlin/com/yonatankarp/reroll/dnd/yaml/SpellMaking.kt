@@ -45,12 +45,13 @@ internal class Steps(private val upcast: Step?, private val cantrip: Step?) {
  * rules play a spell: a spell attack of one or more beams or a save at one foe, a save in a sphere, darts at a foe,
  * or a gift to creatures of a side or the caster. A levelled spell spends a slot and a cantrip none; healing grows by its own dice with each
  * higher slot; a spell is held with Concentration exactly when what it leaves lasts. Whatever does not fit is told, and
- * no spell is made. A step nothing takes is left for its reader to tell.
+ * no spell is made. A step nothing takes is left for its reader to tell. A mark [moved] with the Bonus Action, at no
+ * slot, to whom the spell reaches, leaving the same mark, moves; any other move is told, and the spell plays without it.
  */
-internal fun Keys.spellOf(id: Spell.Id, level: Spell.Level, lasts: Lasts, cast: Cast, steps: Steps): Spell? {
+internal fun Keys.spellOf(id: Spell.Id, level: Spell.Level, lasts: Lasts, cast: Cast, steps: Steps, moved: Cast? = null): Spell? {
     val slotted = cast.slot != level.isCantrip
     if (!slotted) tellAt("activation.cost", "slot")
-    val resolves = resolutionOf(cast, level, steps)
+    val resolves = resolutionOf(cast, level, steps)?.let { movedBy(id, it, cast, moved) }
     val minutes = when (lasts) {
         is Lasts.Concentration -> lasts.minutes
         Lasts.Instant, is Lasts.Minutes, is Lasts.Until, Lasts.Described -> null
@@ -103,7 +104,7 @@ private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spe
 
 private fun Keys.automaticOf(gift: Gift, cast: Cast, oneFoe: Boolean, level: Spell.Level, steps: Steps): Automatic? {
     val reaches = when (val aim = cast.aim) {
-        Aim.Itself -> Spell.Side.Allies to 1
+        Aim.Itself -> Spell.Side.Itself to 1
         is Aim.Creatures -> aim.side to aim.count
         is Aim.Area -> null
     }
@@ -114,7 +115,7 @@ private fun Keys.automaticOf(gift: Gift, cast: Cast, oneFoe: Boolean, level: Spe
         } else {
             misaimed(darts == null)
         }
-        is Gift.Bonuses, is Gift.Heals, is Gift.Wards, is Gift.Toughens, is Gift.Cures, is Gift.Marks -> if (reaches != null && darts == null) {
+        is Gift.Bonuses, is Gift.Heals, is Gift.Wards, is Gift.Toughens, is Gift.Cures, is Gift.Marks, is Gift.Favors -> if (reaches != null && darts == null) {
             given(gift, reaches.first, Spell.Targets.Creatures(reaches.second), level, steps)
         } else {
             misaimed(darts != null)
@@ -134,6 +135,7 @@ private fun Keys.given(gift: Gift, side: Spell.Side, targets: Spell.Targets.Crea
         is Gift.Toughens -> gift.toughness
         is Gift.Cures -> gift.cure
         is Gift.Marks -> gift.mark
+        is Gift.Favors -> gift.favor
         is Gift.Darts -> return null
     }
     return Automatic.Gives(side, targets, given, steps.upcastTargets(level))
@@ -153,3 +155,18 @@ private fun lingers(resolves: Spell.Resolution): Boolean = when (resolves) {
     is Automatic -> resolves.lingers
 }
 
+
+// The spell's resolution, its mark moving where [moved] moves it as the cast leaves it; else as it is, the move told.
+// Hex's curse moves only on a later turn than its bearer dropped on: the file says so in its words alone, so Hex is known
+// by its name, the same in every book that prints it; this is the one place it is named.
+private fun Keys.movedBy(id: Spell.Id, resolves: Spell.Resolution, cast: Cast, moved: Cast?): Spell.Resolution {
+    if (moved == null) return resolves
+    val gives = resolves as? Automatic.Gives
+    val mark = gives?.gift as? Automatic.Mark
+    val same = ((moved.resolved as? SpellResolved.Automatic)?.gives as? Gift.Marks)?.mark == mark
+    val fits = mark != null && same && moved.time == Spell.CastingTime.BonusAction && !moved.slot && moved.darts == null && moved.aim == cast.aim
+    if (gives == null || mark == null || !fits) return resolves.also { tellAt("lasting", "lasting") }
+    return Automatic.Gives(gives.side, gives.targets, mark.copy(moves = true, laterTurn = id.content.name == HEX), gives.moreTargets)
+}
+
+private const val HEX = "hex"

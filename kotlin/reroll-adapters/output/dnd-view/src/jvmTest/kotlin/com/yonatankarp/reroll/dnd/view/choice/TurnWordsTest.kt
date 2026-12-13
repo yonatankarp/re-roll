@@ -424,6 +424,19 @@ class TurnWordsTest {
     }
 
     @Test
+    fun `moving a mark names its spell and the creature it moves to`() {
+        // Given
+        val choice = TurnChoice.MoveMark(BLESS, ROADSIDE_GOBLIN_1, TurnChoice.Use.Looks.Hurt(Wounds.Unhurt))
+        val expected = "Bless: Goblin Warrior 1 (unhurt)"
+
+        // When
+        val actual = wordsFor(choice, DARA_AT_THE_ROADSIDE)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `darts at the weakest say so`() {
         // Given
         val choice = TurnChoice.Cast(BLESS, TurnChoice.Cast.Aim.LowestHitPoints)

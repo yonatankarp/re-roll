@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.character.Pick
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.AimArea
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
+import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
@@ -58,7 +59,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
                 ),
             )
             is ChooseCharacter, is GearChoice, is MakeHero, is MissedAttack, is InitiativeSwap, is MoveTo, is PickTargets,
-            is ShortRestChoice, is AimArea, is ChooseCommand,
+            is ShortRestChoice, is AimArea, is ChooseCommand, is ChooseHindrance,
             -> plain(options)
         }
     }
@@ -82,6 +83,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
             is ShortRestChoice -> asked.of(resume)
             is AimArea -> asked.of(resume)
             is ChooseCommand -> asked.of(resume)
+            is ChooseHindrance -> asked.of(resume)
         }
     }
 

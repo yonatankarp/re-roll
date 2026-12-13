@@ -150,7 +150,8 @@ internal enum class Reckoning {
  * Attacker's first damage counts the higher of two rolls ([SavageDamage]), once a turn, so once in a routine, as a
  * character's repeats only a spell's beams. A stat block's extra dice on a roll with Advantage, and Sneak Attack's dice
  * where the hit would deal them, are added as they are, past the target's defences, and so is what the attacker's effects add
- * to its damage ([damageBonus]). Each mark the attacker left on the target adds its average as the target takes it.
+ * to its damage ([damageBonus]). Each favor on the attacker its hit carries, and each mark the attacker left on the
+ * target, adds its average as the target takes it.
  */
 internal fun DndState.likelyDamage(
     attacker: Actor,
@@ -186,8 +187,9 @@ internal fun DndState.likelyDamage(
         ?.let { it.average * times } ?: 0.0
     val sneak = sneakAttack(attacker, action.id, target, edge, rulebook)?.dice?.averageAt(numbers, times) ?: 0.0
     val bonus = attacker.damageBonus(action.id, rulebook)
-    val marks = target.marksBy(attacker.id).sumOf { response.takenOnAverage(it.dice.average * times, it.type) }
-    return hit * ((dealt + marks + extra + sneak + bonus) * weight)
+    val riders = attacker.favorsOn(action.id).map { it.dice to it.type } + target.marksBy(attacker.id).map { it.dice to it.type }
+    val ridden = riders.sumOf { (dice, type) -> response.takenOnAverage(dice.average * times, type) }
+    return hit * ((dealt + ridden + extra + sneak + bonus) * weight)
 }
 
 /**

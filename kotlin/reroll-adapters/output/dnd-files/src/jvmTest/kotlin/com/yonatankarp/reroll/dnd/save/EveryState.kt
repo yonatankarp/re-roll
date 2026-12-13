@@ -103,7 +103,8 @@ val EVERY_EFFECT: List<ActiveEffect> = listOf(
  * An effect of each [Modifier] added since the first golden save, as Rage leaves them, then Shocking Grasp's bar on
  * Opportunity Attacks until the player's turn, then one extended turn by turn, as Rage leaves them now, then Innate
  * Sorcery's, then Hideous Laughter's Prone, saved against again with no worse condition and on damage, then a mark held
- * with Concentration, as Hunter's Mark leaves, then Command's halt, running out as its creature's turn ends.
+ * with Concentration, as Hunter's Mark leaves, then Command's halt, running out as its creature's turn ends, then Divine
+ * Favor's favor for a minute and Hex's hindrance of Wisdom checks.
  */
 val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
     Modifier.Resists(DamageType.Slashing), Modifier.DamageBonus(Ability.Strength, 2),
@@ -135,6 +136,13 @@ val EVERY_EFFECT_ADDED_SINCE: List<ActiveEffect> = listOf(
 ) + ActiveEffect(
     ActiveEffect.Source.of("spell:srd52:spell/command"), ActorId.PLAYER, ActiveEffect.What.Changes(Modifier.Halted),
     ActiveEffect.Lasts.UntilEnded, ActiveEffect.RunsOut(THE_GOBLIN, 3, atItsTurnEnd = true),
+) + ActiveEffect(
+    ActiveEffect.Source.of("spell:srd52:spell/divine-favor"), ActorId.PLAYER,
+    ActiveEffect.What.Changes(Modifier.Favored(DiceExpression.of("1d4"), DamageType.Radiant)), ActiveEffect.Lasts.UntilEnded,
+    ActiveEffect.RunsOut(ActorId.PLAYER, 11),
+) + ActiveEffect(
+    ActiveEffect.Source.of("spell:srd52:spell/hex"), THE_GOBLIN, ActiveEffect.What.Changes(Modifier.DisadvantageOnChecksWith(Ability.Wisdom)),
+    ActiveEffect.Lasts.WhileConcentrating, ActiveEffect.RunsOut(THE_GOBLIN, 601),
 )
 
 /**

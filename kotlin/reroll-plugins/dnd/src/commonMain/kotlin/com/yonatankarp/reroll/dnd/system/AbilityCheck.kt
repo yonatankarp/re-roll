@@ -24,7 +24,8 @@ internal class RolledCheck(val spent: DndEvent.ResourceSpent?, val report: DndEv
 /**
  * The [check] made by this creature: one d20, plus its bonus for the check, a character's from its build and a
  * monster's from its stat block. It rolls two and keeps the higher when an effect gives its checks Advantage, or those of
- * the check's ability, as Rage does Strength's, or a feature does with its skill, and the lower when it is Poisoned or Frightened of something it can see in [state], when
+ * the check's ability, as Rage does Strength's, or a feature does with its skill, and the lower when it is Poisoned or Frightened of something it can see in [state], when an effect
+ * gives its checks of the check's ability Disadvantage, as Hex does, when
  * it makes a Strength or Dexterity check in armour it isn't trained with, and when it makes a Stealth check in armour
  * that hampers stealth. A failed check may then be rescued by a feature, as Tactical Mind.
  */
@@ -47,7 +48,8 @@ internal fun Actor.rollCheck(
     val advantage = effects.any { it.what == ActiveEffect.What.Changes(Modifier.AdvantageOnChecks) } ||
         effects.any { it.modifier == Modifier.AdvantageOnChecksWith(ability) } ||
         (skill != null && Passive.AdvantageOnChecks(skill) in passives)
-    val disadvantage = has(Condition.Poisoned) || frightenedInSight(state) || hampered || heard
+    val disadvantage = has(Condition.Poisoned) || frightenedInSight(state) || hampered || heard ||
+        effects.any { it.modifier == Modifier.DisadvantageOnChecksWith(ability) }
     val (natural, rolled) = rollD20Test(Edge.of(advantage, disadvantage), checkBonus(ability, skill, rulebook), null, dice)
     val rescue = rescued(rolled, check.dc.value, rulebook, dice)
     val report = DndEvent.RollReported(id, natural, rolled + rescue.bonus, DndEvent.RollReported.Against.Check(check.dc, made))

@@ -117,6 +117,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.CastInArea -> state.actors.getValue(frame.actor).castingCost(frame.spell)
             .paidAround(frame.actor, state, SystemResult(events = state.castInArea(frame, rulebook, dice), next = doneActing(frame.actor)))
         is DndFrame.GiveCommand -> SystemResult(events = state.commanded(frame))
+        is DndFrame.Hinder -> SystemResult(events = state.hindered(frame))
         DndFrame.ChooseSomethingElse -> SystemResult()
         is DndFrame.ConcentrationSave -> SystemResult(events = state.concentrationSaved(frame, rulebook, dice))
         is DndFrame.Move -> {
@@ -285,7 +286,8 @@ class DndSystem(private val rulebook: Rulebook) :
      * The choice of character is never the policy's: only the player makes it. On the hero's sheet it begins the
      * adventure as the sheet stands, a sound build as offered. A monster plays its turn and its moves
      * by the monsters' rules ([monsterTurn], [monsterMove]); a party member, the player too when a bot plays it, by the
-     * party's ([partyTurn], [partyMove]). A miss is rerolled, the first command offered given, and Initiative kept rather than swapped. After a find it puts on what
+     * party's ([partyTurn], [partyMove]). A miss is rerolled, the first command offered given, the first ability offered
+     * hindered, and Initiative kept rather than swapped. After a find it puts on what
      * makes its character better, and at a shop it leaves; in a Short Rest it spends Hit Dice while hurt, then changes
      * gear when that makes its character better. Going up a level, it makes each pick as a companion makes it.
      * The policy draws no dice in a fight.
@@ -303,6 +305,7 @@ class DndSystem(private val rulebook: Rulebook) :
             is PickTargets -> state.pickPolicy(asked, rulebook)
             is AimArea -> state.aimPolicy(asked, rulebook)
             is ChooseCommand -> asked.offered.first().option.id
+            is ChooseHindrance -> asked.offered.first().option.id
             is GearChoice -> gearPolicy(asked, state, rulebook)
             is ShopChoice -> ShopChoice.LEAVE.id
             is ShortRestChoice -> shortRestPolicy(asked, state, rulebook)
@@ -315,14 +318,15 @@ class DndSystem(private val rulebook: Rulebook) :
      * sensibly asks it to: the turns and moves of a fight, where an attack goes, the command a spell gives (the first
      * offered), a missed attack, swapping Initiative, the hero's sheet,
      * going up a level, the gear after a find and a Short Rest. None for the choice of character, which the policy
-     * never makes, nor a shop, where it would only ever leave: those stay the player's.
+     * never makes, nor a shop, where it would only ever leave, nor the ability a mark hinders, which it would only ever
+     * pick first: those stay the player's.
      */
     override fun tactical(decision: Decision<DndFrame, DndResume>, state: DndState, dice: Dice): Option.Id? =
         if (isTactical(decision)) policy(decision, state, dice) else null
 
     /** Whether [decision] is one the policy answers when asked for its tactics. */
     internal fun isTactical(decision: Decision<DndFrame, DndResume>): Boolean = when (decision.resume) {
-        is ChooseCharacter, is ShopChoice -> false
+        is ChooseCharacter, is ShopChoice, is ChooseHindrance -> false
         is MakeHero, is TurnOf, is MoveTo, is MissedAttack, is InitiativeSwap, is PickTargets, is AimArea, is ChooseCommand, is GearChoice,
         is ShortRestChoice, is LevelChoice,
         -> true
@@ -469,6 +473,7 @@ class DndSystem(private val rulebook: Rulebook) :
         )
         is TurnChoice.Extend ->
             SystemResult(events = extended(frame.choice), next = doneActing(frame.actor))
+        is TurnChoice.MoveMark -> state.markMoved(state.actors.getValue(frame.actor), frame.choice, rulebook).thenDoneActing(frame.actor)
         is TurnChoice.UseFeature -> when (frame.choice.aim) {
             is TurnChoice.UseFeature.Aim.Choose -> SystemResult(
                 next = listOf(Next.Run(DndFrame.ChooseFeatureTargets(frame.actor, frame.choice.feature, frame.choice.activation, emptyList()))),

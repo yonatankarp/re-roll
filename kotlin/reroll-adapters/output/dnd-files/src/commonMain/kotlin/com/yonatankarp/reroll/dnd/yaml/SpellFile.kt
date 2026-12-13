@@ -20,8 +20,9 @@ private val LEVEL: Reads<Spell.Level> = { value, at, found ->
 /**
  * A spell read from its file: its name, its level, the classes that learn it, its rules text, and the spell the rules cast in a fight,
  * made of its activation, its upcast, its cantrip growth and its Concentration, and whether it has the Ritual tag.
- * Its school, casting time and range are kept to be read. Its components, casting it as a ritual and every other thing a spell may do (an action while it lasts, its use between fights, a companion it gives, and
- * more) are told. A spell that does nothing the rules play in a fight is read with no spell, and what it does told.
+ * Its school, casting time and range are kept to be read. Moving its mark once it is cast ([MARK_MOVE]) is read where
+ * it says it moves what the spell left. Its components, casting it as a ritual and every other thing a spell may do (any
+ * other action while it lasts, its use between fights, a companion it gives, and more) are told. A spell that does nothing the rules play in a fight is read with no spell, and what it does told.
  */
 internal fun readSpell(item: Yaml): Decoded<SpellEntry> = Keys.entry(item) {
     val (id, replaces) = base()
@@ -43,7 +44,8 @@ internal fun readSpell(item: Yaml): Decoded<SpellEntry> = Keys.entry(item) {
     val cast = optional("activation", CAST)
     val upcast = optional("upcast", UPCAST)
     val cantrip = optional("cantrip", CANTRIP)
-    notPlayed("lasting", "scene", "granted", "spheres", "companion", "familiar")
+    val moved = if (written("lasting")?.let(::remarks) == true) optional("lasting", MARK_MOVE) else null.also { notPlayed("lasting") }
+    notPlayed("scene", "granted", "spheres", "companion", "familiar")
     val other = tells {
         notPlayed("castRounds", "rolled")
         optional("outOfCombat", Values.oneOf(emptyMap<String, Unit>(), setOf("castingTime", "utility")))
@@ -51,7 +53,7 @@ internal fun readSpell(item: Yaml): Decoded<SpellEntry> = Keys.entry(item) {
     if (!has("activation")) tellWhole("spell")
     val steps = Steps(upcast, cantrip)
     val spell = if (id != null && level != null && lasts != null && cast != null && !other) {
-        spellOf(Spell.Id(id), level, lasts, cast, steps)
+        spellOf(Spell.Id(id), level, lasts, cast, steps, moved)
     } else {
         null
     }
@@ -65,4 +67,10 @@ internal fun readSpell(item: Yaml): Decoded<SpellEntry> = Keys.entry(item) {
     } else {
         null
     }
+}
+
+// Whether an action a spell gives while it lasts, written as [lasting], moves what the spell left (`remark`).
+private fun remarks(lasting: Yaml): Boolean = when (lasting) {
+    is Yaml.Mapping -> lasting["remark"] != null
+    is Yaml.Sequence, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> false
 }

@@ -104,6 +104,13 @@ classDiagram
         +targets: Spell.Targets.Darts
         +targetsAbove(levelsAbove: Int) Spell.Targets.Darts
     }
+    class `Spell.Resolution.Automatic.Favor` {
+        <<data>>
+        +dice: DiceExpression
+        +lingers: Boolean
+        +minutes: Int
+        +type: DamageType
+    }
     class `Spell.Resolution.Automatic.Gift` {
         <<sealed interface>>
         +lingers: Boolean
@@ -124,7 +131,10 @@ classDiagram
     class `Spell.Resolution.Automatic.Mark` {
         <<data>>
         +dice: DiceExpression
+        +hinders: List#lt;Ability#gt;
+        +laterTurn: Boolean
         +lingers: Boolean
+        +moves: Boolean
         +type: DamageType
     }
     class `Spell.Resolution.Automatic.Toughness` {
@@ -191,6 +201,7 @@ classDiagram
         <<enum>>
         Foes
         Allies
+        Itself
     }
     class `Spell.Targets` {
         <<sealed interface>>
@@ -233,6 +244,7 @@ classDiagram
     `Spell.Resolution.Attack.OnHit` <|.. `Spell.Resolution.Attack.OnHit.OpenToTheNextAttack`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Bonuses`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Cure`
+    `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Favor`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Healing`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Mark`
     `Spell.Resolution.Automatic.Gift` <|.. `Spell.Resolution.Automatic.Toughness`

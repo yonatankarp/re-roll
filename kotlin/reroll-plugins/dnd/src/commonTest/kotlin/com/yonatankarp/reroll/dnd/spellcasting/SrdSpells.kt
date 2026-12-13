@@ -15,7 +15,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 // play, the touch cantrips Chill Touch and Shocking Grasp, and the warlock's Eldritch Blast and Poison Spray: the spell attacks (level, damage on a hit, a cantrip's dice added at each tier, range, a levelled spell's dice
 // added for each level of a higher slot, what a hit leaves and what a miss deals), Sacred Flame, Magic Missile, Bless,
 // Cure Wounds and Healing Word, Sleep, Hideous Laughter, Command, Shield and Mage Armor; the Life Domain's Aid and Lesser Restoration, and Shield
-// of Faith, which a cleric may learn; and the ranger's Hunter's Mark.
+// of Faith, which a cleric may learn; the ranger's Hunter's Mark, the warlock's Hex and the paladin's Divine Favor.
 
 fun spellId(name: String) = Spell.Id(requireNotNull(ContentId.parse("srd52:spell/$name")))
 
@@ -243,7 +243,7 @@ val COMMAND = Spell(
 val SHIELD = Spell(
     spellId("shield"), Spell.Level.of(1), 5,
     Automatic.Gives(
-        Spell.Side.Allies, Spell.Targets.Creatures(1),
+        Spell.Side.Itself, Spell.Targets.Creatures(1),
         Automatic.Ward.RaisedArmorClass(5),
     ),
     Spell.CastingTime.Reaction,
@@ -293,8 +293,31 @@ val HUNTERS_MARK = Spell(
     spellId("hunter-s-mark"), Spell.Level.of(1), 90,
     Automatic.Gives(
         Spell.Side.Foes, Spell.Targets.Creatures(1),
-        Automatic.Mark(DiceExpression.of("1d6"), DamageType.Force),
+        Automatic.Mark(DiceExpression.of("1d6"), DamageType.Force, moves = true),
     ),
     Spell.CastingTime.BonusAction,
     concentration = 60,
+)
+
+/**
+ * Level 1, a Bonus Action, 90 feet: one foe is cursed while its caster keeps Concentration, an hour at most; each hit its
+ * caster lands on it deals 1d6 Necrotic more, and its checks with the ability its caster picks have Disadvantage. The
+ * curse moves with the Bonus Action once no creature still standing bears it, on a turn after the one its bearer dropped
+ * on.
+ */
+val HEX = Spell(
+    spellId("hex"), Spell.Level.of(1), 90,
+    Automatic.Gives(
+        Spell.Side.Foes, Spell.Targets.Creatures(1),
+        Automatic.Mark(DiceExpression.of("1d6"), DamageType.Necrotic, Ability.entries, moves = true, laterTurn = true),
+    ),
+    Spell.CastingTime.BonusAction,
+    concentration = 60,
+)
+
+/** Level 1, a Bonus Action, on its caster alone: its hits with weapons deal 1d4 Radiant more for a minute, with no Concentration. */
+val DIVINE_FAVOR = Spell(
+    spellId("divine-favor"), Spell.Level.of(1), 5,
+    Automatic.Gives(Spell.Side.Itself, Spell.Targets.Creatures(1), Automatic.Favor(DiceExpression.of("1d4"), DamageType.Radiant, 1)),
+    Spell.CastingTime.BonusAction,
 )
