@@ -1,15 +1,21 @@
 package com.yonatankarp.reroll.ui.board
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
+import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.ui.fixtures.CHIEF_TOKEN
@@ -22,6 +28,7 @@ import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.tagged
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.table.Page
+import com.yonatankarp.reroll.ui.table.PlayScreen
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -131,6 +138,61 @@ class FightEndingCuesTest {
         assertEquals(expected, actual)
     }
 
+    /** The page after the shot, its cues put away by a press as the holder puts them away, the choices taken kept in [taken]. */
+    private fun ComposeUiTest.theEndPlayed(taken: MutableList<String>) {
+        var screen by mutableStateOf(theEnd)
+        setContent {
+            aPlay(
+                screen,
+                onChoose = { choice: ChoiceGroup.Choice -> taken += choice.label },
+                onPutAwayTheCues = { screen = screen.copy(cues = emptyList(), held = null) },
+            )
+        }
+    }
+
+    @Test
+    fun `carry on pressed slowly while the fight ended is held still carries on`() = inADesktopWindow {
+        // Given
+        val taken = mutableListOf<String>()
+        mainClock.autoAdvance = false
+        theEndPlayed(taken)
+        mainClock.advanceTimeBy(PAGE_TURNED)
+        val expected = listOf(CARRY_ON)
+
+        // When
+        onNodeWithText(CARRY_ON).performTouchInput {
+            down(center)
+            advanceEventTime(A_PRESS)
+        }
+        // The frames between the press and its release are drawn, as they are under a hand.
+        mainClock.advanceTimeBy(A_PRESS)
+        tagged(BOARD)
+        onNodeWithText(CARRY_ON).performTouchInput { up() }
+        waitForIdle()
+        val actual = taken.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the first number key while the fight ended is held puts the cues away and carries on`() = inADesktopWindow {
+        // Given
+        val taken = mutableListOf<String>()
+        mainClock.autoAdvance = false
+        theEndPlayed(taken)
+        mainClock.advanceTimeBy(PAGE_TURNED)
+        val expected = listOf(CARRY_ON)
+
+        // When
+        onAllNodes(isRoot()).onFirst().performKeyInput { pressKey(Key.One) }
+        waitForIdle()
+        val actual = taken.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     @Test
     fun `the fights start is told across the board`() = inADesktopWindow {
         // Given
@@ -178,6 +240,12 @@ class FightEndingCuesTest {
 
         /** Long enough for the page to have turned in, in milliseconds. */
         const val PAGE_TURNED = 700L
+
+        /** A press held long enough to land in frames apart from its release, in milliseconds. */
+        const val A_PRESS = 150L
+
+        /** The one choice of the page after the fight. */
+        const val CARRY_ON = "Carry on"
 
         /** Frames enough for a press to be taken. */
         const val FRAMES = 3

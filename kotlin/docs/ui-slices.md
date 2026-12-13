@@ -3440,9 +3440,14 @@ Built on `claude/kotlin-board-cues-2`: the rest of U9d's first list but what is 
   - **The fight's end's banner** is worded by its `Outcome`, which the system gives; the old board counted its tokens'
     hit points.
   - **The words under each fighter in the turn order** (its `details`, "Bloodied", "Down · dead") are the held fight's
-    until the cues are put away, so the chief felled by the shot still reads Bloodied under Victory; the UI words
-    nothing itself. Likewise a condition gained shows the conditions after the answer, so one gained and lost within
-    it (prone, then standing up) shows no badge.
+    until a blow, heal, fall or condition of that fighter plays, then the answer's, so the chief reads Bloodied only
+    as the battleaxe lands. A fighter down where the fight after does not show it down, as the chief felled by the
+    shot that ended the fight, reads nothing under its name, since the UI words nothing itself (the validator's fix:
+    it read Bloodied under Victory). Likewise a condition gained shows the conditions after the answer, so one gained
+    and lost within it (prone, then standing up) shows no badge.
+  - **A press skips the dice, the cues and the plate as it is let go**, not as it lands, so a press on Carry on beside
+    the fight held still carries on when putting the cues away takes the fight off the page (the validator's fix: the
+    page changed under the press and the release was lost). A key still skips as it goes down.
   - **The actions beside the held board are the new page's**, since a press while the cues play still does its job;
     the old game held the next scene back until its cues had played.
   - **The fight's end sounds `fight-won` however it ended**, as the old board's did.

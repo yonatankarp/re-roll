@@ -179,6 +179,59 @@ class StandingTest {
     }
 
     @Test
+    fun `the words under the chief stay as they were until the battleaxe lands`() {
+        // Given
+        val wound = roundTwo.cues.filterIsInstance<Cue.Hurt>().single()
+        val expected = struck.fighters.of(THE_CHIEF).details
+
+        // When
+        val actual = standing(struck, roundTwo.combat, roundTwo.cues, roundTwo.cues.placeOf(wound) - 1).of(THE_CHIEF).details
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the battleaxe landing gives the chief the words the answer left him`() {
+        // Given
+        val wound = roundTwo.cues.filterIsInstance<Cue.Hurt>().single()
+        val expected = roundTwo.combat.fighters.of(THE_CHIEF).details
+
+        // When
+        val actual = standing(struck, roundTwo.combat, roundTwo.cues, roundTwo.cues.placeOf(wound)).of(THE_CHIEF).details
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the warrior felled in the first round reads as the answer left him once his fall plays`() {
+        // Given
+        val fall = firstRound.cues.filterIsInstance<Cue.Down>().single()
+        val expected = firstRound.combat.fighters.of(THE_WARRIOR).details
+
+        // When
+        val actual = standing(begun, firstRound.combat, firstRound.cues, firstRound.cues.placeOf(fall)).of(THE_WARRIOR).details
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the chief going down as the fight ends is left with no words of how he stood`() {
+        // Given
+        val won = RecordedView.of("combat-won").cues
+        val down = won.filterIsInstance<Cue.Down>().single()
+        val expected = emptyList<String>()
+
+        // When
+        val actual = standing(roundTwo.combat, roundTwo.combat, won, won.placeOf(down)).of(THE_CHIEF).details
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `once every cue has played every fighter stands as the answer left it`() {
         // Given
         val expected = roundTwo.combat.fighters
