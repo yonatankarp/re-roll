@@ -144,8 +144,20 @@ private fun cue(json: JsonObject): Cue = when (val kind = json.string("kind")) {
             Roll.Kept(kept.number("sides"), kept.number("face")), foe = roll.flag("foe"), mine = roll.flag("mine"),
         )
     })
-    "Hurt" -> Cue.Hurt(ActorId(json.string("fighter")), json.number("amount"), json.string("said"))
+    // A blow's critical and the health it leaves were recorded only from the cues that came after U9d.
+    "Hurt" -> Cue.Hurt(
+        ActorId(json.string("fighter")), json.number("amount"), json.string("said"),
+        json["critical"]?.jsonPrimitive?.boolean ?: false, json["health"]?.jsonPrimitive?.float,
+    )
     "Gained" -> Cue.Gained(ActorId(json.string("fighter")), json.string("condition"), json.string("said"))
+    "Healed" -> Cue.Healed(ActorId(json.string("fighter")), json.number("amount"), json.string("said"), json.field("health").takeUnless { it is JsonNull }?.jsonPrimitive?.float)
+    "Resisted" -> Cue.Resisted(ActorId(json.string("fighter")), json.string("what"), json.string("said"))
+    "Down" -> Cue.Down(ActorId(json.string("fighter")), json.string("said"))
+    "Began" -> Cue.Began(json.text("surprised")?.let(Cue.Surprised::valueOf))
+    "Ended" -> Cue.Ended(Cue.Outcome.valueOf(json.string("outcome")))
+    "Turned" -> Cue.Turned(ActorId(json.string("fighter")))
+    "Moved" -> Cue.Moved(ActorId(json.string("fighter")), square(json.getValue("to").jsonObject))
+    "Cast" -> Cue.Cast(ActorId(json.string("fighter")))
     else -> error("No cue of the kind $kind")
 }
 

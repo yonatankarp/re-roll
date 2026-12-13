@@ -15,7 +15,8 @@ import kotlin.test.assertEquals
 
 // The goblin ambush as the D&D game showed it, recorded once: a wizard's run from seed u8a (the treasure, the fight,
 // level 2, the camp, a short rest changing gear, Tam's stall) and a hero built step by step from seed u8b.
-// The fight is also read once the goblin warrior fell asleep, from seed u8d.
+// The fight is also read once the goblin warrior fell asleep, from seed u8d, and fought from u8a with the first attack
+// each turn offers, from its start to its end.
 class RecordedViewTest {
     /** Every view [view] holds, read. */
     private fun readAll(view: RecordedView): List<Any> = view.holds.map { name ->
@@ -61,8 +62,8 @@ class RecordedViewTest {
     fun `every recorded moment is read into what a session shows`() {
         // Given
         val expected = listOf(
-            "camp", "camp-after-the-rest", "card-spoils", "card-treasure", "combat-aiming", "combat-first-turn", "combat-gained", "combat-lit", "combat-moving", "combat-picked",
-            "combat-picking", "creation-abilities", "creation-background",
+            "camp", "camp-after-the-rest", "card-spoils", "card-treasure", "combat-aiming", "combat-begun", "combat-first-round", "combat-first-turn", "combat-gained", "combat-lit", "combat-moving", "combat-picked",
+            "combat-picking", "combat-round-two", "combat-struck", "combat-won", "creation-abilities", "creation-background",
             "creation-class", "creation-name", "creation-review", "creation-skills", "creation-species", "creation-ways-in",
             "level-up-skill", "level-up-spell", "rolls", "sheet-changing-gear", "sheet-in-a-fight", "shop", "shop-after-buying",
             "short-rest",

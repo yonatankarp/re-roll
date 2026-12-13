@@ -155,3 +155,28 @@ fun aWalkUpToTheFight(): Walk {
     val path = road.stops.getValue(road.at).copy(ways = mapOf(UP_THE_HILL to FIGHTING))
     return road.copy(stops = mapOf(road.at to path, FIGHTING to turn.copy(combat = RecordedView.of("combat-first-turn").combat)))
 }
+
+/** The page the turn's first action comes to in [aWalkFrom]. */
+const val THE_ANSWER_TAKEN = "taken"
+
+/** What the page says once the fight on the road is over. */
+const val THE_FIGHT_IS_WON = "The last goblin falls, and the road is quiet."
+
+/**
+ * A walk standing at the wizard's turn in the fight on the road recorded as [before], where the turn's first action
+ * comes to the moment recorded as [after]: its fight, or none where the fight is over, its choices, and the cues
+ * recorded with it.
+ */
+fun aWalkFrom(before: String, after: String): Walk {
+    val fight = aWalkInTheFight(before)
+    val turn = fight.stops.values.single()
+    val first = turn.choices.first().choices.first().option
+    val then = RecordedView.of(after)
+    val over = "combat" !in then.holds
+    val words = if (over) THE_FIGHT_IS_WON else THE_FIGHT_READS
+    val next = Stop(
+        words, listOf(Line(Line.Kind.Scene, words)), then.choices, picture = FIGHT_PAINTED,
+        combat = if (over) null else then.combat, cues = then.cues,
+    )
+    return fight.copy(fight = null, stops = mapOf(fight.at to turn.copy(combat = fight.fight, ways = mapOf(first to THE_ANSWER_TAKEN)), THE_ANSWER_TAKEN to next))
+}

@@ -6,7 +6,7 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 
 /**
  * The fighters of [after], the fight as an answer left it, as they stand while the answer's [cues] play, up to the one at
- * [playing]: each as it stood [before] the answer, its health, square, turn and conditions, until a cue played changes
+ * [playing], none before the first: each as it stood [before] the answer, its health, square, turn and conditions, until a cue played changes
  * it to what the cue tells, or, where the cue tells none, to how it stands after. A fighter down stands with none of its
  * hit points left. With no cues to play, or no fight before the answer, they stand as the answer left them.
  */

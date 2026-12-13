@@ -46,7 +46,8 @@ fun Fight(
     onCuesDone: () -> Unit = {},
 ) {
     var playing by remember(cues) { mutableIntStateOf(0) }
-    val fighters = standing(held, combat, cues, playing)
+    // While the cues wait for the player's dice, none has played.
+    val fighters = standing(held, combat, cues, if (waiting) NONE_PLAYED else playing)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
         TurnOrder(Combat(combat.title, fighters, combat.board, combat.picking), pictures, compact = touched, Modifier.fillMaxWidth())
         combat.board?.let {
@@ -64,3 +65,6 @@ fun Fight(
         }
     }
 }
+
+/** The place of the cue playing while none has begun. */
+private const val NONE_PLAYED = -1
