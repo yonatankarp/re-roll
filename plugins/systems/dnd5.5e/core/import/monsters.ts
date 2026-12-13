@@ -2606,7 +2606,14 @@ function parseBlock(
       /^[^.]*?\btakes the ((?:Dash|Disengage|Hide)(?:,? (?:or )?(?:Dash|Disengage|Hide))*) action\.?$/.exec(
         text.trim(),
       )?.[1];
-    if (section === "bonus actions" && tactics && !label.includes("(")) {
+    // "While in Dim Light or Darkness, it takes the Hide action" holds only there, which a passive can't tell.
+    const gated = /^(?:While|If|When)\b/i.test(text.trim());
+    if (
+      section === "bonus actions" &&
+      tactics &&
+      !gated &&
+      !label.includes("(")
+    ) {
       passives.push({
         kind: "bonusTactics",
         tactics: [...tactics.matchAll(/Dash|Disengage|Hide/g)].map(

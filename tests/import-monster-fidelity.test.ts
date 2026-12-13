@@ -659,4 +659,16 @@ describe("monster stat blocks read as printed", () => {
       onHitSave: { ability: "con", dc: { base: 12 }, only: ["humanoid"] },
     });
   });
+
+  it("gives no Bonus Action Hide that only works in Dim Light or Darkness", () => {
+    const monster = parse(
+      `${header("Bonus Actions")}${entry(
+        "Shadow Step",
+        "While in Dim Light or Darkness, the brute takes the Hide action.",
+      )}${entry("Slip", "The brute takes the Disengage action.")}`,
+    );
+    expect(monster.passives).toEqual([
+      { kind: "bonusTactics", tactics: ["disengage"] },
+    ]);
+  });
 });
