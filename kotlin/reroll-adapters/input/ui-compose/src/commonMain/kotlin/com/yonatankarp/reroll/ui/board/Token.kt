@@ -12,7 +12,12 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.Row
@@ -35,6 +40,7 @@ import androidx.compose.ui.unit.Dp
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.ui.look.Battle
 import com.yonatankarp.reroll.ui.look.Battle.chosen
+import com.yonatankarp.reroll.ui.look.LocalStill
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
 
@@ -45,8 +51,8 @@ import com.yonatankarp.reroll.ui.look.Sizes
  * chosen as a target, with how many times at its foot where it is more than once, and the [shield] it has against the
  * player, if it is shown, on its shoulder. Inside the gilt, a ring drained clockwise from the top tells how much of its
  * hit points it has left, where the system shows it, and a badge over its head for each condition it is under. A fighter
- * with none left is down: drawn faint and grey, with no ring or badges. It is read out by its fighter's name, then
- * whether it is chosen and how many times, then its conditions, then its cover's words while the shield shows, which are
+ * with none left is down: drawn faint and grey, with no ring or badges. The ring drains as a blow lands, at once where the
+ * system asks for less motion. It is read out by its fighter's name, then whether it is down, then whether it is chosen and how many times, then its conditions, then its cover's words while the shield shows, which are
  * read out as it shows.
  */
 @Composable
@@ -64,7 +70,9 @@ fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Mo
         else -> "$CHOSEN ${fighter.chosen} $TIMES"
     }
     val down = fighter.health == 0f
-    val health = fighter.health?.takeUnless { down }?.let { left ->
+    // The ring drains to what is left as a blow lands, at once where the system asks for less motion.
+    val left by animateFloatAsState(fighter.health ?: 0f, if (LocalStill.current) snap() else tween(DRAIN_MILLIS, easing = FastOutSlowInEasing))
+    val health = fighter.health?.takeUnless { down }?.let {
         Modifier.drawBehind {
             val ring = Battle.healthRing.toPx()
             val inner = Size(this.size.width - ring, this.size.height - ring)
@@ -75,7 +83,7 @@ fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Mo
     } ?: Modifier
     Box(
         modifier.size(size).clearAndSetSemantics {
-            contentDescription = (listOfNotNull(fighter.name, chosenSaid) + fighter.conditions.map { it.said } + listOfNotNull(shield?.said)).joinToString(", ")
+            contentDescription = (listOfNotNull(fighter.name, DOWN.takeIf { down }, chosenSaid) + fighter.conditions.map { it.said } + listOfNotNull(shield?.said)).joinToString(", ")
             if (shield != null) liveRegion = LiveRegionMode.Polite
         },
     ) {
@@ -131,6 +139,12 @@ private fun Badge(condition: Combat.Condition) {
 
 /** How a down fighter's picture is drawn: grey, its colours drained. */
 private val GREY = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+
+/** How long a token's ring takes to drain as a blow lands, in milliseconds (the mocks' motion table). */
+private const val DRAIN_MILLIS = 400
+
+/** What a fighter with no hit points left is read out as. */
+internal const val DOWN = "down"
 
 /** A whole turn of a ring, in degrees. */
 private const val FULL_TURN = 360f

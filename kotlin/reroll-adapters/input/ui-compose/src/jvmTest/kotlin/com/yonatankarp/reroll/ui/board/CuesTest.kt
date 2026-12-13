@@ -1,0 +1,135 @@
+package com.yonatankarp.reroll.ui.board
+
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.ui.fixtures.RecordedView
+import com.yonatankarp.reroll.ui.fixtures.aPlay
+import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
+import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
+import com.yonatankarp.reroll.ui.table.Page
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// What the board plays of the last answer, the fight on the road as recorded when the goblin warrior fell asleep: the
+// goblins' shots at the wizard, the warrior falling prone and incapacitated and the chief's wound, read out one after
+// another, put away once played or by any key, which still does what it does.
+@OptIn(ExperimentalTestApi::class)
+class CuesTest {
+    private val theCues = RecordedView.of("combat-gained").cues
+    private val theCuesPlaying = theOldRoadOn(Page.of(aWalkInTheFight("combat-gained"))).copy(cues = theCues)
+    private val readOut = SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion) and
+        SemanticsMatcher.keyIsDefined(SemanticsProperties.ContentDescription)
+
+    private fun androidx.compose.ui.test.ComposeUiTest.said(): String =
+        onNode(readOut).fetchSemanticsNode().config[SemanticsProperties.ContentDescription].single()
+
+    @Test
+    fun `the goblin warriors shot is read out in the journals words as it plays`() = inADesktopWindow {
+        // Given
+        mainClock.autoAdvance = false
+        setContent { aPlay(theCuesPlaying) }
+        val expected = "Goblin Warrior · Shortbow → Corin Vale · 3 + 4 = 7 vs AC 12, miss"
+
+        // When
+        mainClock.advanceTimeBy(A_MOMENT)
+        val actual = said()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the chiefs wound is read out last in the systems words`() = inADesktopWindow {
+        // Given
+        mainClock.autoAdvance = false
+        setContent { aPlay(theCuesPlaying) }
+        val expected = "Goblin Chief takes 5 psychic damage."
+
+        // When
+        mainClock.advanceTimeBy(ALL_PLAYED - A_MOMENT)
+        val actual = said()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the cues are put away once each has played and not before`() = inADesktopWindow {
+        // Given
+        var putAway = 0
+        mainClock.autoAdvance = false
+        setContent { aPlay(theCuesPlaying, onPutAwayTheCues = { putAway += 1 }) }
+        val expected = 0 to 1
+
+        // When
+        mainClock.advanceTimeBy(ALL_PLAYED - A_MOMENT)
+        val before = putAway
+        mainClock.advanceTimeBy(A_MOMENT * 2)
+        val actual = before to putAway
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `where the system asks for less motion the cues are put away sooner`() = inADesktopWindow {
+        // Given
+        var putAway = 0
+        mainClock.autoAdvance = false
+        setContent { aPlay(theCuesPlaying, onPutAwayTheCues = { putAway += 1 }, still = true) }
+        val expected = 0 to 1
+
+        // When
+        mainClock.advanceTimeBy(ALL_PLAYED_STILL - A_MOMENT)
+        val before = putAway
+        mainClock.advanceTimeBy(A_MOMENT * 2)
+        val actual = before to putAway
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a number key while the cues play puts them away and still picks its choice`() = inADesktopWindow {
+        // Given
+        var putAway = 0
+        val chosen = mutableListOf<Option.Id>()
+        mainClock.autoAdvance = false
+        setContent { aPlay(theCuesPlaying, onChoose = { chosen += it.option }, onPutAwayTheCues = { putAway += 1 }) }
+        mainClock.advanceTimeBy(PAGE_TURNED)
+        val expected = 1 to listOf(theCuesPlaying.page!!.numbered.first().option)
+
+        // When
+        onAllNodes(isRoot()).onFirst().performKeyInput { pressKey(Key.One) }
+        repeat(FRAMES) { mainClock.advanceTimeByFrame() }
+        val actual = putAway to chosen.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    private companion object {
+        /** Two shots, two conditions and a wound, one after another, in milliseconds. */
+        const val ALL_PLAYED = 900L + 900L + 550L + 550L + 650L
+
+        /** The same where the system asks for less motion: none longer than 600ms. */
+        const val ALL_PLAYED_STILL = 600L + 600L + 550L + 550L + 600L
+
+        /** Room either side of a moment for the frames the board waits on as the page comes and between cues, in milliseconds. */
+        const val A_MOMENT = 250L
+
+        /** Long enough for the page to have turned in, in milliseconds. */
+        const val PAGE_TURNED = 700L
+
+        /** Frames enough for a press to be taken. */
+        const val FRAMES = 3
+    }
+}

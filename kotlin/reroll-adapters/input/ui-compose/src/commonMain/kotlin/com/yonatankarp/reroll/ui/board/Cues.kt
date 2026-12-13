@@ -134,8 +134,8 @@ private fun paceOf(cue: Cue): Int = when (cue) {
     is Cue.Gained -> GAINED_MILLIS
 }
 
-/** How long a roll plays: the die tumbling down, then how it came out. */
-private const val ROLLED_MILLIS = 1_100
+/** How long a roll plays: the die tumbling down, then how it came out, within the mocks' 900ms for a die. */
+private const val ROLLED_MILLIS = 900
 
 /** How long a blow's damage plays. */
 private const val HURT_MILLIS = 650
