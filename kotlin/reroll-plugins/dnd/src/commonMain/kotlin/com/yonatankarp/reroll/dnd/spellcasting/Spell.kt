@@ -203,7 +203,7 @@ class Spell(
 
                     /** What a failure leaves on the creature besides the damage. */
                     sealed interface Rider {
-                        /** Its next attack roll before the end of the caster's next turn has Disadvantage. */
+                        /** Its next attack roll before the end of its own next turn has Disadvantage. */
                         data object DisadvantageOnItsNextAttack : Rider
                     }
                 }

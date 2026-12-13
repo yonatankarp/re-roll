@@ -6245,12 +6245,34 @@ was traced to the option worths on both sides at that state.
   Weighing the rider alone would not keep runs alike, since the old game plays it (the goblin's next attack rolls two
   d20s), so the rider now plays too (decision: a rules change made so the scoring can match). A damaging save's
   `onFail` is read for its rider (`Save.OnFail.Damages.rider`, `SaveRiderFile.kt`): `disadvantage` `on: attacks`,
-  `once`, until the caster's next turn ends; any other rider is told where it is written and the spell plays without
+  `once`, until the creature's own next turn ends (see the fix below); any other rider is told where it is written and the spell plays without
   it (Contagion's two now tell each piece, where the whole `onFail` was told). A failure leaves
-  `Modifier.DisadvantageOnItsNextAttack` (Sap's), from the spell, `UntilCastersNextTurnEnds`, after the damage, on a
+  `Modifier.DisadvantageOnItsNextAttack` (Sap's), from the spell, until its own next turn ends, after the damage, on a
   goblin the damage drops too, as the old game left it; the creature's next attack roll spends it, hit or miss.
 - Saves: no new kind. The effect is an existing modifier and duration.
-- DndView: no change. The effect is told "<name> is affected by Vicious Mockery.", as the old game told it.
+- Fix (validator on 92a29e8e, owner's decision 2026-12-13): the 2024 text ends the Disadvantage "before the end of its
+  next turn", the creature's, where the content said `until: yourNextTurnEnd`, the caster's. The content now says
+  `until: itsNextTurnEnd` (`plugins/rules/srd52/spells/core.yaml`), which the old engine already reads and plays (its
+  `lastsFor` runs it out as the creature's turn in that round ends; oracle `oracle-vm2.ts`, `.out`: the effect ends as
+  the goblin's turn ends, in round 1 when its turn comes after the caster's, in round 2 when before;
+  `tests/combat-mechanics.test.ts` passes on it). Here the reader takes `itsNextTurnEnd` (any other moment is told), and
+  a failure leaves the effect `UntilEnded` with `RunsOut(<creature>, <its next turn's round>, atItsTurnEnd = true)`,
+  which existed (Command's halt); `endingWithTheTurn` (`TurnEndRunOut.kt`) ends such an effect, a halt apart (its own
+  `HaltEnded`), as its bearer's turn in that round or a later one ends, `EffectEnded` by source and caster, after the
+  saves again and the halts, before the turn passes, as the old game ends it. No new save kind: the run-out's
+  `atItsTurnEnd` is saved and sampled already. Recorded as a content fix of the old game's data, not a difference: both
+  games now play the rule as written. Parity: none moved (120/119/118); the old traces regenerated on the new content
+  digest the same on all 600 runs (`d30o/dg-new-*.txt`), as no mocked creature attacked between its turn's end and
+  the caster's. `dndBot --check` unchanged from part 2 (Story 0.0%, Normal 0.5%, Hard 5.0%, haunted house 0.0%).
+  Tests: `ViciousMockeryTest` (3 more: the mockery ends as the goblin's next turn ends, a goblin before the caster
+  stays mocked to round 2, a companion's mockery is the companion's), `TurnEndRunOutTest` (3), `SaveRiderReadTest` (3
+  more rows: `on: attacksAgainst`, `except`, the caster's next turn's end told). Mutation (`mutate3.py`,
+  `mutants-3*.out`): a control and 11 mutants; the control survived, all 11 killed but one, the run-out's bearer
+  checked against the turn's creature, which every such effect names, so the check was removed as unread. The
+  validator's round added three `TurnEndRunOutTest` cases (a start run-out left alone, a passed-over turn ended at the
+  next, the halt's end before the mockery's), each killing its mutant (`mutants-3c.out`).
+  - Owed: an effect held to the end of its bearer's turn, on a creature whose turn is skipped (a Stable character),
+    lasts here to the end of its next real turn; the old game also ends it as a later round starts.- DndView: no change. The effect is told "<name> is affected by Vicious Mockery.", as the old game told it.
 - Measured: smart parity Story 120, Normal 119, Hard 118, none lost. Gained: `bot-7` on Story and Normal (its bard
   companion mocks the goblin in its first turn, where it shot before) and `bot-117` on Hard (its bard companion,
   `companion-1`, mocks in round 1, as traced on Normal; on Story and Normal that seed now goes out of step later, at

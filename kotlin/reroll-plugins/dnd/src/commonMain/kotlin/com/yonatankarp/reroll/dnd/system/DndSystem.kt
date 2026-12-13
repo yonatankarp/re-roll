@@ -626,12 +626,13 @@ class DndSystem(private val rulebook: Rulebook) :
     }
 
     /**
-     * The rest of a turn's end: the saves its creature makes again, the halts that end with it, then the turn passes
+     * The rest of a turn's end: the saves its creature makes again, the halts and the other effects that end with it,
+     * then the turn passes
      * on, and a fight with nothing done for long enough ends in a stand-off.
      */
     private fun finishTurn(state: DndState, dice: Dice): Result {
         val combat = state.combat ?: return SystemResult()
-        val saved = (state.savedAgain(state.actors.getValue(combat.current), rulebook, dice) + state.haltsEnding()).map { Occurrence.Own(it) }
+        val saved = (state.savedAgain(state.actors.getValue(combat.current), rulebook, dice) + state.haltsEnding() + state.endingWithTheTurn()).map { Occurrence.Own(it) }
         val passed = Occurrence.Own(DndEvent.TurnAdvanced)
         val calm = state.apply(DndEvent.TurnAdvanced).combat?.calmRounds ?: 0
         if (calm < STAND_OFF_ROUNDS) return SystemResult(saved + passed)

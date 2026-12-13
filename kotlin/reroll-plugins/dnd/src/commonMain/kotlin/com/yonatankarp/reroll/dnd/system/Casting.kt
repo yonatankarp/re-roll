@@ -206,8 +206,7 @@ internal fun DndState.cast(
                 val damage = casting.saveDamageOf(failed)
                 val rolled = mapOf(damage.type to damage.amount.roll(casting.numbers(rulebook), dice, times = 1))
                 val onSuccess = casting.savedDamageOf(known)
-                val leaves = riderOnAFailure(caster, spell, failed.rider)
-                spellCast(paid + chosenTargets().flatMap { savedAgainst(casting, resolves.ability, rolled, onSuccess, it, rulebook, dice, known.id, leaves) })
+                spellCast(paid + chosenTargets().flatMap { savedAgainst(casting, resolves.ability, rolled, onSuccess, it, rulebook, dice, known.id, failed.rider) })
             }
             is Spell.Resolution.Save.OnFail.Afflicts -> {
                 val source = ActiveEffect.Source.ofSpell(spell)

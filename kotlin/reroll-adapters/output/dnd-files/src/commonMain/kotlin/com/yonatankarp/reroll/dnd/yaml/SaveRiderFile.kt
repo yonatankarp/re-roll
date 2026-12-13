@@ -5,11 +5,11 @@ import com.yonatankarp.reroll.yaml.system.Keys
 import com.yonatankarp.reroll.yaml.system.Reads
 import com.yonatankarp.reroll.yaml.system.Values
 
-private val NEXT_TURN_END = Lasts.Until("yourNextTurnEnd")
+private val ITS_NEXT_TURN_END = Lasts.Until("itsNextTurnEnd")
 
 /**
- * What a failed save against a damaging spell leaves on the creature besides the damage, as the rules play it: until
- * its caster's next turn ends, its next attack roll has Disadvantage. Any other effect is told and left off, and the
+ * What a failed save against a damaging spell leaves on the creature besides the damage, as the rules play it: its next
+ * attack roll before the end of its own next turn has Disadvantage. Any other effect is told and left off, and the
  * spell plays without it.
  */
 internal val SAVE_RIDER: Reads<Rider> = kinded(mapOf("modifier" to { modifierEffect(FAIL_MODIFIER) }), KnownKinds.effects)
@@ -26,7 +26,7 @@ private fun Keys.hampered(): ((Lasts) -> Rider?)? {
     }
     if (attacks != null && !once) tellWhole("disadvantage")
     return if (attacks != null && once && !other) {
-        { lasts -> Rider.DisadvantageOnItsNextAttack.takeIf { lasts == NEXT_TURN_END } }
+        { lasts -> Rider.DisadvantageOnItsNextAttack.takeIf { lasts == ITS_NEXT_TURN_END } }
     } else {
         null
     }

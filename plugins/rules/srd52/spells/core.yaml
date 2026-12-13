@@ -10152,7 +10152,7 @@
       onFail:
         - kind: modifier
           duration:
-            until: yourNextTurnEnd
+            until: itsNextTurnEnd
           modifier:
             kind: disadvantage
             on: attacks
