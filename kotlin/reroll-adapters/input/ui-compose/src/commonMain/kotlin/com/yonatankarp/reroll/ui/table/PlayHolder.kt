@@ -222,6 +222,20 @@ class PlayHolder(
         answer(listOf(option))
     }
 
+    // The name is given as its decision takes typed text, the asked prefix before it, trimmed; whether the hero may go
+    // by it is the decision's to say. The way on after it is given only where the step shows it, to the session the
+    // name brings, which takes it or says why not; nothing is given while anything is open over the page.
+    override fun name(text: String, then: Option.Id?) {
+        val screen = shown.value
+        val creation = screen.page?.making ?: return
+        val asked = creation.name ?: return
+        if (screen.open != null) return
+        val typed = text.trim()
+        val named = Option.Id("${asked.prefix}$typed").takeIf { typed.isNotEmpty() && typed != asked.value }
+        val given = listOfNotNull(named, then?.takeIf { it in creation.answers })
+        if (given.isNotEmpty()) answer(given)
+    }
+
     override fun lookAt(making: Making) {
         shown.update { it.copy(making = making) }
     }

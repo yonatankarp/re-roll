@@ -34,6 +34,18 @@ enum class Glyph(
     /** The equals key, struck into the twelfth seal. */
     Equals(24f, 24f, 1.75f, listOf("M5 9h14M5 15h14"), emptyList()),
 
+    /** A plus: what raises a number. */
+    Plus(24f, 24f, 1.75f, listOf("M12 5v14M5 12h14"), emptyList()),
+
+    /** A star: the pick suggested. */
+    Star(24f, 24f, 1.75f, listOf("M12 3.1 L14.41 9.28 L21.04 9.66 L15.9 13.87 L17.58 20.29 L12 16.7 L6.42 20.29 L8.1 13.87 L2.96 9.66 L9.59 9.28Z"), emptyList()),
+
+    /** A chevron pointing on: a row that goes to what it names. */
+    Onward(24f, 24f, 1.75f, listOf("M9.5 5.5 16 12l-6.5 6.5"), emptyList()),
+
+    /** A chevron pointing down: what unfolds. */
+    Unfold(24f, 24f, 1.75f, listOf("M5.5 9.5 12 16l6.5-6.5"), emptyList()),
+
     /** The arrow keys, on the keycaps that tell how to move between tiles or rows. */
     ArrowLeft(24f, 24f, 1.75f, listOf("M19 12H5M10.5 6.5 5 12l5.5 5.5"), emptyList()),
     ArrowRight(24f, 24f, 1.75f, listOf("M5 12h14M13.5 6.5 19 12l-5.5 5.5"), emptyList()),

@@ -137,6 +137,9 @@ class Scheme(
     /** Text on [leather]. */
     val leatherInk: Color,
 
+    /** Text on [leather] not yet reached, such as a step still to come. */
+    val leatherMuted: Color,
+
     /** The stitches along the bar. */
     val stitch: Color,
 
@@ -211,6 +214,7 @@ class Scheme(
             leatherRaised = Color(0xFF3A2819),
             leatherRing = Color(0xFF6B5230),
             leatherInk = Color(0xFFEEE5CE),
+            leatherMuted = Color(0xFFA8957A),
             stitch = Color(0xFF9C7F55),
             cover = Color(0xFF3E2919),
             coverDeep = Color(0xFF25170D),
@@ -267,6 +271,7 @@ class Scheme(
             leatherRaised = Color(0xFF3A2819),
             leatherRing = Color(0xFF6B5230),
             leatherInk = Color(0xFFEEE5CE),
+            leatherMuted = Color(0xFFA8957A),
             stitch = Color(0xFF9C7F55),
             cover = Color(0xFF3E2919),
             coverDeep = Color(0xFF25170D),

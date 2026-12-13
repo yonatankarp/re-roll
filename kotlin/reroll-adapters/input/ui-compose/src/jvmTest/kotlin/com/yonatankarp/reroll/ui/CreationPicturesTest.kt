@@ -1,16 +1,23 @@
 package com.yonatankarp.reroll.ui
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextClearance
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.pressKey
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.ui.fixtures.BEGIN
 import com.yonatankarp.reroll.ui.fixtures.PATIENCE
@@ -22,6 +29,7 @@ import com.yonatankarp.reroll.ui.fixtures.assertPicture
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.makingAHero
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.theNameAsked
 import com.yonatankarp.reroll.ui.fixtures.thePointBuySpent
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.fixtures.window
@@ -324,7 +332,7 @@ class CreationPicturesTest {
     @Test
     fun `the name on a desktop`() = inADesktopWindow {
         // Given
-        begin("creation-name")
+        begin("creation-name", theNameAsked())
         val expected = "build-name-desktop"
 
         // When
@@ -337,8 +345,34 @@ class CreationPicturesTest {
     @Test
     fun `the name on a phone`() = onAPhone {
         // Given
-        begin("creation-name")
+        begin("creation-name", theNameAsked())
         val expected = "build-name-phone"
+
+        // When
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `a name typed on a desktop`() = inADesktopWindow {
+        // Given
+        named()
+        val expected = "build-name-typed-desktop"
+
+        // When
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `a name typed on a phone`() = onAPhone {
+        // Given
+        named()
+        val expected = "build-name-typed-phone"
 
         // When
         val actual = window()
@@ -380,6 +414,17 @@ class CreationPicturesTest {
         waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(BEGIN).fetchSemanticsNodes().isNotEmpty() }
         onNodeWithText(BEGIN).performClick()
         waitUntil(timeoutMillis = PATIENCE) { onAllNodesWithText(creation.heading).fetchSemanticsNodes().isNotEmpty() }
+        pointerAway()
+    }
+
+    /** At the step that asks the hero's name, another typed in its field, then Esc, so no cursor blinks in the picture. */
+    private fun ComposeUiTest.named() {
+        begin("creation-name", theNameAsked())
+        onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.SetText)).performScrollTo().apply {
+            performTextClearance()
+            performTextInput("Bruni Ironhold")
+            performKeyInput { pressKey(Key.Escape) }
+        }
         pointerAway()
     }
 

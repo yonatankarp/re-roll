@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.decision.TextAnswer
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.run.turn.Step
@@ -99,4 +100,15 @@ fun thePointBuySpent(): Creation {
         standard.steps, standard.heading, standard.intro, standard.choices, standard.summary, standard.doors, groups, steppers,
         standard.hero, standard.review, standard.next,
     )
+}
+
+/** The name the hero goes by while its name is asked, as the goblin ambush's elf wizard was named. */
+const val EDRIC = "Edric Quill"
+
+/**
+ * The step that asks the hero's name, the recorded one with the field D&D draws there since: the hero going by
+ * [EDRIC], a name typed after `name:` and no longer than 40 characters.
+ */
+fun theNameAsked(): Creation = with(RecordedView.of("creation-name").creation) {
+    Creation(steps, heading, intro, choices, summary, doors, groups, steppers, hero, review, next, Creation.Name(EDRIC, "name:", TextAnswer("Name", 40)))
 }
