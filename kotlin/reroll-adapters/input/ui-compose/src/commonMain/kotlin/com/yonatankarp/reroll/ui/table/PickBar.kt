@@ -26,7 +26,7 @@ import com.yonatankarp.reroll.ui.look.Sizes
 @Composable
 fun PickBar(picking: Combat.Picking, back: ChoiceGroup.Choice?, cast: ChoiceGroup.Choice?, onChoose: (ChoiceGroup.Choice) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
-        back?.let { BookButton(BACK, { onChoose(it) }, description = it.label, glyph = Glyph.Back) }
+        back?.let { BookButton(BACK, { onChoose(it) }, description = "$BACK, ${it.label}", glyph = Glyph.Back) }
         Text(
             picking.said,
             Modifier.semantics { liveRegion = LiveRegionMode.Polite },
