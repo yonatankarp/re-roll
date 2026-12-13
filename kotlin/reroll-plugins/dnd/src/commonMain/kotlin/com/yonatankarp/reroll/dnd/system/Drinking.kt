@@ -64,12 +64,6 @@ internal fun Actor.withDrinks(attacks: List<TurnChoice.Use>, state: DndState, ru
     return placed.sortedBy { it.first }.map { it.second }
 }
 
-/**
- * Whether this creature has a potion at hand, which it could drink with a Bonus Action. At full health it is not
- * offered, but a turn still waits on the choice while one is there.
- */
-internal fun Actor.hasPotionAtHand(rulebook: Rulebook): Boolean = potionsAtHand(rulebook).isNotEmpty()
-
 /** The potions it can drink now: with its Bonus Action left, not Incapacitated, and hurt; one choice for each kind. */
 private fun Actor.drinks(rulebook: Rulebook): List<TurnChoice.Drink> =
     if (!budget.bonusAction || isIncapacitated || hp >= maxHp(rulebook)) {

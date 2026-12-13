@@ -6869,6 +6869,54 @@ cast as a ward (`Wards.kt`).
   against `TurnCostTest` alone; all 37 killed, the control survived. The event log was compared again after the shapes
   were brought together (`after2.txt`), byte-identical.
 
+**#261 item 11: the turn goes on while it offers something (as built, 2026-12-13).** `keepsActing` listed what keeps
+a turn open apart from the choices the turn offers, and the two had drifted. `DndSystem.turnChoices(state, combat)` now
+builds the turn's choices besides ending it, for `nextDecision` and `AfterAction` alike, and the turn goes on after an
+action while the creature is up and that list holds anything but `Flee`. Running from the fight is on offer all fight
+long, whatever the turn has left, so counting it would keep every turn of a fight the party may flee open; the old game
+ends such a turn too. `hasPotionAtHand` went with the old rule. `TurnCost` does not help here: `PickUp` and `Flee` are
+both free, and only one holds the turn.
+
+Where the old rule and the offers disagreed, each checked against the oracle (`<scratchpad>/keep261/oracle.ts`,
+`oracle.out`), the creature's action spent unless the row says otherwise and held in place unless it says so:
+
+| Case | Old rule | Oracle | Now |
+|---|---|---|---|
+| A weapon within 5 feet, none picked up this turn | ends | ends, offering the pick-up | goes on |
+| The player in a fight it may flee, nothing else left | ends | ends, offering Flee | ends |
+| A goblin that already disengaged, Bonus Action left, no tactic it can take | goes on | goes on, offering only End turn | ends |
+| A potion at hand at full health, nothing else left | goes on | goes on, the potion hidden | ends |
+| A creature that prints no action, action left, Dodge and Escape offered | ends | ends, offering both | goes on |
+| Prone with no square, Stand Up offered | ends | ends, offering it | goes on |
+| A Favored Enemy ranger, Bonus Action left, its whole speed moved, the goblin out of Hunter's Mark's range | goes on | goes on, offering only End turn | ends |
+| Halted (a command), action and somewhere to move left | goes on | not checked (cannot act on its turn) | ends |
+| Second Wind at full health; a cleric's Healing Word with the Bonus Action left | goes on | goes on | goes on |
+
+- Deliberate differences, all shared by the old game: a turn that still offers picking up a weapon, Standing Up, or a
+  Dodge or Escape to a creature that prints no action no longer ends unasked; a turn that offers nothing but ending it
+  (a Bonus Action with no tactic it can take now, a potion hidden at full health, a Bonus Action spell with no creature
+  in range) ends instead of asking for it; no replay or parity run reaches the spell row. The halted row is not
+  reachable in play (a halted creature takes no action, so nothing runs `AfterAction` for it).
+- What moved: nothing outside the unit tests. A probe logging every `AfterAction` where the two rules disagreed, over
+  the plugin's, dnd-files', headless' and bot's tests, found 24: 21 a player whose only other offer was Flee
+  (`SmartPlayParityTest`, `SmartBotParityTest`, `DndBlackBoxCorpusTest`), which both rules end, and the three unit tests
+  below. `SmartPlayParityTest` (119/118/117), the fight replays, the golden saves and `DndBlackBoxPartsTest` pass
+  unchanged.
+- Earlier tests changed: `AfterActionTest`'s giant fly held in place now goes on (to Dodge or Escape);
+  `AfterTacticsTest`'s goblin that already disengaged now ends its turn; `DrinkInFightTest`'s wizard at full health with
+  a potion now ends its turn: the overturned pin was "a wizard at full health with its action spent still waits while a
+  potion is at hand", now "a wizard at full health with its action spent ends its turn, its potion not on offer" (the
+  lead confirmed it, 2026-12-13).
+- Tests: `TurnGoesOnTest` (9: nothing left, a dagger beside, 10 feet off, one already picked up, a fight it may flee,
+  prone with no square, the cleric's Healing Word, the ranger with no foe in Hunter's Mark's range, halted), and one each in `AfterActionTest` (a creature that prints no
+  action and cannot move, to Dodge) and `AfterTacticsTest` (a goblin that may Dash or Dodge with its Bonus Action,
+  having dodged, held). Mutation (`<scratchpad>/keep261/mutate.py`, `mutants.out`): 32 and a control, against
+  `TurnGoesOnTest`, `AfterActionTest`, `AfterTacticsTest` and `DrinkInFightTest`, the failing class recorded per run:
+  30 killed, the control survived, and two explained (M31 and M32, offering Hunter's Mark freely or with a slot at a foe
+  out of range, came with the ranger's test, which kills both): `tactics` skipping a creature that is down (M27) is not
+  observable here, as `keepsActing` and `nextDecision` both look at that first; dropping Escape (M28) is not observable
+  in whether the turn goes on, since Escape is offered only with the action left, when Dodge always is.
+
 **#261 N10: `Combat` rebuilt with a named `copy` (as built, 2026-12-12).** `Combat` gets a private `copy` over what
 its methods change (order, index, round, placement, calm rounds, moved, party share, dropped), which passes every
 constructor argument by name; `at`, `hurt`, `movedTo`, `sharing`, `landed`, `pickedUp` and `swapped` name only what

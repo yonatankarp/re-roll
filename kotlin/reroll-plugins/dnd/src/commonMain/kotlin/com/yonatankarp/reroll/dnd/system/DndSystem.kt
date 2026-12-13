@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.rest.Rest
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.AttackOutcome
+import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.state.Modifier
@@ -191,9 +192,9 @@ class DndSystem(private val rulebook: Rulebook) :
             if (grazed.isEmpty()) SystemResult() else SystemResult(events = grazed, next = listOf(Next.Run(DndFrame.CheckCombatEnd)))
         }
         // An action that ended the fight leaves nothing to do after it, and the monsters gone with the fight.
-        is DndFrame.AfterAction -> when {
-            state.combat == null || state.actors.getValue(frame.actor).keepsActing(state) -> SystemResult()
-            else -> endTurn(state, dice)
+        is DndFrame.AfterAction -> {
+            val combat = state.combat
+            if (combat == null || state.actors.getValue(frame.actor).keepsActing(state, combat)) SystemResult() else endTurn(state, dice)
         }
         is DndFrame.ApplyHit -> {
             val dealt = state.hit(
@@ -329,9 +330,7 @@ class DndSystem(private val rulebook: Rulebook) :
 
     /**
      * Until the player has a character, choosing one, a pregen or a hero the content makes, is all there is to do. In a fight, whoever's turn it is acts: a
-     * dying creature rolls its Death Saving Throw, and any other may attack, drink a potion it has at hand while hurt,
-     * use a feature or extend what one left, move while it has somewhere to go, stand up or take a tactic, run from a fight the story lets the party run from
-     * (the player alone, and not while Incapacitated), or end its turn.
+     * dying creature rolls its Death Saving Throw, and any other chooses what its turn offers ([turnChoices]) or ends its turn.
      */
     override fun nextDecision(state: DndState): Decision<DndFrame, DndResume>? {
         val player = state.actors[ActorId.PLAYER] ?: return null
@@ -347,26 +346,7 @@ class DndSystem(private val rulebook: Rulebook) :
             val turn = TurnOf(actor.id, listOf(TurnChoice.DeathSave))
             return Decision("dnd5.5e:deathSave:$id:${combat.round}", actor.id, "$id is dying.", options(turn), turn)
         }
-        val moving = if (actor.squaresToMove(state, rulebook).isEmpty()) {
-            emptyList()
-        } else {
-            listOf(TurnChoice.Move(actor.feetLeft(state, rulebook)))
-        }
-        val fleeing = if (actor.id == ActorId.PLAYER && combat.options.canFlee) {
-            listOf(TurnChoice.Flee(state.provokedByFleeing(actor, rulebook).size))
-        } else {
-            emptyList()
-        }
-        // An Incapacitated or halted creature can only end its turn.
-        val choices = if (actor.isIncapacitated || actor.isHalted) {
-            emptyList()
-        } else {
-            val attacks = actor.attacks(state, rulebook)
-            actor.withDrinks(attacks.filterNot { it.action.isSpell }, state, rulebook) + actor.extensions() +
-                actor.spellChoices(attacks, state, rulebook) + actor.pickingUp(state) + moving +
-                actor.tactics(state, rulebook) + fleeing
-        }
-        val turn = TurnOf(actor.id, choices + TurnChoice.Pass)
+        val turn = TurnOf(actor.id, actor.turnChoices(state, combat) + TurnChoice.Pass)
         // What is left of the turn tells one decision from the next.
         val left = (if (actor.budget.action) "a" else "") + (if (actor.budget.bonusAction) "b" else "") +
             combat.moved(actor.id)
@@ -382,20 +362,31 @@ class DndSystem(private val rulebook: Rulebook) :
     private fun options(turn: TurnOf) = turn.choices.map { it.option }
 
     /**
-     * Whether [this] creature's turn goes on after what it did: while it is up and not Incapacitated, and has an action
-     * left with something that costs one, a spell it can cast now, its Bonus Action left with a tactic it may take with it
-     * or a potion at hand, an off-hand attack to make, a feature it can use or what one left to extend, or somewhere to
-     * move.
+     * What [this] creature, up, can choose on its turn in [combat] besides ending it, in the order offered: its attacks,
+     * potions and features, what a feature left to extend, its spells, the weapons it can pick up, moving while it has
+     * somewhere to go, standing up and the tactics, and running from a fight the story lets the party run from (the
+     * player alone). An Incapacitated or halted creature can choose none of it.
      */
-    private fun Actor.keepsActing(state: DndState): Boolean {
-        val canAct = budget.action && knownActions(rulebook).any(::canAfford) || spells(rulebook).any(::canCastNow)
-        val canTakeTactic = budget.bonusAction && (bonusTactics(rulebook).isNotEmpty() || hasPotionAtHand(rulebook))
-        val canAttackAgain = offHandAttacks(state, rulebook).isNotEmpty()
-        val canUseFeature = featureUses(state, rulebook).isNotEmpty() || extensions().isNotEmpty()
-        val canMove = squaresToMove(state, rulebook).isNotEmpty()
-        return (canAct || canTakeTactic || canAttackAgain || canUseFeature || canMove) &&
-            !isDown && !isIncapacitated
+    private fun Actor.turnChoices(state: DndState, combat: Combat): List<TurnChoice> {
+        if (isIncapacitated || isHalted) return emptyList()
+        val moving = if (squaresToMove(state, rulebook).isEmpty()) emptyList() else listOf(TurnChoice.Move(feetLeft(state, rulebook)))
+        val fleeing = if (id == ActorId.PLAYER && combat.options.canFlee) {
+            listOf(TurnChoice.Flee(state.provokedByFleeing(this, rulebook).size))
+        } else {
+            emptyList()
+        }
+        val attacks = attacks(state, rulebook)
+        return withDrinks(attacks.filterNot { it.action.isSpell }, state, rulebook) + extensions() +
+            spellChoices(attacks, state, rulebook) + pickingUp(state) + moving + tactics(state, rulebook) + fleeing
     }
+
+    /**
+     * Whether [this] creature's turn goes on after what it did: while it is up and its turn offers something besides
+     * ending it ([turnChoices]). Running from the fight is on offer all fight long, whatever the turn has left, so it
+     * holds no turn open.
+     */
+    private fun Actor.keepsActing(state: DndState, combat: Combat): Boolean =
+        !isDown && turnChoices(state, combat).any { it !is TurnChoice.Flee }
 
     /**
      * What [frame]'s creature does with the choice it took, paid for apart ([TurnCost.paidAround]): its events and what
