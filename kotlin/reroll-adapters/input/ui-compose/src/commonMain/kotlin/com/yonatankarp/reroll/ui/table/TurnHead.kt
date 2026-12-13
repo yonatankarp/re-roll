@@ -28,17 +28,21 @@ import com.yonatankarp.reroll.ui.look.Sizes
 /**
  * The head of a fight's actions: whose turn it is, by the [acting] fighter's name, and what the player's [turn] has left,
  * each of its marks a dot, filled while it is not spent and hollow once it is, and the movement left as a bar with the
- * system's words beside it; each mark read out with whether it is spent, and the bar as its words.
+ * system's words beside it; each mark read out with whether it is spent, and the bar as its words. [Compact], as on a
+ * phone's sheet, the movement's words stand beside the name with no bar, so the actions keep their room.
  */
 @Composable
-fun TurnHead(acting: Combat.Fighter, turn: Combat.Turn?, modifier: Modifier = Modifier) {
+fun TurnHead(acting: Combat.Fighter, turn: Combat.Turn?, compact: Boolean, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
-        Heading("${acting.name}$TURN")
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Heading("${acting.name}$TURN", Modifier.weight(1f))
+            turn?.movement?.takeIf { compact }?.let { Text(it.said, style = MaterialTheme.typography.bodyMedium, color = Palette.ink) }
+        }
         turn?.let { left ->
             Row(horizontalArrangement = Arrangement.spacedBy(Sizes.apart)) {
                 left.marks.forEach { mark -> Mark(mark) }
             }
-            left.movement?.let { Movement(it) }
+            left.movement?.takeUnless { compact }?.let { Movement(it) }
         }
     }
 }

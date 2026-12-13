@@ -2766,7 +2766,9 @@ either.
     cost, the squares that answer, reach and the cover shield, and the zoom keys. Its second, U9b-2, is built ("U9b-2
     in detail"): a tap on a foe narrowing the actions, the panel and the phone's sheet, and the keyboard cursor. Its
     third, U9b-3, is built ("U9b-3 in detail"): the pick bar, an area's outline, the cursor kept in view and Enter
-    going round a shared square, and the touch zoom row clear of tokens. The rest is U9b-4, listed there.
+    going round a shared square, and the touch zoom row clear of tokens. Its fourth, U9b-4, is built ("U9b-4 in detail"):
+    the turn's marks and movement, whose turn it is, a foe's armour class, End turn pinned, the legend and the slip
+    kept clear. The rest is U9b-5, listed there.
     Moving by click, tap and drag, with the route and its cost. Also:
     - the token's menu;
     - acting on a foe;
@@ -3207,6 +3209,86 @@ and on a shared square, and the touch zoom row clear of tokens. The rest is U9b-
   - a narrowed action's area or target shown on the board while its row is pointed at or focused (the old menu showed
     an emanation around the player while its row was hovered).
 
+### U9b-4 in detail
+
+Built on `claude/kotlin-board-turn`: what the player's turn has left, whose turn it is, a foe's armour class, End turn
+pinned at the foot, the legend, and the slip of a square kept clear of tokens and of the touch zoom row. The rest is
+U9b-5, below.
+
+- **The seam** (`shown.Combat`, every new field optional and defaulted, so a system that gives none draws U9b-3's board):
+  - **`Combat.turn`**, a `Combat.Turn`, while it is the player's turn: its `marks`, each thing the turn may be spent on
+    in the system's words with whether it is `spent`, and the `movement` left, a `share` of the turn's whole and the
+    system's words (`said`), none where the system shows none.
+  - **`Combat.endTurn`**: the option that ends the turn, none where the decision offers none. The UI knows `pass` by
+    this mark, never by its id.
+  - **`Combat.Fighter.armour`**: for a foe, the system's words for how hard it is to hit, its armour class with the
+    cover it has against the player.
+- **The recordings** (the U9d recorder, extended; the same seeds, inputs and answers; recorded twice, the same bytes):
+  every `combat-*` state gains the new fields only, every old field the same (checked by stripping the new keys and
+  comparing). The recorder reads the fight with the content the old view itself reads it with (`playing` over the
+  access the view's `combat` is called with): `marks` are Action, Bonus action and Reaction from the player's
+  `budget`, spent where it is false; `movement` is `speedOf` less the feet `moved`, "L of W ft left", none where the
+  speed is 0; `endTurn` is `pass` where the decision offers it; `armour` is "Armor Class N" from `deriveStats`, plus the
+  cover bonus the view's own shield reads (`coverBonus(coverFor(…))`), ", with half cover" or ", with three-quarters
+  cover" after it, for each fighter on the other side from the player. One new state, `combat-walked`, from **seed
+  u8a**, normal, goblin ambush: the first turn's Move and the first square 10 ft away, so 20 of 30 ft are left.
+  `RecordedViewTest` reads them and checks `endTurn` is an option of the decision.
+- **The head of the actions** (`table.TurnHead`), in the panel or the sheet over the pick bar and the choices: "<name>'s
+  turn" for the fighter whose turn it is, the marks each a dot, filled while not spent and hollow once spent (read out
+  "Action, spent"), and the movement left as a bar with its words.
+- **End turn pinned** (`PlayScreen.endTurn`, `listed`, `endTurnKey`): the choice `endTurn` marks is taken out of the
+  list, narrowed or not, and drawn at the foot of the desktop's panel and of the phone's sheet as the same card, with
+  its seal where a number key picks it. The number keys number it last, so the seals of the rest run on from 1 whatever
+  place the decision drew it in; with a foe picked nothing aimed at it is the turn's end, so it shows with no seal and
+  no key picks it. On the sheet a square tapped once puts Confirm in its place, the next step.
+- **A foe's armour class** (`table.AimedAt`): under "Aimed at <name>", in the system's words.
+- **The legend** (`board.Legend`), on a desktop's panel under the turn's head: each mark the board has now, drawn as it
+  is on a square (the board's own drawing over one square) with its words: the squares that give a foe an Opportunity
+  Attack, difficult terrain, half and three-quarters cover, water, dim light and darkness. A phone's sheet keeps its
+  room for the actions.
+- **The slip of a square** (`board.slipBelow`, `slipAt`): over the square pointed at or tapped once, or under it where
+  over it the frame's top would cut it off, or where over it it would cover a token and under it covers none and fits.
+  The touch zoom row (`zoomRowAt`) keeps clear of the slip where it stands, over or under, in place of the square above.
+  `fight-aiming-desktop`'s slip at K8 no longer half covers Tobin.
+- **Differences from the old board, on purpose**:
+  - **The mocks' turn head, End turn and armour class are new**: the old board drew none of them. Their words are the
+    system's (marks, movement, armour), and only "'s turn" is the UI's, as "Aimed at" is.
+  - **End turn keeps a seal and its number key**, as the mocks draw it on a desktop; the phone's mock draws a plain
+    button, but one card on both keeps the keys alike.
+  - **Confirm takes End turn's place on the sheet** while a square is tapped once, so the sheet's foot holds one step.
+  - **The legend is on the panel**, as the mocks draw it, not under the zoom buttons; it is left off a phone's sheet,
+    as the phone's mock leaves it, and lists no lit squares, as the old legend did not; water comes before dim light
+    and darkness, as the ground's kinds are listed. It names no reach or cover of a named thing ("Ash can reach", "Dead
+    horses: half cover"), which the view does not give.
+  - **A square's slip goes under it where over it would cover a token**; the old board's always stood over it.
+  - **The movement bar shows what is left**, not also the cost of the route pointed at as the mocks' hatched part does.
+- **Typed findings: what `DndView.combat` needs besides U9a's to U9b-3's and U9d's.** Held for the D&D track (the other
+  Mac) and U10; no D&D rules code was changed.
+  - **The turn's marks** (`turn.marks`): the actor's action, bonus action and reaction, spent where its budget is.
+  - **The movement left** (`turn.movement`): the turn's speed with its dashes, less the feet moved, as a share and in
+    words.
+  - **The turn's end** (`endTurn`): the decision's `pass` option.
+  - **A foe's armour class** (`Fighter.armour`): its AC with the cover it has against the player, in the sheet's words.
+- **Owner question: the chance to hit.** The mocks draw "40% to hit" beside each target and "To hit: 13 or higher on the
+  d20". The old game never showed a chance, and its only reckoning of one is inside the tactics' judge, not offered to
+  a view, and leaves cover out, so the recorder would have to reckon it itself, which is rules logic, not recording.
+  - **A.** The D&D track adds a chance per option aimed at a foe to `DndView` (cover and advantage counted), and U9b-5
+    draws it beside each target.
+  - **B.** Show what the player needs on the d20 ("13 or higher"), from the AC and the attack's bonus, given the same way.
+  - **C.** Leave it out: the armour class and each attack's "+4 to hit" already say it.
+  - **Recommended: A**, as the mocks draw it, built once the view gives it.
+- **Pictures** (`FightPicturesTest`): the wizard's turn once 10 ft are walked, the bar two thirds full
+  (`fight-walked-desktop`, `fight-walked-phone`). Every fight picture changes with the head, the legend and End turn
+  pinned, `fight-aiming-desktop` with the slip under K8, and `fight-chief-picked-desktop` with the chief's armour class.
+- **U9b-5, the rest of U9b**, not built here:
+  - the chance to hit beside each target (the owner's question above);
+  - the phone's Map tab: the mocks put Map beside Story, Party, Journal and More, but do not say what Story shows in a
+    fight or what Map hides; an owner question once U9b-5 is taken up;
+  - a narrowed action's area shown on the board while its row is pointed at or focused, which needs the area of an
+    action aimed at no square (an emanation round the player) as port data, and a recording of one: no shipped fight's
+    first turn offers one;
+  - the legend's reach and named cover, and the route's cost hatched on the movement bar.
+
 ### U9c in detail
 
 Built on `claude/kotlin-board-die`: our own Compose d20 (decision 9), thrown on the table for the player's own rolls.
@@ -3307,7 +3389,7 @@ The first, coherent part of U9d; the rest is U9d-2, below.
   (`PlayIntents.putAwayTheSight`), and a press on the plate takes nothing hidden under it, as the old plate swallowed
   its own click; any other press or key puts it away too and still does what it does. `PlayHolder` remembers the kinds seen, the screen's alone: a run begun or taken up
   has seen its own already, and a kind seen is not shown again after Undo.
-- **The legend** stays with U9b-4, as that list has it.
+- **The legend** stays with U9b-4, as that list has it (built there).
 - **Typed findings: what `DndView` needs for the cues.** Held for the D&D track (the other Mac); no D&D code changed.
   - **`Fighter.health`**: a combatant's hit points over its maximum, clamped at 0.
   - **`Fighter.conditions`**: each condition the combatant is under, its two-letter mark and its name, but those the

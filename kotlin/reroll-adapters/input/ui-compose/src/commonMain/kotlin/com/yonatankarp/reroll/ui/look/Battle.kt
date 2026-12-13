@@ -175,6 +175,9 @@ object Battle {
     /** The dot of each thing the player's turn may be spent on, filled while it is not. */
     val turnMark = 10.dp
 
+    /** A swatch in the board's legend, a mark drawn as on a square. */
+    val swatch = 16.dp
+
     /** How thick the bar of the movement a turn has left is drawn. */
     val movementBar = 6.dp
 

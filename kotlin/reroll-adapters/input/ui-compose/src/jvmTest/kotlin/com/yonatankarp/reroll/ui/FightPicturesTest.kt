@@ -73,6 +73,12 @@ class FightPicturesTest {
     fun `the wizard's light on a phone`() = onAPhone { pictured("fight-lit-phone", aWalkInTheFight("combat-lit")) }
 
     @Test
+    fun `the wizard's turn once ten feet are walked on a desktop`() = inADesktopWindow { pictured("fight-walked-desktop", aWalkInTheFight("combat-walked")) }
+
+    @Test
+    fun `the wizard's turn once ten feet are walked on a phone`() = onAPhone { pictured("fight-walked-phone", aWalkInTheFight("combat-walked")) }
+
+    @Test
     fun `a long turn order on a desktop`() = inADesktopWindow { pictured("fight-warband-desktop", aWalkInTheFight(combat = theFightWithAWarband())) }
 
     @Test

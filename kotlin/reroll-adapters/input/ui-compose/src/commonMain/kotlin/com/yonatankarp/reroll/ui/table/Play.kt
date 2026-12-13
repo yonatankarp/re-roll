@@ -52,6 +52,7 @@ import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.board.Fight
+import com.yonatankarp.reroll.ui.board.Legend
 import com.yonatankarp.reroll.ui.board.ZoomKeys
 import com.yonatankarp.reroll.ui.board.FirstSight
 import com.yonatankarp.reroll.ui.dice.ThrownDice
@@ -384,7 +385,9 @@ private fun ColumnScope.Leaf(
                                     shop != null -> Unit
                                     levelUp != null -> LevelUp(levelUp, width, screen.open.details, chosen, intents::showDetails)
                                     else -> {
-                                        page.combat?.let { fight -> fight.fighters.firstOrNull { it.acting }?.let { TurnHead(it, fight.turn) } }
+                                        page.combat?.let { fight -> fight.fighters.firstOrNull { it.acting }?.let { TurnHead(it, fight.turn, compact = width != WidthClass.Desktop) } }
+                                        // The key to the board's marks beside it on a desktop; a phone's sheet keeps its room for the actions.
+                                        if (width == WidthClass.Desktop) page.combat?.board?.let { Legend(it) }
                                         page.combat?.picking?.let { PickBar(it, page.choiceOf(it.back), it.cast?.let(page::choiceOf), onChoose) }
                                         when (val fighter = screen.pickedFighter) {
                                             null -> ChoiceList(screen.listed, page.endsEarly, onChoose)

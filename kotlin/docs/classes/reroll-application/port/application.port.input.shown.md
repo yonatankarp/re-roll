@@ -33,10 +33,12 @@ classDiagram
     class `Combat` {
         <<data>>
         +board: Combat.Board?
+        +endTurn: Option.Id?
         +fighters: List#lt;Combat.Fighter#gt;
-        +invoke(title: String, fighters: List#lt;Combat.Fighter#gt;, board: Combat.Board?, picking: Combat.Picking?)$ Combat
+        +invoke(title: String, fighters: List#lt;Combat.Fighter#gt;, board: Combat.Board?, picking: Combat.Picking?, turn: Combat.Turn?, endTurn: Option.Id?)$ Combat
         +picking: Combat.Picking?
         +title: String
+        +turn: Combat.Turn?
     }
     class `Combat.Board` {
         <<data>>
@@ -101,13 +103,14 @@ classDiagram
         <<data>>
         +acting: Boolean
         +aimedAt: List#lt;Option.Id#gt;
+        +armour: String?
         +chosen: Int
         +conditions: List#lt;Combat.Condition#gt;
         +cover: Combat.Cover?
         +details: List#lt;String#gt;
         +health: Float?
         +id: ActorId
-        +invoke(id: ActorId, name: String, side: Combat.Side, acting: Boolean, details: List#lt;String#gt;, square: Combat.Square?, picture: PicturePath?, aimedAt: List#lt;Option.Id#gt;, reach: Int?, cover: Combat.Cover?, whyNot: String?, chosen: Int, health: Float?, conditions: List#lt;Combat.Condition#gt;, kind: Combat.Fighter.Kind?)$ Combat.Fighter
+        +invoke(id: ActorId, name: String, side: Combat.Side, acting: Boolean, details: List#lt;String#gt;, square: Combat.Square?, picture: PicturePath?, aimedAt: List#lt;Option.Id#gt;, reach: Int?, cover: Combat.Cover?, whyNot: String?, chosen: Int, health: Float?, conditions: List#lt;Combat.Condition#gt;, kind: Combat.Fighter.Kind?, armour: String?)$ Combat.Fighter
         +kind: Combat.Fighter.Kind?
         +name: String
         +picture: PicturePath?
@@ -136,6 +139,22 @@ classDiagram
         <<data>>
         +x: Int
         +y: Int
+    }
+    class `Combat.Turn` {
+        <<data>>
+        +invoke(marks: List#lt;Combat.Turn.Mark#gt;, movement: Combat.Turn.Movement?)$ Combat.Turn
+        +marks: List#lt;Combat.Turn.Mark#gt;
+        +movement: Combat.Turn.Movement?
+    }
+    class `Combat.Turn.Mark` {
+        <<data>>
+        +said: String
+        +spent: Boolean
+    }
+    class `Combat.Turn.Movement` {
+        <<data>>
+        +said: String
+        +share: Float
     }
     class `Creation` {
         <<data>>
@@ -419,9 +438,12 @@ classDiagram
     `Combat.Fighter` --> `Combat.Cover` : cover
     `Combat.Fighter` --> `Combat.Side` : side
     `Combat.Fighter` --> `Combat.Square` : square
+    `Combat.Turn` *-- `Combat.Turn.Mark` : marks
+    `Combat.Turn` *-- `Combat.Turn.Movement` : movement
     `Combat` *-- `Combat.Board` : board
     `Combat` *-- `Combat.Fighter` : fighters
     `Combat` *-- `Combat.Picking` : picking
+    `Combat` *-- `Combat.Turn` : turn
     `Creation.Door` --> `Creation.Choice` : choices
     `Creation.Door` --> `Creation.Question` : question
     `Creation.Group` *-- `Creation.Group.Layout` : layout
