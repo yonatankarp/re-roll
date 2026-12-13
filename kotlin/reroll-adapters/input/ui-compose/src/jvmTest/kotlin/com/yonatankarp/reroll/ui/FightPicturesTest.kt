@@ -163,6 +163,38 @@ class FightPicturesTest {
     @Test
     fun `asked where to move on a phone`() = onAPhone { pictured("fight-moving-phone", aWalkInTheFight("combat-moving")) }
 
+    @Test
+    fun `one dart of magic missile aimed at the chief on a desktop`() = inADesktopWindow { pictured("fight-picking-desktop", aWalkInTheFight("combat-picking")) }
+
+    @Test
+    fun `every dart of magic missile aimed at the chief on a desktop`() = inADesktopWindow { pictured("fight-picked-desktop", aWalkInTheFight("combat-picked")) }
+
+    @Test
+    fun `every dart of magic missile aimed at the chief on a phone`() = onAPhone { pictured("fight-picked-phone", aWalkInTheFight("combat-picked")) }
+
+    @Test
+    fun `sleep aimed at the chief pointed at on a desktop`() = inADesktopWindow {
+        pictured("fight-aiming-desktop", aWalkInTheFight("combat-aiming"), away = false) { pointAt(THE_CHIEFS_SQUARE) }
+    }
+
+    @Test
+    fun `sleep aimed at the chief tapped once on a phone`() = onAPhone {
+        pictured("fight-aiming-phone", aWalkInTheFight("combat-aiming")) {
+            press("Fit the map")
+            onNodeWithTag(BOARD).performTouchInput { click(fittedMiddleOf(THE_CHIEFS_SQUARE)) }
+            waitForIdle()
+        }
+    }
+
+    @Test
+    fun `the keyboard's cursor moved past the edge of a zoomed board on a phone`() = onAPhone {
+        pictured("fight-cursor-zoomed-phone", aWalkInTheFight()) {
+            onNodeWithTag(BOARD).requestFocus()
+            onNodeWithTag(BOARD).performKeyInput { repeat(10) { pressKey(Key.DirectionRight) } }
+            waitForIdle()
+        }
+    }
+
     private fun DesktopComposeUiTest.pictured(expected: String, walk: Session, away: Boolean = true, there: ComposeUiTest.() -> Unit = {}) {
         // Given
         setContent { TheGame(aShelfOf(THE_OLD_ROAD), starts = remember { StartsAt(walk) }) }

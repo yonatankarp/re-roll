@@ -2764,8 +2764,9 @@ either.
     Nothing on it answers a decision yet. Built ("U9a in detail").
   - **U9b. Acting.** Its first part is built ("U9b in detail"): moving by click, tap and drag with the route and its
     cost, the squares that answer, reach and the cover shield, and the zoom keys. Its second, U9b-2, is built ("U9b-2
-    in detail"): a tap on a foe narrowing the actions, the panel and the phone's sheet, and the keyboard cursor. The
-    rest is U9b-3, listed there.
+    in detail"): a tap on a foe narrowing the actions, the panel and the phone's sheet, and the keyboard cursor. Its
+    third, U9b-3, is built ("U9b-3 in detail"): the pick bar, an area's outline, the cursor kept in view and Enter
+    going round a shared square, and the touch zoom row clear of tokens. The rest is U9b-4, listed there.
     Moving by click, tap and drag, with the route and its cost. Also:
     - the token's menu;
     - acting on a foe;
@@ -3105,7 +3106,8 @@ phone's pull-up sheet with Confirm), and the keyboard cursor. The rest is U9b-3,
   left (`fight-no-attack-left-desktop`); the cursor moved onto the chief (`fight-cursor-desktop`); and the sheet pulled
   up (`fight-sheet-raised-phone`). Every earlier fight picture changes with the layout, and `fight-route-phone` shows
   Confirm.
-- **U9b-3, the rest of U9b**, not built here:
+- **U9b-3, the rest of U9b**, not built here (U9b-3 built the first, second and fourth items and part of the third; the
+  rest is U9b-4, "U9b-3 in detail"):
   - **Acting on a foe while picking targets or aiming an area**: the pick bar (its count, Cast and Back), the area's
     outline and who it catches, and Esc as Back there. It needs a recording of the old `dnd5.5e:targets:` and
     `dnd5.5e:aim:` decisions and port data for the old `shapes`.
@@ -3116,6 +3118,93 @@ phone's pull-up sheet with Confirm), and the keyboard cursor. The rest is U9b-3,
     the phone's Map tab.
   - **A narrowed action's area or target shown on the board** while it is pointed at, as the old menu showed an area
     while its row was hovered.
+
+### U9b-3 in detail
+
+Built on `claude/kotlin-board-picking`: picking targets one at a time and aiming an area, the cursor on a zoomed board
+and on a shared square, and the touch zoom row clear of tokens. The rest is U9b-4, below.
+
+- **The seam** (`shown.Combat`, every new field optional, so a system that gives none draws U9b-2's board):
+  - **`Combat.picking`**, a `Combat.Picking`, while the player picks targets one at a time or aims an area: the
+    system's words for how far it has got (`said`), the option that casts it (`cast`, none until it can be cast) and the
+    one that goes `back`. The UI knows neither by its id.
+  - **`Combat.Fighter.chosen`**: how many times the fighter is chosen as a target so far, 0 where it is not.
+  - **`Combat.Board.Spot.area`**: where an area is aimed at the square, the squares it lands on; every one on the board.
+- **The recordings** (the U9b-2 recorder, extended; the same seed, inputs and answers; recorded twice, the same bytes):
+  `combat-first-turn`, `combat-lit` and `combat-moving` gain the new fields only (`picking` null, `chosen` 0, `area`
+  empty), every old field the same. Three new branches from the wizard's first turn, each a run of its own the same to
+  there: `combat-picking` answers `spell:srd52:spell/magic-missile|pick` and `+rearguard:chief-1` (one dart of three,
+  no Cast, since darts repeat), `combat-picked` two more `+rearguard:chief-1` (three of three, Cast), and
+  `combat-aiming` answers `spell:srd52:spell/sleep|aim`. The mapping: a `dnd5.5e:targets:` decision's count and the
+  creatures chosen are read from its id as the old pick bar read them (`said` "N of T chosen"; `cast` where the
+  decision offers `cast`; `back`); a `dnd5.5e:aim:` decision says "Choose where it lands" with `back`. Its square options
+  are spots as the question of where to move's were (the label said, no cost), each with `area` every square the old
+  `covers` gives from the player's square for the view's `board.shapes` of the action aimed. `chosen` counts each
+  fighter in the decision's chosen list. `RecordedViewTest` reads them and checks `cast` and `back` are options of the
+  decision.
+- **The pick bar** (`table.PickBar`), heading the actions in the panel or the sheet while `picking` is there: Back (its
+  choice's label read out), the system's words (a polite live region), and once it can be cast the cast choice as the
+  page's filled next step. Each is pressed through `choose`, `PlayHolder` and `AnswerDecision`, one answer at a time, so
+  a pick of three darts is three answers and Cast, each in the log. Esc goes back too, read by `Play`'s key handling
+  after a fighter picked is put away (Esc with a fighter picked puts the pick away first).
+- **The board while picking** (`board.Token`): a fighter chosen is ringed in the selection's colour, with "×N" at its
+  foot where it is chosen more than once, and read out "<name>, chosen" or "<name>, chosen N times", in the turn order
+  as on the board. A tap on a fighter narrows the panel to its add and take-back options (decision B), as on the turn.
+- **The board while aiming** (`board.FightBoard`, `Pointing`): every square in range answers. Pointing at one, tapping
+  it once by touch, or the cursor on it, washes and edges the squares the area lands on and shows what the square says
+  (who it catches) on the slip; a click, a second tap, Enter or Confirm aims there. A square a fighter stands on is aimed
+  at, not the fighter picked, by tap, click, the token's own button and Enter alike. The hero's token is not dragged
+  while aiming (`BoardAimingTest`).
+- **The cursor**: each arrow brings its square whole into the frame, moving the board the least (`Framing.kept`), so a
+  zoomed board follows it. Enter on a square several stand on goes round them from the one picked, passing over any
+  with nothing aimed at it and no words for why (`nextOn`); the first there where none has.
+- **The touch zoom row** (`zoomRowAt`): it stands in the first corner of bottom right, top right, bottom left and top
+  left that covers no token's square, nor the square tapped once and the square above it, where its slip shows, and only where every corner covers one by U9b-2's rule (at the foot, or at the
+  head while the fighter picked is in the lower half). `fight-zoomed-phone`'s "+" no longer covers Bram.
+- **Differences from the old board, on purpose**:
+  - **A tap on a fighter while picking targets narrows the panel** (decision B) to its add and take-back options; the
+    old board added or took back at the first click on a token with one such option. The owner may want the old way
+    for this case (below).
+  - **A self-centred area (a cone, a line, a cube from the caster) is aimed only at the eight squares beside the
+    player.** The old board turned a point anywhere into the nearest of the eight ways; that is reckoning over squares
+    the view does not give, so the Kotlin board only answers the squares that answer. Neither recorded fight's aims
+    are self-centred (Sleep is aimed at a square in range).
+  - **No ring on the creatures an area would catch.** The old board rang every creature standing in the outline, by
+    its own geometry, which could disagree with the rules' own list (Sleep at J7 rang Tobin while the option said it
+    catches only the goblin chief). The Kotlin board shows the outline and the system's words for who it catches.
+  - **The pick bar heads the actions**, in the panel or the sheet, as `a-fight-target`'s header does, not over the
+    board's top; so it covers no square and the touch zoom row keeps its corners.
+  - **The hero's token is not dragged while aiming**; the old board let it be dropped on an aim square, which cast.
+  - **Esc goes back wherever the page has the keyboard**, not only while the board has it, as the old board read it; with
+    a fighter picked it puts the pick away first, as the old token menu's Esc closed the menu first.
+- **The owner's question: a tap on a foe while picking targets.**
+  - **A. As on the turn** (built): the panel narrows to "One at <name>" and "Take one back", and the player presses one.
+  - **B. As the old board**: a tap adds a target at once where adding is all there is to do to it (a second tap on a
+    chosen one taking it back where the pick is full), the panel unchanged.
+  - **Recommended: B.** Picking darts is the one moment a tap's meaning is obvious, and A costs two presses a dart.
+- **Typed findings: what `DndView.combat` needs besides U9a's, U9b's and U9b-2's.** Held for the D&D track (the other
+  Mac) and U10; no D&D rules code was changed.
+  - **The pick's progress** (`picking`): while picking targets, the words for how many are chosen of how many, the cast
+    option once offered and back; while aiming, back. The Kotlin D&D decisions must offer picking and aiming as the
+    old `targets:` and `aim:` decisions did, one answer a target.
+  - **How many times each fighter is chosen** (`chosen`).
+  - **Where an area lands** (`Spot.area`), for each square an area can be aimed at: the squares it covers from the
+    caster by the rules' own geometry.
+- **Pictures** (`FightPicturesTest`): one dart of three (`fight-picking-desktop`), all three with Cast
+  (`fight-picked-desktop`, `fight-picked-phone`), Sleep aimed at the chief pointed at (`fight-aiming-desktop`) and
+  tapped once with Confirm (`fight-aiming-phone`), and the cursor moved past the edge of a zoomed phone board
+  (`fight-cursor-zoomed-phone`). Phone pictures whose zoom row covered a token change (`fight-zoomed-phone`).
+- **U9b-4, the rest of U9b**, not built here, each needing view data and a recording the old game may not give:
+  - the turn's Action, Bonus action and Reaction marks, and the movement left as a bar;
+  - the legend;
+  - the chance to hit beside each target, and a target's armour class;
+  - the panel's "<name>'s turn" heading;
+  - End turn pinned at the sheet's foot, marked by the port (the UI must not know `pass` by its id);
+  - the phone's Map tab;
+  - the touch zoom row kept clear of a slip shown below the square tapped once, as it is where that square stands at
+    the frame's top; `zoomRowAt` keeps clear only the square above it;
+  - a narrowed action's area or target shown on the board while its row is pointed at or focused (the old menu showed
+    an emanation around the player while its row was hovered).
 
 ### U10. D&D in the window
 

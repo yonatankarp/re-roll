@@ -1,6 +1,9 @@
 package com.yonatankarp.reroll.ui.board
 
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasStateDescription
@@ -13,8 +16,11 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.onAPhone
+import com.yonatankarp.reroll.ui.fixtures.theFightWithOnTheChiefsSquare
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
 import com.yonatankarp.reroll.ui.fixtures.theSquareByThePines
+import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.table.Page
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -113,11 +119,56 @@ class BoardCursorTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `enter on the chiefs square with oren standing there and picked goes on to the chief`() = inADesktopWindow {
+        // Given
+        val picks = mutableListOf<ActorId?>()
+        val shared = theOldRoadOn(Page.of(aWalkInTheFight(combat = theFightWithOnTheChiefsSquare("Oren"))))
+        setContent { aPlay(shared.copy(picked = ActorId("companion-3")), onPickFighter = { picks += it }) }
+        val expected = listOf<ActorId?>(ActorId("rearguard:chief-1"))
+
+        // When
+        onTheBoard(Key.DirectionRight to 5, Key.DirectionDown to 3, Key.Enter to 1)
+        val actual = picks.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone the board opened zoomed in follows the cursor moved onto the chief past its edge to show him whole`() = onAPhone {
+        // Given
+        setContent { aPlay(theFight, WidthClass.Phone) }
+        val expected = false to true
+
+        // When
+        waitForIdle()
+        val before = theChiefLiesWhollyOnTheBoard(THE_CHIEFS_NAME)
+        onTheBoard(Key.DirectionRight to 5, Key.DirectionDown to 3)
+        val after = theChiefLiesWhollyOnTheBoard("$THE_CHIEFS_NAME, $HALF_COVER")
+        val actual = before to after
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    /** Whether the chief's token, read out as [said], is drawn wholly within the board's frame. */
+    private fun ComposeUiTest.theChiefLiesWhollyOnTheBoard(said: String): Boolean {
+        val chief = onNodeWithContentDescription(said).fetchSemanticsNode().let { Rect(it.positionInRoot, it.size.toSize()) }
+        val board = onNodeWithTag(BOARD).fetchSemanticsNode().boundsInRoot
+        return chief.intersect(board) == chief
+    }
+
     /** Gives the board the keyboard and presses each key the times given, in turn. */
     private fun ComposeUiTest.onTheBoard(vararg presses: Pair<Key, Int>) {
         onNodeWithTag(BOARD).requestFocus()
         waitForIdle()
         onNodeWithTag(BOARD).performKeyInput { presses.forEach { (key, times) -> repeat(times) { pressKey(key) } } }
         waitForIdle()
+    }
+
+    private companion object {
+        const val THE_CHIEFS_NAME = "Goblin Chief"
+        const val HALF_COVER = "Half cover: +2 to AC and Dexterity saves"
     }
 }
