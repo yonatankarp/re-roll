@@ -123,7 +123,7 @@ private fun hurtBy(
     val remaining = amount - target.tempHp - target.hp
     val party = target.side == Actor.Side.Party
     val massive = party && remaining >= target.maxHp(rulebook)
-    val damaged = Occurrence.Own(DndEvent.Damaged(target.id, amount, critical, massive, type))
+    val damaged = Occurrence.Own(DndEvent.Damaged(target.id, amount, critical, massive, type, target.deathSavesHurt(amount, critical, massive)))
     val dropped = target.hp > 0 && remaining >= 0
     val told = when {
         !party && dropped -> NarrativeEvent.ActorDefeated(target.id)
@@ -173,3 +173,16 @@ private fun DndState.after(events: List<Occurrence<DndEvent>>): DndState = event
 }
 
 private const val CRITICAL = 2
+
+/**
+ * The Death Saving Throws [amount] damage leaves this creature with, when it changes them; null when it leaves them as
+ * they were. Temporary Hit Points take the damage first; what gets past them to a dying party member fails a save, two
+ * on a [critical] hit, and one that was Stable counts again from nothing; [massive] damage is three failures.
+ */
+internal fun Actor.deathSavesHurt(amount: Int, critical: Boolean, massive: Boolean): Actor.DeathSaves? {
+    val past = amount - minOf(tempHp, amount)
+    val failed = if (hp == 0 && past > 0 && side == Actor.Side.Party) (if (critical) 2 else 1) else 0
+    val counted = if (failed > 0 && isStable) Actor.DeathSaves.None else deathSaves
+    val left = if (massive) counted.copy(failures = Actor.DeathSaves.MOST) else counted.plus(0, failed)
+    return left.takeUnless { it == deathSaves }
+}

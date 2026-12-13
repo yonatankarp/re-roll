@@ -132,13 +132,15 @@ val EVERY_EVENT_TOLD_SINCE: List<DndEvent> = listOf(
 
 /**
  * The events added since the first golden save: two creatures trading places in the Initiative order, a Rage
- * extended, a command's halt ended, and Hit Points lowered to a maximum that fell.
+ * extended, a command's halt ended, Hit Points lowered to a maximum that fell, and damage with the Death Saving Throws
+ * it left.
  */
 val EVERY_EVENT_ADDED_SINCE: List<DndEvent> = listOf(
     DndEvent.InitiativeSwapped(PLAYER, THE_ROGUE),
     DndEvent.EffectExtended(PLAYER, ActiveEffect.Source.of("feature:srd52:feature/rage:0")),
     DndEvent.HaltEnded(PLAYER, THE_ROGUE),
     DndEvent.HitPointsLowered(PLAYER, 24),
+    DndEvent.Damaged(PLAYER, 4, critical = false, massive = false, type = DamageType.Slashing, deathSaves = Actor.DeathSaves(1, 2)),
 )
 
 /**

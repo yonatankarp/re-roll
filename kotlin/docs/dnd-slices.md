@@ -7365,6 +7365,31 @@ from that.
   raise).
 - Gate: full check 9442 tests, 0 failed, 4 skipped.
 
+Step 3, the Death Saving Throws damage leaves, logged with it (as built). No new oracle: the rule moves unchanged from
+the fold to the rules, so every expected value is the one the fold's tests already held (`DamageWhileDownTest`,
+`DamageTest`, from the D3 and D11 oracles).
+- `Damaged` gains an optional `deathSaves`: the Death Saving Throws the damage left, when it changed them, worked out by
+  the rules where the hit is dealt (`Actor.deathSavesHurt`, `system/Hit.kt`): what gets past the Temporary Hit Points to
+  a dying party member fails one, two on a critical hit, a Stable one counts again from nothing, and massive damage is
+  three failures. Null when nothing changed, so a hit on a standing creature or an enemy logs as before.
+- The fold no longer works this out (owner decision 1, the clean break): it takes the death saves a `Damaged` carries,
+  and leaves them as they were when it carries none. A Kotlin save from before this step folds its hits on a dying
+  member without the failures. No golden save or every-kind sample folds: `DndSavedAsJsonTest` reads and writes them,
+  and every replay plays again under today's rules, so none changed (checked: all pass untouched).
+- Saves: `damaged` gains `deathSaves` (`successes`, `failures`), written only when present; the second golden JSON
+  gains, by hand, one damage carrying it beside the kinds added since; the first golden save reads as before.
+- Parity: none moved (the digests hold); the state after each hit is the same as before.
+- Tests: the fold's death-save tests (`DamageWhileDownTest`, `DamageTest`) now deal the damage as the rules do
+  (`Actor.hurt` in `StateFixture`), with two more for the fold alone (the death saves carried are taken; none carried
+  leaves them); `DeathSavesHurtTest` (3: a standing fighter logs none, a dying one its failure, temporary Hit Points
+  taking it all log none); `HitDroppingTest` and `HitShareTest` expect the carried failures on hits at 0. Mutation
+  (`<scratchpad>/t15s3/mutate.py`, `mutants.out`): a control and 30 mutants, counted in those classes and, for the
+  records, `DndSavedAsJsonTest`. The control survived; 28 were killed (one rewritten after it did not compile). Two
+  survived, equivalent: the Temporary Hit Points taken off without the floor (a negative remainder fails nothing,
+  as nothing does), and massive damage added as three failures (the count stops at three).
+- Gate: full check 9447 tests, 0 failed, 4 skipped.
+- Step 4 (the turn's expiry and `endsOnDamage` out of the fold) waits for the owner.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

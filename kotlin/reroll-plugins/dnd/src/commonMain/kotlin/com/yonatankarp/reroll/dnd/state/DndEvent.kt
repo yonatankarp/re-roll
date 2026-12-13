@@ -32,9 +32,9 @@ sealed interface DndEvent : SystemEvent {
     }
 
     /**
-     * The [actor] took [amount] damage of [type] after its defences. A [critical] hit fails two Death Saving Throws of a
-     * dying party member, not one; [massive] damage kills outright, as three failures. The [type] is null in a save
-     * from before damage kept its type.
+     * The [actor] took [amount] damage of [type] after its defences, as a [critical] hit or not, [massive] enough to kill
+     * outright or not, leaving its Death Saving Throws [deathSaves] when it changed them (null when it left them as they
+     * were, and in a save from before damage kept them). The [type] is null in a save from before damage kept its type.
      */
     data class Damaged(
         override val actor: ActorId,
@@ -42,6 +42,7 @@ sealed interface DndEvent : SystemEvent {
         val critical: Boolean,
         val massive: Boolean,
         val type: DamageType? = null,
+        val deathSaves: Actor.DeathSaves? = null,
     ) : ToActor {
         init {
             require(amount >= 0) { "Damage can't be $amount" }

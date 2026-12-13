@@ -279,6 +279,7 @@ classDiagram
         +actor: ActorId
         +amount: Int
         +critical: Boolean
+        +deathSaves: Actor.DeathSaves?
         +massive: Boolean
         +type: DamageType?
     }
@@ -763,6 +764,7 @@ classDiagram
     `DndEvent.BudgetSpent` --> `Actor.Budget.Part` : part
     `DndEvent.CombatStarted` --> `Actor` : monsters
     `DndEvent.ConcentrationStarted` ..> `ActiveEffect` : source
+    `DndEvent.Damaged` --> `Actor.DeathSaves` : deathSaves
     `DndEvent.EffectAdded` --> `ActiveEffect` : effect
     `DndEvent.EffectEnded` ..> `ActiveEffect` : source
     `DndEvent.EffectExtended` ..> `ActiveEffect` : source

@@ -6820,6 +6820,18 @@
                     "hp": 24
                 },
                 {
+                    "kind": "dnd5.5e:damaged",
+                    "actor": "player",
+                    "amount": 4,
+                    "critical": false,
+                    "massive": false,
+                    "type": "Slashing",
+                    "deathSaves": {
+                        "successes": 1,
+                        "failures": 2
+                    }
+                },
+                {
                     "kind": "dnd5.5e:rollReported",
                     "actor": "player",
                     "natural": 10,

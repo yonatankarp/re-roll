@@ -373,20 +373,15 @@ private fun Actor.concentrationEnded(caster: ActorId): Actor = copy(
     concentratingOn = if (id == caster) null else concentratingOn,
 )
 
-// Temporary Hit Points take the damage first. Damage that reaches a dying party member fails a Death Saving Throw,
-// two on a critical hit, and one that was Stable starts its count again from nothing. Any damage ends the effects that
-// end on damage.
+// Temporary Hit Points take the damage first, and the Death Saving Throws are what the damage left them. Any damage
+// ends the effects that end on damage.
 private fun Actor.damaged(event: DndEvent.Damaged): Actor {
     val absorbed = minOf(tempHp, event.amount)
-    val remaining = event.amount - absorbed
-    val wasDown = hp == 0
-    val hitWhileDown = if (wasDown && remaining > 0 && side == Actor.Side.Party) (if (event.critical) 2 else 1) else 0
-    val counted = if (hitWhileDown > 0 && isStable) Actor.DeathSaves.None else deathSaves
     return copy(
         effects = if (event.amount > 0) effects.filterNot { it.endsOnDamage } else effects,
         tempHp = tempHp - absorbed,
-        hp = maxOf(0, hp - remaining),
-        deathSaves = if (event.massive) counted.copy(failures = MOST) else counted.plus(0, hitWhileDown),
+        hp = maxOf(0, hp - (event.amount - absorbed)),
+        deathSaves = event.deathSaves ?: deathSaves,
     )
 }
 

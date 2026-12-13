@@ -113,7 +113,7 @@ class HitDroppingTest {
     @Test
     fun `the wizard at 1 hit point dies outright of 13 left over past its maximum of 8`() {
         // Given
-        val expected = Dealt(listOf(damagedBy(PLAYER, 14, DamageType.Slashing, critical = true, massive = true), defeated(PLAYER)), listOf(6, 6))
+        val expected = Dealt(listOf(damagedBy(PLAYER, 14, DamageType.Slashing, critical = true, massive = true, failures = 3), defeated(PLAYER)), listOf(6, 6))
 
         // When
         val actual = dealtIn(theGoblinAt(thePlayer(SRD_WIZARD, hp = 1)), GOBLIN, SCIMITAR, PLAYER, 6, 6, critical = true)
@@ -139,7 +139,7 @@ class HitDroppingTest {
     fun `two types are dealt one after the other, so the second finds the wizard down already`() {
         // Given: the Avatar of Death's 6 Slashing drops the wizard at 1, then 3 Necrotic, 3 left over, under its 8
         val expected = Dealt(
-            listOf(damagedBy(PLAYER, 6, DamageType.Slashing), downed(PLAYER), damagedBy(PLAYER, 3, DamageType.Necrotic)), listOf(3, 3),
+            listOf(damagedBy(PLAYER, 6, DamageType.Slashing), downed(PLAYER), damagedBy(PLAYER, 3, DamageType.Necrotic, failures = 1)), listOf(3, 3),
         )
 
         // When
@@ -150,9 +150,9 @@ class HitDroppingTest {
     }
 
     @Test
-    fun `a hit on the fighter at 0 is damage and nothing more`() {
+    fun `a hit on the fighter at 0 is damage and a failed death save, nothing told`() {
         // Given
-        val expected = Dealt(listOf(damagedBy(PLAYER, 6, DamageType.Slashing)), listOf(4))
+        val expected = Dealt(listOf(damagedBy(PLAYER, 6, DamageType.Slashing, failures = 1)), listOf(4))
 
         // When
         val actual = dealtIn(theGoblinAt(thePlayer(SRD_FIGHTER, hp = 0)), GOBLIN, SCIMITAR, PLAYER, 4)
@@ -164,7 +164,7 @@ class HitDroppingTest {
     @Test
     fun `a critical hit on the fighter at 0 is critical damage`() {
         // Given
-        val expected = Dealt(listOf(damagedBy(PLAYER, 10, DamageType.Slashing, critical = true)), listOf(4, 4))
+        val expected = Dealt(listOf(damagedBy(PLAYER, 10, DamageType.Slashing, critical = true, failures = 2)), listOf(4, 4))
 
         // When
         val actual = dealtIn(theGoblinAt(thePlayer(SRD_FIGHTER, hp = 0)), GOBLIN, SCIMITAR, PLAYER, 4, 4, critical = true)
@@ -176,7 +176,7 @@ class HitDroppingTest {
     @Test
     fun `damage split by type on the fighter at 0 is short of its maximum each time`() {
         // Given: 11 Slashing and 8 Necrotic, each under the fighter's 12
-        val expected = Dealt(listOf(damagedBy(PLAYER, 11, DamageType.Slashing), damagedBy(PLAYER, 8, DamageType.Necrotic)), listOf(8, 8))
+        val expected = Dealt(listOf(damagedBy(PLAYER, 11, DamageType.Slashing, failures = 1), damagedBy(PLAYER, 8, DamageType.Necrotic, failures = 2)), listOf(8, 8))
 
         // When
         val actual = dealtIn(theAvatarAt(thePlayer(SRD_FIGHTER, hp = 0)), AVATAR, REAPING_SCYTHE, PLAYER, 8, 8)
@@ -201,7 +201,7 @@ class HitDroppingTest {
     @Test
     fun `left over exactly the maximum kills outright`() {
         // Given: the wizard at 1 takes 9, 8 left over, its maximum
-        val expected = Dealt(listOf(damagedBy(PLAYER, 9, DamageType.Slashing, critical = true, massive = true), defeated(PLAYER)), listOf(3, 4))
+        val expected = Dealt(listOf(damagedBy(PLAYER, 9, DamageType.Slashing, critical = true, massive = true, failures = 3), defeated(PLAYER)), listOf(3, 4))
 
         // When
         val actual = dealtIn(theGoblinAt(thePlayer(SRD_WIZARD, hp = 1)), GOBLIN, SCIMITAR, PLAYER, 3, 4, critical = true)
