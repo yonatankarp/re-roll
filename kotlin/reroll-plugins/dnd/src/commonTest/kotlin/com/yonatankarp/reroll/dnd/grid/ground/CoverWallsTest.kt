@@ -144,7 +144,7 @@ class CoverWallsTest {
     }
 
     @Test
-    fun `a block of wall beside the attacker hides its own far corner`() {
+    fun `a block of wall beside the attacker in the map's corner hides its own far side`() {
         // Given
         val map = listOf(
             "@##",
@@ -152,7 +152,7 @@ class CoverWallsTest {
             "...",
         )
         val expected = listOf(
-            "002",
+            "00T",
             "02T",
             "025",
         )
@@ -259,7 +259,7 @@ class CoverWallsTest {
     }
 
     @Test
-    fun `a wall two squares long hides the square behind its far end`() {
+    fun `a wall two squares long down from the map's edge hides the squares behind it`() {
         // Given
         val map = listOf(
             "@.#.",
@@ -268,7 +268,7 @@ class CoverWallsTest {
             "....",
         )
         val expected = listOf(
-            "0002",
+            "000T",
             "002T",
             "0022",
             "2000",
