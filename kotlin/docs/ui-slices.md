@@ -3141,10 +3141,12 @@ Built on `claude/kotlin-board-die`: our own Compose d20 (decision 9), thrown on 
   slowing, and falls from a little larger to its size; once at rest its note shows under it, on a slip of leather: the
   roll's label, its arithmetic and the outcome's mark, in the journal's words. A die set aside is drawn smaller and
   faint beside the one kept. The dice lie at rest 1.4s and are put away. In a fight they are thrown in the middle of the
-  board, desktop and phone alike; out of one (a check), in the middle of the page.
+  board's panel, the turn order with the map, so a little above the map's own middle, desktop and phone alike; out of
+  one (a check), in the middle of the page.
 - **Never in the way** (`ui.dice.skipsTheDice`, on the game screen): the dice take no press. Any press or key while
-  they roll puts them away and still does what it does, a choice pressed or picked by its number key taken as ever
-  (`ThrownDiceTest`).
+  they roll puts them away and still does what it does, a choice pressed or picked by its number key taken as ever,
+  and a press on the dice or their note reaching what lies beneath: the note is drawn, not a `Surface`, which would take
+  the press (`ThrownDiceTest`, the validator's find).
 - **Less motion** (`LocalStill`): the dice are at rest from their first frame and put away after 600ms.
 - **Read out**: the dice are a polite live region, read as the journal reads each roll ("Corin Vale · Throw Dagger →
   Goblin Chief · 13 + 6 = 19 vs AC 17, hit").
@@ -3177,7 +3179,7 @@ Built on `claude/kotlin-board-die`: our own Compose d20 (decision 9), thrown on 
   vs AC 17, a hit).
 - **Pictures** (`DicePicturesTest`, desktop and phone over the recorded fight on the road): `dice-thrown`, the dagger
   at rest on 13; `dice-highest`, on 20, gilt; `dice-lowest`, on 1, dark; `dice-advantage`, 17 kept and 5 set aside;
-  `dice-still`, at rest from the first frames with less motion. `about-*` change with the new credit.
+  `dice-still`, at rest from the first frames with less motion. `drawer-desktop`, the Menu's About, changes with the new credit.
 - **Left for later**: damage dice (the old handful thrown where a blow lands), the dice of others and a die landing by
   the fighters, both with U9d's cues; the in-game motion setting (owed since U5).
 
