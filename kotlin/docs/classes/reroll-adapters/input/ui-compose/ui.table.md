@@ -60,6 +60,7 @@ classDiagram
         +giveAnswer(answer: Sheet.Answer) Unit
         +leave() Unit
         +lookAt(making: Making) Unit
+        +name(text: String, then: Option.Id?) Unit
         #onCleared() Unit
         +pick(option: Option.Id) Unit
         +pickFighter(fighter: ActorId?) Unit

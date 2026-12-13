@@ -78,12 +78,12 @@ class RecordedCreationTest {
                 Sheet.Row("Initiative", "+1", null, null, marked = false),
             ),
             listOf(
-                Sheet.Row("STR", "8 (-1)", null, null, marked = false),
-                Sheet.Row("DEX", "13 (+1)", null, null, marked = false),
-                Sheet.Row("CON", "15 (+2)", null, null, marked = false),
-                Sheet.Row("INT", "17 (+3)", null, null, marked = false),
-                Sheet.Row("WIS", "12 (+1)", null, null, marked = false),
-                Sheet.Row("CHA", "10 (+0)", null, null, marked = false),
+                Sheet.Row("STR", "-1", null, "8", marked = false),
+                Sheet.Row("DEX", "+1", null, "13", marked = false),
+                Sheet.Row("CON", "+2", null, "15", marked = false),
+                Sheet.Row("INT", "+3", null, "17", marked = false),
+                Sheet.Row("WIS", "+1", null, "12", marked = false),
+                Sheet.Row("CHA", "+0", null, "10", marked = false),
             ),
             listOf(
                 "Studied a spell for every problem.",

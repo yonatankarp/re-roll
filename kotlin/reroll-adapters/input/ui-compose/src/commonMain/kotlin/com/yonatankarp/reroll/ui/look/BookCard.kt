@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -30,7 +31,7 @@ import androidx.compose.ui.unit.dp
 /**
  * A slip of vellum to press, laid on the page and lifted a little off it, holding [content]: an adventure to pick, a
  * choice, or, when it says whether it is [chosen], one option among others, read out as a radio button. It is at least
- * a fingertip tall. Pressed, it goes down onto the page and darkens; with the keyboard's focus its cut edge darkens
+ * a fingertip tall; one that [checks], such as one of several picks to have or not, is read out as a checkbox instead. Pressed, it goes down onto the page and darkens; with the keyboard's focus its cut edge darkens
  * and it wears the ring a button wears. A chosen option is deep oxblood leather with a gold foil check at its top
  * right; its words are the caller's to strike in [Scheme.foil]. With a [number], the wax seal of the key that picks it
  * sits on its top left corner, standing out past it, read out with it.
@@ -41,6 +42,7 @@ fun BookCard(
     modifier: Modifier = Modifier,
     chosen: Boolean? = null,
     number: Int? = null,
+    checks: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val presses = remember { MutableInteractionSource() }
@@ -48,8 +50,9 @@ fun BookCard(
     val focused by presses.collectIsFocusedAsState()
     val scheme = Palette
     val shape = MaterialTheme.shapes.medium
-    val acting = when (chosen) {
-        null -> Modifier.clickable(presses, null, role = Role.Button, onClick = onClick)
+    val acting = when {
+        chosen == null -> Modifier.clickable(presses, null, role = Role.Button, onClick = onClick)
+        checks -> Modifier.toggleable(chosen, presses, null, role = Role.Checkbox) { onClick() }
         else -> Modifier.selectable(chosen, presses, null, role = Role.RadioButton, onClick = onClick)
     }
     val ground = when {

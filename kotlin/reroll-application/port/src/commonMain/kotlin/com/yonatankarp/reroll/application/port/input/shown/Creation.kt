@@ -96,6 +96,9 @@ data class Creation private constructor(
 
             /** Small chips, for short picks. */
             Chips,
+
+            /** One of a few ways of doing the step, side by side as one control, such as how scores are set. */
+            Segmented,
         }
 
         companion object {

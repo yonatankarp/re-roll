@@ -36,6 +36,7 @@ class SentUp(
     private val onUndo: () -> Unit = {},
     private val onWalk: (Combat.Board.Spot) -> Unit = {},
     private val onPickFighter: (ActorId?) -> Unit = {},
+    private val onName: (String, Option.Id?) -> Unit = { _, _ -> },
 ) : PlayIntents {
     override fun walk(spot: Combat.Board.Spot) = onWalk(spot)
 
@@ -62,6 +63,8 @@ class SentUp(
     override fun close() = onClose()
 
     override fun pick(option: Option.Id) = onPick(option)
+
+    override fun name(text: String, then: Option.Id?) = onName(text, then)
 
     override fun lookAt(making: Making) = onLook(making)
 

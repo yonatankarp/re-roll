@@ -162,6 +162,7 @@ classDiagram
         <<enum>>
         Cards
         Chips
+        Segmented
     }
     class `Creation.Hero` {
         <<data>>

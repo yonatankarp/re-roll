@@ -25,7 +25,43 @@
     "typedAnswers": false
   },
   "creation": {
-    "steps": [],
+    "steps": [
+      {
+        "title": "Species",
+        "status": "Todo",
+        "answer": null
+      },
+      {
+        "title": "Class",
+        "status": "Todo",
+        "answer": null
+      },
+      {
+        "title": "Background",
+        "status": "Todo",
+        "answer": null
+      },
+      {
+        "title": "Abilities",
+        "status": "Todo",
+        "answer": null
+      },
+      {
+        "title": "Skills & spells",
+        "status": "Todo",
+        "answer": null
+      },
+      {
+        "title": "Name",
+        "status": "Todo",
+        "answer": null
+      },
+      {
+        "title": "Review",
+        "status": "Todo",
+        "answer": null
+      }
+    ],
     "heading": "Who will you play?",
     "intro": null,
     "choices": [

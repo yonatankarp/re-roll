@@ -13,14 +13,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 
 /**
  * A person, as a medallion: a sunk disc in a brass rim, with the first letter of their [name] in it until portraits
- * exist. It is not read out: the name beside it is.
+ * exist, in the [letter] style. It is not read out: the name beside it is.
  */
 @Composable
-fun Medallion(name: String, size: Dp, modifier: Modifier = Modifier) {
+fun Medallion(name: String, size: Dp, modifier: Modifier = Modifier, letter: TextStyle = MaterialTheme.typography.titleMedium) {
     val scheme = Palette
     Box(
         modifier.size(size).clearAndSetSemantics {}
@@ -30,6 +31,6 @@ fun Medallion(name: String, size: Dp, modifier: Modifier = Modifier) {
             .background(Brush.radialGradient(listOf(scheme.pageCentre, scheme.band)), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        Text(name.take(1), style = MaterialTheme.typography.titleMedium)
+        Text(name.take(1), style = letter)
     }
 }
