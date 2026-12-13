@@ -92,3 +92,39 @@ describe("the DM's puzzles and sidekick classes", () => {
       expect(kinds["sidekick-classes"]?.parse(bad).ok).toBe(false);
   });
 });
+
+describe("a lookup's pictures", () => {
+  const lookups = dnd55e.contentKinds.lookups;
+  const deck = {
+    id: "almanac:lookup/omens",
+    name: "Omens",
+    keyedBy: "Card",
+    columns: ["Means"],
+    rows: [
+      {
+        key: "Lantern",
+        cells: ["Hope"],
+        art: "books/assets/almanac/p012-3.webp",
+      },
+      { key: "Crow", cells: ["Loss"] },
+    ],
+    back: "books/assets/almanac/p002-1.webp",
+    source: "Almanac",
+  };
+
+  it("read a row's art and the deck's back as books' pictures", () => {
+    expect(lookups?.parse(deck).ok).toBe(true);
+  });
+
+  it("refuse a picture outside the books' assets or one that isn't a picture", () => {
+    for (const bad of [
+      { ...deck, back: "assets/p002-1.webp" },
+      { ...deck, back: "books/assets/almanac/notes.txt" },
+      {
+        ...deck,
+        rows: [{ key: "Crow", cells: ["Loss"], art: "../crow.webp" }],
+      },
+    ])
+      expect(lookups?.parse(bad).ok).toBe(false);
+  });
+});

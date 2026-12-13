@@ -403,6 +403,16 @@ describe("the coverage report", () => {
         edition: "new",
       }),
     ]);
+    // A see link names another entry, which coverage finds, as it does a ruling's about.
+    const seeing = await run(
+      book(
+        "- { id: hb-world:deity/gloom, name: Gloom, see: hb-world:deity/murk }\n" +
+          "- { id: hb-world:deity/murk, name: Murk, see: hb-world:deity/gone }\n",
+      ),
+    );
+    expect(seeing.issues.map((issue) => issue.message)).toEqual([
+      "hb-world:deity/murk sees hb-world:deity/gone, which no entity has",
+    ]);
   });
 
   it("reports no books when there is no library", async () => {

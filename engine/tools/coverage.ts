@@ -28,6 +28,7 @@ export interface Entity {
   readonly edition: string;
   readonly library: readonly string[]; // heading ids the entity says it describes
   readonly about: readonly string[]; // a ruling's: the entity ids it rules on
+  readonly see?: string; // a world entry's: another book's fuller entry for the same thing
   readonly lore?: boolean; // a system's lore kind, such as a rules glossary term: linked only where a rule asks
   readonly reprint?: string; // an older entry's: its version in the edition the game plays
   readonly linkOnly?: boolean; // an adventure's own: linked only by its `library`, never matched by name
@@ -431,6 +432,7 @@ export async function checkCoverage(
           name?: unknown;
           library?: unknown;
           about?: unknown;
+          see?: unknown;
           reprint?: unknown;
         } | null;
         if (typeof entry?.id !== "string") continue;
@@ -451,6 +453,7 @@ export async function checkCoverage(
           about: ids(entry.about),
           lore: lore.has(kind),
           ...(linkOnly ? { linkOnly } : {}),
+          ...(typeof entry.see === "string" ? { see: entry.see } : {}),
           ...(typeof entry.reprint === "string"
             ? { reprint: entry.reprint }
             : {}),
@@ -555,6 +558,12 @@ export async function checkCoverage(
         plugin: entity.plugin,
         file: null,
         message: `${entity.id} rules on ${id}, which no entity has`,
+      });
+    if (entity.see !== undefined && !index.byId.has(entity.see))
+      issues.push({
+        plugin: entity.plugin,
+        file: null,
+        message: `${entity.id} sees ${entity.see}, which no entity has`,
       });
     const reprint =
       entity.reprint === undefined ? undefined : index.byId.get(entity.reprint);
