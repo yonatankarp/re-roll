@@ -4685,13 +4685,14 @@
           - action
         targeting:
           creatures: 1
-          range: 30
+          range: 120
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 5
+            normalRange: 30
           damage:
             - amount:
                 dice: 3d6
@@ -4731,6 +4732,7 @@
           creatures: 1
           range: 10
           side: enemy
+          maxSize: medium
         resolution:
           kind: save
           ability: dex
@@ -10187,6 +10189,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              maxSize: medium
               duration:
                 minutes: 1
               repeatSave: false
@@ -23300,6 +23303,8 @@
               type: radiant
           onHit: []
           onMiss: []
+    # shortcut: the outright death of a target with 100 Hit Points or fewer is left out (weaker): the engine's slay
+    # checks Hit Points after the damage, which would kill more than the book does.
     - name: Slaying Bow
       activation:
         cost:
@@ -23971,7 +23976,58 @@
               repeatSave: false
               endsOnDamage: false
           onSuccess: []
-  passives: []
+  passives:
+    - kind: modifier
+      modifier:
+        kind: resistance
+        damage: necrotic
+    - kind: modifier
+      modifier:
+        kind: resistance
+        damage: radiant
+    - kind: modifier
+      modifier:
+        kind: immunity
+        damage: psychic
+    - kind: conditionImmunity
+      condition: charmed
+    - kind: conditionImmunity
+      condition: frightened
+  legendaryResistance:
+    perDay: 3
+    inLair: 4
+  legendary:
+    uses: 3
+    usesInLair: 4
+    actions:
+      - name: Arcane Prowl
+        cost: 1
+        oncePerRound: false
+        moves: false
+        makes:
+          - Claw
+      - name: Weight of Years
+        cost: 1
+        oncePerRound: true
+        moves: false
+        activation:
+          cost: []
+          targeting:
+            creatures: 1
+            range: 120
+            side: enemy
+          resolution:
+            kind: save
+            ability: con
+            dc:
+              base: 16
+              add: []
+            damage: []
+            onSuccessDamage: none
+            onFail:
+              - kind: exhaustion
+                levels: 1
+            onSuccess: []
   text: |-
     Large Celestial, Lawful Neutral
     AC 17 Initiative +12
@@ -28003,12 +28059,15 @@
             damage: []
             onSuccessDamage: none
             onFail:
+              - kind: drop
               - kind: applyCondition
                 condition: frightened
                 duration:
                   concentration: true
                   minutes: 1
-                repeatSave: false
+                repeatSave: true
+                flee:
+                  unseen: true
                 endsOnDamage: false
             onSuccess: []
   text: |-
@@ -28251,13 +28310,14 @@
           - action
         targeting:
           creatures: 1
-          range: 150
+          range: 600
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 4
+            normalRange: 150
           damage:
             - amount:
                 dice: 1d8
@@ -28292,7 +28352,8 @@
                   add: []
               type: necrotic
           onSuccessDamage: none
-          onFail: []
+          onFail:
+            - kind: drainMaxHp
           onSuccess: []
   text: |-
     Medium Undead, Neutral Evil
@@ -31977,6 +32038,7 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              maxSize: medium
               duration:
                 minutes: 1
               repeatSave: false
@@ -31992,6 +32054,7 @@
           side: enemy
           targetConditions:
             - grappled
+          maxSize: medium
         resolution:
           kind: automatic
           damage: []
