@@ -7435,6 +7435,30 @@ the fold to the rules, so every expected value is one the fold's tests already h
 - Gate: full check (`check --rerun-tasks`, the UI's Android compile left out, as this Mac has no Android SDK) 16959
   test results over every module and target, 0 failed, 4 skipped.
 
+Step 4b, what any damage ends, logged by the rules (as built). No new oracle: the rule moves unchanged from the fold to
+the rules, so the expected values are those the fold's tests already held (`SleepingTest`, `AcidArrowTurnEndTest`).
+- `hurtBy` (`system/Hit.kt`), the one place damage is dealt, logs each effect on the creature that any damage ends as
+  an `EffectRanOut`, once, right after the `Damaged` and before the downed or defeated line and the mark it leaves,
+  where the fold ended them. Damage that hurts no one (0 after defences) logs nothing, as before; damage the Temporary
+  Hit Points take all of still ends them.
+- The fold (the clean break) no longer ends them on `Damaged`; a Kotlin save from before this step folds such a hit
+  with the sleep still on. No golden save or every-kind sample folds; none changed. No new kind or field.
+- Told: no, as the fold ended them unseen; the black-box screens are unchanged.
+- Proof of equivalence: a temporary probe in `dealt` compared, on every part of every hit, the state the fold gave
+  before this step (the part's events with its end-on-damage filter) with the state after the logged events, failing
+  on any difference. dnd: 572 hits (6 waking something); dnd-files: 2711 (27); headless: 3184 (17); every one matched,
+  every suite passed. The probe was then removed.
+- Parity: none moved (SmartPlayParityTest's 123/122/121 hold); `DndBlackBoxPartsTest`, the fight replays and
+  `ReplayFogTest` pass untouched.
+- Tests: `EndsOnDamageTest` (6: woken right after the damage, a sleep held twice ends once and the grovelling stays,
+  Temporary Hit Points taking it still wake, woken before told defeated, no damage wakes no one, a sleep only a shake
+  ends stays); `EffectRanOutTest` gains that damage alone ends nothing; `SleepingTest`'s point of damage is dealt as the
+  rules deal it; `AcidArrowTurnEndTest` expects the sleep's run-out after the acid.
+- Mutation (one mutant at a time, each restored after its run): a control and 11 mutants, counted in those classes,
+  `HitDroppingTest` and `DamageTest`. The control survived; all 11 were killed, one after a test was added (an effect
+  shaken off but not ended by damage). With step 4a's 38, step 4 ran 49.
+- Gate: full check (`check --rerun-tasks`, the UI's Android compile left out) 16966 test results, 0 failed, 4 skipped.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

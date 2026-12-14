@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -208,7 +209,8 @@ class SleepingTest {
         val expected = emptyList<ActiveEffect>()
 
         // When
-        val actual = ARENA_RULES.applyEvent(fight, DndEvent.Damaged(GOBLIN, 1, false, false)).actors.getValue(GOBLIN).effects
+        val actual = fight.after(fight.dealt(GOBLIN, mapOf(DamageType.Piercing to 1), false, SRD_RULEBOOK, noDice()))
+            .actors.getValue(GOBLIN).effects
 
         // Then
         assertEquals(expected, actual)

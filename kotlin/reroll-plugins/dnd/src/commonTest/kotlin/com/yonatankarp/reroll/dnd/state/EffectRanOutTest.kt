@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.system.acidFrom
 import com.yonatankarp.reroll.dnd.system.fighter
 import com.yonatankarp.reroll.dnd.system.goblin
 import com.yonatankarp.reroll.dnd.system.halted
+import com.yonatankarp.reroll.dnd.system.putToSleep
 import com.yonatankarp.reroll.dnd.system.tookThe
 import com.yonatankarp.reroll.dnd.system.vexing
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -16,7 +17,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 // The fold of what runs out: an effect that ran out goes, every copy of it and nothing else; one narrowed lasts until
-// the end of its caster's turn; the turn passing alone ends nothing, as the rules log what runs out with it.
+// the end of its caster's turn; the turn passing or damage alone ends nothing, as the rules log what runs out with them.
 
 private val PLAYER = ActorId.PLAYER
 
@@ -84,6 +85,19 @@ class EffectRanOutTest {
 
         // When
         val actual = fight.after(DndEvent.TurnAdvanced).effectsOf(GOBLIN)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `damage alone leaves a sleeping goblin asleep for the rules to wake`() {
+        // Given
+        val fight = aFight(fighter(PLAYER), goblin().withEffects(putToSleep()))
+        val expected = listOf(putToSleep())
+
+        // When
+        val actual = fight.after(DndEvent.Damaged(GOBLIN, 1, critical = false, massive = false)).effectsOf(GOBLIN)
 
         // Then
         assertEquals(expected, actual)

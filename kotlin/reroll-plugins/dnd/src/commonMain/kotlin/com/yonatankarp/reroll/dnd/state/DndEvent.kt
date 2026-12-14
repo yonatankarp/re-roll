@@ -81,7 +81,8 @@ sealed interface DndEvent : SystemEvent {
         ToActor
 
     /**
-     * The [effect] on the [actor] ran out as its time was up, every copy of it and nothing else; told to no one.
+     * The [effect] on the [actor] ran out, every copy of it and nothing else: its time was up, or the creature took damage
+     * that ends it; told to no one.
      */
     data class EffectRanOut(override val actor: ActorId, val effect: ActiveEffect) : ToActor
 

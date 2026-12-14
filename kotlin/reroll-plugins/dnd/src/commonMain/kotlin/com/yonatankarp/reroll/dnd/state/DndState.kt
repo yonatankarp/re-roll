@@ -353,12 +353,11 @@ private fun Actor.concentrationEnded(caster: ActorId): Actor = copy(
     concentratingOn = if (id == caster) null else concentratingOn,
 )
 
-// Temporary Hit Points take the damage first, and the Death Saving Throws are what the damage left them. Any damage
-// ends the effects that end on damage.
+// Temporary Hit Points take the damage first, and the Death Saving Throws are what the damage left them; the effects
+// any damage ends are the rules' to log after it, never ended here.
 private fun Actor.damaged(event: DndEvent.Damaged): Actor {
     val absorbed = minOf(tempHp, event.amount)
     return copy(
-        effects = if (event.amount > 0) effects.filterNot { it.endsOnDamage } else effects,
         tempHp = tempHp - absorbed,
         hp = maxOf(0, hp - (event.amount - absorbed)),
         deathSaves = event.deathSaves ?: deathSaves,
