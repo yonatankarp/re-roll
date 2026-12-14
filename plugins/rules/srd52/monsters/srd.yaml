@@ -5039,6 +5039,8 @@
               type: piercing
           onHit: []
           onMiss: []
+    # shortcut: the bulette doesn't jump into the space; one Large or smaller creature within 15 feet rather than each
+    # one in the destination space (weaker)
     - name: Deadly Leap
       activation:
         cost:
@@ -5157,6 +5159,8 @@
               type: piercing
           onHit: []
           onMiss: []
+    # shortcut: one creature within 5 feet rather than each one whose space the charge enters, and the centaur doesn't
+    # move (weaker)
     - name: Trampling Charge
       recharge: 5
       activation:
@@ -5742,8 +5746,9 @@
   initiative: 5
   multiattack: 3
   actions:
-    # shortcut: Attach's Blinded, its one-at-a-time hold and the shared damage are left out here, as Kotlin would drop
-    # the whole cloaker over a played attack with a rider (weaker; the Monster Manual copy carries the Blinded)
+    # shortcut: Attach's Blinded, its one-at-a-time hold and the shared damage are left out, as Kotlin would drop the
+    # whole cloaker over a played attack with a rider; an applyCondition Blinded would also outlast the cloaker moving
+    # off or dying, which ends the attachment in the book (weaker)
     - name: Attach
       activation:
         cost:
