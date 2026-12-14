@@ -5785,7 +5785,12 @@
                 until: yourNextTurnEnd
               repeatSave: false
               endsOnDamage: false
-          onSuccess: []
+          onSuccess:
+            - kind: modifier
+              modifier:
+                kind: areaImmunity
+              duration:
+                minutes: 1440
   text: |-
     Large Aberration, Chaotic Neutral
     AC 14 Initiative +5
@@ -10144,7 +10149,12 @@
                 until: yourNextTurnStart
               repeatSave: false
               endsOnDamage: false
-          onSuccess: []
+          onSuccess:
+            - kind: modifier
+              modifier:
+                kind: areaImmunity
+              duration:
+                minutes: 1440
     - name: Possession
       recharge: 6
       activation:
@@ -10172,7 +10182,12 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
-          onSuccess: []
+          onSuccess:
+            - kind: modifier
+              modifier:
+                kind: areaImmunity
+              duration:
+                minutes: 1440
   text: |-
     Medium Undead, Neutral
     AC 11 Initiative +1
@@ -13216,7 +13231,12 @@
                 minutes: 1
               repeatSave: true
               endsOnDamage: false
-          onSuccess: []
+          onSuccess:
+            - kind: modifier
+              modifier:
+                kind: areaImmunity
+              duration:
+                minutes: 1440
   text: |-
     Medium Monstrosity, Chaotic Evil
     AC 11 Initiative +1
@@ -17677,7 +17697,12 @@
                 until: yourNextTurnEnd
               repeatSave: false
               endsOnDamage: false
-          onSuccess: []
+          onSuccess:
+            - kind: modifier
+              modifier:
+                kind: areaImmunity
+              duration:
+                minutes: 1440
   text: |-
     Medium or Small Undead, Lawful Evil
     AC 11 Initiative -1
@@ -18090,7 +18115,12 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: true
-          onSuccess: []
+          onSuccess:
+            - kind: modifier
+              modifier:
+                kind: areaImmunity
+              duration:
+                minutes: 1440
     - name: Pursuit
       activation:
         cost:
@@ -27369,7 +27399,12 @@
                   kind: mark
                 duration:
                   text: until it ends
-            onSuccess: []
+            onSuccess:
+              - kind: modifier
+                modifier:
+                  kind: areaImmunity
+                duration:
+                  minutes: 1440
             only:
               - humanoid
       shapes:
@@ -27573,7 +27608,12 @@
                   kind: mark
                 duration:
                   text: until it ends
-            onSuccess: []
+            onSuccess:
+              - kind: modifier
+                modifier:
+                  kind: areaImmunity
+                duration:
+                  minutes: 1440
             only:
               - humanoid
       shapes:
@@ -27779,7 +27819,12 @@
                   kind: mark
                 duration:
                   text: until it ends
-            onSuccess: []
+            onSuccess:
+              - kind: modifier
+                modifier:
+                  kind: areaImmunity
+                duration:
+                  minutes: 1440
             only:
               - humanoid
       shapes:
@@ -27962,7 +28007,12 @@
                   kind: mark
                 duration:
                   text: until it ends
-            onSuccess: []
+            onSuccess:
+              - kind: modifier
+                modifier:
+                  kind: areaImmunity
+                duration:
+                  minutes: 1440
             only:
               - humanoid
       shapes:
@@ -28139,7 +28189,12 @@
                   kind: mark
                 duration:
                   text: until it ends
-            onSuccess: []
+            onSuccess:
+              - kind: modifier
+                modifier:
+                  kind: areaImmunity
+                duration:
+                  minutes: 1440
             only:
               - humanoid
       shapes:

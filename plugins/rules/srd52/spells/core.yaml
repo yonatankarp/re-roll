@@ -5341,6 +5341,10 @@
       dc: { base: 0, add: [{ kind: spellSaveDc }] }
       onFail:
         - { kind: sendAway }
+      onSuccess:
+        - kind: modifier
+          modifier: { kind: areaImmunity }
+          duration: { minutes: 1440 }
   outOfCombat: castingTime
 - id: srd52:spell/irresistible-dance
   name: Irresistible Dance
