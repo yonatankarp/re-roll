@@ -6302,6 +6302,7 @@ D30l's count is lost; the 8 to 12 gained per difficulty (`bot-13`, `-25`, `-26`,
   D30o and D30l3 together: Story 123, Normal 122, Hard 121, each slice's gains kept (D30o's Story and Normal 7 and
   Hard 117; D30l3's Story 23, 55 and 92, Normal 55, 92 and 162, Hard 26, 92 and 162).
   D30q part 1: Normal 121, `bot-46` lost to a second caster's Bless weighed as nothing.
+  D30q part 5: Normal 122, `bot-151` gained, a free Hunter's Mark off a fresh turn.
 - First differences, largest first (counts Story, Normal, Hard): 14 each draw making a character, which the driver
   doesn't play; a player's turn answered otherwise, 26, 22, 24 (mostly Vicious Mockery or Hex in the old game where
   Poison Spray is cast here, and the old sorcerer's Spell Scroll of Magic Missile, which no fight here plays); the
@@ -6487,6 +6488,30 @@ judge's worths, threats and each creature's area actions at every turn). One com
     `PartyWardTest` (Mage Armor where another's holds, now nothing). Mutation (`mutate-b.py`, `mutants-b-*.out`): a
     control and 27 mutants, each alone, kills counted by these two classes; the control survived, 26 were killed, one
     equivalent (a negative worth summed, as in part 1).
+- Part 5, Hunter's Mark cast with a use of Favored Enemy off a fresh turn (`bot-0`, `-63`, `-151`, `-197`, `-199`). The
+  census of first differences by action after part 4 (`ad2-*.txt`), largest first: a companion barbarian walking to
+  its axe where the old one shoots (`bot-32`, `-71`, `-81`, `-88`, `-126`, `-167`, each difficulty: D30j2's deliberate
+  difference), the player's Spell Scroll (7, 5, 5: owed to D36), then this, beside Entangle (`bot-138`, `-153`, `-191`),
+  Dissonant Whispers (`bot-181`) and Command (D30l2). The policy counted a levelled spell cast without a slot as
+  spending one, so a ranger whose action was spent (Cure Wounds first, at `bot-197`) or that was keeping its last
+  slot for healing never marked with its use; the old policy counts a slot only where the cast costs one. Now a cast
+  `free` spends no slot (`PartyPolicy.spendsASlot`). A Kotlin bug alone, no difference. Oracle `oracle-free.ts`
+  (`.out`), the old policy in `bot-197`'s state at the ranger companion's first turn: with its action spent, the mark
+  with a use (with one slot left too); fresh with the player unhurt and one slot left, the mark with a use; with its
+  action spent and no use left, it passes.
+  - `bot-0`, `-63` and `-199` still differ there: the old ranger casts the mark with a use again on a foe already
+    bearing its moved mark, D30l3's deliberate difference (the moved mark counts as held here).
+  - Measured: smart parity Story 123, Normal 121 to 122 (`bot-151` gained, its ranger now marking with its action
+    spent), Hard 121; none lost. `bot-197` and Hard `bot-151` now go out of step later (the Spell Scroll; the player's
+    Dodge). `dndBot --check`: goblin ambush Story 0.0%, Normal 1.0%, Hard 5.0%, haunted house 0.0% at each, no
+    failures, as before.
+  - Tests: `FreeHuntersMarkPolicyTest` (3: its action spent it marks with a use; knowing Cure Wounds with its last
+    slot it still does; with no use left it spends no slot and passes). Mutation (`mutate-c.py`, `mutants-c-*.out`): a
+    control and 26 mutants of the party policy's slot planning; the control survived, 12 killed by
+    `FreeHuntersMarkPolicyTest`, 13 by the earlier policy tests (`mutants-c-others-*.out`: `PartyCastTest`,
+    `PartyHealTest`, `PartySpellTest`, `PartyClericSpellsTest` and others). One survives: the plan without a slot
+    finding no free cast among its Bonus Actions, which shows only where a slotted action's worth falls between the
+    weapon's and the weapon's with the mark; no test sets that up.
 
 D30j2, Rage fixed by the rules (as built, 2026-12-08). Two old-game bugs fixed under the owner's standing rule, each a
 deliberate difference; this supersedes D30j1's "kept as the old game, not fixed". Oracle `d30j2/oracle-dnd-d30j2.ts` (`.out`), for the judge's values only: the old game has no

@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.health.Wounds
 import com.yonatankarp.reroll.dnd.spellcasting.HUNTERS_MARK
+import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 import kotlin.test.Test
@@ -12,7 +13,8 @@ import kotlin.test.assertEquals
 
 // How a sensible ranger weighs Hunter's Mark cast with a use of Favored Enemy: as the cast with a slot, less a use's
 // price in place of the slot's. Beside two goblins, where slots come cheap, it still marks with the slot; with only a
-// goblin 30 feet away it marks with the use. A goblin its mark is on, cast either way, is worth marking no more.
+// goblin 30 feet away it marks with the use. A goblin its mark is on, cast either way, is worth marking no more. Cast
+// with the use it spends no slot, so the ranger marks so with its action spent, or with the last slot a healer keeps.
 
 private val UNHURT = TurnChoice.Use.Looks.Hurt(Wounds.Unhurt)
 
@@ -127,6 +129,49 @@ class FreeHuntersMarkPolicyTest {
 
         // When
         val actual = theFavoredRangerAndItsFreelyMarkedGoblin().favoredRangersAnswer()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `with its action spent the ranger marks the goblin thirty feet away with a use`() {
+        // Given
+        val ranger = aFavoredRanger().copy(budget = Actor.Budget(action = false, bonusAction = true, reaction = true))
+        val fight = anArena(ranger to Square(5, 5), aGoblin() to Square(5, 11))
+        val expected = Option.Id("spell:srd52:spell/hunter-s-mark:free|goblin")
+
+        // When
+        val actual = fight.favoredRangersAnswer()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a ranger knowing cure wounds with its last slot left still marks the goblin thirty feet away with a use`() {
+        // Given
+        val ranger = thePlayer(SRD_HEALING_FAVORED_RANGER, hp = 12).copy(spent = slotsSpent(1 to 1))
+        val fight = anArena(ranger to Square(5, 5), aGoblin() to Square(5, 11))
+        val expected = Option.Id("spell:srd52:spell/hunter-s-mark:free|goblin")
+
+        // When
+        val actual = fight.favoredRangersAnswer()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `with its action spent and no use left the ranger spends no slot on the mark and passes`() {
+        // Given
+        val ranger = aFavoredRanger(spent = usesSpent("favored-enemy" to 2))
+            .copy(budget = Actor.Budget(action = false, bonusAction = true, reaction = true))
+        val fight = anArena(ranger to Square(5, 5), aGoblin() to Square(5, 11))
+        val expected = Option.Id("pass")
+
+        // When
+        val actual = fight.favoredRangersAnswer()
 
         // Then
         assertEquals(expected, actual)
