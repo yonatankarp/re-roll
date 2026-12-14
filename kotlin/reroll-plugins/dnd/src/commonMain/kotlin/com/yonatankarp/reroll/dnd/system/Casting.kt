@@ -38,12 +38,12 @@ internal fun Actor.spellChoices(attacks: List<TurnChoice.Use>, state: DndState, 
     }
 
 /**
- * Casting [spell], whose area is aimed at a square next, while the part of the turn it spends and a slot are left and
- * a foe is in reach.
+ * Casting [spell], whose area is aimed next, while the part of the turn it spends and a slot are left and a foe is in
+ * reach: with the slot it would spend, then with each higher slot left when that adds to it.
  */
 private fun Actor.areaChoices(spell: Spell, state: DndState, rulebook: Rulebook): List<TurnChoice.Cast> =
     if (canCastNow(spell) && state.inReachOf(this, spell, Spell.Side.Foes, rulebook).isNotEmpty()) {
-        listOf(TurnChoice.Cast(spell.id, TurnChoice.Cast.Aim.Area))
+        (listOf(null) + upcastSlots(spell)).map { TurnChoice.Cast(spell.id, TurnChoice.Cast.Aim.Area, it) }
     } else {
         emptyList()
     }
@@ -205,7 +205,7 @@ internal fun DndState.cast(
         is Spell.Resolution.Save -> when (val failed = resolves.onFail) {
             is Spell.Resolution.Save.OnFail.Damages -> {
                 // One roll of the damage, at the caster's tier, for every creature it strikes, before any of them saves.
-                val damage = casting.saveDamageOf(failed)
+                val damage = casting.saveDamageOf(failed, levels)
                 val rolled = mapOf(damage.type to damage.amount.roll(casting.numbers(rulebook), dice, times = 1))
                 val onSuccess = casting.savedDamageOf(known)
                 spellCast(paid + chosenTargets().flatMap { savedAgainst(casting, resolves.ability, rolled, onSuccess, it, rulebook, dice, known.id, failed.rider) })
@@ -437,13 +437,13 @@ internal fun Actor.automatic(id: Spell.Id): Pair<Spell, Automatic> {
 }
 
 /**
- * Where [frame]'s caster aims its spell's area: each square in range, the squares catching the most standing foes it
- * knows of first; the decision is told apart by the round and the spell.
+ * Where [frame]'s caster aims its spell's area, the best for it first ([aimsFor]); the decision is told apart by the
+ * round and the spell.
  */
 internal fun DndState.aimToChoose(frame: DndFrame.AimingArea, rulebook: Rulebook): Decision<DndFrame, DndResume> {
     val caster = actors.getValue(frame.actor)
     val area = caster.areaSpell(frame.spell)
-    val aims = aimsFor(caster, area.spell, area.sphere, rulebook).map { AimArea.Aim(it.square, it.caught.map(Actor::id)) }
+    val aims = aimsFor(caster, area.spell, area.area, rulebook).map { AimArea.Aim(it.square, it.caught.map(Actor::id)) }
     val asked = AimArea(frame.actor, frame.spell, frame.slot, aims)
     val key = KnownAction.Id.Cast(frame.spell).key
     return Decision(
@@ -456,20 +456,38 @@ internal fun DndState.aimToChoose(frame: DndFrame.AimingArea, rulebook: Rulebook
 }
 
 /**
- * [frame]'s caster casts its spell with its area aimed at the square: it pays as for any spell, begins to concentrate
- * on it, and each foe the area catches, in the Initiative order, saves against the caster's spell save DC, as
- * [afflicted] says.
+ * [frame]'s caster casts its spell with its area aimed at the square, with the slot chosen or else the lowest that will
+ * do, and pays as for any spell. One that afflicts begins its Concentration, and each creature the area catches
+ * ([caughtBy]), in the Initiative order, saves against the caster's spell save DC as [afflicted] says. One that deals
+ * damage rolls it once, first, then each creature caught saves against it in turn ([savedAgainst]), each where those
+ * before it were left.
  */
 internal fun DndState.castInArea(frame: DndFrame.CastInArea, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
     val caster = actors.getValue(frame.actor)
     val area = caster.areaSpell(frame.spell)
     val slot = caster.slotFor(KnownAction.Id.Cast(frame.spell), frame.slot)
-    val source = ActiveEffect.Source.ofSpell(frame.spell)
-    val begun = paidFor(caster, slot) + concentrationBegun(caster, source).map { Occurrence.Own(it) }
-    val dc = Dc.of(caster.spellSaveDc(frame.spell, rulebook))
-    val runsOut = runsOutAfter(caster, area.spell)
-    return begun + caughtBy(caster, area.sphere, frame.square).flatMap { foe ->
-        afflicted(caster, foe, source, area.ability, dc, area.afflicts, runsOut, rulebook, dice)
+    val paid = paidFor(caster, slot)
+    val caught = caughtBy(caster, area.area, frame.square)
+    return when (val failed = area.onFail) {
+        is Spell.Resolution.Save.OnFail.Afflicts -> {
+            val source = ActiveEffect.Source.ofSpell(frame.spell)
+            val dc = Dc.of(caster.spellSaveDc(frame.spell, rulebook))
+            val runsOut = runsOutAfter(caster, area.spell)
+            paid + concentrationBegun(caster, source).map { Occurrence.Own(it) } + caught.flatMap { creature ->
+                afflicted(caster, creature, source, area.ability, dc, failed, runsOut, rulebook, dice)
+            }
+        }
+        is Spell.Resolution.Save.OnFail.Damages -> {
+            val damage = caster.saveDamageOf(failed, slot?.let(area.spell::levelsAbove) ?: 0)
+            val rolled = mapOf(damage.type to damage.amount.roll(caster.numbers(rulebook), dice, times = 1))
+            val onSuccess = caster.savedDamageOf(area.spell)
+            var now = this
+            paid + caught.flatMap { creature ->
+                now.savedAgainst(caster, area.ability, rolled, onSuccess, creature.id, rulebook, dice, frame.spell, failed.rider)
+                    .also { now = now.afterOwn(it) }
+            }
+        }
+        is Spell.Resolution.Save.OnFail.Commanded -> error("${frame.spell} commands one foe")
     }
 }
 
@@ -503,12 +521,12 @@ private fun DndState.afflicted(
     }
 }
 
-/** A spell aimed at an area: the [spell], the [ability] its targets save with, its [sphere], and what a failed save [afflicts]. */
+/** A spell aimed at an [area]: the [spell], the [ability] its targets save with, and what a failed save does ([onFail]). */
 internal class AreaSpell(
     val spell: Spell,
     val ability: Ability,
-    val sphere: Spell.Resolution.Save.Sphere,
-    val afflicts: Spell.Resolution.Save.OnFail.Afflicts,
+    val area: Spell.Resolution.Save.Area,
+    val onFail: Spell.Resolution.Save.OnFail,
 )
 
 /** The spell [this] creature knows by [id] that is aimed at an area. */
@@ -518,11 +536,7 @@ internal fun Actor.areaSpell(id: Spell.Id): AreaSpell {
         is Spell.Resolution.Save -> resolves
         is Spell.Resolution.Attack, is Automatic -> error("$id is saved against by no area")
     }
-    val sphere = checkNotNull(save.area) { "$id strikes one foe" }
-    return when (val failed = save.onFail) {
-        is Spell.Resolution.Save.OnFail.Afflicts -> AreaSpell(spell, save.ability, sphere, failed)
-        is Spell.Resolution.Save.OnFail.Damages, is Spell.Resolution.Save.OnFail.Commanded -> error("$id strikes one foe")
-    }
+    return AreaSpell(spell, save.ability, checkNotNull(save.area) { "$id strikes one foe" }, save.onFail)
 }
 
 internal const val ROUNDS_A_MINUTE = 10

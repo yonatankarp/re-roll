@@ -1,11 +1,14 @@
 package com.yonatankarp.reroll.dnd.view.choice
 
-import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.grid.Direction
+import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.AimArea
+import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.ChooseCommand
 import com.yonatankarp.reroll.dnd.system.ChooseHindrance
-import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.GearChoice
 import com.yonatankarp.reroll.dnd.system.InitiativeSwap
@@ -16,10 +19,12 @@ import com.yonatankarp.reroll.dnd.system.MoveTo
 import com.yonatankarp.reroll.dnd.system.Offering
 import com.yonatankarp.reroll.dnd.system.PickTargets
 import com.yonatankarp.reroll.dnd.system.Picking
+import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.ShopChoice
 import com.yonatankarp.reroll.dnd.system.ShortRestChoice
 import com.yonatankarp.reroll.dnd.system.Walk
 import com.yonatankarp.reroll.dnd.system.name
+import com.yonatankarp.reroll.dnd.system.spells
 import com.yonatankarp.reroll.dnd.view.words.Names
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -28,7 +33,7 @@ import com.yonatankarp.reroll.kernel.decision.Option
  * The words for each option of a decision asked outside a creature's turn, by the option's id, each worded from what
  * taking it does.
  */
-internal class AskedWords(private val names: Names, private val state: DndState) {
+internal class AskedWords(private val rulebook: Rulebook, private val names: Names, private val state: DndState) {
     private val build = BuildWords(names)
 
     fun of(resume: ChooseCharacter): Map<Option.Id, String> = worded(resume.offered) { way ->
@@ -122,22 +127,55 @@ internal class AskedWords(private val names: Names, private val state: DndState)
     /** Each ability a mark may hinder by its name, as Strength. */
     fun of(resume: ChooseHindrance): Map<Option.Id, String> = worded(resume.offered) { it.name }
 
-    /** Each square by its name on the map, with whom the area catches there by name. */
-    fun of(resume: AimArea): Map<Option.Id, String> = worded(resume.offered) { aimed ->
-        when (aimed) {
-            is AimArea.Aimed.At -> "${aimed.aim.square.name}: ${catches(aimed.aim.caught)}"
-            AimArea.Aimed.Back -> SOMETHING_ELSE
+    /**
+     * Each square by its name on the map, or for a cube from the caster by the way it lies from the caster, with whom
+     * the area catches there by name.
+     */
+    fun of(resume: AimArea): Map<Option.Id, String> {
+        val caster = state.actors.getValue(resume.actor)
+        val fromItself = caster.spells(rulebook).find { it.id == resume.spell }
+            ?.let { (it.resolves as? Spell.Resolution.Save)?.area is Spell.Resolution.Save.Cube } == true
+        val origin = state.combat?.placement?.positions?.get(resume.actor)
+        fun where(square: Square): String =
+            origin?.takeIf { fromItself }?.let { Direction.between(it, square) }?.let(::wayOf) ?: square.name
+        return worded(resume.offered) { aimed ->
+            when (aimed) {
+                is AimArea.Aimed.At -> "${where(aimed.aim.square)}: ${catches(caster, aimed.aim.caught)}"
+                AimArea.Aimed.Back -> SOMETHING_ELSE
+            }
         }
     }
 
-    /** Whom an area catches: "catches Goblin Warrior 1 and Goblin Warrior 2", or "catches nobody". */
-    private fun catches(caught: List<ActorId>): String {
-        val named = caught.map { names.of(it, state) }
-        return when (named.size) {
-            0 -> "catches nobody"
-            1 -> "catches ${named.single()}"
-            else -> "catches ${named.dropLast(1).joinToString(", ")} and ${named.last()}"
+    /**
+     * Whom an area catches, the caster's own side named apart: "catches Goblin Warrior 1 and Goblin Warrior 2", "catches
+     * Goblin Warrior 1, and also Hollis", "catches only your side: Hollis", or "catches nobody".
+     */
+    private fun catches(caster: Actor, caught: List<ActorId>): String {
+        val (own, foes) = caught.partition { state.actors.getValue(it).side == caster.side }
+        return when {
+            caught.isEmpty() -> "catches nobody"
+            own.isEmpty() -> "catches ${listed(foes)}"
+            foes.isEmpty() -> "catches only your side: ${listed(own)}"
+            else -> "catches ${listed(foes)}, and also ${listed(own)}"
         }
+    }
+
+    /** [caught] by name: "Goblin Warrior 1", or "Goblin Warrior 1, Goblin Warrior 2 and Goblin Warrior 3". */
+    private fun listed(caught: List<ActorId>): String {
+        val named = caught.map { names.of(it, state) }
+        return if (named.size == 1) named.single() else "${named.dropLast(1).joinToString(", ")} and ${named.last()}"
+    }
+
+    /** The way to a neighbouring square in words, as "North-east". */
+    private fun wayOf(direction: Direction): String = when (direction) {
+        Direction.North -> "North"
+        Direction.NorthEast -> "North-east"
+        Direction.East -> "East"
+        Direction.SouthEast -> "South-east"
+        Direction.South -> "South"
+        Direction.SouthWest -> "South-west"
+        Direction.West -> "West"
+        Direction.NorthWest -> "North-west"
     }
 
     /** A square walked to, how far it is, and whom the walk drags along. */

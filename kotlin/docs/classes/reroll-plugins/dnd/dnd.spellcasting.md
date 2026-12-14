@@ -161,10 +161,14 @@ classDiagram
         +lingers: Boolean
     }
     class `Spell.Resolution.Save` {
+        value Cube(side: Int)
         value Sphere(radius: Int)
         +ability: Ability
-        +area: Spell.Resolution.Save.Sphere?
+        +area: Spell.Resolution.Save.Area?
         +onFail: Spell.Resolution.Save.OnFail
+    }
+    class `Spell.Resolution.Save.Area` {
+        <<sealed interface>>
     }
     class `Spell.Resolution.Save.OnFail` {
         <<sealed interface>>
@@ -186,9 +190,12 @@ classDiagram
     }
     class `Spell.Resolution.Save.OnFail.Damages` {
         +damageAt(tier: CantripTier) Damage
+        +damageWith(levelsAbove: Int) Damage
         ~dice: DiceExpression
+        +halved: Boolean
         +rider: Spell.Resolution.Save.OnFail.Damages.Rider?
         ~type: DamageType
+        +upcast: DiceExpression?
         ~upgrade: DiceExpression?
     }
     class `Spell.Resolution.Save.OnFail.Damages.Rider` {
@@ -196,6 +203,10 @@ classDiagram
     }
     class `Spell.Resolution.Save.OnFail.Damages.Rider.DisadvantageOnItsNextAttack` {
         <<data object>>
+    }
+    class `Spell.Resolution.Save.OnFail.Damages.Rider.PushedAway` {
+        <<data>>
+        +feet: Int
     }
     class `Spell.Side` {
         <<enum>>
@@ -255,6 +266,7 @@ classDiagram
     `Spell.Resolution.Automatic` <|.. `Spell.Resolution.Automatic.Darts`
     `Spell.Resolution.Automatic` <|.. `Spell.Resolution.Automatic.Gives`
     `Spell.Resolution.Save.OnFail.Damages.Rider` <|.. `Spell.Resolution.Save.OnFail.Damages.Rider.DisadvantageOnItsNextAttack`
+    `Spell.Resolution.Save.OnFail.Damages.Rider` <|.. `Spell.Resolution.Save.OnFail.Damages.Rider.PushedAway`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Afflicts`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Commanded`
     `Spell.Resolution.Save.OnFail` <|.. `Spell.Resolution.Save.OnFail.Damages`
@@ -274,6 +286,7 @@ classDiagram
     `Spell.Resolution.Automatic` --> `Spell.Targets` : targets
     `Spell.Resolution.Save.OnFail.Commanded` *-- `Spell.Resolution.Save.OnFail.Commanded.Command` : commands
     `Spell.Resolution.Save.OnFail.Damages` *-- `Spell.Resolution.Save.OnFail.Damages.Rider` : rider
+    `Spell.Resolution.Save` *-- `Spell.Resolution.Save.Area` : area
     `Spell.Resolution.Save` *-- `Spell.Resolution.Save.OnFail` : onFail
     `SpellSlots.Caster` --> `SpellSlots` : slots
     `Spell` *-- `Spell.CastingTime` : castingTime

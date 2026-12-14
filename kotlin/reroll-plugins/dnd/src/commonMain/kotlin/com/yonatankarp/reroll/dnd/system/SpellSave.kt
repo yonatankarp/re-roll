@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.sight.coverAgainst
+import com.yonatankarp.reroll.dnd.sight.squareOf
 import com.yonatankarp.reroll.dnd.spellcasting.CantripTier
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -16,9 +17,16 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.event.Occurrence
 
-/** The damage a failed save against [this] caster's spell that [damages] takes, at the caster's tier for a cantrip. */
-fun Actor.saveDamageOf(damages: Spell.Resolution.Save.OnFail.Damages): Damage =
-    damages.damageAt(CantripTier.at(checkNotNull(build) { "${id.value} casts no spell" }.level))
+/**
+ * The damage a failed save against [this] caster's spell that [damages] takes: at the caster's tier for a cantrip, and
+ * for a levelled spell cast [levelsAbove] its own level with the dice each level adds.
+ */
+fun Actor.saveDamageOf(damages: Spell.Resolution.Save.OnFail.Damages, levelsAbove: Int = 0): Damage =
+    if (damages.upcast != null) {
+        damages.damageWith(levelsAbove)
+    } else {
+        damages.damageAt(CantripTier.at(checkNotNull(build) { "${id.value} casts no spell" }.level))
+    }
 
 /**
  * [target]'s saving throw of [ability] against [caster]'s spell save DC (for its [spell], when a spell forces it), a Dexterity save with what its cover from the
@@ -42,27 +50,32 @@ internal fun DndState.savedAgainst(
     val thrown = saving.rollSave(ability, dc, rulebook, dice, coverAgainst(caster, saving))
     val reported = (listOfNotNull(thrown.rolled) + extendedBy(caster.id, target)).map { Occurrence.Own(it) }
     val taken = if (thrown.saved) rolled.mapValues { (_, amount) -> onSuccess.kept(amount) } else rolled
-    val leaves = spell?.takeIf { !thrown.saved }?.let { riderOnAFailure(caster.id, it, rider, target) }
-    val left = listOfNotNull(leaves).map { Occurrence.Own(DndEvent.EffectAdded(target, it)) }
-    return reported + dealt(target, taken, critical = false, rulebook, dice) + left
+    val left = spell?.takeIf { !thrown.saved }?.let { riderOnAFailure(caster, it, rider, target) }.orEmpty()
+    return reported + dealt(target, taken, critical = false, rulebook, dice) + left.map { Occurrence.Own(it) }
 }
 
 /**
- * What [caster]'s [spell] leaves on [target] when it fails its save, besides the damage: its [rider], until the end of
- * the target's next turn. Nothing for a spell without one.
+ * What [caster]'s [spell] leaves on [target] when it fails its save, besides the damage: its [rider]. Disadvantage on its
+ * next attack lasts until the end of the target's next turn; a push moves it straight away from the caster, as far as
+ * walls, the map's edge and other living creatures let it, whether or not the damage dropped it. Nothing for a spell
+ * without one.
  */
 private fun DndState.riderOnAFailure(
-    caster: ActorId,
+    caster: Actor,
     spell: Spell.Id,
     rider: Spell.Resolution.Save.OnFail.Damages.Rider?,
     target: ActorId,
-): ActiveEffect? {
-    val modifier = when (rider) {
-        Spell.Resolution.Save.OnFail.Damages.Rider.DisadvantageOnItsNextAttack -> Modifier.DisadvantageOnItsNextAttack
-        null -> return null
-    }
-    return ActiveEffect(
-        ActiveEffect.Source.ofSpell(spell), caster, ActiveEffect.What.Changes(modifier), ActiveEffect.Lasts.UntilEnded,
-        nextTurnOf(target)?.copy(atItsTurnEnd = true),
+): List<DndEvent> = when (rider) {
+    Spell.Resolution.Save.OnFail.Damages.Rider.DisadvantageOnItsNextAttack -> listOf(
+        DndEvent.EffectAdded(
+            target,
+            ActiveEffect(
+                ActiveEffect.Source.ofSpell(spell), caster.id, ActiveEffect.What.Changes(Modifier.DisadvantageOnItsNextAttack),
+                ActiveEffect.Lasts.UntilEnded, nextTurnOf(target)?.copy(atItsTurnEnd = true),
+            ),
+        ),
     )
+    is Spell.Resolution.Save.OnFail.Damages.Rider.PushedAway ->
+        listOfNotNull(pushedTo(squareOf(caster), actors.getValue(target), rider.feet)?.let { DndEvent.Moved(target, it, 0) })
+    null -> emptyList()
 }

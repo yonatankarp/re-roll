@@ -157,7 +157,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
                             val saved = target.saveChance(resolves.ability, actor.spellSaveDc(spell.id, rulebook), rulebook)
                             hurtWorth(
                                 target,
-                                likelySaveDamage(actor, target, resolves.ability, actor.saveDamageOf(failed), actor.savedDamageOf(spell), rulebook, spell = spell.id),
+                                likelySaveDamage(actor, target, resolves.ability, actor.saveDamageOf(failed, levels), actor.savedDamageOf(spell), rulebook, spell = spell.id),
                             ) + (1 - saved) * saveRiderWorth(actor, target, spell.id, failed.rider)
                         }
                         is Spell.Resolution.Save.OnFail.Afflicts -> {
@@ -170,7 +170,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
                         }
                     }
                 }
-                TurnChoice.Cast.Aim.Area -> areaWorth(actor, cast.spell)
+                TurnChoice.Cast.Aim.Area -> areaWorth(actor, cast.spell, levels)
                 is TurnChoice.Cast.Aim.Choose, TurnChoice.Cast.Aim.LowestHitPoints -> error("${cast.spell} strikes one foe")
             }
             is Spell.Resolution.Automatic -> {
@@ -203,28 +203,39 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
     /**
      * What [rider], left by [actor]'s [spell] on a [foe] that fails its save, is worth for the one round it lasts of the
      * fight's likely rounds: its next attack roll's Disadvantage, [HAMPERED] of its round. Nothing where the actor's same
-     * spell already holds it, and nothing for a spell without one.
+     * spell already holds it, nothing for a push, and nothing for a spell without one.
      */
     private fun saveRiderWorth(actor: Actor, foe: Actor, spell: Spell.Id, rider: Spell.Resolution.Save.OnFail.Damages.Rider?): Double {
         val source = ActiveEffect.Source.ofSpell(spell)
         if (foe.effects.any { it.source == source && it.caster == actor.id }) return 0.0
         return when (rider) {
             Spell.Resolution.Save.OnFail.Damages.Rider.DisadvantageOnItsNextAttack -> HAMPERED * threat(foe) * (minOf(1.0, horizon) / horizon)
-            null -> 0.0
+            is Spell.Resolution.Save.OnFail.Damages.Rider.PushedAway, null -> 0.0
         }
     }
 
     /**
-     * What [actor]'s [spell], aimed at an area, is worth aimed where it catches the most standing foes it knows of: for
-     * each foe caught, the chance its save fails times what being afflicted takes from it.
+     * What [actor]'s [spell], aimed at an area and cast [levelsAbove] its own level, is worth aimed where the actor would
+     * aim it ([aimsFor]): for each creature caught, the chance its save fails times what being afflicted takes from it,
+     * or the damage it likely takes ([likelySaveDamage]), as hurting a foe is worth and catching a friend costs.
      */
-    private fun areaWorth(actor: Actor, spell: Spell.Id): Double {
+    private fun areaWorth(actor: Actor, spell: Spell.Id, levelsAbove: Int): Double {
         val area = actor.areaSpell(spell)
-        val caught = state.aimsFor(actor, area.spell, area.sphere, rulebook).firstOrNull()?.caught.orEmpty()
+        val caught = state.aimsFor(actor, area.spell, area.area, rulebook).firstOrNull()?.caught.orEmpty()
         val dc = actor.spellSaveDc(spell, rulebook)
-        return caught.sumOf { foe ->
-            val saved = foe.saveChance(area.ability, dc, rulebook)
-            (1 - saved) * afflictedWorth(foe, area.afflicts, saved)
+        return caught.sumOf { creature ->
+            when (val failed = area.onFail) {
+                is Spell.Resolution.Save.OnFail.Afflicts -> {
+                    val saved = creature.saveChance(area.ability, dc, rulebook)
+                    (1 - saved) * afflictedWorth(creature, failed, saved)
+                }
+                is Spell.Resolution.Save.OnFail.Damages -> {
+                    val damage = actor.saveDamageOf(failed, levelsAbove)
+                    val likely = likelySaveDamage(actor, creature, area.ability, damage, actor.savedDamageOf(area.spell), rulebook, spell = spell)
+                    if (creature.side == actor.side) friendHurtWorth(creature, likely) else hurtWorth(creature, likely)
+                }
+                is Spell.Resolution.Save.OnFail.Commanded -> error("$spell commands one foe")
+            }
         }
     }
 
@@ -476,6 +487,17 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         return share * maxOf(threat(target), QUARTER * meanFoeThreat)
     }
 
+    /**
+     * What catching [friend] in [dealt] damage costs: more than the same blow on a foe gains, half again its share of Hit
+     * Points taken times the greater of its round and an average foe's. Nothing on one already down. (A caster never
+     * stands in its own area.)
+     */
+    private fun friendHurtWorth(friend: Actor, dealt: Double): Double {
+        if (friend.isDown || dealt <= 0) return 0.0
+        val share = minOf(1.0, dealt / maxOf(1, friend.hp + friend.tempHp))
+        return -FRIENDLY_FIRE * share * maxOf(threat(friend), meanFoeThreat)
+    }
+
     /** Healing [target] by [amount], worked out for the target itself, on average ([healWorth]). */
     private fun healWorth(target: Actor, amount: Amount): Double =
         healWorth(target, amount.doubledAverage(target.numbers(rulebook)) / 2.0)
@@ -524,6 +546,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
 
     private fun threat(actor: Actor) = state.threat(actor, rulebook)
 
+
     /** Whether this creature has mastered a weapon among its actions. */
     private fun Actor.mastersAWeapon() = knownActions(rulebook).any { masteryOf(it.id, rulebook) != null }
 
@@ -566,5 +589,6 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         const val FAVOURED = 0.05
         const val SURER = 0.25
         const val BARRED = 0.3
+        const val FRIENDLY_FIRE = 1.5
     }
 }

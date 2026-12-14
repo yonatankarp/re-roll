@@ -117,7 +117,8 @@ class DndBlackBoxPartsTest {
             "goblin-ambush/smart-normal-bot-1" to 14, // after the log differs
             "goblin-ambush/random-story-bot-1" to null,
             "goblin-ambush/random-normal-bot-2" to 14, // after the log differs
-            "goblin-ambush/random-hard-bot-45" to 5, // after the log differs
+            // after the log differs: Bram, knowing Thunderwave, now mocks a goblin in round 1, which then misses Oren
+            "goblin-ambush/random-hard-bot-45" to 4,
             "goblin-ambush/random-normal-bot-21" to null,
             "goblin-ambush/answer-forms" to null,
             "goblin-ambush/not-a-choice" to null,

@@ -15,7 +15,8 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 // play, the touch cantrips Chill Touch and Shocking Grasp, and the warlock's Eldritch Blast and Poison Spray: the spell attacks (level, damage on a hit, a cantrip's dice added at each tier, range, a levelled spell's dice
 // added for each level of a higher slot, what a hit leaves and what a miss deals), Sacred Flame, Magic Missile, Bless,
 // Cure Wounds and Healing Word, Sleep, Hideous Laughter, Command, Shield and Mage Armor; the Life Domain's Aid and Lesser Restoration, and Shield
-// of Faith, which a cleric may learn; the ranger's Hunter's Mark, the warlock's Hex and the paladin's Divine Favor.
+// of Faith, which a cleric may learn; the ranger's Hunter's Mark, the warlock's Hex and the paladin's Divine Favor; and
+// Thunderwave, which a wizard may learn.
 
 fun spellId(name: String) = Spell.Id(requireNotNull(ContentId.parse("srd52:spell/$name")))
 
@@ -194,6 +195,22 @@ val BLESS = Spell(
         moreTargets = 1,
     ),
     concentration = 1,
+)
+
+/**
+ * Level 1, from the caster: every creature in a cube of 15 feet beside it makes a Constitution save, taking 2d8 Thunder
+ * and pushed 10 feet away on a failure, half on a success; 1d8 more for each level of a higher slot.
+ */
+val THUNDERWAVE = Spell(
+    spellId("thunderwave"), Spell.Level.of(1), 15,
+    Spell.Resolution.Save(
+        Ability.Constitution,
+        Spell.Resolution.Save.OnFail.Damages(
+            DiceExpression.of("2d8"), DamageType.Thunder, null, Spell.Resolution.Save.OnFail.Damages.Rider.PushedAway(10),
+            DiceExpression.of("1d8"), halved = true,
+        ),
+        Spell.Resolution.Save.Cube(15),
+    ),
 )
 
 /**

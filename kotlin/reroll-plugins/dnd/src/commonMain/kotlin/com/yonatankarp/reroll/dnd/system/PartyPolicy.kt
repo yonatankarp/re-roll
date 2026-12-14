@@ -24,7 +24,8 @@ import com.yonatankarp.reroll.kernel.decision.Option
  *   that spends the slot, else the Bonus Action, else the action (a turn offers only what is left of it). A slot is
  *   spent only on a fresh turn, and a healer with one slot left keeps it for healing. The first offered among equals,
  *   and nothing worth nothing. A spell that begins Concentration is not weighed while what the caster concentrates on
- *   still holds a creature up and about, and is worth half to a caster under two fifths of its Hit Points.
+ *   still holds a creature up and about, and is worth half to a caster under two fifths of its Hit Points. An area is
+ *   weighed only where it catches more foes than it costs friends.
  * - With nothing worth doing and its action left, it steps nearer a foe it can hurt.
  * - Otherwise it finishes its turn as the rules finish any (see [finishedTurn]). Its other tactics are never chosen
  *   here.
@@ -75,7 +76,7 @@ private fun DndState.weighedBest(actor: Actor, choices: List<TurnChoice>, rulebo
     val holding = holdingConcentration(actor)
     // A caster about to drop gets more from damage now than from a spell it won't keep.
     val shaky = actor.hp < SHAKY * actor.maxHp(rulebook)
-    val weighed = choices.filterNot { holding && actor.concentrates(it) }.mapNotNull { choice ->
+    val weighed = choices.filterNot { holding && actor.concentrates(it) || aimedForNothing(actor, it, rulebook) }.mapNotNull { choice ->
         val worth = judge.worth(actor, choice)?.let { if (shaky && actor.concentrates(choice)) it * HALVED else it }
         val spends = spends(actor, choice)
         if (worth == null || spends == null) null else Weighed(choice, worth, spends)
@@ -99,6 +100,16 @@ private fun DndState.weighedBest(actor: Actor, choices: List<TurnChoice>, rulebo
     // The slot first, so the other half can't take it; otherwise the Bonus Action before the action.
     if (main != null && actor.spendsASlot(main.choice)) return main.choice
     return (bonus ?: main)?.choice
+}
+
+/**
+ * Whether [choice] casts a spell whose area, aimed where [actor] would aim it ([aimsFor]), catches no more foes than it
+ * costs friends, which is never taken.
+ */
+private fun DndState.aimedForNothing(actor: Actor, choice: TurnChoice, rulebook: Rulebook): Boolean {
+    if (choice !is TurnChoice.Cast || choice.aim != TurnChoice.Cast.Aim.Area) return false
+    val area = actor.areaSpell(choice.spell)
+    return (aimsFor(actor, area.spell, area.area, rulebook).firstOrNull()?.score ?: 0) <= 0
 }
 
 /** Whether [choice] spends one of this creature's spell slots: a levelled spell cast. */

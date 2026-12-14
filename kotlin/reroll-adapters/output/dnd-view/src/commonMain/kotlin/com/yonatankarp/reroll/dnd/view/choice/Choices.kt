@@ -66,7 +66,7 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
 
     /** The words for each option [resume] offers, by the option's id, worded from what it holds. */
     private fun worded(resume: DndResume, state: DndState): Map<Option.Id, String> {
-        val asked = AskedWords(names, state)
+        val asked = AskedWords(rulebook, names, state)
         return when (resume) {
             is TurnOf -> TurnWords(names, resume.actor, state).let { words ->
                 resume.choices.associate { it.option.id to words.of(it) }
