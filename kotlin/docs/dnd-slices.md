@@ -6457,6 +6457,12 @@ judge's worths, threats and each creature's area actions at every turn). One com
     by `PartyCastTest`, the caster's own check by `PartyWardTest`, the free cast by `FreeHuntersMarkPolicyTest`,
     `mutants-a-others.out`, `mutants-a-free.out`), one equivalent (a negative worth summed: a gift is never worth less
     than nothing).
+- Part 2, Alert's Initiative swap (D30n's 7, 5 and 5 seeds), traced, no change: the digest's first difference is the
+  dice after the player declines the swap, as the companions' turns run inside that step. By action, every such seed
+  plays the same Initiative order and goes out of step at a companion's choice, each a cause recorded elsewhere:
+  `bot-62` a sorcerer's crossbow after Innate Sorcery (D30o), `bot-138` and `bot-153` Entangle and `bot-156` a
+  Goliath's ancestry (not played here), `bot-181` Dissonant Whispers (not played), and on Story `bot-144` Ray of
+  Sickness against Hideous Laughter (not traced) and `bot-186` Command (D30l2).
 
 D30j2, Rage fixed by the rules (as built, 2026-12-08). Two old-game bugs fixed under the owner's standing rule, each a
 deliberate difference; this supersedes D30j1's "kept as the old game, not fixed". Oracle `d30j2/oracle-dnd-d30j2.ts` (`.out`), for the judge's values only: the old game has no
