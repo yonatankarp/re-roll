@@ -6463,6 +6463,13 @@ judge's worths, threats and each creature's area actions at every turn). One com
   `bot-62` a sorcerer's crossbow after Innate Sorcery (D30o), `bot-138` and `bot-153` Entangle and `bot-156` a
   Goliath's ancestry (not played here), `bot-181` Dissonant Whispers (not played), and on Story `bot-144` Ray of
   Sickness against Hideous Laughter (not traced) and `bot-186` Command (D30l2).
+- Part 3, the player's Shield, measured, not built: the old game asks the player (`dnd5.5e:reaction:player`) in 3, 6
+  and 6 of the 200 runs (Story, Normal, Hard), where here it is taken unasked (D21e's deliberate difference). With each
+  ask folded into the step before it in the old digests (`shieldgain.py`), no seed matches: each goes out of step
+  elsewhere first or later, `bot-163` at Ray of Frost against Fire Bolt (D30o), `bot-133` at Innate Sorcery, `bot-96`
+  and `bot-83` at the Spell Scroll, `bot-100` at Ray of Frost, `bot-80` and `bot-142` at a companion's dice before the
+  ask, Hard `bot-194` making a character. Asking would gain no seed now, add a decision and a resume kind, and change
+  the random bot's draws, so it stays owed with D21e's item (asking the player before a reaction).
 
 D30j2, Rage fixed by the rules (as built, 2026-12-08). Two old-game bugs fixed under the owner's standing rule, each a
 deliberate difference; this supersedes D30j1's "kept as the old game, not fixed". Oracle `d30j2/oracle-dnd-d30j2.ts` (`.out`), for the judge's values only: the old game has no
