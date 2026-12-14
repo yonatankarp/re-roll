@@ -7413,6 +7413,10 @@ the fold to the rules, so every expected value is one the fold's tests already h
   folds its turns with nothing running out. No golden save or every-kind sample folds; none changed.
 - Told: neither, as the fold ended them unseen; the black-box screens are unchanged. Two endings the old game told stay
   recorded differences, now logged silently: a run-out at a turn's start (D21d) and Steady Aim's turn end (D24b).
+- Owed (lead's decision, 2026-12-14: silent now, for an equivalence proof by construction): a run-out at a turn's
+  start told as the old game tells it, an `EffectEnded` by source and caster, each once, right after the turn passes
+  (beside step 1's passed-over run-outs), with its line; the black-box screens and state then measured again, since
+  `EffectEnded` ends a whole source and caster. Steady Aim's turn end is the same kind of difference.
 - Saves: `effectRanOut` and `effectNarrowed`, each with the whole `effect` as `effectAdded` stores it; the second golden
   JSON gains one of each by hand; the first golden save reads as before.
 - Proof of equivalence: a temporary probe in `finishTurn` compared, on every turn passed, the whole state the fold of
@@ -7432,8 +7436,8 @@ the fold to the rules, so every expected value is one the fold's tests already h
   above, `CommandedTest`, `PassedOverRunOutTest`, `ConcentrationTest` and, for the records, `DndSavedAsJsonTest`. The
   control survived; all 38 were killed, three after tests were added (a caster's turn-end effect when passed over, a
   run-out also narrowed, the passed-over run-outs worked out before the turn's run-outs).
-- Gate: full check (`check --rerun-tasks`, the UI's Android compile left out, as this Mac has no Android SDK) 16959
-  test results over every module and target, 0 failed, 4 skipped.
+- Gate: full check (`check --rerun-tasks`, the UI's Android compile left out, as this Mac has no Android SDK) 9506
+  tests, 0 failed, 4 skipped.
 
 Step 4b, what any damage ends, logged by the rules (as built). No new oracle: the rule moves unchanged from the fold to
 the rules, so the expected values are those the fold's tests already held (`SleepingTest`, `AcidArrowTurnEndTest`).
@@ -7457,7 +7461,7 @@ the rules, so the expected values are those the fold's tests already held (`Slee
 - Mutation (one mutant at a time, each restored after its run): a control and 11 mutants, counted in those classes,
   `HitDroppingTest` and `DamageTest`. The control survived; all 11 were killed, one after a test was added (an effect
   shaken off but not ended by damage). With step 4a's 38, step 4 ran 49.
-- Gate: full check (`check --rerun-tasks`, the UI's Android compile left out) 16966 test results, 0 failed, 4 skipped.
+- Gate: full check (`check --rerun-tasks`, the UI's Android compile left out) 9513 tests, 0 failed, 4 skipped.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
