@@ -223,6 +223,69 @@ class MonsterActionsTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a ranged attack with a normal range plays out to its range with disadvantage past the normal range`() {
+        // Given
+        val bow = "{ cost: [action], targeting: { creatures: 1, range: 320, side: enemy }, resolution: { kind: attack, " +
+            "attack: { type: weapon, flatBonus: 4, normalRange: 80 }, damage: [{ amount: { dice: 1d8 }, type: piercing }] } }"
+        val expected = emptyList<NotPlayedYet>() to listOf(320 to 80)
+
+        // When
+        val read = aMonsterWith("actions: [${anAttack("Longbow", bow)}]")
+        val actual = read.notPlayed to read.monster?.actions?.map { it.attack.range.feet to it.attack.range.normal }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a normal range as far as the attack reaches is a flaw`() {
+        // Given
+        val bow = "{ cost: [action], targeting: { creatures: 1, range: 80, side: enemy }, resolution: { kind: attack, " +
+            "attack: { type: weapon, flatBonus: 4, normalRange: 80 }, damage: [{ amount: { dice: 1d8 }, type: piercing }] } }"
+        val expected = listOf("0.actions.0.activation.resolution.attack.normalRange: must be at most 79")
+
+        // When
+        val actual = toldOfAMonsterWith("actions: [${anAttack("Longbow", bow)}]")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rider on a hit once a turn is told and the attack plays without it`() {
+        // Given
+        val shove = clawResolvedBy(
+            "{ kind: attack, attack: { type: weapon, flatBonus: 4 }, damage: [{ amount: { dice: 1d6 }, type: bludgeoning }], " +
+                "onHitOncePerTurn: [{ kind: applyCondition, condition: prone, duration: { minutes: 1 } }] }",
+        )
+        val expected = listOf(NotPlayedYet("actions.0.activation.resolution.onHitOncePerTurn", "onHitOncePerTurn")) to
+            listOf(KnownAction.Id.Printed(0))
+
+        // When
+        val read = aMonsterWith("actions: [${anAttack("Slam", shove)}]")
+        val actual = read.notPlayed to read.playedPlaces()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rider once a turn on an attack left out for another piece leaves it out`() {
+        // Given
+        val both = clawResolvedBy(
+            "{ kind: attack, attack: { type: weapon, flatBonus: 4 }, damage: [{ amount: { dice: 1d6 }, type: bludgeoning }], " +
+                "onHit: [{ kind: applyCondition, condition: prone, duration: { minutes: 1 } }], " +
+                "onHitOncePerTurn: [{ kind: applyCondition, condition: prone, duration: { minutes: 1 } }] }",
+        )
+
+        // When
+        val actual = aMonsterWith("actions: [${anAttack("Slam", both)}]").playedPlaces()
+
+        // Then
+        assertEquals(null, actual)
+    }
 }
 
 // A plain claw's resolution: +4 to hit for 1d6 + 2 Slashing damage.
