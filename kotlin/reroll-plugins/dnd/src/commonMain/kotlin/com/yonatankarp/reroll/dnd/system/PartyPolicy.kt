@@ -101,8 +101,9 @@ private fun DndState.weighedBest(actor: Actor, choices: List<TurnChoice>, rulebo
     return (bonus ?: main)?.choice
 }
 
-/** Whether [choice] spends one of this creature's spell slots: a levelled spell cast. */
-private fun Actor.spendsASlot(choice: TurnChoice?): Boolean = choice?.let { spellChosen(it) }?.isCantrip == false
+/** Whether [choice] spends one of this creature's spell slots: a levelled spell cast, unless cast without a slot. */
+private fun Actor.spendsASlot(choice: TurnChoice?): Boolean =
+    choice != null && !(choice is TurnChoice.Cast && choice.free) && spellChosen(choice)?.isCantrip == false
 
 /**
  * Whether [choice] leaves what its caster keeps up with Concentration: a spell cast held so, or a mark moved, which the
