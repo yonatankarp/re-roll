@@ -294,8 +294,9 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
     /**
      * What [target] struck by [actor]'s [spell] is worth: [darts] darts' damage on average, the bonuses it gives or the
      * Armor Class its ward holds up with Concentration, each a twelfth or so of the round of the one given it (at least
-     * half an average foe's) while the fight lasts, or its ward's base Armor Class, a twentieth of an average foe's round
-     * while the fight lasts, each nothing where the caster's same spell already gives it; its healing on average cast
+     * half an average foe's) while the fight lasts, nothing where anyone's same spell already gives it, as they count
+     * once; or its ward's base Armor Class, a twentieth of an average foe's round while the fight lasts, nothing where
+     * the caster's same spell already gives it; its healing on average cast
      * [levels] above its own level ([healWorth]); its toughness, a twentieth of an average foe's round for the raised
      * maximum (nothing where the caster's same spell already raises it) and what healing its points is worth; or ending
      * the worst condition its cure ends on the target, as much as the condition hampers it ([hampering]) of the greater
@@ -314,8 +315,10 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         levels: Int,
     ): Double {
         val sources = setOf(ActiveEffect.Source.ofSpell(spell), ActiveEffect.Source.ofSpell(spell, free = true))
-        val already = target.effects.any { it.source in sources && it.caster == actor.id }
-        val each = if (already) 0.0 else BLESSED * maxOf(threat(target), HALF * meanFoeThreat)
+        val holding = target.effects.filter { it.source in sources }
+        val already = holding.any { it.caster == actor.id }
+        // A spell's bonuses and held Armor Class count once however many cast it, so anyone's leaves nothing to add.
+        val each = if (holding.isNotEmpty()) 0.0 else BLESSED * maxOf(threat(target), HALF * meanFoeThreat)
         return when (automatic) {
             is Spell.Resolution.Automatic.Darts -> hurtWorth(target, dartDamage(actor, target, automatic) * darts)
             is Spell.Resolution.Automatic.Gives -> when (val gift = automatic.gift) {

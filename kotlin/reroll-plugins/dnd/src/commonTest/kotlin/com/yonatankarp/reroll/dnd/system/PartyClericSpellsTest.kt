@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.character.Pregen
 import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.character.clericPregen
 import com.yonatankarp.reroll.dnd.condition.Condition
@@ -24,9 +25,10 @@ import kotlin.test.assertEquals
 // price. Aid: for each of the three it would aid most, a twentieth of an average foe's round for the raised maximum
 // (nothing where its own Aid already raises it) and what healing 5 is worth. Lesser Restoration: as much of the greater
 // of the creature's round and half an average foe's as the worst condition it ends hampers it. Shield of Faith: a twelfth
-// or so of the greater of the creature's round and half an average foe's, nothing where its own already wards it. The
-// cleric companion on 5,5 (the level 3 Life cleric, or the level 1 cleric knowing Shield of Faith), a goblin warrior
-// beside it on 5,4, and the fighter pregen as the player on 6,5.
+// or so of the greater of the creature's round and half an average foe's, nothing where anyone's already wards it, as
+// a spell's ward counts once. Bless, likewise, adds nothing on a creature anyone's Bless already holds. The cleric
+// companion on 5,5 (the level 3 Life cleric, or the level 1 cleric knowing Shield of Faith), a goblin warrior beside it
+// on 5,4, and the fighter pregen (or the wizard's) as the player on 6,5.
 
 private val PLAYER = ActorId.PLAYER
 
@@ -38,12 +40,21 @@ private fun shielding(target: ActorId) = TurnChoice.Cast(SHIELD_OF_FAITH.id, Tur
 
 private val BLESSING_THREE_OF_ITS_SIDE = Option.Id("spell:srd52:spell/bless|pick")
 
+private val BLESSING_THREE = TurnChoice.Cast(BLESS.id, TurnChoice.Cast.Aim.Choose(Spell.Targets.Creatures(3)))
+
+/** Another cleric's, standing apart from this fight. */
+private val ANOTHER_CLERIC = ActorId("cleric-2")
+
 /** Channel Divinity's uses spent, and [levels] of slots. */
 private fun usesAnd(vararg levels: Pair<Int, Int>) = slotsSpent(*levels).plus(CHANNEL_DIVINITY_POOL, 2)
 
-/** The fight: [cleric] on 5,5, a goblin on 5,4, the fighter player on 6,5 at [playerHp] with [onThePlayer]. */
-private fun theFight(cleric: Actor, playerHp: Int? = null, onThePlayer: List<ActiveEffect> = emptyList()) =
-    anArena(cleric to Square(5, 5), aGoblin() to Square(5, 4), thePlayer(SRD_FIGHTER, effects = onThePlayer, hp = playerHp) to Square(6, 5))
+/** The fight: [cleric] on 5,5, a goblin on 5,4, the [player] (the fighter) on 6,5 at [playerHp] with [onThePlayer]. */
+private fun theFight(
+    cleric: Actor,
+    playerHp: Int? = null,
+    onThePlayer: List<ActiveEffect> = emptyList(),
+    player: Pregen = SRD_FIGHTER,
+) = anArena(cleric to Square(5, 5), aGoblin() to Square(5, 4), thePlayer(player, effects = onThePlayer, hp = playerHp) to Square(6, 5))
 
 /** The level 1 cleric pregen knowing Shield of Faith, as the companion. */
 private fun aFaithfulCompanion(): Actor {
@@ -59,10 +70,13 @@ private val AIDED_BY_THE_COMPANION = listOf(
     ActiveEffect(ActiveEffect.Source.of("spell:srd52:spell/aid"), ALLY, ActiveEffect.What.Changes(Modifier.MaxHpBonus(5)), ActiveEffect.Lasts.UntilEnded),
 )
 
-/** The companion's own Shield of Faith on the player. */
-private val WARDED_BY_THE_COMPANION = listOf(
-    ActiveEffect(ActiveEffect.Source.of("spell:srd52:spell/shield-of-faith"), ALLY, ActiveEffect.What.Changes(Modifier.ArmorClassBonus(2)), ActiveEffect.Lasts.WhileConcentrating),
+/** [caster]'s Shield of Faith on a creature. */
+private fun wardedBy(caster: ActorId) = listOf(
+    ActiveEffect(ActiveEffect.Source.of("spell:srd52:spell/shield-of-faith"), caster, ActiveEffect.What.Changes(Modifier.ArmorClassBonus(2)), ActiveEffect.Lasts.WhileConcentrating),
 )
+
+/** The companion's own Shield of Faith on the player. */
+private val WARDED_BY_THE_COMPANION = wardedBy(ALLY)
 
 class PartyClericSpellsTest {
     @Test
@@ -305,6 +319,71 @@ class PartyClericSpellsTest {
 
         // When
         val actual = fight.partyAnswer()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a player another cleric already wards it is worth nothing`() {
+        // Given
+        val fight = theFight(aFaithfulCompanion(), onThePlayer = wardedBy(ANOTHER_CLERIC))
+        val expected = 0.0
+
+        // When
+        val actual = fight.worthOfTheTurns(shielding(PLAYER))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a wizard player another cleric blesses it is weighed in full, less the slot`() {
+        // Given
+        val fight = theFight(aFaithfulCompanion(), onThePlayer = blessedBy(ANOTHER_CLERIC), player = SRD_WIZARD)
+        val expected = 0.902671875
+
+        // When
+        val actual = fight.worthOfTheTurns(shielding(PLAYER))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a cleric player its own bless holds it is weighed in full, less the slot`() {
+        // Given
+        val fight = theFight(aFaithfulCompanion(), onThePlayer = blessedBy(PLAYER), player = SRD_CLERIC)
+        val expected = 0.241250625
+
+        // When
+        val actual = fight.worthOfTheTurns(shielding(PLAYER))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `bless beside a wizard player another cleric already blesses is worth only the cleric's own blessing, less the slot`() {
+        // Given
+        val fight = theFight(aFaithfulCompanion(), onThePlayer = blessedBy(ANOTHER_CLERIC), player = SRD_WIZARD)
+        val expected = 0.7098918750000001
+
+        // When
+        val actual = fight.worthOfTheTurns(BLESSING_THREE)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `bless beside a wizard player no one blesses is worth both blessings, less the slot`() {
+        // Given
+        val fight = theFight(aFaithfulCompanion(), player = SRD_WIZARD)
+        val expected = 3.2298918750000003
+
+        // When
+        val actual = fight.worthOfTheTurns(BLESSING_THREE)
 
         // Then
         assertEquals(expected, actual)

@@ -6301,6 +6301,7 @@ D30l's count is lost; the 8 to 12 gained per difficulty (`bot-13`, `-25`, `-26`,
   s a difficulty. Unarmored Defense adds Hard seed 150 (Hard 117).
   D30o and D30l3 together: Story 123, Normal 122, Hard 121, each slice's gains kept (D30o's Story and Normal 7 and
   Hard 117; D30l3's Story 23, 55 and 92, Normal 55, 92 and 162, Hard 26, 92 and 162).
+  D30q part 1: Normal 121, `bot-46` lost to a second caster's Bless weighed as nothing.
 - First differences, largest first (counts Story, Normal, Hard): 14 each draw making a character, which the driver
   doesn't play; a player's turn answered otherwise, 26, 22, 24 (mostly Vicious Mockery or Hex in the old game where
   Poison Spray is cast here, and the old sorcerer's Spell Scroll of Magic Missile, which no fight here plays); the
@@ -6419,6 +6420,43 @@ was traced to the option worths on both sides at that state.
   each alone, kills counted only by the slice's own test classes; both controls survived and all 28 were killed (the reader's eleven by
   `SaveRiderReadTest`, `SpellSaveReadTest` and `ShippedSpellsTest`; the play's eight by `ViciousMockeryTest`; the
   judge's nine by `ViciousMockeryWorthTest`).
+
+D30q, party-policy parity causes (as built, 2026-12-14). Measured with `SmartPlayParityTest`'s seeds and a first
+difference by action (`<scratchpad>/d30q/`: `tsacts.ts`, each decision and action of the old smart bot's runs;
+`actdiff.py` against the Kotlin side's, traced with a throwaway hook that was not kept; `worths-areas.ts`, the old
+judge's worths, threats and each creature's area actions at every turn). One commit per cause.
+- Part 1, a second caster's Shield of Faith and Bless (#261 item 13's owed note). Since item 13 a creature's Armor Class
+  and roll bonuses count each spell once, however many cast it, so a second cleric's Shield of Faith or Bless on a
+  creature another's already holds adds nothing. The judge still weighed it, as the old judge does (its `modifier` case
+  skips only the caster's own). `Judge.worthOn` now weighs a spell's bonuses and held Armor Class as nothing on a
+  creature anyone's same spell holds, slotted or free; its base Armor Class, toughness, mark and favor keep the
+  caster's own check. Deliberate difference (old-judge bug, the owner's standing rule). Oracle `oracle-a.ts` (`.out`),
+  the cleric companion knowing Shield of Faith beside a goblin, a wizard player: Shield of Faith on the player another
+  cleric wards, 0.935 there (0.309 with the fighter), nothing here; Bless chosen with the player blessed by another,
+  3.230 there, as if no one were, and 0.710 here, the cleric's own blessing alone (the old value of Bless at the
+  cleric alone in that fight). The old game's own picking already skips anyone's blessed, so it weighed blessings it
+  then didn't give.
+  - Measured: smart parity Story 123, Normal 122 to 121, Hard 121. Lost: Normal `bot-46`, that very bug. The player
+    cleric's turn: the old judge weighs Bless 3.095, counting the two allies the cleric companion already blessed, the
+    pick then adds only `companion-2` and casts; here Bless is 1.265 and the player heals `companion-3` (2 Hit Points)
+    with Healing Word, 1.613, beside Sacred Flame. Gained none. `dndBot --check` (200 smart runs, `RE_ROLL_ROOTS=plugins`)
+    before and after: goblin ambush Story 0.0%, Normal 1.0%, Hard 5.0%, haunted house 0.0% at each, no failures.
+  - Traced, no change: Shield of Faith on another ally (`bot-144`, `bot-176`, `bot-97`) comes from the old threat each
+    target is weighed by, which counts area actions not played here, each twice (two foes caught): at `bot-176` the
+    player bard and the druid companion at 14.4 (Thunderwave), 3.75 here, so the old paladin wards the druid (1.24)
+    where this one casts Divine Favor; at `bot-97` the player at 14.4 (Thunderwave), so the old cleric wards it with its
+    Bonus Action (1.38) beside its crossbow (0.81) rather than cast Guiding Bolt (1.58), which this one casts; at `bot-144` the dragonborn cleric at 8.25 (its Breath Weapon, halving to 4.125
+    as a goblin drops), 3.36 here, so it wards itself (0.61) where this one wards the wizard. This settles D30o's
+    inference. Owed with those actions (Thunderwave's lane; the Breath Weapon).
+  - Owed: Aid's raised maximum is weighed nothing only where the caster's own Aid holds, though a creature's maximum
+    also counts each spell once; and Mage Armor on a creature another's holds is weighed (`PartyWardTest`).
+  - Tests: `PartyClericSpellsTest` (5: Shield of Faith on a player another cleric wards, on a wizard player another
+    cleric blesses, on a cleric player its own Bless holds; Bless with the player blessed by another, and by no one).
+    Mutation (`mutate-a.py`, `mutants-a-*.out`): a control and 27 mutants, each alone; the control survived, 20 killed
+    by `PartyClericSpellsTest`, six by the earlier judge tests (the floor at half an average foe's round and the ranking
+    by `PartyCastTest`, the caster's own check by `PartyWardTest`, the free cast by `FreeHuntersMarkPolicyTest`,
+    `mutants-a-others.out`, `mutants-a-free.out`), one equivalent (a negative worth summed: a gift is never worth less
+    than nothing).
 
 D30j2, Rage fixed by the rules (as built, 2026-12-08). Two old-game bugs fixed under the owner's standing rule, each a
 deliberate difference; this supersedes D30j1's "kept as the old game, not fixed". Oracle `d30j2/oracle-dnd-d30j2.ts` (`.out`), for the judge's values only: the old game has no
@@ -6935,8 +6973,8 @@ carried (`itemBonus`), so two Rings of Protection add 1.
   while the first still lasts (Innate Sorcery's is a flat 1). No test pins which of two different raises from one
   source counts.
 - Owed, for the owner to decide (with the other four): the most potent effect of a source rather than its first.
-- Owed (not this item): `Judge.worthOn` still values a second caster's Shield of Faith on a creature another's already
-  wards, as it does a second Bless.
+- ~~Owed (not this item): `Judge.worthOn` still values a second caster's Shield of Faith on a creature another's already
+  wards, as it does a second Bless.~~ Settled by D30q part 1.
 - Tests: added to `ShieldOfFaithTest` (two clerics' wards, 13; the ally's own Shield of Faith and Shield, 18; a
   Haste-like source leaving another change before its raise, 13; that source and the cleric's ward, the same bonus held
   as long, 15; one cleric's concentration ending leaves the other's ward, 13), `InnateSorceryRollsTest` (unleashed
