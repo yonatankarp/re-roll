@@ -10155,6 +10155,7 @@
                 kind: areaImmunity
               duration:
                 minutes: 1440
+    # shortcut: the immunity comes only from a success; a creature whose possession ends can be possessed again (stronger)
     - name: Possession
       recharge: 6
       activation:
