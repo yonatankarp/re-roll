@@ -3537,8 +3537,9 @@
             - kind: applyCondition
               condition: incapacitated
               duration:
-                until: yourNextTurnStart
+                until: itsNextTurnEnd
               repeatSave: true
+              shake: true
               endsOnDamage: false
               secondFailure:
                 condition: unconscious
@@ -4187,6 +4188,9 @@
           damage: []
           onSuccessDamage: none
           onFail:
+            - kind: forcedMove
+              feet: 30
+              direction: away
             - kind: applyCondition
               condition: prone
               duration:
@@ -4824,6 +4828,8 @@
               type: piercing
           onHit: []
           onMiss: []
+    # shortcut: Morningstar's Advantage against a creature the bugbear has Grappled left out; a grappledAdvantage
+    # passive would reach the Javelin too (weaker)
     - name: Morningstar
       activation:
         cost:
@@ -4932,6 +4938,8 @@
               repeatSave: false
               endsOnDamage: false
           onMiss: []
+    # shortcut: Light Hammer's Advantage against a creature the bugbear has Grappled left out; a grappledAdvantage
+    # passive would reach Grab too (weaker)
     - name: Light Hammer
       activation:
         cost:
@@ -4960,13 +4968,14 @@
           - action
         targeting:
           creatures: 1
-          range: 20
+          range: 60
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 4
+            normalRange: 20
           damage:
             - amount:
                 dice: 3d4
@@ -5057,7 +5066,10 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
-          onSuccess: []
+          onSuccess:
+            - kind: forcedMove
+              feet: 5
+              direction: away
     - name: Leap
       activation:
         cost:
@@ -5128,13 +5140,14 @@
           - action
         targeting:
           creatures: 1
-          range: 150
+          range: 600
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 4
+            normalRange: 150
           damage:
             - amount:
                 dice: 1d8
@@ -5236,10 +5249,12 @@
   initiative: 5
   multiattack: 2
   actions:
+    # shortcut: one creature held at a time (oneTarget), where the book's two chains hold two (weaker)
     - name: Chain
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
           creatures: 1
           range: 10
@@ -5295,6 +5310,10 @@
               type: fire
           onSuccessDamage: none
           onFail:
+            - kind: forcedMove
+              feet: 30
+              direction: toward
+              maxSize: large
             - kind: applyCondition
               condition: restrained
               duration:
@@ -5367,6 +5386,8 @@
   initiative: 0
   multiattack: 3
   actions:
+    # shortcut: Bite's higher damage (4d6 + 4) with Advantage left out; an extraDamage passive would reach Claw and Ram
+    # too (weaker)
     - name: Bite
       activation:
         cost:
@@ -5503,10 +5524,12 @@
   initiative: 0
   multiattack: 2
   actions:
+    # shortcut: one creature held at a time (oneTarget), where the book's two pincers hold two (weaker)
     - name: Pincer
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
           creatures: 1
           range: 10
@@ -5538,10 +5561,11 @@
           - action
         targeting:
           creatures: 1
-          range: 5
+          range: 10
           side: enemy
           targetConditions:
             - grappled
+          afflicted: Pincer
         resolution:
           kind: save
           ability: con
@@ -5636,6 +5660,8 @@
   initiative: 3
   multiattack: 2
   actions:
+    # shortcut: Slam's Hit Point maximum drain by the Acid damage left out (drainMaxHp follows a save, not a hit), and
+    # the third Slam after Hasten isn't made (weaker)
     - name: Slam
       activation:
         cost:
@@ -5716,6 +5742,8 @@
   initiative: 5
   multiattack: 3
   actions:
+    # shortcut: Attach's Blinded, its one-at-a-time hold and the shared damage are left out here, as Kotlin would drop
+    # the whole cloaker over a played attack with a rider (weaker; the Monster Manual copy carries the Blinded)
     - name: Attach
       activation:
         cost:
@@ -5791,6 +5819,8 @@
                 kind: areaImmunity
               duration:
                 minutes: 1440
+    # shortcut: Phantasms (Mirror Image) left out: the engine ends images only as a turn ends in Bright Light, not as
+    # one starts there (weaker)
   text: |-
     Large Aberration, Chaotic Neutral
     AC 14 Initiative +5
@@ -5875,7 +5905,7 @@
             - kind: applyCondition
               condition: incapacitated
               duration:
-                until: yourNextTurnStart
+                until: itsNextTurnEnd
               repeatSave: false
               endsOnDamage: false
           onMiss: []
