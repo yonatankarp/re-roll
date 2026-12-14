@@ -925,11 +925,53 @@ export function parseSave(input: string, left: string[]): ParsedAction | null {
   return parseSaveFrom(text.slice(at), lead, left);
 }
 
-function parseSaveFrom(
+// "Success: The target is immune to this banshee's Horrify for 24 hours", or an older book's "A creature that
+// succeeds on the save is immune to the Stench of all leucrottas for 1 hour": the success leaves an `areaImmunity`
+// for that long, which the engine checks before the creature saves against the same action of the same creature, or
+// with "all" or "any" of any creature of its stat block (`kin`). Immunity gained only once the effect ends, as "or
+// the effect ends for it" adds, isn't kept.
+const IMMUNE_AFTER =
+  /\b(?:is|becomes) immune to ([^.]*?) for (?:the next )?(24 hours|\d+ hours?|1 hour|an hour|\d+ minutes?|1 minute)\b/i;
+const SUCCEEDS =
+  /\bSuccess:|\bsucce(?:ed|eds|ss|ssful|ssfully)\b|\bsaves? against\b|\bmakes? a successful\b/i;
+function immunityAfterSave(
   text: string,
+  successOnly: boolean,
+): { readonly effect: LeafEffect; readonly sentence: string } | null {
+  const sentence = sentencesOf(text).find(
+    (item) => IMMUNE_AFTER.test(item) && (successOnly || SUCCEEDS.test(item)),
+  );
+  const found = sentence ? IMMUNE_AFTER.exec(sentence) : null;
+  if (!sentence || !found) return null;
+  const [, what = "", span = ""] = found;
+  const count = /^(?:an|1) /.test(span) ? 1 : parseInt(span, 10);
+  const minutes = span.includes("minute") ? count : count * 60;
+  return {
+    sentence,
+    effect: {
+      kind: "modifier",
+      modifier: {
+        kind: "areaImmunity",
+        ...(/\b(?:all|any)\b/i.test(what) ? { kin: true as const } : {}),
+      },
+      duration: { minutes },
+    },
+  };
+}
+
+function parseSaveFrom(
+  input: string,
   lead: string,
   left: string[],
 ): ParsedAction | null {
+  // The immunity a success leaves is read from the success, or in an older book's sentence that names it, and taken
+  // out so the failure's reader doesn't see it.
+  const printedSuccess = /\sSuccess:\s*(.*)$/s.exec(input)?.[1];
+  const immunity = immunityAfterSave(
+    printedSuccess ?? input,
+    printedSuccess !== undefined,
+  );
+  const text = immunity ? input.replace(immunity.sentence, "").trim() : input;
   // A worse condition on a failed repeat save goes on the first one; any other later stage can't be tracked.
   const second = /\s*Second Failure:\s*(.*?)(?=\s*Success:|$)/s.exec(text)?.[1];
   const firstStage = text.replace(
@@ -1031,7 +1073,7 @@ function parseSaveFrom(
       damage,
       onSuccessDamage: /half damage/i.test(success) ? "half" : "none",
       onFail,
-      onSuccess: both,
+      onSuccess: [...both, ...(immunity ? [immunity.effect] : [])],
     },
   };
 }
@@ -1633,8 +1675,6 @@ function theirTurns(effects: readonly LeafEffect[]): LeafEffect[] {
   );
 }
 
-const IMMUNE_AFTER =
-  /\bis immune to (?:this|the) [^.]*? for (?:24 hours|1 hour|\d+ hours?)\b/i;
 const AWAKE =
   /\b(?:while|unless|provided) (?:it|he|she|they|the [^.,]+?) (?:doesn[’']t have|has) the Incapacitated condition\b|\bcan[’']t use this trait if (?:it|he|she|they) (?:has|have) the Incapacitated condition\b|\bdoesn[’']t function if [^.]+? has the Incapacitated condition\b/i;
 
@@ -1860,18 +1900,13 @@ function areaTrait(
       /\bin a (\d+)-foot Emanation\b/.exec(text)?.[1],
   );
   if (!radius) return null;
-  const parsed = parseSaveFrom(
-    saving.replace(IMMUNE_AFTER, "is unaffected"),
-    "",
-    left,
-  );
+  const parsed = parseSaveFrom(saving, "", left);
   if (parsed?.resolution.kind !== "save") return null;
   const when = /\bstarts its turn\b/i.test(turn[0])
     ? ("turnStart" as const)
     : /\bends its turn\b/i.test(turn[0])
       ? ("turnEnd" as const)
       : ("ownerTurnEnd" as const);
-  const immune = IMMUNE_AFTER.test(saving);
   return [
     {
       kind: "aura",
@@ -1885,15 +1920,7 @@ function areaTrait(
         resolution: {
           ...parsed.resolution,
           onFail: speedless(theirTurns(parsed.resolution.onFail), saving),
-          onSuccess: immune
-            ? [
-                {
-                  kind: "modifier",
-                  modifier: { kind: "areaImmunity" },
-                  duration: { minutes: 1440 },
-                },
-              ]
-            : [],
+          onSuccess: parsed.resolution.onSuccess,
         },
         ...awake,
       },

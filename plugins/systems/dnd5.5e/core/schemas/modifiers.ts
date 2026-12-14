@@ -414,9 +414,13 @@ export const ModifierSchema = z.discriminatedUnion("kind", [
   // The bearer can't benefit from the Invisible condition, as with a sahuagin baron's Fiendish Blood.
   // Its Fiends sensing the bearer's location adds nothing, since hiding is the Invisible condition too.
   z.strictObject({ kind: z.literal("outlined") }),
-  // Kept by a creature that saved against an area or a reaction, which no longer affects it, as a ghast's Stench
-  // or a chain devil's Unnerving Gaze.
-  z.strictObject({ kind: z.literal("areaImmunity") }),
+  // Kept by a creature that saved against an area, a reaction or an action, which no longer affects it while it
+  // lasts, as a ghast's Stench, a chain devil's Unnerving Gaze or a banshee's Horrify. With `kin`, no creature of the
+  // giver's stat block affects it with that one, as the Chilling Gaze of all yetis.
+  z.strictObject({
+    kind: z.literal("areaImmunity"),
+    kin: z.literal(true).optional(),
+  }),
   // A flat increase to a weapon's own damage, optionally only with one ability, such as Rage.
   z.strictObject({
     kind: z.literal("damageBonus"),

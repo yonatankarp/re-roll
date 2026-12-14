@@ -392,6 +392,87 @@ describe("monster stat blocks read as printed", () => {
     ]);
   });
 
+  describe("immunity a success leaves", () => {
+    const immunity = (minutes: number, kin = false) => ({
+      kind: "modifier",
+      modifier: { kind: "areaImmunity", ...(kin ? { kin: true } : {}) },
+      duration: { minutes },
+    });
+
+    it("keeps a success's immunity to one creature's action for 24 hours, as a banshee's Horrify", () => {
+      const monster = parse(
+        `${header("Actions")}${entry(
+          "Horrify",
+          "Wisdom Saving Throw: DC 13, each creature in a 60-foot Emanation originating from the brute that can see it. Failure: The target has the Frightened condition until the start of the brute’s next turn. Success: The target is immune to this brute’s Horrify for 24 hours.",
+        )}`,
+      );
+      const resolution = resolutionOf(monster, "Horrify");
+      expect(resolution?.kind === "save" && resolution.onSuccess).toEqual([
+        immunity(1440),
+      ]);
+      expect(resolution?.kind === "save" && resolution.onFail).toEqual([
+        expect.objectContaining({ condition: "frightened" }),
+      ]);
+    });
+
+    it("keeps it against every creature of the stat block for 1 hour when it names all of them, as the yeti's Chilling Gaze", () => {
+      const monster = parse(
+        `${header("Actions")}${entry(
+          "Chilling Gaze",
+          "Constitution Saving Throw: DC 13, one creature the brute can see within 30 feet. Failure: The target has the Frightened condition until the start of the brute’s next turn. Success: The target is immune to the Chilling Gaze of all brutes for 1 hour.",
+        )}`,
+      );
+      const resolution = resolutionOf(monster, "Chilling Gaze");
+      expect(resolution?.kind === "save" && resolution.onSuccess).toEqual([
+        immunity(60, true),
+      ]);
+    });
+
+    it("reads an older book's sentence for it, as a leucrotta's Stench of all of its kind", () => {
+      const monster = parse(
+        `${header("Actions")}${entry(
+          "Stench",
+          "Each creature within 10 feet of the brute must succeed on a DC 12 Constitution saving throw or be poisoned until the start of the creature’s next turn. On a successful saving throw, the creature is immune to the Stench of all brutes for 1 hour.",
+        )}`,
+      );
+      const resolution = resolutionOf(monster, "Stench");
+      expect(resolution?.kind === "save" && resolution.onSuccess).toEqual([
+        immunity(60, true),
+      ]);
+      expect(resolution?.kind === "save" && resolution.onFail).toEqual([
+        expect.objectContaining({ condition: "poisoned" }),
+      ]);
+    });
+
+    it("keeps it from a hit's save, as a werewolf's curse", () => {
+      const monster = parse(
+        `${header("Actions")}${entry(
+          "Bite",
+          "Melee Attack Roll: +5, reach 5 ft. Hit: 6 (1d8 + 2) Piercing damage. If the target is a Humanoid, it is subjected to the following effect. Constitution Saving Throw: DC 12. Failure: The target has the Poisoned condition for 1 hour. Success: The target is immune to this brute’s curse for 24 hours.",
+        )}`,
+      );
+      const resolution = resolutionOf(monster, "Bite");
+      expect(
+        resolution?.kind === "attack" && resolution.onHitSave?.onSuccess,
+      ).toEqual([immunity(1440)]);
+    });
+
+    it("keeps a trait's aura immunity for the hours printed, not always a day", () => {
+      const monster = parse(
+        `${header("Traits")}${entry(
+          "Stench",
+          "Constitution Saving Throw: DC 12, any creature that starts its turn in a 5-foot Emanation originating from the brute. Failure: The target has the Poisoned condition until the start of its next turn. Success: The target is immune to the Stench of all brutes for 1 hour.",
+        )}${header("Actions")}${entry("Club", "Melee Attack Roll: +4, reach 5 ft. Hit: 4 (1d6 + 1) Bludgeoning damage.")}`,
+      );
+      const aura = monster.passives.find((passive) => passive.kind === "aura");
+      expect(
+        aura?.kind === "aura" &&
+          aura.area.resolution?.kind === "save" &&
+          aura.area.resolution.onSuccess,
+      ).toEqual([immunity(60, true)]);
+    });
+  });
+
   it("counts the attacks of the first routine when the other uses an action three times", () => {
     const { monster } = parsedWithNotes(
       `${header("Actions")}${entry(
