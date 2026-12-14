@@ -6448,8 +6448,9 @@ judge's worths, threats and each creature's area actions at every turn). One com
     Bonus Action (1.38) beside its crossbow (0.81) rather than cast Guiding Bolt (1.58), which this one casts; at `bot-144` the dragonborn cleric at 8.25 (its Breath Weapon, halving to 4.125
     as a goblin drops), 3.36 here, so it wards itself (0.61) where this one wards the wizard. This settles D30o's
     inference. Owed with those actions (Thunderwave's lane; the Breath Weapon).
-  - Owed: Aid's raised maximum is weighed nothing only where the caster's own Aid holds, though a creature's maximum
-    also counts each spell once; and Mage Armor on a creature another's holds is weighed (`PartyWardTest`).
+  - ~~Owed: Aid's raised maximum is weighed nothing only where the caster's own Aid holds, though a creature's maximum
+    also counts each spell once; and Mage Armor on a creature another's holds is weighed (`PartyWardTest`).~~ Settled
+    by part 4.
   - Tests: `PartyClericSpellsTest` (5: Shield of Faith on a player another cleric wards, on a wizard player another
     cleric blesses, on a cleric player its own Bless holds; Bless with the player blessed by another, and by no one).
     Mutation (`mutate-a.py`, `mutants-a-*.out`): a control and 27 mutants, each alone; the control survived, 20 killed
@@ -6470,6 +6471,22 @@ judge's worths, threats and each creature's area actions at every turn). One com
   and `bot-83` at the Spell Scroll, `bot-100` at Ray of Frost, `bot-80` and `bot-142` at a companion's dice before the
   ask, Hard `bot-194` making a character. Asking would gain no seed now, add a decision and a resume kind, and change
   the random bot's draws, so it stays owed with D21e's item (asking the player before a reaction).
+- Part 4, a second caster's Mage Armor and Aid, part 1's bug in the judge's other two once-a-source gifts: a creature's
+  base Armor Class from a spell and its Hit Point maximum count each spell once (#261 item 13), so another's Mage Armor
+  or Aid already holding it leaves nothing to add. `Judge.worthOn` now weighs a ward's base Armor Class, and the raised
+  maximum of a spell's toughness, as nothing where anyone's same spell holds the creature; Aid's healing is weighed as
+  before, as it still heals up to the maximum. Deliberate difference (old-judge bug). Oracle `oracle-aid.ts` (`.out`),
+  the level 3 Life cleric companion with its level 1 slots and Channel Divinity spent beside a goblin: Aid with a wizard
+  player another cleric's Aid raises, at its raised maximum of 13, is -0.397 there (as if no one had aided it) and
+  -0.556 here, the old value of Aid at the cleric alone in that fight; no one aiding it, -0.397 on both. Mage Armor on a
+  wizard another's holds was weighed -0.491 there and is nothing here (`PartyWardTest`, its expected value from the
+  rule, as the cast is then worth nothing and pays no slot).
+  - Measured: smart parity unchanged (Story 123, Normal 121, Hard 121), none gained or lost. `dndBot --check`: goblin
+    ambush Story 0.0%, Normal 1.0%, Hard 5.0%, haunted house 0.0% at each, no failures, as before.
+  - Tests: `PartyClericSpellsTest` (2: Aid with the wizard player another's Aid raises, and with no one's),
+    `PartyWardTest` (Mage Armor where another's holds, now nothing). Mutation (`mutate-b.py`, `mutants-b-*.out`): a
+    control and 27 mutants, each alone, kills counted by these two classes; the control survived, 26 were killed, one
+    equivalent (a negative worth summed, as in part 1).
 
 D30j2, Rage fixed by the rules (as built, 2026-12-08). Two old-game bugs fixed under the owner's standing rule, each a
 deliberate difference; this supersedes D30j1's "kept as the old game, not fixed". Oracle `d30j2/oracle-dnd-d30j2.ts` (`.out`), for the judge's values only: the old game has no

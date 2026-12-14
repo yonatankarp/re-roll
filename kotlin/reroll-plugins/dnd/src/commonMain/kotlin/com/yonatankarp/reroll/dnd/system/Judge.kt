@@ -294,11 +294,11 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
     /**
      * What [target] struck by [actor]'s [spell] is worth: [darts] darts' damage on average, the bonuses it gives or the
      * Armor Class its ward holds up with Concentration, each a twelfth or so of the round of the one given it (at least
-     * half an average foe's) while the fight lasts, nothing where anyone's same spell already gives it, as they count
-     * once; or its ward's base Armor Class, a twentieth of an average foe's round while the fight lasts, nothing where
-     * the caster's same spell already gives it; its healing on average cast
+     * half an average foe's) while the fight lasts, or its ward's base Armor Class, a twentieth of an average foe's round
+     * while the fight lasts, each nothing where anyone's same spell already gives it, as they count once; its healing on
+     * average cast
      * [levels] above its own level ([healWorth]); its toughness, a twentieth of an average foe's round for the raised
-     * maximum (nothing where the caster's same spell already raises it) and what healing its points is worth; or ending
+     * maximum (nothing where anyone's same spell already raises it) and what healing its points is worth; or ending
      * the worst condition its cure ends on the target, as much as the condition hampers it ([hampering]) of the greater
      * of its round and half an average foe's; or its mark, three fifths of the mark's average as the target takes it on
      * one hit a round while the fight lasts, as a share of its Hit Points, and where it hinders an ability, a tenth of
@@ -317,8 +317,10 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         val sources = setOf(ActiveEffect.Source.ofSpell(spell), ActiveEffect.Source.ofSpell(spell, free = true))
         val holding = target.effects.filter { it.source in sources }
         val already = holding.any { it.caster == actor.id }
-        // A spell's bonuses and held Armor Class count once however many cast it, so anyone's leaves nothing to add.
-        val each = if (holding.isNotEmpty()) 0.0 else BLESSED * maxOf(threat(target), HALF * meanFoeThreat)
+        // A spell's bonuses, Armor Class and raised maximum count once however many cast it, so anyone's leaves nothing
+        // to add.
+        val held = holding.isNotEmpty()
+        val each = if (held) 0.0 else BLESSED * maxOf(threat(target), HALF * meanFoeThreat)
         return when (automatic) {
             is Spell.Resolution.Automatic.Darts -> hurtWorth(target, dartDamage(actor, target, automatic) * darts)
             is Spell.Resolution.Automatic.Gives -> when (val gift = automatic.gift) {
@@ -327,11 +329,11 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
                     val dice = gift.diceAbove(levels)
                     healWorth(target, dice.count * (dice.die.sides + 1) / 2.0 + actor.spellModifier(rulebook))
                 }
-                is Spell.Resolution.Automatic.Ward.BaseArmorClass -> if (already) 0.0 else ARMOURED * meanFoeThreat
+                is Spell.Resolution.Automatic.Ward.BaseArmorClass -> if (held) 0.0 else ARMOURED * meanFoeThreat
                 is Spell.Resolution.Automatic.Ward.HeldArmorClass -> each
                 is Spell.Resolution.Automatic.Ward.RaisedArmorClass -> error("$spell is cast with the Reaction, never on a turn")
                 is Spell.Resolution.Automatic.Toughness ->
-                    (if (already) 0.0 else ARMOURED * meanFoeThreat) + healWorth(target, gift.points.toDouble())
+                    (if (held) 0.0 else ARMOURED * meanFoeThreat) + healWorth(target, gift.points.toDouble())
                 is Spell.Resolution.Automatic.Cure ->
                     gift.worstOf(target::has)?.let { hampering(it) * maxOf(threat(target), HALF * meanFoeThreat) } ?: 0.0
                 is Spell.Resolution.Automatic.Mark -> if (already) {

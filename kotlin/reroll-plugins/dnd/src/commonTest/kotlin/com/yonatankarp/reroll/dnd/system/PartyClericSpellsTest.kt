@@ -23,7 +23,8 @@ import kotlin.test.assertEquals
 
 // What the party's judge weighs a companion cleric's Aid, Lesser Restoration and Shield of Faith worth, less the slot's
 // price. Aid: for each of the three it would aid most, a twentieth of an average foe's round for the raised maximum
-// (nothing where its own Aid already raises it) and what healing 5 is worth. Lesser Restoration: as much of the greater
+// (nothing where anyone's Aid already raises it, as a maximum counts each spell once) and what healing 5 is worth.
+// Lesser Restoration: as much of the greater
 // of the creature's round and half an average foe's as the worst condition it ends hampers it. Shield of Faith: a twelfth
 // or so of the greater of the creature's round and half an average foe's, nothing where anyone's already wards it, as
 // a spell's ward counts once. Bless, likewise, adds nothing on a creature anyone's Bless already holds. The cleric
@@ -65,10 +66,16 @@ private fun aFaithfulCompanion(): Actor {
 /** The goblin's [condition] on a creature. */
 private fun ailing(condition: Condition) = listOf(given(condition, GOBLIN))
 
-/** The companion's own Aid on the player. */
-private val AIDED_BY_THE_COMPANION = listOf(
-    ActiveEffect(ActiveEffect.Source.of("spell:srd52:spell/aid"), ALLY, ActiveEffect.What.Changes(Modifier.MaxHpBonus(5)), ActiveEffect.Lasts.UntilEnded),
+/** [caster]'s Aid on a creature. */
+private fun aidedBy(caster: ActorId) = listOf(
+    ActiveEffect(ActiveEffect.Source.of("spell:srd52:spell/aid"), caster, ActiveEffect.What.Changes(Modifier.MaxHpBonus(5)), ActiveEffect.Lasts.UntilEnded),
 )
+
+/** The companion's own Aid on the player. */
+private val AIDED_BY_THE_COMPANION = aidedBy(ALLY)
+
+/** The wizard pregen's Hit Point maximum raised by an Aid. */
+private const val THE_WIZARD_AIDED = 13
 
 /** [caster]'s Shield of Faith on a creature. */
 private fun wardedBy(caster: ActorId) = listOf(
@@ -384,6 +391,34 @@ class PartyClericSpellsTest {
 
         // When
         val actual = fight.worthOfTheTurns(BLESSING_THREE)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `aid with a wizard player another cleric's aid raises, at its raised maximum, is worth only the cleric's own`() {
+        // Given
+        val fight = theFight(
+            aClericCompanion(spent = usesAnd(1 to 4)), playerHp = THE_WIZARD_AIDED, onThePlayer = aidedBy(ANOTHER_CLERIC), player = SRD_WIZARD,
+        )
+        val expected = -0.5558437500000001
+
+        // When
+        val actual = fight.worthOfTheTurns(AIDING)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `aid with an unhurt wizard player no one aids is worth both raises, less the slot`() {
+        // Given
+        val fight = theFight(aClericCompanion(spent = usesAnd(1 to 4)), player = SRD_WIZARD)
+        val expected = -0.39703125000000006
+
+        // When
+        val actual = fight.worthOfTheTurns(AIDING)
 
         // Then
         assertEquals(expected, actual)
