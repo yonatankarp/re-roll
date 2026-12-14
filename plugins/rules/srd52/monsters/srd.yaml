@@ -3740,6 +3740,7 @@
               duration:
                 until: itsNextTurnEnd
               repeatSave: true
+              shake: true
               endsOnDamage: false
               secondFailure:
                 condition: unconscious
@@ -3948,6 +3949,7 @@
               duration:
                 until: itsNextTurnEnd
               repeatSave: true
+              shake: true
               endsOnDamage: false
               secondFailure:
                 condition: unconscious
