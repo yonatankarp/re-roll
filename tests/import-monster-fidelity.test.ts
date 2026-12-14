@@ -457,6 +457,44 @@ describe("monster stat blocks read as printed", () => {
       ).toEqual([immunity(1440)]);
     });
 
+    it("leaves it on a failure too where the effect ending gives it, as an eidolon's Divine Dread", () => {
+      const monster = parse(
+        `${header("Actions")}${entry(
+          "Divine Dread",
+          "Each creature within 60 feet of the brute that can see it must succeed on a DC 15 Wisdom saving throw or be frightened of it for 1 minute. While frightened in this way, the creature must take the Dash action and move away from the brute by the safest available route on each of its turns. A frightened creature can repeat the saving throw at the end of each of its turns, ending the effect on itself on a success. If a target’s saving throw is successful or the effect ends for it, the target is immune to any brute’s Divine Dread for the next 24 hours.",
+        )}`,
+      );
+      const resolution = resolutionOf(monster, "Divine Dread");
+      expect(resolution?.kind === "save" && resolution.onSuccess).toEqual([
+        immunity(1440, true),
+      ]);
+      expect(resolution?.kind === "save" && resolution.onFail).toEqual([
+        expect.objectContaining({ condition: "frightened" }),
+        immunity(1440, true),
+      ]);
+    });
+
+    it("reads a possession's end as giving it on either result, as a ghost's Possession", () => {
+      const monster = parse(
+        `${header("Actions")}${entry(
+          "Possession",
+          "Charisma Saving Throw: DC 13, one Humanoid the brute can see within 5 feet. Failure: The target is possessed by the brute; the target has the Incapacitated condition. When the possession ends, the brute appears in an unoccupied space within 5 feet of the target, and the target is immune to this brute’s Possession for 24 hours.",
+        )}`,
+      );
+      const resolution = resolutionOf(monster, "Possession");
+      expect(resolution?.kind === "save" && resolution.onSuccess).toEqual([
+        immunity(1440),
+      ]);
+      expect(
+        resolution?.kind === "save" &&
+          resolution.onFail.some(
+            (effect) =>
+              effect.kind === "modifier" &&
+              effect.modifier.kind === "areaImmunity",
+          ),
+      ).toBe(true);
+    });
+
     it("keeps a trait's aura immunity for the hours printed, not always a day", () => {
       const monster = parse(
         `${header("Traits")}${entry(

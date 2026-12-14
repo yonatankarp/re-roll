@@ -928,18 +928,28 @@ export function parseSave(input: string, left: string[]): ParsedAction | null {
 // "Success: The target is immune to this banshee's Horrify for 24 hours", or an older book's "A creature that
 // succeeds on the save is immune to the Stench of all leucrottas for 1 hour": the success leaves an `areaImmunity`
 // for that long, which the engine checks before the creature saves against the same action of the same creature, or
-// with "all" or "any" of any creature of its stat block (`kin`). Immunity gained only once the effect ends, as "or
-// the effect ends for it" adds, isn't kept.
+// with "all" or "any" of any creature of its stat block (`kin`). Where the effect ending gives it too ("If a
+// creature's saving throw is successful or the effect ends for it"), a failure leaves it as well, from the start, so
+// a second use while the effect lasts can't renew it (weaker). A possession's end is such a sentence, its success
+// printed apart, as a ghost's.
 const IMMUNE_AFTER =
   /\b(?:is|becomes) immune to ([^.]*?) for (?:the next )?(24 hours|\d+ hours?|1 hour|an hour|\d+ minutes?|1 minute)\b/i;
 const SUCCEEDS =
   /\bSuccess:|\bsucce(?:ed|eds|ss|ssful|ssfully)\b|\bsaves? against\b|\bmakes? a successful\b/i;
+const EFFECT_ENDS =
+  /\bor (?:when )?the effect ends\b|\bthe effect ends (?:for|on) (?:it|them|a target)\b|\bWhen the possession ends\b/i;
 function immunityAfterSave(
   text: string,
   successOnly: boolean,
-): { readonly effect: LeafEffect; readonly sentence: string } | null {
+): {
+  readonly effect: LeafEffect;
+  readonly sentence: string;
+  readonly onFail: boolean;
+} | null {
   const sentence = sentencesOf(text).find(
-    (item) => IMMUNE_AFTER.test(item) && (successOnly || SUCCEEDS.test(item)),
+    (item) =>
+      IMMUNE_AFTER.test(item) &&
+      (successOnly || SUCCEEDS.test(item) || EFFECT_ENDS.test(item)),
   );
   const found = sentence ? IMMUNE_AFTER.exec(sentence) : null;
   if (!sentence || !found) return null;
@@ -948,6 +958,7 @@ function immunityAfterSave(
   const minutes = span.includes("minute") ? count : count * 60;
   return {
     sentence,
+    onFail: EFFECT_ENDS.test(sentence),
     effect: {
       kind: "modifier",
       modifier: {
@@ -1031,6 +1042,7 @@ function parseSaveFrom(
       ...riderEffects(failure),
       ...both,
       ...drained,
+      ...(immunity?.onFail ? [immunity.effect] : []),
     ],
     second,
   );
@@ -1040,7 +1052,9 @@ function parseSaveFrom(
   ) {
     left.push("a later failure stage");
   }
-  if (damage.length === 0 && onFail.length === 0) return null;
+  if (damage.length === 0 && onFail.length === (immunity?.onFail ? 1 : 0)) {
+    return null;
+  }
   // The lead-in gives the area or range when the save's own clause doesn't.
   const within = /within \d+ feet/.exec(lead)?.[0];
   const scope = !rule.replace(/[.\s]/g, "")

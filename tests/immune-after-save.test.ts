@@ -253,6 +253,21 @@ describe("immune to an action for hours after saving against it", () => {
     ).toBe(true);
   });
 
+  it("keeps a kin immunity once the giver is gone, in a later fight against the same kind", async () => {
+    const run = await arena();
+    const start = fight(hero(run), monster("yeti", "yeti", 3));
+    const saved = gazeAt(run, start, "yeti", HIGH).state;
+    const others = Object.fromEntries(
+      Object.entries(saved.actors).filter(([id]) => id !== "yeti"),
+    );
+    const later = fight(
+      actor({ ...saved, actors: others }, PLAYER_ACTOR),
+      monster("yeti2", "yeti", 4),
+    );
+    const again = gazeAt(run, later, "yeti2", LOW);
+    expect(saveRolls(again.events)).toBe(0);
+  });
+
   it("skips a hit's save against a creature that saved against it, as a werewolf's curse", async () => {
     const run = await arena();
     const start = fight(hero(run), monster("were", "were", 1));

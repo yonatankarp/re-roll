@@ -1441,7 +1441,7 @@ export function shrugsOff(
       (casterId === caster.id ||
         (modifier.kin === true &&
           block(caster) !== undefined &&
-          block(state.actors[casterId]) === block(caster))),
+          (modifier.of ?? block(state.actors[casterId])) === block(caster))),
   );
 }
 

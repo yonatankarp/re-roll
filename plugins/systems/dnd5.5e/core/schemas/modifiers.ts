@@ -416,10 +416,12 @@ export const ModifierSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("outlined") }),
   // Kept by a creature that saved against an area, a reaction or an action, which no longer affects it while it
   // lasts, as a ghast's Stench, a chain devil's Unnerving Gaze or a banshee's Horrify. With `kin`, no creature of the
-  // giver's stat block affects it with that one, as the Chilling Gaze of all yetis.
+  // giver's stat block affects it with that one, as the Chilling Gaze of all yetis. `of` is that stat block, kept as
+  // it's given so it holds once the giver is gone, in a later fight.
   z.strictObject({
     kind: z.literal("areaImmunity"),
     kin: z.literal(true).optional(),
+    of: ContentIdSchema.optional(),
   }),
   // A flat increase to a weapon's own damage, optionally only with one ability, such as Rage.
   z.strictObject({
