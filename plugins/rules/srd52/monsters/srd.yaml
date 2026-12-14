@@ -1243,13 +1243,14 @@
           - action
         targeting:
           creatures: 1
-          range: 30
+          range: 90
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 5
+            normalRange: 30
           damage:
             - amount:
                 dice: 1d10
@@ -1344,6 +1345,7 @@
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
           creatures: 1
           range: 5
@@ -1575,6 +1577,11 @@
                 until: yourNextTurnStart
               repeatSave: false
               endsOnDamage: false
+            - kind: modifier
+              modifier:
+                kind: noHealing
+              duration:
+                until: yourNextTurnStart
           onMiss: []
     # shortcut: the save the book adds to a hit is left out (weaker).
     - name: Infernal Glaive
@@ -1723,10 +1730,13 @@
           onSuccessDamage: half
           onFail: []
           onSuccess: []
+    # shortcut: one creature swallowed at a time (oneTarget). Total Cover and the regurgitation after 30 damage in a
+    # turn aren't played; the swallow's conditions and acid last at most 1 minute instead of until the behir dies.
     - name: Swallow
       activation:
         cost:
           - bonusAction
+        oneTarget: true
         targeting:
           creatures: 1
           range: 5
@@ -3412,6 +3422,11 @@
                 until: yourNextTurnStart
               repeatSave: false
               endsOnDamage: false
+            - kind: modifier
+              modifier:
+                kind: noHealing
+              duration:
+                until: yourNextTurnStart
           onMiss: []
   text: |-
     Large Fiend (Devil), Lawful Evil
@@ -30072,6 +30087,7 @@
   initiative: 2
   multiattack: 1
   actions:
+    # shortcut: the 1d8 in place of 1d4 against a Bloodied target is left out (weaker).
     - name: Beak
       activation:
         cost:
@@ -30126,6 +30142,8 @@
   initiative: 0
   multiattack: 1
   actions:
+    # shortcut: the charge (extra 1d6 and Prone on a Medium or smaller target after 20 feet straight in) is left
+    # out (weaker).
     - name: Gore
       activation:
         cost:
