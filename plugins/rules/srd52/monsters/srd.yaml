@@ -7149,6 +7149,7 @@
             radius: 5
           range: 60
           side: enemy
+          choice: true
         resolution:
           kind: save
           ability: wis
@@ -7165,7 +7166,20 @@
                 minutes: 1
               repeatSave: true
               endsOnDamage: true
+              shake: true
+              secondFailure:
+                condition: unconscious
+                duration:
+                  concentration: true
+                  minutes: 1
+                endsOnDamage: true
           onSuccess: []
+          edges:
+            - creatureTypes:
+                - elf
+                - construct
+                - undead
+              roll: succeed
     - name: Bless
       perDay: 2
       activation:
@@ -7216,6 +7230,10 @@
               conditions:
                 - charmed
                 - petrified
+              curse: true
+              maxHp: true
+              exhaustion: true
+              befuddled: true
     - name: Lesser Restoration
       perDay: 2
       activation:
@@ -7488,11 +7506,52 @@
           damage: []
           onSuccessDamage: none
           onFail:
+            - kind: modifier
+              modifier:
+                kind: actionLimit
+                noActions: true
+                speed: none
+              duration:
+                until: itsNextTurnEnd
+              option: Halt
             - kind: applyCondition
               condition: prone
               duration: instantaneous
-              repeatSave: false
-              endsOnDamage: false
+              option: Grovel
+            - kind: modifier
+              modifier:
+                kind: actionLimit
+                noActions: true
+                speed: none
+              duration:
+                until: itsNextTurnEnd
+              option: Grovel
+            - kind: modifier
+              modifier:
+                kind: compelled
+                toward: true
+                endsTurn: true
+              duration:
+                until: itsNextTurnEnd
+              option: Approach
+            - kind: modifier
+              modifier:
+                kind: compelled
+                dash: true
+                endsTurn: true
+              duration:
+                until: itsNextTurnEnd
+              option: Flee
+            - kind: drop
+              option: Drop
+            - kind: modifier
+              modifier:
+                kind: actionLimit
+                noActions: true
+                speed: none
+              duration:
+                until: itsNextTurnEnd
+              option: Drop
           onSuccess: []
     - name: Hold Person
       perDay: 1
@@ -7523,6 +7582,8 @@
               repeatSave: true
               endsOnDamage: false
           onSuccess: []
+    # shortcut: each Spiritual Weapon cast makes one attack; the weapon's later Bonus Action moves and attacks over its
+    # minute are left out (weaker).
     - name: Spiritual Weapon
       perDay: 2
       activation:
@@ -7597,6 +7658,8 @@
   initiative: 3
   multiattack: 1
   actions:
+    # shortcut: Crush's attachment (Advantage on attacks against only that target, moving with it, the DC 13 Strength
+    # (Athletics) detach) and the cover's Blinded and suffocation after an attack with Advantage are left out (weaker).
     - name: Crush
       activation:
         cost:
@@ -7687,6 +7750,8 @@
   initiative: 2
   multiattack: 2
   actions:
+    # shortcut: Bite's Poisoned lasts 1 minute, not until a save every 24 hours ends it, and the Hit Point maximum loss
+    # of 1d10 on each later failure is left out (weaker).
     - name: Bite
       activation:
         cost:
@@ -31737,6 +31802,13 @@
           onHit:
             - kind: applyCondition
               condition: grappled
+              maxSize: medium
+              duration:
+                minutes: 1
+              repeatSave: false
+              endsOnDamage: false
+            - kind: applyCondition
+              condition: restrained
               maxSize: medium
               duration:
                 minutes: 1
