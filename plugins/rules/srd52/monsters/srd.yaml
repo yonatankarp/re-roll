@@ -125,6 +125,12 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+              saveOnDamage: true
+            - kind: modifier
+              modifier:
+                kind: controlled
+              duration:
+                minutes: 1
           onSuccess: []
   legendaryResistance:
     perDay: 3
@@ -139,6 +145,7 @@
         moves: false
         makes:
           - Tentacle
+      # shortcut: Psychic Drain's 1d10 healing left out (weaker)
       - name: Psychic Drain
         cost: 1
         oncePerRound: false
@@ -278,6 +285,9 @@
               type: thunder
           onSuccessDamage: half
           onFail:
+            - kind: forcedMove
+              feet: 20
+              direction: away
             - kind: applyCondition
               condition: prone
               duration:
@@ -2090,12 +2100,15 @@
           damage: []
           onSuccessDamage: none
           onFail:
+            - kind: drop
             - kind: applyCondition
               condition: frightened
               duration:
                 concentration: true
                 minutes: 1
-              repeatSave: false
+              repeatSave: true
+              flee:
+                unseen: true
               endsOnDamage: false
           onSuccess: []
     - name: Melf’s Acid Arrow
@@ -2122,7 +2135,7 @@
                 when: turnEnd
                 damage:
                   - amount:
-                      dice: 2d4
+                      dice: 3d4
                     type: acid
                 once: true
               duration:
@@ -2193,7 +2206,14 @@
                   dice: 4d10
                 type: poison
             onSuccessDamage: none
-            onFail: []
+            onFail:
+              - kind: modifier
+                modifier:
+                  kind: disadvantage
+                  on: saves
+                  concentration: true
+                duration:
+                  until: itsNextTurnEnd
             onSuccess: []
       - name: Pounce
         cost: 1
@@ -2222,12 +2242,15 @@
             damage: []
             onSuccessDamage: none
             onFail:
+              - kind: drop
               - kind: applyCondition
                 condition: frightened
                 duration:
                   concentration: true
                   minutes: 1
-                repeatSave: false
+                repeatSave: true
+                flee:
+                  unseen: true
                 endsOnDamage: false
             onSuccess: []
   text: |-
@@ -2307,6 +2330,7 @@
           area:
             shape: line
             radius: 90
+            width: 10
           range: self
           side: enemy
         resolution:
@@ -2341,12 +2365,15 @@
           damage: []
           onSuccessDamage: none
           onFail:
+            - kind: drop
             - kind: applyCondition
               condition: frightened
               duration:
                 concentration: true
                 minutes: 1
-              repeatSave: false
+              repeatSave: true
+              flee:
+                unseen: true
               endsOnDamage: false
           onSuccess: []
     - name: Melf’s Acid Arrow
@@ -2444,7 +2471,14 @@
                   dice: 6d10
                 type: poison
             onSuccessDamage: none
-            onFail: []
+            onFail:
+              - kind: modifier
+                modifier:
+                  kind: disadvantage
+                  on: saves
+                  concentration: true
+                duration:
+                  until: itsNextTurnEnd
             onSuccess: []
       - name: Pounce
         cost: 1
@@ -2473,12 +2507,15 @@
             damage: []
             onSuccessDamage: none
             onFail:
+              - kind: drop
               - kind: applyCondition
                 condition: frightened
                 duration:
                   concentration: true
                   minutes: 1
-                repeatSave: false
+                repeatSave: true
+                flee:
+                  unseen: true
                 endsOnDamage: false
             onSuccess: []
   text: |-
@@ -2950,6 +2987,7 @@
           effects:
             - kind: applyCondition
               condition: invisible
+              endsOn: spell
               duration:
                 concentration: true
                 minutes: 60
@@ -2976,6 +3014,10 @@
                 dice: 3d8
               type: thunder
           onSuccessDamage: half
+          edges:
+            - creatureTypes:
+                - construct
+              roll: disadvantage
           onFail: []
           onSuccess: []
   legendaryResistance:
@@ -2998,15 +3040,14 @@
         activation:
           cost: []
           targeting:
-            creatures: 1
-            range: touch
-            side: ally
+            self: true
           resolution:
             kind: automatic
             damage: []
             effects:
               - kind: applyCondition
                 condition: invisible
+                endsOn: spell
                 duration:
                   concentration: true
                   minutes: 60
@@ -3035,6 +3076,10 @@
                   dice: 3d8
                 type: thunder
             onSuccessDamage: half
+            edges:
+              - creatureTypes:
+                  - construct
+                roll: disadvantage
             onFail: []
             onSuccess: []
   text: |-
@@ -3114,6 +3159,7 @@
           area:
             shape: line
             radius: 120
+            width: 10
           range: self
           side: enemy
         resolution:
@@ -3143,6 +3189,7 @@
           effects:
             - kind: applyCondition
               condition: invisible
+              endsOn: spell
               duration:
                 concentration: true
                 minutes: 60
@@ -3169,6 +3216,10 @@
                 dice: 4d8
               type: thunder
           onSuccessDamage: half
+          edges:
+            - creatureTypes:
+                - construct
+              roll: disadvantage
           onFail: []
           onSuccess: []
   legendaryResistance:
@@ -3191,15 +3242,14 @@
         activation:
           cost: []
           targeting:
-            creatures: 1
-            range: touch
-            side: ally
+            self: true
           resolution:
             kind: automatic
             damage: []
             effects:
               - kind: applyCondition
                 condition: invisible
+                endsOn: spell
                 duration:
                   concentration: true
                   minutes: 60
@@ -3228,6 +3278,10 @@
                   dice: 4d8
                 type: thunder
             onSuccessDamage: half
+            edges:
+              - creatureTypes:
+                  - construct
+                roll: disadvantage
             onFail: []
             onSuccess: []
   text: |-
@@ -3684,7 +3738,7 @@
             - kind: applyCondition
               condition: incapacitated
               duration:
-                until: yourNextTurnStart
+                until: itsNextTurnEnd
               repeatSave: true
               endsOnDamage: false
               secondFailure:
@@ -3747,7 +3801,13 @@
                   dice: 6d8
                 type: fire
             onSuccessDamage: none
-            onFail: []
+            onFail:
+              - kind: modifier
+                modifier:
+                  kind: actionLimit
+                  speed: half
+                duration:
+                  until: itsNextTurnEnd
             onSuccess: []
       - name: Blazing Light
         cost: 1
@@ -3886,7 +3946,7 @@
             - kind: applyCondition
               condition: incapacitated
               duration:
-                until: yourNextTurnStart
+                until: itsNextTurnEnd
               repeatSave: true
               endsOnDamage: false
               secondFailure:
@@ -3899,9 +3959,9 @@
       activation:
         cost:
           - action
-        projectiles: 3
+        projectiles: 4
         targeting:
-          creatures: 2
+          creatures: 1
           range: 120
           side: enemy
         resolution:
@@ -3949,7 +4009,13 @@
                   dice: 8d8
                 type: fire
             onSuccessDamage: none
-            onFail: []
+            onFail:
+              - kind: modifier
+                modifier:
+                  kind: actionLimit
+                  speed: half
+                duration:
+                  until: itsNextTurnEnd
             onSuccess: []
       - name: Blazing Light
         cost: 1
@@ -3957,9 +4023,9 @@
         moves: false
         activation:
           cost: []
-          projectiles: 3
+          projectiles: 4
           targeting:
-            creatures: 2
+            creatures: 1
             range: 120
             side: enemy
           resolution:
@@ -4311,6 +4377,9 @@
           damage: []
           onSuccessDamage: none
           onFail:
+            - kind: forcedMove
+              feet: 60
+              direction: away
             - kind: applyCondition
               condition: prone
               duration:
@@ -4384,7 +4453,7 @@
               - kind: applyCondition
                 condition: deafened
                 duration:
-                  until: yourNextTurnStart
+                  until: itsNextTurnEnd
                 repeatSave: false
                 endsOnDamage: false
             onSuccess: []
@@ -4494,6 +4563,7 @@
           area:
             shape: line
             radius: 120
+            width: 10
           range: self
           side: enemy
         resolution:
@@ -4528,6 +4598,9 @@
           damage: []
           onSuccessDamage: none
           onFail:
+            - kind: forcedMove
+              feet: 60
+              direction: away
             - kind: applyCondition
               condition: prone
               duration:
@@ -4601,7 +4674,7 @@
               - kind: applyCondition
                 condition: deafened
                 duration:
-                  until: yourNextTurnStart
+                  until: itsNextTurnEnd
                 repeatSave: false
                 endsOnDamage: false
             onSuccess: []
@@ -6333,7 +6406,25 @@
                   dice: 7d6
                 type: psychic
             onSuccessDamage: none
-            onFail: []
+            onFail:
+              - kind: modifier
+                modifier:
+                  kind: bonus
+                  to: attacks
+                  amount:
+                    dice: 1d6
+                  subtract: true
+                duration:
+                  until: itsNextTurnEnd
+              - kind: modifier
+                modifier:
+                  kind: bonus
+                  to: checks
+                  amount:
+                    dice: 1d6
+                  subtract: true
+                duration:
+                  until: itsNextTurnEnd
             onSuccess: []
       - name: Pounce
         cost: 1
@@ -6442,6 +6533,7 @@
           area:
             shape: line
             radius: 90
+            width: 10
           range: self
           side: enemy
         resolution:
@@ -6552,7 +6644,25 @@
                   dice: 9d6
                 type: psychic
             onSuccessDamage: none
-            onFail: []
+            onFail:
+              - kind: modifier
+                modifier:
+                  kind: bonus
+                  to: attacks
+                  amount:
+                    dice: 1d8
+                  subtract: true
+                duration:
+                  until: itsNextTurnEnd
+              - kind: modifier
+                modifier:
+                  kind: bonus
+                  to: checks
+                  amount:
+                    dice: 1d8
+                  subtract: true
+                duration:
+                  until: itsNextTurnEnd
             onSuccess: []
       - name: Pounce
         cost: 1
@@ -11097,6 +11207,7 @@
     uses: 3
     usesInLair: 4
     actions:
+      # shortcut: the target is Incapacitated but not sent to the demiplane, so it can still be attacked (weaker)
       - name: Banish
         cost: 1
         oncePerRound: true
@@ -11301,7 +11412,7 @@
                 dice: 6d6
               type: fire
             - amount:
-                dice: 5d6
+                dice: 6d6
               type: radiant
           onSuccessDamage: half
           onFail: []
@@ -11366,6 +11477,7 @@
     uses: 3
     usesInLair: 4
     actions:
+      # shortcut: the target is Incapacitated but not sent to the demiplane, so it can still be attacked (weaker)
       - name: Banish
         cost: 1
         oncePerRound: true
@@ -11958,7 +12070,17 @@
                   dice: 2d6
                 type: poison
             onSuccessDamage: none
-            onFail: []
+            onFail:
+              - kind: modifier
+                modifier:
+                  kind: bonus
+                  to: ac
+                  amount:
+                    bonus:
+                      base: -2
+                      add: []
+                duration:
+                  until: itsNextTurnEnd
             onSuccess: []
       - name: Pounce
         cost: 1
@@ -12172,7 +12294,17 @@
                   dice: 5d6
                 type: poison
             onSuccessDamage: none
-            onFail: []
+            onFail:
+              - kind: modifier
+                modifier:
+                  kind: bonus
+                  to: ac
+                  amount:
+                    bonus:
+                      base: -2
+                      add: []
+                duration:
+                  until: itsNextTurnEnd
             onSuccess: []
       - name: Pounce
         cost: 1
@@ -20819,11 +20951,52 @@
           damage: []
           onSuccessDamage: none
           onFail:
+            - kind: modifier
+              modifier:
+                kind: actionLimit
+                noActions: true
+                speed: none
+              duration:
+                until: itsNextTurnEnd
+              option: Halt
             - kind: applyCondition
               condition: prone
               duration: instantaneous
-              repeatSave: false
-              endsOnDamage: false
+              option: Grovel
+            - kind: modifier
+              modifier:
+                kind: actionLimit
+                noActions: true
+                speed: none
+              duration:
+                until: itsNextTurnEnd
+              option: Grovel
+            - kind: modifier
+              modifier:
+                kind: compelled
+                toward: true
+                endsTurn: true
+              duration:
+                until: itsNextTurnEnd
+              option: Approach
+            - kind: modifier
+              modifier:
+                kind: compelled
+                dash: true
+                endsTurn: true
+              duration:
+                until: itsNextTurnEnd
+              option: Flee
+            - kind: drop
+              option: Drop
+            - kind: modifier
+              modifier:
+                kind: actionLimit
+                noActions: true
+                speed: none
+              duration:
+                until: itsNextTurnEnd
+              option: Drop
           onSuccess: []
     - name: Scorching Ray
       activation:
@@ -20902,11 +21075,52 @@
             damage: []
             onSuccessDamage: none
             onFail:
+              - kind: modifier
+                modifier:
+                  kind: actionLimit
+                  noActions: true
+                  speed: none
+                duration:
+                  until: itsNextTurnEnd
+                option: Halt
               - kind: applyCondition
                 condition: prone
                 duration: instantaneous
-                repeatSave: false
-                endsOnDamage: false
+                option: Grovel
+              - kind: modifier
+                modifier:
+                  kind: actionLimit
+                  noActions: true
+                  speed: none
+                duration:
+                  until: itsNextTurnEnd
+                option: Grovel
+              - kind: modifier
+                modifier:
+                  kind: compelled
+                  toward: true
+                  endsTurn: true
+                duration:
+                  until: itsNextTurnEnd
+                option: Approach
+              - kind: modifier
+                modifier:
+                  kind: compelled
+                  dash: true
+                  endsTurn: true
+                duration:
+                  until: itsNextTurnEnd
+                option: Flee
+              - kind: drop
+                option: Drop
+              - kind: modifier
+                modifier:
+                  kind: actionLimit
+                  noActions: true
+                  speed: none
+                duration:
+                  until: itsNextTurnEnd
+                option: Drop
             onSuccess: []
       - name: Fiery Rays
         cost: 1
@@ -21040,19 +21254,60 @@
           damage: []
           onSuccessDamage: none
           onFail:
+            - kind: modifier
+              modifier:
+                kind: actionLimit
+                noActions: true
+                speed: none
+              duration:
+                until: itsNextTurnEnd
+              option: Halt
             - kind: applyCondition
               condition: prone
               duration: instantaneous
-              repeatSave: false
-              endsOnDamage: false
+              option: Grovel
+            - kind: modifier
+              modifier:
+                kind: actionLimit
+                noActions: true
+                speed: none
+              duration:
+                until: itsNextTurnEnd
+              option: Grovel
+            - kind: modifier
+              modifier:
+                kind: compelled
+                toward: true
+                endsTurn: true
+              duration:
+                until: itsNextTurnEnd
+              option: Approach
+            - kind: modifier
+              modifier:
+                kind: compelled
+                dash: true
+                endsTurn: true
+              duration:
+                until: itsNextTurnEnd
+              option: Flee
+            - kind: drop
+              option: Drop
+            - kind: modifier
+              modifier:
+                kind: actionLimit
+                noActions: true
+                speed: none
+              duration:
+                until: itsNextTurnEnd
+              option: Drop
           onSuccess: []
     - name: Scorching Ray
       activation:
         cost:
           - action
-        projectiles: 3
+        projectiles: 4
         targeting:
-          creatures: 2
+          creatures: 1
           range: 120
           side: enemy
         resolution:
@@ -21123,11 +21378,52 @@
             damage: []
             onSuccessDamage: none
             onFail:
+              - kind: modifier
+                modifier:
+                  kind: actionLimit
+                  noActions: true
+                  speed: none
+                duration:
+                  until: itsNextTurnEnd
+                option: Halt
               - kind: applyCondition
                 condition: prone
                 duration: instantaneous
-                repeatSave: false
-                endsOnDamage: false
+                option: Grovel
+              - kind: modifier
+                modifier:
+                  kind: actionLimit
+                  noActions: true
+                  speed: none
+                duration:
+                  until: itsNextTurnEnd
+                option: Grovel
+              - kind: modifier
+                modifier:
+                  kind: compelled
+                  toward: true
+                  endsTurn: true
+                duration:
+                  until: itsNextTurnEnd
+                option: Approach
+              - kind: modifier
+                modifier:
+                  kind: compelled
+                  dash: true
+                  endsTurn: true
+                duration:
+                  until: itsNextTurnEnd
+                option: Flee
+              - kind: drop
+                option: Drop
+              - kind: modifier
+                modifier:
+                  kind: actionLimit
+                  noActions: true
+                  speed: none
+                duration:
+                  until: itsNextTurnEnd
+                option: Drop
             onSuccess: []
       - name: Fiery Rays
         cost: 1
@@ -21135,9 +21431,9 @@
         moves: false
         activation:
           cost: []
-          projectiles: 3
+          projectiles: 4
           targeting:
-            creatures: 2
+            creatures: 1
             range: 120
             side: enemy
           resolution:
@@ -22689,6 +22985,7 @@
           onSuccessDamage: half
           onFail: []
           onSuccess: []
+    # shortcut: the second failure's Paralyzed lasts to the end of the target's next turn, in place of a save at the end of each turn for up to 1 minute (weaker)
     - name: Paralyzing Breath
       activation:
         cost:
@@ -22711,9 +23008,14 @@
             - kind: applyCondition
               condition: incapacitated
               duration:
-                until: yourNextTurnStart
-              repeatSave: false
+                until: itsNextTurnEnd
+              repeatSave: true
               endsOnDamage: false
+              secondFailure:
+                condition: paralyzed
+                duration:
+                  until: itsNextTurnEnd
+                endsOnDamage: false
           onSuccess: []
     - name: Hold Monster
       activation:
@@ -22745,24 +23047,30 @@
         cost:
           - action
         targeting:
-          area:
-            shape: sphere
-            radius: 5
+          creatures: 1
           range: 60
           side: enemy
         resolution:
-          kind: save
-          ability: dex
-          dc:
-            base: 19
-            add: []
+          kind: attack
+          attack:
+            type: spell
+            flatBonus: 11
           damage:
             - amount:
-                dice: 2d6
-              type: cold
-          onSuccessDamage: none
-          onFail: []
-          onSuccess: []
+                dice: 1d10
+              type: piercing
+          onHit: []
+          onMiss: []
+          burst:
+            radius: 5
+            ability: dex
+            dc:
+              base: 19
+              add: []
+            damage:
+              - amount:
+                  dice: 2d6
+                type: cold
     - name: Ice Storm
       perDay: 1
       activation:
@@ -22808,6 +23116,7 @@
             area:
               shape: line
               radius: 60
+              width: 10
             range: self
             side: enemy
           resolution:
@@ -22821,7 +23130,10 @@
                   dice: 4d6
                 type: cold
             onSuccessDamage: half
-            onFail: []
+            onFail:
+              - kind: forcedMove
+                feet: 30
+                direction: away
             onSuccess: []
       - name: Pounce
         cost: 1
@@ -28178,7 +28490,13 @@
                   dice: 2d6
                 type: cold
             onSuccessDamage: none
-            onFail: []
+            onFail:
+              - kind: modifier
+                modifier:
+                  kind: actionLimit
+                  speed: none
+                duration:
+                  until: itsNextTurnEnd
             onSuccess: []
       - name: Pounce
         cost: 1
@@ -29230,6 +29548,7 @@
               type: piercing
           onHit: []
           onMiss: []
+    # shortcut: the Prone and extra Bite after a 30-foot straight move toward a Large or smaller target left out (weaker)
     - name: Claws
       activation:
         cost:
