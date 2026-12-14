@@ -942,7 +942,8 @@ function immunityAfterSave(
   text: string,
   successOnly: boolean,
 ): {
-  readonly effect: LeafEffect;
+  // a new one each call, so a draft doesn't write the failure's as a YAML alias of the success's
+  readonly effect: () => LeafEffect;
   readonly sentence: string;
   readonly onFail: boolean;
 } | null {
@@ -959,14 +960,14 @@ function immunityAfterSave(
   return {
     sentence,
     onFail: EFFECT_ENDS.test(sentence),
-    effect: {
+    effect: () => ({
       kind: "modifier",
       modifier: {
         kind: "areaImmunity",
         ...(/\b(?:all|any)\b/i.test(what) ? { kin: true as const } : {}),
       },
       duration: { minutes },
-    },
+    }),
   };
 }
 
@@ -1042,7 +1043,7 @@ function parseSaveFrom(
       ...riderEffects(failure),
       ...both,
       ...drained,
-      ...(immunity?.onFail ? [immunity.effect] : []),
+      ...(immunity?.onFail ? [immunity.effect()] : []),
     ],
     second,
   );
@@ -1087,7 +1088,7 @@ function parseSaveFrom(
       damage,
       onSuccessDamage: /half damage/i.test(success) ? "half" : "none",
       onFail,
-      onSuccess: [...both, ...(immunity ? [immunity.effect] : [])],
+      onSuccess: [...both, ...(immunity ? [immunity.effect()] : [])],
     },
   };
 }
