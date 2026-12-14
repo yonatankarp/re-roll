@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.Modifier
+import com.yonatankarp.reroll.dnd.state.turnPassed
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.event.Occurrence
 import kotlin.test.Test
@@ -141,7 +142,7 @@ class CommandedTest {
         val expected = listOf(halted())
 
         // When
-        val actual = ARENA_RULES.applyEvent(fight, DndEvent.TurnAdvanced).actors.getValue(GOBLIN).effects
+        val actual = fight.turnPassed().actors.getValue(GOBLIN).effects
 
         // Then
         assertEquals(expected, actual)
@@ -154,7 +155,7 @@ class CommandedTest {
         val expected = listOf(halted())
 
         // When
-        val actual = ARENA_RULES.applyEvent(fight, DndEvent.TurnAdvanced).actors.getValue(GOBLIN).effects
+        val actual = fight.turnPassed().actors.getValue(GOBLIN).effects
 
         // Then
         assertEquals(expected, actual)

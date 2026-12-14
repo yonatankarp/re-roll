@@ -632,17 +632,21 @@ class DndSystem(private val rulebook: Rulebook) :
 
     /**
      * The rest of a turn's end: the saves its creature makes again, the halts and the other effects that end with it,
-     * then the turn passes on and what ran out on a turn passed over ends; a fight with nothing done for long enough
-     * ends in a stand-off instead.
+     * then the turn passes on, what runs out as it passes ends ([runningOutAsTheTurnPasses]) and what ran out on a turn
+     * passed over ends; a fight with nothing done for long enough ends in a stand-off instead, which ends everything.
      */
     private fun finishTurn(state: DndState, dice: Dice): Result {
         val combat = state.combat ?: return SystemResult()
         val saved = (state.savedAgain(state.actors.getValue(combat.current), rulebook, dice) + state.haltsEnding() + state.endingWithTheTurn()).map { Occurrence.Own(it) }
         val passed = Occurrence.Own(DndEvent.TurnAdvanced)
-        val after = (saved + passed).fold(state) { folded, it -> folded.apply(it.event) }
-        val calm = after.combat?.calmRounds ?: 0
-        if (calm < STAND_OFF_ROUNDS) return SystemResult(saved + passed + after.passedOverRunOuts().map { Occurrence.Own(it) })
-        return SystemResult(saved + passed + standOff(after, rulebook))
+        val before = saved.fold(state) { folded, it -> folded.apply(it.event) }
+        val turned = before.apply(passed.event)
+        if ((turned.combat?.calmRounds ?: 0) >= STAND_OFF_ROUNDS) {
+            return SystemResult(saved + passed + standOff(turned, rulebook))
+        }
+        val ranOut = before.runningOutAsTheTurnPasses(checkNotNull(turned.combat)).map { Occurrence.Own(it) }
+        val after = ranOut.fold(turned) { folded, it -> folded.apply(it.event) }
+        return SystemResult(saved + passed + ranOut + after.passedOverRunOuts().map { Occurrence.Own(it) })
     }
 
     companion object {

@@ -89,10 +89,10 @@ class AcidArrowTurnEndTest {
     }
 
     @Test
-    fun `as another goblin's turn ends the acid waits`() {
+    fun `as another goblin's turn ends the acid waits, lasting to the end of the wizard's turn now begun`() {
         // Given
         val fight = theBurningGoblin(whose = GOBLIN_2)
-        val expected = listOf(THE_TURN_PASSES)
+        val expected = listOf(THE_TURN_PASSES, Occurrence.Own(DndEvent.EffectNarrowed(GOBLIN, acidFrom())))
 
         // When
         val actual = fight.played(DndFrame.EndTurn).events

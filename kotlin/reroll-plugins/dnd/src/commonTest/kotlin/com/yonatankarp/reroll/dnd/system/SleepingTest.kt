@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.turnPassed
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.event.Occurrence
@@ -220,7 +221,7 @@ class SleepingTest {
         val expected = emptyList<ActiveEffect>()
 
         // When
-        val actual = ARENA_RULES.applyEvent(fight, DndEvent.TurnAdvanced).actors.getValue(GOBLIN).effects
+        val actual = fight.turnPassed().actors.getValue(GOBLIN).effects
 
         // Then
         assertEquals(expected, actual)
@@ -233,7 +234,7 @@ class SleepingTest {
         val expected = listOf(putToSleep())
 
         // When
-        val actual = ARENA_RULES.applyEvent(fight, DndEvent.TurnAdvanced).actors.getValue(GOBLIN).effects
+        val actual = fight.turnPassed().actors.getValue(GOBLIN).effects
 
         // Then
         assertEquals(expected, actual)
@@ -246,7 +247,7 @@ class SleepingTest {
         val expected = listOf(putToSleep())
 
         // When
-        val actual = ARENA_RULES.applyEvent(fight, DndEvent.TurnAdvanced).actors.getValue(GOBLIN).effects
+        val actual = fight.turnPassed().actors.getValue(GOBLIN).effects
 
         // Then
         assertEquals(expected, actual)
@@ -259,7 +260,7 @@ class SleepingTest {
         val expected = emptyList<ActiveEffect>()
 
         // When
-        val actual = ARENA_RULES.applyEvent(fight, DndEvent.TurnAdvanced).actors.getValue(GOBLIN).effects
+        val actual = fight.turnPassed().actors.getValue(GOBLIN).effects
 
         // Then
         assertEquals(expected, actual)

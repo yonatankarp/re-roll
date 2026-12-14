@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 private val PLAYER = ActorId.PLAYER
 
 private fun DndState.effectsOnceTheTurnPasses(times: Int, actor: ActorId = PLAYER) =
-    (1..times).fold(this) { state, _ -> state.after(DndEvent.TurnAdvanced) }.effectsOf(actor)
+    (1..times).fold(this) { state, _ -> state.turnPassed() }.effectsOf(actor)
 
 private fun theFighterVexingOnItsTurn() = aFight(fighter(PLAYER).withEffects(vexing(PLAYER)), goblin())
 
@@ -86,6 +86,20 @@ class VexLastingTest {
     fun `a vex whose dead caster's place is passed over ends`() {
         // Given
         val fight = aFight(fighter(PLAYER).withEffects(vexing(ALLY)), fighter(ALLY, hp = 0, failures = 3), goblin())
+        val expected = emptyList<ActiveEffect>()
+
+        // When
+        val actual = fight.effectsOnceTheTurnPasses(1)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a vex lasting to the end of its dead caster's turn ends as that place is passed over`() {
+        // Given
+        val vex = vexing(ALLY, ActiveEffect.Lasts.UntilCastersTurnEnds)
+        val fight = aFight(fighter(PLAYER).withEffects(vex), fighter(ALLY, hp = 0, failures = 3), goblin())
         val expected = emptyList<ActiveEffect>()
 
         // When
