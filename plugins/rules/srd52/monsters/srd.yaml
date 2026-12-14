@@ -499,6 +499,7 @@
       activation:
         cost:
           - action
+        oneTarget: true
         targeting:
           creatures: 1
           range: 5
@@ -515,7 +516,7 @@
                   base: 3
                   add: []
               type: bludgeoning
-          # shortcut: the hit deals its damage as well as grappling, and the rug can keep attacking, in place of the automatic damage at the start of each of the target's turns; suffocation and the shared damage are left out
+          # shortcut: one creature at a time (oneTarget: smothering another ends the first grapple); the hit deals its damage as well as grappling, and the rug keeps attacking the held creature (Advantage) in place of the automatic damage at the start of each of its turns; suffocation and the shared damage (the rug halving what it takes and the victim taking as much) are left out, which outweighs the grab's extra damage (weaker)
           onHit:
             - kind: applyCondition
               condition: grappled
