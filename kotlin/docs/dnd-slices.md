@@ -3209,7 +3209,8 @@ Deviations (D21d as built, local branch `claude/kotlin-dnd-rules-lane2`; oracles
 - Durations (TS `lastsFor`, `expiredEvents` at a turn's start): ten rounds a minute, running out as the caster's turn
   in that round starts, or as any later round starts once its turn was passed over. TS names the creature whose turn
   it is rather than the caster; they are the same for every cast played (no reaction casts yet). The fold of
-  `TurnAdvanced` ends them as it ends the other durations, rather than with `EffectEnded` events. Bless's effects now
+  `TurnAdvanced` ends them as it ends the other durations, rather than with `EffectEnded` events (since T15 step 4 the
+  rules log that ending with `EffectRanOut`, still untold). Bless's effects now
   carry it (`blessedBy`'s default, `BlessCastTest`); Concentration is kept once they run out, as TS keeps it.
 - Areas (TS `turnOptions`' area branch, `aimFrame`, `runAimArea`, `aimsFor`, `caughtBy`, `aimScore`, `describeCaught`,
   `resolveTargets`' area branch): offered as `|aim` while the slot and the action are left and a foe is in reach, as
@@ -3720,7 +3721,7 @@ outputs `mutate-dnd-d24b-1.out` to `-3.out`):
   - Sneak Attack's mark is `sneak-attack`; TS's is `extra:<index>`, the passive's place in a list Kotlin does not keep.
     The replay oracle prints `sneak-attack` for it.
   - TS ends Steady Aim's effects at the turn's end with an `effectEnded`; Kotlin's turn advance ends them silently, as
-    every effect lasting until its caster's turn ends.
+    every effect lasting until its caster's turn ends (since T15 step 4 logged with an untold `EffectRanOut`).
   - Fast Hands is not played: no gear is used with an action yet (potions already take a Bonus Action). Thieves' Cant's
     language has no reader. A Climb Speed is read only for crossing difficult terrain: no square has a height or is
     climbed to, as in TS, and a climber up a wall (`aloftMode`) is not played.
@@ -7321,6 +7322,7 @@ Owner decisions (2026-12-13):
   before any golden changes; no golden is ever regenerated.
 - New endings are saved and not told, as the old game ended them in its fold, so the black-box screens keep matching.
 - Steps 1 to 3 now, each its own commit; step 4 (the turn's expiry out of the fold, `endsOnDamage`) waits.
+- Step 4 approved after steps 1 to 3 (2026-12-14), as two commits: the turn's expiry, then `endsOnDamage`.
 
 Step 1, what runs out on a turn passed over (as built). Oracle: a script running the old game's turn passing
 on states built by hand (a dead goblin and a Stable player bearing an at-turn-end run-out, rounds 1 and 2, a stand-off): its
@@ -7390,7 +7392,76 @@ the fold to the rules, so every expected value is the one the fold's tests alrea
   survived, equivalent: the Temporary Hit Points taken off without the floor (a negative remainder fails nothing,
   as nothing does), and massive damage added as three failures (the count stops at three).
 - Gate: full check 9447 tests, 0 failed, 4 skipped.
-- Step 4 (the turn's expiry and `endsOnDamage` out of the fold) waits for the owner.
+
+Step 4a, what runs out as the turn passes, logged by the rules (as built). No new oracle: the rule moves unchanged from
+the fold to the rules, so every expected value is one the fold's tests already held (`EffectsLastingTest`,
+`VexLastingTest`, `RageDurationTest`, `ShieldWardTest`, `SleepingTest`, `ConcentrationSaveTest`, from their oracles).
+- `runningOutAsTheTurnPasses` (`system/TurnPassing.kt`) works out, on the state before the turn passes and the fight
+  after it, what the fold of `TurnAdvanced` ended and narrowed: an effect lasting until its caster's next turn as that
+  turn starts, until the end of its caster's turn as that turn ends, either (or one lasting until the end of its
+  caster's next turn) when the caster's turn was passed over or, as a round begins, when the caster has no place in the
+  order, and a run-out at a turn's start; then one lasting until the end of its caster's next turn, as that turn
+  starts, lasts until the end of it. Two new kinds carry the outcome: `EffectRanOut(actor, effect)`, which removes that
+  effect by equality, every copy and nothing else (not `EffectEnded`, which ends a whole source and caster, as Command's
+  halt and grovelling share them), and `EffectNarrowed(actor, effect)`, refused for an effect lasting any other way.
+  Bearer by bearer, each effect once: its run-outs, then its narrowings.
+- Where: `finishTurn` logs them right after `TurnAdvanced`, where the fold applied them, and before what ran out on a
+  turn passed over (step 1), worked out on the state after them, so nothing ends twice. A stand-off logs none: the
+  fight's end ends every effect.
+- The fold (owner decision 1, the clean break) keeps only the turn's bookkeeping on `TurnAdvanced` (the next in the
+  order, the round, the calm, the moves, the whole turn and its marks cleared); a Kotlin save from before this step
+  folds its turns with nothing running out. No golden save or every-kind sample folds; none changed.
+- Told: neither, as the fold ended them unseen; the black-box screens are unchanged. Two endings the old game told stay
+  recorded differences, now logged silently: a run-out at a turn's start (D21d) and Steady Aim's turn end (D24b).
+- Owed (lead's decision, 2026-12-14: silent now, for an equivalence proof by construction): a run-out at a turn's
+  start told as the old game tells it, an `EffectEnded` by source and caster, each once, right after the turn passes
+  (beside step 1's passed-over run-outs), with its line; the black-box screens and state then measured again, since
+  `EffectEnded` ends a whole source and caster. Steady Aim's turn end is the same kind of difference.
+- Saves: `effectRanOut` and `effectNarrowed`, each with the whole `effect` as `effectAdded` stores it; the second golden
+  JSON gains one of each by hand; the first golden save reads as before.
+- Proof of equivalence: a temporary probe in `finishTurn` compared, on every turn passed, the whole state the fold of
+  `TurnAdvanced` gave before this step (its code kept verbatim beside) with the state after `TurnAdvanced` and the
+  logged events, failing on any difference. dnd: 693 turns (34 with something ended or narrowed) and 5 stand-offs;
+  dnd-files (smart-play parity, replays): 4578 turns (243 with something); headless (black box): 6090 turns (430 with
+  something); every one matched, every suite passed. The probe was then removed.
+- Parity: none moved (SmartPlayParityTest's 123/122/121 hold); `DndBlackBoxPartsTest`, the fight replays and
+  `ReplayFogTest` pass untouched.
+- Tests: the fold's expiry tests now pass the turn as the rules do (`DndState.turnPassed` in `EffectFixture`);
+  `TurnPassingTest` (7: a dodge logged after the turn passes, once per bearer bearer by bearer, run-out before
+  narrowing, before a passed-over run-out, none in a stand-off, a run-out not narrowed, a turn-end run-out on a passed
+  over turn ended once); `EffectRanOutTest` (5: a halt's run-out leaves the grovelling, every copy goes, a narrowing
+  changes only its effect, the refused narrowing, `TurnAdvanced` alone ends nothing); `VexLastingTest` gains a vex to the
+  end of a dead caster's turn; `AcidArrowTurnEndTest` expects the acid's narrowing logged.
+- Mutation (one mutant at a time, each restored after its run): a control and 38 mutants, counted in the classes
+  above, `CommandedTest`, `PassedOverRunOutTest`, `ConcentrationTest` and, for the records, `DndSavedAsJsonTest`. The
+  control survived; all 38 were killed, three after tests were added (a caster's turn-end effect when passed over, a
+  run-out also narrowed, the passed-over run-outs worked out before the turn's run-outs).
+- Gate: full check (`check --rerun-tasks`, the UI's Android compile left out, as this Mac has no Android SDK) 9506
+  tests, 0 failed, 4 skipped.
+
+Step 4b, what any damage ends, logged by the rules (as built). No new oracle: the rule moves unchanged from the fold to
+the rules, so the expected values are those the fold's tests already held (`SleepingTest`, `AcidArrowTurnEndTest`).
+- `hurtBy` (`system/Hit.kt`), the one place damage is dealt, logs each effect on the creature that any damage ends as
+  an `EffectRanOut`, once, right after the `Damaged` and before the downed or defeated line and the mark it leaves,
+  where the fold ended them. Damage that hurts no one (0 after defences) logs nothing, as before; damage the Temporary
+  Hit Points take all of still ends them.
+- The fold (the clean break) no longer ends them on `Damaged`; a Kotlin save from before this step folds such a hit
+  with the sleep still on. No golden save or every-kind sample folds; none changed. No new kind or field.
+- Told: no, as the fold ended them unseen; the black-box screens are unchanged.
+- Proof of equivalence: a temporary probe in `dealt` compared, on every part of every hit, the state the fold gave
+  before this step (the part's events with its end-on-damage filter) with the state after the logged events, failing
+  on any difference. dnd: 572 hits (6 waking something); dnd-files: 2711 (27); headless: 3184 (17); every one matched,
+  every suite passed. The probe was then removed.
+- Parity: none moved (SmartPlayParityTest's 123/122/121 hold); `DndBlackBoxPartsTest`, the fight replays and
+  `ReplayFogTest` pass untouched.
+- Tests: `EndsOnDamageTest` (6: woken right after the damage, a sleep held twice ends once and the grovelling stays,
+  Temporary Hit Points taking it still wake, woken before told defeated, no damage wakes no one, a sleep only a shake
+  ends stays); `EffectRanOutTest` gains that damage alone ends nothing; `SleepingTest`'s point of damage is dealt as the
+  rules deal it; `AcidArrowTurnEndTest` expects the sleep's run-out after the acid.
+- Mutation (one mutant at a time, each restored after its run): a control and 11 mutants, counted in those classes,
+  `HitDroppingTest` and `DamageTest`. The control survived; all 11 were killed, one after a test was added (an effect
+  shaken off but not ended by damage). With step 4a's 38, step 4 ran 49.
+- Gate: full check (`check --rerun-tasks`, the UI's Android compile left out) 9513 tests, 0 failed, 4 skipped.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 

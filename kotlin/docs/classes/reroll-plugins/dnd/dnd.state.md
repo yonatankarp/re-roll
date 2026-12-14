@@ -305,6 +305,16 @@ classDiagram
         +actor: ActorId
         +source: ActiveEffect.Source
     }
+    class `DndEvent.EffectNarrowed` {
+        <<data>>
+        +actor: ActorId
+        +effect: ActiveEffect
+    }
+    class `DndEvent.EffectRanOut` {
+        <<data>>
+        +actor: ActorId
+        +effect: ActiveEffect
+    }
     class `DndEvent.ExhaustedToDeath` {
         <<data>>
         +actor: ActorId
@@ -685,6 +695,8 @@ classDiagram
     `DndEvent.ToActor` <|.. `DndEvent.EffectAdded`
     `DndEvent.ToActor` <|.. `DndEvent.EffectEnded`
     `DndEvent.ToActor` <|.. `DndEvent.EffectExtended`
+    `DndEvent.ToActor` <|.. `DndEvent.EffectNarrowed`
+    `DndEvent.ToActor` <|.. `DndEvent.EffectRanOut`
     `DndEvent.ToActor` <|.. `DndEvent.ExhaustedToDeath`
     `DndEvent.ToActor` <|.. `DndEvent.ExhaustionChanged`
     `DndEvent.ToActor` <|.. `DndEvent.GearChanged`
@@ -768,6 +780,8 @@ classDiagram
     `DndEvent.EffectAdded` --> `ActiveEffect` : effect
     `DndEvent.EffectEnded` ..> `ActiveEffect` : source
     `DndEvent.EffectExtended` ..> `ActiveEffect` : source
+    `DndEvent.EffectNarrowed` --> `ActiveEffect` : effect
+    `DndEvent.EffectRanOut` --> `ActiveEffect` : effect
     `DndEvent.OncePerTurnUsed` --> `Actor.TurnMark` : mark
     `DndEvent.ResourceRestored` *-- `DndEvent.ResourceRestored.Restoring` : restoring
     `DndEvent.ResourceRestored` --> `Actor.Resource` : resource

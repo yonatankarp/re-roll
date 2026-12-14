@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.turnPassed
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -66,7 +67,7 @@ class ShieldWardTest {
         val expected = emptyList<ActiveEffect>()
 
         // When
-        val actual = ARENA_RULES.applyEvent(fight, DndEvent.TurnAdvanced).actors.getValue(PLAYER).effects
+        val actual = fight.turnPassed().actors.getValue(PLAYER).effects
 
         // Then
         assertEquals(expected, actual)
@@ -79,7 +80,7 @@ class ShieldWardTest {
         val expected = listOf(shieldFrom())
 
         // When
-        val actual = ARENA_RULES.applyEvent(fight, DndEvent.TurnAdvanced).actors.getValue(PLAYER).effects
+        val actual = fight.turnPassed().actors.getValue(PLAYER).effects
 
         // Then
         assertEquals(expected, actual)

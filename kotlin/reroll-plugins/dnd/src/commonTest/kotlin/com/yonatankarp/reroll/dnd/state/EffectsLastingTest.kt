@@ -22,7 +22,7 @@ import kotlin.test.assertEquals
 private val PLAYER = ActorId.PLAYER
 private val OUTSIDER = ActorId("outsider")
 
-private fun DndState.effectsOnceTheTurnPasses(actor: ActorId) = after(DndEvent.TurnAdvanced).effectsOf(actor)
+private fun DndState.effectsOnceTheTurnPasses(actor: ActorId) = turnPassed().effectsOf(actor)
 
 private fun aGoblinDodging() = goblin().withEffects(tookThe(Tactic.Dodge, by = GOBLIN))
 
@@ -136,7 +136,7 @@ class EffectsLastingTest {
         val expected = emptyList<ActiveEffect>() to emptyList<ActiveEffect>()
 
         // When
-        val passed = fight.after(DndEvent.TurnAdvanced)
+        val passed = fight.turnPassed()
         val actual = passed.effectsOf(GOBLIN) to passed.effectsOf(PLAYER)
 
         // Then

@@ -81,6 +81,24 @@ sealed interface DndEvent : SystemEvent {
         ToActor
 
     /**
+     * The [effect] on the [actor] ran out, every copy of it and nothing else: its time was up, or the creature took damage
+     * that ends it; told to no one.
+     */
+    data class EffectRanOut(override val actor: ActorId, val effect: ActiveEffect) : ToActor
+
+    /**
+     * The [effect] on the [actor], lasting until the end of its caster's next turn, lasts until the end of this one, as
+     * that turn has started.
+     */
+    data class EffectNarrowed(override val actor: ActorId, val effect: ActiveEffect) : ToActor {
+        init {
+            require(effect.lasts == ActiveEffect.Lasts.UntilCastersNextTurnEnds) {
+                "Only an effect lasting until the end of its caster's next turn narrows, not one lasting ${effect.lasts}"
+            }
+        }
+    }
+
+    /**
      * The halt [caster]'s command left on the [actor] ended, as the turn it held ended; anything else the command left,
      * as a grovelling creature's Prone, stays.
      */
@@ -378,7 +396,10 @@ sealed interface DndEvent : SystemEvent {
      */
     data object CombatEnded : DndEvent
 
-    /** The turn passed to the next in the order who is neither dead nor Stable, a new round when it came round. */
+    /**
+     * The turn passed to the next in the order who is neither dead nor Stable, a new round when it came round, and that
+     * creature has its whole turn to spend. What runs out with it is logged after it ([EffectRanOut], [EffectNarrowed]).
+     */
     data object TurnAdvanced : DndEvent
 
     /** [actor] and [ally] traded places in the Initiative order, as Alert's Initiative Swap lets them. */

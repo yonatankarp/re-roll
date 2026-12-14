@@ -181,10 +181,7 @@ class DndState(
     )
 
     // The turn goes to the next in the order who is neither dead nor Stable, at most once round; whoever's turn it is
-    // has its whole turn to spend. An effect lasting until its caster's next turn ends as that turn starts, one lasting
-    // until the end of its caster's turn as that turn ends, and either when the caster's turn was passed over or, as a
-    // round begins, when the caster has no place in the order. One that runs out ends as its turn starts; one that runs
-    // out at its turn's end is ended by the rules as that turn ends, never here.
+    // has its whole turn to spend. What runs out as the turn passes is the rules' to log, never worked out here.
     private fun advanced(combat: Combat): DndState {
         val count = combat.order.size
         var index = combat.index
@@ -199,32 +196,9 @@ class DndState(
             if (next != null && !next.isDead && !next.isStable) break
         }
         val turn = combat.at(index, round)
-        val steps = (round - combat.round) * count + index - combat.index
-        val passed = List(minOf(maxOf(steps - 1, 0), count)) { combat.order[(combat.index + 1 + it) % count] }.toSet()
-        val missed = { caster: ActorId -> caster in passed || (round > combat.round && caster !in combat.order) }
-        val ending = combat.current
-        val runOut = { effect: ActiveEffect ->
-            effect.runsOut?.takeUnless { it.atItsTurnEnd }?.let { (actor, last) ->
-                (actor == turn.current && turn.round >= last) || turn.round > last
-            } ?: false
-        }
-        val ends = { effect: ActiveEffect ->
-            runOut(effect) || when (effect.lasts) {
-                ActiveEffect.Lasts.UntilCastersNextTurn -> effect.caster == turn.current || missed(effect.caster)
-                ActiveEffect.Lasts.UntilCastersTurnEnds -> effect.caster == ending || missed(effect.caster)
-                ActiveEffect.Lasts.UntilCastersNextTurnEnds -> missed(effect.caster)
-                ActiveEffect.Lasts.UntilEnded, ActiveEffect.Lasts.WhileConcentrating -> false
-            }
-        }
-        // An effect lasting until the end of its caster's next turn lasts until the end of this one, as it starts.
-        val starting = { effect: ActiveEffect ->
-            val now = effect.lasts == ActiveEffect.Lasts.UntilCastersNextTurnEnds && effect.caster == turn.current
-            if (now) effect.copy(lasts = ActiveEffect.Lasts.UntilCastersTurnEnds) else effect
-        }
         return copy(
             actors = actors.values.map {
-                val kept = it.copy(effects = it.effects.filterNot(ends).map(starting))
-                if (it.id == turn.current) kept.copy(budget = Actor.Budget.Whole, usedThisTurn = emptyList()) else kept
+                if (it.id == turn.current) it.copy(budget = Actor.Budget.Whole, usedThisTurn = emptyList()) else it
             },
             combat = turn,
         )
@@ -283,6 +257,12 @@ class DndState(
             is DndEvent.EffectEnded -> actor.copy(
                 effects = actor.effects.filterNot {
                     it.source == event.source && (event.caster == null || it.caster == event.caster)
+                },
+            )
+            is DndEvent.EffectRanOut -> actor.copy(effects = actor.effects.filterNot { it == event.effect })
+            is DndEvent.EffectNarrowed -> actor.copy(
+                effects = actor.effects.map {
+                    if (it == event.effect) it.copy(lasts = ActiveEffect.Lasts.UntilCastersTurnEnds) else it
                 },
             )
             is DndEvent.HaltEnded -> actor.copy(
@@ -373,12 +353,11 @@ private fun Actor.concentrationEnded(caster: ActorId): Actor = copy(
     concentratingOn = if (id == caster) null else concentratingOn,
 )
 
-// Temporary Hit Points take the damage first, and the Death Saving Throws are what the damage left them. Any damage
-// ends the effects that end on damage.
+// Temporary Hit Points take the damage first, and the Death Saving Throws are what the damage left them; the effects
+// any damage ends are the rules' to log after it, never ended here.
 private fun Actor.damaged(event: DndEvent.Damaged): Actor {
     val absorbed = minOf(tempHp, event.amount)
     return copy(
-        effects = if (event.amount > 0) effects.filterNot { it.endsOnDamage } else effects,
         tempHp = tempHp - absorbed,
         hp = maxOf(0, hp - (event.amount - absorbed)),
         deathSaves = event.deathSaves ?: deathSaves,

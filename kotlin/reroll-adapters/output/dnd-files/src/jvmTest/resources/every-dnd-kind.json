@@ -6832,6 +6832,52 @@
                     }
                 },
                 {
+                    "kind": "dnd5.5e:effectRanOut",
+                    "actor": "rearguard:goblin-warrior-1",
+                    "effect": {
+                        "source": "hold-person",
+                        "caster": "ally",
+                        "what": {
+                            "is": "has",
+                            "condition": "Paralyzed"
+                        },
+                        "lasts": "WhileConcentrating",
+                        "runsOut": {
+                            "actor": "ally",
+                            "round": 11
+                        },
+                        "endsOnDamage": true,
+                        "shaken": false,
+                        "repeats": {
+                            "ability": "Wisdom",
+                            "dc": 13,
+                            "worse": "Unconscious"
+                        }
+                    }
+                },
+                {
+                    "kind": "dnd5.5e:effectNarrowed",
+                    "actor": "player",
+                    "effect": {
+                        "source": "feature:srd52:feature/rage:0",
+                        "caster": "player",
+                        "what": {
+                            "is": "changes",
+                            "modifier": {
+                                "is": "noSpells"
+                            }
+                        },
+                        "lasts": "UntilCastersNextTurnEnds",
+                        "runsOut": {
+                            "actor": "player",
+                            "round": 102
+                        },
+                        "endsOnDamage": false,
+                        "shaken": false,
+                        "extendable": true
+                    }
+                },
+                {
                     "kind": "dnd5.5e:rollReported",
                     "actor": "player",
                     "natural": 10,
