@@ -515,21 +515,29 @@
                   base: 3
                   add: []
               type: bludgeoning
+          # shortcut: the hit deals its damage as well as grappling, and the rug can keep attacking, in place of the automatic damage at the start of each of the target's turns; suffocation and the shared damage are left out
           onHit:
             - kind: applyCondition
-              condition: blinded
-              maxSize: medium
+              condition: grappled
               duration:
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+              maxSize: medium
+            - kind: applyCondition
+              condition: blinded
+              duration:
+                minutes: 1
+              repeatSave: false
+              endsOnDamage: false
+              maxSize: medium
             - kind: applyCondition
               condition: restrained
-              maxSize: medium
               duration:
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+              maxSize: medium
           onMiss: []
   text: |-
     Large Construct, Unaligned
@@ -566,6 +574,7 @@
       squeeze: false
       open: false
       terrain: false
+    - kind: grappledAdvantage
   initiative: 0
   multiattack: 1
   actions:
@@ -595,11 +604,11 @@
           onHit:
             - kind: applyCondition
               condition: grappled
-              maxSize: large
               duration:
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+              maxSize: large
           onMiss: []
     - name: Acid Spray
       recharge: 6
@@ -706,13 +715,14 @@
           - action
         targeting:
           creatures: 1
-          range: 80
+          range: 320
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 7
+            normalRange: 80
           damage:
             - amount:
                 dice: 1d8
@@ -1039,13 +1049,17 @@
                 dice: 5d6
               type: fire
           onHit:
+            - kind: forcedMove
+              feet: 25
+              direction: toward
+              maxSize: huge
             - kind: applyCondition
               condition: prone
-              maxSize: huge
               duration:
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+              maxSize: huge
           onMiss: []
     - name: Lightning Blade
       activation:
@@ -1070,7 +1084,13 @@
             - amount:
                 dice: 4d10
               type: lightning
-          onHit: []
+          onHit:
+            - kind: modifier
+              modifier:
+                kind: actionLimit
+                noReactions: true
+              duration:
+                until: yourNextTurnStart
           onMiss: []
     - name: Teleport
       activation:
@@ -1146,13 +1166,14 @@
           - action
         targeting:
           creatures: 1
-          range: 80
+          range: 320
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 3
+            normalRange: 80
           damage:
             - amount:
                 dice: 1d8
@@ -16052,6 +16073,7 @@
           effects:
             - kind: applyCondition
               condition: invisible
+              endsOn: spell
               duration:
                 concentration: true
                 minutes: 60
@@ -23270,6 +23292,7 @@
           onSuccessDamage: half
           onFail: []
           onSuccess: []
+    # shortcut: the second failure's Paralyzed lasts to the end of the target's next turn, in place of a save at the end of each turn for up to 1 minute (weaker)
     - name: Paralyzing Breath
       activation:
         cost:
@@ -23292,9 +23315,14 @@
             - kind: applyCondition
               condition: incapacitated
               duration:
-                until: yourNextTurnStart
-              repeatSave: false
+                until: itsNextTurnEnd
+              repeatSave: true
               endsOnDamage: false
+              secondFailure:
+                condition: paralyzed
+                duration:
+                  until: itsNextTurnEnd
+                endsOnDamage: false
           onSuccess: []
     - name: Hold Monster
       activation:
@@ -23326,24 +23354,30 @@
         cost:
           - action
         targeting:
-          area:
-            shape: sphere
-            radius: 5
+          creatures: 1
           range: 60
           side: enemy
         resolution:
-          kind: save
-          ability: dex
-          dc:
-            base: 23
-            add: []
+          kind: attack
+          attack:
+            type: spell
+            flatBonus: 15
           damage:
             - amount:
-                dice: 3d6
-              type: cold
-          onSuccessDamage: none
-          onFail: []
-          onSuccess: []
+                dice: 1d10
+              type: piercing
+          onHit: []
+          onMiss: []
+          burst:
+            radius: 5
+            ability: dex
+            dc:
+              base: 23
+              add: []
+            damage:
+              - amount:
+                  dice: 3d6
+                type: cold
     - name: Ice Storm
       perDay: 1
       activation:
@@ -23389,6 +23423,7 @@
             area:
               shape: line
               radius: 60
+              width: 10
             range: self
             side: enemy
           resolution:
@@ -23402,7 +23437,10 @@
                   dice: 4d6
                 type: cold
             onSuccessDamage: half
-            onFail: []
+            onFail:
+              - kind: forcedMove
+                feet: 30
+                direction: away
             onSuccess: []
       - name: Pounce
         cost: 1
@@ -28669,7 +28707,13 @@
                   dice: 4d6
                 type: cold
             onSuccessDamage: none
-            onFail: []
+            onFail:
+              - kind: modifier
+                modifier:
+                  kind: actionLimit
+                  speed: none
+                duration:
+                  until: itsNextTurnEnd
             onSuccess: []
       - name: Pounce
         cost: 1
@@ -28698,12 +28742,15 @@
             damage: []
             onSuccessDamage: none
             onFail:
+              - kind: drop
               - kind: applyCondition
                 condition: frightened
                 duration:
                   concentration: true
                   minutes: 1
-                repeatSave: false
+                repeatSave: true
+                flee:
+                  unseen: true
                 endsOnDamage: false
             onSuccess: []
   text: |-
@@ -29701,13 +29748,14 @@
           - resource: recharge:rock
         targeting:
           creatures: 1
-          range: 25
+          range: 50
           side: enemy
         resolution:
           kind: attack
           attack:
             type: weapon
             flatBonus: 5
+            normalRange: 25
           damage:
             - amount:
                 dice: 2d6
