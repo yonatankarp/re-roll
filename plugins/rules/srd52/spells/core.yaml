@@ -5341,6 +5341,7 @@
       dc: { base: 0, add: [{ kind: spellSaveDc }] }
       onFail:
         - { kind: sendAway }
+      # shortcut: the 24-hour immunity is to this caster's Imprisonment only; another caster's can still be tried (stronger)
       onSuccess:
         - kind: modifier
           modifier: { kind: areaImmunity }

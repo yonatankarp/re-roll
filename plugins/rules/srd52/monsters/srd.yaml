@@ -10155,7 +10155,7 @@
                 kind: areaImmunity
               duration:
                 minutes: 1440
-    # shortcut: the immunity comes only from a success; a creature whose possession ends can be possessed again (stronger)
+    # shortcut: the immunity a failure gives starts at the failed save, not when the possession ends, so a second use can't renew it (weaker)
     - name: Possession
       recharge: 6
       activation:
@@ -10183,6 +10183,11 @@
                 minutes: 1
               repeatSave: false
               endsOnDamage: false
+            - kind: modifier
+              modifier:
+                kind: areaImmunity
+              duration:
+                minutes: 1440
           onSuccess:
             - kind: modifier
               modifier:
