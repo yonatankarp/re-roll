@@ -294,17 +294,16 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
     /**
      * What [target] struck by [actor]'s [spell] is worth: [darts] darts' damage on average, the bonuses it gives or the
      * Armor Class its ward holds up with Concentration, each a twelfth or so of the round of the one given it (at least
-     * half an average foe's) while the fight lasts, or its ward's base Armor Class, a twentieth of an average foe's round
-     * while the fight lasts, each nothing where anyone's same spell already gives it, as they count once; its healing on
-     * average cast
-     * [levels] above its own level ([healWorth]); its toughness, a twentieth of an average foe's round for the raised
-     * maximum (nothing where anyone's same spell already raises it) and what healing its points is worth; or ending
-     * the worst condition its cure ends on the target, as much as the condition hampers it ([hampering]) of the greater
-     * of its round and half an average foe's; or its mark, three fifths of the mark's average as the target takes it on
-     * one hit a round while the fight lasts, as a share of its Hit Points, and where it hinders an ability, a tenth of
-     * the target's round for the one picked, the first offered (nothing where the caster's same spell already marks it,
-     * cast with a slot or without one); or its favor, a fifth of the target's own round (nothing where the caster's same
-     * spell already favors it).
+     * half an average foe's) while the fight lasts, or its ward's base Armor Class, a twentieth of an average foe's
+     * round while the fight lasts, each nothing where anyone's same spell already gives it, as they count once; its
+     * healing on average cast [levels] above its own level ([healWorth]); its toughness, a twentieth of an average
+     * foe's round for the raised maximum (nothing where anyone's same spell already raises it) and what healing its
+     * points is worth; or ending the worst condition its cure ends on the target, as much as the condition hampers it
+     * ([hampering]) of the greater of its round and half an average foe's; or its mark, three fifths of the mark's
+     * average as the target takes it on one hit a round while the fight lasts, as a share of its Hit Points, and where
+     * it hinders an ability, a tenth of the target's round for the one picked, the first offered (nothing where the
+     * caster's same spell already marks it, cast with a slot or without one); or its favor, a fifth of the target's own
+     * round (nothing where the caster's same spell already favors it).
      */
     private fun worthOn(
         actor: Actor,

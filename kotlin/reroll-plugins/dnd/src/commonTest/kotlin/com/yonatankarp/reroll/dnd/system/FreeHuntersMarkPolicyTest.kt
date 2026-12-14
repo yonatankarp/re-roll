@@ -2,10 +2,14 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.srdItem
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.health.Wounds
 import com.yonatankarp.reroll.dnd.spellcasting.HUNTERS_MARK
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 import kotlin.test.Test
@@ -89,6 +93,23 @@ class FreeHuntersMarkPolicyTest {
         // Given
         val expected = 0.0
         val fight = theFavoredRangerBesideTheGoblins(aFavoredRanger(concentratingOn = MARKING), aGoblin(effects = listOf(MARKED_BY_THE_RANGER)))
+
+        // When
+        val actual = fight.worthToTheFavoredRanger(marking(GOBLIN, free = true))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `hunter's mark on a goblin another ranger marks is still weighed, as on a fresh foe`() {
+        // Given
+        val byAnother = ActiveEffect(
+            MARKING_FREELY, ActorId("ranger-2"), ActiveEffect.What.Changes(Modifier.Marked(DiceExpression.of("1d6"), DamageType.Force)),
+            ActiveEffect.Lasts.WhileConcentrating,
+        )
+        val fight = theFavoredRangerBesideTheGoblins(goblin = aGoblin(effects = listOf(byAnother)))
+        val expected = 1.5665319140625003
 
         // When
         val actual = fight.worthToTheFavoredRanger(marking(GOBLIN, free = true))
