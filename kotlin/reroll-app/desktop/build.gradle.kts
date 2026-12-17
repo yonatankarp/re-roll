@@ -24,7 +24,11 @@ kotlin {
             implementation(compose.desktop.currentOs)
             implementation(libs.compose.runtime)
             implementation(libs.compose.ui)
+            // ReRoll's time zone parameter, a kotlinx-datetime type, left to its default here.
+            implementation(libs.kotlinx.datetime)
         }
+        // The preferences' tests pass time with kotlinx.coroutines.test's experimental API.
+        jvmTest { languageSettings.optIn("kotlinx.coroutines.ExperimentalCoroutinesApi") }
         jvmTest.dependencies {
             implementation(libs.compose.ui.test)
             // The preferences' moment of settling, passed in virtual time.

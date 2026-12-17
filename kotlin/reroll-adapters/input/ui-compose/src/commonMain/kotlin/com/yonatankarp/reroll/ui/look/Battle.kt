@@ -80,6 +80,9 @@ object Battle {
     val Scheme.difficult: Color get() = brassDeep.copy(alpha = 0.55f)
 
     /** The edge of a square of cover. */
+    // shortcut: Scheme's own cover (the book's) shadows this, so cover squares are edged in it; renaming this to put
+    // brassDeep on them changes the board's pictures, a choice for the board's own work.
+    @Suppress("EXTENSION_SHADOWED_BY_MEMBER")
     val Scheme.cover: Color get() = brassDeep
 
     /** Water's wash. */

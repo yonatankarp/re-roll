@@ -81,7 +81,7 @@ class SoundPanelTest {
         val expected = listOf(reading.copy(sound = reading.sound.copy(volume = QUIET / WHOLE)))
 
         // When
-        onNodeWithContentDescription(VOLUME).performSemanticsAction(SemanticsActions.SetProgress) { it(QUIET) }
+        onNodeWithContentDescription(VOLUME).performSemanticsAction(SemanticsActions.SetProgress) { val _ = it(QUIET) }
         settled()
         val actual = sent
 
@@ -99,7 +99,7 @@ class SoundPanelTest {
         val expected = QUIET
 
         // When
-        onNodeWithContentDescription(VOLUME).performSemanticsAction(SemanticsActions.SetProgress) { it(QUIET) }
+        onNodeWithContentDescription(VOLUME).performSemanticsAction(SemanticsActions.SetProgress) { val _ = it(QUIET) }
         settled()
         val actual = onNodeWithContentDescription(VOLUME).fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo].current
 

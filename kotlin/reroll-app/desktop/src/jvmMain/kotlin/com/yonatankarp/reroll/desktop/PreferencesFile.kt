@@ -59,7 +59,6 @@ class PreferencesFile(private val path: Path) {
                 Files.deleteIfExists(written)
             }
         } catch (_: IOException) {
-            Unit
         }
     }
 

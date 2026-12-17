@@ -7,6 +7,8 @@ plugins {
 kotlin {
     jvmToolchain(catalogVersion("jdk").toInt())
     jvm()
+    // A warning fails the build, so a deprecation or an unused result is dealt with when it appears.
+    compilerOptions { allWarningsAsErrors = true }
     sourceSets.commonTest.dependencies { implementation(kotlin("test")) }
 }
 

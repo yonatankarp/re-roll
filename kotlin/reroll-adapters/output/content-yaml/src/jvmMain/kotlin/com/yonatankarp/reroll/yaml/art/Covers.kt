@@ -19,7 +19,7 @@ internal fun covers(storage: Path, catalog: Catalog): Map<String, PicturePath> {
         val index = yamlAt(storage, "${plugin.root}/$ART_INDEX") ?: continue
         for ((covered, file) in coversIn(index)) {
             val picture = PicturePath.parse("${plugin.root}/assets/$file") ?: continue
-            found.getOrPut(covered) { picture }
+            found.putIfAbsent(covered, picture)
         }
     }
     return found

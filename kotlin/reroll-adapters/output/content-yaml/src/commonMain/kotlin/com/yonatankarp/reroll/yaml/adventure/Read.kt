@@ -49,7 +49,7 @@ internal object Read {
     fun whole(least: Int? = null, most: Int? = null, positive: Boolean = false): Reads<Int> = { value, at ->
         val number = value?.number()
         when {
-            number == null || value?.shape != Shape.Number -> wrongShape(Shape.Number, value, at)
+            number == null || value.shape != Shape.Number -> wrongShape(Shape.Number, value, at)
             number % 1.0 != 0.0 -> flawed(at, Problem.NotWhole)
             else -> gotUnless(
                 listOfNotNull(

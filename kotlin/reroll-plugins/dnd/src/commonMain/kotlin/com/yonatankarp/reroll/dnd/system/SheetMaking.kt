@@ -111,7 +111,7 @@ internal fun Rulebook.completed(draft: Draft, method: ScoreMethod, at: Sheet.Sec
         val taken = picks[slot].orEmpty()
         val pick = draft.picks[slot]?.firstOrNull { it in ahead.picks && it !in taken } ?: recommended(ahead, characterClass)
         picks[slot] = taken + pick
-        offers.getOrPut(slot) { ahead.picks }
+        if (slot !in offers) offers[slot] = ahead.picks
         answers += pick.answer
     }
     val classAnswers = answers.toList()
@@ -125,7 +125,7 @@ internal fun Rulebook.completed(draft: Draft, method: ScoreMethod, at: Sheet.Sec
         // An origin choice never offers what it took, so the first wanted on offer is one not taken yet.
         val pick = draft.originPicks[slot]?.firstOrNull { it in ahead.picks } ?: recommendedOrigin(ahead, characterClass)
         originPicks[slot] = taken + pick
-        originOffers.getOrPut(slot) { ahead.picks }
+        if (slot !in originOffers) originOffers[slot] = ahead.picks
         answers += pick.answer
     }
     return Sheet(

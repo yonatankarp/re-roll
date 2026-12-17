@@ -80,7 +80,6 @@ internal class LineSpeaker(
             }
         } catch (_: RuntimeException) {
             // The line itself failed: another is asked for.
-            Unit
         } finally {
             line.release()
         }

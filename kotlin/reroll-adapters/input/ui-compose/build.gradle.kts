@@ -41,6 +41,8 @@ kotlin {
         }
         // The desktop decodes the game's Ogg Opus sounds with Concentus, vendored as a third-party module.
         jvmMain.dependencies { implementation(project(":third-party:concentus")) }
+        // The tests drive the holders' coroutines in virtual time, with kotlinx.coroutines.test's experimental API.
+        jvmTest { languageSettings.optIn("kotlinx.coroutines.ExperimentalCoroutinesApi") }
         jvmTest.dependencies {
             // The real use cases over fake ports: ContentSource, PictureSource. Main code reads the ports alone.
             implementation(project(":reroll-application:usecase"))
