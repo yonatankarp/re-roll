@@ -72,4 +72,20 @@ class CreationTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a tile the rule system names no picture for has none`() {
+        // Given
+        val expected = listOf(null, null, null)
+
+        // When
+        val actual = listOf(
+            dwarf.icon,
+            Creation.Door("Build it myself", "Every pick yours", Option.Id("build"), emptyList(), null).icon,
+            Creation.Question.Answer("Up close", "In the thick of it", emptyList()).icon,
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

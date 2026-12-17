@@ -165,6 +165,36 @@ classDiagram
         Armor
         Potion
         Gear
+        Figures
+        Quill
+        Anvil
+        SwordAndShield
+        Bullseye
+        Wand
+        Mask
+        HeartInHand
+        Axe
+        Lute
+        Sun
+        Sprout
+        CrossedSwords
+        Lotus
+        Helm
+        Bow
+        Dagger
+        Spiral
+        Eye
+        PointedHat
+        Wing
+        DragonHead
+        Beard
+        Leaf
+        Mushroom
+        StandingStone
+        Clover
+        Laurel
+        Tusks
+        Horns
         Fleuron
         +vector: ImageVector
     }
@@ -298,6 +328,7 @@ classDiagram
         +thumbWidth: Dp
         +tie: Dp
         +tile: Dp
+        +tilePicture: Dp
         +tileSeal: Dp
         +tooling: Dp
         +wide: Dp
