@@ -137,10 +137,12 @@ fun Play(
     // A square pointed at, or tapped once by touch, where it waits for Confirm; it is the board's to show, not the run's,
     // so a new page forgets it.
     var tapped by remember(page) { mutableStateOf<Combat.Board.Spot?>(null) }
+    // The board is shown alone only on a phone, so a window widened past one shows the page and takes its keys again.
+    val mapped = screen.mapped && width == WidthClass.Phone
     // A square tapped once on the board shown alone brings the page back, with Confirm to take it.
     val preview: (Combat.Board.Spot?) -> Unit = { spot ->
         tapped = spot
-        if (spot != null && screen.mapped) intents.close()
+        if (spot != null && mapped) intents.close()
     }
     // A step of making or growing a character numbers its tiles itself, as their seals show.
     val step = page?.making ?: page?.levelUp
@@ -152,7 +154,7 @@ fun Play(
         if (event.type == KeyEventType.KeyDown && event.key == Key.Escape) {
             val back = page?.combat?.picking?.let { page.choiceOf(it.back) }
             when {
-                screen.mapped -> intents.close()
+                mapped -> intents.close()
                 screen.picked != null -> intents.pickFighter(null)
                 back != null -> pick(back)
                 page?.making?.doors?.isNotEmpty() == true && screen.making != Making.AllWaysIn && screen.open == null -> intents.lookAt(Making.AllWaysIn)
@@ -161,7 +163,7 @@ fun Play(
             return@onPreviewKeyEvent true
         }
         // The board shown alone shows no actions, so no number key takes one unseen.
-        val number = numbers.picked(event)?.takeUnless { screen.mapped } ?: return@onPreviewKeyEvent false
+        val number = numbers.picked(event)?.takeUnless { mapped } ?: return@onPreviewKeyEvent false
         val choice = screen.numbered.getOrNull(number - 1)
         choice?.let(pick)
         val keyed = if (choice == null) stepKeys.getOrNull(number - 1) else null
@@ -195,14 +197,14 @@ fun Play(
             .skipsTheDice(screen.cues.isNotEmpty() && screen.thrown.isEmpty(), intents::putAwayTheCues)
             .skipsTheDice(screen.sighted.isNotEmpty(), intents::putAwayTheSight).then(keys).then(leaves)
             // The page takes the keyboard back as the board is shown alone and as the page is shown again.
-            .holdsTheKeyboard(Triple(leaf, screen.open.drawsADrawer, screen.mapped)),
+            .holdsTheKeyboard(Triple(leaf, screen.open.drawsADrawer, mapped)),
         contentAlignment = Alignment.TopCenter,
     ) {
         // A fight the answer ended stays on the page, as it was held, until its cues have played.
         val fight = (page?.combat ?: screen.held?.takeIf { screen.cues.isNotEmpty() })?.takeIf { page?.making?.hero == null }
         if (fight != null) {
             Battlefield(
-                width, screen.mapped, screen.picked, tapped, walk,
+                width, mapped, screen.picked, tapped, walk,
                 endTurn = screen.endTurn?.let { end -> { Choice(screen.endTurnKey, end, page?.endsEarly?.contains(end.option) == true) { pick(end) } } },
                 board = { modifier ->
                     Box(modifier) {

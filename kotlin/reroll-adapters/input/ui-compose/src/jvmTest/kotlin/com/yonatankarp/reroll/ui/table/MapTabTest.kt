@@ -9,6 +9,11 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.down
+import androidx.compose.ui.test.moveTo
+import androidx.compose.ui.test.up
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -20,8 +25,10 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
+import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.board.BOARD
+import com.yonatankarp.reroll.ui.board.ZOOM_IN
 import com.yonatankarp.reroll.ui.fixtures.MAP
 import com.yonatankarp.reroll.ui.fixtures.STORY
 import com.yonatankarp.reroll.ui.fixtures.aPlay
@@ -181,4 +188,87 @@ class MapTabTest {
         // Then
         assertEquals(expected, actual)
     }
+    @Test
+    fun `the heros token dragged across squares on the board alone walks there and keeps the board alone`() = onAPhone {
+        // Given
+        var closed = 0
+        val walked = mutableListOf<Combat.Board.Spot>()
+        setContent { aPlay(theBoardAlone, WidthClass.Phone, onClose = { closed++ }, onWalk = { walked += it }) }
+        val expected = 0 to 1
+
+        // When
+        val hero = onNode(hasContentDescription(THE_HERO) and hasClickAction()).fetchSemanticsNode().boundsInRoot.center
+        onAllNodes(isRoot()).onFirst().performTouchInput {
+            val side = Battle.leastSquare.toPx()
+            down(hero)
+            (1..DRAG_STEPS).forEach { moveTo(hero + Offset(2 * side * it / DRAG_STEPS, 0f)) }
+            up()
+        }
+        waitForIdle()
+        val actual = closed to walked.size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+    @Test
+    fun `the board shown alone on a phone and the window widened to a tablet the 1 key takes the first action`() = onAPhone {
+        // Given
+        val chosen = mutableListOf<Option.Id>()
+        setContent { aPlay(theBoardAlone, WidthClass.Tablet, onChoose = { chosen += it.option }) }
+        val expected = listOf(theFight.numbered.first().option)
+
+        // When
+        onAllNodes(isRoot()).onFirst().performKeyInput { pressKey(Key.One) }
+        waitForIdle()
+        val actual = chosen.toList()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+    @Test
+    fun `the board zoomed in on the board alone keeps its squares as large as the sheet comes back`() = onAPhone {
+        // Given
+        var screen by mutableStateOf(theBoardAlone)
+        setContent { aPlay(screen, WidthClass.Phone) }
+        onNodeWithContentDescription(ZOOM_IN).performClick()
+        waitForIdle()
+        val expected = heroWidth()
+
+        // When
+        screen = theFight
+        waitForIdle()
+        val actual = heroWidth()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a square tapped low on the board alone is still in view once the sheet comes back`() = onAPhone {
+        // Given
+        var screen by mutableStateOf(theBoardAlone)
+        setContent { aPlay(screen, WidthClass.Phone, onClose = { screen = theFight }) }
+        val hero = onNode(hasContentDescription(THE_HERO) and hasClickAction()).fetchSemanticsNode().boundsInRoot.center
+        val expected = true
+
+        // When
+        onAllNodes(isRoot()).onFirst().performTouchInput { click(hero + Offset(0f, LOW * Battle.leastSquare.toPx())) }
+        waitForIdle()
+        val board = onNodeWithTag(BOARD).fetchSemanticsNode().boundsInRoot
+        val slip = onNodeWithContentDescription(FIVE_DOWN_SAID).fetchSemanticsNode().boundsInRoot
+        val actual = board.contains(slip.center)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    private fun androidx.compose.ui.test.SemanticsNodeInteractionsProvider.heroWidth() =
+        onNode(hasContentDescription(THE_HERO) and hasClickAction()).fetchSemanticsNode().boundsInRoot.width
 }
+
+private const val DRAG_STEPS = 10
+private const val THE_HERO = "Corin Vale"
+
+// Five squares below the hero, a walk of thirty feet on the first turn.
+private const val LOW = 5
+private const val FIVE_DOWN_SAID = "30 ft"

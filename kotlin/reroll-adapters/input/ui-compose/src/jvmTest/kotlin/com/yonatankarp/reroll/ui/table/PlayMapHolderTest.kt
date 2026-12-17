@@ -136,6 +136,21 @@ class PlayMapHolderTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `with the question of starting again open the map shows nothing over it`() {
+        // Given
+        val holder = aRunStandingAt(aWalkInTheFight())
+        holder.restart()
+        val expected = false to PlayScreen.Open.Restarting
+
+        // When
+        holder.showMap()
+        val actual = holder.screen.value.let { it.mapped to it.open }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     private companion object {
         val THE_CHIEF = ActorId("rearguard:chief-1")
     }

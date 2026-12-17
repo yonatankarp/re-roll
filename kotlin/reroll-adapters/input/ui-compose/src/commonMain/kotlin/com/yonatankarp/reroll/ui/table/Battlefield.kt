@@ -85,7 +85,7 @@ internal fun Battlefield(
             val room = maxHeight
             Column(Modifier.fillMaxSize()) {
                 board(Modifier.weight(1f).fillMaxWidth().padding(start = Sizes.margin, top = Sizes.near, end = Sizes.margin))
-                if (!(mapped && width == WidthClass.Phone)) Column(Modifier.fillMaxWidth().height(room * if (raised) Battle.SHEET_RAISED else Battle.SHEET_LOWERED).shadow(Sizes.lift).paper()) {
+                if (!mapped) Column(Modifier.fillMaxWidth().height(room * if (raised) Battle.SHEET_RAISED else Battle.SHEET_LOWERED).shadow(Sizes.lift).paper()) {
                     Handle(raised) { raised = it }
                     Column(
                         Modifier.weight(1f).fillMaxWidth().padding(horizontal = Sizes.phoneMargin),

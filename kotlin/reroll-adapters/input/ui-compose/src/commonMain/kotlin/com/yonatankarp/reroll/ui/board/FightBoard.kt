@@ -150,8 +150,9 @@ fun FightBoard(
         val spotAt = { square: Combat.Square? -> board.spots.firstOrNull { it.square == square } }
         val fighterAt = { square: Combat.Square? -> fighters.firstOrNull { square != null && it.square == square } }
         // The square pointed at, or tapped once, is told, so its cost shows on the movement left and Confirm can take it;
-        // by touch it is kept in view as the board is given less room.
-        LaunchedEffect(board, pointed) { preview(spotAt(pointed)) }
+        // by touch it is kept in view as the board is given less room. One the hero's token is dragged over is not, as
+        // telling it would bring the sheet back over the board shown alone mid-drag.
+        LaunchedEffect(board, pointed) { if (dragged == Offset.Zero) preview(spotAt(pointed)) }
         LaunchedEffect(framing, pointed) { pointed?.takeIf { touched }?.let { view = framing.kept(view, it) } }
         // Tapping the fighter picked puts the pick away; any other picks it.
         val toggle = { id: ActorId -> pick(id.takeUnless { it == chosen }) }
