@@ -55,6 +55,7 @@ classDiagram
         +pointed: Color
         +reach: Color
         +reachEdge: Color
+        +remembered: Color
         +risky: Color
         +riskyRoute: Color
         +route: Color
@@ -70,6 +71,7 @@ classDiagram
         +swatch: Dp
         +tokenRing: Dp
         +turnMark: Dp
+        +unseen(x: Int, y: Int) Color
         +wall: Color
         +water: Color
     }

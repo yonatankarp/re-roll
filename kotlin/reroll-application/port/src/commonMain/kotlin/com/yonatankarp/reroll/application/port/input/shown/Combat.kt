@@ -144,8 +144,9 @@ data class Combat private constructor(
     /**
      * The squares a fight is fought on, [columns] across and [rows] down, drawn on a battle [map] or else as a bare
      * grid: the squares no one can enter ([walls]), the [ground] that is not plain open ground, the squares the player
-     * could walk to only by giving a foe an Opportunity Attack ([risky]), and the [spots] that answer the decision the
-     * player is asked. Every square named is on the board.
+     * could walk to only by giving a foe an Opportunity Attack ([risky]), the [spots] that answer the decision the
+     * player is asked, and the [fog] over what the party has not seen, none where the whole board shows. Every square
+     * named is on the board.
      */
     @ConsistentCopyVisibility
     data class Board private constructor(
@@ -156,10 +157,12 @@ data class Combat private constructor(
         val ground: List<Ground>,
         val risky: Set<Square>,
         val spots: List<Spot>,
+        val fog: Fog?,
     ) {
         init {
             require(columns > 0 && rows > 0) { "A board is at least one square, not $columns by $rows" }
-            val off = (walls + ground.map { it.square } + risky + spots.flatMap { it.route + it.area + it.square }).filterNot(::holds)
+            val off = (walls + ground.map { it.square } + risky + spots.flatMap { it.route + it.area + it.square } + fog?.revealed.orEmpty() + fog?.seen.orEmpty())
+                .filterNot(::holds)
             require(off.isEmpty()) { "Squares off a board of $columns by $rows: $off" }
         }
 
@@ -229,6 +232,18 @@ data class Combat private constructor(
             }
         }
 
+        /**
+         * What the party knows of a board: the squares it has ever seen ([revealed]), and those it sees now ([seen]).
+         * A square it sees now shows as it is; one it saw once, as it was; one it never saw, not at all. Its sets are
+         * kept as they are now whatever becomes of those given.
+         */
+        @ConsistentCopyVisibility
+        data class Fog private constructor(val revealed: Set<Square>, val seen: Set<Square>) {
+            companion object {
+                operator fun invoke(revealed: Set<Square>, seen: Set<Square>): Fog = Fog(revealed.toSet(), seen.toSet())
+            }
+        }
+
         companion object {
             operator fun invoke(
                 columns: Int,
@@ -238,7 +253,8 @@ data class Combat private constructor(
                 ground: List<Ground>,
                 risky: Set<Square>,
                 spots: List<Spot> = emptyList(),
-            ): Board = Board(columns, rows, map, walls.toSet(), ground.toList(), risky.toSet(), spots.toList())
+                fog: Fog? = null,
+            ): Board = Board(columns, rows, map, walls.toSet(), ground.toList(), risky.toSet(), spots.toList(), fog)
         }
     }
 

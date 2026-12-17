@@ -76,7 +76,8 @@ import kotlin.math.roundToInt
  * of the fighter [picked], which
  * is brought to the middle of the board as it is picked.
  *
- * The squares that answer what the player is asked are washed faintly. Pointing at one, or tapping it once where it is
+ * Over what the party has never seen lies a fog of old parchment, and a sepia shade over what it saw once but does not
+ * see now. The squares that answer what the player is asked are washed faintly, those in the fog left out. Pointing at one, or tapping it once where it is
  * played by touch, shows the route walked there and what it costs, the one tapped once told to [onPreview]; a click, a
  * second tap, or the hero's token dragged onto it takes it ([onWalk]); where an area is aimed there, the squares it
  * lands on show with it, and the hero's token is not dragged. Pointing at a token shows the squares its melee
@@ -139,7 +140,9 @@ fun FightBoard(
         // By touch the fighter picked is brought to the middle of the board, so a sheet pulled up over it leaves it in view.
         val pickedSquare = fighters.firstOrNull { it.id == picked }?.square
         LaunchedEffect(framing, pickedSquare) { if (touched && pickedSquare != null) view = framing.centred(view, pickedSquare) }
-        val spotAt = { square: Combat.Square? -> board.spots.firstOrNull { it.square == square } }
+        // A square in the fog is not drawn, so it is not taken here either; the list still offers it.
+        val spots = board.shownSpots
+        val spotAt = { square: Combat.Square? -> spots.firstOrNull { it.square == square } }
         val fighterAt = { square: Combat.Square? -> fighters.firstOrNull { square != null && it.square == square } }
         // By touch, the square tapped once is told, so Confirm can take it.
         LaunchedEffect(board, pointed) { if (touched) preview(spotAt(pointed)) }
@@ -174,6 +177,7 @@ fun FightBoard(
         val cursorSaid = if (focused && spotAt(cursor) == null) atCursor?.let { listOf(it.name) + it.details }?.joinToString(", ") ?: NOTHING_THERE else null
         val scheme = Palette
         val map = board.map?.let { it to pictures[it.picture] }
+        val fog = remember(board) { board.fogPicture() }
         Canvas(
             Modifier.fillMaxSize().testTag(BOARD)
                 .pointerInput(framing) {
@@ -221,7 +225,7 @@ fun FightBoard(
                     }
                 },
         ) {
-            drawBoard(board, map, view, scheme)
+            drawBoard(board, map, view, scheme, fog)
             val shown = fighters.firstOrNull { it.id != ActorId.PLAYER && (it.id == looked || it.id == picked) } ?: atCursor?.takeIf { it.id != ActorId.PLAYER }
             drawPointing(board, view, pointed, hero?.square, shown, scheme)
             if (focused) cursor?.let { drawCursor(view, it, scheme) }
@@ -256,7 +260,7 @@ fun FightBoard(
                     )
                 // The hero's token is dragged onto a square to walk there; anywhere else a drag moves the map.
                 // An area aimed is cast, not walked to, so it is never dropped on.
-                val dragging = if (fighter.id != ActorId.PLAYER || board.spots.isEmpty() || board.spots.any { it.area.isNotEmpty() }) {
+                val dragging = if (fighter.id != ActorId.PLAYER || spots.isEmpty() || spots.any { it.area.isNotEmpty() }) {
                     Modifier
                 } else {
                     Modifier.pointerInput(framing, board, square) {

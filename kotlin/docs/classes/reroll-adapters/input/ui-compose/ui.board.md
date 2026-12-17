@@ -37,6 +37,12 @@ classDiagram
         +offset: Offset
         +side: Float
     }
+    class `Sight` {
+        <<enum>>
+        Clear
+        Remembered
+        Hidden
+    }
     class `Step` {
         <<enum>>
         Left

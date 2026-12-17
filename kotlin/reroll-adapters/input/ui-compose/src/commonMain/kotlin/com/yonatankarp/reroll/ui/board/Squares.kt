@@ -21,10 +21,11 @@ import kotlin.math.roundToInt
 
 /**
  * [board] as [view] places it, in [scheme]'s colours: its battle [map], cropped to the board, or bare parchment with
- * its walls filled in where it has none or its picture is not read yet; then its ground, the squares that give a foe
- * an Opportunity Attack hatched, and the grid over all of it.
+ * its walls filled in where it has none or its picture is not read yet; then its ground and the grid; over them its
+ * [fog], where it has one, as [fogPicture] draws it; and over that the squares that give a foe an Opportunity Attack
+ * hatched, unless the party has never seen them.
  */
-internal fun DrawScope.drawBoard(board: Combat.Board, map: Pair<Combat.Board.BattleMap, ImageBitmap?>?, view: Framing.View, scheme: Scheme) {
+internal fun DrawScope.drawBoard(board: Combat.Board, map: Pair<Combat.Board.BattleMap, ImageBitmap?>?, view: Framing.View, scheme: Scheme, fog: ImageBitmap? = null) {
     val whole = Size(view.side * board.columns, view.side * board.rows)
     val picture = map?.second
     if (map != null && picture != null) {
@@ -52,7 +53,6 @@ internal fun DrawScope.drawBoard(board: Combat.Board, map: Pair<Combat.Board.Bat
             Combat.Board.Ground.Kind.Lit -> drawRect(Battle.lit, corner, view.square)
         }
     }
-    board.risky.forEach { hatch(view.corner(it), view.side, scheme.risky) }
     val line = Battle.gridLine.toPx()
     val colour = scheme.grid(onMap = picture != null)
     for (column in 0..board.columns) {
@@ -63,6 +63,8 @@ internal fun DrawScope.drawBoard(board: Combat.Board, map: Pair<Combat.Board.Bat
         val y = view.offset.y + row * view.side
         drawLine(colour, Offset(view.offset.x, y), Offset(view.offset.x + whole.width, y), line)
     }
+    fog?.let { drawFog(it, view) }
+    board.risky.filter { board.sightOf(it) != Sight.Hidden }.forEach { hatch(view.corner(it), view.side, scheme.risky) }
 }
 
 /** Where [square]'s top left corner is drawn. */
