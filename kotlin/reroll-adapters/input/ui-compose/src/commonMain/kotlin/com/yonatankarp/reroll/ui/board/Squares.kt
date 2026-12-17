@@ -64,7 +64,7 @@ internal fun DrawScope.drawBoard(board: Combat.Board, map: Pair<Combat.Board.Bat
         drawLine(colour, Offset(view.offset.x, y), Offset(view.offset.x + whole.width, y), line)
     }
     fog?.let { drawFog(it, view) }
-    board.risky.filter { board.sightOf(it) != Sight.Hidden }.forEach { hatch(view.corner(it), view.side, scheme.risky) }
+    board.risky.filter(board::everSeen).forEach { hatch(view.corner(it), view.side, scheme.risky) }
 }
 
 /** Where [square]'s top left corner is drawn. */

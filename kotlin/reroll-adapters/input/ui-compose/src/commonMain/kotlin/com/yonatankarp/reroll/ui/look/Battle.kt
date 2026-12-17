@@ -96,15 +96,15 @@ object Battle {
     val lit: Color = Color(0xFFF2A93B).copy(alpha = 0.38f)
 
     /**
-     * The old parchment over the square [x] across and [y] down that the party has never seen, the old board's own,
-     * mottled a little square by square, the same every time, so it reads as old paper rather than a flat fill.
+     * The aged parchment over the square [x] across and [y] down that the party has never seen, mottled a little square
+     * by square, the same every time, so it reads as old paper rather than a flat fill.
      */
     fun unseen(x: Int, y: Int): Color {
         val mottle = (x * 73 + y * 151 + x * y * 7) % 23 - 11
         return Color(226 + mottle, 208 + mottle, 170 + mottle)
     }
 
-    /** The sepia shade over a square the party saw once but does not see now, the old board's own. */
+    /** The sepia shade over a square the party saw once but does not see now. */
     val remembered: Color = Color(58, 40, 20, 105)
 
     /** The wash of a square that answers what the player is asked. */

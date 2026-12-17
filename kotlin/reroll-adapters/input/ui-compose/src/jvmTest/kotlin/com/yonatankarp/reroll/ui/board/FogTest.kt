@@ -104,7 +104,7 @@ class FogTest {
     }
 
     @Test
-    fun `a square never seen is drawn in the old boards mottled parchment`() = inADesktopWindow {
+    fun `a square never seen is drawn in its mottled parchment`() = inADesktopWindow {
         // Given
         val expected = Battle.unseen(AMONG_THE_GOBLINS.x, AMONG_THE_GOBLINS.y)
 
@@ -134,7 +134,7 @@ class FogTest {
     }
 
     @Test
-    fun `the fogs colours are the old boards own parchment mottled square by square and its sepia shade`() {
+    fun `the fogs colours are an aged parchment mottled square by square and a sepia shade`() {
         // Given
         val expected = listOf(Color(236, 218, 180), Color(215, 197, 159), Color(58, 40, 20, 105))
 
@@ -183,25 +183,45 @@ class FogTest {
     }
 
     @Test
-    fun `the heros token dragged into the fog walks nowhere and dragged onto the road remembered walks there`() = inADesktopWindow {
+    fun `the heros token dragged into the fog walks nowhere`() = inADesktopWindow {
+        // Given
+        val walked = mutableListOf<Combat.Board.Spot>()
+        setContent { aPlay(theOldRoadOn(Page.of(aWalkInTheFight("combat-moving", theRoadInAFog()))), onWalk = { walked += it }) }
+        val expected = emptyList<Combat.Square>()
+
+        // When
+        dragTheHeroOnto(NEVER_SEEN_SPOT)
+        val actual = walked.map { it.square }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the heros token dragged onto the road remembered walks there`() = inADesktopWindow {
         // Given
         val walked = mutableListOf<Combat.Board.Spot>()
         setContent { aPlay(theOldRoadOn(Page.of(aWalkInTheFight("combat-moving", theRoadInAFog()))), onWalk = { walked += it }) }
         val expected = listOf(REMEMBERED_SPOT)
 
         // When
-        listOf(NEVER_SEEN_SPOT, REMEMBERED_SPOT).forEach { onto ->
-            onNodeWithTag(BOARD).performMouseInput {
-                val from = middleOf(inAFog, BY_THE_WIZARD)
-                val to = middleOf(inAFog, onto)
-                moveTo(from)
-                press()
-                (1..STEPS).forEach { moveTo(from + (to - from) * (it / STEPS.toFloat())) }
-                release()
-            }
-            waitForIdle()
-        }
+        dragTheHeroOnto(REMEMBERED_SPOT)
         val actual = walked.map { it.square }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a square the party sees now but has never had revealed is not taken`() {
+        // Given
+        val board = requireNotNull(theRoadInAFog().board)
+        val fog = requireNotNull(board.fog)
+        val seenButNotRevealed = Combat.Board(board.columns, board.rows, board.map, board.walls, board.ground, board.risky, board.spots, Combat.Board.Fog(fog.revealed - REMEMBERED_SPOT, fog.seen + REMEMBERED_SPOT))
+        val expected = false
+
+        // When
+        val actual = REMEMBERED_SPOT in seenButNotRevealed.shownSpots.map { it.square }
 
         // Then
         assertEquals(expected, actual)
@@ -267,6 +287,18 @@ class FogTest {
         val from = middleOf(board, Combat.Square(12, 3))
         val to = middleOf(board, Combat.Square(14, 6))
         return (from.x.toInt()..to.x.toInt()).flatMap { x -> (from.y.toInt()..to.y.toInt()).map { y -> Offset(x.toFloat(), y.toFloat()) } }
+    }
+
+    private fun ComposeUiTest.dragTheHeroOnto(square: Combat.Square) {
+        onNodeWithTag(BOARD).performMouseInput {
+            val from = middleOf(inAFog, BY_THE_WIZARD)
+            val to = middleOf(inAFog, square)
+            moveTo(from)
+            press()
+            (1..STEPS).forEach { moveTo(from + (to - from) * (it / STEPS.toFloat())) }
+            release()
+        }
+        waitForIdle()
     }
 
     private fun ComposeUiTest.pixelsAt(points: List<Offset>): List<Color> =

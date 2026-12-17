@@ -3667,7 +3667,7 @@ Built on `claude/kotlin-board-fog`, from main at 4149c7c. The first item of U9d-
   (cover, difficult, water and light alike) and the grid, so a square never seen shows no grid line, as the old board's
   grid lay under its fog; the risky hatching, the squares that answer, the route, a reach, an area aimed, the cursor and
   the tokens lie over it.
-- **What the fog leaves out of the board**: a square never seen that answers what is asked is neither washed nor taken by
+- **What the fog leaves out of the board** (`ui.board.everSeen`: not among the squares revealed, as the old board's cells kept it, even where the party sees it now): a square never seen that answers what is asked is neither washed nor taken by
   a click, a tap, a drag dropped on it or Enter, as the old board left it out of its cells; the list of choices still
   offers it. As recorded this is Sleep aimed: the six corners among the trees answer, and the board leaves them out. A
   square never seen is not hatched as risky. A remembered square is still washed and taken. A reach or an area aimed is
@@ -3703,8 +3703,15 @@ Built on `claude/kotlin-board-fog`, from main at 4149c7c. The first item of U9d-
   `fight-aiming-phone` without the corners' wash.
 - **Still to come, the rest of U9d**, as U9d-3 left them: lasting areas (clouds, auras, wall spells, a dim light's glow)
   and the light everywhere else (a dim or dark map), which neither shipped adventure's recordings bring about; the old
-  board's arrow and spell bolt flying from attacker to target; and the sounds the old game made in code (a heal, a
+  board's arrow and spell bolt flying from attacker to target (lasting areas lie under the fog, over the ground, as
+  the old board's did); and the sounds the old game made in code (a heal, a
   spell, a miss), if the owner wants them made.
+
+- **Validation** (an independent oracle playing the old game to each fight state and working out the squares
+  revealed from its state): every fixture's fog matched, its old lines byte for byte. Fixed: an answer square or a risky
+  square seen now but never revealed was taken and hatched, where the old board left it out (`everSeen`); the colours'
+  KDoc reworded. Tests added for the fog's colours, Enter, hover and the drag on a square never seen, no risky hatching
+  in the fog, and the fog laid over the map and the grid.
 
 ### U10. D&D in the window
 

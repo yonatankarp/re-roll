@@ -24,5 +24,11 @@ internal fun Combat.Board.sightOf(square: Combat.Square): Sight {
     }
 }
 
-/** The squares that answer what the player is asked and show on the board: none in the fog, which the list still offers. */
-internal val Combat.Board.shownSpots: List<Combat.Board.Spot> get() = spots.filter { sightOf(it.square) != Sight.Hidden }
+/** Whether the party has ever seen [square], as the fog keeps it: every square where the board has no fog. */
+internal fun Combat.Board.everSeen(square: Combat.Square): Boolean = fog?.let { square in it.revealed } ?: true
+
+/**
+ * The squares that answer what the player is asked and show on the board: none the party has never seen, which the list
+ * still offers.
+ */
+internal val Combat.Board.shownSpots: List<Combat.Board.Spot> get() = spots.filter { everSeen(it.square) }
