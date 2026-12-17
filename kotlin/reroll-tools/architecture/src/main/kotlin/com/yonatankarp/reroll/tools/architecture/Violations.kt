@@ -15,31 +15,44 @@ fun violations(root: File, modules: List<String>, edges: File, sources: File): L
 /**
  * Every script under [root] Gradle may read for the build, by its path under [root]: the settings, the root's and each
  * module's build script (Kotlin or Groovy), and `gradle.properties`, convention plugins in `buildSrc` or `build-logic`
- * among them; what a build writes (`build`, `.gradle`, `.kotlin`) is not read.
+ * among them, and the Kotlin of [BUILD_LOGIC], the one build the settings may include; what a build writes (`build`,
+ * `.gradle`, `.kotlin`) is not read.
  */
 fun buildScripts(root: File): Map<String, String> = root.walkTopDown()
     .onEnter { it.name !in WRITTEN }
-    .filter { it.isFile && (it.name.endsWith(".gradle.kts") || it.name.endsWith(".gradle") || it.name == "gradle.properties") }
+    .filter { it.isFile && (isScript(it.name) || it.extension == "kt" && it.startsWith(root.resolve(BUILD_LOGIC))) }
     .associate { it.relativeTo(root).invariantSeparatorsPath to it.readText() }
+
+/** Whether a file named [name] is a script Gradle reads: a Kotlin or Groovy script, or `gradle.properties`. */
+private fun isScript(name: String) = name.endsWith(".gradle.kts") || name.endsWith(".gradle") || name == "gradle.properties"
+
+/** The one included build, of the build's convention plugins, whose scripts and Kotlin [buildScripts] reads. */
+const val BUILD_LOGIC = "build-logic"
+
+/** The root's settings including [BUILD_LOGIC], the one `includeBuild` allowed, once. */
+private const val INCLUDES_BUILD_LOGIC = "includeBuild(\"$BUILD_LOGIC\")"
 
 /**
  * What under [root] the opt-in rules could not read, refused: a Java source in main code, which the compiler holds to
  * no opt-in, but the vendored top-level `third-party/`, which depends on none of ours; build logic in code, which
- * [buildScripts] does not read: a `buildSrc` or `build-logic` folder holding files, or a build the settings include;
- * and a script applied by anything but a plain path inside [root], which the walk would not reach.
+ * [buildScripts] does not read: a `buildSrc` folder holding files, a file in [BUILD_LOGIC] that is neither Kotlin nor a
+ * script, or any build included but the root settings' one of [BUILD_LOGIC]; and a script applied by anything but a
+ * plain path inside [root], which the walk would not reach.
  */
 fun unreadable(root: File): List<String> {
     val java = root.walkTopDown().onEnter { it.name !in WRITTEN && it != root.resolve("third-party") }
         .map { it.relativeTo(root).invariantSeparatorsPath }
         .filter { it.endsWith(".java") && mainSource.containsMatchIn(it) }.sorted().toList()
-    val logic = listOf("buildSrc", "build-logic").filter { name ->
-        root.resolve(name).walkTopDown().onEnter { it.name !in WRITTEN }.any { it.isFile }
-    } +
-        listOf("settings.gradle.kts", "settings.gradle").filter { root.resolve(it).isFile && "includeBuild" in uncommented(root.resolve(it).readText()) }
-            .map { "$it -> includeBuild" }
+    val written = { folder: String -> root.resolve(folder).walkTopDown().onEnter { it.name !in WRITTEN }.filter { it.isFile } }
+    val logic = listOf("buildSrc").filter { written(it).any() } +
+        written(BUILD_LOGIC).filter { !isScript(it.name) && it.extension != "kt" }.map { it.relativeTo(root).invariantSeparatorsPath }.sorted() +
+        buildScripts(root).filter { (path, text) ->
+            val code = uncommented(text)
+            "includeBuild" in if (path == "settings.gradle.kts") code.replaceFirst(INCLUDES_BUILD_LOGIC, "") else code
+        }.keys.sorted().map { "$it -> includeBuild" }
     return listOfNotNull(
         java.takeIf { it.isNotEmpty() }?.let { "Main code is Kotlin, whose compiler holds it to the opt-in; Java is held to none: " + it.joinToString("; ") },
-        logic.takeIf { it.isNotEmpty() }?.let { "The build has no logic in code, which the check cannot read for the opt-in: " + it.joinToString("; ") },
+        logic.takeIf { it.isNotEmpty() }?.let { "Build logic in code is $BUILD_LOGIC's alone, its Kotlin and scripts, which the check reads for the opt-in: " + it.joinToString("; ") },
         appliedFromOutside(root).takeIf { it.isNotEmpty() }?.let { "A script applies only scripts inside the build, by a plain path: " + it.joinToString("; ") },
     )
 }

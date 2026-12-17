@@ -95,9 +95,11 @@ class BuildScriptOptInsTest {
             "settings.gradle.kts", "build.gradle.kts", "gradle.properties", "reroll-adapters/input/bot/build.gradle.kts",
             "buildSrc/build.gradle.kts", "build-logic/conventions/src/main/kotlin/reroll.gradle.kts", "reroll-plugins/old/build.gradle",
             "build/generated.gradle.kts", ".gradle/cached.gradle.kts", "reroll-adapters/input/bot/src/commonMain/kotlin/Bot.kt",
+            "build-logic/src/main/kotlin/Conventions.kt", "build-logic/build/generated/Accessors.kt",
         ).forEach { root.written(it, it) }
         val expected = listOf(
-            "build-logic/conventions/src/main/kotlin/reroll.gradle.kts", "build.gradle.kts", "buildSrc/build.gradle.kts",
+            "build-logic/conventions/src/main/kotlin/reroll.gradle.kts", "build-logic/src/main/kotlin/Conventions.kt",
+            "build.gradle.kts", "buildSrc/build.gradle.kts",
             "gradle.properties", "reroll-adapters/input/bot/build.gradle.kts", "reroll-plugins/old/build.gradle", "settings.gradle.kts",
         )
 
@@ -120,12 +122,39 @@ class BuildScriptOptInsTest {
         root.written("$bot/src/jvmTest/java/UndoTest.java", "class UndoTest {}\n")
         root.written("third-party/opus/src/main/java/Opus.java", "class Opus {}\n")
         root.written("buildSrc/src/main/groovy/Conventions.groovy", "class Conventions {}\n")
-        root.written("build-logic/src/main/kotlin/Conventions.kt", "class Conventions\n")
+        root.written("build-logic/src/main/groovy/Conventions.groovy", "class Conventions {}\n")
+        root.written("build-logic/settings.gradle.kts", "includeBuild(\"../conventions\")\n")
         val edges = root.resolve("edges.txt").apply { writeText("$bot=\n") }
         val sources = root.resolve("sources.txt").apply { writeText("$bot=$bot/src/commonMain/kotlin\n") }
         val expected = listOf(
             "Main code is Kotlin, whose compiler holds it to the opt-in; Java is held to none: $bot/src/jvmMain/java/Undo.java",
-            "The build has no logic in code, which the check cannot read for the opt-in: buildSrc; build-logic; settings.gradle.kts -> includeBuild",
+            "Build logic in code is build-logic's alone, its Kotlin and scripts, which the check reads for the opt-in: buildSrc; " +
+                "build-logic/src/main/groovy/Conventions.groovy; build-logic/settings.gradle.kts -> includeBuild; settings.gradle.kts -> includeBuild",
+        )
+
+        // When
+        val actual = violations(root, listOf(bot), edges, sources)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the architecture check reads build-logic, the one build included, and refuses an opt-in in its plugins`() {
+        // Given
+        val root = createTempDirectory("build").toFile()
+        val bot = "reroll-adapters/input/bot"
+        root.written("settings.gradle.kts", "pluginManagement { includeBuild(\"build-logic\") }\n")
+        root.written("build-logic/build.gradle.kts", "plugins { `kotlin-dsl` }\n")
+        root.written("build-logic/src/main/kotlin/reroll.kotlin-multiplatform.gradle.kts", OPT_IN)
+        root.written("build-logic/src/main/kotlin/Conventions.kt", "fun optIn(kotlin: Kotlin) { $OPT_IN}")
+        root.written("$bot/build.gradle.kts", "plugins { id(\"reroll.kotlin-multiplatform\") }\n")
+        root.written("$bot/src/commonMain/kotlin/Bot.kt", aSourceFile("bot", "fun play() = Unit"))
+        val edges = root.resolve("edges.txt").apply { writeText("$bot=\n") }
+        val sources = root.resolve("sources.txt").apply { writeText("$bot=$bot/src/commonMain/kotlin\n") }
+        val expected = listOf(
+            REFUSED + "build-logic/src/main/kotlin/Conventions.kt -> PlaysTheRun; " +
+                "build-logic/src/main/kotlin/reroll.kotlin-multiplatform.gradle.kts -> PlaysTheRun",
         )
 
         // When

@@ -1,10 +1,8 @@
 plugins {
-    alias(libs.plugins.kotlin.multiplatform)
+    id("reroll.kotlin-multiplatform")
 }
 
 kotlin {
-    jvmToolchain(libs.versions.jdk.get().toInt())
-    jvm()
     sourceSets {
         commonMain.dependencies {
             // Where the game's releases live, through the application's port ReleaseSource. Only the ports are read,
@@ -12,8 +10,5 @@ kotlin {
             api(project(":reroll-application:port"))
             implementation(libs.kotlinx.serialization.json)
         }
-        commonTest.dependencies { implementation(kotlin("test")) }
     }
 }
-
-tasks.withType<Test> { useJUnitPlatform() }

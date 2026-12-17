@@ -2,11 +2,7 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
 
 plugins {
-    alias(libs.plugins.kotlin.jvm)
-}
-
-kotlin {
-    jvmToolchain(libs.versions.jdk.get().toInt())
+    id("reroll.kotlin-jvm")
 }
 
 // Every other module with a build file is described, so a module added to settings.gradle.kts needs no change here.
@@ -17,7 +13,6 @@ val docs = rootDir.resolve("docs")
 dependencies {
     described.forEach { implementation(project(it.path)) }
     implementation(libs.kotlin.reflect)
-    testImplementation(kotlin("test"))
 }
 
 tasks.register<JavaExec>("generate") {
@@ -77,7 +72,6 @@ val moduleEdges = tasks.register("moduleEdges") {
 }
 
 tasks.test {
-    useJUnitPlatform()
     systemProperty("architecture.root", rootDir.path)
     systemProperty("architecture.modules", modules)
     systemProperty("architecture.edges", edgesFile.get().asFile.path)
@@ -86,10 +80,11 @@ tasks.test {
     // The drift and rules tests read these, so a hand edit to a page or an import that changes no class reruns them.
     inputs.dir(docs)
     described.forEach { inputs.dir(it.projectDir.resolve("src")) }
-    // The build's scripts are read for an opt-in only the use cases may take, every one buildScripts reads.
+    // The build's scripts are read for an opt-in only the use cases may take, every one buildScripts reads, and
+    // build-logic's Kotlin with them.
     inputs.files(
         fileTree(rootDir) {
-            include("**/*.gradle.kts", "**/*.gradle", "**/gradle.properties")
+            include("**/*.gradle.kts", "**/*.gradle", "**/gradle.properties", "build-logic/**")
             exclude("**/build/**", "**/.gradle/**", "**/.kotlin/**")
         },
     )

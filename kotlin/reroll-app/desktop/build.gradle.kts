@@ -5,14 +5,10 @@ import org.gradle.maven.MavenPomArtifact
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 plugins {
-    alias(libs.plugins.kotlin.multiplatform)
-    alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.compose.multiplatform)
+    id("reroll.compose")
 }
 
 kotlin {
-    jvmToolchain(libs.versions.jdk.get().toInt())
-    jvm()
     sourceSets {
         // The composition root of the desktop game: the window, and the use cases over the adapters handed to the UI.
         jvmMain.dependencies {
@@ -30,7 +26,6 @@ kotlin {
             implementation(libs.compose.ui)
         }
         jvmTest.dependencies {
-            implementation(kotlin("test"))
             implementation(libs.compose.ui.test)
             // The preferences' moment of settling, passed in virtual time.
             implementation(libs.kotlinx.coroutines.test)
@@ -251,10 +246,9 @@ tasks.withType<JavaExec>().matching { it.name == "run" }.configureEach {
     systemProperty("reroll.content", repository.path)
 }
 
+testsReadRepository(*shipped.toTypedArray())
+
 tasks.withType<Test> {
-    useJUnitPlatform()
-    systemProperty("reroll.repository", repository.path)
-    shipped.forEach { inputs.dir(repository.resolve(it)) }
     // What the installers bundle, so a test can see the notices go with the game.
     inputs.files(packs)
     systemProperty("reroll.bundled", packs.get().destinationDir.path)
