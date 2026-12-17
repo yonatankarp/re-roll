@@ -4670,7 +4670,11 @@ rule changes, and no oracle, since the old game drew none; the mocks' `icons.svg
 - **The drawing.** Each is a `Glyph` of the book's family, ported from `icons.svg` (circles as arcs, mirrored halves
   written out), drawn at 24dp, its grid, so its lines fall crisp (`Sizes.tilePicture`), before the tile's words and
   centred on them (`creation`'s `Pictured`), in the accent's ink, or in foil on the chosen leather; read out as
-  nothing, the tile's name being read. The seals, number keys and touch targets are unchanged.
+  nothing, the tile's name being read. A pictured tile's margins are a little narrower (12dp at the start, the
+  drawing having its own air, and just clear of the foil check at the end), so "Dragonborn" keeps its line whole in
+  a desktop's three columns in the title face, which is never set under 20 (CI's first pictures broke it mid-word;
+  shrinking the name to fit was tried and refused for that rule). The seals, number keys and touch targets are
+  unchanged.
 - **The recorded views.** `creation-ways-in`, `creation-species` and `creation-class` carry each tile's picture, the
   one field a recording keeps only where there is one, so every other recording reads as before; the live session is
   compared with them as before.

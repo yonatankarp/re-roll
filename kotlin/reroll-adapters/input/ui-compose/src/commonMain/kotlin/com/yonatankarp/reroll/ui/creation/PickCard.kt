@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.ui.creation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -13,8 +14,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import com.yonatankarp.reroll.application.port.input.shown.Creation
@@ -75,15 +76,18 @@ private fun Face(choice: Creation.Choice, chosen: Boolean, bare: Boolean) {
 
 /**
  * A tile's words ([content]) in its margins, after the small [picture] where it has one, in gold foil once [chosen]
- * and in the accent's ink otherwise. The picture is read out as nothing, since the words beside it are.
+ * and in the accent's ink otherwise. The picture is read out as nothing, since the words beside it are. A pictured
+ * tile's margins are a little narrower, the start's since the drawing has its own air and the end's to just clear the
+ * foil check, so a long name in the title face keeps a narrow tile's line whole.
  */
 @Composable
 internal fun Pictured(picture: Glyph?, chosen: Boolean, content: @Composable () -> Unit) {
-    Row(
-        Modifier.padding(start = Sizes.margin, top = Sizes.apart, end = Sizes.wide + Sizes.apart, bottom = Sizes.apart),
-        horizontalArrangement = Arrangement.spacedBy(Sizes.apart),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    val margins = if (picture == null) {
+        PaddingValues(start = Sizes.margin, top = Sizes.apart, end = Sizes.wide + Sizes.apart, bottom = Sizes.apart)
+    } else {
+        PaddingValues(start = Sizes.apart, top = Sizes.apart, end = Sizes.wide + Sizes.near, bottom = Sizes.apart)
+    }
+    Row(Modifier.padding(margins), horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalAlignment = Alignment.CenterVertically) {
         picture?.let { Icon(it.vector, null, Modifier.size(Sizes.tilePicture).testTag(TILE_PICTURE), tint = if (chosen) Palette.foil else Palette.accent) }
         Column(verticalArrangement = Arrangement.spacedBy(Sizes.capGap)) { content() }
     }
