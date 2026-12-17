@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -28,6 +29,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -40,6 +42,7 @@ import androidx.compose.ui.unit.Dp
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.ui.look.Battle
 import com.yonatankarp.reroll.ui.look.Battle.chosen
+import com.yonatankarp.reroll.ui.look.Glyph
 import com.yonatankarp.reroll.ui.look.LocalStill
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
@@ -80,10 +83,10 @@ fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Mo
             drawArc(Battle.healthTrack, 0f, FULL_TURN, false, corner, inner, style = Stroke(ring))
             drawArc(Battle.health, -QUARTER_TURN, FULL_TURN * left, false, corner, inner, style = Stroke(ring))
         }.padding(Battle.healthRing)
-    } ?: Modifier
+    } ?: dyingRing(fighter.dying && down)
     Box(
         modifier.size(size).clearAndSetSemantics {
-            contentDescription = (listOfNotNull(fighter.name, DOWN.takeIf { down }, chosenSaid) + fighter.conditions.map { it.said } + listOfNotNull(shield?.said)).joinToString(", ")
+            contentDescription = (listOfNotNull(fighter.name, DOWN.takeIf { down }, DYING.takeIf { down && fighter.dying }, chosenSaid) + fighter.conditions.map { it.said } + listOfNotNull(shield?.said)).joinToString(", ")
             if (shield != null) liveRegion = LiveRegionMode.Polite
         },
     ) {
@@ -102,6 +105,7 @@ fun Token(fighter: Combat.Fighter, picture: ImageBitmap?, size: Dp, modifier: Mo
                 else -> Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, colorFilter = if (down) GREY else null)
             }
         }
+        if (down && fighter.dying) DyingBadge(Modifier.align(Alignment.TopCenter).offset(y = -Battle.badge / 2).wrapContentSize(unbounded = true))
         if (!down && fighter.conditions.isNotEmpty()) {
             Row(Modifier.align(Alignment.TopCenter).offset(y = -Battle.badge / 2).wrapContentSize(unbounded = true)) {
                 fighter.conditions.forEach { Badge(it) }
@@ -136,6 +140,27 @@ private fun Badge(condition: Combat.Condition) {
         Text(condition.mark, style = MaterialTheme.typography.labelSmall.copy(fontSize = letter, lineHeight = letter), color = Palette.parchment, softWrap = false)
     }
 }
+
+/** The dashed ring round a fighter down and dying, where it is ([dying]); nothing where it is not. */
+private fun dyingRing(dying: Boolean): Modifier = if (!dying) Modifier else Modifier.drawBehind {
+    val ring = Battle.healthRing.toPx()
+    val dash = Battle.dash.toPx()
+    drawCircle(Battle.health, (size.minDimension - ring) / 2, style = Stroke(ring, pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash))))
+}.padding(Battle.healthRing)
+
+/** The Dying badge over a dying fighter's head: its drawn heart on a dark disc edged in parchment. */
+@Composable
+private fun DyingBadge(modifier: Modifier) {
+    Box(
+        modifier.size(Battle.badge).background(Battle.badgeFill, CircleShape).border(Sizes.line, Palette.parchment, CircleShape).padding(Sizes.line),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(Glyph.Dying.vector, null, Modifier.fillMaxSize(), tint = Palette.parchment)
+    }
+}
+
+/** What a fighter down and dying is read out as, after "down". */
+internal const val DYING = "dying"
 
 /** How a down fighter's picture is drawn: grey, its colours drained. */
 private val GREY = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })

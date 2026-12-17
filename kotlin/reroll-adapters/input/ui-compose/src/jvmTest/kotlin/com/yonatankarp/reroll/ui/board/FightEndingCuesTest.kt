@@ -111,7 +111,7 @@ class FightEndingCuesTest {
         // Given
         val heard = mutableListOf<Cue>()
         mainClock.autoAdvance = false
-        setContent { aPlay(theEnd, onHear = { heard += it }) }
+        setContent { aPlay(theEnd, onBeginCue = { heard += theEnd.cues[it] }) }
         val expected = theShot
 
         // When
@@ -127,7 +127,7 @@ class FightEndingCuesTest {
         // Given
         val heard = mutableListOf<Cue>()
         mainClock.autoAdvance = false
-        setContent { aPlay(theEnd.copy(thrown = listOf(theShot.filterIsInstance<Cue.Rolled>().single().roll)), onHear = { heard += it }) }
+        setContent { aPlay(theEnd.copy(thrown = listOf(theShot.filterIsInstance<Cue.Rolled>().single().roll)), onBeginCue = { heard += theEnd.cues[it] }) }
         val expected = emptyList<Cue>()
 
         // When
