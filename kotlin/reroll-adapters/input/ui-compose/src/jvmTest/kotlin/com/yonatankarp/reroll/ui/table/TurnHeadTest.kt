@@ -6,7 +6,13 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performMouseInput
+import com.yonatankarp.reroll.application.port.input.shown.Combat
+import com.yonatankarp.reroll.ui.board.BOARD
+import com.yonatankarp.reroll.ui.board.middleOf
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
@@ -75,6 +81,51 @@ class TurnHeadTest {
     }
 
     @Test
+    fun `once ten feet are walked pointing at the square beside the wizard stripes the movement the step would spend`() = inADesktopWindow {
+        // Given
+        val walked = aWalkInTheFight("combat-walked")
+        setContent { aPlay(theOldRoadOn(Page.of(walked))) }
+        val expected = 1
+
+        // When
+        onNodeWithTag(BOARD).performMouseInput { moveTo(middleOf(requireNotNull(walked.fight?.board), BESIDE_THE_WIZARD)) }
+        waitForIdle()
+        val actual = onAllNodesWithTag(SPENDING, useUnmergedTree = true).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `with nothing pointed at the movement left has no stripes`() = inADesktopWindow {
+        // Given
+        setContent { aPlay(theOldRoadOn(Page.of(aWalkInTheFight("combat-walked")))) }
+        val expected = 0
+
+        // When
+        val actual = onAllNodesWithTag(SPENDING, useUnmergedTree = true).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `pointing at a square sleep is aimed at stripes none of the movement`() = inADesktopWindow {
+        // Given
+        val aiming = aWalkInTheFight("combat-aiming")
+        setContent { aPlay(theOldRoadOn(Page.of(aiming))) }
+        val expected = 0
+
+        // When
+        onNodeWithTag(BOARD).performMouseInput { moveTo(middleOf(requireNotNull(aiming.fight?.board), BESIDE_THE_WIZARD)) }
+        waitForIdle()
+        val actual = onAllNodesWithTag(SPENDING, useUnmergedTree = true).fetchSemanticsNodes().size
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the chief picked tells its armour class with its cover`() = inADesktopWindow {
         // Given
         setContent { aPlay(theOldRoadOn(Page.of(aWalkInTheFight())).copy(picked = THE_CHIEF)) }
@@ -127,5 +178,6 @@ class TurnHeadTest {
         const val TWENTY_FEET_LEFT = "20 of 30 ft left"
         const val THE_CHIEFS_ARMOUR = "Armor Class 17, with half cover"
         const val ARMOR_CLASS = "Armor Class"
+        val BESIDE_THE_WIZARD = Combat.Square(8, 4)
     }
 }

@@ -196,6 +196,9 @@ object Battle {
     /** How thick the bar of the movement a turn has left is drawn. */
     val movementBar = 6.dp
 
+    /** How far apart the stripes of the movement a walk would spend are drawn on the bar of the movement left. */
+    val movementHatch = 4.dp
+
     /** The track the movement a turn has left runs along. */
     val Scheme.movementTrack: Color get() = ink.copy(alpha = 0.15f)
 

@@ -81,6 +81,7 @@ fun aPlay(
     onPutAwayTheCues: () -> Unit = {},
     onPutAwayTheSight: () -> Unit = {},
     onBeginCue: (Int) -> Unit = {},
+    onMap: () -> Unit = {},
     still: Boolean = false,
 ) = BookTheme(still = still) {
     val intents = SentUp(
@@ -89,7 +90,7 @@ fun aPlay(
         onSheet = onSheet, onAnswer = onAnswer, onPick = onPick, onCamp = onCamp, onRest = onRest, onMenu = onToggleMenu,
         onMore = onMore, onUndo = onUndo, onWalk = onWalk, onPickFighter = onPickFighter,
         onPutAwayTheDice = onPutAwayTheDice, onPutAwayTheCues = onPutAwayTheCues, onPutAwayTheSight = onPutAwayTheSight,
-        onBeginCue = onBeginCue,
+        onBeginCue = onBeginCue, onMap = onMap,
     )
     val bar = screen.bar(intents, onLeave = onLeave)
     Bars(Modifier.paper(), width, bar, menuOpen = false, onMenu = {}, keys = { false }, menu = { MenuItems(bar, TextSize.Regular, {}, SoundSettings(), {}) }) {

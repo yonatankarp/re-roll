@@ -10,7 +10,7 @@ import com.yonatankarp.reroll.ui.frame.GameBar
  * hero is being made, with its steps, each gone to by [onStep], and Back looking at every way in again ([toTheWaysIn])
  * from past them; whether a page is shown, the party has sheets, the scene offers rests and the last choice can be taken
  * back; whether the story goes on; which of the bar's drawers or letters is open; the way to the saved games
- * ([onSaves]); and the way back to the menu, [onLeave].
+ * ([onSaves]); the way back to the menu, [onLeave]; and, while a fight goes on, whether its board is shown alone.
  */
 internal fun PlayScreen.bar(
     intents: BarIntents,
@@ -36,6 +36,7 @@ internal fun PlayScreen.bar(
         steps = making?.steps.orEmpty(),
         onStep = onStep,
         lookBack = toTheWaysIn.takeIf { making?.doors?.isNotEmpty() == true && this.making != Making.AllWaysIn },
+        map = mapped.takeIf { page?.combat != null },
     )
 }
 

@@ -197,8 +197,9 @@ data class Combat private constructor(
          * A [square] that answers the decision the player is asked: the [answers] it gives, the first to the decision
          * asked and each after it to the one that follows, such as walking there and then which square; what pointing
          * at it says ([said]); what walking there costs ([cost]), none where it costs nothing to tell; the [route]
-         * walked there, square by square from the one after the player's own to it, empty where none is shown; and,
-         * where an area is aimed there, the squares it lands on ([area]), empty where it is not.
+         * walked there, square by square from the one after the player's own to it, empty where none is shown;
+         * where an area is aimed there, the squares it lands on ([area]), empty where it is not; and the share of the
+         * turn's whole movement walking there [spends], from 0 to 1, none where the system shows none.
          */
         @ConsistentCopyVisibility
         data class Spot private constructor(
@@ -208,14 +209,23 @@ data class Combat private constructor(
             val cost: String?,
             val route: List<Square>,
             val area: Set<Square>,
+            val spends: Float?,
         ) {
             init {
                 require(answers.isNotEmpty()) { "A square answers something, not nothing at $square" }
+                require(spends == null || spends in 0f..1f) { "A walk spends a share of the turn's movement from 0 to 1, not $spends" }
             }
 
             companion object {
-                operator fun invoke(square: Square, answers: List<Option.Id>, said: String, cost: String?, route: List<Square>, area: Set<Square> = emptySet()): Spot =
-                    Spot(square, answers.toList(), said, cost, route.toList(), area.toSet())
+                operator fun invoke(
+                    square: Square,
+                    answers: List<Option.Id>,
+                    said: String,
+                    cost: String?,
+                    route: List<Square>,
+                    area: Set<Square> = emptySet(),
+                    spends: Float? = null,
+                ): Spot = Spot(square, answers.toList(), said, cost, route.toList(), area.toSet(), spends)
             }
         }
 

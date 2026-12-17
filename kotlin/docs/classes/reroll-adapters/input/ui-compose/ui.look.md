@@ -48,6 +48,7 @@ classDiagram
         +lit: Color
         +markLine: Dp
         +movementBar: Dp
+        +movementHatch: Dp
         +movementTrack: Color
         +orderEntry: Dp
         +orderToken: Dp
@@ -148,6 +149,7 @@ classDiagram
         Menu
         Undo
         Story
+        Map
         Close
         Quiet
         Loud

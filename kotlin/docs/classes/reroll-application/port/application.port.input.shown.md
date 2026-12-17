@@ -84,9 +84,10 @@ classDiagram
         +answers: List#lt;Option.Id#gt;
         +area: Set#lt;Combat.Square#gt;
         +cost: String?
-        +invoke(square: Combat.Square, answers: List#lt;Option.Id#gt;, said: String, cost: String?, route: List#lt;Combat.Square#gt;, area: Set#lt;Combat.Square#gt;)$ Combat.Board.Spot
+        +invoke(square: Combat.Square, answers: List#lt;Option.Id#gt;, said: String, cost: String?, route: List#lt;Combat.Square#gt;, area: Set#lt;Combat.Square#gt;, spends: Float?)$ Combat.Board.Spot
         +route: List#lt;Combat.Square#gt;
         +said: String
+        +spends: Float?
         +square: Combat.Square
     }
     class `Combat.Condition` {
