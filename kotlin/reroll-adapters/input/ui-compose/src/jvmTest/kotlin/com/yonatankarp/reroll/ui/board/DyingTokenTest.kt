@@ -15,7 +15,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // The fight on the road recorded from bot-6, fought as the rest with the first attack each turn offers: the goblins'
-// blows have left Lys down on 0 of her 8 hit points, dying, as the wizard is asked what to do.
+// blows have left Lys down on 0 of her 8 hit points, dying, as the wizard is asked what to do. The chief's scimitar
+// downed the wizard on the way, and Bram healed him before the answer was done.
 @OptIn(ExperimentalTestApi::class)
 class DyingTokenTest {
     private val dying = RecordedView.of("combat-dying")
@@ -93,6 +94,19 @@ class DyingTokenTest {
 
         // When
         val actual = standing(lysHurt(), dying.combat, aGrazingBlowFirst, 0).single { it.id == LYS }.dying
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the wizard downed and then healed within the answer never shows dying`() {
+        // Given
+        val hisFall = dying.cues.filterIsInstance<Cue.Down>().single { it.fighter == ActorId.PLAYER }
+        val expected = false
+
+        // When
+        val actual = standing(lysHurt(), dying.combat, dying.cues, dying.cues.indexOf(hisFall)).single { it.id == ActorId.PLAYER }.dying
 
         // Then
         assertEquals(expected, actual)

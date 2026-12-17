@@ -306,17 +306,23 @@ fun FightBoard(
             Cost(spot, view, below)
             slipAt(spot.square, view, size, below)
         }
-        Cues(play, fighters, view, onPlaying, onCuesDone)
+        // By touch the zooms are one row, so a short board keeps room, in a corner where it covers no token, nor the square
+        // tapped once and its slip, over it or under it, or else never the fighter picked.
+        val corner = if (!touched) {
+            Alignment.BottomEnd
+        } else {
+            val row = with(density) { Size((Sizes.fingertip * 3 + Sizes.near * 2).toPx(), Sizes.fingertip.toPx()) }
+            zoomRowAt(framing.frame, row, with(density) { Sizes.near.toPx() }, view, fighters.mapNotNull { it.square } + listOfNotNull(pointed), pickedSquare, slip)
+        }
+        // An attack's caption runs across the top of the board, or across its foot where the zooms take a top corner.
+        val topTaken = corner == Alignment.TopEnd || corner == Alignment.TopStart
+        Cues(play, fighters, view, onPlaying, onCuesDone, captionAt = if (topTaken) Alignment.BottomCenter else Alignment.TopCenter)
         val zooms: @Composable () -> Unit = {
             ZoomButton("+", ZOOM_IN, framing.zoomsIn(view)) { view = framing.zoomedIn(view) }
             ZoomButton("−", ZOOM_OUT, framing.zoomsOut(view)) { view = framing.zoomedOut(view) }
             ZoomButton("Fit", FIT, view != framing.fit()) { view = framing.fit() }
         }
         if (touched) {
-            // One row, so a short board keeps room, in a corner where it covers no token, nor the square tapped once and its
-            // slip, over it or under it, or else never the fighter picked.
-            val row = with(density) { Size((Sizes.fingertip * 3 + Sizes.near * 2).toPx(), Sizes.fingertip.toPx()) }
-            val corner = zoomRowAt(framing.frame, row, with(density) { Sizes.near.toPx() }, view, fighters.mapNotNull { it.square } + listOfNotNull(pointed), pickedSquare, slip)
             Row(
                 Modifier.align(corner).padding(Sizes.near),
                 horizontalArrangement = Arrangement.spacedBy(Sizes.near),

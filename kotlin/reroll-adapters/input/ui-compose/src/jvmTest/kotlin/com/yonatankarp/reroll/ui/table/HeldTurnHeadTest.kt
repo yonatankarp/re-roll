@@ -103,6 +103,21 @@ class HeldTurnHeadTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `the shot that ends the fight leaves no turn to head the next pages choices while the fight is held`() {
+        // Given
+        val theShot = RecordedView.of("combat-won").cues
+        val theEnd = theOldRoadOn(Page.of(aWalkFrom("combat-round-two", "combat-won").walkedTo(THE_ANSWER_TAKEN)))
+            .copy(cues = theShot, held = roundTwo.combat, playing = 0)
+        val expected: Combat.Fighter? = null
+
+        // When
+        val actual = theEnd.acting
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     private companion object {
         val BRAM = ActorId("companion-2")
     }

@@ -3596,7 +3596,8 @@ Built on `claude/kotlin-board-cues-3`, from main at e77316c.
   is another's (`PlayScreen.turnLeft`, `ui.board.turnStanding`). The actions stay the answer's, as U9d-2 recorded.
 - **The lunge and its caption.** A roll for an attack carries the attack (`Cue.Rolled.attack`, new and optional: what it
   is made with and its `Style`, melee, ranged or spell). While it plays, "<attacker> attacks <target> with <name>" shows
-  across the top of the board on a dark pill, and a melee attacker's token lunges 45% of the way to its target once its
+  across the top of the board on a dark pill, or across its foot where a touch board's zoom row takes a top corner (the
+  validator's fix: the row covered it on a phone), and a melee attacker's token lunges 45% of the way to its target once its
   die has landed, and back (`CuesPlaying.shiftOf`); less motion leaves the lunge out.
 - **A blow's dice.** A blow carries the dice its attack rolled (`Cue.Hurt.dice`, new and optional, such as "1d8+3"),
   shown under the token it lands on with what they came to ("1d8+3 = 9") while the blow plays.

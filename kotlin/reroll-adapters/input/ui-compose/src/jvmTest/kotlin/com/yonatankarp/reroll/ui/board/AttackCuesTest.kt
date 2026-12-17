@@ -3,12 +3,16 @@ package com.yonatankarp.reroll.ui.board
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import com.yonatankarp.reroll.ui.fixtures.aPlay
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
+import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.theOldRoadOn
+import com.yonatankarp.reroll.ui.frame.WidthClass
 import com.yonatankarp.reroll.ui.table.Page
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -21,9 +25,9 @@ class AttackCuesTest {
     private val tobinsBlow = roundTwo.filterIsInstance<Cue.Rolled>().single { it.attack?.name == "Battleaxe" }
     private val theWound = roundTwo.filterIsInstance<Cue.Hurt>().single()
 
-    private fun ComposeUiTest.playing(cue: Cue) {
+    private fun ComposeUiTest.playing(cue: Cue, width: WidthClass = WidthClass.Desktop) {
         mainClock.autoAdvance = false
-        setContent { aPlay(theOldRoadOn(Page.of(aWalkInTheFight("combat-struck"))).copy(cues = listOf(cue))) }
+        setContent { aPlay(theOldRoadOn(Page.of(aWalkInTheFight("combat-struck"))).copy(cues = listOf(cue)), width = width) }
     }
 
     private fun ComposeUiTest.shown(text: String): Int = onAllNodesWithText(text).fetchSemanticsNodes().size
@@ -65,6 +69,22 @@ class AttackCuesTest {
         // When
         mainClock.advanceTimeBy(A_MOMENT)
         val actual = shown("1d8+3 = 9")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone the attack is told clear of the zoom buttons in the boards top corner`() = onAPhone {
+        // Given
+        playing(tobinsBlow, WidthClass.Phone)
+        val expected = false
+
+        // When
+        mainClock.advanceTimeBy(A_MOMENT)
+        val told = onNodeWithText("Tobin $ATTACKS Goblin Chief $WITH Battleaxe").fetchSemanticsNode().boundsInRoot
+        val fit = onNodeWithContentDescription(FIT).fetchSemanticsNode().boundsInRoot
+        val actual = told.overlaps(fit)
 
         // Then
         assertEquals(expected, actual)

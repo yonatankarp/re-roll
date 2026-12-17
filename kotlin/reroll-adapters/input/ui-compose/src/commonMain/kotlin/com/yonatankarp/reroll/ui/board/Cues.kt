@@ -62,10 +62,10 @@ import kotlinx.coroutines.delay
  * who is surprised, ends, or its lair acts. The player's own die is thrown on the table instead, so only how it came out
  * shows here; the turn passing and a step show on the tokens themselves. Where the system asks for less motion
  * ([LocalStill]) nothing moves and each shows for less time. A screen reader reads each out as it plays, in the system's
- * words where it gives them. They take no press.
+ * words where it gives them, an attack's words across the board at [captionAt], clear of the zooms. They take no press.
  */
 @Composable
-internal fun Cues(play: CuesPlaying, fighters: List<Combat.Fighter>, view: Framing.View, onPlaying: (Int) -> Unit, onDone: () -> Unit) {
+internal fun Cues(play: CuesPlaying, fighters: List<Combat.Fighter>, view: Framing.View, onPlaying: (Int) -> Unit, onDone: () -> Unit, captionAt: Alignment) {
     val cues = play.cues
     if (cues.isEmpty()) return
     val still = LocalStill.current
@@ -106,7 +106,7 @@ internal fun Cues(play: CuesPlaying, fighters: List<Combat.Fighter>, view: Frami
                 D20(kept.face, (shown.value / TUMBLE_SHARE).coerceAtMost(1f), bodyOf(kept), Modifier.placedAt(at).size(Battle.cueDie))
             }
             Read(cue.roll.said)
-            cue.attack?.let { attack -> nameOf(cue.by)?.let { by -> Caption(listOfNotNull(by, ATTACKS, cue.at?.let(nameOf), WITH, attack.name).joinToString(" ")) } }
+            cue.attack?.let { attack -> nameOf(cue.by)?.let { by -> Caption(listOfNotNull(by, ATTACKS, cue.at?.let(nameOf), WITH, attack.name).joinToString(" "), captionAt) } }
             if (landed) cue.roll.mark?.let { mark -> over(cue.at ?: cue.by)?.let { Slip(mark.word, it, Palette.parchment) } }
         }
         is Cue.Hurt -> {
@@ -195,10 +195,10 @@ private fun endedWords(outcome: Cue.Outcome): String = when (outcome) {
     Cue.Outcome.Over -> THE_FIGHT_IS_OVER
 }
 
-/** [words] across the top of the board on a dark slip, who does what while an attack plays. */
+/** [words] across the board on a dark slip, at its top or its foot ([at]), who does what while an attack plays. */
 @Composable
-private fun Caption(words: String) {
-    Box(Modifier.fillMaxSize().padding(Sizes.near), contentAlignment = Alignment.TopCenter) {
+private fun Caption(words: String, at: Alignment) {
+    Box(Modifier.fillMaxSize().padding(Sizes.near), contentAlignment = at) {
         Text(
             words,
             Modifier.background(Palette.slip, CircleShape).padding(horizontal = Sizes.margin, vertical = Sizes.near / 2),
