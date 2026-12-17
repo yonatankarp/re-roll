@@ -42,6 +42,19 @@ class CombatTest {
     }
 
     @Test
+    fun `a board cannot have revealed a square it does not have`() {
+        // Given
+        val fog = Combat.Board.Fog(revealed = setOf(Combat.Square(0, 11)), seen = setOf(Combat.Square(0, 0)))
+        val expected = "Squares off a board of 16 by 11: [Square(x=0, y=11)]"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { Combat.Board(16, 11, null, emptySet(), emptyList(), emptySet(), fog = fog) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a board cannot hide a square it does not have`() {
         // Given
         val fog = Combat.Board.Fog(revealed = setOf(Combat.Square(0, 0)), seen = setOf(Combat.Square(16, 0)))
