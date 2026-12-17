@@ -3322,7 +3322,8 @@ striped on the movement bar. The rest of U9b-5's list waits on data no shipped f
   `AnswerDecision`.
   - Story, Esc, Party, Journal and More put the board shown alone away, as the tabs are one place at a time; the token
     dragged onto a square there walks and keeps the board alone (a square it is dragged over is not told up as one
-    tapped, which would bring the sheet back mid-drag); the fight ending puts it away.
+    tapped, which would bring the sheet back mid-drag, so on a desktop too the bar is striped by pointing, not mid-drag);
+    the fight ending puts it away.
   - No number key takes an action while the board is shown alone, as none is on screen. The board is shown alone on a
     phone only: a window widened past one shows the page and its number keys again.
   - The page takes the keyboard back each time the board is shown alone and each time the page comes back
