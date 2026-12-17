@@ -71,6 +71,41 @@ class DyingTokenTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a fighter downed and dying stays dying as her fall plays after the blow`() {
+        // Given
+        val theFall = dying.cues.filterIsInstance<Cue.Down>().single { it.fighter == LYS }
+        val expected = true
+
+        // When
+        val actual = standing(lysHurt(), dying.combat, dying.cues, dying.cues.indexOf(theFall)).single { it.id == LYS }.dying
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a blow that leaves a fighter standing does not show her dying though a later one downs her`() {
+        // Given
+        val theBlow = dying.cues.filterIsInstance<Cue.Hurt>().single { it.fighter == LYS }
+        val aGrazingBlowFirst = listOf(theBlow.copy(health = HURT), theBlow)
+        val expected = false
+
+        // When
+        val actual = standing(lysHurt(), dying.combat, aGrazingBlowFirst, 0).single { it.id == LYS }.dying
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    /** The fight before the answer, Lys on her feet with half her hit points. */
+    private fun lysHurt() = Combat(
+        dying.combat.title,
+        dying.combat.fighters.map { with(it) { if (id != LYS) it else Combat.Fighter(id, name, side, acting, details, square, picture, health = HURT) } },
+        dying.combat.board,
+        dying.combat.picking,
+    )
+
     private companion object {
         val LYS = ActorId("companion-3")
         const val HURT = 0.5f
