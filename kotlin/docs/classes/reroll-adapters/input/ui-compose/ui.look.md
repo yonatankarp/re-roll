@@ -129,6 +129,7 @@ classDiagram
         <<enum>>
         Check
         Trash
+        Dying
         Back
         Minus
         Equals

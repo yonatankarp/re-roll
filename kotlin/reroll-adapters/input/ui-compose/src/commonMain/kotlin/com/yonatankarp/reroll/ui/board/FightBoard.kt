@@ -62,6 +62,7 @@ import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.ui.look.Battle
 import com.yonatankarp.reroll.ui.look.Battle.slip
+import com.yonatankarp.reroll.ui.look.LocalStill
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.look.focusRing
@@ -88,8 +89,8 @@ import kotlin.math.roundToInt
  * showing what pointing there would and saying what is there, the board moving to keep it in view, and Enter or Space
  * takes the square or picks the fighter on it, each press the next of those sharing it. Tab goes on through the tokens, each picked by Enter or Space as by a tap.
  *
- * Over it all the [cues] of the last answer play out one after another, each told to [onPlaying] by its place as it
- * begins, until they are put away ([onCuesDone]).
+ * Over it all the [cues] of the last answer play out one after another, [from] the one at that place, each told to
+ * [onPlaying] by its place as it begins, until they are put away ([onCuesDone]).
  */
 @Composable
 fun FightBoard(
@@ -104,11 +105,15 @@ fun FightBoard(
     onPreview: (Combat.Board.Spot?) -> Unit,
     modifier: Modifier = Modifier,
     cues: List<Cue> = emptyList(),
+    from: Int = 0,
     onPlaying: (Int) -> Unit = {},
     onCuesDone: () -> Unit = {},
 ) {
     BoxWithConstraints(modifier.clipToBounds().background(Palette.pageDeep)) {
         val density = LocalDensity.current
+        val still = LocalStill.current
+        // How far the cues have played, which the tokens read to move as a cue moves them; a new answer's begin afresh.
+        val play = remember(cues) { CuesPlaying(cues, from) }
         val least = if (touched) with(density) { Battle.leastSquare.toPx() } else 0f
         val framing = Framing(Size(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat()), board.columns, board.rows, least)
         // By touch, the board given more or less room, as the board shown alone gives way to the sheet of actions, goes
@@ -291,9 +296,10 @@ fun FightBoard(
                 Token(
                     fighter, fighter.picture?.let(pictures::get), with(density) { side.toDp() },
                     Modifier.offset {
+                        val shift = play.shiftOf(fighter.id, square, fighters, view, still)
                         IntOffset(
-                            (view.offset.x + square.x * view.side + inset + moved.x).roundToInt(),
-                            (view.offset.y + square.y * view.side + inset + moved.y).roundToInt(),
+                            (view.offset.x + square.x * view.side + inset + moved.x + shift.x).roundToInt(),
+                            (view.offset.y + square.y * view.side + inset + moved.y + shift.y).roundToInt(),
                         )
                     }.then(looking).then(dragging),
                     shield = fighter.cover?.takeIf { showing && fighter.aimedAt.isNotEmpty() },
@@ -310,17 +316,23 @@ fun FightBoard(
             Cost(spot, view, below)
             slipAt(spot.square, view, size, below)
         }
-        Cues(cues, fighters, view, onPlaying, onCuesDone)
+        // By touch the zooms are one row, so a short board keeps room, in a corner where it covers no token, nor the square
+        // tapped once and its slip, over it or under it, or else never the fighter picked.
+        val corner = if (!touched) {
+            Alignment.BottomEnd
+        } else {
+            val row = with(density) { Size((Sizes.fingertip * 3 + Sizes.near * 2).toPx(), Sizes.fingertip.toPx()) }
+            zoomRowAt(framing.frame, row, with(density) { Sizes.near.toPx() }, view, fighters.mapNotNull { it.square } + listOfNotNull(pointed), pickedSquare, slip)
+        }
+        // An attack's caption runs across the top of the board, or across its foot where the zooms take a top corner.
+        val topTaken = corner == Alignment.TopEnd || corner == Alignment.TopStart
+        Cues(play, fighters, view, onPlaying, onCuesDone, captionAt = if (topTaken) Alignment.BottomCenter else Alignment.TopCenter)
         val zooms: @Composable () -> Unit = {
             ZoomButton("+", ZOOM_IN, framing.zoomsIn(view)) { view = framing.zoomedIn(view) }
             ZoomButton("−", ZOOM_OUT, framing.zoomsOut(view)) { view = framing.zoomedOut(view) }
             ZoomButton("Fit", FIT, view != framing.fit()) { view = framing.fit() }
         }
         if (touched) {
-            // One row, so a short board keeps room, in a corner where it covers no token, nor the square tapped once and its
-            // slip, over it or under it, or else never the fighter picked.
-            val row = with(density) { Size((Sizes.fingertip * 3 + Sizes.near * 2).toPx(), Sizes.fingertip.toPx()) }
-            val corner = zoomRowAt(framing.frame, row, with(density) { Sizes.near.toPx() }, view, fighters.mapNotNull { it.square } + listOfNotNull(pointed), pickedSquare, slip)
             Row(
                 Modifier.align(corner).padding(Sizes.near),
                 horizontalArrangement = Arrangement.spacedBy(Sizes.near),

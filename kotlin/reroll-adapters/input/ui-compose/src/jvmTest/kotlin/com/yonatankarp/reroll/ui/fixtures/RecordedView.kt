@@ -136,6 +136,8 @@ private fun fighter(json: JsonObject) = Combat.Fighter(
     json.list("conditions") { Combat.Condition(it.string("mark"), it.string("said")) },
     json.objectOrNull("kind")?.let { Combat.Fighter.Kind(it.string("name"), PicturePath.of(it.string("picture"))) },
     json.text("armour"),
+    // Whether a fighter is dying was recorded only from U9d-3.
+    json["dying"]?.jsonPrimitive?.boolean ?: false,
 )
 
 private fun turn(json: JsonObject) = Combat.Turn(
@@ -150,11 +152,13 @@ private fun cue(json: JsonObject): Cue = when (val kind = json.string("kind")) {
             roll.string("actor"), roll.string("label"), roll.string("math"), Roll.Outcome.valueOf(roll.string("outcome")),
             Roll.Kept(kept.number("sides"), kept.number("face")), foe = roll.flag("foe"), mine = roll.flag("mine"),
         )
-    })
+    }, attack = json["attack"]?.takeUnless { it is JsonNull }?.jsonObject?.let { Cue.Rolled.Attack(it.string("with"), Cue.Rolled.Attack.Style.valueOf(it.string("style"))) })
     // A blow's critical and the health it leaves were recorded only from the cues that came after U9d.
     "Hurt" -> Cue.Hurt(
         ActorId(json.string("fighter")), json.number("amount"), json.string("said"),
         json["critical"]?.jsonPrimitive?.boolean ?: false, json["health"]?.jsonPrimitive?.float,
+        // An attack's dice for its blow, a cast's words and a step's route were recorded only from U9d-3.
+        json["dice"]?.takeUnless { it is JsonNull }?.jsonPrimitive?.content,
     )
     "Gained" -> Cue.Gained(ActorId(json.string("fighter")), json.string("condition"), json.string("said"))
     "Healed" -> Cue.Healed(ActorId(json.string("fighter")), json.number("amount"), json.string("said"), json.field("health").takeUnless { it is JsonNull }?.jsonPrimitive?.float)
@@ -163,8 +167,8 @@ private fun cue(json: JsonObject): Cue = when (val kind = json.string("kind")) {
     "Began" -> Cue.Began(json.text("surprised")?.let(Cue.Surprised::valueOf))
     "Ended" -> Cue.Ended(Cue.Outcome.valueOf(json.string("outcome")))
     "Turned" -> Cue.Turned(ActorId(json.string("fighter")))
-    "Moved" -> Cue.Moved(ActorId(json.string("fighter")), square(json.getValue("to").jsonObject))
-    "Cast" -> Cue.Cast(ActorId(json.string("fighter")))
+    "Moved" -> Cue.Moved(ActorId(json.string("fighter")), square(json.getValue("to").jsonObject), json["route"]?.jsonArray?.map { square(it.jsonObject) }.orEmpty())
+    "Cast" -> Cue.Cast(ActorId(json.string("fighter")), json["said"]?.jsonPrimitive?.content)
     else -> error("No cue of the kind $kind")
 }
 

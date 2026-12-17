@@ -11,6 +11,9 @@ import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.ui.board.NONE_PLAYED
+import com.yonatankarp.reroll.ui.board.standing
+import com.yonatankarp.reroll.ui.board.turnStanding
 import com.yonatankarp.reroll.ui.creation.Making
 import com.yonatankarp.reroll.ui.frame.Notice
 import com.yonatankarp.reroll.ui.moment.ShopTab
@@ -31,7 +34,9 @@ import com.yonatankarp.reroll.ui.moment.ShopTab
  * it is tapped again, the board elsewhere, Esc pressed or the next page shown. The dice [thrown] for the player's own
  * rolls by the last answer roll on the table until they are put away, none for a run begun, taken up or taken back;
  * after them the [cues] of the last answer play over the board until they are put away, the fight drawn as it was
- * [held] before the answer, even one the answer ended, each token changing as its cue plays; and the [sighted], the kinds of
+ * [held] before the answer, even one the answer ended, each token changing as its cue plays, the one [playing] by its
+ * place, none before the first begins, kept here so a board drawn again, as when the window changes width, goes on from it
+ * and none is heard twice; and the [sighted], the kinds of
  * foe the answer brought the party its first sight of in the run, stand on a plate over the page until it is put away.
  * While a fight goes on, its board may be shown alone ([mapped]), as the phone's Map shows it, until the page is shown
  * again, a fighter is picked on it or the fight ends.
@@ -56,6 +61,7 @@ data class PlayScreen(
     val thrown: List<Roll> = emptyList(),
     val cues: List<Cue> = emptyList(),
     val held: Combat? = null,
+    val playing: Int? = null,
     val sighted: List<Combat.Fighter.Kind> = emptyList(),
     val mapped: Boolean = false,
 ) {
@@ -92,6 +98,16 @@ data class PlayScreen(
 
     /** The number key that picks the turn's end, where it is among the choices numbered. */
     val endTurnKey: Int? get() = endTurn?.let { numbered.indexOf(it) + 1 }?.takeIf { it > 0 }
+
+    /** The place of the cue the board stands at: none while the cues wait for the player's own dice or none has begun. */
+    private val standingAt: Int get() = playing.takeIf { thrown.isEmpty() } ?: NONE_PLAYED
+
+    /** The fighter whose turn the head of the fight's actions tells: the one acting on the board as it stands while the cues play. */
+    val acting: Combat.Fighter?
+        get() = page?.combat?.let { fight -> standing(held, fight, cues, standingAt).firstOrNull { it.acting } }
+
+    /** What the turn told at the head of the fight's actions has left, as the board stands while the cues play. */
+    val turnLeft: Combat.Turn? get() = page?.combat?.let { fight -> turnStanding(held, fight, cues, standingAt) }
 
     /** The page shown, once the run is under way or has ended. */
     val page: Page?

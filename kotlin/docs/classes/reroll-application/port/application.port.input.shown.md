@@ -109,9 +109,10 @@ classDiagram
         +conditions: List#lt;Combat.Condition#gt;
         +cover: Combat.Cover?
         +details: List#lt;String#gt;
+        +dying: Boolean
         +health: Float?
         +id: ActorId
-        +invoke(id: ActorId, name: String, side: Combat.Side, acting: Boolean, details: List#lt;String#gt;, square: Combat.Square?, picture: PicturePath?, aimedAt: List#lt;Option.Id#gt;, reach: Int?, cover: Combat.Cover?, whyNot: String?, chosen: Int, health: Float?, conditions: List#lt;Combat.Condition#gt;, kind: Combat.Fighter.Kind?, armour: String?)$ Combat.Fighter
+        +invoke(id: ActorId, name: String, side: Combat.Side, acting: Boolean, details: List#lt;String#gt;, square: Combat.Square?, picture: PicturePath?, aimedAt: List#lt;Option.Id#gt;, reach: Int?, cover: Combat.Cover?, whyNot: String?, chosen: Int, health: Float?, conditions: List#lt;Combat.Condition#gt;, kind: Combat.Fighter.Kind?, armour: String?, dying: Boolean)$ Combat.Fighter
         +kind: Combat.Fighter.Kind?
         +name: String
         +picture: PicturePath?
@@ -282,6 +283,7 @@ classDiagram
     class `Cue.Cast` {
         <<data>>
         +fighter: ActorId
+        +said: String?
     }
     class `Cue.Down` {
         <<data>>
@@ -309,6 +311,7 @@ classDiagram
         <<data>>
         +amount: Int
         +critical: Boolean
+        +dice: String?
         +fighter: ActorId
         +health: Float?
         +said: String
@@ -333,6 +336,7 @@ classDiagram
     class `Cue.Moved` {
         <<data>>
         +fighter: ActorId
+        +route: List#lt;Combat.Square#gt;
         +to: Combat.Square
     }
     class `Cue.Outcome` {
@@ -350,8 +354,20 @@ classDiagram
     class `Cue.Rolled` {
         <<data>>
         +at: ActorId?
+        +attack: Cue.Rolled.Attack?
         +by: ActorId
         +roll: Roll
+    }
+    class `Cue.Rolled.Attack` {
+        <<data>>
+        +name: String
+        +style: Cue.Rolled.Attack.Style
+    }
+    class `Cue.Rolled.Attack.Style` {
+        <<enum>>
+        Melee
+        Ranged
+        Spell
     }
     class `Cue.Surprised` {
         <<enum>>
@@ -546,7 +562,9 @@ classDiagram
     `Creation` --> `Sheet.Row` : summary
     `Cue.Began` --> `Cue.Surprised` : surprised
     `Cue.Ended` --> `Cue.Outcome` : outcome
-    `Cue.Moved` --> `Combat.Square` : to
+    `Cue.Moved` --> `Combat.Square` : route, to
+    `Cue.Rolled.Attack` *-- `Cue.Rolled.Attack.Style` : style
+    `Cue.Rolled` *-- `Cue.Rolled.Attack` : attack
     `Cue.Rolled` --> `Roll` : roll
     `Lead` *-- `Lead.Clue` : clues
     `Line` *-- `Line.Kind` : kind

@@ -209,7 +209,7 @@ fun Play(
                         // The fight's cues play once the player's own dice are put away, each heard as it plays.
                         Fight(
                             fight, screen.pieces, touched = width != WidthClass.Desktop, zoom, screen.picked, walk, intents::pickFighter, preview, Modifier.fillMaxSize(),
-                            cues = screen.cues, held = screen.held, waiting = screen.thrown.isNotEmpty(), onCue = intents::hear, onCuesDone = intents::putAwayTheCues,
+                            cues = screen.cues, held = screen.held, waiting = screen.thrown.isNotEmpty(), playing = screen.playing, onCue = intents::beginCue, onCuesDone = intents::putAwayTheCues,
                         )
                         ThrownDice(screen.thrown, intents::putAwayTheDice, Modifier.align(Alignment.Center))
                     }
@@ -400,11 +400,11 @@ private fun ColumnScope.Leaf(
                                 else -> {
                                     // The pick bar heads the actions, so Back is in view on a phone's lowered sheet.
                                     page.combat?.picking?.let { PickBar(it, page.choiceOf(it.back), it.cast?.let(page::choiceOf), onChoose) }
-                                    val acting = page.combat?.fighters?.firstOrNull { it.acting }
-                                    // The movement the square pointed at would spend shows on the bar as it is pointed at.
-                                    page.combat?.let { fight -> acting?.let { TurnHead(it, fight.turn, compact = width != WidthClass.Desktop, spending = tapped?.spends) } }
+                                    // As the board stands while the cues play, though the choices are the answer's; the movement the square
+                                    // pointed at would spend shows on the bar as it is pointed at.
+                                    screen.acting?.let { TurnHead(it, screen.turnLeft, compact = width != WidthClass.Desktop, spending = tapped?.spends) }
                                     // The key to the board's marks beside it on a desktop; a phone's sheet keeps its room for the actions.
-                                    if (width == WidthClass.Desktop) page.combat?.board?.let { Legend(it, acting?.name) }
+                                    if (width == WidthClass.Desktop) page.combat?.board?.let { Legend(it, screen.acting?.name) }
                                     when (val fighter = screen.pickedFighter) {
                                         null -> ChoiceList(screen.listed, page.endsEarly, onChoose)
                                         else -> AimedAt(fighter, screen.listed, page.endsEarly, onChoose, onBack = { intents.pickFighter(null) })
