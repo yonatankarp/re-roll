@@ -2768,7 +2768,9 @@ either.
     third, U9b-3, is built ("U9b-3 in detail"): the pick bar, an area's outline, the cursor kept in view and Enter
     going round a shared square, and the touch zoom row clear of tokens. Its fourth, U9b-4, is built ("U9b-4 in detail"):
     the turn's marks and movement, whose turn it is, a foe's armour class, End turn pinned, the legend and the slip
-    kept clear. The rest is U9b-5, listed there.
+    kept clear. Its fifth, U9b-5, is built ("U9b-5 in detail"): the phone's Map, the legend's "can reach" and the route's
+    cost striped on the movement bar; what it left, the chance to hit, an area round the player and named cover, waits
+    on data, listed there.
     Moving by click, tap and drag, with the route and its cost. Also:
     - the token's menu;
     - acting on a foe;
@@ -3304,6 +3306,72 @@ U9b-5, below.
     action aimed at no square (an emanation round the player) as port data, and a recording of one: no shipped fight's
     first turn offers one;
   - the legend's reach and named cover, and the route's cost hatched on the movement bar.
+
+### U9b-5 in detail
+
+Built on `claude/kotlin-board-map`: the phone's Map tab, the legend's squares the player can reach, and the route's cost
+striped on the movement bar. The rest of U9b-5's list waits on data no shipped fight gives, below.
+
+- **The phone's Map: decided by the owner, 2026-12-17.** On a phone during a fight the bottom bar has Map, between
+  Journal and More, as the mocks place it (`frame.BottomBar`, `GameBar.map`, `BarIntents.showMap`). It shows the board
+  full screen with no sheet of actions (`PlayScreen.mapped`, `Battlefield`'s `mapped`), so the player can look about the
+  map. Tapping a foe there picks it and brings back the Story tab's sheet, narrowed to the actions aimed at it and pulled
+  up (`PlayHolder.pickFighter`); tapping a square once brings the sheet back with its preview and Confirm (`Play`'s
+  `preview`, through `close`). Outside a fight there is no Map tab, as there was none before; a desktop and a tablet are
+  unchanged. Map and the pick are view state only: every action still goes through `PlayIntents`, `PlayHolder` and
+  `AnswerDecision`.
+  - Story, Esc, Party, Journal and More put the board shown alone away, as the tabs are one place at a time; the token
+    dragged onto a square there walks and keeps the board alone (a square it is dragged over is not told up as one
+    tapped, which would bring the sheet back mid-drag, so on a desktop too the bar is striped by pointing, not mid-drag);
+    the fight ending puts it away.
+  - No number key takes an action while the board is shown alone, as none is on screen. The board is shown alone on a
+    phone only: a window widened past one shows the page and its number keys again.
+  - The page takes the keyboard back each time the board is shown alone and each time the page comes back
+    (`holdsTheKeyboard`), so the number keys work at once even where the sheet's handle held the focus.
+  - By touch the board given more or less room (the sheet coming back, or pulled up or let down) keeps its zoom and the
+    point in its middle (`Framing.carried`), and the square tapped once is kept in view (`Framing.kept`), so a square
+    tapped on the board alone is still where the player looked. By mouse, and on a new board, it opens afresh as before.
+- **The route's cost on the movement bar** (`table.TurnHead`'s `spending`, on a desktop's panel; the phone's compact
+  head draws no bar): while a square that answers is pointed at, by the mouse or the keyboard's cursor, the share of
+  the turn's whole movement its walk spends is striped at the end of what is left, the solid part what the walk would
+  leave, as the mocks draw it. The square pointed at is told up by the board on a desktop as by touch (`onPreview`).
+- **The legend's "can reach"** (`board.Legend`'s `acting`): first in the legend, while any square that answers has a cost
+  (a walk, as against an area aimed, which costs nothing to tell), the squares the one whose turn it is can walk to, drawn
+  as the board washes them, with "<name> can reach". The name is the system's; " can reach" is the UI's words.
+- **The seam** (`shown.Combat`, optional and defaulted): **`Combat.Board.Spot.spends`**, the share of the turn's whole
+  movement walking there spends, from 0 to 1, none where the system shows none.
+- **The recordings** (a new recorder over the old game; the U9b-4 and U9d-3 recorders were not kept): seed **u8a**,
+  normal, goblin ambush, the plugins root, the wizard's ready hero. It plays to each state again (`combat-first-turn`
+  and `combat-first-round` after the initiative's `decline`, `combat-moving` after `move`, `combat-walked` after `move`
+  and `7,4`), checks the old game's decision id and that every square's walk costs what the recording says
+  (`moves[].feet`), and adds `spends` (the walk's `feet` over `speedOf` the player) after each spot's `cost` line. No
+  other line changes: stripping the new lines gives the committed bytes back, and recording twice gives the same bytes.
+  The other states keep no `spends`; the reader takes it as none (`RecordedView`).
+- **Differences from the old board and the mocks, on purpose**:
+  - **The phone's mock draws Map selected with the sheet of actions up**; the owner's decision shows the board alone.
+  - **"Can reach" is the walk's squares**, the board's wash, as the art direction's "reachable squares" read; the old
+    board's legend had no such entry and named no melee reach either.
+  - **The movement bar's stripes show on a desktop only**: a phone's sheet keeps its compact head with no bar.
+- **Typed findings: what U9b-5 leaves, and what `DndView.combat` needs.** Held for the D&D track (the other Mac) and U10;
+  no D&D rules code was changed.
+  - **The walk's share of the movement** (`Spot.spends`): the feet of the walk over the turn's whole speed with its dashes.
+  - **An action's area round the player**, shown while its row is pointed at or focused (the old board's emanation
+    outline): not built. No shipped fight offers one: the old game swept with each ready hero (fighter, rogue, cleric,
+    wizard), seeds u8a and bot-0 to bot-4, normal, every player decision through goblin ambush (385 fight views), offered
+    no emanation (the emanation spells are level 3 and up, Turn Undead needs Channel Divinity and undead, and the level
+    up comes after the last fight). With nothing to record, no port field is added (rule 5); it waits for content that
+    offers one, with its recording.
+  - **Named cover** ("Dead horses: half cover"): not built. The content names no cover (a battle map's `h` squares carry
+    no name; the names are only a comment in the encounter's file), and the old view gave none, so there is nothing to
+    record. It needs the content format to name a map's marks first.
+  - **The chance to hit** (decided by the owner, 2026-12-13: A): not built, and no port field added, since nothing could
+    read or fill it yet (rule 5). The D&D view works out a chance per option aimed at a foe, cover, advantage and
+    disadvantage counted, and a later slice draws it beside each target.
+- **Pictures** (`MapPicturesTest`): the board alone on a phone's Map (`fight-map-alone-phone`); a square tapped there
+  bringing the sheet back with Confirm (`fight-map-tapped-phone`); a square ten feet on pointed at once ten feet are
+  walked, its share striped on the bar (`fight-walk-cost-desktop`). Every desktop fight picture with squares to walk to
+  changes with the legend's "can reach", every phone fight picture with Map in its bar, and a desktop picture with a
+  square pointed at with the stripes.
 
 ### U9c in detail
 

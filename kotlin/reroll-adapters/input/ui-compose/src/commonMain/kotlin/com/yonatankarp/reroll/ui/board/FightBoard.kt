@@ -26,6 +26,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -78,7 +79,7 @@ import kotlin.math.roundToInt
  *
  * Over what the party has never seen lies a fog of old parchment, and a sepia shade over what it saw once but does not
  * see now. The squares that answer what the player is asked are washed faintly, those in the fog left out. Pointing at one, or tapping it once where it is
- * played by touch, shows the route walked there and what it costs, the one tapped once told to [onPreview]; a click, a
+ * played by touch, shows the route walked there and what it costs, the one pointed at or tapped once told to [onPreview]; a click, a
  * second tap, or the hero's token dragged onto it takes it ([onWalk]); where an area is aimed there, the squares it
  * lands on show with it, and the hero's token is not dragged. Pointing at a token shows the squares its melee
  * reaches and the cover it has against the player while the player has something to aim at it; tapping a token, or
@@ -116,7 +117,14 @@ fun FightBoard(
         val play = remember(cues) { CuesPlaying(cues, from) }
         val least = if (touched) with(density) { Battle.leastSquare.toPx() } else 0f
         val framing = Framing(Size(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat()), board.columns, board.rows, least)
-        var view by remember(framing) { mutableStateOf(framing.opening(fighters.firstOrNull { it.acting }?.square)) }
+        // By touch, the board given more or less room, as the board shown alone gives way to the sheet of actions, goes
+        // on as it was looked at; a new board, or one by mouse, opens afresh.
+        val before = remember(board) { arrayOfNulls<Pair<Framing, Framing.View>>(1) }
+        var view by remember(framing) {
+            val seen = before[0]?.takeIf { touched }
+            mutableStateOf(seen?.let { (from, looked) -> framing.carried(looked, from) } ?: framing.opening(fighters.firstOrNull { it.acting }?.square))
+        }
+        SideEffect { before[0] = framing to view }
         // What is pointed at, or tapped once, and where the keyboard's cursor stands, are how the board is looked at, not
         // the run: a new board starts them afresh.
         var pointed by remember(board) { mutableStateOf<Combat.Square?>(null) }
@@ -144,8 +152,11 @@ fun FightBoard(
         val spots = board.shownSpots
         val spotAt = { square: Combat.Square? -> spots.firstOrNull { it.square == square } }
         val fighterAt = { square: Combat.Square? -> fighters.firstOrNull { square != null && it.square == square } }
-        // By touch, the square tapped once is told, so Confirm can take it.
-        LaunchedEffect(board, pointed) { if (touched) preview(spotAt(pointed)) }
+        // The square pointed at, or tapped once, is told, so its cost shows on the movement left and Confirm can take it;
+        // by touch it is kept in view as the board is given less room. One the hero's token is dragged over is not, as
+        // telling it would bring the sheet back over the board shown alone mid-drag.
+        LaunchedEffect(board, pointed) { if (dragged == Offset.Zero) preview(spotAt(pointed)) }
+        LaunchedEffect(framing, pointed) { pointed?.takeIf { touched }?.let { view = framing.kept(view, it) } }
         // Tapping the fighter picked puts the pick away; any other picks it.
         val toggle = { id: ActorId -> pick(id.takeUnless { it == chosen }) }
         // A square an area is aimed at is aimed at, even where a fighter stands on it.

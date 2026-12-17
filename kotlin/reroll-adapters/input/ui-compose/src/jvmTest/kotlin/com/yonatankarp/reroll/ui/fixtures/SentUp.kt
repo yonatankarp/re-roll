@@ -42,7 +42,10 @@ class SentUp(
     private val onPutAwayTheCues: () -> Unit = {},
     private val onPutAwayTheSight: () -> Unit = {},
     private val onBeginCue: (Int) -> Unit = {},
+    private val onMap: () -> Unit = {},
 ) : PlayIntents {
+    override fun showMap() = onMap()
+
     override fun putAwayTheDice() = onPutAwayTheDice()
 
     override fun putAwayTheCues() = onPutAwayTheCues()

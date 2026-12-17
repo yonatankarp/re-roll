@@ -232,6 +232,20 @@ class CombatTest {
     }
 
     @Test
+    fun `a walk cannot spend more than the turns whole movement`() {
+        // Given
+        val expected = "A walk spends a share of the turn's movement from 0 to 1, not 1.5"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> {
+            Combat.Board.Spot(Combat.Square(4, 0), listOf(Option.Id("move"), Option.Id("4,0")), "45 ft", "45 ft", emptyList(), spends = 1.5f)
+        }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a fighter whose melee reaches no square has no reach rather than none`() {
         // Given
         val expected = "A reach is at least a square, not 0"

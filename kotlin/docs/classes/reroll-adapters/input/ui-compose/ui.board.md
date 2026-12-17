@@ -15,6 +15,7 @@ classDiagram
     }
     class `Framing` {
         <<data>>
+        +carried(view: Framing.View, from: Framing) Framing.View
         +centred(view: Framing.View, on: Combat.Square) Framing.View
         +columns: Int
         +fit() Framing.View

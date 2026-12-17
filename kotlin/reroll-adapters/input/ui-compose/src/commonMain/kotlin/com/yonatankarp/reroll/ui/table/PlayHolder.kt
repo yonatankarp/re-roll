@@ -131,7 +131,8 @@ class PlayHolder(
     override fun pickFighter(fighter: ActorId?) {
         val found = shown.value.page?.combat?.fighters?.firstOrNull { it.id == fighter }
         val picks = found != null && (found.aimedAt.isNotEmpty() || found.whyNot != null)
-        shown.update { it.copy(picked = fighter.takeIf { picks }) }
+        // A fighter picked on the board shown alone brings the page back, its actions narrowed.
+        shown.update { it.copy(picked = fighter.takeIf { picks }, mapped = it.mapped && !picks) }
     }
 
     // Only the screen's dice: nothing is answered, so they are put away whatever the game is working on.
@@ -291,7 +292,14 @@ class PlayHolder(
     }
 
     override fun close() {
-        shown.update { it.leavingLeads().copy(open = null) }
+        shown.update { it.leavingLeads().copy(open = null, mapped = false) }
+    }
+
+    // Only a view of the fight: nothing is answered, so it is shown whatever the game is working on, but never over a question.
+    override fun showMap() {
+        val screen = shown.value
+        if (screen.page?.combat == null || screen.asking) return
+        shown.update { it.leavingLeads().copy(open = null, mapped = true) }
     }
 
     override fun showSheet(actor: ActorId) {
@@ -443,6 +451,7 @@ class PlayHolder(
             screen.copy(
                 run = PlayScreen.Run.Playing(page), picture = picture, refusal = null, kept = kept, note = note, pieces = pieces, picked = null, thrown = thrown, cues = cues, held = held, playing = null, sighted = sighted,
                 open = screen.open.takeUnless { it is PlayScreen.Open.EndingEarly || it is PlayScreen.Open.Details },
+                mapped = screen.mapped && page.combat != null,
                 making = Making.AllWaysIn,
                 typed = null,
                 wares = if (page.shop == null) ShopTab.Buy else screen.wares,

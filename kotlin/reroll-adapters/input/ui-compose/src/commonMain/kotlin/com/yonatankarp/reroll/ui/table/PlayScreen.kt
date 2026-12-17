@@ -38,6 +38,8 @@ import com.yonatankarp.reroll.ui.moment.ShopTab
  * place, none before the first begins, kept here so a board drawn again, as when the window changes width, goes on from it
  * and none is heard twice; and the [sighted], the kinds of
  * foe the answer brought the party its first sight of in the run, stand on a plate over the page until it is put away.
+ * While a fight goes on, its board may be shown alone ([mapped]), as the phone's Map shows it, until the page is shown
+ * again, a fighter is picked on it or the fight ends.
  */
 data class PlayScreen(
     val adventure: AdventureCard,
@@ -61,6 +63,7 @@ data class PlayScreen(
     val held: Combat? = null,
     val playing: Int? = null,
     val sighted: List<Combat.Fighter.Kind> = emptyList(),
+    val mapped: Boolean = false,
 ) {
     /** The fighter picked on the board, while the fight on the page has it. */
     val pickedFighter: Combat.Fighter? get() = picked?.let { id -> page?.combat?.fighters?.firstOrNull { it.id == id } }
