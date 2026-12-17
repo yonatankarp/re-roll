@@ -215,7 +215,8 @@
             "summary": "Dara Wynn · Level 1 · Acolyte",
             "detail": "STR 13 · DEX 10 · CON 14 · INT 8 · WIS 15 · CHA 12\n\nGear: Mace, Shortbow, Scale Mail, Shield",
             "selected": false,
-            "recommended": false
+            "recommended": false,
+            "icon": "Sun"
           },
           {
             "option": "srd52:pregen/fighter",
@@ -223,7 +224,8 @@
             "summary": "Hollis Brand · Level 1 · Soldier",
             "detail": "STR 15 · DEX 13 · CON 14 · INT 8 · WIS 12 · CHA 10\n\nGear: Longsword, Shortbow, Chain Mail, Shield",
             "selected": false,
-            "recommended": false
+            "recommended": false,
+            "icon": "CrossedSwords"
           },
           {
             "option": "srd52:pregen/rogue",
@@ -231,7 +233,8 @@
             "summary": "Nell Tanner · Level 1 · Criminal",
             "detail": "STR 8 · DEX 15 · CON 13 · INT 12 · WIS 14 · CHA 10\n\nGear: Shortsword, Shortbow, Leather Armor, Thieves' Tools",
             "selected": false,
-            "recommended": false
+            "recommended": false,
+            "icon": "Dagger"
           },
           {
             "option": "srd52:pregen/wizard",
@@ -239,7 +242,8 @@
             "summary": "Corin Vale · Level 1 · Sage",
             "detail": "STR 8 · DEX 14 · CON 13 · INT 15 · WIS 12 · CHA 10\n\nGear: Dagger, Shortbow",
             "selected": false,
-            "recommended": false
+            "recommended": false,
+            "icon": "PointedHat"
           },
           {
             "option": "ready:srd52:class/barbarian",
@@ -247,7 +251,8 @@
             "summary": "Goliath Barbarian. Shrugs off blows and hits back twice as hard.",
             "detail": null,
             "selected": false,
-            "recommended": false
+            "recommended": false,
+            "icon": "Axe"
           },
           {
             "option": "ready:srd52:class/bard",
@@ -255,7 +260,8 @@
             "summary": "Tiefling Bard. Cheers friends on, talks foes down, and knows a spell for it.",
             "detail": null,
             "selected": false,
-            "recommended": false
+            "recommended": false,
+            "icon": "Lute"
           },
           {
             "option": "ready:srd52:class/cleric",
@@ -263,7 +269,8 @@
             "summary": "Elf Cleric. Heals the party and smites whatever threatens it.",
             "detail": null,
             "selected": false,
-            "recommended": false
+            "recommended": false,
+            "icon": "Sun"
           },
           {
             "option": "ready:srd52:class/druid",
@@ -271,7 +278,8 @@
             "summary": "Orc Druid. Calls on nature's magic, and heals in a pinch.",
             "detail": null,
             "selected": false,
-            "recommended": false
+            "recommended": false,
+            "icon": "Sprout"
           },
           {
             "option": "ready:srd52:class/fighter",
@@ -279,7 +287,8 @@
             "summary": "Dwarf Fighter. Tough, armored, and good with every weapon.",
             "detail": null,
             "selected": false,
-            "recommended": false
+            "recommended": false,
+            "icon": "CrossedSwords"
           },
           {
             "option": "ready:srd52:class/monk",
@@ -287,7 +296,8 @@
             "summary": "Dragonborn Monk. Quick fists and quicker feet.",
             "detail": null,
             "selected": false,
-            "recommended": false
+            "recommended": false,
+            "icon": "Lotus"
           },
           {
             "option": "ready:srd52:class/paladin",
@@ -295,7 +305,8 @@
             "summary": "Human Paladin. A holy knight who guards friends and smites foes.",
             "detail": null,
             "selected": false,
-            "recommended": false
+            "recommended": false,
+            "icon": "Helm"
           },
           {
             "option": "ready:srd52:class/ranger",
@@ -303,7 +314,8 @@
             "summary": "Human Ranger. Strikes from afar and never loses a trail.",
             "detail": null,
             "selected": false,
-            "recommended": false
+            "recommended": false,
+            "icon": "Bow"
           },
           {
             "option": "ready:srd52:class/rogue",
@@ -311,7 +323,8 @@
             "summary": "Elf Rogue. Sneaks, picks locks, and strikes where it hurts.",
             "detail": null,
             "selected": false,
-            "recommended": false
+            "recommended": false,
+            "icon": "Dagger"
           },
           {
             "option": "ready:srd52:class/sorcerer",
@@ -319,7 +332,8 @@
             "summary": "Elf Sorcerer. Born with magic, and blasts foes with it.",
             "detail": null,
             "selected": false,
-            "recommended": false
+            "recommended": false,
+            "icon": "Spiral"
           },
           {
             "option": "ready:srd52:class/warlock",
@@ -327,7 +341,8 @@
             "summary": "Tiefling Warlock. Bargained for power, and hurls it from afar.",
             "detail": null,
             "selected": false,
-            "recommended": false
+            "recommended": false,
+            "icon": "Eye"
           },
           {
             "option": "ready:srd52:class/wizard",
@@ -335,10 +350,12 @@
             "summary": "Human Wizard. Studied a spell for every problem.",
             "detail": null,
             "selected": false,
-            "recommended": false
+            "recommended": false,
+            "icon": "PointedHat"
           }
         ],
-        "question": null
+        "question": null,
+        "icon": "Figures"
       },
       {
         "label": "Answer a question",
@@ -358,7 +375,8 @@
                   "summary": "Dwarf Fighter. Tough, armored, and good with every weapon.",
                   "detail": null,
                   "selected": false,
-                  "recommended": true
+                  "recommended": true,
+                  "icon": "CrossedSwords"
                 },
                 {
                   "option": "ready:srd52:class/barbarian",
@@ -366,7 +384,8 @@
                   "summary": "Goliath Barbarian. Shrugs off blows and hits back twice as hard.",
                   "detail": null,
                   "selected": false,
-                  "recommended": false
+                  "recommended": false,
+                  "icon": "Axe"
                 },
                 {
                   "option": "ready:srd52:class/paladin",
@@ -374,9 +393,11 @@
                   "summary": "Human Paladin. A holy knight who guards friends and smites foes.",
                   "detail": null,
                   "selected": false,
-                  "recommended": false
+                  "recommended": false,
+                  "icon": "Helm"
                 }
-              ]
+              ],
+              "icon": "SwordAndShield"
             },
             {
               "label": "From afar",
@@ -388,7 +409,8 @@
                   "summary": "Human Ranger. Strikes from afar and never loses a trail.",
                   "detail": null,
                   "selected": false,
-                  "recommended": true
+                  "recommended": true,
+                  "icon": "Bow"
                 },
                 {
                   "option": "ready:srd52:class/warlock",
@@ -396,7 +418,8 @@
                   "summary": "Tiefling Warlock. Bargained for power, and hurls it from afar.",
                   "detail": null,
                   "selected": false,
-                  "recommended": false
+                  "recommended": false,
+                  "icon": "Eye"
                 },
                 {
                   "option": "ready:srd52:class/fighter",
@@ -404,9 +427,11 @@
                   "summary": "Dwarf Fighter. Tough, armored, and good with every weapon.",
                   "detail": null,
                   "selected": false,
-                  "recommended": false
+                  "recommended": false,
+                  "icon": "CrossedSwords"
                 }
-              ]
+              ],
+              "icon": "Bullseye"
             },
             {
               "label": "With magic",
@@ -418,7 +443,8 @@
                   "summary": "Human Wizard. Studied a spell for every problem.",
                   "detail": null,
                   "selected": false,
-                  "recommended": true
+                  "recommended": true,
+                  "icon": "PointedHat"
                 },
                 {
                   "option": "ready:srd52:class/sorcerer",
@@ -426,7 +452,8 @@
                   "summary": "Elf Sorcerer. Born with magic, and blasts foes with it.",
                   "detail": null,
                   "selected": false,
-                  "recommended": false
+                  "recommended": false,
+                  "icon": "Spiral"
                 },
                 {
                   "option": "ready:srd52:class/warlock",
@@ -434,9 +461,11 @@
                   "summary": "Tiefling Warlock. Bargained for power, and hurls it from afar.",
                   "detail": null,
                   "selected": false,
-                  "recommended": false
+                  "recommended": false,
+                  "icon": "Eye"
                 }
-              ]
+              ],
+              "icon": "Wand"
             },
             {
               "label": "Sneaky",
@@ -448,7 +477,8 @@
                   "summary": "Elf Rogue. Sneaks, picks locks, and strikes where it hurts.",
                   "detail": null,
                   "selected": false,
-                  "recommended": true
+                  "recommended": true,
+                  "icon": "Dagger"
                 },
                 {
                   "option": "ready:srd52:class/monk",
@@ -456,7 +486,8 @@
                   "summary": "Dragonborn Monk. Quick fists and quicker feet.",
                   "detail": null,
                   "selected": false,
-                  "recommended": false
+                  "recommended": false,
+                  "icon": "Lotus"
                 },
                 {
                   "option": "ready:srd52:class/ranger",
@@ -464,9 +495,11 @@
                   "summary": "Human Ranger. Strikes from afar and never loses a trail.",
                   "detail": null,
                   "selected": false,
-                  "recommended": false
+                  "recommended": false,
+                  "icon": "Bow"
                 }
-              ]
+              ],
+              "icon": "Mask"
             },
             {
               "label": "Helping friends",
@@ -478,7 +511,8 @@
                   "summary": "Elf Cleric. Heals the party and smites whatever threatens it.",
                   "detail": null,
                   "selected": false,
-                  "recommended": true
+                  "recommended": true,
+                  "icon": "Sun"
                 },
                 {
                   "option": "ready:srd52:class/bard",
@@ -486,7 +520,8 @@
                   "summary": "Tiefling Bard. Cheers friends on, talks foes down, and knows a spell for it.",
                   "detail": null,
                   "selected": false,
-                  "recommended": false
+                  "recommended": false,
+                  "icon": "Lute"
                 },
                 {
                   "option": "ready:srd52:class/druid",
@@ -494,7 +529,8 @@
                   "summary": "Orc Druid. Calls on nature's magic, and heals in a pinch.",
                   "detail": null,
                   "selected": false,
-                  "recommended": false
+                  "recommended": false,
+                  "icon": "Sprout"
                 },
                 {
                   "option": "ready:srd52:class/paladin",
@@ -502,19 +538,23 @@
                   "summary": "Human Paladin. A holy knight who guards friends and smites foes.",
                   "detail": null,
                   "selected": false,
-                  "recommended": false
+                  "recommended": false,
+                  "icon": "Helm"
                 }
-              ]
+              ],
+              "icon": "HeartInHand"
             }
           ]
-        }
+        },
+        "icon": "Quill"
       },
       {
         "label": "Build it myself",
         "summary": "Every choice is yours, and each starts on a good one.",
         "answer": "build",
         "choices": [],
-        "question": null
+        "question": null,
+        "icon": "Anvil"
       }
     ],
     "groups": [],

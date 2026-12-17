@@ -177,6 +177,7 @@ classDiagram
     class `Creation.Choice` {
         <<data>>
         +detail: String?
+        +icon: Icon?
         +label: String
         +option: Option.Id
         +recommended: Boolean
@@ -187,7 +188,8 @@ classDiagram
         <<data>>
         +answer: Option.Id?
         +choices: List#lt;Creation.Choice#gt;
-        +invoke(label: String, summary: String, answer: Option.Id?, choices: List#lt;Creation.Choice#gt;, question: Creation.Question?)$ Creation.Door
+        +icon: Icon?
+        +invoke(label: String, summary: String, answer: Option.Id?, choices: List#lt;Creation.Choice#gt;, question: Creation.Question?, icon: Icon?)$ Creation.Door
         +label: String
         +question: Creation.Question?
         +summary: String
@@ -236,7 +238,8 @@ classDiagram
     class `Creation.Question.Answer` {
         <<data>>
         +choices: List#lt;Creation.Choice#gt;
-        +invoke(label: String, summary: String, choices: List#lt;Creation.Choice#gt;)$ Creation.Question.Answer
+        +icon: Icon?
+        +invoke(label: String, summary: String, choices: List#lt;Creation.Choice#gt;, icon: Icon?)$ Creation.Question.Answer
         +label: String
         +summary: String
     }
@@ -391,6 +394,36 @@ classDiagram
         Armor
         Potion
         Gear
+        Figures
+        Quill
+        Anvil
+        SwordAndShield
+        Bullseye
+        Wand
+        Mask
+        HeartInHand
+        Axe
+        Lute
+        Sun
+        Sprout
+        CrossedSwords
+        Lotus
+        Helm
+        Bow
+        Dagger
+        Spiral
+        Eye
+        PointedHat
+        Wing
+        DragonHead
+        Beard
+        Leaf
+        Mushroom
+        StandingStone
+        Clover
+        Laurel
+        Tusks
+        Horns
     }
     class `Lead` {
         <<data>>
@@ -541,12 +574,15 @@ classDiagram
     `Combat` *-- `Combat.Fighter` : fighters
     `Combat` *-- `Combat.Picking` : picking
     `Combat` *-- `Combat.Turn` : turn
+    `Creation.Choice` --> `Icon` : icon
     `Creation.Door` --> `Creation.Choice` : choices
     `Creation.Door` --> `Creation.Question` : question
+    `Creation.Door` --> `Icon` : icon
     `Creation.Group` *-- `Creation.Group.Layout` : layout
     `Creation.Group` --> `Creation.Choice` : choices
     `Creation.Hero` --> `Sheet.Row` : abilities, numbers
     `Creation.Question.Answer` --> `Creation.Choice` : choices
+    `Creation.Question.Answer` --> `Icon` : icon
     `Creation.Question` *-- `Creation.Question.Answer` : answers
     `Creation.Step` *-- `Creation.Step.Status` : status
     `Creation.Steppers` *-- `Creation.Steppers.Stepper` : rows
