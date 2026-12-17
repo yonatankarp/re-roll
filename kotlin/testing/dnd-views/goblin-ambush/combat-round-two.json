@@ -216,6 +216,7 @@
         "conditions": [],
         "armour": null,
         "kind": null,
+        "dying": false,
         "cover": null
       },
       {
@@ -240,6 +241,7 @@
         "conditions": [],
         "armour": null,
         "kind": null,
+        "dying": false,
         "cover": {
           "mark": "+2",
           "said": "Half cover: +2 to AC and Dexterity saves"
@@ -270,6 +272,7 @@
         "conditions": [],
         "armour": null,
         "kind": null,
+        "dying": false,
         "cover": null
       },
       {
@@ -297,6 +300,7 @@
           "name": "Goblin Warrior",
           "picture": "plugins/adventures/goblin-ambush/assets/goblin-warrior.webp"
         },
+        "dying": false,
         "cover": null
       },
       {
@@ -329,6 +333,7 @@
           "name": "Goblin Chief",
           "picture": "plugins/adventures/goblin-ambush/assets/goblin-chief.webp"
         },
+        "dying": false,
         "cover": {
           "mark": "+2",
           "said": "Half cover: +2 to AC and Dexterity saves"
@@ -368,6 +373,7 @@
         "conditions": [],
         "armour": null,
         "kind": null,
+        "dying": false,
         "cover": null
       }
     ],
@@ -3649,12 +3655,17 @@
     },
     {
       "kind": "Cast",
+      "said": "Bram spends a level 1 spell slot.",
       "fighter": "companion-2"
     },
     {
       "kind": "Rolled",
       "by": "companion-2",
       "at": "rearguard:chief-1",
+      "attack": {
+        "with": "Guiding Bolt",
+        "style": "Spell"
+      },
       "roll": {
         "actor": "Bram",
         "label": "Guiding Bolt → Goblin Chief",
@@ -3676,6 +3687,10 @@
       "kind": "Rolled",
       "by": "companion-1",
       "at": "rearguard:chief-1",
+      "attack": {
+        "with": "Battleaxe",
+        "style": "Melee"
+      },
       "roll": {
         "actor": "Tobin",
         "label": "Battleaxe → Goblin Chief",
@@ -3694,6 +3709,7 @@
       "fighter": "rearguard:chief-1",
       "amount": 9,
       "said": "Goblin Chief takes 9 slashing damage.",
+      "dice": "1d8+3",
       "critical": false,
       "health": 0.13333333333333333
     },
@@ -3711,6 +3727,10 @@
       "kind": "Rolled",
       "by": "companion-3",
       "at": "rearguard:chief-1",
+      "attack": {
+        "with": "Heavy Crossbow",
+        "style": "Ranged"
+      },
       "roll": {
         "actor": "Oren",
         "label": "Heavy Crossbow → Goblin Chief",
@@ -3731,6 +3751,7 @@
     {
       "kind": "Moved",
       "fighter": "rearguard:chief-1",
+      "route": [],
       "to": {
         "x": 10,
         "y": 7
@@ -3740,6 +3761,10 @@
       "kind": "Rolled",
       "by": "rearguard:chief-1",
       "at": "companion-1",
+      "attack": {
+        "with": "Scimitar",
+        "style": "Melee"
+      },
       "roll": {
         "actor": "Goblin Chief",
         "label": "Scimitar → Tobin",

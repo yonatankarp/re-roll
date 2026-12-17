@@ -141,12 +141,17 @@ class PlayHolder(
 
     // Only the screen's cues, as the dice are.
     override fun putAwayTheCues() {
-        shown.update { it.copy(cues = emptyList(), held = null) }
+        shown.update { it.copy(cues = emptyList(), held = null, playing = null) }
     }
 
-    // Only a sound, so it is heard whatever the game is working on.
-    override fun hear(cue: Cue) {
-        accompanist?.cue(cue)
+    // Only a sound, so it is heard whatever the game is working on; a cue begun again, by a board drawn again, is not heard again.
+    override fun beginCue(place: Int) {
+        var begun: Cue? = null
+        shown.update { screen ->
+            begun = screen.cues.getOrNull(place)?.takeIf { place > (screen.playing ?: -1) }
+            if (begun == null) screen else screen.copy(playing = place)
+        }
+        begun?.let { accompanist?.cue(it) }
     }
 
     // Only the screen's plate, as the dice are.
@@ -436,7 +441,7 @@ class PlayHolder(
         // keeps its tab while it stays open, Buy again once it is left.
         shown.update { screen ->
             screen.copy(
-                run = PlayScreen.Run.Playing(page), picture = picture, refusal = null, kept = kept, note = note, pieces = pieces, picked = null, thrown = thrown, cues = cues, held = held, sighted = sighted,
+                run = PlayScreen.Run.Playing(page), picture = picture, refusal = null, kept = kept, note = note, pieces = pieces, picked = null, thrown = thrown, cues = cues, held = held, playing = null, sighted = sighted,
                 open = screen.open.takeUnless { it is PlayScreen.Open.EndingEarly || it is PlayScreen.Open.Details },
                 making = Making.AllWaysIn,
                 typed = null,

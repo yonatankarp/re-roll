@@ -64,6 +64,7 @@
         "conditions": [],
         "armour": null,
         "kind": null,
+        "dying": false,
         "cover": {
           "mark": "+2",
           "said": "Half cover: +2 to AC and Dexterity saves"
@@ -90,6 +91,7 @@
         "conditions": [],
         "armour": null,
         "kind": null,
+        "dying": false,
         "cover": null
       },
       {
@@ -113,6 +115,7 @@
         "conditions": [],
         "armour": null,
         "kind": null,
+        "dying": false,
         "cover": null
       },
       {
@@ -139,6 +142,7 @@
           "name": "Goblin Warrior",
           "picture": "plugins/adventures/goblin-ambush/assets/goblin-warrior.webp"
         },
+        "dying": false,
         "cover": null
       },
       {
@@ -165,6 +169,7 @@
           "name": "Goblin Chief",
           "picture": "plugins/adventures/goblin-ambush/assets/goblin-chief.webp"
         },
+        "dying": false,
         "cover": {
           "mark": "+2",
           "said": "Half cover: +2 to AC and Dexterity saves"
@@ -196,6 +201,7 @@
         "conditions": [],
         "armour": null,
         "kind": null,
+        "dying": false,
         "cover": null
       }
     ],
