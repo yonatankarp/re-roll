@@ -4684,6 +4684,10 @@ rule changes, and no oracle, since the old game drew none; the mocks' `icons.svg
   `CreationTest` (a tile no system pictures has none), `TilePicturesTest` (a way in, an answer and a pick drawn with
   their pictures, a tile with none without, and the picture read out as nothing), and every picture of the ways in,
   the question, the heroes, the species and the class at both sizes.
+- **Validator's round.** 15 defects planted; three lived. A swap of one picture for another in the UI's `Icon` to
+  `Glyph` mapping (horns drawn as tusks) has a test now (`TilePictureGlyphsTest`, each tile picture drawn by the
+  drawing of the same name). A pictured tile's margins and the picture's foil on a chosen tile are held by the
+  screenshots alone, as the look is.
 - **Owner questions** (each built as recommended, easy to change):
   1. The heroes an answer leads to: with their class's picture (built, recommended: one hero tile looks the same
      wherever it stands, as `a-ready-heroes` draws it), or bare, as `a-question` draws them.
