@@ -4671,14 +4671,16 @@ name field that S8 owed. Mocks: `a-ways-in`, `a-question`, `a-ready-heroes`, `a-
   3. A pick's details on a phone: inline under its row (built) or in a bottom sheet, as `a-class-phone` draws.
      Answered: inline, as built.
   4. The pictures of a class, species, play style or way in: left out (built), or a closed set of `Icon`s named by
-     what they picture, never by a rule system's names.
+     what they picture, never by a rule system's names. Answered (the owner, 2026-12-13, "Later slice"): pictures, in a
+     slice of their own, built in "Creation pictures in detail" below.
 - **Ledger of what the mocks hold and R5 leaves out.** **Blocked on rules work** (held for the other Mac): the "2 of 2
   chosen" count over a group of chips and the tiles drawn locked at the limit (the seam gives no limit), a detail's
   structured rows (the detail is one text), a level-up's party summary and "reaches level 2" line, and the big
   points-left number (the steppers' note carries it as words). **Left out by decision:** the stepper's − and = keys
-  (they are the 11th and 12th number keys), a held sign repeating, the pictures (question 4), Play and Change for a
-  ready hero (question 1). **Left for CI's limits:** the phone picture with its soft keyboard up, which the test window
-  cannot draw; the name step with a name typed stands in for it.
+  (they are the 11th and 12th number keys), a held sign repeating, Play and Change for a ready hero (question 1).
+  **Built since:** the pictures (question 4), in "Creation pictures in detail". **Left for CI's limits:** the phone
+  picture with its soft keyboard up, which the test window cannot draw; the name step with a name typed stands in for
+  it.
 - **Tests changed with the look.** `BuildStepTest` (the star in place of the badge, the review's rows), `WaysInTest`
   (the buttons gone, the answers kept in view), `MakingOnThePageTest` (shields, the step alone on the page, a number key
   giving the pick its seal shows), `NewLevelOnThePageTest` (a number key choosing a level's pick), `BarTest` (the steps
@@ -4720,6 +4722,55 @@ name field that S8 owed. Mocks: `a-ways-in`, `a-question`, `a-ready-heroes`, `a-
   where nothing took it) and reaches Undo and the bar's Back by Tab. 13 mutants planted; two lived: a desktop's Esc past the
   ways in leaving when the bar's Back has the keyboard, which has a test now, and the game screen leaving on Esc's
   release rather than its press, equivalent, as an Esc the screen did not take leaves through the platform's back. Not checked: the Android keyboard's suggestions, on a device.
+
+### Creation pictures in detail
+
+The owner's answer to R5's question 4 (2026-12-13, "Later slice"): the tiles of making a hero wear small pictures, as
+`a-ways-in`, `a-question`, `a-ready-heroes`, `a-species`, `a-class` and `a-class-phone` draw them. Presentation only: no
+rule changes, and no oracle, since the old game drew none; the mocks' `icons.svg` is the source of every drawing.
+
+- **The seam.** `Icon` gains 30 pictures, each named for what it shows, never for what a rule system means by it:
+  `Figures`, `Quill`, `Anvil`; `SwordAndShield`, `Bullseye`, `Wand`, `Mask`, `HeartInHand`; `Axe`, `Lute`, `Sun`,
+  `Sprout`, `CrossedSwords`, `Lotus`, `Helm`, `Bow`, `Dagger`, `Spiral`, `Eye`, `PointedHat`; `Wing`, `DragonHead`,
+  `Beard`, `Leaf`, `Mushroom`, `StandingStone`, `Clover`, `Laurel`, `Tusks`, `Horns`. `Creation.Choice`,
+  `Creation.Door` and `Creation.Question.Answer` gain `icon`, defaulted to none, so a rule system that names none (d6,
+  which draws no making at all) and every step that names none (backgrounds, scores, skills, a level's picks) look as
+  before.
+- **D&D's pictures** (`DndView`, `creation`'s `Pictures`, by content name as the classes' pitches are, so a book's
+  species and classes are pictured as the shipped ones; one with no drawing has none). The ways in: a ready hero
+  `Figures`, a question `Quill`, building one `Anvil`. The play styles: up close `SwordAndShield`, from afar `Bullseye`,
+  with magic `Wand`, sneaky `Mask`, helping friends `HeartInHand`. The classes: barbarian `Axe`, bard `Lute`, cleric
+  `Sun`, druid `Sprout`, fighter `CrossedSwords`, monk `Lotus`, paladin `Helm`, ranger `Bow`, rogue `Dagger`, sorcerer
+  `Spiral`, warlock `Eye`, wizard `PointedHat`. The species: aasimar `Wing`, dragonborn `DragonHead`, dwarf `Beard`,
+  elf `Leaf`, gnome `Mushroom`, goliath `StandingStone`, halfling `Clover`, human `Laurel`, orc `Tusks`, tiefling
+  `Horns`. A ready hero and a pregen wear their class's picture, as `a-ready-heroes` draws them, wherever they stand.
+- **The drawing.** Each is a `Glyph` of the book's family, ported from `icons.svg` (circles as arcs, mirrored halves
+  written out), drawn at 24dp, its grid, so its lines fall crisp (`Sizes.tilePicture`), before the tile's words and
+  centred on them (`creation`'s `Pictured`), in the accent's ink, or in foil on the chosen leather; read out as
+  nothing, the tile's name being read. A pictured tile's margins are a little narrower (12dp at the start, the
+  drawing having its own air, and just clear of the foil check at the end), so "Dragonborn" keeps its line whole in
+  a desktop's three columns in the title face, which is never set under 20 (CI's first pictures broke it mid-word;
+  shrinking the name to fit was tried and refused for that rule). The seals, number keys and touch targets are
+  unchanged.
+- **The recorded views.** `creation-ways-in`, `creation-species` and `creation-class` carry each tile's picture, the
+  one field a recording keeps only where there is one, so every other recording reads as before; the live session is
+  compared with them as before.
+- **Tests.** `PicturesTest` (dnd-view: every class and species by name, and one with no drawing), the recorded ways in,
+  species and class compared with the live session (`RecordedMomentsTest`, `RecordedHeroBuiltTest`: every door, answer,
+  ready hero, pregen, species and class pictured, a background not), `RecordedCreationTest` (the reader),
+  `CreationTest` (a tile no system pictures has none), `TilePicturesTest` (a way in, an answer and a pick drawn with
+  their pictures, a tile with none without, and the picture read out as nothing), and every picture of the ways in,
+  the question, the heroes, the species and the class at both sizes.
+- **Validator's round.** 15 defects planted; three lived. A swap of one picture for another in the UI's `Icon` to
+  `Glyph` mapping (horns drawn as tusks) has a test now (`TilePictureGlyphsTest`, each tile picture drawn by the
+  drawing of the same name). A pictured tile's margins and the picture's foil on a chosen tile are held by the
+  screenshots alone, as the look is.
+- **Owner questions** (each built as recommended, easy to change):
+  1. The heroes an answer leads to: with their class's picture (built, recommended: one hero tile looks the same
+     wherever it stands, as `a-ready-heroes` draws it), or bare, as `a-question` draws them.
+  2. A picture on a background's tile: none (built, recommended: no mock draws one), or one each, from the same set.
+  3. The pictures' size: 24dp on every width (built, recommended: the drawings' own grid), or larger on a phone, as
+     `a-class-phone` draws them, at the cost of the label's room in a two-column row.
 
 ## 7. Ownership and parallel work
 

@@ -17,4 +17,34 @@ internal val Icon.glyph: Glyph
         Icon.Armor -> Glyph.Armor
         Icon.Potion -> Glyph.Potion
         Icon.Gear -> Glyph.Gear
+        Icon.Figures -> Glyph.Figures
+        Icon.Quill -> Glyph.Quill
+        Icon.Anvil -> Glyph.Anvil
+        Icon.SwordAndShield -> Glyph.SwordAndShield
+        Icon.Bullseye -> Glyph.Bullseye
+        Icon.Wand -> Glyph.Wand
+        Icon.Mask -> Glyph.Mask
+        Icon.HeartInHand -> Glyph.HeartInHand
+        Icon.Axe -> Glyph.Axe
+        Icon.Lute -> Glyph.Lute
+        Icon.Sun -> Glyph.Sun
+        Icon.Sprout -> Glyph.Sprout
+        Icon.CrossedSwords -> Glyph.CrossedSwords
+        Icon.Lotus -> Glyph.Lotus
+        Icon.Helm -> Glyph.Helm
+        Icon.Bow -> Glyph.Bow
+        Icon.Dagger -> Glyph.Dagger
+        Icon.Spiral -> Glyph.Spiral
+        Icon.Eye -> Glyph.Eye
+        Icon.PointedHat -> Glyph.PointedHat
+        Icon.Wing -> Glyph.Wing
+        Icon.DragonHead -> Glyph.DragonHead
+        Icon.Beard -> Glyph.Beard
+        Icon.Leaf -> Glyph.Leaf
+        Icon.Mushroom -> Glyph.Mushroom
+        Icon.StandingStone -> Glyph.StandingStone
+        Icon.Clover -> Glyph.Clover
+        Icon.Laurel -> Glyph.Laurel
+        Icon.Tusks -> Glyph.Tusks
+        Icon.Horns -> Glyph.Horns
     }

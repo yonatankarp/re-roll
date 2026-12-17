@@ -3,13 +3,14 @@ package com.yonatankarp.reroll.headless
 import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Creation
+import com.yonatankarp.reroll.application.port.input.shown.Icon
 import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.application.port.input.shown.Shop
 
 // What a session shows, laid out as the recorded views lay it out: each field under its recorded name, every closed
 // set by its name, an answer by its option's id, a value left out as null. So a recorded view and a live session's
-// compare field by field.
+// compare field by field. A tile's picture is the one field kept only where there is one, as the recorded views keep it.
 
 internal fun Card?.recorded(): Any? = this?.let { mapOf("title" to title, "icon" to icon?.name, "lines" to lines, "footer" to footer) }
 
@@ -50,14 +51,14 @@ internal fun Creation?.recorded(): Any? = this?.let { creation ->
         "choices" to creation.choices.map { it.recorded() },
         "summary" to creation.summary.map { it.recorded() },
         "doors" to creation.doors.map { door ->
-            mapOf(
+            pictured(door.icon) + mapOf(
                 "label" to door.label, "summary" to door.summary, "answer" to door.answer?.value,
                 "choices" to door.choices.map { it.recorded() },
                 "question" to door.question?.let { question ->
                     mapOf(
                         "prompt" to question.prompt,
                         "answers" to question.answers.map {
-                            mapOf("label" to it.label, "summary" to it.summary, "choices" to it.choices.map { choice -> choice.recorded() })
+                            pictured(it.icon) + mapOf("label" to it.label, "summary" to it.summary, "choices" to it.choices.map { choice -> choice.recorded() })
                         },
                     )
                 },
@@ -85,10 +86,13 @@ internal fun Creation?.recorded(): Any? = this?.let { creation ->
     )
 }
 
-private fun Creation.Choice.recorded() = mapOf(
+private fun Creation.Choice.recorded() = pictured(icon) + mapOf(
     "option" to option.value, "label" to label, "summary" to summary, "detail" to detail, "selected" to selected,
     "recommended" to recommended,
 )
+
+/** A tile's [icon] by its name, kept only where it has one. */
+private fun pictured(icon: Icon?): Map<String, Any?> = icon?.let { mapOf("icon" to it.name) }.orEmpty()
 
 /**
  * Where [actual] differs from [expected], each difference by its path: a value that differs, or an entry one has and

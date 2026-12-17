@@ -356,6 +356,7 @@ flowchart BT
             package_ui_board --> package_ui_look
             package_ui_creation --> package_ui_frame
             package_ui_creation --> package_ui_look
+            package_ui_creation --> package_ui_sheet
             package_ui_dice --> package_ui_look
             package_ui_frame --> package_ui_audio
             package_ui_frame --> package_ui_look
@@ -1575,7 +1576,7 @@ ui -> application.port.input.content, application.port.input.play, application.p
 ui.audio -> application.port.input.play, application.port.input.shown, application.port.input.sound, story.state,
             ui.dice, ui.look
 ui.board -> application.port.input.picture, application.port.input.shown, kernel.actor, ui.dice, ui.look
-ui.creation -> application.port.input.shown, kernel.decision, ui.frame, ui.look
+ui.creation -> application.port.input.shown, kernel.decision, ui.frame, ui.look, ui.sheet
 ui.dice -> application.port.input.play, application.port.input.shown, ui.look
 ui.frame -> application.port.input.content, application.port.input.picture, application.port.input.save,
             application.port.input.shown, kernel.decision, kernel.plugin, kernel.system, ui.audio, ui.look

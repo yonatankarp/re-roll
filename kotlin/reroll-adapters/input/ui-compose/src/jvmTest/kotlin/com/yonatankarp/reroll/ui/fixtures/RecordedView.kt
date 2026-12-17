@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Cue
+import com.yonatankarp.reroll.application.port.input.shown.Icon
 import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.application.port.input.shown.Shop
@@ -91,9 +92,9 @@ private fun creationOf(json: JsonObject) = Creation(
     summary = json.list("summary", ::row),
     doors = json.list("doors") { door ->
         val question = door.getValue("question").takeUnless { it is JsonNull }?.jsonObject?.let { asked ->
-            Creation.Question(asked.string("prompt"), asked.list("answers") { Creation.Question.Answer(it.string("label"), it.string("summary"), it.list("choices", ::pick)) })
+            Creation.Question(asked.string("prompt"), asked.list("answers") { Creation.Question.Answer(it.string("label"), it.string("summary"), it.list("choices", ::pick), it.picture()) })
         }
-        Creation.Door(door.string("label"), door.string("summary"), door.optionOrNull("answer"), door.list("choices", ::pick), question)
+        Creation.Door(door.string("label"), door.string("summary"), door.optionOrNull("answer"), door.list("choices", ::pick), question, door.picture())
     },
     groups = json.list("groups") {
         Creation.Group(it.string("title"), it.text("note"), Creation.Group.Layout.valueOf(it.string("layout")), it.list("choices", ::pick), it.flag("folded"))
@@ -113,6 +114,7 @@ private fun creationOf(json: JsonObject) = Creation(
 
 private fun pick(json: JsonObject) = Creation.Choice(
     json.option("option"), json.string("label"), json.text("summary"), json.text("detail"), json.flag("selected"), json.flag("recommended"),
+    json.picture(),
 )
 
 private fun sheet(json: JsonObject) = Sheet(
@@ -199,6 +201,9 @@ private fun roll(json: JsonObject) = Roll(json.string("actor"), json.string("lab
 private fun JsonObject.field(name: String): JsonElement = requireNotNull(this[name]) { "No $name in $this" }
 
 private fun JsonObject.text(name: String): String? = field(name).takeUnless { it is JsonNull }?.jsonPrimitive?.content
+
+// A tile's picture, the one field a recording writes only where there is one.
+private fun JsonObject.picture(): Icon? = this["icon"]?.jsonPrimitive?.content?.let(Icon::valueOf)
 
 private fun JsonObject.string(name: String): String = requireNotNull(text(name)) { "No $name in $this" }
 
