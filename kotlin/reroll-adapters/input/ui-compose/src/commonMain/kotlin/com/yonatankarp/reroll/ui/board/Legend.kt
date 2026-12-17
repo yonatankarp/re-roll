@@ -20,13 +20,19 @@ import com.yonatankarp.reroll.ui.look.Sizes
 
 /**
  * The key to the marks on [board] now, only those it has: each a swatch drawn as the mark is on a square, so none needs
- * pointing at to be read, and its words beside it.
+ * pointing at to be read, and its words beside it; first, while there are squares to walk to, those the one whose turn it
+ * is ([acting], by name) can reach.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun Legend(board: Combat.Board, modifier: Modifier = Modifier) {
+fun Legend(board: Combat.Board, acting: String?, modifier: Modifier = Modifier) {
     val here = Combat.Square(0, 0)
-    val shown = listOfNotNull(RISKY.takeIf { board.risky.isNotEmpty() }?.let { it to Combat.Board(1, 1, null, emptySet(), emptyList(), setOf(here)) }) +
+    // A square that answers with a cost is one walked to; one an area is aimed at costs nothing to tell.
+    val walk = board.spots.firstOrNull { it.cost != null }
+    val reaching = walk?.let { spot ->
+        acting?.let { "$it$CAN_REACH" to Combat.Board(1, 1, null, emptySet(), emptyList(), emptySet(), listOf(spot.copied(here))) }
+    }
+    val shown = listOfNotNull(reaching) + listOfNotNull(RISKY.takeIf { board.risky.isNotEmpty() }?.let { it to Combat.Board(1, 1, null, emptySet(), emptyList(), setOf(here)) }) +
         Combat.Board.Ground.Kind.entries.filter { kind -> board.ground.any { it.kind == kind } }.mapNotNull { kind ->
             kind.said?.let { it to Combat.Board(1, 1, null, emptySet(), listOf(Combat.Board.Ground(here, kind)), emptySet()) }
         }
@@ -34,7 +40,11 @@ fun Legend(board: Combat.Board, modifier: Modifier = Modifier) {
         val scheme = Palette
         shown.forEach { (said, swatch) ->
             Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near / 2), verticalAlignment = Alignment.CenterVertically) {
-                Canvas(Modifier.size(Battle.swatch)) { drawBoard(swatch, null, Framing.View(size.width, Offset.Zero), scheme) }
+                Canvas(Modifier.size(Battle.swatch)) {
+                    val view = Framing.View(size.width, Offset.Zero)
+                    drawBoard(swatch, null, view, scheme)
+                    drawPointing(swatch, view, null, null, null, scheme)
+                }
                 Text(said, style = MaterialTheme.typography.bodyMedium, color = Palette.ink)
             }
         }
@@ -52,6 +62,12 @@ private val Combat.Board.Ground.Kind.said: String?
         Combat.Board.Ground.Kind.Dark -> "Darkness"
         Combat.Board.Ground.Kind.Lit -> null
     }
+
+/** A square that answers as [this] does, moved to [square] with no route, to be drawn alone. */
+private fun Combat.Board.Spot.copied(square: Combat.Square) = Combat.Board.Spot(square, answers, said, cost, emptyList())
+
+/** What follows the name of the one whose turn it is in the legend, beside the squares they can walk to. */
+internal const val CAN_REACH = " can reach"
 
 /** What the squares that give a foe an Opportunity Attack are called in the legend. */
 internal const val RISKY = "Gives a foe an Opportunity Attack"

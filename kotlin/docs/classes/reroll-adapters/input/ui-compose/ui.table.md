@@ -73,6 +73,7 @@ classDiagram
         +save() Unit
         +screen: StateFlow#lt;PlayScreen#gt;
         +showDetails(choice: Creation.Choice) Unit
+        +showMap() Unit
         +showSheet(actor: ActorId) Unit
         +showTab(tab: PlayScreen.JournalTab) Unit
         +showWares(tab: ShopTab) Unit
@@ -132,6 +133,7 @@ classDiagram
         +leadsSeen: Int
         +listed: List#lt;ChoiceGroup#gt;
         +making: Making
+        +mapped: Boolean
         +newLeads: Boolean
         +note: PlayScreen.Note?
         +numbered: List#lt;ChoiceGroup.Choice#gt;

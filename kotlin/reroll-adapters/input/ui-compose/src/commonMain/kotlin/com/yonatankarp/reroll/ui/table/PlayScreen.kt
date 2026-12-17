@@ -33,6 +33,8 @@ import com.yonatankarp.reroll.ui.moment.ShopTab
  * after them the [cues] of the last answer play over the board until they are put away, the fight drawn as it was
  * [held] before the answer, even one the answer ended, each token changing as its cue plays; and the [sighted], the kinds of
  * foe the answer brought the party its first sight of in the run, stand on a plate over the page until it is put away.
+ * While a fight goes on, its board may be shown alone ([mapped]), as the phone's Map shows it, until the page is shown
+ * again, a fighter is picked on it or the fight ends.
  */
 data class PlayScreen(
     val adventure: AdventureCard,
@@ -55,6 +57,7 @@ data class PlayScreen(
     val cues: List<Cue> = emptyList(),
     val held: Combat? = null,
     val sighted: List<Combat.Fighter.Kind> = emptyList(),
+    val mapped: Boolean = false,
 ) {
     /** The fighter picked on the board, while the fight on the page has it. */
     val pickedFighter: Combat.Fighter? get() = picked?.let { id -> page?.combat?.fighters?.firstOrNull { it.id == id } }

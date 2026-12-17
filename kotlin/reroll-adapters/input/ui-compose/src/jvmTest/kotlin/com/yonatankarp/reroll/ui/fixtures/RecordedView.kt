@@ -171,6 +171,8 @@ private fun cue(json: JsonObject): Cue = when (val kind = json.string("kind")) {
 private fun spot(json: JsonObject) = Combat.Board.Spot(
     square(json.getValue("square").jsonObject), json.strings("answers").map(Option::Id), json.string("said"), json.text("cost"), json.list("route", ::square),
     json.list("area", ::square).toSet(),
+    // The share of the turn's movement a walk spends was recorded only from U9b-5, and only for the walks it records.
+    json["spends"]?.jsonPrimitive?.float,
 )
 
 private fun board(json: JsonObject) = Combat.Board(

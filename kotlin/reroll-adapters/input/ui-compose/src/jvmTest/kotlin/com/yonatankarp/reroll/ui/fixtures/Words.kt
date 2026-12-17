@@ -94,6 +94,9 @@ const val UNDO = "Undo last choice"
 /** The phone's bottom bar's place for what the wider bar has beside its drawers. */
 const val MORE = "More"
 
+/** The phone's tab that shows a fight's board alone. */
+const val MAP = "Map"
+
 /** The ending's button that starts the adventure again. */
 const val PLAY_AGAIN = "Play again"
 

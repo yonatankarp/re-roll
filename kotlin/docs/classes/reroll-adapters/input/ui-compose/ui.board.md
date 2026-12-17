@@ -8,6 +8,7 @@ The classes of `com.yonatankarp.reroll.ui.board`, in `reroll-adapters/input/ui-c
 classDiagram
     class `Framing` {
         <<data>>
+        +carried(view: Framing.View, from: Framing) Framing.View
         +centred(view: Framing.View, on: Combat.Square) Framing.View
         +columns: Int
         +fit() Framing.View

@@ -84,6 +84,9 @@ enum class Glyph(
     /** An open book: the story's page, the phone's first tab. */
     Story(24f, 24f, 1.75f, listOf("M12 6.5C10 5 6.75 4.5 3.5 5v13.5c3.25-.5 6.5 0 8.5 1.5 2-1.5 5.25-2 8.5-1.5V5c-3.25-.5-6.5 0-8.5 1.5zM12 6.5V20M6 9h3.5M6 12h3.5M14.5 9H18M14.5 12H18"), emptyList()),
 
+    /** A folded map: the phone's tab that shows a fight's board alone. */
+    Map(24f, 24f, 1.75f, listOf("M3.5 6.25 9 4l6 2.25 5.5-2.25v13.75L15 20l-6-2.25-5.5 2.25zM9 4v13.75M15 6.25V20"), emptyList()),
+
     /** A cross: what puts a folio away, and a roll that failed. */
     Close(24f, 24f, 1.75f, listOf("M6.5 6.5l11 11M17.5 6.5l-11 11"), emptyList()),
 

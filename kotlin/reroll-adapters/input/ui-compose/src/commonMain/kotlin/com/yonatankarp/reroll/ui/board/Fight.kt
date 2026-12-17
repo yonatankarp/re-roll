@@ -23,7 +23,7 @@ import com.yonatankarp.reroll.ui.look.Sizes
  * whose picture is not among them shows its initial. Where it is played by [touched], its squares are never smaller than
  * a fingertip as it opens. Its zoom answers [keys], told under it on a desktop, and a square taken on it goes to [onWalk].
  * A fighter tapped on it is picked ([onPick], none to put the pick away), the one [picked] showing its reach and its
- * cover; by touch, the square tapped once to see where it leads goes to [onPreview], none once it is let go. The [cues] of
+ * cover; the square pointed at, or by touch tapped once, to see where it leads goes to [onPreview], none once it is let go. The [cues] of
  * the last answer play out over the board, unless they are [waiting] for the player's own dice, each told to [onCue] as
  * it begins, until they are put away ([onCuesDone]); until then each fighter stands as it did in the fight [held] before
  * the answer, changing as each cue plays.
