@@ -4138,7 +4138,7 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 | Old screen | Kotlin | Slice | Pictures | Status |
 |---|---|---|---|---|
 | `09-game-scene`, `48-haunted-house` | `PlayScreen`, `Play`, `Page`, `Painting`, `StoryLines`, `ChoiceList`, `PlayHolder` | U2, R1, R3a | `play-road`, `play-road-tablet`, `play-road-phone-largest-text`, `play-road-dark`, `play-plate` | at parity; the haunted house is played to its ending in the window (`PlayedOnTheDesktopTest`) |
-| The decision's prompt over its choices ("Choose a skill.", "You rest with 20 of 20 HP…", seen in `40`, `43`, `51`) | none: only `WaysIn` draws a prompt | none | none | missing: `Session.pending` carries `Decision.prompt`, but nothing draws it; U8's owed list ("The decision's prompt") names no slice, and the hero-named prompts owed to the engine (`dnd-slices.md`, "Prompts naming the hero") are not on #237 |
+| The decision's prompt over its choices ("Choose a skill.", "You rest with 20 of 20 HP…", seen in `40`, `43`, `51`) | none: only `WaysIn` draws a prompt | U12b | none | owed: U12b (`claude/kotlin-prompt-credits`, the owner, 2026-12-18); `Session.pending` carries `Decision.prompt`, which nothing draws yet |
 | A chapter's title page, a plate over the page as a chapter opens, once a run (code only) | none: `content-yaml` reads an art index's `chapter` for `checkPack` alone, and `FirstSight` is a foe's | none | none | missing: no port carries it and no slice plans it; only book art names chapters, so no shipped adventure shows one |
 | `10-game-menu`, and the bar's summary of the hero | the bar (`GameBar`, `MenuItems`, `Vitals`), the Menu folio | U3 (C1, C2), R3a, R4 | `bar-menu`, `bar-more-phone`, `drawer` | at parity; its Dice item is the dice skins row |
 | `16-save-game` | Save, Ctrl+S, "✓ Saved" | U3 | `play-saved` | at parity |
@@ -4146,9 +4146,9 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 | `17-ends-early-confirm` | `Confirmation` | U2, R4 | `play-ends-early` | at parity; Keep playing is the answer Esc takes (R4) |
 | `15-rest`, `50-camp` | the bar's Rest, `Camp` | S10, R3a, seam shields | `camp`, `bar-camp`, `bar-no-rest`, `seam-camp` | at parity; the companions' camp sheets wait on D43 (`RecordedMomentsAwaitedTest`) |
 | `43-rest-in-progress` | the short rest's decisions on the page | S10, R3a | `short-rest` | at parity, but its status line is the decision's prompt (above) |
-| The camp's "Rested" summary, what each member got back (code only) | none: lines say "finishes a short rest" and "regains N HP" | none | none | missing: U8's owed list ("What a rest brought back") names no slice; the camp's cards say beforehand what each rest would come to (seam shields), nothing after |
+| The camp's "Rested" summary, what each member got back (code only) | none: lines say "finishes a short rest" and "regains N HP" | the D&D track | none | owed: the D&D track (the owner, 2026-12-18), a typed finding for it: `DndView` passes on each `Rested(actor, rest, maxHp, spent)`, then the UI draws it; the camp's cards say beforehand what each rest would come to (seam shields), nothing after |
 | `40-level-up`, `51-level-up-after-fight` | `LevelUp`, `PickDetails` | U8d, R5 | `level-up-skill`, `level-up-spell`, `level-up-details` | at parity (live, `RecordedMomentsTest`) |
-| `49-after-level-up`: "Level up!" and who reaches which level, set apart over the result | none | R5 | none | owed: the D&D track (R5's ledger, "a level-up's party summary and 'reaches level 2' line", blocked on rules work) |
+| `49-after-level-up`: "Level up!" and who reaches which level, set apart over the result | none | R5 | none | owed: the D&D track, with its level-up sound (the owner, 2026-12-18; R5's ledger, "a level-up's party summary and 'reaches level 2' line", blocked on rules work) |
 | `41-shop` | `Stall`, `ShopTab`, the toast after a trade | U8d, R4, seam shields | `shop`, `shop-sell`, `seam-trade` | at parity (live, Tam's stall before and after buying) |
 | The treasure and spoils cards (code only) | `MomentCard` | U8d | `moment-treasure`, `moment-spoils` | at parity (live) |
 | `42-loaded-save-warning` | the changed save told once on the page | O17 (`engine-slices.md`, "Plugins a save was played with (O17)") | `play-plugin-changed`, `play-plugin-missing` | at parity |
@@ -4165,13 +4165,13 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 | `12-journal`, `12-journal-story-mid-fight` | `JournalDrawer`, Story | U4, R4, seam shields | `journal-story`, `journal-long`, `seam-story` | at parity |
 | `12-journal-leads` | `JournalDrawer`, Leads | U4 | `journal-leads` | at parity |
 | `12-journal-rolls` | `RollList` | U8b, R4, seam shields | `journal-rolls`, `seam-rolls` | at parity (live: the first 13 lists of `rolls.json` compared) |
-| The fight's result ticker and its "Why?" fold of the latest rolls (code only) | the page's lines and the journal's Rolls tab | U4, U8b | `journal-rolls` | missing: the same rolls are in the Rolls tab, but no decision records the ticker or Why? as dropped |
-| The journal's About fold: the game, each plugin's attribution (the SRD's CC BY 4.0 line) and its art credits | `About` holds the game's own credits only | none | `about-licences`, `drawer` | missing: a plugin's attribution and credits are never shown, and the manifest's `attribution` is not read (`engine-slices.md`, Later); the shipped bundle's are only in `THIRD_PARTY_NOTICES.md` |
+| The fight's result ticker and its "Why?" fold of the latest rolls (code only) | the page's lines and the journal's Rolls tab | none | `journal-rolls` | at parity: dropped by decision (the owner, 2026-12-18: the journal's Rolls tab replaces them) |
+| The journal's About fold: the game, each plugin's attribution (the SRD's CC BY 4.0 line) and its art credits | `About` holds the game's own credits only | U12b | `about-licences`, `drawer` | owed: U12b (`claude/kotlin-prompt-credits`, the owner, 2026-12-18); a plugin's attribution and credits are not shown yet, and the manifest's `attribution` is not read (`engine-slices.md`, Later) |
 | `13-sound-panel` | `SoundPanel`, the Menu's Sound & text | U5, R4 | `sound`, `sound-dark` | at parity; the narrator's voice dropped by decision 11 |
 | Narration: recorded clips, and a voice model where none is recorded | `Accompaniment`, clips only | U5 | none | at parity: on-device narration dropped by decision 11; the Kotlin narration tool is owed to #240 |
 | Ambience, music, the page, victory and defeat sounds | `Accompaniment`, `Soundscape`, `Mood`, `Sting` | U5 | none | at parity |
-| The level-up, rest and shop stings, the coins of a card and a trade, and a fight's music | `Sting.Rest`, `Sting.Shop`, `Sting.Coins`, `Mood.Combat` | U12c | none | at parity but two: a fight's music is heard live only once `DndView.combat` exists (the D&D track), and the level-up sting is owed to the D&D track's "Level up!" moment ("U12c in detail") |
-| `14-dice-panel`, the dice skins | none | U9c | none | at parity: dropped by decision (U9c, "No dice skins"; the slice's, not the owner's) |
+| The rest and shop stings, the coins of a card and a trade, and a fight's music (the level-up's is `49`'s) | `Sting.Rest`, `Sting.Shop`, `Sting.Coins`, `Mood.Combat` | U12c | none | at parity, but a fight's music is heard live only once `DndView.combat` exists (the D&D track); the level-up sting waits with `49` ("U12c in detail") |
+| `14-dice-panel`, the dice skins | none | U9c | none | at parity: dropped by decision (U9c, "No dice skins"; confirmed by the owner, 2026-12-18: one die, in wax and gilt) |
 
 **Fights on the board** (none of it reaches the window until `DndView` gives `combat`, `cue` and the die's fields)
 
@@ -4219,8 +4219,8 @@ moving old saves out of localStorage (`saves.e2e.ts`) has nothing to move. The o
 (`agree.e2e.ts`) is the black-box gate's `shown` comparison, U12's other half. New in Kotlin, with no old screen: the
 update offer (U6, `update-*`) and the notice that `books` is a link (`shelf-books-linked`).
 
-**Counts.** 71 rows: 42 at parity (6 of them with something dropped by decision), 12 waiting on U10's live data,
-11 owed, 6 missing.
+**Counts.** 71 rows: 43 at parity (7 of them with something dropped by decision), 12 waiting on U10's live data,
+14 owed, 2 missing.
 
 **What is left before #240 deletes the old app:**
 
@@ -4233,10 +4233,12 @@ update offer (U6, `update-*`) and the notice that `books` is a link (`shelf-book
 - U11: library, rulings, glossary, store, print and the official sheet; U11a's content folder, in flight.
 - The `worlds` kind, so a book adventure plays.
 - The rest of U9d.
-- The level-up sting, with the D&D track's "Level up!" moment, and a fight's music live with `DndView.combat` ("U12c in detail").
-- The six missing rows: the decision's prompt, a chapter's title page, the Rested summary, a shortcut named beside its
-  control, the fight's result ticker and Why?, and the content's attributions and credits.
-- "Level up!" set apart, with who reached which level (the D&D track, R5's ledger).
+- U12b (`claude/kotlin-prompt-credits`): the decision's prompt over its choices, and the content's attributions and
+  credits in About.
+- `DndView.combat`, so a fight's music is heard live ("U12c in detail").
+- The D&D track: `DndView` passing on each `Rested`, so the camp tells what a rest brought back; and "Level up!" set
+  apart, with who reached which level and its sound (R5's ledger).
+- The two missing rows: a chapter's title page, and a shortcut named beside its control.
 - A Kotlin narration tool writing Ogg Opus (decision 11), since `npm run narrate` goes with the old app.
 
 ### U12c in detail
