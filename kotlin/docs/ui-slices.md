@@ -702,7 +702,7 @@ Glossary terms (`SystemUi.terms`) are Later, with the library (U11).
 | `RestartRun` | the same adventure and settings, a new seed | use case, new | U3 | built (U3) |
 | a save's card | hero, level, HP, scene, difficulty, kind and time, written with the save so the list needs no replay | `SaveRun` writes it, 28's format holds it | U3 | built (U3): kept in a card file beside the save, not in 28's format; d6 gives scene, painting and hero; level, HP and difficulty wait for `DndRecords` |
 | `UndoAnswer` | Story difficulty's "undo your last choice", and Back while making a hero | use case, new; `Decision.revisable`, `SystemSetting.forgiving`, `Session.undoable` and `undone()` | after U8 | built (the session layer, engine-slices 52); the window owes its button ("The session layer: what the UI owes") |
-| text answers (S8) | a typed character name | seam change, D26 | after U8 | engine and D&D built (S8, `engine-slices.md` section 54); the field is owed ("S8. What the UI owes for the hero's name") |
+| text answers (S8) | a typed character name | seam change, D26 | after U8 | engine and D&D built (S8, `engine-slices.md` section 54); the field built with R5 (`NameField`, "S8. What the UI owes for the hero's name") |
 | `ReadSound(path)` and the narration index | ambience, music, effects and recorded narration clips | use case over `PictureSource`'s sibling, `SoundSource` | U5 | none |
 
 Preferences that are not game state (volume, text size, dice skin, window size) are kept by the UI adapter itself,
@@ -1501,8 +1501,9 @@ Deliberate differences, with their reasons:
   the old game did, since one per adventure let a new run, or another run taken up, write over the only save of the
   run before.
 - **Autosave after each answer only**, not at the start: a run with no answer has nothing to lose.
-- **A save older than its content** is not told yet: telling it needs the content's hash in the card, which no port
-  gives yet. Still owed after U4, for the reasons in "U4 in detail".
+- **A save older than its content** was not told yet: telling it needs the content's hash in the card, which no port
+  gave. Owed after U4, for the reasons in "U4 in detail"; built since in gap O17 (`engine-slices.md`, "Plugins a save
+  was played with (O17)"), told once on the page.
 - **Continue is on the menu only**, not on each adventure's card: one row serves every adventure until the owner asks
   for more.
 - **Ties** in the list (two saves kept in the same instant) are ordered by adventure id and name, the last first by
@@ -1684,11 +1685,10 @@ Deliberate differences, with their reasons:
 
 Owed, with why:
 
-- **A save older than its content** (U3's row) is still not told. Nothing computes a content hash in Kotlin and the
-  Kotlin save holds no plugin list (`engine-slices.md` 14.5, Later); `SaveStore.read` returns no card, so loading
-  would need a port change through the store and every fake; the hash would travel from `ContentSource` through
-  `Table` and `Session` to `SaveRun` and `Autosave`; and a hash of the files' bytes differs where Git turns line ends
-  into CRLF on Windows. It belongs with the content format's versioning, before the desktop release.
+- **A save older than its content** (U3's row) was still not told: nothing computed a content hash in Kotlin, the
+  Kotlin save held no plugin list (`engine-slices.md` 14.5, Later) and `SaveStore.read` returned no card. Built since
+  in gap O17 (`engine-slices.md`, "Plugins a save was played with (O17)"): each save holds its run's plugins with their
+  content fingerprints, and a changed one is told once on the page.
 - **A line's actor** (the old journal's "Ash: …") and **moment** (U2's owed items): `SystemView.line` gives a string,
   so an actor needs the seam to give one; D&D's view is the first that has speakers (U8).
 
@@ -2357,7 +2357,8 @@ reader (`12169f4`), U5's loose ends (`51cf7ef`), and the mutation round's test (
     "undo your last choice": a typed answer is S8 (D26) and `UndoAnswer` with `Decision.revisable` is on the engine
     plan's Later list, and neither has a reader in the Kotlin core yet. The name step offers suggested names only;
     4.2's rows say so. Both have readers since: undo (`engine-slices.md` section 52) and typed answers (section 54,
-    `Creation.name`); the screens owe them ("S8. What the UI owes for the hero's name").
+    `Creation.name`), and the screens since: Undo with R3a and the name field with R5 ("S8. What the UI owes for the
+    hero's name").
   - **Rests.** The camp's rests are scene actions (S10), which the Kotlin story has not built, so `Session` has no
     `rests` yet; the camp fixtures record them as `ChoiceGroup.Choice`s with the party before and after.
   - **Pictures and looks.** Every creation and item picture the shipped adventure gave was empty, so neither is
@@ -2571,7 +2572,7 @@ and the page turns as any page does. U8d reads the negation of the same rule.
     drawn in place of the choices; the lines are short, so the step keeps nearly all the room.
   - **The name step offers the suggested name only**: its intro, the hero card and Next, with no field and no "Use this
     name". Typed names wait for S8, as section 4.2's row says ("U8 ships suggested names only"). S8's engine and D&D
-    sides are built since; the field is owed ("S8. What the UI owes for the hero's name").
+    sides are built since, and the field with R5 ("S8. What the UI owes for the hero's name").
   - **No Undo or Back**: `UndoAnswer` is on the Later list (4.2).
   - **Taking the hero early is not drawn.** Every build step's decision lists `accept`, which the old game hid until the
     review. The step draws only its own answers, `Page.choices` is empty under it, and `PlayHolder.pick` gives only an
@@ -4137,21 +4138,23 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 | Old screen | Kotlin | Slice | Pictures | Status |
 |---|---|---|---|---|
 | `09-game-scene`, `48-haunted-house` | `PlayScreen`, `Play`, `Page`, `Painting`, `StoryLines`, `ChoiceList`, `PlayHolder` | U2, R1, R3a | `play-road`, `play-road-tablet`, `play-road-phone-largest-text`, `play-road-dark`, `play-plate` | at parity; the haunted house is played to its ending in the window (`PlayedOnTheDesktopTest`) |
-| The decision's prompt over its choices ("Choose a skill.", "You rest with 20 of 20 HP…", seen in `40`, `43`, `51`) | none: only `WaysIn` draws a prompt | none | none | missing |
-| `10-game-menu` | the bar (`GameBar`, `MenuItems`), the Menu folio | U3 (C1, C2), R3a, R4 | `bar-menu`, `bar-more-phone`, `drawer` | at parity; its Dice item is the dice skins row |
+| The decision's prompt over its choices ("Choose a skill.", "You rest with 20 of 20 HP…", seen in `40`, `43`, `51`) | none: only `WaysIn` draws a prompt | none | none | missing: `Session.pending` carries `Decision.prompt`, but nothing draws it; U8's owed list ("The decision's prompt") names no slice, and the hero-named prompts owed to the engine (`dnd-slices.md`, "Prompts naming the hero") are not on #237 |
+| A chapter's title page, a plate over the page as a chapter opens, once a run (code only) | none: `content-yaml` reads an art index's `chapter` for `checkPack` alone, and `FirstSight` is a foe's | none | none | missing: no port carries it and no slice plans it; only book art names chapters, so no shipped adventure shows one |
+| `10-game-menu`, and the bar's summary of the hero | the bar (`GameBar`, `MenuItems`, `Vitals`), the Menu folio | U3 (C1, C2), R3a, R4 | `bar-menu`, `bar-more-phone`, `drawer` | at parity; its Dice item is the dice skins row |
 | `16-save-game` | Save, Ctrl+S, "✓ Saved" | U3 | `play-saved` | at parity |
 | Load game, Restart adventure, Undo last choice, Main menu (the game menu's) | `MenuItems`, `Confirmation` | U3 (C2), R3a | `saves-from-a-run`, `play-restart`, `play-undone`, `play-leave` | at parity |
 | `17-ends-early-confirm` | `Confirmation` | U2, R4 | `play-ends-early` | at parity; Keep playing is the answer Esc takes (R4) |
 | `15-rest`, `50-camp` | the bar's Rest, `Camp` | S10, R3a, seam shields | `camp`, `bar-camp`, `bar-no-rest`, `seam-camp` | at parity; the companions' camp sheets wait on D43 (`RecordedMomentsAwaitedTest`) |
 | `43-rest-in-progress` | the short rest's decisions on the page | S10, R3a | `short-rest` | at parity, but its status line is the decision's prompt (above) |
-| The camp's "Rested" summary, what each member got back (code only) | none: lines say "finishes a short rest" and "regains N HP" | none | none | missing |
+| The camp's "Rested" summary, what each member got back (code only) | none: lines say "finishes a short rest" and "regains N HP" | none | none | missing: U8's owed list ("What a rest brought back") names no slice; the camp's cards say beforehand what each rest would come to (seam shields), nothing after |
 | `40-level-up`, `51-level-up-after-fight` | `LevelUp`, `PickDetails` | U8d, R5 | `level-up-skill`, `level-up-spell`, `level-up-details` | at parity (live, `RecordedMomentsTest`) |
 | `49-after-level-up`: "Level up!" and who reaches which level, set apart over the result | none | R5 | none | owed: the D&D track (R5's ledger, "a level-up's party summary and 'reaches level 2' line", blocked on rules work) |
 | `41-shop` | `Stall`, `ShopTab`, the toast after a trade | U8d, R4, seam shields | `shop`, `shop-sell`, `seam-trade` | at parity (live, Tam's stall before and after buying) |
 | The treasure and spoils cards (code only) | `MomentCard` | U8d | `moment-treasure`, `moment-spoils` | at parity (live) |
-| `42-loaded-save-warning` | the changed save told once on the page | O17 (`engine-slices.md`, "Plugins a save was played with (O17)") | `play-plugin-changed`, `play-plugin-missing` | at parity; U3's and U4's "not told yet" lines predate O17 |
+| `42-loaded-save-warning` | the changed save told once on the page | O17 (`engine-slices.md`, "Plugins a save was played with (O17)") | `play-plugin-changed`, `play-plugin-missing` | at parity |
 | An adventure or save that cannot be opened, a save or autosave that failed | `NoticeLine` | U4, R3a, R3b | `play-refused`, `play-refused-details`, `play-failed`, `play-autosave-failed`, `play-unloaded` | at parity; the notice is the screen's own, not dismissed by a click (U4) |
 | Number keys and shortcuts, non-Latin layouts, Ctrl off a Mac (`a11y.e2e.ts`) | `NumberKeys`, `barKeys`, `Shortcuts` | U2, R2, R3a | none (key tests) | at parity |
+| A shortcut named beside its control, as Ctrl off a Mac and ⌘ on one: the Journal button's "Journal (Ctrl+J)", ⌘S beside Save game (`a11y.e2e.ts`) | none: the keys work, but no control, tooltip or menu item names its shortcut | none | none | missing: no slice draws it and no decision drops it |
 
 **Drawers and panels**
 
@@ -4163,11 +4166,11 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 | `12-journal-leads` | `JournalDrawer`, Leads | U4 | `journal-leads` | at parity |
 | `12-journal-rolls` | `RollList` | U8b, R4, seam shields | `journal-rolls`, `seam-rolls` | at parity (live: the first 13 lists of `rolls.json` compared) |
 | The fight's result ticker and its "Why?" fold of the latest rolls (code only) | the page's lines and the journal's Rolls tab | U4, U8b | `journal-rolls` | missing: the same rolls are in the Rolls tab, but no decision records the ticker or Why? as dropped |
-| The journal's About fold: the game, each plugin's attribution (the SRD's CC BY 4.0 line) and its art credits | `About` holds the game's own credits only | none | `about-licences`, `drawer` | missing: a plugin's attribution and credits are never shown; the shipped bundle's are only in `THIRD_PARTY_NOTICES.md` |
+| The journal's About fold: the game, each plugin's attribution (the SRD's CC BY 4.0 line) and its art credits | `About` holds the game's own credits only | none | `about-licences`, `drawer` | missing: a plugin's attribution and credits are never shown, and the manifest's `attribution` is not read (`engine-slices.md`, Later); the shipped bundle's are only in `THIRD_PARTY_NOTICES.md` |
 | `13-sound-panel` | `SoundPanel`, the Menu's Sound & text | U5, R4 | `sound`, `sound-dark` | at parity; the narrator's voice dropped by decision 11 |
 | Narration: recorded clips, and a voice model where none is recorded | `Accompaniment`, clips only | U5 | none | at parity: on-device narration dropped by decision 11; the Kotlin narration tool is owed to #240 |
 | Ambience, music, the page, victory and defeat sounds | `Accompaniment`, `Soundscape`, `Mood`, `Sting` | U5 | none | at parity |
-| The level-up, rest and shop stings, the coins of a card and a trade, and a fight's music | none: `Sting` and `files/sounds` hold none of them, `Mood` has no fight | none | none | missing: U5's owed list put them "with the screens that show them (U9, U10)"; U9 is built without them and U10's scope does not name them |
+| The level-up, rest and shop stings, the coins of a card and a trade, and a fight's music | none: `Sting` and `files/sounds` hold none of them, `Mood` has no fight | none | none | owed: U10, by U5's owed list ("with the screens that show them (U9, U10)"); U9 is built without them, and U10's scope, "a build at parity", does not name them, so they are easy to miss |
 | `14-dice-panel`, the dice skins | none | U9c | none | at parity: dropped by decision (U9c, "No dice skins"; the slice's, not the owner's) |
 
 **Fights on the board** (none of it reaches the window until `DndView` gives `combat`, `cue` and the die's fields)
@@ -4187,7 +4190,7 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 | The cues: walks, blows, spells, heals, the fall, the start and end, legendary and lair actions | `Cues`, `CuesPlaying` | U9d to U9d-3 | `cue-*`, `fight-gained` | waits on U10's live data |
 | The fog | `Fog`, `Sight` | U9d-4 | `fight-fog` | waits on U10's live data |
 | Lasting areas, a dim or dark map, the arrow and bolt in flight, the made heal, spell and miss sounds | none | U9d | none | owed: the rest of U9d ("U9d-4 in detail"); the sounds only if the owner wants them |
-| "More choices (n)" folding a fight's long list (code only) | the panel lists every action, numbered | U9b | `fight-map` | at parity, superseded by decision 13 |
+| "More choices (n)" folding a fight's long list, and the turn's actions in tabs (code only, `21`) | the panel lists every action, numbered | U9b | `fight-map` | at parity, superseded by decision 13 |
 
 **Saves and endings**
 
@@ -4216,8 +4219,8 @@ moving old saves out of localStorage (`saves.e2e.ts`) has nothing to move. The o
 (`agree.e2e.ts`) is the black-box gate's `shown` comparison, U12's other half. New in Kotlin, with no old screen: the
 update offer (U6, `update-*`) and the notice that `books` is a link (`shelf-books-linked`).
 
-**Counts.** 69 rows: 42 at parity (6 of them with something dropped by decision), 12 waiting on U10's live data,
-10 owed, 5 missing.
+**Counts.** 71 rows: 42 at parity (6 of them with something dropped by decision), 12 waiting on U10's live data,
+11 owed, 6 missing.
 
 **What is left before #240 deletes the old app:**
 
@@ -4230,8 +4233,9 @@ update offer (U6, `update-*`) and the notice that `books` is a link (`shelf-book
 - U11: library, rulings, glossary, store, print and the official sheet; U11a's content folder, in flight.
 - The `worlds` kind, so a book adventure plays.
 - The rest of U9d.
-- The five missing rows: the decision's prompt, the Rested summary, the fight's result ticker and Why?, the content's
-  attributions and credits, and the moments' sounds and the fight's music.
+- The moments' sounds and the fight's music (U10, by U5's owed list).
+- The six missing rows: the decision's prompt, a chapter's title page, the Rested summary, a shortcut named beside its
+  control, the fight's result ticker and Why?, and the content's attributions and credits.
 - "Level up!" set apart, with who reached which level (the D&D track, R5's ledger).
 - A Kotlin narration tool writing Ogg Opus (decision 11), since `npm run narrate` goes with the old app.
 
