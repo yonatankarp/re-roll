@@ -4283,7 +4283,7 @@ Built on `claude/kotlin-moment-sounds`: the moments' sounds U5 left owed, and a 
   fight ended the story, every mood's music shipped and credited), `MomentSoundsTest` (new, 7: which of the game's
   sounds is asked for with the fight on the page and after it, with Music off, a rest with Effects on and off, a ware
   bought, and the coins' level against a page's). The walk fixture keeps the answer a step was taken by
-  (`Walk.answered`). Pictures: `drawer-desktop` and `drawer-phone`, About's new credit line.
+  (`Walk.answered`). Pictures: `drawer-desktop`, About's new credit line.
 
 ### The restyle: option A (decisions 16 to 18)
 

@@ -38,8 +38,8 @@ import com.yonatankarp.reroll.story.state.EndReason
  * given, none unless said, and what its ending counts ([tally]), nothing unless said, the [fight] going on wherever its
  * stop draws none of its own: it shows the stop's scene, lines, choices, rests, leads and ending, its story the past
  * and the stop's lines, and answering a choice walks on to where the stop's way leads, or is refused in the stop's
- * words. Its inputs are one for its start and one for each way taken, the last the answer it was taken by where a
- * choice was answered ([answered]), the others' kinds never read. What the screen never
+ * words. Its inputs are one for its start and one for each way taken, the last the answer named where a test names
+ * one ([answered]), the others' kinds never read. What the screen never
  * reads, such as the decision itself or the scenes visited, it holds nothing of.
  */
 data class Walk(
@@ -118,7 +118,7 @@ data class Walk(
     override val reading: SoundPath? get() = stop.reading
 
     override fun answer(option: Option.Id): Answered =
-        stop.ways[option]?.let { Answered.Next(walkedTo(it).copy(answered = option)) }
+        stop.ways[option]?.let { Answered.Next(walkedTo(it)) }
             ?: Answered.Refused(Step.Refused.Unplayable(stop.refusals.getValue(option)))
 
     // It has no rule system, so no tactics to suggest.
