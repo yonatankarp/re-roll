@@ -141,7 +141,7 @@ class AttackCuesTest {
     private fun ComposeUiTest.told(words: String): Told {
         val node = onNodeWithText(words).fetchSemanticsNode()
         val layouts = mutableListOf<TextLayoutResult>()
-        node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        val _ = node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
         val layout = layouts.single()
         val board = onNodeWithTag(BOARD).fetchSemanticsNode().boundsInRoot
         return Told(layout.lineCount, layout.isLineEllipsized(layout.lineCount - 1), board.contains(node.boundsInRoot))
