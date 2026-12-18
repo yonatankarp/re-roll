@@ -299,6 +299,25 @@ describe("reading legends from a stat block", () => {
     expect(legend.legendary?.actions[0]?.makes).toEqual(["Bite"]);
     expect(legend.legendaryResistance).toEqual({ perDay: 1 });
   });
+
+  it("reads a darklord's bonus in its domain as its bonus in a lair", () => {
+    const { fields } = legendaryOf(
+      [
+        "Traits",
+        "Legendary Resistance (3/Day, or 4/Day in Domain). It can succeed instead.",
+        "Actions",
+        "Claw. Melee Attack Roll: +7, reach 5 ft. Hit: 10 (2d6 + 3) Slashing damage.",
+        "Legendary Actions",
+        "Legendary Action Uses: 3 (4 in Domain). It spends a use after another creature's turn.",
+        "Strike. The darklord makes one Claw attack.",
+      ],
+      ["Claw"],
+    );
+    expect(fields.legendaryResistance).toEqual({ perDay: 3, inLair: 4 });
+    expect(
+      MonsterSchema.shape.legendary.parse(fields.legendary)?.usesInLair,
+    ).toBe(4);
+  });
 });
 
 describe("legendary actions", () => {
