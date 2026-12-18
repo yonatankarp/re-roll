@@ -2,7 +2,6 @@
 // An iOS target goes here once, for every module.
 plugins {
     id("org.jetbrains.kotlin.multiplatform")
-    id("reroll.ktlint")
 }
 
 kotlin {
