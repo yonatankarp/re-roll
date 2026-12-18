@@ -43,9 +43,10 @@ classDiagram
     class `Combat.Board` {
         <<data>>
         +columns: Int
+        +fog: Combat.Board.Fog?
         +ground: List#lt;Combat.Board.Ground#gt;
         +holds(square: Combat.Square) Boolean
-        +invoke(columns: Int, rows: Int, map: Combat.Board.BattleMap?, walls: Set#lt;Combat.Square#gt;, ground: List#lt;Combat.Board.Ground#gt;, risky: Set#lt;Combat.Square#gt;, spots: List#lt;Combat.Board.Spot#gt;)$ Combat.Board
+        +invoke(columns: Int, rows: Int, map: Combat.Board.BattleMap?, walls: Set#lt;Combat.Square#gt;, ground: List#lt;Combat.Board.Ground#gt;, risky: Set#lt;Combat.Square#gt;, spots: List#lt;Combat.Board.Spot#gt;, fog: Combat.Board.Fog?)$ Combat.Board
         +map: Combat.Board.BattleMap?
         +risky: Set#lt;Combat.Square#gt;
         +rows: Int
@@ -63,6 +64,12 @@ classDiagram
         +width: Int
         +x: Int
         +y: Int
+    }
+    class `Combat.Board.Fog` {
+        <<data>>
+        +invoke(revealed: Set#lt;Combat.Square#gt;, seen: Set#lt;Combat.Square#gt;)$ Combat.Board.Fog
+        +revealed: Set#lt;Combat.Square#gt;
+        +seen: Set#lt;Combat.Square#gt;
     }
     class `Combat.Board.Ground` {
         <<data>>
@@ -556,10 +563,12 @@ classDiagram
     `Card` *-- `Card.Icon` : icon
     `ChoiceGroup` *-- `ChoiceGroup.Choice` : choices
     `Combat.Board.BattleMap` *-- `Combat.Board.BattleMap.Crop` : crop
+    `Combat.Board.Fog` --> `Combat.Square` : revealed, seen
     `Combat.Board.Ground` *-- `Combat.Board.Ground.Kind` : kind
     `Combat.Board.Ground` --> `Combat.Square` : square
     `Combat.Board.Spot` --> `Combat.Square` : area, route, square
     `Combat.Board` *-- `Combat.Board.BattleMap` : map
+    `Combat.Board` *-- `Combat.Board.Fog` : fog
     `Combat.Board` *-- `Combat.Board.Ground` : ground
     `Combat.Board` *-- `Combat.Board.Spot` : spots
     `Combat.Board` --> `Combat.Square` : risky, walls

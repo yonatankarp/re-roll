@@ -24,7 +24,7 @@ import com.yonatankarp.reroll.ui.look.Sizes
 
 /**
  * What the board shows of what the player could do, as [view] places it, in [scheme]'s colours: each of [board]'s
- * squares that answers what is asked washed faintly, the one [pointed] at stronger with the route walked there from
+ * squares that answers what is asked washed faintly, unless the party has never seen it, the one [pointed] at stronger with the route walked there from
  * where the player stands ([from]) dashed over it, red where it gives a foe an Opportunity Attack, or the squares an
  * area aimed there lands on, washed and edged; and the squares the melee of the fighter [looked] at reaches, edged in
  * dashes.
@@ -39,12 +39,13 @@ internal fun DrawScope.drawPointing(
 ) {
     val square = Size(view.side, view.side)
     val edge = Stroke(Battle.gridLine.toPx())
-    board.spots.forEach { spot ->
+    val spots = board.shownSpots
+    spots.forEach { spot ->
         val corner = view.corner(spot.square)
         drawRect(if (spot.square == pointed) scheme.pointed else scheme.spot, corner, square)
         drawRect(scheme.spotEdge, corner, square, style = edge)
     }
-    val walked = board.spots.firstOrNull { it.square == pointed }
+    val walked = spots.firstOrNull { it.square == pointed }
     walked?.area?.forEach { landed ->
         val corner = view.corner(landed)
         drawRect(scheme.area, corner, square)

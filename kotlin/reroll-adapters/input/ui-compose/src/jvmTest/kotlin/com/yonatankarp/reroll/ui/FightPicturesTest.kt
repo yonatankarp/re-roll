@@ -27,6 +27,7 @@ import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.theFightOnABareGrid
 import com.yonatankarp.reroll.ui.fixtures.theFightWithAWarband
+import com.yonatankarp.reroll.ui.fixtures.theRoadInAFog
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.fixtures.window
 import androidx.compose.ui.test.onNodeWithTag
@@ -50,7 +51,8 @@ import kotlin.test.Test
  * gives the chief an Opportunity Attack; the chief pointed at or tapped, its reach and its cover shown; and the squares
  * offered once Move asks where to; the chief clicked or tapped, the actions narrowed to those aimed at it; the goblin
  * warrior out of reach, and the goblins once no attack is left; the keyboard's cursor on the chief; and the phone's sheet
- * of actions pulled up. Each is compared with its committed picture when CI verifies.
+ * of actions pulled up; and Move asking where to in a fog, the road behind remembered and the goblins' end never seen.
+ * Each is compared with its committed picture when CI verifies.
  */
 @OptIn(ExperimentalTestApi::class)
 class FightPicturesTest {
@@ -168,6 +170,12 @@ class FightPicturesTest {
 
     @Test
     fun `asked where to move on a phone`() = onAPhone { pictured("fight-moving-phone", aWalkInTheFight("combat-moving")) }
+
+    @Test
+    fun `asked where to move in a fog on a desktop`() = inADesktopWindow { pictured("fight-fog-desktop", aWalkInTheFight("combat-moving", theRoadInAFog())) }
+
+    @Test
+    fun `asked where to move in a fog fitted whole on a phone`() = onAPhone { pictured("fight-fog-phone", aWalkInTheFight("combat-moving", theRoadInAFog())) { press("Fit the map") } }
 
     @Test
     fun `one dart of magic missile aimed at the chief on a desktop`() = inADesktopWindow { pictured("fight-picking-desktop", aWalkInTheFight("combat-picking")) }
