@@ -39,10 +39,10 @@ class MonstersTest {
 
     @Test
     fun `of the stat blocks the srd ships all but those with actions out of place or none played play`() {
-        // Given: as the 2024 Monster Manual prints them, the ice devil's Ice Spear slows and stops reactions on a hit,
-        // and the adult and ancient silver dragons' Ice Knife is a spell attack; the rules play neither yet, so those
-        // three are told whole
-        val expected = 242 to 90
+        // Given: an attack plays without its riders on a hit or a miss, so the ice devil, whose Ice Spear slows and
+        // stops reactions on a hit, plays; the adult and ancient silver dragons' Ice Knife is a spell attack, which the
+        // rules do not play yet, so those two are told whole (242 and 90 before riders were left off)
+        val expected = 308 to 24
 
         // When
         val monsters = shippedIds("monsters").map { shipped<MonsterEntry>(it.toString()) }

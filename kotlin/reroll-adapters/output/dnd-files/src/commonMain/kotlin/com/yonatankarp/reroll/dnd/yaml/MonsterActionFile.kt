@@ -23,9 +23,9 @@ internal class PrintedAction(val played: Monster.Action?, val attackWithTheActio
 /**
  * A stat block's action, as the rules play it: an attack that costs the action, at one foe within a number of feet and
  * with Disadvantage past its normal range where it prints one, with its printed bonus to hit and its damage, and nothing
- * on a hit or a miss. A rider on a hit once a turn is told and left off, and the attack plays without it. Any other
- * action, and one with any other piece the rules do not play, is left out, and each piece told. Its name may be anything
- * but empty.
+ * on a hit or a miss. A rider on a hit or a miss, which only adds to what the attack does, is told and left off, and the
+ * attack plays without it. Any other action, and one with any other piece the rules do not play, is left out, and each
+ * piece told. Its name may be anything but empty.
  */
 internal val PRINTED_ACTION: Reads<PrintedAction> = Keys.map {
     val toldBefore = told
@@ -76,19 +76,23 @@ private class UnrangedAttack(private val bonus: Int, private val damage: List<Da
     fun at(range: Attack.Range): Attack = Attack(bonus, damage, range)
 }
 
+// Riders on a hit or a miss that only add to what the attack does, to the one it targets or for the attacker: each is
+// told and left off, and the attack plays without it, weaker than printed and never stronger.
+private val RIDERS = arrayOf(
+    "onHit", "onMiss", "onHitSave", "onHitOncePerTurn", "drain", "missDamage", "burst", "natural20",
+    "breaksConcentration", "vs", "leap",
+)
+
 private val ATTACK: Reads<UnrangedAttack> = kinded(
     mapOf(
         "attack" to {
             val roll = required("attack", ATTACK_ROLL)
             val damage = required("damage", Values.list(DEALT, atLeastOne = true))
-            notPlayed(
-                "onHit", "onMiss", "onHitSave", "drain", "missDamage", "burst", "natural20",
-                "breaksConcentration", "vs", "sworn", "leap",
-            )
+            // An Oathbow's sworn enemy also puts Disadvantage on the bearer's other attacks, so it is never left off.
+            notPlayed("sworn")
             val plays = roll != null && damage != null && allPlayed
-            // A rider on a hit once a turn is told, and the attack plays without it.
             val toldBefore = told
-            notPlayed("onHitOncePerTurn")
+            notPlayed(*RIDERS)
             if (plays && roll != null && damage != null) UnrangedAttack(roll.bonus, damage, roll.normal, told - toldBefore) else null
         },
     ),
