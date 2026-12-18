@@ -4068,7 +4068,7 @@ first plugin, which are the same value by then (every plugin names one system).
 | 13 | `Library.of` reads plugins in `Selection.Selected.order`. |
 | 24 | The manifest's `kind` with the scan's check of it; the scan hands on every manifest in the order met, the later copies of an id included; a range or a version written with zeros before a number, and a number too large for an `Int`. |
 | 26 | Each finding as the TS issue (the table above; `InstalledTwice` with the first copy's folder); the scan's issues in place of `Missing` for a plugin whose manifest did not load, each time it is visited, and for each selected plugin after the load order's findings and before the SDK's. |
-| Later | `distribution`, `edition`, `attribution`, `precedence`; world plugins; several requested plugins. |
+| Later | `distribution`, `edition`, `precedence` (kept since slice 33); world plugins; several requested plugins. `attribution` is kept since U12b, for About. |
 
 ### For the D&D track, when it merges this
 

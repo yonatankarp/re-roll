@@ -4139,7 +4139,7 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 | Old screen | Kotlin | Slice | Pictures | Status |
 |---|---|---|---|---|
 | `09-game-scene`, `48-haunted-house` | `PlayScreen`, `Play`, `Page`, `Painting`, `StoryLines`, `ChoiceList`, `PlayHolder` | U2, R1, R3a | `play-road`, `play-road-tablet`, `play-road-phone-largest-text`, `play-road-dark`, `play-plate` | at parity; the haunted house is played to its ending in the window (`PlayedOnTheDesktopTest`) |
-| The decision's prompt over its choices ("Choose a skill.", "You rest with 20 of 20 HP…", seen in `40`, `43`, `51`) | `Page.prompt`, `PlayScreen.prompt`, `table`'s `Prompt` | U12b | `level-up-skill`, `level-up-spell`, `short-rest`, `fight-*` | at parity (U12b); not drawn while a hero is made, the step standing in for it ("U12b in detail") |
+| The decision's prompt over its choices ("Choose a skill.", "You rest with 20 of 20 HP…", seen in `40`, `43`, `51`) | `Page.prompt`, `PlayScreen.prompt`, `table`'s `Prompt` | U12b | `level-up-skill`, `level-up-spell`, `short-rest`, `fight-*` | at parity (U12b); "Make your hero." not drawn over the build steps, the step standing in for it ("U12b in detail") |
 | A chapter's title page, a plate over the page as a chapter opens, once a run (code only) | none: `content-yaml` reads an art index's `chapter` for `checkPack` alone, and `FirstSight` is a foe's | none | none | missing: no port carries it and no slice plans it; only book art names chapters, so no shipped adventure shows one |
 | `10-game-menu`, and the bar's summary of the hero | the bar (`GameBar`, `MenuItems`, `Vitals`), the Menu folio | U3 (C1, C2), R3a, R4 | `bar-menu`, `bar-more-phone`, `drawer` | at parity; its Dice item is the dice skins row |
 | `16-save-game` | Save, Ctrl+S, "✓ Saved" | U3 | `play-saved` | at parity |
@@ -4242,7 +4242,7 @@ update offer (U6, `update-*`) and the notice that `books` is a link (`shelf-book
 
 ### U12b in detail
 
-Two of U12a's missing rows, brought to parity: the decision's prompt over its choices, and the credit the content asks
+Two of U12a's rows owed to U12b, brought to parity: the decision's prompt over its choices, and the credit the content asks
 to be given, in About. The owner approved it on 2026-12-18.
 
 - **The prompt.** `Page.prompt` is what the decision waited on asks (`Session.pending`'s `prompt`), except where
@@ -4281,9 +4281,9 @@ to be given, in About. The owner approved it on 2026-12-18.
   attribution, then its nine pictures' credits, line for line as the old game's About gave them
   (`ShippedCreditsTest`).
 - **Deliberate differences**:
-  - **No prompt while a hero is made.** The old page drew "Make your hero." and "Choose your character." over the
-    making; here the step alone stands in place of the headings and the lines (R5), with its own heading and the steps
-    along the bar.
+  - **No "Make your hero." over the build steps.** The old page drew it over each step of building a hero; here the
+    step stands in place of the headings and the lines (R5), with its own heading and the steps along the bar. The ways
+    in still draw their own prompt, "Choose your character.", as before.
   - **The prompt and the turn's head both name whose turn it is** on the board. The old page had no turn's head, so its
     prompt did that work; the prompt is drawn as it was, since "Where does … move?", "… is dying." and the Heroic
     Inspiration question say what the turn's head does not. Owner question 1.
@@ -4317,8 +4317,8 @@ to be given, in About. The owner approved it on 2026-12-18.
   1. On the board, the prompt under the turn's head repeats whose turn it is: keep both (built, recommended: the
      prompt says what the head does not when the hero moves, is dying or may reroll), or draw no prompt for a turn
      whose head is shown.
-  2. While a hero is made: no prompt (built, recommended: the step's heading and the bar's steps say it), or "Make your
-     hero." over the step, as the old page drew it.
+  2. While a hero is built step by step: no "Make your hero." (built, recommended: the step's heading and the bar's
+     steps say it), or the line over each step, as the old page drew it.
   3. The heading over the content's credit in About: "Adventure and rules" (built), or none, as the old About had.
 
 ### The restyle: option A (decisions 16 to 18)
