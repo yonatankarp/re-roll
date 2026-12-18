@@ -1,18 +1,14 @@
 plugins {
-    alias(libs.plugins.kotlin.multiplatform)
-    alias(libs.plugins.kotlin.compose)
+    id("reroll.compose")
     // The navigation library's typed routes are @Serializable classes.
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.roborazzi)
 }
 
 kotlin {
-    jvmToolchain(libs.versions.jdk.get().toInt())
-    // Every line of the UI is shared code in commonMain. The desktop is the JVM target; Android is compiled as a check
-    // that nothing desktop-only creeps in. An iOS target is added beside them, with no file moved.
-    jvm()
+    // Every line of the UI is shared code in commonMain. The desktop is the JVM target (the convention's); Android is
+    // compiled as a check that nothing desktop-only creeps in. An iOS target is added beside them, with no file moved.
     android {
         namespace = "com.yonatankarp.reroll.ui"
         // Compose Multiplatform 1.13 compiles against Android 37.1; 24 is the oldest Android it runs on.
@@ -45,8 +41,9 @@ kotlin {
         }
         // The desktop decodes the game's Ogg Opus sounds with Concentus, vendored as a third-party module.
         jvmMain.dependencies { implementation(project(":third-party:concentus")) }
+        // The tests drive the holders' coroutines in virtual time, with kotlinx.coroutines.test's experimental API.
+        jvmTest { languageSettings.optIn("kotlinx.coroutines.ExperimentalCoroutinesApi") }
         jvmTest.dependencies {
-            implementation(kotlin("test"))
             // The real use cases over fake ports: ContentSource, PictureSource. Main code reads the ports alone.
             implementation(project(":reroll-application:usecase"))
             implementation(compose.desktop.currentOs)
@@ -65,18 +62,14 @@ compose.resources {
 }
 
 // The shipped adventures' covers, and four of the old road's paintings, its battle map and its goblins' tokens, which the
-// tests draw as a picture source would read them.
-val repository: File = rootDir.parentFile
+// tests draw as a picture source would read them, and the D&D views recorded.
 val covers = listOf("goblin-ambush", "haunted-house").map { "plugins/adventures/$it/assets/cover.webp" } +
     listOf("road", "safe-road", "camp", "fight", "road-map", "goblin-warrior", "goblin-chief").map { "plugins/adventures/goblin-ambush/assets/$it.webp" }
+testsReadRepository(*covers.toTypedArray(), "kotlin/testing/dnd-views")
 
 tasks.withType<Test> {
-    useJUnitPlatform()
     // The bar's keys are tested with the X key code a key event carries, which only the toolkit itself can set.
     jvmArgs("--add-opens=java.desktop/java.awt.event=ALL-UNNAMED")
-    systemProperty("reroll.repository", repository.path)
-    inputs.files(covers.map(repository::resolve))
-    inputs.dir(repository.resolve("kotlin/testing/dnd-views"))
     // The screenshots CI compares with, so a changed one reruns the tests instead of taking the build cache's verdict.
     inputs.dir("src/jvmTest/screenshots").withPathSensitivity(PathSensitivity.RELATIVE)
 }

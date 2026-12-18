@@ -102,7 +102,7 @@ object Values {
      */
     fun <T> checked(reads: Reads<T>): Reads<Yaml> = { value, at, found ->
         val scratch = Found()
-        reads(value, at, scratch)
+        val _ = reads(value, at, scratch)
         found.flaws += scratch.flaws
         value.takeIf { scratch.flaws.isEmpty() }
     }

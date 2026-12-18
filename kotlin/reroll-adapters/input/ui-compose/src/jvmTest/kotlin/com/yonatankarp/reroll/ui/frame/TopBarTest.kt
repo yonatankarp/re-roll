@@ -77,7 +77,7 @@ class TopBarTest {
     /** How the game's name on the bar is laid out. */
     private fun ComposeUiTest.nameLayout(): TextLayoutResult {
         val layouts = mutableListOf<TextLayoutResult>()
-        onNodeWithText(RE_ROLL).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        val _ = onNodeWithText(RE_ROLL).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
         return layouts.single()
     }
 

@@ -172,7 +172,6 @@ class Accompaniment(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                Unit
             }
         }
     }
