@@ -149,6 +149,9 @@ object Battle {
     /** The dark slip a walk's cost is told on over the map, as a board's labels are. */
     val Scheme.slip: Color get() = ink.copy(alpha = 0.88f)
 
+    /** The most lines an attack's caption wraps to before it is cut short, so a phone shows it whole. */
+    const val CAPTION_LINES = 2
+
     /** The shield on a foe's token telling the cover it has against the player. */
     val shield: Color = ally
 

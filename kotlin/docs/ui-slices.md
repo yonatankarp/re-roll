@@ -3667,6 +3667,10 @@ Built on `claude/kotlin-board-cues-3`, from main at e77316c.
   across the top of the board on a dark pill, or across its foot where a touch board's zoom row takes a top corner (the
   validator's fix: the row covered it on a phone), and a melee attacker's token lunges 45% of the way to its target once its
   die has landed, and back (`CuesPlaying.shiftOf`); less motion leaves the lunge out.
+- **The caption wraps: decided by the owner, 2026-12-18.** On a phone the caption was cut off ("Tobin attacks Goblin
+  Chief with Batt…"). It now wraps to at most two lines (`Battle.CAPTION_LINES`) and is cut short only past them, in the
+  same place, top or foot. At the foot it may cover a token for the moment it shows; the owner accepted that. A desktop
+  board, where one line fits, is unchanged (`AttackCuesTest`; `cue-lunge-phone` drawn again).
 - **A blow's dice.** A blow carries the dice its attack rolled (`Cue.Hurt.dice`, new and optional, such as "1d8+3"),
   shown under the token it lands on with what they came to ("1d8+3 = 9") while the blow plays.
 - **The walk.** A step carries its route (`Cue.Moved.route`, new and optional: every square from the one it stood on to

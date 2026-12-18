@@ -195,7 +195,10 @@ private fun endedWords(outcome: Cue.Outcome): String = when (outcome) {
     Cue.Outcome.Over -> THE_FIGHT_IS_OVER
 }
 
-/** [words] across the board on a dark slip, at its top or its foot ([at]), who does what while an attack plays. */
+/**
+ * [words] across the board on a dark slip, at its top or its foot ([at]), who does what while an attack plays: wrapped to
+ * two lines where one is too narrow, as on a phone, and cut short only past them.
+ */
 @Composable
 private fun Caption(words: String, at: Alignment) {
     Box(Modifier.fillMaxSize().padding(Sizes.near), contentAlignment = at) {
@@ -204,7 +207,8 @@ private fun Caption(words: String, at: Alignment) {
             Modifier.background(Palette.slip, CircleShape).padding(horizontal = Sizes.margin, vertical = Sizes.near / 2),
             style = MaterialTheme.typography.titleSmall,
             color = Palette.parchment,
-            maxLines = 1,
+            textAlign = TextAlign.Center,
+            maxLines = Battle.CAPTION_LINES,
             overflow = TextOverflow.Ellipsis,
         )
     }
