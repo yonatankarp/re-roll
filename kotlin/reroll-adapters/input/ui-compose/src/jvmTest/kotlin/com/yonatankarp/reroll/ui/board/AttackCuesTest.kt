@@ -1,10 +1,14 @@
 package com.yonatankarp.reroll.ui.board
 
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.text.TextLayoutResult
 import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import com.yonatankarp.reroll.ui.fixtures.aPlay
@@ -89,6 +93,64 @@ class AttackCuesTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `on a desktop the attack is told whole on one line at the boards top`() = inADesktopWindow {
+        // Given
+        playing(tobinsBlow)
+        val expected = Told(lines = 1, cut = false, onTheBoard = true)
+
+        // When
+        mainClock.advanceTimeBy(A_MOMENT)
+        val actual = told("Tobin $ATTACKS Goblin Chief $WITH Battleaxe")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone the attack is told whole on two lines`() = onAPhone {
+        // Given
+        playing(tobinsBlow, WidthClass.Phone)
+        val expected = Told(lines = 2, cut = false, onTheBoard = true)
+
+        // When
+        mainClock.advanceTimeBy(A_MOMENT)
+        val actual = told("Tobin $ATTACKS Goblin Chief $WITH Battleaxe")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `on a phone an attack too long for two lines is cut short on the second`() = onAPhone {
+        // Given
+        val name = "Battleaxe of the Long Forgotten Dwarven Kings Under the Mountain"
+        playing(tobinsBlow.copy(attack = tobinsBlow.attack?.copy(name = name)), WidthClass.Phone)
+        val expected = Told(lines = 2, cut = true, onTheBoard = true)
+
+        // When
+        mainClock.advanceTimeBy(A_MOMENT)
+        val actual = told("Tobin $ATTACKS Goblin Chief $WITH $name")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    /** How the caption telling [words] is laid out, and whether it lies within the board. */
+    private fun ComposeUiTest.told(words: String): Told {
+        val node = onNodeWithText(words).fetchSemanticsNode()
+        val layouts = mutableListOf<TextLayoutResult>()
+        node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        val layout = layouts.single()
+        val board = onNodeWithTag(BOARD).fetchSemanticsNode().boundsInRoot
+        return Told(layout.lineCount, layout.isLineEllipsized(layout.lineCount - 1), board.contains(node.boundsInRoot))
+    }
+
+    private fun Rect.contains(other: Rect): Boolean =
+        other.left >= left && other.top >= top && other.right <= right && other.bottom <= bottom
+
+    private data class Told(val lines: Int, val cut: Boolean, val onTheBoard: Boolean)
 
     private companion object {
         const val A_MOMENT = 250L
