@@ -1018,8 +1018,10 @@ export function legendaryOf(
       section = line.toLowerCase();
       continue;
     }
+    // shortcut: Ravenloft's darklords print their bonus "in Domain"; the fight's lair flag stands in for the domain,
+    // until an encounter can say it's in the darklord's domain.
     const resist =
-      /^Legendary Resistance \((\d+)\/Day(?:, or (\d+)\/Day in Lair)?\)/i.exec(
+      /^Legendary Resistance \((\d+)\/Day(?:, or (\d+)\/Day in (?:Lair|Domain))?\)/i.exec(
         line,
       );
     if (resist) {
@@ -1031,8 +1033,9 @@ export function legendaryOf(
     }
     if (section !== "legendary actions" && section !== "lair actions") continue;
     const count =
-      /Legendary Action Uses:?\s*(\d+)(?:\s*\((\d+) in Lair\))?/i.exec(line) ??
-      new RegExp(`can take (${COUNT}) legendary actions`, "i").exec(line);
+      /Legendary Action Uses:?\s*(\d+)(?:\s*\((\d+) in (?:Lair|Domain)\))?/i.exec(
+        line,
+      ) ?? new RegExp(`can take (${COUNT}) legendary actions`, "i").exec(line);
     if (section === "legendary actions" && count) {
       uses = {
         uses: countOf(count[1] ?? "0"),
@@ -1125,7 +1128,7 @@ export function legendaryOf(
 
 // "Resistances Cold, Fire", "Immunities Poison; Poisoned", or older "Damage Immunities poison" and
 // "Condition Immunities poisoned". shortcut: "from nonmagical attacks" is read as all such damage.
-function defencesOf(lines: readonly string[]): Passive[] {
+export function defencesOf(lines: readonly string[]): Passive[] {
   const passives: Passive[] = [];
   for (const line of lines) {
     const match =
@@ -1151,6 +1154,8 @@ function defencesOf(lines: readonly string[]): Passive[] {
       }
     }
     if (label !== "Immunities") continue;
+    // Exhaustion has levels, so it isn't a condition the schema lists: immunity to it is its own passive.
+    if (words.has("exhaustion")) passives.push({ kind: "noExhaustion" });
     for (const word of words) {
       const condition = ConditionSchema.safeParse(word);
       if (condition.success) {
