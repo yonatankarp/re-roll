@@ -22,9 +22,12 @@ import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.application.port.input.shown.Shop
 import com.yonatankarp.reroll.application.port.input.sound.Ambience
 import com.yonatankarp.reroll.application.port.input.sound.SoundPath
+import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.decision.Resume
 import com.yonatankarp.reroll.kernel.dice.Dice
+import com.yonatankarp.reroll.kernel.frame.Frame
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.run.start.Seed
 import com.yonatankarp.reroll.run.turn.Input
@@ -39,8 +42,9 @@ import com.yonatankarp.reroll.story.state.EndReason
  * stop draws none of its own: it shows the stop's scene, lines, choices, rests, leads and ending, its story the past
  * and the stop's lines, and answering a choice walks on to where the stop's way leads, or is refused in the stop's
  * words. Its inputs are one for its start and one for each way taken, the last the answer named where a test names
- * one ([answered]), the others' kinds never read. What the screen never
- * reads, such as the decision itself or the scenes visited, it holds nothing of.
+ * one ([answered]), the others' kinds never read. The decision it waits on asks what its stop asks and offers its
+ * choices, and the [credits] its content asks to be given are none unless said. What the screen never reads, such as
+ * the scenes visited, it holds nothing of.
  */
 data class Walk(
     val stops: Map<String, Stop>,
@@ -58,6 +62,7 @@ data class Walk(
     val forgiving: Boolean = false,
     val before: Walk? = null,
     val answered: Option.Id? = null,
+    override val credits: List<String> = emptyList(),
 ) : Session {
     private val stop: Stop get() = stops.getValue(at)
 
@@ -67,7 +72,10 @@ data class Walk(
         get() = List(taken + 1) { Input.Start(emptyMap()) }.dropLast(if (answered == null) 0 else 1) +
             listOfNotNull(answered?.let { Input.Answer(THE_WAY, it) })
 
-    override val pending: Decision<*, *>? get() = null
+    // Asking what the stop asks of its choices, none where it offers none or the story is over.
+    override val pending: Decision<*, *>?
+        get() = stop.choices.flatMap { it.choices }.map { Option(it.option, it.label) }.takeIf { stop.ended == null && it.isNotEmpty() }
+            ?.let { Decision("walk:$at", ActorId.PLAYER, stop.prompt ?: stop.scene, it, walkedOn) }
 
     override val ended: EndReason? get() = stop.ended
 
@@ -143,3 +151,5 @@ fun aWalkOnTheOldRoad(seed: String = "1", at: String = "road", party: List<Sheet
 /** A walk on the old road from [seed] that has taken the hill path from the road into the fight. */
 fun aWalkIntoTheFight(seed: String = "1"): Walk =
     aWalkOnTheOldRoad(seed).walkedTo("fight")
+
+private val walkedOn = Resume<Frame> { error("A walk answers its decisions itself") }

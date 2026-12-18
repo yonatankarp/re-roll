@@ -2,6 +2,7 @@
   "decision": {
     "id": "dnd5.5e:targets:player:1|spell:srd52:spell/magic-missile|3|rearguard:chief-1,rearguard:chief-1,rearguard:chief-1",
     "actor": "player",
+    "prompt": "Magic Missile: choose where each of 3 goes (3 of 3).",
     "options": [
       "cast",
       "-rearguard:chief-1",

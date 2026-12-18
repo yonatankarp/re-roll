@@ -22,6 +22,7 @@ classDiagram
     class `GameBar` {
         <<data>>
         +back() Unit
+        +credits: List#lt;String#gt;
         +intents: BarIntents
         +lookBack: Function0#lt;Unit#gt;?
         +making: Boolean

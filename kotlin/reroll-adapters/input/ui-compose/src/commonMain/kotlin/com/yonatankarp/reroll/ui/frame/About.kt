@@ -19,14 +19,19 @@ import com.yonatankarp.reroll.ui.look.Sizes
 import com.yonatankarp.reroll.ui.look.resources.Res
 
 /**
- * What the game is made with, and the credit the book's fonts, the game's own sounds, the code it decodes them with and
+ * What the game is made with, and the credit the [content] of the run being played asks to be given, its plugins'
+ * attributions and the credits of their pictures and sounds, none off a run; then the credit the book's fonts, the game's own sounds, the code it decodes them with and
  * the native code it draws with ask for. Each licence text the native code asks to be carried is folded under its
  * name, so the list stays short on a phone.
  */
 @Composable
-fun About() {
+fun About(content: List<String>) {
     Column(verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
         Text("A game of solo adventures, played one choice at a time.", style = MaterialTheme.typography.bodyLarge)
+        if (content.isNotEmpty()) {
+            Text(CONTENT, style = MaterialTheme.typography.labelMedium)
+            content.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        }
         Text("Fonts", style = MaterialTheme.typography.labelMedium)
         Text(
             "Bookinsanity, Mr Eaves Small Caps, Nodesto Caps Condensed, Scaly Sans and Scaly Sans Caps are Solbera's " +
@@ -71,6 +76,9 @@ private fun Licence(name: String, file: String) {
         Text(text, style = MaterialTheme.typography.bodyMedium)
     }
 }
+
+/** The heading of the credit the run's content asks to be given. */
+internal const val CONTENT = "Adventure and rules"
 
 /** The licence most of the Java libraries and two of the native ones are under. */
 private const val APACHE = "Apache License 2.0"

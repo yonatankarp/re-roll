@@ -2,6 +2,7 @@
   "decision": {
     "id": "dnd5.5e:shortRest:2",
     "actor": "player",
+    "prompt": "You rest with 14 of 14 HP and 2 Hit Dice left.",
     "options": [
       "finish",
       "gear"

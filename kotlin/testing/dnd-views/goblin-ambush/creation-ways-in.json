@@ -2,6 +2,7 @@
   "decision": {
     "id": "dnd5.5e:chooseCharacter",
     "actor": "player",
+    "prompt": "Choose your character.",
     "options": [
       "srd52:pregen/cleric",
       "srd52:pregen/fighter",

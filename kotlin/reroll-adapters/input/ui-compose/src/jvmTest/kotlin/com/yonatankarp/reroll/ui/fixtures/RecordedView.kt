@@ -33,8 +33,8 @@ import kotlin.io.path.readText
  * shows, a field missing or of the wrong kind failing the read.
  */
 class RecordedView private constructor(private val json: JsonObject) {
-    /** The decision waited on: its options, and whether it also takes answers typed in, which are not among them. */
-    val decision: Decision get() = json.getValue("decision").jsonObject.let { Decision(it.strings("options").map(Option::Id), it.flag("typedAnswers")) }
+    /** The decision waited on: its options, whether it also takes answers typed in, which are not among them, and what it asks. */
+    val decision: Decision get() = json.getValue("decision").jsonObject.let { Decision(it.strings("options").map(Option::Id), it.flag("typedAnswers"), it.string("prompt")) }
 
     val card: Card get() = json.getValue("card").jsonObject.let { Card(it.string("title"), it.text("icon")?.let(Card.Icon::valueOf), it.strings("lines"), it.text("footer")) }
 
@@ -70,8 +70,8 @@ class RecordedView private constructor(private val json: JsonObject) {
     /** Which views this moment holds, by their names. */
     val holds: Set<String> get() = json.keys - "decision"
 
-    /** A decision as recorded: its [options], and whether it [takesTyped] answers besides them. */
-    data class Decision(val options: List<Option.Id>, val takesTyped: Boolean)
+    /** A decision as recorded: its [options], whether it [takesTyped] answers besides them, and its [prompt]. */
+    data class Decision(val options: List<Option.Id>, val takesTyped: Boolean, val prompt: String)
 
     companion object {
         private val FOLDER: Path = Path.of(requireNotNull(System.getProperty("reroll.repository"))).resolve("kotlin/testing/dnd-views/goblin-ambush")
