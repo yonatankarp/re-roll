@@ -4286,6 +4286,14 @@ Built on `claude/kotlin-moment-sounds`: the moments' sounds U5 left owed, and a 
   sounds is asked for with the fight on the page and after it, with Music off, a rest with Effects on and off, a ware
   bought, and the coins' level against a page's). The walk fixture keeps the answer a step was taken by
   (`Walk.answered`). Pictures: `drawer-desktop`, About's new credit line.
+- **Validation** (an independent validator, 22 planted defects): one fidelity gap fixed, **the place is brought down
+  under a fight** (at the ambience's ducked share, as under a reading; the music is not, so the fight's own music is
+  heard at its level). Tests added for the six defects that lived: `AccompanimentTest` (+3: the place under a fight,
+  the music under a reading, the fight's music not brought down under the fight), `StingTest` (+3: a rest that leads
+  on to a scene with none, a ware bought as a card comes ringing once, a rest answered before the session before not
+  heard again, the last over a session whose inputs grow as a real one's), `MomentSoundsTest` (+3: no music once the
+  story has ended, the fight's music fading in, a rest at a page's level) and `DrawerTest` (+1: About credits every
+  sound in `credits.json` whose licence asks for a credit).
 
 ### The restyle: option A (decisions 16 to 18)
 

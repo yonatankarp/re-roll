@@ -1,6 +1,9 @@
 package com.yonatankarp.reroll.ui.audio
 
+import com.yonatankarp.reroll.application.port.input.play.Session
+import com.yonatankarp.reroll.run.turn.Input
 import com.yonatankarp.reroll.story.state.EndReason
+import com.yonatankarp.reroll.ui.fixtures.CARRYING_ON
 import com.yonatankarp.reroll.ui.fixtures.LONG_REST
 import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import com.yonatankarp.reroll.ui.fixtures.THE_CHIEFS_SWING
@@ -190,6 +193,19 @@ class StingTest {
     }
 
     @Test
+    fun `a rest that leads on to a scene with none is heard as it is taken`() {
+        // Given
+        val road = aWalkOnTheOldRoad()
+        val expected = listOf(Sting.Page, Sting.Rest)
+
+        // When
+        val actual = Sting.between(road, road.walkedTo("fight").copy(answered = LONG_REST), begun = false)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a stall opened at the camp is heard`() {
         // Given
         val camp = aWalkAtTheCamp()
@@ -282,11 +298,45 @@ class StingTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a ware bought as a card comes rings the coins once`() {
+        // Given
+        val stall = aWalkAtTamsStall()
+        val bought = aWalkAtTamsStall("shop-after-buying").copy(taken = 1, answered = THE_DAGGER, card = aWalkAtTheFind().card)
+        val expected = listOf(Sting.Coins)
+
+        // When
+        val actual = Sting.between(stall, bought, begun = false)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rest taken before the session before is not heard again`() {
+        // Given
+        val road = aWalkOnTheOldRoad()
+        val rested = listOf(Input.Start(emptyMap()), Input.Answer(THE_CAMP, LONG_REST))
+        val expected = emptyList<Sting>()
+
+        // When
+        val actual = Sting.between(road.answeredWith(rested), road.answeredWith(rested + Input.Answer(THE_CAMP, CARRYING_ON.option)), begun = false)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     /** This walk with the page the dagger's throw comes to [changed]. */
     private fun Walk.leadingOn(changed: (Stop) -> Stop): Walk =
         copy(stops = stops + (THE_THROW_TAKEN to changed(stops.getValue(THE_THROW_TAKEN))))
 
+    /** This walk, its inputs [inputs], one answer after another as a real session's grow. */
+    private fun Walk.answeredWith(inputs: List<Input>): Session = object : Session by this {
+        override val inputs = inputs
+    }
+
     private companion object {
+        const val THE_CAMP = "the camp"
         const val AFTER_THE_THROW = "after the throw"
 
         /** The dagger Tam sells, the ware the recorded purchase bought. */

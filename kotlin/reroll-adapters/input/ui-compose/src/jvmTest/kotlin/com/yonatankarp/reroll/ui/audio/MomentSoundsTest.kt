@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.ui.fixtures.LONG_REST
 import com.yonatankarp.reroll.ui.fixtures.RecordedView
 import com.yonatankarp.reroll.ui.fixtures.Recordings
 import com.yonatankarp.reroll.ui.fixtures.aRecordedWalk
+import com.yonatankarp.reroll.ui.fixtures.aHush
 import com.yonatankarp.reroll.ui.fixtures.aShortTone
 import com.yonatankarp.reroll.ui.fixtures.aWalkAtTamsStall
 import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
@@ -22,12 +23,16 @@ class MomentSoundsTest {
     private val nothing = SoundSettings(ambience = false, music = false, effects = false, narration = false)
     private val asked = mutableListOf<String>()
 
-    private fun anAccompaniment(settings: SoundSettings, mixer: Mixer = Mixer(settings.volume)) = Accompaniment(
+    private fun anAccompaniment(
+        settings: SoundSettings,
+        mixer: Mixer = Mixer(settings.volume),
+        sounds: (String) -> ByteArray = { aShortTone() },
+    ) = Accompaniment(
         mixer,
         Recordings(),
         { name ->
             asked += name
-            aShortTone()
+            sounds(name)
         },
         scope,
         dispatcher,
@@ -75,6 +80,42 @@ class MomentSoundsTest {
         // When
         accompaniment.follow(aRecordedWalk(), begun = false)
         val actual = soundsAsked()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `no music is asked for once the story has ended`() {
+        // Given
+        val accompaniment = anAccompaniment(nothing.copy(music = true))
+        val expected = emptyList<String>()
+
+        // When
+        accompaniment.follow(aRecordedWalk(at = "home"), begun = true)
+        val actual = soundsAsked()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the fight's music fades in over the scene's rather than cutting in`() {
+        // Given
+        val mixer = Mixer(nothing.volume)
+        val accompaniment = anAccompaniment(nothing.copy(music = true), mixer) { if (it == "music-combat") aShortTone() else aHush() }
+        val road = aRecordedWalk()
+        accompaniment.follow(road, begun = true)
+        scope.testScheduler.advanceUntilIdle()
+        mixer.render(PAST_THE_MUSIC_FADE)
+        accompaniment.follow(road.copy(fight = aWalkInTheFight().combat), begun = false)
+        scope.testScheduler.advanceUntilIdle()
+        val expected = true
+
+        // When
+        val asTheFightBegins = rootMeanSquare(mixer.render(TENTH))
+        mixer.render(PAST_THE_MUSIC_FADE)
+        val actual = asTheFightBegins < rootMeanSquare(mixer.render(TENTH)) / 4
 
         // Then
         assertEquals(expected, actual)
@@ -156,11 +197,32 @@ class MomentSoundsTest {
         assertEquals(expected, actual, absoluteTolerance = LEVEL_TOLERANCE)
     }
 
+    @Test
+    fun `a rest is heard at a page's level`() {
+        // Given
+        val road = aRecordedWalk()
+        val expected = REST_TO_PAGE
+
+        // When
+        val actual = loudnessOf(road, road.walkedTo("road").copy(answered = LONG_REST)) / loudnessOf(road, road.walkedTo("fight"))
+
+        // Then
+        assertEquals(expected, actual, absoluteTolerance = LEVEL_TOLERANCE)
+    }
+
+    private fun rootMeanSquare(samples: FloatArray): Double = sqrt(samples.sumOf { it.toDouble() * it } / samples.size)
+
     private companion object {
         /** The dagger Tam sells, the ware the recorded purchase bought. */
         val THE_DAGGER = RecordedView.of("shop").shop.buy.first { it.name == "Dagger" }.option
 
         const val TENTH = 4_800
+
+        /** Two seconds for the music to fade in, and a tenth more. */
+        const val PAST_THE_MUSIC_FADE = 100_800
+
+        /** A rest's level over a page's: both a moment's. */
+        const val REST_TO_PAGE = 1.0
 
         /** The coins' level over a moment's: 0.315 over 0.5. */
         const val COINS_TO_PAGE = 0.63
