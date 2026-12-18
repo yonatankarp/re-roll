@@ -124,12 +124,15 @@ class BuildScriptOptInsTest {
         root.written("buildSrc/src/main/groovy/Conventions.groovy", "class Conventions {}\n")
         root.written("build-logic/src/main/groovy/Conventions.groovy", "class Conventions {}\n")
         root.written("build-logic/settings.gradle.kts", "includeBuild(\"../conventions\")\n")
+        // Only the root's settings may include build-logic: a nested one names its own folder's.
+        root.written("reroll-plugins/old/settings.gradle.kts", "includeBuild(\"build-logic\")\n")
         val edges = root.resolve("edges.txt").apply { writeText("$bot=\n") }
         val sources = root.resolve("sources.txt").apply { writeText("$bot=$bot/src/commonMain/kotlin\n") }
         val expected = listOf(
             "Main code is Kotlin, whose compiler holds it to the opt-in; Java is held to none: $bot/src/jvmMain/java/Undo.java",
             "Build logic in code is build-logic's alone, its Kotlin and scripts, which the check reads for the opt-in: buildSrc; " +
-                "build-logic/src/main/groovy/Conventions.groovy; build-logic/settings.gradle.kts -> includeBuild; settings.gradle.kts -> includeBuild",
+                "build-logic/src/main/groovy/Conventions.groovy; build-logic/settings.gradle.kts -> includeBuild; " +
+                "reroll-plugins/old/settings.gradle.kts -> includeBuild; settings.gradle.kts -> includeBuild",
         )
 
         // When
