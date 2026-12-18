@@ -35,6 +35,7 @@ classDiagram
         +closing: Closing?
         +combat: Combat?
         +creation: Creation?
+        +credits: List#lt;String#gt;
         +endsEarly: Set#lt;Option.Id#gt;
         +leads: List#lt;Lead#gt;
         +levelUp: Creation?
@@ -45,6 +46,7 @@ classDiagram
         +offered: List#lt;Sheet.Answer#gt;
         +offers(choice: ChoiceGroup.Choice) Boolean
         +party: List#lt;Sheet#gt;
+        +prompt: String?
         +rests: List#lt;ChoiceGroup.Choice#gt;
         +rolls: List#lt;List#lt;Roll#gt;#gt;
         +shop: Shop?
@@ -145,6 +147,7 @@ classDiagram
         +picture: ImageBitmap?
         +pieces: Map#lt;PicturePath, ImageBitmap#gt;
         +playing: Int?
+        +prompt: String?
         +refusal: String?
         +run: PlayScreen.Run
         +sheet: ActorId?

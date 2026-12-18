@@ -73,7 +73,7 @@ fun scanPlugins(storage: Folders, roots: List<String>): Catalog {
                 val first = firstAt[name]
                 if (first != null) findings += Finding.InstalledTwice(name, "$pluginRoot/$MANIFEST", first)
                 else firstAt[name] = pluginRoot
-                met += Catalog.Plugin(folder, pluginRoot, written.manifest, files, written.precedence)
+                met += Catalog.Plugin(folder, pluginRoot, written.manifest, files, written.precedence, written.attribution)
             }
         }
     }

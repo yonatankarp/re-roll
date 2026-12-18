@@ -302,8 +302,8 @@ fun Play(
  *   the page's title.
  * - What came of the last save, choice taken back or answer that failed, then the game at work, if it is.
  * - The lines told.
- * - Kept in view below them: the refusal of the last answer, then the choices or how the story ended. These come in as
- *   [turning] has them.
+ * - Kept in view below them: the refusal of the last answer, then the choices, headed by what the decision asks, or how
+ *   the story ended. These come in as [turning] has them.
  * - While a hero is made, the step alone in place of the headings, the lines and the choices. Its presses go to
  *   [onPick], a name typed to [onName].
  * - In a fight, the head of the actions shows the movement the square [tapped], or pointed at, would spend.
@@ -398,7 +398,10 @@ private fun ColumnScope.Leaf(
                             when {
                                 // A stall is a folio over the page, drawn with what is open over it.
                                 shop != null -> Unit
-                                levelUp != null -> LevelUp(levelUp, width, screen.open.details, chosen, intents::showDetails)
+                                levelUp != null -> {
+                                    screen.prompt?.let { Prompt(it) }
+                                    LevelUp(levelUp, width, screen.open.details, chosen, intents::showDetails)
+                                }
                                 else -> {
                                     // The pick bar heads the actions, so Back is in view on a phone's lowered sheet.
                                     page.combat?.picking?.let { PickBar(it, page.choiceOf(it.back), it.cast?.let(page::choiceOf), onChoose) }
@@ -407,6 +410,7 @@ private fun ColumnScope.Leaf(
                                     screen.acting?.let { TurnHead(it, screen.turnLeft, compact = width != WidthClass.Desktop, spending = tapped?.spends) }
                                     // The key to the board's marks beside it on a desktop; a phone's sheet keeps its room for the actions.
                                     if (width == WidthClass.Desktop) page.combat?.board?.let { Legend(it, screen.acting?.name) }
+                                    screen.prompt?.let { Prompt(it) }
                                     when (val fighter = screen.pickedFighter) {
                                         null -> ChoiceList(screen.listed, page.endsEarly, onChoose)
                                         else -> AimedAt(fighter, screen.listed, page.endsEarly, onChoose, onBack = { intents.pickFighter(null) })

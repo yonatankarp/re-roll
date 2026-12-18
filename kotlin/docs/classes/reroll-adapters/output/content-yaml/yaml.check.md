@@ -6,17 +6,6 @@ The classes of `com.yonatankarp.reroll.yaml.check`, in `reroll-adapters/output/c
 
 ```mermaid
 classDiagram
-    class `Credits` {
-        <<sealed interface>>
-        +of(credits: Yaml?)$ Credits
-    }
-    class `Credits.Malformed` {
-        +at: String
-        +problem: String
-    }
-    class `Credits.Read` {
-        +files: List#lt;String#gt;
-    }
     class `PackFinding` {
         <<sealed interface>>
         +issue: Issue
@@ -155,8 +144,6 @@ classDiagram
         +findings: List#lt;PackFinding#gt;
         +unread: List#lt;PluginId#gt;
     }
-    `Credits` <|.. `Credits.Malformed`
-    `Credits` <|.. `Credits.Read`
     `PackFinding.Broken` <|.. `PackFinding.ChapterOfNoScene`
     `PackFinding.Broken` <|.. `PackFinding.CoverOfNoPlugin`
     `PackFinding.Broken` <|.. `PackFinding.CreditedNotThere`

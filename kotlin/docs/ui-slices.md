@@ -2700,7 +2700,8 @@ none; the hand-made Ash of the old road's fixtures stood there at first, a hero 
 
 - **The decision's prompt.** "Choose a skill." and "Choose a spell." over a level's choice (`40`, `51`), and the rest's
   "You rest with 20 of 20 HP and 2 Hit Dice left." (`43`), are the decision's prompt; the recordings do not hold it and
-  the game screen draws no prompt yet. The old game left it out where a card or a stall stood in for it.
+  the game screen draws no prompt yet. The old game left it out where a card or a stall stood in for it. Built since
+  (U12b).
 - **The campfire.** The bar's Rest button and the Make camp dialog with the short and long rests (`15`, `50`) need
   `Session.rests`, built since S10 ("S10" below); the dialog itself is owed there.
 - **What a rest brought back.** The old camp's "Rested" summary compared each sheet before and after; the UI reckons
@@ -4245,14 +4246,14 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 | Old screen | Kotlin | Slice | Pictures | Status |
 |---|---|---|---|---|
 | `09-game-scene`, `48-haunted-house` | `PlayScreen`, `Play`, `Page`, `Painting`, `StoryLines`, `ChoiceList`, `PlayHolder` | U2, R1, R3a | `play-road`, `play-road-tablet`, `play-road-phone-largest-text`, `play-road-dark`, `play-plate` | at parity; the haunted house is played to its ending in the window (`PlayedOnTheDesktopTest`) |
-| The decision's prompt over its choices ("Choose a skill.", "You rest with 20 of 20 HP…", seen in `40`, `43`, `51`) | none: only `WaysIn` draws a prompt | U12b | none | owed: U12b (`claude/kotlin-prompt-credits`, the owner, 2026-12-18); `Session.pending` carries `Decision.prompt`, which nothing draws yet |
+| The decision's prompt over its choices ("Choose a skill.", "You rest with 20 of 20 HP…", seen in `40`, `43`, `51`) | `Page.prompt`, `PlayScreen.prompt`, `table`'s `Prompt` | U12b | `level-up-skill`, `level-up-spell`, `short-rest`, `fight-*` | at parity (U12b); "Make your hero." not drawn over the build steps, the step standing in for it ("U12b in detail") |
 | A chapter's title page, a plate over the page as a chapter opens, once a run (code only) | none: `content-yaml` reads an art index's `chapter` for `checkPack` alone, and `FirstSight` is a foe's | none | none | missing: no port carries it and no slice plans it; only book art names chapters, so no shipped adventure shows one |
 | `10-game-menu`, and the bar's summary of the hero | the bar (`GameBar`, `MenuItems`, `Vitals`), the Menu folio | U3 (C1, C2), R3a, R4 | `bar-menu`, `bar-more-phone`, `drawer` | at parity; its Dice item is the dice skins row |
 | `16-save-game` | Save, Ctrl+S, "✓ Saved" | U3 | `play-saved` | at parity |
 | Load game, Restart adventure, Undo last choice, Main menu (the game menu's) | `MenuItems`, `Confirmation` | U3 (C2), R3a | `saves-from-a-run`, `play-restart`, `play-undone`, `play-leave` | at parity |
 | `17-ends-early-confirm` | `Confirmation` | U2, R4 | `play-ends-early` | at parity; Keep playing is the answer Esc takes (R4) |
 | `15-rest`, `50-camp` | the bar's Rest, `Camp` | S10, R3a, seam shields | `camp`, `bar-camp`, `bar-no-rest`, `seam-camp` | at parity; the companions' camp sheets wait on D43 (`RecordedMomentsAwaitedTest`) |
-| `43-rest-in-progress` | the short rest's decisions on the page | S10, R3a | `short-rest` | at parity, but its status line is the decision's prompt (above) |
+| `43-rest-in-progress` | the short rest's decisions on the page, its prompt over them | S10, R3a, U12b | `short-rest` | at parity |
 | The camp's "Rested" summary, what each member got back (code only) | none: lines say "finishes a short rest" and "regains N HP" | the D&D track | none | owed: the D&D track (the owner, 2026-12-18), a typed finding for it: `DndView` passes on each `Rested(actor, rest, maxHp, spent)`, then the UI draws it; the camp's cards say beforehand what each rest would come to (seam shields), nothing after |
 | `40-level-up`, `51-level-up-after-fight` | `LevelUp`, `PickDetails` | U8d, R5 | `level-up-skill`, `level-up-spell`, `level-up-details` | at parity (live, `RecordedMomentsTest`) |
 | `49-after-level-up`: "Level up!" and who reaches which level, set apart over the result | none | R5 | none | owed: the D&D track, with its level-up sound (the owner, 2026-12-18; R5's ledger, "a level-up's party summary and 'reaches level 2' line", blocked on rules work) |
@@ -4273,7 +4274,7 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 | `12-journal-leads` | `JournalDrawer`, Leads | U4 | `journal-leads` | at parity |
 | `12-journal-rolls` | `RollList` | U8b, R4, seam shields | `journal-rolls`, `seam-rolls` | at parity (live: the first 13 lists of `rolls.json` compared) |
 | The fight's result ticker and its "Why?" fold of the latest rolls (code only) | the page's lines and the journal's Rolls tab | none | `journal-rolls` | at parity: dropped by decision (the owner, 2026-12-18: the journal's Rolls tab replaces them) |
-| The journal's About fold: the game, each plugin's attribution (the SRD's CC BY 4.0 line) and its art credits | `About` holds the game's own credits only | U12b | `about-licences`, `drawer` | owed: U12b (`claude/kotlin-prompt-credits`, the owner, 2026-12-18); a plugin's attribution and credits are not shown yet, and the manifest's `attribution` is not read (`engine-slices.md`, Later) |
+| The journal's About fold: the game, each plugin's attribution (the SRD's CC BY 4.0 line) and its art credits | `About`, the run's content's credit first (`Session.credits`) | U12b | `about-credits`, `about-licences`, `drawer` | at parity (U12b); in the Menu's About during a run, none off a run ("U12b in detail") |
 | `13-sound-panel` | `SoundPanel`, the Menu's Sound & text | U5, R4 | `sound`, `sound-dark` | at parity; the narrator's voice dropped by decision 11 |
 | Narration: recorded clips, and a voice model where none is recorded | `Accompaniment`, clips only | U5 | none | at parity: on-device narration dropped by decision 11; the Kotlin narration tool is owed to #240 |
 | Ambience, music, the page, victory and defeat sounds | `Accompaniment`, `Soundscape`, `Mood`, `Sting` | U5 | none | at parity |
@@ -4326,8 +4327,8 @@ moving old saves out of localStorage (`saves.e2e.ts`) has nothing to move. The o
 (`agree.e2e.ts`) is the black-box gate's `shown` comparison, U12's other half. New in Kotlin, with no old screen: the
 update offer (U6, `update-*`) and the notice that `books` is a link (`shelf-books-linked`).
 
-**Counts.** 71 rows: 44 at parity (7 of them with something dropped by decision), 12 waiting on U10's live data,
-13 owed, 2 missing.
+**Counts.** 71 rows: 46 at parity (7 of them with something dropped by decision), 12 waiting on U10's live data,
+11 owed, 2 missing (U11a brought the content folder to parity, U12b the decision's prompt and the content's credits).
 
 **What is left before #240 deletes the old app:**
 
@@ -4340,13 +4341,92 @@ update offer (U6, `update-*`) and the notice that `books` is a link (`shelf-book
 - U11: library, rulings, glossary, store, print and the official sheet; U11a's content folder is built.
 - The `worlds` kind, so a book adventure plays.
 - The rest of U9d.
-- U12b (`claude/kotlin-prompt-credits`): the decision's prompt over its choices, and the content's attributions and
-  credits in About.
 - U12c (`claude/kotlin-moment-sounds`): the rest, shop and coin sounds and the fight's music.
 - The D&D track: `DndView` passing on each `Rested`, so the camp tells what a rest brought back; and "Level up!" set
   apart, with who reached which level and its sound (R5's ledger).
 - The two missing rows: a chapter's title page, and a shortcut named beside its control.
 - A Kotlin narration tool writing Ogg Opus (decision 11), since `npm run narrate` goes with the old app.
+
+### U12b in detail
+
+Two of U12a's rows owed to U12b, brought to parity: the decision's prompt over its choices, and the credit the content asks
+to be given, in About. The owner approved it on 2026-12-18.
+
+- **The prompt.** `Page.prompt` is what the decision waited on asks (`Session.pending`'s `prompt`), except where
+  something else on the page says it: none for the scene's own decision, whose prompt is the scene's text, and none
+  where a card or a stall stands in for it. The UI compares the prompt with `Session.scene` and reads no option id.
+  `PlayScreen.prompt` holds it back while the board plays the cues of the last answer, so "Round 1: …'s turn (8 HP)."
+  never runs ahead of the board. `table`'s `Prompt` draws it in the page's accent ink (`titleSmall`), as plain text a
+  screen reader reads, directly over the choices: above a level's picks, above the story's choices, and in
+  a fight above the actions, under the pick bar, the turn's head and the legend, on a desktop's panel and a phone's
+  sheet alike.
+- **The old behaviour matched** (oracle: the old game's `createGame` over the shipped goblin ambush, plugins root,
+  normal). The old page drew the prompt unless it was the scene's text or a card or a stall was shown, and hid it with
+  the choices while the board settled. Over the recorded moments it drew "Choose your character.", "Make your hero.",
+  "Round 1: Corin Vale's turn (8 HP).", "Where does Corin Vale move?", "Where does Corin Vale aim Sleep?", "Magic
+  Missile: choose where each of 3 goes (1 of 3).", "Alert: swap Initiative with an ally?", "Choose a skill.", "Choose a
+  spell.", "You rest with 14 of 14 HP and 2 Hit Dice left." and "Change your gear. You are attuned to 0 of 3 items.";
+  a scene's decision, a find and Tam's stall drew none.
+- **The recordings.** Each file of `testing/dnd-views/goblin-ambush` gains the decision's `prompt`, one line after its
+  `actor`, every other line as it was. A recorder over the old game played each moment again from the seed and inputs
+  its slice recorded it with, took the first view whose decision id and options are
+  the recorded ones, and wrote its prompt. `RecordedView.decision.prompt` reads it, and the test walks ask it: the
+  fight's turn, the move's question, a level's choice, the short rest, a find and the stall. A walk's stop asks the
+  scene's words unless it says otherwise, as a scene's own decision does, so every page of the old road draws no prompt.
+- **The credits.** `ManifestReader` keeps a manifest's `attribution` (`ManifestRead.Written`, `Catalog.Plugin`). The
+  reader of a plugin's `assets/credits.json` moves from `yaml.check` to `yaml.art` (`Credits`, one reader for the check
+  and the run) and keeps each credit (`Credits.Credit`, its licence a `Credits.Licence`, each with the words About uses).
+  It reads the file as the old schema did: a list of credits, each a bare file name, a title, an author, a source
+  address and a licence (CC0-1.0, CC-BY-3.0, CC-BY-4.0 or PD), and the changes, if any; nothing else. `creditsOf`
+  (`yaml.content`) gives, plugin by plugin in the order the run loads them, the attribution, then a line for each
+  credit, `“title” by author (CC BY 3.0), source; changes`, the licence's dashes as spaces and PD as "public domain".
+  `Content.Read.credits` carries them, worked out the first time they are asked for; `installed` hands them to the
+  `BoundTable` (a new optional `credits`), and `Session.credits` (defaulted to none) gives them. The play screen puts
+  them on its `Page` and on the bar (`GameBar.credits`), and the Menu's About draws them under "Adventure and rules",
+  after the game's own line and before the fonts, as the old journal put them after its own line. Off a run About
+  gives none, as the old journal, which only a run had, gave none. The shipped goblin ambush gives the SRD's
+  attribution, then its nine pictures' credits, line for line as the old game's About gave them
+  (`ShippedCreditsTest`).
+- **Deliberate differences**:
+  - **No "Make your hero." over the build steps.** The old page drew it over each step of building a hero; here the
+    step stands in place of the headings and the lines (R5), with its own heading and the steps along the bar. The ways
+    in still draw their own prompt, "Choose your character.", as before.
+  - **The prompt and the turn's head both name whose turn it is** on the board. The old page had no turn's head, so its
+    prompt did that work; the prompt is drawn as it was, since "Where does … move?", "… is dying." and the Heroic
+    Inspiration question say what the turn's head does not. Owner question 1.
+  - **The fight's prompts name the hero by id** ("Round 1: player's turn (8 HP)."), since the engine has not yet named
+    the hero in its prompts (`dnd-slices.md`, "Prompts naming the hero"). In the window a fight is still the page's
+    plain choices, so this shows there now.
+  - **Credits that cannot be read lose only their own plugin's lines.** The old game parsed each file as JSON first,
+    and a file that was no JSON at all lost every plugin's credits; one that broke the schema lost its own, as here.
+  - **About is in the Menu**, so it is reached off a run too, and gives no content's credit there; the old About was
+    in a run's journal only.
+  - The old About's line "Re-roll. Compatible with fifth edition.", the rule system's own words, is not carried: About
+    keeps the game's own sentence.
+- **Tests.** Unit: `PagePromptTest` (a system's decision asked; a scene's, a find's and a stall's not; a fight's turn
+  held while the cues play and asked after), `ManifestKeptTest` (an attribution kept, none where none is written, an
+  edition still let go), `PluginCreditsTest` (attributions then credits in load order, each licence's words and the
+  changes, credits that break the rules giving none, a good one beside a bad one included, credits that cannot be read
+  giving none and leaving the attributions). Compose: `PromptOnThePageTest` (asked once over a level's picks on a
+  desktop, the short rest on a phone, a fight's turn on a desktop's panel and a phone's sheet; not while the cues play),
+  `AboutContentTest` (each line once under its heading during a run, no heading for a run whose content asks none or
+  off a run). Live: `RecordedPromptsTest` (the scene's decision asks the scene's words, so the page draws nothing
+  twice; the level, rest and gear prompts as recorded), `ShippedCreditsTest`. Pictures: `about-credits` at both sizes
+  (made-up credits), and the play pictures that now show a prompt (`level-up-*`, `short-rest`, the fight pictures).
+- **Mutations planted** (each caught by the test named): the scene comparison dropped (`PagePromptTest`); the card or
+  the stall left out of the exception (the find's and the stall's rows); the hold while the cues play dropped (both
+  hold tests); the prompt left off a level's picks or a fight's actions (`PromptOnThePageTest`); the attribution after
+  the credits (`PluginCreditsTest`); a licence's words or the changes dropped (its table); a broken file losing the
+  attribution too (both rows); the attribution not kept (`ManifestKeptTest`); `installed` not handing the credits on
+  (`ShippedCreditsTest`); the Menu handing About none (`AboutContentTest`).
+- **Owed**: nothing for these two rows. The hero named in the engine's prompts stays with the D&D track.
+- **Owner questions**:
+  1. On the board, the prompt under the turn's head repeats whose turn it is: keep both (built, recommended: the
+     prompt says what the head does not when the hero moves, is dying or may reroll), or draw no prompt for a turn
+     whose head is shown.
+  2. While a hero is built step by step: no "Make your hero." (built, recommended: the step's heading and the bar's
+     steps say it), or the line over each step, as the old page drew it.
+  3. The heading over the content's credit in About: "Adventure and rules" (built), or none, as the old About had.
 
 ### The restyle: option A (decisions 16 to 18)
 
