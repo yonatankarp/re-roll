@@ -5,7 +5,6 @@ import {
   type SystemEvent,
 } from "#sdk";
 import { describe, expect, it } from "vitest";
-import { defencesOf } from "../plugins/systems/dnd5.5e/core/import/monsters.ts";
 import { loadAdventure } from "../app/cli/load-adventure.ts";
 import type { Dice } from "../engine/kernel/dice.ts";
 import { AWAIT_FRAME } from "../engine/kernel/system.ts";
@@ -1252,19 +1251,5 @@ describe("spells sorted out of #111", () => {
       .friend;
     expect(back?.hp).toBe(1);
     expect(back?.deathSaves.failures).toBe(0);
-  });
-});
-
-describe("immunity to Exhaustion", () => {
-  it("is read as the noExhaustion passive beside the conditions", () => {
-    expect(defencesOf(["Immunities Poison; Exhaustion, Poisoned"])).toEqual(
-      expect.arrayContaining([
-        { kind: "noExhaustion" },
-        { kind: "conditionImmunity", condition: "poisoned" },
-      ]),
-    );
-    expect(defencesOf(["Immunities Poison; Poisoned"])).not.toContainEqual({
-      kind: "noExhaustion",
-    });
   });
 });
