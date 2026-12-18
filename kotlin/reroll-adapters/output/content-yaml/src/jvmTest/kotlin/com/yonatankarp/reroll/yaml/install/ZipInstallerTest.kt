@@ -61,6 +61,20 @@ class ZipInstallerTest {
     }
 
     @Test
+    fun `a book holding an adventure and its pictures is told by the adventure alone`() {
+        // Given
+        val game = aGame()
+        val zip = aZip("adventures/tale/plugin.yaml" to TALE, "assets/tale/cover.png" to "p")
+        val expected = ZipInstalled.Installed(listOf("tale"))
+
+        // When
+        val actual = game.installer.install(zip)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a book of pictures and text alone is told by its parts names`() {
         // Given
         val game = aGame()

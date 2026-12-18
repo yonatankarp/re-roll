@@ -33,7 +33,6 @@ internal fun unpack(zip: ByteArray, parts: List<Part>, folder: Path): Unpacked {
     }
 }
 
-@OptIn(ExperimentalPathApi::class)
 private fun unpack(zip: ByteArray, parts: List<Part>, folder: Path, staging: Path): Unpacked {
     val target = parts.flatMap { part -> part.files.map { (entry, path) -> entry to (part to path) } }.toMap()
     ZipInputStream(ByteArrayInputStream(zip)).use { entries ->

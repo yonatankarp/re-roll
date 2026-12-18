@@ -116,6 +116,14 @@ classDiagram
         +message: String
         +problem: Problem
     }
+    class `Folders` {
+        ~locate(path: String) Folders.Located
+    }
+    class `Folders.Located` {
+        <<data>>
+        +file: Path
+        +folder: Path
+    }
     class `Kind` {
         <<enum>>
         Rules

@@ -6,6 +6,10 @@ The classes of `com.yonatankarp.reroll.desktop`, in `reroll-app/desktop`. Genera
 
 ```mermaid
 classDiagram
+    class `DesktopFolder` {
+        +open() Unit
+        +pickZip() ByteArray?
+    }
     class `PreferencesFile` {
         +read() Preferences
         +write(preferences: Preferences) Unit
@@ -30,6 +34,7 @@ classDiagram
         +sweep() Unit
         +version: Version
     }
+    `ContentFolder` <|.. `DesktopFolder`
     `SeedSource` <|.. `RandomSeeds`
     `ThisMachine` <|.. `ThisComputer`
 ```

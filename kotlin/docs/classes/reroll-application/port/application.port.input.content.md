@@ -14,6 +14,10 @@ classDiagram
         +levels: String?
         +title: String
     }
+    class `InstallZip` {
+        <<interface>>
+        +invoke()* ZipInstalled
+    }
     class `ListAdventures` {
         <<interface>>
         +invoke()* List#lt;AdventureCard#gt;
@@ -27,6 +31,10 @@ classDiagram
     }
     class `Offered.Settings` {
         +settings: List#lt;SystemSetting#gt;
+    }
+    class `OpenContentFolder` {
+        <<interface>>
+        +invoke()* Unit
     }
     class `RestartRun` {
         <<interface>>
@@ -49,8 +57,25 @@ classDiagram
     class `Started.Refused` {
         +issues: List#lt;Issue#gt;
     }
+    class `ZipInstalled` {
+        <<sealed interface>>
+    }
+    class `ZipInstalled.Installed` {
+        <<data>>
+        +names: List#lt;String#gt;
+    }
+    class `ZipInstalled.NonePicked` {
+        <<data object>>
+    }
+    class `ZipInstalled.Refused` {
+        <<data>>
+        +said: String
+    }
     `Offered` <|.. `Offered.Refused`
     `Offered` <|.. `Offered.Settings`
     `Started` <|.. `Started.Playing`
     `Started` <|.. `Started.Refused`
+    `ZipInstalled` <|.. `ZipInstalled.Installed`
+    `ZipInstalled` <|.. `ZipInstalled.NonePicked`
+    `ZipInstalled` <|.. `ZipInstalled.Refused`
 ```
