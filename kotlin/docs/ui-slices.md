@@ -4170,7 +4170,7 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 | `13-sound-panel` | `SoundPanel`, the Menu's Sound & text | U5, R4 | `sound`, `sound-dark` | at parity; the narrator's voice dropped by decision 11 |
 | Narration: recorded clips, and a voice model where none is recorded | `Accompaniment`, clips only | U5 | none | at parity: on-device narration dropped by decision 11; the Kotlin narration tool is owed to #240 |
 | Ambience, music, the page, victory and defeat sounds | `Accompaniment`, `Soundscape`, `Mood`, `Sting` | U5 | none | at parity |
-| The level-up, rest and shop stings, the coins of a card and a trade, and a fight's music | none: `Sting` and `files/sounds` hold none of them, `Mood` has no fight | none | none | owed: U10, by U5's owed list ("with the screens that show them (U9, U10)"); U9 is built without them, and U10's scope, "a build at parity", does not name them, so they are easy to miss |
+| The level-up, rest and shop stings, the coins of a card and a trade, and a fight's music | none: `Sting` and `files/sounds` hold none of them, `Mood` has no fight | U10 | none | owed: U10, by U5's owed list ("with the screens that show them (U9, U10)"); U9 is built without them, and U10's scope, "a build at parity", does not name them, so they are easy to miss |
 | `14-dice-panel`, the dice skins | none | U9c | none | at parity: dropped by decision (U9c, "No dice skins"; the slice's, not the owner's) |
 
 **Fights on the board** (none of it reaches the window until `DndView` gives `combat`, `cue` and the die's fields)
