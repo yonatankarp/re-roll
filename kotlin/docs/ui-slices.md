@@ -4091,6 +4091,149 @@ had, and what it owed:
   comparison green; what is left for deleting the old app (#240) listed.
 - **Owner gets**: the whole before and after set in one page.
 
+### U12a: the parity table
+
+Every screen and state of the old game (the pictures in `ui-reference/`, the states only its code or `tests/ui` show,
+and what the old game's code does that no picture holds) beside the Kotlin screen that takes its place, from main at
+b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` ending, under
+`reroll-adapters/input/ui-compose/src/jvmTest/screenshots/`. A status is one of:
+
+- **at parity**: built and fed by the live game, or a generic screen every system uses; a difference recorded on purpose
+  is named. "Dropped by decision" is at parity: the old thing is gone on purpose, and the row says where that was decided.
+- **waits on U10's live data**: built against the recordings in `testing/dnd-views`, but `DndView` does not give it yet,
+  so the window does not show it. `DndView` gives `card`, `shop`, `creation`, `party`, `rest`, `roll`, `round`, `icon`,
+  `clue` and `tally`; it gives no `combat` and no `cue`, and no `Roll.mine` or `Roll.setAside`, so in the window a fight
+  is the page's plain choices and no die is thrown.
+- **owed**: planned, and the slice or track that owns it named.
+- **missing**: in the old game, and no open slice holds it. Each was checked in the old code and the Kotlin code.
+
+**Menu and setup**
+
+| Old screen | Kotlin | Slice | Pictures | Status |
+|---|---|---|---|---|
+| `01-menu`, the shelf | `ShelfScreen`, `Shelf`, `ShelfHolder` | U0, U1, R1, R3b | `shelf`, `shelf-tablet`, `shelf-phone-largest-text`, `shelf-plate-phone-largest-text`, `shelf-empty`, `shelf-dark` | at parity; one list by title, no "Shipped" heading (U1) |
+| `02-menu-filter-empty` | `Shelf`'s filter | U1 | `shelf-filter`, `shelf-filter-empty` | at parity; the filter shows past five adventures (U1) |
+| `27-menu-with-saves`: Continue, Load a game | `Shelf`, `ShelfHolder` | U3 | `shelf-saves` | at parity |
+| The menu that could not be opened (code only) | `ShelfScreen`, `NoticeLine` with Try again | R3b | `shelf-failed` | at parity |
+| `03-setup`, `52-setup-haunted-house` | `SetupScreen`, `Setup`, `SetupHolder` | U1, R2 | `setup`, `setup-tablet`, `setup-plain`, `setup-dark`, `setup-failed` | at parity, but an option shows its label only (next row) |
+| `04-setup-variant-rules`, and each option's words | `Setup` | none yet | none | owed: the variant rules (Encumbrance, Skills with Different Abilities) are D45's on the D&D track, and an option's words wait for 4.2's `detail` on `SettingsFor`; `DndSystem` offers Difficulty alone |
+| Text size, A− and A+ | `TextSize`, the Menu's slider | U0, R4 | `type-sheet`, `sound` | at parity; kept across launches (U5) |
+| The dark scheme (`a11y.e2e.ts`) | `Scheme` | U5, R1 | `shelf-dark`, `setup-dark`, `play-road-dark`, `saves-dark` | at parity |
+| The busy overlay, "One moment…" (code only) | `Waiting` | R3a, R3b | `play-busy` | at parity |
+
+**Making a hero** (live since U10a: `RecordedHeroBuiltTest` compares the seven u8b steps)
+
+| Old screen | Kotlin | Slice | Pictures | Status |
+|---|---|---|---|---|
+| `05-creation-ways-in` | `WaysIn`, `CreationStep` | U8c, R5 | `creation-ways-in` | at parity |
+| `06-creation-question` | `WaysIn` | U8c, R5 | `creation-question`, `creation-answered` | at parity |
+| `07-creation-ready-heroes` | `PickGroup`, `PickCard` | U8c, R5 | `creation-ready-heroes` | at parity |
+| `08-creation-hero-details` | `ChoiceDetails` | U8c, R5 | `creation-hero-details` | at parity; details inline under the row, not a drawer (R5, question 3) |
+| `30-build-species`, `31-build-*`, `32-build-point-buy` | `CreationStep`, `HeroCard`, `StepperRows`, `NameField`, `frame`'s `StepTrack` | U8c, S8, R5 | `build-species`, `build-class`, `build-background`, `build-abilities`, `build-point-buy`, `build-skills`, `build-name`, `build-name-typed`, `build-review` | at parity |
+| `47-mid-creation`, the older creation flow | none | none | none | at parity: dropped by decision (one creation design, `ui-reference/README.md`; old saves need not load, owner 2026-12-08 and 2026-12-12) |
+
+**The game screen**
+
+| Old screen | Kotlin | Slice | Pictures | Status |
+|---|---|---|---|---|
+| `09-game-scene`, `48-haunted-house` | `PlayScreen`, `Play`, `Page`, `Painting`, `StoryLines`, `ChoiceList`, `PlayHolder` | U2, R1, R3a | `play-road`, `play-road-tablet`, `play-road-phone-largest-text`, `play-road-dark`, `play-plate` | at parity; the haunted house is played to its ending in the window (`PlayedOnTheDesktopTest`) |
+| The decision's prompt over its choices ("Choose a skill.", "You rest with 20 of 20 HP…", seen in `40`, `43`, `51`) | none: only `WaysIn` draws a prompt | none | none | missing |
+| `10-game-menu` | the bar (`GameBar`, `MenuItems`), the Menu folio | U3 (C1, C2), R3a, R4 | `bar-menu`, `bar-more-phone`, `drawer` | at parity; its Dice item is the dice skins row |
+| `16-save-game` | Save, Ctrl+S, "✓ Saved" | U3 | `play-saved` | at parity |
+| Load game, Restart adventure, Undo last choice, Main menu (the game menu's) | `MenuItems`, `Confirmation` | U3 (C2), R3a | `saves-from-a-run`, `play-restart`, `play-undone`, `play-leave` | at parity |
+| `17-ends-early-confirm` | `Confirmation` | U2, R4 | `play-ends-early` | at parity; Keep playing is the answer Esc takes (R4) |
+| `15-rest`, `50-camp` | the bar's Rest, `Camp` | S10, R3a, seam shields | `camp`, `bar-camp`, `bar-no-rest`, `seam-camp` | at parity; the companions' camp sheets wait on D43 (`RecordedMomentsAwaitedTest`) |
+| `43-rest-in-progress` | the short rest's decisions on the page | S10, R3a | `short-rest` | at parity, but its status line is the decision's prompt (above) |
+| The camp's "Rested" summary, what each member got back (code only) | none: lines say "finishes a short rest" and "regains N HP" | none | none | missing |
+| `40-level-up`, `51-level-up-after-fight` | `LevelUp`, `PickDetails` | U8d, R5 | `level-up-skill`, `level-up-spell`, `level-up-details` | at parity (live, `RecordedMomentsTest`) |
+| `49-after-level-up`: "Level up!" set apart over the result | none | none | none | missing |
+| `41-shop` | `Stall`, `ShopTab`, the toast after a trade | U8d, R4, seam shields | `shop`, `shop-sell`, `seam-trade` | at parity (live, Tam's stall before and after buying) |
+| The treasure and spoils cards (code only) | `MomentCard` | U8d | `moment-treasure`, `moment-spoils` | at parity (live) |
+| `42-loaded-save-warning` | the changed save told once on the page | O17 (`engine-slices.md`, "Plugins a save was played with (O17)") | `play-plugin-changed`, `play-plugin-missing` | at parity; U3's and U4's "not told yet" lines predate O17 |
+| An adventure or save that cannot be opened, a save or autosave that failed | `NoticeLine` | U4, R3a, R3b | `play-refused`, `play-refused-details`, `play-failed`, `play-autosave-failed`, `play-unloaded` | at parity; the notice is the screen's own, not dismissed by a click (U4) |
+| Number keys and shortcuts, non-Latin layouts, Ctrl off a Mac (`a11y.e2e.ts`) | `NumberKeys`, `barKeys`, `Shortcuts` | U2, R2, R3a | none (key tests) | at parity |
+
+**Drawers and panels**
+
+| Old screen | Kotlin | Slice | Pictures | Status |
+|---|---|---|---|---|
+| `11-character-sheet` | `SheetDrawer`, `SheetSection`, `ListedRow` | U8b, R4, seam shields | `sheet-camp`, `sheet-fight`, `sheet-gear`, `seam-sheet`, `seam-shields`, `play-party` | at parity (live); Hit Points first, decided (seam shields); rows not played yet wait on D43 |
+| The sheet's Print or save as PDF, Fill official sheet | none | U11 | none | owed: U11 |
+| `12-journal`, `12-journal-story-mid-fight` | `JournalDrawer`, Story | U4, R4, seam shields | `journal-story`, `journal-long`, `seam-story` | at parity |
+| `12-journal-leads` | `JournalDrawer`, Leads | U4 | `journal-leads` | at parity |
+| `12-journal-rolls` | `RollList` | U8b, R4, seam shields | `journal-rolls`, `seam-rolls` | at parity (live: the first 13 lists of `rolls.json` compared) |
+| The fight's result ticker and its "Why?" fold of the latest rolls (code only) | the page's lines and the journal's Rolls tab | U4, U8b | `journal-rolls` | at parity, moved: the same rolls are one press away; no decision records the move |
+| The journal's About fold: the game, each plugin's attribution (the SRD's CC BY 4.0 line) and its art credits | `About` holds the game's own credits only | none | `about-licences`, `drawer` | missing: a plugin's attribution and credits are never shown; the shipped bundle's are only in `THIRD_PARTY_NOTICES.md` |
+| `13-sound-panel` | `SoundPanel`, the Menu's Sound & text | U5, R4 | `sound`, `sound-dark` | at parity; the narrator's voice dropped by decision 11 |
+| Narration: recorded clips, and a voice model where none is recorded | `Accompaniment`, clips only | U5 | none | at parity: on-device narration dropped by decision 11; the Kotlin narration tool is owed to #240 |
+| Ambience, music, the page, victory and defeat sounds | `Accompaniment`, `Soundscape`, `Mood`, `Sting` | U5 | none | at parity |
+| The level-up, rest and shop stings, the coins of a card and a trade, and a fight's music | none: `Sting` and `files/sounds` hold none of them, `Mood` has no fight | none | none | missing: U5's owed list put them "with the screens that show them (U9, U10)"; U9 is built without them and U10's scope does not name them |
+| `14-dice-panel`, the dice skins | none | U9c | none | at parity: dropped by decision (U9c, "No dice skins"; the slice's, not the owner's) |
+
+**Fights on the board** (none of it reaches the window until `DndView` gives `combat`, `cue` and the die's fields)
+
+| Old screen | Kotlin | Slice | Pictures | Status |
+|---|---|---|---|---|
+| `19-art-plate` | `FirstSight` | U9d | `first-sight` | waits on U10's live data |
+| `20-before-fight`: Alert's swap beside the map | the board with the page's choices | U9a, U9b | `fight-map` | waits on U10's live data; Alert's swap is not played yet (D&D track, `RecordedMomentsAwaitedTest`) |
+| `21-fight-start` | `Fight`, `FightBoard`, `TurnOrder`, `Legend`, `table`'s `Battlefield`, `TurnHead` | U9a, U9b to U9b-5 | `fight-map`, `fight-chief`, `fight-warband`, `fight-zoomed`, `fight-fitted`, `fight-lit`, `fight-map-alone`, `fight-sheet-raised` | waits on U10's live data |
+| `22-fight-moved` | the route, its cost and the walk | U9b, U9b-5, U9d-3 | `fight-moving`, `fight-route`, `fight-walked`, `fight-walk-cost`, `fight-risky-route`, `cue-walk-still` | waits on U10's live data |
+| `23-fight-token-menu` | a fighter picked narrows the actions (`AimedAt`) | U9b-2 | `fight-picked`, `fight-picking`, `fight-chief-picked`, `fight-map-tapped`, `fight-out-of-reach`, `fight-no-attack-left` | waits on U10's live data; the menu on the token replaced by the panel (U9b-2) |
+| `24-fight-foe-clicked` and the die | `PickBar`, `ThrownDice`, `D20` | U9b-3, U9c | `fight-aiming`, `fight-cursor`, `dice-thrown`, `dice-highest`, `dice-lowest`, `dice-advantage`, `dice-still` | waits on U10's live data (`Roll.mine`, `Roll.setAside`); the throw by hand dropped (U9c) |
+| `26-fight-narrow` | the phone's sheet of actions and Map | U9b-2, U9b-5 | `fight-*-phone`, `fight-cursor-zoomed` | waits on U10's live data |
+| `44-mid-combat` on the bare grid | `FightBoard` | U9a | `fight-bare-grid` | waits on U10's live data |
+| `45-death-saves`, `45b-dying-on-the-board` | the dying ring, the death save's die | U9c, U9d-3 | `fight-dying` | waits on U10's live data |
+| `46-reaction`, `46b-reaction-on-the-board` | a reaction's options in the panel, as any decision's | U9b | none: no recording holds a reaction | waits on U10's live data |
+| The cues: walks, blows, spells, heals, the fall, the start and end, legendary and lair actions | `Cues`, `CuesPlaying` | U9d to U9d-3 | `cue-*`, `fight-gained` | waits on U10's live data |
+| The fog | `Fog`, `Sight` | U9d-4 | `fight-fog` | waits on U10's live data |
+| Lasting areas, a dim or dark map, the arrow and bolt in flight, the made heal, spell and miss sounds | none | U9d | none | owed: the rest of U9d ("U9d-4 in detail"); the sounds only if the owner wants them |
+| "More choices (n)" folding a fight's long list (code only) | the panel lists every action, numbered | U9b | `fight-map` | at parity, superseded by decision 13 |
+
+**Saves and endings**
+
+| Old screen | Kotlin | Slice | Pictures | Status |
+|---|---|---|---|---|
+| `28-load-screen`, the damaged save, the Current mark | `SavesScreen`, `Saves`, `SavesHolder` | U3, R2, R3b | `saves`, `saves-delete`, `saves-empty`, `saves-current`, `saves-earlier-autosave`, `saves-failed`, `saves-dark` | at parity |
+| `39-load-screen-golden`, a TypeScript save | none | none | none | at parity: dropped by decision (saves are a clean break) |
+| `33-ending` and its tally | `Closing`, the tally | U2, R1, U10b | `play-ending`, `ending-tally` | at parity |
+| A defeat (not captured) | `Closing` | U2 | `play-death` | at parity |
+| A dead end (not captured) | `Closing` | U2 | none | at parity; no shipped scene dead-ends |
+| "Adventure complete" with no scene | none | U2 | none | at parity: dropped by decision (a story that ends stands in a scene, "U2 in detail") |
+
+**Books and content**
+
+| Old screen | Kotlin | Slice | Pictures | Status |
+|---|---|---|---|---|
+| The book library, a book's search and its sections (`library.e2e.ts`) | none | U11 | none | owed: U11 |
+| The rulings beside a section (`library.e2e.ts`) | none | U11 | none | owed: U11 |
+| A term explained in the text and in a fight, opening its section (`glossary.e2e.ts`) | none | U11 | none | owed: U11 |
+| The Store: stores added, listed, removed, a token kept (`store.e2e.ts`) | none | U11 | none | owed: U11 |
+| Open content folder, Install from a zip | none | U11a | none | owed: U11a, in flight |
+| A book adventure played | listed and refused as it opens | Content roots | `shelf-books-linked` | owed: the `worlds` kind and the D&D effects behind it (the D&D track, "U10. D&D in the window") |
+
+Not screens, and not ported: the app's CSP (`csp.e2e.ts`) and its load budget (`budget.e2e.ts`) are the web page's;
+moving old saves out of localStorage (`saves.e2e.ts`) has nothing to move. The old page's choices matching headless play
+(`agree.e2e.ts`) is the black-box gate's `shown` comparison, U12's other half. New in Kotlin, with no old screen: the
+update offer (U6, `update-*`) and the notice that `books` is a link (`shelf-books-linked`).
+
+**Counts.** 69 rows: 43 at parity (6 of them with something dropped by decision), 12 waiting on U10's live data,
+9 owed, 5 missing.
+
+**What is left before #240 deletes the old app:**
+
+- `DndView.combat`, `cue`, and `Roll.mine` and `setAside` (the D&D track), so the 12 fight rows reach the window; then
+  each fight row checked live, as U10a checked the others.
+- The black-box gate's `shown` comparison green: U10b's table, Favored Enemy, companion tactics, Light, Ready and Shove,
+  Unarmored Defense and the rest on the D&D track.
+- The companions' sheets and spells between choices (D43) that `RecordedMomentsAwaitedTest` waits on.
+- The variant rules (D45) and an option's words on the setup.
+- U11: library, rulings, glossary, store, print and the official sheet; U11a's content folder, in flight.
+- The `worlds` kind, so a book adventure plays.
+- The rest of U9d.
+- The five missing rows: the decision's prompt, the Rested summary, "Level up!" set apart, the content's attributions
+  and credits, and the moments' sounds and the fight's music.
+- A Kotlin narration tool writing Ogg Opus (decision 11), since `npm run narrate` goes with the old app.
+
 ### The restyle: option A (decisions 16 to 18)
 
 The owner approved the look of `ui-mocks/` (decision 16, 2026-12-09): the Player's Handbook designed for Compose, with
