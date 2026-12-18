@@ -4316,8 +4316,8 @@ moving old saves out of localStorage (`saves.e2e.ts`) has nothing to move. The o
 (`agree.e2e.ts`) is the black-box gate's `shown` comparison, U12's other half. New in Kotlin, with no old screen: the
 update offer (U6, `update-*`) and the notice that `books` is a link (`shelf-books-linked`).
 
-**Counts.** 71 rows: 43 at parity (7 of them with something dropped by decision), 12 waiting on U10's live data,
-14 owed, 2 missing.
+**Counts.** 71 rows: 44 at parity (7 of them with something dropped by decision), 12 waiting on U10's live data,
+13 owed, 2 missing.
 
 **What is left before #240 deletes the old app:**
 
