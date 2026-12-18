@@ -4,6 +4,8 @@ A single-player D&D 5.5e game: an event-sourced TypeScript engine (`engine/`), a
 
 A Kotlin Multiplatform rewrite is under way in `kotlin/`, meant to replace the TypeScript engine, plugins and Tauri app when complete. Its rules are in `kotlin/CLAUDE.md`; follow them for any work there.
 
+**No new work in TypeScript.** The TypeScript code (`engine/`, `plugins/`, `app/`, `tests/`, the importer and tools) is frozen so it can be removed once Kotlin replaces it. Build features and fixes in `kotlin/` only. Book data in `books/` may still change. If something can only be fixed in TypeScript, say so and ask the owner; don't patch it.
+
 ## Running things
 
 - Node 26 comes from nvm and isn't on the default PATH. Prefix commands with `PATH="$HOME/.nvm/versions/node/v26.13.0/bin:$PATH"`.
