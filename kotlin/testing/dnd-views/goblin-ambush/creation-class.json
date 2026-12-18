@@ -125,7 +125,7 @@
             "option": "class:srd52:class/rogue",
             "label": "Rogue",
             "summary": "Sneaks, picks locks, and strikes where it hurts.",
-            "detail": "Saving throws: DEX, INT\n\nArmor: Light\n\nWeapons: Simple, Martial\n\nExpertise (in play). You gain Expertise in two skills you are proficient in.\n\nSneak Attack (in play). Once per turn, deal extra damage to a creature you hit with Advantage, or when an ally is near it. It starts at 1d6 and grows with your Rogue level.\n\nThieves' Cant (in play). You know Thieves' Cant and one other language.\n\nWeapon Mastery (in play). You can use the mastery properties of chosen weapons.",
+            "detail": "Saving throws: DEX, INT\n\nArmor: Light\n\nWeapons: Simple, Martial\n\nExpertise (in play). You gain Expertise in two skills you are proficient in.\n\nSneak Attack (in play). Once per turn, deal extra damage to a creature you hit with Advantage, or when an ally is near it. It starts at 1d6 and grows with your Rogue level.\n\nThieves' Cant (partly in play). You know Thieves' Cant and one other language.\n\nWeapon Mastery (in play). You can use the mastery properties of chosen weapons.",
             "selected": false,
             "recommended": false
           },
