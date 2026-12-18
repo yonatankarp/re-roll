@@ -3719,6 +3719,68 @@ Built on `claude/kotlin-board-cues-3`, from main at e77316c.
   - the old board's arrow and spell bolt flying from attacker to target;
   - the sounds the old game made in code (a heal, a spell, a miss), if the owner wants them made.
 
+### U9d-4 in detail
+
+Built on `claude/kotlin-board-fog`, from main at 4149c7c. The first item of U9d-3's "the rest of U9d": the fog.
+
+- **The fog** (`Combat.Board.fog`, new and defaulted: a `Fog` of the squares the party has ever seen, `revealed`, and
+  those it sees now, `seen`; none where the whole board shows, as on a bare grid or in a recording made before). Every
+  square it names is on the board. Each square of a board shows one of three ways (`ui.board.Sight`): as it is where the
+  party sees it now or the board has no fog, as it was where it saw it once and does not see it now, and not at all
+  where it has never seen it. A square seen now but never revealed shows as it is, as the old board's did.
+- **How it is drawn**, the old board's way: one pixel a square, stretched over the board with smoothing, so its edge
+  fades across a square (`ui.board.fogPicture`, made once for each board). A square never seen is under old parchment,
+  mottled a little square by square, the same every time (`Battle.unseen`, the old board's colour and mottle); one
+  remembered under a sepia shade (`Battle.remembered`, the old board's). The fog lies over the map, the walls, the ground
+  (cover, difficult, water and light alike) and the grid, so a square never seen shows no grid line, as the old board's
+  grid lay under its fog; the risky hatching, the squares that answer, the route, a reach, an area aimed, the cursor and
+  the tokens lie over it.
+- **What the fog leaves out of the board** (`ui.board.everSeen`: not among the squares revealed, as the old board's cells kept it, even where the party sees it now): a square never seen that answers what is asked is neither washed nor taken by
+  a click, a tap, a drag dropped on it or Enter, as the old board left it out of its cells; the list of choices still
+  offers it. As recorded this is Sleep aimed: the six corners among the trees answer, and the board leaves them out. A
+  square never seen is not hatched as risky. A remembered square is still washed and taken. A reach or an area aimed is
+  drawn over the fog as it falls, as the old board drew both. The legend is as before: the old one listed the ground
+  however much of it lay in the fog. Tokens are not hidden by the board: the view leaves out a foe the party does not
+  see (the old view's `unseenFoe`), so every fighter given stands where the party can see it.
+- **Recordings** (a new recorder, `record.ts` in the slice's scratchpad, plugins root, goblin ambush, normal): every fight
+  state is played to again from the old game, seed **u8a** (the opening, then each state's own inputs, or U8a's answers
+  until the state's decision, its options and every fighter's square and details match), **u8d** for `combat-gained`
+  and **bot-6** for `combat-dying`, and gains a `fog` as the board's first key, the old view's `board.fog`, its squares
+  in rows. Every old line is unchanged: `git diff --numstat` shows 0 lines deleted in each of the 13 files (`combat-won`
+  has no board). In each, the party sees all but the six corners among the trees, or seven in the three states before
+  the wizard's first turn (the top row's tenth square besides), and sees now all it has seen: no state of u8a, u8d or
+  bot-6 has a remembered square. So the remembered shade and a fog that hides a part of the road are drawn from a
+  test-made fog (`theRoadInAFog`): Move asking where to, the party having seen the road up to ten squares across and
+  seeing now only within three of the wizard, the goblins, in the part never seen, left out as the view would.
+- **Differences from the old board**: none on purpose. As in the old board, while the cues of an answer play the fog
+  already shows what the party sees once they end, rather than clearing in step with each walk (the old board's own
+  shortcut), and the risky hatching lies over the fog, as the old board's cells did.
+- **Typed findings: what `DndView.combat` needs to supply the fog.** Held for the D&D track (the other Mac); no D&D code
+  changed.
+  - **The squares revealed, on the fight's grid**: `DndState.revealed[combat.picture.id]` holds them in the picture's
+    cells; each less `combat.picture.corner`, and only those on the board, as the old `revealedSquares`. None where
+    `combat.picture` is none (`fogged`).
+  - **The squares seen now**: `partySight(senses).squares`, which, with `PartySight` and `fogged`, is `internal` to
+    `reroll-plugins/dnd`, so `dnd-view` cannot read it; the rules must offer it (or the fog whole) to the view.
+  - **What the fog keeps from the view's other fields**, as the old view did: a foe the party does not see left out of
+    the fighters and the turn order (`unseenFoe`, public already), and from the squares the player may walk to, from
+    the risky squares, and from the foes counted as giving an Opportunity Attack; and no square walked to that the party
+    has not seen. The board leaves out only what answers a decision in the fog.
+- **Pictures** (`FightPicturesTest`): `fight-fog-desktop`, and `fight-fog-phone` fitted whole, Move asking where to in
+  the test-made fog; every fight picture on the road map gains its fogged corners, `fight-aiming-desktop` and
+  `fight-aiming-phone` without the corners' wash.
+- **Still to come, the rest of U9d**, as U9d-3 left them: lasting areas (clouds, auras, wall spells, a dim light's glow)
+  and the light everywhere else (a dim or dark map), which neither shipped adventure's recordings bring about; the old
+  board's arrow and spell bolt flying from attacker to target (lasting areas lie under the fog, over the ground, as
+  the old board's did); and the sounds the old game made in code (a heal, a
+  spell, a miss), if the owner wants them made.
+
+- **Validation** (an independent oracle playing the old game to each fight state and working out the squares
+  revealed from its state): every fixture's fog matched, its old lines byte for byte. Fixed: an answer square or a risky
+  square seen now but never revealed was taken and hatched, where the old board left it out (`everSeen`); the colours'
+  KDoc reworded. Tests added for the fog's colours, Enter, hover and the drag on a square never seen, no risky hatching
+  in the fog, and the fog laid over the map and the grid.
+
 ### U10. D&D in the window
 
 - **Scope**: the D&D composition root line (`DndFiles`, `JsonSaveFormat(DndRecords)`, `DndView`), the shipped

@@ -191,6 +191,8 @@ private fun board(json: JsonObject) = Combat.Board(
     json.list("ground") { Combat.Board.Ground(square(it.getValue("square").jsonObject), Combat.Board.Ground.Kind.valueOf(it.string("kind"))) },
     json.list("risky", ::square).toSet(),
     json.list("spots", ::spot),
+    // Recorded since U9d-4; an older recording has none, and a fight with no fog writes null.
+    json["fog"]?.takeUnless { it is JsonNull }?.jsonObject?.let { Combat.Board.Fog(it.list("revealed", ::square).toSet(), it.list("seen", ::square).toSet()) },
 )
 
 private fun square(json: JsonObject) = Combat.Square(json.number("x"), json.number("y"))

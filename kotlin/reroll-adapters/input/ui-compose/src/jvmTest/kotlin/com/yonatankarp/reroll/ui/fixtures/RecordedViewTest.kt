@@ -275,6 +275,20 @@ class RecordedViewTest {
     }
 
     @Test
+    fun `the fight on the road reads the six corners among the trees as never seen and every other square seen now`() {
+        // Given
+        val corners = setOf(Combat.Square(0, 0), Combat.Square(0, 10), Combat.Square(14, 10), Combat.Square(15, 0), Combat.Square(15, 9), Combat.Square(15, 10))
+        val inSight = (0 until 11).flatMap { y -> (0 until 16).map { x -> Combat.Square(x, y) } }.toSet() - corners
+        val expected = Combat.Board.Fog(revealed = inSight, seen = inSight)
+
+        // When
+        val actual = RecordedView.of("combat-first-turn").combat.board?.fog
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the light the wizard casts reads as lit squares within its reach as far as the board goes`() {
         // Given
         val expected = (0..8).flatMap { y -> (1..9).map { x -> Combat.Square(x, y) } }.toSet()
