@@ -9,6 +9,9 @@ if git diff --cached --name-only --diff-filter=ACMR | grep -iE '(^|/)(books|priv
   exit 1
 fi
 
+# Nothing here checks kotlin/: ktlint and the compiler (warnings are errors) run only through Gradle, which takes tens
+# of seconds to configure the Kotlin build before it checks anything, and ktlint's baselines fail any edit above a
+# listed line until the formatting pass (#256). CI's kotlin job runs both in ./gradlew check.
 npm run typecheck
 npm run lint
 

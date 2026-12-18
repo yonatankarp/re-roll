@@ -1,0 +1,487 @@
+<?xml version="1.0" encoding="utf-8"?>
+<baseline version="1.0">
+    <file name="src/commonMain/kotlin/com/yonatankarp/reroll/run/log/Clues.kt">
+        <error line="14" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="19" column="1" source="standard:blank-line-between-when-conditions" />
+    </file>
+    <file name="src/commonMain/kotlin/com/yonatankarp/reroll/run/log/Fold.kt">
+        <error line="30" column="41" source="standard:function-signature" />
+        <error line="30" column="75" source="standard:function-signature" />
+        <error line="38" column="30" source="standard:function-signature" />
+        <error line="43" column="1" source="standard:blank-line-between-when-conditions" />
+    </file>
+    <file name="src/commonMain/kotlin/com/yonatankarp/reroll/run/log/LogEntry.kt">
+        <error line="16" column="121" source="standard:max-line-length" />
+    </file>
+    <file name="src/commonMain/kotlin/com/yonatankarp/reroll/run/log/Replay.kt">
+        <error line="33" column="43" source="standard:function-signature" />
+        <error line="33" column="55" source="standard:function-signature" />
+        <error line="33" column="74" source="standard:function-signature" />
+    </file>
+    <file name="src/commonMain/kotlin/com/yonatankarp/reroll/run/log/Replayed.kt">
+        <error line="12" column="121" source="standard:max-line-length" />
+        <error line="15" column="121" source="standard:max-line-length" />
+    </file>
+    <file name="src/commonMain/kotlin/com/yonatankarp/reroll/run/log/Resume.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="39" column="43" source="standard:function-signature" />
+        <error line="39" column="68" source="standard:function-signature" />
+        <error line="72" column="30" source="standard:function-literal" />
+        <error line="72" column="42" source="standard:function-literal" />
+        <error line="72" column="50" source="standard:function-literal" />
+        <error line="72" column="73" source="standard:function-literal" />
+        <error line="72" column="81" source="standard:binary-expression-wrapping" />
+        <error line="72" column="96" source="standard:argument-list-wrapping" />
+        <error line="72" column="97" source="standard:argument-list-wrapping" />
+        <error line="72" column="103" source="standard:function-literal" />
+        <error line="72" column="121" source="standard:max-line-length" />
+        <error line="72" column="123" source="standard:function-literal" />
+        <error line="100" column="44" source="standard:function-signature" />
+        <error line="100" column="76" source="standard:function-signature" />
+        <error line="100" column="105" source="standard:function-signature" />
+        <error line="100" column="117" source="standard:function-signature" />
+        <error line="128" column="44" source="standard:function-signature" />
+        <error line="128" column="72" source="standard:function-signature" />
+        <error line="130" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="131" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="133" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="135" column="1" source="standard:blank-line-between-when-conditions" />
+    </file>
+    <file name="src/commonMain/kotlin/com/yonatankarp/reroll/run/log/Telling.kt">
+        <error line="16" column="63" source="standard:parameter-list-wrapping" />
+        <error line="16" column="94" source="standard:parameter-list-wrapping" />
+        <error line="16" column="107" source="standard:parameter-list-wrapping" />
+        <error line="16" column="111" source="standard:class-signature" />
+        <error line="16" column="121" source="standard:max-line-length" />
+    </file>
+    <file name="src/commonMain/kotlin/com/yonatankarp/reroll/run/log/Told.kt">
+        <error line="43" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="52" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="57" column="1" source="standard:blank-line-between-when-conditions" />
+    </file>
+    <file name="src/commonMain/kotlin/com/yonatankarp/reroll/run/state/Game.kt">
+        <error line="53" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="54" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="57" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="60" column="1" source="standard:blank-line-between-when-conditions" />
+    </file>
+    <file name="src/commonMain/kotlin/com/yonatankarp/reroll/run/state/RunEvent.kt">
+        <error line="33" column="9" source="standard:class-signature" />
+        <error line="33" column="37" source="standard:class-signature" />
+        <error line="34" column="9" source="standard:class-signature" />
+    </file>
+    <file name="src/commonMain/kotlin/com/yonatankarp/reroll/run/turn/EndsForCertain.kt">
+        <error line="31" column="51" source="standard:function-signature" />
+        <error line="31" column="81" source="standard:function-signature" />
+        <error line="31" column="101" source="standard:function-signature" />
+    </file>
+    <file name="src/commonMain/kotlin/com/yonatankarp/reroll/run/turn/SceneText.kt">
+        <error line="28" column="46" source="standard:function-signature" />
+        <error line="28" column="74" source="standard:function-signature" />
+        <error line="28" column="86" source="standard:function-signature" />
+    </file>
+    <file name="src/commonMain/kotlin/com/yonatankarp/reroll/run/turn/Settle.kt">
+        <error line="64" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="65" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="68" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="69" column="1" source="standard:blank-line-between-when-conditions" />
+    </file>
+    <file name="src/commonMain/kotlin/com/yonatankarp/reroll/run/turn/Start.kt">
+        <error line="26" column="42" source="standard:function-signature" />
+        <error line="26" column="54" source="standard:function-signature" />
+        <error line="26" column="72" source="standard:function-signature" />
+    </file>
+    <file name="src/commonMain/kotlin/com/yonatankarp/reroll/run/turn/Stepping.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="37" column="41" source="standard:function-signature" />
+        <error line="37" column="71" source="standard:function-signature" />
+        <error line="37" column="91" source="standard:function-signature" />
+        <error line="37" column="115" source="standard:function-signature" />
+        <error line="61" column="1" source="standard:blank-line-between-when-conditions" />
+    </file>
+    <file name="src/commonMain/kotlin/com/yonatankarp/reroll/run/turn/Waiting.kt">
+        <error line="32" column="44" source="standard:function-signature" />
+        <error line="32" column="72" source="standard:function-signature" />
+        <error line="32" column="91" source="standard:function-signature" />
+        <error line="49" column="44" source="standard:function-signature" />
+        <error line="49" column="72" source="standard:function-signature" />
+    </file>
+    <file name="src/commonMain/kotlin/com/yonatankarp/reroll/run/turn/Work.kt">
+        <error line="45" column="41" source="standard:function-signature" />
+        <error line="45" column="69" source="standard:function-signature" />
+    </file>
+    <file name="src/commonTest/kotlin/com/yonatankarp/reroll/run/fixtures/Answering.kt">
+        <error line="42" column="45" source="standard:function-signature" />
+        <error line="42" column="72" source="standard:function-signature" />
+        <error line="42" column="86" source="standard:function-signature" />
+        <error line="42" column="110" source="standard:function-signature" />
+        <error line="61" column="31" source="standard:function-signature" />
+        <error line="74" column="44" source="standard:function-signature" />
+        <error line="74" column="56" source="standard:function-signature" />
+        <error line="74" column="80" source="standard:function-signature" />
+    </file>
+    <file name="src/commonTest/kotlin/com/yonatankarp/reroll/run/fixtures/Archivist.kt">
+        <error line="40" column="30" source="standard:function-signature" />
+        <error line="40" column="46" source="standard:function-signature" />
+        <error line="40" column="62" source="standard:function-signature" />
+        <error line="40" column="72" source="standard:function-signature" />
+        <error line="40" column="120" source="standard:max-line-length" />
+        <error line="40" column="122" source="standard:function-signature" />
+        <error line="53" column="30" source="standard:function-signature" />
+        <error line="53" column="48" source="standard:function-signature" />
+        <error line="53" column="64" source="standard:function-signature" />
+        <error line="53" column="74" source="standard:function-signature" />
+        <error line="53" column="120" source="standard:max-line-length" />
+        <error line="53" column="125" source="standard:function-signature" />
+    </file>
+    <file name="src/commonTest/kotlin/com/yonatankarp/reroll/run/fixtures/Arena.kt">
+        <error line="35" column="35" source="standard:argument-list-wrapping" />
+        <error line="35" column="45" source="standard:argument-list-wrapping" />
+    </file>
+    <file name="src/commonTest/kotlin/com/yonatankarp/reroll/run/fixtures/Caravan.kt">
+        <error line="76" column="34" source="standard:argument-list-wrapping" />
+        <error line="76" column="68" source="standard:argument-list-wrapping" />
+    </file>
+    <file name="src/commonTest/kotlin/com/yonatankarp/reroll/run/fixtures/Casino.kt">
+        <error line="52" column="26" source="standard:argument-list-wrapping" />
+        <error line="55" column="46" source="standard:argument-list-wrapping" />
+        <error line="55" column="68" source="standard:argument-list-wrapping" />
+        <error line="55" column="74" source="standard:argument-list-wrapping" />
+        <error line="65" column="24" source="standard:argument-list-wrapping" />
+        <error line="66" column="67" source="standard:argument-list-wrapping" />
+        <error line="70" column="26" source="standard:argument-list-wrapping" />
+    </file>
+    <file name="src/commonTest/kotlin/com/yonatankarp/reroll/run/fixtures/Crossing.kt">
+        <error line="52" column="35" source="standard:argument-list-wrapping" />
+        <error line="52" column="55" source="standard:argument-list-wrapping" />
+        <error line="78" column="53" source="standard:function-signature" />
+        <error line="78" column="61" source="standard:argument-list-wrapping" />
+        <error line="78" column="91" source="standard:function-literal" />
+        <error line="78" column="101" source="standard:argument-list-wrapping" />
+        <error line="78" column="106" source="standard:argument-list-wrapping" />
+        <error line="78" column="110" source="standard:binary-expression-wrapping" />
+        <error line="78" column="120" source="standard:max-line-length" />
+        <error line="78" column="123" source="standard:function-literal" />
+        <error line="78" column="124" source="standard:argument-list-wrapping" />
+    </file>
+    <file name="src/commonTest/kotlin/com/yonatankarp/reroll/run/fixtures/Croupier.kt">
+        <error line="64" column="25" source="standard:argument-list-wrapping" />
+        <error line="64" column="41" source="standard:argument-list-wrapping" />
+        <error line="64" column="64" source="standard:argument-list-wrapping" />
+        <error line="107" column="34" source="standard:argument-list-wrapping" />
+        <error line="107" column="55" source="standard:argument-list-wrapping" />
+        <error line="107" column="76" source="standard:argument-list-wrapping" />
+        <error line="107" column="106" source="standard:argument-list-wrapping" />
+        <error line="135" column="33" source="standard:function-signature" />
+        <error line="135" column="57" source="standard:function-signature" />
+        <error line="135" column="85" source="standard:function-signature" />
+        <error line="135" column="99" source="standard:function-signature" />
+        <error line="135" column="109" source="standard:function-signature" />
+        <error line="147" column="1" source="standard:blank-line-between-when-conditions" />
+    </file>
+    <file name="src/commonTest/kotlin/com/yonatankarp/reroll/run/fixtures/Gatehouse.kt">
+        <error line="28" column="34" source="standard:argument-list-wrapping" />
+        <error line="28" column="59" source="standard:argument-list-wrapping" />
+        <error line="32" column="35" source="standard:argument-list-wrapping" />
+        <error line="32" column="41" source="standard:argument-list-wrapping" />
+        <error line="32" column="64" source="standard:argument-list-wrapping" />
+        <error line="32" column="70" source="standard:argument-list-wrapping" />
+        <error line="32" column="78" source="standard:argument-list-wrapping" />
+        <error line="32" column="93" source="standard:argument-list-wrapping" />
+        <error line="32" column="105" source="standard:argument-list-wrapping" />
+        <error line="32" column="108" source="standard:argument-list-wrapping" />
+        <error line="32" column="113" source="standard:argument-list-wrapping" />
+        <error line="32" column="119" source="standard:argument-list-wrapping" />
+        <error line="32" column="120" source="standard:argument-list-wrapping" />
+        <error line="32" column="121" source="standard:argument-list-wrapping" />
+        <error line="32" column="121" source="standard:max-line-length" />
+        <error line="36" column="40" source="standard:argument-list-wrapping" />
+        <error line="36" column="69" source="standard:argument-list-wrapping" />
+        <error line="37" column="24" source="standard:argument-list-wrapping" />
+        <error line="37" column="38" source="standard:argument-list-wrapping" />
+        <error line="37" column="44" source="standard:argument-list-wrapping" />
+        <error line="37" column="57" source="standard:argument-list-wrapping" />
+        <error line="37" column="72" source="standard:argument-list-wrapping" />
+        <error line="37" column="79" source="standard:argument-list-wrapping" />
+        <error line="37" column="84" source="standard:argument-list-wrapping" />
+        <error line="37" column="89" source="standard:argument-list-wrapping" />
+        <error line="37" column="90" source="standard:argument-list-wrapping" />
+        <error line="37" column="93" source="standard:argument-list-wrapping" />
+        <error line="37" column="97" source="standard:argument-list-wrapping" />
+        <error line="37" column="100" source="standard:argument-list-wrapping" />
+        <error line="37" column="108" source="standard:argument-list-wrapping" />
+        <error line="37" column="113" source="standard:argument-list-wrapping" />
+        <error line="37" column="119" source="standard:argument-list-wrapping" />
+        <error line="37" column="120" source="standard:argument-list-wrapping" />
+        <error line="37" column="121" source="standard:argument-list-wrapping" />
+        <error line="37" column="121" source="standard:max-line-length" />
+        <error line="37" column="122" source="standard:argument-list-wrapping" />
+    </file>
+    <file name="src/commonTest/kotlin/com/yonatankarp/reroll/run/fixtures/HouseRules.kt">
+        <error line="44" column="41" source="standard:argument-list-wrapping" />
+        <error line="44" column="62" source="standard:argument-list-wrapping" />
+        <error line="46" column="67" source="standard:argument-list-wrapping" />
+        <error line="46" column="79" source="standard:argument-list-wrapping" />
+    </file>
+    <file name="src/commonTest/kotlin/com/yonatankarp/reroll/run/fixtures/Inn.kt">
+        <error line="33" column="34" source="standard:argument-list-wrapping" />
+        <error line="33" column="47" source="standard:argument-list-wrapping" />
+        <error line="35" column="60" source="standard:argument-list-wrapping" />
+        <error line="35" column="89" source="standard:argument-list-wrapping" />
+        <error line="41" column="36" source="standard:argument-list-wrapping" />
+        <error line="41" column="51" source="standard:argument-list-wrapping" />
+    </file>
+    <file name="src/commonTest/kotlin/com/yonatankarp/reroll/run/fixtures/Logged.kt">
+        <error line="38" column="44" source="standard:function-signature" />
+        <error line="38" column="58" source="standard:function-signature" />
+        <error line="38" column="80" source="standard:function-signature" />
+        <error line="38" column="110" source="standard:function-signature" />
+        <error line="54" column="42" source="standard:function-signature" />
+        <error line="54" column="56" source="standard:function-signature" />
+        <error line="54" column="78" source="standard:function-signature" />
+        <error line="106" column="121" source="standard:max-line-length" />
+        <error line="106" column="130" source="standard:property-wrapping" />
+    </file>
+    <file name="src/commonTest/kotlin/com/yonatankarp/reroll/run/fixtures/Narrator.kt">
+        <error line="25" column="38" source="standard:argument-list-wrapping" />
+        <error line="25" column="59" source="standard:argument-list-wrapping" />
+        <error line="27" column="65" source="standard:argument-list-wrapping" />
+    </file>
+    <file name="src/commonTest/kotlin/com/yonatankarp/reroll/run/fixtures/Skirmish.kt">
+        <error line="83" column="42" source="standard:argument-list-wrapping" />
+        <error line="83" column="49" source="standard:argument-list-wrapping" />
+        <error line="84" column="55" source="standard:argument-list-wrapping" />
+        <error line="89" column="38" source="standard:argument-list-wrapping" />
+        <error line="89" column="45" source="standard:argument-list-wrapping" />
+        <error line="89" column="55" source="standard:argument-list-wrapping" />
+        <error line="107" column="5" source="standard:class-signature" />
+        <error line="108" column="5" source="standard:class-signature" />
+        <error line="108" column="41" source="standard:class-signature" />
+        <error line="109" column="5" source="standard:class-signature" />
+        <error line="111" column="31" source="standard:argument-list-wrapping" />
+        <error line="111" column="52" source="standard:argument-list-wrapping" />
+        <error line="111" column="73" source="standard:argument-list-wrapping" />
+        <error line="111" column="103" source="standard:argument-list-wrapping" />
+        <error line="120" column="22" source="standard:argument-list-wrapping" />
+        <error line="120" column="25" source="standard:argument-list-wrapping" />
+        <error line="120" column="28" source="standard:argument-list-wrapping" />
+        <error line="120" column="31" source="standard:argument-list-wrapping" />
+        <error line="132" column="33" source="standard:function-signature" />
+        <error line="132" column="57" source="standard:function-signature" />
+        <error line="132" column="85" source="standard:function-signature" />
+        <error line="132" column="98" source="standard:function-signature" />
+        <error line="132" column="108" source="standard:function-signature" />
+        <error line="135" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="137" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="146" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="156" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="161" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="162" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="175" column="1" source="standard:blank-line-between-when-conditions" />
+    </file>
+    <file name="src/commonTest/kotlin/com/yonatankarp/reroll/run/log/FoldTest.kt">
+        <error line="121" column="18" source="standard:argument-list-wrapping" />
+        <error line="121" column="33" source="standard:argument-list-wrapping" />
+        <error line="121" column="53" source="standard:argument-list-wrapping" />
+        <error line="121" column="73" source="standard:argument-list-wrapping" />
+        <error line="121" column="91" source="standard:argument-list-wrapping" />
+        <error line="121" column="108" source="standard:argument-list-wrapping" />
+        <error line="121" column="118" source="standard:argument-list-wrapping" />
+        <error line="121" column="120" source="standard:argument-list-wrapping" />
+        <error line="121" column="121" source="standard:max-line-length" />
+    </file>
+    <file name="src/commonTest/kotlin/com/yonatankarp/reroll/run/log/ReplayRefusedTest.kt">
+        <error line="55" column="64" source="standard:function-literal" />
+        <error line="55" column="75" source="standard:argument-list-wrapping" />
+        <error line="55" column="82" source="standard:argument-list-wrapping" />
+        <error line="55" column="98" source="standard:argument-list-wrapping" />
+        <error line="55" column="112" source="standard:argument-list-wrapping" />
+        <error line="55" column="113" source="standard:argument-list-wrapping" />
+        <error line="55" column="115" source="standard:function-literal" />
+        <error line="55" column="121" source="standard:max-line-length" />
+    </file>
+    <file name="src/commonTest/kotlin/com/yonatankarp/reroll/run/log/ResumeMismatchTest.kt">
+        <error line="33" column="95" source="standard:parameter-list-wrapping" />
+        <error line="33" column="95" source="standard:function-signature" />
+        <error line="33" column="107" source="standard:parameter-list-wrapping" />
+        <error line="33" column="107" source="standard:function-signature" />
+        <error line="33" column="121" source="standard:max-line-length" />
+        <error line="33" column="123" source="standard:parameter-list-wrapping" />
+        <error line="33" column="123" source="standard:function-signature" />
+        <error line="33" column="126" source="standard:function-signature" />
+        <error line="36" column="48" source="standard:binary-expression-wrapping" />
+        <error line="36" column="65" source="standard:argument-list-wrapping" />
+        <error line="36" column="78" source="standard:argument-list-wrapping" />
+        <error line="36" column="88" source="standard:argument-list-wrapping" />
+        <error line="36" column="100" source="standard:argument-list-wrapping" />
+        <error line="36" column="103" source="standard:argument-list-wrapping" />
+        <error line="36" column="115" source="standard:argument-list-wrapping" />
+        <error line="36" column="121" source="standard:max-line-length" />
+        <error line="127" column="121" source="standard:max-line-length" />
+    </file>
+    <file name="src/commonTest/kotlin/com/yonatankarp/reroll/run/log/ResumeNoSceneTest.kt">
+        <error line="29" column="16" source="standard:argument-list-wrapping" />
+        <error line="29" column="25" source="standard:argument-list-wrapping" />
+        <error line="29" column="40" source="standard:argument-list-wrapping" />
+        <error line="29" column="65" source="standard:function-literal" />
+        <error line="29" column="66" source="standard:wrapping" />
+        <error line="29" column="92" source="standard:binary-expression-wrapping" />
+        <error line="29" column="121" source="standard:max-line-length" />
+        <error line="29" column="129" source="standard:function-literal" />
+        <error line="29" column="130" source="standard:argument-list-wrapping" />
+        <error line="29" column="131" source="standard:argument-list-wrapping" />
+    </file>
+    <file name="src/commonTest/kotlin/com/yonatankarp/reroll/run/log/ResumePlayOnTest.kt">
+        <error line="90" column="26" source="standard:property-wrapping" />
+        <error line="90" column="40" source="standard:argument-list-wrapping" />
+        <error line="90" column="53" source="standard:argument-list-wrapping" />
+        <error line="90" column="61" source="standard:argument-list-wrapping" />
+        <error line="90" column="70" source="standard:argument-list-wrapping" />
+        <error line="90" column="75" source="standard:argument-list-wrapping" />
+        <error line="90" column="78" source="standard:argument-list-wrapping" />
+        <error line="90" column="101" source="standard:argument-list-wrapping" />
+        <error line="90" column="113" source="standard:argument-list-wrapping" />
+        <error line="90" column="118" source="standard:argument-list-wrapping" />
+        <error line="90" column="119" source="standard:argument-list-wrapping" />
+        <error line="90" column="120" source="standard:argument-list-wrapping" />
+        <error line="90" column="121" source="standard:max-line-length" />
+        <error line="90" column="127" source="standard:argument-list-wrapping" />
+        <error line="111" column="26" source="standard:property-wrapping" />
+        <error line="111" column="40" source="standard:argument-list-wrapping" />
+        <error line="111" column="53" source="standard:argument-list-wrapping" />
+        <error line="111" column="61" source="standard:argument-list-wrapping" />
+        <error line="111" column="70" source="standard:argument-list-wrapping" />
+        <error line="111" column="75" source="standard:argument-list-wrapping" />
+        <error line="111" column="78" source="standard:argument-list-wrapping" />
+        <error line="111" column="101" source="standard:argument-list-wrapping" />
+        <error line="111" column="113" source="standard:argument-list-wrapping" />
+        <error line="111" column="118" source="standard:argument-list-wrapping" />
+        <error line="111" column="119" source="standard:argument-list-wrapping" />
+        <error line="111" column="120" source="standard:argument-list-wrapping" />
+        <error line="111" column="121" source="standard:max-line-length" />
+        <error line="111" column="127" source="standard:argument-list-wrapping" />
+        <error line="133" column="30" source="standard:argument-list-wrapping" />
+        <error line="133" column="43" source="standard:argument-list-wrapping" />
+        <error line="133" column="58" source="standard:argument-list-wrapping" />
+        <error line="133" column="66" source="standard:argument-list-wrapping" />
+        <error line="133" column="75" source="standard:argument-list-wrapping" />
+        <error line="133" column="80" source="standard:argument-list-wrapping" />
+        <error line="133" column="83" source="standard:argument-list-wrapping" />
+        <error line="133" column="95" source="standard:argument-list-wrapping" />
+        <error line="133" column="103" source="standard:argument-list-wrapping" />
+        <error line="133" column="104" source="standard:argument-list-wrapping" />
+        <error line="133" column="105" source="standard:argument-list-wrapping" />
+        <error line="133" column="112" source="standard:argument-list-wrapping" />
+        <error line="133" column="115" source="standard:argument-list-wrapping" />
+        <error line="133" column="121" source="standard:max-line-length" />
+        <error line="133" column="128" source="standard:binary-expression-wrapping" />
+        <error line="133" column="128" source="standard:argument-list-wrapping" />
+        <error line="133" column="135" source="standard:binary-expression-wrapping" />
+        <error line="133" column="137" source="standard:argument-list-wrapping" />
+        <error line="133" column="138" source="standard:argument-list-wrapping" />
+    </file>
+    <file name="src/commonTest/kotlin/com/yonatankarp/reroll/run/log/ResumeTest.kt">
+        <error line="82" column="121" source="standard:max-line-length" />
+        <error line="84" column="19" source="standard:property-wrapping" />
+        <error line="84" column="28" source="standard:argument-list-wrapping" />
+        <error line="84" column="33" source="standard:argument-list-wrapping" />
+        <error line="84" column="43" source="standard:argument-list-wrapping" />
+        <error line="84" column="55" source="standard:argument-list-wrapping" />
+        <error line="84" column="63" source="standard:argument-list-wrapping" />
+        <error line="84" column="73" source="standard:argument-list-wrapping" />
+        <error line="84" column="78" source="standard:argument-list-wrapping" />
+        <error line="84" column="90" source="standard:argument-list-wrapping" />
+        <error line="84" column="103" source="standard:argument-list-wrapping" />
+        <error line="84" column="106" source="standard:argument-list-wrapping" />
+        <error line="84" column="109" source="standard:argument-list-wrapping" />
+        <error line="84" column="121" source="standard:argument-list-wrapping" />
+        <error line="84" column="121" source="standard:max-line-length" />
+        <error line="84" column="129" source="standard:argument-list-wrapping" />
+        <error line="84" column="130" source="standard:argument-list-wrapping" />
+        <error line="87" column="18" source="standard:argument-list-wrapping" />
+        <error line="87" column="33" source="standard:argument-list-wrapping" />
+        <error line="87" column="53" source="standard:argument-list-wrapping" />
+        <error line="87" column="73" source="standard:argument-list-wrapping" />
+        <error line="87" column="91" source="standard:argument-list-wrapping" />
+        <error line="87" column="108" source="standard:argument-list-wrapping" />
+        <error line="87" column="118" source="standard:argument-list-wrapping" />
+        <error line="87" column="120" source="standard:argument-list-wrapping" />
+        <error line="87" column="121" source="standard:max-line-length" />
+    </file>
+    <file name="src/commonTest/kotlin/com/yonatankarp/reroll/run/log/ToldTest.kt">
+        <error line="177" column="45" source="standard:binary-expression-wrapping" />
+        <error line="177" column="53" source="standard:argument-list-wrapping" />
+        <error line="177" column="66" source="standard:argument-list-wrapping" />
+        <error line="177" column="81" source="standard:argument-list-wrapping" />
+        <error line="177" column="93" source="standard:argument-list-wrapping" />
+        <error line="177" column="103" source="standard:argument-list-wrapping" />
+        <error line="177" column="104" source="standard:argument-list-wrapping" />
+        <error line="177" column="105" source="standard:argument-list-wrapping" />
+        <error line="177" column="108" source="standard:argument-list-wrapping" />
+        <error line="177" column="121" source="standard:max-line-length" />
+        <error line="177" column="122" source="standard:argument-list-wrapping" />
+        <error line="177" column="123" source="standard:argument-list-wrapping" />
+    </file>
+    <file name="src/commonTest/kotlin/com/yonatankarp/reroll/run/state/GameSystemEventsTest.kt">
+        <error line="163" column="36" source="standard:argument-list-wrapping" />
+        <error line="163" column="49" source="standard:argument-list-wrapping" />
+        <error line="163" column="112" source="standard:argument-list-wrapping" />
+    </file>
+    <file name="src/commonTest/kotlin/com/yonatankarp/reroll/run/turn/BetweenChoicesTest.kt">
+        <error line="51" column="121" source="standard:max-line-length" />
+    </file>
+    <file name="src/commonTest/kotlin/com/yonatankarp/reroll/run/turn/PolicyNothingStackedTest.kt">
+        <error line="33" column="97" source="standard:type-parameter-list-spacing" />
+        <error line="34" column="1" source="standard:indent" />
+        <error line="34" column="51" source="standard:function-signature" />
+    </file>
+    <file name="src/commonTest/kotlin/com/yonatankarp/reroll/run/turn/SettleStopsTest.kt">
+        <error line="44" column="42" source="standard:argument-list-wrapping" />
+        <error line="44" column="59" source="standard:argument-list-wrapping" />
+        <error line="44" column="97" source="standard:argument-list-wrapping" />
+    </file>
+    <file name="src/commonTest/kotlin/com/yonatankarp/reroll/run/turn/SettleSystemDecisionTest.kt">
+        <error line="123" column="46" source="standard:argument-list-wrapping" />
+        <error line="123" column="63" source="standard:argument-list-wrapping" />
+        <error line="123" column="103" source="standard:argument-list-wrapping" />
+        <error line="148" column="55" source="standard:argument-list-wrapping" />
+        <error line="148" column="68" source="standard:argument-list-wrapping" />
+    </file>
+    <file name="src/commonTest/kotlin/com/yonatankarp/reroll/run/turn/StepTest.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/commonTest/kotlin/com/yonatankarp/reroll/run/turn/StepTypedTest.kt">
+        <error line="30" column="1" source="standard:blank-line-between-when-conditions" />
+    </file>
+    <file name="src/commonTest/kotlin/com/yonatankarp/reroll/run/turn/StepUnplayableTest.kt">
+        <error line="41" column="42" source="standard:function-literal" />
+        <error line="41" column="43" source="standard:wrapping" />
+        <error line="41" column="53" source="standard:argument-list-wrapping" />
+        <error line="41" column="60" source="standard:argument-list-wrapping" />
+        <error line="41" column="70" source="standard:argument-list-wrapping" />
+        <error line="41" column="81" source="standard:binary-expression-wrapping" />
+        <error line="41" column="81" source="standard:argument-list-wrapping" />
+        <error line="41" column="93" source="standard:binary-expression-wrapping" />
+        <error line="41" column="101" source="standard:argument-list-wrapping" />
+        <error line="41" column="111" source="standard:argument-list-wrapping" />
+        <error line="41" column="117" source="standard:argument-list-wrapping" />
+        <error line="41" column="120" source="standard:argument-list-wrapping" />
+        <error line="41" column="121" source="standard:max-line-length" />
+        <error line="41" column="126" source="standard:argument-list-wrapping" />
+        <error line="41" column="129" source="standard:argument-list-wrapping" />
+        <error line="41" column="138" source="standard:argument-list-wrapping" />
+        <error line="41" column="140" source="standard:function-literal" />
+        <error line="43" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="55" column="35" source="standard:argument-list-wrapping" />
+        <error line="55" column="49" source="standard:argument-list-wrapping" />
+        <error line="55" column="57" source="standard:argument-list-wrapping" />
+        <error line="55" column="60" source="standard:argument-list-wrapping" />
+        <error line="55" column="73" source="standard:argument-list-wrapping" />
+        <error line="55" column="112" source="standard:argument-list-wrapping" />
+        <error line="55" column="121" source="standard:max-line-length" />
+        <error line="55" column="122" source="standard:argument-list-wrapping" />
+        <error line="55" column="130" source="standard:argument-list-wrapping" />
+        <error line="55" column="131" source="standard:argument-list-wrapping" />
+        <error line="55" column="132" source="standard:argument-list-wrapping" />
+    </file>
+</baseline>

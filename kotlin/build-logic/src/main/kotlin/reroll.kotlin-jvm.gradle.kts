@@ -1,6 +1,7 @@
 // A Kotlin JVM module: the catalog's JDK, kotlin.test for its tests, run on JUnit Platform.
 plugins {
     id("org.jetbrains.kotlin.jvm")
+    id("reroll.ktlint")
 }
 
 kotlin {

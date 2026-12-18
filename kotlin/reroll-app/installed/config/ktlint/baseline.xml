@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<baseline version="1.0">
+    <file name="src/jvmMain/kotlin/com/yonatankarp/reroll/installed/Bound.kt">
+        <error line="20" column="121" source="standard:max-line-length" />
+        <error line="22" column="121" source="standard:max-line-length" />
+        <error line="29" column="121" source="standard:max-line-length" />
+    </file>
+    <file name="src/jvmMain/kotlin/com/yonatankarp/reroll/installed/DndCheck.kt">
+        <error line="15" column="98" source="standard:function-literal" />
+        <error line="15" column="102" source="standard:function-literal" />
+        <error line="15" column="113" source="standard:function-literal" />
+        <error line="15" column="121" source="standard:function-literal" />
+        <error line="15" column="121" source="standard:max-line-length" />
+    </file>
+    <file name="src/jvmMain/kotlin/com/yonatankarp/reroll/installed/Installed.kt">
+        <error line="28" column="121" source="standard:max-line-length" />
+        <error line="32" column="20" source="standard:function-signature" />
+        <error line="32" column="38" source="standard:argument-list-wrapping" />
+        <error line="32" column="47" source="standard:argument-list-wrapping" />
+        <error line="32" column="54" source="standard:argument-list-wrapping" />
+        <error line="32" column="73" source="standard:argument-list-wrapping" />
+        <error line="32" column="87" source="standard:argument-list-wrapping" />
+        <error line="32" column="99" source="standard:argument-list-wrapping" />
+        <error line="32" column="103" source="standard:function-literal" />
+        <error line="32" column="107" source="standard:function-literal" />
+        <error line="32" column="118" source="standard:function-literal" />
+        <error line="32" column="121" source="standard:max-line-length" />
+        <error line="32" column="126" source="standard:function-literal" />
+        <error line="35" column="24" source="standard:argument-list-wrapping" />
+        <error line="35" column="28" source="standard:argument-list-wrapping" />
+        <error line="35" column="43" source="standard:argument-list-wrapping" />
+        <error line="35" column="54" source="standard:argument-list-wrapping" />
+        <error line="35" column="69" source="standard:argument-list-wrapping" />
+        <error line="35" column="83" source="standard:argument-list-wrapping" />
+        <error line="35" column="86" source="standard:argument-list-wrapping" />
+        <error line="35" column="99" source="standard:argument-list-wrapping" />
+        <error line="35" column="121" source="standard:max-line-length" />
+        <error line="35" column="130" source="standard:argument-list-wrapping" />
+        <error line="35" column="132" source="standard:argument-list-wrapping" />
+        <error line="35" column="135" source="standard:argument-list-wrapping" />
+        <error line="35" column="150" source="standard:argument-list-wrapping" />
+        <error line="37" column="1" source="standard:blank-line-between-when-conditions" />
+    </file>
+    <file name="src/jvmMain/kotlin/com/yonatankarp/reroll/installed/InstalledDnd.kt">
+        <error line="30" column="121" source="standard:max-line-length" />
+        <error line="41" column="58" source="standard:function-literal" />
+        <error line="41" column="59" source="standard:wrapping" />
+        <error line="41" column="72" source="standard:argument-list-wrapping" />
+        <error line="41" column="82" source="standard:argument-list-wrapping" />
+        <error line="41" column="84" source="standard:argument-list-wrapping" />
+        <error line="41" column="87" source="standard:argument-list-wrapping" />
+        <error line="41" column="98" source="standard:argument-list-wrapping" />
+        <error line="41" column="100" source="standard:argument-list-wrapping" />
+        <error line="41" column="103" source="standard:argument-list-wrapping" />
+        <error line="41" column="111" source="standard:argument-list-wrapping" />
+        <error line="41" column="115" source="standard:argument-list-wrapping" />
+        <error line="41" column="121" source="standard:max-line-length" />
+        <error line="41" column="128" source="standard:argument-list-wrapping" />
+        <error line="41" column="143" source="standard:argument-list-wrapping" />
+        <error line="41" column="144" source="standard:argument-list-wrapping" />
+        <error line="41" column="145" source="standard:argument-list-wrapping" />
+        <error line="41" column="147" source="standard:function-literal" />
+    </file>
+    <file name="src/jvmMain/kotlin/com/yonatankarp/reroll/installed/InstalledSystem.kt">
+        <error line="25" column="121" source="standard:max-line-length" />
+        <error line="36" column="15" source="standard:parameter-list-wrapping" />
+        <error line="36" column="15" source="standard:function-signature" />
+        <error line="36" column="29" source="standard:parameter-list-wrapping" />
+        <error line="36" column="29" source="standard:function-signature" />
+        <error line="36" column="63" source="standard:parameter-list-wrapping" />
+        <error line="36" column="63" source="standard:function-signature" />
+        <error line="36" column="99" source="standard:parameter-list-wrapping" />
+        <error line="36" column="99" source="standard:function-signature" />
+        <error line="36" column="121" source="standard:max-line-length" />
+    </file>
+    <file name="src/jvmMain/kotlin/com/yonatankarp/reroll/installed/OutsideNotice.kt">
+        <error line="4" column="19" source="standard:parameter-list-wrapping" />
+        <error line="4" column="31" source="standard:parameter-list-wrapping" />
+        <error line="4" column="43" source="standard:function-signature" />
+        <error line="4" column="121" source="standard:max-line-length" />
+    </file>
+</baseline>
