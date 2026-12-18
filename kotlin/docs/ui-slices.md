@@ -4308,7 +4308,7 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 | The rulings beside a section (`library.e2e.ts`) | none | U11 | none | owed: U11 |
 | A term explained in the text and in a fight, opening its section (`glossary.e2e.ts`) | none | U11 | none | owed: U11 |
 | The Store: stores added, listed, removed, a token kept (`store.e2e.ts`) | none | U11 | none | owed: U11 |
-| Open content folder, Install from a zip | none | U11a | none | owed: U11a, in flight |
+| Open content folder, Install from a zip | none | U11a | `shelf-folder`, `shelf-folder-empty`, `shelf-folder-installed`, `shelf-folder-refused`, `shelf-folder-saves` | at parity, differences recorded in "U11a in detail" |
 | A book adventure played | listed and refused as it opens | Content roots | `shelf-books-linked` | owed: the `worlds` kind and the D&D effects behind it (the D&D track, "U10. D&D in the window") |
 
 Not screens, and not ported: the app's CSP (`csp.e2e.ts`) and its load budget (`budget.e2e.ts`) are the web page's;
@@ -4327,7 +4327,7 @@ update offer (U6, `update-*`) and the notice that `books` is a link (`shelf-book
   Unarmored Defense and the rest on the D&D track.
 - The companions' sheets and spells between choices (D43) that `RecordedMomentsAwaitedTest` waits on.
 - The variant rules (D45) and an option's words on the setup.
-- U11: library, rulings, glossary, store, print and the official sheet; U11a's content folder, in flight.
+- U11: library, rulings, glossary, store, print and the official sheet; U11a's content folder is built.
 - The `worlds` kind, so a book adventure plays.
 - The rest of U9d.
 - The moments' sounds and the fight's music (U10, by U5's owed list).
