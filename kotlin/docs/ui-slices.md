@@ -4129,7 +4129,8 @@ the Store and printing are U11's remainder.
 - **Unpacking, zip-slip safe** (`unpack`). Each file's path is checked again as it is written, apart from the plan: a
   plain piece, never `.`, `..`, a hidden name, or one holding `:`, `\`, a NUL or a line break, and the normalized
   path inside its part's folder; one that fails refuses the whole zip with the old message ("adventures/tale/c:evil.yaml
-  isn't a file adventures/ may hold"), and nothing is placed. Everything is unpacked under `.installing` at the
+  isn't a file adventures/ may hold"), and nothing is placed. The glossary is one file, so nothing may be written under its name
+  ("library/glossary.json/x.json isn't a file library/ may hold"), as the old game refused. Everything is unpacked under `.installing` at the
   folder's top first, then each part is put in place, the copy it replaces moved aside and put back if the move fails;
   `.installing` is removed before and after, whatever happens. A replaced plugin keeps no stale file.
 - **The shelf.** Under the shelf's adventures, at the foot of a desktop's left page (after Continue and Load a game
@@ -4158,11 +4159,11 @@ the Store and printing are U11's remainder.
     scan reads every folder inside a kind's.
   - The old tooltips are the buttons' spoken descriptions (no hover here, decision 2's touch rule).
   - Listing again when the window regains focus is new: the old page had no shelf that stayed open over a change.
-- **Tests.** `PlanInstallTest` (content-yaml, 9: the 21 refusals, a plugin at the top and in its folder, a book and its
+- **Tests.** `PlanInstallTest` (content-yaml, 9: the 22 refusals, a plugin at the top and in its folder, a book and its
   glossary, a wrapped book, backslashes, replacing in place, a world, a manifest's flaws), every expected value from the
-  old planner (`<scratchpad>/oracle/zips.ts`, `zips.out`). `ZipInstallerTest` (10: installed and told, found by the next
+  old planner (`<scratchpad>/oracle/zips.ts`, `zips.out`). `ZipInstallerTest` (13: installed and told, found by the next
   scan, a replaced file gone, a book's adventure told alone, pictures and text alone told by their parts, the glossary
-  as one file, no zip, a shipped plugin, `c:evil.yaml` refused as written with nothing placed, past the size limit).
+  as one file, no zip, a shipped plugin, `c:evil.yaml` refused as written with nothing placed, a file under the glossary's name refused, a climbing or hidden path refused by the unpacking itself, a staging folder left by a crash never put in place, past the size limit).
   `FoldersTest` (4: a placed root listed, read, a path climbing out of it refused, not told as a link).
   `InstallZipTest` (4) and `OpenContentFolderTest` (1) in the use cases. `PlayersFolderTest` (desktop, 6: each system's
   folder and its fallbacks, the folders made, each system's opener) and `BooksOnTheShelfTest`'s books kept elsewhere.
@@ -4177,6 +4178,15 @@ the Store and printing are U11's remainder.
   a press while working installing again (1), `forget` on a refusal (1). One lived: the old copy deleted in place of
   moved aside, which differs only when moving the new one in fails, and no test can make a move fail without a seam
   in the file system kept for it alone; review holds it.
+- **Validated** by an oracle of its own over 48 zips built apart from the implementer's (`../`, absolute, a drive,
+  symlink entries, duplicate names, a 4.25 GB bomb, empty, garbage, a wrong manifest, clashes, a replace, case and
+  device names), the old planner and `main.rs`'s write checks beside `ZipInstaller`: the same outcome and words for
+  all but the recorded differences (manifest flaw words, `PluginId.parse`) and one gap, now closed: a file under the
+  glossary's name was written as the glossary, where the old game refused it. Of 23 mutations planted, four lived at
+  first and were killed by tests added (a hidden name and a stale staging folder at write time, a line break in the
+  plan); two still live: the write-time `startsWith` check, which the plain-name check before it makes unreachable,
+  and the old copy not moved back, above. A replaced copy whose move back also fails is deleted with the staging
+  folder, where the old game left it under a hidden name; that needs two failing moves in a row.
 - **Owed.** The phone forms (4.4): a file picker or the share sheet for a zip, and no folder to show on iOS. A cover
   kept by the picture cache after its plugin is replaced. A zip is read whole into memory, so one over 2 GB is refused as
   it is picked (told as something gone wrong, "The zip is more than 2 GB, which is too big.") before the 4 GB check;

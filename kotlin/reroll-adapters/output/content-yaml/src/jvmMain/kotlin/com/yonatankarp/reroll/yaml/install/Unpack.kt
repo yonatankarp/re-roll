@@ -51,7 +51,8 @@ private fun unpack(zip: ByteArray, parts: List<Part>, folder: Path, staging: Pat
 // Where the file at [path] of [part] is written under [staging], or null when its path could leave the part.
 private fun written(staging: Path, part: Part, path: String): Path? {
     val home = staging.resolve(part.where)
-    if (part.shared) return home
+    // The shared file is the part itself, so nothing may be written under its name.
+    if (part.shared) return home.takeIf { path.isEmpty() }
     val plain = path.split('/').all { piece -> piece.isNotEmpty() && !piece.startsWith('.') && piece.none { it in UNSAFE } }
     val file = home.resolve(path).normalize()
     return file.takeIf { plain && it.startsWith(home) && it != home }

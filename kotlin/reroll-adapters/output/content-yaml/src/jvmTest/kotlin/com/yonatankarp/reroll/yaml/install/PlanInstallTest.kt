@@ -25,6 +25,7 @@ class PlanInstallTest {
             Triple(aZip("adventures/Tale/plugin.yaml" to TALE), emptyMap(), "adventures/Tale isn't a folder name the game can install."),
             Triple(aZip("tale/plugin.yaml" to TALE, "tale/../../evil.yaml" to "x"), emptyMap(), "tale/../../evil.yaml isn't a path the game can install."),
             Triple(aZip("plugin.yaml" to TALE, "/etc/evil.yaml" to "x"), emptyMap(), "/etc/evil.yaml isn't a path the game can install."),
+            Triple(aZip("plugin.yaml" to TALE, "a\n.yaml" to "x"), emptyMap(), "a\n.yaml isn't a path the game can install."),
             Triple(aZip("tale/plugin.yaml" to TALE, "tale\\..\\..\\evil.yaml" to "x"), emptyMap(), "tale\\..\\..\\evil.yaml isn't a path the game can install."),
             Triple(
                 aZip("adventures/tale/plugin.yaml" to TALE, "adventures/tale/../../../evil.yaml" to "x"),
