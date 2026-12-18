@@ -25,25 +25,25 @@
         <error line="65" column="128" source="standard:function-literal" />
         <error line="90" column="26" source="standard:function-signature" />
         <error line="90" column="121" source="standard:max-line-length" />
-        <error line="164" column="43" source="standard:function-literal" />
-        <error line="164" column="44" source="standard:wrapping" />
-        <error line="164" column="55" source="standard:function-literal" />
-        <error line="164" column="81" source="standard:function-literal" />
-        <error line="164" column="82" source="standard:wrapping" />
-        <error line="164" column="114" source="standard:function-literal" />
-        <error line="164" column="117" source="standard:binary-expression-wrapping" />
-        <error line="164" column="121" source="standard:max-line-length" />
-        <error line="164" column="143" source="standard:binary-expression-wrapping" />
-        <error line="219" column="25" source="standard:argument-list-wrapping" />
-        <error line="219" column="59" source="standard:argument-list-wrapping" />
-        <error line="219" column="61" source="standard:function-literal" />
-        <error line="219" column="121" source="standard:max-line-length" />
-        <error line="219" column="135" source="standard:function-literal" />
-        <error line="240" column="29" source="standard:argument-list-wrapping" />
-        <error line="240" column="72" source="standard:argument-list-wrapping" />
-        <error line="240" column="74" source="standard:function-literal" />
-        <error line="240" column="121" source="standard:max-line-length" />
-        <error line="240" column="133" source="standard:function-literal" />
+        <error line="162" column="43" source="standard:function-literal" />
+        <error line="162" column="44" source="standard:wrapping" />
+        <error line="162" column="55" source="standard:function-literal" />
+        <error line="162" column="81" source="standard:function-literal" />
+        <error line="162" column="82" source="standard:wrapping" />
+        <error line="162" column="114" source="standard:function-literal" />
+        <error line="162" column="121" source="standard:max-line-length" />
+        <error line="162" column="127" source="standard:argument-list-wrapping" />
+        <error line="162" column="134" source="standard:argument-list-wrapping" />
+        <error line="216" column="25" source="standard:argument-list-wrapping" />
+        <error line="216" column="59" source="standard:argument-list-wrapping" />
+        <error line="216" column="61" source="standard:function-literal" />
+        <error line="216" column="121" source="standard:max-line-length" />
+        <error line="216" column="135" source="standard:function-literal" />
+        <error line="237" column="29" source="standard:argument-list-wrapping" />
+        <error line="237" column="72" source="standard:argument-list-wrapping" />
+        <error line="237" column="74" source="standard:function-literal" />
+        <error line="237" column="121" source="standard:max-line-length" />
+        <error line="237" column="133" source="standard:function-literal" />
     </file>
     <file name="src/commonMain/kotlin/com/yonatankarp/reroll/application/port/input/shown/Creation.kt">
         <error line="87" column="47" source="standard:parameter-list-wrapping" />
