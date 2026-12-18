@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.yaml.sound
 
 import com.yonatankarp.reroll.application.port.input.sound.Sound
 import com.yonatankarp.reroll.application.port.input.sound.SoundPath
+import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.aStorage
 import java.nio.file.Path
 import kotlin.io.path.readBytes
@@ -19,7 +20,7 @@ class FileSoundSourceTest {
         val expected = repository.resolve(road.value).readBytes().toList()
 
         // When
-        val actual = FileSoundSource(repository).read(road).bytesRead
+        val actual = FileSoundSource(Folders(repository)).read(road).bytesRead
 
         // Then
         assertEquals(expected, actual)
@@ -31,7 +32,7 @@ class FileSoundSourceTest {
         val expected = Sound.Missing
 
         // When
-        val actual = FileSoundSource(repository).read(SoundPath.of("plugins/adventures/goblin-ambush/narration/x.ogg"))
+        val actual = FileSoundSource(Folders(repository)).read(SoundPath.of("plugins/adventures/goblin-ambush/narration/x.ogg"))
 
         // Then
         assertEquals(expected, actual)
@@ -44,7 +45,7 @@ class FileSoundSourceTest {
         val expected = Sound.Missing
 
         // When
-        val actual = FileSoundSource(storage.folder).read(SoundPath.of("p/adventures/tale/narration/road.ogg"))
+        val actual = FileSoundSource(Folders(storage.folder)).read(SoundPath.of("p/adventures/tale/narration/road.ogg"))
 
         // Then
         assertEquals(expected, actual)

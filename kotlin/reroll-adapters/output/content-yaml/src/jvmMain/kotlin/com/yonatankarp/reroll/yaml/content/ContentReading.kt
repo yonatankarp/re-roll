@@ -28,7 +28,7 @@ import com.yonatankarp.reroll.yaml.plugin.fileText
 import com.yonatankarp.reroll.yaml.plugin.mapping
 import com.yonatankarp.reroll.yaml.plugin.sequence
 import com.yonatankarp.reroll.yaml.plugin.text
-import java.nio.file.Path
+import com.yonatankarp.reroll.yaml.plugin.Folders
 
 private const val YAML = ".yaml"
 private const val MANIFEST = "plugin.yaml"
@@ -46,7 +46,7 @@ private val NOT_CONTENT_OF_AN_ADVENTURE = setOf("assets", "narration")
  * wrong with the precedence the plugins' manifests set is told before all that reading the files finds.
  */
 fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Encounter> readContent(
-    storage: Path,
+    storage: Folders,
     catalog: Catalog,
     selected: Selection.Selected,
     files: SystemFiles<T>,
@@ -127,7 +127,7 @@ private fun <T : ContentEntry> entriesOf(
 // What one file of [plugin] gives: its entries, or what is wrong with it. A story file of an adventure is read into
 // [documents], null where it cannot be read, and an item that plays as another entry into [twins].
 private fun <T : ContentEntry> told(
-    storage: Path,
+    storage: Folders,
     plugin: Catalog.Plugin,
     file: String,
     system: SystemDefinition,
@@ -157,7 +157,7 @@ private fun <T : ContentEntry> told(
 
 // The YAML of the file at [path], or null when there is none: a symlink that leads nowhere, which the scan has told,
 // or a file that cannot be read, which is [found].
-private fun yamlOf(storage: Path, path: String, plugin: PluginId, found: MutableList<Told.Found>): Yaml? {
+private fun yamlOf(storage: Folders, path: String, plugin: PluginId, found: MutableList<Told.Found>): Yaml? {
     val text = when (val read = fileText(storage, path)) {
         FileText.Missing -> return null
         is FileText.Failed -> return null.also { found += Told.Unreadable(plugin, path, read.reason) }
@@ -172,7 +172,7 @@ private fun yamlOf(storage: Path, path: String, plugin: PluginId, found: Mutable
 // The entries of one content file, or why it has none; an item that plays as another, written as text, is put in
 // [twins] to be read last.
 private fun <T : ContentEntry> items(
-    storage: Path,
+    storage: Folders,
     plugin: Catalog.Plugin,
     path: String,
     folder: String,

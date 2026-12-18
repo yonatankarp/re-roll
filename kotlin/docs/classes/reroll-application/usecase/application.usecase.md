@@ -79,6 +79,9 @@ classDiagram
     class `InstallUpdateService` {
         +invoke(update: Update) Installed
     }
+    class `InstallZipService` {
+        +invoke() ZipInstalled
+    }
     class `ListAdventuresService` {
         +invoke() List#lt;AdventureCard#gt;
         +rootsOutside() List#lt;String#gt;
@@ -88,6 +91,9 @@ classDiagram
     }
     class `LoadRunService` {
         +invoke(name: SaveName) Restored
+    }
+    class `OpenContentFolderService` {
+        +invoke() Unit
     }
     class `ReadPictureService` {
         +invoke(path: PicturePath) Picture
@@ -123,9 +129,11 @@ classDiagram
     `CheckForUpdate` <|.. `CheckForUpdateService`
     `DeleteSave` <|.. `DeleteSaveService`
     `InstallUpdate` <|.. `InstallUpdateService`
+    `InstallZip` <|.. `InstallZipService`
     `ListAdventures` <|.. `ListAdventuresService`
     `ListSaves` <|.. `ListSavesService`
     `LoadRun` <|.. `LoadRunService`
+    `OpenContentFolder` <|.. `OpenContentFolderService`
     `ReadPicture` <|.. `ReadPictureService`
     `ReadSound` <|.. `ReadSoundService`
     `ReplayRun` <|.. `ReplayRunService`

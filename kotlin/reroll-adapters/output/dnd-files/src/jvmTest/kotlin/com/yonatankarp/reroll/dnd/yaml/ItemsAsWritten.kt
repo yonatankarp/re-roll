@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.kernel.selection.Selection
 import com.yonatankarp.reroll.yaml.content.SystemFiles
 import com.yonatankarp.reroll.yaml.content.readContent
 import com.yonatankarp.reroll.yaml.plugin.Decoded
+import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.plugin.scanPlugins
 import java.nio.file.Files
@@ -31,10 +32,10 @@ fun itemsOf(written: String): List<Yaml> {
     storage.resolve("plugins/rules/x/plugin.yaml").writeText("id: x\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: dnd5.5e@^1\ndistribution: private\n")
     storage.resolve("plugins/rules/x/spells").createDirectories()
     storage.resolve("plugins/rules/x/spells/a.yaml").writeText(written)
-    val catalog = scanPlugins(storage, listOf("plugins"))
+    val catalog = scanPlugins(Folders(storage), listOf("plugins"))
     val files = ItemsAsWritten()
     when (val selection = Selection.of(catalog.installed, PluginId.of("x"), listOf(DndSystem.DEFINITION))) {
-        is Selection.Selected -> readContent(storage, catalog, selection, files, DndFiles)
+        is Selection.Selected -> readContent(Folders(storage), catalog, selection, files, DndFiles)
         is Selection.Refused -> error("Refused: ${selection.findings}")
     }
     storage.deleteRecursively()

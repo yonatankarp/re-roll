@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.headless
 import com.yonatankarp.reroll.installed.BOOKS
 import com.yonatankarp.reroll.installed.CONTENT_ROOTS
 import com.yonatankarp.reroll.installed.DND_PLUGINS
+import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.rootsOutside
 import java.nio.file.Files
 import java.nio.file.Path
@@ -47,7 +48,7 @@ class DndBotRootsTest {
         val expected = emptyList<String>()
 
         // When
-        val actual = rootsOutside(storage, CONTENT_ROOTS)
+        val actual = rootsOutside(Folders(storage), CONTENT_ROOTS)
 
         // Then
         assertEquals(expected, actual)

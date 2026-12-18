@@ -753,8 +753,8 @@ Recorded so the port is not a surprise; none of it is done before the desktop re
 - **Sound** plays on Android and iOS through our own sound port (decision 11): each phone's `opusDecoder` and
   `openSpeaker` (Android's `MediaCodec` and `AudioTrack`, iOS's `AudioConverter`), the rest shared ("U5 in detail",
   Owed).
-- **Desktop-only features of U11 need a phone form**: "Open content folder" and "Install from a zip" become a file
-  picker or the share sheet (iOS has no folder the player browses); printing goes through each phone's print or share
+- **Desktop-only features of U11 need a phone form**: "Open content folder" and "Install from a zip" (U11a, behind
+  `ContentFolder`, whose `open` and `pickZip` a phone answers) become a file picker or the share sheet (iOS has no folder the player browses); printing goes through each phone's print or share
   sheet; the Store's token goes to Android's Keystore and iOS's Keychain.
 - **App-store builds and their signing** are a decision of their own (decision 14).
 - `app/headless` never ships, so it stays desktop Java.
@@ -3798,8 +3798,8 @@ Built on `claude/kotlin-board-fog`, from main at 4149c7c. The first item of U9d-
   `books` folder beside them; `./gradlew :reroll-app:desktop:run` reads the checkout in place, so its `books/` is
   listed there. The owner's book adventures are listed but do not play yet: every one is refused as it opens, since
   the rules books it needs require `world` plugins the scan does not read (the `worlds` kind is not ported), and the
-  D&D effects and folders not ported yet are behind that. An installed game holds no `books` folder until U11's
-  content folder gives it one (see "Content roots" below).
+  D&D effects and folders not ported yet are behind that. An installed game's `books` is the player's content folder
+  since U11a ("U11a in detail").
 
 ### U10a in detail
 
@@ -4074,18 +4074,125 @@ had, and what it owed:
   With `RE_ROLL_ROOTS=plugins` it lists the 2 shipped alone, so the variable reaches the bot through Gradle.
 - **Owed**: book art (the books' `assets/<book>/index.json` tier before the plugins', `engine-slices.md`, "Book art is
   not read"); the `worlds` kind and what the book adventures need beyond it (the D&D track); a notice at listing for a
-  plugin that cannot be read and, in the window rather than its error stream, for a root linked from outside; U11's content folder as the installed game's `books` root.
+  plugin that cannot be read and, in the window rather than its error stream, for a root linked from outside. U11a made the player's content folder the installed game's `books` root ("U11a in detail").
 
 ### U11. Library, store, content folder, printing
 
-- **Scope**: the books' library and glossary links in scene text; Open content folder and Install from a zip; the
-  Store (GitHub repositories, a token in the OS keychain, through a library that works on all three desktop
+- **Scope**: the books' library and glossary links in scene text; Open content folder and Install from a zip (built,
+  "U11a in detail"); the Store (GitHub repositories, a token in the OS keychain, through a library that works on all three desktop
   systems); printing a sheet and filling the official PDF. They need book content kinds that the D&D track or the
   Later list model, so their exact scope is fixed when U10 lands. Folders, zips and printing are desktop forms; their
   phone forms (a file picker or share sheet, the phone's keychain, its print sheet) wait for the port (4.4), so these
   sit behind ports the phones can answer differently.
 - **Before**: none captured (they need `books/` or the desktop shell); the slice captures today's from the main
   checkout first, without committing any book text.
+
+### U11a in detail
+
+The content folder, U11's first part (the owner, 2026-12-18): the player's content folder is an installed game's
+`books` root, the shelf shows it in the system's file manager, and a zip is installed in it. The library and glossary,
+the Store and printing are U11's remainder.
+
+- **Where the folder is.** Where the old game kept it, so a player's books are found again: the system's folder for
+  an app's data, then `app.re-roll.desktop/plugins` (`reroll-app/desktop`'s `playersFolder`). That is
+  `~/Library/Application Support` on a Mac, `%APPDATA%` on Windows (`~/AppData/Roaming` when it is not set), and
+  `$XDG_DATA_HOME` on Linux (`~/.local/share` when it is not set or not absolute); the saves' folder is worked out the
+  same way (`appData`, shared with `savesFolder`). It is made at launch if missing, with `adventures`, `rules`,
+  `worlds`, `assets` and `library` in it (`madeWithItsFolders`); a folder that cannot be made is read as it is (holding
+  nothing) and an install in it is told as something gone wrong, with the system's reason under Details. A run from the checkout (`reroll.content`) reads the
+  checkout's `books`, as before, and offers both buttons on it, as the old development window did.
+- **The seam.** The scan, the content source, the pictures, the sounds and the check read one storage folder with
+  roots relative to it; an installed game's books are not under it. `yaml.plugin`'s `Folders` is that storage: a base,
+  and roots placed in folders of their own (`Folders(resources, mapOf("books" to contentFolder))`). Every reader goes
+  through it, and each still refuses a file whose real path leaves its own folder, a placed root's being that root's
+  folder; the linked-outside notice and the scan rules are unchanged (`rootsOutside` asks the root's own folder, so a
+  placed root is never told as a link). The headless tools hand `Folders(storage)`, with nothing placed.
+- **The ports.** `port/input/content`: `OpenContentFolder`, and `InstallZip`, telling `ZipInstalled`: `NonePicked`,
+  `Installed(names)` or `Refused(said)`. `port/output`: `ContentFolder` (`open`, `pickZip`, the zip's bytes or none),
+  answered on the desktop by `DesktopFolder` and on a phone, when it is ported, by its file picker or share sheet
+  (4.4); `ContentInstaller` (`install`), answered by `ZipInstaller` in `yaml.install`. `InstallZipService` picks a zip,
+  installs it, and on `Installed` tells the content source to `forget`, a default member of `ContentSource` that
+  `YamlContentSource` answers by letting go of every adventure set out, so one replaced is read afresh. The UI names
+  no file, path or AWT type: `ContentCases` holds the two use cases, handed in by the composition root, none where the
+  game has no content folder.
+- **Opening the folder** (`DesktopFolder.open`): `open` on a Mac, `explorer` on Windows, `xdg-open` elsewhere, started
+  and not waited on, as the old game did. One that cannot start is told under the buttons: "The content folder
+  couldn't be opened.", the error under Details.
+- **Installing a zip, matched message for message** (`planInstall`, ported from the old planner and checked against it
+  over 31 zips). A zip is one plugin (its `plugin.yaml` at the top or in one folder, its kind's folder and its id the
+  plugin's own) or a book laid out as the content folder (`adventures`, `rules`, `worlds`, `assets`, `library`, wrapped
+  in one top folder or not). Names written with `\` are read with `/`; `__MACOSX` and hidden names are passed over.
+  Refused in the old words: no zip, an empty zip, a path that climbs out or is absolute, a kind's folder holding a
+  file of the wrong type, a book's part with no manifest, a manifest that cannot be read or does not match its folder,
+  a plugin id that is already another kind's, a shipped plugin, two plugins of one id, a file outside the layout, and
+  the rest of the old table (`PlanInstallTest`'s refusals, 21 rows from the old planner). What came of it is told as
+  the old game told it: "Installed tale, realm." names the plugins, or every part when it held only pictures and text.
+- **Unpacking, zip-slip safe** (`unpack`). Each file's path is checked again as it is written, apart from the plan: a
+  plain piece, never `.`, `..`, a hidden name, or one holding `:`, `\`, a NUL or a line break, and the normalized
+  path inside its part's folder; one that fails refuses the whole zip with the old message ("adventures/tale/c:evil.yaml
+  isn't a file adventures/ may hold"), and nothing is placed. The glossary is one file, so nothing may be written under its name
+  ("library/glossary.json/x.json isn't a file library/ may hold"), as the old game refused. Everything is unpacked under `.installing` at the
+  folder's top first, then each part is put in place, the copy it replaces moved aside and put back if the move fails;
+  `.installing` is removed before and after, whatever happens. A replaced plugin keeps no stale file.
+- **The shelf.** Under the shelf's adventures, at the foot of a desktop's left page (after Continue and Load a game
+  when there are saves), and after the list on a phone or tablet: Open content folder and Install from a zip, book
+  buttons of 48dp in a row that wraps, each read out with what it is for ("Open content folder: add your own
+  adventures and rules there"; "Install from a zip: one plugin, or a book laid out like the content folder", the old
+  hover tooltips' words). Pressing Install shows the system's file dialog; while it works neither button takes a
+  press. "Installed tale." is told in a polite live region and the adventures are listed again, so a new one is on the
+  shelf at once; a refusal is a notice line in the zip's own words; no zip picked tells nothing. The adventures are
+  also listed again when the window comes back to the player, so a book put in by hand shows up. An empty shelf with
+  a content folder says "There are no adventures here yet. Install one from a zip, or open the content folder and put
+  one there."
+- **Differences, recorded.**
+  - The old game reloaded the page after replacing a plugin or installing assets or a library ("Installed tale.
+    Reloading…"). Here the content source forgets what it read and the shelf lists again; the told line is always
+    "Installed …". A cover replaced may stay as it was until the game is started again (the UI's `PictureCache`).
+  - A manifest that cannot be read is told with Kotlin's own flaw words (`ManifestRead`), joined by "; ", after the
+    same lead-in.
+  - A plugin's name is checked as the scan checks ids (`PluginId.parse`), which also refuses a device name and a
+    trailing dot that the old pattern let through.
+  - Worlds are not in the scan yet, so a world plugin whose id clashes is not told as "already have"; it is still
+    placed under `worlds/`.
+  - The unpacked size is counted as the zip is read, not taken from what its entries declare, and refused past 4 GB
+    before anything else is looked at; the old game trusted the declared sizes.
+  - The old game staged beside each part (`.<name>.installing`); here one `.installing` at the folder's top, since the
+    scan reads every folder inside a kind's.
+  - The old tooltips are the buttons' spoken descriptions (no hover here, decision 2's touch rule).
+  - Listing again when the window regains focus is new: the old page had no shelf that stayed open over a change.
+- **Tests.** `PlanInstallTest` (content-yaml, 9: the 22 refusals, a plugin at the top and in its folder, a book and its
+  glossary, a wrapped book, backslashes, replacing in place, a world, a manifest's flaws), every expected value from the
+  old planner (`<scratchpad>/oracle/zips.ts`, `zips.out`). `ZipInstallerTest` (13: installed and told, found by the next
+  scan, a replaced file gone, a book's adventure told alone, pictures and text alone told by their parts, the glossary
+  as one file, no zip, a shipped plugin, `c:evil.yaml` refused as written with nothing placed, a file under the glossary's name refused, a climbing or hidden path refused by the unpacking itself, a staging folder left by a crash never put in place, past the size limit).
+  `FoldersTest` (4: a placed root listed, read, a path climbing out of it refused, not told as a link).
+  `InstallZipTest` (4) and `OpenContentFolderTest` (1) in the use cases. `PlayersFolderTest` (desktop, 6: each system's
+  folder and its fallbacks, the folders made, each system's opener) and `BooksOnTheShelfTest`'s books kept elsewhere.
+  `ShelfContentFolderTest` (11: offered or not, shown, a failure to show told, installed and told, the new adventure
+  listed, refused, no zip after a refusal, a throw, a second press while working, the window coming back) and
+  `ShelfContentButtonsTest` (4: each press by touch, the spoken names, no press while working, none without a folder).
+  Pictures: `shelf-folder-desktop` and `-phone`, `shelf-folder-empty-*`, `shelf-folder-installed-*`,
+  `shelf-folder-refused-*` and `shelf-folder-saves-desktop`.
+- **Mutations planted**: `..` let through the plan (1 fails), the copy being replaced taken for none (1), every part
+  told in place of the plugins alone (1, by the test added for it), the placed roots ignored (4), replacing in the same
+  place refused (2), `:` let through at write time (1), no listing after an install (1), listing on the first focus (1),
+  a press while working installing again (1), `forget` on a refusal (1). One lived: the old copy deleted in place of
+  moved aside, which differs only when moving the new one in fails, and no test can make a move fail without a seam
+  in the file system kept for it alone; review holds it.
+- **Validated** by an oracle of its own over 48 zips built apart from the implementer's (`../`, absolute, a drive,
+  symlink entries, duplicate names, a 4.25 GB bomb, empty, garbage, a wrong manifest, clashes, a replace, case and
+  device names), the old planner and `main.rs`'s write checks beside `ZipInstaller`: the same outcome and words for
+  all but the recorded differences (manifest flaw words, `PluginId.parse`) and one gap, now closed: a file under the
+  glossary's name was written as the glossary, where the old game refused it. Of 23 mutations planted, four lived at
+  first and were killed by tests added (a hidden name and a stale staging folder at write time, a line break in the
+  plan); two still live: the write-time `startsWith` check, which the plain-name check before it makes unreachable,
+  and the old copy not moved back, above. A replaced copy whose move back also fails is deleted with the staging
+  folder, where the old game left it under a hidden name; that needs two failing moves in a row.
+- **Owed.** The phone forms (4.4): a file picker or the share sheet for a zip, and no folder to show on iOS. A cover
+  kept by the picture cache after its plugin is replaced. A zip is read whole into memory, so one over 2 GB is refused as
+  it is picked (told as something gone wrong, "The zip is more than 2 GB, which is too big.") before the 4 GB check;
+  reading it from the file instead waits for a book that large. U11's remainder: the library and glossary links, the Store,
+  printing.
 
 ### U12. Parity sweep and the gate
 
@@ -4212,7 +4319,7 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 | The rulings beside a section (`library.e2e.ts`) | none | U11 | none | owed: U11 |
 | A term explained in the text and in a fight, opening its section (`glossary.e2e.ts`) | none | U11 | none | owed: U11 |
 | The Store: stores added, listed, removed, a token kept (`store.e2e.ts`) | none | U11 | none | owed: U11 |
-| Open content folder, Install from a zip | none | U11a | none | owed: U11a, in flight |
+| Open content folder, Install from a zip | none | U11a | `shelf-folder`, `shelf-folder-empty`, `shelf-folder-installed`, `shelf-folder-refused`, `shelf-folder-saves` | at parity, differences recorded in "U11a in detail" |
 | A book adventure played | listed and refused as it opens | Content roots | `shelf-books-linked` | owed: the `worlds` kind and the D&D effects behind it (the D&D track, "U10. D&D in the window") |
 
 Not screens, and not ported: the app's CSP (`csp.e2e.ts`) and its load budget (`budget.e2e.ts`) are the web page's;
@@ -4220,8 +4327,8 @@ moving old saves out of localStorage (`saves.e2e.ts`) has nothing to move. The o
 (`agree.e2e.ts`) is the black-box gate's `shown` comparison, U12's other half. New in Kotlin, with no old screen: the
 update offer (U6, `update-*`) and the notice that `books` is a link (`shelf-books-linked`).
 
-**Counts.** 71 rows: 45 at parity (7 of them with something dropped by decision), 12 waiting on U10's live data,
-12 owed, 2 missing (U12b brought the decision's prompt and the content's credits to parity).
+**Counts.** 71 rows: 46 at parity (7 of them with something dropped by decision), 12 waiting on U10's live data,
+11 owed, 2 missing (U11a brought the content folder to parity, U12b the decision's prompt and the content's credits).
 
 **What is left before #240 deletes the old app:**
 
@@ -4231,7 +4338,7 @@ update offer (U6, `update-*`) and the notice that `books` is a link (`shelf-book
   Unarmored Defense and the rest on the D&D track.
 - The companions' sheets and spells between choices (D43) that `RecordedMomentsAwaitedTest` waits on.
 - The variant rules (D45) and an option's words on the setup.
-- U11: library, rulings, glossary, store, print and the official sheet; U11a's content folder, in flight.
+- U11: library, rulings, glossary, store, print and the official sheet; U11a's content folder is built.
 - The `worlds` kind, so a book adventure plays.
 - The rest of U9d.
 - U12c (`claude/kotlin-moment-sounds`): the rest, shop and coin sounds and the fight's music.

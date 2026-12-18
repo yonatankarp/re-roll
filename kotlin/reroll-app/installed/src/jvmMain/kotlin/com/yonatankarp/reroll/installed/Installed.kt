@@ -13,8 +13,8 @@ import com.yonatankarp.reroll.kernel.frame.SystemFrame
 import com.yonatankarp.reroll.kernel.system.SystemEffect
 import com.yonatankarp.reroll.kernel.system.SystemPredicate
 import com.yonatankarp.reroll.kernel.system.SystemState
+import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.run.YamlContentSource
-import java.nio.file.Path
 
 /**
  * The adventures in the plugins under [roots] of [storage], played under the rule [system]: its content read through
@@ -27,7 +27,7 @@ import java.nio.file.Path
  * known, the compiler binds all of its type parameters.
  */
 fun <S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume<F>, T : ContentEntry> installed(
-    storage: Path,
+    storage: Folders,
     roots: List<String>,
     system: InstalledSystem<S, C, N, F, E, P, V, R, T>,
 ): ContentSource = YamlContentSource(storage, roots, system.definition, system.files, system.story) { id, adventure, content ->

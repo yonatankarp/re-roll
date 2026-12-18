@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.FileText
+import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.plugin.YamlDocument
 import com.yonatankarp.reroll.yaml.plugin.fileText
@@ -23,7 +24,7 @@ private class Elsewhere(override val id: Encounter.Id) : Encounter {
 class ShippedStoriesTest {
     private fun drafted(adventure: String): StoryDrafts<Elsewhere> {
         val documents = StoryFile.entries.mapNotNull { file ->
-            when (val text = fileText(repository, "plugins/adventures/$adventure/${file.fileName}")) {
+            when (val text = fileText(Folders(repository), "plugins/adventures/$adventure/${file.fileName}")) {
                 FileText.Missing -> null
                 is FileText.Failed -> error(text.reason)
                 is FileText.Read -> file to when (val document = YamlDocument.of(text.text)) {
