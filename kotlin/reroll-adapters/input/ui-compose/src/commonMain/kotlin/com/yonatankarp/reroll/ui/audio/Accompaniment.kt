@@ -17,7 +17,8 @@ import kotlin.coroutines.CoroutineContext
  * crossfading from one place to the next; the music the scene's mood asks for,
  * crossfading from one piece to the next and looped; a short sound for each moment, and for each of a fight's cues as the
  * board plays it; and, with narration on, each new
- * scene read aloud from its recording, read through [readSound], the ambience and the music ducked under it, stopped
+ * scene read aloud from its recording, read through [readSound], the ambience and the music ducked under it (the ambience
+ * under a fight too), stopped
  * by the next answer and started again only by a new scene. The game's own sounds are read by [gameSound], by name,
  * and every sound is decoded through a decoder [decoders] makes for its channels. What it reads it reads in [scope]
  * on [worker], off the thread that draws; it is told what happens on the thread [scope] works on. A sound that is
@@ -47,9 +48,9 @@ class Accompaniment(
     private val tracks = mutableMapOf<String, OggOpus.Read?>()
 
     override fun follow(session: Session, begun: Boolean) {
-        val sting = Sting.between(this.session, session, begun)
+        val stings = Sting.between(this.session, session, begun)
         this.session = session
-        if (settings.effects && sting != null) play(sting)
+        if (settings.effects) stings.forEach(::play)
         apply()
     }
 
@@ -71,18 +72,20 @@ class Accompaniment(
         playPlace(Ambience.None, AT_ONCE)
         playMood(Mood.None, AT_ONCE)
         read(null)
+        duck()
     }
 
     private fun apply() {
         val now = session ?: return
         playPlace(if (settings.ambience) now.ambience else Ambience.None, PLACE_FADE)
-        playMood(if (settings.music) Mood.of(now.ambience, now.ended != null) else Mood.None, MUSIC_FADE)
+        playMood(if (settings.music) Mood.of(now.ambience, fighting = now.combat != null, ended = now.ended != null) else Mood.None, MUSIC_FADE)
         // Any answer stops the narrator; only a new scene starts it again.
         if (now.inputs.size != answered) {
             answered = now.inputs.size
             stopNarrator()
         }
         read(now.reading.takeIf { settings.narration && now.scene != null })
+        duck()
     }
 
     private fun playPlace(next: Ambience, fade: Float) {
@@ -115,7 +118,7 @@ class Accompaniment(
     private fun play(sting: Sting) = quietly {
         val stream = ownSound(sting.sound) ?: return@quietly
         val source = sourceOf(stream, looping = false) ?: return@quietly
-        if (session != null) mixer.play(source, Bus.Effects, gain = STING_GAIN)
+        if (session != null) mixer.play(source, Bus.Effects, gain = sting.gain)
     }
 
     // A recording asked again goes on as it is; any other is read from its start, or silence is.
@@ -132,22 +135,21 @@ class Accompaniment(
             lateinit var voice: Mixer.Voice
             voice = mixer.play(source, Bus.Narration, onEnd = { scope.launch { if (narrator === voice) stopNarrator() } })
             narrator = voice
-            duck(true)
+            duck()
         }
     }
 
     private fun stopNarrator() {
         narrationAsked += 1
-        narrator?.let {
-            mixer.fadeOut(it, AT_ONCE)
-            duck(false)
-        }
+        narrator?.let { mixer.fadeOut(it, AT_ONCE) }
         narrator = null
+        duck()
     }
 
-    private fun duck(ducked: Boolean) {
-        mixer.duck(Bus.Ambience, ducked)
-        mixer.duck(Bus.Music, ducked)
+    // The ambience is brought down under a fight or a reading, the music under a reading only, so a fight is heard over its place.
+    private fun duck() {
+        mixer.duck(Bus.Ambience, session?.combat != null || narrator != null)
+        mixer.duck(Bus.Music, narrator != null)
     }
 
     // The game's own sounds are read once each.
@@ -187,6 +189,5 @@ class Accompaniment(
         const val PLACE_FADE = 1.5f
         const val MUSIC_FADE = 2f
         const val AT_ONCE = 0f
-        const val STING_GAIN = 0.5f
     }
 }

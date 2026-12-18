@@ -755,6 +755,7 @@ flowchart BT
     module_reroll_adapters_input_bot --> module_reroll_domain_story
     module_reroll_adapters_input_ui_compose --> module_reroll_application_port
     module_reroll_adapters_input_ui_compose --> module_reroll_domain_kernel
+    module_reroll_adapters_input_ui_compose --> module_reroll_domain_run
     module_reroll_adapters_input_ui_compose --> module_reroll_domain_story
     module_reroll_adapters_output_content_yaml --> module_reroll_application_port
     module_reroll_adapters_output_content_yaml --> module_reroll_domain_kernel
@@ -1351,6 +1352,7 @@ module: reroll-adapters/input/bot -> reroll-domain/run
 module: reroll-adapters/input/bot -> reroll-domain/story
 module: reroll-adapters/input/ui-compose -> reroll-application/port
 module: reroll-adapters/input/ui-compose -> reroll-domain/kernel
+module: reroll-adapters/input/ui-compose -> reroll-domain/run
 module: reroll-adapters/input/ui-compose -> reroll-domain/story
 module: reroll-adapters/output/content-yaml -> reroll-application/port
 module: reroll-adapters/output/content-yaml -> reroll-domain/kernel
@@ -1577,8 +1579,8 @@ story.scene -> kernel.check, kernel.content, kernel.dice, kernel.encounter, kern
 story.state -> kernel.check, kernel.encounter, kernel.event, story.scene
 ui -> application.port.input.content, application.port.input.play, application.port.input.save, ui.audio, ui.frame,
       ui.look, ui.preferences, ui.saves, ui.shelf, ui.table, ui.update
-ui.audio -> application.port.input.play, application.port.input.shown, application.port.input.sound, story.state,
-            ui.dice, ui.look
+ui.audio -> application.port.input.play, application.port.input.shown, application.port.input.sound, run.turn,
+            story.state, ui.dice, ui.look
 ui.board -> application.port.input.picture, application.port.input.shown, kernel.actor, ui.dice, ui.look
 ui.creation -> application.port.input.shown, kernel.decision, ui.frame, ui.look, ui.sheet
 ui.dice -> application.port.input.play, application.port.input.shown, ui.look

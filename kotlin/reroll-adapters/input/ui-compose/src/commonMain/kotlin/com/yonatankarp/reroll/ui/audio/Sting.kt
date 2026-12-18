@@ -2,11 +2,12 @@ package com.yonatankarp.reroll.ui.audio
 
 import com.yonatankarp.reroll.application.port.input.play.Session
 import com.yonatankarp.reroll.application.port.input.shown.Cue
+import com.yonatankarp.reroll.run.turn.Input
 import com.yonatankarp.reroll.story.state.EndReason
 import com.yonatankarp.reroll.ui.dice.thrownBetween
 
-/** A short sound for a moment of the story, the game's own sound named [sound]. */
-enum class Sting(val sound: String) {
+/** A short sound for a moment of the story, the game's own sound named [sound], played at [gain]. */
+enum class Sting(val sound: String, val gain: Float = MOMENT_GAIN) {
     /** A page turned to a new scene. */
     Page("page"),
 
@@ -51,21 +52,39 @@ enum class Sting(val sound: String) {
 
     /** A fight over. */
     FightOver("fight-won"),
+
+    /** A rest taken at the camp. */
+    Rest("rest"),
+
+    /** A merchant's stall opened. */
+    Shop("shop"),
+
+    /** Coins: a card come above the choices, such as treasure found, or a ware traded at a stall; softer than a moment. */
+    Coins("coins", gain = COINS_GAIN),
     ;
 
     companion object {
         /**
-         * The moment, if any, the run went through from [before] to [after]: its ending, or its defeat, or else the
-         * player's dice thrown, or else a new scene. A run just begun, started again or taken up from a save ([begun])
-         * has gone through none.
+         * The moments the run went through from [before] to [after]: its ending, or its defeat, or else the player's dice
+         * thrown, or else a new scene; and beside that a rest taken, a stall opened, and the coins of a card come or a
+         * ware traded. A run just begun, started again or taken up from a save ([begun]) has gone through none.
          */
-        fun between(before: Session?, after: Session, begun: Boolean): Sting? = when {
-            begun || before == null -> null
-            after.ended != before.ended && after.ended == EndReason.Ending -> Victory
-            after.ended != before.ended && after.ended == EndReason.Defeat -> Defeat
-            thrownBetween(before, after).isNotEmpty() -> Dice
-            after.scene != before.scene && after.scene != null -> Page
-            else -> null
+        fun between(before: Session?, after: Session, begun: Boolean): List<Sting> {
+            if (begun || before == null) return emptyList()
+            val answered = after.inputs.drop(before.inputs.size).filterIsInstance<Input.Answer>().map { it.option }
+            val wares = before.shop?.let { it.buy + it.sell }.orEmpty().mapNotNull { it.option }
+            return listOfNotNull(
+                when {
+                    after.ended != before.ended && after.ended == EndReason.Ending -> Victory
+                    after.ended != before.ended && after.ended == EndReason.Defeat -> Defeat
+                    thrownBetween(before, after).isNotEmpty() -> Dice
+                    after.scene != before.scene && after.scene != null -> Page
+                    else -> null
+                },
+                Rest.takeIf { before.rests.any { it.option in answered } },
+                Shop.takeIf { after.shop != null && before.shop == null },
+                Coins.takeIf { answered.any { it in wares } || (after.card != null && after.card != before.card) },
+            )
         }
 
         /**
@@ -88,3 +107,9 @@ enum class Sting(val sound: String) {
         }
     }
 }
+
+/** The level every moment's sound is played at. */
+private const val MOMENT_GAIN = 0.5f
+
+/** The coins' level, below a moment's. */
+private const val COINS_GAIN = 0.315f

@@ -1842,9 +1842,9 @@ Owed:
 - **The private books repository's sounds** need the same one-time conversion to Ogg Opus there (its narration clips
   and any sound it ships); this repository never reads it.
 - **Chained Ogg streams**: a stream chained after the first is not read (`OtherStream`); no shipped sound is chained.
-- **A fight's music and ducking, and the level-up, rest and shop sounds**: with the screens that show them (U9, U10).
-  The old D&D fight sounds (`plugins/systems/dnd5.5e/ui/sounds`: six M4A, three already Ogg Opus) are converted then,
-  as the game's own sounds; the Kotlin game plays none of them yet.
+- ~~**A fight's music and ducking, and the level-up, rest and shop sounds**~~: the fight's cue sounds built in U9d-2,
+  the rest, shop and coin sounds and the fight's music in U12c; the level-up sting waits on the D&D track's "Level up!"
+  moment ("U12c in detail").
 - ~~**The motion preference** (decision 9's reduced motion on the desktop, U2's note)~~: the system's own setting is
   followed since gap C32; an in-game setting is still open.
 - **A Kotlin narration tool** (#240), writing Ogg Opus from the start.
@@ -4278,7 +4278,7 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 | `13-sound-panel` | `SoundPanel`, the Menu's Sound & text | U5, R4 | `sound`, `sound-dark` | at parity; the narrator's voice dropped by decision 11 |
 | Narration: recorded clips, and a voice model where none is recorded | `Accompaniment`, clips only | U5 | none | at parity: on-device narration dropped by decision 11; the Kotlin narration tool is owed to #240 |
 | Ambience, music, the page, victory and defeat sounds | `Accompaniment`, `Soundscape`, `Mood`, `Sting` | U5 | none | at parity |
-| The rest and shop stings, the coins of a card and a trade, and a fight's music (the level-up's is `49`'s) | none: `Sting` and `files/sounds` hold none of them, `Mood` has no fight | U12c | none | owed: U12c (`claude/kotlin-moment-sounds`, the owner, 2026-12-18), once U5's owed list ("with the screens that show them (U9, U10)") |
+| The rest and shop stings, the coins of a card and a trade, and a fight's music (the level-up's is `49`'s) | `Sting.Rest`, `Sting.Shop`, `Sting.Coins`, `Mood.Combat` | U12c | none | at parity, but a fight's music is heard live only once `DndView.combat` exists (the D&D track); the level-up sting waits with `49` ("U12c in detail") |
 | `14-dice-panel`, the dice skins | none | U9c | none | at parity: dropped by decision (U9c, "No dice skins"; confirmed by the owner, 2026-12-18: one die, in wax and gilt) |
 
 **Fights on the board** (none of it reaches the window until `DndView` gives `combat`, `cue` and the die's fields)
@@ -4341,7 +4341,7 @@ update offer (U6, `update-*`) and the notice that `books` is a link (`shelf-book
 - U11: library, rulings, glossary, store, print and the official sheet; U11a's content folder is built.
 - The `worlds` kind, so a book adventure plays.
 - The rest of U9d.
-- U12c (`claude/kotlin-moment-sounds`): the rest, shop and coin sounds and the fight's music.
+- `DndView.combat`, so a fight's music is heard live ("U12c in detail").
 - The D&D track: `DndView` passing on each `Rested`, so the camp tells what a rest brought back; and "Level up!" set
   apart, with who reached which level and its sound (R5's ledger).
 - The two missing rows: a chapter's title page, and a shortcut named beside its control.
@@ -4427,6 +4427,60 @@ to be given, in About. The owner approved it on 2026-12-18.
   2. While a hero is built step by step: no "Make your hero." (built, recommended: the step's heading and the bar's
      steps say it), or the line over each step, as the old page drew it.
   3. The heading over the content's credit in About: "Adventure and rules" (built), or none, as the old About had.
+
+### U12c in detail
+
+Built on `claude/kotlin-moment-sounds`: the moments' sounds U5 left owed, and a fight's music.
+
+- **When each sound plays** (`Sting.between`, now a list, since the old game sounded a stall with its page):
+  - **The page, the ending, the defeat and the dice** as before, one of them at most.
+  - **A rest** (`rest`, Kenney's jingles_PIZZI13): an answer given since the session before is one of the rests the
+    scene offered.
+  - **A stall opened** (`shop`, handleCoins2): the session after shows a stall and the one before did not. On a new
+    page it sounds beside the page.
+  - **Coins** (`coins`, handleCoins): a card come above the choices that was not there before, any card, as the old game
+    rang it for any; or an answer since the session before that trades one of the stall's wares. Leaving the stall
+    rings nothing. Both at once ring once.
+  - None for a run just begun, started again or taken up from a save, as before.
+- **The fight's music** (`Mood.Combat`, Kevin MacLeod's "Five Armies"): `Mood.of(ambience, fighting, ended)`, none once
+  the story has ended, else the fight's while `Session.combat` is there, over any place's mood, else the place's. It
+  crossfades over the same 2 s as the others, on the Music bus at its 0.3, ducked under a reading, and starts from its
+  beginning each fight, as the old game's did.
+- **Buses and levels, as the old game's**: the stings on the Effects bus at 0.5; the coins on the Effects bus at 0.315
+  (the old board's level, 0.15 by 3 by 0.7), so they are softer than a page. `Sting.gain` holds each. The Effects
+  switch keeps every sting unasked, the Music switch the fight's music; neither changes the game, a save or input.
+- **Files and licences**, copied as the old game shipped them (already Ogg Opus, so nothing re-encoded): `rest.ogg`
+  (jingles_PIZZI13 from Music Jingles), `shop.ogg` (handleCoins2) and `coins.ogg` (handleCoins) from RPG Audio, all
+  Kenney's, CC0 1.0; `music-combat.ogg`, "Five Armies" by Kevin MacLeod (incompetech.com), CC BY 4.0, the first 100
+  seconds, loudness-normalised and faded in and out. Credited in the UI's `credits.json`, in About (a line for "Five
+  Armies"; Music Jingles and RPG Audio were credited already) and in `THIRD_PARTY_NOTICES.md` (`npm run notices`).
+- **Differences from the old game, on purpose**:
+  - **A rest sounds as it is taken**, not once its own questions (a short rest's Hit Dice) are answered: the old camp
+    waited behind a "Resting" letter for those, and the Kotlin camp closes as the rest is taken, the rest's questions
+    on the page.
+  - **The coins of a card ring as the answer is shown**, where the old game held a card back until the board's cues
+    had played; as U9d-2's page and Victory.
+  - **A trade's coins ring as the answer is shown**, not as the button is pressed, read from the session's answers so
+    a key and a press ring alike.
+- **Typed findings**:
+  - **A fight's music plays live only once `DndView.combat` exists** (the D&D track): a real game has no `Combat` until
+    then, so it is heard in tests, through the recorded fight on the road, and not yet in the window.
+  - **The level-up sting is owed** to the D&D track's "Level up!" moment: a session tells no level reached yet, so
+    there is nothing to sound it on. Its file (`level-up.ogg`, jingles_PIZZI02) waits with it.
+- **Tests**: `StingTest` (+7: a rest, a stall at the camp and on a new page, a ware bought, leaving, a card come and a
+  card still shown; the old ones now lists), `MoodTest` (+3: the fight's music wherever the fight is, none once a
+  fight ended the story, every mood's music shipped and credited), `MomentSoundsTest` (new, 7: which of the game's
+  sounds is asked for with the fight on the page and after it, with Music off, a rest with Effects on and off, a ware
+  bought, and the coins' level against a page's). The walk fixture keeps the answer a step was taken by
+  (`Walk.answered`). Pictures: `drawer-desktop`, About's new credit line.
+- **Validation** (an independent validator, 22 planted defects): one fidelity gap fixed, **the place is brought down
+  under a fight** (at the ambience's ducked share, as under a reading; the music is not, so the fight's own music is
+  heard at its level). Tests added for the six defects that lived: `AccompanimentTest` (+3: the place under a fight,
+  the music under a reading, the fight's music not brought down under the fight), `StingTest` (+3: a rest that leads
+  on to a scene with none, a ware bought as a card comes ringing once, a rest answered before the session before not
+  heard again, the last over a session whose inputs grow as a real one's), `MomentSoundsTest` (+3: no music once the
+  story has ended, the fight's music fading in, a rest at a page's level) and `DrawerTest` (+1: About credits every
+  sound in `credits.json` whose licence asks for a credit).
 
 ### The restyle: option A (decisions 16 to 18)
 
