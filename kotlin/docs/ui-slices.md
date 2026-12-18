@@ -4146,7 +4146,7 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 | `43-rest-in-progress` | the short rest's decisions on the page | S10, R3a | `short-rest` | at parity, but its status line is the decision's prompt (above) |
 | The camp's "Rested" summary, what each member got back (code only) | none: lines say "finishes a short rest" and "regains N HP" | none | none | missing |
 | `40-level-up`, `51-level-up-after-fight` | `LevelUp`, `PickDetails` | U8d, R5 | `level-up-skill`, `level-up-spell`, `level-up-details` | at parity (live, `RecordedMomentsTest`) |
-| `49-after-level-up`: "Level up!" set apart over the result | none | none | none | missing |
+| `49-after-level-up`: "Level up!" and who reaches which level, set apart over the result | none | R5 | none | owed: the D&D track (R5's ledger, "a level-up's party summary and 'reaches level 2' line", blocked on rules work) |
 | `41-shop` | `Stall`, `ShopTab`, the toast after a trade | U8d, R4, seam shields | `shop`, `shop-sell`, `seam-trade` | at parity (live, Tam's stall before and after buying) |
 | The treasure and spoils cards (code only) | `MomentCard` | U8d | `moment-treasure`, `moment-spoils` | at parity (live) |
 | `42-loaded-save-warning` | the changed save told once on the page | O17 (`engine-slices.md`, "Plugins a save was played with (O17)") | `play-plugin-changed`, `play-plugin-missing` | at parity; U3's and U4's "not told yet" lines predate O17 |
@@ -4162,7 +4162,7 @@ b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` endi
 | `12-journal`, `12-journal-story-mid-fight` | `JournalDrawer`, Story | U4, R4, seam shields | `journal-story`, `journal-long`, `seam-story` | at parity |
 | `12-journal-leads` | `JournalDrawer`, Leads | U4 | `journal-leads` | at parity |
 | `12-journal-rolls` | `RollList` | U8b, R4, seam shields | `journal-rolls`, `seam-rolls` | at parity (live: the first 13 lists of `rolls.json` compared) |
-| The fight's result ticker and its "Why?" fold of the latest rolls (code only) | the page's lines and the journal's Rolls tab | U4, U8b | `journal-rolls` | at parity, moved: the same rolls are one press away; no decision records the move |
+| The fight's result ticker and its "Why?" fold of the latest rolls (code only) | the page's lines and the journal's Rolls tab | U4, U8b | `journal-rolls` | missing: the same rolls are in the Rolls tab, but no decision records the ticker or Why? as dropped |
 | The journal's About fold: the game, each plugin's attribution (the SRD's CC BY 4.0 line) and its art credits | `About` holds the game's own credits only | none | `about-licences`, `drawer` | missing: a plugin's attribution and credits are never shown; the shipped bundle's are only in `THIRD_PARTY_NOTICES.md` |
 | `13-sound-panel` | `SoundPanel`, the Menu's Sound & text | U5, R4 | `sound`, `sound-dark` | at parity; the narrator's voice dropped by decision 11 |
 | Narration: recorded clips, and a voice model where none is recorded | `Accompaniment`, clips only | U5 | none | at parity: on-device narration dropped by decision 11; the Kotlin narration tool is owed to #240 |
@@ -4216,8 +4216,8 @@ moving old saves out of localStorage (`saves.e2e.ts`) has nothing to move. The o
 (`agree.e2e.ts`) is the black-box gate's `shown` comparison, U12's other half. New in Kotlin, with no old screen: the
 update offer (U6, `update-*`) and the notice that `books` is a link (`shelf-books-linked`).
 
-**Counts.** 69 rows: 43 at parity (6 of them with something dropped by decision), 12 waiting on U10's live data,
-9 owed, 5 missing.
+**Counts.** 69 rows: 42 at parity (6 of them with something dropped by decision), 12 waiting on U10's live data,
+10 owed, 5 missing.
 
 **What is left before #240 deletes the old app:**
 
@@ -4230,8 +4230,9 @@ update offer (U6, `update-*`) and the notice that `books` is a link (`shelf-book
 - U11: library, rulings, glossary, store, print and the official sheet; U11a's content folder, in flight.
 - The `worlds` kind, so a book adventure plays.
 - The rest of U9d.
-- The five missing rows: the decision's prompt, the Rested summary, "Level up!" set apart, the content's attributions
-  and credits, and the moments' sounds and the fight's music.
+- The five missing rows: the decision's prompt, the Rested summary, the fight's result ticker and Why?, the content's
+  attributions and credits, and the moments' sounds and the fight's music.
+- "Level up!" set apart, with who reached which level (the D&D track, R5's ledger).
 - A Kotlin narration tool writing Ogg Opus (decision 11), since `npm run narrate` goes with the old app.
 
 ### The restyle: option A (decisions 16 to 18)
