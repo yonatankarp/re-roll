@@ -4170,12 +4170,16 @@ the Store and printing are U11's remainder.
   `ShelfContentButtonsTest` (4: each press by touch, the spoken names, no press while working, none without a folder).
   Pictures: `shelf-folder-desktop` and `-phone`, `shelf-folder-empty-*`, `shelf-folder-installed-*`,
   `shelf-folder-refused-*` and `shelf-folder-saves-desktop`.
-- **Mutations planted**, each caught: `..` let through the plan (1 fails), the old copy not moved aside (1), every
-  part told in place of the plugins alone (1, by the test added for it), the placed roots ignored (4), replacing in
-  the same place refused (2), `:` let through at write time (1), no listing after an install (1), listing on the first
-  focus (1), a press while working installing again (1), `forget` on a refusal (1).
+- **Mutations planted**: `..` let through the plan (1 fails), the copy being replaced taken for none (1), every part
+  told in place of the plugins alone (1, by the test added for it), the placed roots ignored (4), replacing in the same
+  place refused (2), `:` let through at write time (1), no listing after an install (1), listing on the first focus (1),
+  a press while working installing again (1), `forget` on a refusal (1). One lived: the old copy deleted in place of
+  moved aside, which differs only when moving the new one in fails, and no test can make a move fail without a seam
+  in the file system kept for it alone; review holds it.
 - **Owed.** The phone forms (4.4): a file picker or the share sheet for a zip, and no folder to show on iOS. A cover
-  kept by the picture cache after its plugin is replaced. U11's remainder: the library and glossary links, the Store,
+  kept by the picture cache after its plugin is replaced. A zip is read whole into memory, so one over 2 GB is refused as
+  it is picked (told as something gone wrong, "The zip is more than 2 GB, which is too big.") before the 4 GB check;
+  reading it from the file instead waits for a book that large. U11's remainder: the library and glossary links, the Store,
   printing.
 
 ### U12. Parity sweep and the gate
