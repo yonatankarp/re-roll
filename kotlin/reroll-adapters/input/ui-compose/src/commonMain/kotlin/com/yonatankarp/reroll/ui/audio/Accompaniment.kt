@@ -47,9 +47,9 @@ class Accompaniment(
     private val tracks = mutableMapOf<String, OggOpus.Read?>()
 
     override fun follow(session: Session, begun: Boolean) {
-        val sting = Sting.between(this.session, session, begun)
+        val stings = Sting.between(this.session, session, begun)
         this.session = session
-        if (settings.effects && sting != null) play(sting)
+        if (settings.effects) stings.forEach(::play)
         apply()
     }
 
@@ -76,7 +76,7 @@ class Accompaniment(
     private fun apply() {
         val now = session ?: return
         playPlace(if (settings.ambience) now.ambience else Ambience.None, PLACE_FADE)
-        playMood(if (settings.music) Mood.of(now.ambience, now.ended != null) else Mood.None, MUSIC_FADE)
+        playMood(if (settings.music) Mood.of(now.ambience, fighting = now.combat != null, ended = now.ended != null) else Mood.None, MUSIC_FADE)
         // Any answer stops the narrator; only a new scene starts it again.
         if (now.inputs.size != answered) {
             answered = now.inputs.size
@@ -115,7 +115,7 @@ class Accompaniment(
     private fun play(sting: Sting) = quietly {
         val stream = ownSound(sting.sound) ?: return@quietly
         val source = sourceOf(stream, looping = false) ?: return@quietly
-        if (session != null) mixer.play(source, Bus.Effects, gain = STING_GAIN)
+        if (session != null) mixer.play(source, Bus.Effects, gain = sting.gain)
     }
 
     // A recording asked again goes on as it is; any other is read from its start, or silence is.
@@ -187,6 +187,5 @@ class Accompaniment(
         const val PLACE_FADE = 1.5f
         const val MUSIC_FADE = 2f
         const val AT_ONCE = 0f
-        const val STING_GAIN = 0.5f
     }
 }

@@ -139,6 +139,10 @@ private val SOUND_CREDITS = listOf(
         "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100849, under the Creative Commons Attribution " +
         "4.0 licence (https://creativecommons.org/licenses/by/4.0/); the first 100 seconds, loudness-normalised and faded " +
         "in and out, re-encoded to Opus.",
+    "Audio: “Five Armies” by Kevin MacLeod (incompetech.com), from " +
+        "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100875, under the Creative Commons Attribution " +
+        "4.0 licence (https://creativecommons.org/licenses/by/4.0/); the first 100 seconds, loudness-normalised and faded " +
+        "in and out, re-encoded to Opus.",
     "Sounds from https://kenney.nl/assets/music-jingles by Kenney (kenney.nl), under CC0 1.0 (public domain, " +
         "https://creativecommons.org/publicdomain/zero/1.0/).",
     "Sounds from https://kenney.nl/assets/rpg-audio by Kenney (kenney.nl), under CC0 1.0 (public domain, " +

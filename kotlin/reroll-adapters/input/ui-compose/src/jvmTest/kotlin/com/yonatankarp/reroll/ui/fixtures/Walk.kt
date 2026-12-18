@@ -38,7 +38,8 @@ import com.yonatankarp.reroll.story.state.EndReason
  * given, none unless said, and what its ending counts ([tally]), nothing unless said, the [fight] going on wherever its
  * stop draws none of its own: it shows the stop's scene, lines, choices, rests, leads and ending, its story the past
  * and the stop's lines, and answering a choice walks on to where the stop's way leads, or is refused in the stop's
- * words. Its inputs are one for its start and one for each way taken, their kinds never read. What the screen never
+ * words. Its inputs are one for its start and one for each way taken, the last the answer it was taken by where a
+ * choice was answered ([answered]), the others' kinds never read. What the screen never
  * reads, such as the decision itself or the scenes visited, it holds nothing of.
  */
 data class Walk(
@@ -56,12 +57,15 @@ data class Walk(
     val fight: Combat? = null,
     val forgiving: Boolean = false,
     val before: Walk? = null,
+    val answered: Option.Id? = null,
 ) : Session {
     private val stop: Stop get() = stops.getValue(at)
 
     override val adventure: PluginId get() = PluginId.of(THE_OLD_ROAD)
 
-    override val inputs: List<Input> get() = List(taken + 1) { Input.Start(emptyMap()) }
+    override val inputs: List<Input>
+        get() = List(taken + 1) { Input.Start(emptyMap()) }.dropLast(if (answered == null) 0 else 1) +
+            listOfNotNull(answered?.let { Input.Answer(THE_WAY, it) })
 
     override val pending: Decision<*, *>? get() = null
 
@@ -114,7 +118,7 @@ data class Walk(
     override val reading: SoundPath? get() = stop.reading
 
     override fun answer(option: Option.Id): Answered =
-        stop.ways[option]?.let { Answered.Next(walkedTo(it)) }
+        stop.ways[option]?.let { Answered.Next(walkedTo(it).copy(answered = option)) }
             ?: Answered.Refused(Step.Refused.Unplayable(stop.refusals.getValue(option)))
 
     // It has no rule system, so no tactics to suggest.
@@ -122,12 +126,15 @@ data class Walk(
 
     /** This walk gone on to [stop], what it told so far its past, one more way taken, and the rolls the way there made. */
     fun walkedTo(stop: String): Walk =
-        copy(at = stop, past = story, taken = taken + 1, before = this, rolls = rolls + listOf(stops.getValue(stop).rolled))
+        copy(at = stop, past = story, taken = taken + 1, before = this, answered = null, rolls = rolls + listOf(stops.getValue(stop).rolled))
 
     override fun replayed(): Replayed = error("A walk is never played again")
 
     override fun saved(): SavedText = error("A walk is never kept")
 }
+
+/** The decision every answer along a walk is given to, which nothing reads. */
+private const val THE_WAY = "the way"
 
 /** A walk along the old road from [seed], standing at [at], the road itself unless said, which takes a choice back where [forgiving]. */
 fun aWalkOnTheOldRoad(seed: String = "1", at: String = "road", party: List<Sheet> = listOf(ASH, WREN), forgiving: Boolean = false): Walk =

@@ -126,8 +126,9 @@ classDiagram
         <<enum>>
         Explore
         Tension
+        Combat
         None
-        +of(ambience: Ambience, ended: Boolean)$ Mood
+        +of(ambience: Ambience, fighting: Boolean, ended: Boolean)$ Mood
         +track: String?
     }
     class `OggFlaw` {
@@ -208,7 +209,11 @@ classDiagram
         Lair
         FightBegun
         FightOver
-        +between(before: Session?, after: Session, begun: Boolean)$ Sting?
+        Rest
+        Shop
+        Coins
+        +between(before: Session?, after: Session, begun: Boolean)$ List#lt;Sting#gt;
+        +gain: Float
         +of(cue: Cue)$ List#lt;Sting#gt;
         +sound: String
     }
