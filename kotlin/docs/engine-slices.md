@@ -2841,7 +2841,7 @@ Could not place, because each waits on something no slice here brings:
 - **World plugins**: `PluginKind.World`, world kinds, lore, "a world plugin can require only world plugins", a
   system's content kind that "belongs to a world kind" (`worldClashes`), and a run of world plugins only, which
   loads with no system.
-- **Manifest fields nothing reads before milestone A**: `distribution`, `edition`, `attribution` (`precedence` is kept since slice 33).
+- **Manifest fields nothing reads before milestone A**: `distribution`, `edition` (`precedence` is kept since slice 33, `attribution` since U12b, for About).
 - **A run of several requested plugins**: TS `loadRun` takes a list and every caller in `engine/` and `app/`
   passes one (`session.ts`, `load-adventure.ts`, `check-pack.ts`, `import.ts`); `tests/srd-twins.test.ts` 158
   passes two, an adventure and a book. `Selection.of` takes one.

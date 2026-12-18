@@ -2,6 +2,7 @@
   "decision": {
     "id": "dnd5.5e:turn:player:2:ab0",
     "actor": "player",
+    "prompt": "Round 2: Corin Vale's turn (8 HP).",
     "options": [
       "weapon:srd52:item/shortbow|rearguard:chief-1",
       "item:srd52:item/spell-scroll-magic-missile|rearguard:chief-1",

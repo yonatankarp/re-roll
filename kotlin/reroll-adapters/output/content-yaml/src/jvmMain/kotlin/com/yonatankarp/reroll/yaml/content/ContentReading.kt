@@ -96,7 +96,8 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
             if (issues.isNotEmpty()) Content.Refused(issues)
             else Content.Read(
                 library.library, adventures, presentations, entriesOf(library.library, handed, precedence), notPlayed,
-            ) { stampsOf(storage, catalog, selected.order) }
+                { stampsOf(storage, catalog, selected.order) },
+            ) { creditsOf(storage, catalog, selected.order) }
         }
         is Library.Result.Refused -> Content.Refused(precedence.issues + issuesOf(told, library.findings))
     }

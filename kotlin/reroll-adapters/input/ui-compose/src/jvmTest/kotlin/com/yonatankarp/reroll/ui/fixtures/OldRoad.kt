@@ -75,7 +75,8 @@ val WREN = Sheet(ActorId("wren"), "Wren", null, listOf(Sheet.Row("Hit points", "
  * ([ended]), the ending's title ([ending]) and whether the hero died ([playerDied]). Its painting is [picture], its
  * scene's title [title], the [leads] found by the time it is reached, the [ambience] heard there and the recorded
  * [reading] of its scene, if one was made, the [rolled] dice the way there made, none unless said, the [combat] going on
- * there, if it draws its own, and the [cues] the way there played, none unless said.
+ * there, if it draws its own, and the [cues] the way there played, none unless said. What the decision waited on there
+ * asks is its [prompt], the scene's text unless said, as a scene's own decision asks.
  */
 data class Stop(
     val scene: String,
@@ -96,6 +97,7 @@ data class Stop(
     val rolled: List<Roll> = emptyList(),
     val combat: Combat? = null,
     val cues: List<Cue> = emptyList(),
+    val prompt: String? = null,
 )
 
 private fun scene(text: String) = Line(Line.Kind.Scene, text)

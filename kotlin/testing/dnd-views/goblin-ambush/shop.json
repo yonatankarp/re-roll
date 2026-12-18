@@ -2,6 +2,7 @@
   "decision": {
     "id": "dnd5.5e:shop:0",
     "actor": "player",
+    "prompt": "Tam the Peddler shows you the wares. You have 42 gp.",
     "options": [
       "leave",
       "buy:srd52:item/dagger",

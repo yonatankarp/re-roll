@@ -401,6 +401,7 @@ flowchart BT
             package_yaml_check --> package_yaml_plugin
             package_yaml_check --> package_yaml_run
             package_yaml_content --> package_yaml_adventure
+            package_yaml_content --> package_yaml_art
             package_yaml_content --> package_yaml_plugin
             package_yaml_run --> package_yaml_adventure
             package_yaml_run --> package_yaml_art
@@ -1599,7 +1600,7 @@ yaml.art -> application.port.input.picture, application.port.output, yaml.plugin
 yaml.check -> kernel.check, kernel.content, kernel.encounter, kernel.plugin, kernel.selection, kernel.system,
               story.adventure, yaml.adventure, yaml.art, yaml.content, yaml.plugin, yaml.run
 yaml.content -> application.port.output, kernel.check, kernel.content, kernel.encounter, kernel.library, kernel.plugin,
-                kernel.selection, kernel.system, story.adventure, yaml.adventure, yaml.plugin
+                kernel.selection, kernel.system, story.adventure, yaml.adventure, yaml.art, yaml.plugin
 yaml.plugin -> kernel.content, kernel.plugin, kernel.version
 yaml.run -> application.port.input.content, application.port.input.play, application.port.output, kernel.check,
             kernel.content, kernel.encounter, kernel.plugin, kernel.selection, kernel.system, story.adventure,
@@ -2565,6 +2566,7 @@ classDiagram
     }
     class `BoundTable`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
         ~adventure: PluginId
+        ~credits: List#lt;String#gt;
         ~cues(tellings: List#lt;Telling#lt;S, V#gt;#gt;) List#lt;Cue#gt;
         ~game: Game#lt;S, C, N, F, E, P, V, R#gt;
         ~lines(tellings: List#lt;Telling#lt;S, V#gt;#gt;) List#lt;Line#gt;
@@ -2821,6 +2823,7 @@ classDiagram
         +choices: List#lt;ChoiceGroup#gt;
         +combat: Combat?
         +creation: Creation?
+        +credits: List#lt;String#gt;
         +cues: List#lt;Cue#gt;
         +ended: EndReason?
         +ending: String?
@@ -3397,6 +3400,7 @@ classDiagram
         +choices: List#lt;ChoiceGroup#gt;
         +combat: Combat?
         +creation: Creation?
+        +credits: List#lt;String#gt;
         +cues: List#lt;Cue#gt;
         +ended: EndReason?
         +ending: String?
@@ -3592,6 +3596,7 @@ classDiagram
         +choices: List#lt;ChoiceGroup#gt;
         +combat: Combat?
         +creation: Creation?
+        +credits: List#lt;String#gt;
         +cues: List#lt;Cue#gt;
         +ended: EndReason?
         +ending: String?

@@ -109,6 +109,12 @@ data class PlayScreen(
     /** What the turn told at the head of the fight's actions has left, as the board stands while the cues play. */
     val turnLeft: Combat.Turn? get() = page?.combat?.let { fight -> turnStanding(held, fight, cues, standingAt) }
 
+    /**
+     * What the decision waited on asks, over its choices, where the page shows it; held back while the board plays what
+     * the last answer brought about, so it never tells of the fight ahead of the board.
+     */
+    val prompt: String? get() = page?.prompt?.takeIf { cues.isEmpty() }
+
     /** The page shown, once the run is under way or has ended. */
     val page: Page?
         get() = when (run) {

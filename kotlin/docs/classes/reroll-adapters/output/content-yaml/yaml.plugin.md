@@ -81,6 +81,7 @@ classDiagram
         +reason: String
     }
     class `Catalog.Plugin` {
+        +attribution: String?
         +files: List#lt;String#gt;
         +folder: KindFolder
         +manifest: PluginManifest
@@ -141,6 +142,7 @@ classDiagram
         +id: PluginId
     }
     class `ManifestRead.Written` {
+        +attribution: String?
         +kind: Kind
         +manifest: PluginManifest
         +precedence: List#lt;PluginId#gt;?

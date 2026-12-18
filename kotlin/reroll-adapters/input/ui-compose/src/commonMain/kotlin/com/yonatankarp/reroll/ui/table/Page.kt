@@ -27,7 +27,9 @@ import com.yonatankarp.reroll.ui.creation.makesAHero
  * there one of the choices. The [rests] the scene offers apart from its choices, shown in full at the [camp], are taken
  * at the bar's Rest, and
  * whether the last answer can be taken back ([undoable]) is said by its Undo. A fight going on ([combat]) is drawn in
- * place of the painting.
+ * place of the painting. The decision's [prompt] heads the choices where nothing else says what it asks: none for the
+ * scene's own decision, whose prompt is the scene's text, and none where a card or a stall stands in for it. The
+ * [credits] are those the content of the run asks to be given in About.
  */
 data class Page(
     val lines: List<Line>,
@@ -46,6 +48,8 @@ data class Page(
     val undoable: Boolean = false,
     val combat: Combat? = null,
     val camp: Map<Option.Id, Rest> = emptyMap(),
+    val prompt: String? = null,
+    val credits: List<String> = emptyList(),
 ) {
     /** The level's choice drawn in place of the choices, if the step of [creation] makes no hero. */
     val levelUp: Creation? get() = creation?.takeUnless { it.makesAHero }
@@ -99,6 +103,8 @@ data class Page(
                 session.undoable,
                 session.combat,
                 session.camp,
+                session.pending?.prompt?.takeIf { it != session.scene && session.card == null && session.shop == null },
+                session.credits,
             )
         }
 
