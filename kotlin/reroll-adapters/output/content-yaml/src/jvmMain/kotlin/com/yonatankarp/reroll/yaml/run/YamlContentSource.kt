@@ -24,7 +24,7 @@ import com.yonatankarp.reroll.yaml.plugin.checkRoots
 import com.yonatankarp.reroll.yaml.plugin.rootsOutside
 import com.yonatankarp.reroll.yaml.plugin.scanPlugins
 import com.yonatankarp.reroll.yaml.plugin.yamlAt
-import java.nio.file.Path
+import com.yonatankarp.reroll.yaml.plugin.Folders
 
 /**
  * The adventures in the plugins under the [roots] of [storage], played under one rule [system], whose content is read
@@ -32,11 +32,11 @@ import java.nio.file.Path
  * all the content of its run, to [table], which sets it out under the system, or refuses it for what the system finds
  * wrong with that content; whoever wires the source gives it, knowing the system's classes. Each adventure is set out
  * once, the first time it opens, so every run of it is played at the one table; one that cannot be played is read
- * again each time it is opened, from any thread. The roots are checked as the source is built, so a root that would read outside the
+ * again each time it is opened, from any thread, and every one is read again once the source is told to forget them. The roots are checked as the source is built, so a root that would read outside the
  * storage is refused before any adventure is listed or opened.
  */
 class YamlContentSource<T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Encounter>(
-    private val storage: Path,
+    private val storage: Folders,
     private val roots: List<String>,
     private val system: SystemDefinition,
     private val files: SystemFiles<T>,
@@ -63,6 +63,12 @@ class YamlContentSource<T : ContentEntry, E : SystemEffect, P : SystemPredicate,
     }
 
     override fun rootsOutside(): List<String> = rootsOutside(storage, roots)
+
+    /** Lets go of every adventure set out, so each is read afresh the next time it opens. */
+    @Synchronized
+    override fun forget() {
+        tables.clear()
+    }
 
     // One open at a time, from whatever thread asks: two at once would each read the adventure and set it out at a
     // table of its own, and the tables kept could be lost. shortcut: an adventure being read holds up opening another;

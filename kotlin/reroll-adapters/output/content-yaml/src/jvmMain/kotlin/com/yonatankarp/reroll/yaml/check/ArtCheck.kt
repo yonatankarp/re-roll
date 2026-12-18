@@ -11,7 +11,7 @@ import com.yonatankarp.reroll.yaml.plugin.mapping
 import com.yonatankarp.reroll.yaml.plugin.sequence
 import com.yonatankarp.reroll.yaml.plugin.text
 import com.yonatankarp.reroll.yaml.plugin.yamlAt
-import java.nio.file.Path
+import com.yonatankarp.reroll.yaml.plugin.Folders
 
 private const val ART_INDEX = "assets/index.json"
 private const val ASSETS = "assets/"
@@ -23,7 +23,7 @@ private val PICTURE = Regex("""\.(png|jpe?g|webp|gif)$""", RegexOption.IGNORE_CA
  * every picture an encounter names is there; and a shipped plugin credits each picture and sound it holds, and only
  * those, in its credits.
  */
-internal fun artOf(storage: Path, plugin: Catalog.Plugin, content: Content.Read<*, *, *, *, *>, installed: Set<String>): List<PackFinding> {
+internal fun artOf(storage: Folders, plugin: Catalog.Plugin, content: Content.Read<*, *, *, *, *>, installed: Set<String>): List<PackFinding> {
     val id = plugin.manifest.id
     val files = plugin.files.toSet()
     val found = mutableListOf<PackFinding>()
@@ -44,7 +44,7 @@ internal fun artOf(storage: Path, plugin: Catalog.Plugin, content: Content.Read<
 }
 
 // What is wrong with the entries of the plugin's art index.
-private fun indexed(storage: Path, plugin: Catalog.Plugin, content: Content.Read<*, *, *, *, *>, installed: Set<String>): List<PackFinding> {
+private fun indexed(storage: Folders, plugin: Catalog.Plugin, content: Content.Read<*, *, *, *, *>, installed: Set<String>): List<PackFinding> {
     val id = plugin.manifest.id
     val file = "${plugin.root}/$ART_INDEX"
     val entries = entriesOf(yamlAt(storage, file)) ?: return listOf(PackFinding.IndexNotAList(id, file))
@@ -79,7 +79,7 @@ private fun collect(value: Yaml, into: MutableSet<String>) {
 }
 
 // What is wrong with how a shipped plugin credits the pictures and sounds it holds.
-private fun credits(storage: Path, plugin: Catalog.Plugin, files: Set<String>): List<PackFinding> {
+private fun credits(storage: Folders, plugin: Catalog.Plugin, files: Set<String>): List<PackFinding> {
     val id = plugin.manifest.id
     val media = plugin.files.filter { it.startsWith(ASSETS) && it != ART_INDEX && it != CREDITS }
     if (media.isEmpty()) return emptyList()

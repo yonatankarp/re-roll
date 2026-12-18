@@ -16,6 +16,7 @@ import com.yonatankarp.reroll.story.scene.Slug
 import com.yonatankarp.reroll.story.scene.StoryEffect
 import com.yonatankarp.reroll.yaml.content.Content
 import com.yonatankarp.reroll.yaml.content.readContent
+import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.scanPlugins
 import java.nio.file.Path
 import kotlin.test.Test
@@ -31,11 +32,11 @@ class OpeningTest {
     @Test
     fun `the haunted house rolls the ghosts mood by the weights its file gives`() {
         // Given
-        val catalog = scanPlugins(repository, listOf("kotlin/testing/d6"))
+        val catalog = scanPlugins(Folders(repository), listOf("kotlin/testing/d6"))
         val selected = Selection.of(catalog.installed, PluginId.of("haunted-house"), listOf(D6System.definition))
         val house = when (selected) {
             is Selection.Refused -> error("Refused: ${selected.findings}")
-            is Selection.Selected -> when (val content = readContent(repository, catalog, selected, D6Entries(), D6Story())) {
+            is Selection.Selected -> when (val content = readContent(Folders(repository), catalog, selected, D6Entries(), D6Story())) {
                 is Content.Read -> content.adventures.getValue(PluginId.of("haunted-house"))
                 is Content.Refused -> error("Refused: ${content.issues}")
             }

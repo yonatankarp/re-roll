@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.application.port.output.Opened
 import com.yonatankarp.reroll.installed.installed
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.yaml.plugin.Folders
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -16,7 +17,7 @@ class InstalledTest {
     fun `an adventure whose content the system cannot play is refused for what it found`() {
         // Given
         val found = listOf(Issue("goblin-ambush", null, "the goblins carry nothing the rules play"), Issue("d6-core", null, "no luck to spend"))
-        val packs = installed(repository, listOf(D6_PACKS), RefusingD6(found))
+        val packs = installed(Folders(repository), listOf(D6_PACKS), RefusingD6(found))
         val expected = found.toList()
 
         // When

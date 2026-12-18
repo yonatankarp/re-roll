@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.yaml.adventure.D6Entries
 import com.yonatankarp.reroll.yaml.adventure.D6Story
+import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.Storage
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.run.D6Adventure
@@ -24,7 +25,7 @@ internal fun Storage.checked(
     bound: (PluginId, D6Adventure, D6Read) -> List<Issue> = { _, _, _ -> emptyList() },
     unplayed: Set<String> = emptySet(),
     lint: (Yaml) -> List<String> = { emptyList() },
-): PackReport = checkPack(folder, roots.toList(), D6System.definition, D6Entries(), D6Story(), bound, unplayed, lint)
+): PackReport = checkPack(Folders(folder), roots.toList(), D6System.definition, D6Entries(), D6Story(), bound, unplayed, lint)
 
 /** The issues of what checking this storage found, in the order found. */
 internal fun Storage.issues(): List<Issue> = checked().findings.map { it.issue }

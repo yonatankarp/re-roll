@@ -50,7 +50,7 @@ internal class Storage(val folder: Path) {
         Files.createSymbolicLink(link, Path.of(target))
     }
 
-    fun scan(vararg roots: String): Catalog = scanPlugins(folder, roots.toList())
+    fun scan(vararg roots: String): Catalog = scanPlugins(Folders(folder), roots.toList())
 }
 
 internal fun aStorage(write: Storage.() -> Unit): Storage =
