@@ -4026,6 +4026,233 @@ had, and what it owed:
   the existing seam: `dndAdventures(storage, roots)` and `YamlContentSource`'s relative roots; no new port, no path in
   the domain. `reroll-app/installed`'s `ContentRoots.kt`: `BOOKS`, `CONTENT_ROOTS` (`plugins`, then `books`) and
   `contentRoots(written)`.
+- **The old behaviour matched**: the command line's roots were `RE_ROLL_ROOTS` split on commas (no trimming), in the
+  order written, **in place of** the default `plugins,books`, never added to it; the unit tests set it to `plugins`
+  to leave the books out. A root that is no folder lists nothing, with no notice, so a missing `books` needs no check
+  of its own (the Kotlin scan already treats a missing root so). A root that would read outside the folder (`""`,
+  `../x`, `/tmp`) threw there; here `YamlContentSource` refuses it as it is built, and `DndBot`'s `main` says so on the
+  error stream and exits 2 as for refused arguments. The old desktop always read `plugins` and `books` and never the
+  variable: in development the checkout's two folders, built the bundled plugins and the player's content folder as
+  its `books` root.
+- **Decisions**: the variable is read at the command line's edge only (`DndBot`'s `main`); the desktop reads
+  `CONTENT_ROOTS` and not the variable, as the old desktop did. `./gradlew :reroll-app:desktop:run` hands `main` the
+  checkout (`reroll.content`) in place of the resources folder, as the old development window read the checkout,
+  so a checkout's `books/` reaches the window; an installed game reads its resources folder, which holds no `books`,
+  until U11 points that root at the player's content folder. The d6 bot keeps its d6 packs alone.
+- **Differences, recorded**: a refused adventure is told on the error stream and the bot plays the rest, exiting 1
+  (as for any refused adventure here), each refusal after the adventure's id; the old bot stopped at the first load
+  that threw. A root that is a link to a folder outside the storage (a worktree's `books` linked to the main
+  checkout's) lists nothing, since the scan reads no file whose real path leaves the storage; `rootsOutside`
+  (`reroll-adapters/output/content-yaml`, moved there from `reroll-app/installed` so the content source can answer
+  `ContentSource.rootsOutside`) finds such a root, and `DndBot` tells it on the error stream ("books is a link outside this
+  folder and is not read; clone it in instead (cp -c -R)"), plays the rest and exits at least 1, so a run never passes
+  having left the books out unseen. The window tells it on the shelf, above the adventures: `ListAdventures.rootsOutside`
+  passes the content's on, and the shelf holder, asking it with the adventures off the thread that draws, shows a
+  notice for each such folder ("Your books folder is a link to a folder elsewhere, so its adventures aren't read. Copy
+  the folder in instead of linking it."), worded for every platform since only a Mac copies with `cp -c -R`; the
+  desktop's `main` no longer writes it to its error stream, which a player never sees (`ShelfHolderTest`,
+  `SourceRootsTest`, `ListAdventuresTest`, pictures `shelf-books-linked-desktop` and `-phone`). A missing root stays silent. The old bot and check-pack threw on such a link ("path escapes storage root");
+  only the old text game's play storage followed it.
+- **Tests**: `ContentRootsTest` (`reroll-app/headless`, 4, over temp folders holding the d6 packs): no roots written
+  reads the books beside the plugins; no books lists the plugins alone; the roots written replace both (`plugins`
+  with books present leaves them out); every root written read in its order, a missing one in the middle holding
+  nothing. Planted: the variable ignored (2 fail), the default appended to the roots written (1), `books` left out of
+  the default (1), only the first root written read (1), the roots written sorted (1, once the order test wrote them
+  unsorted). `DndBotRootsTest` (`reroll-app/headless`, 4, through `dndBot`, the bot's `main` without the process's
+  environment): books linked from outside are told and the run exits 1; no books tells nothing and passes; roots
+  written that leave the linked books out tell nothing and pass; a storage that is no folder (a `reroll.content` naming
+  none) tells nothing rather than throwing. Planted: the throw (1 fails), the link left untold (1 fails), told but
+  passing (1), a missing root told (1), the roots written ignored (1). `CommandLineReportTest`'s refusal case now
+  expects each issue after the adventure's id, one issue of another plugin among them. `BooksOnTheShelfTest` (`reroll-app/desktop`, 1): `shippedAdventures` lists a made-up adventure under
+  `books` after one under `plugins`; planted, the desktop's roots back to `plugins` alone, it fails.
+- **Oracle**: `<scratchpad>/oracle/roots.ts` (`roots.out`), the old `scanPlugins` over `createNodeStorage` of the same
+  four temp layouts with the old command line's roots (`RE_ROLL_ROOTS?.split(",") ?? ["plugins","books"]`), the
+  adventures in scan order: `ContentRootsTest`'s four expected lists, each the same.
+- **Measured** (a local run against a clone of the owner's books, counts only): `dndBot` 1 run lists 14 adventures,
+  the 2 shipped ones each played with no failure, the other 12 refused as they open, all 12 for the one kind of
+  finding, a required plugin missing (39 findings in all: rules books each requiring a world plugin); exit 1.
+  With `RE_ROLL_ROOTS=plugins` it lists the 2 shipped alone, so the variable reaches the bot through Gradle.
+- **Owed**: book art (the books' `assets/<book>/index.json` tier before the plugins', `engine-slices.md`, "Book art is
+  not read"); the `worlds` kind and what the book adventures need beyond it (the D&D track); a notice at listing for a
+  plugin that cannot be read and, in the window rather than its error stream, for a root linked from outside; U11's content folder as the installed game's `books` root.
+
+### U11. Library, store, content folder, printing
+
+- **Scope**: the books' library and glossary links in scene text; Open content folder and Install from a zip; the
+  Store (GitHub repositories, a token in the OS keychain, through a library that works on all three desktop
+  systems); printing a sheet and filling the official PDF. They need book content kinds that the D&D track or the
+  Later list model, so their exact scope is fixed when U10 lands. Folders, zips and printing are desktop forms; their
+  phone forms (a file picker or share sheet, the phone's keychain, its print sheet) wait for the port (4.4), so these
+  sit behind ports the phones can answer differently.
+- **Before**: none captured (they need `books/` or the desktop shell); the slice captures today's from the main
+  checkout first, without committing any book text.
+
+### U12. Parity sweep and the gate
+
+- **Scope**: every reference screen mapped to its Kotlin screen in a table in this file; the black-box gate's `shown`
+  comparison green; what is left for deleting the old app (#240) listed.
+- **Owner gets**: the whole before and after set in one page.
+
+### U12a: the parity table
+
+Every screen and state of the old game (the pictures in `ui-reference/`, the states only its code or `tests/ui` show,
+and what the old game's code does that no picture holds) beside the Kotlin screen that takes its place, from main at
+b1fdf5e. Pictures are named without their `-desktop`, `-phone` or `-tablet` ending, under
+`reroll-adapters/input/ui-compose/src/jvmTest/screenshots/`. A status is one of:
+
+- **at parity**: built and fed by the live game, or a generic screen every system uses; a difference recorded on purpose
+  is named. "Dropped by decision" is at parity: the old thing is gone on purpose, and the row says where that was decided.
+- **waits on U10's live data**: built against the recordings in `testing/dnd-views`, but `DndView` does not give it yet,
+  so the window does not show it. `DndView` gives `card`, `shop`, `creation`, `party`, `rest`, `roll`, `round`, `icon`,
+  `clue` and `tally`; it gives no `combat` and no `cue`, and no `Roll.mine` or `Roll.setAside`, so in the window a fight
+  is the page's plain choices and no die is thrown.
+- **owed**: planned, and the slice or track that owns it named.
+- **missing**: in the old game, and no open slice holds it. Each was checked in the old code and the Kotlin code.
+
+**Menu and setup**
+
+| Old screen | Kotlin | Slice | Pictures | Status |
+|---|---|---|---|---|
+| `01-menu`, the shelf | `ShelfScreen`, `Shelf`, `ShelfHolder` | U0, U1, R1, R3b | `shelf`, `shelf-tablet`, `shelf-phone-largest-text`, `shelf-plate-phone-largest-text`, `shelf-empty`, `shelf-dark` | at parity; one list by title, no "Shipped" heading (U1) |
+| `02-menu-filter-empty` | `Shelf`'s filter | U1 | `shelf-filter`, `shelf-filter-empty` | at parity; the filter shows past five adventures (U1) |
+| `27-menu-with-saves`: Continue, Load a game | `Shelf`, `ShelfHolder` | U3 | `shelf-saves` | at parity |
+| The menu that could not be opened (code only) | `ShelfScreen`, `NoticeLine` with Try again | R3b | `shelf-failed` | at parity |
+| `03-setup`, `52-setup-haunted-house` | `SetupScreen`, `Setup`, `SetupHolder` | U1, R2 | `setup`, `setup-tablet`, `setup-plain`, `setup-dark`, `setup-failed` | at parity, but an option shows its label only (next row) |
+| `04-setup-variant-rules`, and each option's words | `Setup` | none yet | none | owed: the variant rules (Encumbrance, Skills with Different Abilities) are D45's on the D&D track, and an option's words wait for 4.2's `detail` on `SettingsFor`; `DndSystem` offers Difficulty alone |
+| Text size, A− and A+ | `TextSize`, the Menu's slider | U0, R4 | `type-sheet`, `sound` | at parity; kept across launches (U5) |
+| The dark scheme (`a11y.e2e.ts`) | `Scheme` | U5, R1 | `shelf-dark`, `setup-dark`, `play-road-dark`, `saves-dark` | at parity |
+| The busy overlay, "One moment…" (code only) | `Waiting` | R3a, R3b | `play-busy` | at parity |
+
+**Making a hero** (live since U10a: `RecordedHeroBuiltTest` compares the seven u8b steps)
+
+| Old screen | Kotlin | Slice | Pictures | Status |
+|---|---|---|---|---|
+| `05-creation-ways-in` | `WaysIn`, `CreationStep` | U8c, R5 | `creation-ways-in` | at parity |
+| `06-creation-question` | `WaysIn` | U8c, R5 | `creation-question`, `creation-answered` | at parity |
+| `07-creation-ready-heroes` | `PickGroup`, `PickCard` | U8c, R5 | `creation-ready-heroes` | at parity |
+| `08-creation-hero-details` | `ChoiceDetails` | U8c, R5 | `creation-hero-details` | at parity; details inline under the row, not a drawer (R5, question 3) |
+| `30-build-species`, `31-build-*`, `32-build-point-buy` | `CreationStep`, `HeroCard`, `StepperRows`, `NameField`, `frame`'s `StepTrack` | U8c, S8, R5 | `build-species`, `build-class`, `build-background`, `build-abilities`, `build-point-buy`, `build-skills`, `build-name`, `build-name-typed`, `build-review` | at parity |
+| `47-mid-creation`, the older creation flow | none | none | none | at parity: dropped by decision (one creation design, `ui-reference/README.md`; old saves need not load, owner 2026-12-08 and 2026-12-12) |
+
+**The game screen**
+
+| Old screen | Kotlin | Slice | Pictures | Status |
+|---|---|---|---|---|
+| `09-game-scene`, `48-haunted-house` | `PlayScreen`, `Play`, `Page`, `Painting`, `StoryLines`, `ChoiceList`, `PlayHolder` | U2, R1, R3a | `play-road`, `play-road-tablet`, `play-road-phone-largest-text`, `play-road-dark`, `play-plate` | at parity; the haunted house is played to its ending in the window (`PlayedOnTheDesktopTest`) |
+| The decision's prompt over its choices ("Choose a skill.", "You rest with 20 of 20 HP…", seen in `40`, `43`, `51`) | `Page.prompt`, `PlayScreen.prompt`, `table`'s `Prompt` | U12b | `level-up-skill`, `level-up-spell`, `short-rest`, `fight-*` | at parity (U12b); not drawn while a hero is made, the step standing in for it ("U12b in detail") |
+| A chapter's title page, a plate over the page as a chapter opens, once a run (code only) | none: `content-yaml` reads an art index's `chapter` for `checkPack` alone, and `FirstSight` is a foe's | none | none | missing: no port carries it and no slice plans it; only book art names chapters, so no shipped adventure shows one |
+| `10-game-menu`, and the bar's summary of the hero | the bar (`GameBar`, `MenuItems`, `Vitals`), the Menu folio | U3 (C1, C2), R3a, R4 | `bar-menu`, `bar-more-phone`, `drawer` | at parity; its Dice item is the dice skins row |
+| `16-save-game` | Save, Ctrl+S, "✓ Saved" | U3 | `play-saved` | at parity |
+| Load game, Restart adventure, Undo last choice, Main menu (the game menu's) | `MenuItems`, `Confirmation` | U3 (C2), R3a | `saves-from-a-run`, `play-restart`, `play-undone`, `play-leave` | at parity |
+| `17-ends-early-confirm` | `Confirmation` | U2, R4 | `play-ends-early` | at parity; Keep playing is the answer Esc takes (R4) |
+| `15-rest`, `50-camp` | the bar's Rest, `Camp` | S10, R3a, seam shields | `camp`, `bar-camp`, `bar-no-rest`, `seam-camp` | at parity; the companions' camp sheets wait on D43 (`RecordedMomentsAwaitedTest`) |
+| `43-rest-in-progress` | the short rest's decisions on the page, its prompt over them | S10, R3a, U12b | `short-rest` | at parity |
+| The camp's "Rested" summary, what each member got back (code only) | none: lines say "finishes a short rest" and "regains N HP" | the D&D track | none | owed: the D&D track (the owner, 2026-12-18), a typed finding for it: `DndView` passes on each `Rested(actor, rest, maxHp, spent)`, then the UI draws it; the camp's cards say beforehand what each rest would come to (seam shields), nothing after |
+| `40-level-up`, `51-level-up-after-fight` | `LevelUp`, `PickDetails` | U8d, R5 | `level-up-skill`, `level-up-spell`, `level-up-details` | at parity (live, `RecordedMomentsTest`) |
+| `49-after-level-up`: "Level up!" and who reaches which level, set apart over the result | none | R5 | none | owed: the D&D track, with its level-up sound (the owner, 2026-12-18; R5's ledger, "a level-up's party summary and 'reaches level 2' line", blocked on rules work) |
+| `41-shop` | `Stall`, `ShopTab`, the toast after a trade | U8d, R4, seam shields | `shop`, `shop-sell`, `seam-trade` | at parity (live, Tam's stall before and after buying) |
+| The treasure and spoils cards (code only) | `MomentCard` | U8d | `moment-treasure`, `moment-spoils` | at parity (live) |
+| `42-loaded-save-warning` | the changed save told once on the page | O17 (`engine-slices.md`, "Plugins a save was played with (O17)") | `play-plugin-changed`, `play-plugin-missing` | at parity |
+| An adventure or save that cannot be opened, a save or autosave that failed | `NoticeLine` | U4, R3a, R3b | `play-refused`, `play-refused-details`, `play-failed`, `play-autosave-failed`, `play-unloaded` | at parity; the notice is the screen's own, not dismissed by a click (U4) |
+| Number keys and shortcuts, non-Latin layouts, Ctrl off a Mac (`a11y.e2e.ts`) | `NumberKeys`, `barKeys`, `Shortcuts` | U2, R2, R3a | none (key tests) | at parity |
+| A shortcut named beside its control, as Ctrl off a Mac and ⌘ on one: the Journal button's "Journal (Ctrl+J)", ⌘S beside Save game (`a11y.e2e.ts`) | none: the keys work, but no control, tooltip or menu item names its shortcut | none | none | missing: no slice draws it and no decision drops it |
+
+**Drawers and panels**
+
+| Old screen | Kotlin | Slice | Pictures | Status |
+|---|---|---|---|---|
+| `11-character-sheet` | `SheetDrawer`, `SheetSection`, `ListedRow` | U8b, R4, seam shields | `sheet-camp`, `sheet-fight`, `sheet-gear`, `seam-sheet`, `seam-shields`, `play-party` | at parity (live); Hit Points first, decided (seam shields); rows not played yet wait on D43 |
+| The sheet's Print or save as PDF, Fill official sheet | none | U11 | none | owed: U11 |
+| `12-journal`, `12-journal-story-mid-fight` | `JournalDrawer`, Story | U4, R4, seam shields | `journal-story`, `journal-long`, `seam-story` | at parity |
+| `12-journal-leads` | `JournalDrawer`, Leads | U4 | `journal-leads` | at parity |
+| `12-journal-rolls` | `RollList` | U8b, R4, seam shields | `journal-rolls`, `seam-rolls` | at parity (live: the first 13 lists of `rolls.json` compared) |
+| The fight's result ticker and its "Why?" fold of the latest rolls (code only) | the page's lines and the journal's Rolls tab | none | `journal-rolls` | at parity: dropped by decision (the owner, 2026-12-18: the journal's Rolls tab replaces them) |
+| The journal's About fold: the game, each plugin's attribution (the SRD's CC BY 4.0 line) and its art credits | `About`, the run's content's credit first (`Session.credits`) | U12b | `about-credits`, `about-licences`, `drawer` | at parity (U12b); in the Menu's About during a run, none off a run ("U12b in detail") |
+| `13-sound-panel` | `SoundPanel`, the Menu's Sound & text | U5, R4 | `sound`, `sound-dark` | at parity; the narrator's voice dropped by decision 11 |
+| Narration: recorded clips, and a voice model where none is recorded | `Accompaniment`, clips only | U5 | none | at parity: on-device narration dropped by decision 11; the Kotlin narration tool is owed to #240 |
+| Ambience, music, the page, victory and defeat sounds | `Accompaniment`, `Soundscape`, `Mood`, `Sting` | U5 | none | at parity |
+| The rest and shop stings, the coins of a card and a trade, and a fight's music (the level-up's is `49`'s) | none: `Sting` and `files/sounds` hold none of them, `Mood` has no fight | U12c | none | owed: U12c (`claude/kotlin-moment-sounds`, the owner, 2026-12-18), once U5's owed list ("with the screens that show them (U9, U10)") |
+| `14-dice-panel`, the dice skins | none | U9c | none | at parity: dropped by decision (U9c, "No dice skins"; confirmed by the owner, 2026-12-18: one die, in wax and gilt) |
+
+**Fights on the board** (none of it reaches the window until `DndView` gives `combat`, `cue` and the die's fields)
+
+| Old screen | Kotlin | Slice | Pictures | Status |
+|---|---|---|---|---|
+| `19-art-plate` | `FirstSight` | U9d | `first-sight` | waits on U10's live data |
+| `20-before-fight`: Alert's swap beside the map | the board with the page's choices | U9a, U9b | `fight-map` | waits on U10's live data; Alert's swap is not played yet (D&D track, `RecordedMomentsAwaitedTest`) |
+| `21-fight-start` | `Fight`, `FightBoard`, `TurnOrder`, `Legend`, `table`'s `Battlefield`, `TurnHead` | U9a, U9b to U9b-5 | `fight-map`, `fight-chief`, `fight-warband`, `fight-zoomed`, `fight-fitted`, `fight-lit`, `fight-map-alone`, `fight-sheet-raised` | waits on U10's live data |
+| `22-fight-moved` | the route, its cost and the walk | U9b, U9b-5, U9d-3 | `fight-moving`, `fight-route`, `fight-walked`, `fight-walk-cost`, `fight-risky-route`, `cue-walk-still` | waits on U10's live data |
+| `23-fight-token-menu` | a fighter picked narrows the actions (`AimedAt`) | U9b-2 | `fight-picked`, `fight-picking`, `fight-chief-picked`, `fight-map-tapped`, `fight-out-of-reach`, `fight-no-attack-left` | waits on U10's live data; the menu on the token replaced by the panel (U9b-2) |
+| `24-fight-foe-clicked` and the die | `PickBar`, `ThrownDice`, `D20` | U9b-3, U9c | `fight-aiming`, `fight-cursor`, `dice-thrown`, `dice-highest`, `dice-lowest`, `dice-advantage`, `dice-still` | waits on U10's live data (`Roll.mine`, `Roll.setAside`); the throw by hand dropped (U9c) |
+| `26-fight-narrow` | the phone's sheet of actions and Map | U9b-2, U9b-5 | `fight-*-phone`, `fight-cursor-zoomed` | waits on U10's live data |
+| `44-mid-combat` on the bare grid | `FightBoard` | U9a | `fight-bare-grid` | waits on U10's live data |
+| `45-death-saves`, `45b-dying-on-the-board` | the dying ring, the death save's die | U9c, U9d-3 | `fight-dying` | waits on U10's live data |
+| `46-reaction`, `46b-reaction-on-the-board` | a reaction's options in the panel, as any decision's | U9b | none: no recording holds a reaction | waits on U10's live data |
+| The cues: walks, blows, spells, heals, the fall, the start and end, legendary and lair actions | `Cues`, `CuesPlaying` | U9d to U9d-3 | `cue-*`, `fight-gained` | waits on U10's live data |
+| The fog | `Fog`, `Sight` | U9d-4 | `fight-fog` | waits on U10's live data |
+| Lasting areas, a dim or dark map, the arrow and bolt in flight, the made heal, spell and miss sounds | none | U9d | none | owed: the rest of U9d ("U9d-4 in detail"); the sounds only if the owner wants them |
+| "More choices (n)" folding a fight's long list, and the turn's actions in tabs (code only, `21`) | the panel lists every action, numbered | U9b | `fight-map` | at parity, superseded by decision 13 |
+
+**Saves and endings**
+
+| Old screen | Kotlin | Slice | Pictures | Status |
+|---|---|---|---|---|
+| `28-load-screen`, the damaged save, the Current mark | `SavesScreen`, `Saves`, `SavesHolder` | U3, R2, R3b | `saves`, `saves-delete`, `saves-empty`, `saves-current`, `saves-earlier-autosave`, `saves-failed`, `saves-dark` | at parity |
+| `39-load-screen-golden`, a TypeScript save | none | none | none | at parity: dropped by decision (saves are a clean break) |
+| `33-ending` and its tally | `Closing`, the tally | U2, R1, U10b | `play-ending`, `ending-tally` | at parity |
+| A defeat (not captured) | `Closing` | U2 | `play-death` | at parity |
+| A dead end (not captured) | `Closing` | U2 | none | at parity; no shipped scene dead-ends |
+| "Adventure complete" with no scene | none | U2 | none | at parity: dropped by decision (a story that ends stands in a scene, "U2 in detail") |
+
+**Books and content**
+
+| Old screen | Kotlin | Slice | Pictures | Status |
+|---|---|---|---|---|
+| The book library, a book's search and its sections (`library.e2e.ts`) | none | U11 | none | owed: U11 |
+| The rulings beside a section (`library.e2e.ts`) | none | U11 | none | owed: U11 |
+| A term explained in the text and in a fight, opening its section (`glossary.e2e.ts`) | none | U11 | none | owed: U11 |
+| The Store: stores added, listed, removed, a token kept (`store.e2e.ts`) | none | U11 | none | owed: U11 |
+| Open content folder, Install from a zip | none | U11a | none | owed: U11a, in flight |
+| A book adventure played | listed and refused as it opens | Content roots | `shelf-books-linked` | owed: the `worlds` kind and the D&D effects behind it (the D&D track, "U10. D&D in the window") |
+
+Not screens, and not ported: the app's CSP (`csp.e2e.ts`) and its load budget (`budget.e2e.ts`) are the web page's;
+moving old saves out of localStorage (`saves.e2e.ts`) has nothing to move. The old page's choices matching headless play
+(`agree.e2e.ts`) is the black-box gate's `shown` comparison, U12's other half. New in Kotlin, with no old screen: the
+update offer (U6, `update-*`) and the notice that `books` is a link (`shelf-books-linked`).
+
+**Counts.** 71 rows: 45 at parity (7 of them with something dropped by decision), 12 waiting on U10's live data,
+12 owed, 2 missing (U12b brought the decision's prompt and the content's credits to parity).
+
+**What is left before #240 deletes the old app:**
+
+- `DndView.combat`, `cue`, and `Roll.mine` and `setAside` (the D&D track), so the 12 fight rows reach the window; then
+  each fight row checked live, as U10a checked the others.
+- The black-box gate's `shown` comparison green: U10b's table, Favored Enemy, companion tactics, Light, Ready and Shove,
+  Unarmored Defense and the rest on the D&D track.
+- The companions' sheets and spells between choices (D43) that `RecordedMomentsAwaitedTest` waits on.
+- The variant rules (D45) and an option's words on the setup.
+- U11: library, rulings, glossary, store, print and the official sheet; U11a's content folder, in flight.
+- The `worlds` kind, so a book adventure plays.
+- The rest of U9d.
+- U12c (`claude/kotlin-moment-sounds`): the rest, shop and coin sounds and the fight's music.
+- The D&D track: `DndView` passing on each `Rested`, so the camp tells what a rest brought back; and "Level up!" set
+  apart, with who reached which level and its sound (R5's ledger).
+- The two missing rows: a chapter's title page, and a shortcut named beside its control.
+- A Kotlin narration tool writing Ogg Opus (decision 11), since `npm run narrate` goes with the old app.
+
+### U12b in detail
+
+Two of U12a's missing rows, brought to parity: the decision's prompt over its choices, and the credit the content asks
+to be given, in About. The owner approved it on 2026-12-18.
+
+- **The prompt.** `Page.prompt` is what the decision waited on asks (`Session.pending`'s `prompt`), except where
+  something else on the page says it: none for the scene's own decision, whose prompt is the scene's text, and none
+  where a card or a stall stands in for it. The UI compares the prompt with `Session.scene` and reads no option id.
+  `PlayScreen.prompt` holds it back while the board plays the cues of the last answer, so "Round 1: …'s turn (8 HP)."
+  never runs ahead of the board. `table`'s `Prompt` draws it in the page's accent ink (`titleSmall`), as plain text a
+  screen reader reads, directly over the choices: above a level's picks, above the story's choices, and in
+  a fight above the actions, under the pick bar, the turn's head and the legend, on a desktop's panel and a phone's
+  sheet alike.
 - **The old behaviour matched** (oracle: the old game's `createGame` over the shipped goblin ambush, plugins root,
   normal). The old page drew the prompt unless it was the scene's text or a card or a stall was shown, and hid it with
   the choices while the board settled. Over the recorded moments it drew "Choose your character.", "Make your hero.",
