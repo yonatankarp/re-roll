@@ -95,6 +95,20 @@ class AttackCuesTest {
     }
 
     @Test
+    fun `on a desktop the attack is told whole on one line at the boards top`() = inADesktopWindow {
+        // Given
+        playing(tobinsBlow)
+        val expected = Told(lines = 1, cut = false, onTheBoard = true)
+
+        // When
+        mainClock.advanceTimeBy(A_MOMENT)
+        val actual = told("Tobin $ATTACKS Goblin Chief $WITH Battleaxe")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `on a phone the attack is told whole on two lines`() = onAPhone {
         // Given
         playing(tobinsBlow, WidthClass.Phone)
