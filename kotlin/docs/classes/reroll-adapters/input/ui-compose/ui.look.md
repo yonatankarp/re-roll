@@ -9,6 +9,7 @@ classDiagram
     class `Battle` {
         <<object>>
         +BADGE_LETTER_SHARE: Float
+        +CAPTION_LINES: Int
         +CUE_RISE: Float
         +DOWN_ALPHA: Float
         +GLOW_SHARE: Float
