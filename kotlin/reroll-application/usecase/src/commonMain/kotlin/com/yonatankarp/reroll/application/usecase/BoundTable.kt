@@ -42,7 +42,8 @@ import com.yonatankarp.reroll.story.adventure.Adventure
  * paintings of its [presentation]. The start is logged with the settings as chosen, so playing it again chooses them
  * again. Its [tactics] are the system the game is played under, asked what it would answer; a table set out from a
  * game alone has none and suggests nothing. Its [plugins] are those it is played with, recorded in each save made at it,
- * and held against those a save records when it is loaded.
+ * and held against those a save records when it is loaded. Its [credits] are those the content it is played with asks to
+ * be given, shown by each of its sessions.
  */
 class BoundTable<
     S : SystemState,
@@ -61,6 +62,7 @@ class BoundTable<
     internal val presentation: Presentation,
     internal val tactics: GameSystem<S, C, N, F, E, P, V, R>?,
     internal val plugins: List<PluginStamp>,
+    internal val credits: List<String>,
 ) : Table {
     constructor(
         adventure: PluginId,
@@ -69,7 +71,8 @@ class BoundTable<
         view: SystemView<S, F, R, V>,
         presentation: Presentation,
         plugins: List<PluginStamp> = emptyList(),
-    ) : this(adventure, game, saves, view, presentation, null, plugins.toList())
+        credits: List<String> = emptyList(),
+    ) : this(adventure, game, saves, view, presentation, null, plugins.toList(), credits.toList())
 
     /** The table of [played] under [system], whose tactics it asks of the decisions the system waits on. */
     constructor(
@@ -80,7 +83,8 @@ class BoundTable<
         view: SystemView<S, F, R, V>,
         presentation: Presentation,
         plugins: List<PluginStamp> = emptyList(),
-    ) : this(adventure, Game(system, played), saves, view, presentation, system, plugins.toList())
+        credits: List<String> = emptyList(),
+    ) : this(adventure, Game(system, played), saves, view, presentation, system, plugins.toList(), credits.toList())
 
     override val settings: List<SystemSetting> get() = game.settings
 

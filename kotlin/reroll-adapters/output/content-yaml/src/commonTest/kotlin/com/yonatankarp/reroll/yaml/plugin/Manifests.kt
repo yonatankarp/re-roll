@@ -32,6 +32,12 @@ internal fun keptOf(text: String): List<String> = when (val read = manifestOf(te
     is ManifestRead.Refused -> error("Refused: ${read.flaws.map { it.message }}")
 }
 
+/** The attribution the manifest written as [text] asks for, or null when it asks none. */
+internal fun attributionOf(text: String): String? = when (val read = manifestOf(text)) {
+    is ManifestRead.Written -> read.attribution
+    is ManifestRead.World, is ManifestRead.Refused -> error("No manifest of a rules or adventure plugin: $text")
+}
+
 /** The precedence of the manifest written as [text], each plugin by id as written, or null when it sets none. */
 internal fun precedenceOf(text: String): List<String>? = when (val read = manifestOf(text)) {
     is ManifestRead.Written -> read.precedence?.map { it.value }

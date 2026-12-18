@@ -2,6 +2,7 @@
   "decision": {
     "id": "dnd5.5e:moveTo:player:0",
     "actor": "player",
+    "prompt": "Where does Corin Vale move?",
     "options": [
       "9,7",
       "9,8",

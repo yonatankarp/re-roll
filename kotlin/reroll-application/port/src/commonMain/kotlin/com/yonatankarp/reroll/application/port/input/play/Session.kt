@@ -160,6 +160,12 @@ interface Session {
      */
     val tally: List<String> get() = emptyList()
 
+    /**
+     * The credit the content the run is played with asks to be given, plugin by plugin in the order they load: each
+     * one's attribution, then a line for each picture or sound it credits. None where the content asks none.
+     */
+    val credits: List<String> get() = emptyList()
+
     /** The painting of the scene the story stands in, or none when it shows none. */
     val picture: PicturePath?
 

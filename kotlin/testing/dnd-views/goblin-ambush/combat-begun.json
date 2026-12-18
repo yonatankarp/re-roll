@@ -2,6 +2,7 @@
   "decision": {
     "id": "dnd5.5e:reaction:player:initiative",
     "actor": "player",
+    "prompt": "Alert: swap Initiative with an ally?",
     "options": [
       "decline",
       "companion-1",

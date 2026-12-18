@@ -13,19 +13,23 @@ import com.yonatankarp.reroll.ui.fixtures.SKIA
 import com.yonatankarp.reroll.ui.fixtures.SKIAS_COPYRIGHT
 import com.yonatankarp.reroll.ui.fixtures.THE_LIGHTHOUSE
 import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROAD
+import com.yonatankarp.reroll.ui.fixtures.THE_OLD_ROADS_CREDITS
 import com.yonatankarp.reroll.ui.fixtures.TheGame
 import com.yonatankarp.reroll.ui.fixtures.aShelfOf
+import com.yonatankarp.reroll.ui.fixtures.aWalkOnTheOldRoad
 import com.yonatankarp.reroll.ui.fixtures.assertPicture
+import com.yonatankarp.reroll.ui.fixtures.begunAt
 import com.yonatankarp.reroll.ui.fixtures.coversDrawn
 import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.largerBy
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.openAbout
+import com.yonatankarp.reroll.ui.fixtures.settled
 import com.yonatankarp.reroll.ui.fixtures.window
 import kotlin.test.Test
 
 /**
- * About's licences, Skia's unfolded under its name, in the Menu's drawer at a desktop's 1280 by 800 and in its sheet on
+ * About during a run, with the credit its content asks for, and About's licences, Skia's unfolded under its name, in the Menu's drawer at a desktop's 1280 by 800 and in its sheet on
  * a phone's 400 by 860 at the largest text. Each is compared with its committed picture when CI verifies; the pictures
  * are made on Linux by CI only, since fonts render differently on each system.
  */
@@ -58,6 +62,36 @@ class AboutPicturesTest {
         // When
         openAbout()
         unfoldSkia()
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `about during a run with the credit its content asks for on a desktop`() = inADesktopWindow {
+        // Given
+        begunAt(aWalkOnTheOldRoad().copy(credits = THE_OLD_ROADS_CREDITS))
+        val expected = "about-credits-desktop"
+
+        // When
+        openAbout()
+        settled()
+        val actual = window()
+
+        // Then
+        assertPicture(expected, actual)
+    }
+
+    @Test
+    fun `about during a run with the credit its content asks for on a phone`() = onAPhone {
+        // Given
+        begunAt(aWalkOnTheOldRoad().copy(credits = THE_OLD_ROADS_CREDITS))
+        val expected = "about-credits-phone"
+
+        // When
+        openAbout()
+        settled()
         val actual = window()
 
         // Then

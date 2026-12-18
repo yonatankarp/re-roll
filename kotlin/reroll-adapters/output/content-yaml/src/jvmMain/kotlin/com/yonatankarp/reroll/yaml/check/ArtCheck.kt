@@ -2,6 +2,8 @@ package com.yonatankarp.reroll.yaml.check
 
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.yaml.art.CREDITS
+import com.yonatankarp.reroll.yaml.art.Credits
 import com.yonatankarp.reroll.yaml.art.entriesOf
 import com.yonatankarp.reroll.yaml.content.Content
 import com.yonatankarp.reroll.yaml.plugin.Catalog
@@ -87,7 +89,7 @@ private fun credits(storage: Path, plugin: Catalog.Plugin, files: Set<String>): 
     val found = mutableListOf<PackFinding>()
     val credited = if (CREDITS !in files) emptySet() else when (val read = Credits.of(yamlAt(storage, file))) {
         is Credits.Malformed -> emptySet<String>().also { found += PackFinding.CreditsMalformed(id, file, read.at, read.problem) }
-        is Credits.Read -> read.files.map { "$ASSETS$it" }.toSet()
+        is Credits.Read -> read.credits.map { "$ASSETS${it.file}" }.toSet()
     }
     found += media.filter { it !in credited }.map { PackFinding.Uncredited(id, "${plugin.root}/$it") }
     found += credited.filter { it !in files }.map { PackFinding.CreditedNotThere(id, file, it) }

@@ -2841,7 +2841,7 @@ Could not place, because each waits on something no slice here brings:
 - **World plugins**: `PluginKind.World`, world kinds, lore, "a world plugin can require only world plugins", a
   system's content kind that "belongs to a world kind" (`worldClashes`), and a run of world plugins only, which
   loads with no system.
-- **Manifest fields nothing reads before milestone A**: `distribution`, `edition`, `attribution` (`precedence` is kept since slice 33).
+- **Manifest fields nothing reads before milestone A**: `distribution`, `edition` (`precedence` is kept since slice 33, `attribution` since U12b, for About).
 - **A run of several requested plugins**: TS `loadRun` takes a list and every caller in `engine/` and `app/`
   passes one (`session.ts`, `load-adventure.ts`, `check-pack.ts`, `import.ts`); `tests/srd-twins.test.ts` 158
   passes two, an adventure and a book. `Selection.of` takes one.
@@ -4068,7 +4068,7 @@ first plugin, which are the same value by then (every plugin names one system).
 | 13 | `Library.of` reads plugins in `Selection.Selected.order`. |
 | 24 | The manifest's `kind` with the scan's check of it; the scan hands on every manifest in the order met, the later copies of an id included; a range or a version written with zeros before a number, and a number too large for an `Int`. |
 | 26 | Each finding as the TS issue (the table above; `InstalledTwice` with the first copy's folder); the scan's issues in place of `Missing` for a plugin whose manifest did not load, each time it is visited, and for each selected plugin after the load order's findings and before the SDK's. |
-| Later | `distribution`, `edition`, `attribution`, `precedence`; world plugins; several requested plugins. |
+| Later | `distribution`, `edition`, `precedence` (kept since slice 33); world plugins; several requested plugins. `attribution` is kept since U12b, for About. |
 
 ### For the D&D track, when it merges this
 

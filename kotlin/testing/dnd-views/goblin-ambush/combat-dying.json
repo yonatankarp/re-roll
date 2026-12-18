@@ -2,6 +2,7 @@
   "decision": {
     "id": "dnd5.5e:turn:player:2:ab0",
     "actor": "player",
+    "prompt": "Round 2: Corin Vale's turn (7 HP).",
     "options": [
       "weapon:srd52:item/shortbow|rearguard:chief-1",
       "weapon:srd52:item/shortbow|rearguard:goblin-warrior-1",

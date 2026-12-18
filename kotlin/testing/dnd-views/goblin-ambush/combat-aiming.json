@@ -2,6 +2,7 @@
   "decision": {
     "id": "dnd5.5e:aim:player:1|spell:srd52:spell/sleep",
     "actor": "player",
+    "prompt": "Where does Corin Vale aim Sleep?",
     "options": [
       "9,6",
       "10,6",

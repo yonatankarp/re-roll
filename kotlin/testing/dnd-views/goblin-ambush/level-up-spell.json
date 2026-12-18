@@ -2,6 +2,7 @@
   "decision": {
     "id": "dnd5.5e:build:player:2:spells-0",
     "actor": "player",
+    "prompt": "Choose a spell.",
     "options": [
       "srd52:spell/burning-hands",
       "srd52:spell/charm-person",
