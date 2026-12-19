@@ -6842,6 +6842,24 @@ and `case-at.ts` (the old judge's values along a seed's run or a black-box case'
   at, not the caster; the far corner of the map; a friend dealing less than an average foe; a sphere beside its caster
   named as on the map).
 
+Even-sided areas cover their true size (as built, 2026-12-19; owner's decision, the standing rule on bugs the old game
+shares). The old game, and `grid/area/Area.kt` after it since D4b, play a cube as every square within half its side of
+the square aimed at, never less than one square each way: a 20-foot cube spans 5 by 5 squares (25 feet), a 10-foot one
+3 by 3 (15 feet) and a 5-foot one 3 by 3 too. A cube now spans its side in whole squares (`Area.Shape.Cube.squares`):
+an odd number centred on the square aimed at, as before for 15 and 25 feet; an even number with the square aimed at the
+north-west of its four middle squares (`firstFrom`), so a 20-foot cube aimed at 7,3 spans columns 6 to 9 and rows 2 to
+5. A cube from its caster touches the caster the way it is aimed and is centred across it, the caster's row or column
+the north-west of the two middle ones for an even number (`fromSelf`); Thunderwave's 15 feet lie as before. The rule
+keeps every placement reachable by aiming at a square, as the 2024 rules let a cube's point of origin lie anywhere, and
+the policy aims it as any area, at each square in range.
+- Even-sided areas the game plays: none yet on this base (Thunderwave, the one cube played, is 15 feet); Entangle's 20-
+  foot cube (D30r) is the first, and the reader plays no other cube round a point. Spheres, emanations, cones, lines,
+  rings and walls are measured otherwise and are unchanged.
+- Deliberate difference: the old game's cubes of 5, 10, 20, 30 and 40 feet cover more squares (expected values in
+  `AreaCubeTest` from the rule's text). Parity: no seed moved (Story 126, Normal 125, Hard 122), no black-box pin moved;
+  nothing played had an even-sided area. Mutation (`mutate-area.py`, `mutants-area.out`): a control and 7 mutants, the
+  control survived and all 7 were killed by `AreaCubeTest` (and the Thunderwave tests).
+
 #261 N1, who a creature may target, as one specification (as built, 2026-12-12). `system/Foes.kt`: `knownFoeOf(side)`
 (on the other side, still standing, one the side knows of) and `foeOf(actor)` (a known foe that doesn't have the actor
 Charmed), with `knownFoes` and `foesOf` for them in the Initiative order, and `Actor.charmedBy`. Attacking, spells'

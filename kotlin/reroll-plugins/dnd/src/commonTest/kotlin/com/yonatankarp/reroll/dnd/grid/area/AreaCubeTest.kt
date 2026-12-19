@@ -11,18 +11,18 @@ import kotlin.test.assertEquals
 // Each field is drawn with # on the squares the area covers and @ on its caster where the area leaves the caster out.
 class AreaCubeTest {
     @Test
-    fun `a cube aimed at a square is centred on it`() {
+    fun `a cube of an even number of squares aimed at a square has it as the north-west of its middle four`() {
         // Given
         val field = GridSize(11, 7)
         val caster = Square(1, 3)
         val aim = Square(7, 3)
         val expected = listOf(
             "...........",
-            ".....#####.",
-            ".....#####.",
-            ".@...#####.",
-            ".....#####.",
-            ".....#####.",
+            "...........",
+            "......####.",
+            ".@....####.",
+            "......####.",
+            "......####.",
             "...........",
         )
 
@@ -34,7 +34,7 @@ class AreaCubeTest {
     }
 
     @Test
-    fun `a cube reaches half its side each way in whole squares and never less than one`() {
+    fun `a cube spans its side in whole squares, an odd number centred on the square aimed at`() {
         // Given: the caster stands in the north-west corner and aims at the middle of the field
         val field = GridSize(9, 9)
         val caster = Square(0, 0)
@@ -44,9 +44,9 @@ class AreaCubeTest {
                 "@........",
                 ".........",
                 ".........",
-                "...###...",
-                "...###...",
-                "...###...",
+                ".........",
+                "....#....",
+                ".........",
                 ".........",
                 ".........",
                 ".........",
@@ -55,9 +55,9 @@ class AreaCubeTest {
                 "@........",
                 ".........",
                 ".........",
-                "...###...",
-                "...###...",
-                "...###...",
+                ".........",
+                "....##...",
+                "....##...",
                 ".........",
                 ".........",
                 ".........",
@@ -76,11 +76,11 @@ class AreaCubeTest {
             Cube(20) to listOf(
                 "@........",
                 ".........",
-                "..#####..",
-                "..#####..",
-                "..#####..",
-                "..#####..",
-                "..#####..",
+                ".........",
+                "...####..",
+                "...####..",
+                "...####..",
+                "...####..",
                 ".........",
                 ".........",
             ),
@@ -97,13 +97,13 @@ class AreaCubeTest {
             ),
             Cube(30) to listOf(
                 "@........",
-                ".#######.",
-                ".#######.",
-                ".#######.",
-                ".#######.",
-                ".#######.",
-                ".#######.",
-                ".#######.",
+                ".........",
+                "..######.",
+                "..######.",
+                "..######.",
+                "..######.",
+                "..######.",
+                "..######.",
                 ".........",
             ),
         )
@@ -117,17 +117,17 @@ class AreaCubeTest {
     }
 
     @Test
-    fun `a cube aimed at its casters own square is centred on the caster`() {
+    fun `a cube aimed at its casters own square has it as the north-west of its middle four`() {
         // Given
         val field = GridSize(7, 7)
         val caster = Square(3, 3)
         val expected = listOf(
             ".......",
-            ".#####.",
-            ".#####.",
-            ".#####.",
-            ".#####.",
-            ".#####.",
+            ".......",
+            "..####.",
+            "..####.",
+            "..####.",
+            "..####.",
             ".......",
         )
 
@@ -160,8 +160,8 @@ class AreaCubeTest {
     }
 
     @Test
-    fun `a cube from its caster is pushed out one square for each 10 feet of its side`() {
-        // Given: the caster stands on the west edge and aims east. Only a cube of 15 or 25 feet leaves its caster out
+    fun `a cube from its caster touches it, centred across the way it is aimed`() {
+        // Given: the caster stands on the west edge and aims east
         val field = GridSize(10, 9)
         val caster = Square(0, 4)
         val table = listOf(
@@ -169,9 +169,9 @@ class AreaCubeTest {
                 "..........",
                 "..........",
                 "..........",
-                "###.......",
-                "###.......",
-                "###.......",
+                "..........",
+                "@#........",
+                "..........",
                 "..........",
                 "..........",
                 "..........",
@@ -180,9 +180,9 @@ class AreaCubeTest {
                 "..........",
                 "..........",
                 "..........",
-                "###.......",
-                "###.......",
-                "###.......",
+                "..........",
+                "@##.......",
+                ".##.......",
                 "..........",
                 "..........",
                 "..........",
@@ -201,11 +201,11 @@ class AreaCubeTest {
             Cube(20) to listOf(
                 "..........",
                 "..........",
-                "#####.....",
-                "#####.....",
-                "#####.....",
-                "#####.....",
-                "#####.....",
+                "..........",
+                ".####.....",
+                "@####.....",
+                ".####.....",
+                ".####.....",
                 "..........",
                 "..........",
             ),
@@ -222,25 +222,25 @@ class AreaCubeTest {
             ),
             Cube(30) to listOf(
                 "..........",
-                "#######...",
-                "#######...",
-                "#######...",
-                "#######...",
-                "#######...",
-                "#######...",
-                "#######...",
+                "..........",
+                ".######...",
+                ".######...",
+                "@######...",
+                ".######...",
+                ".######...",
+                ".######...",
                 "..........",
             ),
             Cube(40) to listOf(
-                "#########.",
-                "#########.",
-                "#########.",
-                "#########.",
-                "#########.",
-                "#########.",
-                "#########.",
-                "#########.",
-                "#########.",
+                "..........",
+                ".########.",
+                ".########.",
+                ".########.",
+                "@########.",
+                ".########.",
+                ".########.",
+                ".########.",
+                ".########.",
             ),
         )
         val expected = table.map { (_, covered) -> covered }
@@ -356,15 +356,15 @@ class AreaCubeTest {
         assertEquals(expected, actual)
     }
 
-    // Its middle is three squares north-west of the caster, off the map, and it reaches back over the caster.
+    // It lies north-west of the caster, all but its corner square off the map.
     @Test
-    fun `a cube pushed past the edge of the map covers the squares it still reaches`() {
+    fun `a cube past the edge of the map covers the squares it still reaches`() {
         // Given
         val field = GridSize(6, 6)
         val caster = Square(1, 1)
         val expected = listOf(
-            "##....",
-            "##....",
+            "#.....",
+            ".@....",
             "......",
             "......",
             "......",
