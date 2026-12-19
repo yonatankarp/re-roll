@@ -272,6 +272,36 @@ class MonsterActionsTest {
     }
 
     @Test
+    fun `keeping its riders on one creature at a time is left off with them`() {
+        // Given
+        val grab = "{ cost: [action], targeting: { creatures: 1, range: 5, side: enemy }, oneTarget: true, resolution: " +
+            TRIP_ATTACK_ALONE.dropLast(2) + ", onHit: [{ kind: applyCondition, condition: grappled, duration: { minutes: 1 } }] } }"
+        val expected = listOf(
+            NotPlayedYet("actions.0.activation.resolution.onHit", "onHit"),
+            NotPlayedYet("actions.0.activation.oneTarget", "oneTarget"),
+        ) to listOf(KnownAction.Id.Printed(0))
+
+        // When
+        val read = aMonsterWith("actions: [${anAttack("Pincer", grab)}]")
+        val actual = read.notPlayed to read.playedPlaces()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `keeping an attack with no riders on one creature at a time leaves it out`() {
+        // Given
+        val grab = "{ cost: [action], targeting: { creatures: 1, range: 5, side: enemy }, oneTarget: true, resolution: $TRIP_ATTACK_ALONE }"
+
+        // When
+        val actual = aMonsterWith("actions: [${anAttack("Pincer", grab)}]").playedPlaces()
+
+        // Then
+        assertEquals(null, actual)
+    }
+
+    @Test
     fun `a rider on an attack left out for another piece leaves it out`() {
         // Given
         val both = clawResolvedBy(

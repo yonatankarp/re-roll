@@ -24,8 +24,8 @@ internal class PrintedAction(val played: Monster.Action?, val attackWithTheActio
  * A stat block's action, as the rules play it: an attack that costs the action, at one foe within a number of feet and
  * with Disadvantage past its normal range where it prints one, with its printed bonus to hit and its damage, and nothing
  * on a hit or a miss. A rider on a hit or a miss, which only adds to what the attack does, is told and left off, and the
- * attack plays without it. Any other action, and one with any other piece the rules do not play, is left out, and each
- * piece told. Its name may be anything but empty.
+ * attack plays without it, as it does without keeping those riders on one creature at a time. Any other action, and one
+ * with any other piece the rules do not play, is left out, and each piece told. Its name may be anything but empty.
  */
 internal val PRINTED_ACTION: Reads<PrintedAction> = Keys.map {
     val toldBefore = told
@@ -48,7 +48,11 @@ private val ATTACK_ACTIVATION: Reads<ReadAttack> = Keys.map {
     val cost = required("cost", Values.list(COST_PART))
     val reach = required("targeting", REACH)
     val attack = required("resolution", ATTACK)
-    notPlayed(*KnownKeys.activation)
+    // Keeping its effects on one creature at a time only bears on its riders, so it is left off with them.
+    val toldBefore = told
+    notPlayed("oneTarget")
+    val oneTarget = told - toldBefore
+    notPlayed(*KnownKeys.activation.without("oneTarget"))
     // Every attack a stat block prints that the rules play costs the action and nothing else.
     val action = cost?.singleOrNull()?.takeIf { it.turn == Feature.Activation.Cost.Action }
     // A cost of parts each read, other than the action alone, is told as a whole; a part told already says enough.
@@ -65,7 +69,8 @@ private val ATTACK_ACTIVATION: Reads<ReadAttack> = Keys.map {
     val fits = feet != null && (normal == null || normal < feet)
     if (feet != null && feet >= NEAREST && !fits) refuse("resolution.attack.normalRange", Problem.TooBig(feet - 1))
     if (action != null && feet != null && feet >= NEAREST && fits && attack != null) {
-        ReadAttack(attack.at(Attack.Range(feet, normal)), attack.ridersLeftOff)
+        val ridersLeftOff = attack.ridersLeftOff
+        ReadAttack(attack.at(Attack.Range(feet, normal)), ridersLeftOff + if (ridersLeftOff > 0) oneTarget else 0)
     } else {
         null
     }
