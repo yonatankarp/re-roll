@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Ticket | `t-mxtfng2q-da21` |
-| Rounds | 1 |
+| Rounds | 2 |
 
 ## Round 1: 13 blocking, sent back to the build
 
@@ -49,3 +49,32 @@ Only the first of the plan's three items is in the change. `verifyTestCounts` in
 
 - **Floors come from one local macOS run, but CI checks every OS against them** (`kotlin/test-floors.properties`): tasks.md says the floors are the counts from a local macOS run. R13 asks for the counts of a full, healthy run. Linux also compiles for Android and verifies the screenshots, and Windows may skip tests by assumption, so a module's count could differ by OS. On CI that would show up as `below floor` or `raise floor` on one OS. When the CI step runs, check that the first green runs on Linux and Windows report `ok` for every module, and lower a floor to the smallest healthy count across OSes if needed. Say so in the merge commit.
 - **CountRow is a script-level class built inside doLast** (`kotlin/build.gradle.kts`): A class declared in a `.gradle.kts` script compiles as an inner class of the script. Building one in `doLast` can tie the action to the script object, which the configuration cache refuses to serialize. The plan asked for a task that works with the configuration cache. The cache isn't enabled in kotlin/gradle.properties today, so nothing fails now. A local data holder (a Triple, or a class declared in build-logic) would avoid the problem if the cache is turned on later.
+
+## Round 1: 3 blocking, sent back to the build
+
+2026-12-19 17:38:46 UTC · strong (high), opus
+
+The `verifyTestCounts` task, `kotlin/test-floors.properties` and the two CI steps follow the plan closely. Skipped tests are left out of the count, and missing results, a missing floor and a short run all fail. The notice uses the integer 10% check, and the summary is written before any failure is thrown. One defect blocks: the floors are a single number per module, but some tests in content-yaml and save-json only run on POSIX systems and count as skipped on Windows. A full, healthy Windows run would then fall below those floors and fail. The demo run required by R12/AC3 isn't recorded in the change yet.
+
+### Acceptance criteria
+
+- ✓ **AC1**: kotlin/build.gradle.kts verifyTestCounts: every row is `ok`/`raise floor`, so the task passes and appends the `### Kotlin test counts (<label>)` table to GITHUB_STEP_SUMMARY. On Windows, however, the floors finding stops a healthy run from passing.
+- ✓ **AC2**: `ran < floor` gives `below floor` and logs `::error title=Test count::<path> ran X tests, floor Y`, and the task then throws. The ui-compose floor is now 1899, the current healthy count (R13).
+- ✗ **AC3**: AaaHaltTest.kt is absent from the tree (correct), but no demo run on claude/test-count-demo is linked or recorded anywhere in the change.
+- ✓ **AC4**: `ran == null` gives `no results` with the message 'no results found, floor N', which fails.
+- ✓ **AC5**: `floor == null` gives `no floor`: 'ran X tests but has no floor; add `<path>=X` to test-floors.properties', which fails. Adding the line makes it pass.
+- ✓ **AC6**: `ran * 10L > floor * 11L` gives a `::notice` and doesn't fail. 111 against 100 notifies; 110 doesn't.
+- ✓ **AC7**: Each testsuite adds `tests - skipped`, so 100 tests with 5 skipped counts 95, which is below a floor of 100 and fails.
+- ✓ **AC8**: ci.yml: the `Kotlin test counts` step and the kotlin-test-results upload both have `if: always()`, and a failed `check` step still fails the job. Proof from the demo run is still missing (see findings).
+- ✓ **AC9**: The summary goes to GITHUB_STEP_SUMMARY, and `kotlin-test-results-${{ matrix.os }}` is uploaded on every run (path kotlin/**/build/test-results/**/*.xml).
+- ✓ **AC10**: The step runs in each matrix job (ubuntu, windows, macos) with fail-fast false, and each job is labelled with runner.os. The shared floors still need to suit every OS (see findings).
+
+### Blocking
+
+- **One floor for every OS, but Windows skips some tests, so a healthy Windows run would fail** (`kotlin/test-floors.properties`): Some tests call `assumeTrue(posix …)`: ScanReadTest:123 and ScanRootsTest:129 in content-yaml, and FileSaveStoreLimitsTest:100 and :116 in save-json. On Windows, JUnit reports these as skipped, and `tests - skipped` correctly leaves them out. The floors (`content-yaml=326`, `save-json=115`) look like counts from a POSIX run (the owner works on macOS). If so, the Windows `kotlin` job, which blocks merges, would report content-yaml and save-json as `below floor` on a full, healthy run. That breaks AC1 and R13 on Windows and turns AC10's per-OS check into a constant failure. Fix: set each floor to the lowest count across the OSes the job runs on (the Windows counts for these two modules), or let a floor be set per OS. Then confirm from a green branch run that every OS passes.
+- **No evidence yet of the cut-short demo run (R12/AC3) or the failing-test demo (AC8)**: `AaaHaltTest` is correctly absent from the tree, but the change records no CI run of `claude/test-count-demo`. Nothing shows a run that failed at the `Kotlin test counts` step naming `:reroll-adapters:input:ui-compose`, and no link from #274 is recorded. The second demo commit (an ordinary failing assertion, showing the table and the artifact still appear) is not recorded either. R12 makes this part of the delivery. Run the demo branch, comment the run link on #274 or put it in the merge commit, and delete the branch.
+- **AC3 is missing**: AaaHaltTest.kt is absent from the tree (correct), but no demo run on claude/test-count-demo is linked or recorded anywhere in the change.
+
+### Suggestions
+
+- **A missing floors file throws an unexplained FileNotFoundException** (`kotlin/build.gradle.kts`): `floorsFile.readLines()` fails with a raw I/O exception when the file is missing, for example a mistyped `-PtestCountFloors` path. Checking `floorsFile.isFile` first and throwing a `GradleException` that names the path would match the task's other error messages.
