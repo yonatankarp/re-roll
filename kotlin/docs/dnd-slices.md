@@ -7905,6 +7905,13 @@ as far. Tests: `EquipmentReadTest` (a bow with no range: 80 feet, no normal rang
 pinned before is now read; a thrown weapon, and one thrown and firing, with no range refused). Refusals: 74 before, 61
 after (the 9 weapons and 4 references to them).
 
+A4, dice as many as an ability's modifier (`diceCount: mod:wis`, Circle of the Sea's Ocean Spray, four activations):
+told at `diceCount`, as the other ways of rolling dice the rules do not play are; any other word still goes to the
+scaling numbers and is refused when it is none (`mod:luck`). Owed: playing it (the modifier, at least 1, as the
+count) widens `Amount.Rolled` and `Numbers`, which nothing here needs, since Ocean Spray's `afterUse`, `oncePerTurn`
+and forced move leave it out anyway. Tests: `FormulaTest` (told; an unknown ability refused). Refusals: 61 before, 55
+after (the 4 and the subclass's 2 references to the features).
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
