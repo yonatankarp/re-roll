@@ -1,8 +1,8 @@
 # Re-roll in Kotlin
 
-A Kotlin Multiplatform rewrite of the game, self-contained in this folder so it can replace the TypeScript engine, plugins and Tauri app and let them be deleted. Compose Multiplatform is the UI. Saves are a clean break: nothing here loads TypeScript saves or keeps their event names.
+A Kotlin Multiplatform rewrite of the game, self-contained in this folder. It has replaced the TypeScript game, whose UI, Tauri app, saves and game tests are deleted; the TypeScript left outside this folder serves only the importer and the content tools until those are ported (#281, #282). Compose Multiplatform is the UI. Saves are a clean break: nothing here loads TypeScript saves or keeps their event names.
 
-The plans are in `docs/`: `engine-slices.md`, `dnd-slices.md`, `rename-map.md`, and `architecture.md`, which draws the modules, packages, ports and their edges, built and planned.
+The plans are in `docs/`: `engine-slices.md`, `dnd-slices.md`, `rename-map.md`, and `architecture.md`, which draws the modules, packages, ports and their edges, built and planned. The plans cite TypeScript files (`engine/...`, `app/desktop/...`, `tests/...`) as the oracles slices were ported from; those paths refer to the tag `ts-final` (cc1526809), the last tree with the whole TypeScript game, since many are deleted on `main`.
 
 ## Layout
 
