@@ -205,3 +205,36 @@ scope only.
 base (`books/import/<id>/.approved/`), its draft and its rules file, with the oracle and with `mergeEntry`: all 756
 merged entries print the same and give the same conflicts (none). Those merges are mostly the easy ones, the draft
 unchanged since its base; the test cases hold the rest.
+
+## Slice 6: approve (in part)
+
+`readYamlValue(text)` in `importer.yaml` reads a YAML document back as a value with YAML 1.2's core schema, through
+snakeyaml-engine-kmp's composer and the core schema's own forms: plain `~`, `null`, `true`, `0o17`, `0x1F`, `-0` (its
+sign kept), `1e3`, `.inf` and the rest as the package reads them; quoted and block scalars are text; a mapping's names
+are text (a null name the empty text); `<<` is an ordinary name; an alias is the very value its anchor names. Tested
+on `kotlin/testing/importer/yaml/forms.yaml` against the oracle's `JSON.stringify(parse(text), null, 2)`. One known
+difference: a name given twice reads last-wins, where the package refuses the document.
+
+`approveImport(request, rewrite)` in `importer.approve` approves drafts into `<books>/rules/<plugin>/<folder>`: the
+drafts found (links left out, in path order), the slugs asked for or all of them, the missing ones told; the manifest
+written where there is none (`kind: rules`, `version: 1.0.0`, `sdk: ^1`, `system: <system>@^1`, the `--requires`
+plugin, `distribution: private`); a new entry written whole as `[draft]`; one already its draft only recorded; one
+that differs with no base (recorded under `import/<plugin>/.approved/<folder>`, or read from `--base`) kept and told;
+otherwise merged three ways, the conflicts told, the file rewritten where the merge changed it (told as approved where
+the file still held its base, else as merged), and each draft recorded as the next base. `--dry-run` works it all out
+and writes nothing. Tested over an invented books tree, `kotlin/testing/importer/approve/before`, against the tree and
+result the oracle's `approveImport` leaves (`after`, `all.result.json`, `dry.result.json`), with a rewrite made up
+for the tests that prints the merged entry whole.
+
+**Checked over the books.** `readYamlValue` read every one of the 16,927 YAML files under `books/import/` and
+`books/rules/` exactly as the oracle's `parse` does (compared as JSON, local run).
+
+Two decisions are open, so `approve` is not on the command line yet:
+
+- **Rewriting a merged entry.** The oracle prints the whole file again through the package's document model, which
+  keeps comments but normalises the rest: its round trip changes 2,870 of the 9,420 rules files (flow collections,
+  quoting, block scalars, comments). Matching it means porting that document model; the alternative is to rewrite only
+  the values the merge changed, in place, and keep every other byte.
+- **Check-pack after approve.** The D&D check is `reroll-app/installed`'s `dndCheck`, and a tool may not depend on
+  `reroll-app/` under the tools rule; the choice is to allow `reroll-app/installed` alone, or to tell the person to
+  run `:reroll-app:headless:checkPack`.

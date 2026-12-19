@@ -1,0 +1,14 @@
+package com.yonatankarp.reroll.importer.approve
+
+import com.yonatankarp.reroll.importer.value.Value
+import com.yonatankarp.reroll.importer.yaml.readYamlValue
+import com.yonatankarp.reroll.importer.yaml.yamlText
+
+/**
+ * A rewrite made up for the tests: the merged entry printed whole as a rules file, or null where it is the entry the
+ * file holds. A file written plainly comes out as a rewrite that keeps comments would leave it.
+ */
+fun reprinting(text: String, merged: Value?): String? {
+    val current = (readYamlValue(text) as? Value.Sequence)?.items?.firstOrNull()
+    return if (same(current, merged)) null else yamlText(Value.Sequence(listOfNotNull(merged)))
+}

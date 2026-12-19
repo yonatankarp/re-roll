@@ -1,0 +1,4 @@
+- id: ashfall-bestiary:monster/grey-matron
+  name: Grey Matron
+  hp: 80
+  ac: 15
