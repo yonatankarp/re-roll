@@ -7793,7 +7793,7 @@ Part 2, the counting tests (#285, #290):
   own effect, of a spell's hit, of a damaging save's failure and of a command), one entry each in a shelf per folder.
   A kind played there reads its keys and refuses the stray one; one not played is told whole unread. The rules play 17
   of 262 kinds of passive and 12 of 103 kinds of modifier, the numbers #285 counted. They only go up: a slice that
-  plays a kind raises them.
+  plays a kind raises them. Main's `sense` modifier (a species' Darkvision, 1aa564eb) makes it 13 of 103 once merged.
 - `SpellCensusTest`: of the 339 spells srd52 ships, beside the school and components every one tells, 20 play as
   written, 13 play with a piece told and 306 do not play. Cross-checked against `checkPack`'s lines: exactly 20 spells
   tell nothing but their school and components. The two spell shortcuts #290 names (a save spell's extra target per
