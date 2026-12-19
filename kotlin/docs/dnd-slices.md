@@ -6304,6 +6304,8 @@ D30l's count is lost; the 8 to 12 gained per difficulty (`bot-13`, `-25`, `-26`,
   D30q part 1: Normal 121, `bot-46` lost to a second caster's Bless weighed as nothing.
   D30q part 5: Normal 122, `bot-151` gained, a free Hunter's Mark off a fresh turn.
   D30p (Thunderwave): Story 126, Normal 125, Hard 122 against that base (its gains and losses under D30p).
+  D30q and D30p together: Story 126, Normal 125, Hard 122, each slice's changes kept (D30q's Normal -46 and +151;
+  D30p's Story and Normal +20, 69, 97 and 117 and -7, Hard +69 and 130 and -106).
 - First differences, largest first (counts Story, Normal, Hard): 14 each draw making a character, which the driver
   doesn't play; a player's turn answered otherwise, 26, 22, 24 (mostly Vicious Mockery or Hex in the old game where
   Poison Spray is cast here, and the old sorcerer's Spell Scroll of Magic Missile, which no fight here plays); the
