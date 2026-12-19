@@ -11,16 +11,10 @@ import kotlin.test.assertEquals
 
 private val PLAYER = ActorId.PLAYER
 private const val SLASHED = 1.7325000000000002
-private const val UNHAMPERED = 4.331250000000001
+private const val UNHAMPERED = 5.089218750000001
 
 private fun theFighterAloneInTheCorner(): DndState =
     aFoggedFight(thePlayer(SRD_FIGHTER) to Square(1, 0), aGoblin() to Square(9, 1))
-
-/** The fighter on 1,4 in the light of the dark room, a goblin beside it in the darkness, another seen on 4,1. */
-private fun aGoblinInTheDarkBesideTheFighter(): DndState = aFoggedFight(
-    thePlayer(SRD_FIGHTER) to Square(1, 4), aGoblin() to Square(1, 5), aGoblin(GOBLIN_2) to Square(4, 1),
-    rows = THE_DARK_ROOM,
-)
 
 /** The fighter at 4 Hit Points on 1,0, which may flee, one goblin seen on 4,0 and four beyond the wall. */
 private fun aCrowdTheFighterMightFlee(): DndState = aFoggedFight(
@@ -69,7 +63,7 @@ class FogJudgeTest {
     @Test
     fun `the pressure on the party is weighed only on the goblin it sees`() {
         // Given
-        val expected = 0.33333333333333337
+        val expected = 0.28368794326241137
 
         // When
         val actual = aGoblinInTheDarkBesideTheFighter().pressure(SRD_RULEBOOK)
@@ -81,7 +75,7 @@ class FogJudgeTest {
     @Test
     fun `with no fog the pressure on the party is weighed on both goblins`() {
         // Given
-        val expected = 1.3333333333333335
+        val expected = 1.1347517730496455
 
         // When
         val actual = aGoblinInTheDarkBesideTheFighter().unfogged().pressure(SRD_RULEBOOK)

@@ -90,7 +90,7 @@ fun DndState.withAWayOut(): DndState {
 
 /** What the policy answers on the turn this fight is on, by the rules with the SRD's items and the party's goblins. */
 fun DndState.partyAnswer(): Option.Id =
-    PARTY_RULES.decidePolicy(requireNotNull(PARTY_RULES.nextDecision(this)), this, noDice())
+    PARTY_RULES.policy(requireNotNull(PARTY_RULES.nextDecision(this)), this, noDice())
 
 /** Where the policy moves the creature whose turn it is, once it has chosen to move. */
 fun DndState.partyMove(): Option.Id {
@@ -100,7 +100,7 @@ fun DndState.partyMove(): Option.Id {
         is Next.Ask -> next.decision
         is Next.Run -> error("Moving ran ${next.frame}")
     }
-    return PARTY_RULES.decidePolicy(asked, after(moving.events), noDice())
+    return PARTY_RULES.policy(asked, after(moving.events), noDice())
 }
 
 /** The answer that attacks [target] with the weapon [name] carried. */

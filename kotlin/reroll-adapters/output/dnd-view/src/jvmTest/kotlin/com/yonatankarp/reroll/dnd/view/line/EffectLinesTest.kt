@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.Modifier
@@ -136,6 +137,19 @@ class EffectLinesTest {
     }
 
     @Test
+    fun `a goblin halted by a command is told as halted`() {
+        // Given
+        val event = effectOnTheGoblin("spell:srd52:spell/command", ActiveEffect.What.Changes(Modifier.Halted))
+        val expected = "Goblin Warrior 1 is halted."
+
+        // When
+        val actual = told(event)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a goblin knocked prone is told by its condition`() {
         // Given
         val event = effectOnTheGoblin("tactic:shove", ActiveEffect.What.Has(Condition.Prone))
@@ -201,19 +215,6 @@ class EffectLinesTest {
     }
 
     @Test
-    fun `a monster's aura is told by its trait`() {
-        // Given
-        val event = effectOnHollis("aura:Stench", ADVANTAGE)
-        val expected = "Hollis Brand is affected by Stench."
-
-        // When
-        val actual = told(event)
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `an effect from nothing the content names is told as an effect`() {
         // Given
         val event = effectOnHollis("test:effect", ADVANTAGE)
@@ -231,6 +232,19 @@ class EffectLinesTest {
         // Given
         val event = DndEvent.EffectEnded(ActorId.PLAYER, ActiveEffect.Source.of("spell:srd52:spell/bless"), ActorId.PLAYER)
         val expected = "Bless ends on Hollis Brand."
+
+        // When
+        val actual = told(event)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a command's halt ending is told as the goblin no longer halted`() {
+        // Given
+        val event = DndEvent.HaltEnded(ROADSIDE_GOBLIN_1, ActorId.PLAYER)
+        val expected = "Goblin Warrior 1 is no longer halted."
 
         // When
         val actual = told(event)
@@ -309,6 +323,32 @@ class EffectLinesTest {
         // Given
         val event = DndEvent.ExhaustedToDeath(ActorId.PLAYER)
         val expected = "Hollis Brand dies of Exhaustion."
+
+        // When
+        val actual = told(event)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `entangle's rough ground is told as taking hold round where it was aimed`() {
+        // Given
+        val event = effectOnHollis("spell:srd52:spell/entangle", ActiveEffect.What.Changes(Modifier.RoughGround(Square(12, 5), 20)))
+        val expected = "Entangle takes hold in a 10-foot radius."
+
+        // When
+        val actual = told(event)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin entangle holds is told as restrained`() {
+        // Given
+        val event = effectOnTheGoblin("spell:srd52:spell/entangle", ActiveEffect.What.Has(Condition.Restrained))
+        val expected = "Goblin Warrior 1 is restrained."
 
         // When
         val actual = told(event)

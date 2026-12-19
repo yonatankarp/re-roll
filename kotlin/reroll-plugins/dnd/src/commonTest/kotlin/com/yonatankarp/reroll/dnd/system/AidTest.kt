@@ -63,7 +63,7 @@ private fun DndState.aided(picked: List<ActorId>) = ARENA_RULES.runFrame(aidingT
 
 /** What the rules pick next for the player choosing whom Aid strikes, having [picked] those. */
 private fun DndState.picking(picked: List<ActorId> = emptyList()): Option.Id =
-    PARTY_RULES.decidePolicy(askedBy(choosingTargets(AID.id, picked)), this, noDice())
+    PARTY_RULES.policy(askedBy(choosingTargets(AID.id, picked)), this, noDice())
 
 class AidTest {
     @Test

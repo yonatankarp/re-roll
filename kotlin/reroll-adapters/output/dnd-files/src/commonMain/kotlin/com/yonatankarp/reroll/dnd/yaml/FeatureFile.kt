@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.yaml
 import com.yonatankarp.reroll.dnd.character.Invocation
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Passive
+import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.yaml.plugin.Decoded
@@ -21,8 +22,9 @@ private val AUTOMATION =
  * A feature read from its file: its name, its rules text, whether its content only tells what it does, its passives, the
  * uses its one resource counts, its activations, the variants printed in it by their ids and what each asks once picked,
  * whether it follows another feature's pick, the spells it always gives by level, what a character needs to take it
- * as a class's option, and the spells taking it asks for. Several resources and every other thing a feature may do (its spells cast
- * without a slot, its table, its familiar, and more) are not played yet.
+ * as a class's option, the spells taking it asks for, and the pool whose uses cast its spells without a slot. Several
+ * resources and every other thing a feature may do (its spells cast without a slot any other way, its table, its
+ * familiar, and more) are not played yet.
  */
 internal fun readFeature(item: Yaml): Decoded<FeatureEntry> = Keys.entry(item) {
     val (id, replaces) = base()
@@ -48,20 +50,39 @@ internal fun readFeature(item: Yaml): Decoded<FeatureEntry> = Keys.entry(item) {
     val prerequisite = optional("prerequisite", PREREQUISITE) ?: Invocation.Prerequisite.NONE
     val asks = optional("choices", Values.list(FEATURE_CHOICE)).orEmpty()
     val follows = optional("follows", Values.contentId) != null
+    val freeCasts = freeCastsWith(uses)
     notPlayed(
         "table", "fromLevel", "perTier", "classTiers", "items", "whileActive", "spellAbility", "widens", "freeCastsFrom",
-        "spellsBySlot", "preparedWith", "retype", "redice", "addsTo", "freeCast", "castsOnly", "swapCantrip", "hitType",
+        "spellsBySlot", "preparedWith", "retype", "redice", "addsTo", "castsOnly", "swapCantrip", "hitType",
         "upcast", "overrides", "variantPicks", "variantSwap", "familiar", "companion",
     )
     if (id != null && name != null && text != null && automation != null) {
         val variantAsks = variants.associate { (variantId, read) -> variantId to read.asks }
         FeatureEntry(
             id, replaces, name, passives, uses, activations, variants.associate { (variantId, read) -> variantId to read.variant },
-            spells, follows, text, automation, prerequisite, asks, variantAsks,
+            spells, follows, text, automation, prerequisite, asks, variantAsks, freeCasts,
         )
     } else {
         null
     }
+}
+
+/**
+ * The pool whose uses cast the feature's spells without a slot, one a cast, as Favored Enemy's `resource`: the
+ * feature's own [uses]. Cast so once a rest each, at will, only some ways (on the caster alone, with a Bonus Action, at
+ * a higher level, several uses a cast) or with another feature's uses, it is told and the spells are cast with slots.
+ */
+private fun Keys.freeCastsWith(uses: Feature.Uses?): Pool? {
+    val how = written("freeCast")
+    if (how !is Yaml.Mapping || how.entries.none { (key, _) -> key == "resource" }) return null.also { notPlayed("freeCast") }
+    return optional("freeCast", FREE_CAST)?.let { pool -> pool.takeIf { it == uses?.pool } ?: tellAt("freeCast", "resource") }
+}
+
+// How a feature's spells are cast without a slot: spending a use of the pool it names, and nothing else said of it.
+private val FREE_CAST: Reads<Pool> = Keys.map {
+    val pool = required("resource", POOL)
+    notPlayed("minutes", "slotLevel", "self", "perLevel", "whileIn", "bonusAction", "count")
+    pool?.takeIf { allPlayed }
 }
 
 // The one resource of a feature, as its uses: an empty list holds none.

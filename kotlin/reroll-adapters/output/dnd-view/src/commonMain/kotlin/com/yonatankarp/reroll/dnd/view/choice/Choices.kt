@@ -4,6 +4,8 @@ import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.dnd.character.Pick
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.AimArea
+import com.yonatankarp.reroll.dnd.system.ChooseCommand
+import com.yonatankarp.reroll.dnd.system.ChooseHindrance
 import com.yonatankarp.reroll.dnd.system.ChooseCharacter
 import com.yonatankarp.reroll.dnd.system.DndFrame
 import com.yonatankarp.reroll.dnd.system.DndResume
@@ -51,20 +53,20 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
             is LevelChoice -> listOf(
                 ChoiceGroup(
                     null,
-                    resume.options.zip(resume.picks) { option, pick ->
+                    resume.offered.map { (pick, option) ->
                         ChoiceGroup.Choice(option.id, worded.getValue(option.id), pick.smallPrint)
                     },
                 ),
             )
             is ChooseCharacter, is GearChoice, is MakeHero, is MissedAttack, is InitiativeSwap, is MoveTo, is PickTargets,
-            is ShortRestChoice, is AimArea,
+            is ShortRestChoice, is AimArea, is ChooseCommand, is ChooseHindrance,
             -> plain(options)
         }
     }
 
     /** The words for each option [resume] offers, by the option's id, worded from what it holds. */
     private fun worded(resume: DndResume, state: DndState): Map<Option.Id, String> {
-        val asked = AskedWords(names, state)
+        val asked = AskedWords(rulebook, names, state)
         return when (resume) {
             is TurnOf -> TurnWords(names, resume.actor, state).let { words ->
                 resume.choices.associate { it.option.id to words.of(it) }
@@ -80,6 +82,8 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
             is ShopChoice -> asked.of(resume)
             is ShortRestChoice -> asked.of(resume)
             is AimArea -> asked.of(resume)
+            is ChooseCommand -> asked.of(resume)
+            is ChooseHindrance -> asked.of(resume)
         }
     }
 
@@ -102,18 +106,24 @@ internal class Choices(private val rulebook: Rulebook, private val names: Names,
 
     /**
      * A stall's wares as it lays them out: what the party can buy, then what it can sell, each under its heading with its
-     * price in small print, and leaving last. The shop offers leaving first, then each purchase and each sale in order.
+     * price in small print, and leaving last.
      */
     private fun shop(resume: ShopChoice, worded: Map<Option.Id, String>): List<ChoiceGroup> {
-        val (leave, trades) = resume.options.first() to resume.options.drop(1)
-        val wares = trades.zip(resume.buys + resume.sells) { option, offer ->
-            ChoiceGroup.Choice(option.id, worded.getValue(option.id), coins(offer.price))
+        val buys = mutableListOf<ChoiceGroup.Choice>()
+        val sells = mutableListOf<ChoiceGroup.Choice>()
+        val leave = mutableListOf<Pair<Option.Id, String>>()
+        for ((trade, option) in resume.offered) {
+            val words = worded.getValue(option.id)
+            when (trade) {
+                ShopChoice.Trade.Leave -> leave += option.id to words
+                is ShopChoice.Trade.Buy -> buys += ChoiceGroup.Choice(option.id, words, coins(trade.offer.price))
+                is ShopChoice.Trade.Sell -> sells += ChoiceGroup.Choice(option.id, words, coins(trade.offer.price))
+            }
         }
-        val (buys, sells) = wares.take(resume.buys.size) to wares.drop(resume.buys.size)
         return listOfNotNull(
             ChoiceGroup(BUY, buys).takeIf { buys.isNotEmpty() },
             ChoiceGroup(SELL, sells).takeIf { sells.isNotEmpty() },
-        ) + plain(listOf(leave.id to worded.getValue(leave.id)))
+        ) + plain(leave)
     }
 
     private fun plain(options: List<Pair<Option.Id, String>>): List<ChoiceGroup> =

@@ -11,9 +11,9 @@ import kotlin.test.assertEquals
 // (shortbow +4, 1d6+2) shooting the fighter (Armor Class 19).
 
 private val PLAYER = ActorId.PLAYER
-private const val UNHAMPERED = 4.331250000000001
-private const val WITH_ADVANTAGE = 6.280312500000001
-private const val WITH_DISADVANTAGE = 2.3821875000000006
+private const val UNHAMPERED = 5.089218750000001
+private const val WITH_ADVANTAGE = 7.3793671875000015
+private const val WITH_DISADVANTAGE = 2.7990703125000005
 private const val SLASHED_OR_SHOT = 1.7325000000000002
 private const val SHOT_WITH_DISADVANTAGE = 0.51975
 private const val CROWDED_AMONG_THREE = 2.0597499999999997
@@ -40,6 +40,36 @@ class ThreatAttackerEdgeTest {
 
         // When
         val actual = fight.threatOf()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin frightened of the fighter's ally is likely to slash at both with disadvantage`() {
+        // Given
+        val fight = theFighterFacing(
+            aFarGoblin(given(Condition.Frightened, by = ALLY)), anAlly() to Square(20, 20),
+        )
+        val expected = 1.67475
+
+        // When
+        val actual = fight.threatOf(GOBLIN)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin frightened of the fighter's ally that died slashes with neither edge, its fear out of sight`() {
+        // Given
+        val fight = theFighterFacing(
+            aFarGoblin(given(Condition.Frightened, by = ALLY)), anAlly(hp = 0, failures = 3) to Square(20, 20),
+        )
+        val expected = SLASHED_OR_SHOT
+
+        // When
+        val actual = fight.threatOf(GOBLIN)
 
         // Then
         assertEquals(expected, actual)
@@ -116,7 +146,7 @@ class ThreatAttackerEdgeTest {
         val fight = theFighterFacing(
             aFarGoblin(), aGoblin(GOBLIN_2) to Square(5, 4), effects = listOf(given(Condition.Grappled, by = GOBLIN_2)),
         )
-        val expected = 3.3567187500000006
+        val expected = 3.9441445312500005
 
         // When
         val actual = fight.threatOf()

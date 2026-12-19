@@ -102,7 +102,7 @@ class ShownFightTest {
         val expected = listOf(
             Sheet(
                 ActorId.PLAYER, "Hollis Brand", "Human Fighter 1 · Soldier · Level 1, 0 XP",
-                listOf(Sheet.Row("HP", "3/12"), Sheet.Row("AC", "18")), emptyList(),
+                listOf(Sheet.Row("HP", "2/12"), Sheet.Row("AC", "18")), emptyList(),
             ),
         )
 

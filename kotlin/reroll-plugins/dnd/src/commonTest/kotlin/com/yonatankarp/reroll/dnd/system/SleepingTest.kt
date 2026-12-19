@@ -1,11 +1,13 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.turnPassed
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.kernel.event.Occurrence
@@ -194,7 +196,7 @@ class SleepingTest {
         val expected = Option.Id("monster:1|player")
 
         // When
-        val actual = ARENA_RULES.decidePolicy(checkNotNull(ARENA_RULES.nextDecision(fight)), fight, noDice())
+        val actual = ARENA_RULES.policy(checkNotNull(ARENA_RULES.nextDecision(fight)), fight, noDice())
 
         // Then
         assertEquals(expected, actual)
@@ -207,7 +209,8 @@ class SleepingTest {
         val expected = emptyList<ActiveEffect>()
 
         // When
-        val actual = ARENA_RULES.applyEvent(fight, DndEvent.Damaged(GOBLIN, 1, false, false)).actors.getValue(GOBLIN).effects
+        val actual = fight.after(fight.dealt(GOBLIN, mapOf(DamageType.Piercing to 1), false, SRD_RULEBOOK, noDice()))
+            .actors.getValue(GOBLIN).effects
 
         // Then
         assertEquals(expected, actual)
@@ -220,7 +223,7 @@ class SleepingTest {
         val expected = emptyList<ActiveEffect>()
 
         // When
-        val actual = ARENA_RULES.applyEvent(fight, DndEvent.TurnAdvanced).actors.getValue(GOBLIN).effects
+        val actual = fight.turnPassed().actors.getValue(GOBLIN).effects
 
         // Then
         assertEquals(expected, actual)
@@ -233,7 +236,7 @@ class SleepingTest {
         val expected = listOf(putToSleep())
 
         // When
-        val actual = ARENA_RULES.applyEvent(fight, DndEvent.TurnAdvanced).actors.getValue(GOBLIN).effects
+        val actual = fight.turnPassed().actors.getValue(GOBLIN).effects
 
         // Then
         assertEquals(expected, actual)
@@ -246,7 +249,7 @@ class SleepingTest {
         val expected = listOf(putToSleep())
 
         // When
-        val actual = ARENA_RULES.applyEvent(fight, DndEvent.TurnAdvanced).actors.getValue(GOBLIN).effects
+        val actual = fight.turnPassed().actors.getValue(GOBLIN).effects
 
         // Then
         assertEquals(expected, actual)
@@ -259,7 +262,7 @@ class SleepingTest {
         val expected = emptyList<ActiveEffect>()
 
         // When
-        val actual = ARENA_RULES.applyEvent(fight, DndEvent.TurnAdvanced).actors.getValue(GOBLIN).effects
+        val actual = fight.turnPassed().actors.getValue(GOBLIN).effects
 
         // Then
         assertEquals(expected, actual)

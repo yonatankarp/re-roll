@@ -72,6 +72,12 @@ fun aFoggedFight(
     return DndState(standing.map { it.first }, combat = combat, revealed = seen)
 }
 
+/** The fighter on 1,4 in the light of the dark room, a goblin beside it in the darkness, another seen on 4,1. */
+fun aGoblinInTheDarkBesideTheFighter(): DndState = aFoggedFight(
+    thePlayer(SRD_FIGHTER) to Square(1, 4), aGoblin() to Square(1, 5), aGoblin(GOBLIN_2) to Square(4, 1),
+    rows = THE_DARK_ROOM,
+)
+
 /** The same fight with no fog: its map has no picture. */
 fun DndState.unfogged(): DndState {
     val combat = checkNotNull(combat)

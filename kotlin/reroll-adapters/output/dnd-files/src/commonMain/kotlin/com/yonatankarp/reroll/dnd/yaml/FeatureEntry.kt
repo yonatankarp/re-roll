@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.yaml
 import com.yonatankarp.reroll.dnd.character.Invocation
 import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.feature.Passive
+import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.dnd.progression.Level
 import com.yonatankarp.reroll.kernel.content.ContentId
 
@@ -11,7 +12,8 @@ import com.yonatankarp.reroll.kernel.content.ContentId
  * be used on a turn and the variants a character picks one of, by their ids, each in the order written, the spells it
  * always gives from each level, by id, whether it [follows] another feature's pick, so asks for none of its own, its
  * rules [text], how much of it the rules play ([automation]), what a character needs to take it as a class's option,
- * what taking it [asks] besides, and what picking each variant asks, by the variant's id.
+ * what taking it [asks] besides, what picking each variant asks, by the variant's id, and the pool whose uses cast its
+ * spells without a slot ([freeCasts]), as Favored Enemy's Hunter's Mark, if any.
  */
 class FeatureEntry(
     override val id: ContentId,
@@ -28,6 +30,7 @@ class FeatureEntry(
     val prerequisite: Invocation.Prerequisite,
     asks: List<SpellChoice>,
     variantAsks: Map<String, List<VariantChoice>>,
+    val freeCasts: Pool? = null,
 ) : DndEntry {
     val asks: List<SpellChoice> = asks.toList()
 

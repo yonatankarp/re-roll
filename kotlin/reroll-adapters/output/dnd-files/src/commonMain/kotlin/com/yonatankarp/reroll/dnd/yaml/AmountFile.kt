@@ -39,6 +39,13 @@ internal val AMOUNT: Reads<Amount> = Keys.map {
     }
 }
 
+/** An amount that adds a `bonus` and rolls no dice; each way of rolling dice written is told. */
+internal val FLAT_AMOUNT: Reads<Formula> = Keys.map {
+    val bonus = required("bonus", FORMULA)
+    notPlayed(*KnownKeys.rolled)
+    bonus?.takeIf { allPlayed }
+}
+
 /** A scaling number's key, as sneakAttackD6. */
 internal val SCALING_KEY: Reads<ScalingKey> = { value, at, found ->
     Values.text(value, at, found)?.let { ScalingKey.parse(it) ?: null.also { found.flaws += Flaw(at, Problem.InvalidInput) } }

@@ -91,6 +91,18 @@ sealed interface TurnChoice {
         override val option get() = Option(Option.Id("tactic:shake|${ally.value}"), "Shake ${ally.value} out of it")
     }
 
+    /**
+     * With its action, try to break free of what [caster]'s [source] holds it with: a check with [skill] against [dc],
+     * a success ending the source's effects on it.
+     */
+    data class BreakFree(val caster: ActorId, val source: ActiveEffect.Source, val skill: Skill, val dc: Dc) : TurnChoice {
+        override val option
+            get() = Option(
+                Option.Id("tactic:collect|${caster.value}|$source"),
+                "Break free (${skill.ability.name} (${skill.name}), DC ${dc.value})",
+            )
+    }
+
     /** Make the dying [ally] Stable with a Wisdom (Medicine) check against DC 10. */
     data class Stabilise(val ally: ActorId) : TurnChoice {
         override val option
@@ -158,6 +170,14 @@ sealed interface TurnChoice {
     }
 
     /**
+     * Move the mark of [spell], which the one choosing keeps up with Concentration and which no creature still standing
+     * bears, to [target], which [looks] as it does to the one choosing, with its Bonus Action.
+     */
+    data class MoveMark(val spell: Spell.Id, val target: ActorId, val looks: Use.Looks) : TurnChoice {
+        override val option get() = Option(Option.Id("lasting:$spell|${target.value}"), "lasting:$spell: ${target.value} (${looks.text})")
+    }
+
+    /**
      * [user] spends its Bonus Action extending what its [feature], named [name], left on it in its way of being used at
      * [activation], which would otherwise end as this turn ends, as a Rage is extended.
      */
@@ -206,12 +226,15 @@ sealed interface TurnChoice {
         BonusAction(Actor.Budget.Part.BonusAction),
         ;
 
-        /** How an option names [tactic] taken with this: also the source of the mark it leaves. */
-        internal fun id(tactic: Tactic): Option.Id {
+        /** How an option names [tactic] taken with this. */
+        internal fun id(tactic: Tactic): Option.Id = Option.Id("tactic:${word(tactic)}")
+
+        /** The word for [tactic] taken with this, which its option and the source of the mark it leaves share. */
+        internal fun word(tactic: Tactic): String {
             val name = tactic.name.lowercase()
             return when (this) {
-                Action -> Option.Id("tactic:$name")
-                BonusAction -> Option.Id("tactic:bonus-$name")
+                Action -> name
+                BonusAction -> "bonus-$name"
             }
         }
 
@@ -249,16 +272,21 @@ sealed interface TurnChoice {
 
     /**
      * Cast [spell], cast without an attack roll, as [aim] says; a levelled spell with the higher [slot] chosen, or else
-     * with the lowest slot that will do.
+     * with the lowest slot that will do, or, [free], with no slot at all, spending a use of the feature that lets it.
      */
-    data class Cast(val spell: Spell.Id, val aim: Aim, val slot: Spell.Level? = null) : TurnChoice {
+    data class Cast(val spell: Spell.Id, val aim: Aim, val slot: Spell.Level? = null, val free: Boolean = false) : TurnChoice {
+        init {
+            require(!(free && slot != null)) { "A spell cast without a slot is cast with no higher slot either" }
+        }
+
+        /** What its option names casting it by: the name of the source the cast leaves, the spell's own or its free cast's. */
+        val key: String get() = ActiveEffect.Source.ofSpell(spell, free).toString()
+
         override val option
-            get() = KnownAction.Id.Cast(spell).key.let { key ->
-                Option(
-                    Option.Id("$key|${aim.id}" + slot?.let { "|${it.value}" }.orEmpty()),
-                    "$key: ${aim.words}" + slot?.let { " (level ${it.value} slot)" }.orEmpty(),
-                )
-            }
+            get() = Option(
+                Option.Id("$key|${aim.id}" + slot?.let { "|${it.value}" }.orEmpty()),
+                "$key: ${aim.words}" + slot?.let { " (level ${it.value} slot)" }.orEmpty(),
+            )
 
         /** Where a spell goes. */
         sealed interface Aim {

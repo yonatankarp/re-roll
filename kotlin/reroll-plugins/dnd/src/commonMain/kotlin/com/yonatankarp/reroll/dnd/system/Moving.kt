@@ -25,8 +25,9 @@ internal fun Actor.feetLeft(state: DndState, rulebook: Rulebook): Int {
 /**
  * Every square this creature can move to this turn, each at its cheapest. Walls and the creatures it can't pass
  * through stop it, and it can't stop where another stands. It can pass an ally, a creature at 0 Hit Points or an
- * Incapacitated one, though a foe's square is difficult terrain, and it can Long Jump over difficult terrain. With a
- * Climb Speed it also climbs, crossing the map's difficult terrain at no extra cost, and each square is reached the
+ * Incapacitated one, though a foe's square is difficult terrain, and so is the ground a spell roughened ([ground]), and
+ * it can Long Jump over difficult terrain. With a Climb Speed it also climbs, crossing the map's difficult terrain and
+ * the roughened ground at no extra cost, and each square is reached the
  * cheaper way, walking where both cost the same. Prone, it crawls at double the cost. Frightened, it won't end a move
  * nearer what frightens it.
  *
@@ -43,7 +44,7 @@ internal fun Actor.squaresToMove(state: DndState, rulebook: Rulebook): List<Walk
     val blocked = walls + others.filter { (other, _) -> !passable(other) }.map { it.second }
     val occupied = walls + others.map { it.second }
     val costly = others.filter { (other, _) -> other.side != side && passable(other) }.map { it.second }.toSet()
-    val ground = if (costly.isEmpty()) combat.terrain else combat.terrain.withDifficult(costly)
+    val ground = if (costly.isEmpty()) state.ground else state.ground.withDifficult(costly)
     val crawl = if (has(Condition.Prone)) 1 else 0
     val left = feetLeft(state, rulebook)
     val jump = longJump(rulebook)
@@ -96,6 +97,10 @@ internal fun Actor.walkSpeed(rulebook: Rulebook): Int {
 /** Whether something stops it moving at all until it ends, as Steady Aim does for the rest of the turn. */
 private val Actor.cannotMove: Boolean
     get() = effects.any { it.what == ActiveEffect.What.Changes(Modifier.CannotMove) }
+
+/** Whether a command halts it: on its turn it takes no action or Bonus Action and does not move. */
+internal val Actor.isHalted: Boolean
+    get() = effects.any { it.what == ActiveEffect.What.Changes(Modifier.Halted) }
 
 /**
  * Its Long Jump: its Strength score in feet after a 10-foot run-up, half that from standing; the higher of its Strength

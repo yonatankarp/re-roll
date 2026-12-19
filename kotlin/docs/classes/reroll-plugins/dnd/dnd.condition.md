@@ -22,8 +22,10 @@ classDiagram
         Restrained
         Stunned
         Unconscious
+        +hampersAttacks: Boolean
         +holdsInPlace: Boolean
         +incapacitates: Boolean
+        +opensToAttacks: Boolean
         +worstFirst: List#lt;Condition#gt;$
     }
 ```

@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.dnd.system.TurnChoice
 import com.yonatankarp.reroll.dnd.view.words.Names
+import com.yonatankarp.reroll.dnd.view.words.words
 import com.yonatankarp.reroll.kernel.actor.ActorId
 
 /** The words for what [actor] can do with its turn at [state], each naming creatures and gear as the player knows them. */
@@ -27,6 +28,7 @@ internal class TurnWords(
         is TurnChoice.HelpAttack -> "Help an ally attack ${name(choice.foe)}"
         is TurnChoice.HelpCheck -> "Help ${name(choice.ally)} with a check"
         is TurnChoice.Shake -> "Shake ${name(choice.ally)} out of it"
+        is TurnChoice.BreakFree -> "Break free (${choice.skill.ability.words} (${choice.skill.words}), DC ${choice.dc.value})"
         is TurnChoice.Stabilise -> "Stabilize ${name(choice.ally)} (Medicine, DC 10)"
         is TurnChoice.PickUp -> "Pick up ${names.nameOf(choice.item)}"
         is TurnChoice.Grapple -> "Grapple ${name(choice.foe)} (DC ${choice.dc.value})"
@@ -49,7 +51,8 @@ internal class TurnWords(
         }
         is TurnChoice.Use -> "${action(choice.action)}: ${name(choice.target)} (${choice.looks.text})" +
             choice.slot?.let { " (level ${it.value} slot)" }.orEmpty()
-        is TurnChoice.Cast -> "${names.nameOf(choice.spell.content)}: ${aimed(choice.aim)}" +
+        is TurnChoice.MoveMark -> "${names.nameOf(choice.spell.content)}: ${name(choice.target)} (${choice.looks.text})"
+        is TurnChoice.Cast -> "${names.nameOf(choice.spell.content)}${if (choice.free) " (free)" else ""}: ${aimed(choice.aim)}" +
             choice.slot?.let { " (level ${it.value} slot)" }.orEmpty()
     }
 

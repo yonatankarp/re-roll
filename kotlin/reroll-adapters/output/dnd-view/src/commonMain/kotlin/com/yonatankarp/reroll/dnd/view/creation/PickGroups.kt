@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.view.creation
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.dnd.character.OriginPick
 import com.yonatankarp.reroll.dnd.character.Pick
+import com.yonatankarp.reroll.dnd.spellcasting.StorySpell
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.Sheet
 import com.yonatankarp.reroll.dnd.system.SheetChange
@@ -23,13 +24,15 @@ internal class PickGroups(private val rulebook: Rulebook, private val names: Nam
         val className = names.nameOf(sheet.characterClass.id.content)
         val classGroups = sheet.picks.flatMap { (slot, taken) ->
             val offered = sheet.offers[slot].orEmpty()
-            val choices = offered.map { pick ->
+            val title = "$className: ${offered.firstOrNull()?.what.orEmpty()}"
+            fun chip(pick: Pick): Creation.Choice {
                 val option = SheetChange.ChoosePicks(slot, swapped(taken, pick)).option.id
-                cards.of(option, pick).copy(selected = pick in taken, recommended = recommended.picks[slot].orEmpty().contains(pick))
+                return cards.of(option, pick).copy(selected = pick in taken, recommended = recommended.picks[slot].orEmpty().contains(pick))
             }
-            folded(group("$className: ${offered.firstOrNull()?.what.orEmpty()}", taken.size, choices))
+            val (story, played) = offered.partition { it.storyOnly }
+            folded(title, taken.size, story.map(::chip), played.map(::chip))
         }
-        val originGroups = sheet.originPicks.flatMap { (slot, taken) ->
+        val originGroups = sheet.originPicks.map { (slot, taken) ->
             val offered = sheet.originOffers[slot].orEmpty()
             val choices = offered.map { pick ->
                 val option = SheetChange.ChooseOriginPicks(slot, swapped(taken, pick)).option.id
@@ -37,35 +40,29 @@ internal class PickGroups(private val rulebook: Rulebook, private val names: Nam
                     selected = pick in taken, recommended = recommended.originPicks[slot].orEmpty().contains(pick),
                 )
             }
-            folded(group("${ownerOf(slot, sheet)}: ${offered.firstOrNull()?.what.orEmpty()}", taken.size, choices))
+            group("${ownerOf(slot, sheet)}: ${offered.firstOrNull()?.what.orEmpty()}", taken.size, choices)
         }
         return classGroups + originGroups
     }
 
-    /** Who asks an origin choice, by the name its key starts with: the species, else the origin feat whose choice it is. */
-    private fun ownerOf(slot: String, sheet: Sheet): String {
-        if (slot.startsWith("${sheet.species.id.name}-")) return names.nameOf(sheet.species.id)
-        val feats = listOfNotNull(sheet.background.feat) + sheet.originPicks.values.flatten().mapNotNull { it.feat }
-        return feats.firstOrNull { slot.startsWith("${it.id.content.name}-") }?.let { names.nameOf(it.id.content) }.orEmpty()
-    }
+    /** Who asks an origin choice: the species, else the origin feat whose choice it is. */
+    private fun ownerOf(slot: String, sheet: Sheet): String = sheet.originOwners[slot]?.let(names::nameOf).orEmpty()
 
     private fun group(title: String, count: Int, choices: List<Creation.Choice>) = Creation.Group(
         title, if (count > 1) "Choose $count. A new pick replaces the oldest." else "Choose 1.",
         Creation.Group.Layout.Chips, choices, folded = false,
     )
 
-    /** [group] with the spells learned for the story only folded below it, when some but not all of it are. */
-    private fun folded(group: Creation.Group): List<Creation.Group> {
-        val (story, played) = group.choices.partition { it.label.endsWith(STORY_ONLY) }
-        if (story.isEmpty() || played.isEmpty()) return listOf(group)
+    /**
+     * One group of the chips offered, or, when some but not all are of spells learned for the story only, those [played]
+     * with the [story] ones folded below them.
+     */
+    private fun folded(title: String, count: Int, story: List<Creation.Choice>, played: List<Creation.Choice>): List<Creation.Group> {
+        if (story.isEmpty() || played.isEmpty()) return listOf(group(title, count, played + story))
         return listOf(
-            Creation.Group(group.title, group.note, group.layout, played, folded = false),
-            Creation.Group("More, for the story only", "The rules don't play these in a fight yet.", group.layout, story, folded = true),
+            group(title, count, played),
+            Creation.Group("More, for the story only", "The rules don't play these in a fight yet.", Creation.Group.Layout.Chips, story, folded = true),
         )
-    }
-
-    private companion object {
-        const val STORY_ONLY = " (story only)"
     }
 }
 
@@ -100,3 +97,7 @@ private val OriginPick.feat
         is OriginPick.OriginFeat -> feat
         is OriginPick.Proficiency, is OriginPick.Lineage, is OriginPick.SpellAbility -> null
     }
+
+/** Whether this pick is a spell learned for the story only, which the rules don't play in a fight yet. */
+private val Pick.storyOnly: Boolean
+    get() = this is Pick.LearnedSpell && spell is StorySpell

@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.character.CharacterClass
@@ -186,16 +187,27 @@ sealed interface DndFrame : SystemFrame {
     /** [actor] casts its [spell] with its area aimed at [square], with the higher [slot] chosen or else the lowest that will do. */
     data class CastInArea(val actor: ActorId, val spell: Spell.Id, val slot: Spell.Level?, val square: Square) : DndFrame
 
+    /** [caster]'s [spell] gives [target], which failed its save, the [command] picked. */
+    data class GiveCommand(
+        val caster: ActorId,
+        val spell: Spell.Id,
+        val target: ActorId,
+        val command: Spell.Resolution.Save.OnFail.Commanded.Command,
+    ) : DndFrame
+
+    /** [caster]'s mark from [source] on [target] hinders its checks with the [ability] picked. */
+    data class Hinder(val caster: ActorId, val source: ActiveEffect.Source, val target: ActorId, val ability: Ability) : DndFrame
+
     /** One dart of [caster]'s [spell] strikes where it is [aimed], dealing the spell's damage. */
     data class Dart(val caster: ActorId, val spell: Spell.Id, val aimed: Aimed) : DndFrame {
         /** Where a dart goes. */
         sealed interface Aimed {
-            /** At [target], or at the first foe still standing in the Initiative order once the target is down. */
+            /** At [target], or once the target is down at the caster's first foe in the Initiative order it may harm. */
             data class At(val target: ActorId) : Aimed
 
             /**
-             * At the foe still standing with the fewest Hit Points, the first in the Initiative order of equals, not
-             * behind Total Cover from the caster and not one that has it Charmed.
+             * At the foe the caster may harm with the fewest Hit Points, the first in the Initiative order of equals, not
+             * behind Total Cover from the caster.
              */
             data object LowestHitPoints : Aimed
         }

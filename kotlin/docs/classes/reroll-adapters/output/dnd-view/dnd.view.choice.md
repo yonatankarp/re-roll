@@ -9,6 +9,8 @@ classDiagram
     class `AskedWords` {
         +of(resume: AimArea) Map#lt;Option.Id, String#gt;
         +of(resume: ChooseCharacter) Map#lt;Option.Id, String#gt;
+        +of(resume: ChooseCommand) Map#lt;Option.Id, String#gt;
+        +of(resume: ChooseHindrance) Map#lt;Option.Id, String#gt;
         +of(resume: GearChoice) Map#lt;Option.Id, String#gt;
         +of(resume: InitiativeSwap) Map#lt;Option.Id, String#gt;
         +of(resume: LevelChoice) Map#lt;Option.Id, String#gt;

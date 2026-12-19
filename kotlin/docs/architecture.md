@@ -702,6 +702,7 @@ flowchart BT
             package_dnd_state --> package_dnd_dice
             package_dnd_state --> package_dnd_difficulty
             package_dnd_state --> package_dnd_encounter
+            package_dnd_state --> package_dnd_equipment
             package_dnd_state --> package_dnd_feature
             package_dnd_state --> package_dnd_grid
             package_dnd_state --> package_dnd_grid_battlemap
@@ -728,6 +729,7 @@ flowchart BT
             package_dnd_system --> package_dnd_fog
             package_dnd_system --> package_dnd_formula
             package_dnd_system --> package_dnd_grid
+            package_dnd_system --> package_dnd_grid_area
             package_dnd_system --> package_dnd_grid_battlemap
             package_dnd_system --> package_dnd_grid_ground
             package_dnd_system --> package_dnd_health
@@ -1485,11 +1487,11 @@ dnd.shop -> dnd.equipment, dnd.treasure, kernel.content
 dnd.sight -> dnd.condition, dnd.creature, dnd.grid, dnd.grid.ground, dnd.state, kernel.actor
 dnd.spellcasting -> dnd.ability, dnd.condition, dnd.damage, dnd.dice, dnd.formula, dnd.progression, kernel.content
 dnd.state -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.damage, dnd.dice, dnd.difficulty,
-             dnd.encounter, dnd.feature, dnd.grid, dnd.grid.battlemap, dnd.grid.ground, dnd.health, dnd.monster,
-             dnd.progression, dnd.rest, dnd.shop, dnd.spellcasting, dnd.treasure, kernel.actor, kernel.content,
-             kernel.encounter, kernel.event, kernel.system
+             dnd.encounter, dnd.equipment, dnd.feature, dnd.grid, dnd.grid.battlemap, dnd.grid.ground, dnd.health,
+             dnd.monster, dnd.progression, dnd.rest, dnd.shop, dnd.spellcasting, dnd.treasure, kernel.actor,
+             kernel.content, kernel.encounter, kernel.event, kernel.system
 dnd.system -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.creature, dnd.damage, dnd.dice,
-              dnd.difficulty, dnd.encounter, dnd.equipment, dnd.feature, dnd.fog, dnd.formula, dnd.grid,
+              dnd.difficulty, dnd.encounter, dnd.equipment, dnd.feature, dnd.fog, dnd.formula, dnd.grid, dnd.grid.area,
               dnd.grid.battlemap, dnd.grid.ground, dnd.health, dnd.monster, dnd.progression, dnd.rest, dnd.shop,
               dnd.sight, dnd.spellcasting, dnd.state, dnd.treasure, kernel.actor, kernel.check, kernel.content,
               kernel.decision, kernel.dice, kernel.encounter, kernel.event, kernel.frame, kernel.plugin, kernel.system,
@@ -1499,21 +1501,20 @@ dnd.view -> application.port.input.shown, application.port.output, dnd.state, dn
             dnd.view.shop, dnd.view.words, kernel.actor, kernel.decision, kernel.event, run.log, run.turn
 dnd.view.card -> application.port.input.shown, dnd.state, dnd.system, dnd.treasure, dnd.view.words, run.turn
 dnd.view.choice -> application.port.input.shown, dnd.ability, dnd.action, dnd.character, dnd.damage, dnd.dice,
-                   dnd.feature, dnd.formula, dnd.spellcasting, dnd.state, dnd.system, dnd.view.words, kernel.actor,
-                   kernel.content, kernel.decision, run.turn
+                   dnd.feature, dnd.formula, dnd.grid, dnd.spellcasting, dnd.state, dnd.system, dnd.view.words,
+                   kernel.actor, kernel.content, kernel.decision, run.turn
 dnd.view.creation -> application.port.input.shown, dnd.ability, dnd.character, dnd.equipment, dnd.feature,
                      dnd.progression, dnd.spellcasting, dnd.state, dnd.system, dnd.view.choice, dnd.view.sheet,
                      dnd.view.words, kernel.actor, kernel.content, kernel.decision, run.turn
 dnd.view.ending -> dnd.state, kernel.actor, kernel.event, run.log
 dnd.view.line -> application.port.input.shown, dnd.state, dnd.system, dnd.view.roll, dnd.view.words, kernel.actor,
                  kernel.encounter, kernel.event
-dnd.view.rest -> application.port.input.shown, dnd.rest, dnd.state, dnd.system, dnd.view.words, kernel.actor,
-                 kernel.decision
+dnd.view.rest -> application.port.input.shown, dnd.rest, dnd.state, dnd.system, dnd.view.words, kernel.decision
 dnd.view.roll -> application.port.input.shown, dnd.dice, dnd.state, dnd.view.words, kernel.actor
 dnd.view.sheet -> application.port.input.shown, dnd.ability, dnd.action, dnd.character, dnd.spellcasting, dnd.state,
-                  dnd.system, dnd.view.choice, dnd.view.words, kernel.actor, kernel.content, kernel.decision
+                  dnd.system, dnd.view.choice, dnd.view.words, kernel.actor, kernel.content
 dnd.view.shop -> application.port.input.shown, dnd.formula, dnd.state, dnd.system, dnd.view.words, kernel.actor,
-                 kernel.content, run.turn
+                 kernel.content, kernel.decision, run.turn
 dnd.view.words -> dnd.ability, dnd.action, dnd.character, dnd.condition, dnd.damage, dnd.equipment, dnd.fog, dnd.formula,
                   dnd.state, dnd.system, dnd.treasure, kernel.actor, kernel.content
 dnd.yaml -> dnd.ability, dnd.action, dnd.character, dnd.check, dnd.condition, dnd.damage, dnd.dice, dnd.encounter,
@@ -1902,10 +1903,11 @@ classDiagram
         +applyEvent(state: State, event: OwnEvent)* State
         +createRun(setup: RunSetup)* State
         #decideCheck(asked: AnyCheck, state: State, dice: Dice)* CheckResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
-        +decidePolicy(decision: Decision#lt;OwnFrame, OwnResume#gt;, state: State, dice: Dice)* Option.Id
+        #decidePolicy(decision: Decision#lt;OwnFrame, OwnResume#gt;, state: State, dice: Dice)* Option.Id
         +definition: SystemDefinition
         +holds(predicate: Predicate, state: State)* Boolean
         +nextDecision(state: State) Decision#lt;OwnFrame, OwnResume#gt;?
+        +policy(decision: Decision#lt;OwnFrame, OwnResume#gt;, state: State, dice: Dice) Option.Id
         +resolveCheck(asked: AnyCheck, state: State, dice: Dice) CheckResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
         +rests(state: State) List#lt;RestOption#lt;Effect#gt;#gt;
         +runFrame(frame: OwnFrame, state: State, dice: Dice)* SystemResult#lt;OwnEvent, OwnFrame, OwnResume#gt;
@@ -3829,8 +3831,8 @@ sequenceDiagram
                 alt the player's
                     Note over Settle: the run stops on it: Pending.OfSystem (18)
                 else another actor's (built, 20)
-                    Settle->>Sys: decidePolicy(decision, state, dice)
-                    Sys-->>Settle: an option#59; one the decision does not offer stops the run ("Policy chose unknown option")
+                    Settle->>Sys: policy(decision, state, dice)
+                    Sys-->>Settle: an option#59; policy refuses one the decision does not offer, which stops the run ("Policy chose unknown option")
                     Note over Settle: the piece records DiceRolled(rolls, dice) if the policy rolled, FramePopped when the decision waited on top, then FramePushed of the decision's frame for the answer
                 end
             else no decision, a story frame on top
@@ -3890,7 +3892,7 @@ sequenceDiagram
 What the steps rest on:
 
 - **Built:** `Decision.answered` and `accepts`; `GameSystem.runFrame`, `resolveCheck`, `applyEffect`,
-  `startEncounter`, `holds`, `nextDecision`, `decidePolicy`, `applyEvent`; `SystemResult` and `CheckResult`, each a
+  `startEncounter`, `holds`, `nextDecision`, `policy`, `applyEvent`; `SystemResult` and `CheckResult`, each a
   list of `Occurrence` (`Told` or `Own`) and a list of `Next` (`Run` or `Ask`); `Rules`; `Adventure.run`, which gives
   a `StoryResult(made, events, frames)` whose `made` comes first by contract; `Adventure.offer`, which gives
   `StoryDecision.Asked`, `Ending` or `DeadEnd`; `StoryState.apply`; `NarrativeEvent.GmOpportunity`;
@@ -4009,7 +4011,7 @@ Gaps in the plans, with no issue yet:
 - How the planned packages of the adapters depend on each other.
 - Settled by slice 22: an option becomes `Input.Answer(the pending decision's id, option)`, and `BoundSession` holds
   the log, the state, the decision the turn stopped on and what the last input told. Settled by slice 20: a decision
-  for an actor who is not the player, from `nextDecision` or waiting on top, is answered by `decidePolicy` in a piece
+  for an actor who is not the player, from `nextDecision` or waiting on top, is answered by `policy` in a piece
   of work of its own. Settled by slice 18: a player's decision from
   `nextDecision` stops the run without waiting on the stack, and each piece is folded before the next. Settled by
   slice 19: an answer records `FramePopped` when its decision waited on top and then `FramePushed` of the decision's

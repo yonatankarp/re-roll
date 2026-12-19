@@ -15,7 +15,8 @@ import com.yonatankarp.reroll.save.record.Stored
 
 // An effect on a creature as a save holds it: what gave it, who did, what it does, how long it lasts and what ends it;
 // whether its caster extends it turn by turn, or damage gives its creature its save again, only when it does, as a save
-// from before those were kept reads neither; and a repeated save's worse condition only where it has one.
+// from before those were kept reads neither; a repeated save's worse condition only where it has one; and the check
+// that breaks free of it only where there is one.
 
 internal val ActiveEffect.stored: Stored.Record
     get() = fieldsOf(
@@ -23,7 +24,9 @@ internal val ActiveEffect.stored: Stored.Record
         "caster" to caster.value.stored,
         "what" to what.stored,
         "lasts" to lasts.name.stored,
-        "runsOut" to runsOut?.let { fieldsOf("actor" to it.actor.value.stored, "round" to it.round.stored) },
+        "runsOut" to runsOut?.let {
+            fieldsOf("actor" to it.actor.value.stored, "round" to it.round.stored, "atItsTurnEnd" to it.atItsTurnEnd.takeIf { at -> at }?.stored)
+        },
         "endsOnDamage" to endsOnDamage.stored,
         "shaken" to shaken.stored,
         "repeats" to repeats?.let {
@@ -31,6 +34,7 @@ internal val ActiveEffect.stored: Stored.Record
         },
         "extendable" to extendable.takeIf { it }?.stored,
         "savesOnDamage" to savesOnDamage.takeIf { it }?.stored,
+        "escape" to escape?.let { fieldsOf("skill" to it.skill.name.stored, "dc" to it.dc.value.stored) },
     )
 
 internal fun Fields.activeEffect(): ActiveEffect = ActiveEffect(
@@ -38,7 +42,9 @@ internal fun Fields.activeEffect(): ActiveEffect = ActiveEffect(
     value("caster", ::storedActorId),
     record("what") { it.oneOf(WHAT) },
     value("lasts") { named(ActiveEffect.Lasts.entries, it) },
-    recordOrNull("runsOut") { ActiveEffect.RunsOut(it.value("actor", ::storedActorId), it.whole("round")) },
+    recordOrNull("runsOut") {
+        ActiveEffect.RunsOut(it.value("actor", ::storedActorId), it.whole("round"), it.truthOrNull("atItsTurnEnd") ?: false)
+    },
     truth("endsOnDamage"),
     truth("shaken"),
     recordOrNull("repeats") {
@@ -46,6 +52,7 @@ internal fun Fields.activeEffect(): ActiveEffect = ActiveEffect(
     },
     truthOrNull("extendable") ?: false,
     truthOrNull("savesOnDamage") ?: false,
+    recordOrNull("escape") { ActiveEffect.Escape(it.value("skill", ::skill), it.dc("dc")) },
 )
 
 private val ActiveEffect.What.stored: Stored.Record
@@ -73,12 +80,16 @@ private val Modifier.stored: Stored.Record
         Modifier.DisadvantageOnItsNextAttack -> tagged("disadvantageOnItsNextAttack")
         Modifier.Slowed -> tagged("slowed")
         Modifier.CannotMove -> tagged("cannotMove")
+        Modifier.Halted -> tagged("halted")
+        is Modifier.RoughGround -> tagged("roughGround", "at" to at.stored, "side" to side.stored)
         is Modifier.Adds -> tagged("adds", "to" to bonus.to.name.stored, "dice" to bonus.dice.stored)
         is Modifier.ArmorClassBase -> tagged("armorClassBase", "base" to base.stored)
         is Modifier.ArmorClassBonus -> tagged("armorClassBonus", "bonus" to bonus.stored)
         is Modifier.MaxHpBonus -> tagged("maxHpBonus", "bonus" to bonus.stored)
         is Modifier.DamageAtTurnEnd -> tagged("damageAtTurnEnd", "dice" to dice.stored, "type" to type.name.stored)
         is Modifier.Marked -> tagged("marked", "dice" to dice.stored, "type" to type.name.stored)
+        is Modifier.Favored -> tagged("favored", "dice" to dice.stored, "type" to type.name.stored)
+        is Modifier.DisadvantageOnChecksWith -> tagged("disadvantageOnChecksWith", "ability" to ability.name.stored)
         is Modifier.Resists -> tagged("resists", "type" to type.name.stored)
         is Modifier.DamageBonus -> tagged("damageBonus", "ability" to ability.name.stored, "bonus" to bonus.stored)
         is Modifier.AdvantageOnChecksWith -> tagged("advantageOnChecksWith", "ability" to ability.name.stored)
@@ -98,6 +109,8 @@ private val MODIFIERS: Map<String, (Fields) -> Modifier> = mapOf(
     "disadvantageOnItsNextAttack" to { _ -> Modifier.DisadvantageOnItsNextAttack },
     "slowed" to { _ -> Modifier.Slowed },
     "cannotMove" to { _ -> Modifier.CannotMove },
+    "halted" to { _ -> Modifier.Halted },
+    "roughGround" to { fields -> Modifier.RoughGround(fields.record("at") { it.square() }, fields.whole("side")) },
     "adds" to { fields ->
         Modifier.Adds(RollBonus(fields.value("to") { named(RollBonus.Roll.entries, it) }, fields.value("dice", DiceExpression::parse)))
     },
@@ -110,6 +123,10 @@ private val MODIFIERS: Map<String, (Fields) -> Modifier> = mapOf(
     "marked" to { fields ->
         Modifier.Marked(fields.value("dice", DiceExpression::parse), fields.value("type") { named(DamageType.entries, it) })
     },
+    "favored" to { fields ->
+        Modifier.Favored(fields.value("dice", DiceExpression::parse), fields.value("type") { named(DamageType.entries, it) })
+    },
+    "disadvantageOnChecksWith" to { fields -> Modifier.DisadvantageOnChecksWith(fields.value("ability", ::ability)) },
     "resists" to { fields -> Modifier.Resists(fields.value("type") { named(DamageType.entries, it) }) },
     "damageBonus" to { fields -> Modifier.DamageBonus(fields.value("ability", ::ability), fields.whole("bonus")) },
     "advantageOnChecksWith" to { fields -> Modifier.AdvantageOnChecksWith(fields.value("ability", ::ability)) },

@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Decision
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.kernel.decision.TextAnswer
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.dice.RngState
 import com.yonatankarp.reroll.kernel.dice.SeededDice
@@ -54,6 +55,9 @@ private data class Asked(
     val answered: List<Spin>,
 )
 
+private fun askedOf(id: String, vararg turns: String, text: TextAnswer? = null) =
+    Decision(id, ActorId("ana"), "Spin it again?", turns.map { Option(Option.Id(it), it) }, Again, text = text)
+
 private fun askedAgain(face: String) = Asked(
     "coin:again:$face",
     ActorId.PLAYER,
@@ -79,6 +83,51 @@ class GameSystemTest {
         val actualRefusals = strays.associateWith { stray ->
             assertFailsWith<IllegalStateException> {
                 CoinSystem.resolveCheck(Toss, Coin(listOf(stray)), dice("coin"))
+            }.message
+        }
+
+        // Then
+        assertEquals(expected, actual)
+        assertEquals(expectedRefusals, actualRefusals)
+    }
+
+    // Rule: a policy answers a decision for an actor the player doesn't control, so its answer must be one of that
+    // decision's options. The coin answers with its count of faces, so the same coin is refused by one decision and
+    // accepted by another, and each refusal names the answer and the decision. A policy picks an option and types
+    // nothing, so text the decision would take from the player is refused too.
+    @Test
+    fun `a policy answers with one of the options of the decision it is asked`() {
+        // Given
+        val onceOrTwice = askedOf("coin:again", "1", "2")
+        val twiceOrThrice = askedOf("coin:more", "2", "3")
+        val typed = askedOf("coin:typed", "1", "2", text = TextAnswer("Turns", 2))
+        val coins = mapOf("one-faced" to listOf("edge"), "fair" to FAIR, "three-faced" to THREE_FACED)
+        val asked = listOf(
+            "one-faced" to onceOrTwice,
+            "fair" to onceOrTwice,
+            "fair" to twiceOrThrice,
+            "three-faced" to twiceOrThrice,
+        )
+        val expected = mapOf(
+            ("one-faced" to "coin:again") to "1",
+            ("fair" to "coin:again") to "2",
+            ("fair" to "coin:more") to "2",
+            ("three-faced" to "coin:more") to "3",
+        )
+        val strays = listOf("three-faced" to onceOrTwice, "one-faced" to twiceOrThrice, "three-faced" to typed)
+        val expectedRefusals = mapOf(
+            ("three-faced" to "coin:again") to "Policy chose unknown option \"3\" for coin:again",
+            ("one-faced" to "coin:more") to "Policy chose unknown option \"1\" for coin:more",
+            ("three-faced" to "coin:typed") to "Policy chose unknown option \"3\" for coin:typed",
+        )
+
+        // When
+        val actual = asked.associate { (coin, decision) ->
+            (coin to decision.id) to CoinSystem.policy(decision, Coin(coins.getValue(coin)), dice("coin")).value
+        }
+        val actualRefusals = strays.associate { (coin, decision) ->
+            (coin to decision.id) to assertFailsWith<IllegalStateException> {
+                CoinSystem.policy(decision, Coin(coins.getValue(coin)), dice("coin"))
             }.message
         }
 

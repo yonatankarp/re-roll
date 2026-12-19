@@ -78,8 +78,24 @@ class Actor(
         attuned: List<ContentId> = this.attuned,
         name: String? = this.name,
     ) = Actor(
-        id, side, hp, tempHp, deathSaves, effects, exhaustion, budget, usedThisTurn, spent, inventory, build,
-        heroicInspiration, monster, concentratingOn, pregen, attuned, name,
+        id = id,
+        side = side,
+        hp = hp,
+        tempHp = tempHp,
+        deathSaves = deathSaves,
+        effects = effects,
+        exhaustion = exhaustion,
+        budget = budget,
+        usedThisTurn = usedThisTurn,
+        spent = spent,
+        inventory = inventory,
+        build = build,
+        heroicInspiration = heroicInspiration,
+        monster = monster,
+        concentratingOn = concentratingOn,
+        pregen = pregen,
+        attuned = attuned,
+        name = name,
     )
 
     enum class Side { Party, Enemy }
@@ -115,7 +131,12 @@ class Actor(
 
         val isDeadly: Boolean get() = levels == DEADLY
 
+        /** What it takes off every D20 Test: 2 for each level. */
+        val d20Penalty: Int get() = D20_PENALTY_PER_LEVEL * levels
+
         companion object {
+            private const val D20_PENALTY_PER_LEVEL = 2
+
             fun parse(levels: Int): Exhaustion? = if (levels in 0..DEADLY) Exhaustion(levels) else null
 
             fun of(levels: Int): Exhaustion =
@@ -163,6 +184,9 @@ class Actor(
             fun parse(name: String): TurnMark? = Named.parse(name)
 
             fun of(name: String): TurnMark = Named.of(name)
+
+            /** A creature bearing the mark of the creature whose turn it is dropped this turn. */
+            val MARK_DROPPED: TurnMark = Named.of("markDropped")
         }
     }
 
@@ -310,6 +334,12 @@ class Actor(
 
     /** It has the Unconscious condition, or is at 0 Hit Points, which leaves it Unconscious too. */
     val isUnconscious: Boolean get() = has(Condition.Unconscious) || isDown
+
+    /** Attack rolls against it have Advantage from a condition on it. */
+    val isOpenToAttacks: Boolean get() = conditions.any { it.opensToAttacks }
+
+    /** Its own attack rolls have Disadvantage from a condition on it. */
+    val isHamperedInAttacks: Boolean get() = conditions.any { it.hampersAttacks }
 
     /** How many effects on it mark it as having taken [tactic]: each Dash adds its speed again. */
     fun took(tactic: Tactic): Int = effects.count { it.what == ActiveEffect.What.Took(tactic) }

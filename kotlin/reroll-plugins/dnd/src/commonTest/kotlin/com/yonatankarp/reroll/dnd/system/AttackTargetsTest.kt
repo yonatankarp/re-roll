@@ -111,13 +111,13 @@ class AttackTargetsTest {
     }
 
     @Test
-    fun `a charmed fighter may not attack the goblin that charmed it`() {
+    fun `a charmed fighter may not attack, grapple or shove the goblin that charmed it`() {
         // Given
         val charmed = thePlayer(SRD_FIGHTER, effects = listOf(given(Condition.Charmed, by = GOBLIN)))
         val fight = anArena(charmed to Square(5, 5), aGoblin() to Square(5, 4), aGoblin(GOBLIN_2) to Square(6, 4))
         val expected = atTheGoblin(LONGSWORD_KEY, SHORTBOW_KEY, target = GOBLIN_2) + SECOND_WIND_OPTION +
             atTheGoblin(UNARMED_KEY, target = GOBLIN_2) + MOVE +
-            THE_PLAYERS_TACTICS + studyOption(GOBLIN) + studyOption(GOBLIN_2) + grapplingAndShoving(GOBLIN) + grapplingAndShoving(GOBLIN_2) + PASS
+            THE_PLAYERS_TACTICS + studyOption(GOBLIN) + studyOption(GOBLIN_2) + grapplingAndShoving(GOBLIN_2) + PASS
 
         // When
         val actual = fight.offered()

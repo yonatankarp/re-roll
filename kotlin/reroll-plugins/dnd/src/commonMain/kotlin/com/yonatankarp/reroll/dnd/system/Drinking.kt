@@ -43,8 +43,7 @@ internal fun drunkInFight(
     } else {
         listOf(Occurrence.Own(DndEvent.Healed(drinker.id, drinker.healedBy(healing, rulebook, dice))))
     }
-    return listOf(Occurrence.Own(DndEvent.BudgetSpent(drinker.id, Actor.Budget.Part.BonusAction))) + healed +
-        Occurrence.Own(DndEvent.ItemUsed(drinker.id, drink.potion))
+    return healed + Occurrence.Own(DndEvent.ItemUsed(drinker.id, drink.potion))
 }
 
 /**
@@ -64,12 +63,6 @@ internal fun Actor.withDrinks(attacks: List<TurnChoice.Use>, state: DndState, ru
     } + drinks(rulebook).map { atHand.indexOf(it.potion) to it } + featureUses(state, rulebook).map { atHand.size to it }
     return placed.sortedBy { it.first }.map { it.second }
 }
-
-/**
- * Whether this creature has a potion at hand, which it could drink with a Bonus Action. At full health it is not
- * offered, but a turn still waits on the choice while one is there.
- */
-internal fun Actor.hasPotionAtHand(rulebook: Rulebook): Boolean = potionsAtHand(rulebook).isNotEmpty()
 
 /** The potions it can drink now: with its Bonus Action left, not Incapacitated, and hurt; one choice for each kind. */
 private fun Actor.drinks(rulebook: Rulebook): List<TurnChoice.Drink> =

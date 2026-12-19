@@ -126,7 +126,7 @@ private fun Keys.armor(): Armor? {
 }
 
 private fun Keys.shield(): Shield? {
-    val bonus = required("bonus", Values.whole(least = 1))
+    val bonus = required("bonus", PLUS_N)
     notPlayed("bonuses", "attunement", "curse", "attuneBy", "passives", *CHARGED)
     return bonus?.let(::Shield)
 }
@@ -157,6 +157,9 @@ private fun Keys.magicItem(): String? {
     return text
 }
 
+/** An item's +N, as a shield's +2 to Armor Class or a magic item's +1: a whole number, at least 1. */
+private val PLUS_N: Reads<Int> = Values.whole(least = 1)
+
 // What a magic item's magic does that plays: whether it needs attunement, and its bonuses.
 private data class Magic(val attunement: Boolean, val bonuses: List<Item.Bonus>)
 
@@ -168,7 +171,7 @@ private fun Keys.magic(): Magic = Magic(
 // A magic item's bonus: to Armor Class or saving throws plays; one to anything else is told as not played and left out.
 private val BONUS: Reads<Item.Bonus> = Keys.map {
     val to = required("to", Values.oneOf(BONUS_TO, UNPLAYED_BONUS_TO))
-    val amount = required("amount", Values.whole(least = 1))
+    val amount = required("amount", PLUS_N)
     notPlayed("unarmored", "class", "weapons")
     if (to != null && amount != null && allPlayed) Item.Bonus(to, amount) else null
 }

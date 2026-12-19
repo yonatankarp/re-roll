@@ -15,14 +15,11 @@ classDiagram
         +parse(value: Int)$ D20Face?
         +value: Int
     }
-    class `D20Roll` {
-        +natural: D20Face
-        +rolls: List#lt;D20Face#gt;
-    }
     class `DiceExpression` {
         <<data>>
         +count: Int
         +die: Die
+        +higherOfTwoAverage: Double
         +of(text: String)$ DiceExpression
         +parse(text: String)$ DiceExpression?
         +roll(dice: Dice, times: Int) Int
@@ -55,7 +52,6 @@ classDiagram
         AttackRolls
         SavingThrows
     }
-    `D20Roll` --> `D20Face` : natural, rolls
     `DiceExpression` --> `Die` : die
     `RollBonus` *-- `RollBonus.Roll` : to
     `RollBonus` --> `DiceExpression` : dice

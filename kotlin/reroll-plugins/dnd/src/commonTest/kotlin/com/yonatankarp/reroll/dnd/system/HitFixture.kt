@@ -31,14 +31,16 @@ fun dealtIn(
     return Dealt(result.events, faces.take(faces.size - dice.left.size))
 }
 
-/** [amount] damage of [type] the [actor] took, as the log keeps it. */
+/** [amount] damage of [type] the [actor] took, as the log keeps it, leaving it [failures] Death Saving Throws failed. */
 fun damagedBy(
     actor: ActorId,
     amount: Int,
     type: DamageType,
     critical: Boolean = false,
     massive: Boolean = false,
-): Occurrence<DndEvent> = Occurrence.Own(DndEvent.Damaged(actor, amount, critical, massive, type))
+    failures: Int? = null,
+): Occurrence<DndEvent> =
+    Occurrence.Own(DndEvent.Damaged(actor, amount, critical, massive, type, failures?.let { Actor.DeathSaves(0, it) }))
 
 fun downed(actor: ActorId): Occurrence<DndEvent> = Occurrence.Told(NarrativeEvent.ActorDowned(actor))
 

@@ -32,8 +32,11 @@ internal fun DndState.nextPick(
         is Spell.Targets.Darts -> true
         is Spell.Targets.Creatures -> false
     }
-    val perHit = automatic.damage?.amount?.doubledAverage(caster.numbers(rulebook))?.div(2.0) ?: 0.0
-    val source = ActiveEffect.Source.of(KnownAction.Id.Cast(spell).key)
+    val perHit = when (automatic) {
+        is Spell.Resolution.Automatic.Darts -> automatic.damage.amount.doubledAverage(caster.numbers(rulebook)) / 2.0
+        is Spell.Resolution.Automatic.Gives -> 0.0
+    }
+    val source = ActiveEffect.Source.ofSpell(spell)
     val left = { target: Actor -> target.hp - perHit * picked.count { it == target.id } }
     val free = inReachOf(caster, known, automatic.side, rulebook)
         .filter { darts || (it.id !in picked && it.effects.none { effect -> effect.source == source }) }
@@ -51,15 +54,14 @@ internal fun DndState.pickPolicy(asked: PickTargets, rulebook: Rulebook): Option
         is Picking.OfSpell -> nextPick(caster, picking.spell, picking.slot, asked.picked, rulebook)
         is Picking.OfFeature -> nextFeaturePick(caster, picking.feature, picking.activation, asked.picked, rulebook)
     }
-    if (next != null) return Option.Id("+${next.value}")
-    val ids = asked.options.map { it.id }
-    return ids.find { it.value == "cast" } ?: ids.last()
+    if (next != null) return PickTargets.adding(next)
+    return PickTargets.CAST.takeIf { cast -> asked.options.any { it.id == cast } } ?: PickTargets.BACK.id
 }
 
-/** The rules' answer to [asked] for the creature aiming: the square catching the most standing foes, while it catches one; else turn back. */
+/** The rules' answer to [asked] for the creature aiming: the square the caster scores best ([aimsFor]), while that scores; else turn back. */
 internal fun DndState.aimPolicy(asked: AimArea, rulebook: Rulebook): Option.Id {
     val caster = actors.getValue(asked.actor)
     val area = caster.areaSpell(asked.spell)
-    val best = aimsFor(caster, area.spell, area.sphere, rulebook).firstOrNull()?.takeIf { it.score > 0 }
-    return best?.square?.option ?: Option.Id("back")
+    val best = aimsFor(caster, area.spell, area.area, rulebook).firstOrNull()?.takeIf { it.score > 0 }
+    return best?.square?.option ?: AimArea.BACK.id
 }

@@ -4,11 +4,11 @@ import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.damage.DamageTaken
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.Edge
-import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.dice.Dice
 import com.yonatankarp.reroll.kernel.event.NarrativeEvent
@@ -21,9 +21,9 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
  * Once a turn, Savage Attacker rolls a weapon's first damage twice and keeps the higher. An attack
  * [withoutModifier] deals none of the weapon's ability modifier above 0 with its first damage. The damage of each type,
  * at least 0, is then dealt type by type in the order the attack lists them, as [dealt] does. A levelled spell deals
- * the damage of the [slot] it was cast with. Each mark the attacker left on the target ([marksBy]) rolls its dice, twice
- * over on a Critical Hit, after the attack's own and deals them after it. The spell then leaves its rider on the target,
- * as [riderOf] says.
+ * the damage of the [slot] it was cast with. Each favor on the attacker its weapon hit carries ([favorsOn]), then each
+ * mark the attacker left on the target ([marksBy]), rolls its dice, twice over on a Critical Hit, after the attack's own
+ * and deals them after it, in that order. The spell then leaves its rider on the target, as [riderOf] says.
  */
 internal fun DndState.hit(
     attacker: ActorId,
@@ -39,20 +39,17 @@ internal fun DndState.hit(
     val hitting = actors.getValue(attacker)
     val known = hitting.knownActions(rulebook).single { it.id == action }.attack.damage
     // A levelled spell deals the damage of the slot it was cast with.
-    val damages = slot?.let { listOf(checkNotNull(hitting.spellOf(action)) { "$action casts no spell" }.damageWith(it)) }
-        ?: known
+    val damages = slot?.let { listOf(hitting.spellAttackDamage(action, it)) } ?: known
     val numbers = hitting.numbers(rulebook)
     val times = if (critical) CRITICAL else 1
     val advantageDamage = hitting.monster?.let { statBlock -> rulebook.monster(statBlock)?.advantageDamage }
     val sneak = sneakAttack(hitting, action, actors.getValue(target), edge, rulebook)
     val extra = (advantageDamage?.takeIf { edge == Edge.Advantage }?.roll(dice, times) ?: 0) +
         (sneak?.dice?.roll(numbers, dice, times) ?: 0)
-    // A weapon's damage, not a spell's.
-    val savage = !action.isSpell && hitting.build?.passives.orEmpty().contains(Passive.SavageAttacker) &&
-        SAVAGE_ATTACKER !in hitting.usedThisTurn
+    val savage = SavageDamage.strikes(hitting, action)
     val events = mutableListOf<Occurrence<DndEvent>>()
     if (sneak != null) events += Occurrence.Own(DndEvent.OncePerTurnUsed(attacker, SNEAK_ATTACK))
-    if (savage) events += Occurrence.Own(DndEvent.OncePerTurnUsed(attacker, SAVAGE_ATTACKER))
+    if (savage) events += Occurrence.Own(DndEvent.OncePerTurnUsed(attacker, SavageDamage.used))
     // An attack without its modifier deals none of the weapon's ability modifier above 0.
     val unmodified = if (withoutModifier) maxOf(0, hitting.weaponModifier(action, rulebook)) else 0
     val bonus = hitting.damageBonus(action, rulebook)
@@ -60,13 +57,15 @@ internal fun DndState.hit(
     damages.forEachIndexed { index, damage ->
         val roll = { damage.amount.roll(numbers, dice, times) }
         val first = if (index == 0) extra + bonus - unmodified else 0
-        val rolled = (if (savage && index == 0) maxOf(roll(), roll()) else roll()) + first
+        val rolled = (if (savage && index == 0) SavageDamage.exact(roll) else roll()) + first
         byType[damage.type] = (byType[damage.type] ?: 0) + maxOf(0, rolled)
     }
-    // The marks the attacker left on the target, each rolled after the attack's own damage and dealt after it.
+    // The favors on the attacker, then the marks it left on the target, each rolled after the attack's own damage and
+    // dealt after it.
+    val favors = hitting.favorsOn(action).map { mapOf(it.type to it.dice.roll(dice, times)) }
     val marks = actors.getValue(target).marksBy(attacker).map { mapOf(it.type to it.dice.roll(dice, times)) }
     val rider = riderOf(hitting, action, target, slot).map { Occurrence.Own(it) }
-    return (listOf(byType) + marks).fold(events.toList()) { so, hits -> so + after(so).dealt(target, hits, critical, rulebook, dice) } + rider
+    return (listOf(byType) + favors + marks).fold(events.toList()) { so, hits -> so + afterOwn(so).dealt(target, hits, critical, rulebook, dice) } + rider
 }
 
 /**
@@ -87,10 +86,10 @@ internal fun DndState.dealt(
         val now = state.actors.getValue(target)
         val dealt = when (val taken = now.damageResponse(rulebook).taken(amount, type)) {
             is DamageTaken.Healed -> healedBy(now, taken.amount, rulebook)
-            is DamageTaken.Hurt -> hurtBy(now, state.partyShare(now, taken.amount), type, critical, rulebook)
+            is DamageTaken.Hurt -> hurtBy(now, state.partyShare(now, taken.amount), type, critical, rulebook, state.markerOf(now))
         }
         events += dealt
-        state = state.after(dealt)
+        state = state.afterOwn(dealt)
     }
     if (events.damageTo(target) <= 0) return events
     return events + state.savedOnDamage(state.actors.getValue(target), rulebook, dice).map { Occurrence.Own(it) }
@@ -102,10 +101,15 @@ private fun healedBy(target: Actor, amount: Int, rulebook: Rulebook): List<Occur
     return if (healed > 0) listOf(Occurrence.Own(DndEvent.Healed(target.id, healed))) else emptyList()
 }
 
+/** The creature whose turn it is, when [target] bears its mark; null otherwise. */
+private fun DndState.markerOf(target: Actor): ActorId? =
+    combat?.current?.takeIf { current -> target.effects.any { it.caster == current && it.modifier is Modifier.Marked } }
+
 /**
- * [amount] damage of [type] taken. What is left over once Temporary Hit Points and Hit Points are gone kills a party member
- * outright when it is at least the maximum; otherwise one dropping to 0 is downed, and an enemy dropping to 0 is
- * defeated.
+ * [amount] damage of [type] taken, and right after it each effect on [target] that any damage ends runs out, once.
+ * What is left over once Temporary Hit Points and Hit Points are gone kills a party member outright when it is at least
+ * the maximum; otherwise one dropping to 0 is downed, and an enemy dropping to 0 is defeated. A creature dropping while it bears the mark of the creature whose turn it is ([marker]) marks that turn
+ * ([Actor.TurnMark.MARK_DROPPED]), so a mark that moves only on a later turn waits for one.
  */
 private fun hurtBy(
     target: Actor,
@@ -113,12 +117,13 @@ private fun hurtBy(
     type: DamageType,
     critical: Boolean,
     rulebook: Rulebook,
+    marker: ActorId?,
 ): List<Occurrence<DndEvent>> {
     if (amount <= 0) return emptyList()
     val remaining = amount - target.tempHp - target.hp
     val party = target.side == Actor.Side.Party
     val massive = party && remaining >= target.maxHp(rulebook)
-    val damaged = Occurrence.Own(DndEvent.Damaged(target.id, amount, critical, massive, type))
+    val damaged = Occurrence.Own(DndEvent.Damaged(target.id, amount, critical, massive, type, target.deathSavesHurt(amount, critical, massive)))
     val dropped = target.hp > 0 && remaining >= 0
     val told = when {
         !party && dropped -> NarrativeEvent.ActorDefeated(target.id)
@@ -126,7 +131,9 @@ private fun hurtBy(
         dropped -> NarrativeEvent.ActorDowned(target.id)
         else -> null
     }
-    return listOfNotNull(damaged, told?.let { Occurrence.Told(it) })
+    val markDropped = marker?.takeIf { dropped }?.let { Occurrence.Own(DndEvent.OncePerTurnUsed(it, Actor.TurnMark.MARK_DROPPED)) }
+    val woken = target.effects.filter { it.endsOnDamage }.distinct().map { Occurrence.Own(DndEvent.EffectRanOut(target.id, it)) }
+    return listOf(damaged) + woken + listOfNotNull(told?.let { Occurrence.Told(it) }, markDropped)
 }
 
 /** A party member's share of [amount] damage: the fight's, or the difficulty's. Anyone else takes it all. */
@@ -147,8 +154,8 @@ private fun DndEvent.damageTo(target: ActorId): Int = when (this) {
     is DndEvent.RollReported, is DndEvent.Healed, is DndEvent.DeathSaveRolled, DndEvent.TurnAdvanced, is DndEvent.InitiativeSwapped,
     DndEvent.CombatEnded, is DndEvent.TreasureFound, is DndEvent.BudgetSpent, is DndEvent.OncePerTurnUsed,
     is DndEvent.DamageShareLowered, is DndEvent.TempHpGained, is DndEvent.Stabilized, is DndEvent.EffectAdded,
-    is DndEvent.EffectEnded, is DndEvent.EffectExtended, is DndEvent.ConditionRemoved, is DndEvent.ExhaustionChanged,
-    is DndEvent.ExhaustedToDeath,
+    is DndEvent.EffectEnded, is DndEvent.HaltEnded, is DndEvent.EffectExtended, is DndEvent.ConditionRemoved, is DndEvent.ExhaustionChanged,
+    is DndEvent.ExhaustedToDeath, is DndEvent.HitPointsLowered, is DndEvent.EffectRanOut, is DndEvent.EffectNarrowed,
     is DndEvent.ActionRegained, is DndEvent.ReactionRegained, is DndEvent.ResourceSpent, is DndEvent.ResourceRestored,
     is DndEvent.GearChanged, is DndEvent.GoldSpent, is DndEvent.CharacterChosen, is DndEvent.InspirationGranted,
     is DndEvent.InspirationSpent, is DndEvent.CombatStarted, is DndEvent.Moved, is DndEvent.SquaresSeen,
@@ -159,13 +166,24 @@ private fun DndEvent.damageTo(target: ActorId): Int = when (this) {
 }
 
 /** The state after the rules' own [events]. */
-private fun DndState.after(events: List<Occurrence<DndEvent>>): DndState = events.fold(this) { state, occurrence ->
+internal fun DndState.afterOwn(events: List<Occurrence<DndEvent>>): DndState = events.fold(this) { state, occurrence ->
     when (occurrence) {
         is Occurrence.Own -> state.apply(occurrence.event)
         is Occurrence.Told -> state
     }
 }
 
-private val SAVAGE_ATTACKER = Actor.TurnMark.of("savage-attacker")
-
 private const val CRITICAL = 2
+
+/**
+ * The Death Saving Throws [amount] damage leaves this creature with, when it changes them; null when it leaves them as
+ * they were. Temporary Hit Points take the damage first; what gets past them to a dying party member fails a save, two
+ * on a [critical] hit, and one that was Stable counts again from nothing; [massive] damage is three failures.
+ */
+internal fun Actor.deathSavesHurt(amount: Int, critical: Boolean, massive: Boolean): Actor.DeathSaves? {
+    val past = amount - minOf(tempHp, amount)
+    val failed = if (hp == 0 && past > 0 && side == Actor.Side.Party) (if (critical) 2 else 1) else 0
+    val counted = if (failed > 0 && isStable) Actor.DeathSaves.None else deathSaves
+    val left = if (massive) counted.copy(failures = Actor.DeathSaves.MOST) else counted.plus(0, failed)
+    return left.takeUnless { it == deathSaves }
+}

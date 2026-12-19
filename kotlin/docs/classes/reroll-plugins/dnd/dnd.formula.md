@@ -8,12 +8,14 @@ The classes of `com.yonatankarp.reroll.dnd.formula`, in `reroll-plugins/dnd`. Ge
 classDiagram
     class `Amount` {
         +adding(more: Formula) Amount
+        +averageAt(numbers: Numbers, times: Int) Double
         +bonusFor(numbers: Numbers) Int
         +diceFor(numbers: Numbers) DiceExpression?
         +doubledAverage(numbers: Numbers) Int
         +roll(numbers: Numbers, dice: Dice, times: Int) Int
     }
     class `Amount.Rolled` {
+        ~averageAt(numbers: Numbers, times: Int) Double
         ~diceFor(numbers: Numbers) DiceExpression?
         ~doubledAverage(numbers: Numbers) Int
         ~roll(numbers: Numbers, dice: Dice, times: Int) Int

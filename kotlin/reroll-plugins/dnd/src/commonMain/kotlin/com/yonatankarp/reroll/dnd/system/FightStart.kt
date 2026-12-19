@@ -2,7 +2,6 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.Edge
-import com.yonatankarp.reroll.dnd.dice.d20
 import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.feature.Passive
@@ -45,7 +44,7 @@ internal fun startFight(
         party.map { it to partyInitiative(it) } + monsters.map { (actor, monster) -> actor to monster.initiative }
     // Ties keep the order the fighters were listed in, so a seed gives the same order everywhere.
     val order = fighters.mapIndexed { place, (actor, initiative) ->
-        Triple(actor.id, place, rolledInitiative(actor, state.surprise, dice) + initiative)
+        Triple(actor.id, place, rolledInitiative(actor, initiative, state.surprise, dice))
     }.sortedWith(compareByDescending<Triple<ActorId, Int, Int>> { it.third }.thenBy { it.second }).map { it.first }
     val partyIds = party.map { it.id }
     val monsterIds = monsters.map { it.first.id }
@@ -65,20 +64,18 @@ internal fun startFight(
 }
 
 /**
- * A d20, with Advantage while Invisible or with a feature that gives it, as Remarkable Athlete, and Disadvantage while
- * Incapacitated or on the side the story [caught] unaware.
+ * [actor]'s Initiative roll: a d20 and its [initiative], with Advantage while Invisible or with a feature that gives it,
+ * as Remarkable Athlete, and Disadvantage while Incapacitated or on the side the story [caught] unaware.
  */
-private fun rolledInitiative(actor: Actor, caught: Actor.Side?, dice: Dice): Int {
+private fun rolledInitiative(actor: Actor, initiative: Int, caught: Actor.Side?, dice: Dice): Int {
     val advantage = actor.has(Condition.Invisible) || Passive.InitiativeAdvantage in actor.build?.passives.orEmpty()
     val disadvantage = actor.isIncapacitated || actor.side == caught
-    return dice.d20(Edge.of(advantage, disadvantage), rerollOnes = false, thirdDie = false).natural.value
+    return actor.rollD20Test(Edge.of(advantage, disadvantage), initiative, null, dice).total
 }
 
-/** A party member's Initiative: its character's, 2 less for each level of Exhaustion. */
-private fun partyInitiative(actor: Actor): Int {
-    val build = checkNotNull(actor.build) { "${actor.id.value} has no character to fight with" }
-    return build.initiative - EXHAUSTION_PENALTY * actor.exhaustion.levels
-}
+/** A party member's Initiative: what its character adds to the roll. */
+private fun partyInitiative(actor: Actor): Int =
+    actor.initiativeBonus(checkNotNull(actor.build) { "${actor.id.value} has no character to fight with" })
 
 /** A monster as a fight begins: on the enemy side, at its full Hit Points, with a whole turn and nothing else. */
 private fun freshMonster(id: ActorId, statBlock: Monster.Id, monster: Monster) = Actor(
@@ -97,5 +94,3 @@ private fun freshMonster(id: ActorId, statBlock: Monster.Id, monster: Monster) =
     heroicInspiration = false,
     monster = statBlock,
 )
-
-private const val EXHAUSTION_PENALTY = 2

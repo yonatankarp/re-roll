@@ -1,13 +1,11 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.difficulty.Difficulty
-import com.yonatankarp.reroll.dnd.difficulty.PartyShare
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.monster.SrdMonsters
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
-import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
 
@@ -41,15 +39,3 @@ fun DndState.threatOf(actor: ActorId = ActorId.PLAYER): Double = threat(actors.g
 
 /** The same fight at [difficulty]. */
 fun DndState.at(difficulty: Difficulty): DndState = DndState(actors.values.toList(), gold, difficulty, combat, revealed = revealed)
-
-/** The same fight weighed at its start at [share] of the party's damage. */
-fun DndState.weighedAt(share: PartyShare): DndState {
-    val combat = checkNotNull(combat)
-    return DndState(
-        actors.values.toList(), gold, difficulty,
-        Combat(
-            combat.encounter, combat.order, combat.index, combat.round, combat.placement, combat.terrain,
-            combat.options, combat.loot, combat.calmRounds, emptyMap(), share, combat.dropped, combat.picture,
-        ),
-    )
-}
