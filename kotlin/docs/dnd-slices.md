@@ -7781,6 +7781,21 @@ the not-played report):
   `ItemPlusTest` written with a sort and a rarity. Mutation (`<scratchpad>/t2/mutate.py`, `m1.py`, `m1.out`): 19 and a
   control, all 19 killed, the control survived.
 
+Part 2, the counting tests (#285, #290):
+- `PlayedKindsTest`: every kind of passive and of modifier `KnownKinds` lists is written, with a key no kind has, at
+  each place the readers take one (a feature's passive, a stat block's passive, the modifier of either, of a spell's
+  own effect, of a spell's hit, of a damaging save's failure and of a command), one entry each in a shelf per folder.
+  A kind played there reads its keys and refuses the stray one; one not played is told whole unread. The rules play 17
+  of 262 kinds of passive and 12 of 103 kinds of modifier, the numbers #285 counted. They only go up: a slice that
+  plays a kind raises them.
+- `SpellCensusTest`: of the 339 spells srd52 ships, beside the school and components every one tells, 20 play as
+  written, 13 play with a piece told and 306 do not play. Cross-checked against `checkPack`'s lines: exactly 20 spells
+  tell nothing but their school and components. The two spell shortcuts #290 names (a save spell's extra target per
+  higher slot, Sleep's creature types) are R2's and R3's.
+- Mutation (`<scratchpad>/t2/m2.py`, `m2.out`): 10 and a control, counted in the two classes; all 10 killed, the
+  control survived. Making the command's `actionLimit` or a failure's `disadvantage` unplayed is caught by the census
+  alone: the kind counts are a union over every reader, and each of those kinds is also played elsewhere.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
