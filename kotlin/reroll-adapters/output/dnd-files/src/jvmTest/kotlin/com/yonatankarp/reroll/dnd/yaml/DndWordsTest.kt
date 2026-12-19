@@ -7,6 +7,77 @@ import kotlin.test.assertEquals
 // that set, and a word outside it is refused with the set's every word named.
 class DndWordsTest {
     @Test
+    fun `the abilities are the six, Strength first`() {
+        // Given
+        val expected = listOf("str", "dex", "con", "int", "wis", "cha")
+
+        // When
+        val actual = DndWords.abilities
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the damage types are the thirteen, alphabetically`() {
+        // Given
+        val expected = listOf(
+            "acid", "bludgeoning", "cold", "fire", "force", "lightning", "necrotic",
+            "piercing", "poison", "psychic", "radiant", "slashing", "thunder",
+        )
+
+        // When
+        val actual = DndWords.damageTypes
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the conditions are the fourteen, alphabetically`() {
+        // Given
+        val expected = listOf(
+            "blinded", "charmed", "deafened", "frightened", "grappled", "incapacitated", "invisible",
+            "paralyzed", "petrified", "poisoned", "prone", "restrained", "stunned", "unconscious",
+        )
+
+        // When
+        val actual = DndWords.conditions
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the schools are the eight, alphabetically`() {
+        // Given
+        val expected = listOf(
+            "abjuration", "conjuration", "divination", "enchantment", "evocation", "illusion", "necromancy", "transmutation",
+        )
+
+        // When
+        val actual = DndWords.spellSchools
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the creature types are the fourteen, alphabetically`() {
+        // Given
+        val expected = listOf(
+            "aberration", "beast", "celestial", "construct", "dragon", "elemental", "fey",
+            "fiend", "giant", "humanoid", "monstrosity", "ooze", "plant", "undead",
+        )
+
+        // When
+        val actual = DndWords.creatureTypes
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `each ability is read as a background's ability`() {
         // Given
         val expected = emptyList<String>()
