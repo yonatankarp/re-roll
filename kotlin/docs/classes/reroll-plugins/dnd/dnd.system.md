@@ -257,6 +257,11 @@ classDiagram
         +feature: Feature.Id
         +picked: List#lt;ActorId#gt;
     }
+    class `DndFrame.ChooseReadTargets` {
+        +actor: ActorId
+        +picked: List#lt;ActorId#gt;
+        +scroll: ContentId
+    }
     class `DndFrame.ChooseSomethingElse` {
         <<data object>>
     }
@@ -374,6 +379,11 @@ classDiagram
         +actor: ActorId
         +to: Square
     }
+    class `DndFrame.ReadAt` {
+        +actor: ActorId
+        +picked: List#lt;ActorId#gt;
+        +scroll: ContentId
+    }
     class `DndFrame.Reroll` {
         <<data>>
         +action: KnownAction.Id
@@ -442,6 +452,11 @@ classDiagram
         +actor: ActorId
         +feature: Feature.Id
         +picked: List#lt;ActorId#gt;
+    }
+    class `DndFrame.UsedUp` {
+        <<data>>
+        +actor: ActorId
+        +item: ContentId
     }
     class `DndPredicate` {
         <<sealed interface>>
@@ -650,7 +665,7 @@ classDiagram
         +ally: ActorId
     }
     class `Judge` {
-        +A_POTION: Double$
+        +AN_ITEM: Double$
         +A_USE: Double$
         +BARE_HANDED: Double$
         +CHEAPEST_SLOT: Double$
@@ -812,6 +827,14 @@ classDiagram
         +key: String
         +name: String
     }
+    class `Picking.OfScroll` {
+        <<data>>
+        +again(actor: ActorId, picked: List#lt;ActorId#gt;) DndFrame
+        +done(actor: ActorId, picked: List#lt;ActorId#gt;) DndFrame
+        +key: String
+        +name: String
+        +scroll: ContentId
+    }
     class `Picking.OfSpell` {
         <<data>>
         +again(actor: ActorId, picked: List#lt;ActorId#gt;) DndFrame
@@ -864,6 +887,7 @@ classDiagram
         +monster(monster: Monster.Id) Monster?
         +of(pregens: List#lt;Pregen#gt;, armour: Map#lt;ContentId, Armor#gt;, weapons: Map#lt;ContentId, Weapon#gt;, shields: Map#lt;ContentId, Shield#gt;, monsters: Map#lt;Monster.Id, Monster#gt;, items: Map#lt;ContentId, Item#gt;, classes: List#lt;CharacterClass#gt;, species: List#lt;Species#gt;, backgrounds: List#lt;Background#gt;, everyClass: List#lt;CharacterClass#gt;, everySpecies: List#lt;Species#gt;, everyBackground: List#lt;Background#gt;)$ Rulebook.Result
         +pregens: List#lt;Pregen#gt;
+        ~scrollSpell(spell: Spell.Id) Spell?
         +sensesOf(actor: Actor) Senses
         +shield(item: ContentId) Shield?
         ~shields: Map#lt;ContentId, Shield#gt;
@@ -1220,6 +1244,13 @@ classDiagram
         +option: Option
         +place: Int
     }
+    class `TurnChoice.Read` {
+        <<data>>
+        +aim: TurnChoice.Cast.Aim
+        +name: String
+        +option: Option
+        +scroll: ContentId
+    }
     class `TurnChoice.Search` {
         <<data object>>
         +option: Option
@@ -1391,6 +1422,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.CharacterChosen`
     `DndFrame` <|.. `DndFrame.CheckCombatEnd`
     `DndFrame` <|.. `DndFrame.ChooseFeatureTargets`
+    `DndFrame` <|.. `DndFrame.ChooseReadTargets`
     `DndFrame` <|.. `DndFrame.ChooseSomethingElse`
     `DndFrame` <|.. `DndFrame.ChooseTargets`
     `DndFrame` <|.. `DndFrame.ChoosingGear`
@@ -1412,6 +1444,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.MasteryHit`
     `DndFrame` <|.. `DndFrame.MasteryMiss`
     `DndFrame` <|.. `DndFrame.Move`
+    `DndFrame` <|.. `DndFrame.ReadAt`
     `DndFrame` <|.. `DndFrame.Reroll`
     `DndFrame` <|.. `DndFrame.Sell`
     `DndFrame` <|.. `DndFrame.ShopStep`
@@ -1426,6 +1459,7 @@ classDiagram
     `DndFrame` <|.. `DndFrame.TurnEndDamage`
     `DndFrame` <|.. `DndFrame.Unattune`
     `DndFrame` <|.. `DndFrame.UseFeatureOn`
+    `DndFrame` <|.. `DndFrame.UsedUp`
     `DndPredicate` <|.. `DndPredicate.HasGold`
     `DndPredicate` <|.. `DndPredicate.HasInspiration`
     `DndResume` <|.. `AimArea`
@@ -1475,6 +1509,7 @@ classDiagram
     `PickTargets.Offered` <|.. `PickTargets.Offered.Done`
     `PickTargets.Offered` <|.. `PickTargets.Offered.TakeBack`
     `Picking` <|.. `Picking.OfFeature`
+    `Picking` <|.. `Picking.OfScroll`
     `Picking` <|.. `Picking.OfSpell`
     `Resume` <|.. `DndResume` : Resume#lt;DndFrame#gt;
     `Rulebook.Finding` <|.. `Rulebook.Finding.NoPregen`
@@ -1533,6 +1568,7 @@ classDiagram
     `TurnChoice` <|.. `TurnChoice.OffHand`
     `TurnChoice` <|.. `TurnChoice.Pass`
     `TurnChoice` <|.. `TurnChoice.PickUp`
+    `TurnChoice` <|.. `TurnChoice.Read`
     `TurnChoice` <|.. `TurnChoice.Search`
     `TurnChoice` <|.. `TurnChoice.Shake`
     `TurnChoice` <|.. `TurnChoice.Shove`
@@ -1611,6 +1647,7 @@ classDiagram
     `TurnChoice.Hide` --> `TurnChoice.Spending` : spending
     `TurnChoice.MoveMark` --> `TurnChoice.Use.Looks` : looks
     `TurnChoice.OffHand` --> `TurnChoice.Use.Looks` : looks
+    `TurnChoice.Read` --> `TurnChoice.Cast.Aim` : aim
     `TurnChoice.Shove` *-- `TurnChoice.Shove.How` : how
     `TurnChoice.UseFeature.Aim.At` --> `TurnChoice.Use.Looks` : looks
     `TurnChoice.UseFeature` *-- `TurnChoice.UseFeature.Aim` : aim

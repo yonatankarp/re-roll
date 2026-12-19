@@ -2967,6 +2967,37 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "dnd5.5e:chooseReadTargets",
+                        "actor": "player",
+                        "scroll": "srd52:item/spell-scroll-magic-missile",
+                        "picked": [
+                            "rearguard:goblin-warrior-1"
+                        ]
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:readAt",
+                        "actor": "player",
+                        "scroll": "srd52:item/spell-scroll-magic-missile",
+                        "picked": [
+                            "rearguard:goblin-warrior-1",
+                            "rearguard:goblin-warrior-1"
+                        ]
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "dnd5.5e:usedUp",
+                        "actor": "player",
+                        "item": "srd52:item/spell-scroll-magic-missile"
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "waiting",
                         "decision": {
                             "id": "asked-0",
@@ -5894,6 +5925,98 @@
                                     {
                                         "is": "pass"
                                     }
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-39",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:turnOf",
+                                "actor": "player",
+                                "choices": [
+                                    {
+                                        "is": "read",
+                                        "scroll": "srd52:item/spell-scroll-magic-missile",
+                                        "name": "Spell Scroll (Magic Missile)",
+                                        "aim": {
+                                            "is": "at",
+                                            "target": "rearguard:goblin-warrior-1",
+                                            "looks": {
+                                                "is": "hitPoints",
+                                                "hp": 7
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "is": "read",
+                                        "scroll": "srd52:item/spell-scroll-magic-missile",
+                                        "name": "Spell Scroll (Magic Missile)",
+                                        "aim": {
+                                            "is": "darts",
+                                            "count": 3
+                                        }
+                                    },
+                                    {
+                                        "is": "read",
+                                        "scroll": "srd52:item/spell-scroll-magic-missile",
+                                        "name": "Spell Scroll (Magic Missile)",
+                                        "aim": {
+                                            "is": "lowestHitPoints"
+                                        }
+                                    },
+                                    {
+                                        "is": "pass"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-40",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:pickTargets",
+                                "actor": "player",
+                                "picking": {
+                                    "is": "ofScroll",
+                                    "scroll": "srd52:item/spell-scroll-magic-missile"
+                                },
+                                "candidates": [
+                                    {
+                                        "id": "rearguard:goblin-warrior-1",
+                                        "hp": 7
+                                    }
+                                ],
+                                "count": 3,
+                                "darts": true,
+                                "picked": [
+                                    "rearguard:goblin-warrior-1"
                                 ]
                             }
                         }

@@ -49,7 +49,7 @@ fun assembled(entries: List<DndEntry>, adventure: Adventure<DndEffect, DndPredic
         weapons,
         shields,
         shelf.monsters.values.mapNotNull { entry -> entry.monster?.let { Monster.Id(entry.id) to it } }.toMap(),
-        shelf.equipment.values.associate { it.id to it.item },
+        shelf.equipment.values.associate { entry -> entry.id to (entry.spell?.let(shelf::playedSpell)?.let(entry.item::holding) ?: entry.item) },
         offered,
         species,
         backgrounds,

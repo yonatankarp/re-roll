@@ -111,6 +111,7 @@ classDiagram
         +item: Item
         +references: List#lt;ContentId#gt;
         +replaces: ContentId?
+        +spell: ContentId?
         +text: String?
         +tool: Boolean
         +weight: Double?

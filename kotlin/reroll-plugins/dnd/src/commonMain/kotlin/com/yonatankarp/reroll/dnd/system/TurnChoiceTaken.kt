@@ -121,6 +121,17 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
                 SystemResult(next = listOf(Next.Run(DndFrame.AimingArea(frame.actor, choice.spell, choice.slot))))
         }
     }
+    is TurnChoice.Read -> {
+        val read = frame.choice
+        when (val aim = read.aim) {
+            is TurnChoice.Cast.Aim.Choose -> SystemResult(next = listOf(Next.Run(DndFrame.ChooseReadTargets(frame.actor, read.scroll, emptyList()))))
+            is TurnChoice.Cast.Aim.At ->
+                state.read(frame.actor, read.scroll, rulebook, dice) { List(it) { DndFrame.Dart.Aimed.At(aim.target) } }.thenDoneActing(frame.actor)
+            TurnChoice.Cast.Aim.LowestHitPoints ->
+                state.read(frame.actor, read.scroll, rulebook, dice) { List(it) { DndFrame.Dart.Aimed.LowestHitPoints } }.thenDoneActing(frame.actor)
+            TurnChoice.Cast.Aim.Area -> error("A scroll's darts are aimed at creatures, not an area")
+        }
+    }
     is TurnChoice.Use -> {
         val attacker = state.actors.getValue(frame.actor)
         val routine = attacker.routineOf(frame.choice.action, rulebook)

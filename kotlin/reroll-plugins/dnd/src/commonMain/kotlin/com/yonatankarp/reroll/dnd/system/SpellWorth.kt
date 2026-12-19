@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.system.Judge.Companion.AN_ITEM
 import com.yonatankarp.reroll.dnd.system.Judge.Companion.A_USE
 import com.yonatankarp.reroll.dnd.system.Judge.Companion.HALF
 import com.yonatankarp.reroll.dnd.system.Judge.Companion.HARDER_HITTING
@@ -105,6 +106,29 @@ internal fun Judge.castWorth(actor: Actor, cast: TurnChoice.Cast): Double? {
     if (gained <= 0) return gained
     val use = if (cast.free) A_USE else 0.0
     return gained - ((level?.let { slotPrice * it.value } ?: 0.0) + use) * reference(actor)
+}
+
+/**
+ * What reading [read] is worth: its spell's darts all at one creature, or spread as [spread] spends them, chosen one by
+ * one or at the weakest; less the price of an item used up. Null for choosing targets one by one when the reader would
+ * pick no one ([nextTarget]).
+ */
+internal fun Judge.readWorth(actor: Actor, read: TurnChoice.Read): Double? {
+    val spell = rulebook.spellOfScroll(read.scroll)
+    val darts = spell.resolves as? Spell.Resolution.Automatic.Darts ?: error("${read.scroll} holds a spell that makes no darts")
+    val targets = darts.targetsAbove(0)
+    val reached = state.inReachOf(actor, spell, darts.side, rulebook)
+    val gained = when (val aim = read.aim) {
+        is TurnChoice.Cast.Aim.At -> worthOn(actor, state.actors.getValue(aim.target), spell.id, darts, targets.count, 0)
+        is TurnChoice.Cast.Aim.Choose -> {
+            state.nextTarget(actor, spell, targets, emptyList(), rulebook) ?: return null
+            spread(actor, spell.id, darts, reached, targets.count)
+        }
+        TurnChoice.Cast.Aim.LowestHitPoints -> spread(actor, spell.id, darts, reached, targets.count)
+        TurnChoice.Cast.Aim.Area -> error("A scroll's darts are aimed at creatures, not an area")
+    }
+    if (gained <= 0) return gained
+    return gained - AN_ITEM * reference(actor)
 }
 
 /** What moving [actor]'s mark as [move] says is worth: what the mark is worth on its new bearer ([worthOn]), as it spends no slot. */

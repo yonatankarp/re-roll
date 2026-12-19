@@ -91,13 +91,20 @@ class DndSystem(private val rulebook: Rulebook) :
     private fun ranFrame(frame: DndFrame, state: DndState, dice: Dice): Result = when (frame) {
         is DndFrame.CharacterChosen -> characterChosen(frame)
         is DndFrame.TakeAction ->
-            frame.choice.cost(state.actors.getValue(frame.actor)).paidAround(frame.actor, state, taken(frame, state, rulebook, dice))
+            frame.choice.cost(state.actors.getValue(frame.actor), rulebook).paidAround(frame.actor, state, taken(frame, state, rulebook, dice))
         is DndFrame.ChooseTargets -> SystemResult(next = listOf(Next.Ask(state.targetsToPick(frame, rulebook))))
         is DndFrame.CastAt -> state.actors.getValue(frame.actor).castingCost(frame.spell).paidAround(
             frame.actor,
             state,
             state.cast(frame.actor, frame.spell, frame.slot, rulebook, dice) { frame.picked.map(DndFrame.Dart.Aimed::At) }.thenDoneActing(frame.actor),
         )
+        is DndFrame.ChooseReadTargets -> SystemResult(next = listOf(Next.Ask(state.readTargetsToPick(frame, rulebook))))
+        is DndFrame.ReadAt -> rulebook.readingCost(frame.scroll).paidAround(
+            frame.actor,
+            state,
+            state.read(frame.actor, frame.scroll, rulebook, dice) { frame.picked.map(DndFrame.Dart.Aimed::At) }.thenDoneActing(frame.actor),
+        )
+        is DndFrame.UsedUp -> SystemResult(events = listOf(Occurrence.Own(DndEvent.ItemUsed(frame.actor, frame.item))))
         is DndFrame.ChooseFeatureTargets -> SystemResult(next = listOf(Next.Ask(state.featureTargetsToPick(frame, rulebook))))
         is DndFrame.UseFeatureOn -> state.actors.getValue(frame.actor).activationOf(frame.feature, frame.activation).second.cost.turnCost
             .paidAround(frame.actor, state, SystemResult(events = featureUsedOn(frame, state, rulebook, dice), next = doneActing(frame.actor)))

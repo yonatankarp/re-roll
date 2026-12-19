@@ -6979,6 +6979,66 @@ those two (`CharacterBuild.kt` stays owed).
   Mutation (`<scratchpad>/t1fix/mutate.py`, `mutants.log`): the four and a control, kills counted by the dnd and
   dnd-files test classes; all four killed, the control survived.
 
+R1, a Spell Scroll read in a fight (as built, 2026-12-19). Pays D30j4 part 2's owed scroll (the old player sorcerer
+reading the goblin ambush's Spell Scroll of Magic Missile in its first fight). Oracles in `<scratchpad>/r1/`
+(`oracle-read.ts`/`.out`, `oracle-armour.ts`, `oracle-five.ts`, `oracle-133.ts`, `trace.ts`).
+- Read: a magic item's `spell` is the spell a Spell Scroll holds (`EquipmentEntry.spell`), where nothing else of the
+  item casts it; beside a `boundSpell`, an `activation` or a potion's `healing` it is still told. Put together, the
+  item holds the spell (`Item.spell`, `Item.holding`) when the rules play that spell (`Shelf.playedSpell`); a scroll
+  of a spell not played holds none, its spell told on its own entry. Of the SRD's five, Magic Missile's holds its spell;
+  Disintegrate's (a spell not played yet), Teleport's, Detect Magic's and Magic Circle's (spells that do nothing in a
+  fight, never offered) hold none (`ShippedScrollsTest`). Every scroll's `spell` is still told as not played, its
+  spell read all the same (the owner's call, 2026-12-19): what the rules read of it (a darts spell, in a fight) depends
+  on the spell, another entry, and an entry's reader sees only its own item, with no way for the rulebook's assembly to
+  tell without refusing the run short of a kernel seam. So the equipment census keeps its `spell 5` and check-pack its
+  5050 not played; Magic Missile's tell stands for what of it is still owed (reading between fights).
+- Who reads (`system/Reading.kt`, `scrollsToRead`): a character in armour it is trained with whose classes list the
+  spell, the scroll at hand (one offer for several of a kind); a fighter, a cleric (no Magic Missile on the list), a
+  wizard in chain mail, a scroll in the pack, are offered none; a wizard who never learned the spell reads it. With
+  the part of the turn its casting time spends left, nothing barring spells (`Modifier.NoSpells`) and a foe within the
+  spell's range, it is offered as `TurnChoice.Read`, `item:<scroll>|<aim>`, "Read <scroll>: <aim>": all the darts at
+  each foe, chosen one by one, or each at the weakest, whatever slots are left. It is placed among the actions where
+  the scroll comes in what is at hand, as a potion is (`withDrinks`).
+- Reading: where the spell's level is above every slot the reader has (its slots as built, not those left), a check
+  of its spellcasting ability against 10 plus the spell's level comes first (`readingCheck`, told as a plain ability
+  check); a failure spends the action and the scroll. Otherwise the reader's hiding is given away, the darts strike
+  one at a time (a dart's spell is the one the caster knows or else the scroll's, `Rulebook.scrollSpell`), and the
+  scroll is used up once they have (`DndFrame.UsedUp`, after the last dart, as the old log has it). The action is
+  spent; no slot, and not the turn's one slot. Darts chosen one by one: `DndFrame.ChooseReadTargets` and `ReadAt`,
+  `Picking.OfScroll` (the decision `dnd5.5e:targets:<reader>:<round>|item:<scroll>|<count>|<picked>`), the action paid
+  once they are chosen.
+- Worth (`Judge.readWorth`): the darts as Magic Missile's at the same aim, less `AN_ITEM` (0.3, the potion's price,
+  renamed) of the reader's reference, never a slot's price; so with slots cheap (the slot price falls to 0.03 while
+  the party leads) Magic Missile with a slot can be worth more. Threat (`threat`): a scroll the creature can read counts
+  in every reckoning, Free too, while nothing bars its spells, so carrying it raises the reader's reference and the
+  price of its slots. The party policy spends the action on it and never a slot.
+- Deliberate: only a scroll whose spell makes darts is read; a scroll of any other spell the rules play (a save's or
+  an attack's, which would use the scroll's DC 13 and +5 by level, or a gift's) is offered nothing yet and is not told
+  (owed below). The class list is matched by the spell's id, as a class's spell list is built, where the old game
+  matched by the class's slug. The action is spent as the choice is taken, before a reading check is rolled, as every
+  choice's part of the turn is here; the old log spent it after the check (no dice move).
+- Parity (`SmartPlayParityTest`): unchanged at 127/126/123; no seed gained or lost. The named seeds now read the scroll
+  as recorded and go out of step later: bot-133 (all three), bot-83 (Normal), bot-96 (Story, Normal) and bot-197
+  (Hard) at the player's Shield asked as a reaction (D31a, taken unasked here); bot-197 (Story, Normal), bot-83 (Story,
+  Hard) and bot-96 (Hard) at the wizard's level 2 Scholar pick, which the old game asks as `build:player:2:scholar-0`
+  (the choice's written `id`), which the class reader drops and `LevelChoice`'s key names `expertise-0` (the cheapest next
+  parity fix); bot-138 (all three) earlier, at the druid companion's first turn, where the old one casts Entangle and
+  this one does not (its true size, deliberate).
+- Owed: a scroll of a spell with a save or an attack roll (the scroll's numbers), of a gift, and of a level the
+  reader's check makes for a skill (Use Magic Device's `anyScroll`); reading between fights (D43); the sheet's row
+  "Read Spell Scroll (Magic Missile) (1)" under Spells, still set aside in `RecordedMomentsTest`.
+- Decided (owner, 2026-12-19): no scroll goes silent. Telling only the scrolls the rules cannot read needs the spell's
+  entry while the item is read, which the reader seam (one entry at a time) does not give, so the fallback is taken:
+  `spell` is told on every scroll, read or not.
+- Saves: `TurnChoice.Read` (`read`), the frames `chooseReadTargets`, `readAt` and `usedUp`, and `Picking.OfScroll`
+  (`ofScroll`), sampled in the every-kind save as additions; the first golden is unchanged.
+- Tests: `ScrollReadOfferTest` (14), `ScrollReadTest` (14), `ScrollWorthTest` (9), `ScrollSpellReadTest` (5, the
+  shipped scroll's tell),
+  `ShippedScrollsTest` (1), `ScrollReadWordsTest` (4), and `TurnCostTest`'s cost read with the rulebook. Mutation
+  (`<scratchpad>/r1/mutate.py`, `mutants.out`): a control and 42 mutants, each alone, kills counted by these classes
+  and the save and drink tests; the control survived and all 42 were killed, three after tests added for them (a wizard
+  in untrained armour, the cost of darts chosen one by one, the darts of a spell the reader never learned).
+
 #261 N1, who a creature may target, as one specification (as built, 2026-12-12). `system/Foes.kt`: `knownFoeOf(side)`
 (on the other side, still standing, one the side knows of) and `foeOf(actor)` (a known foe that doesn't have the actor
 Charmed), with `knownFoes` and `foesOf` for them in the Initiative order, and `Actor.charmedBy`. Attacking, spells'

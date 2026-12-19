@@ -112,6 +112,7 @@ internal class ResumeRecords(
             "actor" to resume.actor.stored,
             "picking" to when (val picking = resume.picking) {
                 is Picking.OfSpell -> tagged("ofSpell", "spell" to picking.spell.toString().stored, "slot" to picking.slot?.stored)
+                is Picking.OfScroll -> tagged("ofScroll", "scroll" to picking.scroll.toString().stored)
                 is Picking.OfFeature -> tagged(
                     "ofFeature", "feature" to picking.feature.toString().stored, "activation" to picking.activation.stored,
                     "name" to picking.name.stored,
@@ -210,7 +211,7 @@ internal class ResumeRecords(
         "pickTargets" to { fields ->
             PickTargets(
                 fields.actor("actor"),
-                fields.record("picking") { it.oneOf(PICKINGS) },
+                fields.record("picking") { it.oneOf(pickings(item)) },
                 fields.list("candidates", Item.record { PickTargets.Candidate(it.actor("id"), it.whole("hp")) }),
                 fields.whole("count"),
                 fields.truth("darts"),
@@ -304,8 +305,10 @@ internal fun gearChanges(item: (String) -> ContentId?): Map<String, (Fields) -> 
     "unattune" to { fields -> GearChoice.Change.Unattune(fields.value("item", item), fields.value("name") { it }) },
 )
 
-private val PICKINGS: Map<String, (Fields) -> Picking> = mapOf(
+/** The readers of what a creature picks creatures for by its kind, each reading a scroll by [item]. */
+private fun pickings(item: (String) -> ContentId?): Map<String, (Fields) -> Picking> = mapOf(
     "ofSpell" to { fields -> Picking.OfSpell(fields.value("spell", ::spellId), fields.slot()) },
+    "ofScroll" to { fields -> Picking.OfScroll(fields.value("scroll", item)) },
     "ofFeature" to { fields ->
         Picking.OfFeature(fields.value("feature", ::featureId), fields.whole("activation"), fields.value("name") { it })
     },

@@ -82,6 +82,9 @@ internal val Actor.criticalFrom: D20Face
 /** [this] creature's spellcasting ability modifier: 0 for one without a character, or with no spellcasting ability. */
 fun Actor.spellModifier(rulebook: Rulebook): Int = character(rulebook)?.spellModifier ?: 0
 
+/** Whether [this] creature is a character in armour it is trained with, as one casting a spell must be. */
+internal fun Actor.trainedInItsArmour(rulebook: Rulebook): Boolean = character(rulebook)?.untrainedArmor == false
+
 /** [this] creature's spellcasting ability: null for one without a character, or with no spells to cast. */
 fun Actor.spellAbility(rulebook: Rulebook): Ability? = character(rulebook)?.spellAbility
 

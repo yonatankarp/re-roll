@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.feature.Feature
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
 
 // What a creature is likely to deal: averages only, never the game's dice.
 
@@ -15,8 +16,9 @@ import com.yonatankarp.reroll.dnd.state.DndState
  * The damage a round [actor] is likely to deal the other side with its best action, reckoned as [reckoning] says: of
  * each action it knows and can afford whatever it has left of its turn (a levelled spell only while it has a slot left
  * for it), its routine's average damage on each of the first six foes still standing in the Initiative order, spread
- * evenly over them, what a spell it can cast without an attack roll is likely to deal them ([castDamage]), or what a
- * feature it has a use left of is ([featureDamage]). A foe deals the party's share of it. None with no foe standing.
+ * evenly over them, what a spell it can cast without an attack roll is likely to deal them ([castDamage]), and so the
+ * spell of a Spell Scroll it can read ([scrollsToRead]) while nothing bars it from spells, or what a feature it has a
+ * use left of is ([featureDamage]). A foe deals the party's share of it. None with no foe standing.
  */
 internal fun DndState.threat(actor: Actor, rulebook: Rulebook, reckoning: Reckoning = Reckoning.Likely): Double {
     val combat = combat ?: return 0.0
@@ -33,9 +35,13 @@ internal fun DndState.threat(actor: Actor, rulebook: Rulebook, reckoning: Reckon
     val bestCast = actor.spells(rulebook).filter { actor.canCast(it) && reckoning.counts(it) }.fold(best) { most, spell ->
         maxOf(most, castDamage(actor, spell, foes, rulebook, reckoning))
     }
+    // A Spell Scroll it can read counts however the threat is reckoned, as reading it spends no slot.
+    val barred = actor.effects.any { it.modifier == Modifier.NoSpells }
+    val readable = if (barred) emptyList() else actor.scrollsToRead(rulebook)
+    val bestRead = readable.fold(bestCast) { most, (_, spell) -> maxOf(most, castDamage(actor, spell, foes, rulebook, reckoning)) }
     val bestUse = actor.build?.features.orEmpty().flatMap { it.activations }
         .filter { activation -> reckoning.counts(activation) && activation.spends?.let { actor.hasUseLeft(it, rulebook) } ?: true }
-        .fold(bestCast) { most, activation -> maxOf(most, featureDamage(actor, activation, foes, rulebook, reckoning)) }
+        .fold(bestRead) { most, activation -> maxOf(most, featureDamage(actor, activation, foes, rulebook, reckoning)) }
     return if (actor.side == Actor.Side.Party) bestUse else bestUse * (combat.partyShare ?: difficulty.share).fraction
 }
 

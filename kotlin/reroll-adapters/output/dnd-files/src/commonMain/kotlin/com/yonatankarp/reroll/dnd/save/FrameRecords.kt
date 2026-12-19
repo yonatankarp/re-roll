@@ -70,6 +70,9 @@ internal class FrameRecords(
         )
         is DndFrame.ChooseTargets -> kinded("chooseTargets", *spellPicked(frame.actor, frame.spell, frame.slot, frame.picked))
         is DndFrame.CastAt -> kinded("castAt", *spellPicked(frame.actor, frame.spell, frame.slot, frame.picked))
+        is DndFrame.ChooseReadTargets -> kinded("chooseReadTargets", *scrollPicked(frame.actor, frame.scroll, frame.picked))
+        is DndFrame.ReadAt -> kinded("readAt", *scrollPicked(frame.actor, frame.scroll, frame.picked))
+        is DndFrame.UsedUp -> kinded("usedUp", "actor" to frame.actor.stored, "item" to frame.item.toString().stored)
         is DndFrame.ChooseFeatureTargets ->
             kinded("chooseFeatureTargets", *featurePicked(frame.actor, frame.feature, frame.activation, frame.picked))
         is DndFrame.UseFeatureOn ->
@@ -190,6 +193,11 @@ internal class FrameRecords(
         "castAt" to { fields ->
             DndFrame.CastAt(fields.actor("actor"), fields.value("spell", ::spellId), fields.slot(), fields.picked())
         },
+        "chooseReadTargets" to { fields ->
+            DndFrame.ChooseReadTargets(fields.actor("actor"), fields.value("scroll", item), fields.picked())
+        },
+        "readAt" to { fields -> DndFrame.ReadAt(fields.actor("actor"), fields.value("scroll", item), fields.picked()) },
+        "usedUp" to { fields -> DndFrame.UsedUp(fields.actor("actor"), fields.value("item", item)) },
         "chooseFeatureTargets" to { fields ->
             DndFrame.ChooseFeatureTargets(
                 fields.actor("actor"), fields.value("feature", ::featureId), fields.whole("activation"), fields.picked(),
@@ -267,6 +275,10 @@ internal class FrameRecords(
 
     private fun spellPicked(actor: ActorId, spell: Spell.Id, slot: Spell.Level?, picked: List<ActorId>) = arrayOf(
         "actor" to actor.stored, "spell" to spell.toString().stored, "slot" to slot?.stored, "picked" to texts(picked.map { it.value }),
+    )
+
+    private fun scrollPicked(actor: ActorId, scroll: ContentId, picked: List<ActorId>) = arrayOf(
+        "actor" to actor.stored, "scroll" to scroll.toString().stored, "picked" to texts(picked.map { it.value }),
     )
 
     private fun featurePicked(actor: ActorId, feature: Feature.Id, activation: Int, picked: List<ActorId>) = arrayOf(

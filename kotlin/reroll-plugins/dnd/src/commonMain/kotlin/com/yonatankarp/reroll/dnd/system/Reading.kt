@@ -1,0 +1,106 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.check.DndCheck
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.decision.Decision
+import com.yonatankarp.reroll.kernel.decision.Next
+import com.yonatankarp.reroll.kernel.dice.Dice
+import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.kernel.system.SystemResult
+
+// Reading a Spell Scroll in a fight: the spell it holds cast without a slot, and the scroll used up once it is done.
+
+/**
+ * The Spell Scrolls [this] creature can read, each kind once, in the order it has them at hand, with the spell each
+ * holds: a character in armour it is trained with ([trainedInItsArmour]) reads a scroll whose spell is on one of its
+ * classes' lists. The rules read a scroll whose spell makes darts; one of any other spell is not offered yet.
+ */
+internal fun Actor.scrollsToRead(rulebook: Rulebook): List<Pair<ContentId, Spell>> {
+    if (!trainedInItsArmour(rulebook)) return emptyList()
+    val listed = build?.classes.orEmpty().flatMap { it.spellList }.map { it.id }.toSet()
+    return atHand().distinct().mapNotNull { scroll ->
+        rulebook.item(scroll)?.spell?.takeIf { it.resolves is Spell.Resolution.Automatic.Darts && it.id in listed }?.let { scroll to it }
+    }
+}
+
+/**
+ * The ways [this] creature can read each Spell Scroll it can ([scrollsToRead]) on its turn, with the part of its turn
+ * the spell's casting time spends left, nothing barring it from spells and a creature in the spell's reach: all the
+ * darts at each creature in reach, chosen one by one, or each at the foe with the fewest Hit Points.
+ */
+internal fun Actor.reads(state: DndState, rulebook: Rulebook): List<TurnChoice.Read> =
+    scrollsToRead(rulebook).flatMap { (scroll, spell) ->
+        val reached = if (canReadNow(spell)) state.inReachOf(this, spell, spell.side, rulebook) else emptyList()
+        if (reached.isEmpty()) return@flatMap emptyList()
+        val name = rulebook.itemNamed(scroll).name
+        reached.map { TurnChoice.Read(scroll, name, TurnChoice.Cast.Aim.At(it.id, it.looks(rulebook))) } +
+            TurnChoice.Read(scroll, name, TurnChoice.Cast.Aim.Choose(spell.targetsAbove(0))) +
+            TurnChoice.Read(scroll, name, TurnChoice.Cast.Aim.LowestHitPoints)
+    }
+
+private fun Actor.canReadNow(spell: Spell): Boolean = when (spell.castingTime) {
+    Spell.CastingTime.Action -> budget.action
+    Spell.CastingTime.BonusAction -> budget.bonusAction
+    Spell.CastingTime.Reaction -> false
+} && effects.none { it.modifier == Modifier.NoSpells }
+
+/** The spell the Spell Scroll [scroll] holds. */
+internal fun Rulebook.spellOfScroll(scroll: ContentId): Spell = checkNotNull(item(scroll)?.spell) { "$scroll holds no spell" }
+
+/**
+ * The check [this] creature makes before reading [spell] from a scroll, where the spell's level is above every spell
+ * slot it has: of its spellcasting ability against 10 plus the spell's level. Null for a spell of a level it has a slot
+ * of.
+ */
+internal fun Actor.readingCheck(spell: Spell, rulebook: Rulebook): DndCheck? {
+    val highest = build?.spellSlots?.counts.orEmpty().indexOfLast { it > 0 } + 1
+    if (spell.level.value <= highest) return null
+    val ability = checkNotNull(spellAbility(rulebook)) { "${id.value} casts no spells" }
+    return DndCheck.OfAbility(ability, Dc.of(READING_DC + spell.level.value))
+}
+
+/**
+ * [reader] reads its Spell Scroll [scroll], whose spell's darts go as [aimed] puts them: first the check it needs
+ * ([readingCheck]), whose failure wastes the scroll, used up then; otherwise the reader's hiding given away, the darts
+ * striking one at a time, and the scroll used up once they have.
+ */
+internal fun DndState.read(
+    reader: ActorId,
+    scroll: ContentId,
+    rulebook: Rulebook,
+    dice: Dice,
+    aimed: (Int) -> List<DndFrame.Dart.Aimed>,
+): SystemResult<DndEvent, DndFrame, DndResume> {
+    val reading = actors.getValue(reader)
+    val spell = rulebook.spellOfScroll(scroll)
+    val checked = reading.readingCheck(spell, rulebook)?.let { checkedInAFight(reading, it, rulebook, dice) }
+    if (checked?.success == false) return SystemResult(events = checked.events + Occurrence.Own(DndEvent.ItemUsed(reader, scroll)))
+    val darts = aimed(spell.targetsAbove(0).count).map { Next.Run(DndFrame.Dart(reader, spell.id, it)) }
+    return SystemResult(
+        events = checked?.events.orEmpty() + reading.givenAway().map { Occurrence.Own(it) },
+        next = darts + Next.Run(DndFrame.UsedUp(reader, scroll)),
+    )
+}
+
+/**
+ * Where [frame]'s reader adds or takes back a dart of its scroll's spell, among the creatures in reach now; the decision
+ * is told apart by the round, the scroll, how many darts it makes and those picked.
+ */
+internal fun DndState.readTargetsToPick(frame: DndFrame.ChooseReadTargets, rulebook: Rulebook): Decision<DndFrame, DndResume> {
+    val reader = actors.getValue(frame.actor)
+    val spell = rulebook.spellOfScroll(frame.scroll)
+    val candidates = inReachOf(reader, spell, spell.side, rulebook).map { PickTargets.Candidate(it.id, it.hp) }
+    return pickDecision(PickTargets(frame.actor, Picking.OfScroll(frame.scroll), candidates, spell.targetsAbove(0).count, true, frame.picked))
+}
+
+/** The part of its turn reading [scroll] spends: the part its spell's casting time spends. */
+internal fun Rulebook.readingCost(scroll: ContentId): TurnCost = TurnCost.Part(spellOfScroll(scroll).castingTime.part)
+
+private const val READING_DC = 10

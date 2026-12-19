@@ -413,8 +413,9 @@ internal fun DndState.runsOutAfter(caster: Actor, spell: Spell): ActiveEffect.Ru
 
 /**
  * [frame]'s dart strikes: at the creature it was aimed at, or once that is down at the caster's first foe in the
- * Initiative order it may harm ([foesOf]); or at the foe with the fewest Hit Points it was sent to find. Its damage is
- * rolled and dealt as any is; with no such foe left it strikes nothing.
+ * Initiative order it may harm ([foesOf]); or at the foe with the fewest Hit Points it was sent to find. Its damage, that
+ * of the spell the caster knows or else of the Spell Scroll's it read, is rolled and dealt as any is; with no such foe
+ * left it strikes nothing.
  */
 internal fun DndState.dartStruck(frame: DndFrame.Dart, rulebook: Rulebook, dice: Dice): List<Occurrence<DndEvent>> {
     val caster = actors.getValue(frame.caster)
@@ -423,7 +424,8 @@ internal fun DndState.dartStruck(frame: DndFrame.Dart, rulebook: Rulebook, dice:
         is DndFrame.Dart.Aimed.At -> actors.getValue(aimed.target).takeUnless { it.isDown } ?: foes.firstOrNull()
         DndFrame.Dart.Aimed.LowestHitPoints -> foes.filter { coverAgainst(caster, it) != Cover.Total }.minByOrNull { it.hp }
     } ?: return emptyList()
-    val damage = checkNotNull(caster.automatic(frame.spell).second as? Automatic.Darts) { "${frame.spell} makes no darts" }.damage
+    val spell = caster.spellOf(KnownAction.Id.Cast(frame.spell)) ?: rulebook.scrollSpell(frame.spell)
+    val damage = checkNotNull(spell?.resolves as? Automatic.Darts) { "${frame.spell} makes no darts" }.damage
     val rolled = damage.amount.roll(caster.numbers(rulebook), dice, times = 1)
     return dealt(target.id, mapOf(damage.type to rolled), critical = false, rulebook, dice)
 }

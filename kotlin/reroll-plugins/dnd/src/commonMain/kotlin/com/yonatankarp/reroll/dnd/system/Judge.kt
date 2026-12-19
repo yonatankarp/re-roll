@@ -43,8 +43,8 @@ internal class Judge(internal val state: DndState, side: Actor, internal val rul
 
     /**
      * What [choice] on [actor]'s turn is worth: what it does, less what it spends of what the actor can run out of. Null
-     * for a choice that is not one of the actor's own actions, potions or features, which is weighed otherwise or not
-     * at all.
+     * for a choice that is not one of the actor's own actions, potions, scrolls or features, which is weighed otherwise
+     * or not at all.
      */
     fun worth(actor: Actor, choice: TurnChoice): Double? = when (choice) {
         is TurnChoice.Use -> attackWorth(actor, choice.action, state.actors.getValue(choice.target), choice.slot)
@@ -52,6 +52,7 @@ internal class Judge(internal val state: DndState, side: Actor, internal val rul
         is TurnChoice.Extend -> extendWorth(actor, choice)
         is TurnChoice.Drink -> drinkWorth(actor, choice)
         is TurnChoice.Cast -> castWorth(actor, choice)
+        is TurnChoice.Read -> readWorth(actor, choice)
         is TurnChoice.MoveMark -> moveWorth(actor, choice)
         TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash,
         is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide, TurnChoice.Search, is TurnChoice.HelpAttack,
@@ -99,7 +100,7 @@ internal class Judge(internal val state: DndState, side: Actor, internal val rul
     /** A potion's worth: the Hit Points it gives back, less the potion. */
     private fun drinkWorth(actor: Actor, drink: TurnChoice.Drink): Double {
         val gained = healWorth(actor, checkNotNull(rulebook.item(drink.potion)?.healing))
-        return if (gained <= 0) gained else gained - A_POTION * reference(actor)
+        return if (gained <= 0) gained else gained - AN_ITEM * reference(actor)
     }
 
     /** What [actor]'s round is worth, as the measure of what spending something costs it. */
@@ -181,7 +182,7 @@ internal class Judge(internal val state: DndState, side: Actor, internal val rul
         const val THROWN_ONE_OF_MORE = 0.1
         const val THROWN_THE_LAST = 0.5
         const val A_USE = 0.15
-        const val A_POTION = 0.3
+        const val AN_ITEM = 0.3
         const val HALF = 0.5
         const val QUARTER = 0.25
         const val RISKIEST = 1.25

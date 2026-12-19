@@ -11,6 +11,7 @@ import com.yonatankarp.reroll.dnd.equipment.Shield
 import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.monster.Monster
 import com.yonatankarp.reroll.dnd.sight.SensesOf
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.kernel.content.ContentId
 
@@ -85,6 +86,9 @@ class Rulebook private constructor(
 
     /** What [item] is as a merchant and a pack see it, or null when the content has no item under that id. */
     fun item(item: ContentId): Item? = items[item]
+
+    /** The spell [spell] as a Spell Scroll of the content holds it, or null when none does. */
+    internal fun scrollSpell(spell: Spell.Id): Spell? = items.values.firstNotNullOfOrNull { item -> item.spell?.takeIf { it.id == spell } }
 
     /** The class under [id], offered or not, or null when the content has none. */
     fun characterClass(id: CharacterClass.Id): CharacterClass? = everyClass.find { it.id == id }

@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.equipment.Item
 import com.yonatankarp.reroll.dnd.equipment.Shield
 import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.treasure.Coins
+import com.yonatankarp.reroll.kernel.content.ContentId
 import com.yonatankarp.reroll.yaml.plugin.Decoded
 import com.yonatankarp.reroll.yaml.plugin.Problem
 import com.yonatankarp.reroll.yaml.plugin.Yaml
@@ -26,10 +27,10 @@ private val WEAPON_RIDERS = arrayOf("hitSave", "hitEffects", "natural20", "break
  * An item read from its file, by its `type`: a weapon, armour, a shield, gear, a tool or a magic item. Every item has
  * a name and may have a cost in copper; a weapon's category, damage, properties, mastery and range, armour's type,
  * Armor Class, Dexterity, Strength and Stealth, and a shield's bonus make the gear it is, and a potion's healing is
- * what drinking it gives, and the rules text of gear, a tool or a magic item is kept to be read. Its weight is kept to be
- * read, and so are gear's sort and a magic item's sort and rarity, which change nothing in play. A magic item's
- * attunement, and its bonuses to Armor Class and saving throws, play; its other bonuses, curses, charges and
- * activations, and all of these on magic gear, are not played yet.
+ * what drinking it gives, a Spell Scroll's spell is what reading it casts, and the rules text of gear, a tool or a magic
+ * item is kept to be read. Its weight is kept to be read, and so are gear's sort and a magic item's sort and rarity,
+ * which change nothing in play. A magic item's attunement, and its bonuses to Armor Class and saving throws, play; its
+ * other bonuses, curses, charges and activations, and all of these on magic gear, are not played yet.
  */
 internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(item) {
     val (id, replaces) = base()
@@ -50,10 +51,11 @@ internal fun readEquipment(item: Yaml): Decoded<EquipmentEntry> = Keys.entry(ite
         null -> GearAndWords(null, Described.NOTHING)
     }
     val magic = if (type == Type.MagicItem) magic() else Magic(attunement = false, bonuses = emptyList())
+    val spell = if (type == Type.MagicItem) scrollSpell() else null
     val playsAsGear = type == Type.Weapon || type == Type.Armor || type == Type.Shield
     if (id != null && name != null && type != null && (gear != null || !playsAsGear)) {
         val item = Item(name, cost, healing, magic.attunement, magic.bonuses, described.category, described.rarity)
-        EquipmentEntry(id, replaces, item, gear, tool = type == Type.Tool, described.text, weight)
+        EquipmentEntry(id, replaces, item, gear, tool = type == Type.Tool, described.text, weight, spell)
     } else {
         null
     }
@@ -177,10 +179,23 @@ private fun Keys.magicItem(): Described {
         "attunementBy", "attuneBy", "table", "properties", "curse", "attuneSave",
         "abilities", "passives", "study", "chooseSkill", "weaponTraining", "anyTraining", "noStrength",
         "ammunition", "forms", "altTypes", "returning", "hitDamage", "damageType", "addProperties", "activation", "verb",
-        "untilLongRest", "unknownSpell", "spell", "coats", "storesSpells", "boundSpell", "evolving", "variants",
+        "untilLongRest", "unknownSpell", "coats", "storesSpells", "boundSpell", "evolving", "variants",
         *WEAPON_RIDERS, *CHARGED,
     )
     return Described(text, category, rarity)
+}
+
+/**
+ * The spell a Spell Scroll holds: a magic item's `spell` when nothing else of it casts the spell, neither its bound spell,
+ * its own activation nor a potion's healing; otherwise its `spell` is told as not played. A scroll's spell is told too,
+ * as read: the rules read only a spell that makes darts, and only in a fight, which this file cannot see.
+ */
+private fun Keys.scrollSpell(): ContentId? {
+    if (has("boundSpell") || has("activation") || has("healing")) {
+        notPlayed("spell")
+        return null
+    }
+    return optional("spell", Values.contentId)?.also { tellAt("spell", "spell") }
 }
 
 /** An item's +N, as a shield's +2 to Armor Class or a magic item's +1: a whole number, at least 1. */

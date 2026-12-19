@@ -211,6 +211,20 @@ private val BREAKING_FREE = TurnOf(
     listOf(TurnChoice.BreakFree(THE_GOBLIN, ActiveEffect.Source.of("spell:srd52:spell/entangle"), Skill.Athletics, Dc.of(13)), TurnChoice.Pass),
 )
 
+/** A turn offering to read a Spell Scroll, each way its darts may go, and where they go, asked since the first golden save. */
+private val READING = listOf(
+    TurnOf(
+        PLAYER,
+        listOf(
+            TurnChoice.Read(A_SCROLL, "Spell Scroll (Magic Missile)", TurnChoice.Cast.Aim.At(THE_GOBLIN, AT_SEVEN_HP)),
+            TurnChoice.Read(A_SCROLL, "Spell Scroll (Magic Missile)", TurnChoice.Cast.Aim.Choose(Spell.Targets.Darts(3))),
+            TurnChoice.Read(A_SCROLL, "Spell Scroll (Magic Missile)", TurnChoice.Cast.Aim.LowestHitPoints),
+            TurnChoice.Pass,
+        ),
+    ),
+    PickTargets(PLAYER, Picking.OfScroll(A_SCROLL), listOf(PickTargets.Candidate(THE_GOBLIN, 7)), 3, true, listOf(THE_GOBLIN)),
+)
+
 /**
  * Every question the rules ask, then those added since the first golden save, and every alternative one holds, every
  * hit die and every look of a hurt foe among them.
@@ -220,7 +234,7 @@ val EVERY_RESUME: List<DndResume> =
         EVERY_RESUME_OF_EVERY_NAME + CASTING_FREELY +
         ChooseCommand(PLAYER, MAGIC_MISSILE.id, THE_GOBLIN, Spell.Resolution.Save.OnFail.Commanded.Command.entries) +
         ChooseHindrance(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/hex"), THE_GOBLIN, Ability.entries) + MOVING_A_MARK +
-        BREAKING_FREE
+        BREAKING_FREE + READING
 
 /** Every effect a story could make the rules do when the first golden save was written. */
 val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(

@@ -49,9 +49,11 @@ classDiagram
         +category: Item.Category?
         +cost: Coins?
         +healing: Amount?
+        +holding(spell: Spell) Item
         +name: String
         +rarity: Item.Rarity?
         +resale: Coins?
+        +spell: Spell?
     }
     class `Item.Bonus` {
         <<data>>
