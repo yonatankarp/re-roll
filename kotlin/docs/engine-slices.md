@@ -12104,8 +12104,8 @@ Registered in `differences.json` as `plugin-author-words` (`notWithShippedConten
   skills, 14 creature types, 7 weapon properties, 8 masteries), not the old list; `\s` in the hand-written and the
   coverage files' patterns stands for the spaces the old patterns matched, no-break space included; a pattern that is
   no pattern is a flaw of its rule, not a crash; the coverage and manifest files' flaws are worded by the reader kit,
-  not by zod; the books' pictures are looked for in every own entry of a plugin that loads, the folders of kinds not
-  played included, since those are not read. Measured against the owner's books: the coverage and manifest lines
+  not by zod; the books' pictures are looked for in every own entry of every plugin, whether its run is read or not
+  (one needing a world plugin, or refused), the folders of kinds not played included. Measured against the owner's books: the coverage and manifest lines
   (33 books, 19504 headings, 0 missing; 31 manifests, 0 missing, 0 unmapped) are the old check's, line for line, and
   0 issues, as the old check.
 

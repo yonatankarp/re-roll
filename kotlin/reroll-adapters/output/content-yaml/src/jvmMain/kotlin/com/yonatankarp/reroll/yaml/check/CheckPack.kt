@@ -48,9 +48,9 @@ private val WORLD_FOLDERS = setOf(
  * whose parts of an adventure through [story]: what the scan finds, then each plugin, by id, read with everything it
  * requires as a run of it would be, an adventure also handed to [bound] for what the system refuses in its content.
  * The files in a content folder of a kind the system knows of and does not read yet, one of [unplayed] or of a world
- * plugin's kinds, are left out of every run and told as not played yet. Of a plugin that loads, its pictures are checked,
- * the pictures of the books its own entries name, a lookup's among them, are there, and each of its own entries is
- * handed to [lint] for what the
+ * plugin's kinds, are left out of every run and told as not played yet. The pictures of the books every plugin's own
+ * entries name, a lookup's among them, are there. Of a plugin that loads, its pictures are checked, and each of its
+ * own entries is handed to [lint] for what the
  * system finds would play wrong. What a plugin's run tells of the plugins it requires is told once, the first time.
  * World plugins, those requiring one and the pieces of content not played yet are told as not played yet. Last, each
  * book's library is held to the entities of every plugin, world plugins' among them, as the system's [coverage] reads
@@ -82,6 +82,8 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
         plugin.files.filter(::isUnplayed).map { it.substringBefore('/') }.distinct()
             .forEach { tell(PackFinding.UnplayedFolder(plugin.manifest.id, "${plugin.root}/$it")) }
     }
+    // Read as written, a plugin's own entries name the books' pictures whether or not its run can be read yet.
+    for (plugin in met.plugins.sortedBy { it.manifest.id.value }) bookPicturesOf(storage, plugin, system.contentKinds.keys + unplayed).forEach(::tell)
     val worldIds = worlds.map { it.first }.toSet()
     val ids = catalog.plugins.map { it.manifest.id.value }.toSet() + worldIds
     val unread = mutableListOf<PluginId>()
@@ -115,7 +117,6 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
             if (refused.isNotEmpty()) continue
         }
         artOf(storage, plugin, content, ids).forEach(::tell)
-        bookPicturesOf(storage, met.plugin(id) ?: plugin, system.contentKinds.keys + unplayed).forEach(::tell)
         lintOf(storage, plugin, system, lint).forEach(::tell)
     }
     val covered = checkCoverage(storage, roots, coverage)
