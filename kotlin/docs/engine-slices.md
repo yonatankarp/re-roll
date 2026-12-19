@@ -12107,7 +12107,11 @@ Registered in `differences.json` as `plugin-author-words` (`notWithShippedConten
   not by zod; the books' pictures are looked for in every own entry of every plugin, whether its run is read or not
   (one needing a world plugin, or refused), the folders of kinds not played included. Measured against the owner's books: the coverage and manifest lines
   (33 books, 19504 headings, 0 missing; 31 manifests, 0 missing, 0 unmapped) are the old check's, line for line, and
-  0 issues, as the old check.
+  0 issues, as the old check. Tests: `yaml.library`'s `MatcherTest` (9), `ClassifyTest` (6), `CoverageReportTest` (7),
+  `ManifestTest` (7), from the old tests' cases; `BookPictureCheckTest` (4); `CheckPackProgramTest` (+2). Planted, each
+  killed: lore linked unasked, the always-structural wording dropped, world entries not their book's, a rule's `from`
+  ignored, a reprint of the same edition allowed, `-ies` singulars, loose keys reaching other books unasked, a family
+  with several stat blocks linked, the level-suffixed id tried second, repeated heading ids not numbered.
 
 ## 58. T18, `play` with no window and its `--script` lines, in detail
 

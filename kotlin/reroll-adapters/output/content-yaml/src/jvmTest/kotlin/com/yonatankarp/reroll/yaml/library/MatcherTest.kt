@@ -23,10 +23,10 @@ class MatcherTest {
     @Test
     fun `a wrapper label and a plural give looser keys`() {
         // Given
-        val expected = listOf(listOf("aasimar-trait", "aasimar"), listOf("high-elf"))
+        val expected = listOf(listOf("aasimar-trait", "aasimar"), listOf("high-elf"), listOf("pixy"))
 
         // When
-        val actual = listOf(Variants.of("Aasimar Traits").loose, Variants.of("High Elves").loose)
+        val actual = listOf("Aasimar Traits", "High Elves", "Pixies").map { Variants.of(it).loose }
 
         // Then
         assertEquals(expected, actual)
