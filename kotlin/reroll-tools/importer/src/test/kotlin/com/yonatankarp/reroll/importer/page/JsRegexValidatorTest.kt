@@ -44,6 +44,20 @@ class JsRegexValidatorTest {
         assertEquals(expected, actual)
     }
 
+    // /(?:(a)|b)+\1/.exec("ab") is "ab" at 0: each repetition clears the groups inside it, so after "b" group 1 took no
+    // part and \1 matches the empty text. Java keeps the "a" from the repetition before.
+    @Test
+    fun `a back reference after a repeated group sees only what the last repetition captured`() {
+        // Given
+        val expected = "ab"
+
+        // When
+        val actual = JsRegex("""(?:(a)|b)+\1""").find("ab")?.value
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // /\8/.exec("x8").index is 1: with no eighth group, \8 is the digit itself.
     @Test
     fun `an escaped eight with no eighth group is the digit`() {
