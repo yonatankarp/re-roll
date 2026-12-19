@@ -103,10 +103,10 @@ sealed interface PackFinding {
         override val issue: Issue get() = Issue(plugin.value, folder, "content of this kind is not played yet, so it is not checked")
     }
 
-    /** The [plugin] requires the world plugin [world], so it is not read and nothing more of it is checked. */
+    /** The [plugin] requires the world plugin [world], whose lore is not played yet; the rest of it is checked without it. */
     data class NeedsWorld(val plugin: PluginId, val world: PluginId) : NotPlayedYet {
         override val issue: Issue
-            get() = Issue(plugin.value, null, "needs the world plugin \"$world\", which is not played yet, so it is not checked")
+            get() = Issue(plugin.value, null, "needs the world plugin \"$world\", which is not played yet, so it is checked without it")
     }
 
     /** A piece of content the rule system reads and does not play yet. */

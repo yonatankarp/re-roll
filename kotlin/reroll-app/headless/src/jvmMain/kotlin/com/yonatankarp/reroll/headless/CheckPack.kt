@@ -38,7 +38,6 @@ internal fun checkPack(storage: Path, written: String?, out: (String) -> Unit, e
     val broken = report.findings.filterIsInstance<PackFinding.Broken>()
     val notPlayed = report.findings.filterIsInstance<PackFinding.NotPlayedYet>()
     out("Checked ${report.checked.size} plugins: ${report.checked.joinToString(", ").ifEmpty { "none" }}")
-    if (report.unread.isNotEmpty()) out("${report.unread.size} of them need a world plugin, so their content is not read")
     out("${broken.size} issues")
     out("${notPlayed.size} not played yet: ${countsOf(notPlayed).ifEmpty { "none" }}")
     val coverage = report.coverage

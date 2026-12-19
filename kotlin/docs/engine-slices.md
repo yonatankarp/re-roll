@@ -12112,6 +12112,12 @@ Registered in `differences.json` as `plugin-author-words` (`notWithShippedConten
   killed: lore linked unasked, the always-structural wording dropped, world entries not their book's, a rule's `from`
   ignored, a reprint of the same edition allowed, `-ies` singulars, loose keys reaching other books unasked, a family
   with several stat blocks linked, the level-suffixed id tried second, repeated heading ids not numbered.
+- **#281, the plugins that need a world plugin read (2026-12-19).** No rule system reads world plugins' lore, so
+  `checkPack` drops each manifest's requirements on a world plugin before choosing its run, and tells each such
+  requirement once (`NeedsWorld`, not played yet); the rest of the plugin is read and checked as any other. The kernel,
+  `Selection` and the readers are unchanged. `PackReport.unread` is gone. On the owner's books this reads all 48
+  plugins, and the Kotlin readers refuse 154 things the old check read (P1's refusals and the story reader's gaps,
+  sent to the rules session as requests), so the check fails there until they are read.
 
 ## 58. T18, `play` with no window and its `--script` lines, in detail
 

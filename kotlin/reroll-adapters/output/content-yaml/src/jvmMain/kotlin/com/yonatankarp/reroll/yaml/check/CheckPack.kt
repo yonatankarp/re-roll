@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.kernel.content.ContentEntry
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.encounter.Encounter
 import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.kernel.plugin.PluginManifest
 import com.yonatankarp.reroll.kernel.selection.Selection
 import com.yonatankarp.reroll.kernel.system.SystemDefinition
 import com.yonatankarp.reroll.kernel.system.SystemEffect
@@ -86,15 +87,19 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     for (plugin in met.plugins.sortedBy { it.manifest.id.value }) bookPicturesOf(storage, plugin, system.contentKinds.keys + unplayed).forEach(::tell)
     val worldIds = worlds.map { it.first }.toSet()
     val ids = catalog.plugins.map { it.manifest.id.value }.toSet() + worldIds
-    val unread = mutableListOf<PluginId>()
+    // World plugins' lore is read by no rule system, so a plugin is checked as if it did not require one: told once
+    // for each world plugin it requires, and its own content read with everything else it requires.
+    for (plugin in checked) {
+        plugin.manifest.requires.filter { it.plugin.value in worldIds }.forEach { tell(PackFinding.NeedsWorld(plugin.manifest.id, it.plugin)) }
+    }
+    val installed = catalog.installed.map { manifest ->
+        PluginManifest(manifest.id, manifest.version, manifest.sdk, manifest.system, manifest.requires.filter { it.plugin.value !in worldIds })
+    }
     for (plugin in checked) {
         val id = plugin.manifest.id
-        val selected = when (val selection = Selection.of(catalog.installed, id, listOf(system))) {
+        val selected = when (val selection = Selection.of(installed, id, listOf(system))) {
             is Selection.Refused -> {
-                val (needsWorld, rest) = selection.findings.partition { it is Selection.Finding.Missing && it.missing.value in worldIds }
-                needsWorld.filterIsInstance<Selection.Finding.Missing>().forEach { tell(PackFinding.NeedsWorld(it.plugin, it.missing)) }
-                if (needsWorld.isNotEmpty()) unread += id
-                if (rest.isNotEmpty() || needsWorld.isEmpty()) selection.issues(catalog, rest).forEach { tell(PackFinding.Refused(it)) }
+                selection.issues(catalog, selection.findings).forEach { tell(PackFinding.Refused(it)) }
                 continue
             }
             is Selection.Selected -> selection
@@ -121,7 +126,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     }
     val covered = checkCoverage(storage, roots, coverage)
     val manifests = if (covered.books.isEmpty()) null else checkManifests(storage, roots, covered)
-    return PackReport(checked.map { it.manifest.id }, unread, found.values.toList(), covered, manifests)
+    return PackReport(checked.map { it.manifest.id }, found.values.toList(), covered, manifests)
 }
 
 // What the system finds would play wrong in each of [plugin]'s own entries, file by file, item by item.

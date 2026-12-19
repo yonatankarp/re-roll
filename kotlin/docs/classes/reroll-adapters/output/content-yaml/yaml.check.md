@@ -145,7 +145,6 @@ classDiagram
         +coverage: CoverageReport
         +findings: List#lt;PackFinding#gt;
         +manifests: ManifestReport?
-        +unread: List#lt;PluginId#gt;
     }
     `PackFinding.Broken` <|.. `PackFinding.BookPictureMissing`
     `PackFinding.Broken` <|.. `PackFinding.ChapterOfNoScene`

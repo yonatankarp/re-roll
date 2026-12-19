@@ -75,17 +75,17 @@ class PluginsCheckTest {
     }
 
     @Test
-    fun `a plugin that needs a world plugin is not read`() {
+    fun `a plugin that needs a world plugin is read without it and what is wrong in it told`() {
         // Given
         val storage = aStorage {
             manifest("main/rules/keep", requires = listOf("lore" to "^1"))
-            manifest("main/rules/other")
+            file("main/rules/keep/foes/a.yaml", "- 3\n")
             file("main/worlds/lore/plugin.yaml", "id: lore\nkind: world\n")
         }
-        val expected = listOf(keep)
+        val expected = listOf(PackFinding.Refused(Issue("keep", "main/rules/keep/foes/a.yaml", "0: expected a map, found a number")))
 
         // When
-        val actual = storage.checked().unread
+        val actual = storage.checked().findings.filterIsInstance<PackFinding.Broken>()
 
         // Then
         assertEquals(expected, actual)
