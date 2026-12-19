@@ -61,6 +61,10 @@ JVM module's `src/main`, which it skipped before, so the importer is held to eve
     Because marker groups shift Java's numbers, callers read matches through `JsRegex`'s own `test`, `find`,
     `findAll` and `split` and its `JsMatch`, groups numbered as written; `split` puts each match's groups between the
     pieces.
+  - Refused since the validator's second look: a group that may repeat more than once (`*`, `+`, `{n,}`, `{n,m}` with
+    m of 2 or more) holding a capture inside it. The flavour clears the captures inside a repeated group at each
+    repetition (`/(?:(a)|b)+/` on `ab` leaves group 1 unset), which Java's matcher cannot do. None of the importer's
+    patterns has the shape: the 20 with a capture inside a group all repeat it at most once (`?`), which reads alike.
   - Known residue, accepted: Java matches by code point, so `.`, `[^…]` and a negated escape take a whole surrogate
     pair where JavaScript takes one unit, and under `m` the `^` written as a look-behind can match between the two
     halves of a pair, where JavaScript's cannot (the validator's review of slices 0 and 1, books
@@ -267,9 +271,41 @@ nor `--slugs`, or a system but D&D prints the usage and exits 2.
 **Checked over the books.** `readYamlValue` read every one of the 16,927 YAML files under `books/import/` and
 `books/rules/` exactly as the oracle's `parse` does (compared as JSON, local run).
 
+## Slice 12: pictures to WebP
+
+`convertBooks(books, codec, log)` in `importer.picture` converts a books folder's PNG and JPEG pictures to WebP and
+crops each battle map to the part its fights use, as the oracle does: references found in YAML, JSON and Markdown and
+resolved against the file's folder and its plugin's root; a picture in two old formats skipped; a battle map a scene
+also shows kept whole; the crop the union of its fights' crops (`Crop.union`), each fight's crop measured again from
+the union's corner (`Crop.rebased`); a picture past 4096 on a side shrunk to fit, its art index told its new size; a
+picture past WebP's 16383 left; maps and faces written at quality 95 with sharp subsampling, the rest at 85; the old
+files taken away; then the self-check, which stops on a battle map whose file is not its size or a reference this run
+left behind, and gives the references to pictures the books never had.
+
+The encoder is a seam, `PictureCodec` (a picture's size, its pixels, a picture written as WebP). `CwebpCodec` is
+libwebp's own `cwebp` and `dwebp` on the PATH (as the books' earlier picture work used), a WebP's size read from its
+header; cropping and shrinking are Java2D's (bicubic). The tests use a codec that writes PNG under the WebP name, so
+nothing in CI needs `cwebp`. The command is `webp [--books <folder>]`, the folder a flag like the other commands' where
+the old one took it as its argument, printing what the old one printed.
+
+Kept as the oracle has it: a battle map past WebP's limit whose fights crop it is reframed in its YAML though its
+picture is not written, so the self-check then stops. The fixture keeps that map uncropped.
+
+Tests: `kotlin/testing/importer/webp/before` (pictures made by sharp, invented YAML, an art index, Markdown), with
+the oracle's texts after (`after`), the files left (`files.txt`), each WebP's size (`sizes.txt`) and its report.
+
+**Checked with the real encoder.** A local run (not committed) rebuilt three adventures' pictures as PNG (37, among
+them 28 battle-map references), once as they are and once with one map's three fights cropped to a corner and one
+picture scaled to 5000 on its long side, and converted each with the oracle and with the Kotlin command and
+`cwebp`. Both times the texts (references rewritten, crops reframed), the files left, every picture's size and the
+printed report are the same. Pixels: with no crop or shrink they are identical; with them, the worst picture differs
+by 0.764 levels of 255 per channel on average and has 0.005% of its pixels off by more than 16, where Java2D's
+resampling meets libvips'. The threshold the parity run holds a picture to: at most 2 levels on average and at most
+0.1% of pixels off by more than 16.
+
 ## Next
 
-- Slice 12 (WebP), which waits on nothing.
+- Slice 13 (eval), which waits on nothing; then the parser kit (slice 9), which waits on R5.
 - Slice 4's D&D check of an entry waits on R9 (a public `readYaml` in `content-yaml`, with the owner) and R3 (the
   folder to kind map, with re-roll-60); `parse` is wired with the first D&D parser (slice 14).
 - Check-pack after `approve` waits on the owner's decision on `reroll-app/installed`.

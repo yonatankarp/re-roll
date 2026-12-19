@@ -19,7 +19,8 @@ import java.util.BitSet
  * Flags are `g`, `i`, `m`, `s` and `u`. The `g` flag is not the pattern's but [replace]'s: with it every match is
  * replaced, without it the first. What the flavour has and is not used here is refused rather than read another way:
  * the `y`, `d` and `v` flags, `i` with `u`, a back reference under `i` or past `\9`, an octal escape, a `\c` without a
- * letter, a `\p` naming anything but a general category, and a group name that is not ASCII letters and digits.
+ * letter, a `\p` naming anything but a general category, a group name that is not ASCII letters and digits, and a
+ * group that may repeat more than once with a capturing group inside it.
  */
 class JsRegex(source: String, flags: String = "") {
     private val global = 'g' in flags
@@ -192,8 +193,11 @@ private class Translation(
     /** The Java group of each group as written, the whole match first. */
     val javaGroups: List<Int> = listOf(0) + groups.java
 
-    // Whether each group open, by depth, is one a back reference names, closed with its marker.
-    private val opened = ArrayDeque<Boolean>()
+    // Each group open, by depth: whether a back reference names it, closed with its marker, whether it captures, and
+    // whether a group inside it does.
+    private class Open(val referenced: Boolean, val capturing: Boolean, var holdsCapture: Boolean = false)
+
+    private val opened = ArrayDeque<Open>()
     private var written = 0
 
     val pattern: String
@@ -204,7 +208,28 @@ private class Translation(
     }
 
     private fun close() {
-        out.append(if (opened.removeLastOrNull() == true) ")())" else ")")
+        val group = opened.removeLastOrNull()
+        out.append(if (group?.referenced == true) ")())" else ")")
+        if (group == null) return
+        // Each repetition clears the groups inside it in the flavour, which Java's matcher cannot do.
+        require(!(group.holdsCapture && repeatsMoreThanOnce())) {
+            "A group that may repeat holds a capture, cleared at each repetition only in the flavour: $source"
+        }
+        opened.lastOrNull()?.let { it.holdsCapture = it.holdsCapture || group.capturing || group.holdsCapture }
+    }
+
+    // Whether the quantifier at the cursor lets the atom before it match more than once.
+    private fun repeatsMoreThanOnce(): Boolean = when (source.getOrNull(index)) {
+        '*', '+' -> true
+        '{' -> Regex("""\{(\d+)(,(\d*))?}""").matchAt(source, index)?.let { count ->
+            val (least, comma, most) = count.destructured
+            when {
+                comma.isEmpty() -> least.toInt() > 1
+                most.isEmpty() -> true
+                else -> most.toInt() > 1
+            }
+        } == true
+        else -> false
     }
 
     // A back reference to the group written [number]th: its text, or nothing where the group took no part, told by
@@ -319,7 +344,7 @@ private class Translation(
         val capturing = source.getOrNull(index) != '?' || (source.startsWith("?<", index) && source.getOrNull(index + 2) !in listOf('=', '!'))
         val referenced = capturing && groups.marker[written] != null
         if (capturing) written += 1
-        opened.addLast(referenced)
+        opened.addLast(Open(referenced, capturing))
         if (referenced) out.append("(?:")
         if (source.startsWith("?<", index) && source.getOrNull(index + 2) !in listOf('=', '!')) {
             val close = source.indexOf('>', index)

@@ -1,0 +1,15 @@
+[
+  {
+    "file": "face.webp",
+    "kind": "monster",
+    "face": {
+      "x": 1
+    }
+  },
+  {
+    "file": "wide.webp",
+    "kind": "scene",
+    "width": 4096,
+    "height": 8
+  }
+]

@@ -3,6 +3,10 @@ package com.yonatankarp.reroll.importer.dnd
 import com.yonatankarp.reroll.importer.approve.ApproveRequest
 import com.yonatankarp.reroll.importer.approve.approveImport
 import com.yonatankarp.reroll.importer.library.buildLibrary
+import com.yonatankarp.reroll.importer.picture.CwebpCodec
+import com.yonatankarp.reroll.importer.picture.PictureCodec
+import com.yonatankarp.reroll.importer.picture.convertBooks
+import com.yonatankarp.reroll.importer.picture.gigabytes
 import com.yonatankarp.reroll.importer.library.writeLibrary
 import com.yonatankarp.reroll.importer.yaml.rewriteEntry
 import java.io.File
@@ -13,15 +17,16 @@ import java.io.File
  * when no command or one it does not know is named, an option it does not know or one with no value is given, or a
  * command lacks what it needs. Each command is ported apart, and one not ported yet is refused, exit 2.
  */
-class ImportCommandLine(private val out: Appendable, private val err: Appendable) {
+class ImportCommandLine(private val out: Appendable, private val err: Appendable, private val codec: PictureCodec = CwebpCodec()) {
     /** Runs [args], telling what it did on [out] and what went wrong on [err], and gives the exit code. */
     fun run(args: List<String>): Int {
         val invocation = invocationOf(args) ?: return usage()
         return when (invocation.command) {
             ImportCommand.Library -> library(invocation)
             ImportCommand.Approve -> approve(invocation)
+            ImportCommand.Webp -> webp(invocation)
             ImportCommand.Parse, ImportCommand.Extract, ImportCommand.Split, ImportCommand.Draft,
-            ImportCommand.Glossary, ImportCommand.World, ImportCommand.Eval, ImportCommand.Webp,
+            ImportCommand.Glossary, ImportCommand.World, ImportCommand.Eval,
             -> notPorted(invocation.command)
         }
     }
@@ -104,6 +109,20 @@ class ImportCommandLine(private val out: Appendable, private val err: Appendable
             result.conflicts.forEach { out.appendLine("  ${it.slug} ${it.path}") }
         }
         if (!dryRun) out.appendLine(CHECK_PACK)
+        return 0
+    }
+
+    // The books' pictures as WebP, battle maps cropped to the part their fights use.
+    private fun webp(invocation: Invocation): Int {
+        val report = convertBooks(invocation.books, codec) { out.appendLine(it) }
+        out.appendLine()
+        out.appendLine("Converted ${report.converted} pictures, cropped ${report.cropped.size} battle maps.")
+        out.appendLine("Pictures: ${gigabytes(report.bytesBefore)} before, ${gigabytes(report.bytesAfter)} after.")
+        report.cropped.forEach { out.appendLine("cropped: $it") }
+        report.uncropped.forEach { out.appendLine("uncropped (a scene shows it whole): $it") }
+        report.shrunk.forEach { out.appendLine("shrunk: $it") }
+        report.skipped.forEach { out.appendLine("skipped: $it") }
+        report.missing.forEach { out.appendLine("missing (not in the books in any format): $it") }
         return 0
     }
 

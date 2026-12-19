@@ -1,0 +1,3 @@
+- { id: s, art: assets/shown.png, photo: assets/photo.jpg }
+- { id: t, art: assets/ghost.png }
+# assets/old-note.png in a comment

@@ -45,14 +45,15 @@ class JsRegexValidatorTest {
     }
 
     // /(?:(a)|b)+\1/.exec("ab") is "ab" at 0: each repetition clears the groups inside it, so after "b" group 1 took no
-    // part and \1 matches the empty text. Java keeps the "a" from the repetition before.
+    // part and \1 matches the empty text. Java keeps the "a" from the repetition before and cannot clear it, so a
+    // group that may repeat with a capture inside is refused rather than read another way.
     @Test
-    fun `a back reference after a repeated group sees only what the last repetition captured`() {
+    fun `a back reference after a repeated group that holds a capture is refused`() {
         // Given
-        val expected = "ab"
+        val expected = true
 
         // When
-        val actual = JsRegex("""(?:(a)|b)+\1""").find("ab")?.value
+        val actual = runCatching { JsRegex("""(?:(a)|b)+\1""") }.isFailure
 
         // Then
         assertEquals(expected, actual)
