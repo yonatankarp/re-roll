@@ -73,7 +73,7 @@ function detailsRow(
   );
 }
 
-function renderSection(
+export function renderSection(
   section: SheetSection,
   rowOption: RowOption,
   rowArt: RowArt,

@@ -542,32 +542,40 @@ const SUBCLASS_TITLE = /^(.+) \(([A-Z][a-z]+)\)$/;
 const CLASS_TITLE =
   /^(Barbarian|Bard|Cleric|Druid|Fighter|Monk|Paladin|Ranger|Rogue|Sorcerer|Warlock|Wizard)s?$/;
 const LEVEL_IN_TEXT = /\b(\d+)(?:st|nd|rd|th) level\b/;
+// Tasha's prints a feature's level on its first line instead, as "3rd-level Path of the Beast feature".
+const LEVEL_LINE = /^(\d+)(?:st|nd|rd|th)-level [^\n]* feature(?:\n|$)/;
 // An invocation or a spell can sit under the same headings, and a table's title is only its label.
 const NOT_A_FEATURE =
-  /^(?:Prerequisite\b|\w+ cantrip\b|\d(?:st|nd|rd|th)-level )/;
+  /^(?:Prerequisite\b|\w+ cantrip\b|\d(?:st|nd|rd|th)-level (?![^\n]* feature(?:\n|$)))/;
 
 // 2014 books give a subclass's features plain headings and say the level in their text. They're always kept
-// apart from books with whole classes, whose chapters have other headings that could look like this.
+// apart from books with whole classes, whose chapters have other headings that could look like this. A book can
+// name a class in a chapter's heading (Xanathar's) or make it the chapter (Tasha's).
 function olderSubclasses(
   html: string,
   headings: readonly Heading[],
 ): readonly BookSubclass[] {
-  if (
-    classChapters(html).length > 0 ||
-    headings.some((item) => item.title === "Class Features")
-  ) {
-    return [];
-  }
+  if (classChapters(html).length > 0) return [];
   const isTableTitle = (item: Heading): boolean =>
     item.attributes.includes("Table-Title");
+  const classOf = (heading: Heading): string | undefined =>
+    heading.tag <= 2 ? CLASS_TITLE.exec(heading.title)?.[1] : undefined;
+  // A whole 2014 class, as the Player's Handbook prints it, is read by handbook2014.
   let className = "";
+  for (const heading of headings) {
+    if (heading.tag === 1) className = "";
+    className = classOf(heading) ?? className;
+    if (className && heading.title === "Class Features") return [];
+  }
   return headings.flatMap((heading) => {
     if (heading.tag === 1) className = "";
-    const named =
-      heading.tag === 2 ? CLASS_TITLE.exec(heading.title)?.[1] : undefined;
+    const named = classOf(heading);
     if (named) className = named;
     if (named || !className || heading.tag > 3) return [];
-    const parts = headingsUnder(headings, heading)
+    const under = headingsUnder(headings, heading);
+    // Only its own features, not those of the subclasses under a heading such as "Primal Paths".
+    const stop = under.findIndex((item) => item.tag <= 3);
+    const parts = (stop < 0 ? under : under.slice(0, stop))
       .filter((item) => item.tag === 4 && !isTableTitle(item))
       .map((item) => {
         const text = blockText(
@@ -578,7 +586,7 @@ function olderSubclasses(
             (next) => next.tag <= item.tag && !isTableTitle(next),
           ),
         );
-        const level = LEVEL_IN_TEXT.exec(text)?.[1];
+        const level = (LEVEL_LINE.exec(text) ?? LEVEL_IN_TEXT.exec(text))?.[1];
         return {
           item,
           text,
@@ -734,6 +742,59 @@ function handbook2014(
     });
   }
   return { features, subclasses };
+}
+
+// Tasha's adds to each 2014 class a section of optional features and some of new options ("Maneuver Options"). Each
+// heading there is a feature, and the options under one (each Fighting Style) are features too.
+const OPTIONAL_SECTION = /^Optional Class Features?$| Options$/;
+
+function optionalFeatures(
+  html: string,
+  headings: readonly Heading[],
+): readonly BookFeature[] {
+  if (classChapters(html).length > 0) return [];
+  const used = new Set<string>();
+  let className = "";
+  return headings.flatMap((heading) => {
+    if (heading.tag === 1) className = "";
+    className =
+      (heading.tag <= 2 ? CLASS_TITLE.exec(heading.title)?.[1] : undefined) ??
+      className;
+    if (
+      !className ||
+      heading.tag !== 2 ||
+      !OPTIONAL_SECTION.test(heading.title)
+    )
+      return [];
+    const feature = (item: Heading, optionOf?: string): BookFeature => {
+      const text = blockText(bodyOf(html, headings, item));
+      const level = (LEVEL_LINE.exec(text) ?? LEVEL_IN_TEXT.exec(text))?.[1];
+      const base = [className, item.title].map(slugOf).join("-");
+      let slug = base;
+      for (let n = 2; used.has(slug); n += 1) slug = `${base}-${String(n)}`;
+      used.add(slug);
+      return {
+        slug,
+        headingId: item.id,
+        name: item.title,
+        text,
+        level: level === undefined ? null : Number(level),
+        subclass: "",
+        ...(optionOf === undefined ? {} : { optionOf }),
+      };
+    };
+    const section = heading.title.endsWith(" Options")
+      ? heading.title
+      : undefined;
+    return headingsUnder(headings, heading)
+      .filter((item) => item.tag === 3)
+      .flatMap((item) => [
+        feature(item, section),
+        ...headingsUnder(headings, item)
+          .filter((option) => option.tag === 4)
+          .map((option) => feature(option, item.title)),
+      ]);
+  });
 }
 
 // Each Eldritch Invocation, which 2014 books print under a heading of their own rather than with the class.
@@ -947,6 +1008,7 @@ export function parseFeaturesFromHtml(
     ),
     ...[
       ...handbook2014(html, headingsIn(html)).features,
+      ...optionalFeatures(html, headingsIn(html)),
       ...backgroundFeatures(html, headingsIn(html)),
       ...invocationFeatures(html, headingsIn(html)),
     ].map((feature) => featureEntry(pluginId, feature)),

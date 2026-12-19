@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Choose your skills</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* page-local composition only */
+/* the card's parts sit at fixed steps from the top, so it holds still as the pages turn; a longer list runs lower */
+.page--left{display:flex;flex-direction:column;gap:calc(var(--s6) + var(--s3))}
+.hero{display:flex;align-items:center;gap:var(--s5)}
+.hero .t-display{text-box:trim-both cap alphabetic}
+.hero .t-body{margin-top:var(--s3)}
+.abilities{display:flex;flex-direction:column;gap:var(--s2)}
+.brings dl{display:grid;grid-template-columns:auto 1fr}
+.brings dt{padding-right:var(--s4)}
+.brings dt,.brings dd{padding-top:var(--s2);padding-bottom:var(--s2);border-top:var(--b-hair) solid var(--border)}
+.brings dt:last-of-type,.brings dd:last-of-type{border-bottom:var(--b-hair) solid var(--border)}
+.brings dt{font-family:var(--f-caps);font-size:var(--fs-event);line-height:var(--lh-event);letter-spacing:var(--tr-event);color:var(--label)}
+.brings dd{font-size:var(--fs-body);line-height:var(--lh-body)}
+.page--right{display:flex;flex-direction:column}
+.step-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:var(--s5)}
+.step-head .t-title{text-box:trim-both cap alphabetic}
+.step-head .btn--text{margin-top:calc(var(--s4) * -1);margin-right:calc(var(--s3) * -1)}
+.group-row{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:var(--s3)}
+.group-row .group-head{margin:0}
+.group-row .t-meta{color:var(--muted)}
+/* a skill that comes with the background: held, not chosen, so it lies flat */
+.tile.is-locked{background:var(--band);box-shadow:none;color:var(--label);cursor:default}
+.tile.is-locked .tile__lock{position:absolute;top:var(--s2);right:var(--s2);width:var(--icon-s);height:var(--icon-s);stroke-width:var(--stroke-s)}
+/* the step's other picks, already filled with the suggestion; each row opens its own choice */
+.picks{display:grid;grid-template-columns:auto 1fr auto;margin-top:var(--s6);border-bottom:var(--b-hair) solid var(--border)}
+.pick{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;column-gap:var(--s4);min-height:var(--hit);padding:var(--s2) 0 var(--s2) var(--s1);border-top:var(--b-hair) solid var(--border);border-radius:var(--r-s)}
+.pick dt{font-family:var(--f-caps);font-size:var(--fs-event);line-height:var(--lh-event);letter-spacing:var(--tr-event);color:var(--label)}
+.pick .icon{color:var(--accent)}
+.pick--fixed dd{color:var(--muted)}
+.foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between}
+</style></head>
+<body class="desk">
+
+<header class="topbar" aria-label="Make your hero">
+  <div class="topbar__lead">
+    <button class="icon-btn" aria-label="Back to abilities" title="Back to abilities"><svg class="icon"><use href="icons.svg#back"/></svg></button>
+  </div>
+  <nav class="topbar__centre" aria-label="Steps">
+    <ol class="track">
+      <li><button class="track__step is-done" aria-label="Species: dwarf. Change it."><svg class="icon track__mark"><use href="icons.svg#check"/></svg>Species</button></li>
+      <li class="track__rule" aria-hidden="true"></li>
+      <li><button class="track__step is-done" aria-label="Class: fighter. Change it."><svg class="icon track__mark"><use href="icons.svg#check"/></svg>Class</button></li>
+      <li class="track__rule" aria-hidden="true"></li>
+      <li><button class="track__step is-done" aria-label="Background: soldier. Change it."><svg class="icon track__mark"><use href="icons.svg#check"/></svg>Background</button></li>
+      <li class="track__rule" aria-hidden="true"></li>
+      <li><button class="track__step is-done" aria-label="Abilities: set. Change it."><svg class="icon track__mark"><use href="icons.svg#check"/></svg>Abilities</button></li>
+      <li class="track__rule" aria-hidden="true"></li>
+      <li><span class="track__step" aria-current="step"><span class="track__mark"></span>Skills &amp; spells</span></li>
+      <li class="track__rule" aria-hidden="true"></li>
+      <li><span class="track__step"><span class="track__mark"></span>Name</span></li>
+      <li class="track__rule" aria-hidden="true"></li>
+      <li><span class="track__step"><span class="track__mark"></span>Review</span></li>
+    </ol>
+  </nav>
+  <div class="topbar__trail">
+    <button class="icon-btn" aria-label="Menu" title="Menu"><svg class="icon"><use href="icons.svg#menu"/></svg></button>
+  </div>
+</header>
+
+<main class="book">
+  <section class="page page--left" aria-label="Your hero">
+    <div class="hero">
+      <span class="medallion medallion--l" aria-hidden="true">B</span>
+      <div>
+        <h1 class="t-display">Bruni Ironhold</h1>
+        <p class="t-body t-muted">Level 1 dwarf fighter, soldier</p>
+      </div>
+    </div>
+
+    <div class="abilities">
+    <div class="stats">
+      <div class="stat"><span class="stat__label">Hit Points</span><span class="stat__value">13</span></div>
+      <div class="stat"><span class="stat__label">Armor Class</span><span class="stat__value">17</span></div>
+      <div class="stat"><span class="stat__label">Speed</span><span class="stat__value">30 ft</span></div>
+      <div class="stat"><span class="stat__label">Initiative</span><span class="stat__value">+1</span></div>
+    </div>
+    <div class="stats">
+      <div class="stat stat--shield"><span class="stat__label">Str</span><span class="stat__value">+3</span><span class="stat__meta">17</span></div>
+      <div class="stat stat--shield"><span class="stat__label">Dex</span><span class="stat__value">+1</span><span class="stat__meta">13</span></div>
+      <div class="stat stat--shield"><span class="stat__label">Con</span><span class="stat__value">+2</span><span class="stat__meta">15</span></div>
+      <div class="stat stat--shield"><span class="stat__label">Int</span><span class="stat__value">−1</span><span class="stat__meta">8</span></div>
+      <div class="stat stat--shield"><span class="stat__label">Wis</span><span class="stat__value">+1</span><span class="stat__meta">12</span></div>
+      <div class="stat stat--shield"><span class="stat__label">Cha</span><span class="stat__value">+0</span><span class="stat__meta">10</span></div>
+    </div>
+    </div>
+
+    <div class="brings">
+      <h2 class="group-head">What Bruni brings</h2>
+      <dl>
+        <dt>Dwarf</dt><dd>Darkvision, Dwarven Resilience, Dwarven Toughness, Stonecunning</dd>
+        <dt>Fighter</dt><dd>Fighting Style, Second Wind, Weapon Mastery</dd>
+        <dt>Soldier</dt><dd>Savage Attacker; Athletics, Intimidation</dd>
+        <dt>Gear</dt><dd>Chain Mail, Greatsword, Flail, 8 Javelins, Spear, Shortbow</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="page page--right" aria-label="Skills and spells">
+    <div class="step-head">
+      <h2 class="t-title">Choose your skills</h2>
+      <button class="btn btn--text" aria-label="Undo the last choice"><svg class="icon icon--s"><use href="icons.svg#undo"/></svg>Undo</button>
+    </div>
+
+    <div class="group-row">
+      <h3 class="group-head">Fighter skills</h3>
+      <p class="t-meta" id="count" role="status">2 of 2 chosen</p>
+    </div>
+    <div class="tiles" role="group" aria-label="Fighter skills: choose 2. Athletics and Intimidation come from Soldier">
+      <button class="tile is-selected" role="checkbox" aria-checked="true" aria-label="Acrobatics, suggested"><span class="seal seal--s">1</span><span class="tile__name">Acrobatics</span><svg class="icon tile__check"><use href="icons.svg#check"/></svg></button>
+      <button class="tile is-limit" role="checkbox" aria-checked="false" aria-describedby="count"><span class="seal seal--s">2</span><span class="tile__name">Animal Handling</span></button>
+      <div class="tile is-locked" role="checkbox" aria-checked="true" aria-disabled="true" aria-label="Athletics, from Soldier"><span class="tile__name">Athletics</span><svg class="icon tile__lock"><use href="icons.svg#lock"/></svg></div>
+      <button class="tile is-limit" role="checkbox" aria-checked="false" aria-describedby="count"><span class="seal seal--s">3</span><span class="tile__name">History</span></button>
+      <button class="tile is-limit" role="checkbox" aria-checked="false" aria-describedby="count"><span class="seal seal--s">4</span><span class="tile__name">Insight</span></button>
+      <div class="tile is-locked" role="checkbox" aria-checked="true" aria-disabled="true" aria-label="Intimidation, from Soldier"><span class="tile__name">Intimidation</span><svg class="icon tile__lock"><use href="icons.svg#lock"/></svg></div>
+      <button class="tile is-selected is-focus" role="checkbox" aria-checked="true" aria-label="Perception, suggested"><span class="seal seal--s">5</span><span class="tile__name">Perception</span><svg class="icon tile__check"><use href="icons.svg#check"/></svg></button>
+      <button class="tile is-limit" role="checkbox" aria-checked="false" aria-describedby="count"><span class="seal seal--s">6</span><span class="tile__name">Persuasion</span></button>
+      <button class="tile is-limit" role="checkbox" aria-checked="false" aria-describedby="count"><span class="seal seal--s">7</span><span class="tile__name">Survival</span></button>
+    </div>
+
+    <dl class="picks">
+      <button class="pick" aria-label="Change Fighting Style: Defense"><dt>Fighting Style</dt><dd>Defense</dd><svg class="icon"><use href="icons.svg#chevron-right"/></svg></button>
+      <button class="pick" aria-label="Change Weapon Mastery: greatsword, flail, javelin"><dt>Weapon Mastery</dt><dd>Greatsword, Flail, Javelin</dd><svg class="icon"><use href="icons.svg#chevron-right"/></svg></button>
+      <div class="pick pick--fixed"><dt>Spells</dt><dd>A fighter casts no spells</dd></div>
+    </dl>
+
+    <div class="foot">
+      <p class="hint" aria-label="Arrow keys move between skills; Return chooses; each skill's number key chooses it directly"><span class="keycap"><svg class="icon"><use href="icons.svg#arrow-left"/></svg></span><span class="keycap"><svg class="icon"><use href="icons.svg#arrow-up"/></svg></span><span class="keycap"><svg class="icon"><use href="icons.svg#arrow-down"/></svg></span><span class="keycap"><svg class="icon"><use href="icons.svg#arrow-right"/></svg></span><span>move</span><span class="keycap"><svg class="icon"><use href="icons.svg#key-return"/></svg></span>choose</p>
+      <button class="btn btn--primary">Name your hero</button>
+    </div>
+  </section>
+</main>
+</body></html>

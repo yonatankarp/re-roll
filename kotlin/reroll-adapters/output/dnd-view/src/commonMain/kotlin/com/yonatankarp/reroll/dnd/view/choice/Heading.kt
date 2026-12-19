@@ -1,0 +1,60 @@
+package com.yonatankarp.reroll.dnd.view.choice
+
+import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.system.TurnChoice
+
+/**
+ * The heading a turn's option is drawn under: attacks first, the other actions and spells by level between, cantrips
+ * first among them, and the rest last.
+ */
+internal class Heading private constructor(val title: String, private val rank: Int) : Comparable<Heading> {
+    override fun compareTo(other: Heading): Int = compareValuesBy(this, other, { it.rank }, { it.title != CANTRIPS }, { it.title })
+
+    override fun equals(other: Any?): Boolean = other is Heading && other.title == title
+
+    override fun hashCode(): Int = title.hashCode()
+
+    companion object {
+        private const val CANTRIPS = "Cantrips"
+        private val ATTACKS = Heading("Attacks", 0)
+        private val ACTIONS = Heading("Actions", 1)
+        private val ITEMS = Heading("Items", 1)
+        private val OTHER = Heading("Other", 2)
+
+        private fun ofSpell(level: Spell.Level): Heading =
+            if (level.isCantrip) Heading(CANTRIPS, 1) else Heading("Level ${level.value} spells", 1)
+
+        /** Where [choice] goes, given the [level] of each spell the creature knows. */
+        fun of(choice: TurnChoice, level: (Spell.Id) -> Spell.Level): Heading = when (choice) {
+            is TurnChoice.OffHand -> ATTACKS
+            is TurnChoice.Use -> when (val action = choice.action) {
+                is KnownAction.Id.Cast -> ofSpell(level(action.spell))
+                is KnownAction.Id.Printed, is KnownAction.Id.Wielded, is KnownAction.Id.Thrown,
+                KnownAction.Id.UnarmedStrike,
+                -> ATTACKS
+            }
+            is TurnChoice.Cast -> ofSpell(level(choice.spell))
+            is TurnChoice.Drink -> ITEMS
+            is TurnChoice.StandUp, is TurnChoice.Dash, is TurnChoice.Disengage, is TurnChoice.Dodge,
+            is TurnChoice.Hide, TurnChoice.Search, is TurnChoice.Study, is TurnChoice.HelpAttack,
+            is TurnChoice.HelpCheck, is TurnChoice.Shake, is TurnChoice.Stabilise, is TurnChoice.Grapple,
+            is TurnChoice.Shove, is TurnChoice.Escape,
+            -> ACTIONS
+            is TurnChoice.UseFeature, is TurnChoice.Extend, TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move,
+            is TurnChoice.PickUp, is TurnChoice.Flee,
+            -> OTHER
+        }
+
+        /** Whether [choice] is one of the creature's own actions, which a turn is grouped by. */
+        fun isAction(choice: TurnChoice): Boolean = when (choice) {
+            is TurnChoice.Use, is TurnChoice.Cast, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.Drink -> true
+            TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash,
+            is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide, TurnChoice.Search,
+            is TurnChoice.Study, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Shake,
+            is TurnChoice.Stabilise, is TurnChoice.PickUp, is TurnChoice.Grapple, is TurnChoice.Shove,
+            is TurnChoice.Escape, is TurnChoice.OffHand, is TurnChoice.Flee,
+            -> false
+        }
+    }
+}

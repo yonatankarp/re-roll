@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Journal: Story</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* the a-play spread behind (composition copied from a-play) */
+.page--left{display:flex;flex-direction:column;gap:var(--s5)}
+.page--left .plate{flex:1;min-height:0}
+.page--left .plate img{object-position:42% 62%}
+.turns{display:grid;grid-template-columns:repeat(4,1fr);justify-items:center}
+.party{display:flex;justify-content:center;gap:var(--s7)}
+.party__who{display:flex;align-items:center;gap:var(--s3)}
+.party__who .t-meta{display:block}
+.party__who .t-meta + .t-meta{color:var(--muted)}
+.page--left .group-head{text-align:center}
+.page--right .t-display{text-box:trim-start cap alphabetic}
+.turns__who{display:flex;flex-direction:column;align-items:center;gap:var(--s2)}
+.turns__who .t-meta{color:var(--muted)}
+.turns__who.is-now .t-meta{color:var(--accent)}
+.page--right .outcome{margin-top:var(--s3)}
+.page--right .choices{margin-top:var(--s5)}
+
+/* the folio header, shared with the party folio */
+.folio__head{align-items:center;gap:var(--s4);padding-top:var(--s3)}
+.folio__head .ribbons{align-self:flex-start;margin-top:calc(var(--s3) * -1)}
+
+/* the story so far: scene heads, the scene's words, then what happened as plain lines */
+.folio__body{display:flex;flex-direction:column;justify-content:flex-end;-webkit-mask-image:linear-gradient(transparent,var(--ink) var(--s7));mask-image:linear-gradient(transparent,var(--ink) var(--s7))}
+.scene + .scene{margin-top:var(--s6)}
+.scene .t-heading{margin-bottom:var(--s2)}
+.log{list-style:none;margin-top:var(--s3);display:flex;flex-direction:column;gap:var(--s2)}
+.log li{display:grid;grid-template-columns:var(--icon) 1fr;column-gap:var(--s3);align-items:start}
+.log li > *:last-child{grid-column:2}
+.log p > span{display:block}
+.log .icon{color:var(--accent);margin-top:var(--s1);grid-column:1}
+.log .group-head{grid-column:2;margin:var(--s3) 0 0}
+.who{font-family:var(--f-caps);letter-spacing:var(--tr-event)}
+.latest{position:relative}
+.latest::before{content:"";position:absolute;left:calc(var(--s4) * -1);top:var(--s1);bottom:var(--s1);width:var(--b-selected);background:var(--fill);border-radius:var(--r-pill)}
+.now{display:flex;align-items:baseline;gap:var(--s3);margin-top:var(--s4);padding-top:var(--s3);border-top:var(--b-hair) solid var(--border);
+  font-family:var(--f-caps);font-size:var(--fs-event);line-height:var(--lh-event);letter-spacing:var(--tr-event);color:var(--label)}
+.now b{font-family:var(--f-sans-caps);font-weight:700;font-size:var(--fs-label);letter-spacing:var(--tr-label)}
+</style></head>
+<body class="desk">
+
+<header class="topbar" aria-label="Game">
+  <div class="topbar__lead">
+    <button class="vitals" aria-label="Ash: 14 of 20 Hit Points, Armor Class 16. Opens the party folio.">
+      <span class="medallion medallion--s" aria-hidden="true">A</span>
+      <span class="vitals__name">Ash</span>
+      <span class="hpbar" style="--hp-value:70%"><i></i></span>
+      <span>14 / 20</span>
+      <span class="vitals__ac"><svg class="icon"><use href="icons.svg#ac"/></svg>16</span>
+      
+    </button>
+  </div>
+  <div class="topbar__trail">
+    <button class="icon-btn" aria-label="Rest" title="Rest"><svg class="icon"><use href="icons.svg#rest"/></svg></button>
+    <button class="icon-btn" aria-label="Party" title="Party"><svg class="icon"><use href="icons.svg#party"/></svg></button>
+    <button class="icon-btn" aria-label="Journal" title="Journal" aria-expanded="true"><svg class="icon"><use href="icons.svg#journal"/></svg></button>
+    <button class="icon-btn" aria-label="Save" title="Save"><svg class="icon"><use href="icons.svg#save"/></svg></button>
+    <button class="icon-btn" aria-label="Menu" title="Menu"><svg class="icon"><use href="icons.svg#menu"/></svg></button>
+  </div>
+</header>
+
+<main class="book" inert>
+  <section class="page page--left" aria-label="Scene">
+    <figure class="plate"><img src="assets/camp.webp" alt="A campfire under the pines, with a lean-to beside it." style="object-position:55% 60%"></figure>
+    <div>
+    <h2 class="group-head">Party</h2>
+    <div class="party" role="list" aria-label="Party">
+      <div class="party__who" role="listitem" aria-label="Ash, 14 of 20 Hit Points"><span class="medallion" aria-hidden="true">A</span><span><span class="t-meta">Ash</span><span class="t-meta">14 / 20</span></span></div>
+      <div class="party__who" role="listitem" aria-label="Wren, 11 of 15 Hit Points"><span class="medallion" aria-hidden="true">W</span><span><span class="t-meta">Wren</span><span class="t-meta">11 / 15</span></span></div>
+    </div>
+    </div>
+  </section>
+  <section class="page page--right" aria-label="Story">
+    <h1 class="t-display">Camp in the Pines</h1>
+    <div class="divider" aria-hidden="true"><svg class="icon"><use href="icons.svg#ornament-fleuron"/></svg></div>
+    <p class="t-story">With the goblins scattered, you make camp in the pines and tend your wounds. A peddler’s mule is tethered by the fire.</p>
+    <div class="choices"><button class="choice"><span class="seal">1</span><span class="choice__text">Take an hour’s rest and move on</span></button><button class="choice"><span class="seal">2</span><span class="choice__text">Sleep through the night</span></button><button class="choice"><span class="seal">3</span><span class="choice__text">Trade with Tam the peddler</span></button><button class="choice"><span class="seal">4</span><span class="choice__text">Share road stories with Tam</span><span class="choice__meta">Persuasion</span></button></div>
+  </section>
+</main>
+
+<div class="scrim scrim--folio" aria-hidden="true"></div>
+<aside class="folio" role="dialog" aria-modal="false" aria-labelledby="folio-title">
+  <div class="folio__head">
+    <h2 class="t-title" id="folio-title">Journal</h2>
+    <div class="ribbons" role="tablist" aria-label="Journal"><button class="ribbon" role="tab" aria-selected="true">Story</button><button class="ribbon is-focus" role="tab" aria-selected="false">Rolls</button><button class="ribbon" role="tab" aria-selected="false">Leads</button></div>
+    <button class="icon-btn" aria-label="Close the journal" title="Close (Esc)"><svg class="icon"><use href="icons.svg#close"/></svg></button>
+  </div>
+
+  <div class="folio__body" role="tabpanel" aria-label="Story, scrolled to the latest entry">
+    <section class="scene">
+      <h3 class="t-heading">The Old Road</h3>
+      <p class="t-body">Two dead horses block the trail, and the crows have not touched them.</p>
+      <ul class="log">
+        <li><p><span><span class="who">Ash</span> makes a Perception check: rolled 14, total 17 against DC 12, success.</span><span><span class="who">Ash</span> finds 12 gp and a Spell Scroll (Magic Missile).</span></p></li>
+      </ul>
+    </section>
+    <section class="scene">
+      <h3 class="t-heading">Ambush</h3>
+      <p class="t-body">Arrows hiss out of the pines as more goblins rush the road.</p>
+      <ul class="log">
+        <li><h4 class="group-head">Round 1</h4></li>
+        <li><svg class="icon"><use href="icons.svg#hit"/></svg><p><span><span class="who">Ash</span> uses Shortbow on <span class="who">Goblin Warrior</span>: rolled 12, total 16 against AC 15, hit.</span><span><span class="who">Goblin Warrior</span> takes 4 piercing damage.</span></p></li>
+        <li><svg class="icon"><use href="icons.svg#hit"/></svg><p><span><span class="who">Goblin Warrior</span> uses Scimitar on <span class="who">Ash</span>: rolled 14, total 18 against AC 16, hit.</span><span><span class="who">Ash</span> takes 3 slashing damage.</span></p></li>
+        <li><svg class="icon"><use href="icons.svg#spell"/></svg><p><span><span class="who">Wren</span> casts Guiding Bolt on <span class="who">Goblin Chief</span>: rolled 6, total 11 against AC 15, miss.</span></p></li>
+        <li><svg class="icon"><use href="icons.svg#hit"/></svg><p><span><span class="who">Goblin Chief</span> uses Scimitar on <span class="who">Wren</span>: rolled 15, total 19 against AC 16, hit.</span><span><span class="who">Wren</span> takes 4 slashing damage.</span></p></li>
+        <li><h4 class="group-head">Round 2</h4></li>
+        <li><p><span><span class="who">Ash</span> shoves <span class="who">Goblin Warrior</span>: Dexterity save, rolled 5, total 7 against DC 11, failure.</span><span><span class="who">Goblin Warrior</span> is Prone.</span></p></li>
+        <li><svg class="icon"><use href="icons.svg#miss"/></svg><p><span><span class="who">Goblin Warrior</span> uses Scimitar on <span class="who">Wren</span>: rolled 9, total 13 against AC 16, miss.</span></p></li>
+        <li><svg class="icon"><use href="icons.svg#spell"/></svg><p><span><span class="who">Wren</span> casts Guiding Bolt on <span class="who">Goblin Chief</span>: rolled 13, total 18 against AC 15, hit.</span><span><span class="who">Goblin Chief</span> takes 11 radiant damage.</span></p></li>
+        <li><svg class="icon"><use href="icons.svg#hit"/></svg><p><span><span class="who">Goblin Chief</span> uses Scimitar on <span class="who">Ash</span>: rolled 16, total 20 against AC 16, hit.</span><span><span class="who">Ash</span> takes 3 slashing damage.</span></p></li>
+        <li><h4 class="group-head">Round 3</h4></li>
+        <li><svg class="icon"><use href="icons.svg#hit"/></svg><p><span><span class="who">Ash</span> uses Scimitar on <span class="who">Goblin Warrior</span>: rolled 11, total 15 against AC 15, hit.</span><span><span class="who">Goblin Warrior</span> takes 6 slashing damage and is defeated.</span></p></li>
+        <li><svg class="icon"><use href="icons.svg#spell"/></svg><p><span><span class="who">Wren</span> casts Sacred Flame on <span class="who">Goblin Chief</span>: Dexterity save, rolled 4, total 6 against DC 13, failure.</span><span><span class="who">Goblin Chief</span> takes 4 radiant damage and is defeated.</span></p></li>
+        <li><p><span>The party reaches level 2.</span></p></li>
+      </ul>
+    </section>
+    <section class="scene latest">
+      <h3 class="t-heading">Camp in the Pines</h3>
+      <p class="t-body">With the goblins scattered, you make camp in the pines and tend your wounds. A peddler’s mule is tethered by the fire.</p>
+    </section>
+    <p class="now" aria-current="step"><b>Now</b>Camp in the Pines</p>
+  </div>
+</aside>
+</body></html>

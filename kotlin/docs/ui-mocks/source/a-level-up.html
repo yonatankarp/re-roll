@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Wren reaches level 2</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* page-local composition only */
+.page--left{display:flex;flex-direction:column;gap:var(--s5)}
+.page--left .plate{flex:1;min-height:0}
+.page--left .plate img{object-position:42% 62%}
+.group-row{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:var(--s2)}
+.group-row .group-head{margin:0}
+.group-row .t-meta{color:var(--muted)}
+.members{border-bottom:var(--b-hair) solid var(--border)}
+.member{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:var(--row-min);padding:var(--s2) var(--s3) var(--s2) var(--s2);border-top:var(--b-hair) solid var(--border);border-radius:var(--r-s)}
+.member__text{flex:1;display:flex;flex-direction:column}
+.member__text .t-meta{color:var(--muted)}
+.member .icon{color:var(--accent)}
+.member[aria-current=step]{background:var(--band)}
+.member[aria-current=step] .t-meta{color:var(--accent)}
+.page--right{display:flex;flex-direction:column}
+.step-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:var(--s5)}
+.step-head .t-title{text-box:trim-both cap alphabetic}
+.step-head .btn--text{margin-top:calc(var(--s4) * -1);margin-right:calc(var(--s3) * -1)}
+.gains{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:0 var(--s4);margin-bottom:var(--s6)}
+.choose{margin-bottom:var(--s3)}
+.foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between}
+.tile__text{display:flex;flex-direction:column}
+</style></head>
+<body class="desk">
+
+<header class="topbar" aria-label="Game">
+  <div class="topbar__lead">
+    <button class="vitals" aria-label="Ash: 14 of 20 Hit Points, Armor Class 16. Opens the party folio.">
+      <span class="medallion medallion--s" aria-hidden="true">A</span>
+      <span class="vitals__name">Ash</span>
+      <span class="hpbar" style="--hp-value:70%"><i></i></span>
+      <span>14 / 20</span>
+      <span class="vitals__ac"><svg class="icon"><use href="icons.svg#ac"/></svg>16</span>
+    </button>
+  </div>
+  <div class="topbar__trail">
+    <button class="icon-btn" aria-label="Rest" title="Rest"><svg class="icon"><use href="icons.svg#rest"/></svg></button>
+    <button class="icon-btn" aria-label="Party" title="Party"><svg class="icon"><use href="icons.svg#party"/></svg></button>
+    <button class="icon-btn" aria-label="Journal" title="Journal"><svg class="icon"><use href="icons.svg#journal"/></svg></button>
+    <button class="icon-btn" aria-label="Save" title="Save"><svg class="icon"><use href="icons.svg#save"/></svg></button>
+    <button class="icon-btn" aria-label="Menu" title="Menu"><svg class="icon"><use href="icons.svg#menu"/></svg></button>
+  </div>
+</header>
+
+<main class="book">
+  <section class="page page--left" aria-label="The party levels up">
+    <figure class="plate"><img src="assets/fight.webp" alt="Riders and a cart caught in an ambush on a wooded road."></figure>
+    <div>
+      <div class="group-row">
+        <h2 class="group-head">The party reaches level 2</h2>
+        <p class="t-meta">2 of 2</p>
+      </div>
+      <div class="members" role="list">
+        <button class="member" role="listitem" aria-label="Ash, done: Action Surge, Tactical Mind, 20 Hit Points. Change it."><span class="medallion medallion--party" aria-hidden="true">A</span>
+          <span class="member__text"><span class="t-event">Ash</span><span class="t-meta">Action Surge, Tactical Mind, 20 Hit Points</span></span><svg class="icon"><use href="icons.svg#check"/></svg></button>
+        <button class="member" role="listitem" aria-current="step" aria-label="Wren, choosing a spell"><span class="medallion medallion--party" aria-hidden="true">W</span>
+          <span class="member__text"><span class="t-event">Wren</span><span class="t-meta">Choosing a spell</span></span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="page page--right" aria-label="Wren reaches level 2">
+    <div class="step-head">
+      <h1 class="t-title">Wren reaches level 2</h1>
+    </div>
+    <ul class="gains t-body" aria-label="What Wren gains">
+      <li>15 Hit Points</li>
+      <li>Channel Divinity, 2 uses</li>
+      <li>3 level 1 spell slots</li>
+      <li>5 prepared spells</li>
+    </ul>
+
+    <div class="group-row choose">
+      <h2 class="group-head">Prepare one more spell</h2>
+      <p class="t-meta">Level 1 cleric spells</p>
+    </div>
+    <div class="tiles tiles--2" role="radiogroup" aria-label="Prepare one more spell">
+      <button class="tile" role="radio" aria-checked="false"><span class="seal seal--s">1</span><span class="tile__text"><span class="tile__name">Command</span><span class="tile__meta">Enchantment, Action, 60 feet</span></span></button>
+      <button class="tile" role="radio" aria-checked="false"><span class="seal seal--s">2</span><span class="tile__text"><span class="tile__name">Detect Magic</span><span class="tile__meta">Divination, Action or Ritual, Self</span></span></button>
+      <button class="tile" role="radio" aria-checked="false"><span class="seal seal--s">3</span><span class="tile__text"><span class="tile__name">Inflict Wounds</span><span class="tile__meta">Necromancy, Action, Touch</span></span></button>
+      <button class="tile" role="radio" aria-checked="false"><span class="seal seal--s">4</span><span class="tile__text"><span class="tile__name">Protection from Evil and Good</span><span class="tile__meta">Abjuration, Action, Touch</span></span></button>
+      <button class="tile is-selected is-focus" role="radio" aria-checked="true"><span class="seal seal--s">5</span><span class="tile__text"><span class="tile__name">Sanctuary</span><span class="tile__meta">Abjuration, Bonus Action, 30 feet</span></span><svg class="icon tile__check"><use href="icons.svg#check"/></svg></button>
+      <button class="tile" role="radio" aria-label="Shield of Faith, suggested. Abjuration, Bonus Action, 60 feet" aria-checked="false"><span class="seal seal--s">6</span><span class="tile__text"><span class="tile__name">Shield of Faith<svg class="icon icon--star star"><use href="icons.svg#star"/></svg></span><span class="tile__meta">Abjuration, Bonus Action, 60 feet</span></span></button>
+    </div>
+
+    <div class="foot">
+      <p class="hint" aria-label="Arrow keys move between spells; Return prepares the chosen one; each spell's number key chooses it directly"><span class="keycap"><svg class="icon"><use href="icons.svg#arrow-left"/></svg></span><span class="keycap"><svg class="icon"><use href="icons.svg#arrow-up"/></svg></span><span class="keycap"><svg class="icon"><use href="icons.svg#arrow-down"/></svg></span><span class="keycap"><svg class="icon"><use href="icons.svg#arrow-right"/></svg></span><span>move</span><span class="keycap"><svg class="icon"><use href="icons.svg#key-return"/></svg></span>prepare</p>
+      <button class="btn btn--primary">Prepare Sanctuary</button>
+    </div>
+  </section>
+</main>
+</body></html>

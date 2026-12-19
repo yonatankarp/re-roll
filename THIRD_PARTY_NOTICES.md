@@ -8,15 +8,17 @@ Re-roll is licensed under the GNU General Public License, version 3 or later (se
 
 - **eSpeak NG** (GPL-3.0-or-later), compiled into the narration worker through the `phonemizer` package, to turn text into phonemes for the narrator. Source: https://github.com/espeak-ng/espeak-ng
 - **Kokoro-82M** voice model and voices (Apache-2.0), downloaded on first use and verified by hash. Source: https://huggingface.co/hexgrad/Kokoro-82M
-- **Solbera's D&D 5e fonts** (CC BY-SA 4.0): Bookinsanity, Mr Eaves Small Caps, Nodesto Caps Condensed, Scaly Sans and Scaly Sans Caps, unchanged from https://github.com/jonathonf/solbera-dnd-fonts. Their licence is below.
+- **Solbera's D&D 5e fonts** (CC BY-SA 4.0): Bookinsanity, Mr Eaves Small Caps, Nodesto Caps Condensed, Scaly Sans and Scaly Sans Caps, unchanged from https://github.com/jonathonf/solbera-dnd-fonts, except that the Kotlin game's copies of Bookinsanity, Nodesto Caps Condensed, Scaly Sans and Scaly Sans Caps set OS/2 fsSelection bit 7 (USE_TYPO_METRICS), with the OS/2 version raised to 4 where it was lower, so Windows lays them out as other systems do (modified 2026-12-11). Their licence is below.
 - **Art in the shipped adventures**: public-domain paintings from Wikimedia Commons, and icons by Lorc and Delapouite from game-icons.net (CC BY 3.0), resized or drawn onto tokens and a map. Each file is listed under Music, sounds and art below, and a game's About credits its own.
 - **Music and sounds**: Kevin MacLeod's music from incompetech.com (CC BY 4.0) and Kenney's audio packs from kenney.nl (CC0 1.0), trimmed and re-encoded. Each file is listed under Music, sounds and art below, and the game's About credits them.
 - **System Reference Document 5.2** (CC BY 4.0) by Wizards of the Coast, the basis of `plugins/rules/srd52` and the shipped adventures' rules. See the attribution in that plugin.
+- **Concentus** (BSD-3-Clause), the Java port of the Opus reference library by Logan Stromberg, after the Xiph.Org Foundation, Skype, CSIRO, Octasic, Jean-Marc Valin, Gregory Maxwell, Koen Vos, Timothy B. Terriberry and Mark Borgerding, vendored unmodified in `kotlin/third-party/concentus` from https://github.com/lostromb/concentus at commit 9edc8dcd3ae9f3fa4793c03ff3caeaec1add42c5; the Kotlin desktop game decodes its sounds with it. Its licence is below.
+- **The Kotlin desktop game's Maven libraries**: Compose Multiplatform, the Kotlin standard library, kotlinx, AndroidX and the rest, each with its licence in `kotlin/THIRD_PARTY_LIBRARIES.md`, which `./gradlew :reroll-app:desktop:notices` writes from their POMs and the game's installers carry beside this file.
 - **glib 0.18.5** (MIT) in `app/desktop/src-tauri/patches/glib-0.18.5`, with the GHSA-wrw7-89jp-8q8g fix from glib 0.20 backported, because Tauri's Linux GTK stack still pins glib 0.18.
 
 ## Music, sounds and art
 
-Each file's credit, from the `credits.json` beside it (`engine/shell/sounds/credits.json`, `plugins/adventures/goblin-ambush/assets/credits.json`, `plugins/adventures/haunted-house/assets/credits.json`, `plugins/systems/dnd5.5e/ui/sounds/credits.json`). CC0 1.0 is at https://creativecommons.org/publicdomain/zero/1.0/, CC BY 3.0 at https://creativecommons.org/licenses/by/3.0/ and CC BY 4.0 at https://creativecommons.org/licenses/by/4.0/, and PD is the public domain.
+Each file's credit, from the `credits.json` beside it (`engine/shell/sounds/credits.json`, `plugins/adventures/goblin-ambush/assets/credits.json`, `plugins/adventures/haunted-house/assets/credits.json`, `plugins/systems/dnd5.5e/ui/sounds/credits.json`, `kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/credits.json`). CC0 1.0 is at https://creativecommons.org/publicdomain/zero/1.0/, CC BY 3.0 at https://creativecommons.org/licenses/by/3.0/ and CC BY 4.0 at https://creativecommons.org/licenses/by/4.0/, and PD is the public domain.
 
 | File | Title | Author | Licence | Source | Changes |
 | --- | --- | --- | --- | --- | --- |
@@ -63,6 +65,27 @@ Each file's credit, from the `credits.json` beside it (`engine/shell/sounds/cred
 | plugins/systems/dnd5.5e/ui/sounds/legendary.ogg | impactBell_heavy_000 from Impact Sounds | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/impact-sounds | peak-normalised, re-encoded to mono Opus, with an AAC copy |
 | plugins/systems/dnd5.5e/ui/sounds/lair.ogg | impactMining_000 from Impact Sounds | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/impact-sounds | peak-normalised, re-encoded to mono Opus, with an AAC copy |
 | plugins/systems/dnd5.5e/ui/sounds/coins.ogg | handleCoins from RPG Audio | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/rpg-audio | peak-normalised, re-encoded to mono Opus, with an AAC copy |
+| kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/music-explore.ogg | Suonatore di Liuto | Kevin MacLeod (incompetech.com) | CC-BY-4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400023 | the first 100 seconds, loudness-normalised and faded in and out, re-encoded to Opus |
+| kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/music-tension.ogg | Gathering Darkness | Kevin MacLeod (incompetech.com) | CC-BY-4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100849 | the first 100 seconds, loudness-normalised and faded in and out, re-encoded to Opus |
+| kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/music-combat.ogg | Five Armies | Kevin MacLeod (incompetech.com) | CC-BY-4.0 | https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100875 | the first 100 seconds, loudness-normalised and faded in and out, re-encoded to Opus |
+| kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/victory.ogg | jingles_PIZZI12 from Music Jingles | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/music-jingles | peak-normalised, re-encoded to mono Opus |
+| kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/defeat.ogg | jingles_PIZZI01 from Music Jingles | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/music-jingles | peak-normalised, re-encoded to mono Opus |
+| kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/page.ogg | bookFlip2 from RPG Audio | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/rpg-audio | peak-normalised, re-encoded to mono Opus |
+| kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/dice.ogg | dice-throw-1 from Casino Audio | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/casino-audio | peak-normalised, re-encoded to mono Opus |
+| kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/hit.ogg | impactPunch_heavy_000 from Impact Sounds | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/impact-sounds | peak-normalised, re-encoded to mono Opus |
+| kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/critical.ogg | impactPlate_heavy_000 from Impact Sounds | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/impact-sounds | peak-normalised, re-encoded to mono Opus |
+| kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/down.ogg | dropLeather from RPG Audio | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/rpg-audio | peak-normalised, re-encoded to mono Opus |
+| kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/step.ogg | footstep00 from RPG Audio | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/rpg-audio | peak-normalised, re-encoded to mono Opus |
+| kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/turn.ogg | tick_002 from Interface Sounds | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/interface-sounds | peak-normalised, re-encoded to mono Opus |
+| kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/status.ogg | glass_002 from Interface Sounds | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/interface-sounds | peak-normalised, re-encoded to mono Opus |
+| kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/resist.ogg | impactMetal_heavy_000 from Impact Sounds | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/impact-sounds | peak-normalised, re-encoded to mono Opus |
+| kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/legendary.ogg | impactBell_heavy_000 from Impact Sounds | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/impact-sounds | peak-normalised, re-encoded to mono Opus |
+| kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/lair.ogg | impactMining_000 from Impact Sounds | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/impact-sounds | peak-normalised, re-encoded to mono Opus |
+| kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/fight-start.ogg | drawKnife1 from RPG Audio | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/rpg-audio | peak-normalised, re-encoded to mono Opus |
+| kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/fight-won.ogg | jingles_PIZZI10 from Music Jingles | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/music-jingles | peak-normalised, re-encoded to mono Opus |
+| kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/rest.ogg | jingles_PIZZI13 from Music Jingles | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/music-jingles | peak-normalised, re-encoded to mono Opus |
+| kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/shop.ogg | handleCoins2 from RPG Audio | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/rpg-audio | peak-normalised, re-encoded to mono Opus |
+| kotlin/reroll-adapters/input/ui-compose/src/commonMain/composeResources/files/sounds/coins.ogg | handleCoins from RPG Audio | Kenney (kenney.nl) | CC0-1.0 | https://kenney.nl/assets/rpg-audio | peak-normalised, re-encoded to mono Opus |
 
 ## npm packages
 
@@ -73,6 +96,8 @@ The production dependencies in `package-lock.json`, and the Tauri packages the U
 | @huggingface/jinja | 0.5.12 | MIT | https://github.com/huggingface/huggingface.js |
 | @huggingface/transformers | 3.8.1 | Apache-2.0 | https://github.com/huggingface/transformers.js |
 | @img/colour | 1.1.0 | MIT | https://github.com/lovell/colour |
+| @pdf-lib/standard-fonts | 1.0.0 | MIT | https://github.com/Hopding/standard-fonts |
+| @pdf-lib/upng | 1.0.1 | MIT | https://github.com/Hopding/upng |
 | @protobufjs/aspromise | 1.1.2 | BSD-3-Clause | https://github.com/dcodeIO/protobuf.js |
 | @protobufjs/base64 | 1.1.2 | BSD-3-Clause | https://github.com/dcodeIO/protobuf.js |
 | @protobufjs/codegen | 2.0.5 | BSD-3-Clause | https://github.com/dcodeIO/protobuf.js |
@@ -109,6 +134,8 @@ The production dependencies in `package-lock.json`, and the Tauri packages the U
 | onnxruntime-common | 1.21.0 | MIT | https://github.com/Microsoft/onnxruntime |
 | onnxruntime-common | 1.22.0-dev.20250409-89f8206ba4 | MIT | https://github.com/Microsoft/onnxruntime |
 | onnxruntime-web | 1.22.0-dev.20250409-89f8206ba4 | MIT | https://github.com/Microsoft/onnxruntime |
+| pako | 1.0.11 | (MIT AND Zlib) | https://github.com/nodeca/pako |
+| pdf-lib | 1.17.1 | MIT | https://github.com/Hopding/pdf-lib |
 | phonemizer | 1.2.1 | Apache-2.0 | https://github.com/xenova/phonemizer.js |
 | platform | 1.3.6 | MIT | https://github.com/bestiejs/platform.js |
 | protobufjs | 7.6.6 | BSD-3-Clause | https://github.com/protobufjs/protobuf.js |
@@ -120,6 +147,7 @@ The production dependencies in `package-lock.json`, and the Tauri packages the U
 | sprintf-js | 1.1.3 | BSD-3-Clause | https://github.com/alexei/sprintf.js |
 | tar | 8.1.0 | BlueOak-1.0.0 | https://github.com/isaacs/node-tar |
 | three | 0.187.0 | MIT | https://github.com/mrdoob/three.js |
+| tslib | 1.14.1 | 0BSD | https://github.com/Microsoft/tslib |
 | type-fest | 0.13.1 | (MIT OR CC0-1.0) | https://github.com/sindresorhus/type-fest |
 | undici-types | 8.9.0 | MIT | https://github.com/nodejs/undici |
 | yaml | 2.9.1 | ISC | https://github.com/eemeli/yaml |
@@ -1064,6 +1092,48 @@ public licenses.
 Creative Commons may be contacted at creativecommons.org.
 ```
 
+Used by: Concentus
+
+```text
+Copyright (c) by various holding parties, including (but not limited to): 
+Skype Limited, Xiph.Org Foundation, CSIRO, Microsoft Corporation,
+Jean-Marc Valin, Gregory Maxwell, Mark Borgerding, Timothy B. Terriberry,
+Logan Stromberg. All rights are reserved by their respective holders.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of Internet Society, IETF or IETF Trust, nor the
+   names of specific contributors, may be used to endorse or promote
+   products derived from this software without specific prior written
+   permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+This repository and its redistributable packages contain independently compiled
+versions of the Opus C reference library, which is maintained by Xiph.org and the
+Opus open-source contributors. The source code for these libraries is freely available
+at https://gitlab.xiph.org/xiph/opus/-/tags/v1.5.2, and all binaries are being
+redistributed to you under the same terms of the general Opus license dictated above.
+```
+
 Used by: @huggingface/jinja 0.5.12
 
 ```text
@@ -1382,6 +1452,58 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
+
+Used by: @pdf-lib/standard-fonts 1.0.0
+
+```text
+MIT License
+
+Copyright (c) 2018 Andrew Dillon
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+Used by: @pdf-lib/upng 1.0.1
+
+```text
+MIT License
+
+Copyright (c) 2017 Photopea
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ```
 
 Used by: @protobufjs/aspromise 1.1.2, @protobufjs/base64 1.1.2, @protobufjs/codegen 2.0.5, @protobufjs/eventemitter 1.1.1, @protobufjs/fetch 1.1.1, @protobufjs/float 1.0.2, @protobufjs/path 1.1.2, @protobufjs/pool 1.1.0, @protobufjs/utf8 1.1.2
@@ -2434,6 +2556,58 @@ Used by: onnxruntime-common 1.21.0, onnxruntime-common 1.22.0-dev.20250409-89f82
 Ships no licence file. Licensed MIT; the standard text is at https://spdx.org/licenses/.
 ```
 
+Used by: pako 1.0.11
+
+```text
+(The MIT License)
+
+Copyright (C) 2014-2017 by Vitaly Puzrin and Andrei Tuputcyn
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+```
+
+Used by: pdf-lib 1.17.1
+
+```text
+MIT License
+
+Copyright (c) 2019 Andrew Dillon
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 Used by: platform 1.3.6
 
 ```text
@@ -2836,6 +3010,23 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+```
+
+Used by: tslib 1.14.1
+
+```text
+Copyright (c) Microsoft Corporation.
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY
+AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
+OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+PERFORMANCE OF THIS SOFTWARE.
 ```
 
 Used by: type-fest 0.13.1

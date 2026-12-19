@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Ambush on the Old Road: Wren is dying</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="fight.css">
+<style>
+/* page-local composition only */
+.board{height:calc(100% + var(--s2));top:calc(var(--s1) * -1);left:var(--pan-x)}
+.folio__section + .folio__section{margin-top:var(--s5)}
+.choices + .choices{margin-top:var(--s5)}
+</style></head>
+<body class="desk">
+
+<header class="topbar" aria-label="Game">
+  <div class="topbar__lead">
+    <button class="vitals" aria-label="Ash: 7 of 12 Hit Points, Armor Class 16. Opens the party folio.">
+      <span class="medallion medallion--s" aria-hidden="true">A</span>
+      <span class="vitals__name">Ash</span>
+      <span class="hpbar" style="--hp-value:58%"><i></i></span>
+      <span>7 / 12</span>
+      <span class="vitals__ac"><svg class="icon"><use href="icons.svg#ac"/></svg>16</span>
+    </button>
+  </div>
+  <div class="topbar__trail">
+    <button class="icon-btn" aria-label="Rest" aria-disabled="true" title="There's no resting in a fight."><svg class="icon"><use href="icons.svg#rest"/></svg></button>
+    <button class="icon-btn" aria-label="Party" title="Party"><svg class="icon"><use href="icons.svg#party"/></svg></button>
+    <button class="icon-btn" aria-label="Journal" title="Journal"><svg class="icon"><use href="icons.svg#journal"/></svg></button>
+    <button class="icon-btn" aria-label="Save" title="Save"><svg class="icon"><use href="icons.svg#save"/></svg></button>
+    <button class="icon-btn" aria-label="Menu" title="Menu"><svg class="icon"><use href="icons.svg#menu"/></svg></button>
+  </div>
+</header>
+
+<main class="book book--foldout">
+  <section class="sheet" aria-label="Battle map">
+    <div class="board" style="--pan-x:-7%" role="application" aria-label="Battle map, 16 by 11 squares. Drag the empty map or use two fingers to pan; the view follows the arrow-key cursor. Return acts.">
+      <img class="board__map" src="assets/road-map.webp" alt="A road through pines, with two dead horses in the middle, rocks and dead trees beside it.">
+      <div class="at" style="--x:5;--y:5"><span class="token is-dying is-active" tabindex="0" aria-label="Wren, 0 of 9 Hit Points, Dying"><span class="token__face">W</span><span class="condition condition--bad condition--icon token__badge" title="Dying"><svg class="icon"><use href="icons.svg#condition-dying"/></svg></span></span><span class="tag tag--above">Wren</span></div>
+      <div class="at" style="--x:5;--y:6"><span class="token" style="--hp-value:58%" tabindex="0" aria-label="Ash, 7 of 12 Hit Points"><span class="token__face">A</span></span></div>
+      <div class="at" style="--x:9;--y:3"><span class="token token--foe" style="--hp-value:20%" tabindex="0" aria-label="Goblin Warrior, 2 of 10 Hit Points"><span class="token__face" style="background-image:url(assets/goblin-warrior.webp)"></span></span></div>
+      <div class="at" style="--x:6;--y:7"><span class="token token--foe" style="--hp-value:100%" tabindex="0" aria-label="Goblin Chief, 15 of 15 Hit Points"><span class="token__face" style="background-image:url(assets/goblin-chief.webp)"></span></span></div>
+    </div>
+    <div class="sheet__light" aria-hidden="true"></div>
+
+    <div class="slip tracker" role="list" aria-label="Round 4, in turn order">
+      <div class="tracker__round" aria-hidden="true">Round<b>4</b></div>
+      <ol>
+        <li class="who" aria-label="Ash, 7 of 12 Hit Points">
+          <span class="token" style="--hp-value:58%"><span class="token__face">A</span></span>
+          <span class="who__name">Ash</span><span class="who__hp">7 / 12</span>
+        </li>
+        <li class="who" aria-label="Goblin Warrior, 2 of 10 Hit Points">
+          <span class="token token--foe" style="--hp-value:20%"><span class="token__face" style="background-image:url(assets/goblin-warrior.webp)"></span></span>
+          <span class="who__name">Goblin Warrior</span><span class="who__hp">2 / 10</span>
+        </li>
+        <li class="who is-now is-down" aria-label="Wren’s turn, 0 of 9 Hit Points, Dying">
+          <span class="token is-dying"><span class="token__face">W</span></span>
+          <span class="who__name">Wren</span><span class="who__hp">0 / 9 <span class="condition condition--bad"><svg class="icon"><use href="icons.svg#condition-dying"/></svg>Dying</span></span>
+        </li>
+        <li class="who" aria-label="Goblin Chief, 15 of 15 Hit Points">
+          <span class="token token--foe" style="--hp-value:100%"><span class="token__face" style="background-image:url(assets/goblin-chief.webp)"></span></span>
+          <span class="who__name">Goblin Chief</span><span class="who__hp">15 / 15</span>
+        </li>
+      </ol>
+    </div>
+
+    <section class="slip log" aria-label="Recent rolls">
+      <ol>
+        <li class="roll"><svg class="icon"><use href="icons.svg#d20"/></svg><span class="roll__who"><b>Wren</b>Death save</span><span class="roll__math">12 against 10</span><span class="roll__out roll__out--good"><svg class="icon"><use href="icons.svg#success"/></svg>Success</span></li>
+        <li class="roll"><svg class="icon"><use href="icons.svg#d20"/></svg><span class="roll__who"><b>Ash</b>Scimitar at Goblin Chief</span><span class="roll__math">9 + 4 = 13 against AC 15</span><span class="roll__out roll__out--bad"><svg class="icon"><use href="icons.svg#miss"/></svg>Miss</span></li>
+        <li class="roll"><svg class="icon"><use href="icons.svg#d20"/></svg><span class="roll__who"><b>Goblin Warrior</b>Shortbow at Wren</span><span class="roll__math">13 + 4 = 17 against AC 16</span><span class="roll__out roll__out--bad"><svg class="icon"><use href="icons.svg#hit"/></svg>Hit</span></li>
+      </ol>
+      <div class="log__more"><button class="btn btn--text">All rolls in the journal</button></div>
+    </section>
+
+    <div class="slip tools" role="toolbar" aria-label="Map">
+      <button class="icon-btn" aria-label="Zoom out" title="Zoom out"><svg class="icon"><use href="icons.svg#zoom-out"/></svg></button>
+      <button class="icon-btn" aria-label="Zoom in" title="Zoom in"><svg class="icon"><use href="icons.svg#zoom-in"/></svg></button>
+      <button class="icon-btn" aria-label="Fit the map" title="Fit the map"><svg class="icon"><use href="icons.svg#fit"/></svg></button>
+    </div>
+  </section>
+</main>
+
+<aside class="folio folio--fight" aria-label="Wren is dying">
+  <div class="folio__head">
+    <div class="folio__title"><h2 class="t-title">Wren is dying</h2></div>
+  </div>
+  <div class="folio__body">
+    <div class="dying">
+      <p class="outcome" role="status">Wren takes 4 piercing damage.</p>
+      <dl class="tally" aria-label="Death saving throws: 1 success, 1 failure">
+        <dt>Successes</dt>
+        <dd><span class="tally__pip is-success" title="Success"><svg class="icon"><use href="icons.svg#death-save-success"/></svg></span><span class="tally__pip"></span><span class="tally__pip"></span></dd>
+        <dt>Failures</dt>
+        <dd><span class="tally__pip is-failure" title="Failure"><svg class="icon"><use href="icons.svg#death-save-failure"/></svg></span><span class="tally__pip"></span><span class="tally__pip"></span></dd>
+      </dl>
+      <div class="choices">
+        <button class="choice is-focus"><span class="seal">1</span><span class="choice__text">Roll a death saving throw<span class="choice__sub">DC 10</span></span><svg class="icon"><use href="icons.svg#d20"/></svg></button>
+      </div>
+    </div>
+    <button class="disclosure" aria-expanded="false"><svg class="icon"><use href="icons.svg#chevron-right"/></svg>How death saves work</button>
+  </div>
+  <div class="folio__foot">
+    <span class="hint"><span class="keycap">1</span> or <span class="keycap"><svg class="icon"><use href="icons.svg#key-return"/></svg></span> roll</span>
+  </div>
+</aside>
+</body></html>

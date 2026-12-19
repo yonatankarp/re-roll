@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>The Road Is Safe</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* page-local composition only */
+.page--left{display:flex;flex-direction:column;gap:var(--s5)}
+.page--left .plate{flex:1;min-height:0}
+.page--left .plate img{object-position:50% 62%}
+/* the Party row: what sits beneath the plate on a page that isn't a fight (page-local until the base adds it) */
+.party{display:grid;grid-template-columns:1fr 1fr;border-top:var(--b-hair) solid var(--border);border-bottom:var(--b-hair) solid var(--border)}
+.party__who{display:flex;align-items:center;gap:var(--s4);padding:var(--s3) var(--s2)}
+.party__who + .party__who{border-left:var(--b-hair) solid var(--border);padding-left:var(--s4)}
+.party__who > span:last-child{display:flex;flex-direction:column}
+.party__who .t-meta{color:var(--muted)}
+/* the closing block sits centred on the page, like a colophon */
+.page--right{display:flex;flex-direction:column;justify-content:center}
+.page--right .t-display{text-box:trim-start cap alphabetic}
+.tally{margin-top:var(--s3);color:var(--muted)}
+.closing{display:flex;gap:var(--s4);margin-top:var(--s6)}
+</style></head>
+<body class="desk">
+
+<header class="topbar" aria-label="Game">
+  <div class="topbar__lead">
+    <button class="vitals" aria-label="Ash: 20 of 20 Hit Points, Armor Class 16. Opens the party folio.">
+      <span class="medallion medallion--s" aria-hidden="true">A</span>
+      <span class="vitals__name">Ash</span>
+      <span class="hpbar" style="--hp-value:100%"><i></i></span>
+      <span>20 / 20</span>
+      <span class="vitals__ac"><svg class="icon"><use href="icons.svg#ac"/></svg>16</span>
+    </button>
+  </div>
+  <div class="topbar__trail">
+    <button class="icon-btn" aria-label="Rest" aria-disabled="true" title="The adventure is over"><svg class="icon"><use href="icons.svg#rest"/></svg></button>
+    <button class="icon-btn" aria-label="Party" title="Party"><svg class="icon"><use href="icons.svg#party"/></svg></button>
+    <button class="icon-btn" aria-label="Journal" title="Journal"><svg class="icon"><use href="icons.svg#journal"/></svg></button>
+    <button class="icon-btn" aria-label="Save" title="Save"><svg class="icon"><use href="icons.svg#save"/></svg></button>
+    <button class="icon-btn" aria-label="Menu" title="Menu"><svg class="icon"><use href="icons.svg#menu"/></svg></button>
+  </div>
+</header>
+
+<main class="book">
+  <section class="page page--left" aria-label="Scene">
+    <figure class="plate"><img src="assets/safe-road.webp" alt="A quiet road under an open sky."></figure>
+    <div>
+    <h2 class="group-head" id="party">Party</h2>
+    <div class="party" role="list" aria-labelledby="party">
+      <div class="party__who" role="listitem"><span class="medallion" aria-hidden="true">A</span><span><span class="t-event">Ash</span><span class="t-meta">20 / 20 HP</span></span></div>
+      <div class="party__who" role="listitem"><span class="medallion" aria-hidden="true">W</span><span><span class="t-event">Wren</span><span class="t-meta">15 / 15 HP</span></span></div>
+    </div>
+    </div>
+  </section>
+
+  <section class="page page--right" aria-label="The end">
+    <div class="colophon">
+    <h1 class="t-display">The Road Is Safe</h1>
+    <div class="divider" aria-hidden="true"><svg class="icon"><use href="icons.svg#ornament-fleuron"/></svg></div>
+    <p class="t-story">The road is quiet again, for now.</p>
+    <p class="t-meta tally">4 foes defeated, 1 level gained</p>
+    <div class="closing">
+      <button class="btn btn--primary is-focus">Play again</button>
+      <button class="btn btn--secondary">Choose an adventure</button>
+    </div>
+    </div>
+  </section>
+</main>
+</body></html>

@@ -1,0 +1,128 @@
+package com.yonatankarp.reroll.dnd.state
+
+import com.yonatankarp.reroll.dnd.difficulty.PartyShare
+import com.yonatankarp.reroll.dnd.encounter.DndEncounter
+import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.grid.battlemap.Picture
+import com.yonatankarp.reroll.dnd.grid.battlemap.Placement
+import com.yonatankarp.reroll.dnd.grid.ground.Terrain
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.encounter.Encounter
+
+/**
+ * A fight going on: the [encounter] it is, the Initiative [order], whose turn it is ([index] in the order), the
+ * [round], 1 and up, where everyone stands ([placement]), the ground it is fought on, what the adventure planned for
+ * how it may end, the [loot] the party finds if it wins, the rounds begun since anyone last took damage
+ * ([calmRounds]), the feet each creature has moved this turn of its own, the share of damage the party takes in
+ * this fight, weighed as it began ([partyShare]; null for the difficulty's own), the weapons thrown and lying where
+ * they landed ([dropped]), in the order they landed, and the [picture] its map is cropped from, which hides from the
+ * party what it has not seen (null: nothing is hidden).
+ */
+class Combat(
+    val encounter: Encounter.Id,
+    order: List<ActorId>,
+    val index: Int,
+    val round: Int,
+    val placement: Placement,
+    val terrain: Terrain,
+    val options: Encounter.Options,
+    val loot: DndEncounter.Loot?,
+    val calmRounds: Int,
+    moved: Map<ActorId, Int>,
+    val partyShare: PartyShare?,
+    dropped: List<Dropped>,
+    val picture: Picture? = null,
+) {
+    val order: List<ActorId> = order.toList()
+
+    val dropped: List<Dropped> = dropped.toList()
+
+    /** A weapon [by] threw, lying on [at] until someone picks it up or the fight ends. */
+    data class Dropped(val item: ContentId, val at: Square, val by: ActorId)
+
+    /** Feet moved this turn of its own, by creature: one not listed has moved none. */
+    val moved: Map<ActorId, Int> = moved.filterValues { it != 0 }
+
+    init {
+        require(index in this.order.indices) { "Turn $index is not one of the ${this.order.size} in the order" }
+        require(round >= 1) { "A fight's rounds count from 1, not $round" }
+        require(calmRounds >= 0) { "Calm rounds can't be $calmRounds" }
+        require(this.moved.values.all { it > 0 }) { "A creature can't have moved less than no feet" }
+    }
+
+    /** The feet [actor] has moved this turn of its own. */
+    fun moved(actor: ActorId): Int = moved[actor] ?: 0
+
+    /** Whose turn it is. */
+    val current: ActorId get() = order[index]
+
+    /**
+     * The turn at [index] of [round], every round begun since this one a calm one so far, and the one whose turn it
+     * now is yet to move.
+     */
+    internal fun at(index: Int, round: Int) = Combat(
+        encounter, order, index, round, placement, terrain, options, loot, calmRounds + round - this.round,
+        moved - order[index], partyShare, dropped, picture,
+    )
+
+    /** The same fight with its calm broken. */
+    internal fun hurt() =
+        Combat(encounter, order, index, round, placement, terrain, options, loot, 0, moved, partyShare, dropped, picture)
+
+    /** The same fight with [actor] on [square], having moved [feet] more this turn. */
+    internal fun movedTo(actor: ActorId, square: Square, feet: Int) = Combat(
+        encounter, order, index, round, Placement(placement.grid, placement.positions + (actor to square)), terrain,
+        options, loot, calmRounds, moved + (actor to moved(actor) + feet), partyShare, dropped, picture,
+    )
+
+    /** The same fight with the party taking [share] of the damage it is dealt (null: the difficulty's own). */
+    internal fun sharing(share: PartyShare?) = Combat(
+        encounter, order, index, round, placement, terrain, options, loot, calmRounds, moved, share, dropped, picture,
+    )
+
+    /** The same fight with [item] lying on [at], thrown by [by]. */
+    internal fun landed(item: ContentId, at: Square, by: ActorId) = Combat(
+        encounter, order, index, round, placement, terrain, options, loot, calmRounds, moved, partyShare,
+        dropped + Dropped(item, at, by), picture,
+    )
+
+    /** The same fight with the weapon at [place] among the dropped picked up. */
+    internal fun pickedUp(place: Int) = Combat(
+        encounter, order, index, round, placement, terrain, options, loot, calmRounds, moved, partyShare,
+        dropped.filterIndexed { at, _ -> at != place }, picture,
+    )
+
+    /**
+     * The same fight with [one] and [other] trading places in the order; the turn stays at its place in the order, so
+     * it is the other's turn now when it was one's.
+     */
+    internal fun swapped(one: ActorId, other: ActorId) = Combat(
+        encounter,
+        order.map {
+            when (it) {
+                one -> other
+                other -> one
+                else -> it
+            }
+        },
+        index, round, placement, terrain, options, loot, calmRounds, moved, partyShare, dropped, picture,
+    )
+
+    override fun equals(other: Any?): Boolean = other is Combat && other.encounter == encounter &&
+        other.order == order && other.index == index && other.round == round &&
+        other.placement.grid == placement.grid && other.placement.positions == placement.positions &&
+        other.terrain == terrain && other.options == options && other.loot == loot &&
+        other.calmRounds == calmRounds && other.moved == moved && other.partyShare == partyShare &&
+        other.dropped == dropped && other.picture == picture
+
+    override fun hashCode(): Int = listOf(
+        encounter, order, index, round, placement.grid, placement.positions, terrain, options, loot, calmRounds, moved,
+        partyShare, dropped, picture,
+    ).hashCode()
+
+    override fun toString(): String =
+        "Combat(encounter=$encounter, order=$order, index=$index, round=$round, grid=${placement.grid}, " +
+            "positions=${placement.positions}, terrain=$terrain, options=$options, loot=$loot, " +
+            "calmRounds=$calmRounds, moved=$moved, partyShare=$partyShare, dropped=$dropped, picture=$picture)"
+}

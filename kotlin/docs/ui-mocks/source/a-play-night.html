@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Camp in the Pines (night)</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* page-local composition only */
+.page--left{display:flex;flex-direction:column;gap:var(--s5)}
+.page--left .plate{flex:1;min-height:0}
+.page--left .plate img{object-position:56% 72%}
+.page--right .t-display{text-box:trim-start cap alphabetic}
+.page--right .choices{margin-top:var(--s5)}
+</style></head>
+<body class="desk night">
+
+<header class="topbar" aria-label="Game">
+  <div class="topbar__lead">
+    <button class="vitals" aria-label="Ash: 14 of 20 Hit Points, Armor Class 16. Opens the party folio.">
+      <span class="medallion medallion--s" aria-hidden="true">A</span>
+      <span class="vitals__name">Ash</span>
+      <span class="hpbar" style="--hp-value:70%"><i></i></span>
+      <span>14 / 20</span>
+      <span class="vitals__ac"><svg class="icon"><use href="icons.svg#ac"/></svg>16</span>
+    </button>
+  </div>
+  <div class="topbar__trail">
+    <button class="icon-btn" aria-label="Rest" title="Rest"><svg class="icon"><use href="icons.svg#rest"/></svg></button>
+    <button class="icon-btn" aria-label="Party" title="Party"><svg class="icon"><use href="icons.svg#party"/></svg></button>
+    <button class="icon-btn" aria-label="Journal" title="Journal"><svg class="icon"><use href="icons.svg#journal"/></svg></button>
+    <button class="icon-btn" aria-label="Save" title="Save"><svg class="icon"><use href="icons.svg#save"/></svg></button>
+    <button class="icon-btn" aria-label="Menu" title="Menu"><svg class="icon"><use href="icons.svg#menu"/></svg></button>
+  </div>
+</header>
+
+<main class="book">
+  <section class="page page--left" aria-label="Scene">
+    <figure class="plate"><img src="assets/camp.webp" alt="A campfire throws sparks under the pines beside a lean-to shelter."></figure>
+    <ul class="party" aria-label="Party">
+      <li class="party__who" aria-label="Ash, 14 of 20 Hit Points"><span class="medallion medallion--party" aria-hidden="true">A</span><span><span class="t-meta">Ash</span><span class="t-meta">14 / 20</span></span></li>
+      <li class="party__who" aria-label="Wren, 11 of 15 Hit Points"><span class="medallion medallion--party" aria-hidden="true">W</span><span><span class="t-meta">Wren</span><span class="t-meta">11 / 15</span></span></li>
+    </ul>
+  </section>
+
+  <section class="page page--right" aria-label="Story">
+    <h1 class="t-display">Camp in the Pines</h1>
+    <div class="divider" aria-hidden="true"><svg class="icon"><use href="icons.svg#ornament-fleuron"/></svg></div>
+    <p class="t-story">With the goblins scattered, you make camp in the pines and tend your wounds. A peddler&#8217;s mule is tethered by the fire.</p>
+    <div class="choices" role="group" aria-label="What next">
+      <button class="choice is-focus"><span class="seal">1</span><span class="choice__text">Take an hour&#8217;s rest and move on</span></button>
+      <button class="choice"><span class="seal">2</span><span class="choice__text">Sleep through the night</span></button>
+      <button class="choice"><span class="seal">3</span><span class="choice__text">Trade with Tam the peddler</span></button>
+      <button class="choice"><span class="seal">4</span><span class="choice__text">Share road stories with Tam</span><span class="choice__meta">Persuasion</span></button>
+    </div>
+  </section>
+</main>
+</body></html>

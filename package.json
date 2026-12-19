@@ -27,6 +27,8 @@
     "bot:fixtures": "node tests/bot-fixtures.ts",
     "bot": "node app/cli/bot.ts",
     "bot:check": "node app/cli/bot.ts 200 --check",
+    "blackbox:record": "node app/cli/record-blackbox.ts",
+    "blackbox:check": "node app/cli/record-blackbox.ts --check",
     "play": "node app/cli/play.ts",
     "ui": "vite --config app/desktop/vite.config.ts",
     "ui:build": "vite build --config app/desktop/vite.config.ts",
@@ -62,6 +64,7 @@
     "@huggingface/transformers": "3.8.1",
     "fflate": "0.8.3",
     "kokoro-js": "1.2.1",
+    "pdf-lib": "1.17.1",
     "three": "0.187.0",
     "yaml": "2.9.1",
     "zod": "4.6.7"

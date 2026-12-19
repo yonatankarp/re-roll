@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>How do you like to play?</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* page-local composition only */
+/* the card's parts sit at fixed steps from the top, so it holds still as the pages turn; a longer list runs lower */
+.page--left{display:flex;flex-direction:column;gap:calc(var(--s6) + var(--s3))}
+.hero{display:flex;align-items:center;gap:var(--s5)}
+.hero .t-display{text-box:trim-both cap alphabetic}
+.hero .t-body{margin-top:var(--s3)}
+.abilities{display:flex;flex-direction:column;gap:var(--s2)}
+.brings dl{display:grid;grid-template-columns:auto 1fr}
+.brings dt{padding-right:var(--s4)}
+.brings dt,.brings dd{padding-top:var(--s2);padding-bottom:var(--s2);border-top:var(--b-hair) solid var(--border)}
+.brings dt:last-of-type,.brings dd:last-of-type{border-bottom:var(--b-hair) solid var(--border)}
+.brings dt{font-family:var(--f-caps);font-size:var(--fs-event);line-height:var(--lh-event);letter-spacing:var(--tr-event);color:var(--label)}
+.brings dd{font-size:var(--fs-body);line-height:var(--lh-body)}
+.page--right{display:flex;flex-direction:column}
+.step-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:var(--s5)}
+.step-head .t-title{text-box:trim-both cap alphabetic}
+.step-head .btn--text{margin-top:calc(var(--s4) * -1);margin-right:calc(var(--s3) * -1)}
+/* play styles: 3 + 2 tiles on a six-column grid, icon and name on one line */
+.styles{grid-template-columns:repeat(6,minmax(0,1fr))}
+.styles .tile{grid-column:span 2}
+.styles .tile:nth-child(n+4){grid-column:span 3}
+.styles .tile{min-height:calc(var(--s7) + var(--s4));padding-top:var(--s2);padding-bottom:var(--s2);white-space:nowrap}
+
+.fits{margin-top:var(--s6)}
+.fits .choice{padding-top:var(--s3);padding-bottom:var(--s3)}
+.fits .icon--star{display:inline-block;margin-left:var(--s2);color:var(--ornament);vertical-align:baseline}
+.foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between}
+</style></head>
+<body class="desk">
+
+<header class="topbar" aria-label="Make your hero">
+  <div class="topbar__lead">
+    <button class="icon-btn" aria-label="Back to the ways in" title="Back to the ways in"><svg class="icon"><use href="icons.svg#back"/></svg></button>
+  </div>
+  <nav class="topbar__centre" aria-label="Steps">
+    <ol class="track">
+      <li><span class="track__step" aria-disabled="true" title="Choose a way in first"><span class="track__mark"></span>Species</span></li>
+      <li class="track__rule" aria-hidden="true"></li>
+      <li><span class="track__step" aria-disabled="true" title="Choose a way in first"><span class="track__mark"></span>Class</span></li>
+      <li class="track__rule" aria-hidden="true"></li>
+      <li><span class="track__step" aria-disabled="true" title="Choose a way in first"><span class="track__mark"></span>Background</span></li>
+      <li class="track__rule" aria-hidden="true"></li>
+      <li><span class="track__step" aria-disabled="true" title="Choose a way in first"><span class="track__mark"></span>Abilities</span></li>
+      <li class="track__rule" aria-hidden="true"></li>
+      <li><span class="track__step" aria-disabled="true" title="Choose a way in first"><span class="track__mark"></span>Skills &amp; spells</span></li>
+      <li class="track__rule" aria-hidden="true"></li>
+      <li><span class="track__step" aria-disabled="true" title="Choose a way in first"><span class="track__mark"></span>Name</span></li>
+      <li class="track__rule" aria-hidden="true"></li>
+      <li><span class="track__step" aria-disabled="true" title="Choose a way in first"><span class="track__mark"></span>Review</span></li>
+    </ol>
+  </nav>
+  <div class="topbar__trail">
+    <button class="icon-btn" aria-label="Menu" title="Menu"><svg class="icon"><use href="icons.svg#menu"/></svg></button>
+  </div>
+</header>
+
+<main class="book">
+  <section class="page page--left" aria-label="The suggested hero">
+    <div class="hero">
+      <span class="medallion medallion--l" aria-hidden="true">B</span>
+      <div>
+        <h1 class="t-display">Bruni Ironhold</h1>
+        <p class="t-body t-muted">Level 1 dwarf fighter, soldier</p>
+      </div>
+    </div>
+
+    <div class="abilities">
+    <div class="stats">
+      <div class="stat"><span class="stat__label">Hit Points</span><span class="stat__value">13</span></div>
+      <div class="stat"><span class="stat__label">Armor Class</span><span class="stat__value">17</span></div>
+      <div class="stat"><span class="stat__label">Speed</span><span class="stat__value">30 ft</span></div>
+      <div class="stat"><span class="stat__label">Initiative</span><span class="stat__value">+1</span></div>
+    </div>
+    <div class="stats">
+      <div class="stat stat--shield"><span class="stat__label">Str</span><span class="stat__value">+3</span><span class="stat__meta">17</span></div>
+      <div class="stat stat--shield"><span class="stat__label">Dex</span><span class="stat__value">+1</span><span class="stat__meta">13</span></div>
+      <div class="stat stat--shield"><span class="stat__label">Con</span><span class="stat__value">+2</span><span class="stat__meta">15</span></div>
+      <div class="stat stat--shield"><span class="stat__label">Int</span><span class="stat__value">−1</span><span class="stat__meta">8</span></div>
+      <div class="stat stat--shield"><span class="stat__label">Wis</span><span class="stat__value">+1</span><span class="stat__meta">12</span></div>
+      <div class="stat stat--shield"><span class="stat__label">Cha</span><span class="stat__value">+0</span><span class="stat__meta">10</span></div>
+    </div>
+    </div>
+
+    <div class="brings">
+      <h2 class="group-head">What Bruni brings</h2>
+      <dl>
+        <dt>Dwarf</dt><dd>Darkvision, Dwarven Resilience, Dwarven Toughness, Stonecunning</dd>
+        <dt>Fighter</dt><dd>Fighting Style, Second Wind, Weapon Mastery</dd>
+        <dt>Soldier</dt><dd>Savage Attacker; Athletics, Intimidation</dd>
+        <dt>Gear</dt><dd>Chain Mail, Greatsword, Flail, 8 Javelins, Spear, Shortbow</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="page page--right" aria-label="How do you like to play?">
+    <div class="step-head">
+      <h2 class="t-title">How do you like to play?</h2>
+    </div>
+
+    <div class="tiles styles" role="radiogroup" aria-label="How you like to play">
+      <button class="tile is-selected" role="radio" aria-checked="true"><span class="seal seal--s">1</span><svg class="icon icon--l"><use href="icons.svg#style-up-close"/></svg><span class="tile__name">Up close</span><svg class="icon tile__check"><use href="icons.svg#check"/></svg></button>
+      <button class="tile" role="radio" aria-checked="false"><span class="seal seal--s">2</span><svg class="icon icon--l"><use href="icons.svg#style-from-afar"/></svg><span class="tile__name">From afar</span></button>
+      <button class="tile" role="radio" aria-checked="false"><span class="seal seal--s">3</span><svg class="icon icon--l"><use href="icons.svg#style-magic"/></svg><span class="tile__name">With magic</span></button>
+      <button class="tile" role="radio" aria-checked="false"><span class="seal seal--s">4</span><svg class="icon icon--l"><use href="icons.svg#style-sneaky"/></svg><span class="tile__name">Sneaky</span></button>
+      <button class="tile" role="radio" aria-checked="false"><span class="seal seal--s">5</span><svg class="icon icon--l"><use href="icons.svg#style-helping"/></svg><span class="tile__name">Helping friends</span></button>
+    </div>
+
+    <div class="fits">
+      <h3 class="group-head">Heroes who play up close</h3>
+      <div class="choices" role="group" aria-label="Heroes who play up close">
+      <button class="choice is-focus" aria-label="Bruni Ironhold, suggested. Dwarf fighter. Tough, armored, and good with every weapon."><span class="seal">6</span><span class="choice__text">Bruni Ironhold<svg class="icon icon--star"><use href="icons.svg#star"/></svg><span class="choice__sub">Dwarf fighter. Tough, armored, and good with every weapon.</span></span></button>
+      <button class="choice" aria-label="Grenna Stormhide. Goliath barbarian. Shrugs off blows and hits back twice as hard."><span class="seal">7</span><span class="choice__text">Grenna Stormhide<span class="choice__sub">Goliath barbarian. Shrugs off blows and hits back twice as hard.</span></span></button>
+      <button class="choice" aria-label="Tamsin Hale. Human paladin. A holy knight who guards friends and smites foes."><span class="seal">8</span><span class="choice__text">Tamsin Hale<span class="choice__sub">Human paladin. A holy knight who guards friends and smites foes.</span></span></button>
+      </div>
+    </div>
+
+    <div class="foot">
+      <p class="hint" aria-label="Arrow keys move; Return plays the chosen hero; a number key chooses directly"><span class="keycap"><svg class="icon"><use href="icons.svg#arrow-up"/></svg></span><span class="keycap"><svg class="icon"><use href="icons.svg#arrow-down"/></svg></span><span>move</span><span class="keycap"><svg class="icon"><use href="icons.svg#key-return"/></svg></span>play</p>
+      <button class="btn btn--primary">Play Bruni</button>
+    </div>
+  </section>
+</main>
+</body></html>

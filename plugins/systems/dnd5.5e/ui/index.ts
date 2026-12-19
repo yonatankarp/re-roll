@@ -68,6 +68,8 @@ import {
   turnId,
 } from "../core/state.ts";
 import { parseState } from "./parse-state.ts";
+import { printSheet } from "./print-sheet.ts";
+import { officialSheet } from "./official-sheet.ts";
 import {
   type KnownAction,
   type Stats,
@@ -741,7 +743,51 @@ function sheetOf(
         : {}),
     };
   };
-  return {
+  const casting = stats.spellAbility
+    ? [
+        { label: "Ability", value: ABILITY_NAMES[stats.spellAbility] },
+        { label: "Save DC", value: String(spellSaveDc(stats)) },
+        {
+          label: "Attack",
+          value: signed(
+            stats.proficiency +
+              spellModifier(stats) +
+              stats.itemBonuses.spellAttack,
+          ),
+        },
+      ]
+    : [];
+  // Each level's slots left, such as "●●○", from level 1; null for a level with none.
+  const slots = stats.slots.map((max, index) => {
+    const spent = player.resourcesSpent[`slot:${String(index + 1)}`] ?? 0;
+    return stats.spellAbility && max > 0 ? pips(max - spent, max) : null;
+  });
+  const fields = [
+    { label: "Class and level", value: classes },
+    ...(subclasses.length > 0
+      ? [{ label: "Subclass", value: subclasses.join(", ") }]
+      : []),
+    { label: "Species", value: nameOf(access, build.speciesId) },
+    { label: "Background", value: nameOf(access, build.backgroundId) },
+    { label: "Experience", value: `${String(player.xp ?? 0)} XP` },
+  ];
+  const spellLevels = Array.from({ length: 10 }, (_, level) => ({
+    level,
+    slots: level === 0 ? null : (slots[level - 1] ?? null),
+    max: level === 0 || !stats.spellAbility ? 0 : (stats.slots[level - 1] ?? 0),
+    left:
+      level === 0 || !stats.spellAbility
+        ? 0
+        : (stats.slots[level - 1] ?? 0) -
+          (player.resourcesSpent[`slot:${String(level)}`] ?? 0),
+    spells: spells
+      .filter((action) => action.spellLevel === level)
+      .map((action) => ({
+        label: action.name,
+        value: actionSummary(action, stats),
+      })),
+  }));
+  const sheet = {
     id: player.id,
     title: player.name,
     level: stats.level,
@@ -907,35 +953,14 @@ function sheetOf(
       {
         title: "Spellcasting",
         pinned: true,
-        rows: stats.spellAbility
-          ? [
-              {
-                label: "Ability",
-                value: ABILITY_NAMES[stats.spellAbility],
-              },
-              { label: "Save DC", value: String(spellSaveDc(stats)) },
-              {
-                label: "Attack",
-                value: signed(
-                  stats.proficiency +
-                    spellModifier(stats) +
-                    stats.itemBonuses.spellAttack,
-                ),
-              },
-              ...stats.slots.flatMap((max, index) => {
-                const level = String(index + 1);
-                const spent = player.resourcesSpent[`slot:${level}`] ?? 0;
-                return max > 0
-                  ? [
-                      {
-                        label: `Level ${level} slots`,
-                        value: pips(max - spent, max),
-                      },
-                    ]
-                  : [];
-              }),
-            ]
-          : [],
+        rows: [
+          ...casting,
+          ...slots.flatMap((left, index) =>
+            left
+              ? [{ label: `Level ${String(index + 1)} slots`, value: left }]
+              : [],
+          ),
+        ],
       },
       {
         title: "Cantrips",
@@ -988,6 +1013,48 @@ function sheetOf(
         }),
       },
     ],
+  };
+  const purse = Math.round((gold ?? 0) * 100); // in copper, as coins() counts it
+  const vitals = {
+    ac: String(stats.ac),
+    initiative: signed(stats.initiative),
+    speed: String(stats.speed),
+    proficiency: signed(stats.proficiency),
+    inspiration: player.heroicInspiration,
+    hp: String(player.hp),
+    maxHp: String(stats.maxHp),
+    tempHp: player.tempHp > 0 ? String(player.tempHp) : "",
+    hitDice: hitDiceLeft(player, access),
+    hitDiceOf: String(stats.level),
+    deathSaves: player.deathSaves,
+    coins: {
+      gp: Math.floor(purse / 100),
+      sp: Math.floor(purse / 10) % 10,
+      cp: purse % 10,
+    },
+    passivePerception: String(perception),
+  };
+  const printCasting =
+    casting.length > 0
+      ? [{ label: "Spellcasting class", value: classes }, ...casting]
+      : [];
+  return {
+    ...sheet,
+    print: printSheet(
+      sheet.sections,
+      fields,
+      vitals,
+      printCasting,
+      spellLevels,
+    ),
+    form: officialSheet(
+      player.name,
+      sheet.sections,
+      fields,
+      vitals,
+      printCasting,
+      spellLevels,
+    ),
   };
 }
 

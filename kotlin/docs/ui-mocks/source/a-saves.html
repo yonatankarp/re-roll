@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Load a game</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* page-local composition only */
+.page{display:flex;flex-direction:column}
+.page .t-title{text-box:trim-both cap alphabetic}
+
+/* left: the chosen save */
+.page--left .plate{flex:1;min-height:0}
+.page--left .plate img{object-position:50% 60%}
+.chosen{margin-top:var(--s5)}
+.chosen .t-body{margin-top:var(--s3)}
+.chosen .t-meta{color:var(--muted)}
+.chosen__actions{display:flex;justify-content:space-between;margin-top:var(--s5)}
+
+/* right: the saves, by adventure */
+.page--right > .t-title{margin-bottom:var(--s5)}
+.saves{display:flex;flex-direction:column;gap:var(--s2)}
+.save{gap:var(--s4);padding:var(--s3) var(--s6) var(--s3) var(--s4);text-align:left}
+.save__art{width:calc(var(--s7) * 2);aspect-ratio:16/9;flex:none;border-radius:var(--b-hair);overflow:hidden;box-shadow:var(--sh-inner-edge)}
+.save__art img{display:block;width:100%;height:100%;object-fit:cover}
+.save .tile__meta{margin-top:var(--s1)}
+/* a list of rows: the seal sits inline at the row's start, as on the choices and the shop */
+.save .seal{position:static;box-shadow:var(--sh-wax),var(--sh-drop-s)}
+.page--right .group-head{margin-bottom:var(--s3)}
+.go{display:flex;align-items:center;justify-content:space-between;margin-top:auto}
+.go .btn--text{margin-left:calc(var(--s3) * -1)}
+</style></head>
+<body class="desk">
+
+<header class="topbar" aria-label="Re-roll">
+  <div class="topbar__lead"><span class="logo">Re-roll</span></div>
+  <div class="topbar__trail">
+    <button class="icon-btn" aria-label="Menu" title="Menu"><svg class="icon"><use href="icons.svg#menu"/></svg></button>
+  </div>
+</header>
+
+<main class="book">
+  <section class="page page--left" aria-label="The chosen save">
+    <figure class="plate"><img src="assets/camp.webp" alt="A camp among pines, with a mule tethered by the fire."></figure>
+    <div class="chosen">
+      <h2 class="t-title">Ambush on the Old Road</h2>
+      <p class="t-body">Ash, human fighter, level 2, 14/20 HP</p>
+      <p class="t-meta">Camp in the Pines, on Normal, autosaved just now</p>
+      <div class="chosen__actions">
+        <button class="btn btn--primary">Load this game</button>
+        <button class="btn btn--destructive" aria-haspopup="dialog" aria-label="Delete this save"><svg class="icon"><use href="icons.svg#trash"/></svg>Delete</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="page page--right" aria-labelledby="load">
+    <h1 class="t-title" id="load">Load a game</h1>
+
+    <div role="radiogroup" aria-labelledby="load">
+      <h2 class="group-head" id="g1">Ambush on the Old Road</h2>
+      <div class="saves" role="group" aria-labelledby="g1">
+        <button class="tile save is-selected is-focus" role="radio" aria-checked="true">
+          <span class="seal seal--s">1</span>
+          <span class="save__art"><img src="assets/camp.webp" alt=""></span>
+          <span><span class="tile__name">Camp in the Pines</span><span class="tile__meta">Ash, level 2, autosaved just now</span></span>
+          <svg class="icon tile__check"><use href="icons.svg#check"/></svg>
+        </button>
+        <button class="tile save" role="radio" aria-checked="false">
+          <span class="seal seal--s">2</span>
+          <span class="save__art"><img src="assets/road.webp" alt=""></span>
+          <span><span class="tile__name">The Old Road</span><span class="tile__meta">Ash, level 1, saved 40 minutes ago</span></span>
+        </button>
+      </div>
+
+      <h2 class="group-head" id="g2">The House on Mere Lane</h2>
+      <div class="saves" role="group" aria-labelledby="g2">
+        <button class="tile save" role="radio" aria-checked="false">
+          <span class="seal seal--s">3</span>
+          <span class="save__art"><img src="assets/hallway.webp" alt=""></span>
+          <span><span class="tile__name">The Hallway</span><span class="tile__meta">Ash, level 1, saved yesterday</span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="go">
+      <button class="btn btn--text"><svg class="icon icon--s"><use href="icons.svg#back"/></svg>Back</button>
+      <p class="hint" aria-label="Arrow keys move between saves; Return loads the chosen one; each save's number key chooses it directly"><span class="keycap"><svg class="icon"><use href="icons.svg#arrow-up"/></svg></span><span class="keycap"><svg class="icon"><use href="icons.svg#arrow-down"/></svg></span><span>move</span><span class="keycap"><svg class="icon"><use href="icons.svg#key-return"/></svg></span>load</p>
+    </div>
+  </section>
+</main>
+</body></html>

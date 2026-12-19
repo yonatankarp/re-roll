@@ -1,0 +1,68 @@
+# `dnd.grid.ground`
+
+The classes of `com.yonatankarp.reroll.dnd.grid.ground`, in `reroll-plugins/dnd`. Generated from the compiled classes by `./gradlew :reroll-tools:architecture:generate`, and checked by
+`./gradlew check`; do not edit. How to read it:
+[architecture.md, section 5](../../../architecture.md#5-level-4-classes).
+
+```mermaid
+classDiagram
+    class `Cover` {
+        <<enum>>
+        None
+        Half
+        ThreeQuarters
+        Total
+        +acBonus: Int
+    }
+    class `Light` {
+        <<enum>>
+        Bright
+        Dim
+        Dark
+    }
+    class `LongJump` {
+        <<data>>
+        +runUp: Int
+        +running: Int
+        +standing: Int
+    }
+    class `Terrain` {
+        +allBright: Boolean
+        +cover(from: Square, to: Square, creatures: Set#lt;Square#gt;) Cover
+        +dark: Set#lt;Square#gt;
+        +difficult: Set#lt;Square#gt;
+        +dim: Set#lt;Square#gt;
+        +grid: GridSize
+        +half: Set#lt;Square#gt;
+        +isDifficult(square: Square) Boolean
+        +light(square: Square) Light
+        ~lineOfSight(from: Square) Set#lt;Square#gt;
+        +opening(party: List#lt;Square#gt;, foes: List#lt;Square#gt;) Terrain
+        +pushed(from: Square, start: Square, feet: Int, blocked: Set#lt;Square#gt;) Square?
+        +reachable(start: Square, feet: Int, blocked: Set#lt;Square#gt;, occupied: Set#lt;Square#gt;, squeeze: Boolean, jump: LongJump?) List#lt;Terrain.Reach#gt;
+        +threeQuarters: Set#lt;Square#gt;
+        +walksFrom(start: Square) Map#lt;Square, Int#gt;
+        +walls: Walls
+        +withDifficult(more: Set#lt;Square#gt;) Terrain
+        +withDifficultOnly(squares: Set#lt;Square#gt;) Terrain
+    }
+    class `Terrain.Reach` {
+        +feet: Int
+        +parse(square: Square, feet: Int, path: List#lt;Square#gt;)$ Terrain.Reach?
+        +path: List#lt;Square#gt;
+        +square: Square
+    }
+    class `Walls` {
+        ~cutsCorner(from: Square, to: Square) Boolean
+        +openCorners: Set#lt;Walls.Corner#gt;
+        +squares: Set#lt;Square#gt;
+        ~stops(ax: Int, ay: Int, bx: Int, by: Int) Boolean
+    }
+    class `Walls.Corner` {
+        <<data>>
+        +x: Int
+        +y: Int
+    }
+    `Terrain` --> `Walls` : walls
+    `Walls` *-- `Walls.Corner` : openCorners
+```

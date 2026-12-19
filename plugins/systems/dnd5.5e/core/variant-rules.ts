@@ -64,6 +64,20 @@ export const NO_RULES_EFFECT: Readonly<Record<string, string>> = {
     "A way to remake monsters, and encounters keep the adventure's own.",
   "eberron-forge-of-the-artificer:variant-rule/mobile-bastions":
     "A Bastion on a vehicle, and nothing runs Bastion turns yet.",
+  "tashas-cauldron:variant-rule/customizing-your-origin":
+    "A 2014 option the 2024 rules replace: a background sets the ability scores a species once did.",
+  "tashas-cauldron:variant-rule/changing-a-skill":
+    "A 2014 option for a level's Ability Score Improvement, and a run's level-ups don't trade skills.",
+  "tashas-cauldron:variant-rule/changing-your-subclass":
+    "A DM's call between adventures: a run keeps the subclass its character picks.",
+  "tashas-cauldron:variant-rule/parleying-with-monsters":
+    "Advice for running a talk with monsters: an adventure's own scenes say what a parley offers.",
+  "tashas-cauldron:variant-rule/sidekicks":
+    "Sidekick classes for a companion, and a run's companions keep the stat blocks the rules give them.",
+  "curse-of-strahd-rules:variant-rule/cosmetic-spell-modifications":
+    "How spells look in Barovia, with no rules in it.",
+  "curse-of-strahd-rules:variant-rule/resurrection-madness":
+    "A rule of Curse of Strahd's Barovia, whose adventure doesn't play yet.",
 };
 
 // The rules the run plays, from its settings.

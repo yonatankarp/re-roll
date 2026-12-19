@@ -1,0 +1,41 @@
+package com.yonatankarp.reroll.dnd.yaml
+
+import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.character.CharacterClass
+import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.equipment.Armor
+import com.yonatankarp.reroll.dnd.equipment.Weapon
+
+/** The words the content writes for the rules' closed sets, each set in the order the content lists it. */
+internal object Words {
+    val abilities: Map<String, Ability> = mapOf(
+        "str" to Ability.Strength,
+        "dex" to Ability.Dexterity,
+        "con" to Ability.Constitution,
+        "int" to Ability.Intelligence,
+        "wis" to Ability.Wisdom,
+        "cha" to Ability.Charisma,
+    )
+
+    val skills: Map<String, Skill> = Skill.entries.associateBy { it.name.replaceFirstChar(Char::lowercaseChar) }
+
+    val damageTypes: Map<String, DamageType> = DamageType.entries.associateBy { it.name.lowercase() }
+
+    val conditions: Map<String, Condition> = Condition.entries.associateBy { it.name.lowercase() }
+
+    val hitDice: Map<String, CharacterClass.HitDie> = CharacterClass.HitDie.entries.associateBy { it.name.lowercase() }
+
+    val weaponCategories: Map<String, Weapon.Category> = Weapon.Category.entries.associateBy { it.name.lowercase() }
+
+    val weaponProperties: Map<String, Weapon.Property> =
+        Weapon.Property.entries.associateBy { it.name.replaceFirstChar(Char::lowercaseChar) }
+
+    /** The weapon properties the content knows of and the rules do not play yet. */
+    val unplayedWeaponProperties: Set<String> = setOf("heavy", "loading", "range")
+
+    val masteries: Map<String, Weapon.Mastery> = Weapon.Mastery.entries.associateBy { it.name.lowercase() }
+
+    val armorTypes: Map<String, Armor.Type> = Armor.Type.entries.associateBy { it.name.lowercase() }
+}
