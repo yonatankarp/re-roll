@@ -82,8 +82,7 @@ describe.skipIf(!BOOKS)("the books' language and social entries", () => {
       paladin.actions.some((item) => item.name.includes("Divine Sense")),
     ).toBe(true);
     const spike = SpellSchema.parse(run.content("phb:spell/mind-spike"));
-    expect(spike.activation?.resolution).toMatchObject({
-      onFail: [{ modifier: { kind: "outlined" } }],
-    });
+    // Its tracking would lift the target's Invisible condition for everyone, not only the caster, so it's left out.
+    expect(spike.activation?.resolution).toMatchObject({ onFail: [] });
   });
 });

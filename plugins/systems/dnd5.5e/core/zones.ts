@@ -18,6 +18,7 @@ import {
   INCAPACITATING,
   isDead,
   NS,
+  shrugsOff,
 } from "./state.ts";
 import {
   alongLine,
@@ -452,12 +453,7 @@ export function affects(
     }
     if (area.exceptTypes?.includes(type ?? "")) return false;
   }
-  return !actor.activeEffects.some(
-    ({ modifier, sourceId, casterId }) =>
-      modifier.kind === "areaImmunity" &&
-      sourceId === zone.sourceId &&
-      casterId === zone.owner,
-  );
+  return !shrugsOff(actor, zone.sourceId, owner, state);
 }
 
 // The zones whose effects reach `actor` where it stands, or would stand at `at`.

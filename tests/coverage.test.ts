@@ -294,6 +294,9 @@ describe("the coverage report", () => {
       "id: ob\nkind: rules\nversion: 1.0.0\nsdk: ^1\nsystem: sys@^1\nedition: old\ndistribution: private\n",
     "books/rules/ob/spells/gloom.yaml":
       "- id: ob:spell/gloom\n  name: Gloom\n  reprint: hb:spell/gloom\n- id: ob:spell/bane\n  name: Bane\n  reprint: ob:spell/gloom\n",
+    // Reprinted as another kind, by its whole id: no issue. Another kind in its own edition still is one.
+    "books/rules/ob/features/smite.yaml":
+      "- id: ob:feature/smite\n  name: Smite\n  reprint: hb:spell/gloom\n- id: ob:feature/murk\n  name: Murk\n  reprint: ob:spell/gloom\n",
     "books/rules/hb/conditions/dizzy.yaml":
       "- id: hb:condition/dizzy\n  name: Dizzy\n",
     "books/library/hb/0001-intro.md": "# Chapter 1: Intro\n",
@@ -350,6 +353,7 @@ describe("the coverage report", () => {
       "hb:spell/gloom names library heading hb/0009-gone, which no book has",
       "hb:ruling/gloom-at-noon rules on hb:spell/none, which no entity has",
       "ob:spell/bane's reprint ob:spell/gloom is no spell of another edition",
+      "ob:feature/murk's reprint ob:spell/gloom is no feature of another edition",
     ]);
     expect(
       report.entities.find((item) => item.id === "hb:condition/dizzy")?.lore,
@@ -398,6 +402,16 @@ describe("the coverage report", () => {
         book: "hb",
         edition: "new",
       }),
+    ]);
+    // A see link names another entry, which coverage finds, as it does a ruling's about.
+    const seeing = await run(
+      book(
+        "- { id: hb-world:deity/gloom, name: Gloom, see: hb-world:deity/murk }\n" +
+          "- { id: hb-world:deity/murk, name: Murk, see: hb-world:deity/gone }\n",
+      ),
+    );
+    expect(seeing.issues.map((issue) => issue.message)).toEqual([
+      "hb-world:deity/murk sees hb-world:deity/gone, which no entity has",
     ]);
   });
 

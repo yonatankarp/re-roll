@@ -49,7 +49,7 @@
   name: Thieves' Cant
   text: "You know Thieves' Cant and one other language."
   # shortcut: the other language of the rogue's choice isn't asked for.
-  automation: full
+  automation: partial
   passives:
     - { kind: languages, languages: [thieves-cant] }
 
@@ -195,7 +195,10 @@
   text: "Darkvision, Dwarven Resilience, Dwarven Toughness and Stonecunning."
   automation: full
   passives:
-    - { kind: seesInDarkness, feet: 120 }
+    - {
+        kind: modifier,
+        modifier: { kind: sense, sense: darkvision, feet: 120 },
+      }
     - { kind: modifier, modifier: { kind: resistance, damage: poison } }
     - { kind: saveAdvantage, conditions: [poisoned] }
     - kind: modifier
@@ -222,7 +225,7 @@
   text: "Darkvision, Elven Lineage, Fey Ancestry, Keen Senses and Trance."
   automation: full
   passives:
-    - { kind: seesInDarkness, feet: 60 }
+    - { kind: modifier, modifier: { kind: sense, sense: darkvision, feet: 60 } }
     - { kind: saveAdvantage, conditions: [charmed] }
     - { kind: restHours, hours: 4 }
     - { kind: spellImmunity, spells: [srd52:spell/sleep] }
@@ -238,7 +241,13 @@
       "5": ["srd52:spell/darkness"],
     }
   freeCast: true
-  passives: [{ kind: seesInDarkness, feet: 120 }]
+  passives:
+    [
+      {
+        kind: modifier,
+        modifier: { kind: sense, sense: darkvision, feet: 120 },
+      },
+    ]
 
 - id: "srd52:feature/elf-high-elf-lineage"
   name: High Elf

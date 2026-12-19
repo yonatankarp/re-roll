@@ -11,7 +11,7 @@ import com.yonatankarp.reroll.yaml.system.Values
  * Advantage on checks with some skills (one passive for each), a Climb Speed, a base Armor Class without armour (as
  * Unarmored Defense's), and a bonus to Armor Class in armour, to
  * Initiative by the Proficiency Bonus, to Speed, to the Hit Point maximum by the character level, or to checks with a
- * skill. A modifier with any piece the rules do not play is left out whole, and each piece told.
+ * skill, and Darkvision. A modifier with any piece the rules do not play is left out whole, and each piece told.
  */
 internal val PASSIVE_MODIFIER: Reads<List<Passive>> = kinded(
     mapOf(
@@ -19,6 +19,7 @@ internal val PASSIVE_MODIFIER: Reads<List<Passive>> = kinded(
         "resistance" to { required("damage", Values.oneOf(Words.damageTypes))?.let { listOf(Passive.Resistance(it)) } },
         "advantage" to { advantage() },
         "movementMode" to { movementMode() },
+        "sense" to { sense() },
         "acFormula" to { unarmoredDefense() },
     ),
     KnownKinds.modifiers,
@@ -83,6 +84,16 @@ private fun Keys.movementMode(): List<Passive>? {
     notPlayedWhenTrue("hover", "ceiling")
     return climb?.let { listOf(Passive.ClimbSpeed) }?.takeIf { allPlayed }
 }
+
+// Darkvision this far, as a species' 60 feet; another sense, or Darkvision added to what the bearer has, is told.
+private fun Keys.sense(): List<Passive>? {
+    val darkvision = required("sense", Values.oneOf(mapOf("darkvision" to Unit), setOf("blindsight", "truesight", "xray")))
+    val feet = required("feet", Values.whole(least = LEAST_SENSE))
+    notPlayed("extend")
+    return feet?.takeIf { darkvision != null }?.let { listOf(Passive.Darkvision(it)) }?.takeIf { allPlayed }
+}
+
+private const val LEAST_SENSE = 5
 
 // An ability modifier a base Armor Class adds; any other term is told.
 private val ABILITY_TERM: Reads<Ability> = kinded(

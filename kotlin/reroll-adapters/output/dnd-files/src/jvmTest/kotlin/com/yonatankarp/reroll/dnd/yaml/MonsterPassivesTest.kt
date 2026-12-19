@@ -51,6 +51,29 @@ class MonsterPassivesTest {
     }
 
     @Test
+    fun `a resistance or immunity only against nonmagical attacks is told and the monster plays taking full damage`() {
+        // Given
+        val expected = Triple(
+            listOf(
+                NotPlayedYet("passives.0.modifier.nonmagical", "nonmagical"),
+                NotPlayedYet("passives.1.modifier.nonmagical", "nonmagical"),
+            ),
+            true,
+            mapOf(DamageType.Slashing to DamageTaken.Hurt(10), DamageType.Piercing to DamageTaken.Hurt(10)),
+        )
+
+        // When
+        val read = aMonsterWith(
+            "passives: [{ kind: modifier, modifier: { kind: resistance, damage: slashing, nonmagical: true } }, " +
+                "{ kind: modifier, modifier: { kind: immunity, damage: piercing, nonmagical: true } }]",
+        )
+        val actual = Triple(read.notPlayed, read.monster != null, read.tenOf(DamageType.Slashing, DamageType.Piercing))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `each passive of a monster the rules do not play is told by its kind`() {
         // Given
         val rows = mapOf(

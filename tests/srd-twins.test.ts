@@ -133,7 +133,11 @@ describe("SRD copies", () => {
   it("play their encoding in the shipped adventures", async () => {
     const { run } = await loadAdventure("goblin-ambush");
     for (const [srd] of TWINS) {
-      expect(run.content(srd), srd).toMatchObject({ automation: "full" });
+      // Played, fully or in part with a declared shortcut, never text only.
+      expect(
+        (run.content(srd) as { readonly automation?: string }).automation,
+        srd,
+      ).not.toBe("text");
     }
     for (const [cls, level, choice] of BY_GRANT) {
       const classDef = ClassSchema.parse(run.content(`srd52:class/${cls}`));

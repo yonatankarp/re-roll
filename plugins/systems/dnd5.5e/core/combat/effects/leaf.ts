@@ -697,7 +697,10 @@ export function leafEvents(
               sourceId,
               casterId: caster.id,
               ...level,
-              modifier: rolledModifier(effect.modifier, stats, context),
+              modifier: kinBlock(
+                rolledModifier(effect.modifier, stats, context),
+                caster,
+              ),
               ends: effectEnds(effect.duration),
               ...(effect.gone?.includes(
                 deriveStats(target, context).creatureType ?? "",
@@ -1939,6 +1942,15 @@ function splashEvents(
 
 // A Hit Point maximum cut by dice, as a demilich's Energy Drain, is rolled once and kept as the number rolled.
 // shortcut: Hit Points above the lowered maximum stay until the creature is hurt.
+// A kin immunity keeps its giver's stat block, so it holds against that kind once the giver is gone.
+function kinBlock(modifier: Modifier, caster: Actor): Modifier {
+  return modifier.kind === "areaImmunity" &&
+    modifier.kin === true &&
+    caster.source.kind === "monster"
+    ? { ...modifier, of: caster.source.statBlockId }
+    : modifier;
+}
+
 function rolledModifier(
   modifier: Modifier,
   stats: ReturnType<typeof deriveStats>,

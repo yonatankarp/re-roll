@@ -861,6 +861,106 @@ describe("keyed tables and Bastions", () => {
     });
   });
 
+  it("reads a table keyed by a size, card, round, color, cell, terrain or count, as adventures print them", () => {
+    const keys = [
+      "Monster Size",
+      "Natural Hazard",
+      "Card",
+      "Round",
+      "Color",
+      "Flame Color",
+      "Pool Color",
+      "Cell",
+      "Terrain",
+      "District",
+      "Familiarity",
+      "Pieces of Evidence",
+      "Failed Checks",
+      "Slowest Character Speed",
+      "Average Civilian Deaths/Group",
+      "Tithe Game",
+    ];
+    const parsed = parseLookupsFromHtml(
+      keys
+        .map(
+          (key) =>
+            `<table><caption>Moss by ${key}</caption><tr><th>${key}</th><th>Moss</th></tr>
+             <tr><td>Bog</td><td>—</td></tr><tr><td>Fen</td><td>Spores</td></tr></table>`,
+        )
+        .join(""),
+      "my-book",
+    );
+    expect(
+      parsed.map((item) => LookupTableSchema.parse(item.entry).keyedBy),
+    ).toEqual(keys);
+    expect(parsed[0]?.entry).toMatchObject({
+      id: "my-book:lookup/moss-by-monster-size",
+      columns: ["Moss"],
+      rows: [
+        { key: "Bog", cells: ["—"] },
+        { key: "Fen", cells: ["Spores"] },
+      ],
+    });
+  });
+
+  it("reads a Name or Item table only by a column that makes it a lookup, not a roster or price list", () => {
+    const parsed = parseLookupsFromHtml(
+      `<h3>High Moss</h3>
+       <table><tr><th>Name</th><th>Represents</th></tr><tr><td>Bog</td><td>Patience</td></tr></table>
+       <table><tr><th>Name</th><th>Role</th><th>Stat Block</th></tr><tr><td>Fen</td><td>Guide</td><td>Scout</td></tr></table>
+       <table><caption>Moss Evolution</caption><tr><th>Item</th><th>Evolved Item</th></tr><tr><td>+1 Moss</td><td>+2 Moss</td></tr></table>
+       <table><caption>Moss Gear</caption><tr><th>Item</th><th>Cost</th></tr><tr><td>Moss</td><td>1 GP</td></tr></table>`,
+      "my-book",
+    );
+    expect(parsed.map((item) => item.entry)).toMatchObject([
+      { name: "High Moss", keyedBy: "Name", columns: ["Represents"] },
+      { name: "Moss Evolution", keyedBy: "Item", columns: ["Evolved Item"] },
+    ]);
+  });
+
+  it("reads a roll for each level band under a die label over every column, keyed by its first band", () => {
+    const parsed = parseLookupsFromHtml(
+      `<table><caption>Moss Rarities</caption>
+         <tr><th>— 1d100 Roll —</th><th></th></tr>
+         <tr><th>Levels 1–4</th><th>Levels 5–10</th><th>Moss Rarity</th></tr>
+         <tr><td>01–80</td><td>01–30</td><td>Common</td></tr>
+         <tr><td>81–00</td><td>31–00</td><td>Rare</td></tr>
+         <tr><td>—</td><td>—</td><td>Legendary</td></tr></table>`,
+      "my-book",
+    );
+    expect(
+      parsed.map((item) => LookupTableSchema.parse(item.entry)),
+    ).toMatchObject([
+      {
+        name: "Moss Rarities",
+        keyedBy: "Levels 1–4",
+        columns: ["Levels 5–10", "Moss Rarity"],
+        rows: [
+          { key: "01–80", cells: ["01–30", "Common"] },
+          { key: "81–00", cells: ["31–00", "Rare"] },
+          { key: "—", cells: ["—", "Legendary"] },
+        ],
+      },
+    ]);
+  });
+
+  it("keeps a grouped table's rows when its label row has fewer cells than its columns", () => {
+    const parsed = parseLookupsFromHtml(
+      `<h4>Moss Awarded</h4>
+       <table><tr><th></th><th>— Minor Moss —</th><th>— Major Moss —</th></tr>
+         <tr><th>Level/CR</th><th>Common</th><th>Rare</th><th>Rare</th></tr>
+         <tr><td>1–4</td><td>6</td><td>1</td><td>0</td></tr></table>`,
+      "my-book",
+    );
+    expect(parsed.map((item) => item.entry)).toMatchObject([
+      {
+        keyedBy: "Level/CR",
+        columns: ["Common", "Rare", "Rare"],
+        rows: [{ key: "1–4", cells: ["6", "1", "0"] }],
+      },
+    ]);
+  });
+
   it("reads a facility printed alone, with its facts in its first lines", () => {
     const parsed = parseBastionsFromHtml(
       `<h3>Special Facility</h3><p>Members can add this one.</p>

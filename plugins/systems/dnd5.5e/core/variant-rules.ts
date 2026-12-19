@@ -78,6 +78,12 @@ export const NO_RULES_EFFECT: Readonly<Record<string, string>> = {
     "How spells look in Barovia, with no rules in it.",
   "curse-of-strahd-rules:variant-rule/resurrection-madness":
     "A rule of Curse of Strahd's Barovia, whose adventure doesn't play yet.",
+  "ravenloft-horrors-within:variant-rule/magic-in-the-mists":
+    "How spells such as Banishment and Plane Shift change in the Domains of Dread, and play doesn't track which domain a run is in.",
+  "ravenloft-horrors-within:variant-rule/hazlan-wild-magic":
+    "A wild magic surge in the domain of Hazlan, where no adventure is set yet.",
+  "ravenloft-horrors-within:variant-rule/trial-of-hearts-rules":
+    "The terms of Valachan's hunt, an adventure's story with no rules in it.",
 };
 
 // The rules the run plays, from its settings.
