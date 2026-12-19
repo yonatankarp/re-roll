@@ -16,10 +16,10 @@ import com.yonatankarp.reroll.yaml.plugin.Yaml
  * do not play yet told. Each kind is a map of the keys the content knows of, read in the order its kind lists them; a
  * key the content knows of and the rules do not play is told as not played, and any other key is refused. An entry
  * that plays as another reaches D&D only once the reader has filled it from that entry. An entry of a kind the rules
- * do not play (conditions and companions) is kept by its id and told whole as not played yet. An adventure's effects,
- * predicates, checks and encounters are read into D&D's own: one the rules cannot play at all is refused, and a piece
- * they do not play yet of one whose rest plays as written is told. The books rank as the rules rank them where entries
- * of two share a name.
+ * do not play (companions, and conditions other than those the rules build in) is kept by its id and told whole as not
+ * played yet. An adventure's effects, predicates, checks and encounters are read into D&D's own: one the rules cannot
+ * play at all is refused, and a piece they do not play yet of one whose rest plays as written is told. The books rank as
+ * the rules rank them where entries of two share a name.
  */
 object DndFiles : SystemFiles<DndEntry>, StoryFiles<DndEffect, DndPredicate, DndCheck, DndEncounter> {
     override fun entry(folder: String, item: Yaml): Decoded<DndEntry> = when (folder) {
@@ -33,6 +33,7 @@ object DndFiles : SystemFiles<DndEntry>, StoryFiles<DndEffect, DndPredicate, Dnd
         "spells" -> readSpell(item)
         "monsters" -> readMonster(item)
         "pregens" -> readPregen(item)
+        "conditions" -> readCondition(item)
         // Kinds the rules do not play.
         else -> readUnplayed(item)
     }

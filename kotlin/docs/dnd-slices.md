@@ -7757,6 +7757,30 @@ a Long Rest now reads "Corin Vale, back to 8 HP, 1 of 1 Hit Dice (d6) and 2 of 2
   Hit Dice (`CampTest` holds only a Short Rest); it is a fixture, not this view's output, owed to the engine side.
 - Gate: full check (`check --rerun-tasks`, the UI's Android compile left out) 9759 tests, 0 failed, 4 skipped; SmartPlayParityTest and `DndBlackBoxPartsTest` pass untouched, no seed moved; golden saves and every-kind samples unchanged.
 
+**T2: counting tests and owed tidies (2026-12-19).** From `re-roll-coord/REMAINING.md`, with the owner's decisions of
+2026-12-19 on descriptive data. Saves: no change (an item is content, never stored).
+
+Part 1, descriptive data (owner decision 2026-12-19: rarity and item category are kept as descriptive data on the
+model, for later use such as an LLM's, and not told as not played; the 15 condition entries the rules build in leave
+the not-played report):
+- `Item.category` and `Item.rarity` (`equipment/Item.kt`), the closed sets the content format knows (rule 12):
+  `Item.Category` holds gear's nine sorts (`adventuring` to `vehicle`) and a magic item's nine (`armor` to
+  `wondrousItem`), `Item.Rarity` the six rarities and `varies`. Gear's sort is optional and read from gear's nine
+  only; a magic item's sort, from its nine, and its rarity are required, as the content format has them. A weapon,
+  armour, a shield and a tool have neither (a weapon's simple or martial stays `Weapon.category`). A magic item's
+  `variants[].rarity` stays told with its variants (D36).
+- Deviation (rule 5): nothing in main code reads either field. Kept on the owner's decision; `ItemDescriptionReadTest`
+  pins each. Both default to null, as `attunement` and `bonuses` do, since most items carry neither and some 300
+  construction sites in the rules' tests build items that have none.
+- Conditions (`ConditionFile.kt`): a condition entry named for one of the fourteen `Condition`s or `exhaustion` is
+  read in silence; any other condition entry (a book's own) is still told whole, as a companion is.
+- Not played over the shipped plugins (`checkPack`, `RE_ROLL_ROOTS=plugins`): 5189 before, 5038 after (129 sorts, 7
+  rarities and 15 conditions); no other line changed. The five `condition` key tells inside spells 22 and 142 stay.
+- Tests: `ItemDescriptionReadTest` (11), `UnplayedKindsTest` (8, five on conditions), the told-whole check in
+  `NotPlayedToldTest` moved to companions, the magic items of `EquipmentNotPlayedTest`, `EquipmentReadTest` and
+  `ItemPlusTest` written with a sort and a rarity. Mutation (`<scratchpad>/t2/mutate.py`, `m1.py`, `m1.out`): 19 and a
+  control, all 19 killed, the control survived.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

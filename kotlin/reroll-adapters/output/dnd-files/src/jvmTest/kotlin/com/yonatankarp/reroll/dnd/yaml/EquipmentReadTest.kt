@@ -113,7 +113,7 @@ class EquipmentReadTest {
         // When
         val actual = listOf("", ", attunement: true").map { attunement ->
             readOf<EquipmentEntry>(
-                "equipment/e.yaml", "a:item/x", "{ id: 'a:item/x', name: X, type: magicItem, text: Shines.$attunement }",
+                "equipment/e.yaml", "a:item/x", "{ id: 'a:item/x', name: X, type: magicItem, category: ring, rarity: rare, text: Shines.$attunement }",
             ).item.attunement
         }
 

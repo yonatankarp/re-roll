@@ -46,9 +46,11 @@ classDiagram
         +attunement: Boolean
         +bonusTo(to: Item.Bonus.To) Int
         +bonuses: List#lt;Item.Bonus#gt;
+        +category: Item.Category?
         +cost: Coins?
         +healing: Amount?
         +name: String
+        +rarity: Item.Rarity?
         +resale: Coins?
     }
     class `Item.Bonus` {
@@ -60,6 +62,37 @@ classDiagram
         <<enum>>
         ArmorClass
         SavingThrows
+    }
+    class `Item.Category` {
+        <<enum>>
+        Adventuring
+        Ammunition
+        Explosive
+        Focus
+        Mount
+        Pack
+        Tack
+        Treasure
+        Vehicle
+        Armor
+        Potion
+        Ring
+        Rod
+        Scroll
+        Staff
+        Wand
+        Weapon
+        WondrousItem
+    }
+    class `Item.Rarity` {
+        <<enum>>
+        Common
+        Uncommon
+        Rare
+        VeryRare
+        Legendary
+        Artifact
+        Varies
     }
     class `Shield` {
         +bonus: Int
@@ -143,6 +176,8 @@ classDiagram
     `Armor` *-- `Armor.Type` : type
     `Item.Bonus` *-- `Item.Bonus.To` : to
     `Item` *-- `Item.Bonus` : bonuses
+    `Item` *-- `Item.Category` : category
+    `Item` *-- `Item.Rarity` : rarity
     `WeaponTraining` --> `Weapon.Category` : categories
     `WeaponTraining` --> `Weapon.Property` : martialOnlyWith
     `Weapon` *-- `Weapon.BaseDamage` : baseDamage

@@ -7,7 +7,8 @@ import com.yonatankarp.reroll.dnd.treasure.Coins
  * Something a character can carry, as a merchant and a pack see it: its [name], what it [cost]s, null for an item with
  * no price, and the Hit Points drinking it gives back, null for anything but a potion that heals. A magic item may add
  * [bonuses] to its bearer's numbers while carried at hand, and one that needs [attunement] adds them only to a bearer
- * attuned to it.
+ * attuned to it. Its [category] and [rarity], where its file gives them, say what it is and how rare, and change nothing
+ * in play.
  */
 class Item(
     val name: String,
@@ -15,6 +16,8 @@ class Item(
     val healing: Amount?,
     val attunement: Boolean = false,
     bonuses: List<Bonus> = emptyList(),
+    val category: Category? = null,
+    val rarity: Rarity? = null,
 ) {
     val bonuses: List<Bonus> = bonuses.toList()
 
@@ -36,5 +39,38 @@ class Item(
 
         /** What a bonus adds to. */
         enum class To { ArmorClass, SavingThrows }
+    }
+
+    /** What sort of thing an item is: gear's sort, or a magic item's. */
+    enum class Category {
+        Adventuring,
+        Ammunition,
+        Explosive,
+        Focus,
+        Mount,
+        Pack,
+        Tack,
+        Treasure,
+        Vehicle,
+        Armor,
+        Potion,
+        Ring,
+        Rod,
+        Scroll,
+        Staff,
+        Wand,
+        Weapon,
+        WondrousItem,
+    }
+
+    /** How rare a magic item is, or that its rarity varies with the version found. */
+    enum class Rarity {
+        Common,
+        Uncommon,
+        Rare,
+        VeryRare,
+        Legendary,
+        Artifact,
+        Varies,
     }
 }
