@@ -64,3 +64,35 @@ JVM module's `src/main`, which it skipped before, so the importer is held to eve
 - **`jsonText`** writes `JSON.stringify(value, null, 2)`: two spaces a level, `[]` and `{}` for empty ones, `null` for a
   number not finite, and only `"`, `\`, the controls below U+0020 (short forms where JSON has them, else `\u00xx`) and
   lone surrogates escaped; U+007F and U+2028 are written as they are.
+
+## Slice 1: the YAML writer
+
+`yamlText(value, lineWidth = 80)` in `importer.yaml` prints a `Value` byte for byte as `yaml` 2.9.1's default
+`stringify` does, the way every draft, approved base and rules file the importer writes is printed (`lineWidth` 0 is
+the world step's). It is a port of that package's stringify functions one by one, keeping their order of decisions,
+since a writer rebuilt from the YAML spec would print validly and differently:
+
+- block style throughout, two spaces a level, a sequence indented under its name, an empty sequence or mapping `[]` or
+  `{}` on its name's line;
+- text plain where plain reads back as the same text, else in single quotes where it holds a double quote and no
+  single one, else in double quotes; double quotes where it holds a control character or a lone surrogate, with
+  YAML's short escapes (`\a`, `\v`, `\e`, `\0`) and `\x` for the rest, a line break written as two past 40
+  characters, and a space beside a break escaped;
+- text over several lines as a block: literal when every line fits, folded when one does not (falling back to literal
+  where folding overflows), with the chomping indicator from its trailing breaks and an indent indicator where it starts
+  with a space;
+- folding at 80 columns between words, a plain value from where its name leaves off;
+- numbers as JavaScript writes them, `-0` for negative zero, `.nan`, `.inf` and `-.inf`;
+- a sequence or mapping placed more than once is written in full where first met under `&aN` and as `*aN` after,
+  numbered in the order the later places are met. The anchor also moves on the column the rest of its sequence's items
+  fold from (the package keeps the anchor's width in the context its siblings share), so text after an anchored item
+  folds sooner; the writer keeps that.
+
+Comments are not written yet: approve's rewrite of a rules file keeps them (slice 6).
+
+**Checked over the books.** A local run (not a test, never committed) read each of the 6,751 drafts and 756
+`.approved` bases under `books/import/` with snakeyaml-engine-kmp's core schema, anchors coming back as the same
+value, and printed it again with `yamlText`: all 7,507 came out identical to their bytes, the 284 with anchors among
+them. The same run over the 9,420 rules files is for slice 6: 5,217 print back identically at width 80 and 1,743 more
+at width 0 (the world step's); the rest hold comments or hand formatting (flow mappings written by hand), which approve
+must keep.
