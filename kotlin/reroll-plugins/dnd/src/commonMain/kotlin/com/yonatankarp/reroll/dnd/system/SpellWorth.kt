@@ -119,7 +119,7 @@ internal fun Judge.moveWorth(actor: Actor, move: TurnChoice.MoveMark): Double {
  * fight's likely rounds: its next attack roll's Disadvantage, [HAMPERED] of its round. Nothing where the actor's same
  * spell already holds it, nothing for a push, and nothing for a spell without one.
  */
-internal fun Judge.saveRiderWorth(actor: Actor, foe: Actor, spell: Spell.Id, rider: Spell.Resolution.Save.OnFail.Damages.Rider?): Double {
+private fun Judge.saveRiderWorth(actor: Actor, foe: Actor, spell: Spell.Id, rider: Spell.Resolution.Save.OnFail.Damages.Rider?): Double {
     val source = ActiveEffect.Source.ofSpell(spell)
     if (foe.effects.any { it.source == source && it.caster == actor.id }) return 0.0
     return when (rider) {
@@ -134,7 +134,7 @@ internal fun Judge.saveRiderWorth(actor: Actor, foe: Actor, spell: Spell.Id, rid
  * foe (nothing from a friend), with a cube of rough ground also its slowing ([ROUGHED] of the foe's round), or the
  * damage it likely takes ([likelySaveDamage]), as hurting a foe is worth and catching a friend costs.
  */
-internal fun Judge.areaWorth(actor: Actor, spell: Spell.Id, levelsAbove: Int): Double {
+private fun Judge.areaWorth(actor: Actor, spell: Spell.Id, levelsAbove: Int): Double {
     val area = actor.areaSpell(spell)
     val caught = state.aimsFor(actor, area.spell, area.area, rulebook).firstOrNull()?.caught.orEmpty()
     val dc = actor.spellSaveDc(spell, rulebook)
@@ -167,7 +167,7 @@ internal fun Judge.areaWorth(actor: Actor, spell: Spell.Id, levelsAbove: Int): D
  * for as long as it likely lasts of the fight's likely rounds: a round when damage ends it, the whole fight when the
  * foe must break free of it, else as many rounds as its saves likely take, at most four and at most the fight.
  */
-internal fun Judge.afflictedWorth(foe: Actor, afflicts: Spell.Resolution.Save.OnFail.Afflicts, saved: Double): Double {
+private fun Judge.afflictedWorth(foe: Actor, afflicts: Spell.Resolution.Save.OnFail.Afflicts, saved: Double): Double {
     val rounds = when {
         afflicts.endsOnDamage -> 1.0
         afflicts.breaksFree != null -> horizon
@@ -184,7 +184,7 @@ internal fun Judge.afflictedWorth(foe: Actor, afflicts: Spell.Resolution.Save.On
  * Prone's share ([PRONE]) of its round or a quarter of an average foe's for half a round, nothing on a foe already
  * Prone.
  */
-internal fun Judge.commandWorth(actor: Actor, foe: Actor, spell: Spell.Id, command: Spell.Resolution.Save.OnFail.Commanded.Command): Double {
+private fun Judge.commandWorth(actor: Actor, foe: Actor, spell: Spell.Id, command: Spell.Resolution.Save.OnFail.Commanded.Command): Double {
     val source = ActiveEffect.Source.ofSpell(spell)
     val held = foe.effects.any { it.source == source && it.caster == actor.id }
     val halted = if (held) 0.0 else HALTED * threat(foe) * (minOf(1.0, horizon) / horizon)
@@ -201,7 +201,7 @@ internal fun Judge.commandWorth(actor: Actor, foe: Actor, spell: Spell.Id, comma
  * [count] creatures or darts, spent as the caster would pick them: the creatures worth most, each once; or darts at
  * the creature worth most until it would drop, then the next.
  */
-internal fun Judge.spread(
+private fun Judge.spread(
     actor: Actor,
     spell: Spell.Id,
     automatic: Spell.Resolution.Automatic,
@@ -242,7 +242,7 @@ internal fun Judge.spread(
  * caster's same spell already marks it, cast with a slot or without one); or its favor, a fifth of the target's own
  * round (nothing where the caster's same spell already favors it).
  */
-internal fun Judge.worthOn(
+private fun Judge.worthOn(
     actor: Actor,
     target: Actor,
     spell: Spell.Id,
@@ -284,7 +284,7 @@ internal fun Judge.worthOn(
 }
 
 /** A dart of [darts]' damage on average as [target] takes it. */
-internal fun Judge.dartDamage(actor: Actor, target: Actor, darts: Spell.Resolution.Automatic.Darts): Double {
+private fun Judge.dartDamage(actor: Actor, target: Actor, darts: Spell.Resolution.Automatic.Darts): Double {
     val damage = darts.damage
     return target.damageResponse(rulebook).takenOnAverage(damage.amount.doubledAverage(actor.numbers(rulebook)) / 2.0, damage.type)
 }

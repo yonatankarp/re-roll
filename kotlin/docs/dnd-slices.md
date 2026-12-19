@@ -6961,6 +6961,17 @@ those two (`CharacterBuild.kt` stays owed).
   (`<scratchpad>/t1/mutate.py`, `mutants.log`), a defect planted in each new file and in the dispatch kept: a control
   and 15 mutants, each alone, kills counted by the dnd and dnd-files test classes. The control survived and all 15 were
   killed, two only after the tests above were added.
+- Validator's fixes (2026-12-19). The eleven extensions used only in their own file (`saveRiderWorth`, `areaWorth`,
+  `afflictedWorth`, `commandWorth`, `spread`, `worthOn`, `dartDamage`, `sharedHealWorth`, `lastingWorth`,
+  `changesWorth`, `steadyAimWorth`) are private again. Four mutants the validator's round left alive now die, each to a
+  test added for it: the dispatch running the rest of a turn's end as the whole turn's end (`AcidArrowTurnEndTest`, the
+  rest run with the acid still on the goblin), Guiding Bolt's opening without the average foe's floor
+  (`PartyBoltOpeningTest`, a poisoned goblin beside an unhurt one), Action Surge without the average foe's rate
+  (`ActionSurgeTest`), and Preserve Life without its count (`PartyPreserveLifeCountTest`, 21 Bloodied in reach).
+  Oracle `<scratchpad>/t1fix/oracle.ts`/`.out`: the turn's end, the bolt and Preserve Life values are its own (no
+  fighter in those fights); Action Surge's is its value times 47/40, N2's Savage Attacker in the fighter's round.
+  Mutation (`<scratchpad>/t1fix/mutate.py`, `mutants.log`): the four and a control, kills counted by the dnd and
+  dnd-files test classes; all four killed, the control survived.
 
 #261 N1, who a creature may target, as one specification (as built, 2026-12-12). `system/Foes.kt`: `knownFoeOf(side)`
 (on the other side, still standing, one the side knows of) and `foeOf(actor)` (a known foe that doesn't have the actor

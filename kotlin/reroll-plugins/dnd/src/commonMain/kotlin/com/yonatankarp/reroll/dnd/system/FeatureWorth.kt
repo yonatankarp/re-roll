@@ -39,7 +39,7 @@ internal fun Judge.featureWorth(actor: Actor, use: TurnChoice.UseFeature): Doubl
  * What [actor]'s [heal], shared among creatures it [reaches] chosen one by one, is worth: for the most it may choose of
  * those it would heal most, what all of the heal on average is worth to each ([healWorth]).
  */
-internal fun Judge.sharedHealWorth(actor: Actor, heal: Feature.Activation.Effect.SharedHeal, reaches: Feature.Activation.Reach): Double {
+private fun Judge.sharedHealWorth(actor: Actor, heal: Feature.Activation.Effect.SharedHeal, reaches: Feature.Activation.Reach): Double {
     val bloodied = when (reaches) {
         is Feature.Activation.Reach.BloodiedAllies -> reaches
         Feature.Activation.Reach.Itself, is Feature.Activation.Reach.Ally, is Feature.Activation.Reach.Foe ->
@@ -57,7 +57,7 @@ internal fun Judge.sharedHealWorth(actor: Actor, heal: Feature.Activation.Effect
  * checks or saves [FAVOURED] of it, Advantage on its spell attacks [SURER] of it, a higher spell save DC nothing, and
  * being barred from spells costs [BARRED] of it.
  */
-internal fun Judge.lastingWorth(actor: Actor, target: Actor, use: TurnChoice.UseFeature, effect: Feature.Activation.Effect.Lasting): Double {
+private fun Judge.lastingWorth(actor: Actor, target: Actor, use: TurnChoice.UseFeature, effect: Feature.Activation.Effect.Lasting): Double {
     val held = target.effects.any { it.source == use.source && it.caster == actor.id }
     if (held || target.side != actor.side) return 0.0
     return changesWorth(target, effect)
@@ -79,7 +79,7 @@ internal fun Judge.extendWorth(actor: Actor, extending: TurnChoice.Extend): Doub
 }
 
 /** What [effect]'s changes are worth on [target], as [lastingWorth] weighs them. */
-internal fun Judge.changesWorth(target: Actor, effect: Feature.Activation.Effect.Lasting): Double {
+private fun Judge.changesWorth(target: Actor, effect: Feature.Activation.Effect.Lasting): Double {
     val own = threat(target)
     return effect.changes.sumOf { change ->
         when (change) {
@@ -100,7 +100,7 @@ internal fun Judge.changesWorth(target: Actor, effect: Feature.Activation.Effect
  * has the action to attack with, less three tenths for standing still, each for one round of the fight's likely
  * length. (It is offered only before it is used, so it never already holds the rogue.)
  */
-internal fun Judge.steadyAimWorth(actor: Actor): Double {
+private fun Judge.steadyAimWorth(actor: Actor): Double {
     val round = 1.0 / horizon
     val aimed = if (actor.budget.action) AIMED * threat(actor) * round else 0.0
     return aimed + -ROOTED * threat(actor) * round
