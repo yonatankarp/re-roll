@@ -25,6 +25,12 @@ classDiagram
         +invocationOf(args: List#lt;String#gt;) ImportCommandLine.Invocation?
         +run(args: List#lt;String#gt;) Int
     }
+    class `ImportCommandLine.Input.Read` {
+        +html: String
+    }
+    class `ImportCommandLine.Input.Refused` {
+        +code: Int
+    }
     class `ImportCommandLine.Invocation` {
         <<data>>
         +books: File
@@ -32,5 +38,7 @@ classDiagram
         +flags: Set#lt;String#gt;
         +options: Map#lt;String, String#gt;
     }
+    `ImportCommandLine.Input` <|.. `ImportCommandLine.Input.Read`
+    `ImportCommandLine.Input` <|.. `ImportCommandLine.Input.Refused`
     `ImportCommandLine.Invocation` --> `ImportCommand` : command
 ```

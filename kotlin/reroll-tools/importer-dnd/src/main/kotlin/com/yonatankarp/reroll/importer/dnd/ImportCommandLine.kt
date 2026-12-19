@@ -2,12 +2,17 @@ package com.yonatankarp.reroll.importer.dnd
 
 import com.yonatankarp.reroll.importer.approve.ApproveRequest
 import com.yonatankarp.reroll.importer.approve.approveImport
+import com.yonatankarp.reroll.importer.draft.writeWhole
+import com.yonatankarp.reroll.importer.library.LibrarySection
 import com.yonatankarp.reroll.importer.library.buildLibrary
+import com.yonatankarp.reroll.importer.library.libraryHtml
 import com.yonatankarp.reroll.importer.picture.CwebpCodec
 import com.yonatankarp.reroll.importer.picture.PictureCodec
 import com.yonatankarp.reroll.importer.picture.convertBooks
 import com.yonatankarp.reroll.importer.picture.gigabytes
 import com.yonatankarp.reroll.importer.library.writeLibrary
+import com.yonatankarp.reroll.importer.value.Value
+import com.yonatankarp.reroll.importer.yaml.readYamlValue
 import com.yonatankarp.reroll.importer.yaml.rewriteEntry
 import java.io.File
 
@@ -25,7 +30,8 @@ class ImportCommandLine(private val out: Appendable, private val err: Appendable
             ImportCommand.Library -> library(invocation)
             ImportCommand.Approve -> approve(invocation)
             ImportCommand.Webp -> webp(invocation)
-            ImportCommand.Parse, ImportCommand.Extract, ImportCommand.Split, ImportCommand.Draft,
+            ImportCommand.Extract -> extract(invocation)
+            ImportCommand.Parse, ImportCommand.Split, ImportCommand.Draft,
             ImportCommand.Glossary, ImportCommand.World, ImportCommand.Eval,
             -> notPorted(invocation.command)
         }
@@ -110,6 +116,47 @@ class ImportCommandLine(private val out: Appendable, private val err: Appendable
         }
         if (!dryRun) out.appendLine(CHECK_PACK)
         return 0
+    }
+
+    // A book's spells as the plain text they are split and drafted from.
+    private fun extract(invocation: Invocation): Int {
+        val output = invocation.options["output"]
+        if (invocation.options["system"] != DND || invocation.options["kind"] == null || output == null) return usage()
+        val html = when (val input = readInput(invocation)) {
+            is Input.Read -> input.html
+            is Input.Refused -> return input.code
+        }
+        writeWhole(File(output), spellTextFromHtml(html))
+        out.appendLine("Wrote $output")
+        return 0
+    }
+
+    private sealed interface Input {
+        class Read(val html: String) : Input
+
+        class Refused(val code: Int) : Input
+    }
+
+    // The page a command reads: a library's book made again from its files where `--library` names one (for a book
+    // whose saved page is gone), else the file `--input` names.
+    private fun readInput(invocation: Invocation): Input {
+        val book = invocation.options["library"]?.takeIf { PLUGIN_ID.matches(it) }
+        if (book != null) {
+            val root = invocation.books.resolve("library/$book")
+            val index = readYamlValue(root.resolve("index.json").readText()) as? Value.Mapping
+            val entries = (index?.get("entries") as? Value.Sequence)?.items.orEmpty().filterIsInstance<Value.Mapping>()
+            val sections = entries.map { entry ->
+                LibrarySection(root.resolve((entry["file"] as? Value.Text)?.text.orEmpty()).readText(), (entry["anchor"] as? Value.Text)?.text.orEmpty())
+            }
+            return Input.Read(libraryHtml((index?.get("title") as? Value.Text)?.text.orEmpty(), sections))
+        }
+        val input = invocation.options["input"] ?: return Input.Refused(usage())
+        return try {
+            Input.Read(File(input).readText())
+        } catch (_: java.io.IOException) {
+            err.appendLine("Can't read $input")
+            Input.Refused(1)
+        }
     }
 
     // The books' pictures as WebP, battle maps cropped to the part their fights use.

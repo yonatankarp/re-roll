@@ -303,9 +303,33 @@ by 0.764 levels of 255 per channel on average and has 0.005% of its pixels off b
 resampling meets libvips'. The threshold the parity run holds a picture to: at most 2 levels on average and at most
 0.1% of pixels off by more than 16.
 
+## Slice 22, first part: extract
+
+`spellTextFromHtml(html)` in `reroll-tools/importer-dnd` turns a saved book page into the plain text spells are split
+and drafted from, with its helpers `plainText`, `slugOf` and `isStatBlockTitle`: each 2024 spell block (or a plain
+group whose first lines hold a Casting Time) as the spell's name, the block's lines and the lines after it to the next
+heading as high, a stat block's title inside the spell not counting as one; then each 2014 spell, headed as a newer
+book heads it, its classes gathered from the page's class spell lists (links, lines, or a table of spells and
+classes), a ritual told on its Casting Time line, and `2014 rules.` last.
+
+**The command.** `extract --kind <folder> --output <file> (--input <page> | --library <book>) [--books <folder>]`
+writes the text and prints `Wrote <file>`; with `--library` it reads the book's page made again from its library
+(`libraryHtml`), for a book whose saved page is gone. `--kind` is required though unread, as before. No `--output`,
+no `--kind`, or neither `--input` nor a library prints the usage and exits 2; a page that cannot be read prints `Can't
+read <file>` and exits 1.
+
+Fixture: `kotlin/testing/importer/pages/cinder-grimoire.html` (invented spells in a book's markup), its text and the
+text read from its library, both from the oracle.
+
+**Checked over the books.** A local run gave the same text from all 32 saved pages, oracle and Kotlin (870 KB).
+
+`split` comes with slice 23, where the import source and its facts are ported.
+
 ## Next
 
-- Slice 13 (eval), which waits on nothing; then the parser kit (slice 9), which waits on R5.
+- Slice 10's families and SRD originals, which wait on nothing; skills wait on R5.
+- Slice 13 (eval) moves after slice 24: it runs `importSource` through the model over the SRD's spells, so it needs
+  the spell split, the spell import kind and the llama client (slices 22 to 24) and the run's content (R2).
 - Slice 4's D&D check of an entry waits on R9 (a public `readYaml` in `content-yaml`, with the owner) and R3 (the
   folder to kind map, with re-roll-60); `parse` is wired with the first D&D parser (slice 14).
 - Check-pack after `approve` waits on the owner's decision on `reroll-app/installed`.

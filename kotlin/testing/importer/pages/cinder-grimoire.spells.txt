@@ -1,0 +1,31 @@
+Ember Veil
+Level 2 Illusion (Sorcerer, Wizard)
+Casting Time: Action
+Range: Self
+Components: V, S
+Duration: Concentration, up to 1 minute
+A curtain of sparks hides you from sight & smoke.
+Using a Higher-Level Spell Slot. The veil lasts 1 minute longer for each slot level above 2.
+Summon Soot Servant
+Level 3 Conjuration (Wizard)
+Casting Time: Action
+Duration: 1 hour
+You call a servant of soot. It uses the stat block below.
+Armor Class 12
+The servant vanishes when the spell ends.
+Spark
+Evocation Cantrip (Sorcerer)
+Casting Time: Action
+Duration: Instantaneous
+A spark leaps from your finger — it stings.
+Cinder Wall
+Level 4 Evocation (Wizard, Druid)
+Casting Time: 1 action or Ritual
+Range: 60 feet
+A wall of glowing cinders rises.
+2014 rules.
+Glow
+Evocation Cantrip (Wizard, Druid, Bard, Sorcerer)
+Casting Time: 1 action
+A faint glow surrounds an object.
+2014 rules.

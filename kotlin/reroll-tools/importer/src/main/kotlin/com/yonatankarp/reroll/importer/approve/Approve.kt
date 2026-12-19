@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.importer.approve
 
-import com.yonatankarp.reroll.importer.draft.replaceAtomically
+import com.yonatankarp.reroll.importer.draft.writeWhole
 import com.yonatankarp.reroll.importer.page.JsRegex
 import com.yonatankarp.reroll.importer.value.Value
 import com.yonatankarp.reroll.importer.value.same
@@ -60,7 +60,7 @@ fun approveImport(request: ApproveRequest, rewrite: (text: String, merged: Value
     val recordedRoot = importRoot.resolve(".approved/${request.folder}")
     val pluginRoot = request.books.resolve("rules/${request.plugin}")
     fun write(file: File, text: String) {
-        if (!request.dryRun) replaceAtomically(file, text)
+        if (!request.dryRun) writeWhole(file, text)
     }
 
     val available = draftsIn(draftRoot)

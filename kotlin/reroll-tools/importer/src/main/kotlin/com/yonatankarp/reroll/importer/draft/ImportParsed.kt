@@ -4,8 +4,6 @@ import com.yonatankarp.reroll.importer.page.JsRegex
 import com.yonatankarp.reroll.importer.value.Value
 import com.yonatankarp.reroll.kernel.dice.hashText
 import java.io.File
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 
 /** What parsing a page wrote: the drafts [written], the slugs [invalid] and [duplicates] left out, and the notes on what is not played. */
 data class ParsedSummary(val written: Int, val invalid: List<String>, val duplicates: List<String>, val notAutomated: Int)
@@ -38,7 +36,7 @@ fun importParsed(books: File, system: ImportSystem, plugin: String, folder: Stri
             continue
         }
         val draft = DraftFile(sourceHash, statusOf(parsed.entry), parsed.notes, parsed.entry)
-        replaceAtomically(books.resolve("import/$plugin/$folder/${parsed.slug}.yaml"), draft.text())
+        writeWhole(books.resolve("import/$plugin/$folder/${parsed.slug}.yaml"), draft.text())
         written += 1
         notAutomated += parsed.notes.size
     }
@@ -49,12 +47,4 @@ fun importParsed(books: File, system: ImportSystem, plugin: String, folder: Stri
 private fun statusOf(entry: Value): DraftStatus {
     val automation = (entry as? Value.Mapping)?.entries?.firstOrNull { it.first == "automation" }?.second
     return if (automation == Value.Text("text")) DraftStatus.TextOnly else DraftStatus.Encoded
-}
-
-/** Writes [text] to [file] whole or not at all: to a file beside it, then moved over it. */
-internal fun replaceAtomically(file: File, text: String) {
-    file.parentFile.mkdirs()
-    val written = File.createTempFile(".${file.name}", ".tmp", file.parentFile)
-    written.writeText(text)
-    Files.move(written.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
 }
