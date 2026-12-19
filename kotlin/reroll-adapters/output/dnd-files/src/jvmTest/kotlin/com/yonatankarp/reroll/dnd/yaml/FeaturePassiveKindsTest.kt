@@ -39,6 +39,37 @@ class FeaturePassiveKindsTest {
     }
 
     @Test
+    fun `a darkvision sense modifier plays as darkvision`() {
+        // Given
+        val expected = listOf<Passive>(Passive.Darkvision(60))
+
+        // When
+        val actual = aFeatureWithPassives("{ kind: modifier, modifier: { kind: sense, sense: darkvision, feet: 60 } }").passives
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `another sense or darkvision extending the bearer's own is told and left out`() {
+        // Given
+        val expected = emptyList<Passive>() to listOf(
+            NotPlayedYet("passives.0.modifier.sense", "blindsight"),
+            NotPlayedYet("passives.1.modifier.extend", "extend"),
+        )
+
+        // When
+        val read = aFeatureWithPassives(
+            "{ kind: modifier, modifier: { kind: sense, sense: blindsight, feet: 10 } }",
+            "{ kind: modifier, modifier: { kind: sense, sense: darkvision, feet: 60, extend: 60 } }",
+        )
+        val actual = read.passives to read.notPlayed
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a critical range only against some creatures is told and left out`() {
         // Given
         val expected = emptyList<Passive>() to listOf(NotPlayedYet("passives.0.against", "against"))

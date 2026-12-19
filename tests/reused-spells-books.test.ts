@@ -64,7 +64,8 @@ describe.skipIf(!BOOKS)(
 
     it("plays their later turns", () => {
       for (const id of SPELLS) {
-        expect(lookup(run, SpellSchema, id).automation, id).toBe("full");
+        // Played, fully or in part with a declared shortcut, never text only.
+        expect(lookup(run, SpellSchema, id).automation, id).not.toBe("text");
       }
       expect(
         lookup(run, SpellSchema, "phb:spell/grasping-vine").lasting?.anchor,

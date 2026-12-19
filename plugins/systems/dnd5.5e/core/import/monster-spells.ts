@@ -168,15 +168,20 @@ function upcast(
   const [first, ...rest] = "damage" in resolution ? resolution.damage : [];
   if (first?.amount.dice) {
     const dice = moreDice(first.amount.dice, step.addDice, times);
-    return dice
-      ? {
-          ...activation,
-          resolution: {
-            ...resolution,
-            damage: [{ ...first, amount: { ...first.amount, dice } }, ...rest],
-          },
-        }
-      : null;
+    if (!dice) return null;
+    // Damage that lingers grows as a caster's slot grows it, unless only the initial damage does, as Acid Arrow's.
+    const riders = scaleActivation(
+      { ...activation, resolution: { ...resolution, damage: [] } },
+      step,
+      times,
+    );
+    return {
+      ...riders,
+      resolution: {
+        ...riders.resolution,
+        damage: [{ ...first, amount: { ...first.amount, dice } }, ...rest],
+      },
+    };
   }
   if (resolution.kind !== "automatic") return null;
   const [heal, ...others] = resolution.effects;
@@ -239,6 +244,21 @@ function spellAction(
   const spell = spells(name);
   const activation = spell?.activation;
   if (!spell || !activation) return null;
+  // "Animal Friendship (snakes only)" narrows a creature-type limit to a kind no type names, so the spell would reach
+  // more than the book allows: it's left out.
+  const targetsTypes =
+    "creatureTypes" in activation.targeting &&
+    activation.targeting.creatureTypes !== undefined;
+  if (
+    targetsTypes &&
+    /^\s*\w+ only\s*$/i.test(aside) &&
+    !/^\s*self only\s*$/i.test(aside)
+  ) {
+    notes.push(
+      `partial: ${spell.name}: left out, limited to a kind no creature type names`,
+    );
+    return null;
+  }
   const level = Number(
     /\blevel (\d) version\b/i.exec(aside)?.[1] ?? spell.level,
   );
@@ -258,7 +278,11 @@ function spellAction(
   const scaled = higher ?? activation;
   const mod = caster.mod ?? 0;
   const dc = caster.dc ?? 8 + mod;
-  const numbered = withNumbers(scaled, dc, mod) as Activation;
+  const numbered = withNumbers(
+    limitedShape(chosenType(scaled, aside), aside),
+    dc,
+    mod,
+  ) as Activation;
   const { resolution } = numbered;
   return {
     name: spell.name,
@@ -277,6 +301,71 @@ function spellAction(
               attack: { type: "spell", flatBonus: caster.toHit ?? dc - 8 },
             }
           : resolution,
+    },
+  };
+}
+
+// "Shapechange (Beast or Humanoid form only, no Temporary Hit Points gained from the spell, and no Concentration …)":
+// only those forms, without the forms' Hit Points as Temporary Hit Points, and without Concentration.
+const SHAPE_TYPES =
+  "Aberration|Beast|Celestial|Construct|Dragon|Elemental|Fey|Fiend|Giant|Humanoid|Monstrosity|Ooze|Plant|Undead";
+function limitedShape(activation: Activation, aside: string): Activation {
+  const only = new RegExp(
+    `^\\s*((?:${SHAPE_TYPES})(?:,? or (?:${SHAPE_TYPES}))*) forms? only\\b`,
+    "i",
+  ).exec(aside)?.[1];
+  const { resolution } = activation;
+  if (!only || resolution.kind !== "automatic") return activation;
+  const types = only.split(/,? or /).map((type) => type.toLowerCase());
+  const noTempHp = /\bno Temporary Hit Points gained\b/i.test(aside);
+  const noConcentration = /\bno Concentration\b/i.test(aside);
+  return {
+    ...activation,
+    resolution: {
+      ...resolution,
+      effects: resolution.effects.map((effect) => {
+        if (effect.kind !== "polymorph") return effect;
+        const { duration } = effect;
+        const kept =
+          noConcentration &&
+          typeof duration === "object" &&
+          "concentration" in duration
+            ? (({ concentration: _, ...rest }) => rest)(duration)
+            : duration;
+        return {
+          ...effect,
+          duration: kept,
+          forms: { types },
+          ...(noTempHp ? { tempHp: false } : {}),
+        };
+      }),
+    },
+  };
+}
+
+// "Destructive Wave (Necrotic)": the type named of a damage the caster picks a type for.
+function chosenType(activation: Activation, aside: string): Activation {
+  const named = aside.trim().toLowerCase();
+  const { resolution } = activation;
+  if (
+    !("damage" in resolution) ||
+    !resolution.damage.some((item) =>
+      item.types?.some((type) => type === named),
+    )
+  ) {
+    return activation;
+  }
+  return {
+    ...activation,
+    resolution: {
+      ...resolution,
+      damage: resolution.damage.map((item) => {
+        const type = item.types?.find((choice) => choice === named);
+        if (!type) return item;
+        const fixed = { ...item, type };
+        delete fixed.types;
+        return fixed;
+      }),
     },
   };
 }
