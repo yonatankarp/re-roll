@@ -184,3 +184,24 @@ Not in this slice, each for a reason:
   the run's content (R2) and the model. They move to slice 23, with the first real kind.
 - The `parse` command, with `--requires` and `--library` (which reads a library back through `libraryHtml`), is wired
   with D&D's first parser (slice 14): with none, it would refuse every folder.
+
+## Slice 5: the three-way merge
+
+`mergeEntry(base, draft, current)` in `importer.approve` merges a re-imported entry: the base is the draft the
+approved entry came from (null where there is none), the draft the new one, the current entry what the book holds,
+hand edits included. What the draft changed comes in, what a person changed stays, and where both changed one value
+the person's stays and its path is a conflict (`.speed.walk`, `.actions[Bite]`, `.dice[1]`, `.` for the whole).
+Mappings merge name by name (with no base, against nothing); lists whose items all have a `name` merge by name, the
+nth of a name with the nth, an item the draft dropped going unless a person edited it (then a conflict), and an item
+the draft added going after the draft's item before it, or at the end; other lists of one length merge item by item,
+the rest as sets. `same(a, b)` compares values as the merge does: numbers as numbers (negative zero is zero, a number
+that is not one equals nothing), mappings whatever their order.
+
+Tests: thirteen cases, each a base, a draft and a current entry written as YAML text, with the merged entry printed
+and its conflicts from the oracle's `mergeEntry`. The tests read their YAML through snakeyaml-engine-kmp in test
+scope only.
+
+**Checked over the books.** A local run (not committed) merged each of the 756 approved entries that has a recorded
+base (`books/import/<id>/.approved/`), its draft and its rules file, with the oracle and with `mergeEntry`: all 756
+merged entries print the same and give the same conflicts (none). Those merges are mostly the easy ones, the draft
+unchanged since its base; the test cases hold the rest.
