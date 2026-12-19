@@ -6949,6 +6949,36 @@ a scripted die and the frame loop). The Kotlin side was traced with a throwaway 
   (the walk still to go through the ground, the search walk through it, a friend caught among eight goblins, a hold
   lasting the whole of a long fight, a zone not held with Concentration).
 
+T1, `DndSystem.kt` and `Judge.kt` split by responsibility (as built, 2026-12-19). A move with no behaviour change, so
+the later lanes (party, monsters, spells, reactions) stop colliding in two files; it pays round 9's owed size note for
+those two (`CharacterBuild.kt` stays owed).
+- `DndSystem.kt` (708 to 337 lines) keeps the seam's overrides, the policy's dispatch and the definition; its frame
+  `when` is one line a frame, each delegating. Out of it: `TurnChoiceTaken.kt` (what a turn choice does, and what
+  follows acting), `AttackSteps.kt` (the roll, the reroll, the kept miss, the hit and miss dealt, the masteries, a thrown
+  weapon landing), `MoveSteps.kt` (where to, the walk, its end, the escape) and `TurnSteps.kt` (what a turn offers,
+  whether it goes on, the look at the fight, the turn's end). The members that read the rulebook take it as a parameter.
+- `Judge.kt` (611 to 197 lines) keeps the class, its figures in the same order, `worth`, attacks, Dodge, potions and the
+  shared measures (hurt, heal, a round's reference). Out of it, as `Judge` extensions: `SpellWorth.kt` (riders, saves,
+  areas, darts, gifts and marks, and how much a condition hampers) and `FeatureWorth.kt`. A weight used by one file now
+  lives in it; those used by two stay on `Judge`'s companion. Every expression is moved character for character.
+- Parity: no seed moved (Story 127, Normal 126, Hard 123), no black-box pin moved, golden saves and samples unchanged.
+- Tests: two added where a mutant showed an untested line: `MasteryQueuedTest`'s Concentration save before the
+  mastery, and `TacticalTest`'s rows for a spell's command (tactical) and a mark's hindrance (the player's). Mutation
+  (`<scratchpad>/t1/mutate.py`, `mutants.log`), a defect planted in each new file and in the dispatch kept: a control
+  and 15 mutants, each alone, kills counted by the dnd and dnd-files test classes. The control survived and all 15 were
+  killed, two only after the tests above were added.
+- Validator's fixes (2026-12-19). The eleven extensions used only in their own file (`saveRiderWorth`, `areaWorth`,
+  `afflictedWorth`, `commandWorth`, `spread`, `worthOn`, `dartDamage`, `sharedHealWorth`, `lastingWorth`,
+  `changesWorth`, `steadyAimWorth`) are private again. Four mutants the validator's round left alive now die, each to a
+  test added for it: the dispatch running the rest of a turn's end as the whole turn's end (`AcidArrowTurnEndTest`, the
+  rest run with the acid still on the goblin), Guiding Bolt's opening without the average foe's floor
+  (`PartyBoltOpeningTest`, a poisoned goblin beside an unhurt one), Action Surge without the average foe's rate
+  (`ActionSurgeTest`), and Preserve Life without its count (`PartyPreserveLifeCountTest`, 21 Bloodied in reach).
+  Oracle `<scratchpad>/t1fix/oracle.ts`/`.out`: the turn's end, the bolt and Preserve Life values are its own (no
+  fighter in those fights); Action Surge's is its value times 47/40, N2's Savage Attacker in the fighter's round.
+  Mutation (`<scratchpad>/t1fix/mutate.py`, `mutants.log`): the four and a control, kills counted by the dnd and
+  dnd-files test classes; all four killed, the control survived.
+
 #261 N1, who a creature may target, as one specification (as built, 2026-12-12). `system/Foes.kt`: `knownFoeOf(side)`
 (on the other side, still standing, one the side knows of) and `foeOf(actor)` (a known foe that doesn't have the actor
 Charmed), with `knownFoes` and `foesOf` for them in the Initiative order, and `Actor.charmedBy`. Attacking, spells'
@@ -8311,7 +8341,8 @@ Mac was offline, so the owner approved the engine Mac taking them on `claude/kot
   driver's character draw kept as a fixture; owed, not taken here.
 - **Owed, not taken: file sizes.** Rule 4's few hundred lines are overrun by `DndSystem.kt` (680 lines),
   `CharacterBuild.kt` (563) and `Judge.kt` (504) in `plugins/dnd`. Splitting them is a refactor with no behaviour
-  change; left for its own commit so this round's diffs stay readable.
+  change; left for its own commit so this round's diffs stay readable. `DndSystem.kt` and `Judge.kt` were split in T1;
+  `CharacterBuild.kt` is still owed.
 
 The validator's round on 9d54e54 found fixes 1 and 2 left the same throw one step over, and three more should-fixes.
 
