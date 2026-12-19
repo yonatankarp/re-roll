@@ -20,7 +20,7 @@ data class MonsterSeen(
     val proficiency: Int,
     val initiative: Int,
     val speed: Int,
-    val creatureType: Monster.CreatureType,
+    val creatureType: Monster.CreatureType?,
     val multiattack: Int,
     val actions: List<ActionSeen>,
     val routines: Map<KnownAction.Id, List<KnownAction.Id>>?,

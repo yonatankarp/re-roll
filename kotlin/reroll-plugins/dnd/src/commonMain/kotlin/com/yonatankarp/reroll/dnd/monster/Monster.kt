@@ -20,7 +20,7 @@ import kotlin.jvm.JvmInline
  * modifier, its walking [speed] in feet, how it takes damage ([damageResponse]), the dice its hits deal besides when
  * the attack roll had Advantage ([advantageDamage]), as a goblin warrior's 1d4, the tactics it can take with its
  * Bonus Action ([bonusTactics]), as a goblin's Nimble Escape lets it Disengage, and its [creatureType], as a goblin's
- * Fey.
+ * Fey, or null for a stat block that prints none.
  */
 class Monster(
     private val armorClass: Int,
@@ -35,7 +35,7 @@ class Monster(
     val damageResponse: DamageResponse,
     val advantageDamage: DiceExpression?,
     bonusTactics: Set<Tactic>,
-    val creatureType: CreatureType,
+    val creatureType: CreatureType?,
 ) {
     /** Its printed actions, in the order printed. */
     val actions: List<Action> = actions.toList()

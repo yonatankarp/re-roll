@@ -7875,6 +7875,19 @@ Part 6, the coordinator's calls and the validator's gap:
 - D29b2a's reprints: today's behaviour pinned in `ReprintPlayedTest` (2); leaving them out of what plays is owed to
   the books slices.
 
+**RQ3: the readers' refusals over the books (2026-12-19).** From `re-roll-coord/REMAINING.md` RQ3 and
+`books-requests/broken.txt`: the check-pack of the books-fidelity branch (#281, which reads a plugin needing a world
+plugin without it) refused 154 things over the 48 plugins that the content schema reads. Counted by merging each commit
+into a scratch worktree of this branch with `claude/books-fidelity` merged and the books linked in, and diffing the
+refusal lines. Saves: no change (content, never stored).
+
+A1, a stat block that prints no creature type (19 stat blocks, and 14 references to them): `creatureType` is
+optional and `Monster.creatureType` is null when it is not written. Study is its one reader: a foe with no type is
+studied with History, as with a Giant or a Humanoid (oracle `<scratchpad>/rq3/oracle.ts`: the study skill of a goblin
+warrior with its type taken out is History). Tests: `MonsterFlawsTest` (the refusal pinned before is now two: read
+without a type, told nothing), `StudyChoiceTest` (a made-up goblin with no type, `test:monster/untyped`). Refusals:
+154 before, 121 after.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

@@ -22,14 +22,14 @@ private val CREATURE_TYPES = Monster.CreatureType.entries.associateBy { it.name.
 
 /**
  * A stat block read from its file into the monster the rules play: its Armor Class, Hit Points, walking speed, ability
- * scores, proficiency bonus, Initiative, creature type, damage defences, Bonus Action tactics, dice dealt besides with
- * Advantage, Multiattack, actions and printed text. Its other speeds, a size the rules do not play, its saving throws,
- * features, shapes, legendary and lair actions, and every passive and action the rules do not play are told. An attack
- * plays without its riders on a hit or a miss, each told, as they only add to what it does. An action left out shifts
- * the place every later one is known by, and an attack left out changes what a Multiattack makes, so a stat block with
- * either is told whole and plays nothing, as is one printing actions of which none plays, which would otherwise be
- * fielded with nothing to do. A stat block plays when every action left out follows those that play, no
- * attack costing the action is left out, and it plays an action or prints none.
+ * scores, proficiency bonus, Initiative, creature type where it prints one, damage defences, Bonus Action tactics, dice
+ * dealt besides with Advantage, Multiattack, actions and printed text. Its other speeds, a size the rules do not play,
+ * its saving throws, features, shapes, legendary and lair actions, and every passive and action the rules do not play
+ * are told. An attack plays without its riders on a hit or a miss, each told, as they only add to what it does. An
+ * action left out shifts the place every later one is known by, and an attack left out changes what a Multiattack
+ * makes, so a stat block with either is told whole and plays nothing, as is one printing actions of which none plays,
+ * which would otherwise be fielded with nothing to do. A stat block plays when every action left out follows those that
+ * play, no attack costing the action is left out, and it plays an action or prints none.
  */
 internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
     val (id, replaces) = base()
@@ -43,7 +43,7 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
     val proficiency = required("proficiency", Values.whole())
     notPlayed("saves")
     val initiative = required("initiative", Values.whole())
-    val creatureType = required("creatureType", CREATURE_TYPE)
+    val creatureType = optional("creatureType", CREATURE_TYPE)
     notPlayed("features")
     val traits = optional("passives", Values.list(MONSTER_PASSIVE)).orEmpty()
     val multiattack = optional("multiattack", Values.whole(least = 1)) ?: 1
@@ -60,7 +60,7 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
     if (defences.advantageDamage.size > 1) tellAt("passives", "extraDamage")
     val monster = if (
         keepsPlaces && keepsAttacks && acts && armorClass != null && hp != null && speed != null && abilities != null &&
-        proficiency != null && initiative != null && creatureType != null
+        proficiency != null && initiative != null && (creatureType != null || !has("creatureType"))
     ) {
         Monster(
             armorClass, hp, abilities, proficiency, multiattack, played, text,
