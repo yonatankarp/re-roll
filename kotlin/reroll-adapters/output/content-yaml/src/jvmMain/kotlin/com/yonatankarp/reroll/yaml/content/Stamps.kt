@@ -8,7 +8,7 @@ import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.plugin.YamlDocument
 import com.yonatankarp.reroll.yaml.plugin.extensionOf
 import com.yonatankarp.reroll.yaml.plugin.fileText
-import java.nio.file.Path
+import com.yonatankarp.reroll.yaml.plugin.Folders
 import java.security.MessageDigest
 
 // The clips that read an adventure aloud are listed in its narration folder, whose index changes as clips are made
@@ -21,7 +21,7 @@ private const val NARRATION = "narration/"
  * keys and how the file is laid out change nothing. A file that is not one YAML document is fingerprinted as written,
  * and one that cannot be read as nothing.
  */
-internal fun stampsOf(storage: Path, catalog: Catalog, order: List<PluginManifest>): List<PluginStamp> = order.map { manifest ->
+internal fun stampsOf(storage: Folders, catalog: Catalog, order: List<PluginManifest>): List<PluginStamp> = order.map { manifest ->
     val plugin = requireNotNull(catalog.plugin(manifest.id)) { "The plugin ${manifest.id} is not in the catalog" }
     val digest = MessageDigest.getInstance("SHA-256")
     plugin.files.filter { extensionOf(it) == ".yaml" && !it.startsWith(NARRATION) }.sorted().forEach { file ->

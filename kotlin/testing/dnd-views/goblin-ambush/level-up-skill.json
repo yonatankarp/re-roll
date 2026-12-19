@@ -2,6 +2,7 @@
   "decision": {
     "id": "dnd5.5e:build:player:2:scholar-0",
     "actor": "player",
+    "prompt": "Choose a skill.",
     "options": [
       "arcana",
       "history",

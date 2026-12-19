@@ -2,6 +2,7 @@
   "decision": {
     "id": "dnd5.5e:found:5:0",
     "actor": "player",
+    "prompt": "Found: 30 gp, Potion of Healing, Ring of Protection, Scale Mail.",
     "options": [
       "done"
     ],

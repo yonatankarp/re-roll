@@ -36,7 +36,8 @@ sealed interface Content<
      * is asked for its parts; then those of the entries that play as another, in the order they are read.
      *
      * [plugins] stamps each plugin of the run, in the order they load, worked out the first time it is asked for, as
-     * only a run that is played records them.
+     * only a run that is played records them, and [credits] the credit they ask to be given, plugin by plugin as they
+     * load, worked out the first time it is asked for, as only a run that is played shows it.
      */
     class Read<
         out T : ContentEntry,
@@ -51,8 +52,10 @@ sealed interface Content<
         entries: List<T>,
         notPlayed: List<NotPlayed>,
         stamps: () -> List<PluginStamp>,
+        credits: () -> List<String>,
     ) : Content<T, E, P, C, N> {
         val plugins: List<PluginStamp> by lazy(stamps)
+        val credits: List<String> by lazy(credits)
         val adventures: Map<PluginId, Adventure<E, P, C, N>> = adventures.toMap()
         val presentations: Map<PluginId, Presentation> = presentations.toMap()
         val entries: List<T> = entries.toList()

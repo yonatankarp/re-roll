@@ -2,7 +2,6 @@ package com.yonatankarp.reroll.ui.fixtures
 
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Combat
-import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -42,15 +41,18 @@ class SentUp(
     private val onType: (String) -> Unit = {},
     private val onPutAwayTheCues: () -> Unit = {},
     private val onPutAwayTheSight: () -> Unit = {},
-    private val onHear: (Cue) -> Unit = {},
+    private val onBeginCue: (Int) -> Unit = {},
+    private val onMap: () -> Unit = {},
 ) : PlayIntents {
+    override fun showMap() = onMap()
+
     override fun putAwayTheDice() = onPutAwayTheDice()
 
     override fun putAwayTheCues() = onPutAwayTheCues()
 
     override fun putAwayTheSight() = onPutAwayTheSight()
 
-    override fun hear(cue: Cue) = onHear(cue)
+    override fun beginCue(place: Int) = onBeginCue(place)
 
     override fun walk(spot: Combat.Board.Spot) = onWalk(spot)
 

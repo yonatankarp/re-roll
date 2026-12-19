@@ -35,14 +35,14 @@ internal fun checkRoots(roots: List<String>) {
 }
 
 /**
- * Scans the [roots], folders of [storage] named relative to it, for plugins. Every file a finding names is written
+ * Scans the [roots], folders of [storage] named by their paths in it, for plugins. Every file a finding names is written
  * relative to [storage], with `/` between folders, whatever the platform. A root is the folder its path leads to, so
  * `y/`, `./y` and `z/../y` are the root `y`; a root given twice is scanned twice, and a root that is no folder holds
  * no plugin. Every root is checked before any is scanned: none is empty, outside the storage, nor written from the
  * top of the file system, which would read outside it. The check reads the path as written, so a root that leads out
  * of the storage and back in (`../storage/y`) is refused too.
  */
-fun scanPlugins(storage: Path, roots: List<String>): Catalog {
+fun scanPlugins(storage: Folders, roots: List<String>): Catalog {
     checkRoots(roots)
     val met = mutableListOf<Catalog.Plugin>()
     val firstAt = mutableMapOf<String, String>()
@@ -73,7 +73,7 @@ fun scanPlugins(storage: Path, roots: List<String>): Catalog {
                 val first = firstAt[name]
                 if (first != null) findings += Finding.InstalledTwice(name, "$pluginRoot/$MANIFEST", first)
                 else firstAt[name] = pluginRoot
-                met += Catalog.Plugin(folder, pluginRoot, written.manifest, files, written.precedence)
+                met += Catalog.Plugin(folder, pluginRoot, written.manifest, files, written.precedence, written.attribution)
             }
         }
     }
@@ -82,7 +82,7 @@ fun scanPlugins(storage: Path, roots: List<String>): Catalog {
 
 // The manifest of the plugin [name], when it is one of [folder]'s kind and its id is its folder's name.
 private fun read(
-    storage: Path,
+    storage: Folders,
     name: String,
     path: String,
     folder: KindFolder,
@@ -124,8 +124,8 @@ private class Listed(val path: String, val symlink: Boolean)
 
 // Every file under [prefix], a symlink reported and not followed, ordered by path code unit by code unit so what
 // is met first never depends on the machine. macOS Finder's .DS_Store files are never read, so never listed.
-private fun listed(storage: Path, prefix: String): List<Listed> {
-    val start = storage.resolve(prefix)
+private fun listed(storage: Folders, prefix: String): List<Listed> {
+    val start = storage.locate(prefix).file
     if (start.isSymbolicLink()) return listOf(Listed(prefix, symlink = true))
     if (!start.isDirectory(NOFOLLOW_LINKS)) return emptyList()
     val found = mutableListOf<Listed>()
@@ -163,9 +163,10 @@ internal const val MOST_BYTES_READ = 16 * 1024 * 1024
 // a link in between is not guarded). A symlink that leads nowhere is no file; one that leads back to itself cannot be
 // read. A path the file system cannot name (a NUL in it) names no file. A file
 // larger than the most read is refused before it is read, and one that grows past it while read is refused too.
-internal fun fileText(storage: Path, path: String): FileText = try {
-    val real = storage.resolve(path).toRealPath()
-    if (!real.startsWith(storage.toRealPath())) {
+internal fun fileText(storage: Folders, path: String): FileText = try {
+    val (file, folder) = storage.locate(path)
+    val real = file.toRealPath()
+    if (!real.startsWith(folder.toRealPath())) {
         FileText.Failed("path escapes storage root: $path")
     } else {
         FileChannel.open(real, NOFOLLOW_LINKS).use { file ->
@@ -186,7 +187,7 @@ internal fun fileText(storage: Path, path: String): FileText = try {
 }
 
 /** The YAML document a file of a storage holds, or null when there is none there or it cannot be read as one. */
-internal fun yamlAt(storage: Path, path: String): Yaml? = when (val read = fileText(storage, path)) {
+internal fun yamlAt(storage: Folders, path: String): Yaml? = when (val read = fileText(storage, path)) {
     FileText.Missing, is FileText.Failed -> null
     is FileText.Read -> when (val document = YamlDocument.of(read.text)) {
         is YamlDocument.Read -> document.yaml

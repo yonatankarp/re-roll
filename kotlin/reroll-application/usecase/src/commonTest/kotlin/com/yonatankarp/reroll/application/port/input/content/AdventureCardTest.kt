@@ -9,7 +9,7 @@ class AdventureCardTest {
 
     /** Why the card is refused, or null when it is made. */
     private fun refusal(build: () -> AdventureCard): String? = try {
-        build()
+        val _ = build()
         null
     } catch (refused: IllegalArgumentException) {
         refused.message

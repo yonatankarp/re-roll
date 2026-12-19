@@ -23,6 +23,22 @@ class BooksOnTheShelfTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `the adventures of a content folder kept elsewhere are listed as the books after the shipped plugins`() {
+        // Given
+        val storage = Files.createTempDirectory("storage").toRealPath()
+        val folder = Files.createTempDirectory("content-folder").toRealPath()
+        storage.anAdventure("plugins", "shipped-tale")
+        folder.anAdventure(".", "book-tale")
+        val expected = listOf("shipped-tale", "book-tale")
+
+        // When
+        val actual = shippedAdventures(storage, mapOf("books" to folder)).adventures().map { it.id.value }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
 
 /** A D&D adventure of one scene, [id], under the [root] of this storage. */

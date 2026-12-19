@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.ui.creation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -13,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -22,6 +24,7 @@ import com.yonatankarp.reroll.ui.look.BookCard
 import com.yonatankarp.reroll.ui.look.Glyph
 import com.yonatankarp.reroll.ui.look.Palette
 import com.yonatankarp.reroll.ui.look.Sizes
+import com.yonatankarp.reroll.ui.sheet.glyph
 
 /**
  * A pick drawn as a tile: the wax seal of its [number] key on its corner where it has one, its label, with a star when
@@ -52,14 +55,14 @@ internal fun PickCard(
     }
 }
 
-/** What a pick's tile says: its label and star, and the line under it unless [bare], in gold foil once [chosen]. */
+/**
+ * What a pick's tile says: its picture where it has one, its label and star, and the line under it unless [bare], in
+ * gold foil once [chosen].
+ */
 @Composable
 private fun Face(choice: Creation.Choice, chosen: Boolean, bare: Boolean) {
     val struck = if (chosen) Palette.foil else Color.Unspecified
-    Column(
-        Modifier.padding(start = Sizes.margin, top = Sizes.apart, end = Sizes.wide + Sizes.apart, bottom = Sizes.apart),
-        verticalArrangement = Arrangement.spacedBy(Sizes.capGap),
-    ) {
+    Pictured(choice.icon?.glyph, chosen) {
         Row(horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalAlignment = Alignment.CenterVertically) {
             Text(choice.label, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleMedium, color = struck)
             // One mark at a time: once the suggested pick is chosen, the check stands in for its star.
@@ -71,8 +74,30 @@ private fun Face(choice: Creation.Choice, chosen: Boolean, bare: Boolean) {
     }
 }
 
+/**
+ * A tile's words ([content]) in its margins, after the small [picture] where it has one, in gold foil once [chosen]
+ * and in the accent's ink otherwise. The picture is read out as nothing, since the words beside it are. A pictured
+ * tile's margins are a little narrower, the start's since the drawing has its own air and the end's to just clear the
+ * foil check, so a long name in the title face keeps a narrow tile's line whole.
+ */
+@Composable
+internal fun Pictured(picture: Glyph?, chosen: Boolean, content: @Composable () -> Unit) {
+    val margins = if (picture == null) {
+        PaddingValues(start = Sizes.margin, top = Sizes.apart, end = Sizes.wide + Sizes.apart, bottom = Sizes.apart)
+    } else {
+        PaddingValues(start = Sizes.apart, top = Sizes.apart, end = Sizes.wide + Sizes.near, bottom = Sizes.apart)
+    }
+    Row(Modifier.padding(margins), horizontalArrangement = Arrangement.spacedBy(Sizes.near), verticalAlignment = Alignment.CenterVertically) {
+        picture?.let { Icon(it.vector, null, Modifier.size(Sizes.tilePicture).testTag(TILE_PICTURE), tint = if (chosen) Palette.foil else Palette.accent) }
+        Column(verticalArrangement = Arrangement.spacedBy(Sizes.capGap)) { content() }
+    }
+}
+
 /** The button under a pick that opens what more there is to it. */
 internal const val DETAILS = "Details"
+
+/** The test tag of the picture on a tile. */
+internal const val TILE_PICTURE = "tile picture"
 
 /** How the star on the pick suggested is read out. */
 internal const val SUGGESTED = "Suggested"

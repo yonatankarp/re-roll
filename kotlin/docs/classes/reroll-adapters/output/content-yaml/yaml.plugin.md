@@ -81,6 +81,7 @@ classDiagram
         +reason: String
     }
     class `Catalog.Plugin` {
+        +attribution: String?
         +files: List#lt;String#gt;
         +folder: KindFolder
         +manifest: PluginManifest
@@ -116,6 +117,14 @@ classDiagram
         +message: String
         +problem: Problem
     }
+    class `Folders` {
+        ~locate(path: String) Folders.Located
+    }
+    class `Folders.Located` {
+        <<data>>
+        +file: Path
+        +folder: Path
+    }
     class `Kind` {
         <<enum>>
         Rules
@@ -141,6 +150,7 @@ classDiagram
         +id: PluginId
     }
     class `ManifestRead.Written` {
+        +attribution: String?
         +kind: Kind
         +manifest: PluginManifest
         +precedence: List#lt;PluginId#gt;?

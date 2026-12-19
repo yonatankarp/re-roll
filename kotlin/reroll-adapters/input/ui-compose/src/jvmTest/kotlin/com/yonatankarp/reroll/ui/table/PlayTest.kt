@@ -413,7 +413,7 @@ class PlayTest {
 
         // When
         val layouts = mutableListOf<TextLayoutResult>()
-        onNodeWithText(AMBUSH_ON_THE_OLD_ROAD).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        val _ = onNodeWithText(AMBUSH_ON_THE_OLD_ROAD).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
         val actual = layouts.single().lineCount
 
         // Then
@@ -583,7 +583,7 @@ class PlayTest {
     private fun ComposeUiTest.keepsItsRoom(label: String): Boolean {
         val button = onNode(hasText(label) and hasClickAction()).getUnclippedBoundsInRoot()
         val layouts = mutableListOf<TextLayoutResult>()
-        onNodeWithText(label, useUnmergedTree = true).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        val _ = onNodeWithText(label, useUnmergedTree = true).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
         return button.width >= Sizes.fingertip && button.height >= Sizes.fingertip && layouts.single().lineCount == 1
     }
 

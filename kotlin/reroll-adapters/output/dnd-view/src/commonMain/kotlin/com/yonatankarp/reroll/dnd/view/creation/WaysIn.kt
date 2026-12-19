@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.view.creation
 
 import com.yonatankarp.reroll.application.port.input.shown.Creation
+import com.yonatankarp.reroll.application.port.input.shown.Icon
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.character.Pregen
@@ -17,7 +18,8 @@ import com.yonatankarp.reroll.kernel.decision.Option
 
 /**
  * The ways into a run before a hero is chosen, the sheet's parts along the top, none entered yet: every option as a plain card, and three doors, a ready hero (the
- * pregens and a hero of each class), a question of how the player likes to play that suggests one, and building one;
+ * pregens and a hero of each class, each pictured by its class), a question of how the player likes to play that
+ * suggests one, each answer pictured, and building one;
  * where no hero can be built, only the pregens' cards.
  */
 internal class WaysIn(private val rulebook: Rulebook, private val names: Names) {
@@ -36,19 +38,19 @@ internal class WaysIn(private val rulebook: Rulebook, private val names: Names) 
             val fitting = style.classes.mapNotNull { wanted -> ready.find { it.first.id.content.name == wanted }?.second }
             fitting.takeIf { it.isNotEmpty() }?.let { heroes ->
                 Creation.Question.Answer(
-                    style.label, style.summary, heroes.mapIndexed { index, hero -> hero.copy(recommended = index == 0) },
+                    style.label, style.summary, heroes.mapIndexed { index, hero -> hero.copy(recommended = index == 0) }, style.icon,
                 )
             }
         }
         val doors = listOfNotNull(
-            Creation.Door("Pick a ready hero", "One click, and you're playing.", null, pregens + ready.map { it.second }, null),
+            Creation.Door("Pick a ready hero", "One click, and you're playing.", null, pregens + ready.map { it.second }, null, Icon.Figures),
             answers.takeIf { it.isNotEmpty() }?.let {
                 Creation.Door(
                     "Answer a question", "Say how you like to play; we suggest a hero.", null, emptyList(),
-                    Creation.Question("How do you like to play?", it),
+                    Creation.Question("How do you like to play?", it), Icon.Quill,
                 )
             },
-            Creation.Door("Build it myself", "Every choice is yours, and each starts on a good one.", build, emptyList(), null),
+            Creation.Door("Build it myself", "Every choice is yours, and each starts on a good one.", build, emptyList(), null, Icon.Anvil),
         )
         return creation("Who will you play?", plain, doors)
     }
@@ -59,7 +61,8 @@ internal class WaysIn(private val rulebook: Rulebook, private val names: Names) 
         val summary = listOf(pregen.hero ?: pregen.name, "Level ${build.levels.size}", names.nameOf(build.background.id))
         val scores = Ability.entries.joinToString(" · ") { "${it.short} ${build.base[it].value}" }
         val gear = "Gear: ${pregen.equipment.joinToString(", ") { names.nameOf(it) }}"
-        return card(option, pregen.name, summary.joinToString(" · "), "$scores\n\n$gear")
+        val picture = build.levels.firstOrNull()?.let { classPicture(it.characterClass.id.content.name) }
+        return card(option, pregen.name, summary.joinToString(" · "), "$scores\n\n$gear", picture)
     }
 
     /**
@@ -70,11 +73,11 @@ internal class WaysIn(private val rulebook: Rulebook, private val names: Names) 
         val species = names.nameOf(rulebook.recommendedSpecies(characterClass).id)
         val className = names.nameOf(characterClass.id.content)
         val label = characterClass.heroName ?: "$species $className"
-        return card(option, label, "$species $className. ${pitchOf(characterClass)}", null)
+        return card(option, label, "$species $className. ${pitchOf(characterClass)}", null, classPicture(characterClass.id.content.name))
     }
 
-    private fun card(option: Option.Id, label: String, summary: String?, detail: String?) =
-        Creation.Choice(option, label, summary, detail, selected = false, recommended = false)
+    private fun card(option: Option.Id, label: String, summary: String?, detail: String?, icon: Icon? = null) =
+        Creation.Choice(option, label, summary, detail, selected = false, recommended = false, icon = icon)
 
     // Where a hero can be built, the sheet's parts stand along the top before any is entered: none current, none to go to.
     private fun creation(heading: String, choices: List<Creation.Choice>, doors: List<Creation.Door>) = Creation(
@@ -82,16 +85,16 @@ internal class WaysIn(private val rulebook: Rulebook, private val names: Names) 
         groups = emptyList(), steppers = null, hero = null, review = emptyList(), next = null,
     )
 
-    /** How a player may like to play, and the classes, by name, that suit it, best first. */
-    private class Style(val label: String, val summary: String, val classes: List<String>)
+    /** How a player may like to play, its picture, and the classes, by name, that suit it, best first. */
+    private class Style(val label: String, val summary: String, val icon: Icon, val classes: List<String>)
 
     private companion object {
         val STYLES = listOf(
-            Style("Up close", "In the thick of the fight.", listOf("fighter", "barbarian", "paladin")),
-            Style("From afar", "Out of reach, with bow or blast.", listOf("ranger", "warlock", "fighter")),
-            Style("With magic", "Spells that change the battle.", listOf("wizard", "sorcerer", "warlock")),
-            Style("Sneaky", "Unseen, unheard, and right behind them.", listOf("rogue", "monk", "ranger")),
-            Style("Helping friends", "Healing, guarding and cheering the party on.", listOf("cleric", "bard", "druid", "paladin")),
+            Style("Up close", "In the thick of the fight.", Icon.SwordAndShield, listOf("fighter", "barbarian", "paladin")),
+            Style("From afar", "Out of reach, with bow or blast.", Icon.Bullseye, listOf("ranger", "warlock", "fighter")),
+            Style("With magic", "Spells that change the battle.", Icon.Wand, listOf("wizard", "sorcerer", "warlock")),
+            Style("Sneaky", "Unseen, unheard, and right behind them.", Icon.Mask, listOf("rogue", "monk", "ranger")),
+            Style("Helping friends", "Healing, guarding and cheering the party on.", Icon.HeartInHand, listOf("cleric", "bard", "druid", "paladin")),
         )
     }
 }

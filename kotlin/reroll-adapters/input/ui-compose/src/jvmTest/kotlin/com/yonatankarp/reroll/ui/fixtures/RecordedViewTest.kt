@@ -62,7 +62,7 @@ class RecordedViewTest {
     fun `every recorded moment is read into what a session shows`() {
         // Given
         val expected = listOf(
-            "camp", "camp-after-the-rest", "card-spoils", "card-treasure", "combat-aiming", "combat-begun", "combat-first-round", "combat-first-turn", "combat-gained", "combat-lit", "combat-moving", "combat-picked",
+            "camp", "camp-after-the-rest", "card-spoils", "card-treasure", "combat-aiming", "combat-begun", "combat-dying", "combat-first-round", "combat-first-turn", "combat-gained", "combat-lit", "combat-moving", "combat-picked",
             "combat-picking", "combat-round-two", "combat-struck", "combat-walked", "combat-won", "creation-abilities", "creation-background",
             "creation-class", "creation-name", "creation-review", "creation-skills", "creation-species", "creation-ways-in",
             "level-up-skill", "level-up-spell", "rolls", "sheet-changing-gear", "sheet-in-a-fight", "shop", "shop-after-buying",
@@ -275,6 +275,20 @@ class RecordedViewTest {
     }
 
     @Test
+    fun `the fight on the road reads the six corners among the trees as never seen and every other square seen now`() {
+        // Given
+        val corners = setOf(Combat.Square(0, 0), Combat.Square(0, 10), Combat.Square(14, 10), Combat.Square(15, 0), Combat.Square(15, 9), Combat.Square(15, 10))
+        val inSight = (0 until 11).flatMap { y -> (0 until 16).map { x -> Combat.Square(x, y) } }.toSet() - corners
+        val expected = Combat.Board.Fog(revealed = inSight, seen = inSight)
+
+        // When
+        val actual = RecordedView.of("combat-first-turn").combat.board?.fog
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `the light the wizard casts reads as lit squares within its reach as far as the board goes`() {
         // Given
         val expected = (0..8).flatMap { y -> (1..9).map { x -> Combat.Square(x, y) } }.toSet()
@@ -315,10 +329,11 @@ class RecordedViewTest {
     }
 
     @Test
-    fun `on the wizards turn the square by the pines answers move and then the square by the route walked there`() {
+    fun `on the wizards turn the square by the pines answers move and then the square by the route walked there spending two thirds of the movement`() {
         // Given
         val expected = Combat.Board.Spot(
             Combat.Square(4, 0), options("move", "4,0"), "20 ft", "20 ft", listOf(Combat.Square(4, 3), Combat.Square(3, 2), Combat.Square(3, 1), Combat.Square(4, 0)),
+            spends = 2f / 3,
         )
 
         // When
@@ -331,10 +346,34 @@ class RecordedViewTest {
     @Test
     fun `asked where to move each square answers itself alone`() {
         // Given
-        val expected = Combat.Board.Spot(Combat.Square(9, 7), options("9,7"), "J8 (20 ft)", "20 ft", emptyList())
+        val expected = Combat.Board.Spot(Combat.Square(9, 7), options("9,7"), "J8 (20 ft)", "20 ft", emptyList(), spends = 2f / 3)
 
         // When
         val actual = RecordedView.of("combat-moving").combat.board?.spots?.first()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `once ten feet are walked the square beside the wizard spends a sixth of the turns whole movement`() {
+        // Given
+        val expected = 1f / 6
+
+        // When
+        val actual = RecordedView.of("combat-walked").combat.board?.spots?.first { it.square == Combat.Square(8, 4) }?.spends
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a square an area is aimed at spends none of the movement`() {
+        // Given
+        val expected: Float? = null
+
+        // When
+        val actual = RecordedView.of("combat-aiming").combat.board?.spots?.first()?.spends
 
         // Then
         assertEquals(expected, actual)

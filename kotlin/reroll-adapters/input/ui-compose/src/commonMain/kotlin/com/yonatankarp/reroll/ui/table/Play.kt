@@ -134,8 +134,16 @@ fun Play(
     // open over the page holds the keyboard itself.
     val zoom = remember { ZoomKeys() }
     val walk: (Combat.Board.Spot) -> Unit = { if (turn.value == 1f) intents.walk(it) }
-    // A square tapped once by touch waits for Confirm; it is the board's to show, not the run's, so a new page forgets it.
+    // A square pointed at, or tapped once by touch, where it waits for Confirm; it is the board's to show, not the run's,
+    // so a new page forgets it.
     var tapped by remember(page) { mutableStateOf<Combat.Board.Spot?>(null) }
+    // The board is shown alone only on a phone, so a window widened past one shows the page and takes its keys again.
+    val mapped = screen.mapped && width == WidthClass.Phone
+    // A square tapped once on the board shown alone brings the page back, with Confirm to take it.
+    val preview: (Combat.Board.Spot?) -> Unit = { spot ->
+        tapped = spot
+        if (spot != null && mapped) intents.close()
+    }
     // A step of making or growing a character numbers its tiles itself, as their seals show.
     val step = page?.making ?: page?.levelUp
     val stepKeys = step?.keyed(screen.making).orEmpty()
@@ -146,6 +154,7 @@ fun Play(
         if (event.type == KeyEventType.KeyDown && event.key == Key.Escape) {
             val back = page?.combat?.picking?.let { page.choiceOf(it.back) }
             when {
+                mapped -> intents.close()
                 screen.picked != null -> intents.pickFighter(null)
                 back != null -> pick(back)
                 page?.making?.doors?.isNotEmpty() == true && screen.making != Making.AllWaysIn && screen.open == null -> intents.lookAt(Making.AllWaysIn)
@@ -153,7 +162,8 @@ fun Play(
             }
             return@onPreviewKeyEvent true
         }
-        val number = numbers.picked(event) ?: return@onPreviewKeyEvent false
+        // The board shown alone shows no actions, so no number key takes one unseen.
+        val number = numbers.picked(event)?.takeUnless { mapped } ?: return@onPreviewKeyEvent false
         val choice = screen.numbered.getOrNull(number - 1)
         choice?.let(pick)
         val keyed = if (choice == null) stepKeys.getOrNull(number - 1) else null
@@ -172,7 +182,7 @@ fun Play(
         leaving
     }
     val leafContent: @Composable ColumnScope.() -> Unit = {
-        Leaf(screen, page, width, Modifier.turnedBy(turn), pick, give, name, intents, onMenu)
+        Leaf(screen, page, width, Modifier.turnedBy(turn), tapped, pick, give, name, intents, onMenu)
     }
     // The page takes the keyboard back as a drawer, which may have taken it, is put away.
     // Any press or key puts the dice away while it does what it does.
@@ -186,21 +196,22 @@ fun Play(
             // The cues wait for the player's own dice, so a press putting the dice away leaves them to play.
             .skipsTheDice(screen.cues.isNotEmpty() && screen.thrown.isEmpty(), intents::putAwayTheCues)
             .skipsTheDice(screen.sighted.isNotEmpty(), intents::putAwayTheSight).then(keys).then(leaves)
-            .holdsTheKeyboard(leaf to screen.open.drawsADrawer),
+            // The page takes the keyboard back as the board is shown alone and as the page is shown again.
+            .holdsTheKeyboard(Triple(leaf, screen.open.drawsADrawer, mapped)),
         contentAlignment = Alignment.TopCenter,
     ) {
         // A fight the answer ended stays on the page, as it was held, until its cues have played.
         val fight = (page?.combat ?: screen.held?.takeIf { screen.cues.isNotEmpty() })?.takeIf { page?.making?.hero == null }
         if (fight != null) {
             Battlefield(
-                width, screen.picked, tapped, walk,
+                width, mapped, screen.picked, tapped, walk,
                 endTurn = screen.endTurn?.let { end -> { Choice(screen.endTurnKey, end, page?.endsEarly?.contains(end.option) == true) { pick(end) } } },
                 board = { modifier ->
                     Box(modifier) {
                         // The fight's cues play once the player's own dice are put away, each heard as it plays.
                         Fight(
-                            fight, screen.pieces, touched = width != WidthClass.Desktop, zoom, screen.picked, walk, intents::pickFighter, { tapped = it }, Modifier.fillMaxSize(),
-                            cues = screen.cues, held = screen.held, waiting = screen.thrown.isNotEmpty(), onCue = intents::hear, onCuesDone = intents::putAwayTheCues,
+                            fight, screen.pieces, touched = width != WidthClass.Desktop, zoom, screen.picked, walk, intents::pickFighter, preview, Modifier.fillMaxSize(),
+                            cues = screen.cues, held = screen.held, waiting = screen.thrown.isNotEmpty(), playing = screen.playing, onCue = intents::beginCue, onCuesDone = intents::putAwayTheCues,
                         )
                         ThrownDice(screen.thrown, intents::putAwayTheDice, Modifier.align(Alignment.Center))
                     }
@@ -291,10 +302,11 @@ fun Play(
  *   the page's title.
  * - What came of the last save, choice taken back or answer that failed, then the game at work, if it is.
  * - The lines told.
- * - Kept in view below them: the refusal of the last answer, then the choices or how the story ended. These come in as
- *   [turning] has them.
+ * - Kept in view below them: the refusal of the last answer, then the choices, headed by what the decision asks, or how
+ *   the story ended. These come in as [turning] has them.
  * - While a hero is made, the step alone in place of the headings, the lines and the choices. Its presses go to
  *   [onPick], a name typed to [onName].
+ * - In a fight, the head of the actions shows the movement the square [tapped], or pointed at, would spend.
  */
 @Composable
 private fun ColumnScope.Leaf(
@@ -302,6 +314,7 @@ private fun ColumnScope.Leaf(
     page: Page?,
     width: WidthClass,
     turning: Modifier,
+    tapped: Combat.Board.Spot?,
     onChoose: (ChoiceGroup.Choice) -> Unit,
     onPick: (Option.Id) -> Unit,
     onName: (String, Option.Id?) -> Unit,
@@ -385,13 +398,19 @@ private fun ColumnScope.Leaf(
                             when {
                                 // A stall is a folio over the page, drawn with what is open over it.
                                 shop != null -> Unit
-                                levelUp != null -> LevelUp(levelUp, width, screen.open.details, chosen, intents::showDetails)
+                                levelUp != null -> {
+                                    screen.prompt?.let { Prompt(it) }
+                                    LevelUp(levelUp, width, screen.open.details, chosen, intents::showDetails)
+                                }
                                 else -> {
                                     // The pick bar heads the actions, so Back is in view on a phone's lowered sheet.
                                     page.combat?.picking?.let { PickBar(it, page.choiceOf(it.back), it.cast?.let(page::choiceOf), onChoose) }
-                                    page.combat?.let { fight -> fight.fighters.firstOrNull { it.acting }?.let { TurnHead(it, fight.turn, compact = width != WidthClass.Desktop) } }
+                                    // As the board stands while the cues play, though the choices are the answer's; the movement the square
+                                    // pointed at would spend shows on the bar as it is pointed at.
+                                    screen.acting?.let { TurnHead(it, screen.turnLeft, compact = width != WidthClass.Desktop, spending = tapped?.spends) }
                                     // The key to the board's marks beside it on a desktop; a phone's sheet keeps its room for the actions.
-                                    if (width == WidthClass.Desktop) page.combat?.board?.let { Legend(it) }
+                                    if (width == WidthClass.Desktop) page.combat?.board?.let { Legend(it, screen.acting?.name) }
+                                    screen.prompt?.let { Prompt(it) }
                                     when (val fighter = screen.pickedFighter) {
                                         null -> ChoiceList(screen.listed, page.endsEarly, onChoose)
                                         else -> AimedAt(fighter, screen.listed, page.endsEarly, onChoose, onBack = { intents.pickFighter(null) })

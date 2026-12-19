@@ -15,6 +15,7 @@ import com.yonatankarp.reroll.kernel.selection.Selection
 import com.yonatankarp.reroll.story.adventure.Adventure
 import com.yonatankarp.reroll.yaml.content.Content
 import com.yonatankarp.reroll.yaml.content.readContent
+import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.scanPlugins
 import com.yonatankarp.reroll.yaml.run.YamlContentSource
 import java.nio.file.Path
@@ -33,7 +34,7 @@ internal typealias D6Content = Content<D6Entry, GainLuck, HasLuck, D6Check, D6En
 
 /** The d6 adventures under [roots] of [storage], read through d6's own files and set out by [tables]. */
 internal fun d6Adventures(storage: Path, vararg roots: String, tables: D6Tables = D6Tables()) =
-    YamlContentSource(storage, roots.toList(), D6System.definition, D6Files, D6Files, tables::table)
+    YamlContentSource(Folders(storage), roots.toList(), D6System.definition, D6Files, D6Files, tables::table)
 
 /** The table [adventure] of the d6 packs is set out at. */
 internal fun shippedTable(adventure: String): Table = when (val opened = d6Adventures(repository, PACKS).open(PluginId.of(adventure))) {
@@ -43,9 +44,9 @@ internal fun shippedTable(adventure: String): Table = when (val opened = d6Adven
 
 /** What a run of [requested], a plugin under [root] of [storage], reads under d6. */
 internal fun contentOf(storage: Path, root: String, requested: String): D6Content {
-    val catalog = scanPlugins(storage, listOf(root))
+    val catalog = scanPlugins(Folders(storage), listOf(root))
     return when (val selection = Selection.of(catalog.installed, PluginId.of(requested), listOf(D6System.definition))) {
-        is Selection.Selected -> readContent(storage, catalog, selection, D6Files, D6Files)
+        is Selection.Selected -> readContent(Folders(storage), catalog, selection, D6Files, D6Files)
         is Selection.Refused -> error("Refused: ${selection.findings}")
     }
 }

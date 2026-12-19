@@ -19,6 +19,7 @@ import com.yonatankarp.reroll.kernel.system.SystemSetting
 import com.yonatankarp.reroll.ui.ReRoll
 import com.yonatankarp.reroll.ui.frame.PictureCache
 import com.yonatankarp.reroll.ui.preferences.Preferences
+import com.yonatankarp.reroll.ui.shelf.ContentCases
 import com.yonatankarp.reroll.ui.table.RunCases
 import com.yonatankarp.reroll.ui.update.UpdateCases
 import kotlinx.datetime.TimeZone
@@ -73,7 +74,8 @@ fun theRuns(
  * runs started through [starts], all on the old road, answered through [answers], kept in [chest] and started again
  * through [restarts], at an hour past noon in UTC, the window's title sent to [onTitle], and whether closing it would
  * lose a run to [onUnkept]; the player's [preferences] to start from, each change sent to [onPreferences]; an update
- * looked for and installed through [updates], none unless given, its installer running told to [onHandedOver]; the
+ * looked for and installed through [updates], none unless given, its installer running told to [onHandedOver]; a
+ * content folder offered through [content], none unless given; the
  * screens' work done on [worker], on the thread that draws unless given, so the test's own waits for the screen to
  * settle cover it, whatever the machine's load; drawn by day unless [dark], whatever the system's scheme; moving
  * unless the system asks for less motion ([still]); the platform's back taking a step of making a hero back as a
@@ -94,6 +96,7 @@ fun TheGame(
     onPreferences: (Preferences) -> Unit = {},
     updates: UpdateCases? = null,
     onHandedOver: () -> Unit = {},
+    content: ContentCases? = null,
     worker: CoroutineContext = EmptyCoroutineContext,
     dark: Boolean = false,
     still: Boolean = false,
@@ -102,7 +105,7 @@ fun TheGame(
     ReRoll(
         listing, settings, chest, chest.deleteSave, theRuns(starts, answers, chest, restarts, pictures), StoppedClock(), TimeZone.UTC,
         onTitle, onUnkept, worker, preferences = preferences, onPreferences = onPreferences, updates = updates,
-        onHandedOver = onHandedOver, dark = dark, still = still, backTakesSteps = backTakesSteps,
+        onHandedOver = onHandedOver, content = content, dark = dark, still = still, backTakesSteps = backTakesSteps,
     )
 }
 

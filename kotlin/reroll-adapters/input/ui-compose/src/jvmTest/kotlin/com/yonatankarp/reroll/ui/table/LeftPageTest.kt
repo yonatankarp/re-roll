@@ -161,6 +161,8 @@ class LeftPageTest {
     }
 
     /** A desktop window of 1280 by 800 dp on a screen of two pixels to a dp. */
+    // The v2 runner queues coroutines (StandardTestDispatcher), which these tests were not written for.
+    @Suppress("DEPRECATION")
     private fun onADenseScreen(test: DesktopComposeUiTest.() -> Unit) =
         runDesktopComposeUiTest(DENSE_WIDTH, DENSE_HEIGHT) { test() }
 

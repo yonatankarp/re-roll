@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.headless
 import com.yonatankarp.reroll.installed.contentRoots
 import com.yonatankarp.reroll.installed.dndAdventures
 import com.yonatankarp.reroll.installed.outsideNotice
+import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.rootsOutside
 import java.nio.file.Path
 import kotlin.system.exitProcess
@@ -31,7 +32,7 @@ internal fun dndBot(storage: Path, written: String?, args: List<String>, out: (S
         err(refused.message.orEmpty())
         return 2
     }
-    val outside = rootsOutside(storage, roots).onEach { err(outsideNotice(it)) }
+    val outside = rootsOutside(Folders(storage), roots).onEach { err(outsideNotice(it)) }
     val code = botCommandLine(content, DND_DEFEAT_BANDS).run(args, out, err)
     return if (outside.isEmpty()) code else maxOf(code, 1)
 }

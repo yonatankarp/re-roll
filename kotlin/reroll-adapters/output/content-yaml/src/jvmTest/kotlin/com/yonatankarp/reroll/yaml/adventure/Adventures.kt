@@ -11,6 +11,7 @@ import com.yonatankarp.reroll.kernel.selection.Selection
 import com.yonatankarp.reroll.kernel.system.SystemDefinition
 import com.yonatankarp.reroll.yaml.content.Content
 import com.yonatankarp.reroll.yaml.content.readContent
+import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.Storage
 import com.yonatankarp.reroll.yaml.plugin.aStorage
 
@@ -54,7 +55,7 @@ internal fun Storage.read(
         is Selection.Selected -> selection
         is Selection.Refused -> error("Refused: ${selection.findings}")
     }
-    return readContent(folder, catalog, selected, files, story)
+    return readContent(Folders(folder), catalog, selected, files, story)
 }
 
 /** What the author of the adventure a is told, each in [file] of its folder. */

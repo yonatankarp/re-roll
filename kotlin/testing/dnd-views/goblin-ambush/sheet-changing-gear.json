@@ -2,6 +2,7 @@
   "decision": {
     "id": "dnd5.5e:gear:5:0",
     "actor": "player",
+    "prompt": "Change your gear. You are attuned to 0 of 3 items.",
     "options": [
       "stow:srd52:item/shortbow",
       "attune:srd52:item/ring-of-protection",

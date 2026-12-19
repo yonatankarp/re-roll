@@ -26,6 +26,8 @@ class PlayedOnTheDesktopTest {
     // Pictures of the runs are kept only when a folder is given for them, so the owner can see a real run.
     private val shots: Path? = System.getProperty("reroll.shots")?.let(Path::of)
 
+    // The v2 runner queues coroutines (StandardTestDispatcher), which these tests were not written for.
+    @Suppress("DEPRECATION")
     @Test
     fun `the old road opens from the shelf on the choice of a hero`() = runDesktopComposeUiTest(WIDTH, HEIGHT) {
         // Given
@@ -41,6 +43,8 @@ class PlayedOnTheDesktopTest {
 
     // From bot-0 the wizard tries the cellar door, keeps moving past the footsteps above and forces the lock, and
     // gets out onto the lane.
+    // The v2 runner queues coroutines (StandardTestDispatcher), which these tests were not written for.
+    @Suppress("DEPRECATION")
     @Test
     fun `the house on mere lane is played from the shelf to its ending`() = runDesktopComposeUiTest(WIDTH, HEIGHT, testTimeout = PLAYED) {
         // Given
@@ -62,6 +66,8 @@ class PlayedOnTheDesktopTest {
     }
 
     // A run begun is not kept until it is answered; the answer use case the desktop wires keeps it under its autosave.
+    // The v2 runner queues coroutines (StandardTestDispatcher), which these tests were not written for.
+    @Suppress("DEPRECATION")
     @Test
     fun `a run begun on the desktop is kept under its autosave only once it is answered`() = runDesktopComposeUiTest(WIDTH, HEIGHT, testTimeout = PLAYED) {
         // Given
@@ -82,6 +88,8 @@ class PlayedOnTheDesktopTest {
 
     // On Story, which forgives taking a choice back, the undo use case the desktop wires keeps the run taken back under
     // its autosave, as it was before the answer.
+    // The v2 runner queues coroutines (StandardTestDispatcher), which these tests were not written for.
+    @Suppress("DEPRECATION")
     @Test
     fun `an answer taken back on the desktop is kept under its autosave`() = runDesktopComposeUiTest(WIDTH, HEIGHT, testTimeout = PLAYED) {
         // Given

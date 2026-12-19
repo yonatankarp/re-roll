@@ -13,6 +13,7 @@ import com.yonatankarp.reroll.kernel.selection.Selection
 import com.yonatankarp.reroll.yaml.adventure.StoryFiles
 import com.yonatankarp.reroll.yaml.content.Content
 import com.yonatankarp.reroll.yaml.content.readContent
+import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.scanPlugins
 import java.nio.file.Files
 import java.nio.file.Path
@@ -73,9 +74,9 @@ fun Path.content(
     story: StoryFiles<DndEffect, DndPredicate, DndCheck, DndEncounter> = DndFiles,
     adventure: String = "a",
 ): DndContent {
-    val catalog = scanPlugins(this, listOf("plugins"))
+    val catalog = scanPlugins(Folders(this), listOf("plugins"))
     return when (val selection = Selection.of(catalog.installed, PluginId.of(adventure), listOf(DEFINITION))) {
-        is Selection.Selected -> readContent(this, catalog, selection, RecordedEntries, story)
+        is Selection.Selected -> readContent(Folders(this), catalog, selection, RecordedEntries, story)
         is Selection.Refused -> error("Refused: ${selection.findings}")
     }
 }

@@ -2,6 +2,7 @@ package com.yonatankarp.reroll.yaml.art
 
 import com.yonatankarp.reroll.application.port.input.picture.Picture
 import com.yonatankarp.reroll.application.port.input.picture.PicturePath
+import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.aStorage
 import com.yonatankarp.reroll.yaml.plugin.outside
 import java.nio.file.Path
@@ -20,7 +21,7 @@ class FilePictureSourceTest {
         val expected = repository.resolve(cover.value).readBytes().toList()
 
         // When
-        val actual = FilePictureSource(repository).read(cover).bytesRead
+        val actual = FilePictureSource(Folders(repository)).read(cover).bytesRead
 
         // Then
         assertEquals(expected, actual)
@@ -32,7 +33,7 @@ class FilePictureSourceTest {
         val expected = Picture.Missing
 
         // When
-        val actual = FilePictureSource(repository).read(PicturePath.of("plugins/adventures/goblin-ambush/assets/map.png"))
+        val actual = FilePictureSource(Folders(repository)).read(PicturePath.of("plugins/adventures/goblin-ambush/assets/map.png"))
 
         // Then
         assertEquals(expected, actual)
@@ -45,7 +46,7 @@ class FilePictureSourceTest {
         val expected = Picture.Missing
 
         // When
-        val actual = FilePictureSource(storage.folder).read(PicturePath.of("p/adventures/tale/assets/cover.png"))
+        val actual = FilePictureSource(Folders(storage.folder)).read(PicturePath.of("p/adventures/tale/assets/cover.png"))
 
         // Then
         assertEquals(expected, actual)
@@ -61,7 +62,7 @@ class FilePictureSourceTest {
         val expected = "PNG".encodeToByteArray().toList()
 
         // When
-        val actual = FilePictureSource(storage.folder).read(PicturePath.of("p/adventures/tale/assets/cover.png")).bytesRead
+        val actual = FilePictureSource(Folders(storage.folder)).read(PicturePath.of("p/adventures/tale/assets/cover.png")).bytesRead
 
         // Then
         assertEquals(expected, actual)
@@ -74,7 +75,7 @@ class FilePictureSourceTest {
         val expected = Picture.Missing
 
         // When
-        val actual = FilePictureSource(storage.folder).read(PicturePath.of("p/adventures/tale/assets/cover.png"))
+        val actual = FilePictureSource(Folders(storage.folder)).read(PicturePath.of("p/adventures/tale/assets/cover.png"))
 
         // Then
         assertEquals(expected, actual)

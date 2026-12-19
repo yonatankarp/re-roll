@@ -137,7 +137,77 @@ class HeldFightHolderTest {
         val expected = RecordedView.of("combat-won").cues
 
         // When
-        holder.screen.value.cues.forEach(holder::hear)
+        holder.screen.value.cues.indices.forEach(holder::beginCue)
+        val actual: List<Cue> = ears.cues
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cue begun again by a board drawn again is not heard again`() {
+        // Given
+        val ears = Ears()
+        val holder = aRunStandingAt(aWalkFrom("combat-round-two", "combat-won"), ears)
+        holder.answerFirst()
+        val expected = RecordedView.of("combat-won").cues.take(2)
+
+        // When
+        holder.beginCue(0)
+        holder.beginCue(1)
+        holder.beginCue(1)
+        holder.beginCue(0)
+        val actual: List<Cue> = ears.cues
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `putting the cues away leaves no cue playing`() {
+        // Given
+        val holder = aRunStandingAt(aWalkFrom("combat-round-two", "combat-won"))
+        holder.answerFirst()
+        holder.beginCue(2)
+        val expected: Int? = null
+
+        // When
+        holder.putAwayTheCues()
+        val actual = holder.screen.value.playing
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `taking the answer back leaves no cue playing`() {
+        // Given
+        val holder = aRunStandingAt(aWalkFrom("combat-round-two", "combat-won").copy(forgiving = true))
+        holder.answerFirst()
+        holder.beginCue(2)
+        val expected: Int? = null
+
+        // When
+        holder.undo()
+        table.advanceUntilIdle()
+        val actual = holder.screen.value.playing
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cue skipped by putting the cues away is never heard`() {
+        // Given
+        val ears = Ears()
+        val holder = aRunStandingAt(aWalkFrom("combat-round-two", "combat-won"), ears)
+        holder.answerFirst()
+        holder.beginCue(0)
+        val expected = RecordedView.of("combat-won").cues.take(1)
+
+        // When
+        holder.putAwayTheCues()
+        holder.beginCue(1)
         val actual: List<Cue> = ears.cues
 
         // Then
