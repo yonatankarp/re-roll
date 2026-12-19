@@ -7957,6 +7957,24 @@ the slice's classes (`MonsterFlawsTest`, `FeaturePassivesTest`, `SharedKeysToldT
 passive's own reader leaves out a modifier with anything told; `CHECK_AMOUNT` no longer repeats that check, and
 `FeaturePassivesTest` pins a die beside a bonus left out.
 
+Owed (none of the receiving slices has a section here yet, so each is listed here and in `re-roll-coord/REMAINING.md`
+terms):
+- D42 (tools) and D43a (scene aids), and whichever slice plays a chance aid: what a check acts on (`about`) is told
+  and the check plays without it, so nothing refuses to remind them; each must start reading `about`, and the skill's
+  own obstacles beside it (Persuasion's `influence` and the rest), when it plays what deals with them.
+- Whichever slice plays a stat block's `lightSensitive` or an activation's `whileIn: sunlight` (the monster lanes, D32
+  for light): an encounter's `sunlight` is told and the fight plays, so it must start reading it then.
+- A die on checks (A2: a check bonus of dice, `dieSize` among them): the slice that draws dice for a check bonus (D44's
+  feats and the Marks).
+- Healing to half the target's own maximum (A5, `halfMax`): with D33's leaf effects.
+- An activation within 0 feet (A6): with D32's areas, as reaching what shares the user's space.
+- Dice as many as an ability's modifier (A4): with D44's classes (Circle of the Sea), widening `Amount.Rolled`'s count.
+
+Refusals at the end, over the 48 plugins: 154 before, 16 after. Left: 3 for A7, 5 for A9 (each a `feature:` check, of
+`dmg:dungeon-feature/secret-doors`, `locked-door` and `portcullises`), 6 for A10, and 2 adventures fielding a stat block
+the rules do not play (A6's and A8's, found once their plugins read). The shipped plugins' told lines are unchanged
+(5050 before and after), so no seed of `SmartPlayParityTest` moved and the bot's bands cannot.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

@@ -1,5 +1,11 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.ability.Skill
+import com.yonatankarp.reroll.dnd.check.Dc
+import com.yonatankarp.reroll.dnd.check.DndCheck
+import com.yonatankarp.reroll.dnd.encounter.DndEncounter
+import com.yonatankarp.reroll.kernel.content.ContentId
+import com.yonatankarp.reroll.kernel.encounter.Encounter
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -87,7 +93,7 @@ class StoryPartsNotPlayedTest {
     @Test
     fun `a check said to act on something plays as written`() {
         // Given
-        val expected = checking("{ skill: sleightOfHand, dc: 12 }").parts().checks
+        val expected: List<DndCheck> = listOf(DndCheck.OfSkill(Skill.SleightOfHand, Dc.of(12)))
 
         // When
         val actual = checking("{ skill: sleightOfHand, dc: 12, about: [lock] }").parts().checks
@@ -133,12 +139,14 @@ class StoryPartsNotPlayedTest {
     }
 
     @Test
-    fun `an encounter in sunlight plays as the same fight out of it`() {
+    fun `an encounter in sunlight fields its monsters with no map or loot`() {
         // Given
-        val expected = fighting("{ id: e, monsters: [$WARRIOR] }").parts().encounters.map { listOf(it.id, it.fielded, it.battlemap, it.loot) }
+        val goblinWarrior = requireNotNull(ContentId.parse("srd52:monster/goblin-warrior"))
+        val expected = listOf(listOf(Encounter.Id("e"), listOf(DndEncounter.Fielded(goblinWarrior, 1)), null, null))
 
         // When
-        val actual = fighting("{ id: e, monsters: [$WARRIOR], sunlight: true }").parts().encounters.map { listOf(it.id, it.fielded, it.battlemap, it.loot) }
+        val actual = fighting("{ id: e, monsters: [$WARRIOR], sunlight: true }").parts().encounters
+            .map { listOf(it.id, it.fielded, it.battlemap, it.loot) }
 
         // Then
         assertEquals(expected, actual)
