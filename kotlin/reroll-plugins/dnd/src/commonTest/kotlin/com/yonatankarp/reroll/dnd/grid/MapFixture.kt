@@ -86,6 +86,12 @@ fun battlemapOf(codes: List<String>, party: List<Square>, monsters: List<Square>
         is Battlemap.Result.Refused -> error("The test's map is refused: ${result.findings}")
     }
 
+/** The map built; a test of something else fails here when the map is refused. */
+fun Battlemap.Result.built(): Battlemap = when (this) {
+    is Battlemap.Result.Built -> battlemap
+    is Battlemap.Result.Refused -> error("The test's map is refused: $findings")
+}
+
 /** What was found wrong with a map as written: nothing when it was built. */
 fun Battlemap.Result.findings(): List<Battlemap.Finding> = when (this) {
     is Battlemap.Result.Built -> emptyList()

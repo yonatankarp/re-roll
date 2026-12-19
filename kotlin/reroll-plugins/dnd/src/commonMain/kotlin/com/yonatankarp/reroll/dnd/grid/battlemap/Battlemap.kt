@@ -76,7 +76,8 @@ class Battlemap private constructor(
         /**
          * The map [columns] by [rows] squares with the squares it [marks], the party's starts and the monsters', cropped
          * from [picture] if it has one. Gives the map, or everything wrong with it, in the order it is checked. Whether
-         * the party can walk to the monsters is asked only of a map 2 to 60 squares each way.
+         * the party can walk to the monsters is asked only of a map 2 to 60 squares each way. A square marked off the map
+         * is no part of it.
          */
         fun of(
             columns: Int,
@@ -101,10 +102,12 @@ class Battlemap private constructor(
                 }
             }
             if (findings.isNotEmpty()) return Result.Refused(findings)
+            val grid = GridSize(columns, rows)
+            fun onTheMap(marked: Set<Square>) = marked.filterTo(mutableSetOf()) { it in grid }
             val terrain = Terrain(
-                GridSize(columns, rows), Walls(marks.walls, emptySet()),
-                difficult = marks.difficult, half = marks.half, threeQuarters = marks.threeQuarters, dim = marks.dim,
-                dark = marks.dark,
+                grid, Walls(onTheMap(marks.walls), emptySet()),
+                difficult = onTheMap(marks.difficult), half = onTheMap(marks.half),
+                threeQuarters = onTheMap(marks.threeQuarters), dim = onTheMap(marks.dim), dark = onTheMap(marks.dark),
             )
             return Result.Built(Battlemap(terrain, party.toList(), monsters.toList(), picture))
         }

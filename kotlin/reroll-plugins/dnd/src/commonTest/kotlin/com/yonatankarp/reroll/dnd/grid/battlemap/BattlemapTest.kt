@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap.Finding
 import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap.Finding.NoStarts
 import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap.Finding.StartNotOpen
 import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap.Side
+import com.yonatankarp.reroll.dnd.grid.built
 import com.yonatankarp.reroll.dnd.grid.findings
 import com.yonatankarp.reroll.dnd.grid.marksOf
 import kotlin.test.Test
@@ -61,6 +62,29 @@ class BattlemapTest {
 
         // When
         val actual = Battlemap.of(columns = 4, rows = 2, marksOf(written), party, monsters).findings()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a square marked off the map is no part of its ground`() {
+        // Given
+        val onIt = Square(1, 0)
+        val pastTheLastColumn = Square(3, 1)
+        val pastTheLastRow = Square(0, 2)
+        val marks = Battlemap.Marks(
+            walls = setOf(onIt, pastTheLastColumn), difficult = setOf(onIt, pastTheLastRow),
+            half = setOf(onIt, pastTheLastColumn), threeQuarters = setOf(onIt, pastTheLastRow),
+            dim = setOf(onIt, pastTheLastColumn), dark = setOf(onIt, pastTheLastRow),
+        )
+        val party = listOf(Square(0, 0))
+        val monsters = listOf(Square(2, 1))
+        val expected = List(6) { setOf(onIt) }
+
+        // When
+        val terrain = Battlemap.of(columns = 3, rows = 2, marks, party, monsters).built().terrain
+        val actual = with(terrain) { listOf(walls.squares, difficult, half, threeQuarters, dim, dark) }
 
         // Then
         assertEquals(expected, actual)

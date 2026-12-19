@@ -502,10 +502,11 @@ Owed by later slices (from the D4b review):
   own shape. It also needs `alongLine`, now private inside `Area`'s wall, and the "blast" half of `lineFrom`.
 - Decided: `Battlemap.of` stays in the domain for now, because it is the map's only constructor and five of its
   eight findings are the domain's rules (the size, a side with no start, a start off the map or in a wall, monsters
-  out of reach). Reading the `#.~htdxw` alphabet is adapter-shaped, and its three findings (`UnknownCode`,
+  out of reach). ~~Reading the `#.~htdxw` alphabet is adapter-shaped, and its three findings (`UnknownCode`,
   `WrongRowCount`, `WrongRowLength`) are about the written form. When the YAML adapter slice lands, the alphabet and
   those three findings move there, and `Battlemap.of` takes the size and typed sets of squares (walls, difficult,
-  half, three-quarters) in place of rows of codes; the five domain findings and their order stay.
+  half, three-quarters) in place of rows of codes; the five domain findings and their order stay.~~ Settled by T2
+  part 4: `MapRows` in `dnd-files`, `Battlemap.Marks` in the rules.
 - When sight, fog or zones land, split the package: `grid` (`Square`, `GridSize`, `Direction`), `grid.ground`
   (`Walls`, `Terrain`, `Terrain.Reach`, `Cover`), `grid.area` (`Area`), `grid.battlemap` (`Battlemap`, `Placement`),
   with battlemap reading ground, ground reading grid, and area reading grid, and nothing the other way.
@@ -714,7 +715,7 @@ Deviations (D7 as built, branch `claude/kotlin-dnd-rules-d7`; oracle `oracle-dnd
   skills, as TS.
 - D5's `Term.ClassLevel` and `Numbers.classLevel` still take a `ContentId`; retyping them to `CharacterClass.Id`
   would make `formula` read `character` with no reader here, so it is left to D9a, where `Stats` implements
-  `Numbers`.
+  `Numbers`. (T2 part 5: `Character` implements `Numbers`; the retyping is still open, see T2.)
 - Mutation: 41 mutants, all killed, none equivalent.
 
 After review (D7, round 1):
@@ -917,12 +918,12 @@ mutants `mutate-dnd-d9a.py`, outputs `mutate-dnd-d9a-*.out`):
   inventory's (TS `equipped`, the inventory without the stowed, one copy per stowed entry): the caller hands over
   what is equipped. Gear that is no weapon, armour or shield (thieves' tools) is not handed over.
 - `Species(speed)`: the walking speed only; traits arrive with the first trait that moves a number.
-- The character does not implement D5's `Numbers` (a character's class levels and scaling would need the class
+- ~~The character does not implement D5's `Numbers` (a character's class levels and scaling would need the class
   scaling tables, and `ScalingKey` refuses TS's `mod:<ability>` keys); its weapons' damage reads only ability
-  modifiers. `Term.ClassLevel` keeps its `ContentId`: retyping it to `CharacterClass.Id` would make `formula` read
+  modifiers.~~ Settled by T2 part 5: `Character` implements `Numbers`. `Term.ClassLevel` keeps its `ContentId`: retyping it to `CharacterClass.Id` would make `formula` read
   `character`, a cycle, and its one reader (Second Wind) is a feature action not played here. Both stay owed.
-- `Armor.strength` (owed by D6) is a last parameter, null when the armour asks no Strength; it defaults to null so
-  the D6 tests the engine track is reworking need no change. Only chain mail asks Strength in
+- `Armor.strength` (owed by D6) is a last parameter, null when the armour asks no Strength; ~~it defaults to null so
+  the D6 tests the engine track is reworking need no change~~ (its default settled by T2 part 3: none). Only chain mail asks Strength in
   the shipped srd52 equipment (13).
 - Test fixtures: `CharacterClass` fixtures carry every transcribed class's weapon and armour training; the fighter
   pregen answers Defense, the rogue pregen answers its expertise as `Expertise`. D7's `Pregens.kt`, `Srd.kt` and
@@ -967,13 +968,13 @@ mutants `mutate-dnd-d9a.py`, outputs `mutate-dnd-d9a-*.out`):
     Resilient, the `tools` answer naming a skill, deriving `pactMagic` from the class's grants, and `casterLevel`'s
     third rounded down for subclass slots: each with the first content that needs it (an Epic Boon, a Skilled feat,
     Resilient, a warlock run, Eldritch Knight or Arcane Trickster).
-  - D5: `Term.ClassLevel` on `CharacterClass.Id` and a character implementing `Numbers` (class scaling tables,
-    `mod:<ability>` keys): the slice that plays feature actions (Second Wind first). Sneak Attack as `scaledDice`'s
+  - D5: `Term.ClassLevel` on `CharacterClass.Id` and ~~a character implementing `Numbers`~~ (settled by T2 part 5)
+    (class scaling tables, `mod:<ability>` keys): the slice that plays feature actions (Second Wind first). Sneak Attack as `scaledDice`'s
     reader: D24b, the rogue's class features (it was once owed to the slice that plays extra damage on a hit).
   - D8: targeting and range on known actions, and the two attack models' remaining difference (a weapon's ability
     and proficiency): D13.
-  - `Armor.strength`'s default of null, kept only so the engine track's reworked D6 tests needed no change: removed
-    when those tests next change.
+  - ~~`Armor.strength`'s default of null, kept only so the engine track's reworked D6 tests needed no change: removed
+    when those tests next change.~~ Settled by T2 part 3.
   - The `Subclass` answer: the slice that plays the first subclass feature changing a number (a subclass's spells or
     features in D21, or the Champion's Improved Critical with the attack roll, D13). The background's feat (Savage
     Attacker for the Soldier, Alert for the Criminal's Versatile pick aside): the slice that models feats a build
@@ -3676,9 +3677,10 @@ Owed by later slices (from D24a):
 - Passed on from the blocks that owed "the slice that plays features' uses" or "the feature-actions slice": Healing
   Word keeping a turn open (D17b): D21a, with slots; Channel Divinity's uses, Divine Spark's dice and the
   `mod:<ability>` scaling keys of Sear Undead (D17a): D24c; Arcane Recovery's wizard level (D17a, D23): D24d; Steady
-  Aim, Second-Story Work and Cunning Action's Bonus Action tactics (D9a, D18a): D24b. The character's `Numbers` is
+  Aim, Second-Story Work and Cunning Action's Bonus Action tactics (D9a, D18a): D24b. ~~The character's `Numbers` is
   still the stopgap object in `system/Statistics.kt`, now reading the build's scaling; a character type implementing
-  it stays owed with `Term.ClassLevel` on `CharacterClass.Id` (D5, D9a).
+  it stays owed~~ (settled by T2 part 5: `Character` implements it) with `Term.ClassLevel` on `CharacterClass.Id` (D5,
+  D9a), which stays open.
 
 Deviations (D24b as built, the rogue through level 3, on lane 2; oracles `oracle-dnd-d24b.ts`/`.out` and
 `oracle-dnd-d24b-replays.ts`/`.out` run from the worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d24b.py`,
@@ -7779,7 +7781,7 @@ the not-played report):
 - Tests: `ItemDescriptionReadTest` (11), `UnplayedKindsTest` (8, five on conditions), the told-whole check in
   `NotPlayedToldTest` moved to companions, the magic items of `EquipmentNotPlayedTest`, `EquipmentReadTest` and
   `ItemPlusTest` written with a sort and a rarity. Mutation (`<scratchpad>/t2/mutate.py`, `m1.py`, `m1.out`): 19 and a
-  control, all 19 killed, the control survived.
+  control, all 19 killed, the control survived; one (a tool's text lost) by `EntryTextsTest`, outside these classes.
 
 Part 2, the counting tests (#285, #290):
 - `PlayedKindsTest`: every kind of passive and of modifier `KnownKinds` lists is written, with a key no kind has, at
@@ -7818,6 +7820,10 @@ Part 4, the map's alphabet in the adapter (owed by D4b) and the bad starts the t
   by `LightTest`. Two crash the test run instead of failing a test, as before: a start open past the map's columns
   or rows makes the walk endless. One is equivalent: handing back the map read when its rows are wrong, since the
   flaws already told refuse the entry.
+- After review: a square marked off the map (a row written too long, or a row too many) is no part of its ground:
+  `Battlemap.of` keeps only marks on the grid, so the rules never hold terrain off their own map. `BattlemapTest` (a
+  mark past the last column and one past the last row, of each kind) and `BattlemapsTest` (a row past the last column,
+  told as a whole). Mutation (`m6.py`, `m6.out`): 6 and a control, each kind left unfiltered, all 6 killed.
 
 Part 5, a character's numbers (owed by D5, D9a and D24a): `Character` implements `Numbers` itself, in place of the
 object it held, so a formula reads a character as it reads a stat block's `Stats`; `Actor.numbers` gives the character
@@ -8113,9 +8119,10 @@ A mutant killed before and alive after would mean a scenario is missing. None wa
   `Result.findings()` in `MapFixture.kt` reads what was found. Every expected value is a row of the old tables,
   unchanged. One table stays, a map's size at each edge of 2 to 60. One old row went: a party start in a wall on a 4
   by 3 map, which the 3 by 2 scenarios say. Two mutants crash the test run instead of failing a test (the walk never
-  ends), before and after. The two alive in both runs report only the first bad monster start, or each bad party
+  ends), before and after. ~~The two alive in both runs report only the first bad monster start, or each bad party
   start once; no row has two bad monster starts or the same bad party start twice. They are gaps of the old tests
-  too, left for the validator: a row for either needs the old engine's answer.
+  too, left for the validator: a row for either needs the old engine's answer.~~ Settled by T2 part 4: a row for each,
+  from the content schema's own check.
 - **The character build.** Each pregen, and each character made of first options, is one test over its levels: a
   range, since level 1 takes the die's maximum, the later ones its fixed value, and a caster's slots grow. The 17
   multiclass rows are told apart by what each shows: 17 scenarios on spell slots, one table of hit points over 16

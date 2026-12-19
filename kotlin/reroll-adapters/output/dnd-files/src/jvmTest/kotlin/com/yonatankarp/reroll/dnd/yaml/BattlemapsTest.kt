@@ -131,6 +131,18 @@ class BattlemapsTest {
     }
 
     @Test
+    fun `a map whose row runs past its last column is told so as a whole, though its size and starts are good`() {
+        // Given
+        val expected = listOf("0.battlemap: not written in any way allowed here")
+
+        // When
+        val actual = onTheMap(aMap("walls" to "['#.~h#', 't.dx', 'w...']")).told()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a map has as many monster starts as the monsters it fields`() {
         // Given
         val expected = listOf("0.battlemap.monsters: must list at least 2 items")
