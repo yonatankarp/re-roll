@@ -12,19 +12,23 @@ import java.util.BitSet
  *   of lines broken by those four only;
  * - under the `i` flag two characters are the same when their upper cases are, but a character outside ASCII is never
  *   the same as one inside it (the long s is not an s, the Kelvin sign not a k);
- * - a `{` that starts no count, `[]` and `[^]` are allowed, and `\v` is the vertical tab.
+ * - a `{` that starts no count, `[]` and `[^]` are allowed, and `\v` is the vertical tab;
+ * - under the `u` flag a character outside the BMP is one character, not two, and `\p{…}` and `\P{…}` name a general
+ *   category (`L`, `Lu`, `M`, …), in a class or out of one.
  *
- * Flags are `g`, `i`, `m` and `s`. The `g` flag is not the pattern's but [replace]'s: with it every match is replaced,
- * without it the first. What the flavour has and is not used here is refused rather than read another way: the `u`,
- * `y`, `d` and `v` flags, a back reference under `i` or past `\9`, an octal escape, a `\c` without a letter and a group
- * name that is not ASCII letters and digits.
+ * Flags are `g`, `i`, `m`, `s` and `u`. The `g` flag is not the pattern's but [replace]'s: with it every match is
+ * replaced, without it the first. What the flavour has and is not used here is refused rather than read another way:
+ * the `y`, `d` and `v` flags, `i` with `u`, a back reference under `i` or past `\9`, an octal escape, a `\c` without a
+ * letter, a `\p` naming anything but a general category, and a group name that is not ASCII letters and digits.
  */
 class JsRegex(source: String, flags: String = "") {
     private val global = 'g' in flags
 
     private val translation = run {
-        require(flags.all { it in "gims" } && flags.toSet().size == flags.length) { "Unsupported flags: $flags" }
-        Translation(source, 'i' in flags, 'm' in flags, 's' in flags)
+        require(flags.all { it in "gimsu" } && flags.toSet().size == flags.length && !("i" in flags && "u" in flags)) {
+            "Unsupported flags: $flags"
+        }
+        Translation(source, 'i' in flags, 'm' in flags, 's' in flags, 'u' in flags)
     }
 
     /** The compiled pattern, for finding and testing; [replace] for replacing, as its replacement text is read. */
@@ -107,7 +111,13 @@ private val caseOf: IntArray by lazy {
 private val sameCase: Map<Int, List<Int>> by lazy { (0 until UNITS).groupBy { caseOf[it] } }
 
 /** One pattern read in the flavour and written in Java's, as [pattern]. */
-private class Translation(private val source: String, private val ignoreCase: Boolean, multiline: Boolean, dotAll: Boolean) {
+private class Translation(
+    private val source: String,
+    private val ignoreCase: Boolean,
+    multiline: Boolean,
+    dotAll: Boolean,
+    private val unicode: Boolean,
+) {
     private var index = 0
     private val out = StringBuilder()
     private val dot = if (dotAll) "(?s:.)" else "[^$LINE_BREAKS]"
@@ -146,6 +156,7 @@ private class Translation(private val source: String, private val ignoreCase: Bo
             'd', 'D', 'w', 'W', 'b', 'B' -> out.append('\\').append(char)
             's' -> out.append(set(spaces(), negated = false))
             'S' -> out.append(set(spaces(), negated = true))
+            'p', 'P' -> if (unicode) out.append(category(char)) else literal(char.code)
             in '1'..'9' -> {
                 require(!ignoreCase) { "A back reference under the i flag: $source" }
                 require(source.getOrNull(index)?.isAsciiDigit() != true) { "A back reference past \\9: $source" }
@@ -159,6 +170,15 @@ private class Translation(private val source: String, private val ignoreCase: Bo
             }
             else -> literal(characterEscape(char))
         }
+    }
+
+    // A general category named after \p or \P under the u flag, as Java names it.
+    private fun category(escape: Char): String {
+        val close = source.indexOf('}', index)
+        val name = if (source.getOrNull(index) == '{' && close != -1) source.substring(index + 1, close) else ""
+        require(Regex("[A-Z][a-z]?").matches(name)) { "A \\p that names no general category: $source" }
+        index = close + 1
+        return "\\$escape{$name}"
     }
 
     // An escape that stands for one character, within a class or outside one.
@@ -236,9 +256,15 @@ private class Translation(private val source: String, private val ignoreCase: Bo
         val negated = source.getOrNull(index) == '^'
         if (negated) index += 1
         val units = BitSet(UNITS)
+        val categories = StringBuilder()
         while (true) {
             val char = source.getOrNull(index++) ?: throw IllegalArgumentException("A class is not closed: $source")
             if (char == ']') break
+            if (char == '\\' && unicode && source.getOrNull(index) in listOf('p', 'P')) {
+                index += 1
+                categories.append(category(source[index - 1]))
+                continue
+            }
             val first = classAtom(char)
             val isRange = source.getOrNull(index) == '-' && source.getOrNull(index + 1).let { it != null && it != ']' }
             if (first is ClassAtom.Unit && isRange) {
@@ -257,7 +283,7 @@ private class Translation(private val source: String, private val ignoreCase: Bo
             }
         }
         val closed = if (ignoreCase) folded(units) else units
-        out.append(set(closed, negated))
+        out.append(set(closed, negated, categories.toString()))
     }
 
     private fun classAtom(char: Char): ClassAtom {
@@ -304,9 +330,12 @@ private fun spaces(): BitSet = ranges(SPACES)
 
 private fun word(): BitSet = ranges(listOf('0'.code..'9'.code, 'A'.code..'Z'.code, '_'.code..'_'.code, 'a'.code..'z'.code))
 
-/** [units] as a Java class: what is in it, or under [negated] what is not; a class of nothing matches nothing. */
-private fun set(units: BitSet, negated: Boolean): String {
-    if (units.isEmpty) return if (negated) "(?s:.)" else "(?!)"
+/**
+ * [units] and the general [categories] as a Java class: what is in it, or under [negated] what is not; a class of
+ * nothing matches nothing.
+ */
+private fun set(units: BitSet, negated: Boolean, categories: String = ""): String {
+    if (units.isEmpty && categories.isEmpty()) return if (negated) "(?s:.)" else "(?!)"
     val members = StringBuilder()
     var unit = units.nextSetBit(0)
     while (unit >= 0) {
@@ -315,5 +344,5 @@ private fun set(units: BitSet, negated: Boolean): String {
         if (last > unit) members.append("-\\x{").append(last.toString(16)).append('}')
         unit = units.nextSetBit(last + 1)
     }
-    return if (negated) "[^$members]" else "[$members]"
+    return if (negated) "[^$members$categories]" else "[$members$categories]"
 }

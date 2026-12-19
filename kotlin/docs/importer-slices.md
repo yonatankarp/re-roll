@@ -49,6 +49,8 @@ JVM module's `src/main`, which it skipped before, so the importer is held to eve
   - Refused rather than read another way, until a slice needs them: the `u`, `y`, `d` and `v` flags, a back reference
     under `i` (JavaScript compares it ignoring case, Java's would not without its flag) or past `\9`, octal escapes,
     `\c` without a letter, and group names that are not ASCII letters and digits (Java refuses `_`).
+  - Under the `u` flag (slice 3) a character outside the BMP is one character, which is how Java matches anyway, and
+    `\p{…}` and `\P{…}` name a general category, in a class or out of one. `i` with `u` is refused.
   - Known residue, accepted: Java matches by code point, so `.`, `[^…]` and a negated escape take a whole surrogate
     pair where JavaScript takes one unit. Book pages carry few characters outside the BMP, and the parity run will show
     any that matter.
@@ -118,3 +120,39 @@ What the reader does that a document model would not, kept for parity and pinned
 **Checked over the books.** A local run (not a test, never committed) read the 32 saved pages under
 `books/sources/html/` with the oracle and with `blocksOf`, writing each block's kind, level, id and quote mark and its
 Markdown: all 32 came out identical.
+
+## Slice 3: the library
+
+`buildLibrary(html, systemKind)` in `importer.library` cuts a page's blocks into sections at each heading of level 3
+or above, one Markdown file each (`0001-<slug>.md`), the text before the first heading a section under the book's
+title (or `Front matter`), and leaves out a section with no words but its headings, which stays in the paths below.
+Each entry's kind is the rule system's word on its body where it gives one, else its own heading's words, then its
+last three headings', else `adventure` for a read-aloud box, else `other` (`kindOf`). `wordCount` counts runs of
+letters and digits with their apostrophes and hyphens; `slugOf` takes accents off (NFKD) and keeps lower-case ASCII
+letters and digits, at most 48, or `section`. `writeLibrary` replaces `<books>/library/<id>` with the files and an
+`index.json` (`plugin`, `title`, `entries`: `path`, `anchor`, `file`, `words`, `kind`). `libraryHtml` makes a page
+again from a library's sections, for `--library`, which `parse` takes (wired when `parse` is ported).
+
+D&D's word on a section is `libraryKindOf` in `reroll-tools/importer-dnd`: a monster where the body gives an armour
+class and hit points, a spell where it gives a casting time and a duration, a magic item where a line in its first
+600 characters names an item's type then its rarity. Another `--system` gives no word, as before.
+
+**The command.** `library --plugin <id> --input <page> [--system <id>] [--books <folder>]` writes the library and
+prints `<id>: <n> sections, <w> words {"<kind>":<n>,…}`, kinds in the order first met. An id that is not lower-case
+letters, digits and dashes, or a missing `--plugin` or `--input`, prints the usage and exits 2. The command line now
+reads every option the old one took (`--plugin`, `--kind`, `--input`, `--library`, `--system`, `--requires`,
+`--slugs`, `--server`, `--encodings`, `--output`, `--base`, and the flags `--all`, `--allow-remote`, `--dry-run`), with
+or without `=`, defaults `--system dnd5.5e`, `--requires srd52` and `--server http://127.0.0.1:8181`. Deliberate
+difference: an unknown option or one with no value prints the usage and exits 2, where the old one stopped with an
+uncaught error (exit 1).
+
+Fixtures: `kotlin/testing/importer/pages/ashfall-bestiary.html` (invented: a stat block, a spell, an item, villains,
+a read-aloud box, a heading with nothing under it, a long accented heading, one of symbols, a captioned table and one
+under a heading) and `mirefen-hollow.html`, each with its library, its printed line and its page made again from the
+library, all from the oracle, under `kotlin/testing/importer/library/`. The coverage reader in `content-yaml`
+(`headingsOf`) reads the headings of the library the command writes.
+
+**Checked over the books.** A local run (not committed) wrote the library of each of the 32 saved pages with the
+oracle and with the Kotlin command into two empty folders: all 10,520 files are identical, and so are the 32 printed
+lines. The libraries committed under `books/library/` differ from both in 30 books, so they come from older runs of
+the importer or later edits, not from what it writes now; running `library` again over a book would change them.

@@ -1,41 +1,91 @@
 package com.yonatankarp.reroll.importer.dnd
 
+import com.yonatankarp.reroll.importer.library.buildLibrary
+import com.yonatankarp.reroll.importer.library.writeLibrary
 import java.io.File
 
 /**
  * The importer's command line: `<command> [--books <folder>] …`, the books folder being `books` under the folder it is
- * run from unless named. It exits 2, saying how it is used, when no command or one it does not know is named or
- * `--books` names no folder. Each command is ported apart, and one not ported yet is refused, exit 2.
+ * run from unless named; a file named by `--input` is read from the folder it is run from. It exits 2, saying how it is used,
+ * when no command or one it does not know is named, an option it does not know or one with no value is given, or a
+ * command lacks what it needs. Each command is ported apart, and one not ported yet is refused, exit 2.
  */
-class ImportCommandLine(private val err: Appendable) {
-    /** Runs [args], telling what went wrong on [err], and gives the exit code. */
+class ImportCommandLine(private val out: Appendable, private val err: Appendable) {
+    /** Runs [args], telling what it did on [out] and what went wrong on [err], and gives the exit code. */
     fun run(args: List<String>): Int {
-        val invocation = invocationOf(args)
-        if (invocation == null) {
-            err.appendLine(USAGE)
-            return 2
+        val invocation = invocationOf(args) ?: return usage()
+        return when (invocation.command) {
+            ImportCommand.Library -> library(invocation)
+            ImportCommand.Parse, ImportCommand.Extract, ImportCommand.Split, ImportCommand.Draft, ImportCommand.Approve,
+            ImportCommand.Glossary, ImportCommand.World, ImportCommand.Eval, ImportCommand.Webp,
+            -> notPorted(invocation.command)
         }
-        err.appendLine("${invocation.command.word} is not ported yet.")
+    }
+
+    private fun notPorted(command: ImportCommand): Int {
+        err.appendLine("${command.word} is not ported yet.")
+        return 2
+    }
+
+    private fun usage(): Int {
+        err.appendLine(USAGE)
         return 2
     }
 
     /** What [args] ask for, or null where they are refused. */
     fun invocationOf(args: List<String>): Invocation? {
-        val command = ImportCommand.entries.find { it.word == args.firstOrNull() } ?: return null
-        val rest = args.drop(1)
-        val named = rest.indexOf("--books")
-        val joined = rest.find { it.startsWith("--books=") }
-        val books = when {
-            joined != null -> joined.removePrefix("--books=").takeIf { it.isNotEmpty() }
-            named != -1 -> rest.getOrNull(named + 1)?.takeUnless { it.startsWith("--") }
-            else -> "books"
-        } ?: return null
-        return Invocation(command, File(books))
+        val options = mutableMapOf<String, String>()
+        val flags = mutableSetOf<String>()
+        val positionals = mutableListOf<String>()
+        var index = 0
+        while (index < args.size) {
+            val arg = args[index++]
+            if (!arg.startsWith("--")) {
+                positionals += arg
+                continue
+            }
+            val name = arg.removePrefix("--").substringBefore('=')
+            when {
+                name in FLAGS && '=' !in arg -> flags += name
+                name in OPTIONS && '=' in arg -> options[name] = arg.substringAfter('=')
+                name in OPTIONS -> options[name] = args.getOrNull(index++)?.takeUnless { it.startsWith("--") } ?: return null
+                else -> return null
+            }
+        }
+        val command = ImportCommand.entries.find { it.word == positionals.firstOrNull() } ?: return null
+        val books = options["books"] ?: "books"
+        if (books.isEmpty()) return null
+        return Invocation(command, File(books), OPTION_DEFAULTS + options, flags)
     }
 
-    /** A [command] asked for, over the [books] folder. */
-    data class Invocation(val command: ImportCommand, val books: File)
+    // One Markdown file per section, written by code, for reading and DM prep.
+    private fun library(invocation: Invocation): Int {
+        val id = invocation.options["plugin"]
+        val input = invocation.options["input"]
+        if (id == null || input == null || !PLUGIN_ID.matches(id)) return usage()
+        val systemKind = if (invocation.options["system"] == DND) ::libraryKindOf else { _: String -> null }
+        val library = buildLibrary(File(input).readText(), systemKind)
+        writeLibrary(invocation.books.resolve("library").resolve(id), id, library)
+        val kinds = library.entries.groupingBy { it.kind.word }.eachCount()
+        val words = library.entries.sumOf { it.words }
+        val counted = kinds.entries.joinToString(",", "{", "}") { (kind, count) -> "\"$kind\":$count" }
+        out.appendLine("$id: ${library.entries.size} sections, $words words $counted")
+        return 0
+    }
+
+    /** A [command] asked for, over the [books] folder, with its [options] by name and the [flags] given. */
+    data class Invocation(val command: ImportCommand, val books: File, val options: Map<String, String>, val flags: Set<String>)
 }
+
+private const val DND = "dnd5.5e"
+private val PLUGIN_ID = Regex("[a-z0-9][a-z0-9-]*")
+
+// The options each command may take, and the defaults of those that have one.
+private val OPTIONS = setOf(
+    "books", "plugin", "kind", "input", "library", "system", "requires", "slugs", "server", "encodings", "output", "base",
+)
+private val FLAGS = setOf("all", "allow-remote", "dry-run")
+private val OPTION_DEFAULTS = mapOf("system" to DND, "requires" to "srd52", "server" to "http://127.0.0.1:8181")
 
 private val USAGE = "Usage: import <command> [--books <folder>] …\n" +
     ImportCommand.entries.joinToString("\n") { "  ${it.word} ${it.arguments}".trimEnd() }

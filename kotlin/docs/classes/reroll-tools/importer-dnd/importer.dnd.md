@@ -29,6 +29,8 @@ classDiagram
         <<data>>
         +books: File
         +command: ImportCommand
+        +flags: Set#lt;String#gt;
+        +options: Map#lt;String, String#gt;
     }
     `ImportCommandLine.Invocation` --> `ImportCommand` : command
 ```

@@ -74,10 +74,10 @@ class JsRegexSyntaxTest {
     @Test
     fun `a flag not read here is refused`() {
         // Given
-        val expected = "Unsupported flags: gu"
+        val expected = "Unsupported flags: gy"
 
         // When
-        val actual = assertFailsWith<IllegalArgumentException> { JsRegex("a", "gu") }.message
+        val actual = assertFailsWith<IllegalArgumentException> { JsRegex("a", "gy") }.message
 
         // Then
         assertEquals(expected, actual)

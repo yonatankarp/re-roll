@@ -15,3 +15,11 @@ tasks.register<JavaExec>("import") {
     mainClass = "com.yonatankarp.reroll.importer.dnd.MainKt"
     workingDir = rootDir.parentFile
 }
+
+dependencies {
+    // The library coverage reader, which reads the libraries the importer writes.
+    testImplementation(project(":reroll-adapters:output:content-yaml"))
+}
+
+// The pages written for the importer's tests, and what reading them gives.
+testsReadRepository("kotlin/testing/importer")

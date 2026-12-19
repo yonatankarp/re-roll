@@ -4,5 +4,5 @@ import kotlin.system.exitProcess
 
 /** The importer's command line over D&D. */
 fun main(args: Array<String>) {
-    exitProcess(ImportCommandLine(System.err).run(args.toList()))
+    exitProcess(ImportCommandLine(System.out, System.err).run(args.toList()))
 }

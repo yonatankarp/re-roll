@@ -9,7 +9,7 @@ class ImportCommandLineTest {
     @Test
     fun `the books folder is books unless one is named`() {
         // Given
-        val commandLine = ImportCommandLine(StringBuilder())
+        val commandLine = ImportCommandLine(StringBuilder(), StringBuilder())
         val expected = listOf(File("books"), File("copy/books"), File("other"))
 
         // When
@@ -24,15 +24,21 @@ class ImportCommandLineTest {
     }
 
     @Test
-    fun `no command an unknown one and a books flag with no folder are told how it is used and exit 2`() {
+    fun `no command an unknown one an unknown option and an option with no value are told how it is used and exit 2`() {
         // Given
         val told = StringBuilder()
-        val commandLine = ImportCommandLine(told)
-        val expected = listOf(2, 2, 2, 2) to 4
+        val commandLine = ImportCommandLine(StringBuilder(), told)
+        val expected = listOf(2, 2, 2, 2, 2, 2) to 6
 
         // When
-        val codes = listOf(emptyList(), listOf("summon"), listOf("glossary", "--books"), listOf("glossary", "--books", "--all"))
-            .map { commandLine.run(it) }
+        val codes = listOf(
+            emptyList(),
+            listOf("summon"),
+            listOf("glossary", "--books"),
+            listOf("glossary", "--books", "--all"),
+            listOf("glossary", "--colour", "red"),
+            listOf("library", "--input"),
+        ).map { commandLine.run(it) }
         val actual = codes to told.lines().count { it.startsWith("Usage: import <command> [--books <folder>]") }
 
         // Then
@@ -46,7 +52,22 @@ class ImportCommandLineTest {
         val expected = 2 to "approve is not ported yet.\n"
 
         // When
-        val actual = ImportCommandLine(told).run(listOf("approve", "--plugin", "a-book", "--all")) to told.toString()
+        val actual = ImportCommandLine(StringBuilder(), told).run(listOf("approve", "--plugin", "a-book", "--all")) to told.toString()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `options are read with or without an equals sign and defaults fill those not given`() {
+        // Given
+        val commandLine = ImportCommandLine(StringBuilder(), StringBuilder())
+        val expected = mapOf("system" to "dnd5.5e", "requires" to "phb", "server" to "http://127.0.0.1:8181", "plugin" to "a-book") to
+            setOf("all", "dry-run")
+
+        // When
+        val invocation = commandLine.invocationOf(listOf("--all", "approve", "--requires=phb", "--plugin", "a-book", "--dry-run"))
+        val actual = invocation?.options to invocation?.flags
 
         // Then
         assertEquals(expected, actual)
