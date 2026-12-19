@@ -7556,6 +7556,35 @@ the rules, so the expected values are those the fold's tests already held (`Slee
   shaken off but not ended by damage). With step 4a's 38, step 4 ran 49.
 - Gate: full check (`check --rerun-tasks`, the UI's Android compile left out) 9513 tests, 0 failed, 4 skipped.
 
+**#261, the rest preview from the rules (2026-12-19).** From #261's 2026-12-18 comment: the camp's Long Rest preview
+restated a rest rule in dnd-view (back to the maximum, every spell slot) and left out the Hit Dice a Long Rest gives
+back. The rules now work the preview out: `DndState.restPreview(rest, rulebook)` (`system/RestPreview.kt`) gives each
+living member of the party with a character, the player first, a `RestStanding`: its Hit Points, Hit Dice and spell
+slots, each as a `Left` (how many of the most), and the dice its Hit Dice are. A Long Rest's standing is read off the
+state after the events `restFinished` gives, the same end the rest itself takes, so preview and outcome cannot drift.
+A Short Rest's is the member as the rest starts, since its Hit Dice heal by their rolls as it goes; its preview had no
+rest rule in it, only the count of Hit Dice left, which moves to the rules too. `RestPlans` only words the standings:
+a Long Rest now reads "Corin Vale, back to 8 HP, 1 of 1 Hit Dice (d6) and 2 of 2 spell slots".
+- Rule: `plugins/rules/srd52` holds no rest rule text; the oracle's `recovered()` gives back every spent Hit Die on a
+  Long Rest, as `Spent.afterRest` already did. Oracle (`<scratchpad>/d13rest/oracle.ts`, `oracle2.ts`): the finishing frame of a
+  Long Rest for the wizard pregen at 3 HP with its Hit Die and a slot spent leaves it at 8 HP with nothing spent; the
+  fighter pregen at 5 HP with its Hit Die spent at 12 HP with nothing spent; the fighter pregen at level 2 has 20 HP.
+- No event, frame or save change; the rest itself is unchanged.
+- Tests: `RestPreviewTest` (4: a Short Rest finds each member as it starts; a Long Rest brings each back to its Hit
+  Points, every Hit Die and every spell slot; the Long Rest's preview equals the standings after the finishing frame's
+  events; the player first, with a dead member, a goblin and a foe with a character left out). `RestPlansTest` gains a
+  Long Rest showing a spent Hit Die come back, and a member of two Fighter levels naming its d10 once; its two Long
+  Rest lines now name the Hit Dice.
+- Mutation (`<scratchpad>/d13rest/mutants.py`, `mut.log`): a control and 26 mutants of `RestPreview.kt` and
+  `RestPlans.kt`, counted in `RestPreviewTest` and `RestPlansTest`. The control survived; 25 were killed, two of them
+  after the tests for a foe with a character and for two levels of one class were added. One is equivalent: wording a
+  Long Rest's Hit Points by the most rather than by what is left, since the rules leave every member at its maximum.
+- Owed: the TS shortens a Long Rest for a member whose feature rests it in fewer hours, and a disease can keep a rest
+  from healing; neither is modelled, so the preview shows neither. The Long Rest preview does not name the level of
+  Exhaustion the rest removes. `SeamPicturesTest`'s `FULL_CAMP` in ui-compose holds hand-built Long Rest lines without
+  Hit Dice (`CampTest` holds only a Short Rest); it is a fixture, not this view's output, owed to the engine side.
+- Gate: full check (`check --rerun-tasks`, the UI's Android compile left out) 9759 tests, 0 failed, 4 skipped; SmartPlayParityTest and `DndBlackBoxPartsTest` pass untouched, no seed moved; golden saves and every-kind samples unchanged.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

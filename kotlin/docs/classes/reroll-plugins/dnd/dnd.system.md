@@ -801,6 +801,19 @@ classDiagram
         +counts(activation: Feature.Activation) Boolean
         +counts(spell: Spell) Boolean
     }
+    class `RestStanding` {
+        <<data>>
+        +dice: List#lt;CharacterClass.HitDie#gt;
+        +hitDice: RestStanding.Left
+        +hp: RestStanding.Left
+        +member: ActorId
+        +spellSlots: RestStanding.Left
+    }
+    class `RestStanding.Left` {
+        <<data>>
+        +left: Int
+        +most: Int
+    }
     class `RolledCheck` {
         +events: List#lt;Occurrence#lt;DndEvent#gt;#gt;
         +report: DndEvent.RollReported
@@ -1538,6 +1551,7 @@ classDiagram
     `PickTargets` *-- `PickTargets.Offered` : choices, offered
     `PickTargets` --> `Offering` : offered
     `PickTargets` --> `Picking` : picking
+    `RestStanding` *-- `RestStanding.Left` : hitDice, hp, spellSlots
     `Rulebook.Result.Built` --> `Rulebook` : rulebook
     `Rulebook.Result.Refused` --> `Rulebook.Finding` : findings
     `SheetChange.Look` --> `Sheet.Section` : section
