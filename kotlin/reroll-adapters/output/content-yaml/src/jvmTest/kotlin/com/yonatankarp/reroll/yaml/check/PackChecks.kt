@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.yaml.adventure.D6Entries
 import com.yonatankarp.reroll.yaml.adventure.D6Story
+import com.yonatankarp.reroll.yaml.library.CoverageSystem
 import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.Storage
 import com.yonatankarp.reroll.yaml.plugin.Yaml
@@ -18,14 +19,17 @@ internal const val TALE = "main/adventures/tale"
 
 /**
  * The plugins under [roots] of this storage checked for d6: each adventure refused for what [bound] finds, the
- * folders [unplayed] left out, and each entry handed to [lint].
+ * folders [unplayed] left out, each entry handed to [lint], and the libraries held to the entities.
  */
 internal fun Storage.checked(
     vararg roots: String = arrayOf("main"),
     bound: (PluginId, D6Adventure, D6Read) -> List<Issue> = { _, _, _ -> emptyList() },
     unplayed: Set<String> = emptySet(),
     lint: (Yaml) -> List<String> = { emptyList() },
-): PackReport = checkPack(Folders(folder), roots.toList(), D6System.definition, D6Entries(), D6Story(), bound, unplayed, lint)
+): PackReport = checkPack(Folders(folder), roots.toList(), D6System.definition, D6Entries(), D6Story(), bound, unplayed, lint, D6_COVERAGE)
+
+/** What coverage needs of d6, which has no lore, no edition and nothing it plays that a glossary names. */
+internal val D6_COVERAGE = CoverageSystem("d6", { it.orEmpty() }, emptySet(), emptyList())
 
 /** The issues of what checking this storage found, in the order found. */
 internal fun Storage.issues(): List<Issue> = checked().findings.map { it.issue }

@@ -114,12 +114,4 @@ sealed interface PackFinding {
         override val issue: Issue
             get() = with(notPlayed) { Issue(plugin.value, file, listOf(at, "$piece is not played yet").filter { it.isNotEmpty() }.joinToString(": ")) }
     }
-
-    /**
-     * A [book]'s library, in its [folder], whose headings are not held to the entities that describe them: the lore
-     * of world plugins is among those, and the game reads neither yet.
-     */
-    data class LibraryCoverage(val book: String, val folder: String) : NotPlayedYet {
-        override val issue: Issue get() = Issue(book, folder, "library coverage is not checked: world plugins and the library are not played yet")
-    }
 }

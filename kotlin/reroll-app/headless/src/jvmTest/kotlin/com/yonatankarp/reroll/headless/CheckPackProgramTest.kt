@@ -17,7 +17,7 @@ class CheckPackProgramTest {
     fun `a storage with nothing to find passes and says so`() {
         // Given
         val storage = aStorage()
-        val expected = Checked(listOf("Checked 0 plugins: none", "0 issues", "0 not played yet: none"), emptyList(), 0)
+        val expected = Checked(listOf("Checked 0 plugins: none", "0 issues", "0 not played yet: none", NO_BOOKS), emptyList(), 0)
 
         // When
         val actual = storage.checkPack(written = null)
@@ -34,7 +34,7 @@ class CheckPackProgramTest {
             resolve("$BOOKS/worlds/lore/plugin.yaml").writeText("id: lore\nkind: world\n")
         }
         val expected = Checked(
-            listOf("Checked 0 plugins: none", "0 issues", "1 not played yet: 1 world plugins"),
+            listOf("Checked 0 plugins: none", "0 issues", "1 not played yet: 1 world plugins", NO_BOOKS),
             listOf("[lore] $BOOKS/worlds/lore: world plugins are not played yet"),
             0,
         )
@@ -54,7 +54,7 @@ class CheckPackProgramTest {
             resolve("$DND_PLUGINS/rules/bad/plugin.yaml").writeText("id: bad\n")
         }
         val expected = Checked(
-            listOf("Checked 0 plugins: none", "1 issues", "0 not played yet: none"),
+            listOf("Checked 0 plugins: none", "1 issues", "0 not played yet: none", NO_BOOKS),
             listOf("[bad] $DND_PLUGINS/rules/bad/plugin.yaml: kind: must be one of \"rules\", \"adventure\", \"world\""),
             1,
         )
@@ -75,8 +75,54 @@ class CheckPackProgramTest {
         }
         val storage = aStorage().apply { resolve(BOOKS).createSymbolicLinkPointingTo(elsewhere) }
         val expected = Checked(
-            listOf("Checked 0 plugins: none", "0 issues", "0 not played yet: none"),
+            listOf("Checked 0 plugins: none", "0 issues", "0 not played yet: none", NO_BOOKS),
             listOf("books is a link outside this folder and is not read; clone it in instead (cp -c -R)"),
+            1,
+        )
+
+        // When
+        val actual = storage.checkPack(written = null)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a book whose library and manifest are accounted for passes with their counts`() {
+        // Given
+        val storage = aStorage().aBook(heading = "Chapter 1: Intro", rule = "is: structural")
+        val expected = Checked(
+            listOf(
+                "Checked 0 plugins: none", "0 issues", "0 not played yet: none",
+                "Library coverage, 1 books, 1 headings: 0 linked, 1 structural, 0 missing",
+                "  handbook: 1 headings: 0 linked, 1 structural, 0 missing",
+                "Missing by kind: none",
+                "Manifest handbook: 1 items: 0 linked, 1 structural, 0 not played, 0 missing, 0 unmapped",
+            ),
+            emptyList(),
+            0,
+        )
+
+        // When
+        val actual = storage.checkPack(written = null)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a library heading and a manifest item that name no entity are told and do not pass`() {
+        // Given
+        val storage = aStorage().aBook(heading = "Gloom", rule = "is: spell")
+        val expected = Checked(
+            listOf("Checked 0 plugins: none", "0 issues", "0 not played yet: none"),
+            listOf(
+                "Library coverage, 1 books, 1 headings: 0 linked, 0 structural, 1 missing",
+                "  handbook: 1 headings: 0 linked, 0 structural, 1 missing (unclassified 1)",
+                "Missing by kind: unclassified 1",
+                "Manifest handbook: 1 items: 0 linked, 0 structural, 0 not played, 1 missing, 0 unmapped",
+                "  missing spell: Gloom (heading handbook-1, in Gloom)",
+            ),
             1,
         )
 
@@ -99,6 +145,22 @@ class CheckPackProgramTest {
         // Then
         assertEquals(expected, actual)
     }
+}
+
+/** What the check says when the roots hold no book's library. */
+private const val NO_BOOKS = "Library coverage: no books"
+
+/**
+ * This storage with a book, the handbook, whose library is one [heading] and whose manifest lists that heading, read by
+ * its one manifest [rule].
+ */
+private fun Path.aBook(heading: String, rule: String): Path = apply {
+    resolve("$BOOKS/library/handbook").createDirectories()
+    resolve("$BOOKS/library/handbook/0001-intro.md").writeText("# $heading\n")
+    resolve("$BOOKS/coverage").createDirectories()
+    resolve("$BOOKS/coverage/handbook.yaml").writeText("manifest:\n  rules:\n    - { $rule }\n")
+    resolve("$BOOKS/coverage/handbook.manifest.yaml")
+        .writeText("source: handbook.html\nitems:\n  - { id: handbook-1, what: heading, path: [\"$heading\"], name: \"$heading\", level: 1 }\n")
 }
 
 /** What the check wrote to its two streams and the exit code it gave. */

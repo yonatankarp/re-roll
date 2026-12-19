@@ -2874,7 +2874,7 @@ Could not place, because each waits on something no slice here brings:
 - **What only the UI reads**: `Distribution`, adventure `title`, `blurb`, `levels`, scene `art` with "missing
   asset", `ambience`, NPC names, clock labels, faction names, secrets' truths, `Option.hidden`, the companions in
   the game state.
-- **Tooling**: ~~check-pack, lint~~ (T22, section 57), ~~the soak~~ (T34, section 59), coverage (with world plugins and the library), the importer, narration.
+- **Tooling**: ~~check-pack, lint~~ (T22, section 57), ~~the soak~~ (T34, section 59), ~~coverage and the book manifest~~ (#281, section 57), the importer, narration.
 - **`suspend` ports**, when a browser target is added.
 - **`adapters/input/compose-ui`, `app/desktop`.**
 
@@ -12089,6 +12089,25 @@ Registered in `differences.json` as `plugin-author-words` (`notWithShippedConten
   folders of kinds not played, 31 libraries, 25 world plugins, 25 requirements of a world plugin), exit 1. Shipped plugins alone
   (`RE_ROLL_ROOTS=plugins`): the old check 0 issues; this one 3 plugins, 0 issues, 5133 pieces not played yet, exit 1
   at first, exit 0 since the validator round (both runs, books included, now exit 0).
+
+- **#281, library coverage, the book manifest, the books' pictures and the bundle guard (2026-12-19).** `yaml.library`
+  ports the coverage matcher and its report (`checkCoverage`, `CoverageReport`, `classifyBook`, `EntityIndex`,
+  `CoverageFile`) and the book manifest check (`checkManifests`, `ManifestReport`, `classifyItems`, `templateIds`),
+  over every plugin under the roots, world plugins' entries included, read as raw YAML (`shelf`); `checkPack` takes the
+  system's `CoverageSystem` (D&D's `dndCoverage` in `reroll-app/installed`) and the headless check prints the coverage
+  and manifest lines after the counts, on the error stream and exit 1 when either fails, "Library coverage: no books"
+  when there is no library. `PackFinding.LibraryCoverage` is gone. `bookPicturesOf` tells each `books/assets/…`
+  picture a plugin's own entry names that is not there (a lookup's `back` and rows' `art`), over the folders of kinds
+  not played too. The desktop's `BundledContentTest` adds what `check-bundle` guarded: every carried manifest
+  `distribution: shipped`, no `books` or `private` folder carried, no link in the shipped folders.
+  Differences, recorded: the values "the system plays" are the Kotlin rules' (14 conditions without exhaustion, 18
+  skills, 14 creature types, 7 weapon properties, 8 masteries), not the old list; `\s` in the hand-written and the
+  coverage files' patterns stands for the spaces the old patterns matched, no-break space included; a pattern that is
+  no pattern is a flaw of its rule, not a crash; the coverage and manifest files' flaws are worded by the reader kit,
+  not by zod; the books' pictures are looked for in every own entry of a plugin that loads, the folders of kinds not
+  played included, since those are not read. Measured against the owner's books: the coverage and manifest lines
+  (33 books, 19504 headings, 0 missing; 31 manifests, 0 missing, 0 unmapped) are the old check's, line for line, and
+  0 issues, as the old check.
 
 ## 58. T18, `play` with no window and its `--script` lines, in detail
 

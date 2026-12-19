@@ -14,6 +14,9 @@ import com.yonatankarp.reroll.yaml.adventure.StoryFiles
 import com.yonatankarp.reroll.yaml.content.Content
 import com.yonatankarp.reroll.yaml.content.SystemFiles
 import com.yonatankarp.reroll.yaml.content.readContent
+import com.yonatankarp.reroll.yaml.library.CoverageSystem
+import com.yonatankarp.reroll.yaml.library.checkCoverage
+import com.yonatankarp.reroll.yaml.library.checkManifests
 import com.yonatankarp.reroll.yaml.plugin.Catalog
 import com.yonatankarp.reroll.yaml.plugin.KindFolder
 import com.yonatankarp.reroll.yaml.plugin.Folders
@@ -40,9 +43,6 @@ private val WORLD_FOLDERS = setOf(
     "phenomena", "settings", "materials", "areas", "rulings",
 )
 
-/** The folder of a root that holds the books' libraries, a folder of Markdown files for each book. */
-private const val LIBRARY = "library"
-
 /**
  * Checks every plugin under the [roots] of [storage] for a rule [system] whose content is read through [files] and
  * whose parts of an adventure through [story]: what the scan finds, then each plugin, by id, read with everything it
@@ -52,8 +52,9 @@ private const val LIBRARY = "library"
  * the pictures of the books its own entries name, a lookup's among them, are there, and each of its own entries is
  * handed to [lint] for what the
  * system finds would play wrong. What a plugin's run tells of the plugins it requires is told once, the first time.
- * World plugins, those requiring one, the pieces of content not played yet and the books' libraries are told as not
- * played yet.
+ * World plugins, those requiring one and the pieces of content not played yet are told as not played yet. Last, each
+ * book's library is held to the entities of every plugin, world plugins' among them, as the system's [coverage] reads
+ * them, and each book's manifest of items to its rules.
  */
 fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Encounter> checkPack(
     storage: Folders,
@@ -64,6 +65,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
     bound: (PluginId, Adventure<E, P, C, N>, Content.Read<T, E, P, C, N>) -> List<Issue>,
     unplayed: Set<String>,
     lint: (Yaml) -> List<String>,
+    coverage: CoverageSystem,
 ): PackReport {
     val met = scanPlugins(storage, roots)
     fun isUnplayed(file: String) = file.substringBefore('/', "").let { it in unplayed + WORLD_FOLDERS && it !in system.contentKinds }
@@ -116,9 +118,9 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
         bookPicturesOf(storage, met.plugin(id) ?: plugin, system.contentKinds.keys + unplayed).forEach(::tell)
         lintOf(storage, plugin, system, lint).forEach(::tell)
     }
-    foldersIn(storage, roots, LIBRARY) { book -> book.listDirectoryEntries("*.md").isNotEmpty() }
-        .forEach { (book, folder) -> tell(PackFinding.LibraryCoverage(book, folder)) }
-    return PackReport(checked.map { it.manifest.id }, unread, found.values.toList())
+    val covered = checkCoverage(storage, roots, coverage)
+    val manifests = if (covered.books.isEmpty()) null else checkManifests(storage, roots, covered)
+    return PackReport(checked.map { it.manifest.id }, unread, found.values.toList(), covered, manifests)
 }
 
 // What the system finds would play wrong in each of [plugin]'s own entries, file by file, item by item.

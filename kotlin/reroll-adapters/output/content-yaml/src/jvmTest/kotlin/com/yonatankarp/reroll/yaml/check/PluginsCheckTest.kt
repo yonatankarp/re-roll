@@ -143,16 +143,20 @@ class PluginsCheckTest {
     }
 
     @Test
-    fun `a book's library is told as not checked`() {
+    fun `a book's library is held to the entities and a heading naming none fails`() {
         // Given
         val storage = aStorage {
-            file("main/library/handbook/0001-intro.md", "# Intro\n")
+            file("main/library/handbook/0001-intro.md", "# Chapter 1: Intro\n## Gloom\n")
             file("main/library/notes/readme.txt")
         }
-        val expected = listOf(PackFinding.LibraryCoverage("handbook", "main/library/handbook"))
+        val expected = listOf(
+            "Library coverage, 1 books, 2 headings: 0 linked, 1 structural, 1 missing",
+            "  handbook: 2 headings: 0 linked, 1 structural, 1 missing (unclassified 1)",
+            "Missing by kind: unclassified 1",
+        )
 
         // When
-        val actual = storage.checked().findings
+        val actual = storage.checked().coverage.lines()
 
         // Then
         assertEquals(expected, actual)

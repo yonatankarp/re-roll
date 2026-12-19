@@ -130,6 +130,18 @@ sealed interface Problem {
         override val stops: Boolean get() = false
     }
 
+    /** A coverage rule's sections that are no range of four-digit section numbers. */
+    data object NotSectionRange : Problem {
+        override val message: String get() = "must look like 0001-0099"
+        override val stops: Boolean get() = false
+    }
+
+    /** A rule of a book's manifest that leaves items not played without saying why. */
+    data object NotPlayedWithoutReason : Problem {
+        override val message: String get() = "a not-played rule says why"
+        override val stops: Boolean get() = false
+    }
+
     data object NotVersion : Problem {
         override val message: String get() = "must be x.y.z"
         override val stops: Boolean get() = false

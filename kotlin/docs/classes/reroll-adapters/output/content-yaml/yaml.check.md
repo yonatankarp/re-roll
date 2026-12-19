@@ -10,6 +10,13 @@ classDiagram
         <<sealed interface>>
         +issue: Issue
     }
+    class `PackFinding.BookPictureMissing` {
+        <<data>>
+        +entry: String
+        +issue: Issue
+        +picture: String
+        +plugin: PluginId
+    }
     class `PackFinding.Broken` {
         <<sealed interface>>
     }
@@ -55,12 +62,6 @@ classDiagram
         +file: String
         +issue: Issue
         +plugin: PluginId
-    }
-    class `PackFinding.LibraryCoverage` {
-        <<data>>
-        +book: String
-        +folder: String
-        +issue: Issue
     }
     class `PackFinding.Lint` {
         <<data>>
@@ -141,9 +142,12 @@ classDiagram
     }
     class `PackReport` {
         +checked: List#lt;PluginId#gt;
+        +coverage: CoverageReport
         +findings: List#lt;PackFinding#gt;
+        +manifests: ManifestReport?
         +unread: List#lt;PluginId#gt;
     }
+    `PackFinding.Broken` <|.. `PackFinding.BookPictureMissing`
     `PackFinding.Broken` <|.. `PackFinding.ChapterOfNoScene`
     `PackFinding.Broken` <|.. `PackFinding.CoverOfNoPlugin`
     `PackFinding.Broken` <|.. `PackFinding.CreditedNotThere`
@@ -158,7 +162,6 @@ classDiagram
     `PackFinding.Broken` <|.. `PackFinding.Scanned`
     `PackFinding.Broken` <|.. `PackFinding.SceneArtNotAPicture`
     `PackFinding.Broken` <|.. `PackFinding.Uncredited`
-    `PackFinding.NotPlayedYet` <|.. `PackFinding.LibraryCoverage`
     `PackFinding.NotPlayedYet` <|.. `PackFinding.NeedsWorld`
     `PackFinding.NotPlayedYet` <|.. `PackFinding.Piece`
     `PackFinding.NotPlayedYet` <|.. `PackFinding.UnplayedFolder`
