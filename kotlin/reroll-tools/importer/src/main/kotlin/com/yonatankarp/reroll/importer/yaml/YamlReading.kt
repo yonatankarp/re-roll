@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.importer.yaml
 import com.yonatankarp.reroll.importer.page.JsRegex
 import com.yonatankarp.reroll.importer.value.Value
 import com.yonatankarp.reroll.importer.value.numberText
+import com.yonatankarp.reroll.importer.value.same
 import it.krzeminski.snakeyaml.engine.kmp.api.LoadSettings
 import it.krzeminski.snakeyaml.engine.kmp.api.lowlevel.Compose
 import it.krzeminski.snakeyaml.engine.kmp.common.ScalarStyle
@@ -20,7 +21,8 @@ import java.util.IdentityHashMap
  * A YAML document's text as a value, read with YAML 1.2's core schema: a plain scalar is null, a flag, a number
  * (octal `0o`, hexadecimal `0x`, `.inf`, `.nan`) or text by its form, a quoted or block one is text, a mapping's names
  * are text (a null name the empty text, a number its digits), and an alias is the very value its anchor names. Text
- * that is not one document is refused.
+ * that is not one document is refused, and so is a mapping that gives one name twice (`a` twice, or `0x1` and `1`;
+ * `1` and `"1"` are two names, the later's value kept).
  */
 fun readYamlValue(text: String): Value {
     val root = Compose(LoadSettings(schema = coreWithoutMerge)).compose(text) ?: return Value.Null
@@ -43,7 +45,21 @@ private class Reading {
     fun valueOf(node: Node): Value = read[node] ?: when (node) {
         is ScalarNode -> scalarOf(node)
         is SequenceNode -> Value.Sequence(node.value.map(::valueOf))
-        is MappingNode -> Value.Mapping(node.value.map { nameOf(valueOf(it.keyNode)) to valueOf(it.valueNode) })
+        is MappingNode -> {
+            val names = mutableListOf<Value>()
+            Value.Mapping(
+                node.value.map { pair ->
+                    val name = valueOf(pair.keyNode)
+                    // A name given twice is a mistake in the file, never one value silently taking the other's place.
+                    if (names.any { same(it, name) }) {
+                        val at = checkNotNull(pair.keyNode.startMark)
+                        throw IllegalArgumentException("Map keys must be unique at line ${at.line + 1}, column ${at.column + 1}")
+                    }
+                    names += name
+                    nameOf(name) to valueOf(pair.valueNode)
+                },
+            )
+        }
         else -> throw IllegalArgumentException("Not a node a document holds: $node")
     }.also { read[node] = it }
 }

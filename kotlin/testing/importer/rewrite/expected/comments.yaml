@@ -4,5 +4,5 @@
 
   # Raised after playtesting.
   hp: 30 # was 22
-  senses: darkvision
+  senses: darkvision # sees through ash
   cr: 1

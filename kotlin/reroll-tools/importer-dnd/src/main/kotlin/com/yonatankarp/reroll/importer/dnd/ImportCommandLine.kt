@@ -1,7 +1,10 @@
 package com.yonatankarp.reroll.importer.dnd
 
+import com.yonatankarp.reroll.importer.approve.ApproveRequest
+import com.yonatankarp.reroll.importer.approve.approveImport
 import com.yonatankarp.reroll.importer.library.buildLibrary
 import com.yonatankarp.reroll.importer.library.writeLibrary
+import com.yonatankarp.reroll.importer.yaml.rewriteEntry
 import java.io.File
 
 /**
@@ -16,7 +19,8 @@ class ImportCommandLine(private val out: Appendable, private val err: Appendable
         val invocation = invocationOf(args) ?: return usage()
         return when (invocation.command) {
             ImportCommand.Library -> library(invocation)
-            ImportCommand.Parse, ImportCommand.Extract, ImportCommand.Split, ImportCommand.Draft, ImportCommand.Approve,
+            ImportCommand.Approve -> approve(invocation)
+            ImportCommand.Parse, ImportCommand.Extract, ImportCommand.Split, ImportCommand.Draft,
             ImportCommand.Glossary, ImportCommand.World, ImportCommand.Eval, ImportCommand.Webp,
             -> notPorted(invocation.command)
         }
@@ -73,11 +77,44 @@ class ImportCommandLine(private val out: Appendable, private val err: Appendable
         return 0
     }
 
+    // Drafts never load in the game: approving copies them where the rules are read, merging with any hand edits.
+    private fun approve(invocation: Invocation): Int {
+        val options = invocation.options
+        val plugin = options["plugin"]
+        val folder = options["kind"]
+        val slugs = if ("all" in invocation.flags) null else options["slugs"]?.split(",")
+        if (options["system"] != DND || folder == null || plugin == null || ("all" !in invocation.flags && slugs == null)) return usage()
+        val base = options["base"]?.let(::File)
+        val dryRun = "dry-run" in invocation.flags
+        val request = ApproveRequest(
+            invocation.books, DND, plugin, folder, slugs, checkNotNull(options["requires"]),
+            readBase = base?.let { folder -> { slug: String -> folder.resolve("$slug.yaml").takeIf { it.isFile }?.readText() } },
+            dryRun = dryRun,
+        )
+        val result = approveImport(request, ::rewriteEntry)
+        if (dryRun) out.appendLine("Dry run: nothing written.")
+        out.appendLine("Approved: ${result.approved.size}")
+        if (result.missing.isNotEmpty()) out.appendLine("Not found: ${result.missing.joinToString(", ")}")
+        if (result.merged.isNotEmpty()) out.appendLine("Merged, keeping their hand edits: ${result.merged.joinToString(", ")}")
+        if (result.noBase.isNotEmpty()) {
+            out.appendLine("Kept as they are, with no earlier draft to merge against (pass --base): ${result.noBase.joinToString(", ")}")
+        }
+        if (result.conflicts.isNotEmpty()) {
+            out.appendLine("Conflicts, where the hand edit was kept over the draft's change: ${result.conflicts.size}")
+            result.conflicts.forEach { out.appendLine("  ${it.slug} ${it.path}") }
+        }
+        if (!dryRun) out.appendLine(CHECK_PACK)
+        return 0
+    }
+
     /** A [command] asked for, over the [books] folder, with its [options] by name and the [flags] given. */
     data class Invocation(val command: ImportCommand, val books: File, val options: Map<String, String>, val flags: Set<String>)
 }
 
 private const val DND = "dnd5.5e"
+
+// The plugins are checked by the harness, which wires D&D's whole check; the importer does not run it.
+private const val CHECK_PACK = "check-pack: run ./gradlew :reroll-app:headless:checkPack to check the plugins"
 private val PLUGIN_ID = Regex("[a-z0-9][a-z0-9-]*")
 
 // The options each command may take, and the defaults of those that have one.

@@ -174,7 +174,9 @@ private class Rewriter(private val text: String, private val shared: Set<Node>) 
         }
         val indent = " ".repeat(column(start(first.keyNode)))
         val written = yamlPair(name, value, indent)
-        if (written == null) unplaced += path else edits += Edit(at, at, "\n$indent$written")
+        // After the last value's line, its comment included.
+        val lineEnd = text.indexOf('\n', at).takeIf { it != -1 } ?: text.length
+        if (written == null) unplaced += path else edits += Edit(lineEnd, lineEnd, "\n$indent$written")
     }
 
     /** The text with every edit made, the last first so the earlier ones' places hold. */

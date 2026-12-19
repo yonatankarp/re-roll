@@ -38,4 +38,26 @@ class YamlReadingTest {
         // Then
         assertSame(expected, actual)
     }
+
+    // A name given twice in book data is a mistake to fix, so the file is refused, as deep in it as the name is; a
+    // number and its text are two names, and so are null and the empty text.
+    @Test
+    fun `a mapping that gives one name twice is refused`() {
+        // Given
+        val expected = listOf(
+            "Map keys must be unique at line 2, column 1",
+            "Map keys must be unique at line 3, column 3",
+            "Map keys must be unique at line 2, column 1",
+            "{\n  \"1\": \"y\"\n}",
+            "{\n  \"\": \"y\"\n}",
+        )
+
+        // When
+        val actual = listOf("a: 1\na: 2\n", "outer:\n  b: 1\n  b: 2\n", "0x1: a\n1: b\n", "1: x\n\"1\": y\n", "~: x\n\"\": y\n").map { text ->
+            runCatching { jsonText(readYamlValue(text)) }.getOrElse { it.message.orEmpty() }
+        }
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

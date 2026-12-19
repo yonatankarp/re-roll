@@ -5,4 +5,4 @@
   # Raised after playtesting.
   hp: 26 # was 22
   speed: 30 # fast for its size
-  senses: darkvision
+  senses: darkvision # sees through ash

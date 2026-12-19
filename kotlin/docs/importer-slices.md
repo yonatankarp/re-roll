@@ -215,14 +215,15 @@ base (`books/import/<id>/.approved/`), its draft and its rules file, with the or
 merged entries print the same and give the same conflicts (none). Those merges are mostly the easy ones, the draft
 unchanged since its base; the test cases hold the rest.
 
-## Slice 6: approve (in part)
+## Slice 6: approve
 
 `readYamlValue(text)` in `importer.yaml` reads a YAML document back as a value with YAML 1.2's core schema, through
 snakeyaml-engine-kmp's composer and the core schema's own forms: plain `~`, `null`, `true`, `0o17`, `0x1F`, `-0` (its
 sign kept), `1e3`, `.inf` and the rest as the package reads them; quoted and block scalars are text; a mapping's names
-are text (a null name the empty text); `<<` is an ordinary name; an alias is the very value its anchor names. Tested
-on `kotlin/testing/importer/yaml/forms.yaml` against the oracle's `JSON.stringify(parse(text), null, 2)`. One known
-difference: a name given twice reads last-wins, where the package refuses the document.
+are text (a null name the empty text); `<<` is an ordinary name; an alias is the very value its anchor names. A
+mapping that gives one name twice (`a` twice, or `0x1` and `1`) is refused with the package's message, `Map keys must
+be unique at line L, column C`: a duplicate in book data is a mistake to surface. Tested on
+`kotlin/testing/importer/yaml/forms.yaml` against the oracle's `JSON.stringify(parse(text), null, 2)`.
 
 `approveImport(request, rewrite)` in `importer.approve` approves drafts into `<books>/rules/<plugin>/<folder>`: the
 drafts found (links left out, in path order), the slugs asked for or all of them, the missing ones told; the manifest
@@ -232,18 +233,41 @@ that differs with no base (recorded under `import/<plugin>/.approved/<folder>`, 
 otherwise merged three ways, the conflicts told, the file rewritten where the merge changed it (told as approved where
 the file still held its base, else as merged), and each draft recorded as the next base. `--dry-run` works it all out
 and writes nothing. Tested over an invented books tree, `kotlin/testing/importer/approve/before`, against the tree and
-result the oracle's `approveImport` leaves (`after`, `all.result.json`, `dry.result.json`), with a rewrite made up
-for the tests that prints the merged entry whole.
+result the oracle's `approveImport` leaves (`after`, `all.result.json`, `dry.result.json`, and `with-base` for an
+older draft given by `--base`).
+
+**Deliberate difference: the rewrite keeps the file's own text.** The oracle writes a merged entry back by printing the
+whole file again through the package's document model, which keeps comments but normalises the rest: its round trip
+changes 2,870 of the 9,420 rules files (flow collections, quoting, block scalars, where comments sit). The books do
+not need that, so `rewriteEntry` (`importer.yaml`) writes only the values the merge changed, in place, and leaves every
+other character as it was: comments, blank lines, quoting, block text and flow collections. A name taken away goes
+with its line, its comment included; a name added goes on a line after the mapping's last, after that line's comment;
+a changed value is written again with its name in block style; a list of another length is written again whole. A
+change it cannot place in place (inside a flow collection, under an anchor or an alias, a name added after an alias,
+or taking away the first name of a list's item) leaves the file as it is, is told as a conflict at its path, and the
+draft is not recorded, so the next approve tries again; so is any rewrite that would not read back as the merged
+entry. Fixtures: `kotlin/testing/importer/rewrite/` (comments before names and after values, double and single quotes,
+folded and literal blocks, flow collections, lists, an anchor), with each rewrite expected under `expected/`.
+A local stress run (not committed) added a name and changed `name` in every one of the 9,420 rules files: 9,068
+changed only those lines, 316 also folded a `name` grown past 80 columns, and 3 were refused, each ending in an alias.
+
+**Deliberate difference: check-pack is the harness's.** The oracle ran check-pack after `approve` and exited 1 on an
+issue. D&D's check is `reroll-app/installed`'s `dndCheck`, which binds each adventure through the installed game, and
+a tool may not depend on `reroll-app/`; whether to allow that one module is with the owner. Until then `approve` ends
+by saying `check-pack: run ./gradlew :reroll-app:headless:checkPack to check the plugins` and exits 0.
+
+**The command.** `approve --plugin <id> --kind <folder> (--all | --slugs a,b,c) [--base <draft folder>] [--dry-run]
+[--requires <id>] [--books <folder>]` prints what the old one printed (`Dry run: nothing written.`, `Approved: n`,
+`Not found: …`, `Merged, keeping their hand edits: …`, `Kept as they are, with no earlier draft to merge against (pass
+--base): …`, the conflicts and each one's slug and path), then the check-pack line above. No `--kind`, neither `--all`
+nor `--slugs`, or a system but D&D prints the usage and exits 2.
 
 **Checked over the books.** `readYamlValue` read every one of the 16,927 YAML files under `books/import/` and
 `books/rules/` exactly as the oracle's `parse` does (compared as JSON, local run).
 
-Two decisions are open, so `approve` is not on the command line yet:
+## Next
 
-- **Rewriting a merged entry.** The oracle prints the whole file again through the package's document model, which
-  keeps comments but normalises the rest: its round trip changes 2,870 of the 9,420 rules files (flow collections,
-  quoting, block scalars, comments). Matching it means porting that document model; the alternative is to rewrite only
-  the values the merge changed, in place, and keep every other byte.
-- **Check-pack after approve.** The D&D check is `reroll-app/installed`'s `dndCheck`, and a tool may not depend on
-  `reroll-app/` under the tools rule; the choice is to allow `reroll-app/installed` alone, or to tell the person to
-  run `:reroll-app:headless:checkPack`.
+- Slice 12 (WebP), which waits on nothing.
+- Slice 4's D&D check of an entry waits on R9 (a public `readYaml` in `content-yaml`, with the owner) and R3 (the
+  folder to kind map, with re-roll-60); `parse` is wired with the first D&D parser (slice 14).
+- Check-pack after `approve` waits on the owner's decision on `reroll-app/installed`.
