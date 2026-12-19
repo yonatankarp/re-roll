@@ -128,6 +128,13 @@ classDiagram
         +issue: Issue
         +plugin: PluginId
     }
+    class `PackFinding.UnknownReference` {
+        <<data>>
+        +file: String
+        +issue: Issue
+        +plugin: PluginId
+        +reference: String
+    }
     class `PackFinding.UnplayedFolder` {
         <<data>>
         +folder: String
@@ -146,6 +153,10 @@ classDiagram
         +findings: List#lt;PackFinding#gt;
         +manifests: ManifestReport?
     }
+    class `UnreadReference` {
+        +folder: String
+        +path: List#lt;String#gt;
+    }
     `PackFinding.Broken` <|.. `PackFinding.BookPictureMissing`
     `PackFinding.Broken` <|.. `PackFinding.ChapterOfNoScene`
     `PackFinding.Broken` <|.. `PackFinding.CoverOfNoPlugin`
@@ -161,6 +172,7 @@ classDiagram
     `PackFinding.Broken` <|.. `PackFinding.Scanned`
     `PackFinding.Broken` <|.. `PackFinding.SceneArtNotAPicture`
     `PackFinding.Broken` <|.. `PackFinding.Uncredited`
+    `PackFinding.Broken` <|.. `PackFinding.UnknownReference`
     `PackFinding.NotPlayedYet` <|.. `PackFinding.NeedsWorld`
     `PackFinding.NotPlayedYet` <|.. `PackFinding.Piece`
     `PackFinding.NotPlayedYet` <|.. `PackFinding.UnplayedFolder`

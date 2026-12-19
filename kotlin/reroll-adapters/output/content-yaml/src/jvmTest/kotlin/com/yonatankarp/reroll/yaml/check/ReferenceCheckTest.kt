@@ -1,0 +1,33 @@
+package com.yonatankarp.reroll.yaml.check
+
+import com.yonatankarp.reroll.kernel.content.Issue
+import com.yonatankarp.reroll.yaml.plugin.aStorage
+import com.yonatankarp.reroll.yaml.run.manifest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// The entries of a kind not read yet that name others, as a sidekick class its features level by level, name only
+// entries the plugin's run holds.
+class ReferenceCheckTest {
+    @Test
+    fun `an id a level names that the run does not hold is told and one it holds is not`() {
+        // Given
+        val storage = aStorage {
+            manifest(KEEP)
+            file("$KEEP/foes/a.yaml", "- { id: keep:foe/x }\n")
+            file("$KEEP/sidekicks/a.yaml", "- { id: keep:sidekick/guard, levels: [{ features: [keep:foe/x] }, { features: [keep:foe/gone] }] }\n")
+        }
+        val expected = listOf(Issue("keep", "$KEEP/sidekicks/a.yaml", "unknown reference \"keep:foe/gone\""))
+
+        // When
+        val actual = storage.checked(unplayed = setOf("sidekicks"), references = listOf(UnreadReference("sidekicks", listOf("levels", "features"))))
+            .findings.filterIsInstance<PackFinding.Broken>().map { it.issue }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    private companion object {
+        const val KEEP = "main/rules/keep"
+    }
+}

@@ -19,14 +19,15 @@ internal const val TALE = "main/adventures/tale"
 
 /**
  * The plugins under [roots] of this storage checked for d6: each adventure refused for what [bound] finds, the
- * folders [unplayed] left out, each entry handed to [lint], and the libraries held to the entities.
+ * folders [unplayed] left out but the ids [references] say they name held to the run, each entry handed to [lint], and the libraries held to the entities.
  */
 internal fun Storage.checked(
     vararg roots: String = arrayOf("main"),
     bound: (PluginId, D6Adventure, D6Read) -> List<Issue> = { _, _, _ -> emptyList() },
     unplayed: Set<String> = emptySet(),
+    references: List<UnreadReference> = emptyList(),
     lint: (Yaml) -> List<String> = { emptyList() },
-): PackReport = checkPack(Folders(folder), roots.toList(), D6System.definition, D6Entries(), D6Story(), bound, unplayed, lint, D6_COVERAGE)
+): PackReport = checkPack(Folders(folder), roots.toList(), D6System.definition, D6Entries(), D6Story(), bound, unplayed, references, lint, D6_COVERAGE)
 
 /** What coverage needs of d6, which has no lore, no edition and nothing it plays that a glossary names. */
 internal val D6_COVERAGE = CoverageSystem("d6", { it.orEmpty() }, emptySet(), emptyList())

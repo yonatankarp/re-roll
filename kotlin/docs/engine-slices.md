@@ -12118,6 +12118,12 @@ Registered in `differences.json` as `plugin-author-words` (`notWithShippedConten
   `Selection` and the readers are unchanged. `PackReport.unread` is gone. On the owner's books this reads all 48
   plugins, and the Kotlin readers refuse 154 things the old check read (P1's refusals and the story reader's gaps,
   sent to the rules session as requests), so the check fails there until they are read.
+- **#281 C4, references of kinds not read (2026-12-19).** `checkPack` takes `UnreadReference`s, where entries of a
+  folder not read name other entries (D&D's: a sidekick class's `levels` then `features`), and tells each id one of
+  a loaded plugin's own entries names there that its run does not hold, "unknown reference", as the old loader's
+  reference check did. Difference, recorded: the old check also told a reference to a plugin not required
+  ("needs its plugin in requires"); this one does not, until the kind has a reader. On the owner's books: none.
+  Test: `ReferenceCheckTest` (1).
 
 ## 58. T18, `play` with no window and its `--script` lines, in detail
 

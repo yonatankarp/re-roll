@@ -88,6 +88,11 @@ sealed interface PackFinding {
         override val issue: Issue get() = Issue(plugin.value, null, "$entry: names the picture $picture, which isn't there")
     }
 
+    /** An entry in the [plugin]'s [file] of a kind not read yet names [reference], which its run does not hold. */
+    data class UnknownReference(val plugin: PluginId, val file: String, val reference: String) : Broken {
+        override val issue: Issue get() = Issue(plugin.value, file, "unknown reference \"$reference\"")
+    }
+
     /** The rule system finds the [entry] of the [plugin] loads and would play wrong, for the [reason] it gives. */
     data class Lint(val plugin: PluginId, val entry: String, val reason: String) : Broken {
         override val issue: Issue get() = Issue(plugin.value, null, "$entry: $reason")
