@@ -2923,7 +2923,9 @@ needs (precedence, the factory, S12); "E10" is 17; "E11" is 18 to 20; "E14" is 2
    oracle runs the TS over `tests/fixtures`. *Recommendation:* read `../tests/fixtures` until the TS is deleted, then
    move the packs under `kotlin/testing/`; two copies would drift. *Settled* (#244, the owner, 2026-12-08): the
    packs are copied byte for byte to `kotlin/testing/d6`, which every Kotlin test, the harness and the desktop game read,
-   so either implementation can be deleted without touching the other; the TypeScript keeps its own copy until it goes.
+   so either implementation can be deleted without touching the other. The TypeScript keeps its own copy in
+   `tests/fixtures/system-d6` for the loader tests left; nothing in Kotlin reads `../tests` (checked when the TS game
+   was deleted, 2026-12-19).
 5. **The application hides a system's state** (14.1). The UI will get sheets and the board through members of
    `Session` that the system fills, as the TS shell does, not by reading `DndState`. *Recommendation:* accept it;
    the other way is a Compose UI generic in eight types, or a cast.

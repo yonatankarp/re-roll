@@ -189,4 +189,42 @@ class ModuleGraphTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    // The importer reads the kernel, D&D's rules and files and the vendored code, and its D&D part the generic one.
+    @Test
+    fun `a tool may depend on the domain a rule system an adapter third party code and another tool`() {
+        // Given
+        val edges = mapOf(
+            "reroll-tools/importer-dnd" to setOf(
+                "reroll-tools/importer", "reroll-domain/kernel", "reroll-plugins/dnd", "reroll-adapters/output/dnd-files",
+                "third-party/concentus",
+            ),
+        )
+        val expected = emptyList<String>()
+
+        // When
+        val actual = ModuleGraph(edges).violations
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an adapter and a shipped composition root that depend on a tool are refused`() {
+        // Given
+        val edges = mapOf(
+            "reroll-adapters/output/content-yaml" to setOf("reroll-tools/importer"),
+            "reroll-app/desktop" to setOf("reroll-tools/importer-dnd"),
+        )
+        val expected = listOf(
+            "A module depends on a layer further out than its own: " +
+                "reroll-adapters/output/content-yaml -> reroll-tools/importer; reroll-app/desktop -> reroll-tools/importer-dnd",
+        )
+
+        // When
+        val actual = ModuleGraph(edges).violations
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
