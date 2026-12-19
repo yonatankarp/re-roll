@@ -21,6 +21,14 @@ private val LORE = setOf(
     "circle-casting-option", "beast-shape-list", "variant-rule", "puzzle", "sidekick-class", "monster-family", "lair",
 )
 
+/**
+ * The condition and weapon properties D&D content writes beside the rules' closed sets: exhaustion, which the rules
+ * play as a level of its own rather than a condition, and the heavy, loading and range properties, which the equipment
+ * reader knows of and does not play yet. Each still names its glossary entity.
+ */
+private val WRITTEN_CONDITIONS = listOf("exhaustion")
+private val WRITTEN_PROPERTIES = listOf("heavy", "loading", "range")
+
 private val CAPITAL = Regex("(?<=.)[A-Z]")
 
 // A value the rules play as the name in its entity's id: TwoHanded is weapon-property/two-handed.
@@ -28,18 +36,18 @@ private fun nameOf(value: Enum<*>): String = value.name.replace(CAPITAL) { "-${i
 
 /**
  * What library coverage needs of D&D: a book plays the edition its manifest writes, else 2024's rules; its lore; and
- * the conditions, skills, creature types, weapon properties and masteries the rules play, each of which names its
- * glossary entity.
+ * the conditions, skills, creature types, weapon properties and masteries the rules play or the content writes, each
+ * of which names its glossary entity.
  */
 val dndCoverage: CoverageSystem = CoverageSystem(
     id = InstalledDnd.definition.id.value,
     edition = { it ?: PLAYED_EDITION },
     lore = LORE,
     played = listOf(
-        "condition" to Condition.entries.map(::nameOf),
+        "condition" to Condition.entries.map(::nameOf) + WRITTEN_CONDITIONS,
         "skill" to Skill.entries.map(::nameOf),
         "creature-type" to Monster.CreatureType.entries.map(::nameOf),
-        "weapon-property" to Weapon.Property.entries.map(::nameOf),
+        "weapon-property" to (Weapon.Property.entries.map(::nameOf) + WRITTEN_PROPERTIES).sorted(),
         "weapon-mastery" to Weapon.Mastery.entries.map(::nameOf),
     ),
 )

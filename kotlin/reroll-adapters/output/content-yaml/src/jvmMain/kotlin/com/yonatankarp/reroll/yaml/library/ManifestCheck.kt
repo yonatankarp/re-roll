@@ -48,7 +48,7 @@ class ManifestReport(books: List<Pair<String, List<ItemVerdict>>>, issues: List<
     val fails: Boolean
         get() = issues.isNotEmpty() || books.any { (_, verdicts) -> verdicts.any { it is ItemVerdict.Missing || it is ItemVerdict.Unmapped } }
 
-    /** One line per book, then each of its items missing or unmapped. */
+    /** One line per book, then each of its items missing or unmapped, with its table where it names one. */
     fun lines(): List<String> = books.flatMap { (book, verdicts) ->
         val counts = "${verdicts.size} items: ${verdicts.count { it is ItemVerdict.Linked }} linked, " +
             "${verdicts.count { it is ItemVerdict.Structural }} structural, ${verdicts.count { it is ItemVerdict.NotPlayed }} not played, " +
@@ -60,7 +60,7 @@ class ManifestReport(books: List<Pair<String, List<ItemVerdict>>>, issues: List<
                 is ItemVerdict.Linked, is ItemVerdict.Structural, is ItemVerdict.NotPlayed -> return@mapNotNull null
             }
             val item = verdict.item
-            val where = item.path.joinToString(" > ") + (item.table?.let { " [$it]" } ?: "")
+            val where = item.path.joinToString(" > ") + (item.table?.takeIf { it.isNotEmpty() }?.let { " [$it]" } ?: "")
             "  $label: ${item.name} (${item.what.written} ${item.id}, in $where)"
         }
     }
@@ -73,7 +73,7 @@ fun templateIds(template: String, item: ManifestItem): List<String> {
             when {
                 found.groupValues[1] == "name" -> bare(item.name)
                 found.groupValues[1] == "table" -> item.table.orEmpty()
-                else -> item.path.getOrNull(found.groupValues[2].toInt()).orEmpty()
+                else -> found.groupValues[2].toIntOrNull()?.let { item.path.getOrNull(it) }.orEmpty()
             },
         )
     }

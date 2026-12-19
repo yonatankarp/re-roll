@@ -18,6 +18,7 @@ import com.yonatankarp.reroll.yaml.content.readContent
 import com.yonatankarp.reroll.yaml.library.CoverageSystem
 import com.yonatankarp.reroll.yaml.library.checkCoverage
 import com.yonatankarp.reroll.yaml.library.checkManifests
+import com.yonatankarp.reroll.yaml.library.shelf
 import com.yonatankarp.reroll.yaml.plugin.Catalog
 import com.yonatankarp.reroll.yaml.plugin.KindFolder
 import com.yonatankarp.reroll.yaml.plugin.Folders
@@ -37,6 +38,9 @@ import kotlin.io.path.name
 
 /** The folder of a root that holds world plugins, each in a folder named for its id. */
 private const val WORLDS = "worlds"
+
+/** The kind a world plugin's manifest names. */
+private const val WORLD_KIND = "world"
 
 /** The content folders of world plugins' kinds, which no rule system reads. */
 private val WORLD_FOLDERS = setOf(
@@ -85,8 +89,15 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
         plugin.files.filter(::isUnplayed).map { it.substringBefore('/') }.distinct()
             .forEach { tell(PackFinding.UnplayedFolder(plugin.manifest.id, "${plugin.root}/$it")) }
     }
-    // Read as written, a plugin's own entries name the books' pictures whether or not its run can be read yet.
-    for (plugin in met.plugins.sortedBy { it.manifest.id.value }) bookPicturesOf(storage, plugin, system.contentKinds.keys + unplayed).forEach(::tell)
+    // Read as written, a plugin's own entries name the books' pictures whether or not its run can be read yet, world
+    // plugins' and the world kinds' folders in other plugins included.
+    for (plugin in met.plugins.sortedBy { it.manifest.id.value }) {
+        bookPicturesOf(storage, plugin.manifest.id, plugin.root, plugin.files, system.contentKinds.keys + unplayed + WORLD_FOLDERS).forEach(::tell)
+    }
+    for (world in shelf(storage, roots).filter { it.kind == WORLD_KIND }.sortedBy { it.id }) {
+        val id = PluginId.parse(world.id) ?: continue
+        bookPicturesOf(storage, id, world.root, world.files, WORLD_FOLDERS).forEach(::tell)
+    }
     val worldIds = worlds.map { it.first }.toSet()
     val ids = catalog.plugins.map { it.manifest.id.value }.toSet() + worldIds
     // World plugins' lore is read by no rule system, so a plugin is checked as if it did not require one: told once

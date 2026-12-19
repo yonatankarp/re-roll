@@ -12100,12 +12100,14 @@ Registered in `differences.json` as `plugin-author-words` (`notWithShippedConten
   picture a plugin's own entry names that is not there (a lookup's `back` and rows' `art`), over the folders of kinds
   not played too. The desktop's `BundledContentTest` adds what `check-bundle` guarded: every carried manifest
   `distribution: shipped`, no `books` or `private` folder carried, no link in the shipped folders.
-  Differences, recorded: the values "the system plays" are the Kotlin rules' (14 conditions without exhaustion, 18
-  skills, 14 creature types, 7 weapon properties, 8 masteries), not the old list; `\s` in the hand-written and the
+  Differences, recorded: the values "the system plays" are the Kotlin rules' (14 conditions, 18 skills, 14 creature
+  types, 7 weapon properties, 8 masteries) with what the content writes beside them, exhaustion and the heavy, loading
+  and range properties, so the same 15 conditions and 10 properties as the old list must each name an entity; `\s` in the hand-written and the
   coverage files' patterns stands for the spaces the old patterns matched, no-break space included; a pattern that is
   no pattern is a flaw of its rule, not a crash; the coverage and manifest files' flaws are worded by the reader kit,
   not by zod; the books' pictures are looked for in every own entry of every plugin, whether its run is read or not
-  (one needing a world plugin, or refused), the folders of kinds not played included. Measured against the owner's books: the coverage and manifest lines
+  (one needing a world plugin, or refused), in the folders of the system's kinds, the kinds not played and the world
+  kinds, and in every world plugin's entries. Measured against the owner's books: the coverage and manifest lines
   (33 books, 19504 headings, 0 missing; 31 manifests, 0 missing, 0 unmapped) are the old check's, line for line, and
   0 issues, as the old check. Tests: `yaml.library`'s `MatcherTest` (9), `ClassifyTest` (6), `CoverageReportTest` (7),
   `ManifestTest` (7), from the old tests' cases; `BookPictureCheckTest` (4); `CheckPackProgramTest` (+2). Planted, each
@@ -12124,6 +12126,17 @@ Registered in `differences.json` as `plugin-author-words` (`notWithShippedConten
   reference check did. Difference, recorded: the old check also told a reference to a plugin not required
   ("needs its plugin in requires"); this one does not, until the kind has a reader. On the owner's books: none.
   Test: `ReferenceCheckTest` (1).
+- **#281, the review's findings (books `audit/checkpack-review.md`, 2026-12-19).** A row whose table is written empty
+  is told without brackets, as before; a template's `{pathN}` past any whole number names no heading rather than
+  throwing; the books' pictures are looked for in world plugins' entries and world-kind folders; the four played values
+  the first port dropped are held again; the bundle guard reads each carried manifest as YAML. A test now holds each of
+  the review's 16 surviving rules (sections inclusive at both ends, the suffix match's length guard and single hit, a
+  leading "the", every trailing group, family members told, a manifest rule's level, `from` by plugin id, heading
+  emphasis, a row's table, an adventure's entries without `library`, a coverage file's edition, a world plugin's first
+  owner, a refused coverage file told by the manifest check, a site's keyed areas); each planted again, each killed.
+  Left as recorded: `shelf` keeps a plugin whose manifest the scan refuses (the scan's finding fails the check all the
+  same); a picture path with a no-break space, a folder named like a picture, and a manifest file named only
+  `.manifest.yaml` differ from the old check at edges no book reaches.
 
 ## 58. T18, `play` with no window and its `--script` lines, in detail
 

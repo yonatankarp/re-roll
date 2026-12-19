@@ -170,16 +170,87 @@ class ManifestTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a rule's levels hold only the headings at those levels`() {
+        // Given
+        val headings = listOf(
+            anItem("two", What.Heading, listOf("Lore"), "Far Away", level = 2),
+            anItem("three", What.Heading, listOf("Lore"), "Far Away", level = 3),
+            anItem("none", What.RunIn, listOf("Lore"), "Far Away"),
+        )
+        val expected = listOf("two: structural", "three: missing class", "none: missing class")
+
+        // When
+        val actual = statuses(headings, "rules:\n  - { level: [2], is: structural }\n  - { is: class }\n")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rule's from counts an entity of the plugin it names, a world plugin's of another book`() {
+        // Given
+        val cloak = EntityIndex(listOf(anEntity("ob-world:item/mud-cloak", "Mud Cloak").copy(book = "ob")))
+        val read = rulesOf("rules:\n  - { is: item, from: [ob-world] }\n")
+        val expected = listOf("ob-world:item/mud-cloak")
+
+        // When
+        val actual = classifyItems("hb", NEW, listOf(anItem("cloak", What.Row, listOf("Gear"), "Mud Cloak", table = "Gear")), read, cloak)
+            .filterIsInstance<ItemVerdict.Linked>().map { it.entity.id }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a row is told with its table, and without one where its table is written empty`() {
+        // Given
+        val rows = listOf(anItem("r1", What.Row, listOf("A", "B"), "Foo", table = "Gear"), anItem("r2", What.Row, listOf("A", "B"), "Foo", table = ""))
+        val expected = listOf("  missing feat: Foo (row r1, in A > B [Gear])", "  missing feat: Foo (row r2, in A > B)")
+
+        // When
+        val actual = ManifestReport(listOf("hb" to rows.map { ItemVerdict.Missing(it, "feat") }), emptyList()).lines().drop(1)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a template's heading index past any number names no heading`() {
+        // Given
+        val expected = listOf("-big-swing")
+
+        // When
+        val actual = templateIds("{path99999999999}-{name}", anItem("x", What.Heading, listOf("A"), "Big Swing"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a coverage file that cannot be read is told by the manifest check and its book left out`() {
+        // Given
+        val storage = aStorage {
+            file("books/coverage/hb.manifest.yaml", "source: abc\nitems:\n$ITEMS_WRITTEN")
+            file("books/coverage/hb.yaml", "rules: 3\n")
+        }
+        val expected = listOf(listOf("books/coverage/hb.yaml"), emptyList<String>())
+
+        // When
+        val actual = checkManifests(Folders(storage.folder), listOf("books"), coverageOfTheHandbook())
+            .let { report -> listOf(report.issues.map { it.file }, report.books.map { it.first }) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // An item of the handbook's saved page.
     private fun anItem(id: String, what: What, path: List<String>, name: String, level: Int? = null, table: String? = null) =
         ManifestItem(id, what, path, name, level, table)
 
     // What each of [items] is, as "<id>: <status> <entity or kind>", by the manifest rules [written].
     private fun statuses(items: List<ManifestItem>, written: String): List<String> {
-        val read = when (val decoded = ManifestRules.of(yamlOf(written))) {
-            is Decoded.Read -> decoded.value
-            is Decoded.Refused -> error(decoded.flaws.joinToString { it.message })
-        }
+        val read = rulesOf(written)
         return classifyItems("hb", NEW, items, read, index).map { verdict ->
             val id = verdict.item.id
             when (verdict) {
@@ -190,6 +261,12 @@ class ManifestTest {
                 is ItemVerdict.Unmapped -> "$id: unmapped"
             }
         }
+    }
+
+    // The manifest rules [written].
+    private fun rulesOf(written: String): ManifestRules = when (val decoded = ManifestRules.of(yamlOf(written))) {
+        is Decoded.Read -> decoded.value
+        is Decoded.Refused -> error(decoded.flaws.joinToString { it.message })
     }
 
     // What coverage found of the handbook: its edition and these entities.

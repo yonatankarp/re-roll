@@ -33,6 +33,8 @@ kotlin {
             implementation(libs.compose.ui.test)
             // The preferences' moment of settling, passed in virtual time.
             implementation(libs.kotlinx.coroutines.test)
+            // The bundled plugins' manifests, read as YAML to see each is distributed as shipped.
+            implementation(libs.snakeyaml.engine.kmp)
         }
     }
 }

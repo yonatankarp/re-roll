@@ -77,6 +77,38 @@ class BookPictureCheckTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a picture a world plugin's entry names is looked for`() {
+        // Given
+        val storage = aStorage {
+            file("main/worlds/lore/plugin.yaml", "id: lore\nkind: world\nversion: 1.0.0\nsdk: ^1\ndistribution: private\n")
+            file("main/worlds/lore/places/a.yaml", "- { id: lore:place/keep, art: books/assets/lore/keep.webp }\n")
+        }
+        val expected = listOf(Issue("lore", null, "lore:place/keep: names the picture books/assets/lore/keep.webp, which isn't there"))
+
+        // When
+        val actual = storage.lookupsChecked()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a picture an entry of a world kind's folder in a rules plugin names is looked for`() {
+        // Given
+        val storage = aStorage {
+            manifest(DECK)
+            file("$DECK/rulings/a.yaml", "- { id: deck:ruling/odd, art: books/assets/cards/odd.webp }\n")
+        }
+        val expected = listOf(Issue("deck", null, "deck:ruling/odd: names the picture books/assets/cards/odd.webp, which isn't there"))
+
+        // When
+        val actual = storage.lookupsChecked()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // A rules plugin of one lookup, a deck of cards with its [back] and one row showing [art].
     private fun Storage.aDeck(back: String, art: String) {
         manifest(DECK)

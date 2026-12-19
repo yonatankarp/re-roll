@@ -123,4 +123,42 @@ class MatcherTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a leading the and every trailing group are stripped`() {
+        // Given
+        val expected = listOf(listOf("the-gilded-hand", "gilded-hand"), listOf("acid-25-gp-rare", "acid"))
+
+        // When
+        val actual = listOf("The Gilded Hand", "Acid (25 GP) [Rare]").map { Variants.of(it).named }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a name of three letters or fewer is not matched by an id's last words`() {
+        // Given
+        val focus = EntityIndex(listOf(anEntity("hb:feature/monk-ki", "Monks Focus")))
+        val expected = null
+
+        // When
+        val actual = focus.match("Ki", aScope("hb", listOf("feature")))?.id
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an id's last words match only when one entity of the book ends with them`() {
+        // Given
+        val breathers = EntityIndex(listOf(anEntity("hb:feature/fighter-second-wind", "Breather A"), anEntity("hb:feature/monk-second-wind", "Breather B")))
+        val expected = null
+
+        // When
+        val actual = breathers.match("Second Wind", aScope("hb", listOf("feature")))?.id
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }

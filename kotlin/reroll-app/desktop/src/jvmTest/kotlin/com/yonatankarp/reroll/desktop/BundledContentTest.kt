@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.desktop
 
+import it.krzeminski.snakeyaml.engine.kmp.api.Load
 import java.nio.file.Path
 import kotlin.io.path.PathWalkOption
 import kotlin.io.path.invariantSeparatorsPathString
@@ -8,7 +9,7 @@ import kotlin.io.path.isRegularFile
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
 import kotlin.io.path.readBytes
-import kotlin.io.path.readLines
+import kotlin.io.path.readText
 import kotlin.io.path.relativeTo
 import kotlin.io.path.walk
 import kotlin.test.Test
@@ -64,7 +65,7 @@ class BundledContentTest {
 
         // When
         val actual = bundled.resolve(PLUGINS).filesUnder().filter { it.name == MANIFEST }
-            .filterNot { manifest -> bundled.resolve(PLUGINS).resolve(manifest).readLines().any { it.trim() == SHIPPED } }
+            .filterNot { manifest -> (Load().loadOne(bundled.resolve(PLUGINS).resolve(manifest).readText()) as? Map<*, *>)?.get(DISTRIBUTION) == SHIPPED }
             .map { it.invariantSeparatorsPathString }
 
         // Then
@@ -104,7 +105,8 @@ class BundledContentTest {
     private companion object {
         const val PLUGINS = "plugins"
         const val MANIFEST = "plugin.yaml"
-        const val SHIPPED = "distribution: shipped"
+        const val DISTRIBUTION = "distribution"
+        const val SHIPPED = "shipped"
         val SHIPPED_FOLDERS = listOf("adventures", "rules/srd52")
 
         // The folders the owner's books are kept in, now and under their old name, which are never redistributed.

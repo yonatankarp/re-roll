@@ -1,6 +1,6 @@
 package com.yonatankarp.reroll.yaml.check
 
-import com.yonatankarp.reroll.yaml.plugin.Catalog
+import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.plugin.mapping
@@ -15,11 +15,10 @@ import kotlin.io.path.name
 private val BOOK_PICTURE = Regex("""^books/assets/\S+\.(png|jpe?g|webp|gif)$""", RegexOption.IGNORE_CASE)
 
 /**
- * Each picture of the books that one of the [plugin]'s own entries in its content [folders] names and the storage does
- * not hold, whatever the key it is written under.
+ * Each picture of the books that one of the own entries of the plugin [id], at [root] holding [files], in its content
+ * [folders] names and the storage does not hold, whatever the key it is written under.
  */
-internal fun bookPicturesOf(storage: Folders, plugin: Catalog.Plugin, folders: Set<String>): List<PackFinding> {
-    val id = plugin.manifest.id
+internal fun bookPicturesOf(storage: Folders, id: PluginId, root: String, files: List<String>, folders: Set<String>): List<PackFinding> {
     val listed = mutableMapOf<String, Set<String>>()
     fun holds(picture: String): Boolean {
         val folder = picture.substringBeforeLast('/')
@@ -31,8 +30,8 @@ internal fun bookPicturesOf(storage: Folders, plugin: Catalog.Plugin, folders: S
         }
         return picture.substringAfterLast('/') in names
     }
-    return plugin.files.filter { it.substringBefore('/', "") in folders && it.endsWith(".yaml") }.flatMap { file ->
-        yamlAt(storage, "${plugin.root}/$file")?.sequence().orEmpty().flatMap { item ->
+    return files.filter { it.substringBefore('/', "") in folders && it.endsWith(".yaml") }.flatMap { file ->
+        yamlAt(storage, "$root/$file")?.sequence().orEmpty().flatMap { item ->
             val entry = item.mapping()?.get("id")?.text()?.takeIf { it.startsWith("$id:") }
             if (entry == null) emptyList()
             else picturesIn(item).distinct().filterNot(::holds).map { PackFinding.BookPictureMissing(id, entry, it) }

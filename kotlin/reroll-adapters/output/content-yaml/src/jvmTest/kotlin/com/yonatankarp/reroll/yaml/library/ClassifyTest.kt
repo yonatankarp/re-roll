@@ -140,6 +140,44 @@ class ClassifyTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a rule's sections hold both ends of their range`() {
+        // Given
+        val headings = listOf(aHeading("0010-a.md", 2, "Nowhere One"), aHeading("0019-b.md", 2, "Nowhere Two"), aHeading("0020-c.md", 2, "Nowhere Three"))
+        val expected = listOf("Nowhere One: missing deity", "Nowhere Two: missing deity", "Nowhere Three: structural structural")
+
+        // When
+        val actual = classified(headings, "rules:\n  - { sections: 0010-0019, is: deity }\n  - { is: structural }\n")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a site is named by the keyed areas below it`() {
+        // Given
+        val headings = listOf(aHeading("0001-a.md", 2, "Old Keep"), aHeading("0001-a.md", 3, "A1. Gate"))
+        val expected = listOf("Old Keep: missing place", "A1. Gate: structural structural")
+
+        // When
+        val actual = classified(headings, "rules:\n  - { levels: [2], site: place, is: structural }\n  - { is: structural }\n")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a heading's emphasis is not part of its words`() {
+        // Given
+        val expected = listOf("Bold x c")
+
+        // When
+        val actual = headingsOf("bk", "0001-a.md", "# **Bold** _x_ `c`\n").map { it.text }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // A heading of the made-up book bk.
     private fun aHeading(file: String, level: Int, text: String, id: String = "bk/$file#$text") = Heading(id, "bk", file, level, text)
 

@@ -119,6 +119,72 @@ class CoverageReportTest {
         assertEquals(expected, actual)
     }
 
+    @Test
+    fun `a family's members that no entity is are told, the family among them`() {
+        // Given
+        val storage = aStorage {
+            file("books/rules/hb/plugin.yaml", HANDBOOK_MANIFEST)
+            file("books/library/hb/0001-intro.md", "# Chapter 1: Intro\n")
+            file("books/coverage/hb.yaml", "members:\n  hb:monster-family/shades: [hb:monster/shade]\n")
+        }
+        val expected = listOf(
+            "members of hb:monster-family/shades name hb:monster-family/shades, which no entity has",
+            "members of hb:monster-family/shades name hb:monster/shade, which no entity has",
+        )
+
+        // When
+        val actual = storage.covered().issues.map { it.message }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an adventure's own entry that names no heading is no entity`() {
+        // Given
+        val storage = aStorage { twoBooks() }
+        val expected = listOf("adv:monster/shade")
+
+        // When
+        val actual = storage.covered().entities.filter { it.plugin == "adv" }.map { it.id }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a coverage file's edition is the book's where no plugin gives one`() {
+        // Given
+        val storage = aStorage {
+            file("books/library/lib/0001-intro.md", "# Chapter 1: Intro\n")
+            file("books/coverage/lib.yaml", "edition: old\n")
+        }
+        val expected = listOf(OLD)
+
+        // When
+        val actual = storage.covered().books.map { it.edition }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a world plugin's lore is the first book's, by id, of those that require it`() {
+        // Given
+        val storage = aStorage {
+            for (book in listOf("zz", "aa")) file("books/rules/$book/plugin.yaml", HANDBOOK_MANIFEST.replace("id: hb", "id: $book") + "requires:\n  - { plugin: lore, version: ^1 }\n")
+            file("books/worlds/lore/plugin.yaml", "id: lore\nkind: world\nversion: 1.0.0\nsdk: ^1\ndistribution: private\n")
+            file("books/worlds/lore/deities/all.yaml", "- { id: lore:deity/gloom, name: Gloom }\n")
+        }
+        val expected = listOf("aa")
+
+        // When
+        val actual = storage.covered().entities.map { it.book }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
     // A handbook (hb) of the new edition with a spell, a ruling and a glossary condition, an older book (ob) reprinting
     // it, and an adventure whose own stat block names one of the handbook's headings.
     private fun Storage.twoBooks() {
