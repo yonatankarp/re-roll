@@ -98,7 +98,7 @@ private val ATTACK: Reads<UnrangedAttack> = kinded(
             val plays = roll != null && damage != null && allPlayed
             val toldBefore = told
             notPlayed(*RIDERS)
-            if (plays && roll != null && damage != null) UnrangedAttack(roll.bonus, damage, roll.normal, told - toldBefore) else null
+            if (plays) UnrangedAttack(roll.bonus, damage, roll.normal, told - toldBefore) else null
         },
     ),
     KnownKinds.resolutions,
