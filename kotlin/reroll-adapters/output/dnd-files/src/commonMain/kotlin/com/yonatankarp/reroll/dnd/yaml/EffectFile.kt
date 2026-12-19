@@ -38,13 +38,16 @@ internal val EFFECT: Reads<Leaf> = kinded(
     KnownKinds.effects,
 )
 
+// Hit Points regained. Healing to half the target's own Hit Point maximum is told, and its amount, which it does not use
+// and may leave empty, is left unchecked.
 private fun Keys.heal(): Leaf? {
-    val amount = required("amount", AMOUNT)
+    val halfMax = tells { notPlayedWhenTrue("halfMax") }
+    val amount = if (halfMax) null.also { notPlayed("amount") } else required("amount", AMOUNT)
     // Shared out among the creatures it reaches, each up to half its Hit Point maximum.
     val divided = optional("divided", Values.trueOrFalse) == true
     val half = optional("half", Values.trueOrFalse) == true
     notPlayed("creatureTypes", "pool")
-    notPlayedWhenTrue("full", "perSlot", "halfMax")
+    notPlayedWhenTrue("full", "perSlot")
     if (divided != half) tellWhole("heal")
     val effect = amount?.let { if (divided) Feature.Activation.Effect.SharedHeal(it) else Feature.Activation.Effect.Heal(it) }
     return effect?.let(Leaf::Heal)?.takeIf { allPlayed }

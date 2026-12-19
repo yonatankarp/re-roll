@@ -7955,6 +7955,111 @@ Part 6, the coordinator's calls and the validator's gap:
 - D29b2a's reprints: today's behaviour pinned in `ReprintPlayedTest` (2); leaving them out of what plays is owed to
   the books slices.
 
+**RQ3: the readers' refusals over the books (2026-12-19).** From `re-roll-coord/REMAINING.md` RQ3 and
+`books-requests/broken.txt`: the check-pack of the books-fidelity branch (#281, which reads a plugin needing a world
+plugin without it) refused 154 things over the 48 plugins that the content schema reads. Counted by merging each commit
+into a scratch worktree of this branch with `claude/books-fidelity` merged and the books linked in, and diffing the
+refusal lines. Saves: no change (content, never stored).
+
+A1, a stat block that prints no creature type (19 stat blocks, and 14 references to them): `creatureType` is
+optional and `Monster.creatureType` is null when it is not written. Study is its one reader: a foe with no type is
+studied with History, as with a Giant or a Humanoid (oracle `<scratchpad>/rq3/oracle.ts`: the study skill of a goblin
+warrior with its type taken out is History). Tests: `MonsterFlawsTest` (the refusal pinned before is now two: read
+without a type, told nothing), `StudyChoiceTest` (a made-up goblin with no type, `test:monster/untyped`). Refusals:
+154 before, 121 after.
+
+A2, a bonus to checks that rolls a die (32 passives of 15 feats' features, the Marks' d4 among them, and the 15 feats
+naming them): a check bonus's amount reads `bonus` when it rolls nothing and may leave it out when it rolls dice; the
+dice and each other way of rolling them (`dieSize`) are told and the modifier left out, as before for dice beside a
+bonus. `Passive.CheckBonus` stays a `Formula`: playing a die on a check draws dice the rules do not draw yet. An amount
+of neither still misses its bonus; the lasting `damageBonus` keeps `FLAT_AMOUNT` as it was. Tests:
+`FeaturePassivesTest` (a d4 alone and a d4 of a scaling size, each told, and the passive left out). Refusals: 121
+before, 74 after.
+
+A3, a weapon that fires ammunition and prints no range (the 9 PHB ranged weapons): it fires out to 80 feet with no
+long range beyond it (oracle `<scratchpad>/rq3/oracle.ts`: a longbow with its range taken out reaches 80 feet and
+names no normal range). Deviation: that is the content format's stand-in, not the rule text, which prints each
+weapon's range; the real fix is the data, asked of the books session (each PHB ranged weapon's `range`, a key the
+content format has). A thrown weapon that prints no range is still refused, ammunition or not, as it would be thrown
+as far. Tests: `EquipmentReadTest` (a bow with no range: 80 feet, no normal range), `EquipmentFlawsTest` (the refusal
+pinned before is now read; a thrown weapon, and one thrown and firing, with no range refused). Refusals: 74 before, 61
+after (the 9 weapons and 4 references to them).
+
+A4, dice as many as an ability's modifier (`diceCount: mod:wis`, Circle of the Sea's Ocean Spray, four activations):
+told at `diceCount`, as the other ways of rolling dice the rules do not play are; any other word still goes to the
+scaling numbers and is refused when it is none (`mod:luck`). Owed: playing it (the modifier, at least 1, as the
+count) widens `Amount.Rolled` and `Numbers`, which nothing here needs, since Ocean Spray's `afterUse`, `oncePerTurn`
+and forced move leave it out anyway. The whole amount is left off where it is told, bonus and all, since one set of
+the dice would give less than is written: an activation's healing and damage already were, by their own guard, and
+an item's `healing`, which has none, now is too. Tests: `FormulaTest` (told; an item's healing left off, with and
+without a bonus; an unknown ability refused). Refusals: 61 before, 55 after (the 4 and the subclass's 2 references to
+the features).
+
+A5, a feature's healing to half the target's own Hit Point maximum (`halfMax`, Master Transmuter's Panacea, its amount
+written empty): told at `halfMax`, its amount left unchecked (and told when it writes something), as a spell's healing
+to the full maximum already is; the activation is left out. An empty amount with no `halfMax` is still refused. Tests:
+`HalfMaxHealReadTest` (4). Refusals: 55 before, 52 after (2 and the subclass's reference).
+
+A6, an activation reaching creatures within 0 feet (a stat block's bonus action that reaches its own space): `REACH`
+tells a range of 0 at `range`, as it tells a range written as a word, so no reach of 0 feet is ever made and a stat
+block's attack never reaches less than 5. A range below 0 is still refused. Tests: `ReachRangeReadTest` (4).
+Refusals: 52 before, 52 after: the stat block's refusal clears, and with its plugin read, an adventure fielding one of
+its stat blocks that plays nothing (`ravenloft-horrors-within:monster/wereraven`, told whole) is found, as it could not
+be while the plugin was refused. That one is a stat block the rules do not play yet, not a reader's refusal.
+
+A8, what a scene's check acts on (`about`, 35 checks of 10 book adventures): told at `about`, and the check plays as
+written, so the adventure opens. Deviation from the rule `StoryPart` keeps (a piece whose absence changes a roll refuses
+the part): `about` changes a roll only through what deals with it, a tool's proficiency (a tool's `handles`), a
+spell's or an item's aid (`sceneAid`, a chance aid), each of which the rules do not play and tell where it is written;
+nothing the rules play reads it. The words are checked against the fifteen the content format knows (`lock` to
+`way`), and a check with any other is still refused. A check paired with another ability or made with a creature
+still refuses. Tests: `StoryPartsNotPlayedTest` (told and opens, plays as the same check without it, an unknown word
+refused; each of the fifteen words read and the check played; the pairing and the creature kept). Refusals: 52 before, 18 after: the 35 clear, and with its scenes read,
+an adventure fielding a stat block the rules do not play (`astarions-book:monster/vampire-infernalist` in rats-run) is
+found, a rules gap as in A6.
+
+A11, an encounter fought in sunlight (`sunlight: true`, red-wizards-gambit's plaza): told at `sunlight`, and the fight
+plays as the same fight out of it. Deviation from `StoryPart`'s rule, as in A8: sunlight changes a roll only through a
+stat block's sensitivity to light (`lightSensitive`) and an activation only in sunlight (`whileIn`), both told where
+they are written; nothing the rules play reads it (the plaza's two stat blocks have neither). `sunlight: false` is
+still refused. Tests: `StoryPartsNotPlayedTest` (told and opens; the same fight out of it; `false` refused). Refusals: 18 before, 16
+after (the encounter and the scene naming it).
+
+Left for later: A7, an item id a magic item's variant derives (`dmg:item/dagger-of-venom--1--dagger` and two more in
+red-wizards-gambit), is its own slice. A9, a scene's check by a dungeon feature (five checks: deadfall's three,
+frozen-sick's and lamordia-adventure's one each), needs a reader of the dungeon-features kind and the check resolved
+against the rulebook, since a check is read with no other entry at hand: left for the kinds slice. A10, the story's
+`sceneDamage`, `environment` and `grantOption` (6 places), stays refused until D42 and D43 play them (coordinator's
+call, 2026-12-19): telling them would need an effect that does nothing, which a save stores, and leaving them out
+changes what the party ends with. A refused effect is replaced by a stand-in for that one effect, not the whole scenes
+file; the finding names only the file because an effect has no scene id of its own.
+
+Mutation (`<scratchpad>/rq3/mut/`, `m1.py` and `m2.py`, `m1.out` and `m2.out`): 33 mutants and two controls, counted in
+the slice's classes (`MonsterFlawsTest`, `FeaturePassivesTest`, `SharedKeysToldTest`, `EquipmentReadTest`,
+`EquipmentFlawsTest`, `FormulaTest`, `HalfMaxHealReadTest`, `ReachRangeReadTest`, `StoryPartsNotPlayedTest`,
+`StudyChoiceTest`). 32 killed, the controls survived. Killed once a test was added: an empty `about` read
+(`StoryPartsNotPlayedTest`). One is equivalent: a check bonus's modifier kept with dice beside its bonus, since the
+passive's own reader leaves out a modifier with anything told; `CHECK_AMOUNT` no longer repeats that check, and
+`FeaturePassivesTest` pins a die beside a bonus left out.
+
+Owed (none of the receiving slices has a section here yet, so each is listed here and in `re-roll-coord/REMAINING.md`
+terms):
+- D42 (tools) and D43a (scene aids), and whichever slice plays a chance aid: what a check acts on (`about`) is told
+  and the check plays without it, so nothing refuses to remind them; each must start reading `about`, and the skill's
+  own obstacles beside it (Persuasion's `influence` and the rest), when it plays what deals with them.
+- Whichever slice plays a stat block's `lightSensitive` or an activation's `whileIn: sunlight` (the monster lanes, D32
+  for light): an encounter's `sunlight` is told and the fight plays, so it must start reading it then.
+- A die on checks (A2: a check bonus of dice, `dieSize` among them): the slice that draws dice for a check bonus (D44's
+  feats and the Marks).
+- Healing to half the target's own maximum (A5, `halfMax`): with D33's leaf effects.
+- An activation within 0 feet (A6): with D32's areas, as reaching what shares the user's space.
+- Dice as many as an ability's modifier (A4): with D44's classes (Circle of the Sea), widening `Amount.Rolled`'s count.
+
+Refusals at the end, over the 48 plugins: 154 before, 16 after. Left: 3 for A7, 5 for A9 (each a `feature:` check, of
+`dmg:dungeon-feature/secret-doors`, `locked-door` and `portcullises`), 6 for A10, and 2 adventures fielding a stat block
+the rules do not play (A6's and A8's, found once their plugins read). The shipped plugins' told lines are unchanged
+(5050 before and after), so no seed of `SmartPlayParityTest` moved and the bot's bands cannot.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

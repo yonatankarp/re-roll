@@ -100,13 +100,19 @@ private fun Keys.weapon(): Weapon? {
     notPlayed("baseWeapon", "bonuses", "attunement", "curse", "attuneBy", "returning", "forms", "altTypes", "passives")
     notPlayed("hitDamage", "abilities", *CHARGED, *WEAPON_RIDERS)
     val reachesFar = Weapon.Property.Ammunition in properties || Weapon.Property.Thrown in properties
-    if (has("range") != reachesFar) return refuse("range", Problem.InvalidInput)
-    return if (category != null && damage != null && mastery != null && (range != null || !reachesFar)) {
-        Weapon(category, damage, properties, range, mastery)
+    val unprinted = !has("range") && Weapon.Property.Ammunition in properties && Weapon.Property.Thrown !in properties
+    if (has("range") != reachesFar && !unprinted) return refuse("range", Problem.InvalidInput)
+    val reach = range ?: UNPRINTED_RANGE.takeIf { unprinted }
+    return if (category != null && damage != null && mastery != null && (reach != null || !reachesFar)) {
+        Weapon(category, damage, properties, reach, mastery)
     } else {
         null
     }
 }
+
+// A weapon that fires ammunition and prints no range fires out to 80 feet, with no long range beyond it. A thrown one
+// that prints none is refused, as it would be thrown as far.
+private val UNPRINTED_RANGE = Weapon.Range(80, 80)
 
 // A weapon's damage: either dice or a flat number, of one type.
 private val DAMAGE: Reads<Weapon.BaseDamage> = Keys.map {
