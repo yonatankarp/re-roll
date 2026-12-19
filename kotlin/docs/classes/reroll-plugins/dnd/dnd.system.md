@@ -650,8 +650,37 @@ classDiagram
         +ally: ActorId
     }
     class `Judge` {
+        +A_POTION: Double$
+        +A_USE: Double$
+        +BARE_HANDED: Double$
+        +CHEAPEST_SLOT: Double$
+        +DEAREST_SLOT: Double$
+        +DODGED: Double$
+        +FRIENDLY_FIRE: Double$
+        +HALF: Double$
+        +HARDER_HITTING: Double$
+        +KEPT_ANYWAY: Double$
+        +MOST_ROUNDS: Double$
+        +PLAYER_WEIGHT: Double$
+        +QUARTER: Double$
+        +RISKIEST: Double$
+        +SLOT_PRICE: Double$
+        +THROWN_ONE_OF_MORE: Double$
+        +THROWN_THE_LAST: Double$
         +attackWorth(actor: Actor, actionId: KnownAction.Id, target: Actor, slot: Spell.Level?) Double
         +dodgeWorth(actor: Actor) Double
+        ~friendHurtWorth(friend: Actor, dealt: Double) Double
+        ~healWorth(target: Actor, amount: Amount) Double
+        ~healWorth(target: Actor, healed: Double) Double
+        ~horizon: Double
+        ~hurtWorth(target: Actor, dealt: Double) Double
+        ~meanFoeThreat: Double
+        ~rate: Double
+        ~reference(actor: Actor) Double
+        ~rulebook: Rulebook
+        ~slotPrice: Double
+        ~state: DndState
+        ~threat(actor: Actor) Double
         +worth(actor: Actor, choice: TurnChoice) Double?
     }
     class `LevelChoice` {

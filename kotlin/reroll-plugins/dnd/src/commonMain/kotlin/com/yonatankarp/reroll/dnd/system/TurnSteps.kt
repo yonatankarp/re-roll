@@ -1,0 +1,93 @@
+package com.yonatankarp.reroll.dnd.system
+
+import com.yonatankarp.reroll.dnd.state.Actor
+import com.yonatankarp.reroll.dnd.state.Combat
+import com.yonatankarp.reroll.dnd.state.DndEvent
+import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.kernel.actor.ActorId
+import com.yonatankarp.reroll.kernel.decision.Next
+import com.yonatankarp.reroll.kernel.dice.Dice
+import com.yonatankarp.reroll.kernel.event.Occurrence
+import com.yonatankarp.reroll.kernel.system.SystemResult
+
+// A turn in a fight: what it offers, whether it goes on after an action, the look at the fight after each step, and
+// its end.
+
+/**
+ * What [this] creature, up, can choose on its turn in [combat] besides ending it, in the order offered: its attacks,
+ * potions and features, what a feature left to extend, its spells, the weapons it can pick up, moving while it has
+ * somewhere to go, standing up and the tactics, and running from a fight the story lets the party run from (the
+ * player alone). An Incapacitated or halted creature can choose none of it.
+ */
+internal fun Actor.turnChoices(state: DndState, combat: Combat, rulebook: Rulebook): List<TurnChoice> {
+    if (isIncapacitated || isHalted) return emptyList()
+    val moving = if (squaresToMove(state, rulebook).isEmpty()) emptyList() else listOf(TurnChoice.Move(feetLeft(state, rulebook)))
+    val fleeing = if (id == ActorId.PLAYER && combat.options.canFlee) {
+        listOf(TurnChoice.Flee(state.provokedByFleeing(this, rulebook).size))
+    } else {
+        emptyList()
+    }
+    val attacks = attacks(state, rulebook)
+    return withDrinks(attacks.filterNot { it.action.isSpell }, state, rulebook) + extensions() +
+        spellChoices(attacks, state, rulebook) + pickingUp(state) + moving + tactics(state, rulebook) + fleeing
+}
+
+/**
+ * Whether [this] creature's turn goes on after what it did: while it is up and its turn offers something besides
+ * ending it ([turnChoices]). Running from the fight is on offer all fight long, whatever the turn has left, so it
+ * holds no turn open.
+ */
+private fun Actor.keepsActing(state: DndState, combat: Combat, rulebook: Rulebook): Boolean =
+    !isDown && turnChoices(state, combat, rulebook).any { it !is TurnChoice.Flee }
+
+/** An action that ended the fight leaves nothing to do after it, and the monsters gone with the fight. */
+internal fun afterAction(frame: DndFrame.AfterAction, state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
+    val combat = state.combat
+    return if (combat == null || state.actors.getValue(frame.actor).keepsActing(state, combat, rulebook)) SystemResult() else endTurn(state, rulebook, dice)
+}
+
+/**
+ * Grapples that no longer hold end first, as the fight is looked at, then what an Incapacitated creature can no longer
+ * keep up.
+ */
+internal fun combatEndChecked(state: DndState, rulebook: Rulebook): Stepped {
+    val over = fightOver(state, rulebook)
+    val ended = state.releasedGrapples() + state.droppedWhenIncapacitated()
+    return SystemResult(events = ended.map { Occurrence.Own(it) } + over.events, next = over.next)
+}
+
+/**
+ * The turn of whoever's turn it is ends: what the effects on it deal it then comes first, one source at a time with
+ * a look at the fight after each, then the rest of the turn's end.
+ */
+internal fun endTurn(state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
+    val combat = state.combat ?: return SystemResult()
+    val ticks = state.actors.getValue(combat.current).turnEndDamage()
+    if (ticks.isEmpty()) return finishTurn(state, rulebook, dice)
+    return SystemResult(next = ticks.map { Next.Run(it) } + Next.Run(DndFrame.FinishTurn))
+}
+
+/** What one source of [frame]'s damage deals as the turn ends, then a look at the fight when it dealt any. */
+internal fun turnEndDamageDealt(frame: DndFrame.TurnEndDamage, state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
+    val dealt = state.turnEndDamaged(frame, rulebook, dice)
+    return if (dealt.isEmpty()) SystemResult() else SystemResult(events = dealt, next = listOf(Next.Run(DndFrame.CheckCombatEnd)))
+}
+
+/**
+ * The rest of a turn's end: the saves its creature makes again, the halts and the other effects that end with it,
+ * then the turn passes on, what runs out as it passes ends ([runningOutAsTheTurnPasses]) and what ran out on a turn
+ * passed over ends; a fight with nothing done for long enough ends in a stand-off instead, which ends everything.
+ */
+internal fun finishTurn(state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
+    val combat = state.combat ?: return SystemResult()
+    val saved = (state.savedAgain(state.actors.getValue(combat.current), rulebook, dice) + state.haltsEnding() + state.endingWithTheTurn()).map { Occurrence.Own(it) }
+    val passed = Occurrence.Own(DndEvent.TurnAdvanced)
+    val before = saved.fold(state) { folded, it -> folded.apply(it.event) }
+    val turned = before.apply(passed.event)
+    if ((turned.combat?.calmRounds ?: 0) >= STAND_OFF_ROUNDS) {
+        return SystemResult(saved + passed + standOff(turned, rulebook))
+    }
+    val ranOut = before.runningOutAsTheTurnPasses(checkNotNull(turned.combat)).map { Occurrence.Own(it) }
+    val after = ranOut.fold(turned) { folded, it -> folded.apply(it.event) }
+    return SystemResult(saved + passed + ranOut + after.passedOverRunOuts().map { Occurrence.Own(it) })
+}
