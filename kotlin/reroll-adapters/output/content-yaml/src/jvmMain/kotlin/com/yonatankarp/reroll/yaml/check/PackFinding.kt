@@ -83,6 +83,16 @@ sealed interface PackFinding {
         override val issue: Issue get() = Issue(plugin.value, file, "credits $credited, which isn't there")
     }
 
+    /** The [plugin]'s [entry] names a [picture] of the books, by its path from the storage, that is not there. */
+    data class BookPictureMissing(val plugin: PluginId, val entry: String, val picture: String) : Broken {
+        override val issue: Issue get() = Issue(plugin.value, null, "$entry: names the picture $picture, which isn't there")
+    }
+
+    /** An entry in the [plugin]'s [file] of a kind not read yet names [reference], which its run does not hold. */
+    data class UnknownReference(val plugin: PluginId, val file: String, val reference: String) : Broken {
+        override val issue: Issue get() = Issue(plugin.value, file, "unknown reference \"$reference\"")
+    }
+
     /** The rule system finds the [entry] of the [plugin] loads and would play wrong, for the [reason] it gives. */
     data class Lint(val plugin: PluginId, val entry: String, val reason: String) : Broken {
         override val issue: Issue get() = Issue(plugin.value, null, "$entry: $reason")
@@ -98,23 +108,15 @@ sealed interface PackFinding {
         override val issue: Issue get() = Issue(plugin.value, folder, "content of this kind is not played yet, so it is not checked")
     }
 
-    /** The [plugin] requires the world plugin [world], so it is not read and nothing more of it is checked. */
+    /** The [plugin] requires the world plugin [world], whose lore is not played yet; the rest of it is checked without it. */
     data class NeedsWorld(val plugin: PluginId, val world: PluginId) : NotPlayedYet {
         override val issue: Issue
-            get() = Issue(plugin.value, null, "needs the world plugin \"$world\", which is not played yet, so it is not checked")
+            get() = Issue(plugin.value, null, "needs the world plugin \"$world\", which is not played yet, so it is checked without it")
     }
 
     /** A piece of content the rule system reads and does not play yet. */
     data class Piece(val notPlayed: Content.NotPlayed) : NotPlayedYet {
         override val issue: Issue
             get() = with(notPlayed) { Issue(plugin.value, file, listOf(at, "$piece is not played yet").filter { it.isNotEmpty() }.joinToString(": ")) }
-    }
-
-    /**
-     * A [book]'s library, in its [folder], whose headings are not held to the entities that describe them: the lore
-     * of world plugins is among those, and the game reads neither yet.
-     */
-    data class LibraryCoverage(val book: String, val folder: String) : NotPlayedYet {
-        override val issue: Issue get() = Issue(book, folder, "library coverage is not checked: world plugins and the library are not played yet")
     }
 }

@@ -75,17 +75,17 @@ class PluginsCheckTest {
     }
 
     @Test
-    fun `a plugin that needs a world plugin is not read`() {
+    fun `a plugin that needs a world plugin is read without it and what is wrong in it told`() {
         // Given
         val storage = aStorage {
             manifest("main/rules/keep", requires = listOf("lore" to "^1"))
-            manifest("main/rules/other")
+            file("main/rules/keep/foes/a.yaml", "- 3\n")
             file("main/worlds/lore/plugin.yaml", "id: lore\nkind: world\n")
         }
-        val expected = listOf(keep)
+        val expected = listOf(PackFinding.Refused(Issue("keep", "main/rules/keep/foes/a.yaml", "0: expected a map, found a number")))
 
         // When
-        val actual = storage.checked().unread
+        val actual = storage.checked().findings.filterIsInstance<PackFinding.Broken>()
 
         // Then
         assertEquals(expected, actual)
@@ -143,16 +143,20 @@ class PluginsCheckTest {
     }
 
     @Test
-    fun `a book's library is told as not checked`() {
+    fun `a book's library is held to the entities and a heading naming none fails`() {
         // Given
         val storage = aStorage {
-            file("main/library/handbook/0001-intro.md", "# Intro\n")
+            file("main/library/handbook/0001-intro.md", "# Chapter 1: Intro\n## Gloom\n")
             file("main/library/notes/readme.txt")
         }
-        val expected = listOf(PackFinding.LibraryCoverage("handbook", "main/library/handbook"))
+        val expected = listOf(
+            "Library coverage, 1 books, 2 headings: 0 linked, 1 structural, 1 missing",
+            "  handbook: 2 headings: 0 linked, 1 structural, 1 missing (unclassified 1)",
+            "Missing by kind: unclassified 1",
+        )
 
         // When
-        val actual = storage.checked().findings
+        val actual = storage.checked().coverage.lines()
 
         // Then
         assertEquals(expected, actual)

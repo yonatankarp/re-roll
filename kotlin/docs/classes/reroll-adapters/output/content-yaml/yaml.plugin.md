@@ -241,6 +241,11 @@ classDiagram
         +options: List#lt;String#gt;
         +stops: Boolean
     }
+    class `Problem.NotPlayedWithoutReason` {
+        <<data object>>
+        +message: String
+        +stops: Boolean
+    }
     class `Problem.NotPluginId` {
         <<data object>>
         +message: String
@@ -255,6 +260,11 @@ classDiagram
         <<data>>
         +message: String
         +received: Shape
+        +stops: Boolean
+    }
+    class `Problem.NotSectionRange` {
+        <<data object>>
+        +message: String
         +stops: Boolean
     }
     class `Problem.NotSlug` {
@@ -407,9 +417,11 @@ classDiagram
     `Problem` <|.. `Problem.NotCaretRange`
     `Problem` <|.. `Problem.NotContentId`
     `Problem` <|.. `Problem.NotOneOf`
+    `Problem` <|.. `Problem.NotPlayedWithoutReason`
     `Problem` <|.. `Problem.NotPluginId`
     `Problem` <|.. `Problem.NotPositive`
     `Problem` <|.. `Problem.NotRecord`
+    `Problem` <|.. `Problem.NotSectionRange`
     `Problem` <|.. `Problem.NotSlug`
     `Problem` <|.. `Problem.NotSystemRequirement`
     `Problem` <|.. `Problem.NotVersion`
