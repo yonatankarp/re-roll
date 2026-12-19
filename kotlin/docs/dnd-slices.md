@@ -7917,6 +7917,13 @@ written empty): told at `halfMax`, its amount left unchecked (and told when it w
 to the full maximum already is; the activation is left out. An empty amount with no `halfMax` is still refused. Tests:
 `HalfMaxHealReadTest` (4). Refusals: 55 before, 52 after (2 and the subclass's reference).
 
+A6, an activation reaching creatures within 0 feet (a stat block's bonus action that reaches its own space): `REACH`
+tells a range of 0 at `range`, as it tells a range written as a word, so no reach of 0 feet is ever made and a stat
+block's attack never reaches less than 5. A range below 0 is still refused. Tests: `ReachRangeReadTest` (4).
+Refusals: 52 before, 52 after: the stat block's refusal clears, and with its plugin read, an adventure fielding one of
+its stat blocks that plays nothing (`ravenloft-horrors-within:monster/wereraven`, told whole) is found, as it could not
+be while the plugin was refused. That one is a stat block the rules do not play yet, not a reader's refusal.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
