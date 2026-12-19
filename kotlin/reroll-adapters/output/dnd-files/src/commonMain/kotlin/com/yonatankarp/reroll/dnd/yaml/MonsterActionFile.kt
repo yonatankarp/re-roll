@@ -54,11 +54,12 @@ internal val PRINTED_ACTION: Reads<PrintedAction> = Keys.map {
         }
     }
     val plays = attack?.takeIf { told - toldBefore == it.ridersLeftOff }
-    name?.let { PrintedAction(plays?.let { Monster.Action(name, it.attack, uses) }, withTheAction) }
+    name?.let { PrintedAction(plays?.let { Monster.Action(name, it.attack, uses, it.unbloodied) }, withTheAction) }
 }
 
-// An attack as read, with how many riders it plays without, each told, and the pool a use of it spends, if any.
-private class ReadAttack(val attack: Attack, val ridersLeftOff: Int, val pool: Pool?)
+// An attack as read, with how many riders it plays without, each told, the pool a use of it spends, if any, and the
+// damage it deals while its monster is not Bloodied, where it prints more then.
+private class ReadAttack(val attack: Attack, val ridersLeftOff: Int, val pool: Pool?, val unbloodied: List<Damage>?)
 
 private val ACTION_NAME: Reads<String> = { value, at, found ->
     Values.text(value, at, found)?.let { if (it.isEmpty()) null.also { found.flaws += Flaw(at, Problem.TooShort(1)) } else it }
@@ -93,14 +94,24 @@ private val ATTACK_ACTIVATION: Reads<ReadAttack> = Keys.map {
     if (feet != null && feet >= NEAREST && !fits) refuse("resolution.attack.normalRange", Problem.TooBig(feet - 1))
     if (action != null && feet != null && feet >= NEAREST && fits && attack != null) {
         val ridersLeftOff = attack.ridersLeftOff
-        ReadAttack(attack.at(Attack.Range(feet, normal)), ridersLeftOff + if (ridersLeftOff > 0) oneTarget else 0, pools.singleOrNull())
+        ReadAttack(
+            attack.at(Attack.Range(feet, normal)), ridersLeftOff + if (ridersLeftOff > 0) oneTarget else 0, pools.singleOrNull(),
+            attack.unbloodied,
+        )
     } else {
         null
     }
 }
 
-// An attack roll as a stat block prints it, waiting for how far it reaches, with how many riders it plays without.
-private class UnrangedAttack(private val bonus: Int, private val damage: List<Damage>, val normal: Int?, val ridersLeftOff: Int) {
+// An attack roll as a stat block prints it, waiting for how far it reaches, with how many riders it plays without and
+// the damage it deals while its monster is not Bloodied, where it prints more then.
+private class UnrangedAttack(
+    private val bonus: Int,
+    private val damage: List<Damage>,
+    val normal: Int?,
+    val ridersLeftOff: Int,
+    val unbloodied: List<Damage>?,
+) {
     fun at(range: Attack.Range): Attack = Attack(bonus, damage, range)
 }
 
@@ -120,12 +131,29 @@ private val ATTACK: Reads<UnrangedAttack> = kinded(
             notPlayed("sworn")
             val plays = roll != null && damage != null && allPlayed
             val toldBefore = told
+            // More damage while the attacker is not Bloodied plays; on any other occasion it is a rider, told and left off.
+            val unbloodied = optional("altDamage", ALT_DAMAGE)?.let { more ->
+                damage?.let { printed -> printed.whileNotBloodied(more) ?: tellAt("altDamage.damage", "altDamage") }
+            }
             notPlayed(*RIDERS)
-            if (plays) UnrangedAttack(roll.bonus, damage, roll.normal, told - toldBefore) else null
+            if (plays) UnrangedAttack(roll.bonus, damage, roll.normal, told - toldBefore, unbloodied) else null
         },
     ),
     KnownKinds.resolutions,
 )
+
+// The damage an attack deals on an occasion its stat block prints (`altDamage`): while its monster is not Bloodied,
+// which plays; when the target is Bloodied, with Advantage or after a charge, each told and left off.
+private val ALT_DAMAGE: Reads<List<Damage>> = Keys.map {
+    val occasion = required("when", Values.oneOf(mapOf("notBloodied" to Unit), setOf("targetBloodied", "advantage", "charge")))
+    val damage = required("damage", Values.list(DEALT, atLeastOne = true))
+    damage?.takeIf { occasion != null && allPlayed }
+}
+
+// The printed damage with each part of [more] in place of the printed part of its type; null where [more] deals a type
+// the attack does not print, which has no part to take the place of.
+private fun List<Damage>.whileNotBloodied(more: List<Damage>): List<Damage>? =
+    if (more.all { part -> any { it.type == part.type } }) map { printed -> more.firstOrNull { it.type == printed.type } ?: printed } else null
 
 // The printed bonus of a weapon attack, and the normal range past which it has Disadvantage where one is printed; one
 // worked out from an ability, and a spell attack, are not played yet.

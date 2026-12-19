@@ -9,6 +9,7 @@ classDiagram
     class `Attack` {
         +bonus: Int
         +damage: List#lt;Damage#gt;
+        +dealing(damage: List#lt;Damage#gt;) Attack
         +range: Attack.Range
     }
     class `Attack.Range` {

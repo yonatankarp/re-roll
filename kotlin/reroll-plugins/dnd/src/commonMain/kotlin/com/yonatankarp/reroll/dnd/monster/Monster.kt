@@ -9,6 +9,7 @@ import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.creature.Senses
 import com.yonatankarp.reroll.dnd.creature.Stats
+import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.Die
@@ -88,6 +89,19 @@ class Monster(
     /** Whether it is immune to [condition], so it is never given it. */
     fun immuneTo(condition: Condition): Boolean = condition in conditionImmunities
 
+    /**
+     * Its actions as it knows them at [current] Hit Points: as [stats] gives them, each attack dealing the damage it
+     * prints for while the monster is not Bloodied ([Action.unbloodiedDamage]) while it has more than half its Hit
+     * Points.
+     */
+    fun actionsAt(current: Int): List<KnownAction> {
+        val bloodied = current * 2 <= hp
+        return stats().actions.zip(actions) { known, printed ->
+            val unbloodied = printed.unbloodiedDamage
+            if (unbloodied == null || bloodied) known else KnownAction(known.id, known.attack.dealing(unbloodied), known.cost)
+        }
+    }
+
     /** The senses its text prints. */
     fun senses(): Senses = printedSenses(text)
 
@@ -122,12 +136,19 @@ class Monster(
     }
 
     /**
-     * One of its printed actions: what it is called, which its Multiattack sentence names, the attack it makes, and how
-     * often it can be used where that is limited ([uses]; null for an action it can take every turn).
+     * One of its printed actions: what it is called, which its Multiattack sentence names, the attack it makes, how
+     * often it can be used where that is limited ([uses]; null for an action it can take every turn), and the damage
+     * its hits deal in place of the attack's while the monster is not Bloodied, where it prints more then, as a
+     * swarm's bites do ([unbloodiedDamage]; null for one that deals the same).
      */
-    class Action(val name: String, val attack: Attack, val uses: Uses? = null) {
+    class Action(val name: String, val attack: Attack, val uses: Uses? = null, unbloodiedDamage: List<Damage>? = null) {
+        val unbloodiedDamage: List<Damage>? = unbloodiedDamage?.toList()
+
         init {
             require(name.isNotEmpty()) { "An action has a name" }
+            require(this.unbloodiedDamage == null || this.unbloodiedDamage.isNotEmpty()) {
+                "An attack deals at least one kind of damage while its monster is not Bloodied"
+            }
         }
 
         /** How often an action can be used: as many times as its [pool] holds, at [most], before it comes back. */

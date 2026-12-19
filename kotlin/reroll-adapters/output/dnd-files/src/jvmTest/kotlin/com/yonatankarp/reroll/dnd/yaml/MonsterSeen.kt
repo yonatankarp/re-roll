@@ -68,7 +68,8 @@ fun seen(monster: Monster): MonsterSeen {
     )
 }
 
-private fun Damage.seen(stats: Stats): DamageSeen {
+/** [this] damage as it is rolled, with [stats]'s numbers. */
+fun Damage.seen(stats: Stats): DamageSeen {
     val dice = LowestDice()
     val lowest = amount.roll(stats, dice, 1)
     return DamageSeen(type, dice.sides, lowest)

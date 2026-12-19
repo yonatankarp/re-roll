@@ -47,9 +47,9 @@ internal fun Actor.statBlock(rulebook: Rulebook): Monster {
     return checkNotNull(rulebook.monster(statBlock)) { "No stat block for $statBlock" }
 }
 
-/** The actions it knows: its character's with its gear at hand, or its stat block's. */
+/** The actions it knows: its character's with its gear at hand, or its stat block's at its Hit Points now. */
 fun Actor.knownActions(rulebook: Rulebook): List<KnownAction> =
-    character(rulebook)?.actions ?: statBlock(rulebook).stats().actions
+    character(rulebook)?.actions ?: statBlock(rulebook).actionsAt(hp)
 
 /**
  * Its Armor Class: its character's in its gear at hand, or its stat block's; for a character wearing no armour, the

@@ -8177,6 +8177,32 @@ printing both, and a cost of two pools. Saves: no new kind; a use spent and give
 - Owed: a cost's `count` (more than one use at once) stays told; the Bonus Action costs (84) wait for M8; a use given
   back at a rest or at Initiative is a feature's (D23), not a stat block's.
 
+**RQ1: an attack's damage while its monster is not Bloodied (2026-12-19).** From `re-roll-coord/REMAINING.md` RQ1, the
+books session's request: a monster attack's resolution may print `altDamage: { when, damage }`, the higher figure a
+stat block prints for an occasion, taking the place of the printed part of each of its types. No shipped content
+carries it yet (the srd52 swarms print their Bloodied dice, cc1526809), and the old game has no such key, so the
+expected values come from the rule (a creature is Bloodied at half its Hit Points or fewer) and from stand-ins the old
+game does read: a swarm of rats made up to print its Bites at 2d4 (what it deals while not Bloodied) and one at 1d4
+(oracle `<scratchpad>/rq1/oracle.ts`, `oracle.out`: 7 from 3 and 4 on 2d4, 3 from 3 on 1d4; threat 1.05 and 0.525 to
+the fighter). Saves: no change (content, never stored).
+- `when: notBloodied` plays: `Monster.Action.unbloodiedDamage`, the printed damage with each part of `altDamage` in
+  place of the printed part of its type, read by `MonsterActionFile.kt`; `Monster.actionsAt(hp)` gives the attack that
+  damage while the monster has more than half its Hit Points, and `Actor.knownActions` asks for it at the creature's Hit
+  Points now, so the hit, the half damage of a miss, the threat and the policy all read it. A stat block of 15 Hit
+  Points is Bloodied at 7, not 8.
+- `when: targetBloodied`, `advantage` and `charge` are told at `altDamage.when` and left off as a rider, so the attack
+  plays as printed; a part of a type the attack does not print is told at `altDamage.damage` and left off the same way;
+  any other occasion is refused.
+- Tests: `UnbloodiedDamageTest` (4), `UnbloodiedActionsTest` (2), `MonsterAltDamageReadTest` (5); the swarm made up
+  for them (`SwarmFixture.kt`, `test:monster/swarm-of-rats`) is in the arena's and the judge's rulebooks.
+- Mutation (`<scratchpad>/rq1/mut/`, `p.py` and `f.py`, `p.out`, `f.out` and `f2.out`): 13 and two controls, counted in
+  the slice's classes; all 13 killed, the controls survived. Fewer than 25: the slice is a few lines of each. One needed
+  a test first: half of an odd Hit Point maximum rounded up (killed by the 15-Hit-Point swarm).
+- Not played over the shipped plugins: 4275 before and after (no content carries it). `SmartPlayParityTest` kept
+  132/130/128 and the bands are unchanged (goblin-ambush 0.0/1.0/4.5%, haunted-house 0/0/0%).
+- Owed: the told occasions (a Bloodied target, Advantage, a charge) with their families (M9 edges, D40 movement), once
+  data carries them.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

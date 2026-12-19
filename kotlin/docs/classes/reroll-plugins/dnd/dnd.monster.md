@@ -9,6 +9,7 @@ classDiagram
     class `Monster` {
         value Id(id: ContentId)
         +actions: List#lt;Monster.Action#gt;
+        +actionsAt(current: Int) List#lt;KnownAction#gt;
         +advantageDamage: DiceExpression?
         +bonusTactics: Set#lt;Tactic#gt;
         +creatureType: Monster.CreatureType?
@@ -23,6 +24,7 @@ classDiagram
     class `Monster.Action` {
         +attack: Attack
         +name: String
+        +unbloodiedDamage: List#lt;Damage#gt;?
         +uses: Monster.Action.Uses?
     }
     class `Monster.Action.Uses` {
