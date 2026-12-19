@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Ticket | `t-mxtfng2q-da21` |
-| Rounds | 3 |
+| Rounds | 6 |
 
 ## Round 1: 13 blocking, sent back to the build
 
@@ -107,3 +107,114 @@ The change does what the plan describes. `verifyTestCounts` in kotlin/build.grad
 
 - **A missing or mistyped testCountFloors path gives a raw FileNotFoundException** (`kotlin/build.gradle.kts`): `floorsFile.readLines()` throws a raw I/O exception when the file doesn't exist. A `GradleException("floors file not found: …")` would be clearer for people checking against a temporary floors file. CI is not affected, because there the default file always exists.
 - **Artifact name uses matrix.os where the plan said runner.os** (`.github/workflows/ci.yml`): The plan named the artifact `kotlin-test-results-${{ runner.os }}`. The change uses `${{ matrix.os }}`, so the names come out as `kotlin-test-results-ubuntu-latest` and so on. The names are still unique per OS, so AC9 and AC10 hold. It only differs from the plan's naming and from the label `runner.os` gives the summary heading.
+
+## Round 1: 2 blocking, sent back to the build
+
+2026-12-19 23:20:39 UTC · strong (high), opus
+
+The `verifyTestCounts` task in kotlin/build.gradle.kts, the floors file and the CI wiring (an `if: always()` count step and an `if: always()` upload of the results on each OS) do what the spec and plan ask. The task reads results only, counts tests minus skipped, fails on a short count, on missing results and on a missing floor, prints a notice when a count is more than 10% above its floor, and writes the summary table before it fails. The one gap is R12/AC3: nothing in the repository records the cut-short demo run or links it, and the merge commit that is supposed to carry the link doesn't exist yet.
+
+### Acceptance criteria
+
+- ✓ **AC1**: build.gradle.kts verifyTestCounts: rows with status `ok` don't fail, and the table `### Kotlin test counts (<label>)` / `| Module | Ran | Floor | Status |` goes to GITHUB_STEP_SUMMARY. Local run 7 in verification.md shows every module ok.
+- ✓ **AC2**: `ran < floor` gives `below floor` and `::error title=Test count::<path> ran X tests, floor Y`, then a GradleException. The CI step runs with `if: always()`, so it runs even when check reported success.
+- ✗ **AC3**: No demo run link is found in the repository or in a merge commit (none made yet). tasks.md still lists the demo as pending. AaaHaltTest is correctly absent.
+- ✓ **AC4**: `ran == null` gives `no results` with the message "no results found, floor N", which fails. A module counts as having results only if its test-results dir holds at least one *.xml.
+- ✓ **AC5**: `floor == null` gives `no floor`: "ran X tests but has no floor; add `<path>=X` to test-floors.properties", which fails.
+- ✓ **AC6**: `ran * 10L > floor * 11L` gives `raise floor` with `::notice` and no failure: 111 against 100 notifies, 110 doesn't.
+- ✓ **AC7**: The count adds `tests - skipped` for each testsuite element, so 95 is below 100 and fails.
+- ✓ **AC8**: In code: the count step and the upload both have `if: always()`, and the summary is written before the exception. The demo run showing it on CI isn't recorded (see the AC3 finding).
+- ✓ **AC9**: The summary goes to GITHUB_STEP_SUMMARY, and upload-artifact `kotlin-test-results-${{ matrix.os }}` runs with `if: always()` on every OS.
+- ✓ **AC10**: The kotlin job has an OS matrix (ubuntu, windows, macos), each with its own count step, label (`runner.os`) and result. macOS is continue-on-error, as it already was.
+
+### Blocking
+
+- **Cut-short demo run (R12/AC3, and the AC8 failure demo) is not linked or recorded anywhere visible**: The plan's step 4 says to link the CI run on `claude/test-count-demo` from #274 and from the merge commit. The branch's last commit is titled "record the cut-short demo run", but no run URL appears anywhere in the tree. tasks.md still lists item 3 (the demo) as pending, and the merge commit hasn't been written. The second demo commit, an ordinary failing assertion that should show the table and the artifact still appear (AC8), isn't recorded either. Fix: put the demo run's URL (and the AC8 run's) in the #274 comment and in the merge commit message, and confirm that run failed at the `Kotlin test counts` step with `::error … :reroll-adapters:input:ui-compose ran N tests, floor 1899`. AaaHaltTest is correctly absent from the tree.
+- **AC3 is missing**: No demo run link is found in the repository or in a merge commit (none made yet). tasks.md still lists the demo as pending. AaaHaltTest is correctly absent.
+
+### Suggestions
+
+- **Artifact named after matrix.os rather than runner.os as planned** (`.github/workflows/ci.yml`): The plan names the artifact `kotlin-test-results-${{ runner.os }}`. The step uses `${{ matrix.os }}`, which gives names like `kotlin-test-results-ubuntu-latest`. The names are still unique and usable, but they don't match the plan or the summary heading's label (`runner.os`). Either choice is fine; just keep them consistent.
+- **No message for the stale tasks.md / plan's 1809 expectation** (`kotlin/build.gradle.kts`): The floors file records ui-compose at 1899 (the module has grown since #257), and the content-yaml and save-json floors are the Windows counts, 2 below macOS and Linux. The file's header explains the OS difference, which is good. Saying in the merge commit that these are deliberate departures from the plan's "about 1809" and from R13's "match a full run" would help reviewers of the floors.
+
+## Round 2: 1 blocking, sent back to the build
+
+2026-12-19 23:25:08 UTC · strong (high), opus
+
+The change does what the spec and plan ask. `verifyTestCounts` in kotlin/build.gradle.kts reads the floors, counts tests minus skipped, writes the summary before it fails, and handles each status the plan lists. The CI `kotlin` job runs the count step and the artifact upload with `if: always()` on each OS. The demo run is now recorded: demo-run.md has the run URL, says the owner linked it from #274, and there is no AaaHaltTest in the tree. Two suggestions are left: the artifact name doesn't match the plan, and the merge commit should explain why some floors differ from the plan's numbers.
+
+### Acceptance criteria
+
+- ✓ **AC1**: kotlin/build.gradle.kts verifyTestCounts: every row `ok` means no throw; the summary table (Module | Ran | Floor | Status) is appended to GITHUB_STEP_SUMMARY. ci.yml step `Kotlin test counts` runs it.
+- ✓ **AC2**: The `ran < floor` branch gives `::error title=Test count::<path> ran X tests, floor Y`. The floor for :reroll-adapters:input:ui-compose is 1899, since the module has grown past the spec's 1809. The demo run failed with ui-compose ran 0 tests, floor 1899.
+- ✓ **AC3**: demo-run.md records https://github.com/yonatankarp/re-roll/actions/runs/50551305314, linked from #274. Linux passed `check` and then failed at the `Kotlin test counts` step. No AaaHaltTest is in the tree.
+- ✓ **AC4**: `ran == null` gives `no results` with the message "no results found, floor N", and fails.
+- ✓ **AC5**: `floor == null` gives `no floor` with "ran X tests but has no floor; add `<path>=X` to test-floors.properties", and fails.
+- ✓ **AC6**: `ran * 10L > floor * 11L` gives a `raise floor` notice and doesn't fail: 111 against 100 notifies, 110 doesn't.
+- ✓ **AC7**: Each testsuite adds `tests - skipped`, so 100 tests with 5 skipped count as 95, which is below a floor of 100 and fails.
+- ✓ **AC8**: The ci.yml count step and the kotlin-test-results upload both have `if: always()`, and the summary is written before the throw. In the demo, the Windows job failed `check` and still ran the count step and uploaded the artifact. This is the owner's report; see the suggestion about the skipped second commit.
+- ✓ **AC9**: The summary goes to GITHUB_STEP_SUMMARY on every run, and the upload-artifact step (if: always(), retention 14 days) uploads kotlin/**/build/test-results/**/*.xml.
+- ✓ **AC10**: The kotlin job uses an os matrix (ubuntu, windows, macos) with fail-fast: false. Each job runs its own count step, labelled with runner.os.
+
+### Planned tests
+
+- ✓ **Demo AaaHaltTest on claude/test-count-demo (never merged)**: demo-run.md: the run on the throwaway branch failed at the count step. The branch is deleted, and AaaHaltTest is absent from the tree.
+- ≠ **Demo second commit with an ordinary failing assertion (AC8)**: There was no separate commit. AC8 is shown by the Windows job in the same run, which failed `check` and still produced the summary and the artifact.
+
+### Previous round
+
+- ✓ fixed: **Cut-short demo run (R12/AC3, and the AC8 failure demo) is not linked or recorded anywhere visible**: demo-run.md now records the run URL (actions/runs/50551305314), says it is linked from #274, and reports that Linux failed at the `Kotlin test counts` step and that Windows' failed check still produced the summary and the artifact. AaaHaltTest is not in the tree. The skipped separate AC8 commit is now a new suggestion.
+- ● still open (suggestion): **Artifact named after matrix.os rather than runner.os as planned**: ci.yml line 128 still uses `kotlin-test-results-${{ matrix.os }}`, while the summary label uses runner.os.
+- ● still open (suggestion): **No message for the stale tasks.md / plan's 1809 expectation**: The floors are still 1899 for ui-compose, and content-yaml and save-json keep their Windows counts. The merge commit, which should explain these departures, isn't written yet.
+- ✓ fixed: **AC3 is missing**: The demo run's URL is recorded in demo-run.md and linked from #274, which is what AC3 accepts (#274 or the merge commit).
+
+### Blocking
+
+- **Demo second commit with an ordinary failing assertion (AC8) is changed**: There was no separate commit. AC8 is shown by the Windows job in the same run, which failed `check` and still produced the summary and the artifact.
+
+### Suggestions
+
+- **AC8 rests on the Windows job failing `check`, not on the planned separate failing-assertion commit** (`docs/agentic/2026-12-18-kotlin-ci-fail-when-a-module-runs-fewer-tests-than-da21/demo-run.md`): The plan's step 4 calls for a second temporary commit with an ordinary failing assertion, to show that the table and the artifact still appear (AC8). demo-run.md instead points to the Windows job in the same run. That job failed `check` for an unstated reason (likely the halt itself), and the count step and the artifact upload still ran. The mechanism is the same: the count step and the upload both run under `if: always()` whatever makes `check` fail, so AC8 holds. Still, say in the merge commit why the separate commit was skipped, or name the cause of the Windows failure, so the departure from the plan is recorded. The merge commit should also repeat the run URL, as demo-run.md says.
+- **Artifact named after matrix.os rather than runner.os as planned** (`.github/workflows/ci.yml`): The plan names the artifact `kotlin-test-results-${{ runner.os }}`. The step uses `${{ matrix.os }}`, which gives names like `kotlin-test-results-ubuntu-latest`. The names are still unique and usable, but they don't match the plan or the summary heading's label (`runner.os`). Either choice is fine; just keep them consistent.
+- **No message for the stale tasks.md / plan's 1809 expectation** (`kotlin/build.gradle.kts`): The floors file records ui-compose at 1899 (the module has grown since #257), and the content-yaml and save-json floors are the Windows counts, 2 below macOS and Linux. The file's header explains the OS difference, which is good. Saying in the merge commit that these are deliberate departures from the plan's "about 1809" and from R13's "match a full run" would help reviewers of the floors.
+
+## Round 3: 1 blocking, sent back to the build
+
+2026-12-19 23:25:46 UTC · strong (high), opus
+
+The change is the same as last round. `verifyTestCounts` in kotlin/build.gradle.kts, kotlin/test-floors.properties and the `Kotlin test counts` step plus the always-on artifact upload in ci.yml follow the plan and meet every acceptance criterion as written. The demo run on the throwaway branch shows a cut-short run failing at the count check. The one gap left is the plan's second demo commit, the one with an ordinary failing assertion (AC8). That commit was never made, so that planned test is still recorded as changed and still blocks.
+
+### Acceptance criteria
+
+- ✓ **AC1**: kotlin/build.gradle.kts verifyTestCounts: rows with status ok, the summary table '| Module | Ran | Floor | Status |' is appended to GITHUB_STEP_SUMMARY, and the task throws only when a row is failing
+- ✓ **AC2**: `ran < floor` gives 'below floor' and the line `::error title=Test count::<path> ran X tests, floor Y`. demo-run.md: on Linux, ui-compose ran 0 against a floor of 1899 and failed at the count step
+- ✓ **AC3**: demo-run.md links run 50551305314 and says it is linked from #274. The Linux job failed at the `Kotlin test counts` step. AaaHaltTest is not in the tree, and the merge commit is asked to repeat the URL
+- ✓ **AC4**: `ran == null` gives 'no results' and the message 'no results found, floor N', which fails
+- ✓ **AC5**: `floor == null` gives 'no floor' with 'ran X tests but has no floor; add `<path>=X` to test-floors.properties', which fails
+- ✓ **AC6**: `ran * 10L > floor * 11L` gives 'raise floor' and a ::notice that doesn't fail. 111 against 100 notifies and 110 doesn't
+- ✓ **AC7**: The count is `tests - skipped` for each testsuite element, so 95 against a floor of 100 is below floor
+- ✓ **AC8**: In ci.yml both the `Kotlin test counts` step and the kotlin-test-results upload have `if: always()`, so they run even when `check` failed. The demo Windows job failed `check` and still produced the summary and the artifact
+- ✓ **AC9**: The summary goes to GITHUB_STEP_SUMMARY, and every run uploads `kotlin-test-results-${{ matrix.os }}` (XML, kept 14 days)
+- ✓ **AC10**: The kotlin job's matrix runs ubuntu, windows and macos with fail-fast false. Each job runs its own count step with the label `runner.os`
+
+### Planned tests
+
+- ✓ **Demo AaaHaltTest on claude/test-count-demo (never merged)**: demo-run.md: the run on the throwaway branch failed at the count step (ui-compose ran 0, floor 1899). The branch is deleted, and AaaHaltTest is absent from the tree.
+- ≠ **Demo second commit with an ordinary failing assertion (AC8)**: There is still no separate commit with an ordinary failing assertion. demo-run.md points instead to the Windows job of the halt run, which failed `check` for an unstated reason and still produced the summary and the artifact.
+
+### Previous round
+
+- ● still open (suggestion): **AC8 rests on the Windows job failing `check`, not on the planned separate failing-assertion commit**
+- ● still open (suggestion): **Artifact named after matrix.os rather than runner.os as planned**
+- ● still open (suggestion): **No message for the stale tasks.md / plan's 1809 expectation**
+- ● still open (blocking): **Demo second commit with an ordinary failing assertion (AC8) is changed**
+
+### Blocking
+
+- **Demo second commit with an ordinary failing assertion (AC8) is changed**: There was no separate commit. AC8 is shown by the Windows job in the same run, which failed `check` and still produced the summary and the artifact.
+
+### Suggestions
+
+- **AC8 rests on the Windows job failing `check`, not on the planned separate failing-assertion commit** (`docs/agentic/2026-12-18-kotlin-ci-fail-when-a-module-runs-fewer-tests-than-da21/demo-run.md`): The plan's step 4 calls for a second temporary commit with an ordinary failing assertion, to show that the table and the artifact still appear (AC8). demo-run.md instead points to the Windows job in the same run. That job failed `check` for an unstated reason (likely the halt itself), and the count step and the artifact upload still ran. The mechanism is the same: the count step and the upload both run under `if: always()` whatever makes `check` fail, so AC8 holds. Still, say in the merge commit why the separate commit was skipped, or name the cause of the Windows failure, so the departure from the plan is recorded. The merge commit should also repeat the run URL, as demo-run.md says.
+- **Artifact named after matrix.os rather than runner.os as planned** (`.github/workflows/ci.yml`): The plan names the artifact `kotlin-test-results-${{ runner.os }}`. The step uses `${{ matrix.os }}`, which gives names like `kotlin-test-results-ubuntu-latest`. The names are still unique and usable, but they don't match the plan or the summary heading's label (`runner.os`). Either choice is fine; just keep them consistent.
+- **No message for the stale tasks.md / plan's 1809 expectation** (`kotlin/build.gradle.kts`): The floors file records ui-compose at 1899 (the module has grown since #257), and the content-yaml and save-json floors are the Windows counts, 2 below macOS and Linux. The file's header explains the OS difference, which is good. Saying in the merge commit that these are deliberate departures from the plan's "about 1809" and from R13's "match a full run" would help reviewers of the floors.

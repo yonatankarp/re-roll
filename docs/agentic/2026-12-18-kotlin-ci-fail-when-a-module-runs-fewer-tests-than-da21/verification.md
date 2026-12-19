@@ -9,6 +9,9 @@
 | 5 | 2026-12-19 12:32:42 UTC | full check | build | passed | 0 | 51.4s |
 | 6 | 2026-12-19 17:37:59 UTC | full check | build | passed | 0 | 8.9s |
 | 7 | 2026-12-19 22:54:57 UTC | full check | build | passed | 0 | 11.9s |
+| 8 | 2026-12-19 23:18:58 UTC | full check | build | passed | 0 | 9.0s |
+| 9 | 2026-12-19 23:24:24 UTC | full check | build | passed | 0 | 8.4s |
+| 10 | 2026-12-19 23:25:20 UTC | full check | build | passed | 0 | 7.2s |
 
 ## Run 1
 
@@ -1436,5 +1439,839 @@ For more on this, please refer to https://docs.gradle.org/9.8.0/userguide/comman
 
 BUILD SUCCESSFUL in 11s
 157 actionable tasks: 28 executed, 129 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.0/userguide/configuration_cache_enabling.html
+```
+
+## Run 8
+
+Command: `cd "$(dirname "$(git ls-files '*settings.gradle.kts' | grep -v 'build-logic/' | head -1)")" && ./gradlew --no-daemon check verifyTestCounts`
+
+End of the output:
+
+```
+RCE
+> Task :reroll-app:desktop:generateResourceAccessorsForJvmTest SKIPPED
+> Task :reroll-adapters:input:ui-compose:generateExpectResourceCollectorsForCommonMain UP-TO-DATE
+> Task :reroll-domain:kernel:jvmTest UP-TO-DATE
+> Task :reroll-domain:run:compileKotlinJvm UP-TO-DATE
+> Task :reroll-domain:kernel:allTests UP-TO-DATE
+> Task :reroll-domain:run:compileJvmMainJava NO-SOURCE
+> Task :reroll-domain:kernel:check UP-TO-DATE
+> Task :reroll-domain:run:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:assembleJvmMainResources UP-TO-DATE
+> Task :reroll-domain:story:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-domain:story:compileJvmTestJava NO-SOURCE
+> Task :reroll-domain:story:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:jvmProcessResources UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:processJvmMainResources SKIPPED
+> Task :reroll-domain:run:jvmJar UP-TO-DATE
+> Task :reroll-app:desktop:assembleJvmMainResources UP-TO-DATE
+> Task :reroll-app:desktop:jvmProcessResources UP-TO-DATE
+> Task :reroll-app:desktop:processJvmMainResources SKIPPED
+> Task :reroll-app:desktop:assembleJvmTestResources UP-TO-DATE
+> Task :reroll-app:desktop:jvmTestProcessResources UP-TO-DATE
+> Task :reroll-app:desktop:processJvmTestResources SKIPPED
+> Task :reroll-domain:story:jvmTest UP-TO-DATE
+> Task :reroll-plugins:dnd:compileKotlinJvm UP-TO-DATE
+> Task :reroll-plugins:dnd:compileJvmMainJava NO-SOURCE
+> Task :reroll-plugins:dnd:jvmMainClasses UP-TO-DATE
+> Task :reroll-plugins:dnd:jvmJar UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:checkJvmTestComposeLibrariesCompatibility
+> Task :reroll-adapters:input:ui-compose:convertXmlValueResourcesForCommonTest NO-SOURCE
+> Task :reroll-domain:story:allTests UP-TO-DATE
+> Task :reroll-domain:story:check UP-TO-DATE
+> Task :reroll-app:desktop:packs UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:copyNonXmlValueResourcesForCommonTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:prepareComposeResourcesTaskForCommonTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:generateResourceAccessorsForCommonTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:convertXmlValueResourcesForJvmTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:copyNonXmlValueResourcesForJvmTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:prepareComposeResourcesTaskForJvmTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:generateResourceAccessorsForJvmTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:assembleJvmTestResources UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:jvmTestProcessResources UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:processJvmTestResources SKIPPED
+> Task :reroll-adapters:input:ui-compose:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:generateResourceAccessorsForAndroidMain NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:generateActualResourceCollectorsForAndroidMain UP-TO-DATE
+> Task :reroll-application:port:compileKotlinJvm UP-TO-DATE
+> Task :reroll-application:port:compileJvmMainJava NO-SOURCE
+> Task :reroll-application:port:jvmMainClasses UP-TO-DATE
+> Task :reroll-application:port:jvmJar UP-TO-DATE
+> Task :reroll-application:port:compileTestKotlinJvm NO-SOURCE
+> Task :reroll-application:port:compileJvmTestJava NO-SOURCE
+> Task :reroll-application:port:jvmTestClasses UP-TO-DATE
+> Task :reroll-application:port:jvmTest NO-SOURCE
+> Task :reroll-application:port:allTests NO-SOURCE
+> Task :reroll-application:port:check UP-TO-DATE
+> Task :reroll-fixtures:test-kit:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:github-releases:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:input:bot:compileKotlinJvm UP-TO-DATE
+> Task :reroll-fixtures:test-kit:compileJvmMainJava NO-SOURCE
+> Task :reroll-application:usecase:compileKotlinJvm UP-TO-DATE
+> Task :reroll-fixtures:test-kit:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:output:github-releases:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:input:bot:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:output:github-releases:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:input:bot:jvmMainClasses UP-TO-DATE
+> Task :reroll-application:usecase:compileJvmMainJava NO-SOURCE
+> Task :reroll-application:usecase:jvmMainClasses UP-TO-DATE
+> Task :reroll-fixtures:test-kit:jvmJar UP-TO-DATE
+> Task :reroll-adapters:input:bot:jvmJar UP-TO-DATE
+> Task :reroll-adapters:output:github-releases:jvmJar UP-TO-DATE
+> Task :reroll-application:usecase:jvmJar UP-TO-DATE
+> Task :reroll-adapters:output:dnd-view:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:dnd-view:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:output:dnd-view:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:input:blackbox:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:input:blackbox:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:input:blackbox:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:input:blackbox:jvmJar UP-TO-DATE
+> Task :reroll-adapters:output:dnd-view:jvmJar UP-TO-DATE
+> Task :reroll-adapters:output:save:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:save:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:output:save:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:output:save:jvmJar UP-TO-DATE
+> Task :reroll-adapters:input:blackbox:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:input:blackbox:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:input:blackbox:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:output:save-json:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:save-json:compileJvmMainJava NO-SOURCE
+> Task :reroll-application:usecase:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:save-json:jvmMainClasses UP-TO-DATE
+> Task :reroll-application:usecase:compileJvmTestJava NO-SOURCE
+> Task :reroll-application:usecase:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:output:save-json:jvmJar UP-TO-DATE
+> Task :reroll-fixtures:test-kit:compileTestKotlinJvm NO-SOURCE
+> Task :reroll-fixtures:test-kit:compileJvmTestJava NO-SOURCE
+> Task :reroll-fixtures:test-kit:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:input:blackbox:jvmTest UP-TO-DATE
+> Task :reroll-fixtures:test-kit:jvmTest NO-SOURCE
+> Task :reroll-fixtures:test-kit:allTests NO-SOURCE
+> Task :reroll-fixtures:test-kit:check UP-TO-DATE
+> Task :reroll-adapters:input:blackbox:allTests UP-TO-DATE
+> Task :reroll-adapters:input:blackbox:check UP-TO-DATE
+> Task :reroll-app:desktop:checkNotices
+> Task :reroll-adapters:output:dnd-view:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:dnd-view:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:output:dnd-view:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:output:github-releases:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:save:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:github-releases:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:output:github-releases:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:output:save:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:output:save:jvmTestClasses UP-TO-DATE
+> Task :reroll-application:usecase:jvmTest UP-TO-DATE
+> Task :reroll-adapters:output:save-json:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:github-releases:jvmTest UP-TO-DATE
+> Task :reroll-adapters:output:save-json:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:output:save-json:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:output:github-releases:allTests UP-TO-DATE
+> Task :reroll-adapters:output:github-releases:check UP-TO-DATE
+> Task :reroll-adapters:output:dnd-view:jvmTest UP-TO-DATE
+> Task :reroll-application:usecase:allTests UP-TO-DATE
+> Task :reroll-application:usecase:check UP-TO-DATE
+> Task :reroll-adapters:output:dnd-view:allTests UP-TO-DATE
+> Task :reroll-adapters:output:dnd-view:check UP-TO-DATE
+> Task :reroll-adapters:output:save:jvmTest UP-TO-DATE
+> Task :reroll-adapters:output:save-json:jvmTest UP-TO-DATE
+> Task :reroll-adapters:output:save:allTests UP-TO-DATE
+> Task :reroll-adapters:output:save:check UP-TO-DATE
+> Task :reroll-adapters:output:save-json:allTests UP-TO-DATE
+> Task :reroll-adapters:output:save-json:check UP-TO-DATE
+> Task :reroll-domain:run:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-domain:run:compileJvmTestJava NO-SOURCE
+> Task :reroll-domain:run:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:input:bot:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:input:bot:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:input:bot:jvmTestClasses UP-TO-DATE
+> Task :reroll-plugins:dnd:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-plugins:dnd:compileJvmTestJava NO-SOURCE
+> Task :reroll-plugins:dnd:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:input:bot:jvmTest UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:input:bot:allTests UP-TO-DATE
+> Task :reroll-adapters:input:bot:check UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:output:content-yaml:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:jvmJar UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:compileKotlinJvm UP-TO-DATE
+> Task :reroll-domain:run:jvmTest UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:jvmJar UP-TO-DATE
+> Task :reroll-domain:run:allTests UP-TO-DATE
+> Task :reroll-domain:run:check UP-TO-DATE
+> Task :reroll-fixtures:system-d6-files:compileKotlinJvm UP-TO-DATE
+> Task :reroll-fixtures:system-d6-files:compileJvmMainJava NO-SOURCE
+> Task :reroll-fixtures:system-d6-files:jvmMainClasses UP-TO-DATE
+> Task :reroll-fixtures:system-d6-files:jvmJar UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:output:content-yaml:jvmTestClasses UP-TO-DATE
+> Task :reroll-fixtures:system-d6-files:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:dnd-files:compileKotlinJvm UP-TO-DATE
+> Task :reroll-fixtures:system-d6-files:compileJvmTestJava NO-SOURCE
+> Task :reroll-fixtures:system-d6-files:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:output:dnd-files:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:output:dnd-files:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:output:dnd-files:jvmJar UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:jvmTest UP-TO-DATE
+> Task :reroll-fixtures:system-d6-files:jvmTest UP-TO-DATE
+> Task :reroll-fixtures:system-d6-files:allTests UP-TO-DATE
+> Task :reroll-fixtures:system-d6-files:check UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:allTests UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:check UP-TO-DATE
+> Task :reroll-app:installed:compileKotlinJvm UP-TO-DATE
+> Task :reroll-app:installed:compileJvmMainJava NO-SOURCE
+> Task :reroll-app:installed:jvmMainClasses UP-TO-DATE
+> Task :reroll-app:installed:jvmJar UP-TO-DATE
+> Task :reroll-app:installed:compileTestKotlinJvm NO-SOURCE
+> Task :reroll-app:installed:compileJvmTestJava NO-SOURCE
+> Task :reroll-app:installed:jvmTestClasses UP-TO-DATE
+> Task :reroll-app:installed:jvmTest NO-SOURCE
+> Task :reroll-app:installed:allTests NO-SOURCE
+> Task :reroll-app:installed:check UP-TO-DATE
+> Task :reroll-app:headless:compileKotlinJvm UP-TO-DATE
+> Task :reroll-app:headless:compileJvmMainJava NO-SOURCE
+> Task :reroll-app:headless:jvmMainClasses UP-TO-DATE
+> Task :reroll-app:headless:jvmJar UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:output:dnd-files:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:output:dnd-files:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:output:dnd-files:jvmTestClasses UP-TO-DATE
+> Task :reroll-plugins:dnd:jvmTest UP-TO-DATE
+> Task :reroll-app:desktop:compileKotlinJvm UP-TO-DATE
+> Task :reroll-app:desktop:compileJvmMainJava NO-SOURCE
+> Task :reroll-app:desktop:jvmMainClasses UP-TO-DATE
+> Task :reroll-app:desktop:jvmJar UP-TO-DATE
+> Task :reroll-app:headless:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-app:headless:compileJvmTestJava NO-SOURCE
+> Task :reroll-app:headless:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:output:dnd-files:jvmTest UP-TO-DATE
+> Task :reroll-adapters:output:dnd-files:allTests UP-TO-DATE
+> Task :reroll-adapters:output:dnd-files:check UP-TO-DATE
+> Task :reroll-tools:architecture:compileKotlin UP-TO-DATE
+> Task :reroll-tools:architecture:compileJava NO-SOURCE
+> Task :reroll-tools:architecture:classes UP-TO-DATE
+> Task :reroll-app:headless:jvmTest UP-TO-DATE
+> Task :reroll-app:desktop:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-tools:architecture:jar UP-TO-DATE
+> Task :reroll-app:desktop:compileJvmTestJava NO-SOURCE
+> Task :reroll-app:desktop:jvmTestClasses UP-TO-DATE
+> Task :reroll-app:headless:allTests UP-TO-DATE
+> Task :reroll-app:headless:check UP-TO-DATE
+> Task :reroll-app:desktop:jvmTest UP-TO-DATE
+> Task :reroll-app:desktop:allTests UP-TO-DATE
+> Task :reroll-app:desktop:check
+> Task :reroll-tools:architecture:compileTestKotlin UP-TO-DATE
+> Task :reroll-tools:architecture:compileTestJava NO-SOURCE
+> Task :reroll-tools:architecture:testClasses UP-TO-DATE
+> Task :reroll-plugins:dnd:allTests UP-TO-DATE
+> Task :reroll-plugins:dnd:check UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:jvmTest UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:allTests UP-TO-DATE
+> Task :reroll-tools:architecture:test UP-TO-DATE
+> Task :reroll-tools:architecture:check UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:compileAndroidMain UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:finalizeTestRoborazziJvm SKIPPED
+> Task :reroll-adapters:input:ui-compose:check UP-TO-DATE
+
+> Task :verifyTestCounts
+### Kotlin test counts (Mac OS X)
+
+| Module | Ran | Floor | Status |
+|---|---|---|---|
+| :reroll-adapters:input:blackbox | 80 | 80 | ok |
+| :reroll-adapters:input:bot | 74 | 74 | ok |
+| :reroll-adapters:input:ui-compose | 1899 | 1899 | ok |
+| :reroll-adapters:output:content-yaml | 326 | 324 | ok |
+| :reroll-adapters:output:dnd-files | 619 | 619 | ok |
+| :reroll-adapters:output:dnd-view | 281 | 281 | ok |
+| :reroll-adapters:output:github-releases | 37 | 37 | ok |
+| :reroll-adapters:output:save | 46 | 46 | ok |
+| :reroll-adapters:output:save-json | 115 | 113 | ok |
+| :reroll-app:desktop | 73 | 73 | ok |
+| :reroll-app:headless | 173 | 173 | ok |
+| :reroll-application:usecase | 420 | 420 | ok |
+| :reroll-domain:kernel | 250 | 250 | ok |
+| :reroll-domain:run | 268 | 268 | ok |
+| :reroll-domain:story | 204 | 204 | ok |
+| :reroll-fixtures:system-d6 | 22 | 22 | ok |
+| :reroll-fixtures:system-d6-files | 94 | 94 | ok |
+| :reroll-plugins:dnd | 4226 | 4226 | ok |
+| :reroll-tools:architecture | 136 | 136 | ok |
+
+
+[Incubating] Problems report is available at: file:///Users/yonatankarp-rudin/.sdlcopilot/worktrees/t-mxtfng2q-da21/kotlin/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 8s
+157 actionable tasks: 27 executed, 130 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.0/userguide/configuration_cache_enabling.html
+```
+
+## Run 9
+
+Command: `cd "$(dirname "$(git ls-files '*settings.gradle.kts' | grep -v 'build-logic/' | head -1)")" && ./gradlew --no-daemon check verifyTestCounts`
+
+End of the output:
+
+```
+-DATE
+> Task :reroll-adapters:input:ui-compose:generateActualResourceCollectorsForJvmMain UP-TO-DATE
+> Task :reroll-domain:run:compileJvmMainJava NO-SOURCE
+> Task :reroll-domain:run:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:generateComposeResClass UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:generateExpectResourceCollectorsForCommonMain UP-TO-DATE
+> Task :reroll-domain:kernel:allTests UP-TO-DATE
+> Task :reroll-domain:story:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-domain:kernel:check UP-TO-DATE
+> Task :reroll-domain:story:compileJvmTestJava NO-SOURCE
+> Task :reroll-domain:story:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:assembleJvmMainResources UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:jvmProcessResources UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:processJvmMainResources SKIPPED
+> Task :reroll-domain:run:jvmJar UP-TO-DATE
+> Task :reroll-app:desktop:assembleJvmMainResources UP-TO-DATE
+> Task :reroll-app:desktop:jvmProcessResources UP-TO-DATE
+> Task :reroll-app:desktop:processJvmMainResources SKIPPED
+> Task :reroll-app:desktop:assembleJvmTestResources UP-TO-DATE
+> Task :reroll-app:desktop:jvmTestProcessResources UP-TO-DATE
+> Task :reroll-app:desktop:processJvmTestResources SKIPPED
+> Task :reroll-domain:story:jvmTest UP-TO-DATE
+> Task :reroll-plugins:dnd:compileKotlinJvm UP-TO-DATE
+> Task :reroll-plugins:dnd:compileJvmMainJava NO-SOURCE
+> Task :reroll-plugins:dnd:jvmMainClasses UP-TO-DATE
+> Task :reroll-domain:story:allTests UP-TO-DATE
+> Task :reroll-domain:story:check UP-TO-DATE
+> Task :reroll-plugins:dnd:jvmJar UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:checkJvmTestComposeLibrariesCompatibility
+> Task :reroll-app:desktop:packs UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:convertXmlValueResourcesForCommonTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:copyNonXmlValueResourcesForCommonTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:prepareComposeResourcesTaskForCommonTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:generateResourceAccessorsForCommonTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:convertXmlValueResourcesForJvmTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:copyNonXmlValueResourcesForJvmTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:prepareComposeResourcesTaskForJvmTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:generateResourceAccessorsForJvmTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:assembleJvmTestResources UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:jvmTestProcessResources UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:processJvmTestResources SKIPPED
+> Task :reroll-adapters:input:ui-compose:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:generateResourceAccessorsForAndroidMain NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:generateActualResourceCollectorsForAndroidMain UP-TO-DATE
+> Task :reroll-application:port:compileKotlinJvm UP-TO-DATE
+> Task :reroll-application:port:compileJvmMainJava NO-SOURCE
+> Task :reroll-application:port:jvmMainClasses UP-TO-DATE
+> Task :reroll-application:port:jvmJar UP-TO-DATE
+> Task :reroll-application:port:compileTestKotlinJvm NO-SOURCE
+> Task :reroll-application:port:compileJvmTestJava NO-SOURCE
+> Task :reroll-application:port:jvmTestClasses UP-TO-DATE
+> Task :reroll-application:port:jvmTest NO-SOURCE
+> Task :reroll-application:port:allTests NO-SOURCE
+> Task :reroll-application:port:check UP-TO-DATE
+> Task :reroll-application:usecase:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:save:compileKotlinJvm UP-TO-DATE
+> Task :reroll-fixtures:test-kit:compileKotlinJvm UP-TO-DATE
+> Task :reroll-application:usecase:compileJvmMainJava NO-SOURCE
+> Task :reroll-application:usecase:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:input:bot:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:github-releases:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:save:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:output:save:jvmMainClasses UP-TO-DATE
+> Task :reroll-fixtures:test-kit:compileJvmMainJava NO-SOURCE
+> Task :reroll-fixtures:test-kit:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:output:github-releases:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:output:github-releases:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:input:bot:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:input:bot:jvmMainClasses UP-TO-DATE
+> Task :reroll-application:usecase:jvmJar UP-TO-DATE
+> Task :reroll-fixtures:test-kit:jvmJar UP-TO-DATE
+> Task :reroll-adapters:output:github-releases:jvmJar UP-TO-DATE
+> Task :reroll-adapters:input:bot:jvmJar UP-TO-DATE
+> Task :reroll-adapters:output:dnd-view:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:dnd-view:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:output:dnd-view:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:output:save:jvmJar UP-TO-DATE
+> Task :reroll-adapters:input:blackbox:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:input:blackbox:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:input:blackbox:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:input:blackbox:jvmJar UP-TO-DATE
+> Task :reroll-adapters:output:dnd-view:jvmJar UP-TO-DATE
+> Task :reroll-adapters:output:save-json:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:save-json:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:output:save-json:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:output:save-json:jvmJar UP-TO-DATE
+> Task :reroll-adapters:input:blackbox:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-application:usecase:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:input:blackbox:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:input:blackbox:jvmTestClasses UP-TO-DATE
+> Task :reroll-application:usecase:compileJvmTestJava NO-SOURCE
+> Task :reroll-application:usecase:jvmTestClasses UP-TO-DATE
+> Task :reroll-fixtures:test-kit:compileTestKotlinJvm NO-SOURCE
+> Task :reroll-fixtures:test-kit:compileJvmTestJava NO-SOURCE
+> Task :reroll-fixtures:test-kit:jvmTestClasses UP-TO-DATE
+> Task :reroll-fixtures:test-kit:jvmTest NO-SOURCE
+> Task :reroll-fixtures:test-kit:allTests NO-SOURCE
+> Task :reroll-fixtures:test-kit:check UP-TO-DATE
+> Task :reroll-adapters:input:blackbox:jvmTest UP-TO-DATE
+> Task :reroll-adapters:input:blackbox:allTests UP-TO-DATE
+> Task :reroll-adapters:input:blackbox:check UP-TO-DATE
+> Task :reroll-adapters:output:dnd-view:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:dnd-view:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:output:dnd-view:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:output:save:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:save:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:output:save:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:output:github-releases:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-app:desktop:checkNotices
+> Task :reroll-adapters:output:save:jvmTest UP-TO-DATE
+> Task :reroll-adapters:output:github-releases:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:output:github-releases:jvmTestClasses UP-TO-DATE
+> Task :reroll-application:usecase:jvmTest UP-TO-DATE
+> Task :reroll-adapters:output:save:allTests UP-TO-DATE
+> Task :reroll-adapters:output:save:check UP-TO-DATE
+> Task :reroll-adapters:output:github-releases:jvmTest UP-TO-DATE
+> Task :reroll-adapters:output:save-json:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:dnd-view:jvmTest UP-TO-DATE
+> Task :reroll-adapters:output:github-releases:allTests UP-TO-DATE
+> Task :reroll-adapters:output:github-releases:check UP-TO-DATE
+> Task :reroll-adapters:output:save-json:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:output:save-json:jvmTestClasses UP-TO-DATE
+> Task :reroll-application:usecase:allTests UP-TO-DATE
+> Task :reroll-application:usecase:check UP-TO-DATE
+> Task :reroll-adapters:output:dnd-view:allTests UP-TO-DATE
+> Task :reroll-adapters:output:dnd-view:check UP-TO-DATE
+> Task :reroll-adapters:output:save-json:jvmTest UP-TO-DATE
+> Task :reroll-domain:run:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:save-json:allTests UP-TO-DATE
+> Task :reroll-adapters:output:save-json:check UP-TO-DATE
+> Task :reroll-domain:run:compileJvmTestJava NO-SOURCE
+> Task :reroll-domain:run:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:compileJvmMainJava NO-SOURCE
+> Task :reroll-plugins:dnd:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:jvmMainClasses UP-TO-DATE
+> Task :reroll-plugins:dnd:compileJvmTestJava NO-SOURCE
+> Task :reroll-plugins:dnd:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:input:bot:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:jvmJar UP-TO-DATE
+> Task :reroll-adapters:input:bot:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:input:bot:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:jvmMainClasses UP-TO-DATE
+> Task :reroll-domain:run:jvmTest UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:jvmJar UP-TO-DATE
+> Task :reroll-adapters:input:bot:jvmTest UP-TO-DATE
+> Task :reroll-adapters:input:bot:allTests UP-TO-DATE
+> Task :reroll-adapters:input:bot:check UP-TO-DATE
+> Task :reroll-domain:run:allTests UP-TO-DATE
+> Task :reroll-domain:run:check UP-TO-DATE
+> Task :reroll-fixtures:system-d6-files:compileKotlinJvm UP-TO-DATE
+> Task :reroll-fixtures:system-d6-files:compileJvmMainJava NO-SOURCE
+> Task :reroll-fixtures:system-d6-files:jvmMainClasses UP-TO-DATE
+> Task :reroll-fixtures:system-d6-files:jvmJar UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:output:content-yaml:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:output:dnd-files:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:dnd-files:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:output:dnd-files:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:output:dnd-files:jvmJar UP-TO-DATE
+> Task :reroll-fixtures:system-d6-files:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-fixtures:system-d6-files:compileJvmTestJava NO-SOURCE
+> Task :reroll-fixtures:system-d6-files:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:jvmTest UP-TO-DATE
+> Task :reroll-fixtures:system-d6-files:jvmTest UP-TO-DATE
+> Task :reroll-fixtures:system-d6-files:allTests UP-TO-DATE
+> Task :reroll-app:installed:compileKotlinJvm UP-TO-DATE
+> Task :reroll-fixtures:system-d6-files:check UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:allTests UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:check UP-TO-DATE
+> Task :reroll-app:installed:compileJvmMainJava NO-SOURCE
+> Task :reroll-app:installed:jvmMainClasses UP-TO-DATE
+> Task :reroll-app:installed:jvmJar UP-TO-DATE
+> Task :reroll-app:installed:compileTestKotlinJvm NO-SOURCE
+> Task :reroll-app:installed:compileJvmTestJava NO-SOURCE
+> Task :reroll-app:installed:jvmTestClasses UP-TO-DATE
+> Task :reroll-app:installed:jvmTest NO-SOURCE
+> Task :reroll-app:installed:allTests NO-SOURCE
+> Task :reroll-app:installed:check UP-TO-DATE
+> Task :reroll-app:headless:compileKotlinJvm UP-TO-DATE
+> Task :reroll-app:headless:compileJvmMainJava NO-SOURCE
+> Task :reroll-app:headless:jvmMainClasses UP-TO-DATE
+> Task :reroll-app:headless:jvmJar UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:output:dnd-files:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:dnd-files:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:output:dnd-files:jvmTestClasses UP-TO-DATE
+> Task :reroll-plugins:dnd:jvmTest UP-TO-DATE
+> Task :reroll-app:desktop:compileKotlinJvm UP-TO-DATE
+> Task :reroll-app:desktop:compileJvmMainJava NO-SOURCE
+> Task :reroll-app:desktop:jvmMainClasses UP-TO-DATE
+> Task :reroll-app:headless:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-app:headless:compileJvmTestJava NO-SOURCE
+> Task :reroll-app:desktop:jvmJar UP-TO-DATE
+> Task :reroll-app:headless:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:output:dnd-files:jvmTest UP-TO-DATE
+> Task :reroll-adapters:output:dnd-files:allTests UP-TO-DATE
+> Task :reroll-adapters:output:dnd-files:check UP-TO-DATE
+> Task :reroll-app:headless:jvmTest UP-TO-DATE
+> Task :reroll-tools:architecture:compileKotlin UP-TO-DATE
+> Task :reroll-tools:architecture:compileJava NO-SOURCE
+> Task :reroll-tools:architecture:classes UP-TO-DATE
+> Task :reroll-tools:architecture:jar UP-TO-DATE
+> Task :reroll-app:desktop:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-app:desktop:compileJvmTestJava NO-SOURCE
+> Task :reroll-app:headless:allTests UP-TO-DATE
+> Task :reroll-app:desktop:jvmTestClasses UP-TO-DATE
+> Task :reroll-app:headless:check UP-TO-DATE
+> Task :reroll-app:desktop:jvmTest UP-TO-DATE
+> Task :reroll-app:desktop:allTests UP-TO-DATE
+> Task :reroll-app:desktop:check
+> Task :reroll-tools:architecture:compileTestKotlin UP-TO-DATE
+> Task :reroll-tools:architecture:compileTestJava NO-SOURCE
+> Task :reroll-tools:architecture:testClasses UP-TO-DATE
+> Task :reroll-plugins:dnd:allTests UP-TO-DATE
+> Task :reroll-plugins:dnd:check UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:jvmTest UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:allTests UP-TO-DATE
+> Task :reroll-tools:architecture:test UP-TO-DATE
+> Task :reroll-tools:architecture:check UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:compileAndroidMain UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:finalizeTestRoborazziJvm SKIPPED
+> Task :reroll-adapters:input:ui-compose:check UP-TO-DATE
+
+> Task :verifyTestCounts
+### Kotlin test counts (Mac OS X)
+
+| Module | Ran | Floor | Status |
+|---|---|---|---|
+| :reroll-adapters:input:blackbox | 80 | 80 | ok |
+| :reroll-adapters:input:bot | 74 | 74 | ok |
+| :reroll-adapters:input:ui-compose | 1899 | 1899 | ok |
+| :reroll-adapters:output:content-yaml | 326 | 324 | ok |
+| :reroll-adapters:output:dnd-files | 619 | 619 | ok |
+| :reroll-adapters:output:dnd-view | 281 | 281 | ok |
+| :reroll-adapters:output:github-releases | 37 | 37 | ok |
+| :reroll-adapters:output:save | 46 | 46 | ok |
+| :reroll-adapters:output:save-json | 115 | 113 | ok |
+| :reroll-app:desktop | 73 | 73 | ok |
+| :reroll-app:headless | 173 | 173 | ok |
+| :reroll-application:usecase | 420 | 420 | ok |
+| :reroll-domain:kernel | 250 | 250 | ok |
+| :reroll-domain:run | 268 | 268 | ok |
+| :reroll-domain:story | 204 | 204 | ok |
+| :reroll-fixtures:system-d6 | 22 | 22 | ok |
+| :reroll-fixtures:system-d6-files | 94 | 94 | ok |
+| :reroll-plugins:dnd | 4226 | 4226 | ok |
+| :reroll-tools:architecture | 136 | 136 | ok |
+
+
+[Incubating] Problems report is available at: file:///Users/yonatankarp-rudin/.sdlcopilot/worktrees/t-mxtfng2q-da21/kotlin/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 8s
+157 actionable tasks: 27 executed, 130 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.0/userguide/configuration_cache_enabling.html
+```
+
+## Run 10
+
+Command: `cd "$(dirname "$(git ls-files '*settings.gradle.kts' | grep -v 'build-logic/' | head -1)")" && ./gradlew --no-daemon check verifyTestCounts`
+
+End of the output:
+
+```
+d6:compileJvmTestJava NO-SOURCE
+> Task :reroll-fixtures:system-d6:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:jvmProcessResources UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:processJvmMainResources SKIPPED
+> Task :reroll-fixtures:system-d6:jvmTest UP-TO-DATE
+> Task :reroll-fixtures:system-d6:allTests UP-TO-DATE
+> Task :reroll-fixtures:system-d6:check UP-TO-DATE
+> Task :reroll-domain:kernel:jvmTest UP-TO-DATE
+> Task :reroll-domain:run:compileKotlinJvm UP-TO-DATE
+> Task :reroll-domain:run:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:checkJvmTestComposeLibrariesCompatibility
+> Task :reroll-domain:run:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:convertXmlValueResourcesForCommonTest NO-SOURCE
+> Task :reroll-domain:kernel:allTests UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:copyNonXmlValueResourcesForCommonTest NO-SOURCE
+> Task :reroll-domain:kernel:check UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:prepareComposeResourcesTaskForCommonTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:generateResourceAccessorsForCommonTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:convertXmlValueResourcesForJvmTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:copyNonXmlValueResourcesForJvmTest NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:prepareComposeResourcesTaskForJvmTest NO-SOURCE
+> Task :reroll-domain:story:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:generateResourceAccessorsForJvmTest NO-SOURCE
+> Task :reroll-domain:story:compileJvmTestJava NO-SOURCE
+> Task :reroll-domain:story:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:assembleJvmTestResources UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:jvmTestProcessResources UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:processJvmTestResources SKIPPED
+> Task :reroll-adapters:input:ui-compose:convertXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:copyNonXmlValueResourcesForAndroidMain NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:prepareComposeResourcesTaskForAndroidMain NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:generateResourceAccessorsForAndroidMain NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:generateActualResourceCollectorsForAndroidMain UP-TO-DATE
+> Task :reroll-domain:run:jvmJar UP-TO-DATE
+> Task :reroll-app:desktop:assembleJvmMainResources UP-TO-DATE
+> Task :reroll-app:desktop:jvmProcessResources UP-TO-DATE
+> Task :reroll-app:desktop:processJvmMainResources SKIPPED
+> Task :reroll-app:desktop:assembleJvmTestResources UP-TO-DATE
+> Task :reroll-app:desktop:jvmTestProcessResources UP-TO-DATE
+> Task :reroll-app:desktop:processJvmTestResources SKIPPED
+> Task :reroll-domain:story:jvmTest UP-TO-DATE
+> Task :reroll-domain:story:allTests UP-TO-DATE
+> Task :reroll-plugins:dnd:compileKotlinJvm UP-TO-DATE
+> Task :reroll-domain:story:check UP-TO-DATE
+> Task :reroll-plugins:dnd:compileJvmMainJava NO-SOURCE
+> Task :reroll-plugins:dnd:jvmMainClasses UP-TO-DATE
+> Task :reroll-plugins:dnd:jvmJar UP-TO-DATE
+> Task :reroll-app:desktop:packs UP-TO-DATE
+> Task :reroll-application:port:compileKotlinJvm UP-TO-DATE
+> Task :reroll-application:port:compileJvmMainJava NO-SOURCE
+> Task :reroll-application:port:jvmMainClasses UP-TO-DATE
+> Task :reroll-application:port:jvmJar UP-TO-DATE
+> Task :reroll-application:port:compileTestKotlinJvm NO-SOURCE
+> Task :reroll-application:port:compileJvmTestJava NO-SOURCE
+> Task :reroll-application:port:jvmTestClasses UP-TO-DATE
+> Task :reroll-application:port:jvmTest NO-SOURCE
+> Task :reroll-application:port:allTests NO-SOURCE
+> Task :reroll-application:port:check UP-TO-DATE
+> Task :reroll-application:usecase:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:github-releases:compileKotlinJvm UP-TO-DATE
+> Task :reroll-application:usecase:compileJvmMainJava NO-SOURCE
+> Task :reroll-fixtures:test-kit:compileKotlinJvm UP-TO-DATE
+> Task :reroll-application:usecase:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:output:github-releases:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:output:github-releases:jvmMainClasses UP-TO-DATE
+> Task :reroll-fixtures:test-kit:compileJvmMainJava NO-SOURCE
+> Task :reroll-fixtures:test-kit:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:input:bot:compileKotlinJvm UP-TO-DATE
+> Task :reroll-application:usecase:jvmJar UP-TO-DATE
+> Task :reroll-adapters:output:github-releases:jvmJar UP-TO-DATE
+> Task :reroll-fixtures:test-kit:jvmJar UP-TO-DATE
+> Task :reroll-adapters:output:save:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:input:bot:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:input:bot:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:output:save:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:output:save:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:input:bot:jvmJar UP-TO-DATE
+> Task :reroll-adapters:output:save:jvmJar UP-TO-DATE
+> Task :reroll-adapters:input:blackbox:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:dnd-view:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:input:blackbox:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:input:blackbox:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:output:dnd-view:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:output:dnd-view:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:input:blackbox:jvmJar UP-TO-DATE
+> Task :reroll-adapters:output:dnd-view:jvmJar UP-TO-DATE
+> Task :reroll-adapters:input:bot:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:input:bot:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:input:bot:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:output:save-json:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:save-json:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:output:save-json:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:output:save-json:jvmJar UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:input:bot:jvmTest UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:input:blackbox:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:jvmMainClasses UP-TO-DATE
+> Task :reroll-adapters:input:blackbox:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:input:blackbox:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:jvmJar UP-TO-DATE
+> Task :reroll-adapters:input:bot:allTests UP-TO-DATE
+> Task :reroll-application:usecase:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-application:usecase:compileJvmTestJava NO-SOURCE
+> Task :reroll-application:usecase:jvmTestClasses UP-TO-DATE
+> Task :reroll-fixtures:test-kit:compileTestKotlinJvm NO-SOURCE
+> Task :reroll-adapters:input:blackbox:jvmTest UP-TO-DATE
+> Task :reroll-fixtures:test-kit:compileJvmTestJava NO-SOURCE
+> Task :reroll-fixtures:test-kit:jvmTestClasses UP-TO-DATE
+> Task :reroll-app:desktop:checkNotices
+> Task :reroll-fixtures:test-kit:jvmTest NO-SOURCE
+> Task :reroll-adapters:input:bot:check UP-TO-DATE
+> Task :reroll-fixtures:test-kit:allTests NO-SOURCE
+> Task :reroll-fixtures:test-kit:check UP-TO-DATE
+> Task :reroll-adapters:input:blackbox:allTests UP-TO-DATE
+> Task :reroll-adapters:input:blackbox:check UP-TO-DATE
+> Task :reroll-adapters:output:save:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:github-releases:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-fixtures:system-d6-files:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:dnd-view:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:save:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:output:save:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:output:github-releases:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:output:github-releases:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:output:dnd-view:compileJvmTestJava NO-SOURCE
+> Task :reroll-fixtures:system-d6-files:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:output:dnd-view:jvmTestClasses UP-TO-DATE
+> Task :reroll-fixtures:system-d6-files:jvmMainClasses UP-TO-DATE
+> Task :reroll-fixtures:system-d6-files:jvmJar UP-TO-DATE
+> Task :reroll-application:usecase:jvmTest UP-TO-DATE
+> Task :reroll-adapters:output:save:jvmTest UP-TO-DATE
+> Task :reroll-adapters:output:github-releases:jvmTest UP-TO-DATE
+> Task :reroll-adapters:output:github-releases:allTests UP-TO-DATE
+> Task :reroll-adapters:output:github-releases:check UP-TO-DATE
+> Task :reroll-adapters:output:save:allTests UP-TO-DATE
+> Task :reroll-adapters:output:save:check UP-TO-DATE
+> Task :reroll-adapters:output:dnd-view:jvmTest UP-TO-DATE
+> Task :reroll-adapters:output:save-json:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:save-json:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:output:save-json:jvmTestClasses UP-TO-DATE
+> Task :reroll-application:usecase:allTests UP-TO-DATE
+> Task :reroll-application:usecase:check UP-TO-DATE
+> Task :reroll-adapters:output:save-json:jvmTest UP-TO-DATE
+> Task :reroll-fixtures:system-d6-files:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-domain:run:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-fixtures:system-d6-files:compileJvmTestJava NO-SOURCE
+> Task :reroll-fixtures:system-d6-files:jvmTestClasses UP-TO-DATE
+> Task :reroll-domain:run:compileJvmTestJava NO-SOURCE
+> Task :reroll-domain:run:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:output:content-yaml:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:output:save-json:allTests UP-TO-DATE
+> Task :reroll-adapters:output:save-json:check UP-TO-DATE
+> Task :reroll-adapters:output:dnd-view:allTests UP-TO-DATE
+> Task :reroll-adapters:output:dnd-view:check UP-TO-DATE
+> Task :reroll-adapters:output:dnd-files:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:dnd-files:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:output:dnd-files:jvmMainClasses UP-TO-DATE
+> Task :reroll-fixtures:system-d6-files:jvmTest UP-TO-DATE
+> Task :reroll-adapters:output:dnd-files:jvmJar UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:jvmTest UP-TO-DATE
+> Task :reroll-fixtures:system-d6-files:allTests UP-TO-DATE
+> Task :reroll-fixtures:system-d6-files:check UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:compileJvmMainJava NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:jvmMainClasses UP-TO-DATE
+> Task :reroll-domain:run:jvmTest UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:jvmJar UP-TO-DATE
+> Task :reroll-plugins:dnd:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:allTests UP-TO-DATE
+> Task :reroll-adapters:output:content-yaml:check UP-TO-DATE
+> Task :reroll-plugins:dnd:compileJvmTestJava NO-SOURCE
+> Task :reroll-plugins:dnd:jvmTestClasses UP-TO-DATE
+> Task :reroll-app:installed:compileKotlinJvm UP-TO-DATE
+> Task :reroll-domain:run:allTests UP-TO-DATE
+> Task :reroll-domain:run:check UP-TO-DATE
+> Task :reroll-app:installed:compileJvmMainJava NO-SOURCE
+> Task :reroll-app:installed:jvmMainClasses UP-TO-DATE
+> Task :reroll-app:installed:jvmJar UP-TO-DATE
+> Task :reroll-app:installed:compileTestKotlinJvm NO-SOURCE
+> Task :reroll-app:installed:compileJvmTestJava NO-SOURCE
+> Task :reroll-app:installed:jvmTestClasses UP-TO-DATE
+> Task :reroll-app:installed:jvmTest NO-SOURCE
+> Task :reroll-app:installed:allTests NO-SOURCE
+> Task :reroll-app:installed:check UP-TO-DATE
+> Task :reroll-app:headless:compileKotlinJvm UP-TO-DATE
+> Task :reroll-app:headless:compileJvmMainJava NO-SOURCE
+> Task :reroll-app:headless:jvmMainClasses UP-TO-DATE
+> Task :reroll-app:headless:jvmJar UP-TO-DATE
+> Task :reroll-adapters:output:dnd-files:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:dnd-files:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:output:dnd-files:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:output:dnd-files:jvmTest UP-TO-DATE
+> Task :reroll-app:headless:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-app:headless:compileJvmTestJava NO-SOURCE
+> Task :reroll-app:desktop:compileKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:output:dnd-files:allTests UP-TO-DATE
+> Task :reroll-app:headless:jvmTestClasses UP-TO-DATE
+> Task :reroll-adapters:output:dnd-files:check UP-TO-DATE
+> Task :reroll-app:desktop:compileJvmMainJava NO-SOURCE
+> Task :reroll-app:desktop:jvmMainClasses UP-TO-DATE
+> Task :reroll-app:desktop:jvmJar UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:compileJvmTestJava NO-SOURCE
+> Task :reroll-adapters:input:ui-compose:jvmTestClasses UP-TO-DATE
+> Task :reroll-app:headless:jvmTest UP-TO-DATE
+> Task :reroll-tools:architecture:compileKotlin UP-TO-DATE
+> Task :reroll-tools:architecture:compileJava NO-SOURCE
+> Task :reroll-tools:architecture:classes UP-TO-DATE
+> Task :reroll-tools:architecture:jar UP-TO-DATE
+> Task :reroll-app:desktop:compileTestKotlinJvm UP-TO-DATE
+> Task :reroll-app:headless:allTests UP-TO-DATE
+> Task :reroll-app:desktop:compileJvmTestJava NO-SOURCE
+> Task :reroll-app:desktop:jvmTestClasses UP-TO-DATE
+> Task :reroll-app:headless:check UP-TO-DATE
+> Task :reroll-plugins:dnd:jvmTest UP-TO-DATE
+> Task :reroll-app:desktop:jvmTest UP-TO-DATE
+> Task :reroll-app:desktop:allTests UP-TO-DATE
+> Task :reroll-app:desktop:check
+> Task :reroll-tools:architecture:compileTestKotlin UP-TO-DATE
+> Task :reroll-tools:architecture:compileTestJava NO-SOURCE
+> Task :reroll-tools:architecture:testClasses UP-TO-DATE
+> Task :reroll-plugins:dnd:allTests UP-TO-DATE
+> Task :reroll-plugins:dnd:check UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:jvmTest UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:allTests UP-TO-DATE
+> Task :reroll-tools:architecture:test UP-TO-DATE
+> Task :reroll-tools:architecture:check UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:compileAndroidMain UP-TO-DATE
+> Task :reroll-adapters:input:ui-compose:finalizeTestRoborazziJvm SKIPPED
+> Task :reroll-adapters:input:ui-compose:check UP-TO-DATE
+
+> Task :verifyTestCounts
+### Kotlin test counts (Mac OS X)
+
+| Module | Ran | Floor | Status |
+|---|---|---|---|
+| :reroll-adapters:input:blackbox | 80 | 80 | ok |
+| :reroll-adapters:input:bot | 74 | 74 | ok |
+| :reroll-adapters:input:ui-compose | 1899 | 1899 | ok |
+| :reroll-adapters:output:content-yaml | 326 | 324 | ok |
+| :reroll-adapters:output:dnd-files | 619 | 619 | ok |
+| :reroll-adapters:output:dnd-view | 281 | 281 | ok |
+| :reroll-adapters:output:github-releases | 37 | 37 | ok |
+| :reroll-adapters:output:save | 46 | 46 | ok |
+| :reroll-adapters:output:save-json | 115 | 113 | ok |
+| :reroll-app:desktop | 73 | 73 | ok |
+| :reroll-app:headless | 173 | 173 | ok |
+| :reroll-application:usecase | 420 | 420 | ok |
+| :reroll-domain:kernel | 250 | 250 | ok |
+| :reroll-domain:run | 268 | 268 | ok |
+| :reroll-domain:story | 204 | 204 | ok |
+| :reroll-fixtures:system-d6 | 22 | 22 | ok |
+| :reroll-fixtures:system-d6-files | 94 | 94 | ok |
+| :reroll-plugins:dnd | 4226 | 4226 | ok |
+| :reroll-tools:architecture | 136 | 136 | ok |
+
+
+[Incubating] Problems report is available at: file:///Users/yonatankarp-rudin/.sdlcopilot/worktrees/t-mxtfng2q-da21/kotlin/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 7s
+157 actionable tasks: 27 executed, 130 up-to-date
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.0/userguide/configuration_cache_enabling.html
 ```
