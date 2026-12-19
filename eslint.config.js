@@ -39,8 +39,6 @@ export default defineConfig([
     "coverage/",
     ".claude/", // other sessions' worktrees, each checked in its own folder
     "books/", // the private books repository, with scripts of its own
-    "app/desktop/src-tauri/target/",
-    "app/desktop/src-tauri/gen/",
     "eslint.config.js",
   ]),
   tseslint.configs.strictTypeChecked,

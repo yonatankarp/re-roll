@@ -55,9 +55,11 @@ jobs:
         env:
           NODE_OPTIONS: --max-old-space-size=4096
       - run: npm run format:check
+      # The Kotlin installers ship THIRD_PARTY_NOTICES.md; it must list today's bundled work. Once, since it reads no OS.
+      - if: runner.os == 'Linux'
+        run: npm run notices -- --check
       - run: npm run check-pack
       - run: npm run check-pack:fixtures
-      - run: npm run check-bundle
       - run: npm test
 
   # The Kotlin rewrite (kotlin/). Saves, preferences and file paths behave differently per OS (device names,
@@ -155,37 +157,6 @@ jobs:
           name: coverage
           path: coverage/
           retention-days: 14
-
-  tauri:
-    if: github.event_name != 'schedule'
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - if: runner.os == 'Linux'
-        uses: ./.github/actions/linux-webview
-      # Rust and clippy come with the runner image.
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          workspaces: app/desktop/src-tauri
-      - run: npm ci
-      # The bundle ships THIRD_PARTY_NOTICES.md; it must list today's lockfiles. Once, since it reads no OS.
-      - if: runner.os == 'Linux'
-        run: npm run notices -- --check
-      # The Tauri context reads the built frontend at compile time.
-      - run: npm run ui:build
-      - run: cargo clippy --locked --all-targets -- -D warnings
-        working-directory: app/desktop/src-tauri
-      - run: cargo test --locked
-        working-directory: app/desktop/src-tauri
 
   # Nightly: the soak suite and the balance check, outside the unit run, and the Kotlin soak.
   nightly:

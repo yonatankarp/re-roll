@@ -12,7 +12,6 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["{engine,plugins,app}/**/*.{ts,js}"],
-      exclude: ["app/desktop/src-tauri/**"], // Rust build output, once the app is built
       reporter: ["text-summary", "html"],
       // Just under the numbers of November 2026. Raise them as coverage grows; CI's coverage job reports a miss.
       thresholds: {
