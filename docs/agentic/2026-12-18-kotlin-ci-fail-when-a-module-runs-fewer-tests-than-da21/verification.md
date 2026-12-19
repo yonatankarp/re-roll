@@ -4,6 +4,7 @@
 |---|---|---|---|---|---|---|
 | 1 | 2026-12-19 08:50:33 UTC | item 1 | build | failed | 1 | 0.4s |
 | 2 | 2026-12-19 11:45:52 UTC | item 1 | build | failed | 1 | 13.7s |
+| 3 | 2026-12-19 11:52:55 UTC | full check | build | failed | 1 | 65.0s |
 
 ## Run 1
 
@@ -177,5 +178,173 @@ java(61169) deny(1) system-info vfs.disk-space
 java(61169) deny(1) system-info vfs.disk-space
 java(61169) deny(1) network-outbound
 java(61169) deny(1) system-info vfs.disk-space
+</sandbox_violations>
+```
+
+## Run 3
+
+Command: `cd "$(dirname "$(git ls-files '*settings.gradle.kts' | grep -v 'build-logic/' | head -1)")" && ./gradlew --no-daemon check verifyTestCounts`
+
+End of the output:
+
+```
+NOTE: Picked up JDK_JAVA_OPTIONS: -Duser.home=/Users/yonatankarp-rudin/.sdlcopilot/check-home
+Picked up JAVA_TOOL_OPTIONS: -javaagent:/Users/yonatankarp-rudin/Projects/SDLCopilot/node_modules/@anthropic-ai/sandbox-runtime/vendor/java-proxy-agent/srt-proxy-agent.jar -Djava.net.preferIPv4Stack=true
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :build-logic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :build-logic:generateExternalPluginSpecBuilders UP-TO-DATE
+Caught exception: Could not start the FSEvents stream: /Users/yonatankarp-rudin/.sdlcopilot/worktrees/t-mxtfng2q-da21/kotlin
+
+> Task :build-logic:extractPrecompiledScriptPluginPlugins UP-TO-DATE
+> Task :build-logic:compilePluginsBlocks UP-TO-DATE
+> Task :build-logic:generatePrecompiledScriptPluginAccessors UP-TO-DATE
+> Task :build-logic:generateScriptPluginAdapters UP-TO-DATE
+> Task :build-logic:compileKotlin UP-TO-DATE
+> Task :build-logic:compileJava NO-SOURCE
+> Task :build-logic:pluginDescriptors UP-TO-DATE
+> Task :build-logic:processResources UP-TO-DATE
+> Task :build-logic:classes UP-TO-DATE
+> Task :build-logic:jar UP-TO-DATE
+
+> Configure project :reroll-app:desktop
+w: file:///Users/yonatankarp-rudin/.sdlcopilot/worktrees/t-mxtfng2q-da21/kotlin/reroll-app/desktop/build.gradle.kts:24:44: 'val currentOs: String' is deprecated. currentOs is deprecated and will be removed in a future release. You might need to replace currentOs with these explicit dependencies:
+implementation("org.jetbrains.compose.ui:ui:<composeVersion>")
+implementation("org.jetbrains.compose.foundation:foundation:<composeVersion>")
+implementation("org.jetbrains.compose.material:material:<composeVersion>")
+Compose now publishes an artifact containing binaries for all supported desktop operating systems. During packaging, binaries for non-target operating systems are automatically removed.
+
+> Configure project :reroll-adapters:input:ui-compose
+w: file:///Users/yonatankarp-rudin/.sdlcopilot/worktrees/t-mxtfng2q-da21/kotlin/reroll-adapters/input/ui-compose/build.gradle.kts:49:44: 'val currentOs: String' is deprecated. currentOs is deprecated and will be removed in a future release. You might need to replace currentOs with these explicit dependencies:
+implementation("org.jetbrains.compose.ui:ui:<composeVersion>")
+implementation("org.jetbrains.compose.foundation:foundation:<composeVersion>")
+implementation("org.jetbrains.compose.material:material:<composeVersion>")
+Compose now publishes an artifact containing binaries for all supported desktop operating systems. During packaging, binaries for non-target operating systems are automatically removed.
+
+[Incubating] Problems report is available at: file:///Users/yonatankarp-rudin/.sdlcopilot/worktrees/t-mxtfng2q-da21/kotlin/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Could not determine the dependencies of task ':reroll-adapters:input:ui-compose:compileAndroidMain'.
+> SDK location not found. Define a valid SDK location with an ANDROID_HOME environment variable or by setting the sdk.dir path in your project's local properties file at '/Users/yonatankarp-rudin/.sdlcopilot/worktrees/t-mxtfng2q-da21/kotlin/local.properties'.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 1m 4s
+9 actionable tasks: 9 up-to-date
+
+<sandbox_violations>
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) network-outbound
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) file-read-data /Users/yonatankarp-rudin/.sdlcopilot/worktrees
+java(65075) deny(1) file-read-data /Users/yonatankarp-rudin
+java(65075) deny(1) mach-lookup com.apple.FSEvents
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
+jspawnhelper(65230) deny(1) sysctl-read kern.iossupportversion
+jspawnhelper(65230) deny(1) system-info vfs.disk-space
+java_home(65230) deny(1) sysctl-read kern.iossupportversion
+java_home(65230) deny(1) system-info vfs.disk-space
+java_home(65230) deny(1) system-info vfs.disk-space
+java_home(65230) deny(1) mach-lookup com.apple.CoreServices.coreservicesd
+java_home(65230) deny(1) system-info vfs.disk-space
+java_home(65230) deny(1) system-info vfs.disk-space
+java_home(65230) deny(1) mach-lookup com.apple.DiskArbitration.diskarbitrationd
+java_home(65230) deny(1) system-info vfs.disk-space
+java_home(65230) deny(1) mach-lookup com.apple.DiskArbitration.diskarbitrationd
+java_home(65230) deny(1) system-info vfs.disk-space
+java_home(65230) deny(1) system-info vfs.disk-space
+java_home(65230) deny(1) file-read-data /Users/yonatankarp-rudin/Library/Java/JavaVirtualMachines
+java_home(65230) deny(1) system-info vfs.disk-space
+java_home(65230) deny(1) system-info vfs.disk-space
+java_home(65230) deny(1) file-read-data /Users/yonatankarp-rudin/Library/Preferences/ByHost/.GlobalPreferences.773C0F8D-E125-5CC8-875D-F0BB99B08519.plist
+java_home(65230) deny(1) file-read-data /Users/yonatankarp-rudin/Library/Preferences/.GlobalPreferences.plist
+java_home(65230) deny(1) file-read-data /Users/yonatankarp-rudin/Library/Preferences/.GlobalPreferences_m.plist
+java_home(65230) deny(1) system-info vfs.disk-space
+java_home(65230) deny(1) system-info vfs.disk-space
+jspawnhelper(65231) deny(1) sysctl-read kern.iossupportversion
+jspawnhelper(65231) deny(1) system-info vfs.disk-space
+java(65231) deny(1) sysctl-read kern.iossupportversion
+java(65231) deny(1) system-info vfs.disk-space
+java(65231) deny(1) system-info vfs.disk-space
+java(65231) deny(1) file-read-data /Users/yonatankarp-rudin/Library/Preferences/net.java.openjdk.java.plist
+java(65231) deny(1) file-read-data /Users/yonatankarp-rudin/Library/Preferences/ByHost/.GlobalPreferences.773C0F8D-E125-5CC8-875D-F0BB99B08519.plist
+java(65231) deny(1) file-read-data /Users/yonatankarp-rudin/Library/Preferences/.GlobalPreferences.plist
+java(65231) deny(1) file-read-data /Users/yonatankarp-rudin/Library/Preferences/.GlobalPreferences_m.plist
+java(65231) deny(1) system-info vfs.disk-space
+java(65231) deny(1) system-info vfs.disk-space
+java(65231) deny(1) mach-lookup com.apple.SystemConfiguration.configd
+java(65075) deny(1) system-info vfs.disk-space
+jspawnhelper(65232) deny(1) sysctl-read kern.iossupportversion
+jspawnhelper(65232) deny(1) system-info vfs.disk-space
+java(65232) deny(1) sysctl-read kern.iossupportversion
+java(65232) deny(1) system-info vfs.disk-space
+java(65232) deny(1) system-info vfs.disk-space
+java(65232) deny(1) file-read-data /Users/yonatankarp-rudin/Library/Preferences/net.java.openjdk.java.plist
+java(65232) deny(1) file-read-data /Users/yonatankarp-rudin/Library/Preferences/ByHost/.GlobalPreferences.773C0F8D-E125-5CC8-875D-F0BB99B08519.plist
+java(65232) deny(1) file-read-data /Users/yonatankarp-rudin/Library/Preferences/.GlobalPreferences.plist
+java(65232) deny(1) file-read-data /Users/yonatankarp-rudin/Library/Preferences/.GlobalPreferences_m.plist
+java(65232) deny(1) system-info vfs.disk-space
+java(65232) deny(1) system-info vfs.disk-space
+java(65232) deny(1) mach-lookup com.apple.SystemConfiguration.configd
+java(65075) deny(1) system-info vfs.disk-space
+jspawnhelper(65233) deny(1) sysctl-read kern.iossupportversion
+jspawnhelper(65233) deny(1) system-info vfs.disk-space
+java(65233) deny(1) sysctl-read kern.iossupportversion
+java(65233) deny(1) system-info vfs.disk-space
+java(65233) deny(1) system-info vfs.disk-space
+java(65233) deny(1) file-read-data /Users/yonatankarp-rudin/Library/Preferences/net.java.openjdk.java.plist
+java(65233) deny(1) file-read-data /Users/yonatankarp-rudin/Library/Preferences/ByHost/.GlobalPreferences.773C0F8D-E125-5CC8-875D-F0BB99B08519.plist
+java(65233) deny(1) file-read-data /Users/yonatankarp-rudin/Library/Preferences/.GlobalPreferences.plist
+java(65233) deny(1) file-read-data /Users/yonatankarp-rudin/Library/Preferences/.GlobalPreferences_m.plist
+java(65233) deny(1) system-info vfs.disk-space
+java(65233) deny(1) system-info vfs.disk-space
+java(65233) deny(1) mach-lookup com.apple.SystemConfiguration.configd
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
+java(65075) deny(1) system-info vfs.disk-space
 </sandbox_violations>
 ```
