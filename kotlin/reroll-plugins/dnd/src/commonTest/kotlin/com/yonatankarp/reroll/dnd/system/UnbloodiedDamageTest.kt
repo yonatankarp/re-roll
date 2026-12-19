@@ -73,12 +73,24 @@ class UnbloodiedDamageTest {
     }
 
     @Test
-    fun `an unhurt swarm threatens with its full dice and a bloodied one with one die`() {
+    fun `an unhurt swarm threatens with its full dice`() {
         // Given
-        val expected = 1.05 to 0.525
+        val expected = 1.05
 
         // When
-        val actual = theSwarmAt(14, swarmFirst = false).threatOf(SWARM) to theSwarmAt(7, swarmFirst = false).threatOf(SWARM)
+        val actual = theSwarmAt(14, swarmFirst = false).threatOf(SWARM)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a bloodied swarm threatens with one die`() {
+        // Given
+        val expected = 0.525
+
+        // When
+        val actual = theSwarmAt(7, swarmFirst = false).threatOf(SWARM)
 
         // Then
         assertEquals(expected, actual)

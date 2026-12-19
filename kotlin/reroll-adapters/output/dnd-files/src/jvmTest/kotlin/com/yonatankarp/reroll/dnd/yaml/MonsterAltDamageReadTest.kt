@@ -84,6 +84,36 @@ class MonsterAltDamageReadTest {
     }
 
     @Test
+    fun `more damage while not bloodied listing a type twice is told and the attack plays as printed`() {
+        // Given
+        val twice = "[{ amount: { dice: 2d4 }, type: piercing }, { amount: { dice: 1d4 }, type: piercing }]"
+        val expected = listOf(NotPlayedYet("actions.0.activation.resolution.altDamage.damage", "altDamage")) to
+            (listOf(ONE_D4_PIERCING) to null)
+
+        // When
+        val read = aMonsterWith("actions: [${bitesWith("{ when: notBloodied, damage: $twice }")}]")
+        val actual = read.notPlayed to (seenOn(read) { it.attack.damage } to seenOn(read) { it.unbloodiedDamage })
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `printed damage listing a type twice tells more damage while not bloodied and plays as printed`() {
+        // Given
+        val again = ", { amount: { dice: 1d6 }, type: piercing }"
+        val expected = listOf(NotPlayedYet("actions.0.activation.resolution.altDamage.damage", "altDamage")) to
+            (listOf(ONE_D4_PIERCING, DamageSeen(DamageType.Piercing, listOf(6), 1)) to null)
+
+        // When
+        val read = aMonsterWith("actions: [${bitesWith("{ when: notBloodied, damage: $TWO_D4 }", again)}]")
+        val actual = read.notPlayed to (seenOn(read) { it.attack.damage } to seenOn(read) { it.unbloodiedDamage })
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an occasion the rules do not know is refused`() {
         // Given
         val expected = listOf(

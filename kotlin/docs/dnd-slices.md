@@ -8083,9 +8083,9 @@ not name is refused. Saves: no change (content, never stored).
   `on: saves`), not a stat block's. No shipped adventure fields a stat block printing saves (the goblin warrior, the
   goblin chief and the commoner print none), so `SmartPlayParityTest` kept 132/130/128 and the bands are unchanged
   (goblin-ambush 0.0/1.0/4.5%, haunted-house 0/0/0%).
-- Owed: #279, a defence against nonmagical attacks only, with a magical flag carried on damage, which `REMAINING.md`
-  folds into M1: srd52 ships none (all 228 are in the books), and it is a slice of its own (#279 is effort M). It stays
-  told at `nonmagical`. The companions' `saves` (D37) and Legendary Resistance (D39a) read this set when they come.
+- Queued as its own slice: #279, a defence against nonmagical attacks only, with a magical flag carried on damage, which
+  `REMAINING.md` folds into M1: srd52 ships none (all 228 are in the books), and #279 is effort M. It stays told at
+  `nonmagical` until then. The companions' `saves` (D37) and Legendary Resistance (D39a) read this set when they come.
 
 **M2: a stat block's condition immunities (2026-12-19).** From `re-roll-coord/REMAINING.md` M2 and #296's second box,
 with D13's and D21's owed `immuneToCondition`. A stat block's passive `conditionImmunity` is read (`MonsterPassiveFile.kt`,
@@ -8127,6 +8127,8 @@ immune to none. Saves: no change (content, never stored; no event kind changed, 
   give (Freedom of Movement, Protection from Evil and Good, Calm Emotions, Mind Blank, Gaseous Form, Heroes' Feast,
   Heroism, and the druid's Nature's Ward), none of which plays for other reasons. No shipped foe prints an immunity, so
   `SmartPlayParityTest` kept 132/130/128 and the bands are unchanged (goblin-ambush 0.0/1.0/4.5%, haunted-house 0/0/0%).
+- Deviation (rule 5): `Monster`'s `conditionImmunities` defaults to none, as most stat blocks print none and the rules'
+  tests build stat blocks without them; the reader always passes what it read.
 - Owed: an immunity a spell's or a feature's modifier gives (with its `creatureTypes`), to the slices that play those
   spells (D33, D35) and Nature's Ward (D44); a passive held while Bloodied (M10, with the other Bloodied passives); an
   edge or an effect `immuneWith` a condition, and an area's `zoneImmune`, to their families (D32, D33); the 2024 Sleep's
@@ -8179,12 +8181,12 @@ printing both, and a cost of two pools. Saves: no new kind; a use spent and give
   of limited use, and the recharge rolled for whoever's turn ends. A guard against a character's printed action was
   removed rather than kept untested: only a stat block knows an action by its printed place. The fix round moving the
   d6 to the turn's start (`<scratchpad>/m3fix/mut/`, `mutate.py`, `p.py` and `f.py`, `p1.out`, `p2.out`, `p3.out` and
-  `f.out`): 18 and two controls; all 18 killed, the controls survived, each with its killing class recorded:
+  `f.out`): 24 and two controls; all 24 killed, the controls survived, each with its killing class recorded:
   `MonsterRechargeTest` for the 15 placements of the roll (never, for the ending creature, before the saves, between
   the saves and the turn passing, at both ends, on a stand-off, before the stand-off check, for the next in the order
   rather than the next alive, the dead given turns, the unspent rolled either way round, above the number, one below
   it, one use given back, a character rolling), `MonsterLimitedUseTest` for the domain's floor of 1, and
-  `MonsterLimitedUsesReadTest` for the reader's floor of 1 and its floor unset (two). One needed a test
+  `MonsterLimitedUsesReadTest` for the reader's floor of 1 and its floor unset (two), with RQ1's six. One needed a test
   first: the domain's floor (`a recharge on a 1 is refused`). The d6 moved before what runs out as the turn passes,
   but after the stand-off check, draws the same dice and changes only the order of events no test pairs, and is not
   counted.
@@ -8213,13 +8215,19 @@ the fighter). Saves: no change (content, never stored).
   Points now, so the hit, the half damage of a miss, the threat and the policy all read it. A stat block of 15 Hit
   Points is Bloodied at 7, not 8.
 - `when: targetBloodied`, `advantage` and `charge` are told at `altDamage.when` and left off as a rider, so the attack
-  plays as printed; a part of a type the attack does not print is told at `altDamage.damage` and left off the same way;
-  any other occasion is refused.
-- Tests: `UnbloodiedDamageTest` (4), `UnbloodiedActionsTest` (2), `MonsterAltDamageReadTest` (5); the swarm made up
+  plays as printed; a part of a type the attack does not print is told at `altDamage.damage` and left off the same way,
+  as is an `altDamage` where either it or the printed damage lists a type more than once, which leaves no one part to
+  take the place of another; any other occasion is refused.
+- Deviation (rule 5): `Monster.Action`'s `unbloodiedDamage` defaults to none (the same damage either way), as the
+  rules' tests build actions without it; the reader always passes what it read.
+- Tests: `UnbloodiedDamageTest` (5, the unhurt and the Bloodied threat each its own), `UnbloodiedActionsTest` (2),
+  `MonsterAltDamageReadTest` (7, a type listed twice in the `altDamage` and in the printed damage); the swarm made up
   for them (`SwarmFixture.kt`, `test:monster/swarm-of-rats`) is in the arena's and the judge's rulebooks.
 - Mutation (`<scratchpad>/rq1/mut/`, `p.py` and `f.py`, `p.out`, `f.out` and `f2.out`): 13 and two controls, counted in
   the slice's classes; all 13 killed, the controls survived. Fewer than 25: the slice is a few lines of each. One needed
-  a test first: half of an odd Hit Point maximum rounded up (killed by the 15-Hit-Point swarm).
+  a test first: half of an odd Hit Point maximum rounded up (killed by the 15-Hit-Point swarm). The fix round's six on
+  a repeated type (either check dropped, both never or always, joined by "and", checked after the swap) were all
+  killed by `MonsterAltDamageReadTest` (`<scratchpad>/m3fix/mut/f.out`).
 - Not played over the shipped plugins: 4275 before and after (no content carries it). `SmartPlayParityTest` kept
   132/130/128 and the bands are unchanged (goblin-ambush 0.0/1.0/4.5%, haunted-house 0/0/0%).
 - Owed: the told occasions (a Bloodied target, Advantage, a charge) with their families (M9 edges, D40 movement), once

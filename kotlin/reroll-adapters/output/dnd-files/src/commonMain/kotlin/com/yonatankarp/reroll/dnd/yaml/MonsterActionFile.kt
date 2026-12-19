@@ -151,9 +151,15 @@ private val ALT_DAMAGE: Reads<List<Damage>> = Keys.map {
 }
 
 // The printed damage with each part of [more] in place of the printed part of its type; null where [more] deals a type
-// the attack does not print, which has no part to take the place of.
-private fun List<Damage>.whileNotBloodied(more: List<Damage>): List<Damage>? =
-    if (more.all { part -> any { it.type == part.type } }) map { printed -> more.firstOrNull { it.type == printed.type } ?: printed } else null
+// the attack does not print, which has no part to take the place of, or where either lists a type more than once, which
+// leaves no one part to take the place of another.
+private fun List<Damage>.whileNotBloodied(more: List<Damage>): List<Damage>? = when {
+    hasARepeatedType() || more.hasARepeatedType() -> null
+    more.all { part -> any { it.type == part.type } } -> map { printed -> more.firstOrNull { it.type == printed.type } ?: printed }
+    else -> null
+}
+
+private fun List<Damage>.hasARepeatedType(): Boolean = map { it.type }.distinct().size < size
 
 // The printed bonus of a weapon attack, and the normal range past which it has Disadvantage where one is printed; one
 // worked out from an ability, and a spell attack, are not played yet.
