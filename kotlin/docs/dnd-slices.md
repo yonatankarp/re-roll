@@ -7946,8 +7946,10 @@ Left for later: A7, an item id a magic item's variant derives (`dmg:item/dagger-
 red-wizards-gambit), is its own slice. A9, a scene's check by a dungeon feature (five checks: deadfall's three,
 frozen-sick's and lamordia-adventure's one each), needs a reader of the dungeon-features kind and the check resolved
 against the rulebook, since a check is read with no other entry at hand: left for the kinds slice. A10, the story's
-`sceneDamage`, `environment` and `grantOption` (6 places), waits on the coordinator: telling them needs an effect that
-does nothing, which a save stores, and leaving them out changes what the party ends with.
+`sceneDamage`, `environment` and `grantOption` (6 places), stays refused until D42 and D43 play them (coordinator's
+call, 2026-12-19): telling them would need an effect that does nothing, which a save stores, and leaving them out
+changes what the party ends with. A refused effect is replaced by a stand-in for that one effect, not the whole scenes
+file; the finding names only the file because an effect has no scene id of its own.
 
 Mutation (`<scratchpad>/rq3/mut/`, `m1.py` and `m2.py`, `m1.out` and `m2.out`): 33 mutants and two controls, counted in
 the slice's classes (`MonsterFlawsTest`, `FeaturePassivesTest`, `SharedKeysToldTest`, `EquipmentReadTest`,
