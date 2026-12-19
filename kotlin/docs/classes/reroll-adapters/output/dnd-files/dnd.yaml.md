@@ -102,8 +102,18 @@ classDiagram
         +effect(name: String, args: Yaml) Decoded#lt;DndEffect#gt;?
         +encounter(encounter: Yaml.Mapping) Decoded#lt;DndEncounter#gt;
         +entry(folder: String, item: Yaml) Decoded#lt;DndEntry#gt;
+        +folderKinds: Map#lt;String, String#gt;
         +predicate(name: String, args: Yaml) Decoded#lt;DndPredicate#gt;?
         +rank(plugin: PluginId) Int
+    }
+    class `DndWords` {
+        <<object>>
+        +abilities: List#lt;String#gt;
+        +conditions: List#lt;String#gt;
+        +creatureTypes: List#lt;String#gt;
+        +damageTypes: List#lt;String#gt;
+        +sizes: List#lt;String#gt;
+        +spellSchools: List#lt;String#gt;
     }
     class `EquipmentEntry` {
         +gear: EquipmentEntry.Gear?
@@ -579,10 +589,13 @@ classDiagram
         +abilities: Map#lt;String, Ability#gt;
         +armorTypes: Map#lt;String, Armor.Type#gt;
         +conditions: Map#lt;String, Condition#gt;
+        +creatureTypes: Map#lt;String, Monster.CreatureType#gt;
         +damageTypes: Map#lt;String, DamageType#gt;
         +hitDice: Map#lt;String, CharacterClass.HitDie#gt;
         +masteries: Map#lt;String, Weapon.Mastery#gt;
+        +sizes: List#lt;String#gt;
         +skills: Map#lt;String, Skill#gt;
+        +spellSchools: List#lt;String#gt;
         +unplayedWeaponProperties: Set#lt;String#gt;
         +weaponCategories: Map#lt;String, Weapon.Category#gt;
         +weaponProperties: Map#lt;String, Weapon.Property#gt;
