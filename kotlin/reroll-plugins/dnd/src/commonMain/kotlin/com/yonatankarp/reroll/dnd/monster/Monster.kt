@@ -11,6 +11,8 @@ import com.yonatankarp.reroll.dnd.creature.Senses
 import com.yonatankarp.reroll.dnd.creature.Stats
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.dice.Die
+import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.kernel.content.ContentId
 import kotlin.jvm.JvmInline
 
@@ -60,9 +62,10 @@ class Monster(
      * Dexterity modifier, since a monster wears no armour the rules know of; each action is known by its place.
      */
     fun stats(): Stats {
-        // Every attack a stat block prints costs its action.
+        // Every attack a stat block prints costs its action, and one of limited use one of its uses too.
         val known = actions.mapIndexed { index, action ->
-            KnownAction(KnownAction.Id.Printed(index), action.attack, KnownAction.Cost.Action)
+            val cost = if (action.uses == null) KnownAction.Cost.Action else KnownAction.Cost.ActionAndUse
+            KnownAction(KnownAction.Id.Printed(index), action.attack, cost)
         }
         return Stats(
             abilities = abilities,
@@ -71,8 +74,10 @@ class Monster(
             armorClass = maxOf(armorClass, UNARMORED + abilities[Ability.Dexterity].modifier),
             actions = known,
             multiattack = multiattack,
+            // A Multiattack routine is made of the attacks of unlimited use alone.
             routines = multiattackRoutines(
-                text, multiattack, known.zip(actions) { action, printed -> action.id to printed.name },
+                text, multiattack,
+                known.zip(actions).filter { (_, printed) -> printed.uses == null }.map { (action, printed) -> action.id to printed.name },
             ),
         )
     }
@@ -116,12 +121,42 @@ class Monster(
         Undead(Skill.Religion),
     }
 
-    /** One of its printed actions: what it is called, which its Multiattack sentence names, and the attack it makes. */
-    class Action(val name: String, val attack: Attack) {
+    /**
+     * One of its printed actions: what it is called, which its Multiattack sentence names, the attack it makes, and how
+     * often it can be used where that is limited ([uses]; null for an action it can take every turn).
+     */
+    class Action(val name: String, val attack: Attack, val uses: Uses? = null) {
         init {
             require(name.isNotEmpty()) { "An action has a name" }
+        }
+
+        /** How often an action can be used: as many times as its [pool] holds, at [most], before it comes back. */
+        sealed interface Uses {
+            val pool: Pool
+            val most: Int
+
+            /**
+             * Once, then again when a d6 rolled at the end of the monster's turn shows [least] or more, as "Recharge
+             * 5–6" says.
+             */
+            data class Recharge(override val pool: Pool, val least: Int) : Uses {
+                override val most: Int get() = 1
+
+                init {
+                    require(least in LOWEST_RECHARGE..Die.D6.sides) { "A recharge comes back on a d6 of 2 to 6, not $least" }
+                }
+            }
+
+            /** [most] times, back only after a Long Rest. */
+            data class PerDay(override val pool: Pool, override val most: Int) : Uses {
+                init {
+                    require(most >= 1) { "An action used so many times a day is used at least once, not $most" }
+                }
+            }
         }
     }
 }
 
 private const val UNARMORED = 10
+
+private const val LOWEST_RECHARGE = 2

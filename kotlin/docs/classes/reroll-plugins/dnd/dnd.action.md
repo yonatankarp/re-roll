@@ -25,6 +25,7 @@ classDiagram
         <<enum>>
         Action
         ActionAndSpellSlot
+        ActionAndUse
     }
     class `KnownAction.Id` {
         <<sealed interface>>

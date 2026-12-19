@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
+import com.yonatankarp.reroll.dnd.feature.Pool
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.formula.Formula
 
@@ -28,8 +29,8 @@ private fun immuneTo(vararg types: DamageType) =
 // The stat blocks of the shipped srd52 and goblin-ambush YAML (CC-BY) that D8 plays, transcribed by hand: the numbers,
 // the attacks with their reach or range, the Multiattack, Initiative, walking speed, damage immunities, the goblin
 // warrior's 1d4 more with Advantage and its Nimble Escape's Disengage and Hide, the xorn's Charge as a Bonus Action Dash,
-// the condition immunities, the creature type (other passives, speeds, size and the rest arrive with the slices that
-// read them).
+// the condition immunities, the ape's Rock that recharges, the creature type (other passives, speeds, size and the rest
+// arrive with the slices that read them).
 // A printed text is kept from its actions on, where the Multiattack sentence is; a stat block without that sentence
 // keeps none.
 object SrdMonsters {
@@ -120,6 +121,26 @@ object SrdMonsters {
         bonusTactics = setOf(Tactic.Dash),
         creatureType = Monster.CreatureType.Elemental,
         conditionImmunities = setOf(Condition.Paralyzed, Condition.Petrified, Condition.Poisoned),
+    )
+    val ape = Monster(
+        12, 19, abilityScores(16, 14, 14, 6, 12, 7), 2, 2,
+        listOf(
+            action("Fist", 5, 5, printed("1d4", 3, DamageType.Bludgeoning)),
+            Monster.Action(
+                "Rock",
+                Attack(5, listOf(printed("2d6", 3, DamageType.Bludgeoning)), Attack.Range(50, normal = 25)),
+                Monster.Action.Uses.Recharge(Pool.of("recharge:rock"), 6),
+            ),
+        ),
+        "Actions Multiattack. The ape makes two Fist attacks. Fist. Melee Attack Roll: +5, reach 5 ft. Hit: 5 (1d4 + 3) " +
+            "Bludgeoning damage. Rock (Recharge 6). Ranged Attack Roll: +5, range 25/50 ft. Hit: 10 (2d6 + 3) " +
+            "Bludgeoning damage.",
+        initiative = 2,
+        speed = 30,
+        damageResponse = DamageResponse.None,
+        advantageDamage = null,
+        bonusTactics = emptySet(),
+        creatureType = Monster.CreatureType.Beast,
     )
     val guardCaptain = Monster(
         18, 75, abilityScores(18, 14, 16, 12, 14, 13), 2, 2,

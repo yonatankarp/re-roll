@@ -8132,6 +8132,51 @@ immune to none. Saves: no change (content, never stored; no event kind changed, 
   edge or an effect `immuneWith` a condition, and an area's `zoneImmune`, to their families (D32, D33); the 2024 Sleep's
   automatic success for a creature immune to Exhaustion, which needs the `noExhaustion` passive (M10).
 
+**M3: a stat block's actions of limited use (2026-12-19).** From `re-roll-coord/REMAINING.md` M3 and #296's third
+box. An action whose cost spends a use of a pool besides the action (`cost: [action, { resource: … }]`) is of limited
+use: `Monster.Action.uses`, a `Recharge` (the pool and the d6 it comes back on, 2 to 6, one use) or a `PerDay` (the pool
+and its uses, back only after a Long Rest, which no monster takes). The reader (`MonsterActionFile.kt`) reads `recharge`
+and `perDay` on every action whose cost names a pool, played or not, and the action plus one pool is a cost it plays, so
+neither key nor that cost is told on an action left out for another reason; an action naming neither is used once, as
+the old game counts it (`perDay ?? 1`). Told and left out: a `recharge` or `perDay` with no pool in the cost, an action
+printing both, and a cost of two pools. Saves: no new kind; a use spent and given back are `ResourceSpent` and
+`ResourceRestored` (all) of the pool's name, as a feature's are.
+- Rules (`system/MonsterUses.kt`; oracles `<scratchpad>/m3/oracle-a.ts` and `oracle-b.ts`, `.out`, over the ape and a
+  goblin warrior made up with its Scimitar used twice a day): `KnownAction.Cost.ActionAndUse` is such an action's cost;
+  it is afforded, so offered and counted in the threat, only with a use left (`canAfford`, which now takes the
+  rulebook); taking it spends the action, then one use, before its roll; the monster's farthest reach when it steps
+  toward a foe counts only an attack with a use left (`stepToward`, as the old policy's `canAfford` filter does: the ape
+  with its Rock spent walks in, with it to hand it throws). As the monster's turn ends, after its saves again and before
+  its halts end, each of its actions that recharges and is spent rolls a d6 in the order printed, given back on its
+  number or more; nothing is rolled for one not spent or on another creature's turn. `REMAINING.md` says the turn's
+  start; the old game rolls as the turn ends, and the dice are drawn in its order.
+- The threat reckoned free of what a creature spends (`Reckoning.Free`) leaves such an action out, as it leaves out a
+  levelled spell (oracle: the twice-a-day goblin beside the fighter threatens 1.7325 with its Scimitar, 0.51975 freely
+  with its Shortbow at Disadvantage).
+- A Multiattack routine is made of the attacks of unlimited use alone, as in the old game (an ape made up to print "one
+  Fist attack and one Rock attack" makes its Fist alone, `oracle-b.out`).
+- Deliberate difference (old-engine bug, the owner's standing rule): one use of an action of limited use makes one
+  attack. The old game gave it no routine and repeated it as many times as the Multiattack's count (`oracle-a.out`: the
+  ape's Rock thrown twice for one use, the second roll on the next d20). The ape's threat is unchanged by it here (two
+  Fists, 4.0425, beat one Rock either way, so the old figure with the Rock spent stands for both).
+- Tests: `MonsterRechargeTest` (6), `MonsterPerDayTest` (5), `MonsterRechargeTacticsTest` (4), `MonsterLimitedUseTest`
+  (2), `MonsterLimitedUsesReadTest` (8); `MonsterActionsTest`'s two tells of a spent use moved there or renamed;
+  `MonsterSeen` compares each action's uses, and `MonstersTest` reads the ape (`SrdMonsters.ape`, now in
+  `SRD_MONSTERS`). The made-up goblin (`LimitedUseFixture.kt`, `test:monster/twice-a-day`) is in the arena's and the
+  judge's rulebooks.
+- Mutation (`<scratchpad>/m3/mut/`, `p.py` and `f.py`, `p.out`, `p2.out` and `f.out`): 30 and two controls, counted in
+  the slice's classes; all 30 killed, the controls survived. Two needed a test first: a cost of two pools read as one
+  of limited use, and the recharge rolled for whoever's turn ends. A guard against a character's printed action was
+  removed rather than kept untested: only a stat block knows an action by its printed place.
+- Not played over the shipped plugins (`checkPack`, `RE_ROLL_ROOTS=plugins`): 4596 before, 4275 after: the 96
+  `perDay`, the 85 `recharge` and the 140 `cost` tells of an action and a pool; no other line changed. Two attacks
+  play that did not (the ape's Rock, the Minotaur of Baphomet's Gore); every other limited action is a save, an
+  automatic effect, a reaction or a Bonus Action, left out for that (M5, M6, M8, D31). No shipped foe has one, so
+  `SmartPlayParityTest` kept 132/130/128 and the bands are unchanged (goblin-ambush 0.0/1.0/4.5%, haunted-house
+  0/0/0%).
+- Owed: a cost's `count` (more than one use at once) stays told; the Bonus Action costs (84) wait for M8; a use given
+  back at a rest or at Initiative is a feature's (D23), not a stat block's.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

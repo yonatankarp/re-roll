@@ -115,12 +115,13 @@ internal fun Actor.damageResponse(rulebook: Rulebook): DamageResponse {
 fun Actor.numbers(rulebook: Rulebook): Numbers = character(rulebook) ?: statBlock(rulebook).stats()
 
 /**
- * The attacks one choice of [action] makes: a stat block's Multiattack routine for it, or its Multiattack's count of
- * it; a character's one attack (Extra Attack is not played yet), or a spell attack's every beam at its tier, all at the
+ * The attacks one choice of [action] makes: a stat block's action of limited use once, else its Multiattack routine
+ * for it, or its Multiattack's count of it; a character's one attack (Extra Attack is not played yet), or a spell attack's every beam at its tier, all at the
  * one target.
  */
 internal fun Actor.routineOf(action: KnownAction.Id, rulebook: Rulebook): List<KnownAction.Id> {
     if (build != null) return List(beamsOf(action)) { action }
+    limitedRoutineOf(action, rulebook)?.let { return it }
     val stats = statBlock(rulebook).stats()
     return stats.routines?.get(action) ?: List(stats.multiattack) { action }
 }

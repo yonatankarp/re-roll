@@ -23,6 +23,23 @@ classDiagram
     class `Monster.Action` {
         +attack: Attack
         +name: String
+        +uses: Monster.Action.Uses?
+    }
+    class `Monster.Action.Uses` {
+        <<sealed interface>>
+        +most: Int
+        +pool: Pool
+    }
+    class `Monster.Action.Uses.PerDay` {
+        <<data>>
+        +most: Int
+        +pool: Pool
+    }
+    class `Monster.Action.Uses.Recharge` {
+        <<data>>
+        +least: Int
+        +most: Int
+        +pool: Pool
     }
     class `Monster.CreatureType` {
         <<enum>>
@@ -42,6 +59,9 @@ classDiagram
         Undead
         +studiedWith: Skill
     }
+    `Monster.Action.Uses` <|.. `Monster.Action.Uses.PerDay`
+    `Monster.Action.Uses` <|.. `Monster.Action.Uses.Recharge`
+    `Monster.Action` *-- `Monster.Action.Uses` : uses
     `Monster` *-- `Monster.Action` : actions
     `Monster` *-- `Monster.CreatureType` : creatureType
 ```

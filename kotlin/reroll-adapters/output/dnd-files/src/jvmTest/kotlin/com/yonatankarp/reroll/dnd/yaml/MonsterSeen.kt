@@ -34,8 +34,15 @@ data class MonsterSeen(
     val advantageDamage: DiceExpression?,
 )
 
-/** An action's attack: its place, its bonus to hit, how far it reaches, and each part of its damage. */
-data class ActionSeen(val id: KnownAction.Id, val bonus: Int, val feet: Int, val normal: Int?, val damage: List<DamageSeen>)
+/** An action's attack: its place, its bonus to hit, how far it reaches, each part of its damage, and how often it is used. */
+data class ActionSeen(
+    val id: KnownAction.Id,
+    val bonus: Int,
+    val feet: Int,
+    val normal: Int?,
+    val damage: List<DamageSeen>,
+    val uses: Monster.Action.Uses?,
+)
 
 /** Damage as it is rolled: its type, the sides of each die, and what it comes to when every die shows 1. */
 data class DamageSeen(val type: DamageType, val dice: List<Int>, val lowest: Int)
@@ -48,7 +55,12 @@ fun seen(monster: Monster): MonsterSeen {
         Ability.entries.associateWith(monster::saveModifier),
         Condition.entries.filter(monster::immuneTo).toSet(),
         stats.multiattack,
-        stats.actions.map { ActionSeen(it.id, it.attack.bonus, it.attack.range.feet, it.attack.range.normal, it.attack.damage.map { part -> part.seen(stats) }) },
+        stats.actions.zip(monster.actions) { it, printed ->
+            ActionSeen(
+                it.id, it.attack.bonus, it.attack.range.feet, it.attack.range.normal, it.attack.damage.map { part -> part.seen(stats) },
+                printed.uses,
+            )
+        },
         stats.routines,
         DamageType.entries.associateWith { monster.damageResponse.taken(TEN, it) },
         monster.bonusTactics,
