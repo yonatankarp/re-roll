@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Ticket | `t-mxtfng2q-da21` |
-| Rounds | 2 |
+| Rounds | 3 |
 
 ## Round 1: 13 blocking, sent back to the build
 
@@ -78,3 +78,32 @@ The `verifyTestCounts` task, `kotlin/test-floors.properties` and the two CI step
 ### Suggestions
 
 - **A missing floors file throws an unexplained FileNotFoundException** (`kotlin/build.gradle.kts`): `floorsFile.readLines()` fails with a raw I/O exception when the file is missing, for example a mistyped `-PtestCountFloors` path. Checking `floorsFile.isFile` first and throwing a `GradleException` that names the path would match the task's other error messages.
+
+## Round 1: 2 blocking, sent back to the build
+
+2026-12-19 22:55:48 UTC · strong (high), opus
+
+The change does what the plan describes. `verifyTestCounts` in kotlin/build.gradle.kts reads the floors file, counts each module's tests as `tests − skipped` from its JUnit XML, and assigns no results, no floor, below floor, raise floor or ok, with the 10% check done in whole numbers. It prints `::error`/`::notice` lines and writes the table to the step summary before it fails. test-floors.properties holds a floor for every module. In ci.yml, the `Kotlin test counts` step and the test-result upload both run with `if: always()` on each OS in the matrix. What I couldn't confirm from the code is the CI demo run (R12/AC3) and its link from #274 or the merge commit.
+
+### Acceptance criteria
+
+- ✓ **AC1**: build.gradle.kts verifyTestCounts: every row is `ok` or `raise floor`, so nothing is thrown. Step 5 writes `### Kotlin test counts (<label>)` with Module/Ran/Floor/Status to GITHUB_STEP_SUMMARY. test-floors.properties lists all 19 modules.
+- ✓ **AC2**: The `ran < floor` branch gives `below floor` and logs `::error title=Test count::<path> ran X tests, floor Y`, then throws. The CI step runs after check under `if: always()`, so it fails even when Gradle reported success. ui-compose's floor is now 1899, the current healthy count.
+- ✗ **AC3**: No planted test is in the tree, which is correct. But nothing in the change records the demo CI run or links it from #274 or the merge commit.
+- ✓ **AC4**: A module with a floor and no XML under build/test-results gives `ran == null`, the `no results` status, and the message `no results found, floor N`, which fails.
+- ✓ **AC5**: A module with a count and no floor gets the `no floor` status and the message `ran X tests but has no floor; add `<path>=X` to test-floors.properties`, which fails. It passes once the line is added.
+- ✓ **AC6**: The check `ran * 10L > floor * 11L`: 111 against 100 gives 1110 > 1100 and logs a `::notice`; 110 gives 1100, which isn't greater, so the row is `ok`. Neither fails.
+- ✓ **AC7**: Each testsuite adds `tests - skipped`, with a missing attribute counted as 0. With 5 of 100 skipped the count is 95, which is below a floor of 100 and fails.
+- ✓ **AC8**: ci.yml: the `Kotlin test counts` step and the `kotlin-test-results-*` upload both have `if: always()`. A failed `check` step still fails the job.
+- ✓ **AC9**: The summary goes to GITHUB_STEP_SUMMARY, so it shows on the run page. The upload-artifact step runs on every result.
+- ✓ **AC10**: The kotlin job is a matrix over ubuntu, windows and macOS with fail-fast: false. Each matrix job runs its own verifyTestCounts with its own label. macOS has continue-on-error, as before.
+
+### Blocking
+
+- **No link yet to the demo run that shows a cut-short run failing CI (R12/AC3)**: R12 and AC3 need a CI run on a throwaway branch, with a planted test that ends the test JVM early, failing at the `Kotlin test counts` step. That run must be linked from #274 or from the merge commit. The branch has no planted test, which is correct: there is no `halt(` and no AaaHaltTest. But nothing in the change, the files under docs/agentic or anywhere else I can reach records the run or its URL. Before merging, run the demo on claude/test-count-demo, check that the step fails with `::error … :reroll-adapters:input:ui-compose ran N tests, floor 1899`, then put the run URL in a comment on #274 and in the merge commit, and delete the demo branch.
+- **AC3 is missing**: No planted test is in the tree, which is correct. But nothing in the change records the demo CI run or links it from #274 or the merge commit.
+
+### Suggestions
+
+- **A missing or mistyped testCountFloors path gives a raw FileNotFoundException** (`kotlin/build.gradle.kts`): `floorsFile.readLines()` throws a raw I/O exception when the file doesn't exist. A `GradleException("floors file not found: …")` would be clearer for people checking against a temporary floors file. CI is not affected, because there the default file always exists.
+- **Artifact name uses matrix.os where the plan said runner.os** (`.github/workflows/ci.yml`): The plan named the artifact `kotlin-test-results-${{ runner.os }}`. The change uses `${{ matrix.os }}`, so the names come out as `kotlin-test-results-ubuntu-latest` and so on. The names are still unique per OS, so AC9 and AC10 hold. It only differs from the plan's naming and from the label `runner.os` gives the summary heading.
