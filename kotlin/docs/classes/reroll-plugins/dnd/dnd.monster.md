@@ -11,7 +11,7 @@ classDiagram
         +actions: List#lt;Monster.Action#gt;
         +advantageDamage: DiceExpression?
         +bonusTactics: Set#lt;Tactic#gt;
-        +creatureType: Monster.CreatureType
+        +creatureType: Monster.CreatureType?
         +damageResponse: DamageResponse
         +initiative: Int
         +senses() Senses

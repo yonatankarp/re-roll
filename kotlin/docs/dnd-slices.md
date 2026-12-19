@@ -7942,6 +7942,21 @@ they are written; nothing the rules play reads it (the plaza's two stat blocks h
 still refused. Tests: `StoryPartsNotPlayedTest` (told and opens; the same fight out of it). Refusals: 18 before, 16
 after (the encounter and the scene naming it).
 
+Left for later: A7, an item id a magic item's variant derives (`dmg:item/dagger-of-venom--1--dagger` and two more in
+red-wizards-gambit), is its own slice. A9, a scene's check by a dungeon feature (five checks: deadfall's three,
+frozen-sick's and lamordia-adventure's one each), needs a reader of the dungeon-features kind and the check resolved
+against the rulebook, since a check is read with no other entry at hand: left for the kinds slice. A10, the story's
+`sceneDamage`, `environment` and `grantOption` (6 places), waits on the coordinator: telling them needs an effect that
+does nothing, which a save stores, and leaving them out changes what the party ends with.
+
+Mutation (`<scratchpad>/rq3/mut/`, `m1.py` and `m2.py`, `m1.out` and `m2.out`): 33 mutants and two controls, counted in
+the slice's classes (`MonsterFlawsTest`, `FeaturePassivesTest`, `SharedKeysToldTest`, `EquipmentReadTest`,
+`EquipmentFlawsTest`, `FormulaTest`, `HalfMaxHealReadTest`, `ReachRangeReadTest`, `StoryPartsNotPlayedTest`,
+`StudyChoiceTest`). 32 killed, the controls survived. Killed once a test was added: an empty `about` read
+(`StoryPartsNotPlayedTest`). One is equivalent: a check bonus's modifier kept with dice beside its bonus, since the
+passive's own reader leaves out a modifier with anything told; `CHECK_AMOUNT` no longer repeats that check, and
+`FeaturePassivesTest` pins a die beside a bonus left out.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

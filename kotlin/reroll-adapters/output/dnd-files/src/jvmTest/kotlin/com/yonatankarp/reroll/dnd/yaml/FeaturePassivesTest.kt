@@ -150,6 +150,20 @@ class FeaturePassivesTest {
     }
 
     @Test
+    fun `a die added to checks beside a bonus is left out`() {
+        // Given
+        val expected = emptyList<Any>()
+
+        // When
+        val actual = aFeatureWithPassives(
+            "{ kind: modifier, modifier: { kind: bonus, to: checks, skill: insight, amount: { dice: 1d4, bonus: { base: 1 } } } }",
+        ).passives.map(::seen)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a modifier only while bloodied is told and left out whole`() {
         // Given
         val expected = emptyList<Passive>() to listOf(NotPlayedYet("passives.0.bloodied", "bloodied"))

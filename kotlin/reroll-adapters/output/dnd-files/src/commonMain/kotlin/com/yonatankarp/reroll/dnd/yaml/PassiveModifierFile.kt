@@ -67,13 +67,13 @@ private fun Keys.bonus(): List<Passive>? {
     return passive?.let(::listOf)?.takeIf { allPlayed }
 }
 
-// What a bonus to checks adds: a `bonus` that rolls no dice. Dice, rolled alone or with a bonus, are told, so the
-// modifier is left out; an amount that writes neither misses its bonus.
+// What a bonus to checks adds: a `bonus` that rolls no dice. Dice, rolled alone or with a bonus, are told, which leaves
+// the modifier out; an amount that writes neither misses its bonus.
 private val CHECK_AMOUNT: Reads<Formula> = Keys.map {
     val rolls = KnownKeys.rolled.any(::has)
     val bonus = if (rolls) optional("bonus", FORMULA) else required("bonus", FORMULA)
     notPlayed(*KnownKeys.rolled)
-    bonus?.takeIf { allPlayed }
+    bonus
 }
 
 private val ON_CHECKS = mapOf("checks" to Unit)

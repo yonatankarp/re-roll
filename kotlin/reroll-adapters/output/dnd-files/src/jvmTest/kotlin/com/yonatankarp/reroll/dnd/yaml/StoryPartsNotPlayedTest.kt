@@ -109,6 +109,18 @@ class StoryPartsNotPlayedTest {
     }
 
     @Test
+    fun `a check said to act on nothing is refused`() {
+        // Given
+        val expected = listOf("start.check.about: must list at least 1 item")
+
+        // When
+        val actual = checking("{ skill: athletics, dc: 12, about: [] }").told()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `an encounter in sunlight is told and opens`() {
         // Given
         val expected = listOf("encounters.yaml 0.sunlight: sunlight")
