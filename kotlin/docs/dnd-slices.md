@@ -715,7 +715,7 @@ Deviations (D7 as built, branch `claude/kotlin-dnd-rules-d7`; oracle `oracle-dnd
   skills, as TS.
 - D5's `Term.ClassLevel` and `Numbers.classLevel` still take a `ContentId`; retyping them to `CharacterClass.Id`
   would make `formula` read `character` with no reader here, so it is left to D9a, where `Stats` implements
-  `Numbers`. (T2 part 5: `Character` implements `Numbers`; the retyping is still open, see T2.)
+  `Numbers`. (T2 part 5: `Character` implements `Numbers`; the retyping is not done, by the coordinator's call, see T2.)
 - Mutation: 41 mutants, all killed, none equivalent.
 
 After review (D7, round 1):
@@ -921,7 +921,7 @@ mutants `mutate-dnd-d9a.py`, outputs `mutate-dnd-d9a-*.out`):
 - ~~The character does not implement D5's `Numbers` (a character's class levels and scaling would need the class
   scaling tables, and `ScalingKey` refuses TS's `mod:<ability>` keys); its weapons' damage reads only ability
   modifiers.~~ Settled by T2 part 5: `Character` implements `Numbers`. `Term.ClassLevel` keeps its `ContentId`: retyping it to `CharacterClass.Id` would make `formula` read
-  `character`, a cycle, and its one reader (Second Wind) is a feature action not played here. Both stay owed.
+  `character`, a cycle, and its one reader (Second Wind) is a feature action not played here. Both settled: the retyping is not done, by the coordinator's call (T2 part 5).
 - `Armor.strength` (owed by D6) is a last parameter, null when the armour asks no Strength; ~~it defaults to null so
   the D6 tests the engine track is reworking need no change~~ (its default settled by T2 part 3: none). Only chain mail asks Strength in
   the shipped srd52 equipment (13).
@@ -968,7 +968,8 @@ mutants `mutate-dnd-d9a.py`, outputs `mutate-dnd-d9a-*.out`):
     Resilient, the `tools` answer naming a skill, deriving `pactMagic` from the class's grants, and `casterLevel`'s
     third rounded down for subclass slots: each with the first content that needs it (an Epic Boon, a Skilled feat,
     Resilient, a warlock run, Eldritch Knight or Arcane Trickster).
-  - D5: `Term.ClassLevel` on `CharacterClass.Id` and ~~a character implementing `Numbers`~~ (settled by T2 part 5)
+  - D5: ~~`Term.ClassLevel` on `CharacterClass.Id` and a character implementing `Numbers`~~ (settled by T2 part 5; the
+    retyping is not done, by the coordinator's call)
     (class scaling tables, `mod:<ability>` keys): the slice that plays feature actions (Second Wind first). Sneak Attack as `scaledDice`'s
     reader: D24b, the rogue's class features (it was once owed to the slice that plays extra damage on a hit).
   - D8: targeting and range on known actions, and the two attack models' remaining difference (a weapon's ability
@@ -3680,7 +3681,7 @@ Owed by later slices (from D24a):
   Aim, Second-Story Work and Cunning Action's Bonus Action tactics (D9a, D18a): D24b. ~~The character's `Numbers` is
   still the stopgap object in `system/Statistics.kt`, now reading the build's scaling; a character type implementing
   it stays owed~~ (settled by T2 part 5: `Character` implements it) with `Term.ClassLevel` on `CharacterClass.Id` (D5,
-  D9a), which stays open.
+  D9a), which is not done, by the coordinator's call (T2 part 5).
 
 Deviations (D24b as built, the rogue through level 3, on lane 2; oracles `oracle-dnd-d24b.ts`/`.out` and
 `oracle-dnd-d24b-replays.ts`/`.out` run from the worktree with `RE_ROLL_ROOTS=plugins`, mutants `mutate-dnd-d24b.py`,
@@ -5112,11 +5113,14 @@ Owed by later slices (from D29b2a):
 - D30: the table callback, `assembled(content.entries, adventure)` then `Opened.Ready(BoundTable(..., DndView))` or
   `Opened.Refused(refused.issues(id))`; where `Content.Read.notPlayed` is shown or counted (`check-pack`, built in T22, `engine-slices.md` section 57).
 - D44: always-prepared spells of a feature's later levels.
-- A `hitPointGain` that differs from the rule's Hit Points, owed by D29b1d, is not told: the rules work Hit Points out
+- ~~A `hitPointGain` that differs from the rule's Hit Points, owed by D29b1d, is not told: the rules work Hit Points out
   for themselves and nothing reads the written gain; telling it needs a place for what the assembly finds that refuses
-  nothing.
+  nothing.~~ Coordinator's call (T2): not told for now. Only the assembly can compare the two, and telling it needs an
+  engine change (`reroll-app`'s installed content); moved to D46, the lint.
 - Reprinted entries left out of what plays, owed by D29b1a: `reprint` is checked and not kept, and srd52 and the
-  shipped adventures have none; it waits for content that has them.
+  shipped adventures have none. T2 pins today's behaviour (`ReprintPlayedTest`: a reprint is read as an id, one that
+  is not an id is refused, and the entry still plays); leaving reprinted entries out of what plays is owed to the
+  books slices, whose content has them.
 
 Deviations (D29b as built, part 2b, D29b2b: shipped fights replayed on the rulebook read from content; the expected logs
 are the TS oracle's of the earlier fight slices, `ShippedFightReplays.kt`, `FighterFightReplays.kt` and
@@ -7828,9 +7832,18 @@ Part 4, the map's alphabet in the adapter (owed by D4b) and the bad starts the t
 Part 5, a character's numbers (owed by D5, D9a and D24a): `Character` implements `Numbers` itself, in place of the
 object it held, so a formula reads a character as it reads a stat block's `Stats`; `Actor.numbers` gives the character
 or the stat block. No behaviour changed. Mutation (`m5.py`, `m5.out`): 4 and a control, all 4 killed (a class level of
-0, no scaling numbers, a spell save DC one higher, a character read as its stat block). `Term.ClassLevel` keeping its
-`ContentId` waits on the coordinator's call: retyping it to `CharacterClass.Id` makes `formula` import `character`,
-which imports `formula`, a package cycle the architecture check refuses.
+0, no scaling numbers, a spell save DC one higher, a character read as its stat block). Coordinator's call: `Term.ClassLevel`
+keeps its `ContentId`, a deliberate choice. Retyping it to `CharacterClass.Id` makes `formula` import `character`,
+which imports `formula`, a package cycle the architecture check refuses, and moving the class id out of `character`
+would break rule 10's nesting. D9a's owed `Numbers` half is done (part 5); its `ClassLevel` half is closed by this
+choice, not owed.
+
+Part 6, the coordinator's calls and the validator's gap:
+- `ItemDescriptionReadTest` pinned only that a weapon has no sort or rarity; a tool row and an armour row now pin
+  that each has neither (the mutant giving a tool gear's `adventuring` sort survived before and is killed now).
+- D29b2a's `hitPointGain` that differs from the rule is not told for now; moved to D46.
+- D29b2a's reprints: today's behaviour pinned in `ReprintPlayedTest` (2); leaving them out of what plays is owed to
+  the books slices.
 
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
@@ -7853,7 +7866,7 @@ These are named so nothing is forgotten, not designed. Sizes are of the family.
 | D43 | Casting between fights; swapping answers; story-granted options; reincarnate and clone; time for the dead (`sceneEntered`) | `camp.ts`, `swap.ts`, `grant.ts`, `reincarnate.ts` | L (3) | S10 |
 | D44 | Classes beyond the four SRD pregens and levels beyond 3; species traits; feats | rest of `stats/character.ts`, `trait-rules.ts`, `class-rules.ts`, `feature-rules.ts` | XL, one slice per class and tier | D24 |
 | D45 | Variant rules, carrying and encumbrance, wish | `variant-rules.ts`, `carry.ts`, `wish.ts` | M | Q5 |
-| D46 | Lint and coverage as a tools module | `lint.ts` | S | after everything |
+| D46 | Lint and coverage as a tools module; a pregen's `hitPointGain` that differs from the rule's Hit Points (from D29b2a) | `lint.ts` | S | after everything |
 
 ---
 

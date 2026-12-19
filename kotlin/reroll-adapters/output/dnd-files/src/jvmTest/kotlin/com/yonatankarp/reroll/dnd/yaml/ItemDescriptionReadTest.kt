@@ -84,6 +84,30 @@ class ItemDescriptionReadTest {
     }
 
     @Test
+    fun `a tool has neither sort nor rarity`() {
+        // Given
+        val expected = null to null
+
+        // When
+        val actual = shipped<EquipmentEntry>("srd52:item/thieves-tools").item.let { it.category to it.rarity }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `armour has neither sort nor rarity`() {
+        // Given
+        val expected = null to null
+
+        // When
+        val actual = shipped<EquipmentEntry>("srd52:item/chain-mail").item.let { it.category to it.rarity }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `gear may not be of a magic items sort`() {
         // Given
         val expected = listOf(
