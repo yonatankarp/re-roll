@@ -2,7 +2,9 @@ package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.health.Wounds
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Next
 import com.yonatankarp.reroll.kernel.decision.Option
@@ -143,6 +145,35 @@ class ScrollWorthTest {
 
         // When
         val actual = picks.map { WITH_NO_SLOT.pickAnswered(it) }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `barred from casting spells the wizard counts no scroll in its threat`() {
+        // Given
+        val barred = ActiveEffect(
+            ActiveEffect.Source.of("test:effect"), GOBLIN, ActiveEffect.What.Changes(Modifier.NoSpells), ActiveEffect.Lasts.UntilEnded,
+        )
+        val fight = facingTwoGoblins(carrying(aWizard(1, slotsSpent(1 to 2)), A_SCROLL).copy(effects = listOf(barred)))
+        val expected = 0.0
+
+        // When
+        val actual = fight.threat(fight.actors.getValue(PLAYER), SCROLL_RULEBOOK)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `reading takes the action, so a hurt wizard drinks its potion with the bonus action first`() {
+        // Given
+        val wizard = carrying(aWizard(1, slotsSpent(1 to 2)), SrdItems.potionOfHealing, A_SCROLL).copy(hp = 5)
+        val expected = Option.Id("item:${SrdItems.potionOfHealing}|player")
+
+        // When
+        val actual = facingTwoGoblins(wizard, hurtGoblin = 4).answered()
 
         // Then
         assertEquals(expected, actual)

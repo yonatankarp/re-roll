@@ -7038,6 +7038,10 @@ reading the goblin ambush's Spell Scroll of Magic Missile in its first fight). O
   (`<scratchpad>/r1/mutate.py`, `mutants.out`): a control and 42 mutants, each alone, kills counted by these classes
   and the save and drink tests; the control survived and all 42 were killed, three after tests added for them (a wizard
   in untrained armour, the cost of darts chosen one by one, the darts of a spell the reader never learned).
+- Validator's fixes (2026-12-19): `ScrollWorthTest` (2 more): a wizard barred from spells counts no scroll in its
+  threat, and a hurt wizard with a potion and the scroll drinks first, reading being planned with the action. Oracle
+  `<scratchpad>/r1fix/oracle.ts`/`.out` (threat 0 barred; at 5 HP the potion before the scroll). Both mutants killed,
+  the control survived (`<scratchpad>/r1fix/mutants.out`).
 
 R1's follow-up, a choice of skills or Expertise keeps the id its class writes (as built, 2026-12-19). A level's
 question for a choice is named by the choice's `id` (`dnd5.5e:build:<actor>:<level>:<id>-<nth>`), which the class
