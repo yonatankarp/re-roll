@@ -7796,6 +7796,9 @@ Part 2, the counting tests (#285, #290):
   control survived. Making the command's `actionLimit` or a failure's `disadvantage` unplayed is caught by the census
   alone: the kind counts are a union over every reader, and each of those kinds is also played elsewhere.
 
+Part 3, `Armor.strength`'s default of null (owed by D6 and D9a) is gone: every armour names its Strength, null where it
+asks none, the rules' test fixtures among them.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

@@ -18,7 +18,7 @@ class ArmorTest {
         // When
         val actual = table.map { (base, _) ->
             assertFailsWith<IllegalArgumentException> {
-                Armor(Armor.Type.Light, base, Armor.Dexterity.Added, hampersStealth = false)
+                Armor(Armor.Type.Light, base, Armor.Dexterity.Added, hampersStealth = false, strength = null)
             }.message
         }
 

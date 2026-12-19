@@ -12,7 +12,7 @@ class Armor(
     val base: Int,
     val dexterity: Dexterity,
     val hampersStealth: Boolean,
-    private val strength: Ability.Score? = null,
+    private val strength: Ability.Score?,
 ) {
     init {
         require(base >= 1) { "Armour gives an Armor Class of at least 1, not $base" }
