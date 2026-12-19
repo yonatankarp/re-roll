@@ -7912,6 +7912,11 @@ count) widens `Amount.Rolled` and `Numbers`, which nothing here needs, since Oce
 and forced move leave it out anyway. Tests: `FormulaTest` (told; an unknown ability refused). Refusals: 61 before, 55
 after (the 4 and the subclass's 2 references to the features).
 
+A5, a feature's healing to half the target's own Hit Point maximum (`halfMax`, Master Transmuter's Panacea, its amount
+written empty): told at `halfMax`, its amount left unchecked (and told when it writes something), as a spell's healing
+to the full maximum already is; the activation is left out. An empty amount with no `halfMax` is still refused. Tests:
+`HalfMaxHealReadTest` (4). Refusals: 55 before, 52 after (2 and the subclass's reference).
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
