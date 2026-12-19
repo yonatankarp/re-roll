@@ -43,7 +43,7 @@ internal class Steps(private val upcast: Step?, private val cantrip: Step?) {
 /**
  * The spell [cast] makes, put together with its [level], how long it [lasts] and its [steps], when they fit as the
  * rules play a spell: a spell attack of one or more beams or a save at one foe, a save in a sphere or a damaging save in a
- * cube from the caster (halved on a success only in an area), a save whose failure afflicts in a cube of rough ground
+ * cube from the caster, a save whose failure afflicts in a cube of rough ground
  * round a point ([roughCubeOf]), darts at a foe,
  * or a gift to creatures of a side or the caster. A levelled spell spends a slot and a cantrip none; healing grows by its own dice with each
  * higher slot; a spell is held with Concentration exactly when what it leaves lasts. Whatever does not fit is told, and
@@ -98,10 +98,7 @@ private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spe
         } else {
             misaimed(darted)
         }
-        // Half the damage on a success plays only in an area.
-        is SpellResolved.SaveDamage -> if (resolved.halved && oneFoe && !darted) {
-            tellAt("activation.resolution.onSuccessDamage", "half")
-        } else if ((oneFoe || sphere != null || cube != null) && !darted) {
+        is SpellResolved.SaveDamage -> if ((oneFoe || sphere != null || cube != null) && !darted) {
             val damages = Save.OnFail.Damages(
                 resolved.damage.dice, resolved.damage.type, steps.cantripDice(level), resolved.rider, steps.upcastDice(level),
                 resolved.halved,

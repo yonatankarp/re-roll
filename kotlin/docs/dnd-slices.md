@@ -7059,6 +7059,63 @@ Knowledge, Scholar), additions only. Oracle: the old smart runs, traced in the p
   ids, the save samples. Mutation (`<scratchpad>/scholar/mutate.py`, `mutants.out`): a control and 8 mutants; the
   control survived and all 8 were killed, two after the key and sameness tests were added.
 
+R3, what a save spell does on a failure and on a success (as built, 2026-12-19). Pays D30p's owed half damage on a
+success at one foe. Oracles in `<scratchpad>/r3/`: `census.ts` (`census-{story,normal,hard}.out`: every spell the old
+smart party cast from a turn, 200 runs from `bot-0`; of the save spells not played, only Dissonant Whispers, on `bot-31`,
+`bot-181` and `bot-192`, the same at each difficulty, none upcast), `oracle-dw.ts`, `oracle-dw2.ts` (`.out`: offers,
+casts, the flight, an upcast, Inflict Wounds, the judge's worths, threats and picks), `oracle-hold.ts` (`.out`: a hold
+made up at level 1 from Hold Monster), `trace.ts` and `align.py` (the named seeds traced in both).
+- Half on a success at one foe: the reader no longer tells `onSuccessDamage: half` at one foe. Casting, the judge's
+  worth and threat already read `halved` (`savedDamageOf`), so a success takes half, rounded down, as in an area.
+- Dissonant Whispers' flight (`Rider.FleesWithItsReaction`, read from `reactionMove` with `away: true`; taken from D40c
+  on the lead's call): once a failed save's damage is dealt, a target that still has its Reaction, is not down and is
+  not held in place spends its Reaction and moves its walking speed straight away from the caster, a square at a time
+  on each axis, as Thunderwave's push (`pushedTo`), provoking nothing (`Moved` of 0 feet). Boxed in, it stays and keeps
+  its Reaction. `half: true` is told, and a move toward the nearest foe (no `away`) is told whole; the spell plays
+  without it. As in the old game, it goes straight away, not by the safest route.
+- Deliberate difference (old-engine bug, the owner's standing rule): the old game moves a target that cannot react or
+  move, Paralyzed (`oracle-dw2` F9) or Grappled (F6, ending the grapple). Here a creature held in place (a condition
+  that leaves it no speed, every incapacitating one among them) does not flee; the test's expected value comes from the
+  rule's text (Incapacitated: no Reactions).
+- Holds: a condition saved against again at the end of each turn, held with Concentration, with nothing else ending it
+  (no shake, damage, save on damage, second failure or Prone it cannot stand from) reads as `Afflicts` with no flags,
+  which the rules already played (a repeated save with no worse condition): Paralyzed until a save succeeds. A save on
+  damage, even one told for want of Advantage, keeps a condition from reading as a hold.
+- Judge and bot: no change. Fleeing is worth nothing, as the old judge weighs `reactionMove`; half damage on a success
+  counts through `likelySaveDamage`; a hold through `afflictedWorth`'s rounds its saves likely take. The bot picks the
+  target worth most, the first of equals first. The oracle's worths match to the last digit.
+- Census (`SpellCensusTest`): 20 whole, 13 in part, 306 not played before; 22, 17 and 300 after. Whole: Dissonant
+  Whispers and Inflict Wounds. In part: Befuddlement (`actionLimit` told), Blight (Sleep's `edges`), Harm
+  (`drainMaxHp`) and Hold Monster (`addTargets`). Mind Spike stays unplayed (Concentration with no lasting effect, told
+  at its duration). Check-pack: 5050 pieces not played before, 5034 after.
+- Owed to R3b: `creatureTypes` targeting (Hold Person, Animal Friendship, Charm Person, the Dominates), since the type is
+  `Monster.CreatureType` in `monster`, which reaches `spellcasting` through `action`, so a spell naming it would close a
+  package cycle; it needs the type moved out of `monster` (the monster lane's files), and a character's type from its
+  species. A save spell's added target for each higher slot (`addTargets`) stays in R2 (the lead, 2026-12-19).
+- Queued for R3b (the lead, 2026-12-19: everything is finished, so these have a slice, not only a debt): a failure's
+  `modifier` (Bane and some 30 more), a condition picked as an option (Blindness/Deafness), Sleep's `edges` (who saves
+  otherwise, #290), and `creatureTypes` targeting once its type is out of `monster`. No shipped cast reaches them.
+- Parity (`SmartPlayParityTest`): unchanged, Story 132, Normal 130, Hard 128; none gained or lost. `bot-181` (all three)
+  now plays both Dissonant Whispers casts of its first fight as recorded (the first drops its goblin, the second is
+  saved for half) and still parts, first where the old paladin player is asked its turn again after Bless (its Lay On
+  Hands as a Bonus Action, R7), then where the old companion casts Command again at the goblin it had commanded and
+  Kotlin's shoots (Command's price, D30l2's deliberate difference). `bot-192` parts at the rearguard's first round,
+  before any Dissonant Whispers, where the old rogue companion takes the Dodge and Kotlin's shoots the chief (the
+  judge's threat, the row with `bot-144`). `bot-31` draws a new character (the parity driver). No recorded run's target
+  fled. `DndBlackBoxPartsTest`: no pin moved. Defeats, `dndBot --check` (500 runs, `RE_ROLL_ROOTS=plugins`): goblin
+  ambush Story 0.0%, Normal 0.8%, Hard 3.8%, haunted house 0.0% at each, no failures, inside the bands.
+- Saves: no new kind (`BudgetSpent`, `Moved` and `EffectAdded` were there); the first golden is unchanged.
+- Tests: `DissonantWhispersCastTest` (8), `DissonantWhispersFleeTest` (9), `InflictWoundsCastTest` (3),
+  `SaveSpellWorthTest` (14), `HoldTest` (7), `WhispersReadTest` (3), `SpellAfflictionReadTest` (a hold plays; three
+  ways a hold is not, and a shake without damage, told), `SpellSaveReadTest` (all the damage on a success told, where
+  half was), `ShippedSpellsTest` (Dissonant Whispers and Inflict Wounds as read), `ShippedSpellListsTest`,
+  `SpellCensusTest`; Thunderwave's test of half at one foe told is gone. Mutation
+  (`<scratchpad>/r3/mutate.py`, `mutants.out`): a control and 30 mutants, each alone, kills counted by these classes
+  and the Thunderwave, Vicious Mockery, Hideous Laughter and Entangle tests; the control survived and 29 were killed,
+  three of the reader's after the rows for a hold ended otherwise were added. One survives, explained: reading
+  Entangle's break-free shape as "no save on damage written" rather than "none played" differs only for an escape beside
+  a save on damage told for want of Advantage, which no content writes; that line is D30r's, unchanged here.
+
 #261 N1, who a creature may target, as one specification (as built, 2026-12-12). `system/Foes.kt`: `knownFoeOf(side)`
 (on the other side, still standing, one the side knows of) and `foeOf(actor)` (a known foe that doesn't have the actor
 Charmed), with `knownFoes` and `foesOf` for them in the Initiative order, and `Actor.charmedBy`. Attacking, spells'

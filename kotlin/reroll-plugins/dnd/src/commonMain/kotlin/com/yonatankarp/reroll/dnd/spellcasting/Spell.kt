@@ -220,6 +220,12 @@ class Spell(
                                 require(feet >= TOUCH) { "A push moves a creature at least $TOUCH feet, not $feet" }
                             }
                         }
+
+                        /**
+                         * It takes its Reaction, if it has one and can, to move its Speed straight away from the caster,
+                         * as far as walls and other creatures let it, provoking nothing.
+                         */
+                        data object FleesWithItsReaction : Rider
                     }
                 }
 

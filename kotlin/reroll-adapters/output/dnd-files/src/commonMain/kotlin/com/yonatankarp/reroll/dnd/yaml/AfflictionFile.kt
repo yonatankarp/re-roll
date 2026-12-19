@@ -11,10 +11,11 @@ import com.yonatankarp.reroll.yaml.system.Values
 
 /**
  * One condition a failed save gives, held with Concentration, as the rules play it: saved against again at the end of
- * each turn as Sleep's, ended by damage or by being shaken out of it, with a worse condition on a second failure, or as
- * Hideous Laughter's, saved against again with Advantage when damage hurts, and Prone it cannot end by standing
- * ([Afflicted.cantStand]); or, as Entangle's, broken free of with the creature's own check of a skill and its ability
- * ([Afflicted.breaksFree]). Any other way a condition is given, lasts or ends is told and does not play.
+ * each turn, as Hold Person's with nothing else ending it, as Sleep's ended by damage or by being shaken out of it, with
+ * a worse condition on a second failure, or as Hideous Laughter's saved against again with Advantage when damage hurts,
+ * and Prone it cannot end by standing ([Afflicted.cantStand]); or, as Entangle's, broken free of with the creature's own
+ * check of a skill and its ability ([Afflicted.breaksFree]). Any other way a condition is given, lasts or ends is told
+ * and does not play.
  */
 internal class Afflicted(
     val condition: Condition,
@@ -45,12 +46,15 @@ internal fun Keys.afflicted(): Afflicted? {
     if (held == null) tellAt("duration", "duration")
     val asSleep = shaken && endsOnDamage && has("secondFailure") && !savesOnDamage
     val asLaughter = savesOnDamage && !shaken && !endsOnDamage && !has("secondFailure")
+    // A hold is ended by nothing but its saves: a save again on damage, even one told, keeps a condition from reading as one.
+    val asHold = !shaken && !endsOnDamage && !has("saveOnDamage") && !has("secondFailure") && !cantStand
     val asEntangle = !repeated && !shaken && !endsOnDamage && !savesOnDamage && !has("secondFailure") && !cantStand
-    val savedAgain = repeated && !has("escape") && (asSleep || asLaughter)
+    val savedAgain = repeated && !has("escape") && (asSleep || asLaughter || asHold)
     val heldTillFree = has("escape") && asEntangle
     if (!savedAgain && !heldTillFree) tellWhole("applyCondition")
     if (cantStand && condition != Condition.Prone) tellAt("cantStand", "cantStand")
-    val fits = savedAgain && (asSleep && worse != null || asLaughter) && (!cantStand || condition == Condition.Prone) ||
+    val fits = savedAgain && (asSleep && worse != null || asLaughter || asHold) &&
+        (!cantStand || condition == Condition.Prone) ||
         heldTillFree && breaksFree != null
     return if (condition != null && held != null && fits && !other) {
         Afflicted(condition, worse, endsOnDamage, shaken, savesOnDamage, cantStand, breaksFree)

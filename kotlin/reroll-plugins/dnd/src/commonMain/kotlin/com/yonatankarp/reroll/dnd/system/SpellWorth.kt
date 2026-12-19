@@ -141,14 +141,14 @@ internal fun Judge.moveWorth(actor: Actor, move: TurnChoice.MoveMark): Double {
 /**
  * What [rider], left by [actor]'s [spell] on a [foe] that fails its save, is worth for the one round it lasts of the
  * fight's likely rounds: its next attack roll's Disadvantage, [HAMPERED] of its round. Nothing where the actor's same
- * spell already holds it, nothing for a push, and nothing for a spell without one.
+ * spell already holds it, nothing for a push or a flight, and nothing for a spell without one.
  */
 private fun Judge.saveRiderWorth(actor: Actor, foe: Actor, spell: Spell.Id, rider: Spell.Resolution.Save.OnFail.Damages.Rider?): Double {
     val source = ActiveEffect.Source.ofSpell(spell)
     if (foe.effects.any { it.source == source && it.caster == actor.id }) return 0.0
     return when (rider) {
         Spell.Resolution.Save.OnFail.Damages.Rider.DisadvantageOnItsNextAttack -> HAMPERED * threat(foe) * (minOf(1.0, horizon) / horizon)
-        is Spell.Resolution.Save.OnFail.Damages.Rider.PushedAway, null -> 0.0
+        is Spell.Resolution.Save.OnFail.Damages.Rider.PushedAway, Spell.Resolution.Save.OnFail.Damages.Rider.FleesWithItsReaction, null -> 0.0
     }
 }
 

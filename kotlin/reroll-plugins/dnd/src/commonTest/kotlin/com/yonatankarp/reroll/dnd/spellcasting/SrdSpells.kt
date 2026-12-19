@@ -17,7 +17,7 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 // added for each level of a higher slot, what a hit leaves and what a miss deals), Sacred Flame, Magic Missile, Bless,
 // Cure Wounds and Healing Word, Sleep, Hideous Laughter, Command, Shield and Mage Armor; the Life Domain's Aid and Lesser Restoration, and Shield
 // of Faith, which a cleric may learn; the ranger's Hunter's Mark, the warlock's Hex and the paladin's Divine Favor; and
-// Thunderwave, which a wizard may learn.
+// Thunderwave, which a wizard may learn; the bard's Dissonant Whispers and the cleric's Inflict Wounds.
 
 fun spellId(name: String) = Spell.Id(requireNotNull(ContentId.parse("srd52:spell/$name")))
 
@@ -211,6 +211,35 @@ val THUNDERWAVE = Spell(
             DiceExpression.of("1d8"), halved = true,
         ),
         Spell.Resolution.Save.Cube(15),
+    ),
+)
+
+/**
+ * Level 1, 60 feet: a foe makes a Wisdom save, taking 3d6 Psychic (1d6 more for each higher slot level) and fleeing from
+ * the caster with its Reaction on a failure, half on a success.
+ */
+val DISSONANT_WHISPERS = Spell(
+    spellId("dissonant-whispers"), Spell.Level.of(1), 60,
+    Spell.Resolution.Save(
+        Ability.Wisdom,
+        Spell.Resolution.Save.OnFail.Damages(
+            DiceExpression.of("3d6"), DamageType.Psychic, null, Spell.Resolution.Save.OnFail.Damages.Rider.FleesWithItsReaction,
+            DiceExpression.of("1d6"), halved = true,
+        ),
+    ),
+)
+
+/**
+ * Level 1, a touch: a foe makes a Constitution save, taking 2d10 Necrotic (1d10 more for each higher slot level) on a
+ * failure, half on a success.
+ */
+val INFLICT_WOUNDS = Spell(
+    spellId("inflict-wounds"), Spell.Level.of(1), 5,
+    Spell.Resolution.Save(
+        Ability.Constitution,
+        Spell.Resolution.Save.OnFail.Damages(
+            DiceExpression.of("2d10"), DamageType.Necrotic, null, upcast = DiceExpression.of("1d10"), halved = true,
+        ),
     ),
 )
 
