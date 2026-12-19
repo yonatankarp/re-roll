@@ -10,7 +10,9 @@ package com.yonatankarp.reroll.tools.architecture
  * further out (see [INWARD]), a rule system's edge to any module but the [KERNEL], a driving adapter's edge to any
  * module but the application's ports, the [KERNEL] and third-party code, an edge to the [USE_CASES] or the [SAVE_JSON]
  * from any module but a composition root (a module under `reroll-app/`), and an edge to the [HARNESS] or a test rule
- * system (a module under `reroll-fixtures/`) from what ships, every module but those.
+ * system (a module under `reroll-fixtures/`) from what ships, every module but those. A tool (a module under
+ * `reroll-tools/`, such as the importer) may depend on the domain, the rule systems, the adapters, third-party code and
+ * another tool; no other layer lists the tools, so nothing that ships depends on one.
  */
 class ModuleGraph(val edges: Map<String, Set<String>>) {
     /** Each rule the edges break, with the edges that break it; none when they keep every rule. */
@@ -41,6 +43,7 @@ private const val PORTS = "reroll-application/port"
 private const val APPS = "reroll-app"
 private const val FIXTURES = "reroll-fixtures"
 private const val THIRD_PARTY = "third-party"
+private const val TOOLS = "reroll-tools"
 
 /**
  * The layers each layer's main code may depend on, from the domain at the centre outward. A layer not listed, such as
@@ -55,6 +58,7 @@ private val INWARD = mapOf(
     APPS to setOf(
         "reroll-domain", "reroll-application", "reroll-plugins", "reroll-adapters", FIXTURES, APPS, THIRD_PARTY,
     ),
+    TOOLS to setOf("reroll-domain", "reroll-plugins", "reroll-adapters", THIRD_PARTY, TOOLS),
 )
 
 /** A module's layer: the first folder of its path. */
