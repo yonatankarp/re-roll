@@ -71,7 +71,7 @@ interface Credit {
   licence: string;
   changes?: string;
 }
-const creditFiles = ["engine", "plugins", "app/desktop", "kotlin"]
+const creditFiles = ["engine", "plugins", "kotlin"]
   .filter((dir) => existsSync(join(root, dir)))
   .flatMap((dir) =>
     readdirSync(join(root, dir), { recursive: true, encoding: "utf8" })

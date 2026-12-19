@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import type { GameEvent } from "../engine/kernel/events.ts";
-import { withSaveFiles } from "../engine/platform/browser/storage.ts";
 import { loadRun, scanPlugins } from "../engine/run/loader.ts";
 import { type LogEntry, createSave, loadSave } from "../engine/run/save.ts";
 import {
@@ -327,23 +326,6 @@ describe("smaller boundaries", () => {
         '- { id: "a:foe/z", playsAs: "a:foe/y", name: Z }\n- { id: "a:foe/y", playsAs: "a:foe/z", name: Y }',
     };
     expect(await errorsOf(cycle, ["a"])).toContain("plays as unknown entry");
-  });
-
-  it("lists only the saves under the folder asked for in a browser", async () => {
-    const saves = new Map([
-      ["saves/a.json", "{}"],
-      ["saves/old/b.json", "{}"],
-    ]);
-    const storage = withSaveFiles(memoryStorage({}), {
-      read: (path) => Promise.resolve(saves.get(path) ?? null),
-      write: () => Promise.resolve(),
-      list: () => Promise.resolve([...saves.keys()]),
-      remove: () => Promise.resolve(),
-    });
-    expect(
-      (await storage.list("saves/old")).map((entry) => entry.path),
-    ).toEqual(["saves/old/b.json"]);
-    expect(await storage.list("saves")).toHaveLength(2);
   });
 
   it("fills the party from the adventure's own size and companions", async () => {

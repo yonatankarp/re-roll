@@ -93,7 +93,6 @@ export default defineConfig([
   {
     files: [
       "plugins/systems/*/core/**/*.ts",
-      "plugins/systems/*/ui/**/*.ts",
       "tests/fixtures/system-d6/**/*.ts",
     ],
     rules: restrictImports(systemMustNotImport, nodeImports),
