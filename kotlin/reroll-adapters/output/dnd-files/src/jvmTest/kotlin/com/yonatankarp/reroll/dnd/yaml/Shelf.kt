@@ -28,8 +28,8 @@ import kotlin.io.path.name
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
 
-/** The repository, whose `plugins/rules/srd52` holds the SRD 5.2 as it ships. */
-private val SRD52: Path =
+/** The SRD 5.2 as it ships, the repository's `plugins/rules/srd52`. */
+val SRD52: Path =
     Path.of(requireNotNull(System.getProperty("reroll.repository")) { "No repository" }).resolve("plugins/rules/srd52")
 
 @OptIn(ExperimentalPathApi::class)

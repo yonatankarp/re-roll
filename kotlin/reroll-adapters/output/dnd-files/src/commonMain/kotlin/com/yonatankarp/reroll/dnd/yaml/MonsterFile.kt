@@ -15,10 +15,8 @@ import com.yonatankarp.reroll.yaml.system.Values
 
 // The sizes the rules play as they play a Medium creature among Medium ones, and those they do not play yet: a Tiny,
 // Huge or Gargantuan creature is moved through, shoved and dragged otherwise.
-private val PLAYED_SIZES = mapOf("small" to Unit, "medium" to Unit, "large" to Unit)
-private val UNPLAYED_SIZES = setOf("tiny", "huge", "gargantuan")
-
-private val CREATURE_TYPES = Monster.CreatureType.entries.associateBy { it.name.lowercase() }
+private val PLAYED_SIZES = Words.sizes.slice(Words.sizes.indexOf("small")..Words.sizes.indexOf("large")).associateWith { }
+private val UNPLAYED_SIZES = Words.sizes.toSet() - PLAYED_SIZES.keys
 
 /**
  * A stat block read from its file into the monster the rules play: its Armor Class, Hit Points, walking speed, ability
@@ -86,8 +84,8 @@ private val SPEEDS: Reads<Unit> = Keys.map {
 // A creature type, written in any case.
 private val CREATURE_TYPE: Reads<Monster.CreatureType> = { value, at, found ->
     Values.text(value, at, found)?.let { written ->
-        CREATURE_TYPES[written.lowercase()]
-            ?: null.also { found.flaws += Flaw(at, Problem.NotOneOf(CREATURE_TYPES.keys.toList())) }
+        Words.creatureTypes[written.lowercase()]
+            ?: null.also { found.flaws += Flaw(at, Problem.NotOneOf(Words.creatureTypes.keys.toList())) }
     }
 }
 

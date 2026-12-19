@@ -7955,6 +7955,56 @@ Part 6, the coordinator's calls and the validator's gap:
 - D29b2a's reprints: today's behaviour pinned in `ReprintPlayedTest` (2); leaving them out of what plays is owed to
   the books slices.
 
+**RQ4a: closed-set names and folder kinds public for the importer (2026-12-19).** From `re-roll-coord/REMAINING.md`
+RQ4, requests R5 and R3 of the books session's importer port plan (#282, `audit/importer-port-plan.md` section 6).
+`dnd-files` now has a small public API so the Kotlin importer spells words and ids the same way the readers do.
+Everything else in `dnd.yaml` stays internal. No behaviour changes: saves, parity and `DndBlackBoxPartsTest` are
+untouched.
+
+The API, in package `com.yonatankarp.reroll.dnd.yaml`:
+
+```kotlin
+object DndWords {
+    val abilities: List<String>      // str, dex, con, int, wis, cha
+    val damageTypes: List<String>    // the 13, lowercase
+    val conditions: List<String>     // the 14; exhaustion is not one
+    val spellSchools: List<String>   // the 8
+    val sizes: List<String>          // tiny to gargantuan, smallest first
+    val creatureTypes: List<String>  // the 14, lowercase
+}
+object DndFiles { val folderKinds: Map<String, String> /* folder to id kind, e.g. spells to spell */ ; ... }
+val UNPLAYED_FOLDERS: Set<String>    // public already: the 38 folders of kinds not read
+```
+
+There is one source for each set. The internal `Words` the readers use now also holds the schools, the sizes and the
+creature types, which were private copies in `SpellFile`, `SpeciesFile` and `MonsterFile`. `DndWords` is read from
+`Words`. A species' sizes (Tiny to Large) and the sizes a stat block plays (Small to Large) are slices of `Words.sizes`,
+so each refusal names the same words in the same order as before. `folderKinds` is D&D's definition's `contentKinds`,
+the map the content reader checks ids against, with each `ContentKind` given as its id prefix.
+
+Each list matches the oracle (`rq4a/oracle-rq4a.ts`, `.out`): TS `ABILITIES`, `DAMAGE_TYPES`, `ConditionSchema`,
+`SpellSchoolSchema`, `SIZES`, the species size enum and `CREATURE_TYPES`. The oracle's 50 folders are the 12 of
+`folderKinds`, each with the same prefix, plus the 38 of `UNPLAYED_FOLDERS`.
+
+Tests: `DndWordsTest` (14) reads every word of each set at a reader that reads it, and none is refused. It writes a word
+outside the set and checks that the refusal names exactly the public list. Abilities are read at a background,
+damage types at a stat block's attack, conditions and schools at a spell, sizes at a stat block and a species, and
+creature types at a stat block. It also pins the sizes' order. `FolderKindsTest` (4) pins the map, checks that every
+id the SRD ships in a folder carries that folder's kind, checks that an id of another kind is refused with the
+folder's kind named, and checks that no folder with a kind is an unplayed folder. `Shelf.kt`'s `SRD52` is no longer
+private. Mutation (`rq4a/mutate.py`, `mutants.out`): 34 and a control. 33 were killed by the two classes. The survivor
+reads a creature type without lowering its case. `MonsterFlawsTest`'s `a creature type is read in any case` should
+kill it, since it reads `Fey`. That run was not made: a permission check blocked the command, so this is reasoned.
+
+Owed (to R1, C3 and the importer):
+- The importer writes 7 folders (tables, lookups, bastions, traps, hazards, poisons and budgets) that are among the 38
+  `UNPLAYED_FOLDERS`. Kotlin has no id kind for them, because no reader reads them. TS's prefixes (`table`, `lookup`,
+  and so on, in the oracle's output) have no Kotlin home yet. They belong with R1, when those folders get readers that
+  check ids. This slice invents none.
+- A stat block's action whose resolution is not an attack (a save, as a roar's) is told whole, and its inside is not
+  read. A wrong word there (a condition, a save's ability) is therefore not refused. Validating a draft through
+  `DndFiles.entry` checks words only where the readers read them. This is R1's concern.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

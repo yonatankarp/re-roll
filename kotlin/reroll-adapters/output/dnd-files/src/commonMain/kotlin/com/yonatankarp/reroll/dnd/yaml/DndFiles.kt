@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.encounter.DndEncounter
 import com.yonatankarp.reroll.dnd.system.DndEffect
 import com.yonatankarp.reroll.dnd.system.DndPredicate
+import com.yonatankarp.reroll.dnd.system.DndSystem
 import com.yonatankarp.reroll.dnd.system.precedence
 import com.yonatankarp.reroll.kernel.plugin.PluginId
 import com.yonatankarp.reroll.yaml.adventure.StoryFiles
@@ -22,6 +23,13 @@ import com.yonatankarp.reroll.yaml.plugin.Yaml
  * the rules rank them where entries of two share a name.
  */
 object DndFiles : SystemFiles<DndEntry>, StoryFiles<DndEffect, DndPredicate, DndCheck, DndEncounter> {
+    /**
+     * Each content folder whose entries are read, with the kind its entries' ids carry (`spells` holds `spell`), as
+     * D&D's definition declares them for the content reader. A folder of [UNPLAYED_FOLDERS] holds a kind the
+     * readers do not read, and has no kind here.
+     */
+    val folderKinds: Map<String, String> = DndSystem.DEFINITION.contentKinds.mapValues { (_, kind) -> kind.idPrefix }
+
     override fun entry(folder: String, item: Yaml): Decoded<DndEntry> = when (folder) {
         "classes" -> readClass(item)
         "subclasses" -> readSubclass(item)
