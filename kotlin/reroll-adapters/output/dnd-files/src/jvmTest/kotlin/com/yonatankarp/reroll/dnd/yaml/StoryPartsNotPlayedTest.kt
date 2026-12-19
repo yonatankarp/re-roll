@@ -12,7 +12,7 @@ private const val MAP = "{ image: assets/m.webp, imageWidth: 800, imageHeight: 6
 // A part of a story the rules know of and cannot play at all, or with a piece whose absence would change a roll, a
 // total or what is seen, is refused at the place of what is not played, so the adventure does not open until the rules
 // play it. A piece that only takes away something apart, as a lair's actions, or that changes a roll only through what
-// is told where it is written, as what a check acts on, is told at its place, and it opens.
+// is told where it is written, as what a check acts on or a fight in sunlight, is told at its place, and it opens.
 class StoryPartsNotPlayedTest {
     @Test
     fun `each effect the rules do not play yet is refused whole`() {
@@ -109,12 +109,24 @@ class StoryPartsNotPlayedTest {
     }
 
     @Test
-    fun `an encounter in sunlight is not played yet`() {
+    fun `an encounter in sunlight is told and opens`() {
         // Given
-        val expected = listOf("0.sunlight: not written in any way allowed here")
+        val expected = listOf("encounters.yaml 0.sunlight: sunlight")
 
         // When
-        val actual = fighting("{ id: e, monsters: [$WARRIOR], sunlight: true }").told()
+        val actual = fighting("{ id: e, monsters: [$WARRIOR], sunlight: true }").toldNotPlayed()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an encounter in sunlight plays as the same fight out of it`() {
+        // Given
+        val expected = fighting("{ id: e, monsters: [$WARRIOR] }").parts().encounters.map { listOf(it.id, it.fielded, it.battlemap, it.loot) }
+
+        // When
+        val actual = fighting("{ id: e, monsters: [$WARRIOR], sunlight: true }").parts().encounters.map { listOf(it.id, it.fielded, it.battlemap, it.loot) }
 
         // Then
         assertEquals(expected, actual)

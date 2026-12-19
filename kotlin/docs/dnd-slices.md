@@ -7935,6 +7935,13 @@ refused; the pairing and the creature kept). Refusals: 52 before, 18 after: the 
 an adventure fielding a stat block the rules do not play (`astarions-book:monster/vampire-infernalist` in rats-run) is
 found, a rules gap as in A6.
 
+A11, an encounter fought in sunlight (`sunlight: true`, red-wizards-gambit's plaza): told at `sunlight`, and the fight
+plays as the same fight out of it. Deviation from `StoryPart`'s rule, as in A8: sunlight changes a roll only through a
+stat block's sensitivity to light (`lightSensitive`) and an activation only in sunlight (`whileIn`), both told where
+they are written; nothing the rules play reads it (the plaza's two stat blocks have neither). `sunlight: false` is
+still refused. Tests: `StoryPartsNotPlayedTest` (told and opens; the same fight out of it). Refusals: 18 before, 16
+after (the encounter and the scene naming it).
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
