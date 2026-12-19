@@ -297,9 +297,10 @@ internal fun DndState.hindered(frame: DndFrame.Hinder): List<Occurrence<DndEvent
 
 /**
  * What [frame]'s command leaves on its target: halting, it takes no action or Bonus Action and does not move until its
- * next turn ends; grovelling, it falls Prone first, until it stands, then halts the same way.
+ * next turn ends; grovelling, it falls Prone first, until it stands, unless it is immune to being Prone, then halts the
+ * same way.
  */
-internal fun DndState.commanded(frame: DndFrame.GiveCommand): List<Occurrence<DndEvent>> {
+internal fun DndState.commanded(frame: DndFrame.GiveCommand, rulebook: Rulebook): List<Occurrence<DndEvent>> {
     val source = ActiveEffect.Source.ofSpell(frame.spell)
     val halted = ActiveEffect(
         source, frame.caster, ActiveEffect.What.Changes(Modifier.Halted), ActiveEffect.Lasts.UntilEnded,
@@ -308,7 +309,8 @@ internal fun DndState.commanded(frame: DndFrame.GiveCommand): List<Occurrence<Dn
     val prone = ActiveEffect(source, frame.caster, ActiveEffect.What.Has(Condition.Prone), ActiveEffect.Lasts.UntilEnded)
     val effects = when (frame.command) {
         Spell.Resolution.Save.OnFail.Commanded.Command.Halt -> listOf(halted)
-        Spell.Resolution.Save.OnFail.Commanded.Command.Grovel -> listOf(prone, halted)
+        Spell.Resolution.Save.OnFail.Commanded.Command.Grovel ->
+            listOfNotNull(prone.takeUnless { actors.getValue(frame.target).immuneTo(Condition.Prone, rulebook) }, halted)
     }
     return effects.map { Occurrence.Own(DndEvent.EffectAdded(frame.target, it)) }
 }
@@ -519,7 +521,7 @@ private fun roughGround(
 
 /**
  * [target]'s save of [ability] against [caster]'s spell, [source], at [dc]: a failure leaves each of the conditions it
- * [afflicts] with, in the order the spell gives them, while the caster keeps Concentration, at most until it [runsOut],
+ * [afflicts] with that the target is not immune to, in the order the spell gives them, while the caster keeps Concentration, at most until it [runsOut],
  * each saved against again at the end of the target's turns, or, where the target breaks free of them, escaped with
  * its check against the same DC.
  */
@@ -539,7 +541,7 @@ private fun DndState.afflicted(
     if (thrown.saved) return saved
     val escape = afflicts.breaksFree?.let { ActiveEffect.Escape(it, dc) }
     val repeated = ActiveEffect.RepeatedSave(ability, dc, afflicts.worse).takeIf { escape == null }
-    return saved + afflicts.conditions.map { condition ->
+    return saved + afflicts.conditions.filterNot { target.immuneTo(it, rulebook) }.map { condition ->
         val effect = ActiveEffect(
             source, caster.id, ActiveEffect.What.Has(condition), ActiveEffect.Lasts.WhileConcentrating, runsOut,
             endsOnDamage = afflicts.endsOnDamage, shaken = afflicts.shaken, repeats = repeated,

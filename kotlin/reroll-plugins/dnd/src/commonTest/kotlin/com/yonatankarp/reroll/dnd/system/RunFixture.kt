@@ -31,6 +31,7 @@ import com.yonatankarp.reroll.kernel.system.SystemSetting
 val SRD_MONSTERS = mapOf(
     Monster.Id(requireNotNull(ContentId.parse("srd52:monster/goblin-warrior"))) to SrdMonsters.goblinWarrior,
     Monster.Id(requireNotNull(ContentId.parse("goblin-ambush:monster/chief"))) to SrdMonsters.goblinChief,
+    Monster.Id(requireNotNull(ContentId.parse("srd52:monster/ape"))) to SrdMonsters.ape,
 )
 
 /** The weapons the pregens start with, under their SRD item ids, as the rulebook knows them. */

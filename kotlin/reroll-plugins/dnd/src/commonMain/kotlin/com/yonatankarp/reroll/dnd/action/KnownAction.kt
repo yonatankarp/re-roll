@@ -5,8 +5,11 @@ import com.yonatankarp.reroll.kernel.content.ContentId
 
 /** Something a creature knows how to do, how it is named among the creature's actions, and what it costs. */
 class KnownAction internal constructor(val id: Id, val attack: Attack, val cost: Cost) {
-    /** What doing it spends: the turn's action, and for a levelled spell a spell slot too. */
-    enum class Cost { Action, ActionAndSpellSlot }
+    /**
+     * What doing it spends: the turn's action, and for a levelled spell a spell slot too, or for a stat block's action
+     * of limited use, as one that recharges or is used so many times a day, one of its uses.
+     */
+    enum class Cost { Action, ActionAndSpellSlot, ActionAndUse }
 
     /** Which of a creature's actions it is. */
     sealed interface Id {

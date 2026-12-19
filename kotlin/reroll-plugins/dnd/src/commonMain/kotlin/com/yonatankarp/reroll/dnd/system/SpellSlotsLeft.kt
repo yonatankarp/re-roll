@@ -10,12 +10,13 @@ import com.yonatankarp.reroll.dnd.state.Modifier
 // Which spell slots a caster has left to cast a levelled spell with.
 
 /**
- * Whether [this] creature has what [action] spends besides its action: a slot for a levelled spell; and for a spell,
- * whether it can cast one at all ([canCast]).
+ * Whether [this] creature has what [action] spends besides its action: a slot for a levelled spell, and for a spell,
+ * whether it can cast one at all ([canCast]); a use left of a stat block's action of limited use ([hasUseOf]).
  */
-internal fun Actor.canAfford(action: KnownAction): Boolean = when (action.cost) {
+internal fun Actor.canAfford(action: KnownAction, rulebook: Rulebook): Boolean = when (action.cost) {
     KnownAction.Cost.Action -> spellOf(action.id)?.let(::canCast) ?: true
     KnownAction.Cost.ActionAndSpellSlot -> spellOf(action.id)?.let(::canCast) ?: false
+    KnownAction.Cost.ActionAndUse -> hasUseOf(action.id, rulebook)
 }
 
 /**

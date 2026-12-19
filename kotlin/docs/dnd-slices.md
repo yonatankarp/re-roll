@@ -8110,6 +8110,179 @@ Owed (to R1, C3 and the importer):
   read. A wrong word there (a condition, a save's ability) is therefore not refused. Validating a draft through
   `DndFiles.entry` checks words only where the readers read them. This is R1's concern.
 
+**M1: a stat block's saving throw proficiencies (2026-12-19).** From `re-roll-coord/REMAINING.md` M1 and #296's first
+box. A stat block's `saves` is read (`MonsterFile.kt`) into `Monster`'s saves, a set of abilities, and
+`Monster.saveModifier(ability)` is the ability's modifier plus the proficiency bonus where the save is printed.
+`Actor.saveBonus` (`system/SavingThrow.kt`) reads it for a monster, so every saving throw a monster makes, the judge's
+odds of a save (`Threat.kt`) and the Dexterity-or-Strength pick against a grapple (`Grappling.kt`) take it, with
+Exhaustion and items as before. Oracle `<scratchpad>/m1/oracle-m1.ts` (`oracle-m1.out`, `bonuses.ts` `saveBonus` over
+`deriveStats`): a goblin warrior made up proficient in Dexterity saves Dexterity at +4 and Constitution at +0, and at +0
+with two levels of Exhaustion; the reader's test stat block (Dexterity 14, Constitution 12) at +4 and +1 with `saves:
+[dex]`, +2 and +1 without; the aboleth's printed four at +3, +6, +8 and +6. A save of an ability the content format does
+not name is refused. Saves: no change (content, never stored).
+- Deviation (rule 5): `Monster`'s `saves` defaults to none, as most stat blocks print none and some 20 construction
+  sites in the rules' tests build stat blocks without them; the reader always passes what it read.
+- Tests: `MonsterSaveProficiencyTest` (3), `MonsterSavesTest` (3), `MonsterNotPlayedTest` (features told, saves not),
+  and `MonsterSeen` now compares each save's modifier, so `MonstersTest` fails a reader that drops them.
+- Mutation (`<scratchpad>/m1/mut/`, `p.py` and `f.py`, `p.out` and `f.out`): 13 and two controls, counted in
+  `MonsterSaveProficiencyTest`, `SavingThrowTest`, `MonsterTest`, `MonsterSavesTest`, `MonsterNotPlayedTest` and
+  `MonstersTest`; all 13 killed, the controls survived. Fewer than 25: the slice is four lines of rules and one of
+  reading, and every distinct defect of them is there.
+- Not played over the shipped plugins (`checkPack`, `RE_ROLL_ROOTS=plugins`): 5050 before, 4928 after, the 122 stat
+  blocks' `saves`; no other line changed. The one `saves` line left is a spell's (`spells/core.yaml` 148, a modifier's
+  `on: saves`), not a stat block's. No shipped adventure fields a stat block printing saves (the goblin warrior, the
+  goblin chief and the commoner print none), so `SmartPlayParityTest` kept 132/130/128 and the bands are unchanged
+  (goblin-ambush 0.0/1.0/4.5%, haunted-house 0/0/0%).
+- Queued as its own slice: #279, a defence against nonmagical attacks only, with a magical flag carried on damage, which
+  `REMAINING.md` folds into M1: srd52 ships none (all 228 are in the books), and #279 is effort M. It stays told at
+  `nonmagical` until then. The companions' `saves` (D37) and Legendary Resistance (D39a) read this set when they come.
+
+**M2: a stat block's condition immunities (2026-12-19).** From `re-roll-coord/REMAINING.md` M2 and #296's second box,
+with D13's and D21's owed `immuneToCondition`. A stat block's passive `conditionImmunity` is read (`MonsterPassiveFile.kt`,
+`MonsterTrait.ImmuneToCondition`) into `Monster`'s condition immunities, one condition each; one held only while the
+monster is Bloodied (`bloodied: true`) is told and left out, as the other passives' `bloodied` is. `Actor.immuneTo`
+(`system/ConditionImmunity.kt`) is the rules' one check: a monster whose stat block prints the immunity; a character is
+immune to none. Saves: no change (content, never stored; no event kind changed, an immune creature's events are fewer).
+- Where a condition is given, an immune creature is not given it, after the save is made as before (oracles
+  `<scratchpad>/m2/oracle-a.ts`, `oracle-b.ts`, `oracle-c.ts` and their `.out`, over goblin warriors made up immune to
+  one condition each, `lib.ts`): Ray of Sickness's hit deals its 2d8 Poison and leaves no Poisoned (`riderOf`); Sleep
+  leaves nothing on a creature immune to Incapacitated (`afflicted`, each of a spell's conditions filtered); a sleeper
+  immune to Unconscious failing its save again has Sleep ended and nothing added (`savedAgain`: the old effect ends, as
+  for any worse condition); Command's Grovel on a creature immune to Prone leaves only the halt (`commanded`, which now
+  takes the rulebook).
+- The party's judge counts nothing for a condition the target is immune to (`oracle-worth.ts`, `oracle-worth.out`): a
+  spell attack's rider (`riderWorth`, the ray at a goblin immune to Poisoned is worth 0.8170903125000004, its damage
+  alone), a save's conditions (`afflictedWorth`, Sleep at a lone goblin immune to Incapacitated is worth 0, as it is in
+  the oracle) and Grovel's Prone (`commandWorth`). Command's price is the deliberate one of D30l2, so its value is the
+  rule's: Grovel at a goblin immune to Prone is worth the halt alone, 0.686165930419922, the same as Halt at a plain
+  goblin (`PartyCommandTest`).
+- Deliberate differences (old-engine bugs, the owner's standing rule): a Grapple, a Shove that knocks Prone and Topple
+  give their condition to a creature immune to it in the old game (`oracle-c.out`: Grapple and Shove at goblins immune
+  to Grappled and Prone; Topple's mastery checks nothing either), against the rule that an immune creature is not
+  affected. Here the save is made as before and a failure leaves nothing, so the dice are drawn alike. The Shove's
+  Prone and the Grapple are still offered against an immune foe (no policy picks either at one).
+- Tests: `ConditionImmunityTest` (4), `ConditionImmunityTacticsTest` (4, one a goblin's Grapple at the fighter, who is
+  immune to nothing), `ConditionImmunityWorthTest` (3), `MonsterConditionImmunityTest` (3); `MonsterSeen` compares the
+  immunities, so `MonstersTest` pins the xorn's and the Avatar of Death's (`SrdMonsters` now prints them);
+  `PlayedKindsTest` plays 18 of the 262 kinds of passive (17 before); `MonsterPassivesTest`'s told row is regeneration
+  now. The made-up goblins (`ConditionImmuneFixture.kt`, `test:monster/immune-to-<condition>`) are in the arena's, the
+  party's and the masteries' rulebooks; the fixture reads no other fixture file, as one that did failed to initialize
+  when a test touched it before the arena's.
+- Mutation (`<scratchpad>/m2/mut/`, `p.py` and `f.py`, `p.out`, `p2.out` and `f.out`): 26 and two controls, counted in
+  the slice's classes; all 26 killed, the controls survived. Two needed a second run: a character checked against a
+  stat block (killed once the goblin's Grapple at the fighter was added) and the ended effect dropped for a sleeper
+  immune to Unconscious (first written so it did not compile).
+- Not played over the shipped plugins (`checkPack`, `RE_ROLL_ROOTS=plugins`): 4928 before, 4596 after, the 332 stat
+  block passives; no other line changed. The 12 `conditionImmunity` tells left are modifiers that spells and a feature
+  give (Freedom of Movement, Protection from Evil and Good, Calm Emotions, Mind Blank, Gaseous Form, Heroes' Feast,
+  Heroism, and the druid's Nature's Ward), none of which plays for other reasons. No shipped foe prints an immunity, so
+  `SmartPlayParityTest` kept 132/130/128 and the bands are unchanged (goblin-ambush 0.0/1.0/4.5%, haunted-house 0/0/0%).
+- Deviation (rule 5): `Monster`'s `conditionImmunities` defaults to none, as most stat blocks print none and the rules'
+  tests build stat blocks without them; the reader always passes what it read.
+- Owed: an immunity a spell's or a feature's modifier gives (with its `creatureTypes`), to the slices that play those
+  spells (D33, D35) and Nature's Ward (D44); a passive held while Bloodied (M10, with the other Bloodied passives); an
+  edge or an effect `immuneWith` a condition, and an area's `zoneImmune`, to their families (D32, D33); the 2024 Sleep's
+  automatic success for a creature immune to Exhaustion, which needs the `noExhaustion` passive (M10).
+
+**M3: a stat block's actions of limited use (2026-12-19).** From `re-roll-coord/REMAINING.md` M3 and #296's third
+box. An action whose cost spends a use of a pool besides the action (`cost: [action, { resource: … }]`) is of limited
+use: `Monster.Action.uses`, a `Recharge` (the pool and the d6 it comes back on, 2 to 6, one use) or a `PerDay` (the pool
+and its uses, back only after a Long Rest, which no monster takes). The reader (`MonsterActionFile.kt`) reads `recharge`
+and `perDay` on every action whose cost names a pool, played or not, and the action plus one pool is a cost it plays, so
+neither key nor that cost is told on an action left out for another reason; an action naming neither is used once, as
+the old game counts it (`perDay ?? 1`). Told and left out: a `recharge` or `perDay` with no pool in the cost, an action
+printing both, and a cost of two pools. Saves: no new kind; a use spent and given back are `ResourceSpent` and
+`ResourceRestored` (all) of the pool's name, as a feature's are.
+- Rules (`system/MonsterUses.kt`; oracles `<scratchpad>/m3/oracle-a.ts` and `oracle-b.ts`, `.out`, over the ape and a
+  goblin warrior made up with its Scimitar used twice a day): `KnownAction.Cost.ActionAndUse` is such an action's cost;
+  it is afforded, so offered and counted in the threat, only with a use left (`canAfford`, which now takes the
+  rulebook); taking it spends the action, then one use, before its roll; the monster's farthest reach when it steps
+  toward a foe counts only an attack with a use left (`stepToward`, as the old policy's `canAfford` filter does: the ape
+  with its Rock spent walks in, with it to hand it throws). At the start of each of the monster's turns, each of its actions
+  that recharges and is spent rolls a d6 in the order printed, given back on its number or more; nothing is rolled for
+  one not spent. The exact order as a turn passes (`finishTurn`): what the ending creature's effects deal it, its saves
+  again, its halts and the other effects that end with it, `TurnAdvanced`, what runs out as the turn passes and what ran
+  out on a turn passed over (no dice), then the starting monster's d6s, the only draw at a turn's start, before its
+  first choice. A dead monster is passed over, so it rolls none; a stand-off that ends the fight as the turn passes
+  starts no turn and rolls none; a monster comes into a fight with nothing spent, so the fight's first turn has nothing
+  to roll for.
+- The threat reckoned free of what a creature spends (`Reckoning.Free`) leaves such an action out, as it leaves out a
+  levelled spell (oracle: the twice-a-day goblin beside the fighter threatens 1.7325 with its Scimitar, 0.51975 freely
+  with its Shortbow at Disadvantage).
+- A Multiattack routine is made of the attacks of unlimited use alone, as in the old game (an ape made up to print "one
+  Fist attack and one Rock attack" makes its Fist alone, `oracle-b.out`).
+- Deliberate difference (old-engine bug, the owner's standing rule): a recharge's d6 is rolled at the start of each of
+  the monster's turns, as the rule says (`sources/srd52/text/11-monsters-and-animals.txt`, Recharge X–Y: "At the start
+  of each of the monster's turns, roll 1d6"). The old game rolls it as the monster's turn ends (its own code calls that
+  a shortcut), between the monster's saves again and its halts ending. The draw moves past the turn passing, so a
+  seeded fight with a spent recharge draws in another order; no shipped foe has one, so the parity seeds and golden
+  saves do not move. A monster killed between its turns no longer rolls for its spent action.
+- Deliberate difference (old-engine bug, the owner's standing rule): one use of an action of limited use makes one
+  attack. The old game gave it no routine and repeated it as many times as the Multiattack's count (`oracle-a.out`: the
+  ape's Rock thrown twice for one use, the second roll on the next d20). The ape's threat is unchanged by it here (two
+  Fists, 4.0425, beat one Rock either way, so the old figure with the Rock spent stands for both).
+- Tests: `MonsterRechargeTest` (9), `MonsterPerDayTest` (5), `MonsterRechargeTacticsTest` (4), `MonsterLimitedUseTest`
+  (3), `MonsterLimitedUsesReadTest` (9; a recharge on a 1 and on a 7 refused); `MonsterActionsTest`'s two tells of a spent use moved there or renamed;
+  `MonsterSeen` compares each action's uses, and `MonstersTest` reads the ape (`SrdMonsters.ape`, now in
+  `SRD_MONSTERS`). The made-up goblin (`LimitedUseFixture.kt`, `test:monster/twice-a-day`) is in the arena's and the
+  judge's rulebooks.
+- Mutation (`<scratchpad>/m3/mut/`, `p.py` and `f.py`, `p.out`, `p2.out` and `f.out`): 30 and two controls, counted in
+  the slice's classes; all 30 killed, the controls survived. Two needed a test first: a cost of two pools read as one
+  of limited use, and the recharge rolled for whoever's turn ends. A guard against a character's printed action was
+  removed rather than kept untested: only a stat block knows an action by its printed place. The fix round moving the
+  d6 to the turn's start (`<scratchpad>/m3fix/mut/`, `mutate.py`, `p.py` and `f.py`, `p1.out`, `p2.out`, `p3.out` and
+  `f.out`): 24 and two controls; all 24 killed, the controls survived, each with its killing class recorded:
+  `MonsterRechargeTest` for the 15 placements of the roll (never, for the ending creature, before the saves, between
+  the saves and the turn passing, at both ends, on a stand-off, before the stand-off check, for the next in the order
+  rather than the next alive, the dead given turns, the unspent rolled either way round, above the number, one below
+  it, one use given back, a character rolling), `MonsterLimitedUseTest` for the domain's floor of 1, and
+  `MonsterLimitedUsesReadTest` for the reader's floor of 1 and its floor unset (two), with RQ1's six. One needed a test
+  first: the domain's floor (`a recharge on a 1 is refused`). The d6 moved before what runs out as the turn passes,
+  but after the stand-off check, draws the same dice and changes only the order of events no test pairs, and is not
+  counted.
+- Deviation (rule 5): `Monster.Action`'s `uses` defaults to none (an action used every turn), as the rules' tests build
+  actions without it; the reader always passes what it read.
+- Not played over the shipped plugins (`checkPack`, `RE_ROLL_ROOTS=plugins`): 4596 before, 4275 after: the 96
+  `perDay`, the 85 `recharge` and the 140 `cost` tells of an action and a pool; no other line changed. Two attacks
+  play that did not (the ape's Rock, the Minotaur of Baphomet's Gore); every other limited action is a save, an
+  automatic effect, a reaction or a Bonus Action, left out for that (M5, M6, M8, D31). No shipped foe has one, so
+  `SmartPlayParityTest` kept 132/130/128 and the bands are unchanged (goblin-ambush 0.0/1.0/4.5%, haunted-house
+  0/0/0%).
+- Owed: a cost's `count` (more than one use at once) stays told; the Bonus Action costs (84) wait for M8; a use given
+  back at a rest or at Initiative is a feature's (D23), not a stat block's.
+
+**RQ1: an attack's damage while its monster is not Bloodied (2026-12-19).** From `re-roll-coord/REMAINING.md` RQ1, the
+books session's request: a monster attack's resolution may print `altDamage: { when, damage }`, the higher figure a
+stat block prints for an occasion, taking the place of the printed part of each of its types. No shipped content
+carries it yet (the srd52 swarms print their Bloodied dice, cc1526809), and the old game has no such key, so the
+expected values come from the rule (a creature is Bloodied at half its Hit Points or fewer) and from stand-ins the old
+game does read: a swarm of rats made up to print its Bites at 2d4 (what it deals while not Bloodied) and one at 1d4
+(oracle `<scratchpad>/rq1/oracle.ts`, `oracle.out`: 7 from 3 and 4 on 2d4, 3 from 3 on 1d4; threat 1.05 and 0.525 to
+the fighter). Saves: no change (content, never stored).
+- `when: notBloodied` plays: `Monster.Action.unbloodiedDamage`, the printed damage with each part of `altDamage` in
+  place of the printed part of its type, read by `MonsterActionFile.kt`; `Monster.actionsAt(hp)` gives the attack that
+  damage while the monster has more than half its Hit Points, and `Actor.knownActions` asks for it at the creature's Hit
+  Points now, so the hit, the half damage of a miss, the threat and the policy all read it. A stat block of 15 Hit
+  Points is Bloodied at 7, not 8.
+- `when: targetBloodied`, `advantage` and `charge` are told at `altDamage.when` and left off as a rider, so the attack
+  plays as printed; a part of a type the attack does not print is told at `altDamage.damage` and left off the same way,
+  as is an `altDamage` where either it or the printed damage lists a type more than once, which leaves no one part to
+  take the place of another; any other occasion is refused.
+- Deviation (rule 5): `Monster.Action`'s `unbloodiedDamage` defaults to none (the same damage either way), as the
+  rules' tests build actions without it; the reader always passes what it read.
+- Tests: `UnbloodiedDamageTest` (5, the unhurt and the Bloodied threat each its own), `UnbloodiedActionsTest` (2),
+  `MonsterAltDamageReadTest` (7, a type listed twice in the `altDamage` and in the printed damage); the swarm made up
+  for them (`SwarmFixture.kt`, `test:monster/swarm-of-rats`) is in the arena's and the judge's rulebooks.
+- Mutation (`<scratchpad>/rq1/mut/`, `p.py` and `f.py`, `p.out`, `f.out` and `f2.out`): 13 and two controls, counted in
+  the slice's classes; all 13 killed, the controls survived. Fewer than 25: the slice is a few lines of each. One needed
+  a test first: half of an odd Hit Point maximum rounded up (killed by the 15-Hit-Point swarm). The fix round's six on
+  a repeated type (either check dropped, both never or always, joined by "and", checked after the swap) were all
+  killed by `MonsterAltDamageReadTest` (`<scratchpad>/m3fix/mut/f.out`).
+- Not played over the shipped plugins: 4275 before and after (no content carries it). `SmartPlayParityTest` kept
+  132/130/128 and the bands are unchanged (goblin-ambush 0.0/1.0/4.5%, haunted-house 0/0/0%).
+- Owed: the told occasions (a Bloodied target, Advantage, a charge) with their families (M9 edges, D40 movement), once
+  data carries them.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

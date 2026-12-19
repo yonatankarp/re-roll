@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
@@ -20,14 +21,15 @@ private val UNPLAYED_SIZES = Words.sizes.toSet() - PLAYED_SIZES.keys
 
 /**
  * A stat block read from its file into the monster the rules play: its Armor Class, Hit Points, walking speed, ability
- * scores, proficiency bonus, Initiative, creature type where it prints one, damage defences, Bonus Action tactics, dice
- * dealt besides with Advantage, Multiattack, actions and printed text. Its other speeds, a size the rules do not play,
- * its saving throws, features, shapes, legendary and lair actions, and every passive and action the rules do not play
- * are told. An attack plays without its riders on a hit or a miss, each told, as they only add to what it does. An
- * action left out shifts the place every later one is known by, and an attack left out changes what a Multiattack
- * makes, so a stat block with either is told whole and plays nothing, as is one printing actions of which none plays,
- * which would otherwise be fielded with nothing to do. A stat block plays when every action left out follows those that
- * play, no attack costing the action is left out, and it plays an action or prints none.
+ * scores, proficiency bonus, saving throw proficiencies, Initiative, creature type where it prints one, damage
+ * defences, condition immunities, Bonus Action tactics, dice dealt besides with Advantage, Multiattack, actions and
+ * printed text. Its other speeds, a size the rules do not play, its features, shapes, legendary and lair actions, and
+ * every passive and action the rules do not play are told. An attack plays without its riders on a hit or a miss, each
+ * told, as they only add to what it does. An action left out shifts the place every later one is known by, and an
+ * attack left out changes what a Multiattack makes, so a stat block with either is told whole and plays nothing, as is
+ * one printing actions of which none plays, which would otherwise be fielded with nothing to do. A stat block plays
+ * when every action left out follows those that play, no attack costing the action is left out, and it plays an action
+ * or prints none.
  */
 internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
     val (id, replaces) = base()
@@ -39,7 +41,7 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
     optional("size", Values.oneOf(PLAYED_SIZES, UNPLAYED_SIZES))
     val abilities = required("abilities", ABILITY_SCORES)
     val proficiency = required("proficiency", Values.whole())
-    notPlayed("saves")
+    val saves = optional("saves", Values.list(Values.oneOf(Words.abilities))).orEmpty()
     val initiative = required("initiative", Values.whole())
     val creatureType = optional("creatureType", CREATURE_TYPE)
     notPlayed("features")
@@ -68,6 +70,8 @@ internal fun readMonster(item: Yaml): Decoded<MonsterEntry> = Keys.entry(item) {
             advantageDamage = defences.advantageDamage.firstOrNull(),
             bonusTactics = defences.tactics,
             creatureType = creatureType,
+            saves = saves.toSet(),
+            conditionImmunities = defences.conditionImmunities,
         )
     } else {
         null
@@ -95,6 +99,7 @@ private class Defences {
     private val vulnerabilities = mutableSetOf<DamageType>()
     private val immunities = mutableSetOf<DamageType>()
     private val absorbs = mutableSetOf<DamageType>()
+    val conditionImmunities = mutableSetOf<Condition>()
     val tactics = mutableSetOf<Tactic>()
     val advantageDamage = mutableListOf<DiceExpression>()
 
@@ -104,6 +109,7 @@ private class Defences {
             is MonsterTrait.VulnerableTo -> vulnerabilities += trait.type
             is MonsterTrait.ImmuneTo -> immunities += trait.type
             is MonsterTrait.Absorbs -> absorbs += trait.types
+            is MonsterTrait.ImmuneToCondition -> conditionImmunities += trait.condition
             is MonsterTrait.BonusTactics -> tactics += trait.tactics
             is MonsterTrait.AdvantageDamage -> advantageDamage += trait.dice
         }

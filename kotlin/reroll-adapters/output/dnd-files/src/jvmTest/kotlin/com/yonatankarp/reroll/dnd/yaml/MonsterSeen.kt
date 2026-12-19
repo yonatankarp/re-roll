@@ -1,7 +1,9 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.creature.Stats
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageTaken
@@ -10,9 +12,10 @@ import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.monster.Monster
 
 /**
- * A stat block as it plays: its numbers, each action's attack, what its Multiattack makes, what 10 damage of each type
- * comes to, its Bonus Action tactics and what it deals besides with Advantage, so a stat block read from a file is
- * compared with one the rules are tested with, whose printed text may be shorter and print no senses.
+ * A stat block as it plays: its numbers, what it adds to each saving throw, the conditions it is immune to, each
+ * action's attack, what its Multiattack makes, what 10 damage of each type comes to, its Bonus Action tactics and what
+ * it deals besides with Advantage, so a stat block read from a file is compared with one the rules are tested with,
+ * whose printed text may be shorter and print no senses.
  */
 data class MonsterSeen(
     val armorClass: Int,
@@ -21,6 +24,8 @@ data class MonsterSeen(
     val initiative: Int,
     val speed: Int,
     val creatureType: Monster.CreatureType?,
+    val saves: Map<Ability, Int>,
+    val conditionImmunities: Set<Condition>,
     val multiattack: Int,
     val actions: List<ActionSeen>,
     val routines: Map<KnownAction.Id, List<KnownAction.Id>>?,
@@ -29,8 +34,15 @@ data class MonsterSeen(
     val advantageDamage: DiceExpression?,
 )
 
-/** An action's attack: its place, its bonus to hit, how far it reaches, and each part of its damage. */
-data class ActionSeen(val id: KnownAction.Id, val bonus: Int, val feet: Int, val normal: Int?, val damage: List<DamageSeen>)
+/** An action's attack: its place, its bonus to hit, how far it reaches, each part of its damage, and how often it is used. */
+data class ActionSeen(
+    val id: KnownAction.Id,
+    val bonus: Int,
+    val feet: Int,
+    val normal: Int?,
+    val damage: List<DamageSeen>,
+    val uses: Monster.Action.Uses?,
+)
 
 /** Damage as it is rolled: its type, the sides of each die, and what it comes to when every die shows 1. */
 data class DamageSeen(val type: DamageType, val dice: List<Int>, val lowest: Int)
@@ -40,8 +52,15 @@ fun seen(monster: Monster): MonsterSeen {
     val stats = monster.stats()
     return MonsterSeen(
         stats.armorClass, stats.maxHp, stats.proficiency, monster.initiative, monster.speed, monster.creatureType,
+        Ability.entries.associateWith(monster::saveModifier),
+        Condition.entries.filter(monster::immuneTo).toSet(),
         stats.multiattack,
-        stats.actions.map { ActionSeen(it.id, it.attack.bonus, it.attack.range.feet, it.attack.range.normal, it.attack.damage.map { part -> part.seen(stats) }) },
+        stats.actions.zip(monster.actions) { it, printed ->
+            ActionSeen(
+                it.id, it.attack.bonus, it.attack.range.feet, it.attack.range.normal, it.attack.damage.map { part -> part.seen(stats) },
+                printed.uses,
+            )
+        },
         stats.routines,
         DamageType.entries.associateWith { monster.damageResponse.taken(TEN, it) },
         monster.bonusTactics,
@@ -49,7 +68,8 @@ fun seen(monster: Monster): MonsterSeen {
     )
 }
 
-private fun Damage.seen(stats: Stats): DamageSeen {
+/** [this] damage as it is rolled, with [stats]'s numbers. */
+fun Damage.seen(stats: Stats): DamageSeen {
     val dice = LowestDice()
     val lowest = amount.roll(stats, dice, 1)
     return DamageSeen(type, dice.sides, lowest)
