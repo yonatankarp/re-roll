@@ -7924,6 +7924,17 @@ Refusals: 52 before, 52 after: the stat block's refusal clears, and with its plu
 its stat blocks that plays nothing (`ravenloft-horrors-within:monster/wereraven`, told whole) is found, as it could not
 be while the plugin was refused. That one is a stat block the rules do not play yet, not a reader's refusal.
 
+A8, what a scene's check acts on (`about`, 35 checks of 10 book adventures): told at `about`, and the check plays as
+written, so the adventure opens. Deviation from the rule `StoryPart` keeps (a piece whose absence changes a roll refuses
+the part): `about` changes a roll only through what deals with it, a tool's proficiency (a tool's `handles`), a
+spell's or an item's aid (`sceneAid`, a chance aid), each of which the rules do not play and tell where it is written;
+nothing the rules play reads it. The words are checked against the fifteen the content format knows (`lock` to
+`way`), and a check with any other is still refused. A check paired with another ability or made with a creature
+still refuses. Tests: `StoryPartsNotPlayedTest` (told and opens, plays as the same check without it, an unknown word
+refused; the pairing and the creature kept). Refusals: 52 before, 18 after: the 35 clear, and with its scenes read,
+an adventure fielding a stat block the rules do not play (`astarions-book:monster/vampire-infernalist` in rats-run) is
+found, a rules gap as in A6.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
