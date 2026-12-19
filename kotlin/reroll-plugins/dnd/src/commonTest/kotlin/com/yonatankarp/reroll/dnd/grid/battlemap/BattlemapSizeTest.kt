@@ -3,11 +3,12 @@ package com.yonatankarp.reroll.dnd.grid.battlemap
 import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap.Finding
 import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap.Finding.ColumnsOutOfRange
+import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap.Finding.NoStarts
 import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap.Finding.RowsOutOfRange
 import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap.Finding.StartNotOpen
-import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap.Finding.WrongRowCount
 import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap.Side
 import com.yonatankarp.reroll.dnd.grid.findings
+import com.yonatankarp.reroll.dnd.grid.marksOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -32,7 +33,7 @@ class BattlemapSizeTest {
         // When
         val actual = table.map { size ->
             val written = List(size.rows) { ".".repeat(size.columns) }
-            Battlemap.of(size.columns, size.rows, written, listOf(Square(0, 0)), listOf(size.monsters)).findings()
+            Battlemap.of(size.columns, size.rows, marksOf(written), listOf(Square(0, 0)), listOf(size.monsters)).findings()
         }
 
         // Then
@@ -53,14 +54,14 @@ class BattlemapSizeTest {
         )
 
         // When
-        val actual = Battlemap.of(columns = 0, rows = 0, written, party, monsters).findings()
+        val actual = Battlemap.of(columns = 0, rows = 0, marksOf(written), party, monsters).findings()
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `a huge map with nothing written is refused for its size and its missing rows without being walked`() {
+    fun `a huge map with nothing marked is refused for its size without being walked`() {
         // Given
         val written = emptyList<String>()
         val party = listOf(Square(0, 0))
@@ -68,11 +69,10 @@ class BattlemapSizeTest {
         val expected = listOf<Finding>(
             ColumnsOutOfRange(30_000),
             RowsOutOfRange(30_000),
-            WrongRowCount(written = 0, rows = 30_000),
         )
 
         // When
-        val actual = Battlemap.of(columns = 30_000, rows = 30_000, written, party, monsters).findings()
+        val actual = Battlemap.of(columns = 30_000, rows = 30_000, marksOf(written), party, monsters).findings()
 
         // Then
         assertEquals(expected, actual)
@@ -87,7 +87,7 @@ class BattlemapSizeTest {
         val expected = listOf<Finding>(ColumnsOutOfRange(61))
 
         // When
-        val actual = Battlemap.of(columns = 61, rows = 2, written, party, monsters).findings()
+        val actual = Battlemap.of(columns = 61, rows = 2, marksOf(written), party, monsters).findings()
 
         // Then
         assertEquals(expected, actual)
@@ -102,7 +102,22 @@ class BattlemapSizeTest {
         val expected = listOf<Finding>(RowsOutOfRange(61))
 
         // When
-        val actual = Battlemap.of(columns = 2, rows = 61, written, party, monsters).findings()
+        val actual = Battlemap.of(columns = 2, rows = 61, marksOf(written), party, monsters).findings()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a map too narrow is told so before a side with no start`() {
+        // Given
+        val written = listOf(".", ".")
+        val party = emptyList<Square>()
+        val monsters = listOf(Square(0, 1))
+        val expected = listOf<Finding>(ColumnsOutOfRange(1), NoStarts(Side.Party))
+
+        // When
+        val actual = Battlemap.of(columns = 1, rows = 2, marksOf(written), party, monsters).findings()
 
         // Then
         assertEquals(expected, actual)

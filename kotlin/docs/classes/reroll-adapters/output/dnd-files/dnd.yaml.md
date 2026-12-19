@@ -305,6 +305,29 @@ classDiagram
     class `Leaf.SwapInitiative` {
         <<data object>>
     }
+    class `MapRows` {
+        +findings: List#lt;MapRows.Finding#gt;
+        +marks: Battlemap.Marks
+        +of(codes: List#lt;String#gt;, columns: Int, rows: Int)$ MapRows
+    }
+    class `MapRows.Finding` {
+        <<sealed interface>>
+    }
+    class `MapRows.Finding.UnknownCode` {
+        <<data>>
+        +row: Int
+    }
+    class `MapRows.Finding.WrongRowCount` {
+        <<data>>
+        +rows: Int
+        +written: Int
+    }
+    class `MapRows.Finding.WrongRowLength` {
+        <<data>>
+        +columns: Int
+        +row: Int
+        +written: Int
+    }
     class `MonsterEntry` {
         +id: ContentId
         +monster: Monster?
@@ -612,6 +635,9 @@ classDiagram
     `Leaf` <|.. `Leaf.NextAttackAdvantage`
     `Leaf` <|.. `Leaf.NoMoving`
     `Leaf` <|.. `Leaf.SwapInitiative`
+    `MapRows.Finding` <|.. `MapRows.Finding.UnknownCode`
+    `MapRows.Finding` <|.. `MapRows.Finding.WrongRowCount`
+    `MapRows.Finding` <|.. `MapRows.Finding.WrongRowLength`
     `MonsterTrait` <|.. `MonsterTrait.Absorbs`
     `MonsterTrait` <|.. `MonsterTrait.AdvantageDamage`
     `MonsterTrait` <|.. `MonsterTrait.BonusTactics`
@@ -655,6 +681,7 @@ classDiagram
     `FeatureEntry` *-- `FeatureEntry.Automation` : automation
     `FeatureEntry` --> `SpellChoice` : asks
     `FeatureEntry` --> `VariantChoice` : variantAsks
+    `MapRows` *-- `MapRows.Finding` : findings
     `Part.Lasting` --> `Given` : modifier
     `Part.Lasting` --> `Lasts` : lasts
     `PregenEntry.Level` --> `PregenEntry.Answer` : answers

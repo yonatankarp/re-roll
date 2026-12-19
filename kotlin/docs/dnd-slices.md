@@ -7799,6 +7799,26 @@ Part 2, the counting tests (#285, #290):
 Part 3, `Armor.strength`'s default of null (owed by D6 and D9a) is gone: every armour names its Strength, null where it
 asks none, the rules' test fixtures among them.
 
+Part 4, the map's alphabet in the adapter (owed by D4b) and the bad starts the test rework left without a row:
+- `Battlemap.of(columns, rows, marks, party, monsters, picture)` takes `Battlemap.Marks`, the squares the map marks
+  (walls, difficult terrain, half and three-quarters cover, Dim Light, Darkness), in place of rows of codes. It keeps
+  the five findings that are the domain's rules (`ColumnsOutOfRange`, `RowsOutOfRange`, `NoStarts`, `StartNotOpen`,
+  `MonstersOutOfReach`), in their order. A start is open when it lies on the map and is no wall.
+- `MapRows` (`dnd-files`, `MapRows.kt`) reads the `#.~htdxw` rows into those marks and holds the three findings about
+  the written form (`UnknownCode`, `WrongRowCount`, `WrongRowLength`), in their order. The map's reader tells every
+  finding as before: the size, the rows' unknown codes, the sides with no start, the crop past the picture, then the
+  rows' count and lengths, the bad starts and the walk, so no message moved. The rules' tests draw maps with
+  `marksOf(rows)` in `MapFixture.kt`; `BattlemapWrittenRowsTest` moved to `dnd-files` as `MapRowsTest`.
+- The two gaps (test rework, "the battle map"): two bad monster starts, one in a wall and one off the map, are each
+  found, and one bad party start written twice is found twice (oracle `<scratchpad>/t2/oracle-t2-starts.ts`, the
+  content schema's own check, `oracle-starts.out`). A row too many is found before a row of the wrong length
+  (`oracle-t2-rows.ts`, `oracle-rows.out`), and a map too narrow before a side with no start (the schema's key order).
+- Mutation (`m4a.py`, `m4a.out` on `MapRowsTest` and `BattlemapsTest`; `m4b.py`, `m4c.py`, `m4b.out` on the rules'
+  grid tests): 30 and two controls. 27 killed, two of them once the order tests above were added, and the two lights
+  by `LightTest`. Two crash the test run instead of failing a test, as before: a start open past the map's columns
+  or rows makes the walk endless. One is equivalent: handing back the map read when its rows are wrong, since the
+  flaws already told refuse the entry.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

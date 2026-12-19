@@ -5,10 +5,9 @@ import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap.Finding
 import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap.Finding.NoStarts
 import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap.Finding.StartNotOpen
-import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap.Finding.UnknownCode
-import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap.Finding.WrongRowLength
 import com.yonatankarp.reroll.dnd.grid.battlemap.Battlemap.Side
 import com.yonatankarp.reroll.dnd.grid.findings
+import com.yonatankarp.reroll.dnd.grid.marksOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -25,7 +24,7 @@ class BattlemapTest {
         val expected = emptyList<Finding>()
 
         // When
-        val actual = Battlemap.of(columns = 3, rows = 2, written, party, monsters).findings()
+        val actual = Battlemap.of(columns = 3, rows = 2, marksOf(written), party, monsters).findings()
 
         // Then
         assertEquals(expected, actual)
@@ -40,7 +39,7 @@ class BattlemapTest {
         val expected = emptyList<Finding>()
 
         // When
-        val actual = Battlemap.of(columns = 16, rows = 11, written, party, monsters).findings()
+        val actual = Battlemap.of(columns = 16, rows = 11, marksOf(written), party, monsters).findings()
 
         // Then
         assertEquals(expected, actual)
@@ -50,20 +49,18 @@ class BattlemapTest {
     fun `everything wrong with a map is found in the order it is checked`() {
         // Given
         val written = listOf(
-            "..?.",
-            "...",
+            "....",
+            "....",
         )
         val party = emptyList<Square>()
         val monsters = listOf(Square(9, 9))
         val expected = listOf<Finding>(
-            UnknownCode(row = 0),
             NoStarts(Side.Party),
-            WrongRowLength(row = 1, written = 3, columns = 4),
             StartNotOpen(Side.Monsters, Square(9, 9)),
         )
 
         // When
-        val actual = Battlemap.of(columns = 4, rows = 2, written, party, monsters).findings()
+        val actual = Battlemap.of(columns = 4, rows = 2, marksOf(written), party, monsters).findings()
 
         // Then
         assertEquals(expected, actual)
