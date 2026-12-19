@@ -8060,6 +8060,33 @@ Refusals at the end, over the 48 plugins: 154 before, 16 after. Left: 3 for A7, 
 the rules do not play (A6's and A8's, found once their plugins read). The shipped plugins' told lines are unchanged
 (5050 before and after), so no seed of `SmartPlayParityTest` moved and the bot's bands cannot.
 
+**M1: a stat block's saving throw proficiencies (2026-12-19).** From `re-roll-coord/REMAINING.md` M1 and #296's first
+box. A stat block's `saves` is read (`MonsterFile.kt`) into `Monster`'s saves, a set of abilities, and
+`Monster.saveModifier(ability)` is the ability's modifier plus the proficiency bonus where the save is printed.
+`Actor.saveBonus` (`system/SavingThrow.kt`) reads it for a monster, so every saving throw a monster makes, the judge's
+odds of a save (`Threat.kt`) and the Dexterity-or-Strength pick against a grapple (`Grappling.kt`) take it, with
+Exhaustion and items as before. Oracle `<scratchpad>/m1/oracle-m1.ts` (`oracle-m1.out`, `bonuses.ts` `saveBonus` over
+`deriveStats`): a goblin warrior made up proficient in Dexterity saves Dexterity at +4 and Constitution at +0, and at +0
+with two levels of Exhaustion; the reader's test stat block (Dexterity 14, Constitution 12) at +4 and +1 with `saves:
+[dex]`, +2 and +1 without; the aboleth's printed four at +3, +6, +8 and +6. A save of an ability the content format does
+not name is refused. Saves: no change (content, never stored).
+- Deviation (rule 5): `Monster`'s `saves` defaults to none, as most stat blocks print none and some 20 construction
+  sites in the rules' tests build stat blocks without them; the reader always passes what it read.
+- Tests: `MonsterSaveProficiencyTest` (3), `MonsterSavesTest` (3), `MonsterNotPlayedTest` (features told, saves not),
+  and `MonsterSeen` now compares each save's modifier, so `MonstersTest` fails a reader that drops them.
+- Mutation (`<scratchpad>/m1/mut/`, `p.py` and `f.py`, `p.out` and `f.out`): 13 and two controls, counted in
+  `MonsterSaveProficiencyTest`, `SavingThrowTest`, `MonsterTest`, `MonsterSavesTest`, `MonsterNotPlayedTest` and
+  `MonstersTest`; all 13 killed, the controls survived. Fewer than 25: the slice is four lines of rules and one of
+  reading, and every distinct defect of them is there.
+- Not played over the shipped plugins (`checkPack`, `RE_ROLL_ROOTS=plugins`): 5050 before, 4928 after, the 122 stat
+  blocks' `saves`; no other line changed. The one `saves` line left is a spell's (`spells/core.yaml` 148, a modifier's
+  `on: saves`), not a stat block's. No shipped adventure fields a stat block printing saves (the goblin warrior, the
+  goblin chief and the commoner print none), so `SmartPlayParityTest` kept 132/130/128 and the bands are unchanged
+  (goblin-ambush 0.0/1.0/4.5%, haunted-house 0/0/0%).
+- Owed: #279, a defence against nonmagical attacks only, with a magical flag carried on damage, which `REMAINING.md`
+  folds into M1: srd52 ships none (all 228 are in the books), and it is a slice of its own (#279 is effort M). It stays
+  told at `nonmagical`. The companions' `saves` (D37) and Legendary Resistance (D39a) read this set when they come.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

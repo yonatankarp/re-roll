@@ -20,7 +20,7 @@ import kotlin.jvm.JvmInline
  * modifier, its walking [speed] in feet, how it takes damage ([damageResponse]), the dice its hits deal besides when
  * the attack roll had Advantage ([advantageDamage]), as a goblin warrior's 1d4, the tactics it can take with its
  * Bonus Action ([bonusTactics]), as a goblin's Nimble Escape lets it Disengage, and its [creatureType], as a goblin's
- * Fey, or null for a stat block that prints none.
+ * Fey, or null for a stat block that prints none, and the saving throws it is proficient in ([saves]).
  */
 class Monster(
     private val armorClass: Int,
@@ -36,11 +36,14 @@ class Monster(
     val advantageDamage: DiceExpression?,
     bonusTactics: Set<Tactic>,
     val creatureType: CreatureType?,
+    saves: Set<Ability> = emptySet(),
 ) {
     /** Its printed actions, in the order printed. */
     val actions: List<Action> = actions.toList()
 
     val bonusTactics: Set<Tactic> = bonusTactics.toSet()
+
+    private val saves: Set<Ability> = saves.toSet()
 
     init {
         require(hp >= 1) { "A monster has at least 1 Hit Point, not $hp" }
@@ -68,6 +71,9 @@ class Monster(
             ),
         )
     }
+
+    /** What it adds to a saving throw of [ability]: the ability's modifier, and its proficiency bonus where it prints the save. */
+    fun saveModifier(ability: Ability): Int = abilities[ability].modifier + if (ability in saves) proficiency else 0
 
     /** The senses its text prints. */
     fun senses(): Senses = printedSenses(text)

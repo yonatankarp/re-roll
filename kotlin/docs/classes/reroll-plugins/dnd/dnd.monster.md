@@ -14,6 +14,7 @@ classDiagram
         +creatureType: Monster.CreatureType?
         +damageResponse: DamageResponse
         +initiative: Int
+        +saveModifier(ability: Ability) Int
         +senses() Senses
         +speed: Int
         +stats() Stats
