@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.check.DndCheck
@@ -103,6 +104,22 @@ class StoryPartsNotPlayedTest {
     }
 
     @Test
+    fun `a check said to act on any of the things the content knows plays`() {
+        // Given
+        val obstacles = listOf(
+            "lock", "stuck", "wall", "climb", "water", "gap", "trap", "heavy", "chase", "influence", "truth", "beast",
+            "hidden", "lore", "way",
+        )
+        val expected: List<List<DndCheck>> = obstacles.map { listOf(DndCheck.OfAbility(Ability.Strength, Dc.of(12))) }
+
+        // When
+        val actual = obstacles.map { checking("{ ability: str, dc: 12, about: [$it] }").parts().checks }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a check said to act on something the content does not know is refused`() {
         // Given
         val expected = listOf("start.check: not written in any way allowed here")
@@ -133,6 +150,18 @@ class StoryPartsNotPlayedTest {
 
         // When
         val actual = fighting("{ id: e, monsters: [$WARRIOR], sunlight: true }").toldNotPlayed()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an encounter said not to be in sunlight is refused`() {
+        // Given
+        val expected = listOf("0.sunlight: not written in any way allowed here")
+
+        // When
+        val actual = fighting("{ id: e, monsters: [$WARRIOR], sunlight: false }").told()
 
         // Then
         assertEquals(expected, actual)

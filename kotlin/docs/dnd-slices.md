@@ -7909,8 +7909,11 @@ A4, dice as many as an ability's modifier (`diceCount: mod:wis`, Circle of the S
 told at `diceCount`, as the other ways of rolling dice the rules do not play are; any other word still goes to the
 scaling numbers and is refused when it is none (`mod:luck`). Owed: playing it (the modifier, at least 1, as the
 count) widens `Amount.Rolled` and `Numbers`, which nothing here needs, since Ocean Spray's `afterUse`, `oncePerTurn`
-and forced move leave it out anyway. Tests: `FormulaTest` (told; an unknown ability refused). Refusals: 61 before, 55
-after (the 4 and the subclass's 2 references to the features).
+and forced move leave it out anyway. The whole amount is left off where it is told, bonus and all, since one set of
+the dice would give less than is written: an activation's healing and damage already were, by their own guard, and
+an item's `healing`, which has none, now is too. Tests: `FormulaTest` (told; an item's healing left off, with and
+without a bonus; an unknown ability refused). Refusals: 61 before, 55 after (the 4 and the subclass's 2 references to
+the features).
 
 A5, a feature's healing to half the target's own Hit Point maximum (`halfMax`, Master Transmuter's Panacea, its amount
 written empty): told at `halfMax`, its amount left unchecked (and told when it writes something), as a spell's healing
@@ -7931,7 +7934,7 @@ spell's or an item's aid (`sceneAid`, a chance aid), each of which the rules do 
 nothing the rules play reads it. The words are checked against the fifteen the content format knows (`lock` to
 `way`), and a check with any other is still refused. A check paired with another ability or made with a creature
 still refuses. Tests: `StoryPartsNotPlayedTest` (told and opens, plays as the same check without it, an unknown word
-refused; the pairing and the creature kept). Refusals: 52 before, 18 after: the 35 clear, and with its scenes read,
+refused; each of the fifteen words read and the check played; the pairing and the creature kept). Refusals: 52 before, 18 after: the 35 clear, and with its scenes read,
 an adventure fielding a stat block the rules do not play (`astarions-book:monster/vampire-infernalist` in rats-run) is
 found, a rules gap as in A6.
 
@@ -7939,7 +7942,7 @@ A11, an encounter fought in sunlight (`sunlight: true`, red-wizards-gambit's pla
 plays as the same fight out of it. Deviation from `StoryPart`'s rule, as in A8: sunlight changes a roll only through a
 stat block's sensitivity to light (`lightSensitive`) and an activation only in sunlight (`whileIn`), both told where
 they are written; nothing the rules play reads it (the plaza's two stat blocks have neither). `sunlight: false` is
-still refused. Tests: `StoryPartsNotPlayedTest` (told and opens; the same fight out of it). Refusals: 18 before, 16
+still refused. Tests: `StoryPartsNotPlayedTest` (told and opens; the same fight out of it; `false` refused). Refusals: 18 before, 16
 after (the encounter and the scene naming it).
 
 Left for later: A7, an item id a magic item's variant derives (`dmg:item/dagger-of-venom--1--dagger` and two more in

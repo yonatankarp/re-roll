@@ -104,6 +104,21 @@ class FormulaTest {
     }
 
     @Test
+    fun `healing of dice as many as an ability's modifier is left off, its bonus too`() {
+        // Given
+        val expected = listOf(null, null)
+
+        // When
+        val actual = listOf(
+            healing("{ dice: 1d6, diceCount: 'mod:wis' }"),
+            healing("{ dice: 1d6, diceCount: 'mod:wis', bonus: { base: 2 } }"),
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `as many dice as the modifier of no ability is refused`() {
         // Given
         val expected = listOf("0.healing.diceCount: not written in any way allowed here")
