@@ -219,8 +219,10 @@ classDiagram
         +count: Int
     }
     class `CharacterClass.Choice.Expertise` {
+        +ID: String$
         +count: Int
         +from: List#lt;Skill#gt;
+        +id: String
     }
     class `CharacterClass.Choice.FightingStyle` {
         +ID: String$
@@ -233,8 +235,10 @@ classDiagram
         +from: List#lt;Invocation#gt;
     }
     class `CharacterClass.Choice.Skills` {
+        +ID: String$
         +count: Int
         +from: List#lt;Skill#gt;
+        +id: String
     }
     class `CharacterClass.Choice.Spells` {
         <<data>>

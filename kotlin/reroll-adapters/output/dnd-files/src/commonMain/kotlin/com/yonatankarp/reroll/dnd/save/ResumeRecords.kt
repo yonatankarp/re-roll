@@ -234,8 +234,14 @@ internal class ResumeRecords(
         CharacterClass.Choice.Subclass -> tagged("subclass")
         is CharacterClass.Choice.Cantrips -> tagged("cantrips", "count" to choice.count.stored)
         is CharacterClass.Choice.Spells -> tagged("spells", "count" to choice.count.stored)
-        is CharacterClass.Choice.Skills -> tagged("skills", "count" to choice.count.stored, "from" to names(choice.from))
-        is CharacterClass.Choice.Expertise -> tagged("expertise", "count" to choice.count.stored, "from" to names(choice.from))
+        is CharacterClass.Choice.Skills -> tagged(
+            "skills", "count" to choice.count.stored, "from" to names(choice.from),
+            "id" to choice.id.takeIf { it != CharacterClass.Choice.Skills.ID }?.stored,
+        )
+        is CharacterClass.Choice.Expertise -> tagged(
+            "expertise", "count" to choice.count.stored, "from" to names(choice.from),
+            "id" to choice.id.takeIf { it != CharacterClass.Choice.Expertise.ID }?.stored,
+        )
         is CharacterClass.Choice.WeaponMastery ->
             tagged("weaponMastery", "count" to choice.count.stored, "melee" to choice.melee.takeIf { it }?.stored)
         is CharacterClass.Choice.FightingStyle -> tagged(
@@ -254,8 +260,18 @@ internal class ResumeRecords(
         "subclass" to { _ -> CharacterClass.Choice.Subclass },
         "cantrips" to { fields -> CharacterClass.Choice.Cantrips(fields.whole("count")) },
         "spells" to { fields -> CharacterClass.Choice.Spells(fields.whole("count")) },
-        "skills" to { fields -> CharacterClass.Choice.Skills(fields.whole("count"), fields.list("from", Item.value(::skill))) },
-        "expertise" to { fields -> CharacterClass.Choice.Expertise(fields.whole("count"), fields.list("from", Item.value(::skill))) },
+        "skills" to { fields ->
+            CharacterClass.Choice.Skills(
+                fields.whole("count"), fields.list("from", Item.value(::skill)),
+                fields.valueOrNull("id") { it } ?: CharacterClass.Choice.Skills.ID,
+            )
+        },
+        "expertise" to { fields ->
+            CharacterClass.Choice.Expertise(
+                fields.whole("count"), fields.list("from", Item.value(::skill)),
+                fields.valueOrNull("id") { it } ?: CharacterClass.Choice.Expertise.ID,
+            )
+        },
         "weaponMastery" to { fields ->
             CharacterClass.Choice.WeaponMastery(fields.whole("count"), fields.truthOrNull("melee") ?: false)
         },

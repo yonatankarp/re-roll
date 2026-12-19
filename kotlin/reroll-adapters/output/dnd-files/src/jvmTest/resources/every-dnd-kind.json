@@ -6025,6 +6025,132 @@
                 {
                     "kind": "framePushed",
                     "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-41",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:levelChoice",
+                                "actor": "player",
+                                "answered": [],
+                                "level": 2,
+                                "choice": {
+                                    "is": "skills",
+                                    "count": 1,
+                                    "from": [
+                                        "Insight"
+                                    ],
+                                    "id": "primal-knowledge"
+                                },
+                                "picks": [
+                                    {
+                                        "is": "subclass",
+                                        "subclass": "srd52:subclass/life-domain"
+                                    },
+                                    {
+                                        "is": "learnedSpell",
+                                        "spell": "srd52:spell/guiding-bolt"
+                                    },
+                                    {
+                                        "is": "proficiency",
+                                        "skill": "Medicine"
+                                    },
+                                    {
+                                        "is": "expertise",
+                                        "skill": "Stealth"
+                                    },
+                                    {
+                                        "is": "mastery",
+                                        "weapon": "srd52:item/dagger"
+                                    },
+                                    {
+                                        "is": "fightingStyle",
+                                        "feat": "srd52:feat/defense"
+                                    },
+                                    {
+                                        "is": "variant",
+                                        "feature": "srd52:feature/divine-order",
+                                        "variant": "thaumaturge"
+                                    }
+                                ],
+                                "nth": 0
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-42",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:levelChoice",
+                                "actor": "player",
+                                "answered": [],
+                                "level": 2,
+                                "choice": {
+                                    "is": "expertise",
+                                    "count": 1,
+                                    "from": [
+                                        "Arcana"
+                                    ],
+                                    "id": "scholar"
+                                },
+                                "picks": [
+                                    {
+                                        "is": "subclass",
+                                        "subclass": "srd52:subclass/life-domain"
+                                    },
+                                    {
+                                        "is": "learnedSpell",
+                                        "spell": "srd52:spell/guiding-bolt"
+                                    },
+                                    {
+                                        "is": "proficiency",
+                                        "skill": "Medicine"
+                                    },
+                                    {
+                                        "is": "expertise",
+                                        "skill": "Stealth"
+                                    },
+                                    {
+                                        "is": "mastery",
+                                        "weapon": "srd52:item/dagger"
+                                    },
+                                    {
+                                        "is": "fightingStyle",
+                                        "feat": "srd52:feat/defense"
+                                    },
+                                    {
+                                        "is": "variant",
+                                        "feature": "srd52:feature/divine-order",
+                                        "variant": "thaumaturge"
+                                    }
+                                ],
+                                "nth": 0
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
                         "kind": "applyEffects",
                         "effects": [
                             {

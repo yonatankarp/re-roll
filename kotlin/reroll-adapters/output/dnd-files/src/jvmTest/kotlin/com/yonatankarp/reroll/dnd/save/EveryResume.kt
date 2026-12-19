@@ -225,6 +225,12 @@ private val READING = listOf(
     PickTargets(PLAYER, Picking.OfScroll(A_SCROLL), listOf(PickTargets.Candidate(THE_GOBLIN, 7)), 3, true, listOf(THE_GOBLIN)),
 )
 
+/** A choice of skills and one of Expertise under the ids their classes write, asked by those ids since the first golden save. */
+private val WRITTEN_IDS = listOf(
+    CharacterClass.Choice.Skills(1, listOf(Skill.Insight), "primal-knowledge"),
+    CharacterClass.Choice.Expertise(1, listOf(Skill.Arcana), "scholar"),
+).map { LevelChoice(PLAYER, emptyList(), Level.of(2), it, EVERY_PICK, 0) }
+
 /**
  * Every question the rules ask, then those added since the first golden save, and every alternative one holds, every
  * hit die and every look of a hurt foe among them.
@@ -234,7 +240,7 @@ val EVERY_RESUME: List<DndResume> =
         EVERY_RESUME_OF_EVERY_NAME + CASTING_FREELY +
         ChooseCommand(PLAYER, MAGIC_MISSILE.id, THE_GOBLIN, Spell.Resolution.Save.OnFail.Commanded.Command.entries) +
         ChooseHindrance(PLAYER, ActiveEffect.Source.of("spell:srd52:spell/hex"), THE_GOBLIN, Ability.entries) + MOVING_A_MARK +
-        BREAKING_FREE + READING
+        BREAKING_FREE + READING + WRITTEN_IDS
 
 /** Every effect a story could make the rules do when the first golden save was written. */
 val EVERY_EFFECT_AS_FIRST_SAVED: List<DndEffect> = listOf(

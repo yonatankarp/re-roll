@@ -7039,6 +7039,22 @@ reading the goblin ambush's Spell Scroll of Magic Missile in its first fight). O
   and the save and drink tests; the control survived and all 42 were killed, three after tests added for them (a wizard
   in untrained armour, the cost of darts chosen one by one, the darts of a spell the reader never learned).
 
+R1's follow-up, a choice of skills or Expertise keeps the id its class writes (as built, 2026-12-19). A level's
+question for a choice is named by the choice's `id` (`dnd5.5e:build:<actor>:<level>:<id>-<nth>`), which the class
+reader checked and dropped for skills and Expertise, so the wizard's Scholar was asked as `expertise-0` and the old
+game asks `scholar-0`; so too the ranger's Deft Explorer and the barbarian's Primal Knowledge.
+`CharacterClass.Choice.Skills` and `Expertise` carry their `id` (`skills` and `expertise` where none other is written),
+read by `ChoiceFile`, keyed by `LevelChoice` and the sheet, and part of their sameness. Saves: written only where it is
+not the default, read as the default where absent, so earlier saves read as they did; two samples added (Primal
+Knowledge, Scholar), additions only. Oracle: the old smart runs, traced in the pinned oracle worktree
+(`<scratchpad>/r1/trace-oracle.ts`).
+- Parity: Story 127 to 132 (bot-83, -141, -166, -173, -197), Normal 126 to 130 (bot-141, -166, -173, -197), Hard 123
+  to 128 (bot-0, -83, -141, -166, -173); none lost. Each gained run's wizard picks Scholar at level 2 (bot-166's
+  ranger Deft Explorer); bot-83 and bot-197 read R1's scroll before it.
+- Tests: `ShippedChoiceIdsTest` (1), `ChoiceIdKeyTest` (1), `LevelChoiceSamenessTest` (1 more), `WizardLevelUpTest`'s
+  ids, the save samples. Mutation (`<scratchpad>/scholar/mutate.py`, `mutants.out`): a control and 8 mutants; the
+  control survived and all 8 were killed, two after the key and sameness tests were added.
+
 #261 N1, who a creature may target, as one specification (as built, 2026-12-12). `system/Foes.kt`: `knownFoeOf(side)`
 (on the other side, still standing, one the side knows of) and `foeOf(actor)` (a known foe that doesn't have the actor
 Charmed), with `knownFoes` and `foesOf` for them in the Initiative order, and `Actor.charmedBy`. Attacking, spells'
