@@ -13,6 +13,7 @@ classDiagram
         +bonusTactics: Set#lt;Tactic#gt;
         +creatureType: Monster.CreatureType?
         +damageResponse: DamageResponse
+        +immuneTo(condition: Condition) Boolean
         +initiative: Int
         +saveModifier(ability: Ability) Int
         +senses() Senses

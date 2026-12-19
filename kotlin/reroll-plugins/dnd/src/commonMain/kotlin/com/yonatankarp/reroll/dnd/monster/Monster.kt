@@ -6,6 +6,7 @@ import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.action.Attack
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.creature.Senses
 import com.yonatankarp.reroll.dnd.creature.Stats
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
@@ -20,7 +21,8 @@ import kotlin.jvm.JvmInline
  * modifier, its walking [speed] in feet, how it takes damage ([damageResponse]), the dice its hits deal besides when
  * the attack roll had Advantage ([advantageDamage]), as a goblin warrior's 1d4, the tactics it can take with its
  * Bonus Action ([bonusTactics]), as a goblin's Nimble Escape lets it Disengage, and its [creatureType], as a goblin's
- * Fey, or null for a stat block that prints none, and the saving throws it is proficient in ([saves]).
+ * Fey, or null for a stat block that prints none, the saving throws it is proficient in ([saves]), and the conditions
+ * it is immune to ([conditionImmunities]).
  */
 class Monster(
     private val armorClass: Int,
@@ -37,6 +39,7 @@ class Monster(
     bonusTactics: Set<Tactic>,
     val creatureType: CreatureType?,
     saves: Set<Ability> = emptySet(),
+    conditionImmunities: Set<Condition> = emptySet(),
 ) {
     /** Its printed actions, in the order printed. */
     val actions: List<Action> = actions.toList()
@@ -44,6 +47,8 @@ class Monster(
     val bonusTactics: Set<Tactic> = bonusTactics.toSet()
 
     private val saves: Set<Ability> = saves.toSet()
+
+    private val conditionImmunities: Set<Condition> = conditionImmunities.toSet()
 
     init {
         require(hp >= 1) { "A monster has at least 1 Hit Point, not $hp" }
@@ -74,6 +79,9 @@ class Monster(
 
     /** What it adds to a saving throw of [ability]: the ability's modifier, and its proficiency bonus where it prints the save. */
     fun saveModifier(ability: Ability): Int = abilities[ability].modifier + if (ability in saves) proficiency else 0
+
+    /** Whether it is immune to [condition], so it is never given it. */
+    fun immuneTo(condition: Condition): Boolean = condition in conditionImmunities
 
     /** The senses its text prints. */
     fun senses(): Senses = printedSenses(text)

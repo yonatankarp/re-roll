@@ -21,7 +21,7 @@ import kotlin.math.ceil
  * twentieths of the greater of its round and an average foe's; or the damage it takes as its turn ends, three
  * quarters of its average as the target takes it, as a share of its Hit Points; or the condition it gives, as much as
  * the condition hampers it ([hampering]) of the greater of its round and a quarter of an average foe's, for the one
- * round it lasts of the fight's likely rounds, nothing where it has the condition already. Barring its healing or its
+ * round it lasts of the fight's likely rounds, nothing where it has the condition already or is immune to it. Barring its healing or its
  * Opportunity Attacks is worth nothing. Nothing where the actor's same spell already holds it, and nothing for an
  * attack without one.
  */
@@ -42,7 +42,7 @@ internal fun Judge.riderWorth(actor: Actor, action: KnownAction, target: Actor, 
             hurtWorth(target, LINGERING * target.damageResponse(rulebook).takenOnAverage(average, later.type))
         }
         Spell.Resolution.Attack.OnHit.NoHealing, Spell.Resolution.Attack.OnHit.NoOpportunityAttacks -> 0.0
-        is Spell.Resolution.Attack.OnHit.Afflicts -> if (target.has(onHit.condition)) {
+        is Spell.Resolution.Attack.OnHit.Afflicts -> if (target.has(onHit.condition) || target.immuneTo(onHit.condition, rulebook)) {
             0.0
         } else {
             hampering(onHit.condition) * maxOf(threat(target), QUARTER * meanFoeThreat) * (minOf(1.0, horizon) / horizon)
@@ -187,7 +187,7 @@ private fun Judge.areaWorth(actor: Actor, spell: Spell.Id, levelsAbove: Int): Do
 
 /**
  * What [afflicts] takes from [foe], which saves against it with the chance [saved]: for each of its conditions the
- * foe does not have yet, the share of a round it hampers ([hampering]) of its round or a quarter of an average foe's,
+ * foe does not have yet and is not immune to, the share of a round it hampers ([hampering]) of its round or a quarter of an average foe's,
  * for as long as it likely lasts of the fight's likely rounds: a round when damage ends it, the whole fight when the
  * foe must break free of it, else as many rounds as its saves likely take, at most four and at most the fight.
  */
@@ -197,7 +197,7 @@ private fun Judge.afflictedWorth(foe: Actor, afflicts: Spell.Resolution.Save.OnF
         afflicts.breaksFree != null -> horizon
         else -> minOf(horizon, 1 / maxOf(QUARTER, saved))
     }
-    return afflicts.conditions.filterNot(foe::has).sumOf { condition ->
+    return afflicts.conditions.filterNot { foe.has(it) || foe.immuneTo(it, rulebook) }.sumOf { condition ->
         hampering(condition) * maxOf(threat(foe), QUARTER * meanFoeThreat) * (minOf(rounds, horizon) / horizon)
     }
 }
@@ -206,7 +206,7 @@ private fun Judge.afflictedWorth(foe: Actor, afflicts: Spell.Resolution.Save.OnF
  * What [command], from [actor]'s [spell], takes from [foe]: halting, most of its round ([HALTED]) for the one turn
  * it lasts of the fight's likely rounds, nothing where the actor's same spell already holds it; grovelling, that and
  * Prone's share ([PRONE]) of its round or a quarter of an average foe's for half a round, nothing on a foe already
- * Prone.
+ * Prone or immune to it.
  */
 private fun Judge.commandWorth(actor: Actor, foe: Actor, spell: Spell.Id, command: Spell.Resolution.Save.OnFail.Commanded.Command): Double {
     val source = ActiveEffect.Source.ofSpell(spell)
@@ -215,7 +215,7 @@ private fun Judge.commandWorth(actor: Actor, foe: Actor, spell: Spell.Id, comman
     return when (command) {
         Spell.Resolution.Save.OnFail.Commanded.Command.Halt -> halted
         Spell.Resolution.Save.OnFail.Commanded.Command.Grovel -> {
-            val prone = if (foe.has(Condition.Prone)) 0.0 else PRONE * maxOf(threat(foe), QUARTER * meanFoeThreat) * (minOf(HALF, horizon) / horizon)
+            val prone = if (foe.has(Condition.Prone) || foe.immuneTo(Condition.Prone, rulebook)) 0.0 else PRONE * maxOf(threat(foe), QUARTER * meanFoeThreat) * (minOf(HALF, horizon) / horizon)
             prone + halted
         }
     }

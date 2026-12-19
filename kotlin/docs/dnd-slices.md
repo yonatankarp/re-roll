@@ -8087,6 +8087,51 @@ not name is refused. Saves: no change (content, never stored).
   folds into M1: srd52 ships none (all 228 are in the books), and it is a slice of its own (#279 is effort M). It stays
   told at `nonmagical`. The companions' `saves` (D37) and Legendary Resistance (D39a) read this set when they come.
 
+**M2: a stat block's condition immunities (2026-12-19).** From `re-roll-coord/REMAINING.md` M2 and #296's second box,
+with D13's and D21's owed `immuneToCondition`. A stat block's passive `conditionImmunity` is read (`MonsterPassiveFile.kt`,
+`MonsterTrait.ImmuneToCondition`) into `Monster`'s condition immunities, one condition each; one held only while the
+monster is Bloodied (`bloodied: true`) is told and left out, as the other passives' `bloodied` is. `Actor.immuneTo`
+(`system/ConditionImmunity.kt`) is the rules' one check: a monster whose stat block prints the immunity; a character is
+immune to none. Saves: no change (content, never stored; no event kind changed, an immune creature's events are fewer).
+- Where a condition is given, an immune creature is not given it, after the save is made as before (oracles
+  `<scratchpad>/m2/oracle-a.ts`, `oracle-b.ts`, `oracle-c.ts` and their `.out`, over goblin warriors made up immune to
+  one condition each, `lib.ts`): Ray of Sickness's hit deals its 2d8 Poison and leaves no Poisoned (`riderOf`); Sleep
+  leaves nothing on a creature immune to Incapacitated (`afflicted`, each of a spell's conditions filtered); a sleeper
+  immune to Unconscious failing its save again has Sleep ended and nothing added (`savedAgain`: the old effect ends, as
+  for any worse condition); Command's Grovel on a creature immune to Prone leaves only the halt (`commanded`, which now
+  takes the rulebook).
+- The party's judge counts nothing for a condition the target is immune to (`oracle-worth.ts`, `oracle-worth.out`): a
+  spell attack's rider (`riderWorth`, the ray at a goblin immune to Poisoned is worth 0.8170903125000004, its damage
+  alone), a save's conditions (`afflictedWorth`, Sleep at a lone goblin immune to Incapacitated is worth 0, as it is in
+  the oracle) and Grovel's Prone (`commandWorth`). Command's price is the deliberate one of D30l2, so its value is the
+  rule's: Grovel at a goblin immune to Prone is worth the halt alone, 0.686165930419922, the same as Halt at a plain
+  goblin (`PartyCommandTest`).
+- Deliberate differences (old-engine bugs, the owner's standing rule): a Grapple, a Shove that knocks Prone and Topple
+  give their condition to a creature immune to it in the old game (`oracle-c.out`: Grapple and Shove at goblins immune
+  to Grappled and Prone; Topple's mastery checks nothing either), against the rule that an immune creature is not
+  affected. Here the save is made as before and a failure leaves nothing, so the dice are drawn alike. The Shove's
+  Prone and the Grapple are still offered against an immune foe (no policy picks either at one).
+- Tests: `ConditionImmunityTest` (4), `ConditionImmunityTacticsTest` (4, one a goblin's Grapple at the fighter, who is
+  immune to nothing), `ConditionImmunityWorthTest` (3), `MonsterConditionImmunityTest` (3); `MonsterSeen` compares the
+  immunities, so `MonstersTest` pins the xorn's and the Avatar of Death's (`SrdMonsters` now prints them);
+  `PlayedKindsTest` plays 18 of the 262 kinds of passive (17 before); `MonsterPassivesTest`'s told row is regeneration
+  now. The made-up goblins (`ConditionImmuneFixture.kt`, `test:monster/immune-to-<condition>`) are in the arena's, the
+  party's and the masteries' rulebooks; the fixture reads no other fixture file, as one that did failed to initialize
+  when a test touched it before the arena's.
+- Mutation (`<scratchpad>/m2/mut/`, `p.py` and `f.py`, `p.out`, `p2.out` and `f.out`): 26 and two controls, counted in
+  the slice's classes; all 26 killed, the controls survived. Two needed a second run: a character checked against a
+  stat block (killed once the goblin's Grapple at the fighter was added) and the ended effect dropped for a sleeper
+  immune to Unconscious (first written so it did not compile).
+- Not played over the shipped plugins (`checkPack`, `RE_ROLL_ROOTS=plugins`): 4928 before, 4596 after, the 332 stat
+  block passives; no other line changed. The 12 `conditionImmunity` tells left are modifiers that spells and a feature
+  give (Freedom of Movement, Protection from Evil and Good, Calm Emotions, Mind Blank, Gaseous Form, Heroes' Feast,
+  Heroism, and the druid's Nature's Ward), none of which plays for other reasons. No shipped foe prints an immunity, so
+  `SmartPlayParityTest` kept 132/130/128 and the bands are unchanged (goblin-ambush 0.0/1.0/4.5%, haunted-house 0/0/0%).
+- Owed: an immunity a spell's or a feature's modifier gives (with its `creatureTypes`), to the slices that play those
+  spells (D33, D35) and Nature's Ward (D44); a passive held while Bloodied (M10, with the other Bloodied passives); an
+  edge or an effect `immuneWith` a condition, and an area's `zoneImmune`, to their families (D32, D33); the 2024 Sleep's
+  automatic success for a creature immune to Exhaustion, which needs the `noExhaustion` passive (M10).
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

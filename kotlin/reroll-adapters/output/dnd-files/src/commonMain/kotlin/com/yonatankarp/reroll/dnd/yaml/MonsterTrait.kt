@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 
@@ -20,6 +21,9 @@ internal sealed interface MonsterTrait {
 
     /** Tactics it can take with its Bonus Action. */
     data class BonusTactics(val tactics: Set<Tactic>) : MonsterTrait
+
+    /** Immunity to a condition. */
+    data class ImmuneToCondition(val condition: Condition) : MonsterTrait
 
     /** Dice its hits deal besides when the attack roll had Advantage. */
     data class AdvantageDamage(val dice: DiceExpression) : MonsterTrait

@@ -355,6 +355,10 @@ classDiagram
         <<data>>
         +type: DamageType
     }
+    class `MonsterTrait.ImmuneToCondition` {
+        <<data>>
+        +condition: Condition
+    }
     class `MonsterTrait.Resists` {
         <<data>>
         +type: DamageType
@@ -642,6 +646,7 @@ classDiagram
     `MonsterTrait` <|.. `MonsterTrait.Absorbs`
     `MonsterTrait` <|.. `MonsterTrait.AdvantageDamage`
     `MonsterTrait` <|.. `MonsterTrait.BonusTactics`
+    `MonsterTrait` <|.. `MonsterTrait.ImmuneToCondition`
     `MonsterTrait` <|.. `MonsterTrait.ImmuneTo`
     `MonsterTrait` <|.. `MonsterTrait.Resists`
     `MonsterTrait` <|.. `MonsterTrait.VulnerableTo`

@@ -682,6 +682,7 @@ flowchart BT
             package_dnd_health --> package_dnd_dice
             package_dnd_monster --> package_dnd_ability
             package_dnd_monster --> package_dnd_action
+            package_dnd_monster --> package_dnd_condition
             package_dnd_monster --> package_dnd_creature
             package_dnd_monster --> package_dnd_damage
             package_dnd_monster --> package_dnd_dice
@@ -1480,7 +1481,7 @@ dnd.grid.area -> dnd.grid
 dnd.grid.battlemap -> dnd.grid, dnd.grid.ground, kernel.actor
 dnd.grid.ground -> dnd.grid
 dnd.health -> dnd.dice
-dnd.monster -> dnd.ability, dnd.action, dnd.creature, dnd.damage, dnd.dice, kernel.content
+dnd.monster -> dnd.ability, dnd.action, dnd.condition, dnd.creature, dnd.damage, dnd.dice, kernel.content
 dnd.rulebook -> dnd.ability, dnd.character, dnd.check, dnd.encounter, dnd.equipment, dnd.feature, dnd.formula,
                 dnd.monster, dnd.progression, dnd.spellcasting, dnd.system, dnd.yaml, kernel.content, kernel.plugin,
                 story.adventure

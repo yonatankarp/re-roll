@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.monster
 import com.yonatankarp.reroll.dnd.ability.abilityScores
 import com.yonatankarp.reroll.dnd.action.Attack
 import com.yonatankarp.reroll.dnd.action.Tactic
+import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageResponse
 import com.yonatankarp.reroll.dnd.damage.DamageType
@@ -27,7 +28,8 @@ private fun immuneTo(vararg types: DamageType) =
 // The stat blocks of the shipped srd52 and goblin-ambush YAML (CC-BY) that D8 plays, transcribed by hand: the numbers,
 // the attacks with their reach or range, the Multiattack, Initiative, walking speed, damage immunities, the goblin
 // warrior's 1d4 more with Advantage and its Nimble Escape's Disengage and Hide, the xorn's Charge as a Bonus Action Dash,
-// the creature type (other passives, speeds, size and the rest arrive with the slices that read them).
+// the condition immunities, the creature type (other passives, speeds, size and the rest arrive with the slices that
+// read them).
 // A printed text is kept from its actions on, where the Multiattack sentence is; a stat block without that sentence
 // keeps none.
 object SrdMonsters {
@@ -97,6 +99,9 @@ object SrdMonsters {
         advantageDamage = null,
         bonusTactics = emptySet(),
         creatureType = Monster.CreatureType.Undead,
+        conditionImmunities = setOf(
+            Condition.Charmed, Condition.Frightened, Condition.Paralyzed, Condition.Petrified, Condition.Poisoned,
+        ),
     )
     val xorn = Monster(
         19, 84, abilityScores(17, 10, 22, 11, 10, 11), 3, 4,
@@ -114,6 +119,7 @@ object SrdMonsters {
         advantageDamage = null,
         bonusTactics = setOf(Tactic.Dash),
         creatureType = Monster.CreatureType.Elemental,
+        conditionImmunities = setOf(Condition.Paralyzed, Condition.Petrified, Condition.Poisoned),
     )
     val guardCaptain = Monster(
         18, 75, abilityScores(18, 14, 16, 12, 14, 13), 2, 2,
