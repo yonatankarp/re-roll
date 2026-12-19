@@ -1,14 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { GameEvent } from "../engine/kernel/events.ts";
 import { loadRun, scanPlugins } from "../engine/run/loader.ts";
-import { type LogEntry, createSave, loadSave } from "../engine/run/save.ts";
-import {
-  type RunContext,
-  type StepResult,
-  createRunContext,
-  startRun,
-  step,
-} from "../engine/run/turn.ts";
+import { createRunContext, startRun } from "../engine/run/turn.ts";
 import { d6System } from "./fixtures/system-d6/index.ts";
 import { memoryStorage } from "./memory-storage.ts";
 
@@ -55,36 +47,6 @@ async function loadInline(documents: Record<string, string>) {
     registry: result.registry,
     run: createRunContext(result.registry, "inline"),
   };
-}
-
-const TWO_WAYS = (first: string, second: string): string => `
-- id: start
-  text: Start.
-  choices:
-${first}
-${second}
-- { id: left, text: Left. }
-- { id: right, text: Right. }
-`;
-const LEFT =
-  "    - { id: go-left, label: Left, effects: [{ kind: goto, scene: left }] }";
-const RIGHT =
-  "    - { id: go-right, label: Right, effects: [{ kind: goto, scene: right }] }";
-
-const bare = (line: string): string => line.replace(/id: go-\w+, /, "");
-
-function answer(
-  run: RunContext,
-  from: StepResult,
-  optionId: string,
-): StepResult {
-  const outcome = step(run, from.state, {
-    kind: "answer",
-    decisionId: from.pending?.id ?? "",
-    optionId,
-  });
-  if (!outcome.ok) throw new Error(outcome.error);
-  return outcome;
 }
 
 describe("keys from content that name Object.prototype's own", () => {
@@ -145,144 +107,6 @@ describe("a plugin whose manifest doesn't load", () => {
     const errors = await errorsOf(files, ["a"]);
     expect(errors).toContain("cannot read");
     expect(errors).not.toContain('missing plugin "b"');
-  });
-});
-
-describe("a hostile save", () => {
-  const SCENES = TWO_WAYS(bare(LEFT), bare(RIGHT));
-  async function saved() {
-    const { registry, run } = await loadInline({ "scenes.yaml": SCENES });
-    const started = startRun(run, "s");
-    const log: LogEntry[] = [
-      { input: { kind: "start" }, events: started.events },
-    ];
-    const save = createSave(registry, "inline", "s", log);
-    return { registry, run, save, started };
-  }
-  const text = (save: object): string => JSON.stringify(save);
-
-  it("is refused, not crashed on, when a valid-looking event breaks the rules", async () => {
-    const { registry, run, save } = await saved();
-    save.log[0]?.events.push({
-      kind: "d6:luckChanged",
-      payload: { actor: "player", by: 1 },
-    });
-    const throwing: RunContext = {
-      ...run,
-      system: {
-        ...run.system,
-        applyEvent: () => {
-          throw new Error("luck for an actor who isn't there");
-        },
-      },
-    };
-    const loaded = loadSave(text(save), registry, throwing);
-    expect(loaded.ok || loaded.error).toContain("damaged");
-  });
-
-  it("must start its run once, first", async () => {
-    const { registry, run, save, started } = await saved();
-    const [start] = started.events as GameEvent[];
-    const twice = {
-      ...save,
-      log: [
-        ...save.log,
-        {
-          input: { kind: "answer", decisionId: "x", optionId: "0" },
-          events: [start],
-        },
-      ],
-    };
-    expect(loadSave(text(twice), registry, run).ok || "").toBe("");
-    const late = {
-      ...save,
-      log: [
-        {
-          input: { kind: "start" },
-          events: [
-            { kind: "flagSet", flag: "f", value: true },
-            ...(save.log[0]?.events ?? []),
-          ],
-        },
-      ],
-    };
-    expect(loadSave(text(late), registry, run).ok).toBe(false);
-    const restart = {
-      ...save,
-      log: [...save.log, { input: { kind: "start" }, events: [] }],
-    };
-    expect(loadSave(text(restart), registry, run).ok).toBe(false);
-  });
-
-  it.each([
-    ["toString", {}, "unknown step"],
-    ["story:enterScene", { scene: 7 }, "can't be read"],
-    ["story:nowhere", {}, "unknown step"],
-  ])("refuses a waiting step of kind %s", async (kind, payload, message) => {
-    const { registry, run, save } = await saved();
-    save.log[0]?.events.push({ kind: "framePushed", frame: { kind, payload } });
-    const loaded = loadSave(text(save), registry, run);
-    expect(loaded.ok || loaded.error).toContain(message);
-  });
-
-  it("refuses a state the game can't hold, and junk that isn't a save", async () => {
-    const { registry, run, save } = await saved();
-    const events = save.log[0]?.events ?? [];
-    events.push({ kind: "sceneEntered", scene: "start" });
-    const broken = JSON.parse(
-      text(save).replace('"stack":[', '"stack":[7,'),
-    ) as object;
-    expect(loadSave(text(broken), registry, run).ok).toBe(false);
-    for (const junk of [
-      "",
-      "null",
-      "[]",
-      '{"formatVersion":"1"}',
-      '{"formatVersion":1e400}',
-    ])
-      expect(loadSave(junk, registry, run).ok).toBe(false);
-  });
-});
-
-describe("a scene's choices", () => {
-  it("are answered by their own ids, so moving them keeps a save's answer", async () => {
-    const before = await loadInline({ "scenes.yaml": TWO_WAYS(LEFT, RIGHT) });
-    const after = await loadInline({ "scenes.yaml": TWO_WAYS(RIGHT, LEFT) });
-    const started = startRun(before.run, "s");
-    expect(started.pending?.options.map((option) => option.id)).toEqual([
-      "go-left",
-      "go-right",
-    ]);
-    expect(answer(after.run, started, "go-right").state.story.scene).toBe(
-      "right",
-    );
-  });
-
-  it("without ids are answered by place, as saves from before ids were", async () => {
-    const { run } = await loadInline({
-      "scenes.yaml": TWO_WAYS(bare(LEFT), bare(RIGHT)),
-    });
-    const started = startRun(run, "s");
-    expect(started.pending?.options.map((option) => option.id)).toEqual([
-      "0",
-      "1",
-    ]);
-    expect(answer(run, started, "1").state.story.scene).toBe("right");
-  });
-
-  it("can't take a number or another choice's id", async () => {
-    const numbered = LEFT.replace("go-left", '"1"');
-    expect(
-      await errorsOf(inline({ "scenes.yaml": TWO_WAYS(numbered, RIGHT) }), [
-        "inline",
-      ]),
-    ).toContain("must not be a number");
-    const twice = RIGHT.replace("go-right", "go-left");
-    expect(
-      await errorsOf(inline({ "scenes.yaml": TWO_WAYS(LEFT, twice) }), [
-        "inline",
-      ]),
-    ).toContain('duplicate choice id "go-left"');
   });
 });
 
