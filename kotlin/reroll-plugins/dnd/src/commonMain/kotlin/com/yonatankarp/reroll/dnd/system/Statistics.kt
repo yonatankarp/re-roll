@@ -109,7 +109,7 @@ internal fun Actor.damageResponse(rulebook: Rulebook): DamageResponse {
 }
 
 /** What its damage formulas read: its stat block's numbers, or its character's. */
-fun Actor.numbers(rulebook: Rulebook): Numbers = character(rulebook)?.numbers ?: statBlock(rulebook).stats()
+fun Actor.numbers(rulebook: Rulebook): Numbers = character(rulebook) ?: statBlock(rulebook).stats()
 
 /**
  * The attacks one choice of [action] makes: a stat block's Multiattack routine for it, or its Multiattack's count of

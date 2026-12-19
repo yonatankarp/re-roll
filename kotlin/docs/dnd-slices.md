@@ -7819,6 +7819,13 @@ Part 4, the map's alphabet in the adapter (owed by D4b) and the bad starts the t
   or rows makes the walk endless. One is equivalent: handing back the map read when its rows are wrong, since the
   flaws already told refuse the entry.
 
+Part 5, a character's numbers (owed by D5, D9a and D24a): `Character` implements `Numbers` itself, in place of the
+object it held, so a formula reads a character as it reads a stat block's `Stats`; `Actor.numbers` gives the character
+or the stat block. No behaviour changed. Mutation (`m5.py`, `m5.out`): 4 and a control, all 4 killed (a class level of
+0, no scaling numbers, a spell save DC one higher, a character read as its stat block). `Term.ClassLevel` keeping its
+`ContentId` waits on the coordinator's call: retyping it to `CharacterClass.Id` makes `formula` import `character`,
+which imports `formula`, a package cycle the architecture check refuses.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.

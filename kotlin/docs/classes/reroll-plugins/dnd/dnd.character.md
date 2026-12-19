@@ -28,11 +28,13 @@ classDiagram
         +tool: ContentId?
     }
     class `Character` {
+        +abilities: AbilityScores
         +actions: List#lt;KnownAction#gt;
         +armorClass: Int
         +armorClassUnarmored(base: Int) Int?
-        +numbers: Numbers
+        +classLevel(characterClass: ContentId) Int
         +proficiency: Int
+        +scaling(key: ScalingKey) Int?
         +speed: Int
         +spellAbility: Ability?
         +spellAttackBonus: Int
@@ -405,6 +407,7 @@ classDiagram
     `CharacterClass.Choice` <|.. `CharacterClass.Choice.Subclass`
     `CharacterClass.Choice` <|.. `CharacterClass.Choice.Variant`
     `CharacterClass.Choice` <|.. `CharacterClass.Choice.WeaponMastery`
+    `Numbers` <|.. `Character`
     `OriginPick` <|.. `OriginPick.Lineage`
     `OriginPick` <|.. `OriginPick.OriginFeat`
     `OriginPick` <|.. `OriginPick.Proficiency`

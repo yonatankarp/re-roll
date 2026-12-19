@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.character
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.ability.AbilityScores
 import com.yonatankarp.reroll.dnd.action.Attack
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.damage.Damage
@@ -16,8 +17,11 @@ import com.yonatankarp.reroll.dnd.spellcasting.CantripTier
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.kernel.content.ContentId
 
-/** A character as it plays: its build and what it has on and to hand, with the numbers they give. */
-class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
+/**
+ * A character as it plays: its build and what it has on and to hand, with the numbers they give, which its formulas
+ * read: its abilities, proficiency, spell save DC, class levels and scaling numbers.
+ */
+class Character(private val build: CharacterBuild, equipped: List<Equipped>) : Numbers {
     private val armour: List<Armor> = equipped.mapNotNull { item ->
         when (item) {
             is Equipped.Worn -> item.armor
@@ -32,8 +36,10 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
         }
     }.maxByOrNull { it.bonus }
 
+    override val abilities: AbilityScores = build.abilities
+
     /** The proficiency bonus at the character's level, all its classes counted. */
-    val proficiency: Int = build.proficiency
+    override val proficiency: Int = build.proficiency
 
     /**
      * The ability of the casting class with the most levels, the first taken of equals. A character with no casting
@@ -49,7 +55,7 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
     val spellModifier: Int = spellAbility?.let { build.abilities[it].modifier } ?: 0
 
     /** 8 plus the proficiency bonus and the spellcasting ability's modifier. */
-    val spellSaveDc: Int = SPELL_SAVE_BASE + proficiency + spellModifier
+    override val spellSaveDc: Int = SPELL_SAVE_BASE + proficiency + spellModifier
 
     /** The proficiency bonus and the spellcasting ability's modifier. */
     val spellAttackBonus: Int = proficiency + spellModifier
@@ -87,16 +93,9 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
     /** The spells it knows, in the order answered, which it can cast unless it wears armour it isn't trained with. */
     val spells: List<Spell> = if (untrainedArmor) emptyList() else build.spells
 
-    /** What its formulas read: its abilities, proficiency, spell save DC, class levels and scaling numbers. */
-    val numbers: Numbers = object : Numbers {
-        override val abilities = build.abilities
-        override val proficiency = build.proficiency
-        override val spellSaveDc = this@Character.spellSaveDc
+    override fun classLevel(characterClass: ContentId): Int = build.classLevels[CharacterClass.Id(characterClass)]?.value ?: 0
 
-        override fun classLevel(characterClass: ContentId): Int = build.classLevels[CharacterClass.Id(characterClass)]?.value ?: 0
-
-        override fun scaling(key: ScalingKey): Int? = build.scaling[key]
-    }
+    override fun scaling(key: ScalingKey): Int? = build.scaling[key]
 
     /**
      * Each cantrip rider its features give, in the order given, with the cantrip it rides: of the cantrips it knows that
@@ -137,7 +136,7 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
             when (val resolves = spell.resolves) {
                 is Spell.Resolution.Attack -> {
                     val ridden = riders.filter { (_, cantrip) -> cantrip == spell.id }.map { it.first }
-                    val further = ridden.mapNotNull { it.range }.sumOf { it.evaluate(numbers) }.takeIf { spell.range > TOUCH } ?: 0
+                    val further = ridden.mapNotNull { it.range }.sumOf { it.evaluate(this@Character) }.takeIf { spell.range > TOUCH } ?: 0
                     val range = Attack.Range(spell.range + further, normal = null)
                     val damage = ridden.mapNotNull { it.damage }.fold(resolves.damageAt(tier)) { dealt, more ->
                         Damage(dealt.amount.adding(more), dealt.type)
