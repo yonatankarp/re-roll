@@ -123,6 +123,8 @@ class FeaturePassivesTest {
             "a bonus to saves is told by what it is added to" to ("{ kind: modifier, modifier: { kind: bonus, to: saves, amount: { bonus: { base: 1 } } } }" to listOf(NotPlayedYet("passives.0.modifier.to", "saves"))),
             "advantage on every check with no skill named is told" to ("{ kind: modifier, modifier: { kind: advantage, on: checks } }" to listOf(NotPlayedYet("passives.0.modifier", "advantage"))),
             "a fly speed is told by its mode" to ("{ kind: modifier, modifier: { kind: movementMode, mode: fly } }" to listOf(NotPlayedYet("passives.0.modifier.mode", "fly"))),
+            "a die added to checks with a skill, with no bonus, is told by its dice" to ("{ kind: modifier, modifier: { kind: bonus, to: checks, skill: insight, amount: { dice: 1d4 } } }" to listOf(NotPlayedYet("passives.0.modifier.amount.dice", "dice"))),
+            "a die of a scaling size added to checks is told by its dice and its size" to ("{ kind: modifier, modifier: { kind: bonus, to: checks, skill: insight, amount: { dice: 1d4, dieSize: intuitionDie } } }" to listOf(NotPlayedYet("passives.0.modifier.amount.dice", "dice"), NotPlayedYet("passives.0.modifier.amount.dieSize", "dieSize"))),
         )
         val expected = rows.mapValues { (_, row) -> row.second }
 
@@ -131,6 +133,20 @@ class FeaturePassivesTest {
 
         // Then
         assertRows(expected, actual)
+    }
+
+    @Test
+    fun `a die added to checks with a skill is left out`() {
+        // Given
+        val expected = emptyList<Any>()
+
+        // When
+        val actual = aFeatureWithPassives(
+            "{ kind: modifier, modifier: { kind: bonus, to: checks, skill: insight, amount: { dice: 1d4 } } }",
+        ).passives.map(::seen)
+
+        // Then
+        assertEquals(expected, actual)
     }
 
     @Test

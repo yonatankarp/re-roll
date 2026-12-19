@@ -7888,6 +7888,14 @@ warrior with its type taken out is History). Tests: `MonsterFlawsTest` (the refu
 without a type, told nothing), `StudyChoiceTest` (a made-up goblin with no type, `test:monster/untyped`). Refusals:
 154 before, 121 after.
 
+A2, a bonus to checks that rolls a die (32 passives of 15 feats' features, the Marks' d4 among them, and the 15 feats
+naming them): a check bonus's amount reads `bonus` when it rolls nothing and may leave it out when it rolls dice; the
+dice and each other way of rolling them (`dieSize`) are told and the modifier left out, as before for dice beside a
+bonus. `Passive.CheckBonus` stays a `Formula`: playing a die on a check draws dice the rules do not draw yet. An amount
+of neither still misses its bonus; the lasting `damageBonus` keeps `FLAT_AMOUNT` as it was. Tests:
+`FeaturePassivesTest` (a d4 alone and a d4 of a scaling size, each told, and the passive left out). Refusals: 121
+before, 74 after.
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
