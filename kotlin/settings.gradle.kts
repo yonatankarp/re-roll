@@ -242,7 +242,8 @@
 //   reroll-tools/importer
 //                     The importer, which turns a book the owner bought into rules files, with no rule system named:
 //                     the pattern flavour the book's parsers are written in (JsRegex), and the JSON and YAML writers
-//                     its files are printed with. Nothing that ships depends on a tool.
+//                     its files are printed with, the library cut from a book's page, and the drafts written from
+//                     what a rule system parses. Depends on the kernel. Nothing that ships depends on a tool.
 //   reroll-tools/importer-dnd
 //                     The importer for D&D, and its command line: ./gradlew -q :reroll-tools:importer-dnd:import
 //                     --args="<command> …". Depends on reroll-tools/importer.

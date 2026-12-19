@@ -6,7 +6,8 @@ into drafts, the drafts into approved rules. The TypeScript importer (`npm run i
 risks, is `audit/importer-port-plan.md` in the books repository, since it measures the books; this page records what
 each slice built and every deliberate difference, so no Kotlin source has to.
 
-Expected values in tests come from the TypeScript at the oracle commit, from `yaml` 2.9.1's `stringify` and from
+Expected values in tests come from the TypeScript at the tag `ts-final` (cc1526809), which keeps it after the
+TypeScript is deleted, from `yaml` 2.9.1's `stringify` and from
 JavaScript's own `RegExp`, `JSON.stringify` and `Number` run in Node 26 over invented inputs. Tests never read `books/`.
 
 ## Modules
@@ -156,3 +157,30 @@ library, all from the oracle, under `kotlin/testing/importer/library/`. The cove
 oracle and with the Kotlin command into two empty folders: all 10,520 files are identical, and so are the 32 printed
 lines. The libraries committed under `books/library/` differ from both in 30 books, so they come from older runs of
 the importer or later edits, not from what it writes now; running `library` again over a book would change them.
+
+## Slice 4: drafts (in part)
+
+`importer.draft` holds the draft file and the seam a rule system fills:
+
+- `DraftFile` is what a draft's file holds, printed with `yamlText`: `sourceHash`, `status` (`encoded`, or `textOnly`
+  for an entry whose `automation` is `text`), `notes` and `entry`.
+- `ImportSystem` is a rule system to the importer: its id, its `HtmlParser`s by content folder (each giving a
+  `ParsedEntry`: slug, entry, notes) and `accepts(folder, entry)`, its check of an entry.
+- `importParsed(books, system, plugin, folder, html)` writes each parsed entry as a draft under
+  `<books>/import/<plugin>/<folder>/<slug>.yaml`, each known by the hash of the whole page (the kernel's `hashText`),
+  written whole or not at all. A slug met again is a duplicate before it is checked; an entry the system does not
+  accept, or a slug not safe as a file name, is invalid; the summary counts the drafts written and their notes. A
+  plugin id or folder not safe as a file name, or a folder with no parser, is refused with the old messages.
+
+Tested with a rule system made up for the tests (`BestiarySystem`), its drafts and summary from the oracle's
+`importParsed` over the same parser and check (`kotlin/testing/importer/drafts/`).
+
+Not in this slice, each for a reason:
+
+- D&D's `accepts` is to read the printed draft back through `content-yaml`'s reader and `DndFiles.entry`. That needs
+  a public way to read YAML text into `Yaml` (request R9; the reader is internal) and the folder to kind map (R3). It
+  lands when they do; until then D&D has no parser in Kotlin, so nothing calls it.
+- Resume by `sourceHash` and `report.md` belong to `importSource`, the `draft` command, which needs an import kind,
+  the run's content (R2) and the model. They move to slice 23, with the first real kind.
+- The `parse` command, with `--requires` and `--library` (which reads a library back through `libraryHtml`), is wired
+  with D&D's first parser (slice 14): with none, it would refuse every folder.
