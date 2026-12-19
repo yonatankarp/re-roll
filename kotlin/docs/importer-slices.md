@@ -93,6 +93,6 @@ Comments are not written yet: approve's rewrite of a rules file keeps them (slic
 **Checked over the books.** A local run (not a test, never committed) read each of the 6,751 drafts and 756
 `.approved` bases under `books/import/` with snakeyaml-engine-kmp's core schema, anchors coming back as the same
 value, and printed it again with `yamlText`: all 7,507 came out identical to their bytes, the 284 with anchors among
-them. The same run over the 9,420 rules files is for slice 6: 5,217 print back identically at width 80 and 1,743 more
-at width 0 (the world step's); the rest hold comments or hand formatting (flow mappings written by hand), which approve
-must keep.
+them. The rules files under `books/rules/` are slice 6's: approve rewrites them through a reader that keeps comments
+and hand formatting, and the baseline it is measured against (how many of them the package's own document round trip
+prints back unchanged) was not measured here.
