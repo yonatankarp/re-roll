@@ -96,3 +96,25 @@ value, and printed it again with `yamlText`: all 7,507 came out identical to the
 them. The rules files under `books/rules/` are slice 6's: approve rewrites them through a reader that keeps comments
 and hand formatting, and the baseline it is measured against (how many of them the package's own document round trip
 prints back unchanged) was not measured here.
+
+## Slice 2: a page to blocks
+
+`blocksOf(html)` in `importer.page` reads a saved page into a `Page`: its title and its `Block`s (`Heading` with its
+level and id, `Paragraph`, `ListItem`, `Table` with its caption and rows), by its tags alone through one tokenizing
+pattern, with no document model (the plan says why). `decodeEntities` reads numeric references and the named ones a
+saved page uses; `tableMarkdown` and `render` write a block as Markdown. Every pattern goes through `JsRegex`, and the
+trim at the end of the text tidy is JavaScript's (`\s` at either end), since Kotlin's `trim` takes U+001C to U+001F
+and leaves the BOM.
+
+What the reader does that a document model would not, kept for parity and pinned by the fixture page
+`kotlin/testing/importer/pages/mirefen-hollow.html` (invented text, its expected blocks beside it from the oracle):
+
+- a `<` that starts no tag is dropped, with nothing of it in the text (`<!DOCTYPE html>` leaves `!DOCTYPE html>` as a
+  paragraph);
+- a heading's id is the first attribute ending in `id="…"`, so `data-content-chunk-id` counts;
+- an item of a list in a read-aloud box is not quoted itself (its own frame says not), though the box's paragraphs are;
+- a heading inside a table only names the table, breaking none of the caption's text.
+
+**Checked over the books.** A local run (not a test, never committed) read the 32 saved pages under
+`books/sources/html/` with the oracle and with `blocksOf`, writing each block's kind, level, id and quote mark and its
+Markdown: all 32 came out identical.
