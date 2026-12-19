@@ -91,6 +91,18 @@ sealed interface TurnChoice {
         override val option get() = Option(Option.Id("tactic:shake|${ally.value}"), "Shake ${ally.value} out of it")
     }
 
+    /**
+     * With its action, try to break free of what [caster]'s [source] holds it with: a check with [skill] against [dc],
+     * a success ending the source's effects on it.
+     */
+    data class BreakFree(val caster: ActorId, val source: ActiveEffect.Source, val skill: Skill, val dc: Dc) : TurnChoice {
+        override val option
+            get() = Option(
+                Option.Id("tactic:collect|${caster.value}|$source"),
+                "Break free (${skill.ability.name} (${skill.name}), DC ${dc.value})",
+            )
+    }
+
     /** Make the dying [ally] Stable with a Wisdom (Medicine) check against DC 10. */
     data class Stabilise(val ally: ActorId) : TurnChoice {
         override val option

@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.dice.RollBonus
+import com.yonatankarp.reroll.dnd.grid.Square
 
 /** What an effect changes about the creature it is on, other than giving it a condition. */
 sealed interface Modifier {
@@ -53,6 +54,14 @@ sealed interface Modifier {
 
     /** Halted by a command: on its turn it takes no action or Bonus Action and does not move; it may still react. */
     data object Halted : Modifier {
+        override val summary: ModifierSummary get() = ModifierSummary.NOTHING
+    }
+
+    /**
+     * On the caster of a spell that roughens the ground: the ground of a cube [side] feet across centred on [at] is
+     * Difficult Terrain for every creature while the effect lasts.
+     */
+    data class RoughGround(val at: Square, val side: Int) : Modifier {
         override val summary: ModifierSummary get() = ModifierSummary.NOTHING
     }
 

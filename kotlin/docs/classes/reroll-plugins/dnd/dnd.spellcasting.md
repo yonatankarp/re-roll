@@ -162,6 +162,7 @@ classDiagram
     }
     class `Spell.Resolution.Save` {
         value Cube(side: Int)
+        value RoughCube(side: Int)
         value Sphere(radius: Int)
         +ability: Ability
         +area: Spell.Resolution.Save.Area?
@@ -174,6 +175,7 @@ classDiagram
         <<sealed interface>>
     }
     class `Spell.Resolution.Save.OnFail.Afflicts` {
+        +breaksFree: Skill?
         +conditions: List#lt;Condition#gt;
         +endsOnDamage: Boolean
         +savesOnDamage: Boolean

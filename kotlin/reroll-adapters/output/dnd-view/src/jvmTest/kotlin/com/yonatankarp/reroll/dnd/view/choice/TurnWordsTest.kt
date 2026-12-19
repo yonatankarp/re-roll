@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.view.choice
 
+import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.check.Dc
@@ -129,6 +130,19 @@ class TurnWordsTest {
         // Given
         val choice = TurnChoice.HelpCheck(ActorId.PLAYER)
         val expected = "Help Hollis Brand with a check"
+
+        // When
+        val actual = wordsFor(choice)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `breaking free names the ability, the skill and the dc`() {
+        // Given
+        val choice = TurnChoice.BreakFree(ROADSIDE_GOBLIN_1, ActiveEffect.Source.of("spell:srd52:spell/entangle"), Skill.Athletics, Dc.of(13))
+        val expected = "Break free (Strength (Athletics), DC 13)"
 
         // When
         val actual = wordsFor(choice)

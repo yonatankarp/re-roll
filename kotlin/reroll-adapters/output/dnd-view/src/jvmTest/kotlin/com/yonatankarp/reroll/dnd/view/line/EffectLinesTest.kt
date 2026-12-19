@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.dnd.character.CharacterClass
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
+import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.Modifier
@@ -322,6 +323,32 @@ class EffectLinesTest {
         // Given
         val event = DndEvent.ExhaustedToDeath(ActorId.PLAYER)
         val expected = "Hollis Brand dies of Exhaustion."
+
+        // When
+        val actual = told(event)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `entangle's rough ground is told as taking hold round where it was aimed`() {
+        // Given
+        val event = effectOnHollis("spell:srd52:spell/entangle", ActiveEffect.What.Changes(Modifier.RoughGround(Square(12, 5), 20)))
+        val expected = "Entangle takes hold in a 10-foot radius."
+
+        // When
+        val actual = told(event)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a goblin entangle holds is told as restrained`() {
+        // Given
+        val event = effectOnTheGoblin("spell:srd52:spell/entangle", ActiveEffect.What.Has(Condition.Restrained))
+        val expected = "Goblin Warrior 1 is restrained."
 
         // When
         val actual = told(event)

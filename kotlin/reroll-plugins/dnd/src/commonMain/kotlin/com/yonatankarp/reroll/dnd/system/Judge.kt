@@ -59,7 +59,7 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         is TurnChoice.MoveMark -> moveWorth(actor, choice)
         TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash,
         is TurnChoice.Disengage, is TurnChoice.Dodge, is TurnChoice.Hide, TurnChoice.Search, is TurnChoice.HelpAttack,
-        is TurnChoice.HelpCheck, is TurnChoice.Study, is TurnChoice.Stabilise, is TurnChoice.Shake, is TurnChoice.PickUp, is TurnChoice.Grapple,
+        is TurnChoice.HelpCheck, is TurnChoice.Study, is TurnChoice.Stabilise, is TurnChoice.Shake, is TurnChoice.BreakFree, is TurnChoice.PickUp, is TurnChoice.Grapple,
         is TurnChoice.Shove, is TurnChoice.Escape, is TurnChoice.OffHand, is TurnChoice.Flee,
         -> null
     }
@@ -216,18 +216,26 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
 
     /**
      * What [actor]'s [spell], aimed at an area and cast [levelsAbove] its own level, is worth aimed where the actor would
-     * aim it ([aimsFor]): for each creature caught, the chance its save fails times what being afflicted takes from it,
-     * or the damage it likely takes ([likelySaveDamage]), as hurting a foe is worth and catching a friend costs.
+     * aim it ([aimsFor]): for each creature caught, the chance its save fails times what being afflicted takes from a
+     * foe (nothing from a friend), with a cube of rough ground also its slowing ([ROUGHED] of the foe's round), or the
+     * damage it likely takes ([likelySaveDamage]), as hurting a foe is worth and catching a friend costs.
      */
     private fun areaWorth(actor: Actor, spell: Spell.Id, levelsAbove: Int): Double {
         val area = actor.areaSpell(spell)
         val caught = state.aimsFor(actor, area.spell, area.area, rulebook).firstOrNull()?.caught.orEmpty()
         val dc = actor.spellSaveDc(spell, rulebook)
+        val roughens = when (area.area) {
+            is Spell.Resolution.Save.RoughCube -> true
+            is Spell.Resolution.Save.Sphere, is Spell.Resolution.Save.Cube -> false
+        }
         return caught.sumOf { creature ->
             when (val failed = area.onFail) {
-                is Spell.Resolution.Save.OnFail.Afflicts -> {
+                is Spell.Resolution.Save.OnFail.Afflicts -> if (creature.side == actor.side) {
+                    0.0
+                } else {
                     val saved = creature.saveChance(area.ability, dc, rulebook)
-                    (1 - saved) * afflictedWorth(creature, failed, saved)
+                    val slowed = if (roughens) ROUGHED * threat(creature) else 0.0
+                    (1 - saved) * afflictedWorth(creature, failed, saved) + (1 - saved) * slowed
                 }
                 is Spell.Resolution.Save.OnFail.Damages -> {
                     val damage = actor.saveDamageOf(failed, levelsAbove)
@@ -242,11 +250,15 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
     /**
      * What [afflicts] takes from [foe], which saves against it with the chance [saved]: for each of its conditions the
      * foe does not have yet, the share of a round it hampers ([hampering]) of its round or a quarter of an average foe's,
-     * for as long as it likely lasts of the fight's likely rounds: a round when damage ends it, else as many rounds as
-     * its saves likely take, at most four and at most the fight.
+     * for as long as it likely lasts of the fight's likely rounds: a round when damage ends it, the whole fight when the
+     * foe must break free of it, else as many rounds as its saves likely take, at most four and at most the fight.
      */
     private fun afflictedWorth(foe: Actor, afflicts: Spell.Resolution.Save.OnFail.Afflicts, saved: Double): Double {
-        val rounds = if (afflicts.endsOnDamage) 1.0 else minOf(horizon, 1 / maxOf(QUARTER, saved))
+        val rounds = when {
+            afflicts.endsOnDamage -> 1.0
+            afflicts.breaksFree != null -> horizon
+            else -> minOf(horizon, 1 / maxOf(QUARTER, saved))
+        }
         return afflicts.conditions.filterNot(foe::has).sumOf { condition ->
             hampering(condition) * maxOf(threat(foe), QUARTER * meanFoeThreat) * (minOf(rounds, horizon) / horizon)
         }
@@ -594,5 +606,6 @@ internal class Judge(private val state: DndState, side: Actor, private val ruleb
         const val SURER = 0.25
         const val BARRED = 0.3
         const val FRIENDLY_FIRE = 1.5
+        const val ROUGHED = 0.05
     }
 }

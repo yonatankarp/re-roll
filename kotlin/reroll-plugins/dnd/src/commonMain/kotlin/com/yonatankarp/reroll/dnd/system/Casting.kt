@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.grid.Square
 import com.yonatankarp.reroll.dnd.grid.ground.Cover
 import com.yonatankarp.reroll.dnd.sight.coverAgainst
 import com.yonatankarp.reroll.dnd.sight.feetBetween
@@ -457,7 +458,8 @@ internal fun DndState.aimToChoose(frame: DndFrame.AimingArea, rulebook: Rulebook
 
 /**
  * [frame]'s caster casts its spell with its area aimed at the square, with the slot chosen or else the lowest that will
- * do, and pays as for any spell. One that afflicts begins its Concentration, and each creature the area catches
+ * do, and pays as for any spell. One that afflicts begins its Concentration, roughens the ground of a cube of rough
+ * ground ([roughGround]), and each creature the area catches
  * ([caughtBy]), in the Initiative order, saves against the caster's spell save DC as [afflicted] says. One that deals
  * damage rolls it once, first, then each creature caught saves against it in turn ([savedAgainst]), each where those
  * before it were left.
@@ -473,7 +475,8 @@ internal fun DndState.castInArea(frame: DndFrame.CastInArea, rulebook: Rulebook,
             val source = ActiveEffect.Source.ofSpell(frame.spell)
             val dc = Dc.of(caster.spellSaveDc(frame.spell, rulebook))
             val runsOut = runsOutAfter(caster, area.spell)
-            paid + concentrationBegun(caster, source).map { Occurrence.Own(it) } + caught.flatMap { creature ->
+            val roughened = roughGround(caster, source, area.area, frame.square, runsOut)
+            paid + (concentrationBegun(caster, source) + roughened).map { Occurrence.Own(it) } + caught.flatMap { creature ->
                 afflicted(caster, creature, source, area.ability, dc, failed, runsOut, rulebook, dice)
             }
         }
@@ -492,9 +495,31 @@ internal fun DndState.castInArea(frame: DndFrame.CastInArea, rulebook: Rulebook,
 }
 
 /**
+ * The ground a cube of rough ground aimed at [square] makes Difficult Terrain, left on [caster] from [source] while it
+ * keeps Concentration, at most until it [runsOut]; nothing for any other area.
+ */
+private fun roughGround(
+    caster: Actor,
+    source: ActiveEffect.Source,
+    area: Spell.Resolution.Save.Area,
+    square: Square,
+    runsOut: ActiveEffect.RunsOut?,
+): List<DndEvent> = when (area) {
+    is Spell.Resolution.Save.RoughCube -> {
+        val ground = ActiveEffect(
+            source, caster.id, ActiveEffect.What.Changes(Modifier.RoughGround(square, area.side)), ActiveEffect.Lasts.WhileConcentrating,
+            runsOut,
+        )
+        listOf(DndEvent.EffectAdded(caster.id, ground))
+    }
+    is Spell.Resolution.Save.Sphere, is Spell.Resolution.Save.Cube -> emptyList()
+}
+
+/**
  * [target]'s save of [ability] against [caster]'s spell, [source], at [dc]: a failure leaves each of the conditions it
  * [afflicts] with, in the order the spell gives them, while the caster keeps Concentration, at most until it [runsOut],
- * each saved against again at the end of the target's turns.
+ * each saved against again at the end of the target's turns, or, where the target breaks free of them, escaped with
+ * its check against the same DC.
  */
 private fun DndState.afflicted(
     caster: Actor,
@@ -510,12 +535,13 @@ private fun DndState.afflicted(
     val thrown = target.rollSave(ability, dc, rulebook, dice, coverAgainst(caster, target))
     val saved = listOfNotNull(thrown.rolled).map { Occurrence.Own(it) }
     if (thrown.saved) return saved
-    val repeated = ActiveEffect.RepeatedSave(ability, dc, afflicts.worse)
+    val escape = afflicts.breaksFree?.let { ActiveEffect.Escape(it, dc) }
+    val repeated = ActiveEffect.RepeatedSave(ability, dc, afflicts.worse).takeIf { escape == null }
     return saved + afflicts.conditions.map { condition ->
         val effect = ActiveEffect(
             source, caster.id, ActiveEffect.What.Has(condition), ActiveEffect.Lasts.WhileConcentrating, runsOut,
             endsOnDamage = afflicts.endsOnDamage, shaken = afflicts.shaken, repeats = repeated,
-            savesOnDamage = afflicts.savesOnDamage,
+            savesOnDamage = afflicts.savesOnDamage, escape = escape,
         )
         Occurrence.Own(DndEvent.EffectAdded(target.id, effect))
     }

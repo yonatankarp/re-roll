@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
@@ -68,6 +69,17 @@ class ShippedSpellsTest {
                         DiceExpression.of("2d8"), DamageType.Poison, null, DiceExpression.of("1d8"),
                         onHit = Spell.Resolution.Attack.OnHit.Afflicts(Condition.Poisoned),
                     ),
+                ),
+            ))),
+            "entangle is a strength save in a cube of rough ground round a point within 90 feet, restraining until broken free with athletics, held a minute" to ("srd52:spell/entangle" to (seen(
+                Spell(
+                    spellId("entangle"), Spell.Level.of(1), 90,
+                    Spell.Resolution.Save(
+                        Ability.Strength,
+                        Spell.Resolution.Save.OnFail.Afflicts(listOf(Condition.Restrained), breaksFree = Skill.Athletics),
+                        Spell.Resolution.Save.RoughCube(20),
+                    ),
+                    concentration = 1,
                 ),
             ))),
             "thunderwave is a constitution save in a cube from its caster against 2d8 thunder, halved on a success, pushing 10 feet on a failure, a d8 more a slot" to ("srd52:spell/thunderwave" to (seen(

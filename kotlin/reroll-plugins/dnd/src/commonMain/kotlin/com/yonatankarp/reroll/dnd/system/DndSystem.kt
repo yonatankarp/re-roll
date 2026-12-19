@@ -436,6 +436,10 @@ class DndSystem(private val rulebook: Rulebook) :
             events = state.actors.getValue(frame.choice.ally).shakenAwake(),
             next = doneActing(frame.actor),
         )
+        is TurnChoice.BreakFree -> SystemResult(
+            events = state.brokeFree(frame.actor, frame.choice, rulebook, dice),
+            next = doneActing(frame.actor),
+        )
         is TurnChoice.Stabilise -> SystemResult(
             events = state.stabilised(state.actors.getValue(frame.actor), frame.choice.ally, rulebook, dice),
             next = doneActing(frame.actor),

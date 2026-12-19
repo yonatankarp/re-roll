@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.spellcasting
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageType
@@ -211,6 +212,21 @@ val THUNDERWAVE = Spell(
         ),
         Spell.Resolution.Save.Cube(15),
     ),
+)
+
+/**
+ * Entangle: a cube of 20 feet round a point within 90 feet whose ground is Difficult Terrain while its caster
+ * concentrates, every creature in it but the caster making a Strength save or Restrained for as long, until it breaks
+ * free with a Strength (Athletics) check; a minute at most.
+ */
+val ENTANGLE = Spell(
+    spellId("entangle"), Spell.Level.of(1), 90,
+    Spell.Resolution.Save(
+        Ability.Strength,
+        Spell.Resolution.Save.OnFail.Afflicts(listOf(Condition.Restrained), breaksFree = Skill.Athletics),
+        Spell.Resolution.Save.RoughCube(20),
+    ),
+    concentration = 1,
 )
 
 /**

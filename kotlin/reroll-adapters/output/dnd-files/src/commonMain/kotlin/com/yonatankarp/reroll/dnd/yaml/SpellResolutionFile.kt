@@ -20,8 +20,8 @@ internal sealed interface SpellResolved {
      */
     class SaveDamage(val ability: Ability, val damage: DiceDamage, val rider: Rider?, val halved: Boolean) : SpellResolved
 
-    /** A save of [ability] against the spell save DC, whose failure [afflicts]. */
-    class SaveAffliction(val ability: Ability, val afflicts: Afflicts) : SpellResolved
+    /** A save of [ability] against the spell save DC, whose failure [afflicts], and the ground its area roughens, if any. */
+    class SaveAffliction(val ability: Ability, val afflicts: Afflicts, val roughZone: RoughZone?) : SpellResolved
 
     /** A save of [ability] against the spell save DC, whose failure leaves a command for the caster to pick. */
     class SaveCommand(val ability: Ability, val commanded: Commanded) : SpellResolved
@@ -99,25 +99,32 @@ private fun Keys.save(): SpellResolved? {
     val commanded = if (dealsNothing && givesCommands(written("onFail"))) required("onFail", COMMANDS) else null
     val riders = if (dealsNothing) emptyList() else optional("onFail", Values.list(SAVE_RIDER)).orEmpty()
     if (riders.size > 1) tellAt("onFail", "onFail")
-    val afflicts = when {
+    val failures = when {
         !dealsNothing -> null
         givesCommands(written("onFail")) -> null
-        else -> afflicts()
+        else -> failures()
     }
+    val afflicted = failures?.filterIsInstance<Afflicted>()
+    // Ground roughened with no condition given is no affliction.
+    if (afflicted != null && afflicted.isEmpty() && failures.isNotEmpty()) tellAt("onFail", "onFail")
+    val afflicts = afflicted?.let { afflictionOf(it) }
+    val zones = failures.orEmpty().filterIsInstance<RoughZone>()
+    if (zones.size > 1) tellAt("onFail", "onFail")
     val readOnSuccess = halved != null || !has("onSuccessDamage")
     return when {
         ability == null || dc == null || damage == null || !readOnSuccess || other -> null
         damage.size == 1 -> SpellResolved.SaveDamage(ability, damage.single(), riders.singleOrNull(), halved == true)
-        damage.isEmpty() -> commanded?.let { SpellResolved.SaveCommand(ability, it) } ?: afflicts?.let { SpellResolved.SaveAffliction(ability, it) }
+        damage.isEmpty() -> commanded?.let { SpellResolved.SaveCommand(ability, it) }
+            ?: afflicts?.takeIf { zones.size <= 1 }?.let { SpellResolved.SaveAffliction(ability, it, zones.singleOrNull()) }
         else -> tellAt("damage", "damage")
     }
 }
 
-// The conditions a failed save gives, when it deals no damage.
-private fun Keys.afflicts(): Afflicts? {
-    val onFail = if (has("onFail")) required("onFail", every(AFFLICTION)) else emptyList()
+// The pieces of what a failed save does, when it deals no damage: the conditions it gives and the ground it roughens.
+private fun Keys.failures(): List<Failure>? {
+    val onFail = if (has("onFail")) required("onFail", every(FAILURE)) else emptyList()
     if (onFail != null && onFail.isEmpty()) tellAt("onFail", "onFail")
-    return onFail?.let { afflictionOf(it) }
+    return onFail
 }
 
 private fun Keys.automatic(): SpellResolved? {

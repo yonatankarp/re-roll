@@ -3,6 +3,7 @@ package com.yonatankarp.reroll.dnd.view.line
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
+import com.yonatankarp.reroll.dnd.state.Modifier
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.armorClass
 import com.yonatankarp.reroll.dnd.view.words.Names
@@ -23,7 +24,9 @@ internal class OwnLines(private val rulebook: Rulebook, private val names: Names
             "damage${if (event.critical) " from a critical hit" else ""}."
         is DndEvent.Healed -> "${name(event.actor)} regains ${event.amount} HP."
         is DndEvent.TempHpGained -> "${name(event.actor)} gains ${event.amount} temporary HP."
-        is DndEvent.EffectAdded -> "${name(event.actor)} is ${effect(event)}."
+        is DndEvent.EffectAdded -> (event.effect.modifier as? Modifier.RoughGround)?.let { ground ->
+            "${names.sourceOf(event.effect.source)} takes hold in a ${ground.side / 2}-foot radius."
+        } ?: "${name(event.actor)} is ${effect(event)}."
         is DndEvent.EffectEnded -> "${names.sourceOf(event.source)} ends on ${name(event.actor)}."
         is DndEvent.HaltEnded -> "${name(event.actor)} is no longer halted."
         is DndEvent.EffectExtended -> "${name(event.actor)} keeps up ${names.sourceOf(event.source)}."

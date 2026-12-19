@@ -23,6 +23,10 @@ internal class TurnChoiceRecords(private val item: (String) -> ContentId?) {
         is TurnChoice.HelpAttack -> tagged("helpAttack", "foe" to choice.foe.stored)
         is TurnChoice.HelpCheck -> tagged("helpCheck", "ally" to choice.ally.stored)
         is TurnChoice.Shake -> tagged("shake", "ally" to choice.ally.stored)
+        is TurnChoice.BreakFree -> tagged(
+            "breakFree", "caster" to choice.caster.stored, "source" to choice.source.toString().stored,
+            "skill" to choice.skill.name.stored, "dc" to choice.dc.value.stored,
+        )
         is TurnChoice.Stabilise -> tagged("stabilise", "ally" to choice.ally.stored)
         is TurnChoice.PickUp -> tagged("pickUp", "place" to choice.place.stored, "item" to choice.item.toString().stored)
         is TurnChoice.Grapple -> tagged("grapple", "foe" to choice.foe.stored, "dc" to choice.dc.value.stored)
@@ -91,6 +95,9 @@ internal class TurnChoiceRecords(private val item: (String) -> ContentId?) {
         "helpAttack" to { fields -> TurnChoice.HelpAttack(fields.actor("foe")) },
         "helpCheck" to { fields -> TurnChoice.HelpCheck(fields.actor("ally")) },
         "shake" to { fields -> TurnChoice.Shake(fields.actor("ally")) },
+        "breakFree" to { fields ->
+            TurnChoice.BreakFree(fields.actor("caster"), fields.value("source", ::storedSource), fields.value("skill", ::skill), fields.dc("dc"))
+        },
         "stabilise" to { fields -> TurnChoice.Stabilise(fields.actor("ally")) },
         "pickUp" to { fields -> TurnChoice.PickUp(fields.whole("place"), fields.value("item", item)) },
         "grapple" to { fields -> TurnChoice.Grapple(fields.actor("foe"), fields.dc("dc")) },

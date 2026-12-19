@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.character.built
 import com.yonatankarp.reroll.dnd.character.wizardPregen
 import com.yonatankarp.reroll.dnd.grid.Square
+import com.yonatankarp.reroll.dnd.spellcasting.ENTANGLE
 import com.yonatankarp.reroll.dnd.spellcasting.SLEEP
 import com.yonatankarp.reroll.dnd.spellcasting.THUNDERWAVE
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -159,6 +160,21 @@ class AreaChoicesTest {
         val aiming = AimArea(ActorId.PLAYER, SLEEP.id, null, listOf(AimArea.Aim(Square(5, 4), listOf(GOBLIN))))
         val asked = Decision<DndFrame, DndResume>("dnd5.5e:aim:player:1", ActorId.PLAYER, "Aim", aiming.options, aiming)
         val expected = "5,4" to "F5: catches Goblin Warrior"
+
+        // When
+        val actual = THE_VIEW.choices(Pending.OfSystem(asked), fight).labels().first()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a cube of rough ground beside its caster is named as on the map, the caster's own side apart`() {
+        // Given: the entangling wizard's cube aimed north of it, catching the goblin and the friend
+        val fight = theWizardBesideAFriend(wizardPregen(1, listOf(ENTANGLE)).built())
+        val aiming = AimArea(ActorId.PLAYER, ENTANGLE.id, null, listOf(AimArea.Aim(Square(5, 3), listOf(GOBLIN, ALLY))))
+        val asked = Decision<DndFrame, DndResume>("dnd5.5e:aim:player:1", ActorId.PLAYER, "Aim", aiming.options, aiming)
+        val expected = "5,3" to "F4: catches Goblin Warrior, and also Hollis Brand"
 
         // When
         val actual = THE_VIEW.choices(Pending.OfSystem(asked), fight).labels().first()

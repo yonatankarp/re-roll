@@ -11,6 +11,7 @@ classDiagram
         value Source(name: String)
         +caster: ActorId
         +endsOnDamage: Boolean
+        +escape: ActiveEffect.Escape?
         +extendable: Boolean
         +lasts: ActiveEffect.Lasts
         +modifier: Modifier?
@@ -20,6 +21,11 @@ classDiagram
         +shaken: Boolean
         +source: ActiveEffect.Source
         +what: ActiveEffect.What
+    }
+    class `ActiveEffect.Escape` {
+        <<data>>
+        +dc: Dc
+        +skill: Skill
     }
     class `ActiveEffect.Lasts` {
         <<enum>>
@@ -642,6 +648,12 @@ classDiagram
         +summary: ModifierSummary
         +type: DamageType
     }
+    class `Modifier.RoughGround` {
+        <<data>>
+        +at: Square
+        +side: Int
+        +summary: ModifierSummary
+    }
     class `Modifier.Slowed` {
         <<data object>>
         +summary: ModifierSummary
@@ -753,11 +765,13 @@ classDiagram
     `Modifier` <|.. `Modifier.NoSpells`
     `Modifier` <|.. `Modifier.OpenToTheNextAttack`
     `Modifier` <|.. `Modifier.Resists`
+    `Modifier` <|.. `Modifier.RoughGround`
     `Modifier` <|.. `Modifier.Slowed`
     `Modifier` <|.. `Modifier.SpellSaveDcBonusFor`
     `SystemEvent` <|.. `DndEvent`
     `SystemState` <|.. `DndState`
     `ActiveEffect.What.Changes` --> `Modifier` : modifier
+    `ActiveEffect` *-- `ActiveEffect.Escape` : escape
     `ActiveEffect` *-- `ActiveEffect.Lasts` : lasts
     `ActiveEffect` *-- `ActiveEffect.RepeatedSave` : repeats
     `ActiveEffect` *-- `ActiveEffect.RunsOut` : runsOut
@@ -816,6 +830,7 @@ classDiagram
     `Modifier.NoSpells` --> `ModifierSummary` : summary
     `Modifier.OpenToTheNextAttack` --> `ModifierSummary` : summary
     `Modifier.Resists` --> `ModifierSummary` : summary
+    `Modifier.RoughGround` --> `ModifierSummary` : summary
     `Modifier.Slowed` --> `ModifierSummary` : summary
     `Modifier.SpellSaveDcBonusFor` --> `ModifierSummary` : summary
     `Modifier` --> `ModifierSummary` : summary

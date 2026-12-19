@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.state
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.check.Dc
 import com.yonatankarp.reroll.dnd.condition.Condition
@@ -14,8 +15,9 @@ import kotlin.jvm.JvmInline
 /**
  * An effect on a creature: what gave it ([source]), who did ([caster]), [what] it does, and how long it [lasts]: at most
  * until it [runsOut], ended by any damage the creature takes when it [endsOnDamage], by another creature's action when it
- * can be [shaken] off, and by the creature's own save at the end of each of its turns when it [repeats] one, which damage
- * that hurts it gives it again, with Advantage, when it [savesOnDamage]. One its
+ * can be [shaken] off, by the creature's own save at the end of each of its turns when it [repeats] one, which damage
+ * that hurts it gives it again, with Advantage, when it [savesOnDamage], and by its own check when it can [escape] it.
+ * One its
  * caster keeps [extendable] turn by turn, as Rage, lasts until the end of the caster's next turn and is extended by an
  * attack roll the caster makes against a foe, a save it forces on one, or a Bonus Action it spends on it; it ends early
  * when the caster is Incapacitated or down. A source may leave several effects, and two casters may leave effects from
@@ -32,10 +34,17 @@ data class ActiveEffect(
     val repeats: RepeatedSave? = null,
     val extendable: Boolean = false,
     val savesOnDamage: Boolean = false,
+    val escape: Escape? = null,
 ) {
     init {
         require(!savesOnDamage || repeats != null) { "Damage gives a creature its save again only against an effect it saves against" }
     }
+
+    /**
+     * A check with [skill] against [dc] the creature can take its action to make, one for each source and caster: a
+     * success ends the source's effects on it.
+     */
+    data class Escape(val skill: Skill, val dc: Dc)
 
     /** What it changes about the creature, when it [What.Changes] it. */
     val modifier: Modifier?

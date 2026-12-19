@@ -15,7 +15,7 @@ import com.yonatankarp.reroll.kernel.event.Occurrence
  * What this creature can do on its turn besides attacking and moving, in the order offered: standing up from Prone
  * when it has half its speed left to spend (or no square to spend it on), an off-hand attack, the tactics its Bonus
  * Action allows, and with its action still to spend, Dash, Dodge, shaking an ally beside it out of what holds it,
- * making a dying ally beside it Stable, searching for the foes that hid, and escaping a grapple. The player alone may
+ * breaking free of what holds it, making a dying ally beside it Stable, searching for the foes that hid, and escaping a grapple. The player alone may
  * also Disengage, Hide, Study, Help, Grapple and Shove with its action: every other creature is played by the rules'
  * policy, which never takes them. A creature down or Incapacitated can do none of it.
  */
@@ -48,6 +48,7 @@ internal fun Actor.tactics(state: DndState, rulebook: Rulebook): List<TurnChoice
     if (canDash) choices += TurnChoice.Dash(speed, action)
     choices += TurnChoice.Dodge(action)
     choices += shakeable(state)
+    choices += breakingFree()
     choices += dyingBeside(state)
     if (maySearch(state, rulebook)) choices += TurnChoice.Search
     choices += escaping(state, rulebook)

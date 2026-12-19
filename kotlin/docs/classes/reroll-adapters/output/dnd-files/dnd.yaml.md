@@ -7,6 +7,7 @@ The classes of `com.yonatankarp.reroll.dnd.yaml`, in `reroll-adapters/output/dnd
 ```mermaid
 classDiagram
     class `Afflicted` {
+        +breaksFree: Skill?
         +cantStand: Boolean
         +condition: Condition
         +endsOnDamage: Boolean
@@ -28,6 +29,10 @@ classDiagram
         +side: Spell.Side
     }
     class `Aim.Cube` {
+        +side: Int
+    }
+    class `Aim.CubeAt` {
+        +feet: Int
         +side: Int
     }
     class `Aim.Itself` {
@@ -53,6 +58,7 @@ classDiagram
         +aim: Aim
         +darts: Int?
         +resolved: SpellResolved
+        +roughGround: Boolean
         +slot: Boolean
         +time: Spell.CastingTime
     }
@@ -120,6 +126,9 @@ classDiagram
     }
     class `EquipmentEntry.Gear.Worn` {
         +armor: Armor
+    }
+    class `Failure` {
+        <<sealed interface>>
     }
     class `FeatEntry` {
         +category: FeatEntry.Category?
@@ -425,6 +434,9 @@ classDiagram
     class `Resolved.Save` {
         +effect: Feature.Activation.Effect.SaveDamage
     }
+    class `RoughZone` {
+        +radius: Int
+    }
     class `SpeciesEntry` {
         +id: ContentId
         +name: String
@@ -478,6 +490,7 @@ classDiagram
     class `SpellResolved.SaveAffliction` {
         +ability: Ability
         +afflicts: Spell.Resolution.Save.OnFail.Afflicts
+        +roughZone: RoughZone?
     }
     class `SpellResolved.SaveCommand` {
         +ability: Ability
@@ -552,6 +565,7 @@ classDiagram
     }
     `Aim` <|.. `Aim.Area`
     `Aim` <|.. `Aim.Creatures`
+    `Aim` <|.. `Aim.CubeAt`
     `Aim` <|.. `Aim.Cube`
     `Aim` <|.. `Aim.Itself`
     `ContentEntry` <|.. `DndEntry`
@@ -569,6 +583,8 @@ classDiagram
     `EquipmentEntry.Gear` <|.. `EquipmentEntry.Gear.Held`
     `EquipmentEntry.Gear` <|.. `EquipmentEntry.Gear.Wielded`
     `EquipmentEntry.Gear` <|.. `EquipmentEntry.Gear.Worn`
+    `Failure` <|.. `Afflicted`
+    `Failure` <|.. `RoughZone`
     `Gift` <|.. `Gift.Bonuses`
     `Gift` <|.. `Gift.Cures`
     `Gift` <|.. `Gift.Darts`
@@ -647,6 +663,7 @@ classDiagram
     `SpeciesEntry` --> `OriginQuestion` : questions
     `SpellResolved.Attack` --> `DiceDamage` : damage
     `SpellResolved.Automatic` --> `Gift` : gives
+    `SpellResolved.SaveAffliction` --> `RoughZone` : roughZone
     `SpellResolved.SaveDamage` --> `DiceDamage` : damage
     `Steps` --> `Step` : cantrip, taken, upcast
 ```

@@ -43,7 +43,8 @@ internal class Steps(private val upcast: Step?, private val cantrip: Step?) {
 /**
  * The spell [cast] makes, put together with its [level], how long it [lasts] and its [steps], when they fit as the
  * rules play a spell: a spell attack of one or more beams or a save at one foe, a save in a sphere or a damaging save in a
- * cube from the caster (halved on a success only in an area), darts at a foe,
+ * cube from the caster (halved on a success only in an area), a save whose failure afflicts in a cube of rough ground
+ * round a point ([roughCubeOf]), darts at a foe,
  * or a gift to creatures of a side or the caster. A levelled spell spends a slot and a cantrip none; healing grows by its own dice with each
  * higher slot; a spell is held with Concentration exactly when what it leaves lasts. Whatever does not fit is told, and
  * no spell is made. A step nothing takes is left for its reader to tell. A mark [moved] with the Bonus Action, at no
@@ -66,6 +67,7 @@ internal fun Keys.spellOf(id: Spell.Id, level: Spell.Level, lasts: Lasts, cast: 
         is Aim.Area -> aim.feet
         // A cube from its caster is offered while a foe stands within its side's feet.
         is Aim.Cube -> aim.side
+        is Aim.CubeAt -> aim.feet
     }
     return if (resolves != null && fits && slotted) Spell(id, level, feet, resolves, cast.time, held) else null
 }
@@ -73,17 +75,19 @@ internal fun Keys.spellOf(id: Spell.Id, level: Spell.Level, lasts: Lasts, cast: 
 private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spell.Resolution? {
     val oneFoe = when (val aim = cast.aim) {
         is Aim.Creatures -> aim.count == 1 && aim.side == Spell.Side.Foes
-        Aim.Itself, is Aim.Area, is Aim.Cube -> false
+        Aim.Itself, is Aim.Area, is Aim.Cube, is Aim.CubeAt -> false
     }
     val sphere = when (val aim = cast.aim) {
         is Aim.Area -> Save.Sphere(aim.radius)
-        Aim.Itself, is Aim.Creatures, is Aim.Cube -> null
+        Aim.Itself, is Aim.Creatures, is Aim.Cube, is Aim.CubeAt -> null
     }
     val cube = when (val aim = cast.aim) {
         is Aim.Cube -> Save.Cube(aim.side)
-        Aim.Itself, is Aim.Creatures, is Aim.Area -> null
+        Aim.Itself, is Aim.Creatures, is Aim.Area, is Aim.CubeAt -> null
     }
     val darted = cast.darts != null
+    // Only a failed save's ground in a cube round a point plays: any other resolution's area is told.
+    if (cast.roughGround && cast.resolved !is SpellResolved.SaveAffliction) return tellAt("activation.area", "area")
     return when (val resolved = cast.resolved) {
         // Darts of a spell attack are its beams, each its own attack roll, and only they grow with a cantrip's tier.
         is SpellResolved.Attack -> if (oneFoe) {
@@ -106,10 +110,15 @@ private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spe
         } else {
             misaimed(darted)
         }
-        is SpellResolved.SaveAffliction -> if ((oneFoe || sphere != null) && !darted) {
-            Save(resolved.ability, resolved.afflicts, sphere)
-        } else {
-            misaimed(darted)
+        is SpellResolved.SaveAffliction -> when (val aim = cast.aim) {
+            is Aim.CubeAt -> if (darted) misaimed(true) else roughCubeOf(aim, resolved, cast)?.let { Save(resolved.ability, resolved.afflicts, it) }
+            Aim.Itself, is Aim.Creatures, is Aim.Area, is Aim.Cube -> when {
+                darted -> misaimed(true)
+                resolved.roughZone != null -> tellAt("activation.resolution.onFail", "zone")
+                cast.roughGround -> tellAt("activation.area", "area")
+                oneFoe || sphere != null -> Save(resolved.ability, resolved.afflicts, sphere)
+                else -> misaimed(false)
+            }
         }
         is SpellResolved.SaveCommand -> if (oneFoe && !darted) Save(resolved.ability, resolved.commanded) else misaimed(darted)
         is SpellResolved.Automatic -> automaticOf(resolved.gives, cast, oneFoe, level, steps)
@@ -120,7 +129,7 @@ private fun Keys.automaticOf(gift: Gift, cast: Cast, oneFoe: Boolean, level: Spe
     val reaches = when (val aim = cast.aim) {
         Aim.Itself -> Spell.Side.Itself to 1
         is Aim.Creatures -> aim.side to aim.count
-        is Aim.Area, is Aim.Cube -> null
+        is Aim.Area, is Aim.Cube, is Aim.CubeAt -> null
     }
     val darts = cast.darts
     return when (gift) {
@@ -156,6 +165,17 @@ private fun Keys.given(gift: Gift, side: Spell.Side, targets: Spell.Targets.Crea
 }
 
 // Nothing, with the darts told where they are the piece that does not fit, else whom it reaches.
+/**
+ * The cube of rough ground [aim] makes with [affliction]'s zone and [cast]'s ground: one whose zone reaches half the
+ * cube's side round the point aimed at, the same squares. A cube with no zone, no ground or a zone of another size is
+ * told.
+ */
+private fun Keys.roughCubeOf(aim: Aim.CubeAt, affliction: SpellResolved.SaveAffliction, cast: Cast): Save.RoughCube? {
+    val zone = affliction.roughZone ?: return tellAt("activation.targeting", "targeting")
+    if (!cast.roughGround) return tellAt("activation.resolution.onFail", "zone")
+    return if (zone.radius * 2 == aim.side) Save.RoughCube(aim.side) else tellAt("activation.resolution.onFail", "zone")
+}
+
 private fun Keys.misaimed(byDarts: Boolean): Nothing? =
     if (byDarts) tellAt("activation.projectiles", "projectiles") else tellAt("activation.targeting", "targeting")
 

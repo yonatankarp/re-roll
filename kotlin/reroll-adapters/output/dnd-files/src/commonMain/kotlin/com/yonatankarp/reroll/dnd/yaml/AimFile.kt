@@ -23,6 +23,9 @@ internal sealed interface Aim {
 
     /** Every creature in a cube [side] feet across that starts at its caster. */
     class Cube(val side: Int) : Aim
+
+    /** Every creature but its caster in a cube [side] feet across round a point within [feet]. */
+    class CubeAt(val side: Int, val feet: Int) : Aim
 }
 
 /** The feet of a touch, and the least a spell reaches. */
@@ -36,8 +39,8 @@ private val SHAPES_FROM_ITSELF = SHAPES - "cube" + "sphere"
 
 /**
  * A spell's targeting: itself, creatures of a side within a range, a sphere of foes of the caster's choice, or every
- * creature in a cube from the caster. Every other way of picking creatures, any other area, a sphere that also catches
- * the caster's own side and a cube of the caster's choice are told.
+ * creature in a cube from the caster or round a point in range. Every other way of picking creatures, any other area,
+ * a sphere that also catches the caster's own side and a cube of the caster's choice are told.
  */
 internal val AIM: Reads<Aim> = { value, at, found ->
     val form = when (value) {
@@ -68,7 +71,36 @@ private val CREATURES: Reads<Aim> = Keys.map {
     if (count != null && feet != null && side != null && !other) Aim.Creatures(count, side, feet) else null
 }
 
-private val AREA: Reads<Aim> = Keys.map { if (writtenText("range") == "self") cubeFromItself() else sphere() }
+private val AREA: Reads<Aim> = Keys.map {
+    when {
+        writtenText("range") == "self" -> cubeFromItself()
+        shapeWritten() == "cube" -> cubeAt()
+        else -> sphere()
+    }
+}
+
+// The shape its area is written with, if any.
+private fun Keys.shapeWritten(): String? = when (val area = written("area")) {
+    is Yaml.Mapping -> (area["shape"] as? Yaml.Text)?.text
+    null, is Yaml.Sequence, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> null
+}
+
+// A cube round a point in range, which plays catching every creature in it, the caster's own side too.
+private fun Keys.cubeAt(): Aim? {
+    val side = required("area", CUBE)
+    val feet = required("range", SPELL_RANGE)
+    val foes = required("side", Values.oneOf(mapOf("enemy" to Unit), setOf("ally")))
+    val chosen = optional("choice", Values.trueOrFalse) == true
+    val other = tells {
+        notPlayed("creatureTypes", "targetConditions", "afflicted")
+        notPlayedWhenTrue("bloodied")
+    }
+    return when {
+        side == null || feet == null || foes == null || other -> null
+        chosen -> tellWhole("area")
+        else -> Aim.CubeAt(side, feet)
+    }
+}
 
 // A sphere round a point in range, which plays catching only the foes of the caster's choice.
 private fun Keys.sphere(): Aim? {

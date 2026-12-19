@@ -47,7 +47,7 @@ internal class SmallPrint(rulebook: Rulebook, private val words: ContentWords, p
         is TurnChoice.Shove -> SHOVE
         is TurnChoice.StandUp -> STAND
         is TurnChoice.OffHand -> OFF_HAND
-        TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.Shake, is TurnChoice.PickUp,
+        TurnChoice.Pass, TurnChoice.DeathSave, is TurnChoice.Move, is TurnChoice.Shake, is TurnChoice.BreakFree, is TurnChoice.PickUp,
         is TurnChoice.Escape, is TurnChoice.Flee,
         -> null
     }

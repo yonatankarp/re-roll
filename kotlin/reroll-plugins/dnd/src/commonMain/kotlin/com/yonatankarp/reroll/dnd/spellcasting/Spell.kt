@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.spellcasting
 
 import com.yonatankarp.reroll.dnd.ability.Ability
+import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageType
@@ -227,7 +228,9 @@ class Spell(
                  * of each of its turns: a success ends them all, and a failure leaves them, or with a [worse] condition
                  * leaves it that instead, with no more saves. Any damage ends them when they [endsOnDamage]; another
                  * creature can shake it out of them when they are [shaken]; and damage that hurts it gives it the save
-                 * again, with Advantage, when it [savesOnDamage].
+                 * again, with Advantage, when it [savesOnDamage]. One it [breaksFree] of makes no saves again: it can
+                 * take its action to make a check with that skill against the caster's spell save DC instead, a success
+                 * ending them all.
                  */
                 class Afflicts(
                     conditions: List<Condition>,
@@ -235,19 +238,23 @@ class Spell(
                     val endsOnDamage: Boolean = false,
                     val shaken: Boolean = false,
                     val savesOnDamage: Boolean = false,
+                    val breaksFree: Skill? = null,
                 ) : OnFail {
                     val conditions: List<Condition> = conditions.toList()
 
                     init {
                         require(this.conditions.isNotEmpty()) { "A failed save afflicts with at least one condition" }
                         require(this.conditions.distinct() == this.conditions) { "A failed save gives each condition once" }
+                        require(breaksFree == null || worse == null && !savesOnDamage) {
+                            "A creature that breaks free of a condition makes no saves against it again"
+                        }
                     }
 
                     override fun equals(other: Any?): Boolean = other is Afflicts && other.conditions == conditions &&
                         other.worse == worse && other.endsOnDamage == endsOnDamage && other.shaken == shaken &&
-                        other.savesOnDamage == savesOnDamage
+                        other.savesOnDamage == savesOnDamage && other.breaksFree == breaksFree
 
-                    override fun hashCode(): Int = listOf(conditions, worse, endsOnDamage, shaken, savesOnDamage).hashCode()
+                    override fun hashCode(): Int = listOf(conditions, worse, endsOnDamage, shaken, savesOnDamage, breaksFree).hashCode()
                 }
 
                 /** The creature follows one of the [commands] on its next turn, whichever its caster picks. */
@@ -288,6 +295,19 @@ class Spell(
              */
             @JvmInline
             value class Cube(val side: Int) : Area {
+                init {
+                    require(side >= TOUCH) { "A cube is at least $TOUCH feet across, not $side" }
+                }
+            }
+
+            /**
+             * A cube [side] feet across centred on a point in range, whose ground is Difficult Terrain while its caster
+             * keeps Concentration, and which catches every creature within it as it is cast but the caster, the
+             * caster's own side too. On the grid it spans the squares within half its side of the one aimed at, so a side
+             * of an even number of squares spans the next odd number.
+             */
+            @JvmInline
+            value class RoughCube(val side: Int) : Area {
                 init {
                     require(side >= TOUCH) { "A cube is at least $TOUCH feet across, not $side" }
                 }

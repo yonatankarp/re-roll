@@ -6306,6 +6306,7 @@ D30l's count is lost; the 8 to 12 gained per difficulty (`bot-13`, `-25`, `-26`,
   D30p (Thunderwave): Story 126, Normal 125, Hard 122 against that base (its gains and losses under D30p).
   D30q and D30p together: Story 126, Normal 125, Hard 122, each slice's changes kept (D30q's Normal -46 and +151;
   D30p's Story and Normal +20, 69, 97 and 117 and -7, Hard +69 and 130 and -106).
+  D30r (Entangle): Story 127, Normal 126, Hard 123, `bot-191` gained at each.
 - First differences, largest first (counts Story, Normal, Hard): 14 each draw making a character, which the driver
   doesn't play; a player's turn answered otherwise, 26, 22, 24 (mostly Vicious Mockery or Hex in the old game where
   Poison Spray is cast here, and the old sorcerer's Spell Scroll of Magic Missile, which no fight here plays); the
@@ -6859,6 +6860,88 @@ the policy aims it as any area, at each square in range.
   `AreaCubeTest` from the rule's text). Parity: no seed moved (Story 126, Normal 125, Hard 122), no black-box pin moved;
   nothing played had an even-sided area. Mutation (`mutate-area.py`, `mutants-area.out`): a control and 7 mutants, the
   control survived and all 7 were killed by `AreaCubeTest` (and the Thunderwave tests).
+D30r, Entangle (as built, 2026-12-19). Oracles in `<scratchpad>/d30r/` (copies in the coordination folder's `d30r/`):
+`census.ts` (`census-{story,normal,hard}.out`: every Entangle the old smart bot's party cast in 200 runs from `bot-0`,
+the same five seeds at each difficulty, `bot-99`, `-138`, `-153`, `-191` and `-194`, each catching one or two goblins
+and no friend, and no creature ever breaking free), `positions.ts`, `trace.ts` (a seed's run, each answer and its
+events), `oracle-cast.ts`, `oracle-aim.ts`, `oracle-free.ts`, `oracle-held.ts`, `oracle-move.ts`, `oracle-search.ts`,
+`oracle-search2.ts`, `oracle-wall.ts` and `oracle-worth.ts` (`.out` each), over `lib.ts` (an open arena, the pregens,
+a scripted die and the frame loop). The Kotlin side was traced with a throwaway test, not kept.
+- Model: `Spell.Resolution.Save.RoughCube(side)`, a cube round a point in range whose ground is Difficult Terrain while
+  its caster concentrates and which catches every creature in it as it is cast but the caster. `OnFail.Afflicts` gains
+  `breaksFree`, a skill: such a condition is saved against no more, and the creature can take its action to make a
+  check with the skill against the caster's spell save DC instead. An effect gains `escape` (`ActiveEffect.Escape`,
+  the skill and the DC); `Modifier.RoughGround(at, side)`, on the caster, is the ground. `TurnChoice.BreakFree`
+  (`tactic:collect|<caster>|<source>`, "Break free (Strength (Athletics), DC 13)") is offered after the Dodge and any
+  shake to a creature an escape holds, one for each such effect.
+- Size: the cube spans its true 4 by 4 squares, the square aimed at the north-west of its middle four, both whom it
+  catches and its ground ("Even-sided areas cover their true size", the commit before this one; the owner's decision
+  of 2026-12-19). The old game plays it as the 5 by 5 squares within 10 feet of the square aimed at, so the expected
+  values of every test that depends on its size come from the oracles run against a copy of the old rules with the
+  cube's and the ground's squares set to the true size (`<scratchpad>/tsmod`, its `grid.ts` cube and `zones.ts` ground
+  only; `true/*.out`), the rest from the old rules as they are.
+- Reader: a cube round a point in range (`range` a number, `area.shape: cube`) reads as `Aim.CubeAt`; it plays only as
+  Entangle's, a failed save's `zone` of kind `area` held with Concentration whose radius is half the cube's side, and
+  the activation's `area` of `terrain: ground` and nothing else (`RoughGroundFile.kt`). A failed save's pieces are
+  read as conditions or that zone (`FailureFile.kt`). A condition's `escape` of an ability and a skill of it reads as
+  `breaksFree`, beside no `repeatSave`, shake, damage ending or second failure. Told and not played: a cube round a
+  point without the zone or the ground, a zone of another size, kind or duration, ground of ice or ground that does
+  anything else, an escape with its own DC, free, or of another ability, a zone beside any other area, ground beside a
+  damaging save, and a cube round a point at a damaging save (Fire Storm stays unplayed). Black Tentacles, Web and
+  Grease stay unplayed at their ground's other keys.
+- Aiming: every square on the map within the spell's 90 feet, row by row, each with whom the cube there catches among
+  those the side knows of, each foe counting 1 and each of the caster's side 2 against, the best first and the first of
+  equals first; the rules aim at the first while it scores above 0, as for any area.
+- Cast: the slot is paid, the caster's Concentration begins (ending any it had), the ground is left on the caster
+  (`RoughGround` at the square aimed at), then each living creature in the cube, of either side, in the Initiative
+  order, not behind Total Cover from the square aimed at, saves with Strength: a failure leaves it Restrained while the
+  caster concentrates, at most a minute, with the escape; a success nothing. The ground is left whether anyone fails or
+  not, and ends with the caster's Concentration, as the hold does.
+- Ground: each square of it is Difficult Terrain to every walker, foe and friend (`RoughGround.kt`, `DndState.ground`):
+  in the squares a creature can move to, the walk still to go when it steps toward a foe and the square it prefers off
+  difficult ground, and the walk to the nearest unseen square when a party member searches in fog. A climber crosses
+  it at no extra cost, as it crosses the map's.
+- Breaking free: the creature's action, a check with the skill against the DC (an Athletics check, helped as any), a
+  success ending every effect of that source and caster on it (`EffectEnded`). The rules' policies never take it for a
+  creature they play, as the old tactics set every tactic but the Dodge aside before choosing (`EntangleBreakFreeTest`:
+  a held goblin shoots or strikes, a held wizard companion casts Magic Missile).
+- Judge: aimed as the rules aim it, each foe caught is worth the chance its save fails times Restrained's share of its
+  round (0.45) of the greater of its round and a quarter of an average foe's, for the whole fight (a held creature saves
+  no more), nothing on one Restrained already; and that chance times a twentieth of its round for the ground, held
+  already or not; a friend caught is worth nothing; less the slot's price. Entangle deals no damage, so no creature's
+  round counts it.
+- View: the ground is told "Entangle takes hold in a 10-foot radius." and a hold "Goblin Warrior 1 is restrained.", as
+  the old game tells them; the aim's squares are named as on the map, the caster's side apart; the break-free option
+  "Break free (Strength (Athletics), DC 13)".
+- Deliberate differences: (1) the caster is never caught in its own cube ("each creature (other than you)"), where the
+  old game restrains a caster standing in it and scores it 3 against; (2) no ally beside a held creature is offered to
+  free it ("Free <ally> (Strength (Athletics), DC 13)" in the old game, its own check freeing the held one), as the
+  rule lets only the creature itself break free; (3) the check is told "Athletics check: rolled ..." where the old game
+  told "<creature> frees <creature> check: ...". None reaches the census: no cast caught its caster or a friend, and no
+  one broke free.
+- Saves: no new event or frame kind. Additions: the effect's `escape` (written only where there is one), the modifier
+  `roughGround` and the turn choice `breakFree`, each sampled in `every-dnd-kind.json` (74 lines added, none changed);
+  the first golden save is unchanged.
+- Measured: smart parity (`SmartPlayParityTest`, re-pinned) Story 126 to 127, Normal 125 to 126, Hard 122 to 123:
+  `bot-191` gained at each, a companion's Entangle catching the chief as recorded. The other casts go out of step
+  elsewhere: `bot-138` at its cast, as the true size cannot catch both the goblin on 10,2 and the chief on 6,3 that
+  the old 5 by 5 caught (with the old size it went on to the player's Spell Scroll of Magic Missile); `bot-153` later, at the
+  paladin companion's Lay on Hands, not played here; `bot-99` before its cast, at a companion's first walk; `bot-194`
+  makes a character. None lost. `DndBlackBoxPartsTest` unchanged. Defeats, `dndBot --check` (200 smart runs,
+  `RE_ROLL_ROOTS=plugins`), before and after: goblin ambush Story 0.0% and 0.0%, Normal 1.0% and 1.0%, Hard 4.5% and
+  4.5%, haunted house 0.0% at each, no failures.
+- Owed: Web, Grease and Black Tentacles (ground that acts on those entering or ending a turn in it); the Free option
+  of an ally if a later rule lets one free another; Fire Storm (a damaging cube round a point); the board drawing the
+  roughened ground (it draws the map's own difficult squares), and the caster's line in the party panel, which reads
+  "affected by Entangle" for the ground left on it.
+- The ground and the hold end with the fight, as every effect and Concentration do (`EntangleGroundTest`).
+- Tests: `EntangleCastTest` (7), `EntangleAimTest` (8), `EntangleBreakFreeTest` (9), `EntangleGroundTest` (12),
+  `EntangleWorthTest` (11), `EntangleReadTest` (14), `ShippedSpellsTest` (Entangle as read), `EffectLinesTest` (2 more),
+  `TurnWordsTest` (1 more), `AreaChoicesTest` (1 more), `DndSavedAsJsonTest` and `EveryKindSampledTest` (the
+  additions). Mutation (`mutate.py`, `mutants-*.out`): two controls and 38 mutants, each alone, kills counted only by
+  these classes; the controls survived and all 38 were killed (rerun on the true size), five after tests added for them
+  (the walk still to go through the ground, the search walk through it, a friend caught among eight goblins, a hold
+  lasting the whole of a long fight, a zone not held with Concentration).
 
 #261 N1, who a creature may target, as one specification (as built, 2026-12-12). `system/Foes.kt`: `knownFoeOf(side)`
 (on the other side, still standing, one the side knows of) and `foeOf(actor)` (a known foe that doesn't have the actor

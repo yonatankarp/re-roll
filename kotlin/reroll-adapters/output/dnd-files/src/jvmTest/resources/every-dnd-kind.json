@@ -512,6 +512,47 @@
                                             },
                                             "endsOnDamage": false,
                                             "shaken": false
+                                        },
+                                        {
+                                            "source": "spell:srd52:spell/entangle",
+                                            "caster": "player",
+                                            "what": {
+                                                "is": "changes",
+                                                "modifier": {
+                                                    "is": "roughGround",
+                                                    "at": {
+                                                        "x": 12,
+                                                        "y": 5
+                                                    },
+                                                    "side": 20
+                                                }
+                                            },
+                                            "lasts": "WhileConcentrating",
+                                            "runsOut": {
+                                                "actor": "player",
+                                                "round": 11
+                                            },
+                                            "endsOnDamage": false,
+                                            "shaken": false
+                                        },
+                                        {
+                                            "source": "spell:srd52:spell/entangle",
+                                            "caster": "rearguard:goblin-warrior-1",
+                                            "what": {
+                                                "is": "has",
+                                                "condition": "Restrained"
+                                            },
+                                            "lasts": "WhileConcentrating",
+                                            "runsOut": {
+                                                "actor": "rearguard:goblin-warrior-1",
+                                                "round": 11
+                                            },
+                                            "endsOnDamage": false,
+                                            "shaken": false,
+                                            "escape": {
+                                                "skill": "Athletics",
+                                                "dc": 13
+                                            }
                                         }
                                     ],
                                     "exhaustion": 2,
@@ -5794,6 +5835,39 @@
                                             "is": "hitPoints",
                                             "hp": 7
                                         }
+                                    },
+                                    {
+                                        "is": "pass"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "kind": "framePushed",
+                    "frame": {
+                        "kind": "waiting",
+                        "decision": {
+                            "id": "asked-38",
+                            "actor": "player",
+                            "prompt": "What now?",
+                            "options": [
+                                {
+                                    "id": "on",
+                                    "label": "On"
+                                }
+                            ],
+                            "resume": {
+                                "kind": "dnd5.5e:turnOf",
+                                "actor": "player",
+                                "choices": [
+                                    {
+                                        "is": "breakFree",
+                                        "caster": "rearguard:goblin-warrior-1",
+                                        "source": "spell:srd52:spell/entangle",
+                                        "skill": "Athletics",
+                                        "dc": 13
                                     },
                                     {
                                         "is": "pass"

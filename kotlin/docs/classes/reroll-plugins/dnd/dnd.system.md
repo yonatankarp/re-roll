@@ -1047,6 +1047,14 @@ classDiagram
         <<sealed interface>>
         +option: Option
     }
+    class `TurnChoice.BreakFree` {
+        <<data>>
+        +caster: ActorId
+        +dc: Dc
+        +option: Option
+        +skill: Skill
+        +source: ActiveEffect.Source
+    }
     class `TurnChoice.Cast` {
         <<data>>
         +aim: TurnChoice.Cast.Aim
@@ -1477,6 +1485,7 @@ classDiagram
     `TurnChoice.UseFeature.Aim` <|.. `TurnChoice.UseFeature.Aim.At`
     `TurnChoice.UseFeature.Aim` <|.. `TurnChoice.UseFeature.Aim.Choose`
     `TurnChoice.UseFeature.Aim` <|.. `TurnChoice.UseFeature.Aim.Itself`
+    `TurnChoice` <|.. `TurnChoice.BreakFree`
     `TurnChoice` <|.. `TurnChoice.Cast`
     `TurnChoice` <|.. `TurnChoice.Dash`
     `TurnChoice` <|.. `TurnChoice.DeathSave`
