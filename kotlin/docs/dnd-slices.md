@@ -7896,6 +7896,15 @@ of neither still misses its bonus; the lasting `damageBonus` keeps `FLAT_AMOUNT`
 `FeaturePassivesTest` (a d4 alone and a d4 of a scaling size, each told, and the passive left out). Refusals: 121
 before, 74 after.
 
+A3, a weapon that fires ammunition and prints no range (the 9 PHB ranged weapons): it fires out to 80 feet with no
+long range beyond it (oracle `<scratchpad>/rq3/oracle.ts`: a longbow with its range taken out reaches 80 feet and
+names no normal range). Deviation: that is the content format's stand-in, not the rule text, which prints each
+weapon's range; the real fix is the data, asked of the books session (each PHB ranged weapon's `range`, a key the
+content format has). A thrown weapon that prints no range is still refused, ammunition or not, as it would be thrown
+as far. Tests: `EquipmentReadTest` (a bow with no range: 80 feet, no normal range), `EquipmentFlawsTest` (the refusal
+pinned before is now read; a thrown weapon, and one thrown and firing, with no range refused). Refusals: 74 before, 61
+after (the 9 weapons and 4 references to them).
+
 ### After milestone B (families; each must be re-cut into M slices by whoever reads its files line by line)
 
 These are named so nothing is forgotten, not designed. Sizes are of the family.
