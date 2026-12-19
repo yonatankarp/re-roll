@@ -14,8 +14,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // An action used so many times a day: a goblin warrior made up with its Scimitar (+4, 1d6 + 2 Slashing) used twice a
-// day. Each use spends one of the two; with both spent it is not offered, and nothing gives one back as its turn ends.
-// The goblin on 5,4, its turn, beside the fighter (Armor Class 19) on 5,5. Its threat, reckoned free of what it
+// day. Each use spends one of the two; with both spent it is not offered, and nothing gives one back as its turn
+// starts. The goblin on 5,4, its turn, beside the fighter (Armor Class 19) on 5,5. Its threat, reckoned free of what it
 // spends, leaves its Scimitar out, so it is the Shortbow's, with Disadvantage beside the fighter.
 
 private val PLAYER = ActorId.PLAYER
@@ -89,13 +89,13 @@ class MonsterPerDayTest {
     }
 
     @Test
-    fun `the goblin's turn ends with nothing given back and nothing rolled`() {
+    fun `the goblin's turn starts with nothing given back and nothing rolled`() {
         // Given
         val expected = listOf(Occurrence.Own(DndEvent.TurnAdvanced)) to listOf(6)
 
         // When
         val dice = ScriptedDice(listOf(6))
-        val events = ARENA_RULES.runFrame(DndFrame.EndTurn, theGoblinWithScimitarUsesSpent(1), dice).events
+        val events = ARENA_RULES.runFrame(DndFrame.EndTurn, theGoblinWithScimitarUsesSpent(1).atTurnOf(PLAYER), dice).events
         val actual = events to dice.left
 
         // Then

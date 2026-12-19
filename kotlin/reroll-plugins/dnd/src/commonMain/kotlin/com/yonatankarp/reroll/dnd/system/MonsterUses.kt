@@ -29,9 +29,10 @@ internal fun Actor.useSpentOn(action: KnownAction.Id, rulebook: Rulebook): List<
     listOfNotNull(usesOf(action, rulebook)?.let { DndEvent.ResourceSpent(id, it.resource, 1) })
 
 /**
- * [this] monster's recharges as its turn ends: for each of its actions that recharges and is spent, in the order printed,
- * a d6, which gives the action back on its recharge number or more. Nothing is rolled for one not spent, nor for a
- * character.
+ * [this] monster's recharges as its turn starts: for each of its actions that recharges and is spent, in the order
+ * printed, a d6, which gives the action back on its recharge number or more. Nothing is rolled for one not spent, nor
+ * for a character. A monster comes into a fight with nothing spent, so a fight's first turn has nothing to roll for, and
+ * a dead one has no turn to start.
  */
 internal fun Actor.recharged(rulebook: Rulebook, dice: Dice): List<DndEvent> {
     if (build != null) return emptyList()

@@ -74,14 +74,15 @@ internal fun turnEndDamageDealt(frame: DndFrame.TurnEndDamage, state: DndState, 
 }
 
 /**
- * The rest of a turn's end: the saves its creature makes again, the recharges of its actions ([recharged]), the halts
- * and the other effects that end with it, then the turn passes on, what runs out as it passes ends
- * ([runningOutAsTheTurnPasses]) and what ran out on a turn passed over ends; a fight with nothing done for long enough ends in a stand-off instead, which ends everything.
+ * The rest of a turn's end: the saves its creature makes again, the halts and the other effects that end with it, then
+ * the turn passes on, what runs out as it passes ends ([runningOutAsTheTurnPasses]) and what ran out on a turn passed
+ * over ends, and last, as the next creature's turn starts, the recharges of its actions ([recharged]); a fight with
+ * nothing done for long enough ends in a stand-off instead, which ends everything and starts no turn.
  */
 internal fun finishTurn(state: DndState, rulebook: Rulebook, dice: Dice): Stepped {
     val combat = state.combat ?: return SystemResult()
     val ending = state.actors.getValue(combat.current)
-    val saved = (state.savedAgain(ending, rulebook, dice) + ending.recharged(rulebook, dice) + state.haltsEnding() + state.endingWithTheTurn())
+    val saved = (state.savedAgain(ending, rulebook, dice) + state.haltsEnding() + state.endingWithTheTurn())
         .map { Occurrence.Own(it) }
     val passed = Occurrence.Own(DndEvent.TurnAdvanced)
     val before = saved.fold(state) { folded, it -> folded.apply(it.event) }
@@ -91,5 +92,7 @@ internal fun finishTurn(state: DndState, rulebook: Rulebook, dice: Dice): Steppe
     }
     val ranOut = before.runningOutAsTheTurnPasses(checkNotNull(turned.combat)).map { Occurrence.Own(it) }
     val after = ranOut.fold(turned) { folded, it -> folded.apply(it.event) }
-    return SystemResult(saved + passed + ranOut + after.passedOverRunOuts().map { Occurrence.Own(it) })
+    val starting = after.actors.getValue(checkNotNull(after.combat).current)
+    val started = (after.passedOverRunOuts() + starting.recharged(rulebook, dice)).map { Occurrence.Own(it) }
+    return SystemResult(saved + passed + ranOut + started)
 }

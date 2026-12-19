@@ -1,11 +1,14 @@
 package com.yonatankarp.reroll.dnd.monster
 
 import com.yonatankarp.reroll.dnd.action.KnownAction
+import com.yonatankarp.reroll.dnd.feature.Pool
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 // A stat block's action of limited use: the ape's Rock (Recharge 6) costs one of its uses besides the action, and is no
 // part of a Multiattack routine even where the Multiattack sentence names it.
+// A recharge comes back on a d6 of 2 to 6.
 
 class MonsterLimitedUseTest {
     @Test
@@ -33,6 +36,18 @@ class MonsterLimitedUseTest {
 
         // When
         val actual = printing.stats().routines
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a recharge on a 1 is refused`() {
+        // Given
+        val expected = "A recharge comes back on a d6 of 2 to 6, not 1"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { Monster.Action.Uses.Recharge(Pool.of("recharge:rock"), 1) }.message
 
         // Then
         assertEquals(expected, actual)

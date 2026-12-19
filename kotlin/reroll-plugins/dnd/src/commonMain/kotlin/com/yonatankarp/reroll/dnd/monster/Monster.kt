@@ -157,8 +157,8 @@ class Monster(
             val most: Int
 
             /**
-             * Once, then again when a d6 rolled at the end of the monster's turn shows [least] or more, as "Recharge
-             * 5–6" says.
+             * Once, then again when a d6 rolled at the start of each of the monster's turns shows [least] or more, as
+             * "Recharge 5–6" says.
              */
             data class Recharge(override val pool: Pool, val least: Int) : Uses {
                 override val most: Int get() = 1

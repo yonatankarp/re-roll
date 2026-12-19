@@ -8146,28 +8146,50 @@ printing both, and a cost of two pools. Saves: no new kind; a use spent and give
   it is afforded, so offered and counted in the threat, only with a use left (`canAfford`, which now takes the
   rulebook); taking it spends the action, then one use, before its roll; the monster's farthest reach when it steps
   toward a foe counts only an attack with a use left (`stepToward`, as the old policy's `canAfford` filter does: the ape
-  with its Rock spent walks in, with it to hand it throws). As the monster's turn ends, after its saves again and before
-  its halts end, each of its actions that recharges and is spent rolls a d6 in the order printed, given back on its
-  number or more; nothing is rolled for one not spent or on another creature's turn. `REMAINING.md` says the turn's
-  start; the old game rolls as the turn ends, and the dice are drawn in its order.
+  with its Rock spent walks in, with it to hand it throws). At the start of each of the monster's turns, each of its actions
+  that recharges and is spent rolls a d6 in the order printed, given back on its number or more; nothing is rolled for
+  one not spent. The exact order as a turn passes (`finishTurn`): what the ending creature's effects deal it, its saves
+  again, its halts and the other effects that end with it, `TurnAdvanced`, what runs out as the turn passes and what ran
+  out on a turn passed over (no dice), then the starting monster's d6s, the only draw at a turn's start, before its
+  first choice. A dead monster is passed over, so it rolls none; a stand-off that ends the fight as the turn passes
+  starts no turn and rolls none; a monster comes into a fight with nothing spent, so the fight's first turn has nothing
+  to roll for.
 - The threat reckoned free of what a creature spends (`Reckoning.Free`) leaves such an action out, as it leaves out a
   levelled spell (oracle: the twice-a-day goblin beside the fighter threatens 1.7325 with its Scimitar, 0.51975 freely
   with its Shortbow at Disadvantage).
 - A Multiattack routine is made of the attacks of unlimited use alone, as in the old game (an ape made up to print "one
   Fist attack and one Rock attack" makes its Fist alone, `oracle-b.out`).
+- Deliberate difference (old-engine bug, the owner's standing rule): a recharge's d6 is rolled at the start of each of
+  the monster's turns, as the rule says (`sources/srd52/text/11-monsters-and-animals.txt`, Recharge X–Y: "At the start
+  of each of the monster's turns, roll 1d6"). The old game rolls it as the monster's turn ends (its own code calls that
+  a shortcut), between the monster's saves again and its halts ending. The draw moves past the turn passing, so a
+  seeded fight with a spent recharge draws in another order; no shipped foe has one, so the parity seeds and golden
+  saves do not move. A monster killed between its turns no longer rolls for its spent action.
 - Deliberate difference (old-engine bug, the owner's standing rule): one use of an action of limited use makes one
   attack. The old game gave it no routine and repeated it as many times as the Multiattack's count (`oracle-a.out`: the
   ape's Rock thrown twice for one use, the second roll on the next d20). The ape's threat is unchanged by it here (two
   Fists, 4.0425, beat one Rock either way, so the old figure with the Rock spent stands for both).
-- Tests: `MonsterRechargeTest` (6), `MonsterPerDayTest` (5), `MonsterRechargeTacticsTest` (4), `MonsterLimitedUseTest`
-  (2), `MonsterLimitedUsesReadTest` (8); `MonsterActionsTest`'s two tells of a spent use moved there or renamed;
+- Tests: `MonsterRechargeTest` (9), `MonsterPerDayTest` (5), `MonsterRechargeTacticsTest` (4), `MonsterLimitedUseTest`
+  (3), `MonsterLimitedUsesReadTest` (9; a recharge on a 1 and on a 7 refused); `MonsterActionsTest`'s two tells of a spent use moved there or renamed;
   `MonsterSeen` compares each action's uses, and `MonstersTest` reads the ape (`SrdMonsters.ape`, now in
   `SRD_MONSTERS`). The made-up goblin (`LimitedUseFixture.kt`, `test:monster/twice-a-day`) is in the arena's and the
   judge's rulebooks.
 - Mutation (`<scratchpad>/m3/mut/`, `p.py` and `f.py`, `p.out`, `p2.out` and `f.out`): 30 and two controls, counted in
   the slice's classes; all 30 killed, the controls survived. Two needed a test first: a cost of two pools read as one
   of limited use, and the recharge rolled for whoever's turn ends. A guard against a character's printed action was
-  removed rather than kept untested: only a stat block knows an action by its printed place.
+  removed rather than kept untested: only a stat block knows an action by its printed place. The fix round moving the
+  d6 to the turn's start (`<scratchpad>/m3fix/mut/`, `mutate.py`, `p.py` and `f.py`, `p1.out`, `p2.out`, `p3.out` and
+  `f.out`): 18 and two controls; all 18 killed, the controls survived, each with its killing class recorded:
+  `MonsterRechargeTest` for the 15 placements of the roll (never, for the ending creature, before the saves, between
+  the saves and the turn passing, at both ends, on a stand-off, before the stand-off check, for the next in the order
+  rather than the next alive, the dead given turns, the unspent rolled either way round, above the number, one below
+  it, one use given back, a character rolling), `MonsterLimitedUseTest` for the domain's floor of 1, and
+  `MonsterLimitedUsesReadTest` for the reader's floor of 1 and its floor unset (two). One needed a test
+  first: the domain's floor (`a recharge on a 1 is refused`). The d6 moved before what runs out as the turn passes,
+  but after the stand-off check, draws the same dice and changes only the order of events no test pairs, and is not
+  counted.
+- Deviation (rule 5): `Monster.Action`'s `uses` defaults to none (an action used every turn), as the rules' tests build
+  actions without it; the reader always passes what it read.
 - Not played over the shipped plugins (`checkPack`, `RE_ROLL_ROOTS=plugins`): 4596 before, 4275 after: the 96
   `perDay`, the 85 `recharge` and the 140 `cost` tells of an action and a pool; no other line changed. Two attacks
   play that did not (the ape's Rock, the Minotaur of Baphomet's Gore); every other limited action is a save, an

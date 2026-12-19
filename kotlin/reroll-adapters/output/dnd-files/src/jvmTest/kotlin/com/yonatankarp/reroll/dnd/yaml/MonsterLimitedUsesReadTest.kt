@@ -122,4 +122,16 @@ class MonsterLimitedUsesReadTest {
         // Then
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `a recharge on a 1 is refused`() {
+        // Given
+        val expected = listOf("0.actions.0.recharge: must be at least 2")
+
+        // When
+        val actual = toldOfAMonsterWith("actions: [${aBiteSpendingAUse("recharge: 1,")}]")
+
+        // Then
+        assertEquals(expected, actual)
+    }
 }
