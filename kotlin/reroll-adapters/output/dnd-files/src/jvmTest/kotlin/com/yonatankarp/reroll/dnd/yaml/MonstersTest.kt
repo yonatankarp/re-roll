@@ -15,7 +15,7 @@ class MonstersTest {
             "goblin-warrior" to SrdMonsters.goblinWarrior, "commoner" to SrdMonsters.commoner,
             "giant-fly" to SrdMonsters.giantFly, "apparatus-of-the-crab" to SrdMonsters.apparatusOfTheCrab,
             "avatar-of-death" to SrdMonsters.avatarOfDeath, "xorn" to SrdMonsters.xorn,
-            "guard-captain" to SrdMonsters.guardCaptain,
+            "guard-captain" to SrdMonsters.guardCaptain, "ape" to SrdMonsters.ape,
         ).mapValues { (_, monster) -> seen(monster) }
 
         // When

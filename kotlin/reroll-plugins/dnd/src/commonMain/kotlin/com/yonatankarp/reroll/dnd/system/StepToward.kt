@@ -11,10 +11,10 @@ import com.yonatankarp.reroll.dnd.state.DndState
 // Where a creature the rules play steps to: nearer the foes it can hurt.
 
 /**
- * Where [actor] should step to: within its farthest attack's reach of the nearest foe still standing that its side
- * knows of, by the shortest walk; null when no square it can move to gets it any closer than it is. With no such foe
- * on the map, a party member in fog steps to look for one ([searchStep]). [toward] a foe it means to attack, only that
- * foe counts, at the reach of the attack it means to make.
+ * Where [actor] should step to: within its farthest attack's reach (of one with a use left) of the nearest foe still
+ * standing that its side knows of, by the shortest walk; null when no square it can move to gets it any closer than it
+ * is. With no such foe on the map, a party member in fog steps to look for one ([searchStep]). [toward] a foe it means
+ * to attack, only that foe counts, at the reach of the attack it means to make.
  *
  * How far a square is from a foe: nothing when the foe is in reach with a line to it, else the walk still to go, round
  * the walls and through difficult terrain (the ground a spell roughened too), less the reach; a foe in reach but behind Total Cover counts the whole walk,
@@ -26,7 +26,8 @@ internal fun DndState.stepToward(actor: Actor, rulebook: Rulebook, toward: Towar
     val combat = combat ?: return null
     val positions = combat.placement.positions
     val here = positions[actor.id] ?: return null
-    val reach = toward?.reach ?: actor.knownActions(rulebook).maxOfOrNull { it.attack.range.feet } ?: return null
+    val reach = toward?.reach ?: actor.knownActions(rulebook).filter { actor.hasUseOf(it.id, rulebook) }
+        .maxOfOrNull { it.attack.range.feet } ?: return null
     val meant = toward?.let { listOf(it.foe) } ?: knownFoes(actor.side, rulebook)
     val foes = meant.mapNotNull { foe -> positions[foe.id]?.let { foe to it } }
     // With no foe in sight, a party member goes looking for one.

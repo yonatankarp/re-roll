@@ -164,7 +164,7 @@ val PARTY_RULEBOOK: Rulebook =
     when (
         val result = Rulebook.of(
             listOf(SRD_CLERIC, SRD_FIGHTER, SRD_ROGUE, SRD_WIZARD), SRD_ARMOUR, SRD_WEAPONS, SRD_SHIELDS,
-            SRD_MONSTERS + PARTY_GOBLINS,
+            SRD_MONSTERS + PARTY_GOBLINS + CONDITION_IMMUNE_GOBLINS,
             SrdItems.catalogue,
         )
     ) {

@@ -112,7 +112,7 @@ class DndSystem(private val rulebook: Rulebook) :
         is DndFrame.AimingArea -> SystemResult(next = listOf(Next.Ask(state.aimToChoose(frame, rulebook))))
         is DndFrame.CastInArea -> state.actors.getValue(frame.actor).castingCost(frame.spell)
             .paidAround(frame.actor, state, SystemResult(events = state.castInArea(frame, rulebook, dice), next = doneActing(frame.actor)))
-        is DndFrame.GiveCommand -> SystemResult(events = state.commanded(frame))
+        is DndFrame.GiveCommand -> SystemResult(events = state.commanded(frame, rulebook))
         is DndFrame.Hinder -> SystemResult(events = state.hindered(frame))
         DndFrame.ChooseSomethingElse -> SystemResult()
         is DndFrame.ConcentrationSave -> SystemResult(events = state.concentrationSaved(frame, rulebook, dice))

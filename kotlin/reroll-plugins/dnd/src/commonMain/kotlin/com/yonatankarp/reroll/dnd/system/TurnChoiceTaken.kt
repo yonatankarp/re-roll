@@ -136,7 +136,8 @@ internal fun taken(frame: DndFrame.TakeAction, state: DndState, rulebook: Rulebo
         val attacker = state.actors.getValue(frame.actor)
         val routine = attacker.routineOf(frame.choice.action, rulebook)
         val slot = attacker.slotFor(frame.choice.action, frame.choice.slot)
-        val paid = slot?.let { attacker.slotSpent(it, state) }.orEmpty().map { Occurrence.Own(it) }
+        val paid = (slot?.let { attacker.slotSpent(it, state) }.orEmpty() + attacker.useSpentOn(frame.choice.action, rulebook))
+            .map { Occurrence.Own(it) }
         val rolls = routine.map {
             Next.Run(DndFrame.AttackRoll(frame.actor, it, frame.choice.target, slot = slot))
         }

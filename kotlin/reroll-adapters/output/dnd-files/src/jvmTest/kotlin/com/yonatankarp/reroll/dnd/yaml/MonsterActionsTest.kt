@@ -156,20 +156,6 @@ class MonsterActionsTest {
     }
 
     @Test
-    fun `an attack that also spends a use is told by its cost`() {
-        // Given
-        val spends = "{ cost: [action, { resource: 'day:bite' }], targeting: { creatures: 1, range: 5, side: enemy }, " +
-            "resolution: { kind: attack, attack: { type: weapon, flatBonus: 4 }, damage: [{ amount: { dice: 1d4 }, type: piercing }] } }"
-        val expected = listOf(NotPlayedYet("actions.0.activation.cost", "cost"), NotPlayedYet("", "monster"))
-
-        // When
-        val actual = aMonsterWith("actions: [${anAttack("Bite", spends)}]").notPlayed
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a reaction is told by the reaction alone`() {
         // Given
         val reaction = "{ cost: [reaction], targeting: { creatures: 1, range: 5, side: enemy }, " +
@@ -184,7 +170,7 @@ class MonsterActionsTest {
     }
 
     @Test
-    fun `an attack that recharges is told and left out`() {
+    fun `an attack that recharges with no pool to count its use in is told and left out`() {
         // Given
         val expected = listOf(NotPlayedYet("actions.0.recharge", "recharge"), NotPlayedYet("", "monster")) to null
 

@@ -64,7 +64,7 @@ internal fun DndState.hit(
     // dealt after it.
     val favors = hitting.favorsOn(action).map { mapOf(it.type to it.dice.roll(dice, times)) }
     val marks = actors.getValue(target).marksBy(attacker).map { mapOf(it.type to it.dice.roll(dice, times)) }
-    val rider = riderOf(hitting, action, target, slot).map { Occurrence.Own(it) }
+    val rider = riderOf(hitting, action, target, slot, rulebook).map { Occurrence.Own(it) }
     return (listOf(byType) + favors + marks).fold(events.toList()) { so, hits -> so + afterOwn(so).dealt(target, hits, critical, rulebook, dice) } + rider
 }
 
