@@ -7344,6 +7344,7 @@
   initiative: 2
   multiattack: 1
   actions:
+    # shortcut: alt-damage: full dice 4d8 + 2 while not Bloodied are left out (weaker)
     - name: Swarm of Grasping Hands
       activation:
         cost:
@@ -7359,7 +7360,7 @@
             flatBonus: 4
           damage:
             - amount:
-                dice: 4d8
+                dice: 2d8
                 bonus:
                   base: 2
                   add: []
@@ -35902,6 +35903,7 @@
   initiative: 2
   multiattack: 1
   actions:
+    # shortcut: alt-damage: full dice 2d4 while not Bloodied are left out (weaker)
     - name: Bites
       activation:
         cost:
@@ -35917,7 +35919,7 @@
             flatBonus: 4
           damage:
             - amount:
-                dice: 2d4
+                dice: 1d4
               type: piercing
           onHit: []
           onMiss: []
@@ -35994,6 +35996,7 @@
   initiative: 1
   multiattack: 1
   actions:
+    # shortcut: alt-damage: full dice 2d4 + 1 while not Bloodied are left out (weaker)
     - name: Bites
       activation:
         cost:
@@ -36009,7 +36012,7 @@
             flatBonus: 3
           damage:
             - amount:
-                dice: 2d4
+                dice: 1d4
                 bonus:
                   base: 1
                   add: []
@@ -36090,6 +36093,7 @@
   initiative: 3
   multiattack: 1
   actions:
+    # shortcut: alt-damage: full dice 2d4 + 3 while not Bloodied are left out (weaker)
     - name: Bites
       activation:
         cost:
@@ -36105,7 +36109,7 @@
             flatBonus: 5
           damage:
             - amount:
-                dice: 2d4
+                dice: 1d4
                 bonus:
                   base: 3
                   add: []
@@ -36187,6 +36191,7 @@
   initiative: 0
   multiattack: 1
   actions:
+    # shortcut: alt-damage: full dice 2d4 while not Bloodied are left out (weaker)
     - name: Bites
       activation:
         cost:
@@ -36202,7 +36207,7 @@
             flatBonus: 2
           damage:
             - amount:
-                dice: 2d4
+                dice: 1d4
               type: piercing
           onHit: []
           onMiss: []
@@ -36279,6 +36284,7 @@
   initiative: 2
   multiattack: 1
   actions:
+    # shortcut: alt-damage: full dice 1d6 + 2 while not Bloodied are left out (weaker)
     - name: Beaks
       activation:
         cost:
@@ -36294,10 +36300,7 @@
             flatBonus: 4
           damage:
             - amount:
-                dice: 1d6
-                bonus:
-                  base: 2
-                  add: []
+                dice: 1d4
               type: piercing
           onHit: []
           onMiss: []
@@ -36401,6 +36404,7 @@
   initiative: 4
   multiattack: 1
   actions:
+    # shortcut: alt-damage: full dice 1d8 + 4 while not Bloodied are left out (weaker)
     - name: Bites
       activation:
         cost:
@@ -36416,7 +36420,7 @@
             flatBonus: 6
           damage:
             - amount:
-                dice: 1d8
+                dice: 1d4
                 bonus:
                   base: 4
                   add: []

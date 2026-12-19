@@ -1,0 +1,210 @@
+package com.yonatankarp.reroll.yaml.library
+
+import com.yonatankarp.reroll.yaml.plugin.Decoded
+import com.yonatankarp.reroll.yaml.plugin.YamlDocument
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// A book's rules decide what each heading is: the first rule that applies, each matching within its kinds.
+class ClassifyTest {
+    private val index = EntityIndex(HANDBOOK)
+
+    @Test
+    fun `the first rule that fits a heading's section level and wording decides`() {
+        // Given
+        val rules = """
+            rules:
+              - { sections: 0010-0019, levels: [3], is: deity }
+              - { sections: 0020-0029, keyed: true, is: area }
+              - { heading: "^Goals${'$'}", is: structural }
+              - { is: structural }
+        """.trimIndent()
+        val headings = listOf(
+            aHeading("0001-intro.md", 1, "Chapter 2: Welcome"),
+            aHeading("0012-gods.md", 3, "Bane"),
+            aHeading("0012-gods.md", 4, "Goals"),
+            aHeading("0021-keep.md", 3, "B12. Treasure"),
+            aHeading("0021-keep.md", 3, "Treasure"),
+            aHeading("0030-spells.md", 3, "Gloom"),
+        )
+        val expected = listOf(
+            "Chapter 2: Welcome: structural structural",
+            // The deity Bane does not link to the Bane spell: a rule's kind limits what it matches.
+            "Bane: missing deity",
+            "Goals: structural structural",
+            "B12. Treasure: missing area",
+            // Treasure under a structural rule still links when the matcher finds it.
+            "Treasure: linked hb:bastion/treasure",
+            "Gloom: linked hb:spell/gloom",
+        )
+
+        // When
+        val actual = classified(headings, rules)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rule's match is tried before moving on and a heading no rule decides is unclassified`() {
+        // Given
+        val headings = listOf(aHeading("0001-a.md", 2, "Gloom Spells"), aHeading("0002-b.md", 2, "Nowhere"))
+        val expected = listOf("Gloom Spells: linked hb:spell/gloom", "Nowhere: missing unclassified")
+
+        // When
+        val actual = classified(headings, "rules:\n  - { heading: Spells${'$'}, match: [spell] }\n")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an older book's heading links to its reprint where a rule names that edition`() {
+        // Given
+        val headings = listOf("Rage", "Bard", "Nowhere").map { aHeading("0001-a.md", 2, it) }
+        val expected = listOf(
+            listOf("Rage: linked old:spell/rage", "Bard: linked hb:class/bard", "Nowhere: missing class"),
+            listOf("Bard: missing class"),
+        )
+
+        // When
+        val actual = listOf(
+            classified(headings, "rules:\n  - { match: any, reprints: new, is: class }\n", book = "ob", edition = OLD),
+            classified(headings.filter { it.text == "Bard" }, "rules:\n  - { is: class }\n", book = "ob", edition = OLD),
+        )
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a family with one stat block is linked and a mapped site is named`() {
+        // Given
+        val rules = """
+            rules:
+              - { levels: [2], heading: ^Glimmer, family: monster, is: monster-family }
+              - { levels: [2], site: place, is: structural }
+              - { is: structural }
+        """.trimIndent()
+        val headings = listOf(
+            aHeading("0001-a.md", 2, "Glimmerwing"),
+            aHeading("0001-a.md", 3, "Glimmerwing Lore"),
+            aHeading("0002-b.md", 2, "Glimmerwing"),
+            aHeading("0002-b.md", 3, "Yuan-ti Malison"),
+            aHeading("0002-b.md", 3, "Rage"),
+            aHeading("0003-c.md", 2, "Old Mill"),
+            aHeading("0003-c.md", 3, "Mill Features"),
+            aHeading("0004-d.md", 2, "Old Road"),
+        )
+        val expected = listOf(
+            "Glimmerwing: linked mm:monster/glimmerwing",
+            "Glimmerwing Lore: structural structural",
+            "Glimmerwing: missing monster-family",
+            "Yuan-ti Malison: linked mm:monster/yuan-ti-malison",
+            "Rage: linked hb:feature/barbarian-rage",
+            "Old Mill: missing place",
+            "Mill Features: structural structural",
+            "Old Road: structural structural",
+        )
+
+        // When
+        val actual = classified(headings, rules)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an entity naming a heading or the coverage file's link decides first`() {
+        // Given
+        val headings = listOf(aHeading("0001-a.md", 2, "Dark Lord", "bk/0001-a"), aHeading("0001-a.md", 3, "The Sly One", "bk/0001-a#the-sly-one"))
+        val rules = "rules:\n  - { is: npc }\nlinks:\n  bk/0001-a#the-sly-one: [mm:monster/glimmerwing]\n"
+        val expected = listOf("Dark Lord: linked hb:spell/gloom", "The Sly One: linked mm:monster/glimmerwing")
+
+        // When
+        val actual = classified(headings, rules, linkedBy = mapOf("bk/0001-a" to "hb:spell/gloom"))
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `each heading has an id from its file and its words`() {
+        // Given
+        val expected = listOf("bk/0003-keep 2", "bk/0003-keep#gate 3", "bk/0003-keep#gate-2 3")
+
+        // When
+        val actual = headingsOf("bk", "0003-keep.md", "## Keep\ntext\n### **Gate**\n### Gate\n").map { "${it.id} ${it.level}" }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a rule's sections hold both ends of their range`() {
+        // Given
+        val headings = listOf(aHeading("0010-a.md", 2, "Nowhere One"), aHeading("0019-b.md", 2, "Nowhere Two"), aHeading("0020-c.md", 2, "Nowhere Three"))
+        val expected = listOf("Nowhere One: missing deity", "Nowhere Two: missing deity", "Nowhere Three: structural structural")
+
+        // When
+        val actual = classified(headings, "rules:\n  - { sections: 0010-0019, is: deity }\n  - { is: structural }\n")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a site is named by the keyed areas below it`() {
+        // Given
+        val headings = listOf(aHeading("0001-a.md", 2, "Old Keep"), aHeading("0001-a.md", 3, "A1. Gate"))
+        val expected = listOf("Old Keep: missing place", "A1. Gate: structural structural")
+
+        // When
+        val actual = classified(headings, "rules:\n  - { levels: [2], site: place, is: structural }\n  - { is: structural }\n")
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a heading's emphasis is not part of its words`() {
+        // Given
+        val expected = listOf("Bold x c")
+
+        // When
+        val actual = headingsOf("bk", "0001-a.md", "# **Bold** _x_ `c`\n").map { it.text }
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    // A heading of the made-up book bk.
+    private fun aHeading(file: String, level: Int, text: String, id: String = "bk/$file#$text") = Heading(id, "bk", file, level, text)
+
+    // What each of [headings] is, as "<text>: <status> <entity or kind>", by the [rules] written.
+    private fun classified(
+        headings: List<Heading>,
+        rules: String,
+        book: String = "bk",
+        edition: String = NEW,
+        linkedBy: Map<String, String> = emptyMap(),
+    ): List<String> {
+        val coverage = when (val read = CoverageFile.of(yamlOf(rules))) {
+            is Decoded.Read -> read.value
+            is Decoded.Refused -> error(read.flaws.joinToString { it.message })
+        }
+        return classifyBook(book, edition, coverage, headings, index, linkedBy).map { verdict ->
+            when (verdict) {
+                is Verdict.Linked -> "${verdict.heading.text}: linked ${verdict.entity.id}"
+                is Verdict.Structural -> "${verdict.heading.text}: structural structural"
+                is Verdict.Missing -> "${verdict.heading.text}: missing ${verdict.kind}"
+            }
+        }
+    }
+}
+
+/** The YAML [text] read. */
+internal fun yamlOf(text: String) = when (val document = YamlDocument.of(text)) {
+    is YamlDocument.Read -> document.yaml
+    is YamlDocument.Unreadable -> error(document.reason)
+}
