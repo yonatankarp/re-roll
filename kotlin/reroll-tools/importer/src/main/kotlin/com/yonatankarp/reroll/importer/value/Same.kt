@@ -1,6 +1,4 @@
-package com.yonatankarp.reroll.importer.approve
-
-import com.yonatankarp.reroll.importer.value.Value
+package com.yonatankarp.reroll.importer.value
 
 /**
  * Whether [a] and [b] hold the same: both absent, equal text, flags or nulls, numbers equal as numbers (zero and
@@ -15,6 +13,3 @@ fun same(a: Value?, b: Value?): Boolean = when (a) {
     is Value.Mapping -> b is Value.Mapping && a.entries.size == b.entries.size &&
         a.entries.all { (name, value) -> b.entries.any { it.first == name } && same(value, b[name]) }
 }
-
-/** The value under [name], or null when the mapping has none. */
-internal operator fun Value.Mapping.get(name: String): Value? = entries.firstOrNull { it.first == name }?.second

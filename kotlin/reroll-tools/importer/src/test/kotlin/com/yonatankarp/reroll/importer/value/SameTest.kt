@@ -1,6 +1,6 @@
-package com.yonatankarp.reroll.importer.approve
+package com.yonatankarp.reroll.importer.value
 
-import com.yonatankarp.reroll.importer.value.Value
+import com.yonatankarp.reroll.importer.approve.valueOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

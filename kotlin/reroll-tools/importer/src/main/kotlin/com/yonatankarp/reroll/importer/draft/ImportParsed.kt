@@ -19,8 +19,8 @@ private val safeName = JsRegex("^[a-z0-9][a-z0-9.-]*$")
  * not safe as a file name, or a folder the system has no parser for, is refused.
  */
 fun importParsed(books: File, system: ImportSystem, plugin: String, folder: String, html: String): ParsedSummary {
-    require(safeName.regex.containsMatchIn(plugin)) { "Invalid plugin id: \"$plugin\"" }
-    require(safeName.regex.containsMatchIn(folder)) { "Invalid content folder: \"$folder\"" }
+    require(safeName.test(plugin)) { "Invalid plugin id: \"$plugin\"" }
+    require(safeName.test(folder)) { "Invalid content folder: \"$folder\"" }
     val parser = requireNotNull(system.parsers[folder]) { "System ${system.id} can't parse \"$folder\" yet" }
     val sourceHash = hashText(html)
     val seen = mutableSetOf<String>()
@@ -33,7 +33,7 @@ fun importParsed(books: File, system: ImportSystem, plugin: String, folder: Stri
             duplicates += parsed.slug
             continue
         }
-        if (!system.accepts(folder, parsed.entry) || !safeName.regex.containsMatchIn(parsed.slug)) {
+        if (!system.accepts(folder, parsed.entry) || !safeName.test(parsed.slug)) {
             invalid += parsed.slug
             continue
         }

@@ -44,12 +44,12 @@ private val endsInSpacedLine = JsRegex("""\n[\t ]+$""")
 private val blockEndNewlines = JsRegex("""(^|(?<!\n))\n+(?!\n|$)""", "g")
 private val moreIndented = JsRegex("""(?:^|\n)([\t ].*)(?:([\n\t ]*)\n(?![\n\t ]))?""", "g")
 
-private fun containsDocumentMarker(value: String): Boolean = documentMarker.regex.containsMatchIn(value)
+private fun containsDocumentMarker(value: String): Boolean = documentMarker.test(value)
 
 private fun plain(value: String, context: YamlContext): String {
     val indent = context.indent
     if (context.implicitKey && '\n' in value) return quoted(value, context)
-    if (notPlain.regex.containsMatchIn(value)) {
+    if (notPlain.test(value)) {
         return if (context.implicitKey || '\n' !in value) quoted(value, context) else block(value, context)
     }
     if (!context.implicitKey && '\n' in value) return block(value, context)
@@ -62,7 +62,7 @@ private fun plain(value: String, context: YamlContext): String {
         }
     }
     val text = lineBreaks.replace(value, "$&\n$indent")
-    if (notText.any { it.regex.containsMatchIn(text) }) return quoted(value, context)
+    if (notText.any { it.test(text) }) return quoted(value, context)
     return if (context.implicitKey) text else foldedLines(text, indent, Fold.Flow, context.flowWidths())
 }
 
@@ -73,7 +73,7 @@ private fun quoted(value: String, context: YamlContext): String {
 }
 
 private fun singleQuoted(value: String, context: YamlContext): String {
-    if ((context.implicitKey && '\n' in value) || spacedBreak.regex.containsMatchIn(value)) return doubleQuoted(value, context)
+    if ((context.implicitKey && '\n' in value) || spacedBreak.test(value)) return doubleQuoted(value, context)
     val indent = context.indent.ifEmpty { if (containsDocumentMarker(value)) "  " else "" }
     val text = "'" + lineBreaks.replace(singleQuote.replace(value, "''"), "$&\n$indent") + "'"
     return if (context.implicitKey) text else foldedLines(text, indent, Fold.Flow, context.flowWidths())
@@ -141,7 +141,7 @@ private fun doubleQuoted(value: String, context: YamlContext): String {
 
 private fun block(original: String, context: YamlContext): String {
     // A block cannot end in white space unless its last line holds more, so such text is quoted.
-    if (endsInSpacedLine.regex.containsMatchIn(original)) return quoted(original, context)
+    if (endsInSpacedLine.test(original)) return quoted(original, context)
     val indent = context.indent.ifEmpty { if (context.forceBlockIndent || containsDocumentMarker(original)) "  " else "" }
     val literal = !lineLengthOverLimit(original, context.lineWidth, indent.length)
     if (original.isEmpty()) return if (literal) "|\n" else ">\n"

@@ -18,6 +18,20 @@ classDiagram
         +minContentWidth: Int
         +overflowed: Function0#lt;Unit#gt;
     }
+    class `Rewrite` {
+        <<sealed interface>>
+    }
+    class `Rewrite.Rewritten` {
+        <<data>>
+        +text: String
+    }
+    class `Rewrite.Unchanged` {
+        <<data object>>
+    }
+    class `Rewrite.Unplaced` {
+        <<data>>
+        +paths: List#lt;String#gt;
+    }
     class `YamlContext` {
         +flowWidths() FoldWidths
         +forceBlockIndent: Boolean
@@ -27,4 +41,7 @@ classDiagram
         +indentStep: String
         +lineWidth: Int
     }
+    `Rewrite` <|.. `Rewrite.Rewritten`
+    `Rewrite` <|.. `Rewrite.Unchanged`
+    `Rewrite` <|.. `Rewrite.Unplaced`
 ```

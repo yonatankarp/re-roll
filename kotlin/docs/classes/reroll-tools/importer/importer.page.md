@@ -38,10 +38,21 @@ classDiagram
     class `ClassAtom.Units` {
         +addTo(units: BitSet) Unit
     }
+    class `JsMatch` {
+        +groupValues: List#lt;String#gt;
+        +groups: List#lt;String?#gt;
+        +named: Map#lt;String, String?#gt;
+        +range: IntRange
+        +value: String
+    }
     class `JsRegex` {
-        +regex: Regex
+        +find(text: String, startIndex: Int) JsMatch?
+        +findAll(text: String) Sequence#lt;JsMatch#gt;
+        ~regex: Regex
         +replace(text: String, replacement: String) String
-        +replace(text: String, transform: Function1#lt;MatchResult, String#gt;) String
+        +replace(text: String, transform: Function1#lt;JsMatch, String#gt;) String
+        +split(text: String) List#lt;String?#gt;
+        +test(text: String) Boolean
     }
     class `Page` {
         +blocks: List#lt;Block#gt;

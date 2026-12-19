@@ -61,21 +61,21 @@ private class PageReader {
     }
 
     fun read(html: String): Page {
-        val title = tidy(anyTag.replace(titleTag.regex.find(html)?.groupValues?.get(1).orEmpty(), ""))
-        token.regex.findAll(html).forEach(::step)
+        val title = tidy(anyTag.replace(titleTag.find(html)?.groupValues?.get(1).orEmpty(), ""))
+        token.findAll(html).forEach(::step)
         flush()
         return Page(title, blocks)
     }
 
-    private fun step(match: MatchResult) {
-        val text = match.groups[4]?.value
+    private fun step(match: JsMatch) {
+        val text = match.groups[4]
         if (text != null) {
             if (skip == 0) buffer.append(text)
             return
         }
-        val rawName = match.groups[2]?.value ?: return
+        val rawName = match.groups[2] ?: return
         val name = rawName.lowercase()
-        val attributes = match.groups[3]?.value.orEmpty()
+        val attributes = match.groups[3].orEmpty()
         if (match.groupValues[1] == "/") close(name) else open(name, attributes)
     }
 
@@ -96,20 +96,20 @@ private class PageReader {
             "ol" -> ordered = true
             "ul" -> ordered = false
         }
-        val isHeading = headingTag.regex.containsMatchIn(name)
+        val isHeading = headingTag.test(name)
         // A heading inside a table caption only names that table.
         if (name in BREAKS && !(table != null && isHeading)) flush()
-        stack += Frame(name, quoteClass.regex.containsMatchIn(attributes))
+        stack += Frame(name, quoteClass.test(attributes))
         val reading = table
         when {
             name == "table" -> table = TableBeingRead()
             name == "tr" && reading != null -> reading.row = mutableListOf()
             (name == "td" || name == "th") && reading != null -> {
-                cellSpan = colspan.regex.find(attributes)?.groupValues?.get(1)?.let { it.toIntOrNull() ?: Int.MAX_VALUE } ?: 1
+                cellSpan = colspan.find(attributes)?.groupValues?.get(1)?.let { it.toIntOrNull() ?: Int.MAX_VALUE } ?: 1
                 buffer = StringBuilder()
             }
             isHeading && reading == null ->
-                heading = HeadingBeingRead(name[1].digitToInt(), headingId.regex.find(attributes)?.groupValues?.get(1).orEmpty())
+                heading = HeadingBeingRead(name[1].digitToInt(), headingId.find(attributes)?.groupValues?.get(1).orEmpty())
         }
     }
 
@@ -150,7 +150,7 @@ private class PageReader {
                 val text = tidy(taken())
                 if (text.isNotEmpty()) blocks += Block.ListItem("${if (ordered) "1." else "-"} $text", frame?.quote ?: quote())
             }
-            name in BREAKS && !(reading != null && headingTag.regex.containsMatchIn(name)) -> flush()
+            name in BREAKS && !(reading != null && headingTag.test(name)) -> flush()
         }
     }
 }

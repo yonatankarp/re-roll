@@ -26,7 +26,7 @@ fun kindOf(path: List<String>, body: String, systemKind: (String) -> LibraryKind
     systemKind(body)?.let { return it }
     for (near in listOf(path.takeLast(1), path.takeLast(3))) {
         val text = near.joinToString(" / ").lowercase()
-        PATH_KINDS.firstOrNull { (_, pattern) -> pattern.regex.containsMatchIn(text) }?.let { return it.first }
+        PATH_KINDS.firstOrNull { (_, pattern) -> pattern.test(text) }?.let { return it.first }
     }
-    return if (readAloud.regex.containsMatchIn(body)) LibraryKind.Adventure else LibraryKind.Other
+    return if (readAloud.test(body)) LibraryKind.Adventure else LibraryKind.Other
 }

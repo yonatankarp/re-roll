@@ -23,16 +23,69 @@ import java.util.BitSet
  */
 class JsRegex(source: String, flags: String = "") {
     private val global = 'g' in flags
+    private val unicode = 'u' in flags
 
     private val translation = run {
         require(flags.all { it in "gimsu" } && flags.toSet().size == flags.length && !("i" in flags && "u" in flags)) {
             "Unsupported flags: $flags"
         }
-        Translation(source, 'i' in flags, 'm' in flags, 's' in flags, 'u' in flags)
+        Translation(source, 'i' in flags, 'm' in flags, 's' in flags, unicode)
     }
 
-    /** The compiled pattern, for finding and testing; [replace] for replacing, as its replacement text is read. */
-    val regex = Regex(translation.pattern)
+    /** The compiled pattern. Its groups are numbered as Java numbers them; [find] and [findAll] number them as written. */
+    internal val regex = Regex(translation.pattern)
+
+    /** Whether [text] holds a match. */
+    fun test(text: String): Boolean = regex.containsMatchIn(text)
+
+    /** The first match in [text] at [startIndex] or after it, or null. */
+    fun find(text: String, startIndex: Int = 0): JsMatch? = regex.find(text, startIndex)?.let(::matchOf)
+
+    /**
+     * Every match in [text], from its start: each next one sought where the last ended, or past it where the last
+     * matched nothing, an empty match at the very end of the text included.
+     */
+    fun findAll(text: String): Sequence<JsMatch> = sequence {
+        var from = 0
+        while (from <= text.length) {
+            val match = regex.find(text, from) ?: break
+            yield(matchOf(match))
+            from = if (match.value.isEmpty()) after(text, match.range.first) else match.range.last + 1
+        }
+    }
+
+    /**
+     * [text] split at each match, with the text of each group of the match between the pieces (a group that took no
+     * part as null); a match ending where the last piece began splits nothing. An empty text is one piece unless the
+     * pattern matches it.
+     */
+    fun split(text: String): List<String?> {
+        if (text.isEmpty()) return if (regex.matchAt(text, 0) != null) emptyList() else listOf(text)
+        val pieces = mutableListOf<String?>()
+        var piece = 0
+        var at = 0
+        while (at < text.length) {
+            val match = regex.matchAt(text, at)
+            val end = match?.let { it.range.last + 1 }
+            if (match == null || end == piece) {
+                at = after(text, at)
+                continue
+            }
+            pieces += text.substring(piece, at)
+            pieces += matchOf(match).groups.drop(1)
+            piece = checkNotNull(end)
+            at = piece
+        }
+        pieces += text.substring(piece)
+        return pieces
+    }
+
+    // Where the next search starts after an empty match at [at]: the next unit, or under u the next code point.
+    private fun after(text: String, at: Int): Int =
+        if (unicode && at < text.length && text[at].isHighSurrogate() && text.getOrNull(at + 1)?.isLowSurrogate() == true) at + 2 else at + 1
+
+    private fun matchOf(match: MatchResult): JsMatch =
+        JsMatch(match.value, match.range, translation.javaGroups.map { match.groups[it]?.value }, translation.names.associateWith { match.groups[it]?.value })
 
     /**
      * [text] with the first match, or under `g` every match, replaced by [replacement], in which `$$` is a dollar
@@ -42,14 +95,19 @@ class JsRegex(source: String, flags: String = "") {
     fun replace(text: String, replacement: String): String = replace(text) { match -> substitute(match, text, replacement) }
 
     /** [text] with the first match, or under `g` every match, replaced by what [transform] makes of it. */
-    fun replace(text: String, transform: (MatchResult) -> String): String =
-        if (global) {
-            regex.replace(text, transform)
-        } else {
-            regex.find(text)?.let { text.replaceRange(it.range, transform(it)) } ?: text
+    fun replace(text: String, transform: (JsMatch) -> String): String {
+        val matches = if (global) findAll(text).toList() else listOfNotNull(find(text))
+        if (matches.isEmpty()) return text
+        val out = StringBuilder()
+        var from = 0
+        for (match in matches) {
+            out.append(text, from, match.range.first).append(transform(match))
+            from = match.range.last + 1
         }
+        return out.append(text, from, text.length).toString()
+    }
 
-    private fun substitute(match: MatchResult, text: String, replacement: String): String = buildString {
+    private fun substitute(match: JsMatch, text: String, replacement: String): String = buildString {
         val groups = match.groups.size - 1
         var index = 0
         while (index < replacement.length) {
@@ -69,11 +127,10 @@ class JsRegex(source: String, flags: String = "") {
                 next == '&' -> append(match.value).also { index += 2 }
                 next == '`' -> append(text, 0, match.range.first).also { index += 2 }
                 next == '\'' -> append(text, match.range.last + 1, text.length).also { index += 2 }
-                twoDigits != null -> append(match.groups[twoDigits]?.value.orEmpty()).also { index += 3 }
-                oneDigit != null -> append(match.groups[oneDigit]?.value.orEmpty()).also { index += 2 }
+                twoDigits != null -> append(match.groups[twoDigits].orEmpty()).also { index += 3 }
+                oneDigit != null -> append(match.groups[oneDigit].orEmpty()).also { index += 2 }
                 next == '<' && translation.names.isNotEmpty() && close != -1 -> {
-                    val name = replacement.substring(index + 2, close)
-                    if (name in translation.names) append(match.groups[name]?.value.orEmpty())
+                    append(match.named[replacement.substring(index + 2, close)].orEmpty())
                     index = close + 1
                 }
                 else -> append('$').also { index += 1 }
@@ -91,6 +148,9 @@ private val SPACES = listOf(
 )
 
 private const val UNITS = 0x10000
+
+/** The word characters a word boundary stands between: ASCII letters, digits and the underscore. */
+private const val WORD = "[A-Za-z0-9_]"
 
 /** What ends a line for `.`, `^` and `$`. */
 private const val LINE_BREAKS = """\n\r\x{2028}\x{2029}"""
@@ -124,14 +184,36 @@ private class Translation(
     private val start = if (multiline) "(?<![^$LINE_BREAKS])" else "^"
     private val end = if (multiline) "(?![^$LINE_BREAKS])" else "\\z"
 
+    private val groups = Groups(source)
+
     /** The names of the pattern's named groups. */
     val names = mutableSetOf<String>()
+
+    /** The Java group of each group as written, the whole match first. */
+    val javaGroups: List<Int> = listOf(0) + groups.java
+
+    // Whether each group open, by depth, is one a back reference names, closed with its marker.
+    private val opened = ArrayDeque<Boolean>()
+    private var written = 0
 
     val pattern: String
 
     init {
         while (index < source.length) step()
         pattern = out.toString()
+    }
+
+    private fun close() {
+        out.append(if (opened.removeLastOrNull() == true) ")())" else ")")
+    }
+
+    // A back reference to the group written [number]th: its text, or nothing where the group took no part, told by
+    // the marker after it.
+    private fun backReference(number: Int) {
+        require(!ignoreCase) { "A back reference under the i flag: $source" }
+        val java = groups.java[number - 1]
+        val marker = checkNotNull(groups.marker[number - 1]) { "A back reference with no marker: $source" }
+        out.append("(?:\\").append(java).append("|(?!\\").append(marker).append("))")
     }
 
     private fun step() {
@@ -142,10 +224,11 @@ private class Translation(
             '^' -> out.append(start)
             '$' -> out.append(end)
             '(' -> group()
+            ')' -> close()
             '{' -> out.append(count() ?: "\\{")
             '}' -> out.append("\\}")
             ']' -> out.append("\\]")
-            '*', '+', '?', '|', ')' -> out.append(char)
+            '*', '+', '?', '|' -> out.append(char)
             else -> literal(char.code)
         }
     }
@@ -153,20 +236,30 @@ private class Translation(
     private fun escape() {
         val char = source.getOrNull(index++) ?: throw IllegalArgumentException("A pattern ends in a backslash: $source")
         when (char) {
-            'd', 'D', 'w', 'W', 'b', 'B' -> out.append('\\').append(char)
+            'd', 'D', 'w', 'W' -> out.append('\\').append(char)
+            'b' -> out.append("(?:(?<=$WORD)(?!$WORD)|(?<!$WORD)(?=$WORD))")
+            'B' -> out.append("(?:(?<=$WORD)(?=$WORD)|(?<!$WORD)(?!$WORD))")
             's' -> out.append(set(spaces(), negated = false))
             'S' -> out.append(set(spaces(), negated = true))
             'p', 'P' -> if (unicode) out.append(category(char)) else literal(char.code)
             in '1'..'9' -> {
-                require(!ignoreCase) { "A back reference under the i flag: $source" }
                 require(source.getOrNull(index)?.isAsciiDigit() != true) { "A back reference past \\9: $source" }
-                out.append('\\').append(char)
+                val number = char.digitToInt()
+                when {
+                    number <= groups.java.size -> backReference(number)
+                    // With no such group, \8 and \9 are the digits themselves, and \1 to \7 octal escapes.
+                    number >= 8 -> literal(char.code)
+                    else -> throw IllegalArgumentException("An octal escape: $source")
+                }
             }
             'k' -> {
                 val close = source.indexOf('>', index)
-                require(!ignoreCase && source.getOrNull(index) == '<' && close != -1) { "A named back reference: $source" }
-                out.append("\\k").append(groupName(source.substring(index, close + 1)))
+                require(source.getOrNull(index) == '<' && close != -1) { "A named back reference: $source" }
+                val name = groupName(source.substring(index, close + 1)).removePrefix("<").removeSuffix(">")
+                val number = groups.named.indexOf(name) + 1
+                require(number > 0) { "A back reference to no group: $source" }
                 index = close + 1
+                backReference(number)
             }
             else -> literal(characterEscape(char))
         }
@@ -223,6 +316,11 @@ private class Translation(
     }
 
     private fun group() {
+        val capturing = source.getOrNull(index) != '?' || (source.startsWith("?<", index) && source.getOrNull(index + 2) !in listOf('=', '!'))
+        val referenced = capturing && groups.marker[written] != null
+        if (capturing) written += 1
+        opened.addLast(referenced)
+        if (referenced) out.append("(?:")
         if (source.startsWith("?<", index) && source.getOrNull(index + 2) !in listOf('=', '!')) {
             val close = source.indexOf('>', index)
             require(close != -1) { "A group's name is not closed: $source" }
@@ -345,4 +443,63 @@ private fun set(units: BitSet, negated: Boolean, categories: String = ""): Strin
         unit = units.nextSetBit(last + 1)
     }
     return if (negated) "[^$members$categories]" else "[$members$categories]"
+}
+
+/**
+ * The capturing groups of a pattern, read before it is written: the Java group of each (numbered by where its
+ * bracket opens, with a marker group written after each one a back reference names, so a reference can tell a group
+ * that took no part from one that matched nothing), the marker's Java group where there is one, and each group's name
+ * or null.
+ */
+private class Groups(source: String) {
+    val java = mutableListOf<Int>()
+    val marker = mutableListOf<Int?>()
+    val named = mutableListOf<String?>()
+
+    init {
+        // Where each capturing group opens and closes, and the groups back references name, by number or by name.
+        val opens = mutableListOf<Int>()
+        val closes = mutableListOf<Int>()
+        val referencedNumbers = mutableSetOf<Int>()
+        val referencedNames = mutableSetOf<String>()
+        val stack = ArrayDeque<Int?>()
+        var index = 0
+        var inClass = false
+        while (index < source.length) {
+            val char = source[index]
+            when {
+                char == '\\' -> {
+                    val next = source.getOrNull(index + 1)
+                    if (!inClass && next != null && next in '1'..'9') referencedNumbers += next.digitToInt()
+                    if (!inClass && next == 'k' && source.getOrNull(index + 2) == '<') {
+                        referencedNames += source.substring(index + 3, source.indexOf('>', index).takeIf { it != -1 } ?: source.length)
+                    }
+                    index += 1
+                }
+                inClass -> if (char == ']') inClass = false
+                char == '[' -> inClass = true
+                char == '(' -> {
+                    val named = source.startsWith("?<", index + 1) && source.getOrNull(index + 3) !in listOf('=', '!')
+                    if (source.getOrNull(index + 1) != '?' || named) {
+                        stack.addLast(opens.size)
+                        opens += index
+                        closes += -1
+                        this.named += if (named) source.substring(index + 3, source.indexOf('>', index)) else null
+                    } else {
+                        stack.addLast(null)
+                    }
+                }
+                char == ')' -> stack.removeLastOrNull()?.let { closes[it] = index }
+            }
+            index += 1
+        }
+        val referenced = opens.indices.map { it + 1 in referencedNumbers || named[it] in referencedNames }
+        // Java numbers groups by where their brackets open; a marker opens where its group closes.
+        val events = opens.indices.map { opens[it] to it } + opens.indices.filter { referenced[it] }.map { closes[it] to -1 - it }
+        val numbers = events.sortedBy { it.first }.mapIndexed { at, (_, group) -> group to at + 1 }.toMap()
+        opens.indices.forEach { group ->
+            java += numbers.getValue(group)
+            marker += if (referenced[group]) numbers.getValue(-1 - group) else null
+        }
+    }
 }

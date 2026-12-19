@@ -25,6 +25,9 @@ sealed interface Value {
     class Mapping(entries: List<Pair<String, Value>>) : Value {
         val entries: List<Pair<String, Value>> = LinkedHashMap<String, Value>().apply { entries.forEach { (name, value) -> put(name, value) } }
             .toList().let { all -> all.filter { it.first.isIndex() }.sortedBy { it.first.toLong() } + all.filterNot { it.first.isIndex() } }
+
+        /** The value under [name], or null where the mapping has none. */
+        operator fun get(name: String): Value? = entries.firstOrNull { it.first == name }?.second
     }
 }
 

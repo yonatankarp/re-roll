@@ -15,6 +15,7 @@ classDiagram
     }
     class `Value.Mapping` {
         +entries: List#lt;Pair#lt;String, Value#gt;#gt;
+        +get(name: String) Value?
     }
     class `Value.Null` {
         <<data object>>

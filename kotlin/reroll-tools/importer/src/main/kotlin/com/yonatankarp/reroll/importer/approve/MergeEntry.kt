@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.importer.approve
 
 import com.yonatankarp.reroll.importer.value.Value
+import com.yonatankarp.reroll.importer.value.same
 
 /** A merged entry: its [value], and the [conflicts], by path, where both the draft and a person changed a value. */
 class EntryMerge(val value: Value?, val conflicts: List<String>)

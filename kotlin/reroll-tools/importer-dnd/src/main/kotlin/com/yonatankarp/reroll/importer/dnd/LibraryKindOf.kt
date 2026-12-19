@@ -18,8 +18,8 @@ private val itemLine = JsRegex(
  * item's type and then its rarity; null where it reads as none.
  */
 fun libraryKindOf(body: String): LibraryKind? = when {
-    armorClass.regex.containsMatchIn(body) && hitPoints.regex.containsMatchIn(body) -> LibraryKind.Monster
-    castingTime.regex.containsMatchIn(body) && duration.regex.containsMatchIn(body) -> LibraryKind.Spell
-    itemLine.regex.containsMatchIn(body.take(600)) -> LibraryKind.Item
+    armorClass.test(body) && hitPoints.test(body) -> LibraryKind.Monster
+    castingTime.test(body) && duration.test(body) -> LibraryKind.Spell
+    itemLine.test(body.take(600)) -> LibraryKind.Item
     else -> null
 }

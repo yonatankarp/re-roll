@@ -1,0 +1,11 @@
+- id: ashfall-bestiary:monster/grey-matron
+  name: Grey Matron
+  actions:
+    - name: Touch
+      damage: 2d6
+    - name: Wail
+      range: 30
+  immune: [fire, poison]
+  resist:
+    - cold
+    - acid

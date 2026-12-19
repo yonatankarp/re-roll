@@ -3,6 +3,8 @@ package com.yonatankarp.reroll.importer.approve
 import com.yonatankarp.reroll.importer.draft.replaceAtomically
 import com.yonatankarp.reroll.importer.page.JsRegex
 import com.yonatankarp.reroll.importer.value.Value
+import com.yonatankarp.reroll.importer.value.same
+import com.yonatankarp.reroll.importer.yaml.Rewrite
 import com.yonatankarp.reroll.importer.yaml.readYamlValue
 import com.yonatankarp.reroll.importer.yaml.yamlText
 import java.io.File
@@ -46,11 +48,13 @@ private val safeName = JsRegex("^[a-z0-9][a-z0-9.-]*$")
  * manifest if it has none. An entry already approved is merged three ways rather than replaced, against the draft it
  * was approved from (recorded under `import/<plugin>/.approved/<folder>`, or read by [ApproveRequest.readBase]), so
  * hand edits and comments survive a re-import; with no such draft it is kept as it is. Each draft approved is recorded
- * as the next merge's base. [rewrite] writes a merged entry into its file, or gives null where nothing changed.
+ * as the next merge's base. [rewrite] writes a merged entry into its file; where it cannot place a change, the file is
+ * left as it is, each change it could not place is told as a conflict, and the draft is not recorded, so the next
+ * approve tries again.
  */
-fun approveImport(request: ApproveRequest, rewrite: (text: String, merged: Value?) -> String?): ApproveResult {
-    require(safeName.regex.containsMatchIn(request.plugin)) { "Invalid plugin id: \"${request.plugin}\"" }
-    require(safeName.regex.containsMatchIn(request.folder)) { "Invalid content folder: \"${request.folder}\"" }
+fun approveImport(request: ApproveRequest, rewrite: (text: String, merged: Value?) -> Rewrite): ApproveResult {
+    require(safeName.test(request.plugin)) { "Invalid plugin id: \"${request.plugin}\"" }
+    require(safeName.test(request.folder)) { "Invalid content folder: \"${request.folder}\"" }
     val importRoot = request.books.resolve("import/${request.plugin}")
     val draftRoot = importRoot.resolve(request.folder)
     val recordedRoot = importRoot.resolve(".approved/${request.folder}")
@@ -102,12 +106,15 @@ fun approveImport(request: ApproveRequest, rewrite: (text: String, merged: Value
         }
         val result = mergeEntry(base, draft, current)
         conflicts += result.conflicts.map { ApproveConflict(slug, it) }
-        val rewritten = rewrite(old, result.value)
-        if (rewritten != null) {
-            write(target, rewritten)
-            if (same(current, base)) approved += slug else merged += slug
+        when (val rewritten = rewrite(old, result.value)) {
+            Rewrite.Unchanged -> record()
+            is Rewrite.Rewritten -> {
+                write(target, rewritten.text)
+                if (same(current, base)) approved += slug else merged += slug
+                record()
+            }
+            is Rewrite.Unplaced -> conflicts += rewritten.paths.map { ApproveConflict(slug, it) }
         }
-        record()
     }
     return ApproveResult(approved, missing, merged, conflicts, noBase)
 }

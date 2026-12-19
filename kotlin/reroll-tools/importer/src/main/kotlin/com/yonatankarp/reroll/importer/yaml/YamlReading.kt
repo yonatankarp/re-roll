@@ -70,7 +70,7 @@ private val decimalForm = JsRegex("""^[-+]?(?:\.[0-9]+|[0-9]+\.[0-9]*)$""")
 private fun scalarOf(node: ScalarNode): Value {
     val text = node.value
     if (node.scalarStyle != ScalarStyle.PLAIN) return Value.Text(text)
-    fun matches(form: JsRegex) = form.regex.containsMatchIn(text)
+    fun matches(form: JsRegex) = form.test(text)
     return when {
         matches(nullForm) -> Value.Null
         matches(trueForm) -> Value.Flag(true)

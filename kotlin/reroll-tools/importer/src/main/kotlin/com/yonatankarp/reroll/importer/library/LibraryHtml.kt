@@ -28,7 +28,7 @@ private fun inline(text: String): String =
     italics.replace(bold.replace(escapeHtml(text), "<strong>$1</strong>"), "<em>$1</em>")
 
 private fun cellsOf(line: String): List<String> =
-    cellBorder.regex.split(outerPipes.replace(line, "")).map { inline(escapedPipe.replace(it, "|")) }
+    cellBorder.split(outerPipes.replace(line, "")).map { it.orEmpty() }.map { inline(escapedPipe.replace(it, "|")) }
 
 /**
  * A book's page again from its library's [sections], for a book whose saved page is gone: its headings (the first of
@@ -38,11 +38,11 @@ private fun cellsOf(line: String): List<String> =
 fun libraryHtml(title: String, sections: List<LibrarySection>): String {
     val out = mutableListOf("<html><head><title>${escapeHtml(title)}</title></head><body>")
     for (section in sections) {
-        val blocks = blockGap.regex.split(trimmed(section.text)).map { quoteMark.replace(it, "") }
+        val blocks = blockGap.split(trimmed(section.text)).map { it.orEmpty() }.map { quoteMark.replace(it, "") }
         var list: String? = null
         var caption = ""
         blocks.forEachIndexed { at, block ->
-            val item = listItem.regex.find(block)
+            val item = listItem.find(block)
             val kind = item?.let { if (it.groupValues[1] == "-") "ul" else "ol" }
             if (list != null && kind != list) out += "</$list>"
             if (kind != null && kind != list) out += "<$kind>"
@@ -52,7 +52,7 @@ fun libraryHtml(title: String, sections: List<LibrarySection>): String {
                 return@forEachIndexed
             }
             val nextIsTable = blocks.getOrNull(at + 1)?.startsWith("|") == true
-            val heading = headingLine.regex.find(block)
+            val heading = headingLine.find(block)
             if (heading != null) {
                 val level = heading.groupValues[1].length
                 val id = if (at == 0 && section.anchor.isNotEmpty()) " id=\"${escapeHtml(section.anchor)}\"" else ""
@@ -62,7 +62,7 @@ fun libraryHtml(title: String, sections: List<LibrarySection>): String {
                 return@forEachIndexed
             }
             val lines = block.split("\n")
-            if (lines.size > 1 && tableRule.regex.containsMatchIn(lines[1])) {
+            if (lines.size > 1 && tableRule.test(lines[1])) {
                 out += "<table>"
                 out += if (caption.isNotEmpty()) "<caption>$caption</caption>" else ""
                 out += "<tr>${cellsOf(lines[0]).joinToString("") { "<th>$it</th>" }}</tr>"
@@ -71,7 +71,7 @@ fun libraryHtml(title: String, sections: List<LibrarySection>): String {
                 caption = ""
                 return@forEachIndexed
             }
-            val captionLine = boldLine.regex.find(block)
+            val captionLine = boldLine.find(block)
             if (captionLine != null && nextIsTable) {
                 caption = inline(captionLine.groupValues[1])
                 return@forEachIndexed

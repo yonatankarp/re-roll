@@ -52,6 +52,15 @@ JVM module's `src/main`, which it skipped before, so the importer is held to eve
     `\c` without a letter, and group names that are not ASCII letters and digits (Java refuses `_`).
   - Under the `u` flag (slice 3) a character outside the BMP is one character, which is how Java matches anyway, and
     `\p{…}` and `\P{…}` name a general category, in a class or out of one. `i` with `u` is refused.
+  - The validator's review of slices 0 and 1 found four more, now matched: a global replace also takes the empty
+    match at the very end of the text (`JsRegex` finds and replaces by its own loop, each next search where the last
+    ended or one past an empty match); `\b` and `\B` stand between ASCII word characters and the rest, a combining
+    mark being no word character (Java's take it as part of a word); a back reference to a group that took no part
+    matches the empty text (Java's fails; the group is followed by an empty marker group, and the reference is the
+    group's text or, where the marker took no part, nothing); `\8` and `\9` with no such group are the digits.
+    Because marker groups shift Java's numbers, callers read matches through `JsRegex`'s own `test`, `find`,
+    `findAll` and `split` and its `JsMatch`, groups numbered as written; `split` puts each match's groups between the
+    pieces.
   - Known residue, accepted: Java matches by code point, so `.`, `[^…]` and a negated escape take a whole surrogate
     pair where JavaScript takes one unit. Book pages carry few characters outside the BMP, and the parity run will show
     any that matter.

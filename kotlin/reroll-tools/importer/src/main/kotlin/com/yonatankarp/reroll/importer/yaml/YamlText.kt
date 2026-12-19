@@ -11,9 +11,25 @@ import java.util.IdentityHashMap
  * first met, under an anchor (`&a1`, numbered in the order the places after the first are met), and referred to after
  * (`*a1`).
  */
-fun yamlText(value: Value, lineWidth: Int = 80): String = YamlWriter(value).document(lineWidth)
+fun yamlText(value: Value, lineWidth: Int = DEFAULT_WIDTH): String = YamlWriter(value).document(lineWidth)
+
+/**
+ * [name] and its [value] as a mapping's pair whose name starts a line at [indent], the value's lines after the first
+ * at the depth below it; null where the value holds a sequence or mapping placed twice, which an anchor would name.
+ */
+internal fun yamlPair(name: String, value: Value, indent: String): String? = YamlWriter(value).takeIf { it.unanchored }
+    ?.pair(name, value, YamlContext(DEFAULT_WIDTH, indent, implicitKey = false, indentAtStart = null, forceBlockIndent = false))
+
+/** [value] written where a sequence's item starts at [indent]; null where it holds a value placed twice. */
+internal fun yamlItem(value: Value, indent: String): String? = YamlWriter(value).takeIf { it.unanchored }
+    ?.write(value, YamlContext(DEFAULT_WIDTH, indent, implicitKey = false, indentAtStart = null, forceBlockIndent = false))
+
+private const val DEFAULT_WIDTH = 80
 
 private class YamlWriter(private val root: Value) {
+    /** Whether no anchor is needed: no sequence or mapping is placed twice. */
+    val unanchored: Boolean get() = anchors.isEmpty()
+
     private val anchors = IdentityHashMap<Value, String>()
     private val written = IdentityHashMap<Value, Unit>()
 
@@ -41,7 +57,7 @@ private class YamlWriter(private val root: Value) {
 
     private fun isAlias(value: Value): Boolean = value in written
 
-    private fun write(value: Value, context: YamlContext): String {
+    fun write(value: Value, context: YamlContext): String {
         if (isAlias(value)) return "*${anchors.getValue(value)}" + if (context.implicitKey) " " else ""
         val anchor = anchors[value]?.let { "&$it" }
         if (anchor != null) context.indentAtStart = (context.indentAtStart ?: 0) + anchor.length + 1
@@ -80,7 +96,7 @@ private class YamlWriter(private val root: Value) {
         return lines.drop(1).fold(lines[0]) { text, line -> if (line.isEmpty()) "$text\n" else "$text\n${context.indent}$line" }
     }
 
-    private fun pair(name: String, value: Value, mapping: YamlContext): String {
+    fun pair(name: String, value: Value, mapping: YamlContext): String {
         val context = mapping.copy(indent = mapping.indent + mapping.indentStep).apply { implicitKey = true }
         val key = write(Value.Text(name), context)
         require(key.length <= MAX_KEY_LENGTH) { "A name longer than $MAX_KEY_LENGTH characters: ${name.take(40)}…" }

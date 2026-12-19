@@ -1,0 +1,8 @@
+# The Cinder Hound, as the warden first wrote it down.
+- id: ashfall-bestiary:monster/cinder-hound
+  name: Cinder Hound
+
+  # Raised after playtesting.
+  hp: 30 # was 22
+  senses: darkvision
+  cr: 1
