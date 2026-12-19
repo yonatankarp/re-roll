@@ -95,8 +95,10 @@ private fun Keys.cubeAt(): Aim? {
         notPlayed("creatureTypes", "targetConditions", "afflicted")
         notPlayedWhenTrue("bloodied")
     }
+    // The grid lays a cube out in whole squares.
+    if (side != null && side % TOUCH != 0) tellAt("area.radius", "radius")
     return when {
-        side == null || feet == null || foes == null || other -> null
+        side == null || feet == null || foes == null || other || side % TOUCH != 0 -> null
         chosen -> tellWhole("area")
         else -> Aim.CubeAt(side, feet)
     }

@@ -159,6 +159,18 @@ class EntangleReadTest {
     }
 
     @Test
+    fun `a cube of a side the grid cannot lay out in whole squares is told at its radius`() {
+        // Given
+        val expected = listOf(NotPlayedYet("activation.targeting.area.radius", "radius")) to false
+
+        // When
+        val actual = plants(targeting = "targeting: { area: { shape: cube, radius: 22 }, range: 90, side: enemy }").toldAndPlayed()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a zone of another kind is told at its kind`() {
         // Given
         val expected = listOf(NotPlayedYet("activation.resolution.onFail.1.zone", "fog")) to false

@@ -301,10 +301,10 @@ class Spell(
             }
 
             /**
-             * A cube [side] feet across centred on a point in range, whose ground is Difficult Terrain while its caster
+             * A cube [side] feet across round a point in range, whose ground is Difficult Terrain while its caster
              * keeps Concentration, and which catches every creature within it as it is cast but the caster, the
-             * caster's own side too. On the grid it spans the squares within half its side of the one aimed at, so a side
-             * of an even number of squares spans the next odd number.
+             * caster's own side too. On the grid it spans its side in whole squares round the square aimed at: centred
+             * on it for an odd number, and for an even number with it the north-west of the four middle squares.
              */
             @JvmInline
             value class RoughCube(val side: Int) : Area {

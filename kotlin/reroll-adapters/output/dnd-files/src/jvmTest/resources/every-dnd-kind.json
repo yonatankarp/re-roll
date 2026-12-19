@@ -553,6 +553,28 @@
                                                 "skill": "Athletics",
                                                 "dc": 13
                                             }
+                                        },
+                                        {
+                                            "source": "spell:srd52:spell/entangle",
+                                            "caster": "rearguard:goblin-warrior-1",
+                                            "what": {
+                                                "is": "changes",
+                                                "modifier": {
+                                                    "is": "roughGround",
+                                                    "at": {
+                                                        "x": 3,
+                                                        "y": 4
+                                                    },
+                                                    "side": 15
+                                                }
+                                            },
+                                            "lasts": "WhileConcentrating",
+                                            "runsOut": {
+                                                "actor": "rearguard:goblin-warrior-1",
+                                                "round": 12
+                                            },
+                                            "endsOnDamage": false,
+                                            "shaken": false
                                         }
                                     ],
                                     "exhaustion": 2,

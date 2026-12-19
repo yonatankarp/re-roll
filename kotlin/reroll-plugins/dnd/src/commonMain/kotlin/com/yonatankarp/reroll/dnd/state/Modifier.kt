@@ -58,8 +58,8 @@ sealed interface Modifier {
     }
 
     /**
-     * On the caster of a spell that roughens the ground: the ground of a cube [side] feet across centred on [at] is
-     * Difficult Terrain for every creature while the effect lasts.
+     * On the caster of a spell that roughens the ground: the ground of a cube [side] feet across aimed at [at] (the
+     * square a cube is aimed at, as the grid lays it out) is Difficult Terrain for every creature while the effect lasts.
      */
     data class RoughGround(val at: Square, val side: Int) : Modifier {
         override val summary: ModifierSummary get() = ModifierSummary.NOTHING
