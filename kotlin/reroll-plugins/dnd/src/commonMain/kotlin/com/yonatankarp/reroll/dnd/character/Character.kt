@@ -8,6 +8,7 @@ import com.yonatankarp.reroll.dnd.equipment.Armor
 import com.yonatankarp.reroll.dnd.equipment.Shield
 import com.yonatankarp.reroll.dnd.equipment.Weapon
 import com.yonatankarp.reroll.dnd.equipment.armorClass
+import com.yonatankarp.reroll.dnd.equipment.armorClassWithout
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.formula.Numbers
 import com.yonatankarp.reroll.dnd.formula.ScalingKey
@@ -54,26 +55,19 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
     val spellAttackBonus: Int = proficiency + spellModifier
 
     /**
-     * The best Armor Class the armour worn gives (10 plus Dexterity without any), the shield's bonus with training in
-     * shields from any class, and what features add while armour is worn.
+     * The best Armor Class the armour worn gives (10 plus Dexterity without any, or a feature's own way without any, as
+     * Unarmored Defense's, the Monk's only with no shield held), the shield's bonus with training in shields from any
+     * class, and what features add while armour is worn.
      */
     val armorClass: Int = run {
-        val worn =
-            armour.ifEmpty { listOf(null) }.maxOf { armorClass(build.abilities, it, shield, build.armorTraining) }
-        val inArmor = if (armour.isEmpty()) 0 else build.passives.sumOf { passive ->
-            when (passive) {
-                is Passive.ArmorClassInArmor -> passive.bonus
-                Passive.ProficiencyToInitiative, is Passive.CriticalRange, Passive.SavageAttacker,
-                Passive.TwoWeaponFighting,
-                is Passive.InspirationAfterRest, Passive.InitiativeAdvantage, Passive.InitiativeSwap, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
-                is Passive.SneakAttack, is Passive.BonusTactics, Passive.JumpsByDexterity, Passive.ClimbSpeed,
-                is Passive.SlotRecovery, Passive.PotentCantrip,
-                is Passive.CantripRider, is Passive.CheckBonus, Passive.MartialTraining, is Passive.SlotHealing, is Passive.PreparedSpells,
-                is Passive.ArmorTraining,
-                is Passive.Darkvision, is Passive.Resistance, is Passive.SpeedBonus, Passive.HitPointPerLevel,
-                -> 0
-            }
-        }
+        val unarmoredDefense = if (armour.isEmpty()) build.passives.filterIsInstance<Passive.UnarmoredDefense>() else emptyList()
+        val defended = unarmoredDefense.filter { shield == null || it.withShield }
+            .map { armorClassWithout(build.abilities, it.base, it.added, shield, build.armorTraining) }
+        val worn = (
+            armour.ifEmpty { listOf(null) }.map { armorClass(build.abilities, it, shield, build.armorTraining) } +
+                defended
+            ).max()
+        val inArmor = if (armour.isEmpty()) 0 else build.passives.sumOf { it.summary.armorClassInArmor }
         worn + inArmor
     }
 
@@ -140,12 +134,12 @@ class Character(private val build: CharacterBuild, equipped: List<Equipped>) {
         add(KnownAction(KnownAction.Id.UnarmedStrike, unarmed, KnownAction.Cost.Action))
         val tier = CantripTier.at(build.level)
         for (spell in spells) {
-            when (spell.resolves) {
+            when (val resolves = spell.resolves) {
                 is Spell.Resolution.Attack -> {
                     val ridden = riders.filter { (_, cantrip) -> cantrip == spell.id }.map { it.first }
                     val further = ridden.mapNotNull { it.range }.sumOf { it.evaluate(numbers) }.takeIf { spell.range > TOUCH } ?: 0
                     val range = Attack.Range(spell.range + further, normal = null)
-                    val damage = ridden.mapNotNull { it.damage }.fold(spell.damageAt(tier)) { dealt, more ->
+                    val damage = ridden.mapNotNull { it.damage }.fold(resolves.damageAt(tier)) { dealt, more ->
                         Damage(dealt.amount.adding(more), dealt.type)
                     }
                     val cast = Attack(spellAttackBonusFor(spell), listOf(damage), range)

@@ -64,5 +64,5 @@ internal class WatchedSystem :
     }
 
     override fun decidePolicy(decision: Decision<D6Frame, ChooseCost>, state: D6State, dice: Dice) =
-        D6System.decidePolicy(decision, state, dice)
+        D6System.policy(decision, state, dice)
 }

@@ -121,6 +121,9 @@ object Sizes {
     /** An icon inline with a button's label or a line of text. */
     val icon = 20.dp
 
+    /** A picture on a tile, at its drawing's own grid so its lines fall crisp. */
+    val tilePicture = 24.dp
+
 
     /** How far a slip of vellum, something the player can pick, lifts off the page. */
     val lift = 3.dp

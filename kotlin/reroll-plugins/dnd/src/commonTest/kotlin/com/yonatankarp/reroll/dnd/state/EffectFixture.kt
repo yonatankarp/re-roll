@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.state
 
 import com.yonatankarp.reroll.dnd.condition.Condition
+import com.yonatankarp.reroll.dnd.system.runningOutAsTheTurnPasses
 import com.yonatankarp.reroll.kernel.actor.ActorId
 
 val ALLY = ActorId("ally")
@@ -28,5 +29,11 @@ fun effectEnded(actor: ActorId, source: String, caster: ActorId? = null) =
 
 /** The state after each of [events] in turn. */
 fun DndState.after(vararg events: DndEvent): DndState = events.fold(this) { state, event -> state.apply(event) }
+
+/** The state once the turn passes as the rules pass it: the turn passed, then what runs out with it. */
+fun DndState.turnPassed(): DndState {
+    val turned = apply(DndEvent.TurnAdvanced)
+    return turned.after(*runningOutAsTheTurnPasses(checkNotNull(turned.combat)).toTypedArray())
+}
 
 fun DndState.effectsOf(actor: ActorId): List<ActiveEffect> = actors.getValue(actor).effects

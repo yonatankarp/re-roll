@@ -19,7 +19,7 @@ private fun setting(
 
 /** Why the setting is refused, or null when it is accepted. */
 private fun refusal(build: () -> SystemSetting): String? = try {
-    build()
+    val _ = build()
     null
 } catch (refused: IllegalArgumentException) {
     refused.message

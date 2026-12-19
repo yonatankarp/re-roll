@@ -37,7 +37,23 @@ class SentUp(
     private val onWalk: (Combat.Board.Spot) -> Unit = {},
     private val onPickFighter: (ActorId?) -> Unit = {},
     private val onName: (String, Option.Id?) -> Unit = { _, _ -> },
+    private val onPutAwayTheDice: () -> Unit = {},
+    private val onType: (String) -> Unit = {},
+    private val onPutAwayTheCues: () -> Unit = {},
+    private val onPutAwayTheSight: () -> Unit = {},
+    private val onBeginCue: (Int) -> Unit = {},
+    private val onMap: () -> Unit = {},
 ) : PlayIntents {
+    override fun showMap() = onMap()
+
+    override fun putAwayTheDice() = onPutAwayTheDice()
+
+    override fun putAwayTheCues() = onPutAwayTheCues()
+
+    override fun putAwayTheSight() = onPutAwayTheSight()
+
+    override fun beginCue(place: Int) = onBeginCue(place)
+
     override fun walk(spot: Combat.Board.Spot) = onWalk(spot)
 
     override fun pickFighter(fighter: ActorId?) = onPickFighter(fighter)
@@ -65,6 +81,8 @@ class SentUp(
     override fun pick(option: Option.Id) = onPick(option)
 
     override fun name(text: String, then: Option.Id?) = onName(text, then)
+
+    override fun type(text: String) = onType(text)
 
     override fun lookAt(making: Making) = onLook(making)
 

@@ -30,7 +30,7 @@ class ShareReweighedTest {
     @Test
     fun `seeing five more goblins at normal lowers the share`() {
         // Given
-        val expected = PartyShare.of(0.096)
+        val expected = PartyShare.of(0.11279999999999998)
 
         // When
         val actual = aCrowdBeyondTheWall().loweredWalking(Square(3, 3))
@@ -42,7 +42,7 @@ class ShareReweighedTest {
     @Test
     fun `seeing five more goblins in a story lowers the share from the story's own`() {
         // Given
-        val expected = PartyShare.of(0.024)
+        val expected = PartyShare.of(0.028199999999999996)
 
         // When
         val actual = aCrowdBeyondTheWall().at(Difficulty.Story).loweredWalking(Square(3, 3))
@@ -54,7 +54,7 @@ class ShareReweighedTest {
     @Test
     fun `seeing five more goblins when hard lowers the share from hard's own`() {
         // Given
-        val expected = PartyShare.of(0.12)
+        val expected = PartyShare.of(0.141)
 
         // When
         val actual = aCrowdBeyondTheWall().at(Difficulty.Hard).loweredWalking(Square(3, 3))
@@ -78,10 +78,10 @@ class ShareReweighedTest {
     @Test
     fun `a share just above the one weighed again is lowered to it`() {
         // Given
-        val expected = PartyShare.of(0.096)
+        val expected = PartyShare.of(0.11279999999999998)
 
         // When
-        val actual = aCrowdBeyondTheWall().weighedAt(PartyShare.of(0.097)).loweredWalking(Square(3, 3))
+        val actual = aCrowdBeyondTheWall().weighedAt(PartyShare.of(0.1129)).loweredWalking(Square(3, 3))
 
         // Then
         assertEquals(expected, actual)

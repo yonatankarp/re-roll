@@ -12,7 +12,7 @@ import com.yonatankarp.reroll.kernel.decision.Option
  */
 internal fun gearPolicy(choice: GearChoice, state: DndState, rulebook: Rulebook): Option.Id {
     val better = choice.changes.firstOrNull { state.actors.getValue(ActorId.PLAYER).isBetterFor(it, rulebook) }
-    return better?.option?.id ?: choice.options.last().id
+    return better?.option?.id ?: choice.done.id
 }
 
 /**

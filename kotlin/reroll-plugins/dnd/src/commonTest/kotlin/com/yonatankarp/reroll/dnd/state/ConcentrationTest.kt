@@ -98,7 +98,7 @@ class ConcentrationTest {
         val expected = blessedBy(PLAYER)
 
         // When
-        val actual = fight.after(DndEvent.TurnAdvanced, DndEvent.TurnAdvanced).effectsOf(ALLY)
+        val actual = fight.turnPassed().turnPassed().effectsOf(ALLY)
 
         // Then
         assertEquals(expected, actual)

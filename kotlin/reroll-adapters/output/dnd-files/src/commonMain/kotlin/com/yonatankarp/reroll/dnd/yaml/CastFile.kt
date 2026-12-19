@@ -1,6 +1,7 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
+import com.yonatankarp.reroll.yaml.plugin.Problem
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.system.Keys
 import com.yonatankarp.reroll.yaml.system.Reads
@@ -10,7 +11,14 @@ import com.yonatankarp.reroll.yaml.system.Values
  * How a spell is cast in a fight, as the rules play it: the part of the turn it takes, whom it reaches, how it
  * resolves, for darts how many, and whether it spends a spell slot.
  */
-internal class Cast(val time: Spell.CastingTime, val aim: Aim, val resolved: SpellResolved, val darts: Int?, val slot: Boolean)
+internal class Cast(
+    val time: Spell.CastingTime,
+    val aim: Aim,
+    val resolved: SpellResolved,
+    val darts: Int?,
+    val slot: Boolean,
+    val roughGround: Boolean = false,
+)
 
 // One part of what casting costs: a part of the turn, or the spell slot.
 private enum class CastingCost { Action, BonusAction, Reaction, Slot }
@@ -29,20 +37,35 @@ private val TIMES = mapOf(
 )
 
 /**
- * A spell's activation: its cost of one part of the turn and the slot, whom it reaches, how it resolves, and its darts.
+ * A spell's activation: its cost of one part of the turn and the slot, whom it reaches, how it resolves, its darts, and
+ * the ground its area roughens ([ROUGH_GROUND]).
  * A Reaction plays as one taken when an attack roll hits the caster; turning another spell aside is told and left off.
  * A spell attack at a touch is a melee spell attack. Any other cost or trigger, and every other key, are told, and the
  * spell does not play.
  */
-internal val CAST: Reads<Cast> = Keys.map {
+internal val CAST: Reads<Cast> = Keys.map { cast() }
+
+/**
+ * How a spell's caster moves what it left on a creature, as Hunter's Mark's or Hex's mark, read as [CAST] reads a cast
+ * besides `remark`, which says it moves what the spell left rather than casting anything new.
+ */
+internal val MARK_MOVE: Reads<Cast> = Keys.map {
+    val remark = required("remark", Values.trueOrFalse)
+    if (remark == false) refuse("remark", Problem.NotOneOf(listOf("true")))
+    cast("remark")?.takeIf { remark == true }
+}
+
+// A cast, as CAST says, with the keys its caller [reads] besides.
+private fun Keys.cast(vararg reads: String): Cast? {
     val cost = required("cost", every(CASTING_COST))
     val trigger = optional("trigger", HIT_BY_AN_ATTACK)
     val aim = required("targeting", AIM)
     val resolved = required("resolution", SPELL_RESOLUTION)
     val darts = optional("projectiles", Values.whole(least = 1))
+    val ground = if (has("area")) required("area", ROUGH_GROUND) else null
     optional("label", Values.words)
     val other = tells {
-        notPlayed(*KnownKeys.activation.without("trigger", "label", "projectiles"))
+        notPlayed(*KnownKeys.activation.without("trigger", "label", "projectiles", "area", *reads))
     }
     val time = cost?.let { parts -> parts.mapNotNull(TIMES::get).singleOrNull() ?: tellAt("cost", "cost") }
     val reacts = time == Spell.CastingTime.Reaction
@@ -52,7 +75,12 @@ internal val CAST: Reads<Cast> = Keys.map {
     }
     // A Reaction is taken when an attack roll hits its caster, and nothing else has a trigger.
     val triggered = if (reacts) trigger != null else !has("trigger")
-    if (time != null && aim != null && resolved != null && triggered && !other) Cast(time, aim, resolved, darts, CastingCost.Slot in cost.orEmpty()) else null
+    val groundRead = !has("area") || ground != null
+    return if (time != null && aim != null && resolved != null && triggered && groundRead && !other) {
+        Cast(time, aim, resolved, darts, CastingCost.Slot in cost.orEmpty(), ground != null)
+    } else {
+        null
+    }
 }
 
 private val CASTING_COST: Reads<CastingCost> = { value, at, found ->

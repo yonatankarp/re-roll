@@ -4,9 +4,11 @@ import com.yonatankarp.reroll.dnd.spellcasting.ACID_ARROW
 import com.yonatankarp.reroll.dnd.spellcasting.AID
 import com.yonatankarp.reroll.dnd.spellcasting.BLESS
 import com.yonatankarp.reroll.dnd.spellcasting.CURE_WOUNDS
+import com.yonatankarp.reroll.dnd.spellcasting.DIVINE_FAVOR
 import com.yonatankarp.reroll.dnd.spellcasting.FIRE_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.GUIDING_BOLT
 import com.yonatankarp.reroll.dnd.spellcasting.HEALING_WORD
+import com.yonatankarp.reroll.dnd.spellcasting.HEX
 import com.yonatankarp.reroll.dnd.spellcasting.LESSER_RESTORATION
 import com.yonatankarp.reroll.dnd.spellcasting.MAGE_ARMOR
 import com.yonatankarp.reroll.dnd.spellcasting.MAGIC_MISSILE
@@ -38,6 +40,8 @@ class SpellsTest {
             "aid raises three allies' hit points by five, its higher slots left off" to ("srd52:spell/aid" to seen(AID)),
             "lesser restoration ends a condition with a bonus action, its disease left off" to ("srd52:spell/lesser-restoration" to seen(LESSER_RESTORATION)),
             "shield of faith raises an ally's armor class by two while held" to ("srd52:spell/shield-of-faith" to seen(SHIELD_OF_FAITH)),
+            "hex curses a foe with a d6 of necrotic and a hindered ability while held, and moves" to ("srd52:spell/hex" to seen(HEX)),
+            "divine favor adds a d4 of radiant to its caster's weapon hits for a minute" to ("srd52:spell/divine-favor" to seen(DIVINE_FAVOR)),
         )
         val expected = rows.mapValues { (_, row) -> row.second }
 

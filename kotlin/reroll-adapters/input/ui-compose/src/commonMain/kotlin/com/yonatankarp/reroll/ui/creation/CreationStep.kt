@@ -13,10 +13,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -42,7 +38,7 @@ import com.yonatankarp.reroll.ui.look.Sizes
  * steppers after the first, the character so far, what was chosen, each a row that goes back to change it, and the way
  * on, unless the pick chosen carries it under its row. The tiles carry the seals of the keys that pick them, as
  * [Creation.keyed] numbers them. Every press that answers gives the answer it shows ([onPick]); a name typed is given
- * by [onName], with the answer to give after it, if any; looking among the ways in goes to [onLook], a pick's details
+ * by [onName], with the answer to give after it, if any, each change to it, [typed] after, sent by [onType]; looking among the ways in goes to [onLook], a pick's details
  * open by [onDetails] and Undo takes back the last step ([onUndo]).
  */
 @Composable
@@ -51,8 +47,10 @@ fun CreationStep(
     making: Making,
     width: WidthClass,
     undoable: Boolean,
+    typed: String?,
     onPick: (Option.Id) -> Unit,
     onName: (String, Option.Id?) -> Unit,
+    onType: (String) -> Unit,
     onLook: (Making) -> Unit,
     onDetails: (Creation.Choice) -> Unit,
     onUndo: () -> Unit,
@@ -74,11 +72,11 @@ fun CreationStep(
             BookButton(UNDO, onUndo, look = ButtonLook.Text, enabled = undoable, description = UNDO_SAID, glyph = Glyph.Undo)
         }
         creation.intro?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
-        var typed by rememberSaveable(creation.name?.value) { mutableStateOf(creation.name?.value.orEmpty()) }
         // A name typed and not yet given is given before the way on, so pressing it never loses the name.
         val name = creation.name
-        val onward: (Option.Id) -> Unit = { next -> if (name != null) onName(typed, next) else onPick(next) }
-        name?.let { NameField(it, typed, { typed = it }) { onName(typed, null) } }
+        val shown = typed ?: name?.value.orEmpty()
+        val onward: (Option.Id) -> Unit = { next -> if (name != null) onName(shown, next) else onPick(next) }
+        name?.let { NameField(it, shown, onType) { onName(shown, null) } }
         if (creation.choices.isNotEmpty()) {
             Grid(creation.choices, width.cardColumns) { choice, room ->
                 PickCard(choice, { onPick(choice.option) }, { onDetails(choice) }, room, toggles = false, number = keys.numberOf(choice.option))

@@ -12,6 +12,7 @@ classDiagram
         +close()* Unit
         +restart()* Unit
         +save()* Unit
+        +showMap()* Unit
         +toggleJournal()* Unit
         +toggleMenu()* Unit
         +toggleMore()* Unit
@@ -21,9 +22,11 @@ classDiagram
     class `GameBar` {
         <<data>>
         +back() Unit
+        +credits: List#lt;String#gt;
         +intents: BarIntents
         +lookBack: Function0#lt;Unit#gt;?
         +making: Boolean
+        +map: Boolean?
         +onLeave: Function0#lt;Unit#gt;
         +onSaves: Function0#lt;Unit#gt;
         +onStep: Function1#lt;Option.Id, Unit#gt;

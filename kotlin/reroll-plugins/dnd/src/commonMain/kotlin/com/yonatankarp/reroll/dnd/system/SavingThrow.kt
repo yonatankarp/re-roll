@@ -7,7 +7,6 @@ import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.grid.ground.Cover
 import com.yonatankarp.reroll.dnd.dice.RollBonus
-import com.yonatankarp.reroll.dnd.dice.d20
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.Modifier
@@ -38,9 +37,8 @@ internal fun Actor.rollSave(
     val dexterity = ability == Ability.Dexterity
     val favoured = effects.any { it.modifier == Modifier.AdvantageOnSavesWith(ability) }
     val edge = Edge.of(advantage = dexterity && dodging(rulebook) || favoured || advantage, disadvantage = dexterity && has(Condition.Restrained))
-    val natural = dice.d20(edge, rerollOnes = false, thirdDie = false).natural
     val covered = if (dexterity) cover.acBonus else 0
-    val total = natural.value + saveBonus(ability, rulebook) + rolledBonus(RollBonus.Roll.SavingThrows, dice) + covered
+    val (natural, total) = rollD20Test(edge, saveBonus(ability, rulebook) + covered, RollBonus.Roll.SavingThrows, dice)
     val rolled = DndEvent.RollReported(id, natural, total, DndEvent.RollReported.Against.Save(ability, dc))
     return SavingThrow(rolled.success, rolled)
 }
@@ -56,7 +54,5 @@ fun Actor.saveBonus(ability: Ability, rulebook: Rulebook): Int {
     } else {
         statBlock(rulebook).stats().abilities[ability].modifier
     }
-    return bonus - EXHAUSTION_PENALTY * exhaustion.levels + itemBonus(Item.Bonus.To.SavingThrows, rulebook)
+    return bonus - exhaustion.d20Penalty + itemBonus(Item.Bonus.To.SavingThrows, rulebook)
 }
-
-private const val EXHAUSTION_PENALTY = 2

@@ -2,6 +2,7 @@
   "decision": {
     "id": "dnd5.5e:found:3:0",
     "actor": "player",
+    "prompt": "Found: 12 gp, Spell Scroll (Magic Missile).",
     "options": [
       "done"
     ],

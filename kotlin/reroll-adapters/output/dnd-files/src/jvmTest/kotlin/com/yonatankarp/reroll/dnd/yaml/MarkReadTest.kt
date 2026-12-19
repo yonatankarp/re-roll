@@ -9,8 +9,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // A mark read from a spell: dice of one type the caster's hits on a foe deal more while it concentrates, as Hunter's
-// Mark leaves. Dealt by anyone but the caster, only on some hits, or lasting without Concentration, it is told and the
-// spell does not play.
+// Mark leaves, moving with the Bonus Action as the spell's lasting action says. Dealt by the bearer's side, by the
+// bearer on every hit, only on some hits, or lasting without Concentration, it is told and the spell does not play.
 
 private fun aMarkWith(modifier: String, duration: String = "{ concentration: true, minutes: 60 }") =
     aSpellWith(
@@ -28,9 +28,9 @@ class MarkReadTest {
         val expected = seen(
             Spell(
                 spellId("hunter-s-mark"), Spell.Level.of(1), 90,
-                Spell.Resolution.Automatic(
-                    Spell.Side.Foes, Spell.Targets.Creatures(1), null, emptyList(),
-                    mark = Spell.Resolution.Automatic.Mark(DiceExpression.of("1d6"), DamageType.Force),
+                Spell.Resolution.Automatic.Gives(
+                    Spell.Side.Foes, Spell.Targets.Creatures(1),
+                    Spell.Resolution.Automatic.Mark(DiceExpression.of("1d6"), DamageType.Force, moves = true),
                 ),
                 Spell.CastingTime.BonusAction,
                 concentration = 60,
@@ -57,12 +57,12 @@ class MarkReadTest {
     }
 
     @Test
-    fun `a mark the bearer deals is told at who deals it`() {
+    fun `a mark the bearer's side deals is told at who deals it`() {
         // Given
-        val expected = listOf(NotPlayedYet("activation.resolution.effects.0.modifier.dealtBy", "bearer")) to null
+        val expected = listOf(NotPlayedYet("activation.resolution.effects.0.modifier.dealtBy", "side")) to null
 
         // When
-        val actual = aMarkWith("dealtBy: bearer, damage: { amount: { dice: 1d6 }, type: force }").let { it.notPlayed.drop(2) to it.spell }
+        val actual = aMarkWith("dealtBy: side, damage: { amount: { dice: 1d6 }, type: force }").let { it.notPlayed.drop(2) to it.spell }
 
         // Then
         assertEquals(expected, actual)
@@ -93,9 +93,9 @@ class MarkReadTest {
     }
 
     @Test
-    fun `hunter's mark tells moving the mark and its longer hours from higher slots`() {
+    fun `hunter's mark tells its longer hours from higher slots`() {
         // Given
-        val expected = listOf(NotPlayedYet("upcast.perSlotLevel.durations", "durations"), NotPlayedYet("lasting", "lasting"))
+        val expected = listOf(NotPlayedYet("upcast.perSlotLevel.durations", "durations"))
 
         // When
         val actual = shipped<SpellEntry>("srd52:spell/hunter-s-mark").notPlayed.drop(2)

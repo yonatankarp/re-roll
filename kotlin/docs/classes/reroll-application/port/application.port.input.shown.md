@@ -33,16 +33,20 @@ classDiagram
     class `Combat` {
         <<data>>
         +board: Combat.Board?
+        +endTurn: Option.Id?
         +fighters: List#lt;Combat.Fighter#gt;
-        +invoke(title: String, fighters: List#lt;Combat.Fighter#gt;, board: Combat.Board?)$ Combat
+        +invoke(title: String, fighters: List#lt;Combat.Fighter#gt;, board: Combat.Board?, picking: Combat.Picking?, turn: Combat.Turn?, endTurn: Option.Id?)$ Combat
+        +picking: Combat.Picking?
         +title: String
+        +turn: Combat.Turn?
     }
     class `Combat.Board` {
         <<data>>
         +columns: Int
+        +fog: Combat.Board.Fog?
         +ground: List#lt;Combat.Board.Ground#gt;
         +holds(square: Combat.Square) Boolean
-        +invoke(columns: Int, rows: Int, map: Combat.Board.BattleMap?, walls: Set#lt;Combat.Square#gt;, ground: List#lt;Combat.Board.Ground#gt;, risky: Set#lt;Combat.Square#gt;, spots: List#lt;Combat.Board.Spot#gt;)$ Combat.Board
+        +invoke(columns: Int, rows: Int, map: Combat.Board.BattleMap?, walls: Set#lt;Combat.Square#gt;, ground: List#lt;Combat.Board.Ground#gt;, risky: Set#lt;Combat.Square#gt;, spots: List#lt;Combat.Board.Spot#gt;, fog: Combat.Board.Fog?)$ Combat.Board
         +map: Combat.Board.BattleMap?
         +risky: Set#lt;Combat.Square#gt;
         +rows: Int
@@ -60,6 +64,12 @@ classDiagram
         +width: Int
         +x: Int
         +y: Int
+    }
+    class `Combat.Board.Fog` {
+        <<data>>
+        +invoke(revealed: Set#lt;Combat.Square#gt;, seen: Set#lt;Combat.Square#gt;)$ Combat.Board.Fog
+        +revealed: Set#lt;Combat.Square#gt;
+        +seen: Set#lt;Combat.Square#gt;
     }
     class `Combat.Board.Ground` {
         <<data>>
@@ -79,11 +89,18 @@ classDiagram
     class `Combat.Board.Spot` {
         <<data>>
         +answers: List#lt;Option.Id#gt;
+        +area: Set#lt;Combat.Square#gt;
         +cost: String?
-        +invoke(square: Combat.Square, answers: List#lt;Option.Id#gt;, said: String, cost: String?, route: List#lt;Combat.Square#gt;)$ Combat.Board.Spot
+        +invoke(square: Combat.Square, answers: List#lt;Option.Id#gt;, said: String, cost: String?, route: List#lt;Combat.Square#gt;, area: Set#lt;Combat.Square#gt;, spends: Float?)$ Combat.Board.Spot
         +route: List#lt;Combat.Square#gt;
         +said: String
+        +spends: Float?
         +square: Combat.Square
+    }
+    class `Combat.Condition` {
+        <<data>>
+        +mark: String
+        +said: String
     }
     class `Combat.Cover` {
         <<data>>
@@ -94,16 +111,33 @@ classDiagram
         <<data>>
         +acting: Boolean
         +aimedAt: List#lt;Option.Id#gt;
+        +armour: String?
+        +chosen: Int
+        +conditions: List#lt;Combat.Condition#gt;
         +cover: Combat.Cover?
         +details: List#lt;String#gt;
+        +dying: Boolean
+        +health: Float?
         +id: ActorId
-        +invoke(id: ActorId, name: String, side: Combat.Side, acting: Boolean, details: List#lt;String#gt;, square: Combat.Square?, picture: PicturePath?, aimedAt: List#lt;Option.Id#gt;, reach: Int?, cover: Combat.Cover?, whyNot: String?)$ Combat.Fighter
+        +invoke(id: ActorId, name: String, side: Combat.Side, acting: Boolean, details: List#lt;String#gt;, square: Combat.Square?, picture: PicturePath?, aimedAt: List#lt;Option.Id#gt;, reach: Int?, cover: Combat.Cover?, whyNot: String?, chosen: Int, health: Float?, conditions: List#lt;Combat.Condition#gt;, kind: Combat.Fighter.Kind?, armour: String?, dying: Boolean)$ Combat.Fighter
+        +kind: Combat.Fighter.Kind?
         +name: String
         +picture: PicturePath?
         +reach: Int?
         +side: Combat.Side
         +square: Combat.Square?
         +whyNot: String?
+    }
+    class `Combat.Fighter.Kind` {
+        <<data>>
+        +name: String
+        +picture: PicturePath
+    }
+    class `Combat.Picking` {
+        <<data>>
+        +back: Option.Id
+        +cast: Option.Id?
+        +said: String
     }
     class `Combat.Side` {
         <<enum>>
@@ -114,6 +148,22 @@ classDiagram
         <<data>>
         +x: Int
         +y: Int
+    }
+    class `Combat.Turn` {
+        <<data>>
+        +invoke(marks: List#lt;Combat.Turn.Mark#gt;, movement: Combat.Turn.Movement?)$ Combat.Turn
+        +marks: List#lt;Combat.Turn.Mark#gt;
+        +movement: Combat.Turn.Movement?
+    }
+    class `Combat.Turn.Mark` {
+        <<data>>
+        +said: String
+        +spent: Boolean
+    }
+    class `Combat.Turn.Movement` {
+        <<data>>
+        +said: String
+        +share: Float
     }
     class `Creation` {
         <<data>>
@@ -134,6 +184,7 @@ classDiagram
     class `Creation.Choice` {
         <<data>>
         +detail: String?
+        +icon: Icon?
         +label: String
         +option: Option.Id
         +recommended: Boolean
@@ -144,7 +195,8 @@ classDiagram
         <<data>>
         +answer: Option.Id?
         +choices: List#lt;Creation.Choice#gt;
-        +invoke(label: String, summary: String, answer: Option.Id?, choices: List#lt;Creation.Choice#gt;, question: Creation.Question?)$ Creation.Door
+        +icon: Icon?
+        +invoke(label: String, summary: String, answer: Option.Id?, choices: List#lt;Creation.Choice#gt;, question: Creation.Question?, icon: Icon?)$ Creation.Door
         +label: String
         +question: Creation.Question?
         +summary: String
@@ -193,7 +245,8 @@ classDiagram
     class `Creation.Question.Answer` {
         <<data>>
         +choices: List#lt;Creation.Choice#gt;
-        +invoke(label: String, summary: String, choices: List#lt;Creation.Choice#gt;)$ Creation.Question.Answer
+        +icon: Icon?
+        +invoke(label: String, summary: String, choices: List#lt;Creation.Choice#gt;, icon: Icon?)$ Creation.Question.Answer
         +label: String
         +summary: String
     }
@@ -230,6 +283,111 @@ classDiagram
         +plus: Option.Id?
         +value: String
     }
+    class `Cue` {
+        <<sealed interface>>
+    }
+    class `Cue.Began` {
+        <<data>>
+        +surprised: Cue.Surprised?
+    }
+    class `Cue.Cast` {
+        <<data>>
+        +fighter: ActorId
+        +said: String?
+    }
+    class `Cue.Down` {
+        <<data>>
+        +fighter: ActorId
+        +said: String
+    }
+    class `Cue.Ended` {
+        <<data>>
+        +outcome: Cue.Outcome
+    }
+    class `Cue.Gained` {
+        <<data>>
+        +condition: String
+        +fighter: ActorId
+        +said: String
+    }
+    class `Cue.Healed` {
+        <<data>>
+        +amount: Int
+        +fighter: ActorId
+        +health: Float?
+        +said: String
+    }
+    class `Cue.Hurt` {
+        <<data>>
+        +amount: Int
+        +critical: Boolean
+        +dice: String?
+        +fighter: ActorId
+        +health: Float?
+        +said: String
+    }
+    class `Cue.Lair` {
+        <<data>>
+        +action: String
+        +said: String
+    }
+    class `Cue.Legendary` {
+        <<data>>
+        +action: String
+        +fighter: ActorId
+        +said: String
+    }
+    class `Cue.LegendaryResistance` {
+        <<data>>
+        +fighter: ActorId
+        +left: Int
+        +said: String
+    }
+    class `Cue.Moved` {
+        <<data>>
+        +fighter: ActorId
+        +route: List#lt;Combat.Square#gt;
+        +to: Combat.Square
+    }
+    class `Cue.Outcome` {
+        <<enum>>
+        Victory
+        Defeat
+        Over
+    }
+    class `Cue.Resisted` {
+        <<data>>
+        +fighter: ActorId
+        +said: String
+        +what: String
+    }
+    class `Cue.Rolled` {
+        <<data>>
+        +at: ActorId?
+        +attack: Cue.Rolled.Attack?
+        +by: ActorId
+        +roll: Roll
+    }
+    class `Cue.Rolled.Attack` {
+        <<data>>
+        +name: String
+        +style: Cue.Rolled.Attack.Style
+    }
+    class `Cue.Rolled.Attack.Style` {
+        <<enum>>
+        Melee
+        Ranged
+        Spell
+    }
+    class `Cue.Surprised` {
+        <<enum>>
+        Party
+        Foes
+    }
+    class `Cue.Turned` {
+        <<data>>
+        +fighter: ActorId
+    }
     class `Icon` {
         <<enum>>
         Hit
@@ -243,6 +401,36 @@ classDiagram
         Armor
         Potion
         Gear
+        Figures
+        Quill
+        Anvil
+        SwordAndShield
+        Bullseye
+        Wand
+        Mask
+        HeartInHand
+        Axe
+        Lute
+        Sun
+        Sprout
+        CrossedSwords
+        Lotus
+        Helm
+        Bow
+        Dagger
+        Spiral
+        Eye
+        PointedHat
+        Wing
+        DragonHead
+        Beard
+        Leaf
+        Mushroom
+        StandingStone
+        Clover
+        Laurel
+        Tusks
+        Horns
     }
     class `Lead` {
         <<data>>
@@ -281,8 +469,10 @@ classDiagram
         +kept: Roll.Kept?
         +label: String
         +math: String
+        +mine: Boolean
         +outcome: Roll.Outcome
         +round: Int?
+        +setAside: Roll.Kept?
     }
     class `Roll.Kept` {
         <<data>>
@@ -356,27 +546,52 @@ classDiagram
         +price: String
         +summary: String
     }
+    `Cue` <|.. `Cue.Began`
+    `Cue` <|.. `Cue.Cast`
+    `Cue` <|.. `Cue.Down`
+    `Cue` <|.. `Cue.Ended`
+    `Cue` <|.. `Cue.Gained`
+    `Cue` <|.. `Cue.Healed`
+    `Cue` <|.. `Cue.Hurt`
+    `Cue` <|.. `Cue.Lair`
+    `Cue` <|.. `Cue.LegendaryResistance`
+    `Cue` <|.. `Cue.Legendary`
+    `Cue` <|.. `Cue.Moved`
+    `Cue` <|.. `Cue.Resisted`
+    `Cue` <|.. `Cue.Rolled`
+    `Cue` <|.. `Cue.Turned`
     `Card` *-- `Card.Icon` : icon
     `ChoiceGroup` *-- `ChoiceGroup.Choice` : choices
     `Combat.Board.BattleMap` *-- `Combat.Board.BattleMap.Crop` : crop
+    `Combat.Board.Fog` --> `Combat.Square` : revealed, seen
     `Combat.Board.Ground` *-- `Combat.Board.Ground.Kind` : kind
     `Combat.Board.Ground` --> `Combat.Square` : square
-    `Combat.Board.Spot` --> `Combat.Square` : route, square
+    `Combat.Board.Spot` --> `Combat.Square` : area, route, square
     `Combat.Board` *-- `Combat.Board.BattleMap` : map
+    `Combat.Board` *-- `Combat.Board.Fog` : fog
     `Combat.Board` *-- `Combat.Board.Ground` : ground
     `Combat.Board` *-- `Combat.Board.Spot` : spots
     `Combat.Board` --> `Combat.Square` : risky, walls
+    `Combat.Fighter` *-- `Combat.Fighter.Kind` : kind
+    `Combat.Fighter` --> `Combat.Condition` : conditions
     `Combat.Fighter` --> `Combat.Cover` : cover
     `Combat.Fighter` --> `Combat.Side` : side
     `Combat.Fighter` --> `Combat.Square` : square
+    `Combat.Turn` *-- `Combat.Turn.Mark` : marks
+    `Combat.Turn` *-- `Combat.Turn.Movement` : movement
     `Combat` *-- `Combat.Board` : board
     `Combat` *-- `Combat.Fighter` : fighters
+    `Combat` *-- `Combat.Picking` : picking
+    `Combat` *-- `Combat.Turn` : turn
+    `Creation.Choice` --> `Icon` : icon
     `Creation.Door` --> `Creation.Choice` : choices
     `Creation.Door` --> `Creation.Question` : question
+    `Creation.Door` --> `Icon` : icon
     `Creation.Group` *-- `Creation.Group.Layout` : layout
     `Creation.Group` --> `Creation.Choice` : choices
     `Creation.Hero` --> `Sheet.Row` : abilities, numbers
     `Creation.Question.Answer` --> `Creation.Choice` : choices
+    `Creation.Question.Answer` --> `Icon` : icon
     `Creation.Question` *-- `Creation.Question.Answer` : answers
     `Creation.Step` *-- `Creation.Step.Status` : status
     `Creation.Steppers` *-- `Creation.Steppers.Stepper` : rows
@@ -390,11 +605,17 @@ classDiagram
     `Creation` *-- `Creation.Step` : steps
     `Creation` *-- `Creation.Steppers` : steppers
     `Creation` --> `Sheet.Row` : summary
+    `Cue.Began` --> `Cue.Surprised` : surprised
+    `Cue.Ended` --> `Cue.Outcome` : outcome
+    `Cue.Moved` --> `Combat.Square` : route, to
+    `Cue.Rolled.Attack` *-- `Cue.Rolled.Attack.Style` : style
+    `Cue.Rolled` *-- `Cue.Rolled.Attack` : attack
+    `Cue.Rolled` --> `Roll` : roll
     `Lead` *-- `Lead.Clue` : clues
     `Line` *-- `Line.Kind` : kind
     `Line` --> `Icon` : icon
     `Rest` --> `Icon` : icon
-    `Roll` *-- `Roll.Kept` : kept
+    `Roll` *-- `Roll.Kept` : kept, setAside
     `Roll` *-- `Roll.Outcome` : outcome
     `Sheet.Row` --> `Icon` : icon
     `Sheet.Row` --> `Sheet.Answer` : answer

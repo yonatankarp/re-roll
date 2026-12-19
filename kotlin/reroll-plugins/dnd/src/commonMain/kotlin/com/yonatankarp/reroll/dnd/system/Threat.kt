@@ -5,7 +5,6 @@ import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.dice.Edge
 import com.yonatankarp.reroll.dnd.feature.Feature
-import com.yonatankarp.reroll.dnd.fog.knownBy
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
 import com.yonatankarp.reroll.dnd.state.DndState
@@ -21,9 +20,7 @@ import com.yonatankarp.reroll.dnd.state.DndState
  */
 internal fun DndState.threat(actor: Actor, rulebook: Rulebook, reckoning: Reckoning = Reckoning.Likely): Double {
     val combat = combat ?: return 0.0
-    val knows = knownBy(actor.side, rulebook)
-    val foes = combat.order.map(actors::getValue).filter { it.side != actor.side && !it.isDown && knows(it) }
-        .take(FOES_WEIGHED)
+    val foes = knownFoes(actor.side, rulebook).take(FOES_WEIGHED)
     if (foes.isEmpty()) return 0.0
     val known = actor.knownActions(rulebook)
     val best = known.filter { actor.canAfford(it) && reckoning.counts(it) }.fold(0.0) { most, action ->
@@ -63,29 +60,28 @@ private fun featureDamage(
 /**
  * The damage [caster]'s [spell] is likely to deal [foes] when cast without an attack roll, spread evenly over them: with
  * darts, a dart's damage on average as each foe takes it, times its darts as cast with a slot of its own level; with a
- * saving throw that deals damage, what one foe likely takes of it ([likelySaveDamage]). None for any other spell.
+ * saving throw that deals damage, what one foe likely takes of it ([likelySaveDamage]), as cast with a slot of its own
+ * level, times two for an area while two foes are left to catch. None for any other spell.
  */
 private fun castDamage(caster: Actor, spell: Spell, foes: List<Actor>, rulebook: Rulebook, reckoning: Reckoning): Double =
     when (val resolves = spell.resolves) {
         is Spell.Resolution.Attack -> 0.0
-        is Spell.Resolution.Save -> when (resolves.onFail) {
+        is Spell.Resolution.Save -> when (val failed = resolves.onFail) {
             is Spell.Resolution.Save.OnFail.Damages -> {
-                val damage = caster.saveDamageOf(spell)
+                val damage = caster.saveDamageOf(failed)
                 val onSuccess = caster.savedDamageOf(spell)
-                foes.sumOf { likelySaveDamage(caster, it, resolves.ability, damage, onSuccess, rulebook, reckoning, spell.id) } / foes.size
+                val caught = if (resolves.area != null) minOf(AREA_CATCHES, foes.size) else 1
+                caught * foes.sumOf { likelySaveDamage(caster, it, resolves.ability, damage, onSuccess, rulebook, reckoning, spell.id) } / foes.size
             }
-            is Spell.Resolution.Save.OnFail.Afflicts -> 0.0
+            is Spell.Resolution.Save.OnFail.Afflicts, is Spell.Resolution.Save.OnFail.Commanded -> 0.0
         }
-        is Spell.Resolution.Automatic -> {
+        is Spell.Resolution.Automatic.Darts -> {
             val damage = resolves.damage
-            if (damage == null) {
-                0.0
-            } else {
-                val average = damage.amount.doubledAverage(caster.numbers(rulebook)) / 2.0
-                val each = foes.sumOf { it.damageResponse(rulebook).takenOnAverage(average, damage.type) } / foes.size
-                each * resolves.targets.count
-            }
+            val average = damage.amount.doubledAverage(caster.numbers(rulebook)) / 2.0
+            val each = foes.sumOf { it.damageResponse(rulebook).takenOnAverage(average, damage.type) } / foes.size
+            each * resolves.targets.count
         }
+        is Spell.Resolution.Automatic.Gives -> 0.0
     }
 
 /**
@@ -152,9 +148,12 @@ internal enum class Reckoning {
 /**
  * The damage [attacker]'s [action] is likely to deal [target]: the chance it hits, on a d20 with the likely edge (every
  * time when the [reckoning] is sure), times the average of each part of its damage as the target takes it, with a
- * twentieth more for Critical Hits. A stat block's extra dice on a roll with Advantage, and Sneak Attack's dice where
- * the hit would deal them, are added as they are, past the target's defences, and so is what the attacker's effects add
- * to its damage ([damageBonus]). Each mark the attacker left on the target adds its average as the target takes it.
+ * twentieth more for Critical Hits, or every die twice over where every hit is one ([CertainCritical]); Savage
+ * Attacker's first damage counts the higher of two rolls ([SavageDamage]), once a turn, so once in a routine, as a
+ * character's repeats only a spell's beams. A stat block's extra dice on a roll with Advantage, and Sneak Attack's dice
+ * where the hit would deal them, are added as they are, past the target's defences, and so is what the attacker's effects add
+ * to its damage ([damageBonus]). Each favor on the attacker its hit carries, and each mark the attacker left on the
+ * target, adds its average as the target takes it.
  */
 internal fun DndState.likelyDamage(
     attacker: Actor,
@@ -164,23 +163,35 @@ internal fun DndState.likelyDamage(
     reckoning: Reckoning = Reckoning.Likely,
 ): Double {
     val attack = action.attack
-    val edge = likelyEdge(attacker, target, action, rulebook)
+    val roll = EdgeRule.Roll(this, attacker, target, action, rulebook)
+    val edge = EdgeRule.estimate(roll)
     val hit = when (reckoning) {
         Reckoning.Sure -> 1.0
         Reckoning.Likely, Reckoning.Free -> hitChance(attacker, target, action, rulebook)
     }
+    // Every hit a Critical Hit, its dice rolled twice over; otherwise a twentieth more for the ones the d20 makes.
+    val certain = CertainCritical.estimate(roll)
+    val times = if (certain) CRITICAL else 1
+    val weight = if (certain) 1.0 else CRITICAL_WEIGHT
     val numbers = attacker.numbers(rulebook)
     val response = target.damageResponse(rulebook)
-    val dealt = attack.damage.fold(0.0) { total, damage ->
-        total + response.takenOnAverage(damage.amount.doubledAverage(numbers) / 2.0, damage.type)
+    val savage = SavageDamage.strikes(attacker, action.id)
+    val dealt = attack.damage.foldIndexed(0.0) { index, total, damage ->
+        val average = if (savage && index == 0) {
+            SavageDamage.estimate(damage.amount, numbers, times)
+        } else {
+            damage.amount.averageAt(numbers, times)
+        }
+        total + response.takenOnAverage(average, damage.type)
     }
     val extra = attacker.monster?.let { rulebook.monster(it)?.advantageDamage }
         ?.takeIf { edge == Edge.Advantage }
-        ?.let { it.count * (it.die.sides + 1) / 2.0 } ?: 0.0
-    val sneak = sneakAttack(attacker, action.id, target, edge, rulebook)?.dice?.doubledAverage(numbers)?.div(2.0) ?: 0.0
+        ?.let { it.average * times } ?: 0.0
+    val sneak = sneakAttack(attacker, action.id, target, edge, rulebook)?.dice?.averageAt(numbers, times) ?: 0.0
     val bonus = attacker.damageBonus(action.id, rulebook)
-    val marks = target.marksBy(attacker.id).sumOf { response.takenOnAverage(it.dice.average, it.type) }
-    return hit * ((dealt + marks + extra + sneak + bonus) * CRITICAL_WEIGHT)
+    val riders = attacker.favorsOn(action.id).map { it.dice to it.type } + target.marksBy(attacker.id).map { it.dice to it.type }
+    val ridden = riders.sumOf { (dice, type) -> response.takenOnAverage(dice.average * times, type) }
+    return hit * ((dealt + ridden + extra + sneak + bonus) * weight)
 }
 
 /**
@@ -188,7 +199,7 @@ internal fun DndState.likelyDamage(
  * Exhaustion) against the target's Armor Class, at least one in twenty and at most nineteen, with the likely edge.
  */
 internal fun DndState.hitChance(attacker: Actor, target: Actor, action: KnownAction, rulebook: Rulebook): Double {
-    val bonus = action.attack.bonus - EXHAUSTION_PENALTY * attacker.exhaustion.levels
+    val bonus = attacker.attackBonus(action.attack)
     val need = target.armorClass(rulebook) - bonus
     val once = ((D20_PLUS_ONE - need) / D20_FACES).coerceIn(LEAST_CHANCE, MOST_CHANCE)
     return when (likelyEdge(attacker, target, action, rulebook)) {
@@ -200,8 +211,6 @@ internal fun DndState.hitChance(attacker: Actor, target: Actor, action: KnownAct
 
 private const val FOES_WEIGHED = 6
 
-private const val EXHAUSTION_PENALTY = 2
-
 private const val D20_PLUS_ONE = 21.0
 
 private const val D20_FACES = 20.0
@@ -211,3 +220,8 @@ private const val LEAST_CHANCE = 0.05
 private const val MOST_CHANCE = 0.95
 
 private const val CRITICAL_WEIGHT = 1.05
+
+private const val CRITICAL = 2
+
+/** How many foes an area is reckoned to catch at most. */
+private const val AREA_CATCHES = 2

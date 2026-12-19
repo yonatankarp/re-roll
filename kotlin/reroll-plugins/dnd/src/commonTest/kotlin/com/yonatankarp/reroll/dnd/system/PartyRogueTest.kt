@@ -148,7 +148,7 @@ class PartyRogueTest {
     fun `steady aim is worth a quarter of the rogue's round less three tenths for standing still`() {
         // Given
         val fight = theCompanionAmong(aRogue(3), aGoblin() to Square(5, 4))
-        val expected = -0.15174534374999993
+        val expected = -0.20291031060112852
 
         // When
         val actual = fight.worthOfTheTurns(STEADY_AIMING)
@@ -161,7 +161,7 @@ class PartyRogueTest {
     fun `with no action left to attack with, steady aim is only the cost of standing still`() {
         // Given
         val fight = theCompanionAmong(aRogue(3, budget = ACTION_SPENT), aGoblin() to Square(5, 8))
-        val expected = -0.9104720625000001
+        val expected = -1.217461863606771
 
         // When
         val actual = fight.worthOfTheTurns(STEADY_AIMING)
@@ -174,7 +174,7 @@ class PartyRogueTest {
     fun `a shortsword hit at a goblin the player stands beside is worth sneak attack's dice more`() {
         // Given
         val fight = theCompanionAmong(aRogue(1), aGoblin() to Square(5, 4), playerAt = Square(6, 3))
-        val expected = 1.4174015625
+        val expected = 1.5552044921875
 
         // When
         val actual = fight.worthOfTheTurns(swingingAt(GOBLIN))
@@ -232,7 +232,7 @@ class PartyRogueTest {
         val goblins = listOf(Square(4, 4), Square(5, 4), Square(6, 4), Square(4, 6), Square(6, 6))
             .mapIndexed { place, square -> aGoblin(goblinNumbered(place + 1)) to square }
         val fight = theCompanionAmong(aRogue(3), *goblins.toTypedArray())
-        val expected = -0.046921875
+        val expected = -0.05394010416666667
 
         // When
         val actual = fight.worthOfTheTurns(STEADY_AIMING)
@@ -245,7 +245,7 @@ class PartyRogueTest {
     fun `beside a goblin on 2 hit points the fight is likely to last at least a round, all of which steady aim weighs`() {
         // Given
         val fight = theCompanionAmong(aRogue(3), aGoblin(hp = 2) to Square(5, 4))
-        val expected = -0.1876874999999999
+        val expected = -0.21576041666666668
 
         // When
         val actual = fight.worthOfTheTurns(STEADY_AIMING)

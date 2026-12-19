@@ -5,6 +5,7 @@ import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
+import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.application.port.input.shown.Lead
 import com.yonatankarp.reroll.application.port.input.shown.Line
 import com.yonatankarp.reroll.application.port.input.shown.Rest
@@ -133,6 +134,12 @@ interface Session {
      */
     val combat: Combat? get() = null
 
+    /**
+     * What the last input brought about in a fight, as the board plays it out, in the order it happened: the rolls, the
+     * blows and the conditions gained. None for a run just begun or taken up again, or for a system that shows none.
+     */
+    val cues: List<Cue> get() = emptyList()
+
     /** Whether the player's hero is dead, for the title of a defeat. */
     val playerDied: Boolean
 
@@ -152,6 +159,12 @@ interface Session {
      * None for a system that counts none, or before anything worth counting.
      */
     val tally: List<String> get() = emptyList()
+
+    /**
+     * The credit the content the run is played with asks to be given, plugin by plugin in the order they load: each
+     * one's attribution, then a line for each picture or sound it credits. None where the content asks none.
+     */
+    val credits: List<String> get() = emptyList()
 
     /** The painting of the scene the story stands in, or none when it shows none. */
     val picture: PicturePath?

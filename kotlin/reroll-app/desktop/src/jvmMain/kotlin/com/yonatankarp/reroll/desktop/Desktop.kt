@@ -6,9 +6,11 @@ import com.yonatankarp.reroll.application.port.output.SeedSource
 import com.yonatankarp.reroll.application.usecase.AnswerDecisionService
 import com.yonatankarp.reroll.application.usecase.AutosaveService
 import com.yonatankarp.reroll.application.usecase.DeleteSaveService
+import com.yonatankarp.reroll.application.usecase.InstallZipService
 import com.yonatankarp.reroll.application.usecase.ListAdventuresService
 import com.yonatankarp.reroll.application.usecase.ListSavesService
 import com.yonatankarp.reroll.application.usecase.LoadRunService
+import com.yonatankarp.reroll.application.usecase.OpenContentFolderService
 import com.yonatankarp.reroll.application.usecase.ReadPictureService
 import com.yonatankarp.reroll.application.usecase.ReadSoundService
 import com.yonatankarp.reroll.application.usecase.RestartRunService
@@ -16,14 +18,19 @@ import com.yonatankarp.reroll.application.usecase.SaveRunService
 import com.yonatankarp.reroll.application.usecase.SettingsForService
 import com.yonatankarp.reroll.application.usecase.StartRunService
 import com.yonatankarp.reroll.application.usecase.UndoAnswerService
+import com.yonatankarp.reroll.installed.BOOKS
+import com.yonatankarp.reroll.installed.CONTENT_ROOTS
 import com.yonatankarp.reroll.json.store.FileSaveStore
 import com.yonatankarp.reroll.ui.ReRoll
 import com.yonatankarp.reroll.ui.audio.Speaker
 import com.yonatankarp.reroll.ui.audio.openSpeaker
 import com.yonatankarp.reroll.ui.preferences.Preferences
+import com.yonatankarp.reroll.ui.shelf.ContentCases
 import com.yonatankarp.reroll.ui.table.RunCases
 import com.yonatankarp.reroll.ui.update.UpdateCases
 import com.yonatankarp.reroll.yaml.art.FilePictureSource
+import com.yonatankarp.reroll.yaml.install.ZipInstaller
+import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.sound.FileSoundSource
 import kotlinx.coroutines.Dispatchers
 import java.nio.file.Path
@@ -36,7 +43,8 @@ import kotlin.coroutines.CoroutineContext
  * the thread that draws. The player's [preferences] are the frame's to start from, each change sent up
  * ([onPreferences]), and the game is heard on the speakers [speakers] opens. An installed game is offered a newer
  * release through [updates], and [onHandedOver] is told once its installer runs. Nothing moves while the system asks
- * for less motion ([still]).
+ * for less motion ([still]). Where the player has a content folder ([books]), its adventures are on the shelf, read from
+ * there when it is [placed] apart from [storage], and the shelf offers to show it and to install a zip in it.
  */
 @Composable
 fun Desktop(
@@ -52,8 +60,12 @@ fun Desktop(
     updates: UpdateCases? = null,
     onHandedOver: () -> Unit = {},
     still: Boolean = false,
+    books: Path? = null,
+    placed: Boolean = false,
 ) {
-    val content = remember(storage) { shippedAdventures(storage) }
+    val apart = remember(books, placed) { if (placed && books != null) mapOf(BOOKS to books) else emptyMap() }
+    val folders = remember(storage, apart) { Folders(storage, apart) }
+    val content = remember(storage, apart) { shippedAdventures(storage, apart) }
     val store = remember(saves) { FileSaveStore(saves) }
     val runs = remember(storage, content, seeds, store) {
         val starts = StartRunService(content, seeds, autosave = null)
@@ -65,8 +77,8 @@ fun Desktop(
             answerDecision = AnswerDecisionService(autosave),
             saveRun = SaveRunService(store),
             restartRun = RestartRunService(starts),
-            readPicture = ReadPictureService(FilePictureSource(storage)),
-            readSound = ReadSoundService(FileSoundSource(storage)),
+            readPicture = ReadPictureService(FilePictureSource(folders)),
+            readSound = ReadSoundService(FileSoundSource(folders)),
             undoAnswer = UndoAnswerService(autosave),
         )
     }
@@ -85,5 +97,12 @@ fun Desktop(
         speakers = speakers,
         updates = updates,
         onHandedOver = onHandedOver,
+        content = remember(folders, content, books) {
+            books?.let {
+                val folder = DesktopFolder(it)
+                ContentCases(OpenContentFolderService(folder), InstallZipService(folder, ZipInstaller(folders, CONTENT_ROOTS, it), content))
+            }
+        },
+        backTakesSteps = false,
     )
 }

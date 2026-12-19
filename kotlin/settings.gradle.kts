@@ -243,6 +243,8 @@
 //                     Concentus, the Java port of libopus, vendored unmodified from lostromb/concentus at the commit its
 //                     README pins, under its BSD licence; the UI's desktop code decodes Opus with it.
 pluginManagement {
+    // The convention plugins every module applies: toolchain, targets and tests, set once.
+    includeBuild("build-logic")
     repositories {
         gradlePluginPortal()
         mavenCentral()

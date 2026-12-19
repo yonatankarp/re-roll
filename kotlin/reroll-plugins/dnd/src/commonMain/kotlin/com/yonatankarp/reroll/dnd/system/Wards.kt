@@ -1,6 +1,5 @@
 package com.yonatankarp.reroll.dnd.system
 
-import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Automatic.Ward
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -16,7 +15,7 @@ import com.yonatankarp.reroll.dnd.state.Modifier
  * the caster's next turn starts, or one while the caster keeps Concentration, running out as [runsOut] says.
  */
 internal fun wardOf(caster: Actor, spell: Spell, ward: Ward, runsOut: ActiveEffect.RunsOut? = null): ActiveEffect {
-    val source = ActiveEffect.Source.of(KnownAction.Id.Cast(spell.id).key)
+    val source = ActiveEffect.Source.ofSpell(spell.id)
     val (modifier, lasts) = when (ward) {
         is Ward.BaseArmorClass -> Modifier.ArmorClassBase(ward.base) to ActiveEffect.Lasts.UntilEnded
         is Ward.RaisedArmorClass -> Modifier.ArmorClassBonus(ward.bonus) to ActiveEffect.Lasts.UntilCastersNextTurn
@@ -53,10 +52,13 @@ internal fun Actor.keepsItsReaction(rulebook: Rulebook): Boolean =
 private fun raisedBy(spell: Spell): Ward.RaisedArmorClass? {
     if (spell.castingTime != Spell.CastingTime.Reaction) return null
     return when (val resolves = spell.resolves) {
-        is Spell.Resolution.Automatic -> when (val ward = resolves.ward) {
-            is Ward.RaisedArmorClass -> ward
-            is Ward.BaseArmorClass, is Ward.HeldArmorClass, null -> null
+        is Spell.Resolution.Automatic.Gives -> when (val gift = resolves.gift) {
+            is Ward.RaisedArmorClass -> gift
+            is Ward.BaseArmorClass, is Ward.HeldArmorClass, is Spell.Resolution.Automatic.Bonuses, is Spell.Resolution.Automatic.Healing,
+            is Spell.Resolution.Automatic.Toughness, is Spell.Resolution.Automatic.Cure, is Spell.Resolution.Automatic.Mark,
+            is Spell.Resolution.Automatic.Favor,
+            -> null
         }
-        is Spell.Resolution.Attack, is Spell.Resolution.Save -> null
+        is Spell.Resolution.Attack, is Spell.Resolution.Save, is Spell.Resolution.Automatic.Darts -> null
     }
 }

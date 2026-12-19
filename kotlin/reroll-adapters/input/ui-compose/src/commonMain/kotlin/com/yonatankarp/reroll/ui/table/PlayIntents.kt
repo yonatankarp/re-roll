@@ -22,6 +22,18 @@ interface PlayIntents : CreationIntents, BarIntents {
      */
     fun pickFighter(fighter: ActorId?)
 
+    /** Puts away the dice thrown for the last answer, as they come to rest or are skipped. */
+    fun putAwayTheDice()
+
+    /** Puts away the cues of the last answer, as they finish playing or are skipped. */
+    fun putAwayTheCues()
+
+    /** The board begins the cue at [place] among the screen's cues, so it is heard as it is seen, once however often it begins. */
+    fun beginCue(place: Int)
+
+    /** Puts away the plate of the foes first seen. */
+    fun putAwayTheSight()
+
     /** Takes the choice asked about, ending the adventure there. */
     fun endHere()
 

@@ -148,6 +148,20 @@ class HitDamageTest {
     }
 
     @Test
+    fun `an unarmed strike leaves savage attacker to the longsword hit after it, as after an action surge`() {
+        // Given
+        val fight = aSturdyGoblinBeside(thePlayer(SRD_FIGHTER))
+        val punched = fight.after(dealtIn(fight, PLAYER, UNARMED_STRIKE, GOBLIN).events)
+        val expected = Dealt(listOf(savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 10, DamageType.Slashing)), listOf(2, 7))
+
+        // When
+        val actual = dealtIn(punched, PLAYER, LONGSWORD, GOBLIN, 2, 7)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `once savage attacker is used this turn the longsword rolls once`() {
         // Given
         val used = thePlayer(SRD_FIGHTER).copy(usedThisTurn = listOf(SAVAGE_ATTACKER_MARK))
@@ -174,9 +188,9 @@ class HitDamageTest {
     }
 
     @Test
-    fun `savage attacker is spent on an unarmed strike, which rolls no dice`() {
+    fun `an unarmed strike, no weapon, leaves savage attacker unspent`() {
         // Given
-        val expected = Dealt(listOf(savageAttackerUsed(PLAYER), damagedBy(GOBLIN, 4, DamageType.Bludgeoning)), emptyList())
+        val expected = Dealt(listOf(damagedBy(GOBLIN, 4, DamageType.Bludgeoning)), emptyList())
 
         // When
         val actual = dealtIn(aSturdyGoblinBeside(thePlayer(SRD_FIGHTER)), PLAYER, UNARMED_STRIKE, GOBLIN)

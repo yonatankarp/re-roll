@@ -7,6 +7,7 @@ The classes of `com.yonatankarp.reroll.dnd.yaml`, in `reroll-adapters/output/dnd
 ```mermaid
 classDiagram
     class `Afflicted` {
+        +breaksFree: Skill?
         +cantStand: Boolean
         +condition: Condition
         +endsOnDamage: Boolean
@@ -22,9 +23,17 @@ classDiagram
         +radius: Int
     }
     class `Aim.Creatures` {
+        <<data>>
         +count: Int
         +feet: Int
         +side: Spell.Side
+    }
+    class `Aim.Cube` {
+        +side: Int
+    }
+    class `Aim.CubeAt` {
+        +feet: Int
+        +side: Int
     }
     class `Aim.Itself` {
         <<data object>>
@@ -49,6 +58,7 @@ classDiagram
         +aim: Aim
         +darts: Int?
         +resolved: SpellResolved
+        +roughGround: Boolean
         +slot: Boolean
         +time: Spell.CastingTime
     }
@@ -117,6 +127,9 @@ classDiagram
     class `EquipmentEntry.Gear.Worn` {
         +armor: Armor
     }
+    class `Failure` {
+        <<sealed interface>>
+    }
     class `FeatEntry` {
         +category: FeatEntry.Category?
         +grants: List#lt;ContentId#gt;
@@ -141,6 +154,7 @@ classDiagram
         +asks: List#lt;SpellChoice#gt;
         +automation: FeatureEntry.Automation
         +follows: Boolean
+        +freeCasts: Pool?
         +id: ContentId
         +name: String
         +passives: List#lt;Passive#gt;
@@ -172,6 +186,9 @@ classDiagram
     class `Gift.Darts` {
         +damage: Damage
     }
+    class `Gift.Favors` {
+        +favor: Spell.Resolution.Automatic.Favor
+    }
     class `Gift.Heals` {
         +dice: DiceExpression
     }
@@ -192,6 +209,13 @@ classDiagram
     }
     class `Given.BaseArmor` {
         +base: Int
+    }
+    class `Given.Favor` {
+        +dice: DiceExpression
+        +type: DamageType
+    }
+    class `Given.Hindrance` {
+        +ability: Ability
     }
     class `Given.Mark` {
         +dice: DiceExpression
@@ -215,10 +239,13 @@ classDiagram
         +activation: Array#lt;String#gt;
         +advantage: Array#lt;String#gt;
         +advantageWhenTrue: Array#lt;String#gt;
+        +bonusModifier: Array#lt;String#gt;
+        +bonusModifierWhenTrue: Array#lt;String#gt;
         +creatures: Array#lt;String#gt;
         +creaturesWhenTrue: Array#lt;String#gt;
         +damage: Array#lt;String#gt;
         +extraDamage: Array#lt;String#gt;
+        +extraDamageRolled: Array#lt;String#gt;
         +modifierEffect: Array#lt;String#gt;
         +passiveModifier: Array#lt;String#gt;
         +passiveModifierWhenTrue: Array#lt;String#gt;
@@ -246,7 +273,8 @@ classDiagram
         <<data object>>
     }
     class `Lasts.Minutes` {
-        <<data object>>
+        <<data>>
+        +minutes: Double
     }
     class `Lasts.Until` {
         <<data>>
@@ -343,6 +371,7 @@ classDiagram
     class `Part.Lasting` {
         +lasts: Lasts
         +modifier: Given
+        +option: String?
     }
     class `PregenEntry` {
         +background: ContentId
@@ -405,6 +434,9 @@ classDiagram
     class `Resolved.Save` {
         +effect: Feature.Activation.Effect.SaveDamage
     }
+    class `RoughZone` {
+        +radius: Int
+    }
     class `SpeciesEntry` {
         +id: ContentId
         +name: String
@@ -458,10 +490,17 @@ classDiagram
     class `SpellResolved.SaveAffliction` {
         +ability: Ability
         +afflicts: Spell.Resolution.Save.OnFail.Afflicts
+        +roughZone: RoughZone?
+    }
+    class `SpellResolved.SaveCommand` {
+        +ability: Ability
+        +commanded: Spell.Resolution.Save.OnFail.Commanded
     }
     class `SpellResolved.SaveDamage` {
         +ability: Ability
         +damage: DiceDamage
+        +halved: Boolean
+        +rider: Spell.Resolution.Save.OnFail.Damages.Rider?
     }
     class `Step` {
         <<sealed interface>>
@@ -526,6 +565,8 @@ classDiagram
     }
     `Aim` <|.. `Aim.Area`
     `Aim` <|.. `Aim.Creatures`
+    `Aim` <|.. `Aim.CubeAt`
+    `Aim` <|.. `Aim.Cube`
     `Aim` <|.. `Aim.Itself`
     `ContentEntry` <|.. `DndEntry`
     `DndEntry` <|.. `BackgroundEntry`
@@ -542,15 +583,20 @@ classDiagram
     `EquipmentEntry.Gear` <|.. `EquipmentEntry.Gear.Held`
     `EquipmentEntry.Gear` <|.. `EquipmentEntry.Gear.Wielded`
     `EquipmentEntry.Gear` <|.. `EquipmentEntry.Gear.Worn`
+    `Failure` <|.. `Afflicted`
+    `Failure` <|.. `RoughZone`
     `Gift` <|.. `Gift.Bonuses`
     `Gift` <|.. `Gift.Cures`
     `Gift` <|.. `Gift.Darts`
+    `Gift` <|.. `Gift.Favors`
     `Gift` <|.. `Gift.Heals`
     `Gift` <|.. `Gift.Marks`
     `Gift` <|.. `Gift.Toughens`
     `Gift` <|.. `Gift.Wards`
     `Given` <|.. `Given.ArmorBonus`
     `Given` <|.. `Given.BaseArmor`
+    `Given` <|.. `Given.Favor`
+    `Given` <|.. `Given.Hindrance`
     `Given` <|.. `Given.Mark`
     `Given` <|.. `Given.MaxHp`
     `Given` <|.. `Given.Roll`
@@ -590,6 +636,7 @@ classDiagram
     `SpellResolved` <|.. `SpellResolved.Attack`
     `SpellResolved` <|.. `SpellResolved.Automatic`
     `SpellResolved` <|.. `SpellResolved.SaveAffliction`
+    `SpellResolved` <|.. `SpellResolved.SaveCommand`
     `SpellResolved` <|.. `SpellResolved.SaveDamage`
     `Step` <|.. `Step.AddDice`
     `Step` <|.. `Step.AddTargets`
@@ -616,6 +663,7 @@ classDiagram
     `SpeciesEntry` --> `OriginQuestion` : questions
     `SpellResolved.Attack` --> `DiceDamage` : damage
     `SpellResolved.Automatic` --> `Gift` : gives
+    `SpellResolved.SaveAffliction` --> `RoughZone` : roughZone
     `SpellResolved.SaveDamage` --> `DiceDamage` : damage
     `Steps` --> `Step` : cantrip, taken, upcast
 ```

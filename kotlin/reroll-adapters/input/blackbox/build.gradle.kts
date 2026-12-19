@@ -1,10 +1,8 @@
 plugins {
-    alias(libs.plugins.kotlin.multiplatform)
+    id("reroll.kotlin-multiplatform")
 }
 
 kotlin {
-    jvmToolchain(libs.versions.jdk.get().toInt())
-    jvm()
     sourceSets {
         commonMain.dependencies {
             // The black box plays a case's commands through the application's use cases, StartRun, AnswerDecision,
@@ -14,11 +12,8 @@ kotlin {
             api(libs.kotlinx.serialization.json)
         }
         commonTest.dependencies {
-            implementation(kotlin("test"))
             // The fakes several modules' tests share.
             implementation(project(":reroll-fixtures:test-kit"))
         }
     }
 }
-
-tasks.withType<Test> { useJUnitPlatform() }

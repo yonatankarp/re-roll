@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.application.port.input.shown.Card
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
+import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.application.port.input.shown.Icon
 import com.yonatankarp.reroll.application.port.input.shown.Rest
 import com.yonatankarp.reroll.application.port.input.shown.Roll
@@ -71,6 +72,13 @@ interface SystemView<S : SystemState, F : SystemFrame, R : Resume<F>, V : System
      * when it rolled nothing. An event every system shares is never a roll: the dice are the system's.
      */
     fun roll(event: V, before: S): Roll? = null
+
+    /**
+     * What [occurrence] tells, one of the system's own events or one every system shares, such as a fighter downed, as a
+     * moment of a fight the board plays out, read against the state [before] it; none when the board shows nothing of
+     * it, such as a foe the party cannot see.
+     */
+    fun cue(occurrence: Occurrence<V>, before: S): Cue? = null
 
     /**
      * What the run's moments since it began add up to, in words for its ending, such as "2 foes defeated": counted

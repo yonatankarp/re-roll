@@ -243,6 +243,19 @@ class AttackRollRangeTest {
     }
 
     @Test
+    fun `a goblin the party hasn't seen beside the archer in the dark still hampers it, the roll taking two d20s`() {
+        // Given
+        val fight = aGoblinInTheDarkBesideTheFighter()
+        val expected = listOf(15, 3)
+
+        // When
+        val actual = attacked(fight, PLAYER, SHORTBOW, GOBLIN_2, 15, 3).rolls
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a shot at the shortbow's normal range of 80 feet has no edge`() {
         // Given
         val fight = anArena(thePlayer(SRD_FIGHTER) to Square(5, 20), aGoblin() to Square(5, 4))

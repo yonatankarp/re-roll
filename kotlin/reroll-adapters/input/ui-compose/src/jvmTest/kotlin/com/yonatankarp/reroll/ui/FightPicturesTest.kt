@@ -27,6 +27,7 @@ import com.yonatankarp.reroll.ui.fixtures.inADesktopWindow
 import com.yonatankarp.reroll.ui.fixtures.onAPhone
 import com.yonatankarp.reroll.ui.fixtures.theFightOnABareGrid
 import com.yonatankarp.reroll.ui.fixtures.theFightWithAWarband
+import com.yonatankarp.reroll.ui.fixtures.theRoadInAFog
 import com.yonatankarp.reroll.ui.fixtures.titleOf
 import com.yonatankarp.reroll.ui.fixtures.window
 import androidx.compose.ui.test.onNodeWithTag
@@ -50,7 +51,8 @@ import kotlin.test.Test
  * gives the chief an Opportunity Attack; the chief pointed at or tapped, its reach and its cover shown; and the squares
  * offered once Move asks where to; the chief clicked or tapped, the actions narrowed to those aimed at it; the goblin
  * warrior out of reach, and the goblins once no attack is left; the keyboard's cursor on the chief; and the phone's sheet
- * of actions pulled up. Each is compared with its committed picture when CI verifies.
+ * of actions pulled up; and Move asking where to in a fog, the road behind remembered and the goblins' end never seen.
+ * Each is compared with its committed picture when CI verifies.
  */
 @OptIn(ExperimentalTestApi::class)
 class FightPicturesTest {
@@ -71,6 +73,12 @@ class FightPicturesTest {
 
     @Test
     fun `the wizard's light on a phone`() = onAPhone { pictured("fight-lit-phone", aWalkInTheFight("combat-lit")) }
+
+    @Test
+    fun `the wizard's turn once ten feet are walked on a desktop`() = inADesktopWindow { pictured("fight-walked-desktop", aWalkInTheFight("combat-walked")) }
+
+    @Test
+    fun `the wizard's turn once ten feet are walked on a phone`() = onAPhone { pictured("fight-walked-phone", aWalkInTheFight("combat-walked")) }
 
     @Test
     fun `a long turn order on a desktop`() = inADesktopWindow { pictured("fight-warband-desktop", aWalkInTheFight(combat = theFightWithAWarband())) }
@@ -162,6 +170,44 @@ class FightPicturesTest {
 
     @Test
     fun `asked where to move on a phone`() = onAPhone { pictured("fight-moving-phone", aWalkInTheFight("combat-moving")) }
+
+    @Test
+    fun `asked where to move in a fog on a desktop`() = inADesktopWindow { pictured("fight-fog-desktop", aWalkInTheFight("combat-moving", theRoadInAFog())) }
+
+    @Test
+    fun `asked where to move in a fog fitted whole on a phone`() = onAPhone { pictured("fight-fog-phone", aWalkInTheFight("combat-moving", theRoadInAFog())) { press("Fit the map") } }
+
+    @Test
+    fun `one dart of magic missile aimed at the chief on a desktop`() = inADesktopWindow { pictured("fight-picking-desktop", aWalkInTheFight("combat-picking")) }
+
+    @Test
+    fun `every dart of magic missile aimed at the chief on a desktop`() = inADesktopWindow { pictured("fight-picked-desktop", aWalkInTheFight("combat-picked")) }
+
+    @Test
+    fun `every dart of magic missile aimed at the chief on a phone`() = onAPhone { pictured("fight-picked-phone", aWalkInTheFight("combat-picked")) }
+
+    @Test
+    fun `sleep aimed at the chief pointed at on a desktop`() = inADesktopWindow {
+        pictured("fight-aiming-desktop", aWalkInTheFight("combat-aiming"), away = false) { pointAt(THE_CHIEFS_SQUARE) }
+    }
+
+    @Test
+    fun `sleep aimed at the chief tapped once on a phone`() = onAPhone {
+        pictured("fight-aiming-phone", aWalkInTheFight("combat-aiming")) {
+            press("Fit the map")
+            onNodeWithTag(BOARD).performTouchInput { click(fittedMiddleOf(THE_CHIEFS_SQUARE)) }
+            waitForIdle()
+        }
+    }
+
+    @Test
+    fun `the keyboard's cursor moved past the edge of a zoomed board on a phone`() = onAPhone {
+        pictured("fight-cursor-zoomed-phone", aWalkInTheFight()) {
+            onNodeWithTag(BOARD).requestFocus()
+            onNodeWithTag(BOARD).performKeyInput { repeat(10) { pressKey(Key.DirectionRight) } }
+            waitForIdle()
+        }
+    }
 
     private fun DesktopComposeUiTest.pictured(expected: String, walk: Session, away: Boolean = true, there: ComposeUiTest.() -> Unit = {}) {
         // Given

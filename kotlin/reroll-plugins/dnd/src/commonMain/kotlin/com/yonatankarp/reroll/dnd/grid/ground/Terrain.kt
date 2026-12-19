@@ -133,7 +133,7 @@ class Terrain(
         }
     }
 
-    private fun with(walls: Walls) = Terrain(grid, walls, difficult, half, threeQuarters, dim, dark)
+    private fun with(walls: Walls) = copy(walls = walls)
 
     /**
      * Every square a creature at [start] can end a move of [feet] on, each at its cheapest and in the order found.
@@ -218,7 +218,7 @@ class Terrain(
             corners(from).minOf { (cx, cy) ->
                 corners(to).count { (tx, ty) ->
                     nearWalls.any { crosses(cx.toDouble(), cy.toDouble(), tx.toDouble(), ty.toDouble(), it) } ||
-                        walls.stops(cx, cy, tx, ty)
+                        walls.stops(grid, cx, cy, tx, ty)
                 }
             }
         }
@@ -246,14 +246,23 @@ class Terrain(
             .associate { it.square to it.feet }
 
     /** This ground with [more] squares of difficult terrain, as the squares of creatures that hamper a mover. */
-    fun withDifficult(more: Set<Square>): Terrain =
-        Terrain(grid, walls, difficult + more, half, threeQuarters, dim, dark)
+    fun withDifficult(more: Set<Square>): Terrain = copy(difficult = difficult + more)
 
     /**
      * This ground with only [squares] as difficult terrain, as a climber finds it: with no heights on the map, it goes
      * up and over what slows a walker.
      */
-    fun withDifficultOnly(squares: Set<Square>): Terrain = Terrain(grid, walls, squares, half, threeQuarters, dim, dark)
+    fun withDifficultOnly(squares: Set<Square>): Terrain = copy(difficult = squares)
+
+    private fun copy(walls: Walls = this.walls, difficult: Set<Square> = this.difficult) = Terrain(
+        grid = grid,
+        walls = walls,
+        difficult = difficult,
+        half = half,
+        threeQuarters = threeQuarters,
+        dim = dim,
+        dark = dark,
+    )
 
     override fun equals(other: Any?): Boolean = other is Terrain && other.grid == grid && other.walls == walls &&
         other.difficult == difficult && other.half == half && other.threeQuarters == threeQuarters &&

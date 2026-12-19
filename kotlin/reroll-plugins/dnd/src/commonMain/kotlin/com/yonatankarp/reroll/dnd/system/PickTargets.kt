@@ -27,7 +27,12 @@ class PickTargets(
      * turn, adding it while there is room (a dart at it, or the creature itself when not yet picked), and taking one
      * back once it is picked; then choosing something else.
      */
-    val offered: List<Offered>
+    val offered: List<Offering<Offered>> get() = choices.map { Offering(it, optionOf(it)) }
+
+    /** An option for each of [offered], in its order. */
+    val options: List<Option> get() = offered.map { it.option }
+
+    private val choices: List<Offered>
         get() = buildList {
             if (picked.isNotEmpty() && (!darts || full)) add(Offered.Done)
             for (candidate in candidates) {
@@ -38,22 +43,17 @@ class PickTargets(
             add(Offered.Back)
         }
 
-    /** An option for each of [offered], in its order. */
-    val options: List<Option> get() = offered.map(::optionOf)
-
     /** Casting it at those picked, picking again with one more or one fewer (the last of it picked), or turning back. */
-    override fun answered(answer: Option.Id): DndFrame {
-        if (options.none { it.id == answer }) throw Refusal("Not a choice of target now: $answer")
-        return when {
-            answer == CAST -> picking.done(actor, picked)
-            answer == BACK.id -> DndFrame.ChooseSomethingElse
-            answer.value.startsWith(ADD) -> picking.again(actor, picked + ActorId(answer.value.drop(1)))
-            else -> {
-                val last = picked.lastIndexOf(ActorId(answer.value.drop(1)))
+    override fun answered(answer: Option.Id): DndFrame =
+        when (val what = offered.find { it.option.id == answer }?.what ?: throw Refusal("Not a choice of target now: $answer")) {
+            Offered.Done -> picking.done(actor, picked)
+            Offered.Back -> DndFrame.ChooseSomethingElse
+            is Offered.Add -> picking.again(actor, picked + what.candidate.id)
+            is Offered.TakeBack -> {
+                val last = picked.lastIndexOf(what.candidate.id)
                 picking.again(actor, picked.filterIndexed { index, _ -> index != last })
             }
         }
-    }
 
     /** What an option of picking does. */
     sealed interface Offered {
@@ -88,19 +88,29 @@ class PickTargets(
             val name = offered.candidate.id.value
             val aimed = if (offered.aimed > 0) ", ${offered.aimed} aimed" else ""
             val hp = offered.candidate.hp
-            Option(Option.Id("$ADD$name"), if (darts) "One at $name ($hp HP$aimed)" else "Add $name ($hp HP)")
+            Option(adding(offered.candidate.id), if (darts) "One at $name ($hp HP$aimed)" else "Add $name ($hp HP)")
         }
         is Offered.TakeBack -> {
             val name = offered.candidate.id.value
-            Option(Option.Id("$REMOVE$name"), if (darts) "Take one back from $name" else "Remove $name")
+            Option(takingBack(offered.candidate.id), if (darts) "Take one back from $name" else "Remove $name")
         }
         Offered.Back -> BACK
     }
 
-    private companion object {
+    internal companion object {
+        /** The answer that casts it, or uses the feature, at those picked. */
         val CAST = Option.Id("cast")
+
+        /** Choosing something else. */
         val BACK = Option(Option.Id("back"), "Choose something else")
-        const val ADD = "+"
-        const val REMOVE = "-"
+
+        private const val ADD = "+"
+        private const val REMOVE = "-"
+
+        /** The answer that picks [target] once more. */
+        fun adding(target: ActorId): Option.Id = Option.Id("$ADD${target.value}")
+
+        /** The answer that takes back the last of [target] picked. */
+        fun takingBack(target: ActorId): Option.Id = Option.Id("$REMOVE${target.value}")
     }
 }

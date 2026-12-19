@@ -23,6 +23,8 @@ classDiagram
         +choices: List#lt;ChoiceGroup#gt;
         +combat: Combat?
         +creation: Creation?
+        +credits: List#lt;String#gt;
+        +cues: List#lt;Cue#gt;
         +ended: EndReason?
         +ending: String?
         +endsEarly: Set#lt;Option.Id#gt;
@@ -54,6 +56,8 @@ classDiagram
     }
     class `BoundTable`~S : SystemState, C : Check, N : Encounter, F : SystemFrame, E : SystemEffect, P : SystemPredicate, V : SystemEvent, R : Resume#lt;F#gt;~ {
         ~adventure: PluginId
+        ~credits: List#lt;String#gt;
+        ~cues(tellings: List#lt;Telling#lt;S, V#gt;#gt;) List#lt;Cue#gt;
         ~game: Game#lt;S, C, N, F, E, P, V, R#gt;
         ~lines(tellings: List#lt;Telling#lt;S, V#gt;#gt;) List#lt;Line#gt;
         +load(text: SavedText) Loaded
@@ -75,6 +79,9 @@ classDiagram
     class `InstallUpdateService` {
         +invoke(update: Update) Installed
     }
+    class `InstallZipService` {
+        +invoke() ZipInstalled
+    }
     class `ListAdventuresService` {
         +invoke() List#lt;AdventureCard#gt;
         +rootsOutside() List#lt;String#gt;
@@ -84,6 +91,9 @@ classDiagram
     }
     class `LoadRunService` {
         +invoke(name: SaveName) Restored
+    }
+    class `OpenContentFolderService` {
+        +invoke() Unit
     }
     class `ReadPictureService` {
         +invoke(path: PicturePath) Picture
@@ -119,9 +129,11 @@ classDiagram
     `CheckForUpdate` <|.. `CheckForUpdateService`
     `DeleteSave` <|.. `DeleteSaveService`
     `InstallUpdate` <|.. `InstallUpdateService`
+    `InstallZip` <|.. `InstallZipService`
     `ListAdventures` <|.. `ListAdventuresService`
     `ListSaves` <|.. `ListSavesService`
     `LoadRun` <|.. `LoadRunService`
+    `OpenContentFolder` <|.. `OpenContentFolderService`
     `ReadPicture` <|.. `ReadPictureService`
     `ReadSound` <|.. `ReadSoundService`
     `ReplayRun` <|.. `ReplayRunService`

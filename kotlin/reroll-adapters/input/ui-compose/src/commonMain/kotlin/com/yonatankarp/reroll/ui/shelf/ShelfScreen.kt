@@ -23,8 +23,9 @@ sealed interface ShelfScreen {
     /**
      * The [adventures] there are to play, in the order they were listed, none if there are none; the [covers] read so
      * far, by adventure; the [filter] the player has typed; the [saves] kept, newest first, as last listed; the
-     * newest of them that can be played on, to continue ([continuing]); and a notice for each folder of adventures
-     * that is a link elsewhere and so is never read ([unread]).
+     * newest of them that can be played on, to continue ([continuing]); a notice for each folder of adventures
+     * that is a link elsewhere and so is never read ([unread]); and, where the game has a content folder, where
+     * installing in it stands ([install]).
      */
     data class Listed(
         val adventures: List<AdventureCard>,
@@ -33,6 +34,7 @@ sealed interface ShelfScreen {
         val saves: List<ListedSave> = emptyList(),
         val continuing: Continuing? = null,
         val unread: List<Notice> = emptyList(),
+        val install: Install? = null,
     ) : ShelfScreen {
         /** Whether the shelf offers a filter: only past a handful of adventures, where one helps. */
         val filterable: Boolean get() = adventures.size > HANDFUL
@@ -51,4 +53,19 @@ sealed interface ShelfScreen {
      * has none.
      */
     data class Continuing(val save: ListedSave.Kept, val where: String?, val kept: String, val painting: ImageBitmap? = null)
+
+    /** Where installing in the content folder stands: its two buttons offered, and what came of the last press. */
+    sealed interface Install {
+        /** Nothing is being done, and nothing is told. */
+        data object Offered : Install
+
+        /** A zip is being picked or installed, so neither button takes a press. */
+        data object Working : Install
+
+        /** A zip was installed, as [said] tells the player. */
+        data class Installed(val said: String) : Install
+
+        /** The folder could not be shown or a zip installed, for what [notice] tells the player. */
+        data class Failed(val notice: Notice) : Install
+    }
 }

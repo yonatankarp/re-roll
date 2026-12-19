@@ -3,7 +3,6 @@ package com.yonatankarp.reroll.dnd.system
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.action.Tactic
 import com.yonatankarp.reroll.dnd.feature.Feature
-import com.yonatankarp.reroll.dnd.fog.knownBy
 import com.yonatankarp.reroll.dnd.sight.feetBetween
 import com.yonatankarp.reroll.dnd.spellcasting.Spell
 import com.yonatankarp.reroll.dnd.state.Actor
@@ -43,8 +42,7 @@ internal fun DndState.finishedTurn(
     if (move != null && actor.took(Tactic.Dash) > 0 && stepToward(actor, rulebook) != null) return move
     choices.firstOrNull { it.kind == ChoiceKind.Escape }?.let { return it }
     if (TurnChoice.Search in choices) return TurnChoice.Search
-    val known = knownBy(actor.side, rulebook)
-    val standing = combat?.order.orEmpty().map(actors::getValue).filter { it.side != actor.side && !it.isDown && known(it) }
+    val standing = knownFoes(actor.side, rulebook)
     val dash = choices.firstOrNull { it.kind == ChoiceKind.Dash && it.tacticSpending == TurnChoice.Spending.Action }
     if (dash != null && move == null && standing.isNotEmpty()) return dash
     val dodge = choices.firstOrNull { it.kind == ChoiceKind.Dodge && it.tacticSpending == TurnChoice.Spending.Action }
@@ -84,9 +82,9 @@ private fun Actor.givesWayToStabilising(choice: TurnChoice, dying: ActorId): Boo
                 is TurnChoice.UseFeature.Aim.At -> aim.id != dying
             }
         TurnChoice.DeathSave, is TurnChoice.StandUp, is TurnChoice.Dash, is TurnChoice.Disengage, is TurnChoice.Dodge,
-        is TurnChoice.Hide, TurnChoice.Search, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Study, is TurnChoice.Stabilise, is TurnChoice.Shake,
+        is TurnChoice.Hide, TurnChoice.Search, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Study, is TurnChoice.Stabilise, is TurnChoice.Shake, is TurnChoice.BreakFree,
         is TurnChoice.PickUp, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape, is TurnChoice.OffHand,
-        is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.Extend,
+        is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.Extend, is TurnChoice.MoveMark,
         -> false
     }
 
@@ -97,9 +95,9 @@ private val TurnChoice.offHand: TurnChoice.OffHand?
     get() = when (this) {
         is TurnChoice.OffHand -> this
         is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash, is TurnChoice.Disengage, is TurnChoice.Dodge,
-        is TurnChoice.Hide, is TurnChoice.Study, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Shake,
+        is TurnChoice.Hide, is TurnChoice.Study, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Shake, is TurnChoice.BreakFree,
         is TurnChoice.Stabilise, is TurnChoice.PickUp, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape,
-        is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.Use, is TurnChoice.Cast,
+        is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.MoveMark, is TurnChoice.Use, is TurnChoice.Cast,
         TurnChoice.Pass, TurnChoice.DeathSave, TurnChoice.Search,
         -> null
     }
@@ -109,9 +107,9 @@ private val TurnChoice.stabilising: TurnChoice.Stabilise?
     get() = when (this) {
         is TurnChoice.Stabilise -> this
         is TurnChoice.Move, is TurnChoice.StandUp, is TurnChoice.Dash, is TurnChoice.Disengage, is TurnChoice.Dodge,
-        is TurnChoice.Hide, is TurnChoice.Study, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Shake,
+        is TurnChoice.Hide, is TurnChoice.Study, is TurnChoice.HelpAttack, is TurnChoice.HelpCheck, is TurnChoice.Shake, is TurnChoice.BreakFree,
         is TurnChoice.PickUp, is TurnChoice.Grapple, is TurnChoice.Shove, is TurnChoice.Escape, is TurnChoice.OffHand,
-        is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.Use, is TurnChoice.Cast,
+        is TurnChoice.Flee, is TurnChoice.Drink, is TurnChoice.UseFeature, is TurnChoice.Extend, is TurnChoice.MoveMark, is TurnChoice.Use, is TurnChoice.Cast,
         TurnChoice.Pass, TurnChoice.DeathSave, TurnChoice.Search,
         -> null
     }

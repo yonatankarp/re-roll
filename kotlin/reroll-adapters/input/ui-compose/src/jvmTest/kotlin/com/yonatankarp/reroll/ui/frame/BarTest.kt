@@ -62,10 +62,10 @@ class BarTest {
     }
 
     @Test
-    fun `while a hero is made the bar holds back, the steps not current and the menu`() = inADesktopWindow {
+    fun `while a hero is made the bar holds back, the steps done and the menu`() = inADesktopWindow {
         // Given
-        theBarOver(theOldRoadOn(Page.of(HeroInTheMaking("creation-species"))))
-        val expected = listOf(BACK, "Class", "Background", "Abilities", "Skills & spells", "Name", "Review", MENU)
+        theBarOver(theOldRoadOn(Page.of(HeroInTheMaking("creation-abilities"))))
+        val expected = listOf(BACK, "Species", "Class", "Background", MENU)
 
         // When
         val actual = controls()

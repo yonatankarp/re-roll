@@ -7,12 +7,14 @@ The classes of `com.yonatankarp.reroll.ui.audio`, in `reroll-adapters/input/ui-c
 ```mermaid
 classDiagram
     class `Accompaniment` {
+        +cue(cue: Cue) Unit
         +follow(session: Session, begun: Boolean) Unit
         +leave(session: Session?) Unit
         +settle(next: SoundSettings) Unit
     }
     class `Accompanist` {
         <<interface>>
+        +cue(cue: Cue)* Unit
         +follow(session: Session, begun: Boolean)* Unit
         +leave(session: Session?)* Unit
     }
@@ -124,8 +126,9 @@ classDiagram
         <<enum>>
         Explore
         Tension
+        Combat
         None
-        +of(ambience: Ambience, ended: Boolean)$ Mood
+        +of(ambience: Ambience, fighting: Boolean, ended: Boolean)$ Mood
         +track: String?
     }
     class `OggFlaw` {
@@ -194,7 +197,24 @@ classDiagram
         Page
         Victory
         Defeat
-        +between(before: Session?, after: Session, begun: Boolean)$ Sting?
+        Dice
+        Hit
+        Critical
+        Down
+        Step
+        Turn
+        Status
+        Resist
+        Legendary
+        Lair
+        FightBegun
+        FightOver
+        Rest
+        Shop
+        Coins
+        +between(before: Session?, after: Session, begun: Boolean)$ List#lt;Sting#gt;
+        +gain: Float
+        +of(cue: Cue)$ List#lt;Sting#gt;
         +sound: String
     }
     class `Sway` {

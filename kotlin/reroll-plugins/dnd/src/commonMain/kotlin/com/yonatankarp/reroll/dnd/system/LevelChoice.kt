@@ -33,8 +33,10 @@ class LevelChoice(
         require(this.picks.isNotEmpty()) { "A level's choice offers something" }
     }
 
-    /** The options, one for each pick, in the order offered. */
-    val options: List<Option> get() = picks.map { it.option }
+    /** One for each pick, in the order offered. */
+    val offered: List<Offering<Pick>> get() = picks.map { Offering(it, it.option) }
+
+    val options: List<Option> get() = offered.map { it.option }
 
     /** Where the decision asking it is told apart from others: the actor, the level, the choice and the pick. */
     val key: String get() = "dnd5.5e:build:${actor.value}:${level.value}:${choice.key}-$nth"
@@ -44,7 +46,7 @@ class LevelChoice(
         get() = if (choice.count > 1) "Choose ${choice.what} (${nth + 1} of ${choice.count})." else "Choose ${choice.what}."
 
     override fun answered(answer: Option.Id): DndFrame {
-        val pick = picks.find { it.option.id == answer } ?: throw Refusal("Not a pick on offer: $answer")
+        val pick = offered.find { it.option.id == answer }?.what ?: throw Refusal("Not a pick on offer: $answer")
         return DndFrame.BuildStep(actor, answered + pick.answer)
     }
 

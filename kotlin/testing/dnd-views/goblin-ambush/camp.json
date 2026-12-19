@@ -2,6 +2,7 @@
   "decision": {
     "id": "scene:camp",
     "actor": "player",
+    "prompt": "With the goblins scattered, you make camp in the pines and tend your wounds. A peddler's mule is tethered by the fire.",
     "options": [
       "0",
       "1",

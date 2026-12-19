@@ -3,6 +3,8 @@ package com.yonatankarp.reroll.dnd.yaml
 import com.yonatankarp.reroll.dnd.ability.Ability
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Attack.OnHit
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Afflicts
+import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Commanded
+import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Damages.Rider
 import com.yonatankarp.reroll.yaml.system.Keys
 import com.yonatankarp.reroll.yaml.system.Reads
 import com.yonatankarp.reroll.yaml.system.Values
@@ -12,11 +14,17 @@ internal sealed interface SpellResolved {
     /** A spell attack roll: [damage] on a hit, what a hit leaves, and half on a miss when it [halvesOnAMiss]. */
     class Attack(val damage: DiceDamage, val onHit: OnHit?, val halvesOnAMiss: Boolean) : SpellResolved
 
-    /** A save of [ability] against the spell save DC, whose failure deals [damage]. */
-    class SaveDamage(val ability: Ability, val damage: DiceDamage) : SpellResolved
+    /**
+     * A save of [ability] against the spell save DC, whose failure deals [damage] and leaves [rider], if anything, and
+     * whose success takes half the damage when it is [halved].
+     */
+    class SaveDamage(val ability: Ability, val damage: DiceDamage, val rider: Rider?, val halved: Boolean) : SpellResolved
 
-    /** A save of [ability] against the spell save DC, whose failure [afflicts]. */
-    class SaveAffliction(val ability: Ability, val afflicts: Afflicts) : SpellResolved
+    /** A save of [ability] against the spell save DC, whose failure [afflicts], and the ground its area roughens, if any. */
+    class SaveAffliction(val ability: Ability, val afflicts: Afflicts, val roughZone: RoughZone?) : SpellResolved
+
+    /** A save of [ability] against the spell save DC, whose failure leaves a command for the caster to pick. */
+    class SaveCommand(val ability: Ability, val commanded: Commanded) : SpellResolved
 
     /** No roll: it [gives] each creature it strikes something. */
     class Automatic(val gives: Gift) : SpellResolved
@@ -26,8 +34,9 @@ private val HALF = mapOf("half" to true)
 
 /**
  * A spell's resolution, by its `kind`: a spell attack, a save against the spell save DC, or effects landing without a
- * roll. What a hit, a failed or a successful save leaves besides, a miss's effects, and the creatures that save
- * otherwise are told and left off, and the spell plays without them; any other piece is told, and it does not play.
+ * roll. What a hit or a failed save leaves besides beyond what the rules play of it ([ON_HIT], [SAVE_RIDER]), what a
+ * successful save leaves, a miss's effects, and the creatures that save otherwise are told and left off, and the spell
+ * plays without them; any other piece is told, and it does not play.
  */
 internal val SPELL_RESOLUTION: Reads<SpellResolved> = kinded(
     mapOf(
@@ -71,7 +80,7 @@ private fun Keys.save(): SpellResolved? {
     val ability = required("ability", Values.oneOf(Words.abilities))
     val dc = required("dc", Values.checked(FORMULA))
     val damage = if (has("damage")) required("damage", every(DICE_DAMAGE)) else emptyList()
-    val noneOnSuccess = optional("onSuccessDamage", Values.oneOf(mapOf("none" to Unit), setOf("half", "full")))
+    val halved = optional("onSuccessDamage", Values.oneOf(mapOf("none" to false, "half" to true), setOf("full")))
     // shortcut: creatures that save otherwise (Sleep's elves, constructs and undead) are told and the spell plays as
     // if they saved as any other; Sleep is the wizard pregen's, so keeping the spell from playing would refuse the
     // pregen and every adventure offering it. Played properly with saves' edges.
@@ -84,22 +93,38 @@ private fun Keys.save(): SpellResolved? {
         notPlayedWhenTrue("advantage", "willing", "heard")
         notPlayed("hpAtMost", "slayAtMost", "chosen", "damageWithin", "burst", "fissure")
     }
-    // With no damage, the failure's conditions are what it does; with damage, what a failure leaves besides is told.
-    val afflicts = if (damage?.isEmpty() == true) afflicts() else null.also { notPlayed("onFail") }
-    val nothingOnSuccess = noneOnSuccess != null || !has("onSuccessDamage")
+    // With no damage, the failure's conditions or commands are what it does; with damage, what a failure leaves besides
+    // is its rider, when it is one the rules play.
+    val dealsNothing = damage?.isEmpty() == true
+    val commanded = if (dealsNothing && givesCommands(written("onFail"))) required("onFail", COMMANDS) else null
+    val riders = if (dealsNothing) emptyList() else optional("onFail", Values.list(SAVE_RIDER)).orEmpty()
+    if (riders.size > 1) tellAt("onFail", "onFail")
+    val failures = when {
+        !dealsNothing -> null
+        givesCommands(written("onFail")) -> null
+        else -> failures()
+    }
+    val afflicted = failures?.filterIsInstance<Afflicted>()
+    // Ground roughened with no condition given is no affliction.
+    if (afflicted != null && afflicted.isEmpty() && failures.isNotEmpty()) tellAt("onFail", "onFail")
+    val afflicts = afflicted?.let { afflictionOf(it) }
+    val zones = failures.orEmpty().filterIsInstance<RoughZone>()
+    if (zones.size > 1) tellAt("onFail", "onFail")
+    val readOnSuccess = halved != null || !has("onSuccessDamage")
     return when {
-        ability == null || dc == null || damage == null || !nothingOnSuccess || other -> null
-        damage.size == 1 -> SpellResolved.SaveDamage(ability, damage.single())
-        damage.isEmpty() -> afflicts?.let { SpellResolved.SaveAffliction(ability, it) }
+        ability == null || dc == null || damage == null || !readOnSuccess || other -> null
+        damage.size == 1 -> SpellResolved.SaveDamage(ability, damage.single(), riders.singleOrNull(), halved == true)
+        damage.isEmpty() -> commanded?.let { SpellResolved.SaveCommand(ability, it) }
+            ?: afflicts?.takeIf { zones.size <= 1 }?.let { SpellResolved.SaveAffliction(ability, it, zones.singleOrNull()) }
         else -> tellAt("damage", "damage")
     }
 }
 
-// The conditions a failed save gives, when it deals no damage.
-private fun Keys.afflicts(): Afflicts? {
-    val onFail = if (has("onFail")) required("onFail", every(AFFLICTION)) else emptyList()
+// The pieces of what a failed save does, when it deals no damage: the conditions it gives and the ground it roughens.
+private fun Keys.failures(): List<Failure>? {
+    val onFail = if (has("onFail")) required("onFail", every(FAILURE)) else emptyList()
     if (onFail != null && onFail.isEmpty()) tellAt("onFail", "onFail")
-    return onFail?.let { afflictionOf(it) }
+    return onFail
 }
 
 private fun Keys.automatic(): SpellResolved? {

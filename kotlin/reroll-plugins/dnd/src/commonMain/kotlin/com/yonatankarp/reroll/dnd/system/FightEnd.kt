@@ -1,7 +1,6 @@
 package com.yonatankarp.reroll.dnd.system
 
 import com.yonatankarp.reroll.dnd.state.Actor
-import com.yonatankarp.reroll.dnd.state.Combat
 import com.yonatankarp.reroll.dnd.state.DndEvent
 import com.yonatankarp.reroll.dnd.state.DndState
 import com.yonatankarp.reroll.kernel.actor.ActorId
@@ -26,31 +25,39 @@ internal fun fightOver(state: DndState, rulebook: Rulebook): SystemResult<DndEve
     val partyStanding = fighters.any { it.side == Actor.Side.Party && !it.isDown }
     val playerDead = state.actors.getValue(ActorId.PLAYER).isDead
     if (playerDead || (!partyStanding && enemyStanding)) {
-        if (!playerDead && combat.options.defeatContinues) return SystemResult(ended(combat, Encounter.Outcome.Defeat))
+        if (!playerDead && combat.options.defeatContinues) return SystemResult(state.ended(rulebook, Encounter.Outcome.Defeat))
         return SystemResult(listOf(Occurrence.Told(NarrativeEvent.PartyDefeated)))
     }
     if (enemyStanding) return SystemResult()
-    val loot = combat.loot ?: return SystemResult(ended(combat, Encounter.Outcome.Victory))
+    val loot = combat.loot ?: return SystemResult(state.ended(rulebook, Encounter.Outcome.Victory))
     val found = DndEvent.TreasureFound(ActorId.PLAYER, loot.gold, loot.items, loot.items.filter(rulebook::isGear))
     return SystemResult(
-        events = ended(combat, Encounter.Outcome.Victory) + Occurrence.Own(found),
+        events = state.ended(rulebook, Encounter.Outcome.Victory) + Occurrence.Own(found),
         next = listOf(Next.Run(DndFrame.GearStep(0, loot.gold, loot.items))),
     )
 }
 
 /**
- * The fight ending as a stand-off once the turn has passed into a tenth calm round: the party withdraws where the story
- * lets it and the stand-off is not counted a win, and otherwise the fight is won, without the loot.
+ * The fight in [state] ending as a stand-off once the turn has passed into a tenth calm round: the party withdraws where
+ * the story lets it and the stand-off is not counted a win, and otherwise the fight is won, without the loot.
  */
-internal fun standOff(combat: Combat): List<Occurrence<DndEvent>> {
-    val withdraws = combat.options.canFlee && !combat.options.standOffWins
-    return ended(combat, if (withdraws) Encounter.Outcome.Flee else Encounter.Outcome.Victory)
+internal fun standOff(state: DndState, rulebook: Rulebook): List<Occurrence<DndEvent>> {
+    val options = checkNotNull(state.combat) { "A stand-off outside a fight" }.options
+    val withdraws = options.canFlee && !options.standOffWins
+    return state.ended(rulebook, if (withdraws) Encounter.Outcome.Flee else Encounter.Outcome.Victory)
 }
 
-/** The fight ending as the party runs from it. */
-internal fun fled(combat: Combat): List<Occurrence<DndEvent>> = ended(combat, Encounter.Outcome.Flee)
+/** The fight in [state] ending as the party runs from it. */
+internal fun fled(state: DndState, rulebook: Rulebook): List<Occurrence<DndEvent>> = state.ended(rulebook, Encounter.Outcome.Flee)
 
-private fun ended(combat: Combat, outcome: Encounter.Outcome): List<Occurrence<DndEvent>> = listOf(
-    Occurrence.Told(NarrativeEvent.EncounterEnded(combat.encounter, outcome)),
-    Occurrence.Own(DndEvent.CombatEnded),
-)
+// The fight ends, and each who stays with more Hit Points than its maximum once what raised it is gone falls to it.
+private fun DndState.ended(rulebook: Rulebook, outcome: Encounter.Outcome): List<Occurrence<DndEvent>> {
+    val combat = checkNotNull(combat) { "A fight's end outside a fight" }
+    val lowered = apply(DndEvent.CombatEnded).actors.values.mapNotNull { actor ->
+        actor.maxHp(rulebook).takeIf { actor.hp > it }?.let { Occurrence.Own(DndEvent.HitPointsLowered(actor.id, it)) }
+    }
+    return listOf(
+        Occurrence.Told(NarrativeEvent.EncounterEnded(combat.encounter, outcome)),
+        Occurrence.Own(DndEvent.CombatEnded),
+    ) + lowered
+}

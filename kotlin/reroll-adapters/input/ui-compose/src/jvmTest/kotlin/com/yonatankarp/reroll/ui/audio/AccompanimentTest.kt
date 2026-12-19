@@ -1,10 +1,13 @@
 package com.yonatankarp.reroll.ui.audio
 
+import com.yonatankarp.reroll.application.port.input.shown.Cue
+import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.ui.fixtures.Recordings
 import com.yonatankarp.reroll.ui.fixtures.aHush
 import com.yonatankarp.reroll.ui.fixtures.aRecordedWalk
 import com.yonatankarp.reroll.ui.fixtures.aShortTone
 import com.yonatankarp.reroll.ui.fixtures.aStereoChord
+import com.yonatankarp.reroll.ui.fixtures.aWalkInTheFight
 import com.yonatankarp.reroll.ui.fixtures.recordingOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -103,6 +106,69 @@ class AccompanimentTest {
         accompaniment.settle(nothing.copy(ambience = true))
         mixer.render(TENTH * 3)
         val actual = loudness() > underTheReading * 2
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the place is brought down under a fight and back up after it`() {
+        // Given
+        val accompaniment = anAccompaniment(nothing.copy(ambience = true))
+        val road = aRecordedWalk()
+        accompaniment.follow(road.copy(fight = aWalkInTheFight().combat), begun = true)
+        scope.testScheduler.advanceUntilIdle()
+        mixer.render(PAST_THE_PLACE_FADE)
+        val underTheFight = loudness()
+        val expected = true
+
+        // When
+        accompaniment.follow(road, begun = false)
+        mixer.render(TENTH * 3)
+        val actual = loudness() > underTheFight * 2
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the music is brought down under a reading and back up after it`() {
+        // Given
+        val accompaniment = anAccompaniment(
+            nothing.copy(music = true, narration = true),
+            recordings = Recordings(mapOf(recordingOf("road") to aHush())),
+        )
+        accompaniment.follow(aRecordedWalk(), begun = true)
+        scope.testScheduler.advanceUntilIdle()
+        mixer.render(PAST_THE_MUSIC_FADE)
+        val underTheReading = loudness()
+        val expected = true
+
+        // When
+        accompaniment.settle(nothing.copy(music = true))
+        mixer.render(TENTH * 3)
+        val actual = loudness() > underTheReading * 2
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `the fight's music is not brought down under the fight`() {
+        // Given
+        val accompaniment = anAccompaniment(nothing.copy(music = true))
+        val road = aRecordedWalk()
+        accompaniment.follow(road, begun = true)
+        scope.testScheduler.advanceUntilIdle()
+        mixer.render(PAST_THE_MUSIC_FADE)
+        val theScenesMusic = loudness()
+        val expected = true
+
+        // When
+        accompaniment.follow(road.copy(fight = aWalkInTheFight().combat), begun = false)
+        scope.testScheduler.advanceUntilIdle()
+        mixer.render(PAST_THE_MUSIC_FADE)
+        val actual = loudness() > theScenesMusic / 2
 
         // Then
         assertEquals(expected, actual)
@@ -224,6 +290,36 @@ class AccompanimentTest {
 
         // When
         accompaniment.follow(road.walkedTo("fight"), begun = false)
+        val actual = heard()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a blow played on the board is heard with the effects on`() {
+        // Given
+        val accompaniment = anAccompaniment(nothing.copy(effects = true))
+        accompaniment.follow(aRecordedWalk(), begun = true)
+        val expected = true
+
+        // When
+        accompaniment.cue(THE_CHIEFS_WOUND)
+        val actual = heard()
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a blow played on the board is not heard with the effects off`() {
+        // Given
+        val accompaniment = anAccompaniment(nothing)
+        accompaniment.follow(aRecordedWalk(), begun = true)
+        val expected = false
+
+        // When
+        accompaniment.cue(THE_CHIEFS_WOUND)
         val actual = heard()
 
         // Then
@@ -359,6 +455,8 @@ class AccompanimentTest {
     }
 
     private companion object {
+        val THE_CHIEFS_WOUND = Cue.Hurt(ActorId("rearguard:chief-1"), 9, "Goblin Chief takes 9 slashing damage.")
+
         const val TENTH = 4_800
 
         /** A second and a half for the place's sound to fade, and a tenth more. */

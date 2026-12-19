@@ -19,7 +19,8 @@ import kotlin.math.roundToInt
  * What the bar's Menu holds. During a [game], at its top: the saved games, to load one or come back (Ctrl+L, ⌘L on a
  * Mac); Undo, which takes back the last choice (Ctrl+Z, ⌘Z on a Mac) and is unavailable where it cannot be; Restart,
  * while the story goes on; and the way back to the menu, asked first where the run would be lost. Then, always, two
- * ribbons: Sound & text, what the player hears ([sound], [onSound]) and the text size ([onTextSize]); and About. Which
+ * ribbons: Sound & text, what the player hears ([sound], [onSound]) and the text size ([onTextSize]); and About, with the
+ * credit the game's content asks to be given. Which
  * ribbon is open is the Menu's own, like a scroll: the game does not wait on it.
  */
 @Composable
@@ -45,7 +46,7 @@ internal fun MenuItems(
             SoundPanel(sound, onSound)
             TextSizeSlider(textSize, onTextSize)
         }
-        MenuTab.About -> About()
+        MenuTab.About -> About(game?.credits.orEmpty())
     }
 }
 

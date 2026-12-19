@@ -27,11 +27,12 @@ class Catalog internal constructor(
 
     /** This catalog with only the files of each plugin that [kept] keeps, its findings the same. */
     internal fun keeping(kept: (Plugin, String) -> Boolean): Catalog =
-        Catalog(met.map { plugin -> Plugin(plugin.folder, plugin.root, plugin.manifest, plugin.files.filter { kept(plugin, it) }, plugin.precedence) }, findings)
+        Catalog(met.map { plugin -> Plugin(plugin.folder, plugin.root, plugin.manifest, plugin.files.filter { kept(plugin, it) }, plugin.precedence, plugin.attribution) }, findings)
 
     /**
      * A plugin as the scan met it: in a [folder] of a root, at [root], with its [manifest] and every file it holds,
-     * named from its own folder, in the order listed, and its manifest's [precedence], as written, or null.
+     * named from its own folder, in the order listed, its manifest's [precedence], as written, or null, and its
+     * manifest's [attribution], or null.
      */
     internal class Plugin(
         val folder: KindFolder,
@@ -39,6 +40,7 @@ class Catalog internal constructor(
         val manifest: PluginManifest,
         val files: List<String>,
         val precedence: List<PluginId>?,
+        val attribution: String?,
     )
 
     /** What is wrong with a [file] of a [plugin], named by its folder, which may be no valid id. */

@@ -20,7 +20,9 @@ classDiagram
     }
     class `Area.Shape.Cube` {
         <<data>>
+        +firstFrom(aim: Int) Int
         +side: Int
+        +squares: Int
     }
     class `Area.Shape.Emanation` {
         <<data>>

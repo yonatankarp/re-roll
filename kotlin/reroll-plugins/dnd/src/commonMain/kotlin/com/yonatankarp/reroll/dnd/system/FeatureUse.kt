@@ -53,8 +53,8 @@ internal fun Actor.activationOf(id: Feature.Id, index: Int): Pair<Feature, Featu
 }
 
 /**
- * [use] taken: what it takes of the turn, one use of the pool it spends, the user's hiding given away, then what it does
- * to the creature it reaches. Damage on a save is rolled before the save is made.
+ * [use] taken: one use of the pool it spends, the user's hiding given away, then what it does to the creature it
+ * reaches (what it takes of the turn is its choice's cost). Damage on a save is rolled before the save is made.
  */
 internal fun featureUsed(
     use: TurnChoice.UseFeature,
@@ -146,17 +146,15 @@ internal val TurnChoice.UseFeature.source: ActiveEffect.Source
 
 /** What the effects [feature] leaves when used in its way at [activation] came from. */
 internal fun featureSource(feature: Feature.Id, activation: Int): ActiveEffect.Source =
-    ActiveEffect.Source.of("feature:$feature:$activation")
+    ActiveEffect.Source.ofFeature(feature, activation)
 
-/** What [this] creature pays to use a feature in its way of being used [activation]: the part of its turn, a use, and its hiding. */
+/**
+ * What [this] creature pays to use a feature in its way of being used [activation] besides the part of its turn, which
+ * is its choice's cost ([Feature.Activation.Cost.turnCost]): a use, and its hiding.
+ */
 private fun Actor.paidFor(activation: Feature.Activation): List<Occurrence<DndEvent>> {
-    val taken = when (activation.cost) {
-        Feature.Activation.Cost.Action -> listOf(DndEvent.BudgetSpent(id, Actor.Budget.Part.Action))
-        Feature.Activation.Cost.BonusAction -> listOf(DndEvent.BudgetSpent(id, Actor.Budget.Part.BonusAction))
-        Feature.Activation.Cost.Free -> emptyList()
-    }
     val spent = listOfNotNull(activation.spends?.let { DndEvent.ResourceSpent(id, Actor.Resource.of(it.name), 1) })
-    return (taken + spent + givenAway()).map { Occurrence.Own(it) }
+    return (spent + givenAway()).map { Occurrence.Own(it) }
 }
 
 /**

@@ -1,8 +1,6 @@
 package com.yonatankarp.reroll.dnd.yaml
 
 import com.yonatankarp.reroll.dnd.feature.Feature
-import com.yonatankarp.reroll.dnd.formula.Formula
-import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.system.Keys
 import com.yonatankarp.reroll.yaml.system.Reads
 import com.yonatankarp.reroll.yaml.system.Values
@@ -52,47 +50,49 @@ private fun Keys.heal(): Leaf? {
     return effect?.let(Leaf::Heal)?.takeIf { allPlayed }
 }
 
-private val TURN_END = mapOf("turnEnd" to Unit)
+private val UNTIL_TURN_ENDS = Lasts.Until("turnEnd")
 
-private val DURATION: Reads<Unit> = Keys.map {
-    notPlayed("concentration", "minutes", "text")
-    val until = optional("until", Values.oneOf(TURN_END, setOf("yourNextTurnStart", "yourNextTurnEnd", "itsNextTurnStart", "itsNextTurnEnd", "rest", "longRest")))
-    if (!has("until")) tellWhole("duration")
-    until?.takeIf { allPlayed }
-}
-
-// A modifier for some minutes of a fight, or until this turn ends.
+// A modifier for whole minutes of a fight, or until this turn ends, its duration read as every duration is (LASTS). Any
+// other duration is told at it, and a modifier with none told whole.
 private fun Keys.modifier(): Leaf? {
-    val duration = written("duration")
-    val forMinutes = duration is Yaml.Mapping && duration.entries.any { (key, _) -> key == "minutes" }
-    return if (forMinutes) lasting() else untilTurnEnds()
-}
-
-// A change for whole minutes of a fight, with nothing else to its duration.
-private fun Keys.lasting(): Leaf? {
-    val minutes = required("duration", MINUTES)
-    val change = required("modifier", LASTING_CHANGE)
-    notPlayed(*KnownKeys.modifierEffect)
-    return if (minutes != null && change != null && allPlayed) Leaf.Lasting(change, minutes) else null
-}
-
-private val MINUTES: Reads<Int> = Keys.map {
-    val minutes = required("minutes", Values.whole(least = 1))
-    notPlayed("concentration", "until", "text")
-    minutes?.takeIf { allPlayed }
-}
-
-// A modifier until this turn ends: Advantage on the next attack, or no moving.
-private fun Keys.untilTurnEnds(): Leaf? {
-    val leaf = required("modifier", TURN_MODIFIER)
-    // Only until this turn ends is played; an instant or a longer one is told.
-    val lasts = when (written("duration")) {
-        null -> tellWhole("modifier")
-        is Yaml.Mapping -> required("duration", DURATION)
-        is Yaml.Sequence, is Yaml.Text, is Yaml.Number, is Yaml.TrueOrFalse, Yaml.Nothing -> null.also { notPlayed("duration") }
+    val lasts = optional("duration", LASTS)
+    val leaf = when (lasts) {
+        is Lasts.Minutes, is Lasts.Concentration -> lasting(lasts)
+        Lasts.Instant, is Lasts.Until, Lasts.Described, null -> untilTurnEnds(lasts)
     }
     notPlayed(*KnownKeys.modifierEffect)
-    return leaf?.takeIf { lasts != null && allPlayed }
+    return leaf?.takeIf { allPlayed }
+}
+
+// A change for whole minutes of a fight; one held with Concentration, or for part of a minute, is told.
+private fun Keys.lasting(lasts: Lasts): Leaf? {
+    val minutes = when (lasts) {
+        is Lasts.Minutes -> wholeMinutes(lasts.minutes) ?: tellDuration(lasts)
+        Lasts.Instant, is Lasts.Concentration, is Lasts.Until, Lasts.Described -> tellDuration(lasts)
+    }
+    val change = required("modifier", LASTING_CHANGE)
+    return if (minutes != null && change != null) Leaf.Lasting(change, minutes) else null
+}
+
+// A modifier until this turn ends: Advantage on the next attack, or no moving. An instant or a longer one is told, and
+// one with no duration told whole, so only one until this turn ends plays.
+private fun Keys.untilTurnEnds(lasts: Lasts?): Leaf? {
+    val leaf = required("modifier", TURN_MODIFIER)
+    when {
+        !has("duration") -> tellWhole("modifier")
+        lasts != null && lasts != UNTIL_TURN_ENDS -> tellDuration(lasts)
+    }
+    return leaf
+}
+
+// Nothing, with the piece of a duration an effect does not play told: its Concentration, the moment it lasts until,
+// minutes that are no whole minutes of a fight, its words, or the whole of an instant one.
+private fun Keys.tellDuration(lasts: Lasts): Nothing? = when (lasts) {
+    is Lasts.Concentration -> tellAt("duration.concentration", "concentration")
+    is Lasts.Until -> tellAt("duration.until", lasts.moment)
+    is Lasts.Minutes -> tellAt("duration.minutes", "minutes")
+    Lasts.Described -> tellAt("duration.text", "text")
+    Lasts.Instant -> tellAt("duration", "duration")
 }
 
 private val TURN_MODIFIER: Reads<Leaf> = kinded(
@@ -147,13 +147,6 @@ private fun Keys.damageBonus(): Feature.Activation.Effect.Lasting.Change? {
     return if (ability != null && bonus != null && allPlayed) Feature.Activation.Effect.Lasting.Change.DamageBonus(ability, bonus) else null
 }
 
-// An amount that adds a bonus and rolls no dice.
-private val FLAT_AMOUNT: Reads<Formula> = Keys.map {
-    val bonus = required("bonus", FORMULA)
-    notPlayed(*KnownKeys.rolled)
-    bonus?.takeIf { allPlayed }
-}
-
 private val ADVANTAGE_ON = mapOf("checks" to Roll.Checks, "saves" to Roll.Saves, "attacks" to Roll.Attacks)
 
 private enum class Roll { Checks, Saves, Attacks }
@@ -184,8 +177,8 @@ private fun Keys.advantageWith(): Feature.Activation.Effect.Lasting.Change? {
 private fun Keys.bonusTo(): Feature.Activation.Effect.Lasting.Change? {
     val to = required("to", Values.oneOf(mapOf("spellDc" to Unit), setOf("ac", "attacks", "saves", "checks", "speed", "initiative", "maxHp", "attacksAgainst")))
     val bonus = required("amount", FLAT_AMOUNT)
-    notPlayed("skill", "tool", "ability", "modes")
-    notPlayedWhenTrue("once", "subtract", "melee", "ranged", "weapon")
+    notPlayed(*KnownKeys.bonusModifier)
+    notPlayedWhenTrue(*KnownKeys.bonusModifierWhenTrue)
     return if (to != null && bonus != null && allPlayed) Feature.Activation.Effect.Lasting.Change.SpellSaveDcBonus(bonus) else null
 }
 

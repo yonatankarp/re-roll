@@ -27,6 +27,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.IntrinsicMeasureScope
@@ -51,7 +52,11 @@ import com.yonatankarp.reroll.application.port.input.shown.Creation
 import com.yonatankarp.reroll.application.port.input.shown.Sheet
 import com.yonatankarp.reroll.kernel.decision.Option
 import com.yonatankarp.reroll.ui.board.Fight
+import com.yonatankarp.reroll.ui.board.Legend
 import com.yonatankarp.reroll.ui.board.ZoomKeys
+import com.yonatankarp.reroll.ui.board.FirstSight
+import com.yonatankarp.reroll.ui.dice.ThrownDice
+import com.yonatankarp.reroll.ui.dice.skipsTheDice
 import com.yonatankarp.reroll.ui.creation.ChoiceDetails
 import com.yonatankarp.reroll.ui.creation.CreationStep
 import com.yonatankarp.reroll.ui.creation.HeroCard
@@ -96,8 +101,11 @@ import com.yonatankarp.reroll.ui.sheet.SheetDrawer
  * page says so, and a run that could not be begun or taken up says why, with Try again and the way back to the menu.
  * A step of making a hero is drawn in place of the choices, the hero being made on the
  * left page of a desktop, and a pick's details in a drawer. While a fight goes on, its board stands in the book's place,
- * the page's words and actions beside it on a desktop and in a sheet below it on one page; a fighter picked on it narrows
- * the actions to those aimed at it, which the number keys then pick, until Esc or the board puts the pick away. What
+ * the page's words and actions beside it on a desktop, and on one page its actions alone in a sheet below it,
+ * the scene's words left to the journal; a fighter picked on it narrows
+ * the actions to those aimed at it, which the number keys then pick, until Esc or the board puts the pick away. Esc
+ * while a hero is made, where nothing on the page takes it, leaves for the menu ([onLeave]), whatever the platform's
+ * back does there. What
  * the player does is sent up to [intents], which decides what is taken.
  * The page takes the keyboard's focus as each page is shown, so the number keys work without a click, and takes no
  * pick, by key or by press, until it has come in, so a second press meant for the page before never lands on a choice
@@ -109,6 +117,7 @@ fun Play(
     width: WidthClass,
     intents: PlayIntents,
     onMenu: () -> Unit,
+    onLeave: () -> Unit = onMenu,
 ) {
     val page = screen.page
     // A step of making a hero changes with each pick, so the page turns, and takes the keyboard back, only as the step
@@ -125,23 +134,36 @@ fun Play(
     // open over the page holds the keyboard itself.
     val zoom = remember { ZoomKeys() }
     val walk: (Combat.Board.Spot) -> Unit = { if (turn.value == 1f) intents.walk(it) }
-    // A square tapped once by touch waits for Confirm; it is the board's to show, not the run's, so a new page forgets it.
+    // A square pointed at, or tapped once by touch, where it waits for Confirm; it is the board's to show, not the run's,
+    // so a new page forgets it.
     var tapped by remember(page) { mutableStateOf<Combat.Board.Spot?>(null) }
+    // The board is shown alone only on a phone, so a window widened past one shows the page and takes its keys again.
+    val mapped = screen.mapped && width == WidthClass.Phone
+    // A square tapped once on the board shown alone brings the page back, with Confirm to take it.
+    val preview: (Combat.Board.Spot?) -> Unit = { spot ->
+        tapped = spot
+        if (spot != null && mapped) intents.close()
+    }
     // A step of making or growing a character numbers its tiles itself, as their seals show.
     val step = page?.making ?: page?.levelUp
     val stepKeys = step?.keyed(screen.making).orEmpty()
     val keys = Modifier.onPreviewKeyEvent { event ->
         if (page?.combat?.board != null && zoom.read(event)) return@onPreviewKeyEvent true
-        // Esc puts away the pick of a fighter, back to every action; and from past the ways in, back to them all.
+        // Esc puts away the pick of a fighter, back to every action; while targets are picked or an area aimed, goes back
+        // to choosing something else; and from past the ways in, back to them all.
         if (event.type == KeyEventType.KeyDown && event.key == Key.Escape) {
+            val back = page?.combat?.picking?.let { page.choiceOf(it.back) }
             when {
+                mapped -> intents.close()
                 screen.picked != null -> intents.pickFighter(null)
+                back != null -> pick(back)
                 page?.making?.doors?.isNotEmpty() == true && screen.making != Making.AllWaysIn && screen.open == null -> intents.lookAt(Making.AllWaysIn)
                 else -> return@onPreviewKeyEvent false
             }
             return@onPreviewKeyEvent true
         }
-        val number = numbers.picked(event) ?: return@onPreviewKeyEvent false
+        // The board shown alone shows no actions, so no number key takes one unseen.
+        val number = numbers.picked(event)?.takeUnless { mapped } ?: return@onPreviewKeyEvent false
         val choice = screen.numbered.getOrNull(number - 1)
         choice?.let(pick)
         val keyed = if (choice == null) stepKeys.getOrNull(number - 1) else null
@@ -153,21 +175,46 @@ fun Play(
         }
         choice != null || keyed != null
     }
+    // Seen only once the field or the page has let the key go, so Esc in the hero's name still only leaves the field.
+    val leaves = Modifier.onKeyEvent { event ->
+        val leaving = event.type == KeyEventType.KeyDown && event.key == Key.Escape && page?.making != null && screen.open == null
+        if (leaving) onLeave()
+        leaving
+    }
     val leafContent: @Composable ColumnScope.() -> Unit = {
-        Leaf(screen, page, width, Modifier.turnedBy(turn), pick, give, name, intents, onMenu)
+        Leaf(screen, page, width, Modifier.turnedBy(turn), tapped, pick, give, name, intents, onMenu)
     }
     // The page takes the keyboard back as a drawer, which may have taken it, is put away.
+    // Any press or key puts the dice away while it does what it does.
     Box(
-        Modifier.fillMaxSize().then(keys)
-            .holdsTheKeyboard(leaf to screen.open.drawsADrawer),
+        // Esc puts the plate of a foe first seen away and goes no further, so it does not also step back.
+        Modifier.fillMaxSize().onPreviewKeyEvent { event ->
+            val puttingAway = screen.sighted.isNotEmpty() && event.type == KeyEventType.KeyDown && event.key == Key.Escape
+            if (puttingAway) intents.putAwayTheSight()
+            puttingAway
+        }.skipsTheDice(screen.thrown.isNotEmpty(), intents::putAwayTheDice)
+            // The cues wait for the player's own dice, so a press putting the dice away leaves them to play.
+            .skipsTheDice(screen.cues.isNotEmpty() && screen.thrown.isEmpty(), intents::putAwayTheCues)
+            .skipsTheDice(screen.sighted.isNotEmpty(), intents::putAwayTheSight).then(keys).then(leaves)
+            // The page takes the keyboard back as the board is shown alone and as the page is shown again.
+            .holdsTheKeyboard(Triple(leaf, screen.open.drawsADrawer, mapped)),
         contentAlignment = Alignment.TopCenter,
     ) {
-        val fight = page?.combat?.takeIf { page.making?.hero == null }
+        // A fight the answer ended stays on the page, as it was held, until its cues have played.
+        val fight = (page?.combat ?: screen.held?.takeIf { screen.cues.isNotEmpty() })?.takeIf { page?.making?.hero == null }
         if (fight != null) {
             Battlefield(
-                width, screen.picked, tapped, walk,
+                width, mapped, screen.picked, tapped, walk,
+                endTurn = screen.endTurn?.let { end -> { Choice(screen.endTurnKey, end, page?.endsEarly?.contains(end.option) == true) { pick(end) } } },
                 board = { modifier ->
-                    Fight(fight, screen.pieces, touched = width != WidthClass.Desktop, zoom, screen.picked, walk, intents::pickFighter, { tapped = it }, modifier)
+                    Box(modifier) {
+                        // The fight's cues play once the player's own dice are put away, each heard as it plays.
+                        Fight(
+                            fight, screen.pieces, touched = width != WidthClass.Desktop, zoom, screen.picked, walk, intents::pickFighter, preview, Modifier.fillMaxSize(),
+                            cues = screen.cues, held = screen.held, waiting = screen.thrown.isNotEmpty(), playing = screen.playing, onCue = intents::beginCue, onCuesDone = intents::putAwayTheCues,
+                        )
+                        ThrownDice(screen.thrown, intents::putAwayTheDice, Modifier.align(Alignment.Center))
+                    }
                 },
                 actions = leafContent,
             )
@@ -199,6 +246,10 @@ fun Play(
                 if (run is PlayScreen.Run.Refused && run.retries) Pinned { BookButton(TRY_AGAIN, intents::playAgain, Modifier.weight(1f), look = ButtonLook.Filled) }
             }
         }
+        // Out of a fight the dice are thrown in the middle of the page; in one, on the board.
+        if (fight == null) ThrownDice(screen.thrown, intents::putAwayTheDice, Modifier.align(Alignment.Center).padding(Sizes.margin))
+        // The foes first seen stand on their plate over all of it.
+        FirstSight(screen.sighted, screen.pieces, intents::putAwayTheSight, Modifier.align(Alignment.Center).padding(Sizes.margin))
     }
     // One folio at a time: a stall gives way to a drawer the bar opens over it.
     if (!screen.open.drawsADrawer) {
@@ -251,10 +302,11 @@ fun Play(
  *   the page's title.
  * - What came of the last save, choice taken back or answer that failed, then the game at work, if it is.
  * - The lines told.
- * - Kept in view below them: the refusal of the last answer, then the choices or how the story ended. These come in as
- *   [turning] has them.
+ * - Kept in view below them: the refusal of the last answer, then the choices, headed by what the decision asks, or how
+ *   the story ended. These come in as [turning] has them.
  * - While a hero is made, the step alone in place of the headings, the lines and the choices. Its presses go to
  *   [onPick], a name typed to [onName].
+ * - In a fight, the head of the actions shows the movement the square [tapped], or pointed at, would spend.
  */
 @Composable
 private fun ColumnScope.Leaf(
@@ -262,6 +314,7 @@ private fun ColumnScope.Leaf(
     page: Page?,
     width: WidthClass,
     turning: Modifier,
+    tapped: Combat.Board.Spot?,
     onChoose: (ChoiceGroup.Choice) -> Unit,
     onPick: (Option.Id) -> Unit,
     onName: (String, Option.Id?) -> Unit,
@@ -278,7 +331,11 @@ private fun ColumnScope.Leaf(
     val told = if (closing != null) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier
     // While a hero is made the step heads the page, its place shown along the bar.
     val making = page?.making
-    if (making != null) Unit else when (width) {
+    // A fight's sheet below the board heads with whose turn it is, as the phone's mock draws it, so its actions keep
+    // their room; the scene's title and every line told are read in the journal's story, the board's cues playing what
+    // happens.
+    val onSheet = width != WidthClass.Desktop && page?.combat != null && making == null
+    if (making != null || onSheet) Unit else when (width) {
         WidthClass.Phone -> Display(title ?: screen.adventure.title, phone, told)
         WidthClass.Tablet, WidthClass.Desktop -> {
             RunningHead(screen.adventure.title)
@@ -321,42 +378,64 @@ private fun ColumnScope.Leaf(
                 screen.refusal?.let {
                     Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Palette.accent, style = MaterialTheme.typography.titleSmall)
                 }
-                CreationStep(making, screen.making, width, page.undoable, onPick, onName, intents::lookAt, intents::showDetails, intents::undo)
+                CreationStep(making, screen.making, width, page.undoable, screen.typed, onPick, onName, intents::type, intents::lookAt, intents::showDetails, intents::undo)
             }
         } else if (page != null) {
-            StoryAndChoices(
-                Modifier.weight(1f).fillMaxWidth().then(turning),
-                (if (phone) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displayLarge).lineHeight * LEAST_LINES,
-                story = { StoryLines(page.lines, phone, Modifier.verticalScroll(rememberScrollState())) },
-                refusal = {
-                    screen.refusal?.let {
-                        Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Palette.accent, style = MaterialTheme.typography.titleSmall)
-                    }
-                },
-                choices = {
-                    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
-                        when (val closing = page.closing) {
-                            null -> {
-                                page.card?.let { MomentCard(it) }
-                                // A ware or a level's pick is taken as the choice that gives its answer.
-                                val chosen: (Option.Id) -> Unit = { option -> page.choiceOf(option)?.let(onChoose) }
-                                val shop = page.shop
-                                val levelUp = page.levelUp
-                                when {
-                                    // A stall is a folio over the page, drawn with what is open over it.
-                                    shop != null -> Unit
-                                    levelUp != null -> LevelUp(levelUp, width, screen.open.details, chosen, intents::showDetails)
-                                    else -> when (val fighter = screen.pickedFighter) {
-                                        null -> ChoiceList(page.choices, page.endsEarly, onChoose)
-                                        else -> AimedAt(fighter, screen.aimed.orEmpty(), page.endsEarly, onChoose, onBack = { intents.pickFighter(null) })
+            val refusal: @Composable () -> Unit = {
+                screen.refusal?.let {
+                    Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Palette.accent, style = MaterialTheme.typography.titleSmall)
+                }
+            }
+            val choices: @Composable () -> Unit = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
+                    when (val closing = page.closing) {
+                        null -> {
+                            page.card?.let { MomentCard(it) }
+                            // A ware or a level's pick is taken as the choice that gives its answer.
+                            val chosen: (Option.Id) -> Unit = { option -> page.choiceOf(option)?.let(onChoose) }
+                            val shop = page.shop
+                            val levelUp = page.levelUp
+                            when {
+                                // A stall is a folio over the page, drawn with what is open over it.
+                                shop != null -> Unit
+                                levelUp != null -> {
+                                    screen.prompt?.let { Prompt(it) }
+                                    LevelUp(levelUp, width, screen.open.details, chosen, intents::showDetails)
+                                }
+                                else -> {
+                                    // The pick bar heads the actions, so Back is in view on a phone's lowered sheet.
+                                    page.combat?.picking?.let { PickBar(it, page.choiceOf(it.back), it.cast?.let(page::choiceOf), onChoose) }
+                                    // As the board stands while the cues play, though the choices are the answer's; the movement the square
+                                    // pointed at would spend shows on the bar as it is pointed at.
+                                    screen.acting?.let { TurnHead(it, screen.turnLeft, compact = width != WidthClass.Desktop, spending = tapped?.spends) }
+                                    // The key to the board's marks beside it on a desktop; a phone's sheet keeps its room for the actions.
+                                    if (width == WidthClass.Desktop) page.combat?.board?.let { Legend(it, screen.acting?.name) }
+                                    screen.prompt?.let { Prompt(it) }
+                                    when (val fighter = screen.pickedFighter) {
+                                        null -> ChoiceList(screen.listed, page.endsEarly, onChoose)
+                                        else -> AimedAt(fighter, screen.listed, page.endsEarly, onChoose, onBack = { intents.pickFighter(null) })
                                     }
                                 }
                             }
-                            else -> Ending(closing, intents::playAgain, onMenu)
                         }
+                        else -> Ending(closing, intents::playAgain, onMenu)
                     }
-                },
-            )
+                }
+            }
+            if (onSheet) {
+                Column(Modifier.weight(1f).fillMaxWidth().then(turning), verticalArrangement = Arrangement.spacedBy(Sizes.margin)) {
+                    refusal()
+                    choices()
+                }
+            } else {
+                StoryAndChoices(
+                    Modifier.weight(1f).fillMaxWidth().then(turning),
+                    (if (phone) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displayLarge).lineHeight * LEAST_LINES,
+                    story = { StoryLines(page.lines, phone, Modifier.verticalScroll(rememberScrollState())) },
+                    refusal = refusal,
+                    choices = choices,
+                )
+            }
         }
     }
 }

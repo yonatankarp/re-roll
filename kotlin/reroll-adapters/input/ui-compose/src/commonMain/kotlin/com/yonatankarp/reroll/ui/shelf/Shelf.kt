@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -93,7 +95,9 @@ const val COVER = "cover"
  * book, Continue on the left page and the adventures on the right, two to a row and a page of them at a time; on a tablet or a phone one page that
  * scrolls, Continue at its top and its buttons pinned at its foot, in reach of a thumb, the cards two to a row on a
  * tablet and on a phone one above the other, each a row with a small cover. While the adventures are listed it says
- * so; where they or the saves cannot be read, it says that, with Try again ([onRetry]).
+ * so; where they or the saves cannot be read, it says that, with Try again ([onRetry]). Where the game has a content
+ * folder, the shelf offers to show it ([onOpenFolder]) and to install a zip in it ([onInstallZip]), with what came of
+ * the last press above them: under the adventures on a phone, and at the foot of a desktop's left page.
  */
 @Composable
 fun Shelf(
@@ -104,7 +108,13 @@ fun Shelf(
     onContinue: (ListedSave.Kept) -> Unit,
     onSaves: () -> Unit,
     onRetry: () -> Unit = {},
+    onOpenFolder: () -> Unit = {},
+    onInstallZip: () -> Unit = {},
 ) {
+    val folder = @Composable { modifier: Modifier ->
+        val install = (screen as? ShelfScreen.Listed)?.install
+        if (install != null) ContentFolder(install, onOpenFolder, onInstallZip, modifier)
+    }
     val listed = when (screen) {
         ShelfScreen.Listing -> null
         is ShelfScreen.Listed -> screen
@@ -129,6 +139,7 @@ fun Shelf(
                     left = {
                         Choosing(phone = false)
                         listed?.let { Finding(it, onFilter) } ?: Waiting(ONE_MOMENT)
+                        folder(Modifier.weight(1f).fillMaxWidth().wrapContentHeight(Alignment.Bottom))
                     },
                     right = {
                         listed?.takeIf { it.shown.isNotEmpty() }?.let {
@@ -139,7 +150,10 @@ fun Shelf(
                     modifier = turning,
                 )
                 else -> Book(
-                    left = { Kept(kept, onContinue, onSaves) },
+                    left = {
+                        Kept(kept, onContinue, onSaves)
+                        folder(Modifier.padding(top = Sizes.wide))
+                    },
                     right = {
                         Choosing(phone = false)
                         Finding(kept, onFilter)
@@ -165,6 +179,7 @@ fun Shelf(
                     }
                     Choosing(phone = true, Modifier.padding(top = if (kept?.continuing != null) Sizes.wide else Sizes.near / 2))
                     listed?.let { Listed(it, width, onFilter, onPick) } ?: Waiting(ONE_MOMENT)
+                    folder(Modifier.padding(top = Sizes.wide))
                 }
                 kept?.let { PinnedButtons(it, onContinue, onSaves) }
             }
@@ -265,7 +280,11 @@ private fun Listed(
 private fun Finding(screen: ShelfScreen.Listed, onFilter: (String) -> Unit) {
     screen.unread.forEach { NoticeLine(it) }
     when {
-        screen.adventures.isEmpty() -> Text("There are no adventures to play yet.", style = MaterialTheme.typography.bodyLarge)
+        screen.adventures.isEmpty() -> Text(
+            if (screen.install == null) "There are no adventures to play yet."
+            else "There are no adventures here yet. Install one from a zip, or open the content folder and put one there.",
+            style = MaterialTheme.typography.bodyLarge,
+        )
         else -> {
             if (screen.filterable) Filter(screen.filter, onFilter)
             if (screen.shown.isEmpty()) {
@@ -302,6 +321,34 @@ private fun Filter(filter: String, onFilter: (String) -> Unit) {
         ),
     )
 }
+
+/**
+ * The content folder's buttons, which take no press while a zip is picked or installed ([install] working), and
+ * above them what came of the last press: what was installed, or what went wrong.
+ */
+@Composable
+private fun ContentFolder(install: ShelfScreen.Install, onOpen: () -> Unit, onInstall: () -> Unit, modifier: Modifier) {
+    val idle = install != ShelfScreen.Install.Working
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
+        when (install) {
+            ShelfScreen.Install.Offered, ShelfScreen.Install.Working -> Unit
+            is ShelfScreen.Install.Installed -> Text(
+                install.said,
+                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            is ShelfScreen.Install.Failed -> NoticeLine(install.notice)
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Sizes.margin), verticalArrangement = Arrangement.spacedBy(Sizes.near)) {
+            BookButton(OPEN_FOLDER, onOpen, enabled = idle, description = "$OPEN_FOLDER: add your own adventures and rules there")
+            BookButton(INSTALL_ZIP, onInstall, enabled = idle, description = "$INSTALL_ZIP: one plugin, or a book laid out like the content folder")
+        }
+    }
+}
+
+/** What the content folder's buttons say. */
+internal const val OPEN_FOLDER = "Open content folder"
+internal const val INSTALL_ZIP = "Install from a zip"
 
 /** The adventures' cards, row by row: one to a row on a phone, two on a tablet. */
 @Composable

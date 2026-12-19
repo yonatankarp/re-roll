@@ -16,6 +16,7 @@ import com.yonatankarp.reroll.yaml.content.SystemFiles
 import com.yonatankarp.reroll.yaml.content.readContent
 import com.yonatankarp.reroll.yaml.plugin.Catalog
 import com.yonatankarp.reroll.yaml.plugin.KindFolder
+import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.Yaml
 import com.yonatankarp.reroll.yaml.plugin.mapping
 import com.yonatankarp.reroll.yaml.plugin.scanPlugins
@@ -53,7 +54,7 @@ private const val LIBRARY = "library"
  * played yet.
  */
 fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Encounter> checkPack(
-    storage: Path,
+    storage: Folders,
     roots: List<String>,
     system: SystemDefinition,
     files: SystemFiles<T>,
@@ -118,7 +119,7 @@ fun <T : ContentEntry, E : SystemEffect, P : SystemPredicate, C : Check, N : Enc
 }
 
 // What the system finds would play wrong in each of [plugin]'s own entries, file by file, item by item.
-private fun lintOf(storage: Path, plugin: Catalog.Plugin, system: SystemDefinition, lint: (Yaml) -> List<String>): List<PackFinding> {
+private fun lintOf(storage: Folders, plugin: Catalog.Plugin, system: SystemDefinition, lint: (Yaml) -> List<String>): List<PackFinding> {
     val id = plugin.manifest.id
     return plugin.files.filter { it.substringBefore('/', "") in system.contentKinds && it.endsWith(".yaml") }.flatMap { file ->
         yamlAt(storage, "${plugin.root}/$file")?.sequence().orEmpty().flatMap { item ->
@@ -130,9 +131,9 @@ private fun lintOf(storage: Path, plugin: Catalog.Plugin, system: SystemDefiniti
 
 // Each folder in [kind] under [roots] of [storage] that [holds] something, by its name and its path, in order of name.
 // A root that leads outside the storage is not read, as the scan reads none of its plugins.
-private fun foldersIn(storage: Path, roots: List<String>, kind: String, holds: (Path) -> Boolean): List<Pair<String, String>> =
+private fun foldersIn(storage: Folders, roots: List<String>, kind: String, holds: (Path) -> Boolean): List<Pair<String, String>> =
     roots.flatMap { root ->
-        val folder = storage.resolve(root).resolve(kind)
-        if (!folder.isDirectory() || !folder.toRealPath().startsWith(storage.toRealPath())) emptyList()
+        val (folder, inside) = storage.locate("$root/$kind")
+        if (!folder.isDirectory() || !folder.toRealPath().startsWith(inside.toRealPath())) emptyList()
         else folder.listDirectoryEntries().filter { it.isDirectory() && holds(it) }.map { it.name }.sorted().map { it to "$root/$kind/$it" }
     }

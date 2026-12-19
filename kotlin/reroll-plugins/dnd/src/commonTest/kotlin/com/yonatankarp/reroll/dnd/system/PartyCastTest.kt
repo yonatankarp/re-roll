@@ -38,7 +38,7 @@ private fun option(id: String) = Option.Id(id)
 
 /** What the rules pick next for the player choosing [spell]'s targets, having [picked] those. */
 private fun DndState.picking(spell: Spell.Id, picked: List<ActorId> = emptyList()): Option.Id =
-    PARTY_RULES.decidePolicy(askedBy(choosingTargets(spell, picked)), this, noDice())
+    PARTY_RULES.policy(askedBy(choosingTargets(spell, picked)), this, noDice())
 
 class PartyCastTest {
     @Test
@@ -144,7 +144,7 @@ class PartyCastTest {
     fun `blessing the cleric and its ally is worth more than guiding bolt, and the cleric casts it`() {
         // Given
         val fight = aFight(aCleric(1), THE_ALLY, THE_GOBLIN)
-        val expected = 1.8630871875000001 to option("$BLESS_KEY|pick")
+        val expected = 2.0449996875000003 to option("$BLESS_KEY|pick")
 
         // When
         val actual = fight.worthOfTheTurns(BLESSING_THREE) to fight.partyAnswer()
@@ -200,7 +200,7 @@ class PartyCastTest {
         val fight = aFight(
             aClericKnowingOnlyBlessAndGuidingBolt(1).copy(hp = 3), THE_ALLY, THE_GOBLIN, aGoblin(GOBLIN_2) to Square(6, 4),
         )
-        val expected = 2.007885861636513 to option("tactic:dodge")
+        val expected = 2.1746909480684615 to option("tactic:dodge")
 
         // When
         val actual = fight.worthOfTheTurns(BLESSING_THREE) to fight.partyAnswer()
@@ -389,7 +389,7 @@ class PartyCastTest {
     fun `a cleric down to 3 hit points facing two goblins heals itself rather than dodge or bless`() {
         // Given
         val fight = aFight(aCleric(1).copy(hp = 3), THE_ALLY, THE_GOBLIN, aGoblin(GOBLIN_2) to Square(6, 4))
-        val expected = 2.0067023190789475 to option("$HEALING_WORD_KEY|player")
+        val expected = 2.173326493660106 to option("$HEALING_WORD_KEY|player")
 
         // When
         val actual = fight.worthOfTheTurns(BLESSING_THREE) to fight.partyAnswer()

@@ -6,9 +6,19 @@ The classes of `com.yonatankarp.reroll.application.port.output`, in `reroll-appl
 
 ```mermaid
 classDiagram
+    class `ContentFolder` {
+        <<interface>>
+        +open()* Unit
+        +pickZip()* ByteArray?
+    }
+    class `ContentInstaller` {
+        <<interface>>
+        +install(zip: ByteArray)* ZipInstalled
+    }
     class `ContentSource` {
         <<interface>>
         +adventures()* List#lt;AdventureCard#gt;
+        +forget() Unit
         +open(adventure: PluginId)* Opened
         +rootsOutside()* List#lt;String#gt;
     }
@@ -138,6 +148,7 @@ classDiagram
         +clue(text: String) String?
         +combat(state: S) Combat?
         +creation(pending: Pending#lt;F, R#gt;, state: S) Creation?
+        +cue(occurrence: Occurrence#lt;V#gt;, before: S) Cue?
         +icon(occurrence: Occurrence#lt;V#gt;, before: S) Icon?
         +line(occurrence: Occurrence#lt;V#gt;, before: S)* String?
         +party(state: S)* List#lt;Sheet#gt;

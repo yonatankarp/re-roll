@@ -11,13 +11,13 @@ import com.yonatankarp.reroll.dnd.system.GearChoice
 import com.yonatankarp.reroll.dnd.system.Rulebook
 import com.yonatankarp.reroll.dnd.system.atHand
 import com.yonatankarp.reroll.dnd.system.changes
+import com.yonatankarp.reroll.dnd.system.drinking
 import com.yonatankarp.reroll.dnd.system.maxHp
 import com.yonatankarp.reroll.dnd.view.words.ContentWords
 import com.yonatankarp.reroll.dnd.view.words.Names
 import com.yonatankarp.reroll.dnd.view.words.coins
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.content.ContentId
-import com.yonatankarp.reroll.kernel.decision.Option
 import kotlin.math.roundToInt
 
 /**
@@ -48,15 +48,15 @@ internal class EquipmentRows(private val rulebook: Rulebook, private val names: 
                 val attuned = item in actor.attuned
                 val answer = when {
                     !player -> null
-                    attuned -> Sheet.Answer(Option.Id("unattune:$item"), "End attunement", ATTUNE_HINT)
-                    actor.attuned.size < ATTUNEMENT_LIMIT -> Sheet.Answer(Option.Id("attune:$item"), "Attune", ATTUNE_HINT)
-                    else -> Sheet.Answer(Option.Id("attune:$item"), "Attune", "Already attuned to $ATTUNEMENT_LIMIT items")
+                    attuned -> Sheet.Answer(GearChoice.unattuning(item), "End attunement", ATTUNE_HINT)
+                    actor.attuned.size < ATTUNEMENT_LIMIT -> Sheet.Answer(GearChoice.attuning(item), "Attune", ATTUNE_HINT)
+                    else -> Sheet.Answer(GearChoice.attuning(item), "Attune", "Already attuned to $ATTUNEMENT_LIMIT items")
                 }
                 Sheet.Row(label, if (attuned) "Attuned" else "Not attuned", words.text(item), answer = answer, icon = Icon.Gear)
             } else {
                 val potion = rulebook.item(item)?.healing != null
                 val answer = if (player && potion) {
-                    Sheet.Answer(Option.Id("drink:$item"), "Drink", if (actor.hp >= actor.maxHp(rulebook)) FULL_HINT else DRINK_HINT)
+                    Sheet.Answer(drinking(item), "Drink", if (actor.hp >= actor.maxHp(rulebook)) FULL_HINT else DRINK_HINT)
                 } else {
                     null
                 }

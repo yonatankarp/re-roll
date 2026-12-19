@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.yaml
 
+import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Save.OnFail.Afflicts
 import com.yonatankarp.reroll.yaml.plugin.NotPlayedYet
@@ -9,15 +10,12 @@ import com.yonatankarp.reroll.yaml.system.Reads
 import com.yonatankarp.reroll.yaml.system.Values
 
 /**
- * One condition a failed save gives, held with Concentration and saved against again at the end of each turn, as the
- * rules play it: as Sleep's, ended by damage or by being shaken out of it, with a worse condition on a second failure;
- * or as Hideous Laughter's, saved against again with Advantage when damage hurts, and Prone it cannot end by standing
- * ([Afflicted.cantStand]). Any other effect, and any other way a condition is given, lasts or ends, is told and does
- * not play.
+ * One condition a failed save gives, held with Concentration, as the rules play it: saved against again at the end of
+ * each turn as Sleep's, ended by damage or by being shaken out of it, with a worse condition on a second failure, or as
+ * Hideous Laughter's, saved against again with Advantage when damage hurts, and Prone it cannot end by standing
+ * ([Afflicted.cantStand]); or, as Entangle's, broken free of with the creature's own check of a skill and its ability
+ * ([Afflicted.breaksFree]). Any other way a condition is given, lasts or ends is told and does not play.
  */
-internal val AFFLICTION: Reads<Afflicted> = kinded(mapOf("applyCondition" to { afflicted() }), KnownKinds.effects)
-
-/** One condition a failed save gives, read: what ends it, its [worse] condition, and whether it [cantStand]. */
 internal class Afflicted(
     val condition: Condition,
     val worse: Condition?,
@@ -25,9 +23,10 @@ internal class Afflicted(
     val shaken: Boolean,
     val savesOnDamage: Boolean,
     val cantStand: Boolean,
-)
+    val breaksFree: Skill?,
+) : Failure
 
-private fun Keys.afflicted(): Afflicted? {
+internal fun Keys.afflicted(): Afflicted? {
     val condition = required("condition", Values.oneOf(Words.conditions))
     val held = optional("duration", LASTS)?.let(::heldWithConcentration)
     val repeated = optional("repeatSave", Values.trueOrFalse) == true
@@ -36,23 +35,41 @@ private fun Keys.afflicted(): Afflicted? {
     val savesOnDamage = optional("saveOnDamage", WITH_ADVANTAGE) == true
     val cantStand = optional("cantStand", Values.trueOrFalse) == true
     val worse = optional("secondFailure", WORSE)
+    val breaksFree = optional("escape", ESCAPE)
     val other = tells {
         notPlayed(
-            "endSave", "hpAtMost", "hpAbove", "option", "flee", "actionSave", "escape", "failExhaustion", "clings", "web",
+            "endSave", "hpAtMost", "hpAbove", "option", "flee", "actionSave", "failExhaustion", "clings", "web",
             "maxSize", "endsOnSpell", "endsOn", "endsInLight", "untilIncapacitated", "casterIncapacitated", "banish",
         )
     }
     if (held == null) tellAt("duration", "duration")
     val asSleep = shaken && endsOnDamage && has("secondFailure") && !savesOnDamage
     val asLaughter = savesOnDamage && !shaken && !endsOnDamage && !has("secondFailure")
-    if (!repeated || !(asSleep || asLaughter)) tellWhole("applyCondition")
+    val asEntangle = !repeated && !shaken && !endsOnDamage && !savesOnDamage && !has("secondFailure") && !cantStand
+    val savedAgain = repeated && !has("escape") && (asSleep || asLaughter)
+    val heldTillFree = has("escape") && asEntangle
+    if (!savedAgain && !heldTillFree) tellWhole("applyCondition")
     if (cantStand && condition != Condition.Prone) tellAt("cantStand", "cantStand")
-    val fits = repeated && (asSleep && worse != null || asLaughter) && (!cantStand || condition == Condition.Prone)
+    val fits = savedAgain && (asSleep && worse != null || asLaughter) && (!cantStand || condition == Condition.Prone) ||
+        heldTillFree && breaksFree != null
     return if (condition != null && held != null && fits && !other) {
-        Afflicted(condition, worse, endsOnDamage, shaken, savesOnDamage, cantStand)
+        Afflicted(condition, worse, endsOnDamage, shaken, savesOnDamage, cantStand, breaksFree)
     } else {
         null
     }
+}
+
+// A check the creature makes with its action to break free: an ability and a skill of it, against the caster's spell
+// save DC; one against another DC, free, or of an ability apart from the skill's is told.
+private val ESCAPE: Reads<Skill> = Keys.map {
+    val ability = required("ability", Values.oneOf(Words.abilities))
+    val skill = optional("skill", Values.oneOf(Words.skills))
+    val other = tells {
+        notPlayed("dc")
+        notPlayedWhenTrue("free")
+    }
+    if (ability != null && skill?.ability != ability) tellWhole("escape")
+    skill?.takeIf { it.ability == ability && !other }
 }
 
 /**
@@ -64,14 +81,14 @@ internal fun Keys.afflictionOf(pieces: List<Afflicted>): Afflicts? {
     val first = pieces.firstOrNull() ?: return null
     val alike = pieces.all {
         it.worse == first.worse && it.endsOnDamage == first.endsOnDamage && it.shaken == first.shaken &&
-            it.savesOnDamage == first.savesOnDamage
+            it.savesOnDamage == first.savesOnDamage && it.breaksFree == first.breaksFree
     }
     val conditions = pieces.map { it.condition }
     val distinct = conditions.distinct() == conditions
     val standing = pieces.none { it.cantStand } || Condition.Incapacitated in conditions
     val worseAlone = first.worse == null || pieces.size == 1
     if (!alike || !distinct || !standing || !worseAlone) return tellAt("onFail", "onFail")
-    return Afflicts(conditions, first.worse, first.endsOnDamage, first.shaken, first.savesOnDamage)
+    return Afflicts(conditions, first.worse, first.endsOnDamage, first.shaken, first.savesOnDamage, first.breaksFree)
 }
 
 // A save again when damage hurts, with Advantage; one without it is told.
@@ -96,5 +113,5 @@ private val WORSE: Reads<Condition> = Keys.map {
 
 private fun heldWithConcentration(lasts: Lasts): Lasts.Concentration? = when (lasts) {
     is Lasts.Concentration -> lasts
-    Lasts.Instant, Lasts.Minutes, is Lasts.Until, Lasts.Described -> null
+    Lasts.Instant, is Lasts.Minutes, is Lasts.Until, Lasts.Described -> null
 }

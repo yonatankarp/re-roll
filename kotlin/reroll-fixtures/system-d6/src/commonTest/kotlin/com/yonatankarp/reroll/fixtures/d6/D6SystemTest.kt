@@ -431,7 +431,7 @@ class D6SystemTest {
         val expected = Rolled("spendLuck", NO_ROLLS)
 
         // When
-        val actual = rolled("z") { D6System.decidePolicy(costDecision(), PLAYER_WITH_ONE_LUCK, it).value }
+        val actual = rolled("z") { D6System.policy(costDecision(), PLAYER_WITH_ONE_LUCK, it).value }
 
         // Then
         assertEquals(expected, actual)

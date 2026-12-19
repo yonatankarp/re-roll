@@ -38,7 +38,7 @@ internal fun DndState.searched(searcher: ActorId, rulebook: Rulebook, dice: Dice
     val found = hidden.filter { (_, stealth) -> rolled.total >= stealth.value }.map { (foe, _) ->
         Occurrence.Own(DndEvent.EffectEnded(foe.id, HIDE_SOURCE, null))
     }
-    return listOf(Occurrence.Own(DndEvent.BudgetSpent(searcher, Actor.Budget.Part.Action))) + rolled.events + found
+    return rolled.events + found
 }
 
 /** The foes of [this] creature in the fight that hid, in the fight's order, each with the Stealth total it hid with. */

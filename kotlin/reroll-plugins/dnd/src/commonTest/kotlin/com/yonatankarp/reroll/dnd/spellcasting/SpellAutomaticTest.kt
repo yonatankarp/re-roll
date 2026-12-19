@@ -3,7 +3,6 @@ package com.yonatankarp.reroll.dnd.spellcasting
 import com.yonatankarp.reroll.dnd.damage.Damage
 import com.yonatankarp.reroll.dnd.damage.DamageType
 import com.yonatankarp.reroll.dnd.dice.DiceExpression
-import com.yonatankarp.reroll.dnd.dice.RollBonus
 import com.yonatankarp.reroll.dnd.formula.Amount
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Automatic
 import kotlin.test.Test
@@ -15,7 +14,6 @@ import kotlin.test.assertFailsWith
 // what such a spell cannot be built as.
 
 private val A_DART = Damage(Amount(Amount.Rolled(DiceExpression.of("1d4"), null), null), DamageType.Force)
-private val A_BLESSING = RollBonus(RollBonus.Roll.AttackRolls, DiceExpression.of("1d4"))
 
 private val Spell.strikes: Automatic
     get() = when (val resolves = resolves) {
@@ -75,7 +73,7 @@ class SpellAutomaticTest {
     @Test
     fun `darts that add none for a higher slot do not upcast`() {
         // Given
-        val strikes = Automatic(Spell.Side.Foes, Spell.Targets.Darts(3), A_DART, emptyList())
+        val strikes = Automatic.Darts(Spell.Targets.Darts(3), A_DART)
         val darts = Spell(testSpellId("flat-darts"), Spell.Level.of(1), 120, strikes)
         val expected = false
 
@@ -87,56 +85,25 @@ class SpellAutomaticTest {
     }
 
     @Test
-    fun `darts that deal no damage cannot be built`() {
+    fun `bonuses of none to give cannot be built`() {
         // Given
-        val expected = "Each dart deals damage, and leaves nothing lasting"
+        val expected = "A spell's bonuses are at least one"
 
         // When
-        val actual = assertFailsWith<IllegalArgumentException> {
-            Automatic(Spell.Side.Foes, Spell.Targets.Darts(3), null, listOf(A_BLESSING))
-        }.message
+        val actual = assertFailsWith<IllegalArgumentException> { Automatic.Bonuses(emptyList()) }.message
 
         // Then
         assertEquals(expected, actual)
     }
 
     @Test
-    fun `darts that leave a bonus cannot be built`() {
+    fun `darts that add none for a higher slot keep their count cast two levels above`() {
         // Given
-        val expected = "Each dart deals damage, and leaves nothing lasting"
+        val strikes = Automatic.Darts(Spell.Targets.Darts(3), A_DART)
+        val expected = Spell.Targets.Darts(3)
 
         // When
-        val actual = assertFailsWith<IllegalArgumentException> {
-            Automatic(Spell.Side.Foes, Spell.Targets.Darts(3), A_DART, listOf(A_BLESSING))
-        }.message
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `creatures struck with neither a bonus, healing nor a ward to give cannot be built`() {
-        // Given
-        val expected = "A spell that strikes creatures without darts gives them one of bonuses, healing, a ward, toughness, a cure or a mark, and deals no damage"
-
-        // When
-        val actual = assertFailsWith<IllegalArgumentException> {
-            Automatic(Spell.Side.Allies, Spell.Targets.Creatures(3), null, emptyList())
-        }.message
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `creatures struck with damage cannot be built`() {
-        // Given
-        val expected = "A spell that strikes creatures without darts gives them one of bonuses, healing, a ward, toughness, a cure or a mark, and deals no damage"
-
-        // When
-        val actual = assertFailsWith<IllegalArgumentException> {
-            Automatic(Spell.Side.Allies, Spell.Targets.Creatures(3), A_DART, listOf(A_BLESSING))
-        }.message
+        val actual = strikes.targetsAbove(2)
 
         // Then
         assertEquals(expected, actual)
@@ -149,7 +116,7 @@ class SpellAutomaticTest {
 
         // When
         val actual = assertFailsWith<IllegalArgumentException> {
-            Automatic(Spell.Side.Foes, Spell.Targets.Darts(3), A_DART, emptyList(), moreTargets = -1)
+            Automatic.Darts(Spell.Targets.Darts(3), A_DART, moreTargets = -1)
         }.message
 
         // Then
@@ -189,21 +156,9 @@ class SpellAutomaticTest {
         val actual = assertFailsWith<IllegalArgumentException> {
             Spell(
                 testSpellId("cantrip-darts"), Spell.Level.of(0), 120,
-                Automatic(Spell.Side.Foes, Spell.Targets.Darts(1), A_DART, emptyList(), moreTargets = 1),
+                Automatic.Darts(Spell.Targets.Darts(1), A_DART, moreTargets = 1),
             )
         }.message
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a spell that strikes without a roll deals no spell attack damage`() {
-        // Given
-        val expected = "srd52:spell/magic-missile makes no spell attack"
-
-        // When
-        val actual = assertFailsWith<IllegalStateException> { MAGIC_MISSILE.damageWith(Spell.Level.of(1)) }.message
 
         // Then
         assertEquals(expected, actual)

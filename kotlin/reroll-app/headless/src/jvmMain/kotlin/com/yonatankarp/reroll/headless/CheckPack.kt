@@ -4,6 +4,7 @@ import com.yonatankarp.reroll.installed.contentRoots
 import com.yonatankarp.reroll.installed.dndCheck
 import com.yonatankarp.reroll.installed.outsideNotice
 import com.yonatankarp.reroll.yaml.check.PackFinding
+import com.yonatankarp.reroll.yaml.plugin.Folders
 import com.yonatankarp.reroll.yaml.plugin.rootsOutside
 import java.nio.file.Path
 import kotlin.system.exitProcess
@@ -30,7 +31,7 @@ internal fun checkPack(storage: Path, written: String?, out: (String) -> Unit, e
         err(refused.message.orEmpty())
         return 2
     }
-    val outside = rootsOutside(storage, roots).onEach { err(outsideNotice(it)) }
+    val outside = rootsOutside(Folders(storage), roots).onEach { err(outsideNotice(it)) }
     report.findings.forEach { err("${it.issue}") }
     val broken = report.findings.filterIsInstance<PackFinding.Broken>()
     val notPlayed = report.findings.filterIsInstance<PackFinding.NotPlayedYet>()

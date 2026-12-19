@@ -16,6 +16,14 @@
     "changes": "the first 100 seconds, loudness-normalised and faded in and out, re-encoded to Opus"
   },
   {
+    "file": "music-combat.ogg",
+    "title": "Five Armies",
+    "author": "Kevin MacLeod (incompetech.com)",
+    "source": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100875",
+    "licence": "CC-BY-4.0",
+    "changes": "the first 100 seconds, loudness-normalised and faded in and out, re-encoded to Opus"
+  },
+  {
     "file": "victory.ogg",
     "title": "jingles_PIZZI12 from Music Jingles",
     "author": "Kenney (kenney.nl)",
@@ -34,6 +42,126 @@
   {
     "file": "page.ogg",
     "title": "bookFlip2 from RPG Audio",
+    "author": "Kenney (kenney.nl)",
+    "source": "https://kenney.nl/assets/rpg-audio",
+    "licence": "CC0-1.0",
+    "changes": "peak-normalised, re-encoded to mono Opus"
+  },
+  {
+    "file": "dice.ogg",
+    "title": "dice-throw-1 from Casino Audio",
+    "author": "Kenney (kenney.nl)",
+    "source": "https://kenney.nl/assets/casino-audio",
+    "licence": "CC0-1.0",
+    "changes": "peak-normalised, re-encoded to mono Opus"
+  },
+  {
+    "file": "hit.ogg",
+    "title": "impactPunch_heavy_000 from Impact Sounds",
+    "author": "Kenney (kenney.nl)",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "licence": "CC0-1.0",
+    "changes": "peak-normalised, re-encoded to mono Opus"
+  },
+  {
+    "file": "critical.ogg",
+    "title": "impactPlate_heavy_000 from Impact Sounds",
+    "author": "Kenney (kenney.nl)",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "licence": "CC0-1.0",
+    "changes": "peak-normalised, re-encoded to mono Opus"
+  },
+  {
+    "file": "down.ogg",
+    "title": "dropLeather from RPG Audio",
+    "author": "Kenney (kenney.nl)",
+    "source": "https://kenney.nl/assets/rpg-audio",
+    "licence": "CC0-1.0",
+    "changes": "peak-normalised, re-encoded to mono Opus"
+  },
+  {
+    "file": "step.ogg",
+    "title": "footstep00 from RPG Audio",
+    "author": "Kenney (kenney.nl)",
+    "source": "https://kenney.nl/assets/rpg-audio",
+    "licence": "CC0-1.0",
+    "changes": "peak-normalised, re-encoded to mono Opus"
+  },
+  {
+    "file": "turn.ogg",
+    "title": "tick_002 from Interface Sounds",
+    "author": "Kenney (kenney.nl)",
+    "source": "https://kenney.nl/assets/interface-sounds",
+    "licence": "CC0-1.0",
+    "changes": "peak-normalised, re-encoded to mono Opus"
+  },
+  {
+    "file": "status.ogg",
+    "title": "glass_002 from Interface Sounds",
+    "author": "Kenney (kenney.nl)",
+    "source": "https://kenney.nl/assets/interface-sounds",
+    "licence": "CC0-1.0",
+    "changes": "peak-normalised, re-encoded to mono Opus"
+  },
+  {
+    "file": "resist.ogg",
+    "title": "impactMetal_heavy_000 from Impact Sounds",
+    "author": "Kenney (kenney.nl)",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "licence": "CC0-1.0",
+    "changes": "peak-normalised, re-encoded to mono Opus"
+  },
+  {
+    "file": "legendary.ogg",
+    "title": "impactBell_heavy_000 from Impact Sounds",
+    "author": "Kenney (kenney.nl)",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "licence": "CC0-1.0",
+    "changes": "peak-normalised, re-encoded to mono Opus"
+  },
+  {
+    "file": "lair.ogg",
+    "title": "impactMining_000 from Impact Sounds",
+    "author": "Kenney (kenney.nl)",
+    "source": "https://kenney.nl/assets/impact-sounds",
+    "licence": "CC0-1.0",
+    "changes": "peak-normalised, re-encoded to mono Opus"
+  },
+  {
+    "file": "fight-start.ogg",
+    "title": "drawKnife1 from RPG Audio",
+    "author": "Kenney (kenney.nl)",
+    "source": "https://kenney.nl/assets/rpg-audio",
+    "licence": "CC0-1.0",
+    "changes": "peak-normalised, re-encoded to mono Opus"
+  },
+  {
+    "file": "fight-won.ogg",
+    "title": "jingles_PIZZI10 from Music Jingles",
+    "author": "Kenney (kenney.nl)",
+    "source": "https://kenney.nl/assets/music-jingles",
+    "licence": "CC0-1.0",
+    "changes": "peak-normalised, re-encoded to mono Opus"
+  },
+  {
+    "file": "rest.ogg",
+    "title": "jingles_PIZZI13 from Music Jingles",
+    "author": "Kenney (kenney.nl)",
+    "source": "https://kenney.nl/assets/music-jingles",
+    "licence": "CC0-1.0",
+    "changes": "peak-normalised, re-encoded to mono Opus"
+  },
+  {
+    "file": "shop.ogg",
+    "title": "handleCoins2 from RPG Audio",
+    "author": "Kenney (kenney.nl)",
+    "source": "https://kenney.nl/assets/rpg-audio",
+    "licence": "CC0-1.0",
+    "changes": "peak-normalised, re-encoded to mono Opus"
+  },
+  {
+    "file": "coins.ogg",
+    "title": "handleCoins from RPG Audio",
     "author": "Kenney (kenney.nl)",
     "source": "https://kenney.nl/assets/rpg-audio",
     "licence": "CC0-1.0",

@@ -14,6 +14,9 @@ interface CreationIntents {
      */
     fun name(text: String, then: Option.Id?)
 
+    /** Keeps [text] as the hero's name typed and not yet given, so a step gone to along the bar gives it first. */
+    fun type(text: String)
+
     /** Looks at the ways in as [making] says, answering nothing. */
     fun lookAt(making: Making)
 

@@ -17,13 +17,14 @@ private val ADDED_TO = mapOf(
 )
 
 /**
- * One effect of a spell landing without a roll, by its `kind`, as far as the rules read it: a `modifier` of a bonus or
- * a base Armor Class, a `heal` or a `cure`. Any other kind, and an effect with a piece not played in what it gives, is
- * told and does not play.
+ * One effect of a spell landing without a roll, by its `kind`, as far as the rules read it: a `modifier` of a bonus, a
+ * base Armor Class, extra damage on hits or Disadvantage on one ability's checks, given under the `option` its caster
+ * picks it by or under none, a `heal` or a `cure`. Any other kind, and an effect with a piece not played in what it
+ * gives, is told and does not play.
  */
 internal val PART: Reads<Part> = kinded(
     mapOf(
-        "modifier" to { modifierEffect(GIVEN) },
+        "modifier" to { optioned() },
         "heal" to { heal() },
         "cure" to { cure() },
     ),
@@ -34,18 +35,29 @@ private val GIVEN: Reads<(Lasts) -> Part?> = kinded(
     mapOf(
         "bonus" to { bonus() },
         "acFormula" to { baseArmor() },
-        "hitDamage" to { mark() },
+        "hitDamage" to { hitDamage() },
+        "disadvantage" to { hindrance() },
     ),
     KnownKinds.modifiers,
 )
+
+// A modifier effect, and the option its caster picks it by, if any.
+private fun Keys.optioned(): Part? {
+    val option = optional("option", Values.words)
+    val part = modifierEffect(GIVEN, "option") ?: return null
+    return when (part) {
+        is Part.Lasting -> Part.Lasting(part.modifier, part.lasts, option)
+        is Part.Heal, is Part.FlatHeal, is Part.Cure -> part
+    }
+}
 
 // A bonus of dice to attack rolls or saves, or a flat one to Armor Class or the Hit Point maximum.
 private fun Keys.bonus(): ((Lasts) -> Part?)? {
     val to = required("to", Values.oneOf(ADDED_TO, setOf("checks", "speed", "initiative", "attacksAgainst", "spellDc")))
     val amount = required("amount", Values.checked(AMOUNT))
     val other = tells {
-        notPlayed("skill", "tool", "ability", "modes", "armor")
-        notPlayedWhenTrue("once", "subtract", "melee", "ranged", "weapon", "concentration")
+        notPlayed(*KnownKeys.bonusModifier)
+        notPlayedWhenTrue(*KnownKeys.bonusModifierWhenTrue)
     }
     val given = if (to != null && amount != null) givenOf(to, amount) ?: tellAt("amount", "amount") else null
     return given?.takeIf { !other }?.let { modifier -> { lasts -> Part.Lasting(modifier, lasts) } }
@@ -68,16 +80,45 @@ private fun Keys.baseArmor(): ((Lasts) -> Part?)? {
     return base?.takeIf { unarmored && !other }?.let { { lasts -> Part.Lasting(Given.BaseArmor(it), lasts) } }
 }
 
-// Dice of one type the caster's hits on the bearer deal more, as a mark. Dealt by anyone else, or only on some hits, is
-// told.
-private fun Keys.mark(): ((Lasts) -> Part?)? {
-    val dealtBy = required("dealtBy", Values.oneOf(mapOf("caster" to Unit), setOf("bearer", "side")))
+// Who deals the extra damage of hits: the caster on the bearer, or the bearer itself.
+private enum class DealtBy { Caster, Bearer }
+
+// Dice of one type the caster's hits on the bearer deal more, as a mark; or the bearer's own weapon hits, as a favor.
+// Dealt by the bearer's side, a favor on every hit, a mark only on weapon hits, or only on some hits, is told.
+private fun Keys.hitDamage(): ((Lasts) -> Part?)? {
+    val dealtBy = required("dealtBy", Values.oneOf(mapOf("caster" to DealtBy.Caster, "bearer" to DealtBy.Bearer), setOf("side")))
     val damage = required("damage", DICE_DAMAGE)
+    val weaponOnly = optional("weaponOnly", Values.trueOrFalse) == true
     val other = tells {
-        notPlayed("types", "within", "retype")
-        notPlayedWhenTrue("weaponOnly", "melee", "ammunition", "unarmed", "oncePerTurn", "once")
+        notPlayed("types", "within", "retype", "uses")
+        notPlayedWhenTrue("melee", "ammunition", "unarmed", "oncePerTurn", "once")
     }
-    val given = damage?.takeIf { dealtBy != null && !other }?.let { Given.Mark(it.dice, it.type) }
+    val fits = when (dealtBy) {
+        DealtBy.Caster -> !weaponOnly
+        DealtBy.Bearer -> weaponOnly
+        null -> true
+    }
+    if (!fits) tellAt("weaponOnly", "weaponOnly")
+    val given = damage?.takeIf { fits && !other }?.let { dealt ->
+        when (dealtBy) {
+            DealtBy.Caster -> Given.Mark(dealt.dice, dealt.type)
+            DealtBy.Bearer -> Given.Favor(dealt.dice, dealt.type)
+            null -> null
+        }
+    }
+    return given?.let { modifier -> { lasts -> Part.Lasting(modifier, lasts) } }
+}
+
+// Disadvantage on the checks of one ability, and nothing else.
+private fun Keys.hindrance(): ((Lasts) -> Part?)? {
+    val on = required("on", Values.oneOf(mapOf("checks" to Unit), setOf("attacks", "attacksAgainst", "saves")))
+    val ability = optional("ability", Values.oneOf(Words.abilities))
+    val other = tells {
+        notPlayed("attackers", "skills", "except")
+        notPlayedWhenTrue("once", "spells", "casterOnly", "ranged", "spellAttacks", "weapon", "concentration", "casterSpells", "opportunity")
+    }
+    if (on != null && !has("ability")) tellWhole("disadvantage")
+    val given = ability?.takeIf { on != null && !other }?.let(Given::Hindrance)
     return given?.let { modifier -> { lasts -> Part.Lasting(modifier, lasts) } }
 }
 

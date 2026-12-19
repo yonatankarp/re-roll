@@ -8,6 +8,11 @@ The classes of `com.yonatankarp.reroll.ui.look`, in `reroll-adapters/input/ui-co
 classDiagram
     class `Battle` {
         <<object>>
+        +BADGE_LETTER_SHARE: Float
+        +CAPTION_LINES: Int
+        +CUE_RISE: Float
+        +DOWN_ALPHA: Float
+        +GLOW_SHARE: Float
         +INITIAL_SHARE: Float
         +MOST_ZOOM: Float
         +SHEET_LOWERED: Float
@@ -17,7 +22,15 @@ classDiagram
         +ZOOM_STEP: Float
         +actingRing: Dp
         +ally: Color
+        +area: Color
+        +areaEdge: Color
+        +badge: Dp
+        +badgeFill: Color
+        +castGlow: Color
+        +chosen: Color
+        +chosenRing: Dp
         +cover: Color
+        +cueDie: Dp
         +dark: Color
         +dash: Dp
         +difficult: Color
@@ -26,15 +39,25 @@ classDiagram
         +gridLine: Dp
         +handle: DpSize
         +hatch: Dp
+        +healed: Color
+        +health: Color
+        +healthRing: Dp
+        +healthTrack: Color
+        +lairShadow: Color
         +leastSquare: Dp
+        +legendaryGlow: Color
         +lit: Color
         +markLine: Dp
+        +movementBar: Dp
+        +movementHatch: Dp
+        +movementTrack: Color
         +orderEntry: Dp
         +orderToken: Dp
         +panel: Dp
         +pointed: Color
         +reach: Color
         +reachEdge: Color
+        +remembered: Color
         +risky: Color
         +riskyRoute: Color
         +route: Color
@@ -42,10 +65,15 @@ classDiagram
         +shield: Color
         +shieldOut: Dp
         +shieldShape: RoundedCornerShape
+        +sightPicture: Dp
+        +sightWidth: Dp
         +slip: Color
         +spot: Color
         +spotEdge: Color
+        +swatch: Dp
         +tokenRing: Dp
+        +turnMark: Dp
+        +unseen(x: Int, y: Int) Color
         +wall: Color
         +water: Color
     }
@@ -72,6 +100,26 @@ classDiagram
         +text(scheme: Scheme) Color
         +text: Color
     }
+    class `Dice` {
+        <<object>>
+        +EDGE_SHARE: Float
+        +NUMBER_FALL: Float
+        +NUMBER_FROM: Float
+        +NUMBER_SHARE: Float
+        +SET_ASIDE_ALPHA: Float
+        +highest: Dice.Body
+        +lowest: Dice.Body
+        +plain: Dice.Body
+        +setAside: Dp
+        +thrown: Dp
+    }
+    class `Dice.Body` {
+        <<data>>
+        +edge: Color
+        +light: Color
+        +numbers: Color
+        +shade: Color
+    }
     class `Faces` {
         +body: FontFamily
         +caps: FontFamily
@@ -84,6 +132,7 @@ classDiagram
         <<enum>>
         Check
         Trash
+        Dying
         Back
         Minus
         Equals
@@ -103,6 +152,7 @@ classDiagram
         Menu
         Undo
         Story
+        Map
         Close
         Quiet
         Loud
@@ -121,6 +171,36 @@ classDiagram
         Armor
         Potion
         Gear
+        Figures
+        Quill
+        Anvil
+        SwordAndShield
+        Bullseye
+        Wand
+        Mask
+        HeartInHand
+        Axe
+        Lute
+        Sun
+        Sprout
+        CrossedSwords
+        Lotus
+        Helm
+        Bow
+        Dagger
+        Spiral
+        Eye
+        PointedHat
+        Wing
+        DragonHead
+        Beard
+        Leaf
+        Mushroom
+        StandingStone
+        Clover
+        Laurel
+        Tusks
+        Horns
         Fleuron
         +vector: ImageVector
     }
@@ -254,6 +334,7 @@ classDiagram
         +thumbWidth: Dp
         +tie: Dp
         +tile: Dp
+        +tilePicture: Dp
         +tileSeal: Dp
         +tooling: Dp
         +wide: Dp

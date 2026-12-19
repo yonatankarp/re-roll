@@ -59,8 +59,17 @@ abstract class GameSystem<
     /** The only place system state changes. The events every system shares are not the system's to fold. */
     abstract fun applyEvent(state: State, event: OwnEvent): State
 
-    /** The answer the system gives for an actor the player doesn't control. Only its own decisions reach it. */
-    abstract fun decidePolicy(decision: Decision<OwnFrame, OwnResume>, state: State, dice: Dice): Option.Id
+    /**
+     * The answer the system gives for an actor the player doesn't control. Only its own decisions reach it. An answer
+     * that is none of the decision's options means the system is broken, and is refused for every caller.
+     */
+    fun policy(decision: Decision<OwnFrame, OwnResume>, state: State, dice: Dice): Option.Id {
+        val answer = decidePolicy(decision, state, dice)
+        check(decision.accepts(answer)) { "Policy chose unknown option \"$answer\" for ${decision.id}" }
+        return answer
+    }
+
+    protected abstract fun decidePolicy(decision: Decision<OwnFrame, OwnResume>, state: State, dice: Dice): Option.Id
 
     /**
      * The answer the system's own tactics would give to its [decision] in [state], for a player who asks it to play

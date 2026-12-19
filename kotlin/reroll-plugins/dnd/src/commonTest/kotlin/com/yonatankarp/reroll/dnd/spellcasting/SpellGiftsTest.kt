@@ -1,7 +1,6 @@
 package com.yonatankarp.reroll.dnd.spellcasting
 
 import com.yonatankarp.reroll.dnd.condition.Condition
-import com.yonatankarp.reroll.dnd.dice.DiceExpression
 import com.yonatankarp.reroll.dnd.spellcasting.Spell.Resolution.Automatic
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -16,12 +15,7 @@ private val RESTORATION = Automatic.Cure(setOf(Condition.Blinded, Condition.Deaf
 private fun aSpellGiving(automatic: Automatic, concentration: Int? = null) =
     Spell(spellId("made-up"), Spell.Level.of(1), 30, automatic, concentration = concentration)
 
-private fun toOne(
-    healing: Automatic.Healing? = null,
-    ward: Automatic.Ward? = null,
-    toughness: Automatic.Toughness? = null,
-    cure: Automatic.Cure? = null,
-) = Automatic(Spell.Side.Allies, Spell.Targets.Creatures(1), null, emptyList(), healing = healing, ward = ward, toughness = toughness, cure = cure)
+private fun toOne(gift: Automatic.Gift) = Automatic.Gives(Spell.Side.Allies, Spell.Targets.Creatures(1), gift)
 
 class SpellGiftsTest {
     @Test
@@ -100,36 +94,12 @@ class SpellGiftsTest {
     }
 
     @Test
-    fun `a spell giving toughness and healing cannot be built`() {
-        // Given
-        val expected = "A spell that strikes creatures without darts gives them one of bonuses, healing, a ward, toughness, a cure or a mark, and deals no damage"
-
-        // When
-        val actual = assertFailsWith<IllegalArgumentException> { toOne(healing = Automatic.Healing(DiceExpression.of("1d8"), DiceExpression.of("1d8")), toughness = Automatic.Toughness(5)) }.message
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
-    fun `a spell giving a cure and a ward cannot be built`() {
-        // Given
-        val expected = "A spell that strikes creatures without darts gives them one of bonuses, healing, a ward, toughness, a cure or a mark, and deals no damage"
-
-        // When
-        val actual = assertFailsWith<IllegalArgumentException> { toOne(ward = Automatic.Ward.HeldArmorClass(2), cure = RESTORATION) }.message
-
-        // Then
-        assertEquals(expected, actual)
-    }
-
-    @Test
     fun `a spell holding a ward up needs concentration`() {
         // Given
         val expected = "A spell is held with Concentration exactly when what it leaves on creatures lasts: bonuses, a ward held up, a mark or a condition"
 
         // When
-        val actual = assertFailsWith<IllegalArgumentException> { aSpellGiving(toOne(ward = Automatic.Ward.HeldArmorClass(2))) }.message
+        val actual = assertFailsWith<IllegalArgumentException> { aSpellGiving(toOne(Automatic.Ward.HeldArmorClass(2))) }.message
 
         // Then
         assertEquals(expected, actual)
@@ -141,7 +111,7 @@ class SpellGiftsTest {
         val expected = "A spell is held with Concentration exactly when what it leaves on creatures lasts: bonuses, a ward held up, a mark or a condition"
 
         // When
-        val actual = assertFailsWith<IllegalArgumentException> { aSpellGiving(toOne(toughness = Automatic.Toughness(5)), concentration = 10) }.message
+        val actual = assertFailsWith<IllegalArgumentException> { aSpellGiving(toOne(Automatic.Toughness(5)), concentration = 10) }.message
 
         // Then
         assertEquals(expected, actual)
@@ -153,7 +123,7 @@ class SpellGiftsTest {
         val expected = 10
 
         // When
-        val actual = aSpellGiving(toOne(ward = Automatic.Ward.HeldArmorClass(2)), concentration = 10).concentration
+        val actual = aSpellGiving(toOne(Automatic.Ward.HeldArmorClass(2)), concentration = 10).concentration
 
         // Then
         assertEquals(expected, actual)

@@ -6,7 +6,6 @@ import com.yonatankarp.reroll.dnd.character.CharacterBuild
 import com.yonatankarp.reroll.dnd.check.DndCheck
 import com.yonatankarp.reroll.dnd.condition.Condition
 import com.yonatankarp.reroll.dnd.dice.Edge
-import com.yonatankarp.reroll.dnd.dice.d20
 import com.yonatankarp.reroll.dnd.feature.Passive
 import com.yonatankarp.reroll.dnd.sight.frightenedInSight
 import com.yonatankarp.reroll.dnd.state.ActiveEffect
@@ -25,7 +24,8 @@ internal class RolledCheck(val spent: DndEvent.ResourceSpent?, val report: DndEv
 /**
  * The [check] made by this creature: one d20, plus its bonus for the check, a character's from its build and a
  * monster's from its stat block. It rolls two and keeps the higher when an effect gives its checks Advantage, or those of
- * the check's ability, as Rage does Strength's, or a feature does with its skill, and the lower when it is Poisoned or Frightened of something it can see in [state], when
+ * the check's ability, as Rage does Strength's, or a feature does with its skill, and the lower when it is Poisoned or Frightened of something it can see in [state], when an effect
+ * gives its checks of the check's ability Disadvantage, as Hex does, when
  * it makes a Strength or Dexterity check in armour it isn't trained with, and when it makes a Stealth check in armour
  * that hampers stealth. A failed check may then be rescued by a feature, as Tactical Mind.
  */
@@ -48,9 +48,9 @@ internal fun Actor.rollCheck(
     val advantage = effects.any { it.what == ActiveEffect.What.Changes(Modifier.AdvantageOnChecks) } ||
         effects.any { it.modifier == Modifier.AdvantageOnChecksWith(ability) } ||
         (skill != null && Passive.AdvantageOnChecks(skill) in passives)
-    val disadvantage = has(Condition.Poisoned) || frightenedInSight(state) || hampered || heard
-    val natural = dice.d20(Edge.of(advantage, disadvantage), rerollOnes = false, thirdDie = false).natural
-    val rolled = natural.value + checkBonus(ability, skill, rulebook)
+    val disadvantage = has(Condition.Poisoned) || frightenedInSight(state) || hampered || heard ||
+        effects.any { it.modifier == Modifier.DisadvantageOnChecksWith(ability) }
+    val (natural, rolled) = rollD20Test(Edge.of(advantage, disadvantage), checkBonus(ability, skill, rulebook), null, dice)
     val rescue = rescued(rolled, check.dc.value, rulebook, dice)
     val report = DndEvent.RollReported(id, natural, rolled + rescue.bonus, DndEvent.RollReported.Against.Check(check.dc, made))
     return RolledCheck(rescue.spent, report)
@@ -65,20 +65,8 @@ private class Rescue(val bonus: Int, val spent: DndEvent.ResourceSpent?)
  */
 private fun Actor.rescued(rolled: Int, dc: Int, rulebook: Rulebook, dice: Dice): Rescue {
     if (rolled >= dc) return Rescue(0, null)
-    val rescue = build?.passives.orEmpty().mapNotNull { passive ->
-        when (passive) {
-            is Passive.RescuedCheck -> passive
-            is Passive.ArmorClassInArmor, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
-            is Passive.InspirationAfterRest, is Passive.CriticalRange, Passive.TwoWeaponFighting,
-            Passive.InitiativeAdvantage, Passive.InitiativeSwap, is Passive.AdvantageOnChecks,
-            is Passive.SneakAttack, is Passive.BonusTactics, Passive.JumpsByDexterity, Passive.ClimbSpeed,
-            is Passive.SlotRecovery, Passive.PotentCantrip,
-            is Passive.CantripRider, is Passive.CheckBonus, Passive.MartialTraining, is Passive.SlotHealing, is Passive.PreparedSpells,
-            is Passive.ArmorTraining,
-            is Passive.Darkvision, is Passive.Resistance, is Passive.SpeedBonus, Passive.HitPointPerLevel,
-            -> null
-        }
-    }.firstOrNull { hasUseLeft(it.pool, rulebook) && rolled + it.dice.count * it.dice.die.sides >= dc }
+    val rescue = build?.passives.orEmpty().filterIsInstance<Passive.RescuedCheck>()
+        .firstOrNull { hasUseLeft(it.pool, rulebook) && rolled + it.dice.count * it.dice.die.sides >= dc }
         ?: return Rescue(0, null)
     val bonus = rescue.dice.roll(dice, 1)
     if (rolled + bonus < dc) return Rescue(bonus, null)
@@ -114,7 +102,7 @@ internal fun DndState.checkedInAFight(
 fun Actor.checkBonus(ability: Ability, skill: Skill?, rulebook: Rulebook): Int {
     val build = build
     val bonus = if (build != null) checkBonus(build, ability, skill, rulebook) else statBlock(rulebook).stats().abilities[ability].modifier
-    return bonus - EXHAUSTION_PENALTY * exhaustion.levels
+    return bonus - exhaustion.d20Penalty
 }
 
 /**
@@ -128,24 +116,10 @@ private fun Actor.checkBonus(build: CharacterBuild, ability: Ability, skill: Ski
         skill in build.expertise -> 2 * build.proficiency
         else -> build.proficiency
     }
-    val added = build.passives.sumOf { passive ->
-        when (passive) {
-            is Passive.CheckBonus -> if (passive.skill == skill) passive.bonus.evaluate(numbers(rulebook)) else 0
-            is Passive.ArmorClassInArmor, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
-            is Passive.InspirationAfterRest, is Passive.CriticalRange, Passive.TwoWeaponFighting,
-            Passive.InitiativeAdvantage, Passive.InitiativeSwap, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
-            is Passive.SneakAttack, is Passive.BonusTactics, Passive.JumpsByDexterity, Passive.ClimbSpeed,
-            is Passive.SlotRecovery, Passive.PotentCantrip,
-            is Passive.CantripRider, Passive.MartialTraining, is Passive.ArmorTraining, is Passive.SlotHealing,
-            is Passive.PreparedSpells,
-            is Passive.Darkvision, is Passive.Resistance, is Passive.SpeedBonus, Passive.HitPointPerLevel,
-            -> 0
-        }
-    }
+    val added = build.passives.filterIsInstance<Passive.CheckBonus>()
+        .sumOf { if (it.skill == skill) it.bonus.evaluate(numbers(rulebook)) else 0 }
     return build.abilities[ability].modifier + proficiency + added
 }
-
-private const val EXHAUSTION_PENALTY = 2
 
 private val UNTRAINED_ARMOUR_HAMPERS = setOf(Ability.Strength, Ability.Dexterity)
 

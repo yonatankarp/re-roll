@@ -9,18 +9,26 @@ import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.awaitPendingResourceStateLoads
 
 /** A desktop window the game starts in, 1280 by 800. */
+// The v2 runner queues coroutines (StandardTestDispatcher), which these tests were not written for.
+@Suppress("DEPRECATION")
 @OptIn(ExperimentalTestApi::class)
 fun inADesktopWindow(test: DesktopComposeUiTest.() -> Unit) = runDesktopComposeUiTest(1280, 800) { test() }
 
 /** A window as wide as a tablet held upright, 700 by 1000. */
+// The v2 runner queues coroutines (StandardTestDispatcher), which these tests were not written for.
+@Suppress("DEPRECATION")
 @OptIn(ExperimentalTestApi::class)
 fun inATabletWindow(test: DesktopComposeUiTest.() -> Unit) = runDesktopComposeUiTest(700, 1000) { test() }
 
 /** A window as wide as a phone held upright, 400 by 860. */
+// The v2 runner queues coroutines (StandardTestDispatcher), which these tests were not written for.
+@Suppress("DEPRECATION")
 @OptIn(ExperimentalTestApi::class)
 fun onAPhone(test: DesktopComposeUiTest.() -> Unit) = runDesktopComposeUiTest(400, 860) { test() }
 
 /** A window as tall as the colour and type sheet, 1280 by 1500. */
+// The v2 runner queues coroutines (StandardTestDispatcher), which these tests were not written for.
+@Suppress("DEPRECATION")
 @OptIn(ExperimentalTestApi::class)
 fun inASheetWindow(test: DesktopComposeUiTest.() -> Unit) = runDesktopComposeUiTest(1280, 1500) { test() }
 

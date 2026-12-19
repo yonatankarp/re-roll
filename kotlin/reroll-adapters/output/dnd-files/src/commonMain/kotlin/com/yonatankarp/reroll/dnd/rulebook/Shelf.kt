@@ -81,10 +81,12 @@ internal class Shelf(entries: List<DndEntry>) {
         spells[id]?.let { entry -> entry.spell ?: StorySpell(Spell.Id(entry.id), entry.level, entry.acts) }
 
     // A feature's spells always prepared are those the rules play of the first level that gives any; the rules hold
-    // them for every level the feature is had at.
+    // them for every level the feature is had at. Those are the spells its uses cast without a slot, where it has some.
     private fun featureOf(entry: FeatureEntry): Feature {
         val prepared = entry.spells.minByOrNull { (level, _) -> level.value }?.value.orEmpty().mapNotNull(::playedSpell)
-        val passives = listOfNotNull(prepared.takeIf { it.isNotEmpty() }?.let(Passive::PreparedSpells)) + entry.passives
+        val free = entry.freeCasts?.let { pool -> Passive.FreeCasts(pool, prepared.map { it.id }.toSet()) }
+        val passives = listOfNotNull(prepared.takeIf { it.isNotEmpty() }?.let(Passive::PreparedSpells)) +
+            listOfNotNull(free.takeIf { prepared.isNotEmpty() }) + entry.passives
         return Feature(Feature.Id(entry.id), entry.name, passives, entry.uses, entry.activations, entry.variants.values.toList())
     }
 }

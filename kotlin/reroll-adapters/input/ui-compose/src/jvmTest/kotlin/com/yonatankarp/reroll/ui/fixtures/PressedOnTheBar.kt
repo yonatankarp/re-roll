@@ -38,6 +38,10 @@ class PressedOnTheBar : BarIntents {
         pressed += RESTART
     }
 
+    override fun showMap() {
+        pressed += MAP
+    }
+
     override fun close() {
         pressed += STORY
     }

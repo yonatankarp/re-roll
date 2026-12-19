@@ -6,9 +6,14 @@ import com.yonatankarp.reroll.application.port.input.picture.PicturePath
 import com.yonatankarp.reroll.application.port.input.shown.ChoiceGroup
 import com.yonatankarp.reroll.application.port.input.shown.Combat
 import com.yonatankarp.reroll.application.port.input.shown.Creation
+import com.yonatankarp.reroll.application.port.input.shown.Cue
 import com.yonatankarp.reroll.application.port.input.shown.Lead
+import com.yonatankarp.reroll.application.port.input.shown.Roll
 import com.yonatankarp.reroll.kernel.actor.ActorId
 import com.yonatankarp.reroll.kernel.decision.Option
+import com.yonatankarp.reroll.ui.board.NONE_PLAYED
+import com.yonatankarp.reroll.ui.board.standing
+import com.yonatankarp.reroll.ui.board.turnStanding
 import com.yonatankarp.reroll.ui.creation.Making
 import com.yonatankarp.reroll.ui.frame.Notice
 import com.yonatankarp.reroll.ui.moment.ShopTab
@@ -21,11 +26,20 @@ import com.yonatankarp.reroll.ui.moment.ShopTab
  * journal shows its [tab], the one last shown, and marks as new each clue found at or after the step [leadsSeen], the
  * run's inputs counted when its leads were last looked at, or when the run was begun or taken up. The party's drawer
  * shows the sheet of [sheet], the one last turned to, or the player's when none was or it is no longer in the party.
- * While a character is made, the player looks at the ways in as [making] says. A merchant's stall shows the wares of
+ * While a character is made, the player looks at the ways in as [making] says, and the hero's name typed on the step
+ * that asks it and not yet given is [typed], until the next page. A merchant's stall shows the wares of
  * its tab [wares], Buy as each stall opens. While the game has worked on something long enough to be seen waiting, the
  * screen is [busy]. A fight's battle map and tokens are drawn from [pieces], those of the fight going on read so far,
  * by their paths, and the fighter tapped on its board is [picked], the choices then narrowed to those aimed at it, until
- * it is tapped again, the board elsewhere, Esc pressed or the next page shown.
+ * it is tapped again, the board elsewhere, Esc pressed or the next page shown. The dice [thrown] for the player's own
+ * rolls by the last answer roll on the table until they are put away, none for a run begun, taken up or taken back;
+ * after them the [cues] of the last answer play over the board until they are put away, the fight drawn as it was
+ * [held] before the answer, even one the answer ended, each token changing as its cue plays, the one [playing] by its
+ * place, none before the first begins, kept here so a board drawn again, as when the window changes width, goes on from it
+ * and none is heard twice; and the [sighted], the kinds of
+ * foe the answer brought the party its first sight of in the run, stand on a plate over the page until it is put away.
+ * While a fight goes on, its board may be shown alone ([mapped]), as the phone's Map shows it, until the page is shown
+ * again, a fighter is picked on it or the fight ends.
  */
 data class PlayScreen(
     val adventure: AdventureCard,
@@ -38,11 +52,18 @@ data class PlayScreen(
     val tab: JournalTab = JournalTab.Story,
     val leadsSeen: Int = 0,
     val making: Making = Making.AllWaysIn,
+    val typed: String? = null,
     val sheet: ActorId? = null,
     val wares: ShopTab = ShopTab.Buy,
     val busy: Boolean = false,
     val pieces: Map<PicturePath, ImageBitmap> = emptyMap(),
     val picked: ActorId? = null,
+    val thrown: List<Roll> = emptyList(),
+    val cues: List<Cue> = emptyList(),
+    val held: Combat? = null,
+    val playing: Int? = null,
+    val sighted: List<Combat.Fighter.Kind> = emptyList(),
+    val mapped: Boolean = false,
 ) {
     /** The fighter picked on the board, while the fight on the page has it. */
     val pickedFighter: Combat.Fighter? get() = picked?.let { id -> page?.combat?.fighters?.firstOrNull { it.id == id } }
@@ -55,8 +76,44 @@ data class PlayScreen(
             }
         }
 
-    /** The choices the number keys pick, in the order drawn: those aimed at the fighter picked, else every one the page numbers. */
-    val numbered: List<ChoiceGroup.Choice> get() = aimed?.flatMap { it.choices } ?: page?.numbered.orEmpty()
+    /** The choice that ends the player's turn, as the fight on the page marks it, pinned at the foot of the actions apart from the rest. */
+    val endTurn: ChoiceGroup.Choice? get() = page?.let { shown -> shown.combat?.endTurn?.let(shown::choiceOf) }
+
+    /** The choices listed: those aimed at the fighter picked, else every one of the page, but for the turn's end pinned apart; groups left with none left out. */
+    val listed: List<ChoiceGroup>
+        get() = (aimed ?: page?.choices.orEmpty()).mapNotNull { group ->
+            group.choices.filter { it != endTurn }.takeIf { it.isNotEmpty() }?.let { ChoiceGroup(group.title, it) }
+        }
+
+    /**
+     * The choices the number keys pick, in the order drawn: those aimed at the fighter picked, else every one the page
+     * numbers; the turn's end, pinned at the foot, numbered last among them.
+     */
+    val numbered: List<ChoiceGroup.Choice>
+        get() {
+            val drawn = aimed?.flatMap { it.choices } ?: page?.numbered.orEmpty()
+            val pinned = listOfNotNull(endTurn?.takeIf { it in drawn })
+            return drawn - pinned.toSet() + pinned
+        }
+
+    /** The number key that picks the turn's end, where it is among the choices numbered. */
+    val endTurnKey: Int? get() = endTurn?.let { numbered.indexOf(it) + 1 }?.takeIf { it > 0 }
+
+    /** The place of the cue the board stands at: none while the cues wait for the player's own dice or none has begun. */
+    private val standingAt: Int get() = playing.takeIf { thrown.isEmpty() } ?: NONE_PLAYED
+
+    /** The fighter whose turn the head of the fight's actions tells: the one acting on the board as it stands while the cues play. */
+    val acting: Combat.Fighter?
+        get() = page?.combat?.let { fight -> standing(held, fight, cues, standingAt).firstOrNull { it.acting } }
+
+    /** What the turn told at the head of the fight's actions has left, as the board stands while the cues play. */
+    val turnLeft: Combat.Turn? get() = page?.combat?.let { fight -> turnStanding(held, fight, cues, standingAt) }
+
+    /**
+     * What the decision waited on asks, over its choices, where the page shows it; held back while the board plays what
+     * the last answer brought about, so it never tells of the fight ahead of the board.
+     */
+    val prompt: String? get() = page?.prompt?.takeIf { cues.isEmpty() }
 
     /** The page shown, once the run is under way or has ended. */
     val page: Page?

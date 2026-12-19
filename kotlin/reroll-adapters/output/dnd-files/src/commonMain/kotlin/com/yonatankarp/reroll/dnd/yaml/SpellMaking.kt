@@ -42,18 +42,21 @@ internal class Steps(private val upcast: Step?, private val cantrip: Step?) {
 
 /**
  * The spell [cast] makes, put together with its [level], how long it [lasts] and its [steps], when they fit as the
- * rules play a spell: a spell attack of one or more beams or a save at one foe, a save in a sphere, darts at a foe,
+ * rules play a spell: a spell attack of one or more beams or a save at one foe, a save in a sphere or a damaging save in a
+ * cube from the caster (halved on a success only in an area), a save whose failure afflicts in a cube of rough ground
+ * round a point ([roughCubeOf]), darts at a foe,
  * or a gift to creatures of a side or the caster. A levelled spell spends a slot and a cantrip none; healing grows by its own dice with each
  * higher slot; a spell is held with Concentration exactly when what it leaves lasts. Whatever does not fit is told, and
- * no spell is made. A step nothing takes is left for its reader to tell.
+ * no spell is made. A step nothing takes is left for its reader to tell. A mark [moved] with the Bonus Action, at no
+ * slot, to whom the spell reaches, leaving the same mark, moves; any other move is told, and the spell plays without it.
  */
-internal fun Keys.spellOf(id: Spell.Id, level: Spell.Level, lasts: Lasts, cast: Cast, steps: Steps): Spell? {
+internal fun Keys.spellOf(id: Spell.Id, level: Spell.Level, lasts: Lasts, cast: Cast, steps: Steps, moved: Cast? = null): Spell? {
     val slotted = cast.slot != level.isCantrip
     if (!slotted) tellAt("activation.cost", "slot")
-    val resolves = resolutionOf(cast, level, steps)
+    val resolves = resolutionOf(cast, level, steps)?.let { movedBy(id, it, cast, moved) }
     val minutes = when (lasts) {
         is Lasts.Concentration -> lasts.minutes
-        Lasts.Instant, Lasts.Minutes, is Lasts.Until, Lasts.Described -> null
+        Lasts.Instant, is Lasts.Minutes, is Lasts.Until, Lasts.Described -> null
     }
     val held = minutes?.let { wholeMinutes(it) ?: tellAt("duration.minutes", "minutes") }
     val fits = resolves != null && (minutes == null || held != null) && ((held != null) == lingers(resolves))
@@ -62,6 +65,9 @@ internal fun Keys.spellOf(id: Spell.Id, level: Spell.Level, lasts: Lasts, cast: 
         Aim.Itself -> TOUCH
         is Aim.Creatures -> aim.feet
         is Aim.Area -> aim.feet
+        // A cube from its caster is offered while a foe stands within its side's feet.
+        is Aim.Cube -> aim.side
+        is Aim.CubeAt -> aim.feet
     }
     return if (resolves != null && fits && slotted) Spell(id, level, feet, resolves, cast.time, held) else null
 }
@@ -69,13 +75,19 @@ internal fun Keys.spellOf(id: Spell.Id, level: Spell.Level, lasts: Lasts, cast: 
 private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spell.Resolution? {
     val oneFoe = when (val aim = cast.aim) {
         is Aim.Creatures -> aim.count == 1 && aim.side == Spell.Side.Foes
-        Aim.Itself, is Aim.Area -> false
+        Aim.Itself, is Aim.Area, is Aim.Cube, is Aim.CubeAt -> false
     }
     val sphere = when (val aim = cast.aim) {
         is Aim.Area -> Save.Sphere(aim.radius)
-        Aim.Itself, is Aim.Creatures -> null
+        Aim.Itself, is Aim.Creatures, is Aim.Cube, is Aim.CubeAt -> null
+    }
+    val cube = when (val aim = cast.aim) {
+        is Aim.Cube -> Save.Cube(aim.side)
+        Aim.Itself, is Aim.Creatures, is Aim.Area, is Aim.CubeAt -> null
     }
     val darted = cast.darts != null
+    // Only a failed save's ground in a cube round a point plays: any other resolution's area is told.
+    if (cast.roughGround && cast.resolved !is SpellResolved.SaveAffliction) return tellAt("activation.area", "area")
     return when (val resolved = cast.resolved) {
         // Darts of a spell attack are its beams, each its own attack roll, and only they grow with a cantrip's tier.
         is SpellResolved.Attack -> if (oneFoe) {
@@ -86,34 +98,47 @@ private fun Keys.resolutionOf(cast: Cast, level: Spell.Level, steps: Steps): Spe
         } else {
             misaimed(darted)
         }
-        is SpellResolved.SaveDamage -> if ((oneFoe || sphere != null) && !darted) {
-            Save(resolved.ability, Save.OnFail.Damages(resolved.damage.dice, resolved.damage.type, steps.cantripDice(level)), sphere)
+        // Half the damage on a success plays only in an area.
+        is SpellResolved.SaveDamage -> if (resolved.halved && oneFoe && !darted) {
+            tellAt("activation.resolution.onSuccessDamage", "half")
+        } else if ((oneFoe || sphere != null || cube != null) && !darted) {
+            val damages = Save.OnFail.Damages(
+                resolved.damage.dice, resolved.damage.type, steps.cantripDice(level), resolved.rider, steps.upcastDice(level),
+                resolved.halved,
+            )
+            Save(resolved.ability, damages, sphere ?: cube)
         } else {
             misaimed(darted)
         }
-        is SpellResolved.SaveAffliction -> if ((oneFoe || sphere != null) && !darted) {
-            Save(resolved.ability, resolved.afflicts, sphere)
-        } else {
-            misaimed(darted)
+        is SpellResolved.SaveAffliction -> when (val aim = cast.aim) {
+            is Aim.CubeAt -> if (darted) misaimed(true) else roughCubeOf(aim, resolved, cast)?.let { Save(resolved.ability, resolved.afflicts, it) }
+            Aim.Itself, is Aim.Creatures, is Aim.Area, is Aim.Cube -> when {
+                darted -> misaimed(true)
+                resolved.roughZone != null -> tellAt("activation.resolution.onFail", "zone")
+                cast.roughGround -> tellAt("activation.area", "area")
+                oneFoe || sphere != null -> Save(resolved.ability, resolved.afflicts, sphere)
+                else -> misaimed(false)
+            }
         }
+        is SpellResolved.SaveCommand -> if (oneFoe && !darted) Save(resolved.ability, resolved.commanded) else misaimed(darted)
         is SpellResolved.Automatic -> automaticOf(resolved.gives, cast, oneFoe, level, steps)
     }
 }
 
 private fun Keys.automaticOf(gift: Gift, cast: Cast, oneFoe: Boolean, level: Spell.Level, steps: Steps): Automatic? {
     val reaches = when (val aim = cast.aim) {
-        Aim.Itself -> Spell.Side.Allies to 1
+        Aim.Itself -> Spell.Side.Itself to 1
         is Aim.Creatures -> aim.side to aim.count
-        is Aim.Area -> null
+        is Aim.Area, is Aim.Cube, is Aim.CubeAt -> null
     }
     val darts = cast.darts
     return when (gift) {
         is Gift.Darts -> if (oneFoe && darts != null) {
-            Automatic(Spell.Side.Foes, Spell.Targets.Darts(darts), gift.damage, emptyList(), steps.upcastTargets(level))
+            Automatic.Darts(Spell.Targets.Darts(darts), gift.damage, steps.upcastTargets(level))
         } else {
             misaimed(darts == null)
         }
-        is Gift.Bonuses, is Gift.Heals, is Gift.Wards, is Gift.Toughens, is Gift.Cures, is Gift.Marks -> if (reaches != null && darts == null) {
+        is Gift.Bonuses, is Gift.Heals, is Gift.Wards, is Gift.Toughens, is Gift.Cures, is Gift.Marks, is Gift.Favors -> if (reaches != null && darts == null) {
             given(gift, reaches.first, Spell.Targets.Creatures(reaches.second), level, steps)
         } else {
             misaimed(darts != null)
@@ -121,23 +146,36 @@ private fun Keys.automaticOf(gift: Gift, cast: Cast, oneFoe: Boolean, level: Spe
     }
 }
 
-private fun Keys.given(gift: Gift, side: Spell.Side, targets: Spell.Targets, level: Spell.Level, steps: Steps): Automatic? =
-    when (gift) {
+private fun Keys.given(gift: Gift, side: Spell.Side, targets: Spell.Targets.Creatures, level: Spell.Level, steps: Steps): Automatic? {
+    val given = when (gift) {
         is Gift.Heals -> {
             // Healing grows by its own dice with each higher slot.
             val more = steps.upcastDice(level)?.takeIf { it.die == gift.dice.die }
-            more?.let { Automatic(side, targets, null, emptyList(), steps.upcastTargets(level), healing = Automatic.Healing(gift.dice, it)) }
-                ?: tellAt("upcast", "upcast")
+            more?.let { Automatic.Healing(gift.dice, it) } ?: return tellAt("upcast", "upcast")
         }
-        is Gift.Bonuses -> Automatic(side, targets, null, gift.bonuses, steps.upcastTargets(level))
-        is Gift.Wards -> Automatic(side, targets, null, emptyList(), steps.upcastTargets(level), ward = gift.ward)
-        is Gift.Toughens -> Automatic(side, targets, null, emptyList(), steps.upcastTargets(level), toughness = gift.toughness)
-        is Gift.Cures -> Automatic(side, targets, null, emptyList(), steps.upcastTargets(level), cure = gift.cure)
-        is Gift.Marks -> Automatic(side, targets, null, emptyList(), steps.upcastTargets(level), mark = gift.mark)
-        is Gift.Darts -> null
+        is Gift.Bonuses -> Automatic.Bonuses(gift.bonuses)
+        is Gift.Wards -> gift.ward
+        is Gift.Toughens -> gift.toughness
+        is Gift.Cures -> gift.cure
+        is Gift.Marks -> gift.mark
+        is Gift.Favors -> gift.favor
+        is Gift.Darts -> return null
     }
+    return Automatic.Gives(side, targets, given, steps.upcastTargets(level))
+}
 
 // Nothing, with the darts told where they are the piece that does not fit, else whom it reaches.
+/**
+ * The cube of rough ground [aim] makes with [affliction]'s zone and [cast]'s ground: one whose zone reaches half the
+ * cube's side round the point aimed at, the same squares. A cube with no zone, no ground or a zone of another size is
+ * told.
+ */
+private fun Keys.roughCubeOf(aim: Aim.CubeAt, affliction: SpellResolved.SaveAffliction, cast: Cast): Save.RoughCube? {
+    val zone = affliction.roughZone ?: return tellAt("activation.targeting", "targeting")
+    if (!cast.roughGround) return tellAt("activation.resolution.onFail", "zone")
+    return if (zone.radius * 2 == aim.side) Save.RoughCube(aim.side) else tellAt("activation.resolution.onFail", "zone")
+}
+
 private fun Keys.misaimed(byDarts: Boolean): Nothing? =
     if (byDarts) tellAt("activation.projectiles", "projectiles") else tellAt("activation.targeting", "targeting")
 
@@ -146,9 +184,23 @@ private fun lingers(resolves: Spell.Resolution): Boolean = when (resolves) {
     is Spell.Resolution.Attack -> false
     is Save -> when (resolves.onFail) {
         is Save.OnFail.Afflicts -> true
-        is Save.OnFail.Damages -> false
+        is Save.OnFail.Damages, is Save.OnFail.Commanded -> false
     }
-    is Automatic -> resolves.bonuses.isNotEmpty() || resolves.ward is Automatic.Ward.HeldArmorClass || resolves.mark != null
+    is Automatic -> resolves.lingers
 }
 
-private fun wholeMinutes(minutes: Double): Int? = minutes.takeIf { it % 1.0 == 0.0 && it >= 1 && it <= Int.MAX_VALUE }?.toInt()
+
+// The spell's resolution, its mark moving where [moved] moves it as the cast leaves it; else as it is, the move told.
+// Hex's curse moves only on a later turn than its bearer dropped on: the file says so in its words alone, so Hex is known
+// by its name, the same in every book that prints it; this is the one place it is named.
+private fun Keys.movedBy(id: Spell.Id, resolves: Spell.Resolution, cast: Cast, moved: Cast?): Spell.Resolution {
+    if (moved == null) return resolves
+    val gives = resolves as? Automatic.Gives
+    val mark = gives?.gift as? Automatic.Mark
+    val same = ((moved.resolved as? SpellResolved.Automatic)?.gives as? Gift.Marks)?.mark == mark
+    val fits = mark != null && same && moved.time == Spell.CastingTime.BonusAction && !moved.slot && moved.darts == null && moved.aim == cast.aim
+    if (gives == null || mark == null || !fits) return resolves.also { tellAt("lasting", "lasting") }
+    return Automatic.Gives(gives.side, gives.targets, mark.copy(moves = true, laterTurn = id.content.name == HEX), gives.moreTargets)
+}
+
+private const val HEX = "hex"

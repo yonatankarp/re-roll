@@ -2,11 +2,9 @@ package com.yonatankarp.reroll.yaml.check
 
 import com.yonatankarp.reroll.kernel.content.Issue
 import com.yonatankarp.reroll.kernel.plugin.PluginId
+import com.yonatankarp.reroll.yaml.art.CREDITS
 import com.yonatankarp.reroll.yaml.content.Content
 import com.yonatankarp.reroll.yaml.plugin.Catalog
-
-/** The file every plugin's pictures are credited in. */
-internal const val CREDITS = "assets/credits.json"
 
 /**
  * What checking the plugins under the roots of a storage finds, told as an [issue]: something [Broken], for the

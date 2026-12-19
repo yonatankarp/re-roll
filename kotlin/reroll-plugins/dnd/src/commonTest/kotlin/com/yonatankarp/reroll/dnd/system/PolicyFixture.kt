@@ -14,7 +14,7 @@ import com.yonatankarp.reroll.kernel.decision.Option
 
 /** What the policy answers on the turn this fight is on. */
 fun DndState.policyAnswer(): Option.Id =
-    TACTIC_RULES.decidePolicy(requireNotNull(TACTIC_RULES.nextDecision(this)), this, noDice())
+    TACTIC_RULES.policy(requireNotNull(TACTIC_RULES.nextDecision(this)), this, noDice())
 
 /** Where the policy moves the creature whose turn it is, once it has chosen to move. */
 fun DndState.policyMove(): Option.Id {
@@ -24,7 +24,7 @@ fun DndState.policyMove(): Option.Id {
         is Next.Ask -> next.decision
         is Next.Run -> error("Moving ran ${next.frame}")
     }
-    return TACTIC_RULES.decidePolicy(asked, after(moving.events), noDice())
+    return TACTIC_RULES.policy(asked, after(moving.events), noDice())
 }
 
 /** The same fight with the creature whose turn it is having moved [feet] this turn where it stands. */

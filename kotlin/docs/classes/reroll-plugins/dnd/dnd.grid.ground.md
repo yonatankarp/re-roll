@@ -56,7 +56,7 @@ classDiagram
         ~cutsCorner(from: Square, to: Square) Boolean
         +openCorners: Set#lt;Walls.Corner#gt;
         +squares: Set#lt;Square#gt;
-        ~stops(ax: Int, ay: Int, bx: Int, by: Int) Boolean
+        ~stops(grid: GridSize, ax: Int, ay: Int, bx: Int, by: Int) Boolean
     }
     class `Walls.Corner` {
         <<data>>

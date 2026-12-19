@@ -42,6 +42,32 @@ class CombatTest {
     }
 
     @Test
+    fun `a board cannot have revealed a square it does not have`() {
+        // Given
+        val fog = Combat.Board.Fog(revealed = setOf(Combat.Square(0, 11)), seen = setOf(Combat.Square(0, 0)))
+        val expected = "Squares off a board of 16 by 11: [Square(x=0, y=11)]"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { Combat.Board(16, 11, null, emptySet(), emptyList(), emptySet(), fog = fog) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a board cannot hide a square it does not have`() {
+        // Given
+        val fog = Combat.Board.Fog(revealed = setOf(Combat.Square(0, 0)), seen = setOf(Combat.Square(16, 0)))
+        val expected = "Squares off a board of 16 by 11: [Square(x=16, y=0)]"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { Combat.Board(16, 11, null, emptySet(), emptyList(), emptySet(), fog = fog) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a fighter cannot stand past the boards last column`() {
         // Given
         val expected = "Fighters stand off the board: [Square(x=16, y=4)]"
@@ -206,6 +232,20 @@ class CombatTest {
     }
 
     @Test
+    fun `a walk cannot spend more than the turns whole movement`() {
+        // Given
+        val expected = "A walk spends a share of the turn's movement from 0 to 1, not 1.5"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> {
+            Combat.Board.Spot(Combat.Square(4, 0), listOf(Option.Id("move"), Option.Id("4,0")), "45 ft", "45 ft", emptyList(), spends = 1.5f)
+        }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `a fighter whose melee reaches no square has no reach rather than none`() {
         // Given
         val expected = "A reach is at least a square, not 0"
@@ -229,6 +269,117 @@ class CombatTest {
         // When
         route += Combat.Square(4, 2)
         val actual = spot.route
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an area aimed at a square cannot land past the boards last column`() {
+        // Given
+        val expected = "Squares off a board of 16 by 11: [Square(x=16, y=7)]"
+        val atTheEdge = Combat.Board.Spot(
+            Combat.Square(15, 7), listOf(Option.Id("15,7")), "P8: catches nobody", null, emptyList(), area = setOf(Combat.Square(15, 7), Combat.Square(16, 7)),
+        )
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { Combat.Board(16, 11, null, emptySet(), emptyList(), emptySet(), listOf(atTheEdge)) }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fighter cannot be chosen fewer than no times`() {
+        // Given
+        val expected = "A fighter is chosen no times or more, not -1"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> {
+            Combat.Fighter(ActorId("rearguard:chief-1"), "Goblin Chief", Combat.Side.Enemy, acting = false, listOf("Unhurt"), Combat.Square(10, 7), null, chosen = -1)
+        }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fighter cannot have more of its hit points left than all of them`() {
+        // Given
+        val expected = "What is left of a fighter's hit points is a share from 0 to 1, not 1.5"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> {
+            Combat.Fighter(ActorId("rearguard:chief-1"), "Goblin Chief", Combat.Side.Enemy, acting = false, listOf("Unhurt"), Combat.Square(10, 7), null, health = 1.5f)
+        }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a fighter cannot have less than none of its hit points left`() {
+        // Given
+        val expected = "What is left of a fighter's hit points is a share from 0 to 1, not -0.5"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> {
+            Combat.Fighter(ActorId("rearguard:chief-1"), "Goblin Chief", Combat.Side.Enemy, acting = false, listOf("Down"), Combat.Square(10, 7), null, health = -0.5f)
+        }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `an area aimed at a square keeps the squares it lands on as they were whatever becomes of the set given`() {
+        // Given
+        val area = mutableSetOf(Combat.Square(10, 7))
+        val spot = Combat.Board.Spot(Combat.Square(10, 7), listOf(Option.Id("10,7")), "K8: catches Goblin Chief", null, emptyList(), area)
+        val expected = setOf(Combat.Square(10, 7))
+
+        // When
+        area += Combat.Square(9, 7)
+        val actual = spot.area
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a turn cannot have more movement left than all of it`() {
+        // Given
+        val expected = "The movement left is a share from 0 to 1, not 1.5"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { Combat.Turn.Movement(1.5f, "45 of 30 ft left") }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a turn cannot have less than none of its movement left`() {
+        // Given
+        val expected = "The movement left is a share from 0 to 1, not -0.5"
+
+        // When
+        val actual = assertFailsWith<IllegalArgumentException> { Combat.Turn.Movement(-0.5f, "-15 of 30 ft left") }.message
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a turn keeps its marks as they were whatever becomes of the list given`() {
+        // Given
+        val marks = mutableListOf(Combat.Turn.Mark("Action", spent = false))
+        val turn = Combat.Turn(marks, null)
+        val expected = listOf(Combat.Turn.Mark("Action", spent = false))
+
+        // When
+        marks += Combat.Turn.Mark("Reaction", spent = true)
+        val actual = turn.marks
 
         // Then
         assertEquals(expected, actual)

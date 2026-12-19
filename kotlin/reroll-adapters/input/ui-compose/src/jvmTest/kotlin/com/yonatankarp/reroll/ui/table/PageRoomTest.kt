@@ -170,9 +170,13 @@ class PageRoomTest {
     private fun wholly(node: SemanticsNode): Boolean = node.boundsInRoot.height == node.size.height.toFloat()
 
     /** The smallest window the desktop opens, as wide as a tablet held upright: 700 by 480. */
+    // The v2 runner queues coroutines (StandardTestDispatcher), which these tests were not written for.
+    @Suppress("DEPRECATION")
     private fun inTheShortestWindow(test: DesktopComposeUiTest.() -> Unit) = runDesktopComposeUiTest(TABLET_WIDTH, SHORTEST) { test() }
 
     /** The smallest window the desktop opens, as narrow as a phone: 360 by 480. */
+    // The v2 runner queues coroutines (StandardTestDispatcher), which these tests were not written for.
+    @Suppress("DEPRECATION")
     private fun inTheSmallestWindow(test: DesktopComposeUiTest.() -> Unit) = runDesktopComposeUiTest(NARROWEST, SHORTEST) { test() }
 
     private companion object {

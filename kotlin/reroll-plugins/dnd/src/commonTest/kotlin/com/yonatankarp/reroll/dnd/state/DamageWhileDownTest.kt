@@ -11,7 +11,7 @@ class DamageWhileDownTest {
         val expected = aDyingHero(failures = 1)
 
         // When
-        val actual = creature.after(damaged(HERO, 1))
+        val actual = creature.hurt(1)
 
         // Then
         assertEquals(expected, actual)
@@ -24,7 +24,7 @@ class DamageWhileDownTest {
         val expected = aDyingHero(failures = 2)
 
         // When
-        val actual = creature.after(damaged(HERO, 1))
+        val actual = creature.hurt(1)
 
         // Then
         assertEquals(expected, actual)
@@ -37,7 +37,7 @@ class DamageWhileDownTest {
         val expected = aHeroDeadOfFailures()
 
         // When
-        val actual = creature.after(damaged(HERO, 1, critical = true))
+        val actual = creature.hurt(1, critical = true)
 
         // Then
         assertEquals(expected, actual)
@@ -50,7 +50,7 @@ class DamageWhileDownTest {
         val expected = aDyingHero()
 
         // When
-        val actual = creature.after(damaged(HERO, 0, critical = true))
+        val actual = creature.hurt(0, critical = true)
 
         // Then
         assertEquals(expected, actual)
@@ -63,7 +63,7 @@ class DamageWhileDownTest {
         val expected = aDyingHero(tempHp = 1)
 
         // When
-        val actual = creature.after(damaged(HERO, 2, critical = true))
+        val actual = creature.hurt(2, critical = true)
 
         // Then
         assertEquals(expected, actual)
@@ -76,7 +76,7 @@ class DamageWhileDownTest {
         val expected = aDyingHero(failures = 1)
 
         // When
-        val actual = creature.after(damaged(HERO, 2))
+        val actual = creature.hurt(2)
 
         // Then
         assertEquals(expected, actual)
@@ -89,7 +89,7 @@ class DamageWhileDownTest {
         val expected = aHeroDeadOfFailures()
 
         // When
-        val actual = creature.after(damaged(HERO, 5, critical = true))
+        val actual = creature.hurt(5, critical = true)
 
         // Then
         assertEquals(expected, actual)
@@ -102,7 +102,7 @@ class DamageWhileDownTest {
         val expected = foe(hp = 0)
 
         // When
-        val actual = creature.after(damaged(FOE, 3, critical = true))
+        val actual = creature.hurt(3, critical = true)
 
         // Then
         assertEquals(expected, actual)
@@ -115,7 +115,7 @@ class DamageWhileDownTest {
         val expected = aDyingHero(failures = 1)
 
         // When
-        val actual = creature.after(damaged(HERO, 1))
+        val actual = creature.hurt(1)
 
         // Then
         assertEquals(expected, actual)
@@ -128,7 +128,7 @@ class DamageWhileDownTest {
         val expected = aDyingHero(failures = 2)
 
         // When
-        val actual = creature.after(damaged(HERO, 1, critical = true))
+        val actual = creature.hurt(1, critical = true)
 
         // Then
         assertEquals(expected, actual)
@@ -141,7 +141,7 @@ class DamageWhileDownTest {
         val expected = aDyingHero(failures = 1)
 
         // When
-        val actual = creature.after(damaged(HERO, 1))
+        val actual = creature.hurt(1)
 
         // Then
         assertEquals(expected, actual)
@@ -154,7 +154,7 @@ class DamageWhileDownTest {
         val expected = aDyingHero(failures = 2)
 
         // When
-        val actual = creature.after(damaged(HERO, 1, critical = true))
+        val actual = creature.hurt(1, critical = true)
 
         // Then
         assertEquals(expected, actual)
@@ -167,7 +167,7 @@ class DamageWhileDownTest {
         val expected = aStableHero()
 
         // When
-        val actual = creature.after(damaged(HERO, 4))
+        val actual = creature.hurt(4)
 
         // Then
         assertEquals(expected, actual)
@@ -180,7 +180,7 @@ class DamageWhileDownTest {
         val expected = aStableHero()
 
         // When
-        val actual = creature.after(damaged(HERO, 0))
+        val actual = creature.hurt(0)
 
         // Then
         assertEquals(expected, actual)
@@ -193,7 +193,7 @@ class DamageWhileDownTest {
         val expected = aHeroDeadOfFailures(successes = 3)
 
         // When
-        val actual = creature.after(damaged(HERO, 1))
+        val actual = creature.hurt(1)
 
         // Then
         assertEquals(expected, actual)

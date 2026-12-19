@@ -51,13 +51,18 @@ import com.yonatankarp.reroll.ui.look.paper
  * [actions] in a panel of page beside it. On a tablet or a phone the board above, and the actions in a sheet at the foot,
  * pulled up by its handle (a tap or a drag) to show more of them and let down again, and pulled up as a fighter is
  * [picked]; a square tapped once on the board ([tapped]) is offered there with Confirm, which takes it ([onConfirm]).
+ * The choice that ends the turn ([endTurn]) is pinned at the foot of the panel or the sheet, where Confirm, the next step
+ * once a square is tapped, takes its place on the sheet. On a phone the board may be shown alone ([mapped]), filling the
+ * screen with no sheet, so the player can look about the map.
  */
 @Composable
 internal fun Battlefield(
     width: WidthClass,
+    mapped: Boolean,
     picked: ActorId?,
     tapped: Combat.Board.Spot?,
     onConfirm: (Combat.Board.Spot) -> Unit,
+    endTurn: (@Composable () -> Unit)?,
     board: @Composable (Modifier) -> Unit,
     actions: @Composable ColumnScope.() -> Unit,
 ) {
@@ -67,8 +72,10 @@ internal fun Battlefield(
             Column(
                 Modifier.width(Battle.panel).fillMaxHeight().shadow(Sizes.lift).paper().padding(Sizes.margin),
                 verticalArrangement = Arrangement.spacedBy(Sizes.margin),
-                content = actions,
-            )
+            ) {
+                Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Sizes.margin), content = actions)
+                endTurn?.invoke()
+            }
         }
         WidthClass.Tablet, WidthClass.Phone -> BoxWithConstraints(Modifier.fillMaxSize()) {
             var raised by remember { mutableStateOf(false) }
@@ -78,15 +85,16 @@ internal fun Battlefield(
             val room = maxHeight
             Column(Modifier.fillMaxSize()) {
                 board(Modifier.weight(1f).fillMaxWidth().padding(start = Sizes.margin, top = Sizes.near, end = Sizes.margin))
-                Column(Modifier.fillMaxWidth().height(room * if (raised) Battle.SHEET_RAISED else Battle.SHEET_LOWERED).shadow(Sizes.lift).paper()) {
+                if (!mapped) Column(Modifier.fillMaxWidth().height(room * if (raised) Battle.SHEET_RAISED else Battle.SHEET_LOWERED).shadow(Sizes.lift).paper()) {
                     Handle(raised) { raised = it }
                     Column(
                         Modifier.weight(1f).fillMaxWidth().padding(horizontal = Sizes.phoneMargin),
                         verticalArrangement = Arrangement.spacedBy(Sizes.margin),
                         content = actions,
                     )
-                    tapped?.let { spot ->
-                        Pinned { BookButton("$CONFIRM: ${spot.said}", { onConfirm(spot) }, Modifier.weight(1f), look = ButtonLook.Filled) }
+                    when {
+                        tapped != null -> Pinned { BookButton("$CONFIRM: ${tapped.said}", { onConfirm(tapped) }, Modifier.weight(1f), look = ButtonLook.Filled) }
+                        endTurn != null -> Pinned { Box(Modifier.weight(1f)) { endTurn() } }
                     }
                 }
             }

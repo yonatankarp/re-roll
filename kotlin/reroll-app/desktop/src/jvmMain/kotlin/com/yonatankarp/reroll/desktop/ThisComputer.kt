@@ -54,7 +54,7 @@ class ThisComputer(
             Files.list(temp).use { entries -> entries.filter { it.fileName.toString().startsWith(LEFT_FOR_THE_INSTALLER) }.toList() }
         }.getOrDefault(emptyList())
         left.forEach { held ->
-            runCatching { Files.walk(held).use { it.sorted(Comparator.reverseOrder()).toList() }.forEach(Files::delete) }
+            val _ = runCatching { Files.walk(held).use { it.sorted(Comparator.reverseOrder()).toList() }.forEach(Files::delete) }
         }
     }
 }

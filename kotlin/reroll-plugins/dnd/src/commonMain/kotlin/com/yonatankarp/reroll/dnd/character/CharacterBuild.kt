@@ -48,9 +48,14 @@ class CharacterBuild private constructor(
 
     /** What a player picked at a level. The build checks the numbers in them. */
     sealed interface Answer {
+        /** What it adds to what the build folds together over all its answers. */
+        val summary: AnswerSummary
+
         /** Skills to be proficient in. */
         class Skills(values: Set<Skill>) : Answer {
             val values: Set<Skill> = values.toSet()
+
+            override val summary: AnswerSummary get() = AnswerSummary(skills = values)
 
             override fun equals(other: Any?): Boolean = other is Skills && other.values == values
 
@@ -63,6 +68,8 @@ class CharacterBuild private constructor(
         class Expertise(values: Set<Skill>) : Answer {
             val values: Set<Skill> = values.toSet()
 
+            override val summary: AnswerSummary get() = AnswerSummary(skills = values, expertise = values)
+
             override fun equals(other: Any?): Boolean = other is Expertise && other.values == values
 
             override fun hashCode(): Int = values.hashCode()
@@ -74,6 +81,8 @@ class CharacterBuild private constructor(
         class Spells(spells: List<ListedSpell>) : Answer {
             val spells: List<ListedSpell> = spells.toList()
 
+            override val summary: AnswerSummary get() = AnswerSummary(spells = spells)
+
             override fun equals(other: Any?): Boolean = other is Spells && other.spells == spells
 
             override fun hashCode(): Int = spells.hashCode()
@@ -82,11 +91,15 @@ class CharacterBuild private constructor(
         }
 
         /** The subclass chosen for the class of the level it is answered at, as the Fighter's Champion. */
-        data class Subclass(val subclass: com.yonatankarp.reroll.dnd.character.Subclass) : Answer
+        data class Subclass(val subclass: com.yonatankarp.reroll.dnd.character.Subclass) : Answer {
+            override val summary: AnswerSummary get() = AnswerSummary(subclass = subclass)
+        }
 
         /** Feats taken, as a Fighting Style or the human's Versatile. */
         class Feats(feats: List<Feat>) : Answer {
             val feats: List<Feat> = feats.toList()
+
+            override val summary: AnswerSummary get() = AnswerSummary(feats = feats)
 
             override fun equals(other: Any?): Boolean = other is Feats && other.feats == feats
 
@@ -96,20 +109,30 @@ class CharacterBuild private constructor(
         }
 
         /** The variant picked of a feature that has them, as Divine Order's Thaumaturge. */
-        data class Variant(val variant: Feature.Variant) : Answer
+        data class Variant(val variant: Feature.Variant) : Answer {
+            override val summary: AnswerSummary get() = AnswerSummary(variant = variant)
+        }
 
         /** An Eldritch Invocation taken: its feature the character then has. */
-        data class Invocation(val invocation: com.yonatankarp.reroll.dnd.character.Invocation) : Answer
+        data class Invocation(val invocation: com.yonatankarp.reroll.dnd.character.Invocation) : Answer {
+            override val summary: AnswerSummary get() = AnswerSummary(invocation = invocation)
+        }
 
         /** The lineage picked of a species that has them, as an elf's Wood Elf: a feature the character then has. */
-        data class Lineage(val lineage: Feature) : Answer
+        data class Lineage(val lineage: Feature) : Answer {
+            override val summary: AnswerSummary get() = AnswerSummary(lineage = lineage)
+        }
 
         /** The ability the spells of the species' traits are cast with, as an elf's, a gnome's or a tiefling's. */
-        data class SpellAbility(val ability: Ability) : Answer
+        data class SpellAbility(val ability: Ability) : Answer {
+            override val summary: AnswerSummary get() = AnswerSummary(spellAbility = ability)
+        }
 
         /** Weapons whose mastery property the character can use, named by their content. */
         class WeaponMastery(weapons: Set<ContentId>) : Answer {
             val weapons: Set<ContentId> = weapons.toSet()
+
+            override val summary: AnswerSummary get() = AnswerSummary(weapons = weapons)
 
             override fun equals(other: Any?): Boolean = other is WeaponMastery && other.weapons == weapons
 
@@ -121,6 +144,8 @@ class CharacterBuild private constructor(
         /** +1 or +2 to some abilities, never past [cap]. */
         class Abilities(increases: Map<Ability, Int>, val cap: Cap) : Answer {
             val increases: Map<Ability, Int> = increases.toMap()
+
+            override val summary: AnswerSummary get() = AnswerSummary.NOTHING
 
             override fun equals(other: Any?): Boolean = other is Abilities && other.increases == increases && other.cap == cap
 
@@ -186,85 +211,30 @@ class CharacterBuild private constructor(
     val savingThrows: Set<Ability> = levels.first().characterClass.savingThrows
 
     /** The background's skills and every skill answered, with expertise or not. */
-    val skills: Set<Skill> = background.skills + levels.flatMap { entry ->
-        entry.answers.flatMap { answer ->
-            when (answer) {
-                is Answer.Skills -> answer.values
-                is Answer.Expertise -> answer.values
-                is Answer.Abilities, is Answer.Feats, is Answer.Spells, is Answer.Subclass, is Answer.WeaponMastery,
-                is Answer.Variant, is Answer.Lineage, is Answer.Invocation, is Answer.SpellAbility,
-                -> emptySet()
-            }
-        }
-    }
+    val skills: Set<Skill> = background.skills + levels.flatMap { entry -> entry.answers.flatMap { it.summary.skills } }
 
     /** The skills answered with expertise. */
-    val expertise: Set<Skill> = levels.flatMap { entry ->
-        entry.answers.flatMap { answer ->
-            when (answer) {
-                is Answer.Expertise -> answer.values
-                is Answer.Skills, is Answer.Abilities, is Answer.Feats, is Answer.Spells, is Answer.Subclass,
-                is Answer.WeaponMastery, is Answer.Variant, is Answer.Lineage,
-                is Answer.Invocation, is Answer.SpellAbility,
-                -> emptySet()
-            }
-        }
-    }.toSet()
+    val expertise: Set<Skill> = levels.flatMap { entry -> entry.answers.flatMap { it.summary.expertise } }.toSet()
 
     /** The variants answered at any level, in the order answered. */
-    internal val pickedVariants: List<Feature.Variant> = levels.flatMap { entry ->
-        entry.answers.mapNotNull { answer ->
-            when (answer) {
-                is Answer.Variant -> answer.variant
-                is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Feats, is Answer.Spells,
-                is Answer.Subclass, is Answer.WeaponMastery, is Answer.Lineage,
-                is Answer.Invocation, is Answer.SpellAbility,
-                -> null
-            }
-        }
-    }
+    internal val pickedVariants: List<Feature.Variant> =
+        levels.flatMap { entry -> entry.answers.mapNotNull { it.summary.variant } }
 
     /** The background's feat and every feat answered, in the order taken. */
-    internal val feats: List<Feat> = listOfNotNull(background.feat) + levels.flatMap { entry ->
-        entry.answers.flatMap { answer ->
-            when (answer) {
-                is Answer.Feats -> answer.feats
-                is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Variant, is Answer.Spells,
-                is Answer.Subclass, is Answer.WeaponMastery, is Answer.Lineage,
-                is Answer.Invocation, is Answer.SpellAbility,
-                -> emptyList()
-            }
-        }
-    }
+    internal val feats: List<Feat> =
+        listOfNotNull(background.feat) + levels.flatMap { entry -> entry.answers.flatMap { it.summary.feats } }
 
     /** The ability answered for the spells of its species' traits, if any. */
-    internal val originSpellAbility: Ability? = levels.flatMap { entry ->
-        entry.answers.mapNotNull { answer ->
-            when (answer) {
-                is Answer.SpellAbility -> answer.ability
-                is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Feats, is Answer.Spells,
-                is Answer.Subclass, is Answer.WeaponMastery, is Answer.Variant, is Answer.Lineage, is Answer.Invocation,
-                -> null
-            }
-        }
-    }.firstOrNull()
+    internal val originSpellAbility: Ability? =
+        levels.flatMap { entry -> entry.answers.mapNotNull { it.summary.spellAbility } }.firstOrNull()
 
     /** The spells its species' traits and its lineage keep prepared, which it casts with [originSpellAbility] if answered. */
     internal val originSpells: Set<Spell.Id>
-        get() = (species.traits + levels.flatMap { entry -> entry.answers.mapNotNull { it.lineage } })
-            .flatMap { it.passives }.flatMap { it.preparedSpells }.map { it.id }.toSet()
+        get() = (species.traits + levels.flatMap { entry -> entry.answers.mapNotNull { it.summary.lineage } })
+            .flatMap { it.passives }.flatMap { it.summary.preparedSpells }.map { it.id }.toSet()
 
     /** The weapons whose mastery property the character can use, answered at any level. */
-    val masteredWeapons: Set<ContentId> = levels.flatMap { entry ->
-        entry.answers.flatMap { answer ->
-            when (answer) {
-                is Answer.WeaponMastery -> answer.weapons
-                is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Feats, is Answer.Spells,
-                is Answer.Subclass, is Answer.Variant, is Answer.Lineage, is Answer.Invocation, is Answer.SpellAbility,
-                -> emptySet()
-            }
-        }
-    }.toSet()
+    val masteredWeapons: Set<ContentId> = levels.flatMap { entry -> entry.answers.flatMap { it.summary.weapons } }.toSet()
 
     /** The levels taken in each class. */
     val classLevels: Map<CharacterClass.Id, Level>
@@ -283,26 +253,15 @@ class CharacterBuild private constructor(
     val scaling: Map<ScalingKey, Int>
 
     /** The Dexterity modifier, and the proficiency bonus for each feature that adds it, as Alert. */
-    val initiative: Int get() = abilities[Ability.Dexterity].modifier + passives.sumOf { passive ->
-        when (passive) {
-            is Passive.ArmorClassInArmor, is Passive.CriticalRange, Passive.SavageAttacker, Passive.TwoWeaponFighting,
-            is Passive.InspirationAfterRest, Passive.InitiativeAdvantage, Passive.InitiativeSwap, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
-            is Passive.SneakAttack, is Passive.BonusTactics, Passive.JumpsByDexterity, Passive.ClimbSpeed,
-            is Passive.SlotRecovery, Passive.PotentCantrip,
-            is Passive.CantripRider, is Passive.CheckBonus, Passive.MartialTraining, is Passive.SlotHealing, is Passive.PreparedSpells,
-            is Passive.ArmorTraining,
-            is Passive.Darkvision, is Passive.Resistance, is Passive.SpeedBonus, Passive.HitPointPerLevel,
-            -> 0
-            Passive.ProficiencyToInitiative -> proficiency
-        }
-    }
+    val initiative: Int get() = abilities[Ability.Dexterity].modifier +
+        passives.sumOf { if (it.summary.proficiencyToInitiative) proficiency else 0 }
 
     /**
      * Every spell answered, in the order answered, then those its features keep prepared, as the Life Domain's: each
      * once.
      */
     val spells: List<Spell>
-        get() = (answeredSpells + passives.flatMap { it.preparedSpells }).distinctBy { it.id }
+        get() = (answeredSpells + passives.flatMap { it.summary.preparedSpells }).distinctBy { it.id }
 
     /** Every spell answered that the rules cast, in the order answered: not those its features keep prepared. */
     internal val answeredSpells: List<Spell>
@@ -314,12 +273,12 @@ class CharacterBuild private constructor(
         }
 
     /** Every spell answered, in the order answered, those learned for the story too. */
-    val learnedSpells: List<ListedSpell> = levels.flatMap { entry -> entry.answers.flatMap { it.spellsAnswered } }
+    val learnedSpells: List<ListedSpell> = levels.flatMap { entry -> entry.answers.flatMap { it.summary.spells } }
 
     /** The spells answered at the levels taken in [characterClass], which are that class's spells. */
     fun spellsAnsweredAt(characterClass: CharacterClass.Id): Set<Spell.Id> = levels
         .filter { it.characterClass.id == characterClass }
-        .flatMap { entry -> entry.answers.flatMap { it.spellsAnswered } }
+        .flatMap { entry -> entry.answers.flatMap { it.summary.spells } }
         .map { it.id }.toSet()
 
     /**
@@ -333,13 +292,8 @@ class CharacterBuild private constructor(
             val level = Level.of((taken[characterClass.id] ?: 0) + 1)
             taken[characterClass.id] = level.value
             val granted = characterClass.grantsAt(level) + entry.answers.flatMap { answer ->
-                when (answer) {
-                    is Answer.Subclass -> answer.subclass.featuresTo(classLevels.getValue(characterClass.id))
-                    is Answer.Invocation -> listOf(answer.invocation.feature)
-                    is Answer.Feats, is Answer.Lineage, is Answer.Skills, is Answer.Expertise, is Answer.Abilities,
-                    is Answer.Spells, is Answer.WeaponMastery, is Answer.Variant, is Answer.SpellAbility,
-                    -> emptyList()
-                }
+                answer.summary.subclass?.featuresTo(classLevels.getValue(characterClass.id)).orEmpty() +
+                    listOfNotNull(answer.summary.invocation?.feature)
             }
             granted.any { it.id == feature }
         }?.characterClass?.id
@@ -356,7 +310,7 @@ class CharacterBuild private constructor(
 
     /** What every class of the character trains it with, and what its features do, together. */
     val armorTraining: ArmorTraining
-        get() = (classes.map { it.armorTraining } + passives.mapNotNull { it.armourTrained }.map {
+        get() = (classes.map { it.armorTraining } + passives.mapNotNull { it.summary.armorTraining }.map {
             ArmorTraining(it, shields = false)
         }).reduce { all, next -> all + next }
 
@@ -373,7 +327,7 @@ class CharacterBuild private constructor(
      */
     fun speedIn(armour: List<Armor>): Int = maxOf(
         0,
-        species.speed + passives.sumOf { it.speedBonus } -
+        species.speed + passives.sumOf { it.summary.speed } -
             if (armour.any { it.slows(abilities[Ability.Strength]) }) SLOWED else 0,
     )
 
@@ -409,15 +363,10 @@ class CharacterBuild private constructor(
             val level = Level.of((taken[characterClass.id] ?: 0) + 1)
             taken[characterClass.id] = level.value
             characterClass.grantsAt(level) + entry.answers.flatMap { answer ->
-                when (answer) {
-                    is Answer.Feats -> answer.feats.mapNotNull { it.grant }
-                    is Answer.Subclass -> answer.subclass.featuresTo(reached.getValue(characterClass.id))
-                    is Answer.Lineage -> listOf(answer.lineage)
-                    is Answer.Invocation -> listOf(answer.invocation.feature)
-                    is Answer.Skills, is Answer.Expertise, is Answer.Abilities, is Answer.Spells,
-                    is Answer.WeaponMastery, is Answer.Variant, is Answer.SpellAbility,
-                    -> emptyList()
-                }
+                val summary = answer.summary
+                summary.feats.mapNotNull { it.grant } +
+                    summary.subclass?.featuresTo(reached.getValue(characterClass.id)).orEmpty() +
+                    listOfNotNull(summary.lineage, summary.invocation?.feature)
             }
         }).distinctBy { it.id }
         passives = features.flatMap { it.passivesWith(pickedVariants) }
@@ -466,16 +415,7 @@ private fun outOfRange(increase: Map<Ability, Int>): List<CharacterBuild.Finding
 
 /** A level's ability increases, each with its cap. */
 private fun increases(entry: CharacterBuild.LevelEntry): List<Pair<Map<Ability, Int>, Int>> =
-    entry.answers.mapNotNull { answer ->
-        when (answer) {
-            is CharacterBuild.Answer.Abilities -> answer.increases to answer.cap.score
-            is CharacterBuild.Answer.Skills, is CharacterBuild.Answer.Expertise, is CharacterBuild.Answer.Feats,
-            is CharacterBuild.Answer.Spells, is CharacterBuild.Answer.Subclass, is CharacterBuild.Answer.WeaponMastery,
-            is CharacterBuild.Answer.Variant, is CharacterBuild.Answer.Lineage,
-            is CharacterBuild.Answer.Invocation, is CharacterBuild.Answer.SpellAbility,
-            -> null
-        }
-    }
+    entry.answers.filterIsInstance<CharacterBuild.Answer.Abilities>().map { it.increases to it.cap.score }
 
 // The background's increase first, capped at 20, then each level's in order. A score already past a cap stays.
 private fun raised(
@@ -500,64 +440,3 @@ private fun raised(
         charisma = score(Ability.Charisma),
     )
 }
-
-/** The spells this feature keeps prepared: none for any other feature. */
-private val Passive.preparedSpells: List<Spell>
-    get() = when (this) {
-        is Passive.PreparedSpells -> spells
-        is Passive.ArmorClassInArmor, is Passive.InspirationAfterRest, is Passive.CriticalRange, is Passive.Darkvision,
-        is Passive.Resistance, is Passive.SpeedBonus, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
-        is Passive.SneakAttack, is Passive.BonusTactics, is Passive.SlotRecovery, is Passive.CheckBonus,
-        is Passive.SlotHealing, is Passive.ArmorTraining, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
-        Passive.TwoWeaponFighting, Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.InitiativeSwap, Passive.JumpsByDexterity,
-        Passive.ClimbSpeed, Passive.PotentCantrip, is Passive.CantripRider, Passive.MartialTraining,
-        -> emptyList()
-    }
-
-/** The armour this feature trains with: null for any other feature. */
-private val Passive.armourTrained: Set<Armor.Type>?
-    get() = when (this) {
-        is Passive.ArmorTraining -> types
-        is Passive.ArmorClassInArmor, is Passive.InspirationAfterRest, is Passive.CriticalRange, is Passive.Darkvision,
-        is Passive.Resistance, is Passive.SpeedBonus, is Passive.AdvantageOnChecks, is Passive.RescuedCheck,
-        is Passive.SneakAttack, is Passive.BonusTactics, is Passive.SlotRecovery, is Passive.CheckBonus,
-        is Passive.SlotHealing, is Passive.PreparedSpells, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
-        Passive.TwoWeaponFighting, Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.InitiativeSwap, Passive.JumpsByDexterity,
-        Passive.ClimbSpeed, Passive.PotentCantrip, is Passive.CantripRider, Passive.MartialTraining,
-        -> null
-    }
-
-/** The feet this feature adds to the speed: 0 for any other feature. */
-private val Passive.speedBonus: Int
-    get() = when (this) {
-        is Passive.SpeedBonus -> feet
-        is Passive.ArmorClassInArmor, is Passive.InspirationAfterRest, is Passive.CriticalRange, is Passive.Darkvision,
-        is Passive.Resistance, is Passive.AdvantageOnChecks, is Passive.RescuedCheck, is Passive.SneakAttack,
-        is Passive.BonusTactics, is Passive.SlotRecovery, is Passive.CheckBonus, is Passive.SlotHealing,
-        is Passive.PreparedSpells, is Passive.ArmorTraining, Passive.ProficiencyToInitiative, Passive.SavageAttacker,
-        Passive.TwoWeaponFighting, Passive.HitPointPerLevel, Passive.InitiativeAdvantage, Passive.InitiativeSwap, Passive.JumpsByDexterity,
-        Passive.ClimbSpeed, Passive.PotentCantrip, is Passive.CantripRider, Passive.MartialTraining,
-        -> 0
-    }
-
-/** The lineage this answer picks: null for any other answer. */
-private val CharacterBuild.Answer.lineage: Feature?
-    get() = when (this) {
-        is CharacterBuild.Answer.Lineage -> lineage
-        is CharacterBuild.Answer.Skills, is CharacterBuild.Answer.Expertise, is CharacterBuild.Answer.Abilities,
-        is CharacterBuild.Answer.Feats, is CharacterBuild.Answer.Spells, is CharacterBuild.Answer.Subclass,
-        is CharacterBuild.Answer.WeaponMastery, is CharacterBuild.Answer.Variant, is CharacterBuild.Answer.SpellAbility,
-        is CharacterBuild.Answer.Invocation,
-        -> null
-    }
-
-/** The spells this answer learns or prepares; none for any other answer. */
-private val CharacterBuild.Answer.spellsAnswered: List<ListedSpell>
-    get() = when (this) {
-        is CharacterBuild.Answer.Spells -> spells
-        is CharacterBuild.Answer.Skills, is CharacterBuild.Answer.Expertise, is CharacterBuild.Answer.Abilities,
-        is CharacterBuild.Answer.Feats, is CharacterBuild.Answer.Subclass, is CharacterBuild.Answer.WeaponMastery,
-        is CharacterBuild.Answer.Variant, is CharacterBuild.Answer.Lineage, is CharacterBuild.Answer.Invocation,
-        is CharacterBuild.Answer.SpellAbility,
-        -> emptyList()
-    }

@@ -1,5 +1,6 @@
 package com.yonatankarp.reroll.dnd.view.choice
 
+import com.yonatankarp.reroll.dnd.ability.Skill
 import com.yonatankarp.reroll.dnd.action.KnownAction
 import com.yonatankarp.reroll.dnd.character.srdItem
 import com.yonatankarp.reroll.dnd.check.Dc
@@ -129,6 +130,19 @@ class TurnWordsTest {
         // Given
         val choice = TurnChoice.HelpCheck(ActorId.PLAYER)
         val expected = "Help Hollis Brand with a check"
+
+        // When
+        val actual = wordsFor(choice)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `breaking free names the ability, the skill and the dc`() {
+        // Given
+        val choice = TurnChoice.BreakFree(ROADSIDE_GOBLIN_1, ActiveEffect.Source.of("spell:srd52:spell/entangle"), Skill.Athletics, Dc.of(13))
+        val expected = "Break free (Strength (Athletics), DC 13)"
 
         // When
         val actual = wordsFor(choice)
@@ -402,6 +416,32 @@ class TurnWordsTest {
         // Given
         val choice = TurnChoice.Cast(BLESS, TurnChoice.Cast.Aim.Choose(Spell.Targets.Creatures(3)), Spell.Level.of(2))
         val expected = "Bless: choose up to 3 targets (level 2 slot)"
+
+        // When
+        val actual = wordsFor(choice, DARA_AT_THE_ROADSIDE)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `a spell cast without a slot says it is free`() {
+        // Given
+        val choice = TurnChoice.Cast(CURE_WOUNDS, TurnChoice.Cast.Aim.At(ActorId.PLAYER, TurnChoice.Use.Looks.HitPoints(10)), free = true)
+        val expected = "Cure Wounds (free): Dara Wynn (10 HP)"
+
+        // When
+        val actual = wordsFor(choice, DARA_AT_THE_ROADSIDE)
+
+        // Then
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `moving a mark names its spell and the creature it moves to`() {
+        // Given
+        val choice = TurnChoice.MoveMark(BLESS, ROADSIDE_GOBLIN_1, TurnChoice.Use.Looks.Hurt(Wounds.Unhurt))
+        val expected = "Bless: Goblin Warrior 1 (unhurt)"
 
         // When
         val actual = wordsFor(choice, DARA_AT_THE_ROADSIDE)
